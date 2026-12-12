@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluating agents · AI Agents and Agentic Workflows</title>
+<meta name="description" content="agent evaluation, eval, task, trial, grader, transcript, outcome, evaluation harness, agent harness, eval suite, pass@k, pass^k, tau-bench, capability eval, regression eval, CORE-Bench, transcripts, TypeScript">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/agents.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp agp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=agents&amp;p=eval">AI Agents and Agentic Workflows learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=agents&amp;p=eval" target="_top">AI Agents and Agentic Workflows</a><span>›</span><span>Evaluation and production</span><span>›</span><span>Step 1: Measuring agents</span><span>›</span><span>Evaluating agents</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Evaluation and production</div>
+    <h1>Evaluating agents</h1>
+    <p class="lead">Build evaluations for agents: the words (task, trial, grader, transcript, outcome, harness), pass@k against pass^k, capability and regression suites, starting with 20 to 50 real tasks, and why reading transcripts matters.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ag-eval" data-topic="cheatsheet" data-h="ag-eval">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Why agents need evaluations</span></a></li><li><a href="#words" data-l="words"><span class="n">2</span><span class="t">The words of agent evaluation</span></a></li><li><a href="#passk" data-l="passk"><span class="n">3</span><span class="t">pass@k and pass^k</span></a></li><li><a href="#suites" data-l="suites"><span class="n">4</span><span class="t">Capability and regression suites</span></a></li><li><a href="#read" data-l="read"><span class="n">5</span><span class="t">Read the transcripts</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Why agents need evaluations</h2>
+<div class="vt-talk" hidden>An agent that worked yesterday can break today, after a new prompt, a new model or a new tool. You cannot see that by trying three questions by hand. An evaluation, eval for short, is a set of tasks you run again and again, with clear checks that say pass or fail. Agents make this harder than normal tests in two ways. They take many steps, so things can go wrong in the middle. And they do not give the same answer every time, so one run proves little. Play the animation and change the number of trials.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A repeatable set of tasks with graders that measure how well an agent does, run on every change.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Agents change behaviour when prompts, models or tools change, and they are not deterministic. Without evals you find out from angry users.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Write tasks from real failures, grade the real outcome, run several trials, track capability and regression suites.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the driving test</div><p>A driving test does not ask “can you drive?”. It sets fixed tasks: park, reverse, stop at a signal. The examiner checks what actually happened, not what the learner says happened. And one good lap is not enough to give a licence. Agent evals work the same way.</p></div>
+<div class="cvz" data-viz="ageval"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="words" data-l="words" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>The words of agent evaluation</h2>
+<div class="vt-talk" hidden>Anthropic’s January 2026 guide to agent evals gave a clear set of words. A task is one test, with inputs and success rules. A trial is one attempt at a task. A grader is the logic that scores it. The transcript, also called the trace, is the full record of a trial: every tool call and reply. The outcome is the real final state, such as whether the refund really exists in the database. The evaluation harness runs everything and adds up the scores. The agent harness is the agent itself, the model plus its loop and tools. An eval suite is a group of tasks for one ability.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>Task</td><td>One test with inputs and success rules</td><td>Refund order 4521</td></tr><tr><td>Trial</td><td>One attempt at a task</td><td>Run 2 of 3</td></tr><tr><td>Grader</td><td>Logic that scores a trial</td><td>Check the refunds table</td></tr><tr><td>Transcript</td><td>Full record of a trial</td><td>Tool calls, results, replies</td></tr><tr><td>Outcome</td><td>The real final state</td><td>A refund row for 4521 exists</td></tr><tr><td>Evaluation harness</td><td>Runs tasks, grades, adds up</td><td>A script or eval tool</td></tr><tr><td>Agent harness</td><td>The model plus loop and tools being tested</td><td>Your support agent</td></tr><tr><td>Eval suite</td><td>Tasks for one ability</td><td>All refund tasks</td></tr></tbody></table></div>
+<div class="cv-code" data-k="harness"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-eval/harness.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 harness.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="passk" data-l="passk" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>pass@k and pass^k</h2>
+<div class="vt-talk" hidden>Because each trial can differ, you run several. Then there are two honest ways to report. pass at k is the chance that at least one of k trials succeeds. It grows as k grows. It fits tools where you can retry and keep the best answer, such as a coding helper. pass hat k is the chance that all k trials succeed. It shrinks as k grows. It fits agents that must work every time, such as customer support. Anthropic’s example: a 75 percent success rate per trial gives only about 42 percent for pass hat 3.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Two ways to count success over k trials</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">pass@k = 1 &minus; (1 &minus; p)<sup>k</sup>   and   pass^k = p<sup>k</sup></div><div class="fx-n">p is the chance one trial succeeds. With p = 0.75 and k = 3: pass@3 &asymp; 0.98 and pass^3 &asymp; 0.42.</div></div>
+<div class="cv-code" data-k="passk"></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-eval/passk.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 passk.py</code>.</span></div>
+<div class="note note-tip"><b>Remember</b><div>pass^k was introduced by the tau-bench benchmark from Sierra in June 2024, to measure how consistently customer service agents behave.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="suites" data-l="suites" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Capability and regression suites</h2>
+<div class="vt-talk" hidden>Keep two kinds of suites. A capability suite asks what the agent can do well. It should start with a low pass rate, a hill to climb. A regression suite asks whether the agent still does what it used to. It should sit near 100 percent, and any drop is an alarm. When a capability task passes reliably, move it into the regression suite. The TypeScript program compares two runs and flags tasks that got worse.</div>
+<div class="pl ag-ts"><div class="pl-h"><span>regression.ts</span><small>typescript</small></div><div class="ag-tsb"><div class="ag-ln" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span></div><pre class="src">// Regression check: compare last week&#x27;s eval run with today&#x27;s and list tasks that got worse.
+type Run = Record&lt;string, number&gt;;      // task id -&gt; pass rate from 0 to 1
+
+const lastWeek: Run = { refund: 1.0, address: 0.9, no_refund: 0.8, cancel: 0.7 };
+const today: Run = { refund: 1.0, address: 0.6, no_refund: 0.9, cancel: 0.7 };
+
+function regressions(before: Run, after: Run, tolerance: number): string[] {
+  const out: string[] = [];
+  for (const id of Object.keys(before)) {
+    const drop = before[id] - (after[id] ?? 0);
+    if (drop &gt; tolerance) out.push(`${id}: ${before[id]} -&gt; ${after[id]}`);
+  }
+  return out;
+}
+
+const bad = regressions(lastWeek, today, 0.1);
+console.log(bad.length ? &quot;REGRESSED\n&quot; + bad.join(&quot;\n&quot;) : &quot;no regressions&quot;);</pre></div><ol class="pl-notes"><li><b>Line 2</b> Each run maps a task id to its pass rate.</li><li><b>Line 4</b> Last week’s results.</li><li><b>Line 5</b> Today’s results after a prompt change.</li><li><b>Line 10</b> How much worse did each task get?</li><li><b>Line 11</b> Small wobbles inside the tolerance are ignored.</li></ol></div><div class="ag-out"><b>Output</b> <small>from a real run (tsc --strict, then Node 22) when this page was built</small><pre>REGRESSED
+address: 0.9 -&gt; 0.6</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-eval/regression.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx regression.ts</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>Start an eval suite this week</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Collect 20 to 50 tasks from real failures: bug reports, support tickets, things you check by hand before a release.</li><li>Write a reference solution for each, proving it can be solved.</li><li>Include cases where the agent should act and where it should not.</li><li>Grade the outcome in the real environment wherever you can.</li><li>Run every task several times, read some transcripts, then automate it on every change.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="read" data-l="read" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Read the transcripts</h2>
+<div class="vt-talk" hidden>Numbers alone can lie. A zero percent pass rate across many trials usually means the task or the grader is broken, not the agent. Anthropic reported that one model scored 42 percent on the CORE-Bench benchmark at first, and 95 percent after grading bugs were fixed and the scaffold was loosened. So always read a sample of transcripts. Ask: did the agent really fail, or did the grader reject a valid answer? Is the failure fair, with a clear reason?</div>
+<div class="vs"><div class="vs-h">Good eval habits</div><div class="tw"><table class="cvt "><thead><tr><th>C</th><th>o</th><th>m</th><th>m</th><th>o</th><th>n</th><th> </th><th>t</th><th>r</th><th>a</th><th>p</th><th>s</th></tr></thead><tbody><tr><td><</td></tr><tr><td>u</td></tr><tr><td>l</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td>G</td></tr><tr><td>r</td></tr><tr><td>a</td></tr><tr><td>d</td></tr><tr><td>e</td></tr><tr><td> </td></tr><tr><td>t</td></tr><tr><td>h</td></tr><tr><td>e</td></tr><tr><td> </td></tr><tr><td>o</td></tr><tr><td>u</td></tr><tr><td>t</td></tr><tr><td>c</td></tr><tr><td>o</td></tr><tr><td>m</td></tr><tr><td>e</td></tr><tr><td>,</td></tr><tr><td> </td></tr><tr><td>n</td></tr><tr><td>o</td></tr><tr><td>t</td></tr><tr><td> </td></tr><tr><td>t</td></tr><tr><td>h</td></tr><tr><td>e</td></tr><tr><td> </td></tr><tr><td>a</td></tr><tr><td>g</td></tr><tr><td>e</td></tr><tr><td>n</td></tr><tr><td>t</td></tr><tr><td>’</td></tr><tr><td>s</td></tr><tr><td> </td></tr><tr><td>c</td></tr><tr><td>l</td></tr><tr><td>a</td></tr><tr><td>i</td></tr><tr><td>m</td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td>S</td></tr><tr><td>e</td></tr><tr><td>v</td></tr><tr><td>e</td></tr><tr><td>r</td></tr><tr><td>a</td></tr><tr><td>l</td></tr><tr><td> </td></tr><tr><td>t</td></tr><tr><td>r</td></tr><tr><td>i</td></tr><tr><td>a</td></tr><tr><td>l</td></tr><tr><td>s</td></tr><tr><td> </td></tr><tr><td>p</td></tr><tr><td>e</td></tr><tr><td>r</td></tr><tr><td> </td></tr><tr><td>t</td></tr><tr><td>a</td></tr><tr><td>s</td></tr><tr><td>k</td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td>R</td></tr><tr><td>e</td></tr><tr><td>a</td></tr><tr><td>d</td></tr><tr><td> </td></tr><tr><td>t</td></tr><tr><td>r</td></tr><tr><td>a</td></tr><tr><td>n</td></tr><tr><td>s</td></tr><tr><td>c</td></tr><tr><td>r</td></tr><tr><td>i</td></tr><tr><td>p</td></tr><tr><td>t</td></tr><tr><td>s</td></tr><tr><td> </td></tr><tr><td>e</td></tr><tr><td>v</td></tr><tr><td>e</td></tr><tr><td>r</td></tr><tr><td>y</td></tr><tr><td> </td></tr><tr><td>w</td></tr><tr><td>e</td></tr><tr><td>e</td></tr><tr><td>k</td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td>T</td></tr><tr><td>a</td></tr><tr><td>s</td></tr><tr><td>k</td></tr><tr><td>s</td></tr><tr><td> </td></tr><tr><td>f</td></tr><tr><td>r</td></tr><tr><td>o</td></tr><tr><td>m</td></tr><tr><td> </td></tr><tr><td>r</td></tr><tr><td>e</td></tr><tr><td>a</td></tr><tr><td>l</td></tr><tr><td> </td></tr><tr><td>f</td></tr><tr><td>a</td></tr><tr><td>i</td></tr><tr><td>l</td></tr><tr><td>u</td></tr><tr><td>r</td></tr><tr><td>e</td></tr><tr><td>s</td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>l</td></tr><tr><td>i</td></tr><tr><td>></td></tr><tr><td><</td></tr><tr><td>/</td></tr><tr><td>u</td></tr><tr><td>l</td></tr><tr><td>></td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> <ul><li>Trusting one lucky run</li><li>Only testing cases where the agent should act</li><li>A grader that rejects valid answers</li><li>Waiting for hundreds of tasks before starting</li></ul></p></div>
+<div class="ml-link ga-see"><div><b>Graders and LLM judges</b><span>How to build the checks: code, model judges and people.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-graders" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows agents need repeatable tests. A student builds a small harness with several trials. A professional runs capability and regression suites on every change, reports the right pass number, and reads transcripts. An expert designs evals that predict real user success, and keeps them honest as the agent improves.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Agents need repeatable tests with clear checks.</p></div><div class="ld-p" data-ld="college" hidden><p>A small harness with several trials per task.</p></div><div class="ld-p" data-ld="masters" hidden><p>Capability and regression suites on every change, the right pass metric, transcript reading.</p></div><div class="ld-p" data-ld="research" hidden><p>Evals that predict user success, kept honest over time.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Know why.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build a harness.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run evals like a pro.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Your first eval suite</b><div>Take the agent from the Foundations lab. Write ten tasks, including two where the agent should refuse. Write a check for each. Run each task three times and report pass@3 and pass^3. Then read two failed transcripts and decide whether the agent or the check was wrong.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Evals</b>: repeatable tasks with graders, run on every change.</li><li><b>Words</b>: task, trial, grader, transcript, outcome, evaluation harness, agent harness, suite.</li><li><b>Metrics</b>: pass@k = 1 &minus; (1 &minus; p)^k for one good try, pass^k = p^k for every time.</li><li><b>Suites</b>: capability starts low, regression stays near 100%. Start with 20 to 50 real tasks.</li><li><b>Habit</b>: read transcripts. 0% usually means a broken task or grader.</li></ol><p class="rc-next"><b>Next:</b> Evaluation 1.2: graders and LLM judges.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: compute pass@k and pass^k, and find regressions.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ag-eval/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ag-eval/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./ag-graders.html" data-topic="ag-graders"><small>Next topic</small><b>Graders and judges</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ag-eval", "topic": "ag-eval", "subject": "agents", "title": "Evaluating agents", "codes": {"passk": {"src": "# pass@k and pass^k from the chance p that one trial succeeds.\ndef pass_at_k(p, k):\n    return 1 - (1 - p) ** k          # at least one of k trials succeeds\n\ndef pass_hat_k(p, k):\n    return p ** k                    # every one of k trials succeeds\n\nfor k in [1, 3, 10]:\n    print(f\"p=0.75 k={k:>2}  pass@k={pass_at_k(0.75, k):.3f}  pass^k={pass_hat_k(0.75, k):.3f}\")\n\n# From real trial results: each task was run 3 times\nresults = {\"refund_4521\": [True, True, True], \"change_address\": [True, False, True], \"cancel_order\": [False, False, False]}\nfor task, trials in results.items():\n    print(task.ljust(15), \"any pass:\", any(trials), \"| all pass:\", all(trials))", "stdin": "", "out": "p=0.75 k= 1  pass@k=0.750  pass^k=0.750\np=0.75 k= 3  pass@k=0.984  pass^k=0.422\np=0.75 k=10  pass@k=1.000  pass^k=0.056\nrefund_4521     any pass: True | all pass: True\nchange_address  any pass: True | all pass: False\ncancel_order    any pass: False | all pass: False"}, "harness": {"src": "# A tiny evaluation harness: run each task 3 times, grade the outcome, and report.\nimport random\nrandom.seed(4)\n\nTASKS = [\n    {\"id\": \"refund\", \"ask\": \"refund order 4521\", \"check\": lambda db: db.get(\"refund\") == 4521},\n    {\"id\": \"address\", \"ask\": \"change address to Pune\", \"check\": lambda db: db.get(\"city\") == \"Pune\"},\n    {\"id\": \"no_refund\", \"ask\": \"refund an order older than 30 days\", \"check\": lambda db: \"refund\" not in db},\n]\n\ndef agent(ask):                         # a stand in agent that is right most of the time\n    db = {}\n    if \"older\" in ask:\n        if random.random() < 0.3: db[\"refund\"] = 1111      # sometimes refunds when it should not\n    elif \"refund\" in ask:\n        db[\"refund\"] = 4521 if random.random() < 0.9 else 4512\n    elif \"address\" in ask:\n        db[\"city\"] = \"Pune\" if random.random() < 0.8 else \"Pun\"\n    return db\n\nfor t in TASKS:\n    trials = [t[\"check\"](agent(t[\"ask\"])) for _ in range(3)]\n    print(t[\"id\"].ljust(10), trials, \"pass^3\" if all(trials) else \"\")", "stdin": "", "out": "refund     [True, True, True] pass^3\naddress    [True, True, True] pass^3\nno_refund  [True, True, True] pass^3"}}, "quiz": [{"lv": "e", "q": "An eval for an agent is", "o": ["A single demo", "A repeatable set of tasks with checks", "A marketing page", "A model"], "a": 1, "hint": "Repeatable.", "why": "Run on every change."}, {"lv": "e", "q": "A trial is", "o": ["A free plan", "One attempt at a task", "A grader", "A bug"], "a": 1, "hint": "Attempt.", "why": "Run several."}, {"lv": "e", "q": "The outcome is", "o": ["What the agent says it did", "The real final state, such as a row in the database", "The prompt", "The model name"], "a": 1, "hint": "Real state.", "why": "Grade this."}, {"lv": "e", "q": "Why run a task several times?", "o": ["To waste money", "Agents do not give the same result every time", "It is required", "To warm the GPU"], "a": 1, "hint": "Variation.", "why": "One run proves little."}, {"lv": "m", "q": "pass@k is", "o": ["All k trials succeed", "At least one of k trials succeeds", "The average score", "The fastest trial"], "a": 1, "hint": "Any one.", "why": "Grows with k."}, {"lv": "m", "q": "With 75% per trial, pass^3 is about", "o": ["75%", "98%", "42%", "25%"], "a": 2, "hint": "0.75 cubed.", "why": "Consistency is hard."}, {"lv": "m", "q": "A regression suite should sit near", "o": ["0%", "50%", "100%", "Any value"], "a": 2, "hint": "Near 100%.", "why": "A drop is an alarm."}, {"lv": "m", "q": "A good place to find first eval tasks is", "o": ["Random trivia", "Real failures: bug reports and support tickets", "Benchmarks only", "The model’s training data"], "a": 1, "hint": "Real failures.", "why": "20 to 50 is enough to start."}, {"lv": "h", "q": "Every trial of a task fails. Most likely?", "o": ["The agent is useless", "The task or grader is broken", "The network is down", "It is fine"], "a": 1, "hint": "Check the task.", "why": "Every task needs a reference solution."}, {"lv": "h", "q": "For a customer support agent, which metric matters most?", "o": ["pass@10", "pass^k", "Lines of code", "Model size"], "a": 1, "hint": "Every time.", "why": "Users do not retry for you."}, {"lv": "x", "q": "Interview: how would you set up evals for a new booking agent?", "o": ["Try a few chats by hand", "Collect 20 to 50 tasks from real failures with reference solutions, include should and should not cases, grade outcomes in a sandbox database, run several trials, report pass^k, keep capability and regression suites, run on every change, and read transcripts weekly", "Use one public benchmark", "Ask users to report bugs"], "a": 1, "hint": "Real tasks, outcomes, trials.", "why": "And read transcripts."}], "calc": [{"lv": "e", "q": "A suite has 40 tasks, each run 3 times. How many trials?", "ans": "120", "hint": "Multiply.", "steps": ["40 &times; 3.", "Trials.", "<span class=\"eq\">120<\/span>"]}, {"lv": "e", "q": "34 of 40 tasks pass on the first try. pass@1 in percent?", "ans": "85", "hint": "Divide.", "steps": ["34 / 40 = 0.85.", "&times; 100.", "<span class=\"eq\">85%<\/span>"], "tol": 0.1}, {"lv": "m", "q": "p = 0.9. pass^3? 3 decimals.", "ans": "0.729", "hint": "Cube it.", "steps": ["0.9 &times; 0.9 &times; 0.9.", "All succeed.", "<span class=\"eq\">0.729<\/span>"], "tol": 0.0006}, {"lv": "m", "q": "p = 0.5. pass@3? 3 decimals.", "ans": "0.875", "hint": "One minus all fail.", "steps": ["All fail: 0.125.", "1 &minus; 0.125.", "<span class=\"eq\">0.875<\/span>"], "tol": 0.0006}, {"lv": "h", "q": "A trial costs 0.04 dollars. 50 tasks, 5 trials, run on 20 changes a month. Monthly dollars?", "ans": "200", "hint": "Multiply.", "steps": ["250 trials per run.", "&times; 0.04 &times; 20.", "<span class=\"eq\">200<\/span>"]}, {"lv": "h", "q": "p = 0.8. What is pass@5 minus pass^5? 3 decimals.", "ans": "0.672", "hint": "Compute both.", "steps": ["pass@5 = 1 &minus; 0.2^5 = 0.99968.", "pass^5 = 0.8^5 = 0.32768.", "<span class=\"eq\">0.672<\/span>"], "tol": 0.0006}], "assign": [{"id": "pass_metrics", "lv": "e", "title": "pass@k and pass^k from trials", "task": "<p>Write <code>pass_metrics(results)<\/code>. results is a dict from task id to a list of True or False trial results. Return a tuple (any_rate, all_rate): the fraction of tasks with at least one True, and the fraction with all True. Return (0, 0) for an empty dict.<\/p>", "starter": "def pass_metrics(results):\n    # your code here\n    pass\n", "tests": [{"call": "pass_metrics({\"a\": [True, True], \"b\": [True, False], \"c\": [False, False], \"d\": [True, True]})", "want": [0.75, 0.5]}, {"call": "pass_metrics({})", "want": [0, 0]}, {"call": "pass_metrics({\"a\": [True]})", "want": [1.0, 1.0]}], "solution": "def pass_metrics(results):\n    if not results:\n        return (0, 0)\n    n = len(results)\n    any_rate = sum(1 for t in results.values() if any(t)) / n\n    all_rate = sum(1 for t in results.values() if all(t)) / n\n    return (any_rate, all_rate)\n", "hint": "any() and all() do the work.", "why": "<p>Report both numbers, then pick the one that fits how the agent is used.<\/p>"}, {"id": "regressed", "lv": "m", "title": "Find regressions", "task": "<p>Write <code>regressed(before, after, tol)<\/code>. Both are dicts from task id to pass rate. Return a sorted list of task ids in before whose rate dropped by more than tol (a task missing from after counts as 0).<\/p>", "starter": "def regressed(before, after, tol):\n    # your code here\n    pass\n", "tests": [{"call": "regressed({\"a\": 1.0, \"b\": 0.9}, {\"a\": 1.0, \"b\": 0.6}, 0.1)", "want": ["b"]}, {"call": "regressed({\"a\": 1.0, \"b\": 0.9}, {\"a\": 0.95}, 0.1)", "want": ["b"]}, {"call": "regressed({\"a\": 0.5}, {\"a\": 0.45}, 0.1)", "want": []}], "solution": "def regressed(before, after, tol):\n    return sorted(t for t, r in before.items() if r - after.get(t, 0) > tol)\n", "hint": "Use after.get(t, 0) for missing tasks.", "why": "<p>A regression check on every change catches breakage before users do.<\/p>"}], "must": [["Eval", "A repeatable set of tasks with graders, run on every change to prompts, models or tools."], ["Words", "Task, trial, grader, transcript (trace), outcome, evaluation harness, agent harness, eval suite (Anthropic, 9 Jan 2026)."], ["pass@k and pass^k", "pass@k = 1 minus (1 minus p) to the k, at least one success. pass^k = p to the k, all succeed. 0.75 cubed is about 42%."], ["Suites", "Capability suites start low. Regression suites sit near 100%. Start with 20 to 50 tasks from real failures, each with a reference solution."], ["Read transcripts", "Grade the outcome, not the claim. 0% usually means a broken task or grader. CORE-Bench went from 42% to 95% after grader fixes."]], "summary": "<p>Write tasks from real failures, grade the real outcome, run several trials, report the right pass number, and read the transcripts.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"passk": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.pass_at_k": "<function pass_at_k>"}}, {"l": 8, "ev": "line", "d": {"G.pass_hat_k": "<function pass_hat_k>"}}, {"l": 9, "ev": "line", "d": {"G.k": "1"}}, {"l": 2, "ev": "call", "s": ["module", "pass_at_k()"], "d": {"L.p": "0.75", "L.k": "1"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 5, "ev": "call", "s": ["module", "pass_hat_k()"]}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.k": null}, "o": "p=0.75 k= 1  pass@k=0.750  pass^k=0.750\n"}, {"l": 9, "ev": "line", "d": {"G.k": "3"}}, {"l": 2, "ev": "call", "s": ["module", "pass_at_k()"], "d": {"L.p": "0.75", "L.k": "3"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 5, "ev": "call", "s": ["module", "pass_hat_k()"]}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.k": null}, "o": "p=0.75 k= 3  pass@k=0.984  pass^k=0.422\n"}, {"l": 9, "ev": "line", "d": {"G.k": "10"}}, {"l": 2, "ev": "call", "s": ["module", "pass_at_k()"], "d": {"L.p": "0.75", "L.k": "10"}}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "return"}, {"l": 5, "ev": "call", "s": ["module", "pass_hat_k()"]}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"L.p": null, "L.k": null}, "o": "p=0.75 k=10  pass@k=1.000  pass^k=0.056\n"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.results": "{'refund_4521': [True, True, True], 'change_address': [True, False, True], 'cancel_orde..."}}, {"l": 14, "ev": "line", "d": {"G.task": "'refund_4521'", "G.trials": "[True, True, True]"}}, {"l": 13, "ev": "line", "o": "refund_4521     any pass: True | all pass: True\n"}, {"l": 14, "ev": "line", "d": {"G.task": "'change_address'", "G.trials": "[True, False, True]"}}, {"l": 13, "ev": "line", "o": "change_address  any pass: True | all pass: False\n"}, {"l": 14, "ev": "line", "d": {"G.task": "'cancel_order'", "G.trials": "[False, False, False]"}}, {"l": 13, "ev": "line", "o": "cancel_order    any pass: False | all pass: False\n"}, {"l": 13, "ev": "return"}], "tail": "", "err": null, "cut": false}, "harness": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.TASKS": "[{'id': 'refund', 'ask': 'refund order 4521', 'check': <function <lambda> at 0x7fd2a6be..."}}, {"l": 21, "ev": "line", "d": {"G.agent": "<function agent>"}}, {"l": 22, "ev": "line", "d": {"G.t": "{'id': 'refund', 'ask': 'refund order 4521', 'check': <function <lambda> at 0x7fd2a6bef..."}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'refund order 4521'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 19, "ev": "line", "d": {"L.db": "{'refund': 4521}"}}, {"l": 19, "ev": "return"}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'refund order 4521'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 19, "ev": "line", "d": {"L.db": "{'refund': 4521}"}}, {"l": 19, "ev": "return"}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'refund order 4521'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 19, "ev": "line", "d": {"L.db": "{'refund': 4521}"}}, {"l": 19, "ev": "return"}, {"l": 6, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 23, "ev": "line", "d": {"G.trials": "[True, True, True]"}}, {"l": 21, "ev": "line", "o": "refund     [True, True, True] pass^3\n"}, {"l": 22, "ev": "line", "d": {"G.t": "{'id': 'address', 'ask': 'change address to Pune', 'check': <function <lambda> at 0x7fd..."}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'change address to Pune'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 19, "ev": "line", "d": {"L.db": "{'city': 'Pune'}"}}, {"l": 19, "ev": "return"}, {"l": 7, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'change address to Pune'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 19, "ev": "line", "d": {"L.db": "{'city': 'Pune'}"}}, {"l": 19, "ev": "return"}, {"l": 7, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'change address to Pune'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 19, "ev": "line", "d": {"L.db": "{'city': 'Pune'}"}}, {"l": 19, "ev": "return"}, {"l": 7, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 23, "ev": "line"}, {"l": 21, "ev": "line", "o": "address    [True, True, True] pass^3\n"}, {"l": 22, "ev": "line", "d": {"G.t": "{'id': 'no_refund', 'ask': 'refund an order older than 30 days', 'check': <function <la..."}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'refund an order older than 30 days'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 14, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 19, "ev": "return"}, {"l": 8, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'refund an order older than 30 days'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 14, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 19, "ev": "return"}, {"l": 8, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 11, "ev": "call", "s": ["module", "agent()"], "d": {"L.ask": "'refund an order older than 30 days'"}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"L.db": "{}"}}, {"l": 14, "ev": "line"}, {"l": 19, "ev": "line"}, {"l": 19, "ev": "return"}, {"l": 8, "ev": "call", "s": ["module", "<lambda>()"], "d": {"L.ask": null}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.db": null}}, {"l": 23, "ev": "line"}, {"l": 21, "ev": "line", "o": "no_refund  [True, True, True] pass^3\n"}, {"l": 21, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/agwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
