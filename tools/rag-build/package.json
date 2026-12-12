@@ -1,0 +1,10 @@
+{
+  "name": "brainy-bytes-rag-build",
+  "private": true,
+  "description": "Runs the pgvector SQL examples of the RAG and Vector Databases subject in PGlite (real PostgreSQL in WebAssembly) at build time",
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.2",
+    "@electric-sql/pglite-pgvector": "0.1.2"
+  }
+}

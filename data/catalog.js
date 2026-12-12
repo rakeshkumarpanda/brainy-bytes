@@ -97,8 +97,8 @@ window.CATALOG = {
           blurb: 'Store, query and design data with SQL, from your first SELECT to window functions, indexes, query plans and transactions.',
           subjects: ['sql'] },
         { id: 'ai', title: 'AI and Machine Learning', icon: 'psychology', color: '#6a1b9a',
-          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, AI agents and agentic workflows, AI security and responsible AI, AI and MLOps, edge AI and small models, plus working with Claude.',
-          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'agents', 'ai-security', 'ai', 'mlops', 'edge-ai', 'master-claude'] },
+          blurb: 'The maths, machine learning, deep learning, computer vision, language processing, generative AI and LLM engineering, RAG and vector databases, AI agents and agentic workflows, AI security and responsible AI, AI and MLOps, edge AI and small models, plus working with Claude.',
+          subjects: ['ml-maths', 'machine-learning', 'neural-networks', 'deep-learning', 'computer-vision', 'nlp', 'genai', 'rag', 'agents', 'ai-security', 'ai', 'mlops', 'edge-ai', 'master-claude'] },
         { id: 'security', title: 'Cybersecurity', icon: 'shield', color: '#00695c',
           blurb: 'Cryptography, networks, application security, security operations, defensive ethical hacking, and zero trust with cloud identity, from the basics to expert level.',
           subjects: ['cyber-security', 'ethical-hacking', 'zero-trust'] },
@@ -687,6 +687,31 @@ window.CATALOG = {
           intro: 'Ship it safely. Measure quality, defend against prompt injection, keep cost and latency under control, serve models at scale and study real systems, then revise everything for interviews.' }
       ],
       modules: gaFoundModules().concat(gaPromptModules(), gaRagModules(), gaAgentModules(), gaTuneModules(), gaProdModules(), sheetModule('genai'), iqModule('genai'))
+    },
+    {
+      id: 'rag',
+      title: 'RAG and Vector Databases',
+      emoji: '🔎',
+      color: '#0e7490',
+      layout: 'path',
+      blurb: 'Build search by meaning and retrieval augmented generation in six sections: keyword search, embeddings and similarity, how vector indexes such as HNSW and IVF work inside, pgvector in PostgreSQL and Pinecone, hybrid search with fusion and reranking, building RAG with chunking, citations and evaluation, and running it in production.',
+      intro: 'Pick a section at the top, then follow its steps in order. Every chapter starts with simple everyday words and real examples, such as how a shop search finds "money back" when the page says "refund", and goes all the way to the level of a search or RAG engineer. Step by step animations start empty and fill in as you press Step, take your own input, and a voice can read each step aloud. Python programs run in your browser and can be stepped through line by line. TypeScript programs open in the Code Playground. Every SQL example runs in real PostgreSQL with pgvector inside your browser, with Run, Step and checked labs, so nothing needs installing. Facts are checked against official documentation and papers up to December 2026. It pairs with the Generative AI and SQL subjects, and chapters link to them instead of repeating them.',
+      tags: ['RAG', 'Embeddings', 'Cosine similarity', 'BM25', 'HNSW', 'IVF', 'Quantisation', 'pgvector', 'Pinecone', 'Qdrant', 'Hybrid search', 'Reciprocal rank fusion', 'Reranking', 'Chunking', 'RAG evaluation', 'GraphRAG'],
+      parts: [
+        { id: 'found', title: 'Foundations', blurb: 'What RAG is and why it exists, keyword search with BM25, embeddings, similarity measures and setting up your lab.',
+          intro: 'Start here. You learn why language models need retrieval, how classic keyword search ranks pages, how embeddings turn meaning into numbers and how to measure how close two meanings are.' },
+        { id: 'vec', title: 'Inside vector search', blurb: 'Exact nearest neighbour search, IVF clustering, HNSW graphs, quantisation, recall and latency benchmarks, and filtered search.',
+          intro: 'Open the engine. Every index type is built by hand in small programs and animations, so you can see why it is fast, what it costs in memory and how its settings trade speed for recall.' },
+        { id: 'pgv', title: 'pgvector and vector databases', blurb: 'pgvector types, operators and indexes in PostgreSQL, a Python and TypeScript app, Pinecone, other vector databases and scaling.',
+          intro: 'Use real tools. Every SQL example runs in PostgreSQL with pgvector inside your browser. Then you meet Pinecone and the other main vector databases and learn how to choose and scale one.' },
+        { id: 'hyb', title: 'Hybrid search and ranking', blurb: 'Sparse vectors, hybrid search with reciprocal rank fusion, rerankers, query rewriting and retrieval metrics.',
+          intro: 'Find the right passage, not just a close one. Combine keyword and vector search, rerank the best candidates, rewrite weak questions and measure retrieval with recall, MRR and nDCG.' },
+        { id: 'build', title: 'Building RAG systems', blurb: 'Loading and parsing documents, chunking, the full RAG pipeline with citations, RAG evaluation, and GraphRAG with agentic RAG.',
+          intro: 'Put it together. Turn real documents into clean chunks, build a pipeline that answers with sources, measure faithfulness and relevance, and learn the advanced patterns used by large teams.' },
+        { id: 'prod', title: 'Production and careers', blurb: 'Keeping data fresh, speed and cost, security and access control, monitoring, a capstone project and careers with revision.',
+          intro: 'Run it for real users. Keep embeddings in sync with changing data, control latency and cost, stop data leaks across users, watch quality over time, build a full project and revise for interviews.' }
+      ],
+      modules: rgFoundModules().concat(rgVecModules(), rgPgvModules(), rgHybModules(), rgBuildModules(), rgProdModules(), sheetModule('rag'), iqModule('rag'))
     },
     {
       id: 'agents',
@@ -1750,6 +1775,7 @@ function sheetModule(sid) {
     'api-automation': ['content/api-automation/cheatsheet.html', 'The key idea of every lesson, short code examples, tables, tips and common mistakes of all nine API automation tracks on one page, grouped by language: Rest Assured, Playwright and HttpClient in Java, requests and Playwright in Python, Postman, Playwright and fetch in JavaScript, and Playwright in TypeScript. Search it, filter it, print it or download the PDF.', ['Rest Assured', 'given when then', 'pytest', 'requests', 'Playwright request', 'Postman tests', 'Newman', 'fetch', 'JSON Schema', 'Zod', 'auth token', 'mocking'], 'eight'],
     'agents': ['content/agents/cheatsheet.html', 'Every key idea, table, memory aid and common mistake from all six AI Agents and Agentic Workflows sections on one page: the agent loop and harness, workflow or agent, tool design and the tool loop, structured output, sandboxes and computer use, MCP servers, clients, OAuth and the 2026-07-28 revision, Agent Skills, context engineering and memory, planning, workflow patterns, human in the loop, durable execution, multi agent teams, handoffs, A2A, frameworks, evals with pass@k and pass^k, LLM judges, benchmarks, OpenTelemetry tracing, the Rule of Two, cost and caching. Search it, filter it, print it or download the PDF.', ['agent loop', 'ReAct', 'tool calling', 'JSON schema', 'sandbox', 'computer use', 'MCP', 'OAuth', 'Agent Skills', 'context engineering', 'memory', 'workflow patterns', 'human in the loop', 'durable execution', 'multi agent', 'handoff', 'A2A', 'LangGraph', 'pass@k', 'pass^k', 'LLM as judge', 'SWE-bench', 'OpenTelemetry', 'Rule of Two', 'prompt caching'], 'fourteen'],
     'genai': ['content/genai/cheatsheet.html', 'Every key idea, formula, table, memory aid and common mistake from all six Generative AI and LLM Engineering sections on one page: tokens, embeddings, attention, scaling laws and sampling, prompt patterns, API calls, structured output and tool calling, chunking, vector search, BM25, reranking and RAG metrics, the agent loop, workflow patterns and MCP, LoRA, QLoRA, RLHF and DPO, quantization and diffusion, evaluation, the OWASP LLM Top 10, caching, cost and serving. Search it, filter it, print it or download the PDF.', ['tokens', 'BPE', 'embeddings', 'cosine similarity', 'attention', 'KV cache', 'temperature', 'top p', 'few shot', 'chain of thought', 'JSON schema', 'tool calling', 'chunking', 'HNSW', 'BM25', 'reranking', 'recall at k', 'faithfulness', 'ReAct', 'MCP', 'LoRA', 'QLoRA', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'prompt caching'], 'fourteen'],
+    'rag': ['content/rag/cheatsheet.html', 'Every formula, key idea, table, memory aid and common mistake from all six RAG and Vector Databases sections on one page: BM25, embeddings, cosine, dot product and L2, exact search, IVF, HNSW settings, quantisation and recall, filtered search, pgvector types, operators and indexes, Pinecone, hybrid search with RRF, re-ranking, query rewriting, precision, recall, MRR and nDCG, ingestion, chunking, context assembly, citations, RAG evaluation, GraphRAG, freshness, cost, security and monitoring. Search it, filter it, print it or download the PDF.', ['BM25', 'cosine similarity', 'HNSW', 'ef_search', 'IVFFlat', 'halfvec', 'binary quantisation', 'recall@k', 'pgvector operators', 'iterative scans', 'RRF', 'cross encoder', 'HyDE', 'nDCG', 'MRR', 'chunk size', 'contextual retrieval', 'RAG triad', 'GraphRAG', 'row level security'], 'fourteen'],
     'rust': ['content/rust/cheatsheet.html', 'Every key idea, rule, table, memory aid and common mistake from all six Rust sections on one page: rustup and Cargo, variables, types and control flow, ownership, moves and borrowing, structs, enums and match, collections and errors, modules, generics, traits, lifetimes, closures and iterators, testing, smart pointers, threads, Mutex, Arc and atomics, async with Tokio, unsafe and FFI, macros, command line tools, serde, axum, databases, WebAssembly, Cargo tooling, performance, design patterns, embedded Rust and what is new up to Rust 1.100. Search it, filter it, print it or download the PDF.', ['ownership', 'borrowing', 'lifetimes', 'Option', 'Result', 'question mark', 'traits', 'generics', 'iterators', 'Box', 'Rc', 'RefCell', 'Arc', 'Mutex', 'Send and Sync', 'async', 'Tokio', 'unsafe', 'macros', 'clap', 'serde', 'axum', 'WebAssembly', 'clippy', 'no_std', 'let chains', 'never type']],
     'jmeter': ['content/jmeter/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all six JMeter sections on one page: test types, percentiles and Little\u2019s law, installing Java and JMeter on Windows, macOS and Linux, the order elements run in, thread groups, HTTP samplers, the recorder, controllers, timers, assertions, listeners, CSV data and functions, extractors, correlation, Groovy with JSR223, REST and JDBC tests, CLI runs, the HTML dashboard, distributed runs, live monitoring with InfluxDB and Grafana, CI pipelines, bottleneck analysis, workload models, tuning and cloud engines. Search it, filter it, print it or download the PDF.', ['jmeter -n -t -l', 'Thread Group', 'Open Model Thread Group', 'HTTP Request', 'HTTP Request Defaults', 'Cookie Manager', 'CSV Data Set Config', '__P', 'JSON Extractor', 'Regular Expression Extractor', 'correlation', 'JSR223 Groovy', 'Response Assertion', 'timers', 'Throughput Controller', 'HTML dashboard', 'APDEX', 'Backend Listener', 'distributed testing', 'HEAP', 'user.properties', 'Little\u2019s law', 'knee'], 'fourteen'],
     'k6': ['content/k6/cheatsheet.html', 'Every key idea, command, formula, table, memory aid and common mistake from all seven k6 sections on one page: test types, percentiles, Little’s law, installing k6, the test lifecycle, HTTP requests, options, checks, thresholds, metrics, tags and groups, SharedArray and data, correlation, scenarios and every executor, WebSockets, gRPC, the browser module and Web Vitals, outputs to Grafana, Grafana Cloud k6 and CI pipelines. Search it, filter it, print it or download the PDF.', ['k6 run', 'VUs', 'iterations', 'stages', 'scenarios', 'executors', 'constant-arrival-rate', 'ramping-vus', 'checks', 'thresholds', 'p(95)', 'http_req_duration', 'http_req_failed', 'Counter Gauge Rate Trend', 'SharedArray', 'setup teardown', 'handleSummary', 'k6 browser', 'Web Vitals', 'InfluxDB', 'OpenTelemetry', 'GitHub Actions', 'Little’s law'], 'fourteen'],
@@ -1831,6 +1857,7 @@ function iqModule(sid) {
     'git': ['content/git/interview-questions.html', 'Git and CI/CD interview questions for developers and QA engineers: the three areas, reset, revert and restore, merge versus rebase, conflicts, reflog recovery, remotes and force pushes, internals, GitHub Actions and GitLab CI/CD pipelines, caches, artifacts, secrets, flaky tests and pipeline design scenarios.', ['git reset vs revert', 'merge vs rebase', 'fast forward', 'cherry-pick', 'reflog', 'detached HEAD', 'force-with-lease', 'git bisect', 'git objects', 'GitHub Actions', 'needs', 'matrix', 'artifacts', 'GitLab rules', 'cache vs artifacts', 'secrets']],
     'agents': ['content/agents/interview-questions.html', 'AI agent engineering interview questions for AI engineer, agent engineer, evaluation and forward deployed roles: the agent loop, workflows against agents, tool design, structured output, sandboxes, MCP architecture, servers and authorization, context engineering, memory, planning, human in the loop, durable execution, multi agent design, handoffs, A2A, frameworks, evals, graders, benchmarks, tracing, agent security, cost and system design scenarios.', ['agent loop', 'ReAct', 'tool calling', 'MCP', 'MCP authorization', 'Agent Skills', 'context engineering', 'memory', 'planning', 'human in the loop', 'durable execution', 'multi agent', 'orchestrator', 'handoff', 'A2A', 'frameworks', 'evals', 'pass^k', 'LLM as judge', 'benchmarks', 'OpenTelemetry', 'prompt injection', 'Rule of Two', 'prompt caching']],
     'genai': ['content/genai/interview-questions.html', 'Generative AI and LLM engineering interview questions for AI engineer, ML engineer and applied scientist roles: tokens, embeddings and attention, sampling, prompting, structured output and tool calling, RAG design and evaluation, agents and MCP, fine tuning with LoRA, alignment, local models, evaluation, guardrails, LLMOps and system design scenarios.', ['tokenization', 'BPE', 'embeddings', 'self attention', 'KV cache', 'temperature', 'top p', 'hallucination', 'prompt engineering', 'function calling', 'RAG', 'chunking', 'vector database', 'reranking', 'RAG evaluation', 'agents', 'ReAct', 'MCP', 'fine tuning', 'LoRA', 'QLoRA', 'RLHF', 'DPO', 'quantization', 'LLM as judge', 'prompt injection', 'guardrails', 'prompt caching', 'LLMOps']],
+    'rag': ['content/rag/interview-questions.html', 'RAG and vector database interview questions for AI engineer, search relevance engineer and ML platform roles: BM25 and embeddings, cosine and dot product, IVF and HNSW, quantisation and filtered search, pgvector and Pinecone, hybrid search with RRF, cross encoders, query rewriting, retrieval metrics, chunking, citations, RAG evaluation, GraphRAG, freshness, cost, permissions, prompt injection and system design, with Output questions run on Python.', ['what is RAG', 'BM25', 'cosine vs dot product', 'HNSW', 'IVFFlat', 'quantisation', 'filtered search', 'pgvector', 'Pinecone namespace', 'hybrid search', 'RRF', 'cross encoder', 'HyDE', 'nDCG', 'chunking', 'contextual retrieval', 'RAG triad', 'GraphRAG', 'embedding inversion', 'RAG system design']],
     'rust': ['content/rust/interview-questions.html', 'Rust interview questions for Rust developer, backend, systems, embedded and infrastructure roles: ownership, moves, Copy and Clone, borrowing, lifetimes, Option and match, traits, generics and dyn, error handling with Result and the question mark, iterators, Box, Rc, RefCell and Weak, Drop order, Send and Sync, Mutex, scoped threads and atomics, async and Tokio, unsafe, Miri and FFI, macros, Cargo features and semver, performance and design scenarios, with real programs that were compiled and run.', ['ownership', 'move semantics', 'Copy vs Clone', 'borrow checker', 'lifetimes', 'static', 'Option', 'exhaustive match', 'generics vs dyn', 'orphan rule', 'Result vs panic', 'question mark', 'thiserror', 'anyhow', 'iterators', 'Rc and RefCell', 'Weak', 'Drop', 'Send and Sync', 'Mutex', 'atomics', 'Future', 'Tokio', 'unsafe', 'FFI', 'macros', 'Cargo features', 'typestate']],
     'jmeter': ['content/jmeter/interview-questions.html', 'Apache JMeter and performance testing interview questions for QA, SDET and performance engineer roles: test types, percentiles and throughput, Little\u2019s law and workload models, the JMeter element order and scoping, thread groups, samplers, controllers, timers, assertions, listeners, CSV data, extractors and correlation, Groovy scripting, API and JDBC tests, CLI mode, the HTML dashboard, distributed and cloud runs, Grafana monitoring, CI gates, tuning JMeter and bottleneck analysis.', ['JMeter', 'performance testing', 'load vs stress', 'soak test', 'p95', 'throughput', 'Little\u2019s law', 'thread group', 'ramp-up', 'timers', 'assertions', 'correlation', 'CSV Data Set', 'JSR223 Groovy', 'CLI mode', 'HTML dashboard', 'distributed testing', 'Backend Listener', 'coordinated omission', 'JMeter vs k6', 'bottleneck']],
     'k6': ['content/k6/interview-questions.html', 'Performance testing and k6 interview questions for QA, SDET and performance engineer roles: test types, latency, throughput and percentiles, Little’s law and workload models, k6 architecture, VUs and iterations, the test lifecycle, checks and thresholds, custom metrics, correlation, data parameterisation, scenarios and open versus closed executors, browser tests, Grafana dashboards, CI pipelines, bottleneck analysis and real scenario questions.', ['performance testing', 'load vs stress', 'soak test', 'spike test', 'p95', 'throughput', 'Little’s law', 'think time', 'virtual users', 'k6 vs JMeter', 'checks vs thresholds', 'abortOnFail', 'custom metrics', 'SharedArray', 'correlation', 'constant-arrival-rate', 'dropped iterations', 'coordinated omission', 'k6 browser', 'Grafana', 'bottleneck']],
@@ -18716,3 +18743,655 @@ function ztOpsModules() {
   ];
 }
 /* ===== end of zt-ops-build ===== */
+
+/* ===== rg-found-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
+function rgFoundModules() {
+  return [
+    { id: "rg-f1", title: "Why retrieval", emoji: "1", step: 1, part: "found", level: "Foundations", blurb: "What RAG is, how classic keyword search ranks pages, and why it still matters.", topics: [
+      { id: "rg-intro", title: "What RAG is and why language models need it", emoji: "1.1", page: "content/rag/rg-intro.html",
+        summary: "What retrieval augmented generation is, why models need it, and the indexing and query halves of every system.",
+        keywords: ["RAG", "retrieval augmented generation", "hallucination", "citations", "pipeline"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What RAG is", emoji: "", group: "Lesson", keywords: ["RAG", "retrieval augmented generation", "open book", "retrieve", "generate", "citations", "grounding"] },
+        { id: "why", title: "Why models need retrieval", emoji: "", group: "Lesson", keywords: ["knowledge cutoff", "private data", "hallucination", "Air Canada chatbot", "Mata v. Avianca", "trust", "audit"] },
+        { id: "pipeline", title: "The two halves of every RAG system", emoji: "", group: "Lesson", keywords: ["indexing", "query time", "chunking", "embedding", "vector database", "retrieve", "rerank", "generate"] },
+        { id: "versus", title: "RAG, fine tuning or a long prompt", emoji: "", group: "Lesson", keywords: ["fine tuning", "long context", "cost", "freshness", "lost in the middle", "RAG vs fine tuning"] },
+        { id: "where", title: "Where you meet RAG every day", emoji: "", group: "Lesson", keywords: ["search engines", "support chatbots", "coding assistants", "enterprise search", "REALM", "Lewis 2020", "IBM Watson"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "roadmap", "learning path"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-keyword", title: "Keyword search: inverted indexes, TF-IDF and BM25", emoji: "1.2", page: "content/rag/rg-keyword.html",
+        summary: "Inverted indexes, TF-IDF, BM25 with k1 and b, PostgreSQL full text search, and the vocabulary mismatch problem.",
+        keywords: ["BM25", "TF-IDF", "inverted index", "full text search", "tsvector"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Keyword search: the first retriever", emoji: "", group: "Lesson", keywords: ["keyword search", "lexical search", "full text search", "exact match", "search engine"] },
+        { id: "index", title: "The inverted index", emoji: "", group: "Lesson", keywords: ["inverted index", "posting list", "tokenise", "stemming", "stop words", "normalisation", "Lucene"] },
+        { id: "tfidf", title: "TF-IDF: frequent here, rare elsewhere", emoji: "", group: "Lesson", keywords: ["TF-IDF", "term frequency", "inverse document frequency", "Sparck Jones", "weighting"] },
+        { id: "bm25", title: "BM25: the ranking formula behind search engines", emoji: "", group: "Lesson", keywords: ["BM25", "Okapi", "k1", "b", "saturation", "length normalisation", "Robertson", "Lucene", "Elasticsearch"] },
+        { id: "postgres", title: "Full text search in PostgreSQL", emoji: "", group: "Lesson", keywords: ["PostgreSQL full text search", "tsvector", "tsquery", "websearch_to_tsquery", "ts_rank", "GIN index", "generated column"] },
+        { id: "limits", title: "What keyword search cannot do", emoji: "", group: "Lesson", keywords: ["vocabulary mismatch", "synonyms", "paraphrase", "exact match", "keyword vs vector", "hybrid"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "field boost", "phrase search", "SPLADE"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-f2", title: "Meaning as numbers", emoji: "2", step: 2, part: "found", level: "Foundations", blurb: "Embeddings, how they are trained and chosen, and how to measure closeness.", topics: [
+      { id: "rg-embed", title: "Embeddings: turning meaning into numbers", emoji: "2.1", page: "content/rag/rg-embed.html",
+        summary: "What embeddings are, how contrastive training makes them, how to choose a model, and Matryoshka dimensions.",
+        keywords: ["embeddings", "contrastive learning", "MTEB", "Matryoshka", "embedding model"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Meaning as a list of numbers", emoji: "", group: "Lesson", keywords: ["embedding", "vector", "meaning", "semantic", "dimensions", "cosine"] },
+        { id: "history", title: "From word vectors to sentence embeddings", emoji: "", group: "Lesson", keywords: ["word2vec", "GloVe", "BERT", "Sentence-BERT", "Dense Passage Retrieval", "transformer", "history"] },
+        { id: "train", title: "How embedding models are trained", emoji: "", group: "Lesson", keywords: ["contrastive learning", "InfoNCE", "temperature", "positives", "negatives", "hard negatives", "in-batch negatives", "bi-encoder", "cross-encoder"] },
+        { id: "models", title: "Choosing an embedding model", emoji: "", group: "Lesson", keywords: ["MTEB", "MMTEB", "all-MiniLM-L6-v2", "BGE-M3", "Qwen3 Embedding", "text-embedding-3", "Gemini Embedding", "Voyage", "Cohere embed", "prefixes", "choosing a model"] },
+        { id: "dims", title: "Dimensions, Matryoshka and cost", emoji: "", group: "Lesson", keywords: ["dimensions", "Matryoshka", "MRL", "truncation", "storage", "float32", "cost"] },
+        { id: "practice", title: "Embeddings in practice", emoji: "", group: "Lesson", keywords: ["best practices", "versioning", "batching", "caching", "multilingual", "embedding inversion", "privacy"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "fine tuning embeddings", "setup", "sentence-transformers"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-similar", title: "Similarity and distance: cosine, dot product, Euclidean and Hamming", emoji: "2.2", page: "content/rag/rg-similar.html",
+        summary: "Cosine, dot product, Euclidean, Manhattan and Hamming, why unit vectors agree, and the pgvector distance operators.",
+        keywords: ["cosine similarity", "dot product", "Euclidean distance", "pgvector operators", "Hamming"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What “close” means for vectors", emoji: "", group: "Lesson", keywords: ["similarity", "distance", "nearest neighbour", "metric", "cosine", "Euclidean"] },
+        { id: "measures", title: "Cosine, dot product, Euclidean and Manhattan", emoji: "", group: "Lesson", keywords: ["cosine similarity", "dot product", "inner product", "Euclidean distance", "L2", "Manhattan distance", "L1", "angle"] },
+        { id: "normal", title: "Normalise once, and they all agree", emoji: "", group: "Lesson", keywords: ["normalisation", "unit vector", "L2 normalise", "equivalence", "dot product equals cosine"] },
+        { id: "pgvector", title: "Distance operators in pgvector", emoji: "", group: "Lesson", keywords: ["pgvector operators", "<->", "<=>", "<#>", "<+>", "cosine distance", "negative inner product", "vector_cosine_ops", "operator class"] },
+        { id: "binary", title: "Binary vectors, Hamming and Jaccard", emoji: "", group: "Lesson", keywords: ["binary quantization", "Hamming distance", "Jaccard distance", "bit vectors", "curse of dimensionality"] },
+        { id: "choose", title: "Choosing the measure", emoji: "", group: "Lesson", keywords: ["choosing a metric", "model card", "index operator class", "Pinecone metric", "FAISS metric"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "hubness", "anisotropy"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-f3", title: "Your lab", emoji: "3", step: 3, part: "found", level: "Foundations", blurb: "Set up PostgreSQL with pgvector, a local embedding model and starter programs.", topics: [
+      { id: "rg-lab", title: "Set up your RAG lab: pgvector, a local embedding model and starter code", emoji: "3.1", page: "content/rag/rg-lab.html",
+        summary: "Install the tools, start PostgreSQL with pgvector in Docker, pull a local embedding model and run starter programs.",
+        keywords: ["lab setup", "Docker", "pgvector", "Ollama", "psycopg"],
+        minutes: 45, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What your RAG lab needs", emoji: "", group: "Lesson", keywords: ["lab setup", "local environment", "PGlite", "Pyodide", "offline", "free tools"] },
+        { id: "install", title: "Install the tools", emoji: "", group: "Lesson", keywords: ["uv", "Python install", "Node.js", "Docker", "WSL 2", "versions"] },
+        { id: "postgres", title: "PostgreSQL with pgvector in Docker", emoji: "", group: "Lesson", keywords: ["Docker", "pgvector image", "pgvector/pgvector:pg18", "psql", "CREATE EXTENSION", "PostgreSQL 19", "volume"] },
+        { id: "ollama", title: "A free local embedding model", emoji: "", group: "Lesson", keywords: ["Ollama", "embeddinggemma", "local embeddings", "api/embed", "dimensions mismatch"] },
+        { id: "apps", title: "Starter programs in Python and TypeScript", emoji: "", group: "Lesson", keywords: ["psycopg", "pgvector python", "register_vector", "node-postgres", "pgvector npm", "starter app"] },
+        { id: "cloud", title: "Cloud options and troubleshooting", emoji: "", group: "Lesson", keywords: ["managed PostgreSQL", "Supabase", "Neon", "RDS", "Pinecone free plan", "troubleshooting"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "Docker Compose", "migrations", "reproducible"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rg-found-build ===== */
+
+/* ===== rg-vec-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
+function rgVecModules() {
+  return [
+    { id: "rg-v1", title: "Exact and clustered search", emoji: "1", step: 1, part: "vec", level: "Inside vector search", blurb: "Exact search, clustering with IVF and graph search with HNSW.", topics: [
+      { id: "rg-knn", title: "Exact nearest neighbour search: the baseline every index is measured against", emoji: "1.1", page: "content/rag/rg-knn.html",
+        summary: "Brute force kNN with heaps and matrix products, exact search in pgvector, and when it stops being enough.",
+        keywords: ["exact search", "kNN", "brute force", "flat index", "ground truth"],
+        minutes: 45, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "k nearest neighbours", emoji: "", group: "Lesson", keywords: ["k nearest neighbours", "kNN", "exact search", "brute force", "flat index", "ground truth"] },
+        { id: "code", title: "Brute force in code", emoji: "", group: "Lesson", keywords: ["heap", "heapq", "nsmallest", "sorting", "top k"] },
+        { id: "fast", title: "Making exact search fast", emoji: "", group: "Lesson", keywords: ["matrix multiplication", "BLAS", "NumPy", "GPU", "FAISS IndexFlat", "partial sort", "k-d tree", "curse of dimensionality"] },
+        { id: "pgvector", title: "Exact search in pgvector", emoji: "", group: "Lesson", keywords: ["pgvector exact search", "sequential scan", "EXPLAIN", "perfect recall", "generate_series"] },
+        { id: "when", title: "When exact is enough, and when it is not", emoji: "", group: "Lesson", keywords: ["when to use ANN", "latency", "scale", "trade off", "approximate nearest neighbour"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "GPU search", "batching"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-ivf", title: "IVF: search only the nearest clusters", emoji: "1.2", page: "content/rag/rg-ivf.html",
+        summary: "k-means clusters, nlist and nprobe, IVFFlat in pgvector with live recall measurement, and IVF’s weak spots.",
+        keywords: ["IVF", "IVFFlat", "k-means", "nprobe", "recall"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "IVF: an index made of clusters", emoji: "", group: "Lesson", keywords: ["IVF", "inverted file", "clusters", "centroids", "nlist", "nprobe", "k-means"] },
+        { id: "train", title: "Training with k-means", emoji: "", group: "Lesson", keywords: ["k-means", "Lloyd", "training", "train before add", "centroids", "data drift", "rebuild"] },
+        { id: "probe", title: "nlist and nprobe: the two dials", emoji: "", group: "Lesson", keywords: ["nlist", "nprobe", "recall", "speed", "tuning", "lists"] },
+        { id: "pgvector", title: "IVFFlat in pgvector", emoji: "", group: "Lesson", keywords: ["IVFFlat", "pgvector", "lists", "ivfflat.probes", "operator class", "EXPLAIN", "recall measurement"] },
+        { id: "limits", title: "Strengths and weak spots of IVF", emoji: "", group: "Lesson", keywords: ["IVFPQ", "cluster borders", "drift", "uneven lists", "filters", "iterative scan", "Video Google"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "tuning"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-hnsw", title: "HNSW: graph search with motorways and side streets", emoji: "1.3", page: "content/rag/rg-hnsw.html",
+        summary: "The layered graph, greedy and beam search, M and ef, HNSW in pgvector with live recall, and HNSW against IVF.",
+        keywords: ["HNSW", "graph index", "ef_search", "M", "pgvector"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "HNSW: a map with motorways and side streets", emoji: "", group: "Lesson", keywords: ["HNSW", "hierarchical navigable small world", "graph index", "layers", "Malkov", "greedy search"] },
+        { id: "small", title: "Small worlds and greedy search", emoji: "", group: "Lesson", keywords: ["small world", "Watts and Strogatz", "navigable", "greedy", "local minimum", "beam search"] },
+        { id: "layers", title: "Layers, M and ef", emoji: "", group: "Lesson", keywords: ["M", "ef_construction", "ef_search", "levels", "skip list", "memory", "defaults"] },
+        { id: "pgvector", title: "HNSW in pgvector", emoji: "", group: "Lesson", keywords: ["pgvector HNSW", "USING hnsw", "hnsw.ef_search", "m", "ef_construction", "maintenance_work_mem", "parallel build", "dimension limit"] },
+        { id: "compare", title: "HNSW against IVF", emoji: "", group: "Lesson", keywords: ["HNSW vs IVF", "ANN-Benchmarks", "deletes", "vacuum", "DiskANN", "pgvectorscale", "CAGRA"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-v2", title: "Smaller, measured, filtered", emoji: "2", step: 2, part: "vec", level: "Inside vector search", blurb: "Compress vectors, measure recall and speed, and combine vector search with filters.", topics: [
+      { id: "rg-quant", title: "Quantisation: smaller vectors, same answers", emoji: "2.1", page: "content/rag/rg-quant.html",
+        summary: "float16, int8, binary and PQ codes, re-ranking a shortlist, Matryoshka cuts, and halfvec and bit indexes in pgvector.",
+        keywords: ["quantization", "halfvec", "binary", "PQ", "Matryoshka"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why shrink vectors", emoji: "", group: "Lesson", keywords: ["quantisation", "quantization", "memory", "compression", "float16", "int8", "binary"] },
+        { id: "scalar", title: "Scalar quantisation: float16 and int8", emoji: "", group: "Lesson", keywords: ["scalar quantization", "int8", "float16", "halfvec", "min max", "range"] },
+        { id: "binary", title: "Binary quantisation and re-ranking", emoji: "", group: "Lesson", keywords: ["binary quantization", "Hamming distance", "re-ranking", "shortlist", "bit", "two step search"] },
+        { id: "pq", title: "Product quantisation", emoji: "", group: "Lesson", keywords: ["product quantization", "PQ", "codebook", "subvectors", "IVFPQ", "FAISS", "distance tables"] },
+        { id: "pgvector", title: "Quantisation in pgvector", emoji: "", group: "Lesson", keywords: ["halfvec", "bit", "binary_quantize", "bit_hamming_ops", "expression index", "subvector", "re-rank"] },
+        { id: "matryoshka", title: "Shorter vectors: Matryoshka embeddings", emoji: "", group: "Lesson", keywords: ["Matryoshka", "dimensions", "text-embedding-3", "truncation", "shorter embeddings", "normalise"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-bench", title: "Benchmarks: recall, speed and cost", emoji: "2.2", page: "content/rag/rg-bench.html",
+        summary: "recall@k, latency percentiles, a pgvector recall sweep, public benchmarks and the Pareto front.",
+        keywords: ["benchmark", "recall", "latency", "QPS", "Pareto"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "What to measure", emoji: "", group: "Lesson", keywords: ["benchmark", "recall@k", "latency", "throughput", "QPS", "build time", "memory"] },
+        { id: "recall", title: "Recall, measured properly", emoji: "", group: "Lesson", keywords: ["recall", "ground truth", "exact search", "test questions", "ANN recall", "retrieval quality"] },
+        { id: "latency", title: "Latency percentiles and throughput", emoji: "", group: "Lesson", keywords: ["latency", "percentile", "p50", "p95", "p99", "throughput", "tail latency", "coordinated omission"] },
+        { id: "pgvector", title: "Benchmark pgvector yourself", emoji: "", group: "Lesson", keywords: ["pgbench", "hnsw.ef_search", "EXPLAIN ANALYZE", "pg_relation_size", "benchmark in SQL", "recall table"] },
+        { id: "public", title: "Public benchmarks and how to read them", emoji: "", group: "Lesson", keywords: ["ANN-Benchmarks", "Big-ANN-Benchmarks", "VectorDBBench", "BEIR", "MTEB", "Pareto front", "vendor benchmarks"] },
+        { id: "pareto", title: "Pick a setting: the Pareto front", emoji: "", group: "Lesson", keywords: ["Pareto front", "trade off", "target recall", "choose settings", "dominated"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-filter", title: "Filtered search: nearest, but only these", emoji: "2.3", page: "content/rag/rg-filter.html",
+        summary: "Post and pre filtering, pgvector 0.8 iterative scans, partial indexes, partitions and filter aware vector databases.",
+        keywords: ["filtering", "iterative scan", "partial index", "partitioning", "metadata"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Search with a condition", emoji: "", group: "Lesson", keywords: ["filtered search", "WHERE clause", "metadata filter", "conditions", "permissions", "category"] },
+        { id: "post", title: "Post filtering and the missing rows", emoji: "", group: "Lesson", keywords: ["post filtering", "ef_search", "selectivity", "too few results", "missing rows"] },
+        { id: "iterative", title: "Iterative index scans in pgvector 0.8", emoji: "", group: "Lesson", keywords: ["iterative scan", "strict_order", "relaxed_order", "hnsw.max_scan_tuples", "ivfflat.max_probes", "materialized CTE", "pgvector 0.8"] },
+        { id: "other", title: "Pre filtering, partial indexes and partitions", emoji: "", group: "Lesson", keywords: ["pre filtering", "partial index", "B-tree", "partitioning", "multitenancy", "tenant isolation"] },
+        { id: "vdb", title: "Filters in vector databases", emoji: "", group: "Lesson", keywords: ["metadata filtering", "Pinecone filter", "namespaces", "Qdrant", "filterable HNSW", "ACORN", "permissions"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rg-vec-build ===== */
+
+/* ===== rg-pgv-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
+function rgPgvModules() {
+  return [
+    { id: "rg-p1", title: "pgvector in depth", emoji: "1", step: 1, part: "pgv", level: "pgvector and vector databases", blurb: "Store, index and query vectors in PostgreSQL, and build an app on top.", topics: [
+      { id: "rg-pgvector", title: "pgvector: vectors inside PostgreSQL", emoji: "1.1", page: "content/rag/rg-pgvector.html",
+        summary: "Installing pgvector, the four types and their sizes and limits, everyday SQL, centroids and storage facts.",
+        keywords: ["pgvector", "PostgreSQL", "halfvec", "sparsevec", "TOAST"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "PostgreSQL that understands vectors", emoji: "", group: "Lesson", keywords: ["pgvector", "extension", "install", "Docker", "apt", "Homebrew", "CREATE EXTENSION", "ALTER EXTENSION"] },
+        { id: "crud", title: "Store, update and delete", emoji: "", group: "Lesson", keywords: ["INSERT", "UPSERT", "ON CONFLICT", "UPDATE", "DELETE", "COPY", "vector_dims", "vector_norm", "table design"] },
+        { id: "types", title: "Four types: vector, halfvec, sparsevec, bit", emoji: "", group: "Lesson", keywords: ["vector", "halfvec", "sparsevec", "bit", "dimensions limit", "TOAST", "storage", "multiple models"] },
+        { id: "agg", title: "Aggregates and centroids", emoji: "", group: "Lesson", keywords: ["AVG", "SUM", "centroid", "l2_normalize", "routing", "aggregates"] },
+        { id: "ops", title: "Storage, limits and operations", emoji: "", group: "Lesson", keywords: ["TOAST", "STORAGE PLAIN", "32 TB", "replication", "WAL", "backup", "pgvector versus vector database"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-pgindex", title: "Building and running pgvector indexes", emoji: "1.2", page: "content/rag/rg-pgindex.html",
+        summary: "HNSW builds, build settings, when queries use the index, SET LOCAL tuning, maintenance and concurrent builds.",
+        keywords: ["pgvector index", "HNSW", "EXPLAIN", "CONCURRENTLY", "ef_search"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "From a table to an index", emoji: "", group: "Lesson", keywords: ["CREATE INDEX", "HNSW build", "ef_construction", "m", "operator class", "index"] },
+        { id: "build", title: "Build it right", emoji: "", group: "Lesson", keywords: ["maintenance_work_mem", "parallel workers", "build time", "m", "ef_construction", "load then index"] },
+        { id: "used", title: "Will my query use the index", emoji: "", group: "Lesson", keywords: ["EXPLAIN", "index not used", "ORDER BY", "operator class", "enable_seqscan", "planner"] },
+        { id: "run", title: "Running indexes day to day", emoji: "", group: "Lesson", keywords: ["SET LOCAL", "hnsw.ef_search", "VACUUM", "REINDEX", "dead tuples", "empty table"] },
+        { id: "prod", title: "Building indexes in production", emoji: "", group: "Lesson", keywords: ["CREATE INDEX CONCURRENTLY", "pg_stat_progress_create_index", "invalid index", "production", "locks", "parallel build"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-pgapp", title: "A RAG app on pgvector in Python and TypeScript", emoji: "1.3", page: "content/rag/rg-pgapp.html",
+        summary: "Ingest and ask programs, a document schema with permissions, Python and TypeScript code, and habits of a solid app.",
+        keywords: ["RAG app", "psycopg", "node-postgres", "FastAPI", "streaming"],
+        minutes: 60, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "The shape of a RAG app", emoji: "", group: "Lesson", keywords: ["RAG app", "ingest", "ask", "architecture", "streaming", "latency"] },
+        { id: "schema", title: "A schema for documents and chunks", emoji: "", group: "Lesson", keywords: ["schema", "documents table", "chunks table", "foreign key", "ON DELETE CASCADE", "permission filter", "transaction"] },
+        { id: "python", title: "The Python app", emoji: "", group: "Lesson", keywords: ["psycopg", "pgvector-python", "register_vector", "COPY", "FastAPI", "ConnectionPool", "Ollama"] },
+        { id: "ts", title: "The TypeScript app", emoji: "", group: "Lesson", keywords: ["node-postgres", "pgvector npm", "registerTypes", "toSql", "TypeScript", "streaming", "parameters"] },
+        { id: "good", title: "Habits of a solid app", emoji: "", group: "Lesson", keywords: ["best practices", "pooling", "parameterised queries", "logging", "model version", "retries"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-p2", title: "Vector databases", emoji: "2", step: 2, part: "pgv", level: "pgvector and vector databases", blurb: "Pinecone, the wider vector database landscape, and scaling vector search.", topics: [
+      { id: "rg-pinecone", title: "Pinecone: a managed vector database", emoji: "2.1", page: "content/rag/rg-pinecone.html",
+        summary: "Pinecone document indexes, namespaces, filters, built in embedding, BM25 and RRF, in Python and TypeScript.",
+        keywords: ["Pinecone", "namespaces", "serverless", "RRF", "filters"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "A database made only for vectors", emoji: "", group: "Lesson", keywords: ["Pinecone", "managed vector database", "serverless", "document index", "namespaces"] },
+        { id: "concepts", title: "Indexes, namespaces, records and filters", emoji: "", group: "Lesson", keywords: ["index", "namespace", "record", "document", "_id", "metadata", "filter operators", "score_by"] },
+        { id: "python", title: "Pinecone from Python", emoji: "", group: "Lesson", keywords: ["Pinecone Python", "SchemaBuilder", "indexes.create", "documents.upsert", "documents.search", "llama-text-embed-v2", "dense_vector"] },
+        { id: "ts", title: "Pinecone from TypeScript, and hybrid search", emoji: "", group: "Lesson", keywords: ["Pinecone TypeScript", "scoreBy", "hybrid search", "BM25", "reciprocal rank fusion", "RRF"] },
+        { id: "ops", title: "Running Pinecone well", emoji: "", group: "Lesson", keywords: ["API key", "namespaces per tenant", "batch upsert", "legacy index", "data residency", "pgvector versus Pinecone"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-vdbs", title: "The vector database landscape", emoji: "2.2", page: "content/rag/rg-vdbs.html",
+        summary: "Vector store families, the main products, a fair selection process and a portable interface.",
+        keywords: ["vector database", "Qdrant", "Weaviate", "Milvus", "Chroma"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Many shops sell the same thing", emoji: "", group: "Lesson", keywords: ["vector database landscape", "choosing a vector database", "shortlist", "comparison"] },
+        { id: "kinds", title: "Four families", emoji: "", group: "Lesson", keywords: ["Qdrant", "Weaviate", "Milvus", "Chroma", "LanceDB", "FAISS", "Elasticsearch", "OpenSearch", "Redis", "MongoDB Atlas"] },
+        { id: "choose", title: "How to choose", emoji: "", group: "Lesson", keywords: ["selection", "requirements", "licence", "data residency", "proof of concept", "trade offs"] },
+        { id: "portable", title: "Stay portable", emoji: "", group: "Lesson", keywords: ["portability", "interface", "adapter", "vendor lock in", "re-index", "model name"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-scale", title: "Scaling vector search", emoji: "2.3", page: "content/rag/rg-scale.html",
+        summary: "Scale up, replicas, partitions, shards, scatter and gather, disk based indexes and a step by step plan.",
+        keywords: ["scaling", "sharding", "replicas", "DiskANN", "partitioning"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "When one machine is not enough", emoji: "", group: "Lesson", keywords: ["scaling", "memory", "replicas", "sharding", "partitioning", "DiskANN"] },
+        { id: "up", title: "Scale up first: memory and compression", emoji: "", group: "Lesson", keywords: ["vertical scaling", "memory planning", "halfvec", "binary quantization", "working set"] },
+        { id: "out", title: "Scale out: replicas, partitions and shards", emoji: "", group: "Lesson", keywords: ["read replicas", "partitioning", "sharding", "Citus", "PgDog", "scatter gather", "Merge Append", "shard key"] },
+        { id: "disk", title: "Indexes that live on disk", emoji: "", group: "Lesson", keywords: ["DiskANN", "SSD", "pgvectorscale", "StreamingDiskANN", "billion scale", "Vamana"] },
+        { id: "plan", title: "A scaling plan", emoji: "", group: "Lesson", keywords: ["scaling plan", "capacity planning", "headroom", "replicas count", "roadmap"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rg-pgv-build ===== */
+
+/* ===== rg-hyb-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
+function rgHybModules() {
+  return [
+    { id: "rg-h1", title: "Two kinds of search, together", emoji: "1", step: 1, part: "hyb", level: "Hybrid search and ranking", blurb: "Sparse vectors and hybrid search that combines keyword and meaning.", topics: [
+      { id: "rg-sparse", title: "Sparse vectors and learned keywords", emoji: "1.1", page: "content/rag/rg-sparse.html",
+        summary: "Sparse vectors, BM25 as an inner product, SPLADE style expansion and sparsevec in pgvector.",
+        keywords: ["sparse", "SPLADE", "BM25", "sparsevec", "learned sparse"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Dense and sparse", emoji: "", group: "Lesson", keywords: ["sparse vectors", "dense vectors", "vocabulary", "non zero", "keyword search"] },
+        { id: "bm25", title: "BM25 is a sparse vector", emoji: "", group: "Lesson", keywords: ["BM25", "term weights", "inner product", "sparse representation", "inverted index"] },
+        { id: "learned", title: "Learned sparse: SPLADE, ELSER and BGE-M3", emoji: "", group: "Lesson", keywords: ["SPLADE", "ELSER", "BGE-M3", "learned sparse", "expansion", "vocabulary gap"] },
+        { id: "pg", title: "Sparse vectors in pgvector", emoji: "", group: "Lesson", keywords: ["sparsevec", "sparsevec_ip_ops", "HNSW sparse", "vocabulary mapping", "pgvector sparse"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-hybrid", title: "Hybrid search: keywords and meaning together", emoji: "1.2", page: "content/rag/rg-hybrid.html",
+        summary: "Keyword plus vector search, PostgreSQL full text search, RRF in SQL and tuned weighted fusion.",
+        keywords: ["hybrid search", "RRF", "full text search", "tsvector", "alpha"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why two searches beat one", emoji: "", group: "Lesson", keywords: ["hybrid search", "keyword search", "vector search", "fusion", "blind spots"] },
+        { id: "fts", title: "The keyword half in PostgreSQL", emoji: "", group: "Lesson", keywords: ["full text search", "tsvector", "GIN index", "websearch_to_tsquery", "ts_rank_cd", "pg_search", "ParadeDB"] },
+        { id: "rrf", title: "Fusion with RRF", emoji: "", group: "Lesson", keywords: ["reciprocal rank fusion", "RRF", "k = 60", "FULL OUTER JOIN", "CTE", "hybrid SQL"] },
+        { id: "weighted", title: "Weighted fusion and tuning alpha", emoji: "", group: "Lesson", keywords: ["weighted sum", "convex combination", "alpha", "min max normalisation", "Weaviate alpha", "tuning"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-h2", title: "Better ranking", emoji: "2", step: 2, part: "hyb", level: "Hybrid search and ranking", blurb: "Re-rank results, improve the question and measure retrieval quality.", topics: [
+      { id: "rg-rerank", title: "Re-ranking: a careful second look", emoji: "2.1", page: "content/rag/rg-rerank.html",
+        summary: "Two stage retrieval, bi-encoders against cross-encoders, ColBERT, CrossEncoder.rank and tuning N and k.",
+        keywords: ["re-ranking", "cross-encoder", "ColBERT", "two stage", "MRR"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "A second, more careful look", emoji: "", group: "Lesson", keywords: ["re-ranking", "reranker", "second stage", "shortlist", "relevance"] },
+        { id: "bicross", title: "Bi-encoders and cross-encoders", emoji: "", group: "Lesson", keywords: ["bi-encoder", "cross-encoder", "ColBERT", "late interaction", "Sentence-BERT", "MS MARCO"] },
+        { id: "use", title: "Using a re-ranker", emoji: "", group: "Lesson", keywords: ["sentence-transformers", "CrossEncoder", "bge-reranker-v2-m3", "ms-marco-MiniLM", "Cohere rerank", "RankGPT"] },
+        { id: "tune", title: "How big should N be", emoji: "", group: "Lesson", keywords: ["shortlist size", "N", "k", "recall at N", "MRR", "latency budget"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-query", title: "Improving the question", emoji: "2.2", page: "content/rag/rg-query.html",
+        summary: "Condensing, multi query, HyDE, step back, decomposition and routing, measured.",
+        keywords: ["query rewriting", "HyDE", "multi query", "routing", "condense"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "The question is often the problem", emoji: "", group: "Lesson", keywords: ["query transformation", "query rewriting", "follow up questions", "vocabulary mismatch"] },
+        { id: "condense", title: "Follow ups: make the question stand alone", emoji: "", group: "Lesson", keywords: ["condense question", "standalone question", "chat history", "pronouns", "coreference"] },
+        { id: "expand", title: "Several phrasings and hypothetical answers", emoji: "", group: "Lesson", keywords: ["multi query", "RAG Fusion", "HyDE", "hypothetical document", "step back prompting", "query expansion"] },
+        { id: "split", title: "Decompose and route", emoji: "", group: "Lesson", keywords: ["query decomposition", "sub questions", "routing", "router", "JSON output", "Ollama format json"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-metrics", title: "Measuring retrieval quality", emoji: "2.3", page: "content/rag/rg-metrics.html",
+        summary: "Precision, recall, hit rate, MRR and nDCG on a frozen golden set.",
+        keywords: ["retrieval metrics", "nDCG", "MRR", "recall@k", "golden set"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "If you cannot measure it, you are guessing", emoji: "", group: "Lesson", keywords: ["retrieval evaluation", "retrieval metrics", "golden set", "relevance judgments"] },
+        { id: "scores", title: "Precision, recall, MRR and nDCG", emoji: "", group: "Lesson", keywords: ["precision@k", "recall@k", "hit rate", "MRR", "mean reciprocal rank", "nDCG", "DCG", "graded relevance"] },
+        { id: "golden", title: "Building a golden set", emoji: "", group: "Lesson", keywords: ["golden set", "test set", "pooling", "relevance labels", "LLM judge", "Ragas", "context recall", "context precision"] },
+        { id: "sql", title: "Metrics in SQL and in a library", emoji: "", group: "Lesson", keywords: ["SQL evaluation", "LEFT JOIN", "FILTER", "ranx", "pytrec_eval", "qrels", "TREC run format"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rg-hyb-build ===== */
+
+/* ===== rg-build-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
+function rgBuildModules() {
+  return [
+    { id: "rg-b1", title: "From files to chunks", emoji: "1", step: 1, part: "build", level: "Building RAG systems", blurb: "Load and clean documents, then split them into chunks that search well.", topics: [
+      { id: "rg-ingest", title: "Ingesting documents", emoji: "1.1", page: "content/rag/rg-ingest.html",
+        summary: "Parse, clean, keep metadata, and sync only what changed.",
+        keywords: ["ingestion", "PDF parsing", "Docling", "metadata", "incremental"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Garbage in, garbage out", emoji: "", group: "Lesson", keywords: ["ingestion", "document loading", "parsing", "ETL", "data preparation"] },
+        { id: "formats", title: "Reading every kind of file", emoji: "", group: "Lesson", keywords: ["PDF parsing", "pypdf", "PyMuPDF", "Docling", "MarkItDown", "Unstructured", "Apache Tika", "OCR", "Tesseract", "HTML extraction"] },
+        { id: "clean", title: "Cleaning and structure", emoji: "", group: "Lesson", keywords: ["cleaning", "boilerplate removal", "headers and footers", "hyphenation", "heading path", "tables", "Markdown"] },
+        { id: "sync", title: "Metadata and keeping in sync", emoji: "", group: "Lesson", keywords: ["metadata", "content hash", "incremental ingestion", "upsert", "ON CONFLICT", "md5", "deletes", "sync"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-chunk", title: "Chunking strategies", emoji: "1.2", page: "content/rag/rg-chunk.html",
+        summary: "Fixed, recursive, semantic, contextual and late chunking, plus parent sections.",
+        keywords: ["chunking", "chunk size", "contextual retrieval", "late chunking", "parent document"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Why we cut documents into pieces", emoji: "", group: "Lesson", keywords: ["chunking", "chunk size", "text splitting", "chunk boundaries"] },
+        { id: "basic", title: "Fixed, sentence and recursive splitting", emoji: "", group: "Lesson", keywords: ["fixed size chunking", "overlap", "sentence splitting", "recursive splitter", "RecursiveCharacterTextSplitter", "Markdown splitter", "tokens"] },
+        { id: "smart", title: "Semantic, contextual and late chunking", emoji: "", group: "Lesson", keywords: ["semantic chunking", "contextual retrieval", "contextual embeddings", "late chunking", "Jina", "Anthropic"] },
+        { id: "parent", title: "Small to search, big to read", emoji: "", group: "Lesson", keywords: ["parent document retrieval", "small to big", "sentence window", "auto merging", "chunk size", "overlap"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-b2", title: "Answers you can trust", emoji: "2", step: 2, part: "build", level: "Building RAG systems", blurb: "Wire the full pipeline with citations, evaluate it end to end, and add graph based retrieval.", topics: [
+      { id: "rg-pipeline", title: "The full RAG pipeline", emoji: "2.1", page: "content/rag/rg-pipeline.html",
+        summary: "Rewrite, retrieve, re-rank, assemble, generate, verify, display, with logs.",
+        keywords: ["RAG pipeline", "context assembly", "citations", "streaming", "lost in the middle"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Putting every piece together", emoji: "", group: "Lesson", keywords: ["RAG pipeline", "end to end", "architecture", "orchestration"] },
+        { id: "assemble", title: "Choosing what goes into the prompt", emoji: "", group: "Lesson", keywords: ["context assembly", "token budget", "deduplication", "relevance threshold", "lost in the middle", "ordering"] },
+        { id: "generate", title: "Prompting, citations and saying no", emoji: "", group: "Lesson", keywords: ["RAG prompt", "citations", "grounding", "refusal", "I do not know", "streaming", "Ollama"] },
+        { id: "ops", title: "Logging every stage", emoji: "", group: "Lesson", keywords: ["logging", "tracing", "debugging", "latency per stage"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-eval", title: "Evaluating RAG end to end", emoji: "2.2", page: "content/rag/rg-eval.html",
+        summary: "The triad, careful judges, failure buckets and CI gates.",
+        keywords: ["RAG evaluation", "faithfulness", "RAG triad", "LLM judge", "regression gate"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Three questions about every answer", emoji: "", group: "Lesson", keywords: ["RAG evaluation", "RAG triad", "context relevance", "groundedness", "faithfulness", "answer relevance"] },
+        { id: "judge", title: "Judges, references and tools", emoji: "", group: "Lesson", keywords: ["LLM as a judge", "judge bias", "reference answers", "Ragas", "TruLens", "DeepEval", "JSON verdict"] },
+        { id: "blame", title: "Finding which stage failed", emoji: "", group: "Lesson", keywords: ["error analysis", "failure buckets", "retrieval failure", "generation failure", "debugging RAG"] },
+        { id: "gate", title: "Evaluation on every change", emoji: "", group: "Lesson", keywords: ["regression testing", "CI", "evaluation gate", "baseline", "online metrics", "percentile_cont"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-graph", title: "Graph based retrieval", emoji: "2.3", page: "content/rag/rg-graph.html",
+        summary: "Triples, graph walks, GraphRAG communities, and lighter variants.",
+        keywords: ["GraphRAG", "knowledge graph", "multi hop", "LazyGraphRAG", "LightRAG"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "When facts are spread across pages", emoji: "", group: "Lesson", keywords: ["GraphRAG", "knowledge graph", "multi hop", "entities", "relations", "triples"] },
+        { id: "build", title: "From text to a knowledge graph", emoji: "", group: "Lesson", keywords: ["entity extraction", "relation extraction", "entity resolution", "Apache AGE", "recursive CTE", "WITH RECURSIVE", "graph database"] },
+        { id: "ms", title: "GraphRAG, LazyGraphRAG and LightRAG", emoji: "", group: "Lesson", keywords: ["Microsoft GraphRAG", "Leiden", "community summaries", "global search", "local search", "LazyGraphRAG", "LightRAG"] },
+        { id: "hybrid", title: "Graphs and vectors together", emoji: "", group: "Lesson", keywords: ["graph plus vector", "entity linking", "paths as evidence", "breadth first search", "hops"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rg-build-build ===== */
+
+/* ===== rg-prod-build: RAG and Vector Databases chapters. Generated by tools/rag-build/build.py, edit the topic files instead. ===== */
+function rgProdModules() {
+  return [
+    { id: "rg-r1", title: "Running it for real", emoji: "1", step: 1, part: "prod", level: "Production and careers", blurb: "Keep the index fresh, fast, cheap and safe.", topics: [
+      { id: "rg-fresh", title: "Keeping the index fresh", emoji: "1.1", page: "content/rag/rg-fresh.html",
+        summary: "Batch, incremental and event updates, upkeep and model migrations.",
+        keywords: ["freshness", "CDC", "VACUUM", "embedding migration", "backfill"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "An answer is only as fresh as the index", emoji: "", group: "Lesson", keywords: ["freshness", "staleness", "index lag", "sync", "deletes"] },
+        { id: "ways", title: "Batch, incremental and event driven updates", emoji: "", group: "Lesson", keywords: ["batch", "incremental", "change data capture", "CDC", "Debezium", "events", "live data"] },
+        { id: "maintain", title: "Index upkeep in pgvector", emoji: "", group: "Lesson", keywords: ["HNSW maintenance", "VACUUM", "REINDEX CONCURRENTLY", "dead tuples", "pgvector"] },
+        { id: "model", title: "Changing the embedding model", emoji: "", group: "Lesson", keywords: ["embedding migration", "backfill", "dual write", "model version", "zero downtime", "rollback"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-perf", title: "Speed and cost", emoji: "1.2", page: "content/rag/rg-perf.html",
+        summary: "Budgets, parallel steps, caches, cost per question and memory.",
+        keywords: ["latency", "cost", "semantic cache", "p95", "memory"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Fast enough and cheap enough", emoji: "", group: "Lesson", keywords: ["latency", "cost", "latency budget", "performance", "time to first token"] },
+        { id: "cut", title: "Cutting time", emoji: "", group: "Lesson", keywords: ["parallel search", "Promise.all", "streaming", "ef_search", "SET LOCAL", "p95", "model size"] },
+        { id: "cache", title: "Caching answers", emoji: "", group: "Lesson", keywords: ["cache", "semantic cache", "exact cache", "TTL", "cache invalidation", "threshold"] },
+        { id: "cost", title: "Cost per question and memory", emoji: "", group: "Lesson", keywords: ["cost per question", "tokens", "memory sizing", "halfvec", "bit vectors", "quantisation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-secure", title: "Security and access control", emoji: "1.3", page: "content/rag/rg-secure.html",
+        summary: "Permission filters, injection defences, protected embeddings and redaction.",
+        keywords: ["RAG security", "access control", "prompt injection", "embedding inversion", "redaction"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "A search engine that knows too much", emoji: "", group: "Lesson", keywords: ["RAG security", "access control", "OWASP Top 10 for LLM", "data leakage", "defence"] },
+        { id: "acl", title: "Permission aware retrieval", emoji: "", group: "Lesson", keywords: ["permission filter", "ACL", "document level security", "multi tenant", "namespaces", "row level security", "RLS"] },
+        { id: "inject", title: "Text that gives orders", emoji: "", group: "Lesson", keywords: ["prompt injection", "indirect prompt injection", "untrusted content", "delimiters", "least privilege"] },
+        { id: "data", title: "Protecting the data itself", emoji: "", group: "Lesson", keywords: ["embedding inversion", "vec2text", "PII", "redaction", "encryption", "logs", "sensitive information disclosure"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "rg-r2", title: "Watch, build and grow", emoji: "2", step: 2, part: "prod", level: "Production and careers", blurb: "Monitor a live system, build a capstone project and plan your career.", topics: [
+      { id: "rg-observe", title: "Monitoring a live system", emoji: "2.1", page: "content/rag/rg-observe.html",
+        summary: "Traces, daily rates, relative alerts and a weekly review loop.",
+        keywords: ["monitoring", "tracing", "OpenTelemetry", "alerts", "drift"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Knowing it still works tomorrow", emoji: "", group: "Lesson", keywords: ["monitoring", "observability", "silent failure", "dashboards"] },
+        { id: "trace", title: "A trace for every question", emoji: "", group: "Lesson", keywords: ["tracing", "spans", "OpenTelemetry", "GenAI semantic conventions", "Langfuse", "Arize Phoenix"] },
+        { id: "watch", title: "The numbers to watch", emoji: "", group: "Lesson", keywords: ["no answer rate", "thumbs down", "p95 latency", "alerts", "HAVING", "percentile_cont"] },
+        { id: "improve", title: "Closing the loop", emoji: "", group: "Lesson", keywords: ["feedback loop", "weekly review", "golden set growth", "topic drift", "error analysis"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-project", title: "Capstone: Ask the Handbook", emoji: "2.2", page: "content/rag/rg-project.html",
+        summary: "Design, schema, five milestones with proof, and a public write up.",
+        keywords: ["capstone", "RAG project", "portfolio", "schema", "milestones"],
+        minutes: 60, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Build Ask the Handbook", emoji: "", group: "Lesson", keywords: ["capstone", "project", "portfolio", "end to end"] },
+        { id: "design", title: "The design and the schema", emoji: "", group: "Lesson", keywords: ["design document", "schema", "HNSW", "GIN", "generated column", "ON DELETE CASCADE", "targets"] },
+        { id: "build", title: "Five milestones", emoji: "", group: "Lesson", keywords: ["milestones", "golden set", "hybrid search", "citations", "CI", "dashboard"] },
+        { id: "show", title: "Showing your work", emoji: "", group: "Lesson", keywords: ["README", "portfolio", "demo", "results table", "GitHub"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rg-careers", title: "Careers and revision", emoji: "2.3", page: "content/rag/rg-careers.html",
+        summary: "Roles, skills, learning sources, interviews and a one page revision.",
+        keywords: ["careers", "AI engineer", "interviews", "system design", "revision"],
+        minutes: 35, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-07",
+        sections: [
+        { id: "what", title: "Jobs that use what you learned", emoji: "", group: "Lesson", keywords: ["careers", "AI engineer", "search relevance engineer", "ML engineer", "jobs"] },
+        { id: "roles", title: "Roles and what they ask for", emoji: "", group: "Lesson", keywords: ["job roles", "skills", "job posts", "skill gaps"] },
+        { id: "sources", title: "Keep learning", emoji: "", group: "Lesson", keywords: ["learning resources", "pgvector README", "MTEB", "BEIR", "DeepLearning.AI", "papers"] },
+        { id: "jobtalk", title: "Interviews", emoji: "", group: "Lesson", keywords: ["interviews", "system design", "RAG design question", "portfolio walkthrough"] },
+        { id: "revise", title: "Revision: the whole subject on one page", emoji: "", group: "Lesson", keywords: ["revision", "summary of subject"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of rg-prod-build ===== */

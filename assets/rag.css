@@ -1,0 +1,44 @@
+/* ===== RAG and Vector Databases chapter pages (body class rgp), on top of genai.css and aisec.css ===== */
+.rgp .pgv{border:1px solid var(--line); border-radius:14px; margin:16px 0; overflow:hidden; background:var(--surface)}
+.rgp .pgv-h{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; background:#0e7490; color:#fff; font-weight:800; padding:7px 12px; font-size:14px}
+.rgp .pgv-h small{font-weight:700; opacity:.9; font-size:12.5px}
+.rgp .pgv-lab .pgv-h{background:#7c3aed}
+.rgp .pgv-ed{display:block; width:100%; box-sizing:border-box; border:0; border-bottom:1px solid var(--line); margin:0; padding:10px 14px;
+  font:500 13px/1.6 "JetBrains Mono", monospace; background:var(--surface2); color:var(--ink); resize:vertical; tab-size:2; white-space:pre; overflow:auto; min-height:60px}
+.rgp .pgv-ed:focus{outline:2px solid #0e7490; outline-offset:-2px}
+.rgp .pgv-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line)}
+.rgp .pgv-bar button{font:700 13px Nunito, sans-serif; border:1px solid var(--line); border-radius:999px; padding:5px 14px; cursor:pointer; background:var(--surface2); color:var(--ink)}
+.rgp .pgv-bar .pgv-run, .rgp .pgv-bar .pgv-check{background:#0e7490; color:#fff; border-color:#0e7490}
+.rgp .pgv-bar .pgv-check{background:#7c3aed; border-color:#7c3aed}
+.rgp .pgv-st{font-size:13px; color:var(--ink2); flex:1 1 200px}
+.rgp .pgv-st.bad{color:#dc2626}
+.rgp .pgv-out{padding:8px 12px; max-height:520px; overflow:auto}
+.rgp .pgv-rec{font-size:13px; color:var(--ink2); margin:2px 0 8px}
+.rgp .pgv-r{border-left:4px solid #0e7490; padding:4px 10px; margin:8px 0}
+.rgp .pgv-r.bad{border-left-color:#dc2626}
+.rgp .pgv-rh{display:flex; gap:10px; font-size:12.5px; color:var(--ink2)}
+.rgp .pgv-rh b{color:var(--ink)}
+.rgp .pgv-sq{margin:4px 0; padding:6px 8px; font:500 12.5px/1.5 "JetBrains Mono", monospace; background:var(--surface2); border-radius:8px; white-space:pre-wrap}
+.rgp .pgv-tw{overflow-x:auto}
+.rgp table.pgv-t{border-collapse:collapse; margin:4px 0; font:500 12.5px/1.45 "JetBrains Mono", monospace}
+.rgp table.pgv-t th, .rgp table.pgv-t td{border:1px solid var(--line); padding:3px 9px; text-align:left; vertical-align:top; max-width:420px; overflow-wrap:anywhere}
+.rgp table.pgv-t th{background:var(--surface2)}
+.rgp table.pgv-t td.nul{color:var(--ink2); font-style:italic}
+.rgp .pgv-n, .rgp .pgv-more{font-size:12px; color:var(--ink2)}
+.rgp .pgv-tag{font:700 12.5px "JetBrains Mono", monospace; color:#0e7490; padding:2px 0}
+.rgp .pgv-err{font:600 12.5px/1.5 "JetBrains Mono", monospace; color:#dc2626; white-space:pre-wrap}
+.rgp .pgv-task{padding:10px 14px; border-bottom:1px solid var(--line); background:var(--surface2)}
+.rgp .pgv-task > b{display:block; margin-bottom:4px}
+.rgp .pgv-hint{margin-top:6px; font-size:14px; color:var(--ink2)}
+.rgp .pgv-ans{padding:8px 14px; border-top:1px solid var(--line)}
+.rgp .pgv-ans pre{margin:6px 0 0; font:500 12.5px/1.5 "JetBrains Mono", monospace; white-space:pre-wrap}
+.rgp .pgv-verdict:empty{display:none}
+.rgp .pgv-verdict{padding:8px 14px; border-top:1px solid var(--line)}
+.rgp .pgv-ok{color:#15803d}
+.rgp .pgv-no{color:#b45309}
+.rgp .pgv .pl-notes{margin:0; padding:8px 14px 8px 34px; border-top:1px solid var(--line); font-size:14px; line-height:1.5; background:var(--surface2)}
+.rgp .rg-ts pre.src{margin:0; padding:10px 14px; font:500 13px/1.6 "JetBrains Mono", monospace; overflow-x:auto; white-space:pre}
+.rgp .rg-tsout{border-top:1px solid var(--line); padding:6px 14px; background:var(--surface2)}
+.rgp .rg-tsout b{font-size:12.5px; color:var(--ink2)}
+.rgp .rg-tsout pre{margin:4px 0 0; font:500 12.5px/1.5 "JetBrains Mono", monospace; white-space:pre-wrap}
+.rgp .rg-ts .pl-h{background:#1d4ed8; color:#fff}

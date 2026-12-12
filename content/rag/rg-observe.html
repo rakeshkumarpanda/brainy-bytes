@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring a live system · RAG and Vector Databases</title>
+<meta name="description" content="monitoring, observability, tracing, spans, OpenTelemetry GenAI semantic conventions, Langfuse, Arize Phoenix, no answer rate, thumbs down, p95 latency, alerts, drift, feedback loop">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/rag.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp rgp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rag&amp;p=prod">RAG and Vector Databases learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rag&amp;p=prod" target="_top">RAG and Vector Databases</a><span>›</span><span>Production and careers</span><span>›</span><span>Step 2: Watch, build and grow</span><span>›</span><span>Monitoring</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 3 · Production and careers</div>
+    <h1>Monitoring a live system</h1>
+    <p class="lead">How to see what a live RAG system is doing: a trace for every question, OpenTelemetry GenAI names, the daily numbers that reveal quiet failures, relative alerts, and a weekly review that feeds the golden set.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rg-observe" data-topic="cheatsheet" data-h="rg-observe">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Knowing it still works tomorrow</span></a></li><li><a href="#trace" data-l="trace"><span class="n">2</span><span class="t">A trace for every question</span></a></li><li><a href="#watch" data-l="watch"><span class="n">3</span><span class="t">The numbers to watch</span></a></li><li><a href="#improve" data-l="improve"><span class="n">4</span><span class="t">Closing the loop</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Knowing it still works tomorrow</h2>
+<div class="vt-talk" hidden>Launch day is the start, not the end. Documents change, users ask new things, a nightly job fails, a provider slows down. None of this throws an error. The bot simply starts saying I do not know more often, or gives worse answers. Monitoring means recording what happens to every question and watching a few numbers, so you notice before your users complain. The animation shows two weeks of example data where a failed sync and a slow provider each leave a mark.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Monitoring records a trace for every question and tracks quality, speed, cost and usage over time, with alerts on unusual changes.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>RAG systems fail quietly. Quality drops without errors, so only measurement shows it.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Trace every stage, chart daily rates such as no answer and thumbs down, p95 latency and cost, alert on jumps, and review samples of real conversations every week.</div></div></div>
+<div class="cvz" data-viz="rgobserve"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="trace" data-l="trace" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>A trace for every question</h2>
+<div class="vt-talk" hidden>A trace is the full story of one question. It holds a span for each stage, the rewrite, each search, the re-rank, the generation, with times, ids, scores, model names and token counts. The OpenTelemetry project is writing standard names for these fields for generative AI, such as gen_ai.request.model and gen_ai.usage.input_tokens. They were not yet marked stable in 2026, but many tools already use them. Open source tools such as Langfuse and Arize Phoenix store and display traces and can run evaluations on them.</div>
+<div class="cv-code" data-k="qtrace"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-observe/qtrace.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 qtrace.py</code>.</span></div>
+<div class="pl rg-ts"><div class="pl-h"><span>otel_span.ts</span><small>TypeScript</small></div><pre class="src">// Span attributes in the shape of the OpenTelemetry GenAI conventions (not yet marked stable)
+type Span = { name: string; attributes: Record&lt;string, string | number&gt; };
+
+function generationSpan(model: string, inTok: number, outTok: number): Span {
+  return {
+    name: `chat ${model}`,
+    attributes: {
+      &quot;gen_ai.operation.name&quot;: &quot;chat&quot;,
+      &quot;gen_ai.request.model&quot;: model,
+      &quot;gen_ai.usage.input_tokens&quot;: inTok,
+      &quot;gen_ai.usage.output_tokens&quot;: outTok,
+      &quot;rag.retrieved_ids&quot;: &quot;refunds.md#2,card.md#1&quot;,     // your own attribute, outside the convention
+    },
+  };
+}
+
+console.log(JSON.stringify(generationSpan(&quot;llama3.2&quot;, 412, 38), null, 1));</pre><div class="rg-tsout"><b>Output (Node.js, recorded when this page was built)</b><pre>{
+ &quot;name&quot;: &quot;chat llama3.2&quot;,
+ &quot;attributes&quot;: {
+  &quot;gen_ai.operation.name&quot;: &quot;chat&quot;,
+  &quot;gen_ai.request.model&quot;: &quot;llama3.2&quot;,
+  &quot;gen_ai.usage.input_tokens&quot;: 412,
+  &quot;gen_ai.usage.output_tokens&quot;: 38,
+  &quot;rag.retrieved_ids&quot;: &quot;refunds.md#2,card.md#1&quot;
+ }
+}</pre></div><ol class="pl-notes"><li><b>Line 7</b> Standard names make traces readable in any tool that follows the convention.</li><li><b>Line 9</b> Token counts drive cost dashboards.</li><li><b>Line 11</b> Add your own attributes for retrieval details.</li></ol></div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>OpenTelemetry</td><td>Standard way to emit traces and metrics</td><td>Any stack, vendor neutral</td></tr><tr><td>Langfuse</td><td>Open source LLM tracing, prompts and evaluations</td><td>Self hosting or a managed service</td></tr><tr><td>Arize Phoenix</td><td>Open source tracing and RAG evaluation</td><td>Notebook friendly debugging</td></tr><tr><td>Grafana or similar</td><td>Dashboards and alerts from metrics</td><td>Teams that already run them</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="watch" data-l="watch" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>The numbers to watch</h2>
+<div class="vt-talk" hidden>Watch a handful of numbers daily. The share of questions answered with I do not know rises when documents are missing or a sync failed. Thumbs down and complaints show quality problems. p95 latency and errors show speed and provider trouble. Cost per question shows prompt or traffic changes. Retrieval scores show drift, for example when users start asking about a new product the index does not cover. Compare today with the last week instead of a fixed number, so normal busy days do not page anyone.</div>
+<div class="cv-code" data-k="alerts"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-observe/alerts.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 alerts.py</code>.</span></div>
+<div class="pgv" data-no-try="1"><div class="pgv-h"><span>Daily health from the question log</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><ol class="pl-notes"><li><b>Line 3</b> avg of a boolean cast to int is a rate, times 100 for percent.</li><li><b>Line 5</b> percentile_cont(0.95) is the p95 latency.</li><li><b>Line 7</b> One row per day for the dashboard.</li></ol><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE qa_log (day int, latency_ms int, no_answer boolean, thumbs_down boolean);\nINSERT INTO qa_log VALUES\n  (1, 800, false, false), (1, 950, false, false), (1, 1200, true, false), (1, 700, false, true),\n  (2, 900, true, false), (2, 2600, true, true), (2, 850, true, false), (2, 1000, false, false);\n&quot;, &quot;out&quot;: [{&quot;line&quot;: 1, &quot;sql&quot;: &quot;SELECT day,\n       count(*) AS questions,\n       round(100.0 * avg(no_answer::int), 1) AS no_answer_pct,\n       round(100.0 * avg(thumbs_down::int), 1) AS thumbs_down_pct,\n       round(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)::numeric) AS p95_ms\nFROM qa_log\nGROUP BY day\nORDER BY day&quot;, &quot;cols&quot;: [&quot;day&quot;, &quot;questions&quot;, &quot;no_answer_pct&quot;, &quot;thumbs_down_pct&quot;, &quot;p95_ms&quot;], &quot;rows&quot;: [[&quot;1&quot;, &quot;4&quot;, &quot;25.0&quot;, &quot;25.0&quot;, &quot;1163&quot;], [&quot;2&quot;, &quot;4&quot;, &quot;75.0&quot;, &quot;25.0&quot;, &quot;2360&quot;]]}], &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;SELECT day,\n       count(*) AS questions,\n       round(100.0 * avg(no_answer::int), 1) AS no_answer_pct,\n       round(100.0 * avg(thumbs_down::int), 1) AS thumbs_down_pct,\n       round(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)::numeric) AS p95_ms\nFROM qa_log\nGROUP BY day\nORDER BY day;&quot;}</pre></div>
+<div class="pgv pgv-lab" data-no-try="1"><div class="pgv-h"><span>SQL lab: Bad days</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-task"><b>Your task</b><div>Return the <b>day</b> of every day where more than half of the questions had <code>no_answer</code>, ordered by day.</div><div class="pgv-hint"><b>Hint</b> GROUP BY day, then HAVING on the average of no_answer cast to int.</div></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-check">Check</button><button type="button" class="pgv-show">Show the answer</button><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><div class="pgv-ans" hidden><b>One model answer</b><pre>SELECT day
+FROM qa_log
+GROUP BY day
+HAVING avg(no_answer::int) &gt; 0.5
+ORDER BY day;</pre></div><div class="pgv-verdict"></div><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE qa_log (day int, latency_ms int, no_answer boolean, thumbs_down boolean);\nINSERT INTO qa_log VALUES\n  (1, 800, false, false), (1, 950, false, false), (1, 1200, true, false), (1, 700, false, true),\n  (2, 900, true, false), (2, 2600, true, true), (2, 850, true, false), (2, 1000, false, false);\n&quot;, &quot;lab&quot;: {&quot;want&quot;: {&quot;cols&quot;: [&quot;day&quot;], &quot;rows&quot;: [[&quot;2&quot;]]}, &quot;ordered&quot;: true}, &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;SELECT day\nFROM qa_log\nGROUP BY day\nORDER BY day;&quot;}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="improve" data-l="improve" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Closing the loop</h2>
+<div class="vt-talk" hidden>Monitoring pays off when it feeds improvement. Every week, read a sample of real conversations, especially thumbs down and I do not know answers. Group them: missing documents, bad chunks, retrieval misses, wrong answers. Add the clear failures to the golden set from the metrics chapter, fix the biggest group, and let the evaluation gate prove the fix. Watching which words appear in unanswered questions often reveals a whole topic the index is missing.</div>
+<div class="cv-code" data-k="drift"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-observe/drift.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 drift.py</code>.</span></div>
+<div class="walk"><div class="walk-h"><span>A weekly review</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>Sample.</b> Read 30 conversations, half of them with thumbs down or no answer.</li><li><b>Group.</b> Missing content, chunking, retrieval, generation, or the question was out of scope.</li><li><b>Add.</b> Put clear failures into the golden set with the right pages judged.</li><li><b>Fix.</b> Work on the largest group first.</li><li><b>Prove.</b> Run the evaluation gate and ship only if it passes.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Conversations can hold personal data. Review them under the same access rules and redaction as the logs.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Beginners look at logs when someone complains. Intermediate learners trace every stage and chart a few daily rates. Professionals alert on changes against recent history, review samples weekly and grow the golden set from real failures. Experts connect traces, evaluations and releases so every change can be traced to its effect on quality, speed and cost.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Read logs after a complaint.</p></div><div class="ld-p" data-ld="college" hidden><p>Traces per question, daily rates on a dashboard.</p></div><div class="ld-p" data-ld="masters" hidden><p>Alerts against recent history, weekly reviews, golden set growth.</p></div><div class="ld-p" data-ld="research" hidden><p>Traces, evaluations and releases linked end to end.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain why RAG needs monitoring.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build a daily health query and an alert.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design observability for a RAG product.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: A dashboard for your lab</b><div>Log every question from your lab pipeline to a qa_log table with latency, no_answer and a thumbs field. Write the daily health query, then break a sync on purpose and watch the no answer rate move.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li>RAG fails <b>quietly</b>. Only measurement shows it.</li><li>A <b>trace</b> per question with a span per stage. OpenTelemetry GenAI names such as <b>gen_ai.usage.input_tokens</b>.</li><li>Watch <b>no answer rate</b>, <b>thumbs down</b>, <b>p95 latency</b>, <b>cost</b> and retrieval scores daily.</li><li>Alert on jumps against the last week, not fixed numbers.</li><li>Weekly review: sample, group, add to the golden set, fix, prove.</li></ol><p class="rc-next"><b>Next:</b> Production and careers 2.2: a capstone project.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a ratio alert, and the p95 of a list.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rg-observe/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/rg-observe/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./rg-secure.html" data-topic="rg-secure"><small>Previous topic</small><b>Security</b></a><a class="next" href="./rg-project.html" data-topic="rg-project"><small>Next topic</small><b>Capstone project</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rg-observe", "topic": "rg-observe", "subject": "rag", "title": "Monitoring a live system", "codes": {"qtrace": {"src": "# One trace per question: a span for each stage with its time and key facts\nimport json, time\n\ndef span(name, start, **facts):\n    return {\"name\": name, \"ms\": round((time.perf_counter() - start) * 1000, 3), **facts}\n\ntrace, t = {\"question_id\": \"q-1029\", \"spans\": []}, time.perf_counter()\ntrace[\"spans\"].append(span(\"rewrite\", t, standalone=\"refund time for the XJ-4471\"))\nt = time.perf_counter()\ntrace[\"spans\"].append(span(\"retrieve\", t, ids=[\"refunds.md#2\", \"card.md#1\"], top_score=0.91))\nt = time.perf_counter()\ntrace[\"spans\"].append(span(\"generate\", t, model=\"llama3.2\", input_tokens=412, output_tokens=38))\ntrace[\"answer_type\"] = \"answered\"          # or \"no_answer\", \"refused\", \"error\"\nfor s in trace[\"spans\"]:\n    s[\"ms\"] = \"...\"                        # real timings vary run to run, so they are hidden here\nprint(json.dumps(trace, indent=1))", "stdin": "", "out": "{\n \"question_id\": \"q-1029\",\n \"spans\": [\n  {\n   \"name\": \"rewrite\",\n   \"ms\": \"...\",\n   \"standalone\": \"refund time for the XJ-4471\"\n  },\n  {\n   \"name\": \"retrieve\",\n   \"ms\": \"...\",\n   \"ids\": [\n    \"refunds.md#2\",\n    \"card.md#1\"\n   ],\n   \"top_score\": 0.91\n  },\n  {\n   \"name\": \"generate\",\n   \"ms\": \"...\",\n   \"model\": \"llama3.2\",\n   \"input_tokens\": 412,\n   \"output_tokens\": 38\n  }\n ],\n \"answer_type\": \"answered\"\n}"}, "alerts": {"src": "# Daily health check: compare today with the last 7 days and raise alerts on big jumps\nhistory = {\"no_answer_pct\": [4, 5, 4, 6, 5, 4, 5], \"thumbs_down_pct\": [3, 3, 4, 3, 3, 4, 3], \"p95_ms\": [900, 950, 920, 980, 940, 930, 960]}\ntoday = {\"no_answer_pct\": 12, \"thumbs_down_pct\": 4, \"p95_ms\": 970}\n\nfor metric, past in history.items():\n    avg = sum(past) / len(past)\n    ratio = today[metric] / avg\n    flag = \"ALERT\" if ratio > 1.5 else \"ok\"\n    print(f\"{metric:16} 7 day avg {avg:7.1f}  today {today[metric]:5}  x{ratio:.2f}  {flag}\")", "stdin": "", "out": "no_answer_pct    7 day avg     4.7  today    12  x2.55  ALERT\nthumbs_down_pct  7 day avg     3.3  today     4  x1.22  ok\np95_ms           7 day avg   940.0  today   970  x1.03  ok"}, "drift": {"src": "# Topic drift: which words are suddenly common in questions that got no answer?\nfrom collections import Counter\n\nlast_week = [\"refund time\", \"battery life\", \"refund card\", \"delivery days\", \"battery charging\"]\nthis_week = [\"xj-5000 battery\", \"xj-5000 price\", \"refund time\", \"xj-5000 release\", \"xj-5000 screen\"]\n\nbefore = Counter(w for q in last_week for w in q.split())\nafter = Counter(w for q in this_week for w in q.split())\nnew = {w: n for w, n in after.items() if n >= 2 and before[w] == 0}\nprint(\"new frequent words in unanswered questions:\", new)\nprint(\"likely cause: a new product with no help pages in the index yet\")", "stdin": "", "out": "new frequent words in unanswered questions: {'xj-5000': 4}\nlikely cause: a new product with no help pages in the index yet"}}, "quiz": [{"lv": "e", "q": "Why does RAG need monitoring even with no errors?", "o": ["It does not", "Quality can drop quietly without any error", "For billing only", "Law"], "a": 1, "hint": "Silent failures.", "why": "Measure."}, {"lv": "e", "q": "A trace records", "o": ["Only errors", "The stages of one question with times, ids and tokens", "The source code", "The GPU"], "a": 1, "hint": "Full story.", "why": "Spans per stage."}, {"lv": "e", "q": "A sudden rise in I do not know answers often means", "o": ["Users are happy", "Documents are missing, for example a failed sync", "Faster search", "Nothing"], "a": 1, "hint": "Missing content.", "why": "Check the sync."}, {"lv": "e", "q": "Which is an open source LLM tracing tool?", "o": ["Excel", "Langfuse", "Photoshop", "Zoom"], "a": 1, "hint": "Tracing.", "why": "Also Arize Phoenix."}, {"lv": "m", "q": "gen_ai.usage.input_tokens comes from", "o": ["pgvector", "OpenTelemetry GenAI conventions", "HTML", "BM25"], "a": 1, "hint": "Standard names.", "why": "Not yet stable in 2026."}, {"lv": "m", "q": "Why alert on change against the last week instead of a fixed number?", "o": ["Easier maths", "Normal daily patterns differ, so relative jumps catch real problems with fewer false alarms", "Required", "Cheaper"], "a": 1, "hint": "Baseline.", "why": "Compare with recent history."}, {"lv": "m", "q": "HAVING filters", "o": ["Rows before grouping", "Groups after aggregation", "Columns", "Indexes"], "a": 1, "hint": "After GROUP BY.", "why": "avg(...) &gt; 0.5."}, {"lv": "m", "q": "New words common in unanswered questions suggest", "o": ["A bug in SQL", "A topic the index does not cover yet", "Faster model", "Nothing"], "a": 1, "hint": "Drift.", "why": "A new product."}, {"lv": "h", "q": "Why grow the golden set from production failures?", "o": ["Size", "It keeps the tests aligned with what real users ask and get wrong", "Speed", "Law"], "a": 1, "hint": "Real questions.", "why": "Closes the loop."}, {"lv": "h", "q": "A spike in p95 latency with normal quality points first at", "o": ["Chunking", "The model provider or infrastructure", "Embeddings", "Golden set"], "a": 1, "hint": "Speed only.", "why": "Check provider status."}, {"lv": "x", "q": "Interview: how would you monitor a RAG bot in production?", "o": ["Read logs sometimes", "Trace every stage, chart no answer, thumbs down, p95 and cost daily with relative alerts, review samples weekly, and feed failures into the golden set and CI gate", "Watch the CPU", "Ask users monthly"], "a": 1, "hint": "Traces and rates.", "why": "Plus the loop."}], "calc": [{"lv": "e", "q": "400 questions, 20 answered with I do not know. Percent?", "ans": "5", "hint": "Share.", "steps": ["20 / 400.", "Times 100.", "<span class=\"eq\">5%<\/span>"]}, {"lv": "e", "q": "7 day average 5%, today 12%. Ratio, 1 decimal?", "ans": "2.4", "hint": "Divide.", "steps": ["12 / 5.", "Above 1.5 means alert.", "<span class=\"eq\">2.4<\/span>"]}, {"lv": "m", "q": "20 latencies sorted. p95 by the nearest rank method is which position?", "ans": "19", "hint": "0.95 &times; 20.", "steps": ["19th value.", "Nearest rank.", "<span class=\"eq\">19<\/span>"]}, {"lv": "m", "q": "412 input and 38 output tokens per question, 10,000 questions. Total tokens?", "ans": "4500000", "hint": "Add then multiply.", "steps": ["450 per question.", "&times; 10,000.", "<span class=\"eq\">4,500,000<\/span>"]}, {"lv": "h", "q": "Weekly review: 30 conversations, 12 missing content, 9 retrieval, 6 generation, 3 out of scope. Percent missing content?", "ans": "40", "hint": "Share.", "steps": ["12 / 30.", "Times 100.", "<span class=\"eq\">40%<\/span>"]}, {"lv": "h", "q": "Traces of 2 KB each, 10,000 questions a day, kept 30 days. GB?", "ans": "0.6", "hint": "Multiply.", "steps": ["2 KB &times; 300,000 = 600,000 KB.", "600 MB.", "<span class=\"eq\">0.6 GB<\/span>"]}], "assign": [{"id": "ratio", "lv": "e", "title": "A ratio alert", "task": "<p>Write <code>alert(past, today, factor)<\/code> that returns True when <code>today<\/code> is greater than <code>factor<\/code> times the average of the list <code>past<\/code>.<\/p>", "starter": "def alert(past, today, factor):\n    # your code here\n    pass\n", "tests": [{"call": "alert([4, 5, 6], 12, 1.5)", "want": true}, {"call": "alert([4, 5, 6], 7, 1.5)", "want": false}, {"call": "alert([10], 15, 1.5)", "want": false}], "solution": "def alert(past, today, factor):\n    return today > factor * sum(past) / len(past)\n", "hint": "Average the past, multiply, compare.", "why": "<p>Relative alerts adapt to normal levels.<\/p>"}, {"id": "p95", "lv": "m", "title": "p95 of a list", "task": "<p>Write <code>p95(values)<\/code> using the nearest rank method: sort the values and return the one at position <code>ceil(0.95 &times; n)<\/code>, counting from 1.<\/p>", "starter": "import math\n\ndef p95(values):\n    # your code here\n    pass\n", "tests": [{"call": "p95(list(range(1, 21)))", "want": 19}, {"call": "p95([5])", "want": 5}, {"call": "p95([900, 2600, 850, 1000])", "want": 2600}], "solution": "import math\n\ndef p95(values):\n    s = sorted(values)\n    return s[math.ceil(0.95 * len(s)) - 1]\n", "hint": "Sort, compute the rank, subtract 1 for the index.", "why": "<p>PostgreSQL percentile_cont interpolates instead, so small lists can differ.<\/p>"}], "must": [["Quiet failures", "RAG quality drops without errors. Only traces and metrics show it."], ["Traces", "A span per stage with times, ids, scores, model and tokens. OpenTelemetry GenAI names, Langfuse, Phoenix."], ["Numbers", "No answer rate, thumbs down, p95 latency, cost per question and retrieval scores, daily."], ["Alerts", "Relative to recent history, so busy days do not page anyone."], ["Loop", "Weekly samples, grouped failures, golden set growth, fixes proven by the CI gate."]], "summary": "<p>Trace everything, watch a few rates, alert on change, and turn failures into tests.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"qtrace": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.span": "<function span>"}}, {"l": 8, "ev": "line", "d": {"G.trace": "{'question_id': 'q-1029', 'spans': []}", "G.t": "2284.351051121"}}, {"l": 4, "ev": "call", "s": ["module", "span()"], "d": {"L.name": "'rewrite'", "L.start": "2284.351051121", "L.facts": "{'standalone': 'refund time for the XJ-4471'}"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.trace": "{'question_id': 'q-1029', 'spans': [{'name': 'rewrite', 'ms': 0.059, 'standalone': 'ref...", "L.name": null, "L.start": null, "L.facts": null}}, {"l": 10, "ev": "line", "d": {"G.t": "2284.351138378"}}, {"l": 4, "ev": "call", "s": ["module", "span()"], "d": {"L.name": "'retrieve'", "L.start": "2284.351138378", "L.facts": "{'ids': ['refunds.md#2', 'card.md#1'], 'top_score': 0.91}"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 11, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.start": null, "L.facts": null}}, {"l": 12, "ev": "line", "d": {"G.t": "2284.351184847"}}, {"l": 4, "ev": "call", "s": ["module", "span()"], "d": {"L.name": "'generate'", "L.start": "2284.351184847", "L.facts": "{'model': 'llama3.2', 'input_tokens': 412, 'output_tokens': 38}"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.start": null, "L.facts": null}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.s": "{'name': 'rewrite', 'ms': 0.059, 'standalone': 'refund time for the XJ-4471'}"}}, {"l": 14, "ev": "line", "d": {"G.trace": "{'question_id': 'q-1029', 'spans': [{'name': 'rewrite', 'ms': '...', 'standalone': 'ref...", "G.s": "{'name': 'rewrite', 'ms': '...', 'standalone': 'refund time for the XJ-4471'}"}}, {"l": 15, "ev": "line", "d": {"G.s": "{'name': 'retrieve', 'ms': 0.027, 'ids': ['refunds.md#2', 'card.md#1'], 'top_score': 0.91}"}}, {"l": 14, "ev": "line", "d": {"G.s": "{'name': 'retrieve', 'ms': '...', 'ids': ['refunds.md#2', 'card.md#1'], 'top_score': 0.91}"}}, {"l": 15, "ev": "line", "d": {"G.s": "{'name': 'generate', 'ms': 0.027, 'model': 'llama3.2', 'input_tokens': 412, 'output_tok..."}}, {"l": 14, "ev": "line", "d": {"G.s": "{'name': 'generate', 'ms': '...', 'model': 'llama3.2', 'input_tokens': 412, 'output_tok..."}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "o": "{\n \"question_id\": \"q-1029\",\n \"spans\": [\n  {\n   \"name\": \"rewrite\",\n   \"ms\": \"...\",\n   \"standalone\": \"refund time for the XJ-4471\"\n  },\n  {\n   \"name\": \"retrieve\",\n   \"ms\": \"...\",\n   \"ids\": [\n    \"refunds.md#2\",\n    \"card.md#1\"\n   ],\n   \"top_score\": 0.91\n  },\n  {\n   \"name\": \"generate\",\n   \"ms\": \"...\",\n   \"model\": \"llama3.2\",\n   \"input_tokens\": 412,\n   \"output_tokens\": 38\n  }\n ],\n \"answer_type\": \"answered\"\n}\n"}], "tail": "", "err": null, "cut": false}, "alerts": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.history": "{'no_answer_pct': [4, 5, 4, 6, 5, 4, 5], 'thumbs_down_pct': [3, 3, 4, 3, 3, 4, 3], 'p95..."}}, {"l": 5, "ev": "line", "d": {"G.today": "{'no_answer_pct': 12, 'thumbs_down_pct': 4, 'p95_ms': 970}"}}, {"l": 6, "ev": "line", "d": {"G.metric": "'no_answer_pct'", "G.past": "[4, 5, 4, 6, 5, 4, 5]"}}, {"l": 7, "ev": "line", "d": {"G.avg": "4.714285714285714"}}, {"l": 8, "ev": "line", "d": {"G.ratio": "2.5454545454545454"}}, {"l": 9, "ev": "line", "d": {"G.flag": "'ALERT'"}}, {"l": 5, "ev": "line", "o": "no_answer_pct    7 day avg     4.7  today    12  x2.55  ALERT\n"}, {"l": 6, "ev": "line", "d": {"G.metric": "'thumbs_down_pct'", "G.past": "[3, 3, 4, 3, 3, 4, 3]"}}, {"l": 7, "ev": "line", "d": {"G.avg": "3.2857142857142856"}}, {"l": 8, "ev": "line", "d": {"G.ratio": "1.2173913043478262"}}, {"l": 9, "ev": "line", "d": {"G.flag": "'ok'"}}, {"l": 5, "ev": "line", "o": "thumbs_down_pct  7 day avg     3.3  today     4  x1.22  ok\n"}, {"l": 6, "ev": "line", "d": {"G.metric": "'p95_ms'", "G.past": "[900, 950, 920, 980, 940, 930, 960]"}}, {"l": 7, "ev": "line", "d": {"G.avg": "940.0"}}, {"l": 8, "ev": "line", "d": {"G.ratio": "1.0319148936170213"}}, {"l": 9, "ev": "line"}, {"l": 5, "ev": "line", "o": "p95_ms           7 day avg   940.0  today   970  x1.03  ok\n"}, {"l": 5, "ev": "return"}], "tail": "", "err": null, "cut": false}, "drift": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line", "d": {"G.Counter": "<type Counter>"}}, {"l": 5, "ev": "line", "d": {"G.last_week": "['refund time', 'battery life', 'refund card', 'delivery days', 'battery charging']"}}, {"l": 7, "ev": "line", "d": {"G.this_week": "['xj-5000 battery', 'xj-5000 price', 'refund time', 'xj-5000 release', 'xj-5000 screen']"}}, {"l": 7, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fbc6e788700>"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.q": "'refund time'", "L.w": "'refund'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.w": "'time'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.q": "'battery life'", "L.w": "'battery'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.w": "'life'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.q": "'refund card'", "L.w": "'refund'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.w": "'card'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.q": "'delivery days'", "L.w": "'delivery'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.w": "'days'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.q": "'battery charging'", "L.w": "'battery'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return", "d": {"L.w": "'charging'"}}, {"l": 7, "ev": "call"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 8, "ev": "line", "s": ["module"], "d": {"G.before": "Counter({'refund': 2, 'battery': 2, 'time': 1, 'life': 1, 'card': 1, 'delivery': 1, 'da...", "L..0": null, "L.q": null, "L.w": null}}, {"l": 8, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7fbc6e788700>"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.q": "'xj-5000 battery'", "L.w": "'xj-5000'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.w": "'battery'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.q": "'xj-5000 price'", "L.w": "'xj-5000'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.w": "'price'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.q": "'refund time'", "L.w": "'refund'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.w": "'time'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.q": "'xj-5000 release'", "L.w": "'xj-5000'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.w": "'release'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.q": "'xj-5000 screen'", "L.w": "'xj-5000'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return", "d": {"L.w": "'screen'"}}, {"l": 8, "ev": "call"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"G.after": "Counter({'xj-5000': 4, 'battery': 1, 'price': 1, 'refund': 1, 'time': 1, 'release': 1, ...", "L..0": null, "L.q": null, "L.w": null}}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.new": "{'xj-5000': 4}"}}, {"l": 11, "ev": "line", "o": "new frequent words in unanswered questions: {'xj-5000': 4}\n"}, {"l": 11, "ev": "return", "o": "likely cause: a new product with no help pages in the index yet\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/pgvlab.js"></script>
+<script src="../../assets/rgwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

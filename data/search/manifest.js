@@ -28,6 +28,7 @@ window.LH_SEARCH_MANIFEST = {
  "nlp": "8182fe7840",
  "playwright": "fad96ee3fe",
  "python": "4352be0f78",
+ "rag": "730f798402",
  "rust": "a393a6582c",
  "selenium": "a4829dbe40",
  "sql": "55e735a4fb",

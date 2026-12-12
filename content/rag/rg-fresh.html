@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping the index fresh · RAG and Vector Databases</title>
+<meta name="description" content="index freshness, staleness, incremental indexing, change data capture, Debezium, deletes, live data, VACUUM, REINDEX CONCURRENTLY, embedding model migration, backfill, dual write">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/rag.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp rgp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rag&amp;p=prod">RAG and Vector Databases learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rag&amp;p=prod" target="_top">RAG and Vector Databases</a><span>›</span><span>Production and careers</span><span>›</span><span>Step 1: Running it for real</span><span>›</span><span>Freshness</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 3 · Production and careers</div>
+    <h1>Keeping the index fresh</h1>
+    <p class="lead">How changes and deletes travel from your documents to the index: batch, incremental and event driven updates, live lookups for fast changing facts, pgvector index upkeep, and changing embedding models without downtime.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rg-fresh" data-topic="cheatsheet" data-h="rg-fresh">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">An answer is only as fresh as the index</span></a></li><li><a href="#ways" data-l="ways"><span class="n">2</span><span class="t">Batch, incremental and event driven updates</span></a></li><li><a href="#maintain" data-l="maintain"><span class="n">3</span><span class="t">Index upkeep in pgvector</span></a></li><li><a href="#model" data-l="model"><span class="n">4</span><span class="t">Changing the embedding model</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>An answer is only as fresh as the index</h2>
+<div class="vt-talk" hidden>A RAG bot never reads your documents at question time. It reads a copy, the index, built earlier. When the refund policy changes from 7 days to 5, the bot keeps saying 7 until the index catches up. When an offer ends and its page is deleted, the bot keeps quoting it unless the delete reaches the index too. Freshness is about how fast changes, including deletes, travel from the source to the index. The animation shows how long the bot gives the old answer for three ways of updating.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Index freshness is the delay between a change in a source document and the moment search returns the new version.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Old answers erode trust fast, and a deleted page that is still searchable can be a legal or safety problem.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Pick an update method that matches how fast documents change, sync deletes, record versions, and watch the lag on a dashboard.</div></div></div>
+<div class="cvz" data-viz="rgfresh"></div>
+<div class="cv-code" data-k="stale"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-fresh/stale.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 stale.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ways" data-l="ways" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Batch, incremental and event driven updates</h2>
+<div class="vt-talk" hidden>There are three common ways to keep up. A batch job rebuilds or rescans everything on a schedule, often at night. It is simple but leaves long stale windows. An incremental job runs often and touches only new, changed or deleted files, using the content hashes from the ingestion chapter. An event driven pipeline reacts to each change as it happens. The source sends a message, or a change data capture tool such as Debezium reads the database log, and a worker re chunks and embeds just that document. Most teams start with incremental runs and move to events only for sources that change by the minute.</div>
+<div class="vs"><div class="vs-h">Ways to update the index</div><div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>Stale for</th><th>Effort</th><th>Good for</th></tr></thead><tbody><tr><td>Nightly batch</td><td>Up to a day</td><td>Lowest</td><td>Manuals and policies that rarely change</td></tr><tr><td>Incremental with hashes</td><td>Up to the run interval</td><td>Low</td><td>Most document folders and wikis</td></tr><tr><td>Events or change data capture</td><td>Seconds to minutes</td><td>Higher</td><td>Tickets, product data, prices</td></tr><tr><td>Query time lookup</td><td>None</td><td>Varies</td><td>Numbers such as stock or order status, fetched live with SQL or an API</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Some facts should never be in the index at all. Fetch live data such as order status or stock at question time.</p></div>
+<div class="pl rg-ts"><div class="pl-h"><span>change_events.ts</span><small>TypeScript</small></div><pre class="src">// Decide what to do with each change event from the source system
+type Change = { op: &quot;create&quot; | &quot;update&quot; | &quot;delete&quot;; id: string; hash?: string };
+
+function action(ev: Change, stored: Map&lt;string, string&gt;): string {
+  if (ev.op === &quot;delete&quot;) return stored.has(ev.id) ? `delete chunks of ${ev.id}` : &quot;ignore&quot;;
+  if (stored.get(ev.id) === ev.hash) return &quot;skip, text unchanged&quot;;
+  return `re-chunk and embed ${ev.id}`;
+}
+
+const stored = new Map([[&quot;refunds.md&quot;, &quot;a1&quot;], [&quot;battery.md&quot;, &quot;b2&quot;]]);
+const events: Change[] = [
+  { op: &quot;update&quot;, id: &quot;refunds.md&quot;, hash: &quot;a9&quot; },
+  { op: &quot;update&quot;, id: &quot;battery.md&quot;, hash: &quot;b2&quot; },
+  { op: &quot;delete&quot;, id: &quot;old-offer.md&quot; },
+  { op: &quot;create&quot;, id: &quot;delivery.md&quot;, hash: &quot;c3&quot; },
+];
+for (const e of events) console.log(e.op.padEnd(6), e.id.padEnd(13), &quot;-&gt;&quot;, action(e, stored));</pre><div class="rg-tsout"><b>Output (Node.js, recorded when this page was built)</b><pre>update refunds.md    -&gt; re-chunk and embed refunds.md
+update battery.md    -&gt; skip, text unchanged
+delete old-offer.md  -&gt; ignore
+create delivery.md   -&gt; re-chunk and embed delivery.md</pre></div><ol class="pl-notes"><li><b>Line 4</b> A delete removes every chunk of the document.</li><li><b>Line 5</b> Same hash means the text did not change.</li><li><b>Line 6</b> Anything else is re chunked and embedded.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="maintain" data-l="maintain" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Index upkeep in pgvector</h2>
+<div class="vt-talk" hidden>An HNSW index in pgvector takes new rows as they arrive, so inserts need no rebuild. Updates and deletes are different. PostgreSQL keeps the old row versions until VACUUM cleans them, and the index keeps entries for them too. After many updates or deletes, the pgvector README suggests rebuilding the index with REINDEX INDEX CONCURRENTLY first, because vacuuming a big HNSW index can take a while, then running VACUUM. CONCURRENTLY lets reads and writes continue during the rebuild.</div>
+<div class="pl"><div class="pl-h"><span>maintenance.sql</span><small>sql</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c">-- After many deletes or updates on a big table (from the pgvector README):</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">REINDEX INDEX CONCURRENTLY chunks_embedding_idx;   -- rebuild the HNSW index without blocking reads and writes</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c">VACUUM chunks;                                      -- then clean up dead rows, which is much faster after the reindex</span></span></pre><ol class="pl-notes"><li><b>Line 2</b> CONCURRENTLY keeps the table usable while the index is rebuilt.</li><li><b>Line 3</b> VACUUM removes dead rows. It is much quicker after the reindex.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Run upkeep at a quiet hour and watch disk space. A concurrent rebuild needs room for the old and new index at the same time.</div></div>
+<div class="ml-link ga-see"><div><b>pgvector and vector databases 1.2: pgvector indexes</b><span>How HNSW and IVFFlat indexes are built and tuned.</span></div><a class="ck-nb-a" href="../../subject.html?s=rag&amp;t=rg-pgindex" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="model" data-l="model" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Changing the embedding model</h2>
+<div class="vt-talk" hidden>Sooner or later a better embedding model comes out. Vectors from two models cannot be compared, so every chunk has to be embedded again. To do it without downtime, add a new column, write both vectors for new and edited chunks, backfill the old chunks in small batches, test the new model on your golden set, switch searches to the new column, and keep the old one for a while in case you need to roll back. Store the model name with every row so you always know which vectors are which.</div>
+<div class="cv-code" data-k="migrate"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-fresh/migrate.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 migrate.py</code>.</span></div>
+<div class="pgv" data-no-try="1"><div class="pgv-h"><span>Track which rows use which model</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><ol class="pl-notes"><li><b>Line 1</b> An edited chunk gets the new vector and the new model name.</li><li><b>Line 2</b> How far the backfill has got.</li><li><b>Line 3</b> Search only rows that already have the new vector.</li></ol><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE chunks (id int PRIMARY KEY, body text, model text, embedding vector(3), embedding_v2 vector(3));\nINSERT INTO chunks (id, body, model, embedding) VALUES\n  (1, &#x27;Refunds take 7 days.&#x27;, &#x27;old-model&#x27;, &#x27;[0.9,0.1,0]&#x27;),\n  (2, &#x27;Battery lasts two days.&#x27;, &#x27;old-model&#x27;, &#x27;[0,0.2,0.9]&#x27;),\n  (3, &#x27;Delivery takes 2 to 5 days.&#x27;, &#x27;old-model&#x27;, &#x27;[0.3,0.9,0.1]&#x27;);\n&quot;, &quot;out&quot;: [{&quot;line&quot;: 1, &quot;sql&quot;: &quot;UPDATE chunks SET embedding_v2 = &#x27;[0.8,0.2,0.1]&#x27;, model = &#x27;new-model&#x27; WHERE id = 1&quot;, &quot;tag&quot;: &quot;UPDATE 1&quot;}, {&quot;line&quot;: 2, &quot;sql&quot;: &quot;SELECT model, count(*) AS chunks FROM chunks GROUP BY model ORDER BY model&quot;, &quot;cols&quot;: [&quot;model&quot;, &quot;chunks&quot;], &quot;rows&quot;: [[&quot;new-model&quot;, &quot;1&quot;], [&quot;old-model&quot;, &quot;2&quot;]]}, {&quot;line&quot;: 3, &quot;sql&quot;: &quot;SELECT id, body FROM chunks WHERE embedding_v2 IS NOT NULL ORDER BY embedding_v2 &lt;=&gt; &#x27;[0.85,0.15,0.05]&#x27; LIMIT 1&quot;, &quot;cols&quot;: [&quot;id&quot;, &quot;body&quot;], &quot;rows&quot;: [[&quot;1&quot;, &quot;Refunds take 7 days.&quot;]]}], &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;UPDATE chunks SET embedding_v2 = &#x27;[0.8,0.2,0.1]&#x27;, model = &#x27;new-model&#x27; WHERE id = 1;\nSELECT model, count(*) AS chunks FROM chunks GROUP BY model ORDER BY model;\nSELECT id, body FROM chunks WHERE embedding_v2 IS NOT NULL ORDER BY embedding_v2 &lt;=&gt; &#x27;[0.85,0.15,0.05]&#x27; LIMIT 1;&quot;}</pre></div>
+<div class="pgv pgv-lab" data-no-try="1"><div class="pgv-h"><span>SQL lab: Rows still to backfill</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-task"><b>Your task</b><div>One row has already moved to <code>new-model</code>. Return the <b>id</b> of every chunk whose <code>model</code> is not <code>new-model</code>, ordered by id.</div><div class="pgv-hint"><b>Hint</b> Filter on the model column.</div></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-check">Check</button><button type="button" class="pgv-show">Show the answer</button><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><div class="pgv-ans" hidden><b>One model answer</b><pre>SELECT id
+FROM chunks
+WHERE model &lt;&gt; &#x27;new-model&#x27;
+ORDER BY id;</pre></div><div class="pgv-verdict"></div><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE chunks (id int PRIMARY KEY, body text, model text, embedding vector(3), embedding_v2 vector(3));\nINSERT INTO chunks (id, body, model, embedding) VALUES\n  (1, &#x27;Refunds take 7 days.&#x27;, &#x27;old-model&#x27;, &#x27;[0.9,0.1,0]&#x27;),\n  (2, &#x27;Battery lasts two days.&#x27;, &#x27;old-model&#x27;, &#x27;[0,0.2,0.9]&#x27;),\n  (3, &#x27;Delivery takes 2 to 5 days.&#x27;, &#x27;old-model&#x27;, &#x27;[0.3,0.9,0.1]&#x27;);\nUPDATE chunks SET embedding_v2 = &#x27;[0.8,0.2,0.1]&#x27;, model = &#x27;new-model&#x27; WHERE id = 1;\n&quot;, &quot;lab&quot;: {&quot;want&quot;: {&quot;cols&quot;: [&quot;id&quot;], &quot;rows&quot;: [[&quot;2&quot;], [&quot;3&quot;]]}, &quot;ordered&quot;: true}, &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;SELECT id\nFROM chunks\nORDER BY id;&quot;}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Beginners rebuild the index by hand when they remember. Intermediate learners schedule incremental runs with hashes and deletes. Professionals use events where it matters, track lag, maintain indexes and record model versions. Experts migrate embedding models with dual writes and golden set checks, and keep live facts out of the index entirely.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Rebuild the index after changes.</p></div><div class="ld-p" data-ld="college" hidden><p>Incremental, hashed runs that also delete.</p></div><div class="ld-p" data-ld="masters" hidden><p>Events where needed, lag on a dashboard, VACUUM and REINDEX upkeep.</p></div><div class="ld-p" data-ld="research" hidden><p>Zero downtime model migrations and live lookups for fast changing facts.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain why answers go stale.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Schedule incremental runs with deletes.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Plan an embedding model migration.</div></div></div>
+<div class="ga-lab"><b>Hands on lab: Measure your lag</b><div>Add an updated_at column to your lab documents and an indexed_at column to chunks. Edit three files, run your ingester every 10 minutes, and write a query that shows the largest gap between updated_at and indexed_at.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li>The bot answers from the <b>index</b>, so freshness is the delay from source change to index change.</li><li><b>Batch</b>, <b>incremental</b> and <b>event driven</b> updates trade effort for lag. Always sync <b>deletes</b>.</li><li>Fetch fast changing facts such as order status <b>live</b>, not from the index.</li><li>pgvector upkeep: <b>REINDEX INDEX CONCURRENTLY</b>, then <b>VACUUM</b>, after heavy updates.</li><li>New embedding model: <b>dual write, backfill, test, switch, roll back if needed</b>.</li></ol><p class="rc-next"><b>Next:</b> Production and careers 1.2: speed and cost.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: stale hours for a schedule, and a backfill batch planner.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rg-fresh/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/rg-fresh/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./rg-perf.html" data-topic="rg-perf"><small>Next topic</small><b>Speed and cost</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rg-fresh", "topic": "rg-fresh", "subject": "rag", "title": "Keeping the index fresh", "codes": {"stale": {"src": "# How many questions get an old answer after an edit, for three ways of updating the index\ndef next_sync(edit_hour, mode):\n    if mode == \"nightly at 02:00\":\n        return 2 if edit_hour < 2 else 26\n    if mode == \"hourly\":\n        return int(edit_hour) + 1\n    return edit_hour + 1 / 60          # events: about a minute\n\nquestions_per_hour = 40\nedit = 9.5                              # the refund page changes at 09:30\nfor mode in [\"nightly at 02:00\", \"hourly\", \"on every change\"]:\n    stale_hours = next_sync(edit, mode) - edit\n    print(f\"{mode:17} stale for {stale_hours:5.2f} h  ->  about {round(stale_hours * questions_per_hour)} old answers\")", "stdin": "", "out": "nightly at 02:00  stale for 16.50 h  ->  about 660 old answers\nhourly            stale for  0.50 h  ->  about 20 old answers\non every change   stale for  0.02 h  ->  about 1 old answers"}, "migrate": {"src": "# Changing the embedding model without downtime: write both, backfill, switch, then clean up\nchunks = [{\"id\": i, \"old\": f\"vec_old_{i}\", \"new\": None} for i in range(1, 6)]\nplan = []\n\ndef embed_new(i):\n    return f\"vec_new_{i}\"\n\n# 1. new writes get both embeddings\nchunks.append({\"id\": 6, \"old\": \"vec_old_6\", \"new\": embed_new(6)})\nplan.append(\"dual write on for new and edited chunks\")\n# 2. backfill old rows in small batches\nfor c in chunks:\n    if c[\"new\"] is None:\n        c[\"new\"] = embed_new(c[\"id\"])\nplan.append(f\"backfilled {sum(1 for c in chunks if c['new'])} of {len(chunks)} chunks\")\n# 3. compare recall on the golden set before switching reads\nplan.append(\"golden set: new model recall@5 checked against old\")\n# 4. switch reads, keep the old column for a rollback window, then drop it\nplan.append(\"reads switched to the new column, old column dropped after a week\")\nfor n, step in enumerate(plan, start=1):\n    print(n, step)", "stdin": "", "out": "1 dual write on for new and edited chunks\n2 backfilled 6 of 6 chunks\n3 golden set: new model recall@5 checked against old\n4 reads switched to the new column, old column dropped after a week"}}, "quiz": [{"lv": "e", "q": "Why does a RAG bot give an old answer after a page changes?", "o": ["The model forgot", "It reads the index, which has not been updated yet", "Caching in the browser", "It never does"], "a": 1, "hint": "A copy.", "why": "Freshness lag."}, {"lv": "e", "q": "A deleted page that is still in the index", "o": ["Is harmless", "Can keep being quoted", "Is removed automatically", "Speeds search"], "a": 1, "hint": "Sync deletes.", "why": "Old offers live on."}, {"lv": "e", "q": "Which update method usually has the longest stale window?", "o": ["Events", "Nightly batch", "Hourly incremental", "Live lookup"], "a": 1, "hint": "Once a day.", "why": "Up to 24 hours."}, {"lv": "e", "q": "Order status should come from", "o": ["The vector index", "A live query at question time", "Last week’s export", "The prompt"], "a": 1, "hint": "Live data.", "why": "Changes every minute."}, {"lv": "m", "q": "Change data capture reads changes from", "o": ["Screenshots", "The database log", "Emails", "The vector index"], "a": 1, "hint": "Logs.", "why": "For example Debezium."}, {"lv": "m", "q": "Do pgvector HNSW indexes need a rebuild after inserts?", "o": ["Yes, always", "No, inserts are added as they arrive", "Only on Sundays", "Only for IVFFlat"], "a": 1, "hint": "Incremental.", "why": "Deletes are the harder part."}, {"lv": "m", "q": "The pgvector README suggests before VACUUM on a big HNSW index", "o": ["DROP TABLE", "REINDEX INDEX CONCURRENTLY", "ANALYZE only", "Nothing"], "a": 1, "hint": "Faster vacuum.", "why": "Then VACUUM."}, {"lv": "m", "q": "Why store the model name on every chunk?", "o": ["Style", "Vectors from different models cannot be compared, so you must know which is which", "Licensing", "Speed"], "a": 1, "hint": "Mixing models.", "why": "Track versions."}, {"lv": "h", "q": "During an embedding migration, searches should", "o": ["Mix old and new vectors", "Use one model’s vectors at a time, switching after the backfill and tests", "Stop", "Use random vectors"], "a": 1, "hint": "Never mix.", "why": "Switch once ready."}, {"lv": "h", "q": "Why keep the old column after switching?", "o": ["Disk is free", "For a quick rollback if the new model disappoints", "Required by SQL", "For speed"], "a": 1, "hint": "Rollback.", "why": "Drop it later."}, {"lv": "x", "q": "Interview: users complain the bot quotes prices that changed this morning. Fix?", "o": ["Bigger model", "Do not index prices. Fetch them live at question time, and move fast changing documents to event driven updates with deletes", "Re-train embeddings", "Add more chunks"], "a": 1, "hint": "Live data and events.", "why": "Freshness by design."}], "calc": [{"lv": "e", "q": "Edit at 09:00, nightly sync at 02:00. Hours stale?", "ans": "17", "hint": "Until 02:00 next day.", "steps": ["09:00 to 24:00 = 15.", "Plus 2.", "<span class=\"eq\">17 hours<\/span>"]}, {"lv": "e", "q": "Same edit with hourly syncs. Hours stale?", "ans": "1", "hint": "Next full hour.", "steps": ["09:00 edit.", "Sync at 10:00.", "<span class=\"eq\">1 hour<\/span>"]}, {"lv": "m", "q": "40 questions an hour, stale for 17 hours. Old answers?", "ans": "680", "hint": "Multiply.", "steps": ["40 &times; 17.", "All during the gap.", "<span class=\"eq\">680<\/span>"]}, {"lv": "m", "q": "2 million chunks, backfill 5,000 per minute. Hours?", "ans": "6.67", "hint": "Minutes then hours.", "steps": ["2,000,000 / 5,000 = 400 minutes.", "400 / 60.", "<span class=\"eq\">6.67 hours<\/span>"], "tol": 0.01}, {"lv": "h", "q": "Re-embedding 2 million chunks of 300 tokens at 0.02 dollars per million tokens. Dollars?", "ans": "12", "hint": "Tokens first.", "steps": ["600 million tokens.", "600 &times; 0.02.", "<span class=\"eq\">12 dollars<\/span>"]}, {"lv": "h", "q": "HNSW index 8 GB. A concurrent rebuild needs both indexes for a while. Free disk needed at least, GB?", "ans": "8", "hint": "Room for the new one.", "steps": ["Old stays during the build.", "New needs about the same.", "<span class=\"eq\">8 GB<\/span>"]}], "assign": [{"id": "stale", "lv": "e", "title": "Stale hours for a schedule", "task": "<p>Write <code>stale_hours(edit, every)<\/code>. Syncs run at hour 0 and then every <code>every<\/code> hours. Return the hours from <code>edit<\/code> to the first sync strictly after it.<\/p>", "starter": "def stale_hours(edit, every):\n    # your code here\n    pass\n", "tests": [{"call": "stale_hours(9, 24)", "want": 15}, {"call": "stale_hours(9, 1)", "want": 1}, {"call": "stale_hours(5, 4)", "want": 3}], "solution": "def stale_hours(edit, every):\n    nxt = (edit // every + 1) * every\n    return nxt - edit\n", "hint": "Find the next multiple of every above edit.", "why": "<p>Swap in your own schedule to estimate old answers.<\/p>"}, {"id": "batches", "lv": "m", "title": "Plan a backfill", "task": "<p>Write <code>batches(ids, size)<\/code> that splits the ids still to backfill into lists of at most <code>size<\/code>, in order. Return the list of lists.<\/p>", "starter": "def batches(ids, size):\n    # your code here\n    pass\n", "tests": [{"call": "batches([1, 2, 3, 4, 5], 2)", "want": [[1, 2], [3, 4], [5]]}, {"call": "batches([], 3)", "want": []}, {"call": "batches([7], 10)", "want": [[7]]}], "solution": "def batches(ids, size):\n    return [ids[i:i + size] for i in range(0, len(ids), size)]\n", "hint": "Slice in steps of size.", "why": "<p>Small batches keep the database responsive during the backfill.<\/p>"}], "must": [["Lag", "Answers come from the index. Freshness is the delay from source change to index change."], ["Methods", "Nightly batch, incremental with hashes, or events and CDC. Always sync deletes."], ["Live data", "Fetch fast changing facts such as order status at question time instead of indexing them."], ["Upkeep", "pgvector: inserts need no rebuild. After heavy churn, REINDEX INDEX CONCURRENTLY then VACUUM."], ["Migrations", "New embedding model: dual write, backfill, golden set check, switch, keep a rollback."]], "summary": "<p>Match the update method to how fast your documents change, and never forget the deletes.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"stale": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 9, "ev": "line", "d": {"G.next_sync": "<function next_sync>"}}, {"l": 10, "ev": "line", "d": {"G.questions_per_hour": "40"}}, {"l": 11, "ev": "line", "d": {"G.edit": "9.5"}}, {"l": 12, "ev": "line", "d": {"G.mode": "'nightly at 02:00'"}}, {"l": 2, "ev": "call", "s": ["module", "next_sync()"], "d": {"L.edit_hour": "9.5", "L.mode": "'nightly at 02:00'"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 4, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.stale_hours": "16.5", "L.edit_hour": null, "L.mode": null}}, {"l": 11, "ev": "line", "o": "nightly at 02:00  stale for 16.50 h  ->  about 660 old answers\n"}, {"l": 12, "ev": "line", "d": {"G.mode": "'hourly'"}}, {"l": 2, "ev": "call", "s": ["module", "next_sync()"], "d": {"L.edit_hour": "9.5", "L.mode": "'hourly'"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.stale_hours": "0.5", "L.edit_hour": null, "L.mode": null}}, {"l": 11, "ev": "line", "o": "hourly            stale for  0.50 h  ->  about 20 old answers\n"}, {"l": 12, "ev": "line", "d": {"G.mode": "'on every change'"}}, {"l": 2, "ev": "call", "s": ["module", "next_sync()"], "d": {"L.edit_hour": "9.5", "L.mode": "'on every change'"}}, {"l": 3, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.stale_hours": "0.016666666666667496", "L.edit_hour": null, "L.mode": null}}, {"l": 11, "ev": "line", "o": "on every change   stale for  0.02 h  ->  about 1 old answers\n"}, {"l": 11, "ev": "return"}], "tail": "", "err": null, "cut": false}, "migrate": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 3, "ev": "line", "d": {"G.chunks": "[{'id': 1, 'old': 'vec_old_1', 'new': None}, {'id': 2, 'old': 'vec_old_2', 'new': None}..."}}, {"l": 5, "ev": "line", "d": {"G.plan": "[]"}}, {"l": 9, "ev": "line", "d": {"G.embed_new": "<function embed_new>"}}, {"l": 5, "ev": "call", "s": ["module", "embed_new()"], "d": {"L.i": "6"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.i": null}}, {"l": 12, "ev": "line", "d": {"G.plan": "['dual write on for new and edited chunks']"}}, {"l": 13, "ev": "line", "d": {"G.c": "{'id': 1, 'old': 'vec_old_1', 'new': None}"}}, {"l": 14, "ev": "line"}, {"l": 5, "ev": "call", "s": ["module", "embed_new()"], "d": {"L.i": "1"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.chunks": "[{'id': 1, 'old': 'vec_old_1', 'new': 'vec_new_1'}, {'id': 2, 'old': 'vec_old_2', 'new'...", "G.c": "{'id': 1, 'old': 'vec_old_1', 'new': 'vec_new_1'}", "L.i": null}}, {"l": 13, "ev": "line", "d": {"G.c": "{'id': 2, 'old': 'vec_old_2', 'new': None}"}}, {"l": 14, "ev": "line"}, {"l": 5, "ev": "call", "s": ["module", "embed_new()"], "d": {"L.i": "2"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.c": "{'id': 2, 'old': 'vec_old_2', 'new': 'vec_new_2'}", "L.i": null}}, {"l": 13, "ev": "line", "d": {"G.c": "{'id': 3, 'old': 'vec_old_3', 'new': None}"}}, {"l": 14, "ev": "line"}, {"l": 5, "ev": "call", "s": ["module", "embed_new()"], "d": {"L.i": "3"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.c": "{'id': 3, 'old': 'vec_old_3', 'new': 'vec_new_3'}", "L.i": null}}, {"l": 13, "ev": "line", "d": {"G.c": "{'id': 4, 'old': 'vec_old_4', 'new': None}"}}, {"l": 14, "ev": "line"}, {"l": 5, "ev": "call", "s": ["module", "embed_new()"], "d": {"L.i": "4"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.c": "{'id': 4, 'old': 'vec_old_4', 'new': 'vec_new_4'}", "L.i": null}}, {"l": 13, "ev": "line", "d": {"G.c": "{'id': 5, 'old': 'vec_old_5', 'new': None}"}}, {"l": 14, "ev": "line"}, {"l": 5, "ev": "call", "s": ["module", "embed_new()"], "d": {"L.i": "5"}}, {"l": 6, "ev": "line"}, {"l": 6, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.c": "{'id': 5, 'old': 'vec_old_5', 'new': 'vec_new_5'}", "L.i": null}}, {"l": 13, "ev": "line", "d": {"G.c": "{'id': 6, 'old': 'vec_old_6', 'new': 'vec_new_6'}"}}, {"l": 12, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7f26bb188700>"}}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "d": {"L.c": "{'id': 1, 'old': 'vec_old_1', 'new': 'vec_new_1'}"}}, {"l": 15, "ev": "call"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "d": {"L.c": "{'id': 2, 'old': 'vec_old_2', 'new': 'vec_new_2'}"}}, {"l": 15, "ev": "call"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "d": {"L.c": "{'id': 3, 'old': 'vec_old_3', 'new': 'vec_new_3'}"}}, {"l": 15, "ev": "call"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "d": {"L.c": "{'id': 4, 'old': 'vec_old_4', 'new': 'vec_new_4'}"}}, {"l": 15, "ev": "call"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "d": {"L.c": "{'id': 5, 'old': 'vec_old_5', 'new': 'vec_new_5'}"}}, {"l": 15, "ev": "call"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "d": {"L.c": "{'id': 6, 'old': 'vec_old_6', 'new': 'vec_new_6'}"}}, {"l": 15, "ev": "call"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"G.plan": "['dual write on for new and edited chunks', 'backfilled 6 of 6 chunks']", "L..0": null, "L.c": null}}, {"l": 19, "ev": "line", "d": {"G.plan": "['dual write on for new and edited chunks', 'backfilled 6 of 6 chunks', 'golden set: ne..."}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"G.n": "1", "G.step": "'dual write on for new and edited chunks'"}}, {"l": 20, "ev": "line", "o": "1 dual write on for new and edited chunks\n"}, {"l": 21, "ev": "line", "d": {"G.n": "2", "G.step": "'backfilled 6 of 6 chunks'"}}, {"l": 20, "ev": "line", "o": "2 backfilled 6 of 6 chunks\n"}, {"l": 21, "ev": "line", "d": {"G.n": "3", "G.step": "'golden set: new model recall@5 checked against old'"}}, {"l": 20, "ev": "line", "o": "3 golden set: new model recall@5 checked against old\n"}, {"l": 21, "ev": "line", "d": {"G.n": "4", "G.step": "'reads switched to the new column, old column dropped after a week'"}}, {"l": 20, "ev": "line", "o": "4 reads switched to the new column, old column dropped after a week\n"}, {"l": 20, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/pgvlab.js"></script>
+<script src="../../assets/rgwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
