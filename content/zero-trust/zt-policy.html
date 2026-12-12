@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The policy engine: PEP, PE, PA, trust algorithms and continuous evaluation · Zero Trust and Cloud Identity</title>
+<meta name="description" content="policy engine, policy administrator, policy enforcement point, NIST SP 800-207, trust algorithm, criteria based, score based, contextual, signals, Shared Signals, CAEP, RISC, Continuous Access Evaluation, Uber 2022, report only, fail closed">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=arch">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=arch" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Zero trust in practice</span><span>›</span><span>Step 2: Policy and data</span><span>›</span><span>Policy engine</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Zero trust in practice</div>
+    <h1>The policy engine: PEP, PE, PA, trust algorithms and continuous evaluation</h1>
+    <p class="lead">The three parts of every zero trust decision from NIST SP 800-207, criteria and score based trust algorithms, why context matters (Uber, 2022), continuous evaluation with shared signals, and running policies safely.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-policy" data-topic="cheatsheet" data-h="zt-policy">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#parts" data-l="parts"><span class="n">1</span><span class="t">The parts of a zero trust decision</span></a></li><li><a href="#algo" data-l="algo"><span class="n">2</span><span class="t">Trust algorithms: rules or scores</span></a></li><li><a href="#continuous" data-l="continuous"><span class="n">3</span><span class="t">Continuous evaluation</span></a></li><li><a href="#build" data-l="build"><span class="n">4</span><span class="t">Building a policy layer that lasts</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="parts" data-l="parts" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>The parts of a zero trust decision</h2>
+<div class="vt-talk" hidden>NIST SP 800-207 describes the brain of zero trust in three parts. The policy enforcement point, or PEP, sits in front of the resource, such as a proxy, gateway or app, and lets traffic through only when told. The policy engine, or PE, makes the decision using a trust algorithm. The policy administrator, or PA, carries the decision to the PEP, for example by opening a session or giving a token. The engine reads signals from many sources: the identity system, device management, threat intelligence, activity logs, certificates and the SIEM. The animation follows one request through.</div>
+<div class="cvz" data-viz="ztpe"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>Job</th><th>Real examples</th></tr></thead><tbody><tr><td>Policy enforcement point (PEP)</td><td>Lets the request through or not</td><td>Identity aware proxy, API gateway, app middleware</td></tr><tr><td>Policy engine (PE)</td><td>Decides with a trust algorithm</td><td>Conditional Access engine, OPA or Cedar service</td></tr><tr><td>Policy administrator (PA)</td><td>Tells the PEP, issues session or token</td><td>Token service, proxy controller</td></tr><tr><td>Data sources</td><td>Signals for the decision</td><td>IdP, MDM, EDR, threat intel, SIEM, PKI</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="algo" data-l="algo" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Trust algorithms: rules or scores</h2>
+<div class="vt-talk" hidden>NIST describes two styles of trust algorithm. Criteria based: a list of things that must all be true, such as passkey sign in, compliant device and allowed country. Score based: signals add up to a confidence score, and each resource needs a minimum score, with more sensitive resources needing more. It also separates singular algorithms, which look at one request on its own, from contextual ones, which also look at recent history, such as ten failed pushes in five minutes. In September 2022 an attacker with a contractor’s purchased password kept sending MFA push requests until one was accepted, then found a script on a network share holding privileged credentials. A contextual engine would have flagged the burst of pushes.</div>
+<div class="zt-poly" data-k="score"><div class="zt-ph"><b>A score based trust algorithm with per resource thresholds</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">WEIGHTS = {&quot;passkey&quot;: 40, &quot;compliant_device&quot;: 25, &quot;usual_location&quot;: 15, &quot;no_recent_failures&quot;: 20}
+NEEDS = {&quot;wiki&quot;: 50, &quot;mail&quot;: 60, &quot;payroll&quot;: 85}
+
+def score(signals):
+    return sum(w for k, w in WEIGHTS.items() if signals.get(k))
+
+def decide(resource, signals):
+    s = score(signals)
+    return f&quot;{resource:8} score {s:3} needs {NEEDS[resource]:3} -&gt; {&#x27;allow&#x27; if s &gt;= NEEDS[resource] else &#x27;step up or deny&#x27;}&quot;
+
+good = {&quot;passkey&quot;: True, &quot;compliant_device&quot;: True, &quot;usual_location&quot;: True, &quot;no_recent_failures&quot;: True}
+travel = {**good, &quot;usual_location&quot;: False}
+burst = {&quot;passkey&quot;: False, &quot;compliant_device&quot;: True, &quot;usual_location&quot;: True, &quot;no_recent_failures&quot;: False}
+print(decide(&quot;payroll&quot;, good))
+print(decide(&quot;payroll&quot;, travel))
+print(decide(&quot;wiki&quot;, burst))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">payroll  score 100 needs  85 -&gt; allow
+payroll  score  85 needs  85 -&gt; allow
+wiki     score  40 needs  50 -&gt; step up or deny</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-policy/score.py" download>Download score.py</a><span>Run it with <code>python3 score.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const WEIGHTS = { passkey: 40, compliant_device: 25, usual_location: 15, no_recent_failures: 20 };
+const NEEDS = { wiki: 50, mail: 60, payroll: 85 };
+
+function score(signals) {
+  return Object.entries(WEIGHTS).reduce((t, [k, w]) =&gt; t + (signals[k] ? w : 0), 0);
+}
+
+function decide(resource, signals) {
+  const s = score(signals);
+  return `${resource.padEnd(8)} score ${String(s).padStart(3)} needs ${String(NEEDS[resource]).padStart(3)} -&gt; ${s &gt;= NEEDS[resource] ? &quot;allow&quot; : &quot;step up or deny&quot;}`;
+}
+
+const good = { passkey: true, compliant_device: true, usual_location: true, no_recent_failures: true };
+const travel = { ...good, usual_location: false };
+const burst = { passkey: false, compliant_device: true, usual_location: true, no_recent_failures: false };
+console.log(decide(&quot;payroll&quot;, good));
+console.log(decide(&quot;payroll&quot;, travel));
+console.log(decide(&quot;wiki&quot;, burst));</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">payroll  score 100 needs  85 -&gt; allow
+payroll  score  85 needs  85 -&gt; allow
+wiki     score  40 needs  50 -&gt; step up or deny</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-policy/score.js" download>Download score.js</a><span>Run it with <code>node score.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Signals = Record&lt;string, boolean&gt;;
+const WEIGHTS: Record&lt;string, number&gt; = { passkey: 40, compliant_device: 25, usual_location: 15, no_recent_failures: 20 };
+const NEEDS: Record&lt;string, number&gt; = { wiki: 50, mail: 60, payroll: 85 };
+
+function score(signals: Signals): number {
+  return Object.entries(WEIGHTS).reduce((t, [k, w]) =&gt; t + (signals[k] ? w : 0), 0);
+}
+
+function decide(resource: string, signals: Signals): string {
+  const s = score(signals);
+  return `${resource.padEnd(8)} score ${String(s).padStart(3)} needs ${String(NEEDS[resource]).padStart(3)} -&gt; ${s &gt;= NEEDS[resource] ? &quot;allow&quot; : &quot;step up or deny&quot;}`;
+}
+
+const good: Signals = { passkey: true, compliant_device: true, usual_location: true, no_recent_failures: true };
+const travel: Signals = { ...good, usual_location: false };
+const burst: Signals = { passkey: false, compliant_device: true, usual_location: true, no_recent_failures: false };
+console.log(decide(&quot;payroll&quot;, good));
+console.log(decide(&quot;payroll&quot;, travel));
+console.log(decide(&quot;wiki&quot;, burst));</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">payroll  score 100 needs  85 -&gt; allow
+payroll  score  85 needs  85 -&gt; allow
+wiki     score  40 needs  50 -&gt; step up or deny</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-policy/score.ts" download>Download score.ts</a><span>Run it with <code>node --experimental-strip-types score.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Uber</b><span>September 2022</span></div><div class="zt-case-b">A purchased contractor password, repeated MFA pushes until one was accepted, then hard coded privileged credentials on a network share.</div><div class="zt-case-l"><b>The identity lesson</b> Phishing resistant MFA, number matching, contextual signals such as push bursts, and no credentials in scripts.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="continuous" data-l="continuous" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Continuous evaluation</h2>
+<div class="vt-talk" hidden>Checking only at sign in leaves a gap. If an admin disables an account or a laptop is found infected one minute after sign in, the old token may keep working for an hour. Continuous evaluation closes the gap. The OpenID Shared Signals Framework, with the CAEP and RISC profiles finalised in September 2025, lets identity providers and apps send each other events such as session revoked, credential changed or device compliance changed, almost in real time. Microsoft calls its version Continuous Access Evaluation. The program shows sessions ending when events arrive.</div>
+<div class="cv-code" data-k="caep"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-policy/caep.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 caep.py</code>.</span></div>
+<div class="zt-flow"><div class="zt-flow-h">Continuous evaluation with shared signals</div><ol><li><span class="zt-fl-w"><b>Device management</b> to <b>Identity provider</b></span><span class="zt-fl-m">Ana’s laptop is no longer compliant (malware found)</span></li><li><span class="zt-fl-w"><b>Identity provider</b> to <b>Payroll app</b></span><span class="zt-fl-m">CAEP event: device-compliance-change for ana</span></li><li><span class="zt-fl-w"><b>Payroll app</b> to <b>Payroll app</b></span><span class="zt-fl-m">End Ana’s session now, not when the token expires</span></li><li><span class="zt-fl-w"><b>Ana</b> to <b>Payroll app</b></span><span class="zt-fl-m">Next click asks her to sign in from a compliant device</span></li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="build" data-l="build" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Building a policy layer that lasts</h2>
+<div class="vt-talk" hidden>Keep policies in one place, written as code, tested, and reviewed like any change. Start in report only mode, which logs what would have been blocked, before enforcing. Give every policy an owner and a reason. Log every decision with the signals used, so investigators can see why access was given. And plan for failure: decide in advance whether a PEP should fail open or closed if the engine cannot be reached, resource by resource.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Practice</th><th>Why</th></tr></thead><tbody><tr><td>Policies as code with tests</td><td>Changes are reviewed and can be rolled back</td></tr><tr><td>Report only first</td><td>See the effect before blocking real people</td></tr><tr><td>Decision logs with signals</td><td>Investigations and audits</td></tr><tr><td>Owner and reason per policy</td><td>Nobody fears deleting old rules</td></tr><tr><td>Fail open or closed, per resource</td><td>Outages do not become breaches or full stops by accident</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A guard (PEP), a judge (PE) and a messenger (PA).</p></div><div class="ld-p" data-ld="college" hidden><p>Signals, criteria and score based algorithms.</p></div><div class="ld-p" data-ld="masters" hidden><p>Contextual signals, shared signals, continuous evaluation.</p></div><div class="ld-p" data-ld="research" hidden><p>Policy operations: tests, report only, decision logs, failure modes.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain guard, judge and messenger.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Write a score based policy.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run a policy platform.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Parts</b> (NIST SP 800-207): PEP enforces, PE decides, PA instructs, data sources feed signals.</li><li><b>Algorithms</b>: criteria or score based, singular or contextual. Uber 2022 shows why context matters.</li><li><b>Continuous evaluation</b>: Shared Signals with CAEP and RISC (final Sep 2025) end sessions on events.</li><li><b>Operations</b>: policies as code, report only, decision logs, planned failure modes.</li></ol><p class="rc-next"><b>Next:</b> Practice 2.2: protecting the data itself.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a criteria check and a score threshold.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-policy/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-policy/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-ztna.html" data-topic="zt-ztna"><small>Previous topic</small><b>ZTNA</b></a><a class="next" href="./zt-data.html" data-topic="zt-data"><small>Next topic</small><b>Data protection</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-policy", "topic": "zt-policy", "subject": "zero-trust", "title": "The policy engine: PEP, PE, PA, trust algorithms and continuous evaluation", "codes": {"caep": {"src": "# Continuous evaluation: a session is re-checked when a signal arrives, not only at sign in\nsessions = {\"s1\": {\"user\": \"ana\", \"app\": \"mail\", \"active\": True},\n            \"s2\": {\"user\": \"ana\", \"app\": \"payroll\", \"active\": True},\n            \"s3\": {\"user\": \"ben\", \"app\": \"mail\", \"active\": True}}\n\ndef on_event(event):\n    hit = 0\n    for sid, s in sessions.items():\n        if s[\"user\"] == event[\"subject\"] and s[\"active\"]:\n            if event[\"type\"] in (\"session-revoked\", \"credential-change\") or (event[\"type\"] == \"device-compliance-change\" and s[\"app\"] == \"payroll\"):\n                s[\"active\"] = False\n                hit += 1\n    return hit\n\nprint(\"device became non compliant:\", on_event({\"type\": \"device-compliance-change\", \"subject\": \"ana\"}), \"session ended\")\nprint(\"password reset by admin   :\", on_event({\"type\": \"credential-change\", \"subject\": \"ana\"}), \"session ended\")\nprint(\"still active:\", [sid for sid, s in sessions.items() if s[\"active\"]])", "stdin": "", "out": "device became non compliant: 1 session ended\npassword reset by admin   : 1 session ended\nstill active: ['s3']"}}, "quiz": [{"lv": "e", "q": "The PEP", "o": ["Decides", "Enforces the decision in front of the resource", "Stores passwords", "Writes logs only"], "a": 1, "hint": "Guard.", "why": "The PE decides."}, {"lv": "e", "q": "The policy engine uses", "o": ["Only passwords", "A trust algorithm and signals", "Random choice", "Time only"], "a": 1, "hint": "Judge.", "why": "Signals come from many sources."}, {"lv": "e", "q": "Which is a signal source?", "o": ["Device management", "The weather", "Office plants", "Printer ink"], "a": 0, "hint": "Device health.", "why": "Also IdP, EDR, threat intel, SIEM."}, {"lv": "m", "q": "A score based algorithm", "o": ["Uses one rule", "Adds signal weights and compares with a threshold per resource", "Never denies", "Ignores signals"], "a": 1, "hint": "Confidence score.", "why": "Sensitive resources need more."}, {"lv": "m", "q": "A contextual algorithm also looks at", "o": ["Nothing else", "Recent history such as failed pushes", "Font size", "Screen colour"], "a": 1, "hint": "History.", "why": "Singular looks at one request."}, {"lv": "m", "q": "CAEP events let an app", "o": ["Send email", "End sessions when risk changes, not just at expiry", "Skip sign in", "Encrypt data"], "a": 1, "hint": "Continuous.", "why": "Final September 2025."}, {"lv": "m", "q": "Report only mode", "o": ["Blocks everything", "Logs what would be blocked without blocking", "Deletes policies", "Disables logging"], "a": 1, "hint": "Dry run.", "why": "Safe rollout."}, {"lv": "h", "q": "In the Uber 2022 incident, the MFA step was beaten by", "o": ["A stolen phone", "Repeated push requests until one was accepted", "SIM swap", "A zero day"], "a": 1, "hint": "Push fatigue.", "why": "Then a script held admin credentials."}, {"lv": "h", "q": "Fail closed for payroll means", "o": ["Allow all if the engine is down", "Deny access if the engine cannot be reached", "Close the company", "Restart"], "a": 1, "hint": "Safe default.", "why": "Choose per resource."}, {"lv": "h", "q": "Which NIST document defines PE, PA and PEP?", "o": ["SP 800-63", "SP 800-207", "SP 800-53", "FIPS 140"], "a": 1, "hint": "Zero trust architecture.", "why": "August 2020."}, {"lv": "x", "q": "Interview: an admin disables a user, but their token works for another 50 minutes. Fix it.", "o": ["Shorter passwords", "Continuous evaluation: send CAEP or CAE events so apps end sessions at once, keep access tokens short, and revoke refresh tokens", "Ignore", "Reboot servers"], "a": 1, "hint": "Events.", "why": "Do not wait for expiry."}], "calc": [{"lv": "e", "q": "Weights: passkey 40, device 25, location 15, history 20. All true. Score?", "ans": "100", "hint": "Add.", "steps": ["40 + 25 + 15 + 20.", "Score.", "<span class=\"eq\">100<\/span>"]}, {"lv": "e", "q": "Location fails. Score?", "ans": "85", "hint": "Subtract 15.", "steps": ["100 - 15.", "Score.", "<span class=\"eq\">85<\/span>"]}, {"lv": "m", "q": "Payroll needs 85. With location failing the score is 85. Allowed? 1 yes, 0 no.", "ans": "1", "hint": "At least.", "steps": ["85 is at least 85.", "Allowed.", "<span class=\"eq\">1<\/span>"]}, {"lv": "m", "q": "No passkey and failed history. Score?", "ans": "40", "hint": "25 + 15.", "steps": ["Device 25.", "Location 15.", "<span class=\"eq\">40<\/span>"]}, {"lv": "h", "q": "A token lasts 60 minutes. Without CAEP, revocation happens at a random time. Average minutes of leftover access?", "ans": "30", "hint": "Half.", "steps": ["Uniform over 60.", "Average half.", "<span class=\"eq\">30 minutes<\/span>"]}, {"lv": "h", "q": "An engine logs 4 million decisions a day at 300 bytes each. How many gigabytes a day? (1 GB = 1000 million bytes.)", "ans": "1.2", "hint": "Multiply.", "steps": ["4 million &times; 300 = 1200 million bytes.", "/ 1000 million.", "<span class=\"eq\">1.2 GB<\/span>"]}], "assign": [{"id": "criteria", "lv": "e", "title": "A criteria based check", "task": "<p>Write <code>allow(s)<\/code>. s is a dict of booleans. Return True only if \"passkey\", \"compliant\" and \"allowed_country\" are all True.<\/p>", "starter": "def allow(s):\n    # your code here\n    pass\n", "tests": [{"call": "allow({\"passkey\": True, \"compliant\": True, \"allowed_country\": True})", "want": true}, {"call": "allow({\"passkey\": True, \"compliant\": False, \"allowed_country\": True})", "want": false}], "solution": "def allow(s):\n    return s[\"passkey\"] and s[\"compliant\"] and s[\"allowed_country\"]\n", "hint": "All must be true.", "why": "<p>Criteria based algorithms are easy to explain to auditors.<\/p>"}, {"id": "thresh", "lv": "m", "title": "Score threshold", "task": "<p>Write <code>decide(signals, weights, need)<\/code>. Add the weight of each signal that is True. Return \"allow\" if the total is at least need, \"step up\" if within 20 below, otherwise \"deny\".<\/p>", "starter": "def decide(signals, weights, need):\n    # your code here\n    pass\n", "tests": [{"call": "decide({\"a\": True, \"b\": True}, {\"a\": 50, \"b\": 40}, 85)", "want": "allow"}, {"call": "decide({\"a\": True, \"b\": False}, {\"a\": 50, \"b\": 40}, 60)", "want": "step up"}, {"call": "decide({\"a\": False, \"b\": False}, {\"a\": 50, \"b\": 40}, 60)", "want": "deny"}], "solution": "def decide(signals, weights, need):\n    total = sum(w for k, w in weights.items() if signals.get(k))\n    if total >= need:\n        return \"allow\"\n    if total >= need - 20:\n        return \"step up\"\n    return \"deny\"\n", "hint": "Sum, then compare.", "why": "<p>Step up gives people a way forward instead of a hard stop.<\/p>"}], "must": [["Parts", "NIST SP 800-207: PEP enforces, PE decides with a trust algorithm, PA instructs the PEP. Signals from IdP, MDM, EDR, threat intel, logs, PKI, SIEM."], ["Algorithms", "Criteria based or score based. Singular or contextual. Context catches patterns such as push bursts (Uber, Sep 2022)."], ["Continuous evaluation", "Shared Signals Framework with CAEP and RISC (final Sep 2025), Microsoft CAE. End sessions on events, not only at expiry."], ["Operations", "Policies as code, tests, report only first, decision logs with signals, owner per policy."], ["Failure modes", "Decide fail open or closed per resource before an outage happens."]], "summary": "<p>A guard at every door, a judge who looks at every signal, and decisions that change when the facts change.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"caep": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.sessions": "{'s1': {'user': 'ana', 'app': 'mail', 'active': True}, 's2': {'user': 'ana', 'app': 'pa..."}}, {"l": 15, "ev": "line", "d": {"G.on_event": "<function on_event>"}}, {"l": 6, "ev": "call", "s": ["module", "on_event()"], "d": {"L.event": "{'type': 'device-compliance-change', 'subject': 'ana'}"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.hit": "0"}}, {"l": 9, "ev": "line", "d": {"L.sid": "'s1'", "L.s": "{'user': 'ana', 'app': 'mail', 'active': True}"}}, {"l": 10, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.sid": "'s2'", "L.s": "{'user': 'ana', 'app': 'payroll', 'active': True}"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.s": "{'user': 'ana', 'app': 'payroll', 'active': False}"}}, {"l": 8, "ev": "line", "d": {"L.hit": "1"}}, {"l": 9, "ev": "line", "d": {"L.sid": "'s3'", "L.s": "{'user': 'ben', 'app': 'mail', 'active': True}"}}, {"l": 8, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"L.event": null, "L.hit": null, "L.sid": null, "L.s": null}, "o": "device became non compliant: 1 session ended\n"}, {"l": 6, "ev": "call", "s": ["module", "on_event()"], "d": {"L.event": "{'type': 'credential-change', 'subject': 'ana'}"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.hit": "0"}}, {"l": 9, "ev": "line", "d": {"L.sid": "'s1'", "L.s": "{'user': 'ana', 'app': 'mail', 'active': True}"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.sessions": "{'s1': {'user': 'ana', 'app': 'mail', 'active': False}, 's2': {'user': 'ana', 'app': 'p...", "L.s": "{'user': 'ana', 'app': 'mail', 'active': False}"}}, {"l": 8, "ev": "line", "d": {"L.hit": "1"}}, {"l": 9, "ev": "line", "d": {"L.sid": "'s2'", "L.s": "{'user': 'ana', 'app': 'payroll', 'active': False}"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"L.sid": "'s3'", "L.s": "{'user': 'ben', 'app': 'mail', 'active': True}"}}, {"l": 8, "ev": "line"}, {"l": 13, "ev": "line"}, {"l": 13, "ev": "return"}, {"l": 17, "ev": "line", "s": ["module"], "d": {"L.event": null, "L.hit": null, "L.sid": null, "L.s": null}, "o": "password reset by admin   : 1 session ended\n"}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "return", "o": "still active: ['s3']\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

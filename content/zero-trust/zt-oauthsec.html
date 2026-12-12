@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Securing OAuth: consent phishing, app governance and server hardening · Zero Trust and Cloud Identity</title>
+<meta name="description" content="consent phishing, illicit consent grant, admin consent workflow, publisher verification, app governance, Midnight Blizzard, full_access_as_app, service principal, RFC 9700, RFC 8414, RFC 9728, MCP authorization">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=oauth">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=oauth" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>OAuth 2.0 and OpenID Connect</span><span>›</span><span>Step 4: Securing federation</span><span>›</span><span>Securing OAuth</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 4 · Topic 1 of 2 · OAuth 2.0 and OpenID Connect</div>
+    <h1>Securing OAuth: consent phishing, app governance and server hardening</h1>
+    <p class="lead">How consent phishing and abused OAuth apps get around MFA (Midnight Blizzard, 2024), the controls and detections that stop them, the settings every authorization server needs, and OAuth for AI agents.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-oauthsec" data-topic="cheatsheet" data-h="zt-oauthsec">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#consent" data-l="consent"><span class="n">1</span><span class="t">Consent phishing: the app that asks politely</span></a></li><li><a href="#midnight" data-l="midnight"><span class="n">2</span><span class="t">Midnight Blizzard and the forgotten test app</span></a></li><li><a href="#server" data-l="server"><span class="n">3</span><span class="t">Hardening the authorization server and APIs</span></a></li><li><a href="#agents" data-l="agents"><span class="n">4</span><span class="t">OAuth for AI tools and agents</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="consent" data-l="consent" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Consent phishing: the app that asks politely</h2>
+<div class="vt-talk" hidden>Not every attack steals a password. In consent phishing, criminals register a real OAuth app with a friendly name such as PDF Helper, then send a link. The victim signs in on the genuine Microsoft or Google page, sees a consent screen asking to read and write mail, and clicks Accept. The criminal’s app now has a token for the mailbox, and MFA or a passkey did not stop it, because the victim truly approved. The animation shows a consent screen and what an admin policy can do.</div>
+<div class="cvz" data-viz="ztconsent"></div>
+<div class="tw"><table class="cvt zt-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Admin consent workflow</td><td>Users cannot grant high risk scopes themselves. They request, an admin reviews</td><td>Identity provider consent settings</td></tr><tr><td>Only verified publishers</td><td>Allow user consent only for apps from verified publishers and low risk scopes</td><td>Consent policy</td></tr><tr><td>App governance</td><td>Alert on new apps with mail or file write scopes, or sudden data access</td><td>Cloud app security tools</td></tr><tr><td>Regular review</td><td>Remove unused apps, owners must re confirm each year</td><td>Access review process</td></tr></tbody></table></div>
+<div class="cv-code" data-k="inventory"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-oauthsec/inventory.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 inventory.py</code>.</span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="midnight" data-l="midnight" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Midnight Blizzard and the forgotten test app</h2>
+<div class="vt-talk" hidden>In January 2024, Microsoft said a Russian state group it calls Midnight Blizzard got into some of its corporate email. The group guessed the password of an old test account in a non production tenant that had no MFA. That tenant held a legacy test OAuth app with high access to Microsoft’s corporate environment. The group used it to create new OAuth apps and gave one of them the full_access_as_app role for Exchange Online, which let it read mailboxes, including those of senior leaders. Every step used normal OAuth features. The lesson is that apps and test tenants are identities too.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Midnight Blizzard at Microsoft</b><span>Disclosed 25 January 2024</span></div><div class="zt-case-b">Password spray on a test account without MFA, then a legacy OAuth app with high privileges, then new apps with full mailbox access.</div><div class="zt-case-l"><b>The identity lesson</b> MFA on every account including test ones, an inventory of all OAuth apps and their permissions, alerts on new app role grants, and removing unused apps.</div></div>
+<div class="tw"><table class="cvt zt-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>New OAuth app with application permissions to mail or files</td><td>Directory audit logs</td><td>Confirm the owner, remove if unknown</td></tr><tr><td>Role grant such as full_access_as_app</td><td>Exchange and Entra audit logs</td><td>Treat as a high severity alert</td></tr><tr><td>Credentials added to a service principal</td><td>Entra audit logs</td><td>Check who added them and why</td></tr><tr><td>App reading many mailboxes</td><td>Mail access logs, app governance</td><td>Revoke tokens, disable the app, investigate</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="server" data-l="server" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Hardening the authorization server and APIs</h2>
+<div class="vt-talk" hidden>Most OAuth problems come from a few settings. Register exact redirect URIs. Require PKCE for every client. Turn off the implicit and password grants. Keep access tokens short and bind them with DPoP or mTLS for sensitive APIs. Rotate refresh tokens. Make every API check issuer, audience, expiry and scope. Publish metadata so clients do not guess endpoints, using RFC 8414 for the authorization server and RFC 9728 for protected resources. The program scores a configuration against these rules.</div>
+<div class="zt-poly" data-k="audit"><div class="zt-ph"><b>Score an OAuth configuration</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">RULES = [
+    (&quot;pkce_required&quot;, True, &quot;PKCE required for all clients&quot;),
+    (&quot;implicit_enabled&quot;, False, &quot;Implicit grant disabled&quot;),
+    (&quot;password_grant_enabled&quot;, False, &quot;Password grant disabled&quot;),
+    (&quot;exact_redirects&quot;, True, &quot;Exact redirect URI matching&quot;),
+    (&quot;refresh_rotation&quot;, True, &quot;Refresh token rotation&quot;),
+]
+
+def audit(cfg):
+    passed = 0
+    for key, want, text in RULES:
+        ok = cfg.get(key) == want
+        passed += ok
+        print((&quot;PASS &quot; if ok else &quot;FAIL &quot;) + text)
+    return passed
+
+cfg = {&quot;pkce_required&quot;: True, &quot;implicit_enabled&quot;: True, &quot;password_grant_enabled&quot;: False, &quot;exact_redirects&quot;: False, &quot;refresh_rotation&quot;: True}
+print(&quot;score:&quot;, audit(cfg), &quot;of&quot;, len(RULES))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">PASS PKCE required for all clients
+FAIL Implicit grant disabled
+PASS Password grant disabled
+FAIL Exact redirect URI matching
+PASS Refresh token rotation
+score: 3 of 5</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-oauthsec/audit.py" download>Download audit.py</a><span>Run it with <code>python3 audit.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const RULES = [
+  [&quot;pkce_required&quot;, true, &quot;PKCE required for all clients&quot;],
+  [&quot;implicit_enabled&quot;, false, &quot;Implicit grant disabled&quot;],
+  [&quot;password_grant_enabled&quot;, false, &quot;Password grant disabled&quot;],
+  [&quot;exact_redirects&quot;, true, &quot;Exact redirect URI matching&quot;],
+  [&quot;refresh_rotation&quot;, true, &quot;Refresh token rotation&quot;],
+];
+
+function audit(cfg) {
+  let passed = 0;
+  for (const [key, want, text] of RULES) {
+    const ok = cfg[key] === want;
+    if (ok) passed += 1;
+    console.log((ok ? &quot;PASS &quot; : &quot;FAIL &quot;) + text);
+  }
+  return passed;
+}
+
+const cfg = { pkce_required: true, implicit_enabled: true, password_grant_enabled: false, exact_redirects: false, refresh_rotation: true };
+console.log(&quot;score:&quot;, audit(cfg), &quot;of&quot;, RULES.length);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">PASS PKCE required for all clients
+FAIL Implicit grant disabled
+PASS Password grant disabled
+FAIL Exact redirect URI matching
+PASS Refresh token rotation
+score: 3 of 5</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-oauthsec/audit.js" download>Download audit.js</a><span>Run it with <code>node audit.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Rule = [string, boolean, string];
+const RULES: Rule[] = [
+  [&quot;pkce_required&quot;, true, &quot;PKCE required for all clients&quot;],
+  [&quot;implicit_enabled&quot;, false, &quot;Implicit grant disabled&quot;],
+  [&quot;password_grant_enabled&quot;, false, &quot;Password grant disabled&quot;],
+  [&quot;exact_redirects&quot;, true, &quot;Exact redirect URI matching&quot;],
+  [&quot;refresh_rotation&quot;, true, &quot;Refresh token rotation&quot;],
+];
+
+function audit(cfg: Record&lt;string, boolean&gt;): number {
+  let passed = 0;
+  for (const [key, want, text] of RULES) {
+    const ok = cfg[key] === want;
+    if (ok) passed += 1;
+    console.log((ok ? &quot;PASS &quot; : &quot;FAIL &quot;) + text);
+  }
+  return passed;
+}
+
+const cfg: Record&lt;string, boolean&gt; = { pkce_required: true, implicit_enabled: true, password_grant_enabled: false, exact_redirects: false, refresh_rotation: true };
+console.log(&quot;score:&quot;, audit(cfg), &quot;of&quot;, RULES.length);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">PASS PKCE required for all clients
+FAIL Implicit grant disabled
+PASS Password grant disabled
+FAIL Exact redirect URI matching
+PASS Refresh token rotation
+score: 3 of 5</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-oauthsec/audit.ts" download>Download audit.ts</a><span>Run it with <code>node --experimental-strip-types audit.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="agents" data-l="agents" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>OAuth for AI tools and agents</h2>
+<div class="vt-talk" hidden>AI assistants now call tools and data on people’s behalf, and they need the same care. The Model Context Protocol, which many AI apps use to reach tools, has an authorization spec, version 2025-11-25, built on OAuth 2.1. It asks MCP servers to publish protected resource metadata under RFC 9728, asks clients to use PKCE with S256 and the resource parameter from RFC 8707, so each token is for one server, and forbids passing a user’s token straight through to other services. You will meet agents again in the architecture section.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>MCP authorization rule</th><th>Why</th></tr></thead><tbody><tr><td>OAuth 2.1 with PKCE S256</td><td>Safe code flow for every client</td></tr><tr><td>RFC 9728 protected resource metadata</td><td>Clients find the right authorization server</td></tr><tr><td>resource parameter (RFC 8707)</td><td>Each token is bound to one MCP server</td></tr><tr><td>No token passthrough</td><td>A server must not forward the user’s token to other APIs</td></tr><tr><td>Client ID Metadata Documents</td><td>Clients describe themselves at an https URL instead of pre registering</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A real app can still ask for too much. Read the consent screen.</p></div><div class="ld-p" data-ld="college" hidden><p>Consent policies, verified publishers, app reviews.</p></div><div class="ld-p" data-ld="masters" hidden><p>Server hardening rules, detections for app abuse.</p></div><div class="ld-p" data-ld="research" hidden><p>Protected resource metadata, OAuth for AI agents, app governance at scale.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain consent phishing.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Audit an OAuth configuration.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run OAuth app governance for a company.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Consent phishing</b>: a real app, a real sign in, a bad approval. Use admin consent and verified publishers.</li><li><b>Midnight Blizzard</b> (Jan 2024): test account without MFA, legacy OAuth app, full_access_as_app.</li><li><b>Server rules</b>: PKCE, no implicit or password grant, exact redirects, rotation, metadata (RFC 8414, RFC 9728).</li><li><b>AI agents</b>: MCP authorization 2025-11-25 uses OAuth 2.1, RFC 9728, RFC 8707, no token passthrough.</li></ol><p class="rc-next"><b>Next:</b> OAuth 4.2: SAML, the older single sign on standard.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: flag risky apps and audit a configuration.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-oauthsec/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-oauthsec/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-grants.html" data-topic="zt-grants"><small>Previous topic</small><b>Grants</b></a><a class="next" href="./zt-saml.html" data-topic="zt-saml"><small>Next topic</small><b>SAML</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-oauthsec", "topic": "zt-oauthsec", "subject": "zero-trust", "title": "Securing OAuth: consent phishing, app governance and server hardening", "codes": {"inventory": {"src": "# Review connected OAuth apps: flag the ones that deserve a closer look\napps = [\n    {\"name\": \"Calendar Sync\", \"verified\": True, \"scopes\": [\"Calendars.Read\"], \"users\": 340, \"last_used_days\": 2},\n    {\"name\": \"PDF Helper Pro\", \"verified\": False, \"scopes\": [\"Mail.ReadWrite\", \"Files.ReadWrite.All\"], \"users\": 3, \"last_used_days\": 1},\n    {\"name\": \"Old Survey Tool\", \"verified\": True, \"scopes\": [\"User.Read\"], \"users\": 12, \"last_used_days\": 400},\n]\nHIGH = {\"Mail.ReadWrite\", \"Files.ReadWrite.All\", \"Directory.ReadWrite.All\", \"full_access_as_app\"}\n\nfor a in apps:\n    flags = []\n    if not a[\"verified\"]:\n        flags.append(\"unverified publisher\")\n    if HIGH & set(a[\"scopes\"]):\n        flags.append(\"high risk scopes\")\n    if a[\"last_used_days\"] > 90:\n        flags.append(\"unused, remove\")\n    print(f\"{a['name']:15}\", \"OK\" if not flags else \"REVIEW: \" + \", \".join(flags))", "stdin": "", "out": "Calendar Sync   OK\nPDF Helper Pro  REVIEW: unverified publisher, high risk scopes\nOld Survey Tool REVIEW: unused, remove"}}, "quiz": [{"lv": "e", "q": "In consent phishing, the victim", "o": ["Types a password on a fake page", "Approves a real but malicious app on the real sign in page", "Loses their phone", "Clicks an ad"], "a": 1, "hint": "Consent.", "why": "MFA does not stop a real approval."}, {"lv": "e", "q": "Which scope is most worrying on a consent screen?", "o": ["User.Read", "Mail.ReadWrite", "openid", "profile"], "a": 1, "hint": "Write access to mail.", "why": "High risk scopes need admin review."}, {"lv": "e", "q": "Why remove unused OAuth apps?", "o": ["Save disk", "Each one is a door that can be abused", "They are slow", "Licensing"], "a": 1, "hint": "Attack surface.", "why": "Midnight Blizzard used a legacy app."}, {"lv": "m", "q": "The admin consent workflow", "o": ["Lets anyone approve anything", "Sends high risk app requests to an admin to review", "Blocks all apps", "Deletes apps"], "a": 1, "hint": "Review.", "why": "Users request, admins decide."}, {"lv": "m", "q": "Midnight Blizzard first got in through", "o": ["A zero day", "A password spray on a test account without MFA", "A USB stick", "A phone call"], "a": 1, "hint": "Weak test account.", "why": "Then OAuth apps did the rest."}, {"lv": "m", "q": "full_access_as_app in Exchange Online lets an app", "o": ["Read one mailbox", "Access mailboxes across the organisation", "Send SMS", "Nothing"], "a": 1, "hint": "Application permission.", "why": "Watch for this grant."}, {"lv": "m", "q": "RFC 9728 is", "o": ["JWT", "OAuth protected resource metadata", "PKCE", "SAML"], "a": 1, "hint": "Resource metadata.", "why": "Published April 2025."}, {"lv": "h", "q": "The MCP authorization spec forbids", "o": ["PKCE", "Token passthrough to other services", "Metadata", "HTTPS"], "a": 1, "hint": "No forwarding.", "why": "Each hop gets its own token."}, {"lv": "h", "q": "Which detection fits app abuse best?", "o": ["CPU alerts", "New application permission grants to mail or files", "Disk space", "Printer logs"], "a": 1, "hint": "Audit logs.", "why": "Directory audit logs record grants."}, {"lv": "h", "q": "Publisher verification tells users", "o": ["The app is safe", "The app’s publisher is a verified organisation", "The app is free", "Nothing"], "a": 1, "hint": "Who made it.", "why": "Verified does not mean harmless, so scopes still matter."}, {"lv": "x", "q": "Interview: design OAuth app governance for 10000 staff.", "o": ["Block every app", "User consent only for verified publishers and low risk scopes, admin workflow for the rest, an owner per app, yearly reviews, alerts on risky grants, quick revoke runbook", "Allow all", "Ask staff to be careful"], "a": 1, "hint": "Policy plus monitoring.", "why": "Apps are identities too."}], "calc": [{"lv": "e", "q": "An audit passes 3 of 5 rules. What percent?", "ans": "60", "hint": "Divide.", "steps": ["3 / 5 = 0.6.", "&times; 100.", "<span class=\"eq\">60 percent<\/span>"]}, {"lv": "e", "q": "A company has 180 OAuth apps. 45 are unused. How many remain after removal?", "ans": "135", "hint": "Subtract.", "steps": ["180 - 45.", "Apps.", "<span class=\"eq\">135<\/span>"]}, {"lv": "m", "q": "12 percent of 250 apps have high risk scopes. How many apps?", "ans": "30", "hint": "Percent.", "steps": ["250 &times; 0.12.", "Apps.", "<span class=\"eq\">30 apps<\/span>"]}, {"lv": "m", "q": "Reviews happen every 6 months for 40 apps per review. How many app reviews in 3 years?", "ans": "240", "hint": "Count reviews.", "steps": ["3 years = 6 reviews.", "6 &times; 40.", "<span class=\"eq\">240<\/span>"]}, {"lv": "h", "q": "An app requests 5 scopes, 2 of them high risk. The policy needs admin consent if any is high risk. 1 for needs admin, 0 otherwise.", "ans": "1", "hint": "Any high risk.", "steps": ["2 high risk scopes.", "Any means admin.", "<span class=\"eq\">1<\/span>"]}, {"lv": "h", "q": "Removing unused apps cut the 220 app grants by 30 percent and high risk grants from 40 to 22. By what percent did high risk grants fall?", "ans": "45", "hint": "18 / 40.", "steps": ["40 - 22 = 18.", "18 / 40 = 0.45.", "<span class=\"eq\">45 percent<\/span>"]}], "assign": [{"id": "flag", "lv": "e", "title": "Flag a risky app", "task": "<p>Write <code>flag(app, high)<\/code>. app has \"verified\" (bool), \"scopes\" (list) and \"days\" (since last use). Return a list in this order of the reasons that apply: \"unverified\", \"high_scope\" (any scope in the set high), \"unused\" (days over 90).<\/p>", "starter": "def flag(app, high):\n    # your code here\n    pass\n", "tests": [{"call": "flag({\"verified\": True, \"scopes\": [\"User.Read\"], \"days\": 3}, {\"Mail.ReadWrite\"})", "want": []}, {"call": "flag({\"verified\": False, \"scopes\": [\"Mail.ReadWrite\"], \"days\": 120}, {\"Mail.ReadWrite\"})", "want": ["unverified", "high_scope", "unused"]}, {"call": "flag({\"verified\": True, \"scopes\": [], \"days\": 91}, set())", "want": ["unused"]}], "solution": "def flag(app, high):\n    out = []\n    if not app[\"verified\"]:\n        out.append(\"unverified\")\n    if high & set(app[\"scopes\"]):\n        out.append(\"high_scope\")\n    if app[\"days\"] > 90:\n        out.append(\"unused\")\n    return out\n", "hint": "Three if statements.", "why": "<p>This is the core of an OAuth app review.<\/p>"}, {"id": "consent", "lv": "m", "title": "Who may consent?", "task": "<p>Write <code>who(verified, scopes, low)<\/code>. Return \"user\" if the publisher is verified and every scope is in the set low. Otherwise return \"admin\".<\/p>", "starter": "def who(verified, scopes, low):\n    # your code here\n    pass\n", "tests": [{"call": "who(True, [\"User.Read\"], {\"User.Read\", \"openid\"})", "want": "user"}, {"call": "who(False, [\"User.Read\"], {\"User.Read\"})", "want": "admin"}, {"call": "who(True, [\"User.Read\", \"Mail.Read\"], {\"User.Read\"})", "want": "admin"}, {"call": "who(True, [], {\"User.Read\"})", "want": "user"}], "solution": "def who(verified, scopes, low):\n    if verified and all(s in low for s in scopes):\n        return \"user\"\n    return \"admin\"\n", "hint": "all() helps.", "why": "<p>Entra ID offers a built in setting much like this rule.<\/p>"}], "must": [["Consent phishing", "A real app on the real sign in page asks for too much. MFA and passkeys do not stop a genuine approval. Use admin consent workflow and verified publishers."], ["Midnight Blizzard", "Microsoft, disclosed 25 Jan 2024: password spray on a test account without MFA, legacy OAuth app, new apps with full_access_as_app."], ["Server hardening", "PKCE for all, no implicit or password grant, exact redirects, refresh rotation, short and bound tokens, metadata RFC 8414 and RFC 9728."], ["Detection", "Alert on new application permissions, service principal credentials, apps reading many mailboxes."], ["AI agents", "MCP authorization (2025-11-25): OAuth 2.1, PKCE S256, RFC 9728 metadata, RFC 8707 resource parameter, no token passthrough."]], "summary": "<p>Apps are identities too. Review what they ask for, watch what they do, and remove what nobody uses.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"inventory": {"steps": [{"l": 3, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.apps": "[{'name': 'Calendar Sync', 'verified': True, 'scopes': ['Calendars.Read'], 'users': 340..."}}, {"l": 9, "ev": "line", "d": {"G.HIGH": "{'Mail.ReadWrite', 'full_access_as_app', 'Directory.ReadWrite.All', 'Files.ReadWrite.All'}"}}, {"l": 10, "ev": "line", "d": {"G.a": "{'name': 'Calendar Sync', 'verified': True, 'scopes': ['Calendars.Read'], 'users': 340,..."}}, {"l": 11, "ev": "line", "d": {"G.flags": "[]"}}, {"l": 13, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 9, "ev": "line", "o": "Calendar Sync   OK\n"}, {"l": 10, "ev": "line", "d": {"G.a": "{'name': 'PDF Helper Pro', 'verified': False, 'scopes': ['Mail.ReadWrite', 'Files.ReadW..."}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.flags": "['unverified publisher']"}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"G.flags": "['unverified publisher', 'high risk scopes']"}}, {"l": 17, "ev": "line"}, {"l": 9, "ev": "line", "o": "PDF Helper Pro  REVIEW: unverified publisher, high risk scopes\n"}, {"l": 10, "ev": "line", "d": {"G.a": "{'name': 'Old Survey Tool', 'verified': True, 'scopes': ['User.Read'], 'users': 12, 'la..."}}, {"l": 11, "ev": "line", "d": {"G.flags": "[]"}}, {"l": 13, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 16, "ev": "line"}, {"l": 17, "ev": "line", "d": {"G.flags": "['unused, remove']"}}, {"l": 9, "ev": "line", "o": "Old Survey Tool REVIEW: unused, remove\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

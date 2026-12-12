@@ -1,0 +1,39 @@
+/* ===== Zero Trust and Cloud Identity chapter pages (body class ztp), on top of genai.css ===== */
+.ztp .zt-risk{border:1px solid var(--line); border-left:5px solid #dc2626; border-radius:12px; padding:10px 14px; margin:14px 0; background:var(--surface2)}
+.ztp .zt-risk > b{display:block; margin-bottom:4px}
+.ztp .zt-risk div{color:var(--ink2); font-size:15px}
+.ztp table.zt-ctl td:first-child{border-left:4px solid #16a34a; font-weight:700}
+.ztp table.zt-det td:first-child{border-left:4px solid #2563eb; font-weight:700}
+.ztp table.zt-std td:first-child{border-left:4px solid #7c3aed; font-weight:700}
+.ztp table.zt-std td:nth-child(2){white-space:nowrap}
+
+/* a real incident */
+.ztp .zt-case{border:1px solid var(--line); border-radius:14px; margin:16px 0; overflow:hidden; background:var(--surface)}
+.ztp .zt-case-h{display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; align-items:baseline; padding:10px 14px;
+  background:linear-gradient(90deg, rgba(234,88,12,.16), rgba(234,88,12,.04)); border-bottom:1px solid var(--line)}
+.ztp .zt-case-h span{color:var(--ink2); font-size:13px; font-weight:700}
+.ztp .zt-case-b{padding:10px 14px; font-size:15px}
+.ztp .zt-case-l{padding:10px 14px; border-top:1px dashed var(--line); background:var(--surface2); font-size:15px}
+.ztp .zt-case-l b{color:#15803d}
+
+/* a numbered message flow */
+.ztp .zt-flow{border:1px solid var(--line); border-radius:14px; padding:10px 14px; margin:14px 0; background:var(--surface2)}
+.ztp .zt-flow-h{font-weight:800; margin-bottom:6px}
+.ztp .zt-flow ol{margin:0; padding-left:24px}
+.ztp .zt-flow li{margin:6px 0}
+.ztp .zt-fl-w{display:inline-block; min-width:220px; margin-right:8px}
+.ztp .zt-fl-m{color:var(--ink2)}
+
+/* one example in Python, JavaScript and TypeScript */
+.ztp .zt-poly{border:1px solid var(--line); border-radius:14px; margin:16px 0; background:var(--surface); overflow:hidden}
+.ztp .zt-ph{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:8px 12px; background:var(--surface2); border-bottom:1px solid var(--line)}
+.ztp .zt-tabs{display:flex; gap:6px; flex-wrap:wrap}
+.ztp .zt-pt{border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:5px 12px; font:inherit; font-size:13px; font-weight:800; cursor:pointer}
+.ztp .zt-pt.on{background:#0f766e; border-color:#0f766e; color:#fff}
+.ztp .zt-pp{padding:10px 12px}
+.ztp .zt-pp pre{margin:0; padding:10px 12px; border-radius:10px; background:var(--surface2); border:1px solid var(--line); overflow:auto;
+  font:13px/1.55 "JetBrains Mono", ui-monospace, monospace; white-space:pre; tab-size:4; max-height:520px}
+.ztp .zt-cap{margin:10px 0 4px; font-size:13px; font-weight:800; color:var(--ink2)}
+.ztp .zt-out{color:var(--ink)}
+.ztp .zt-poly .pl-notes{margin:0; padding:8px 12px 12px 34px; border-top:1px dashed var(--line); font-size:14px}
+@media (max-width:560px){ .ztp .zt-fl-w{display:block; min-width:0} }

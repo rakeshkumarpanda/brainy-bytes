@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passkeys: synced and device bound keys, autofill, hybrid sign in and rollout · Zero Trust and Cloud Identity</title>
+<meta name="description" content="passkey, synced passkey, device bound passkey, security key, conditional mediation, autofill, hybrid transport, QR code, Bluetooth, AAL2, AAL3, BE flag, rollout, recovery, CXF, CXP, FIDO Passkey Index">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=authn">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=authn" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Authentication and passkeys</span><span>›</span><span>Step 2: Phishing resistant sign in</span><span>›</span><span>Passkeys</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Authentication and passkeys</div>
+    <h1>Passkeys: synced and device bound keys, autofill, hybrid sign in and rollout</h1>
+    <p class="lead">What passkeys are, synced versus device bound keys and the NIST levels they meet, autofill and QR code sign in, how to set a policy from the flags, and how to roll passkeys out without a weak recovery door.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-passkeys" data-topic="cheatsheet" data-h="zt-passkeys">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What a passkey is</span></a></li><li><a href="#kinds" data-l="kinds"><span class="n">2</span><span class="t">Synced passkeys and device bound passkeys</span></a></li><li><a href="#ux" data-l="ux"><span class="n">3</span><span class="t">How people actually use passkeys</span></a></li><li><a href="#code" data-l="code"><span class="n">4</span><span class="t">Checking what kind of passkey you got</span></a></li><li><a href="#rollout" data-l="rollout"><span class="n">5</span><span class="t">Rolling out passkeys at a company or on a website</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What a passkey is</h2>
+<div class="vt-talk" hidden>A passkey is simply a WebAuthn credential that is easy to use. Instead of typing a password, you unlock your phone or laptop with your face, fingerprint or screen PIN, and you are in. There is nothing to remember and nothing to type into a fake page. Behind the scenes it is the same key pair you met in the WebAuthn chapter: the private key stays protected on your device or in your password manager, and the website keeps only the public key. Apple, Google and Microsoft all support passkeys, and so do password managers such as 1Password, Bitwarden and Dashlane.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>A sign in key pair made for one website, unlocked with the same face, finger or PIN you use for your phone.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>No password to forget, reuse or leak. Fake sites cannot use it. Sign in is faster.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Create it once on a site. Next time, pick it from the autofill list and unlock your device.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the house key and the bakery</div><p>A password is like telling the baker a secret word every morning. Anyone who overhears it can say it too. A passkey is like a key that only fits the bakery door. Even if someone builds a copy of the bakery down the road, your key will not turn in their lock, and it never leaves your pocket.</p></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Fact</th><th>Number</th><th>Source</th></tr></thead><tbody><tr><td>Passkeys in use worldwide</td><td>About 5 billion</td><td>FIDO Alliance, State of Passkeys, 7 May 2026</td></tr><tr><td>Consumers aware of passkeys</td><td>90 percent</td><td>Same report</td></tr><tr><td>Organisations deploying passkeys</td><td>68 percent</td><td>Same report</td></tr><tr><td>Sign in success with passkeys</td><td>93 percent, against 78 percent for other MFA</td><td>FIDO Passkey Index, 15 Oct 2026</td></tr><tr><td>Time saved per sign in</td><td>About 27 seconds</td><td>Same index</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="kinds" data-l="kinds" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Synced passkeys and device bound passkeys</h2>
+<div class="vt-talk" hidden>There are two kinds. A synced passkey is backed up, end to end encrypted, to your Apple, Google or Microsoft account or your password manager, so it shows up on all your devices and survives a lost phone. A device bound passkey lives on one piece of hardware, such as a YubiKey or a phone that does not sync it, and can never be copied out. Synced passkeys are easier for everyday people. Device bound passkeys give the strongest proof that one physical object was present, which is why NIST SP 800-63B-4 allows synced passkeys at AAL2 but asks for non exportable keys at AAL3. The animation shows what happens to each kind in everyday moments.</div>
+<div class="cvz" data-viz="ztpasskey"></div>
+<div class="vs"><div class="vs-h">Synced passkey</div><div class="tw"><table class="cvt "><thead><tr><th>D</th><th>e</th><th>v</th><th>i</th><th>c</th><th>e</th><th> </th><th>b</th><th>o</th><th>u</th><th>n</th><th>d</th><th> </th><th>p</th><th>a</th><th>s</th><th>s</th><th>k</th><th>e</th><th>y</th></tr></thead><tbody><tr><td>Where the private key is</td><td>Your platform account or password manager, encrypted end to end</td><td>One security key or device, never exported</td></tr><tr><td>Lost phone</td><td>Still on your other devices</td><td>Gone, use your backup key</td></tr><tr><td>BE and BS flags</td><td>Usually set</td><td>Not set</td></tr><tr><td>NIST SP 800-63B-4</td><td>Allowed at AAL2</td><td>Needed for AAL3</td></tr><tr><td>Best for</td><td>Customers and most staff</td><td>Admins, high risk roles, regulated work</td></tr></tbody></table></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Synced is only as safe as the account it syncs through. Protect that cloud account with a strong passkey or security key too.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ux" data-l="ux" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>How people actually use passkeys</h2>
+<div class="vt-talk" hidden>Three browser features make passkeys feel natural. Autofill, called conditional mediation in the standard, puts your passkey in the same drop down list as saved passwords, so people do not need to learn a new button. Hybrid sign in lets you use the passkey on your phone to sign in on a computer that is not yours: the computer shows a QR code, you scan it with the phone, and the phone and computer check they are close using Bluetooth before anything happens. Signal methods in WebAuthn Level 3 let a site tell the password manager that a passkey was deleted or a user name changed, so the list stays tidy. The program decides which options a site should show.</div>
+<div class="cv-code" data-k="choose"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-passkeys/choose.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 choose.py</code>.</span></div>
+<div class="zt-flow"><div class="zt-flow-h">Hybrid sign in on a library computer</div><ol><li><span class="zt-fl-w"><b>Computer</b> to <b>Person</b></span><span class="zt-fl-m">Shows a QR code for login.example</span></li><li><span class="zt-fl-w"><b>Phone</b> to <b>Computer</b></span><span class="zt-fl-m">Scans it, then checks the computer is physically close over Bluetooth</span></li><li><span class="zt-fl-w"><b>Phone</b> to <b>Person</b></span><span class="zt-fl-m">Unlock with face or fingerprint</span></li><li><span class="zt-fl-w"><b>Phone</b> to <b>Computer</b></span><span class="zt-fl-m">Signs the challenge for login.example through an encrypted tunnel</span></li><li><span class="zt-fl-w"><b>Computer</b> to <b>Server</b></span><span class="zt-fl-m">Sends the signed response. Nothing is stored on the library computer</span></li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="code" data-l="code" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Checking what kind of passkey you got</h2>
+<div class="vt-talk" hidden>A server can read the BE flag, which says a passkey may sync, and decide what it is allowed to protect. A shop can accept both kinds. A bank admin console might allow only passkeys that cannot sync, or ask for a second check. The program below turns flags into a simple decision, the same in Python, JavaScript and TypeScript.</div>
+<div class="zt-poly" data-k="kind"><div class="zt-ph"><b>Decide what a passkey is allowed to protect</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">def classify(flags, admin):
+    up, uv, be = bool(flags &amp; 0x01), bool(flags &amp; 0x04), bool(flags &amp; 0x08)
+    if not (up and uv):
+        return &quot;refuse: user not verified&quot;
+    if be and admin:
+        return &quot;step up: admin needs a device bound key&quot;
+    return &quot;allow: &quot; + (&quot;synced passkey&quot; if be else &quot;device bound passkey&quot;)
+
+for flags, admin in [(0x1D, False), (0x1D, True), (0x05, True), (0x01, False)]:
+    print(hex(flags), &quot;admin&quot; if admin else &quot;user &quot;, &quot;-&gt;&quot;, classify(flags, admin))</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">0x1d user  -&gt; allow: synced passkey
+0x1d admin -&gt; step up: admin needs a device bound key
+0x5 admin -&gt; allow: device bound passkey
+0x1 user  -&gt; refuse: user not verified</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-passkeys/kind.py" download>Download kind.py</a><span>Run it with <code>python3 kind.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">function classify(flags, admin) {
+  const up = (flags &amp; 0x01) !== 0, uv = (flags &amp; 0x04) !== 0, be = (flags &amp; 0x08) !== 0;
+  if (!(up &amp;&amp; uv)) return &quot;refuse: user not verified&quot;;
+  if (be &amp;&amp; admin) return &quot;step up: admin needs a device bound key&quot;;
+  return &quot;allow: &quot; + (be ? &quot;synced passkey&quot; : &quot;device bound passkey&quot;);
+}
+
+for (const [flags, admin] of [[0x1d, false], [0x1d, true], [0x05, true], [0x01, false]]) {
+  console.log(&quot;0x&quot; + flags.toString(16), admin ? &quot;admin&quot; : &quot;user &quot;, &quot;-&gt;&quot;, classify(flags, admin));
+}</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">0x1d user  -&gt; allow: synced passkey
+0x1d admin -&gt; step up: admin needs a device bound key
+0x5 admin -&gt; allow: device bound passkey
+0x1 user  -&gt; refuse: user not verified</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-passkeys/kind.js" download>Download kind.js</a><span>Run it with <code>node kind.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">function classify(flags: number, admin: boolean): string {
+  const up = (flags &amp; 0x01) !== 0, uv = (flags &amp; 0x04) !== 0, be = (flags &amp; 0x08) !== 0;
+  if (!(up &amp;&amp; uv)) return &quot;refuse: user not verified&quot;;
+  if (be &amp;&amp; admin) return &quot;step up: admin needs a device bound key&quot;;
+  return &quot;allow: &quot; + (be ? &quot;synced passkey&quot; : &quot;device bound passkey&quot;);
+}
+
+const cases: [number, boolean][] = [[0x1d, false], [0x1d, true], [0x05, true], [0x01, false]];
+for (const [flags, admin] of cases) {
+  console.log(&quot;0x&quot; + flags.toString(16), admin ? &quot;admin&quot; : &quot;user &quot;, &quot;-&gt;&quot;, classify(flags, admin));
+}</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">0x1d user  -&gt; allow: synced passkey
+0x1d admin -&gt; step up: admin needs a device bound key
+0x5 admin -&gt; allow: device bound passkey
+0x1 user  -&gt; refuse: user not verified</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-passkeys/kind.ts" download>Download kind.ts</a><span>Run it with <code>node --experimental-strip-types kind.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rollout" data-l="rollout" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Rolling out passkeys at a company or on a website</h2>
+<div class="vt-talk" hidden>Start by offering a passkey right after a successful sign in, when people already trust the moment. Let everyone register more than one, such as a phone and a laptop, or a phone and a spare security key. Keep a safe recovery path, because a weak recovery path, such as an SMS reset, quietly becomes the easiest way in. Over time, measure how many sign ins use passkeys and, for staff, remove passwords from accounts that have two or more passkeys. Password managers can now move passkeys between each other through the FIDO Credential Exchange Format and Protocol, and Apple added passkey import and export based on it in iOS 26, so people are not locked to one vendor.</div>
+<details class="deep"><summary>Going deeper: Enterprise tips</summary><div class="deep-b"><p>Use your identity provider (Microsoft Entra ID, Okta, Google Workspace, Ping and others) to issue passkeys. Allow only approved security key models for admins with attestation. Give help desks a strong identity check before they reset anything. Track the share of phishing resistant sign ins as a key metric.</p></div></details>
+<div class="zt-risk"><b>What is at risk</b><div>The attack moves to recovery. In several breaches, criminals called the help desk pretending to be staff and asked for a reset. A passkey rollout is only as strong as its recovery process, covered in the next step.</div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A passkey is a key per site, unlocked with your face, finger or PIN.</p></div><div class="ld-p" data-ld="college" hidden><p>Synced and device bound kinds, autofill, hybrid QR sign in.</p></div><div class="ld-p" data-ld="masters" hidden><p>Flags, policies per role, several passkeys per person, rollout metrics.</p></div><div class="ld-p" data-ld="research" hidden><p>AAL3 design, attestation allow lists, credential exchange, recovery that matches the strength of sign in.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain a passkey to a grandparent.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Pick synced or device bound for a role.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Plan a company wide rollout.</div></div></div>
+<div class="ml-link ga-see"><div><b>Identity proofing and recovery</b><span>How to stop recovery from becoming the weak door.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-proofing" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Passkey</b>: a WebAuthn credential unlocked with face, finger or PIN. About 5 billion in use (FIDO, May 2026).</li><li><b>Synced</b>: backed up end to end, survives lost devices, AAL2. <b>Device bound</b>: one hardware key, AAL3.</li><li><b>UX</b>: autofill (conditional mediation), hybrid QR sign in with a Bluetooth proximity check, signal methods.</li><li><b>Policy</b>: read UV and BE, step up admins to device bound keys.</li><li><b>Rollout</b>: offer after sign in, several passkeys per person, safe recovery, measure usage.</li></ol><p class="rc-next"><b>Next:</b> Authentication 3.1: sessions, cookies and tokens after sign in.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: choose the right passkey kind and count phishing resistant sign ins.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-passkeys/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-passkeys/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-webauthn.html" data-topic="zt-webauthn"><small>Previous topic</small><b>WebAuthn</b></a><a class="next" href="./zt-sessions.html" data-topic="zt-sessions"><small>Next topic</small><b>Sessions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-passkeys", "topic": "zt-passkeys", "subject": "zero-trust", "title": "Passkeys: synced and device bound keys, autofill, hybrid sign in and rollout", "codes": {"choose": {"src": "# Which sign in options should a site show this person right now?\ndef options(has_passkey, on_device_with_passkey, passkey_synced, needs_aal3):\n    shown = []\n    if has_passkey and on_device_with_passkey:\n        shown.append(\"passkey in the autofill list\")\n    if has_passkey and not on_device_with_passkey:\n        shown.append(\"use a phone nearby (QR code, hybrid)\")\n    if needs_aal3 and passkey_synced:\n        shown.append(\"ask for a device bound security key\")\n    if not has_passkey:\n        shown.append(\"password, then offer to create a passkey\")\n    return shown\n\npeople = [\n    (\"Ana on her own phone\", (True, True, True, False)),\n    (\"Ana on a library PC\", (True, False, True, False)),\n    (\"Admin with synced key\", (True, True, True, True)),\n    (\"New user\", (False, False, False, False)),\n]\nfor name, args in people:\n    print(name, \"->\", options(*args))", "stdin": "", "out": "Ana on her own phone -> ['passkey in the autofill list']\nAna on a library PC -> ['use a phone nearby (QR code, hybrid)']\nAdmin with synced key -> ['passkey in the autofill list', 'ask for a device bound security key']\nNew user -> ['password, then offer to create a passkey']"}}, "quiz": [{"lv": "e", "q": "How do you usually unlock a passkey?", "o": ["Type a long password", "With face, fingerprint or the device PIN", "With an SMS code", "With an email link"], "a": 1, "hint": "Same as unlocking your phone.", "why": "The biometric never leaves the device."}, {"lv": "e", "q": "Why can a fake site not use your passkey?", "o": ["It is too long", "It only works for the real website it was made for", "It expires daily", "It is secret"], "a": 1, "hint": "Bound to the site.", "why": "The browser checks the domain."}, {"lv": "e", "q": "Which survives losing your phone more easily?", "o": ["A device bound passkey", "A synced passkey", "Neither", "An SMS code"], "a": 1, "hint": "Backed up.", "why": "It is on your other devices."}, {"lv": "m", "q": "Hybrid sign in uses", "o": ["Email", "A QR code plus a Bluetooth proximity check with your phone", "A password", "Wi-Fi only"], "a": 1, "hint": "Phone nearby.", "why": "Proximity stops remote relays."}, {"lv": "m", "q": "Conditional mediation means", "o": ["Passkeys appear in the autofill list", "A lawyer approves sign in", "The site has no passwords", "Nothing"], "a": 0, "hint": "Autofill.", "why": "People pick the passkey like a saved password."}, {"lv": "m", "q": "Under NIST SP 800-63B-4, synced passkeys are allowed at", "o": ["AAL1 only", "AAL2, not AAL3", "AAL3 only", "No level"], "a": 1, "hint": "Exportable keys.", "why": "AAL3 needs non exportable keys."}, {"lv": "m", "q": "A passkey response has the BE flag set. What does it suggest?", "o": ["Broken", "The credential is backup eligible, likely synced", "Admin", "Expired"], "a": 1, "hint": "Backup.", "why": "Device bound keys do not set it."}, {"lv": "h", "q": "After a passkey rollout, where do attackers usually turn?", "o": ["Brute force", "Account recovery and help desk resets", "The passkey itself", "DNS"], "a": 1, "hint": "The other door.", "why": "Recovery must be as strong as sign in."}, {"lv": "h", "q": "What do the FIDO CXF and CXP specifications do?", "o": ["Replace WebAuthn", "Let password managers move passkeys between each other securely", "Send SMS", "Track users"], "a": 1, "hint": "Exchange.", "why": "People are not locked to one vendor."}, {"lv": "h", "q": "The FIDO Passkey Index (Oct 2026) reported sign in success of", "o": ["50 percent", "93 percent for passkeys against 78 percent for other MFA", "100 percent", "10 percent"], "a": 1, "hint": "Higher.", "why": "Fewer failures mean fewer help desk calls."}, {"lv": "x", "q": "Interview: should a bank force device bound passkeys for all customers?", "o": ["Yes, always", "Usually no. Synced passkeys meet AAL2 and are far easier for customers to keep. Device bound keys suit admins and high risk actions, with a step up check where needed", "Never use passkeys", "Use SMS"], "a": 1, "hint": "Match strength to risk.", "why": "Usability drives adoption."}], "calc": [{"lv": "e", "q": "Ana has passkeys on her phone and laptop for 6 sites. How many passkeys is that if each device has its own?", "ans": "12", "hint": "Per device per site.", "steps": ["2 devices.", "&times; 6 sites.", "<span class=\"eq\">12 passkeys<\/span>"]}, {"lv": "e", "q": "A passkey sign in saves about 27 seconds. How many minutes are saved by 100 sign ins?", "ans": "45", "hint": "Seconds to minutes.", "steps": ["27 &times; 100 = 2700 seconds.", "2700 / 60.", "<span class=\"eq\">45 minutes<\/span>"]}, {"lv": "m", "q": "Out of 1000 sign in tries, how many more succeed with passkeys at 93 percent than with other MFA at 78 percent?", "ans": "150", "hint": "Difference.", "steps": ["930 succeed with passkeys.", "780 with other MFA.", "<span class=\"eq\">150 more<\/span>"]}, {"lv": "m", "q": "A company has 400 staff and 300 of them have enrolled a passkey. What percent is that?", "ans": "75", "hint": "Part over whole.", "steps": ["300 / 400 = 0.75.", "Times 100.", "<span class=\"eq\">75 percent<\/span>"]}, {"lv": "h", "q": "Flags 0x1D. Is BE set? Give 1 for yes, 0 for no. (0x1D = 16 + 8 + 4 + 1.)", "ans": "1", "hint": "The 8 bit.", "steps": ["0x1D = 29.", "29 = 16 + 8 + 4 + 1.", "<span class=\"eq\">1, BE is set<\/span>"]}, {"lv": "h", "q": "Each of 50 admins needs 2 device bound security keys (one spare). Keys cost 55 each. Total cost?", "ans": "5500", "hint": "Admins times keys times price.", "steps": ["50 &times; 2 = 100 keys.", "100 &times; 55.", "<span class=\"eq\">5500<\/span>"]}], "assign": [{"id": "kind", "lv": "e", "title": "Synced or device bound", "task": "<p>Write <code>kind(flags)<\/code>. Return \"synced\" if the BE bit (8) is set, otherwise \"device bound\".<\/p>", "starter": "def kind(flags):\n    # your code here\n    pass\n", "tests": [{"call": "kind(0x1D)", "want": "synced"}, {"call": "kind(0x05)", "want": "device bound"}, {"call": "kind(0x08)", "want": "synced"}], "solution": "def kind(flags):\n    return \"synced\" if flags & 8 else \"device bound\"\n", "hint": "Bitwise and with 8.", "why": "<p>The BE flag tells you the passkey may sync.<\/p>"}, {"id": "share", "lv": "m", "title": "Share of phishing resistant sign ins", "task": "<p>Write <code>share(methods)<\/code> for a list of sign in method names. Count \"passkey\" and \"security_key\" as phishing resistant. Return the percent as a whole number, rounded. Return 0 for an empty list.<\/p>", "starter": "def share(methods):\n    # your code here\n    pass\n", "tests": [{"call": "share([\"passkey\", \"sms\", \"passkey\", \"totp\"])", "want": 50}, {"call": "share([\"security_key\", \"passkey\", \"push\"])", "want": 67}, {"call": "share([])", "want": 0}], "solution": "def share(methods):\n    if not methods:\n        return 0\n    good = sum(1 for m in methods if m in (\"passkey\", \"security_key\"))\n    return round(100 * good / len(methods))\n", "hint": "Count, divide, round.", "why": "<p>This is the metric most passkey rollouts report each month.<\/p>"}], "must": [["Passkey", "A WebAuthn credential unlocked with face, fingerprint or device PIN. Bound to one site, so fake sites get nothing. About 5 billion in use (FIDO, May 2026)."], ["Synced vs device bound", "Synced: end to end encrypted backup, survives lost devices, BE flag set, AAL2. Device bound: one hardware key, not exportable, needed for AAL3."], ["Autofill and hybrid", "Conditional mediation shows passkeys in autofill. Hybrid sign in uses a QR code and a Bluetooth proximity check with your phone."], ["Numbers", "FIDO Passkey Index (15 Oct 2026): 93 percent sign in success vs 78 percent for other MFA, about 27 seconds saved per sign in."], ["Rollout", "Offer after sign in, allow several passkeys per person, harden recovery and help desk, measure phishing resistant share, use CXF and CXP for portability."]], "summary": "<p>One key per site, unlocked like your phone, and backed up so a lost phone is not a lost account.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"choose": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 14, "ev": "line", "d": {"G.options": "<function options>"}}, {"l": 20, "ev": "line", "d": {"G.people": "[('Ana on her own phone', (True, True, True, False)), ('Ana on a library PC', (True, Fa..."}}, {"l": 21, "ev": "line", "d": {"G.name": "'Ana on her own phone'", "G.args": "(True, True, True, False)"}}, {"l": 2, "ev": "call", "s": ["module", "options()"], "d": {"L.has_passkey": "True", "L.on_device_with_passkey": "True", "L.passkey_synced": "True", "L.needs_aal3": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.shown": "[]"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.shown": "['passkey in the autofill list']"}}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.has_passkey": null, "L.on_device_with_passkey": null, "L.passkey_synced": null, "L.needs_aal3": null, "L.shown": null}, "o": "Ana on her own phone -> ['passkey in the autofill list']\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'Ana on a library PC'", "G.args": "(True, False, True, False)"}}, {"l": 2, "ev": "call", "s": ["module", "options()"], "d": {"L.has_passkey": "True", "L.on_device_with_passkey": "False", "L.passkey_synced": "True", "L.needs_aal3": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.shown": "[]"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.shown": "['use a phone nearby (QR code, hybrid)']"}}, {"l": 10, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.has_passkey": null, "L.on_device_with_passkey": null, "L.passkey_synced": null, "L.needs_aal3": null, "L.shown": null}, "o": "Ana on a library PC -> ['use a phone nearby (QR code, hybrid)']\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'Admin with synced key'", "G.args": "(True, True, True, True)"}}, {"l": 2, "ev": "call", "s": ["module", "options()"], "d": {"L.has_passkey": "True", "L.on_device_with_passkey": "True", "L.passkey_synced": "True", "L.needs_aal3": "True"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.shown": "[]"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.shown": "['passkey in the autofill list']"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"L.shown": "['passkey in the autofill list', 'ask for a device bound security key']"}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.has_passkey": null, "L.on_device_with_passkey": null, "L.passkey_synced": null, "L.needs_aal3": null, "L.shown": null}, "o": "Admin with synced key -> ['passkey in the autofill list', 'ask for a device bound security key']\n"}, {"l": 21, "ev": "line", "d": {"G.name": "'New user'", "G.args": "(False, False, False, False)"}}, {"l": 2, "ev": "call", "s": ["module", "options()"], "d": {"L.has_passkey": "False", "L.on_device_with_passkey": "False", "L.passkey_synced": "False", "L.needs_aal3": "False"}}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"L.shown": "[]"}}, {"l": 6, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"L.shown": "['password, then offer to create a passkey']"}}, {"l": 12, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.has_passkey": null, "L.on_device_with_passkey": null, "L.passkey_synced": null, "L.needs_aal3": null, "L.shown": null}, "o": "New user -> ['password, then offer to create a passkey']\n"}, {"l": 20, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

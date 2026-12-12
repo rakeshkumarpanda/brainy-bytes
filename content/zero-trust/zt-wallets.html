@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital identity wallets: verifiable credentials, SD-JWT and the EU wallet · Zero Trust and Cloud Identity</title>
+<meta name="description" content="digital identity wallet, EUDI wallet, eIDAS 2, verifiable credentials, SD-JWT, RFC 9901, OpenID4VCI, OpenID4VP, HAIP, ISO 18013-5, mDL, selective disclosure, unlinkability, data minimisation">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=ops">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=ops" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Detection and careers</span><span>›</span><span>Step 2: What comes next</span><span>›</span><span>Digital wallets</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Detection and careers</div>
+    <h1>Digital identity wallets: verifiable credentials, SD-JWT and the EU wallet</h1>
+    <p class="lead">Why carry ID in a wallet app (the EU wallet deadline of 24 December 2026), issuer, holder and verifier, selective disclosure with SD-JWT, and keeping wallets and verifiers honest.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-wallets" data-topic="cheatsheet" data-h="zt-wallets">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why carry your ID in a wallet app</span></a></li><li><a href="#roles" data-l="roles"><span class="n">2</span><span class="t">Issuer, holder, verifier</span></a></li><li><a href="#sdjwt" data-l="sdjwt"><span class="n">3</span><span class="t">Selective disclosure with SD-JWT</span></a></li><li><a href="#defend" data-l="defend"><span class="n">4</span><span class="t">Keeping wallets and verifiers honest</span></a></li><li><a href="#recap" data-l="recap"><span class="n">5</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>Why carry your ID in a wallet app</h2>
+<div class="vt-talk" hidden>Today, to prove you are over 18 you show a card that also reveals your name, birth date and address. A digital identity wallet on your phone can prove just one fact, “over 18: yes”, with a signature from the government, and nothing else. The European Union made this law. Regulation 2024/1183, known as eIDAS 2, came into force on 20 May 2024, and every member state must offer at least one certified EU Digital Identity Wallet by 24 December 2026. Euronews reported on 16 September 2026 that 24 of the 27 states would miss that date. Businesses must accept the wallet by 24 December 2027, and banks from July 2027.</div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: EU Digital Identity Wallet rollout</b><span>Deadline 24 December 2026, Euronews 16 September 2026</span></div><div class="zt-case-b">Only 3 of 27 member states were on track. Italy’s wallet had almost 8 million monthly users, Germany planned January 2027, the Netherlands postponed to late 2027.</div><div class="zt-case-l"><b>The identity lesson</b> New identity systems take years. Plan for paper, cards and wallets side by side, and design services that ask for the least data.</div></div>
+<div class="zt-risk"><b>What is at risk</b><div>The wallet holds high value credentials: national ID, driving licence, diplomas, bank details. A stolen or cloned wallet, or a verifier that asks for too much, harms privacy and enables fraud.</div></div>
+<div class="scene"><div class="scene-h">Real world scenario: the bouncer and the sticker</div><p>Imagine a bouncer who only needs to see a green “18+” sticker that the government stuck on your card, and can check the sticker is real. He never learns your name or where you live. A wallet works like that sticker.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="roles" data-l="roles" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Issuer, holder, verifier</h2>
+<div class="vt-talk" hidden>Three roles make it work. The issuer, such as a government or university, signs a credential and gives it to the holder. The holder keeps it in a wallet on a phone, protected by the phone’s secure hardware and a PIN or face check. The verifier, such as a café, hotel or bank, asks for some facts and checks the issuer’s signature. The issuer does not need to know where you use the credential. OpenID for Verifiable Credential Issuance 1.0 (September 2025) covers getting the credential, and OpenID for Verifiable Presentations 1.0 (July 2025) covers showing it. ISO/IEC 18013-5 covers mobile driving licences shown in person.</div>
+<div class="zt-flow"><div class="zt-flow-h">Getting and showing a credential</div><ol><li><span class="zt-fl-w"><b>Issuer</b> to <b>Wallet</b></span><span class="zt-fl-m">OpenID4VCI: signed credential, bound to a key in the phone</span></li><li><span class="zt-fl-w"><b>Verifier</b> to <b>Wallet</b></span><span class="zt-fl-m">OpenID4VP: please show age_over_18</span></li><li><span class="zt-fl-w"><b>Wallet</b> to <b>Ana</b></span><span class="zt-fl-m">Who is asking and for what. Approve with PIN or face</span></li><li><span class="zt-fl-w"><b>Wallet</b> to <b>Verifier</b></span><span class="zt-fl-m">Only the chosen facts, plus proof of the phone key</span></li><li><span class="zt-fl-w"><b>Verifier</b> to <b>Trust list</b></span><span class="zt-fl-m">Is the issuer real and the credential not revoked?</span></li></ol></div>
+<div class="cv-code" data-k="minimal"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-wallets/minimal.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 minimal.py</code>.</span></div>
+<div class="tw"><table class="cvt zt-std"><thead><tr><th>Standard</th><th>Number or date</th><th>What it covers</th></tr></thead><tbody><tr><td>eIDAS 2</td><td>Regulation (EU) 2024/1183, in force 20 May 2024</td><td>EU Digital Identity Wallets</td></tr><tr><td>SD-JWT</td><td>RFC 9901, November 2025</td><td>JWTs where the holder picks which claims to show</td></tr><tr><td>OpenID4VCI</td><td>1.0 final, September 2025</td><td>Issuing credentials to wallets</td></tr><tr><td>OpenID4VP</td><td>1.0 final, July 2025</td><td>Presenting credentials to verifiers</td></tr><tr><td>HAIP</td><td>1.0, December 2025</td><td>High assurance profile of OpenID4VC</td></tr><tr><td>ISO/IEC 18013-5</td><td>Mobile driving licence</td><td>In person checks over NFC or Bluetooth</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sdjwt" data-l="sdjwt" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Selective disclosure with SD-JWT</h2>
+<div class="vt-talk" hidden>How can the café check a signature on one fact without seeing the rest? With SD-JWT, the issuer does not put the facts in the signed token directly. For each fact it makes a small disclosure: a random salt, the claim name and its value. It hashes each disclosure and signs the list of hashes. The holder keeps the disclosures. To show one fact, the wallet sends the signed token plus just that one disclosure. The verifier hashes it and finds the hash in the signed list. The salt stops anyone guessing hidden values from their hashes. The program builds one disclosure and its hash exactly as RFC 9901 describes. The animation shows what each verifier sees.</div>
+<div class="zt-poly" data-k="disclose"><div class="zt-ph"><b>One SD-JWT disclosure and its digest (RFC 9901)</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">import base64, hashlib, json
+
+def b64u(b):
+    return base64.urlsafe_b64encode(b).rstrip(b&quot;=&quot;).decode()
+
+salt = &quot;2GLC42sKQveCfGfryNRN9w&quot;
+disclosure = b64u(json.dumps([salt, &quot;age_over_18&quot;, True], separators=(&quot;,&quot;, &quot;:&quot;)).encode())
+digest = b64u(hashlib.sha256(disclosure.encode()).digest())
+print(&quot;disclosure:&quot;, disclosure)
+print(&quot;digest    :&quot;, digest)
+print(&quot;in signed list:&quot;, digest in [digest, &quot;some-other-hash&quot;])</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">disclosure: WyIyR0xDNDJzS1F2ZUNmR2ZyeU5STjl3IiwiYWdlX292ZXJfMTgiLHRydWVd
+digest    : EswdkYgTYY6pdsxTG7RLDqhYGYNzSU06gmnDbR-83iI
+in signed list: True</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-wallets/disclose.py" download>Download disclose.py</a><span>Run it with <code>python3 disclose.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const b64u = (bytes) =&gt; btoa(String.fromCharCode(...bytes)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+const enc = new TextEncoder();
+
+const salt = &quot;2GLC42sKQveCfGfryNRN9w&quot;;
+const disclosure = b64u(enc.encode(JSON.stringify([salt, &quot;age_over_18&quot;, true])));
+const digest = b64u(new Uint8Array(await crypto.subtle.digest(&quot;SHA-256&quot;, enc.encode(disclosure))));
+console.log(&quot;disclosure:&quot;, disclosure);
+console.log(&quot;digest    :&quot;, digest);
+console.log(&quot;in signed list:&quot;, [digest, &quot;some-other-hash&quot;].includes(digest) ? &quot;True&quot; : &quot;False&quot;);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">disclosure: WyIyR0xDNDJzS1F2ZUNmR2ZyeU5STjl3IiwiYWdlX292ZXJfMTgiLHRydWVd
+digest    : EswdkYgTYY6pdsxTG7RLDqhYGYNzSU06gmnDbR-83iI
+in signed list: True</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-wallets/disclose.js" download>Download disclose.js</a><span>Run it with <code>node disclose.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">const b64u = (bytes: Uint8Array): string =&gt; btoa(String.fromCharCode(...bytes)).replace(/\+/g, &quot;-&quot;).replace(/\//g, &quot;_&quot;).replace(/=+$/, &quot;&quot;);
+const enc = new TextEncoder();
+
+const salt = &quot;2GLC42sKQveCfGfryNRN9w&quot;;
+const disclosure: string = b64u(enc.encode(JSON.stringify([salt, &quot;age_over_18&quot;, true])));
+const digest: string = b64u(new Uint8Array(await crypto.subtle.digest(&quot;SHA-256&quot;, enc.encode(disclosure))));
+console.log(&quot;disclosure:&quot;, disclosure);
+console.log(&quot;digest    :&quot;, digest);
+console.log(&quot;in signed list:&quot;, [digest, &quot;some-other-hash&quot;].includes(digest) ? &quot;True&quot; : &quot;False&quot;);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">disclosure: WyIyR0xDNDJzS1F2ZUNmR2ZyeU5STjl3IiwiYWdlX292ZXJfMTgiLHRydWVd
+digest    : EswdkYgTYY6pdsxTG7RLDqhYGYNzSU06gmnDbR-83iI
+in signed list: True</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-wallets/disclose.ts" download>Download disclose.ts</a><span>Run it with <code>node --experimental-strip-types disclose.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<div class="cvz" data-viz="ztwallet"></div>
+<div class="note note-tip"><b>Remember</b><div>Unlinkability matters too. If the same token is shown everywhere, verifiers could compare notes and track you. Wallets can be given many single use copies of a credential to prevent that.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="defend" data-l="defend" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Keeping wallets and verifiers honest</h2>
+<div class="vt-talk" hidden>Wallets bring new risks, and each has a defence. A stolen phone is protected by a key that lives in secure hardware and needs a PIN or biometric. A cloned credential fails because each presentation proves the phone key. A fake verifier is caught because verifiers must register and the wallet shows who is asking. Over asking is limited because registration lists what each verifier may request. Revoked credentials are found through status lists. The digital rights group EDRi has warned about draft rules that would weaken privacy, so watch how each country implements the law.</div>
+<div class="tw"><table class="cvt zt-ctl"><thead><tr><th>Defence</th><th>What it does</th><th>Where it lives</th></tr></thead><tbody><tr><td>Device bound keys</td><td>Credential works only with a key in the phone’s secure hardware</td><td>Wallet app, secure element</td></tr><tr><td>Holder approval</td><td>PIN or biometric for every presentation</td><td>Wallet app</td></tr><tr><td>Verifier registration</td><td>Only registered verifiers, limited to the data they may ask for</td><td>National registry, trust lists</td></tr><tr><td>Status lists</td><td>Verifier checks the credential has not been revoked</td><td>Issuer</td></tr><tr><td>Single use copies</td><td>Different token each time to stop tracking</td><td>Issuer and wallet</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt zt-det"><thead><tr><th>Signal</th><th>Where it shows up</th><th>What the defender does</th></tr></thead><tbody><tr><td>Verifier asks for more than its registration</td><td>Wallet logs</td><td>Warn the holder, report the verifier</td></tr><tr><td>Same credential presented in two places at once</td><td>Issuer status checks, verifier logs</td><td>Suspend and reissue</td></tr><tr><td>Wallet installed on a rooted or new device</td><td>Wallet attestation</td><td>Ask for fresh identity proofing</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Identity proofing and recovery</b><span>How the credential gets issued to the right person.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-proofing" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Why</b>: prove one fact without revealing the rest. eIDAS 2 (in force 20 May 2024), wallets due 24 Dec 2026.</li><li><b>Roles</b>: issuer, holder, verifier. OpenID4VCI (Sep 2025), OpenID4VP (Jul 2025), ISO 18013-5.</li><li><b>SD-JWT</b>: salted disclosures, signed hashes, RFC 9901 (Nov 2025).</li><li><b>Defence</b>: device bound keys, approval, verifier registration, status lists, single use copies.</li></ol><p class="rc-next"><b>Next:</b> Detection 2.2: careers in identity and zero trust.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The 18+ sticker.</p></div><div class="ld-p" data-ld="college" hidden><p>Issuer, holder, verifier.</p></div><div class="ld-p" data-ld="masters" hidden><p>SD-JWT disclosures and OpenID4VC flows.</p></div><div class="ld-p" data-ld="research" hidden><p>Building issuers and verifiers to HAIP, trust lists and status.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain the sticker.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Pick the facts a verifier needs.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design a verifier that asks for the minimum.</div></div></div>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: minimal facts and an SD-JWT digest.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-wallets/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-wallets/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-breaches.html" data-topic="zt-breaches"><small>Previous topic</small><b>Breach lessons</b></a><a class="next" href="./zt-careers.html" data-topic="zt-careers"><small>Next topic</small><b>Careers</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-wallets", "topic": "zt-wallets", "subject": "zero-trust", "title": "Digital identity wallets: verifiable credentials, SD-JWT and the EU wallet", "codes": {"minimal": {"src": "# Data minimisation: share only the facts a verifier needs\ncard = {\"name\": \"Ana Rao\", \"birth_date\": \"2001-04-09\", \"age_over_18\": True,\n        \"address\": \"12 Lake Rd\", \"nationality\": \"IN\"}\nasks = {\n    \"cafe selling wine\": [\"age_over_18\"],\n    \"hotel check in\": [\"name\", \"nationality\"],\n    \"bank account\": [\"name\", \"birth_date\", \"address\", \"nationality\"],\n}\nfor who, need in asks.items():\n    shown = {k: card[k] for k in need}\n    print(f\"{who:18} sees {len(shown)} of {len(card)}: {shown}\")", "stdin": "", "out": "cafe selling wine  sees 1 of 5: {'age_over_18': True}\nhotel check in     sees 2 of 5: {'name': 'Ana Rao', 'nationality': 'IN'}\nbank account       sees 4 of 5: {'name': 'Ana Rao', 'birth_date': '2001-04-09', 'address': '12 Lake Rd', 'nationality': 'IN'}"}}, "quiz": [{"lv": "e", "q": "A digital identity wallet lets you", "o": ["Pay only", "Prove some facts, such as age, without showing the rest", "Hide from police", "Skip passwords forever"], "a": 1, "hint": "Selective disclosure.", "why": "The 18+ sticker."}, {"lv": "e", "q": "By when must EU states offer a wallet?", "o": ["2025", "24 December 2026", "2030", "Never"], "a": 1, "hint": "eIDAS 2.", "why": "Most will be late."}, {"lv": "e", "q": "Who signs a credential?", "o": ["The verifier", "The issuer", "The holder", "Nobody"], "a": 1, "hint": "Issuer.", "why": "Government, university."}, {"lv": "m", "q": "A café should ask for", "o": ["Your whole ID", "Only age over 18", "Your address", "Your bank"], "a": 1, "hint": "Minimum.", "why": "Data minimisation."}, {"lv": "m", "q": "In SD-JWT the issuer signs", "o": ["Every value in plain text", "A list of hashes of salted disclosures", "Nothing", "The verifier’s name"], "a": 1, "hint": "Hashes.", "why": "RFC 9901."}, {"lv": "m", "q": "Why add a salt to each disclosure?", "o": ["For taste", "So hidden values cannot be guessed from their hashes", "To compress", "For speed"], "a": 1, "hint": "Stop guessing.", "why": "Age true or false is easy to guess otherwise."}, {"lv": "m", "q": "OpenID4VP is for", "o": ["Issuing", "Presenting credentials to verifiers", "Passwords", "Email"], "a": 1, "hint": "Presentations.", "why": "1.0 final July 2025."}, {"lv": "h", "q": "How many of 27 states were expected to miss the deadline (Euronews, Sep 2026)?", "o": ["3", "24", "0", "27"], "a": 1, "hint": "24.", "why": "Only 3 on track."}, {"lv": "h", "q": "What stops a cloned credential being used?", "o": ["Nothing", "Each presentation proves a key held in the phone’s secure hardware", "A photo", "A password"], "a": 1, "hint": "Key binding.", "why": "Device bound keys."}, {"lv": "h", "q": "Why give wallets many single use copies?", "o": ["To waste space", "So verifiers cannot link your visits by the same token", "For backups", "For speed"], "a": 1, "hint": "Unlinkability.", "why": "Privacy."}, {"lv": "x", "q": "Interview: design a verifier for an online wine shop using the EU wallet.", "o": ["Ask for full ID and store it", "Register as a verifier for age_over_18 only, request it with OpenID4VP, check issuer signature, key binding and status, store only the yes or no and the time", "Ask for a selfie", "Trust any card"], "a": 1, "hint": "Minimum and checked.", "why": "Store nothing extra."}], "calc": [{"lv": "e", "q": "27 states, 24 late. How many on time?", "ans": "3", "hint": "Subtract.", "steps": ["27 - 24.", "States.", "<span class=\"eq\">3<\/span>"]}, {"lv": "e", "q": "A card has 5 facts. The café sees 1. How many hidden?", "ans": "4", "hint": "Subtract.", "steps": ["5 - 1.", "Hidden.", "<span class=\"eq\">4<\/span>"]}, {"lv": "m", "q": "In force 20 May 2024, deadline 24 December 2026. Roughly how many years?", "ans": "2.6", "hint": "Months / 12.", "steps": ["About 31 months.", "31 / 12 = 2.58.", "<span class=\"eq\">2.6<\/span>"]}, {"lv": "m", "q": "SHA-256 gives 32 bytes. Base64url without padding uses 4 characters per 3 bytes. Characters, rounded up?", "ans": "43", "hint": "32 &times; 4 / 3.", "steps": ["42.67.", "Round up.", "<span class=\"eq\">43<\/span>"]}, {"lv": "h", "q": "A wallet gets 30 single use copies a month and shows 1 a day. Enough for a 31 day month?", "ans": "-1", "hint": "Copies minus uses.", "steps": ["30 - 31.", "Short by 1.", "<span class=\"eq\">-1<\/span>"]}, {"lv": "h", "q": "A bank asks for 4 of 5 facts, a hotel 2. Over a year Ana uses the bank once and the hotel 6 times. Facts shared in total?", "ans": "16", "hint": "Multiply and add.", "steps": ["4 + 2 &times; 6.", "4 + 12.", "<span class=\"eq\">16<\/span>"]}], "assign": [{"id": "minimal", "lv": "e", "title": "Only what is needed", "task": "<p>Write <code>share(card, need)<\/code>. card is a dict and need a list of keys. Return a dict with only those keys that exist in card.<\/p>", "starter": "def share(card, need):\n    # your code here\n    pass\n", "tests": [{"call": "share({\"a\": 1, \"b\": 2, \"c\": 3}, [\"b\"])", "want": {"b": 2}}, {"call": "share({\"a\": 1}, [\"a\", \"z\"])", "want": {"a": 1}}, {"call": "share({}, [\"a\"])", "want": {}}], "solution": "def share(card, need):\n    return {k: card[k] for k in need if k in card}\n", "hint": "A dict comprehension.", "why": "<p>A verifier that asks for a key the card lacks gets nothing for it.<\/p>"}, {"id": "digest", "lv": "m", "title": "An SD-JWT digest", "task": "<p>Write <code>digest(salt, name, value)<\/code>. Build the JSON array [salt, name, value] with no spaces, base64url encode it without padding to get the disclosure, then return the base64url (no padding) SHA-256 of the disclosure text.<\/p>", "starter": "import base64, hashlib, json\n\ndef digest(salt, name, value):\n    # your code here\n    pass\n", "tests": [{"call": "len(digest(\"s\", \"age_over_18\", True))", "want": 43}, {"call": "digest(\"a\", \"b\", 1) == digest(\"a\", \"b\", 1)", "want": true}, {"call": "digest(\"a\", \"b\", 1) == digest(\"x\", \"b\", 1)", "want": false}], "solution": "import base64, hashlib, json\n\ndef b64u(b):\n    return base64.urlsafe_b64encode(b).rstrip(b\"=\").decode()\n\ndef digest(salt, name, value):\n    disclosure = b64u(json.dumps([salt, name, value], separators=(\",\", \":\")).encode())\n    return b64u(hashlib.sha256(disclosure.encode()).digest())\n", "hint": "Two base64url steps and one hash.", "why": "<p>A different salt gives a different digest, which is the whole point.<\/p>"}], "must": [["Why wallets", "Prove one fact, hide the rest. eIDAS 2, Regulation (EU) 2024/1183, in force 20 May 2024."], ["Timeline", "Wallets due 24 Dec 2026, 24 of 27 states late (Euronews, 16 Sep 2026). Businesses accept by 24 Dec 2027, banks July 2027."], ["Roles", "Issuer signs, holder keeps in a wallet, verifier checks. OpenID4VCI 1.0 (Sep 2025), OpenID4VP 1.0 (Jul 2025), ISO 18013-5."], ["SD-JWT", "RFC 9901 (Nov 2025): salted disclosures, signed hash list, show only chosen disclosures."], ["Defence", "Device bound keys, holder approval, verifier registration, status lists, single use copies for unlinkability."]], "summary": "<p>Show the sticker, not the whole card, and only to someone allowed to ask.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"minimal": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 2, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.card": "{'name': 'Ana Rao', 'birth_date': '2001-04-09', 'age_over_18': True, 'address': '12 Lak..."}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.asks": "{'cafe selling wine': ['age_over_18'], 'hotel check in': ['name', 'nationality'], 'bank..."}}, {"l": 10, "ev": "line", "d": {"G.who": "'cafe selling wine'", "G.need": "['age_over_18']"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.shown": "{'age_over_18': True}"}}, {"l": 9, "ev": "line", "o": "cafe selling wine  sees 1 of 5: {'age_over_18': True}\n"}, {"l": 10, "ev": "line", "d": {"G.who": "'hotel check in'", "G.need": "['name', 'nationality']"}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.shown": "{'name': 'Ana Rao', 'nationality': 'IN'}"}}, {"l": 9, "ev": "line", "o": "hotel check in     sees 2 of 5: {'name': 'Ana Rao', 'nationality': 'IN'}\n"}, {"l": 10, "ev": "line", "d": {"G.who": "'bank account'", "G.need": "['name', 'birth_date', 'address', 'nationality']"}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.shown": "{'name': 'Ana Rao', 'birth_date': '2001-04-09', 'address': '12 Lake Rd', 'nationality':..."}}, {"l": 9, "ev": "line", "o": "bank account       sees 4 of 5: {'name': 'Ana Rao', 'birth_date': '2001-04-09', 'address': '12 Lake Rd', 'nationality': 'IN'}\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

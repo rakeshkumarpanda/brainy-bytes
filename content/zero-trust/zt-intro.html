@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What identity and access management is · Zero Trust and Cloud Identity</title>
+<meta name="description" content="identity and access management, IAM, identity, credential, authentication, authorisation, AuthN, AuthZ, accounting, identity provider, relying party, claims, tokens, DBIR 2026">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=found">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=found" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Identity and zero trust</span><span>›</span><span>Identity basics</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 2 · Foundations</div>
+    <h1>What identity and access management is</h1>
+    <p class="lead">Identity, accounts and credentials, the four steps of identify, authenticate, authorise and account, the words identity teams use, and why the login became the front door of every company.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-intro" data-topic="cheatsheet" data-h="zt-intro">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What identity means for a computer</span></a></li><li><a href="#aaa" data-l="aaa"><span class="n">2</span><span class="t">The four steps: identify, authenticate, authorise, account</span></a></li><li><a href="#words" data-l="words"><span class="n">3</span><span class="t">The words identity teams use</span></a></li><li><a href="#why" data-l="why"><span class="n">4</span><span class="t">Why identity is the new front door</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What identity means for a computer</h2>
+<div class="vt-talk" hidden>When you walk into school, the guard knows your face. A computer cannot see your face, so it needs other ways to know who you are. An identity is the set of facts that says who someone or something is, such as a name, an email address or an employee number. An account is that identity written into one system. A credential is the thing you use to prove the identity is yours, such as a password, a phone that gets a code, or a passkey. Identity and access management, called IAM, is the work of creating these identities, proving them every time, deciding what each one may do, and removing them when they are no longer needed.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Identity is who someone or something is. Access management decides what that identity may do.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Almost every attack needs a working identity at some point. Stealing or misusing one login is often easier than breaking any code.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Give every person and machine an identity, prove it with strong credentials, give the least access needed, check again often, and remove access quickly.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: a school library card</div><p>Your library card has your name and photo (the identity). The librarian looks at the card and at you (proving it). The card lets you borrow books but not enter the staff room (what you may do). The library keeps a record of every book you borrow (the log). When you leave the school, the card is cancelled. A company login works the same way.</p></div>
+<div class="note note-tip"><b>Remember</b><div>Machines have identities too. A web server, a phone app, a backup script and an AI agent all log in to other systems. In big companies, machine identities far outnumber people.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="aaa" data-l="aaa" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>The four steps: identify, authenticate, authorise, account</h2>
+<div class="vt-talk" hidden>Every time you reach something protected, four steps happen, often in less than a second. Identification is saying who you are, like typing your username. Authentication is proving it, like typing your password or touching your fingerprint. Authorisation is the system deciding what you may do now, like opening your own files but not your manager’s. Accounting, also called auditing, is writing down what happened so that someone can check later. Many people mix up authentication and authorisation. Remember it this way: authentication answers who are you, authorisation answers what may you do.</div>
+<div class="cvz" data-viz="ztaaa"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Step</th><th>The question</th><th>Everyday example</th><th>Computer example</th></tr></thead><tbody><tr><td>Identification</td><td>Who do you say you are?</td><td>You say your name at reception</td><td>You type ana@school.example</td></tr><tr><td>Authentication</td><td>Can you prove it?</td><td>You show your ID card</td><td>Password plus a passkey on your phone</td></tr><tr><td>Authorisation</td><td>What may you do?</td><td>Your badge opens floor 2 only</td><td>You may read the report but not delete it</td></tr><tr><td>Accounting</td><td>What did you do?</td><td>The visitor book</td><td>A log line with time, user, action and result</td></tr></tbody></table></div>
+<div class="cv-code" data-k="aaa"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-intro/aaa.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 aaa.py</code>.</span></div>
+<div class="note note-exam"><b>In the exam</b><div>Authentication is often shortened to AuthN and authorisation to AuthZ. Writing them this way keeps them apart in your head.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="words" data-l="words" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>The words identity teams use</h2>
+<div class="vt-talk" hidden>Identity has its own words, and the standards use them carefully. A subject is the person or machine asking for something. A resource is the thing being protected, such as a file, an app or an API. An identity provider, called an IdP, is the service that checks who you are and tells other apps, such as Microsoft Entra ID, Okta, Google or Keycloak. A relying party, also called a service provider, is the app that trusts the identity provider’s answer. A claim is one fact about the subject, such as their email or their role, carried inside a token. A token is a small, signed message that carries claims from one place to another.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>Plain meaning</th><th>Example</th></tr></thead><tbody><tr><td>Subject or principal</td><td>Who is asking</td><td>Ana, or the backup script</td></tr><tr><td>Resource</td><td>What is protected</td><td>The payroll API</td></tr><tr><td>Credential</td><td>The proof</td><td>Password, passkey, client certificate</td></tr><tr><td>Identity provider (IdP)</td><td>Checks who you are and tells others</td><td>Entra ID, Okta, Google, Keycloak</td></tr><tr><td>Relying party (RP)</td><td>The app that trusts the IdP</td><td>The school portal that says Sign in with Google</td></tr><tr><td>Claim</td><td>One fact about the subject</td><td>"email": "ana@school.example"</td></tr><tr><td>Token</td><td>A signed note carrying claims</td><td>An ID token or an access token</td></tr><tr><td>Session</td><td>Remembering you after login</td><td>A cookie in your browser</td></tr></tbody></table></div>
+<div class="zt-poly" data-k="words"><div class="zt-ph"><b>Claims inside a token are just labelled facts</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">claims = {&quot;sub&quot;: &quot;user-1842&quot;, &quot;email&quot;: &quot;ana@school.example&quot;, &quot;roles&quot;: [&quot;student&quot;], &quot;exp&quot;: 1767225600}
+for name, value in claims.items():
+    print(f&quot;{name:6} -&gt; {value}&quot;)
+print(&quot;is a teacher?&quot;, &quot;teacher&quot; in claims[&quot;roles&quot;])</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">sub    -&gt; user-1842
+email  -&gt; ana@school.example
+roles  -&gt; [&#x27;student&#x27;]
+exp    -&gt; 1767225600
+is a teacher? False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-intro/words.py" download>Download words.py</a><span>Run it with <code>python3 words.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">const claims = { sub: &quot;user-1842&quot;, email: &quot;ana@school.example&quot;, roles: [&quot;student&quot;], exp: 1767225600 };
+for (const [name, value] of Object.entries(claims)) {
+  const shown = Array.isArray(value) ? &quot;[&#x27;&quot; + value.join(&quot;&#x27;, &#x27;&quot;) + &quot;&#x27;]&quot; : String(value);
+  console.log(name.padEnd(6) + &quot; -&gt; &quot; + shown);
+}
+console.log(&quot;is a teacher?&quot;, claims.roles.includes(&quot;teacher&quot;) ? &quot;True&quot; : &quot;False&quot;);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">sub    -&gt; user-1842
+email  -&gt; ana@school.example
+roles  -&gt; [&#x27;student&#x27;]
+exp    -&gt; 1767225600
+is a teacher? False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-intro/words.js" download>Download words.js</a><span>Run it with <code>node words.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Claims = { sub: string; email: string; roles: string[]; exp: number };
+const claims: Claims = { sub: &quot;user-1842&quot;, email: &quot;ana@school.example&quot;, roles: [&quot;student&quot;], exp: 1767225600 };
+for (const [name, value] of Object.entries(claims)) {
+  const shown = Array.isArray(value) ? &quot;[&#x27;&quot; + value.join(&quot;&#x27;, &#x27;&quot;) + &quot;&#x27;]&quot; : String(value);
+  console.log(name.padEnd(6) + &quot; -&gt; &quot; + shown);
+}
+console.log(&quot;is a teacher?&quot;, claims.roles.includes(&quot;teacher&quot;) ? &quot;True&quot; : &quot;False&quot;);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">sub    -&gt; user-1842
+email  -&gt; ana@school.example
+roles  -&gt; [&#x27;student&#x27;]
+exp    -&gt; 1767225600
+is a teacher? False</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-intro/words.ts" download>Download words.ts</a><span>Run it with <code>node --experimental-strip-types words.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Why identity is the new front door</h2>
+<div class="vt-talk" hidden>Years ago, a company kept everything inside one office network, and a firewall at the edge was the main defence. Today people work from home, apps live in the cloud, and partners connect from everywhere. The network edge has almost disappeared, so the login has become the front door. Attackers know this. The Verizon Data Breach Investigations Report studies thousands of real breaches every year. In its 2025 edition, credential abuse, which means logging in with stolen or guessed passwords, was the most common first step, in 22 percent of breaches. In the 2026 edition, published in May 2026 from more than 22,000 confirmed breaches, exploiting unpatched software rose to the top at 31 percent, credential abuse was 13 percent and social engineering 16 percent. A human was involved in 62 percent of breaches, and a third party, such as a supplier, in 48 percent.</div>
+<div class="zt-risk"><b>What is at risk</b><div>A stolen identity lets someone act as a trusted person. They can read mail, move money, copy customer data or switch off defences, and the logs show a normal user doing it. That is why stolen logins are so hard to spot and so valuable.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Report</th><th>Top first steps into a breach</th><th>What it means for identity</th></tr></thead><tbody><tr><td>Verizon DBIR 2025</td><td>Credential abuse 22 percent, exploited flaws 20 percent</td><td>Stolen logins were the most common way in</td></tr><tr><td>Verizon DBIR 2026</td><td>Exploited flaws 31 percent, social engineering 16 percent, credential abuse 13 percent</td><td>Patching gaps grew, but people and logins stay in most stories</td></tr><tr><td>DBIR 2026 third parties</td><td>48 percent of breaches involved a third party</td><td>Supplier and app logins need the same care as your own</td></tr></tbody></table></div>
+<div class="ml-link ga-see"><div><b>Authentication basics in the Cybersecurity subject</b><span>A shorter tour of passwords, MFA and single sign on that this subject builds on.</span></div><a class="ck-nb-a" href="../../subject.html?s=cyber-security&amp;t=cy-authn" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner knows the four steps and keeps their own accounts safe. A student can explain identity providers, tokens and claims. A professional designs login, single sign on and access rules for a company. An expert designs zero trust programmes where every request is checked with identity, device and risk signals, and leads the response when an identity is stolen.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Identify, authenticate, authorise, account. Strong passwords and a passkey on your own accounts.</p></div><div class="ld-p" data-ld="college" hidden><p>IdP, relying party, claims, tokens, sessions, and how single sign on works.</p></div><div class="ld-p" data-ld="masters" hidden><p>OAuth 2.0 and OpenID Connect, cloud IAM policies, MFA rollout, joiner, mover and leaver processes.</p></div><div class="ld-p" data-ld="research" hidden><p>Zero trust architecture, continuous evaluation, workload identity, identity threat detection, standards work.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain AuthN against AuthZ.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Map the identities of one app.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design identity for a whole company.</div></div></div>
+<details class="deep"><summary>Going deeper: the identity lifecycle</summary><div class="deep-b"><p>Every identity has a life: it is created (joiner), its access changes when the person changes job (mover), and it is removed when they leave (leaver). Most identity breaches come from a step in this life that was skipped, such as a leaver whose account still works. The Cloud IAM section has a full chapter on identity governance.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Identity</b>: facts that say who someone or something is. Machines have identities too.</li><li><b>Four steps</b>: identify, authenticate (AuthN, who are you), authorise (AuthZ, what may you do), account (log it).</li><li><b>Words</b>: subject, resource, credential, identity provider, relying party, claim, token, session.</li><li><b>Why it matters</b>: the login is the new front door. DBIR 2026: exploitation 31 percent, social engineering 16 percent, credential abuse 13 percent.</li></ol><p class="rc-next"><b>Next:</b> Foundations 1.2: zero trust principles.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: run the four steps and read claims.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-intro/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-intro/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./zt-principles.html" data-topic="zt-principles"><small>Next topic</small><b>Zero trust principles</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-intro", "topic": "zt-intro", "subject": "zero-trust", "title": "What identity and access management is", "codes": {"aaa": {"src": "# The four A's in a tiny office: identify, authenticate, authorise, account (log)\nusers = {\"ana\": \"sunflower-42\", \"ben\": \"blue-river-7\"}\nrooms = {\"ana\": {\"lobby\", \"lab\"}, \"ben\": {\"lobby\"}}\nlog = []\n\ndef enter(name, password, room):\n    if name not in users:                       # identification: who do you say you are?\n        result = \"unknown person\"\n    elif users[name] != password:               # authentication: prove it\n        result = \"wrong password\"\n    elif room not in rooms[name]:               # authorisation: are you allowed in here?\n        result = \"not allowed\"\n    else:\n        result = \"welcome\"\n    log.append((name, room, result))            # accounting: write down what happened\n    return result\n\nprint(enter(\"ana\", \"sunflower-42\", \"lab\"))\nprint(enter(\"ben\", \"blue-river-7\", \"lab\"))\nprint(enter(\"ben\", \"oops\", \"lobby\"))\nprint(enter(\"eve\", \"guess\", \"lobby\"))\nprint(len(log), \"log lines\")", "stdin": "", "out": "welcome\nnot allowed\nwrong password\nunknown person\n4 log lines"}}, "quiz": [{"lv": "e", "q": "Authentication answers which question?", "o": ["What may you do", "Who are you, and can you prove it", "What did you do", "Where are you"], "a": 1, "hint": "AuthN.", "why": "Authorisation answers what you may do."}, {"lv": "e", "q": "Which is a credential?", "o": ["A username", "A passkey", "A file name", "A room number"], "a": 1, "hint": "Proof.", "why": "A username only identifies, a credential proves."}, {"lv": "e", "q": "Accounting in IAM means", "o": ["Paying bills", "Recording what happened so it can be checked", "Counting users", "Buying licences"], "a": 1, "hint": "The visitor book.", "why": "Logs make actions traceable."}, {"lv": "e", "q": "An identity provider is", "o": ["A web browser", "A service that checks who you are and tells other apps", "A firewall", "A password"], "a": 1, "hint": "Sign in with...", "why": "Examples: Entra ID, Okta, Google, Keycloak."}, {"lv": "m", "q": "Your badge opens floor 2 but not floor 5. This is", "o": ["Identification", "Authentication", "Authorisation", "Accounting"], "a": 2, "hint": "What may you do.", "why": "The badge was already checked, now access is decided."}, {"lv": "m", "q": "A claim in a token is", "o": ["A complaint", "One fact about the subject, such as email or role", "A password", "An error"], "a": 1, "hint": "Labelled fact.", "why": "Tokens carry claims from the IdP to apps."}, {"lv": "m", "q": "Why is identity called the new perimeter?", "o": ["Firewalls are banned", "People and apps are everywhere, so the login is the main door", "Passwords are longer", "Networks are faster"], "a": 1, "hint": "No single office network.", "why": "Cloud and remote work dissolved the old edge."}, {"lv": "m", "q": "In the 2026 DBIR, what was the most common first step into a breach?", "o": ["Credential abuse", "Exploiting unpatched flaws", "Lost laptops", "Insider error"], "a": 1, "hint": "It overtook credentials.", "why": "Exploitation was 31 percent and credential abuse 13 percent."}, {"lv": "h", "q": "A backup script logs in to a database. It is", "o": ["Not an identity", "A machine or workload identity that needs its own credential and least access", "A user", "A token"], "a": 1, "hint": "Machines log in too.", "why": "Workload identity gets a full chapter later."}, {"lv": "h", "q": "Why are stolen logins hard to detect?", "o": ["They are encrypted", "The attacker looks like a normal trusted user in the logs", "They are rare", "Logs are deleted"], "a": 1, "hint": "Normal looking activity.", "why": "Detection needs behaviour and context signals."}, {"lv": "x", "q": "Interview: explain the difference between AuthN and AuthZ with an example, and where each is enforced.", "o": ["They are the same", "AuthN proves who you are, for example a passkey sign in at the IdP. AuthZ decides what you may do, for example the API checks your role or scope on every request. AuthN usually happens once per session at the IdP, AuthZ happens at every resource, ideally on every request", "AuthZ comes first", "Only the firewall does AuthZ"], "a": 1, "hint": "Two questions, two places.", "why": "A clear answer names both and where they live."}], "calc": [{"lv": "e", "q": "A login goes through identify, authenticate, authorise and account. How many steps is that?", "ans": "4", "hint": "Count them.", "steps": ["Identify, authenticate.", "Authorise, account.", "<span class=\"eq\">4 steps<\/span>"]}, {"lv": "e", "q": "In the 2026 DBIR, exploitation was 31 percent and credential abuse 13 percent. What is the gap in percentage points?", "ans": "18", "hint": "Subtract.", "steps": ["31.", "Minus 13.", "<span class=\"eq\">18 points<\/span>"]}, {"lv": "m", "q": "A report studies 22,000 breaches and 13 percent began with credential abuse. About how many is that?", "ans": "2860", "hint": "13 percent of 22,000.", "steps": ["0.13 &times; 22,000.", "= 2,860.", "<span class=\"eq\">2,860 breaches<\/span>"]}, {"lv": "m", "q": "A company has 400 staff and 7 machine identities per person. How many machine identities?", "ans": "2800", "hint": "Multiply.", "steps": ["400 people.", "&times; 7.", "<span class=\"eq\">2,800 machine identities<\/span>"]}, {"lv": "h", "q": "Credential abuse fell from 22 percent (2025) to 13 percent (2026). By what percent of its old value did the share fall? Give 1 decimal.", "ans": "40.9", "hint": "Change over old.", "steps": ["Change: 22 - 13 = 9.", "9 / 22 = 0.409.", "<span class=\"eq\">40.9 percent<\/span>"], "tol": 0.05}, {"lv": "h", "q": "A log keeps 4 lines per sign in and there are 1,500 sign ins a day. How many lines in 30 days?", "ans": "180000", "hint": "Lines per day times days.", "steps": ["4 &times; 1,500 = 6,000 a day.", "&times; 30 days.", "<span class=\"eq\">180,000 lines<\/span>"]}], "assign": [{"id": "decide", "lv": "e", "title": "Name the step", "task": "<p>Write <code>step(question)<\/code>. Return \"identify\" if the text contains \"who do you say\", \"authenticate\" if it contains \"prove\", \"authorise\" if it contains \"allowed\", \"account\" if it contains \"log\". Check in that order on lower case text. Otherwise return \"?\".<\/p>", "starter": "def step(question):\n    # your code here\n    pass\n", "tests": [{"call": "step(\"Who do you say you are?\")", "want": "identify"}, {"call": "step(\"Can you PROVE it\")", "want": "authenticate"}, {"call": "step(\"are you allowed in\")", "want": "authorise"}, {"call": "step(\"write it to the log\")", "want": "account"}, {"call": "step(\"hello\")", "want": "?"}], "solution": "def step(question):\n    q = question.lower()\n    for word, name in [(\"who do you say\", \"identify\"), (\"prove\", \"authenticate\"), (\"allowed\", \"authorise\"), (\"log\", \"account\")]:\n        if word in q:\n            return name\n    return \"?\"\n", "hint": "Lower case first, then check each word in order.", "why": "<p>Naming the step is the first move in any access design review.<\/p>"}, {"id": "gate", "lv": "m", "title": "Build the four step check", "task": "<p>Write <code>enter(users, rooms, name, password, room)<\/code>. users maps names to passwords and rooms maps names to a set of rooms. Return \"unknown person\", \"wrong password\", \"not allowed\" or \"welcome\", in the same order as the lesson.<\/p>", "starter": "def enter(users, rooms, name, password, room):\n    # your code here\n    pass\n", "tests": [{"call": "enter({\"a\": \"x\"}, {\"a\": {\"lab\"}}, \"a\", \"x\", \"lab\")", "want": "welcome"}, {"call": "enter({\"a\": \"x\"}, {\"a\": {\"lab\"}}, \"b\", \"x\", \"lab\")", "want": "unknown person"}, {"call": "enter({\"a\": \"x\"}, {\"a\": {\"lab\"}}, \"a\", \"y\", \"lab\")", "want": "wrong password"}, {"call": "enter({\"a\": \"x\"}, {\"a\": {\"lab\"}}, \"a\", \"x\", \"hall\")", "want": "not allowed"}], "solution": "def enter(users, rooms, name, password, room):\n    if name not in users:\n        return \"unknown person\"\n    if users[name] != password:\n        return \"wrong password\"\n    if room not in rooms.get(name, set()):\n        return \"not allowed\"\n    return \"welcome\"\n", "hint": "Check the name, then the password, then the room.", "why": "<p>Real systems never store plain passwords. The next section shows how they store them safely.<\/p>"}], "must": [["Identity", "Facts that say who someone or something is. An account is that identity in one system. A credential proves it. Machines have identities too."], ["Four steps", "Identify (who you say you are), authenticate or AuthN (prove it), authorise or AuthZ (what you may do), account (log it)."], ["Words", "Subject, resource, credential, identity provider (IdP), relying party (RP), claim, token, session."], ["Why it matters", "Cloud and remote work made the login the front door. DBIR 2026 (May 2026): exploitation 31, social engineering 16, credential abuse 13 percent, third party 48 percent. DBIR 2025: credential abuse 22 percent."], ["Lifecycle", "Joiner, mover, leaver. Skipped lifecycle steps, such as an account left active after someone leaves, cause many breaches."]], "summary": "<p>Identify, authenticate, authorise and account. Remember: AuthN asks who you are, AuthZ asks what you may do.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"aaa": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.users": "{'ana': 'sunflower-42', 'ben': 'blue-river-7'}"}}, {"l": 4, "ev": "line", "d": {"G.rooms": "{'ana': {'lobby', 'lab'}, 'ben': {'lobby'}}"}}, {"l": 6, "ev": "line", "d": {"G.log": "[]"}}, {"l": 18, "ev": "line", "d": {"G.enter": "<function enter>"}}, {"l": 6, "ev": "call", "s": ["module", "enter()"], "d": {"L.name": "'ana'", "L.password": "'sunflower-42'", "L.room": "'lab'"}}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.result": "'welcome'"}}, {"l": 16, "ev": "line", "d": {"G.log": "[('ana', 'lab', 'welcome')]"}}, {"l": 16, "ev": "return"}, {"l": 19, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.password": null, "L.room": null, "L.result": null}, "o": "welcome\n"}, {"l": 6, "ev": "call", "s": ["module", "enter()"], "d": {"L.name": "'ben'", "L.password": "'blue-river-7'", "L.room": "'lab'"}}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.result": "'not allowed'"}}, {"l": 16, "ev": "line", "d": {"G.log": "[('ana', 'lab', 'welcome'), ('ben', 'lab', 'not allowed')]"}}, {"l": 16, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.password": null, "L.room": null, "L.result": null}, "o": "not allowed\n"}, {"l": 6, "ev": "call", "s": ["module", "enter()"], "d": {"L.name": "'ben'", "L.password": "'oops'", "L.room": "'lobby'"}}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.result": "'wrong password'"}}, {"l": 16, "ev": "line", "d": {"G.log": "[('ana', 'lab', 'welcome'), ('ben', 'lab', 'not allowed'), ('ben', 'lobby', 'wrong pass..."}}, {"l": 16, "ev": "return"}, {"l": 21, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.password": null, "L.room": null, "L.result": null}, "o": "wrong password\n"}, {"l": 6, "ev": "call", "s": ["module", "enter()"], "d": {"L.name": "'eve'", "L.password": "'guess'", "L.room": "'lobby'"}}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 15, "ev": "line", "d": {"L.result": "'unknown person'"}}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return"}, {"l": 22, "ev": "line", "s": ["module"], "d": {"L.name": null, "L.password": null, "L.room": null, "L.result": null}, "o": "unknown person\n"}, {"l": 22, "ev": "return", "o": "4 log lines\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

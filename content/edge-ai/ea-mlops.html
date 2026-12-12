@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge MLOps: shipping and watching models on device fleets · Edge AI and Small Models</title>
+<meta name="description" content="edge MLOps, model registry, MLflow, versioning, variants, compatibility, staged rollout, canary, rollback, control group, telemetry, drift, population stability index, AWS IoT Greengrass, Azure IoT Edge, Play AI packs">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/edgeai.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp eap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=edge-ai&amp;p=prod">Edge AI and Small Models learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=edge-ai&amp;p=prod" target="_top">Edge AI and Small Models</a><span>›</span><span>Production and careers</span><span>›</span><span>Step 2: Operating edge AI</span><span>›</span><span>Edge MLOps</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 2 · Production and careers</div>
+    <h1>Edge MLOps: shipping and watching models on device fleets</h1>
+    <p class="lead">Run models on fleets of devices safely: model records and per hardware variants, compatibility checks, staged rollouts with automatic halts and rollback, delivery systems, and privacy safe monitoring with drift checks such as PSI.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">1 formula</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#ea-mlops" data-topic="cheatsheet" data-h="ea-mlops">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What changes when models live on devices</span></a></li><li><a href="#package" data-l="package"><span class="n">2</span><span class="t">Versions, variants and compatibility</span></a></li><li><a href="#rollout" data-l="rollout"><span class="n">3</span><span class="t">Staged rollouts and rollback</span></a></li><li><a href="#monitor" data-l="monitor"><span class="n">4</span><span class="t">Monitoring without seeing the data</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What changes when models live on devices</h2>
+<div class="vt-talk" hidden>MLOps is how teams train, ship, watch and update models reliably. On a server you control one machine and can swap the model in a second. On the edge you have thousands or millions of devices of many types, often offline, with users who may not update the app for months. Some devices are too old for the new runtime, some lack an NPU, some have little memory. You cannot see their data, and a bad model might drain batteries or crash apps across a whole country before you notice. Edge MLOps is about making all of that safe and boring.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Edge MLOps is the practice of versioning, packaging, delivering, monitoring and updating models on fleets of devices.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Without it, a single bad model can break many devices, and you cannot tell whether models still work in the field.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>A registry with versions and per device variants, compatibility checks, staged rollouts with automatic halts, privacy safe telemetry, drift checks and fast rollback.</div></div></div>
+<div class="vs"><div class="vs-h">Cloud MLOps</div><div class="tw"><table class="cvt "><thead><tr><th>E</th><th>d</th><th>g</th><th>e</th><th> </th><th>M</th><th>L</th><th>O</th><th>p</th><th>s</th></tr></thead><tbody><tr><td>One environment you control</td><td>Many device types, chips and runtime versions</td></tr><tr><td>Instant updates and rollback</td><td>Downloads that take days to reach everyone</td></tr><tr><td>Full logs of inputs and outputs</td><td>Only privacy safe, aggregated telemetry</td></tr><tr><td>Scale servers up</td><td>Fixed memory, battery and heat on each device</td></tr></tbody></table></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="package" data-l="package" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Versions, variants and compatibility</h2>
+<div class="vt-talk" hidden>Every model you ship gets a version and a record: the training data and code, the export settings, the runtime and opset it needs, its size, accuracy and speed on reference devices. Keep these in a model registry, such as MLflow or your own database. Edge fleets also need variants: an int8 QDQ model for NPUs, a dynamic int8 model for CPUs, maybe a smaller one for old phones. Before a release, check each device group: is its runtime new enough, does it support the opset, is there memory to spare? Ship each group the best variant it can run, and keep the old model for those it cannot.</div>
+<div class="cv-code" data-k="compat"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-mlops/compat.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 compat.py</code>.</span></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Record for each model version</th><th>Why</th></tr></thead><tbody><tr><td>Data and code version</td><td>To reproduce or fix it later</td></tr><tr><td>Export settings, opset, runtime version</td><td>To know which devices can load it</td></tr><tr><td>Variants per hardware</td><td>NPU, GPU and CPU paths differ</td></tr><tr><td>Size, accuracy, latency and energy on reference devices</td><td>To compare with the old model</td></tr><tr><td>File hash and signature</td><td>To check it on the device before use</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="rollout" data-l="rollout" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Staged rollouts and rollback</h2>
+<div class="vt-talk" hidden>Never send a new model to every device at once. Start with a small share, such as 1 percent, watch crash rate, speed, battery and any quality signals, and only then widen to 5, 20, 50 and 100 percent. Set rules in advance: if the crash rate rises by half, or the median time by 10 percent, halt automatically. App stores support staged rollouts for apps, and model delivery systems like Play AI packs, Apple Background Assets, AWS IoT Greengrass and Azure IoT Edge let you target groups of devices. Keep the old model on the device until the new one has proved itself, so rollback is one switch.</div>
+<div class="cvz" data-viz="earollout"></div>
+<div class="cv-code" data-k="rollout"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-mlops/rollout.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 rollout.py</code>.</span></div>
+<div class="ea-gotcha"><b>Common mistake</b><div>Comparing the new model on 1 percent of devices with the old model on everyone else. The first 1 percent are often newer phones or keen users. Compare against a matching control group, picked at random from the same population.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="monitor" data-l="monitor" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Monitoring without seeing the data</h2>
+<div class="vt-talk" hidden>You usually cannot collect user inputs from devices. So monitor what you can, in a privacy safe way. Health signals: crash rate, load failures, latency, memory, battery and temperature. Model signals: the share of low confidence answers, how often the cloud fallback is used, the distribution of predicted classes. Input signals: simple summaries such as image brightness or audio volume, sent as histograms, not raw data. A drift measure such as the population stability index, PSI, compares today’s histogram with the one at launch. A common rule of thumb: below 0.1 is stable, 0.1 to 0.25 is worth watching, above 0.25 needs a look. Also watch for feedback such as users correcting answers.</div>
+<div class="fx fx-key"><div class="fx-h"><span>Population stability index</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">PSI = &Sigma;<sub>i</sub> (a<sub>i</sub> - e<sub>i</sub>) &middot; ln( <span class="fr"><span>a<sub>i</sub></span><span>e<sub>i</sub></span></span> )</div><div class="fx-n">e: shares at launch, a: shares now, over the same bins.</div></div>
+<div class="cv-code" data-k="psi"></div><div class="py-dlrow"><a class="py-dl" href="./files/ea-mlops/psi.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 psi.py</code>.</span></div>
+<div class="ml-link ga-see"><div><b>Monitoring AI systems</b><span>The AI Security subject covers monitoring for attacks and misuse.</span></div><a class="ck-nb-a" href="../../subject.html?s=ai-security&amp;t=as-monitor" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>A beginner ships a model inside an app update. A student versions models, checks compatibility and rolls out in stages. A professional runs a whole pipeline from training to fleet with automatic gates, drift monitoring and rollback. An expert builds the platforms that many teams use to manage edge fleets.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Ship a model with the app.</p></div><div class="ld-p" data-ld="college" hidden><p>Versions, variants, compatibility, staged rollouts.</p></div><div class="ld-p" data-ld="masters" hidden><p>Registries, automatic halt rules, privacy safe telemetry, drift detection, rollback, control groups.</p></div><div class="ld-p" data-ld="research" hidden><p>Fleet platforms for many teams and products.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Ship it.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Run it safely on a fleet.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build fleet platforms.</div></div></div>
+<details class="deep"><summary>Going deeper: why rollouts take so long on the edge</summary><div class="deep-b"><p>Devices download only when online, charging or on Wi-Fi, and users update apps at their own pace. A model can take weeks to reach most of a fleet. So rollout plans must allow for slow arrival, and the app must work with several model versions at once.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Edge MLOps</b>: many device types, slow updates, no raw data, fixed resources.</li><li><b>Package</b>: versions in a registry, variants per hardware, compatibility checks per device group.</li><li><b>Rollout</b>: 1, 5, 20, 50, 100 percent with automatic halt rules and a control group. Keep the old model for rollback.</li><li><b>Monitor</b>: health, model and input signals as privacy safe aggregates. PSI for drift.</li></ol><p class="rc-next"><b>Next:</b> Production and careers 2.2: securing models on devices.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: PSI and a rollout gate.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/ea-mlops/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/ea-mlops/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./ea-federated.html" data-topic="ea-federated"><small>Previous topic</small><b>Federated learning</b></a><a class="next" href="./ea-security.html" data-topic="ea-security"><small>Next topic</small><b>Securing edge models</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "ea-mlops", "topic": "ea-mlops", "subject": "edge-ai", "title": "Edge MLOps: shipping and watching models on device fleets", "codes": {"compat": {"src": "# Which devices can take the new model? Check runtime version, opset, memory and accelerator for each group\nfleet = [  # (device group, devices, runtime version, highest opset, free RAM MB, has NPU)\n    (\"2025 flagships\", 120_000, (1, 32), 28, 3000, True),\n    (\"2023 mid range\", 450_000, (1, 20), 21, 900, False),\n    (\"2021 budget\",    200_000, (1, 16), 17, 400, False),\n]\nmodel = {\"needs_runtime\": (1, 18), \"opset\": 17, \"ram_mb\": 350, \"variants\": {\"npu\": \"int8 QDQ\", \"cpu\": \"int8 dynamic\"}}\n\nfor name, n, rt, opset, ram, npu in fleet:\n    ok = rt >= model[\"needs_runtime\"] and opset >= model[\"opset\"] and ram >= model[\"ram_mb\"]\n    variant = model[\"variants\"][\"npu\" if npu else \"cpu\"] if ok else \"keep the old model\"\n    reason = \"\" if ok else (\"runtime too old\" if rt < model[\"needs_runtime\"] else \"opset\" if opset < model[\"opset\"] else \"not enough RAM\")\n    print(f\"{name:15s} {n:7,d} devices -> {variant} {reason}\")", "stdin": "", "out": "2025 flagships  120,000 devices -> int8 QDQ \n2023 mid range  450,000 devices -> int8 dynamic \n2021 budget     200,000 devices -> keep the old model runtime too old"}, "psi": {"src": "# Is the world drifting? Compare the share of inputs in each bin now with the share at launch (PSI)\nimport numpy as np\n\ndef psi(expected, actual):\n    e, a = np.array(expected), np.array(actual)\n    return float(np.sum((a - e) * np.log(a / e)))\n\nlaunch = [0.10, 0.20, 0.40, 0.20, 0.10]                  # brightness of camera frames at launch, in 5 bins\nfor name, now in [(\"same as launch\", [0.11, 0.19, 0.40, 0.20, 0.10]),\n                  (\"winter, darker\", [0.20, 0.30, 0.30, 0.15, 0.05]),\n                  (\"new phone camera\", [0.02, 0.08, 0.30, 0.35, 0.25])]:\n    v = psi(launch, now)\n    flag = \"stable\" if v < 0.1 else \"watch\" if v < 0.25 else \"investigate\"\n    print(f\"{name:17s} PSI {v:.3f} -> {flag}\")", "stdin": "", "out": "same as launch    PSI 0.001 -> stable\nwinter, darker    PSI 0.188 -> watch\nnew phone camera  PSI 0.489 -> investigate"}, "rollout": {"src": "# A staged rollout that stops itself when the new model crashes or slows down too often\nstages = [0.01, 0.05, 0.20, 0.50, 1.00]\nbaseline_crash, baseline_ms = 0.002, 18.0\nobserved = [(0.002, 18.5), (0.0025, 18.9), (0.009, 19.2)]   # what telemetry showed at each stage\n\nfor share, (crash, ms) in zip(stages, observed):\n    ok = crash <= baseline_crash * 1.5 and ms <= baseline_ms * 1.1\n    print(f\"{share:5.0%} of devices: crash rate {crash:.2%}, median {ms} ms -> {'continue' if ok else 'HALT and roll back'}\")\n    if not ok:\n        break", "stdin": "", "out": "   1% of devices: crash rate 0.20%, median 18.5 ms -> continue\n   5% of devices: crash rate 0.25%, median 18.9 ms -> continue\n  20% of devices: crash rate 0.90%, median 19.2 ms -> HALT and roll back"}}, "quiz": [{"lv": "e", "q": "A staged rollout means", "o": ["Shipping to everyone at once", "Shipping to a small share first and widening while watching", "Never shipping", "Shipping only on Fridays"], "a": 1, "hint": "Gradual.", "why": "1, 5, 20, 50, 100 percent."}, {"lv": "e", "q": "A model registry stores", "o": ["User photos", "Model versions with their data, settings and results", "App icons", "Passwords"], "a": 1, "hint": "Records.", "why": "For reproducing and comparing."}, {"lv": "e", "q": "Rollback means", "o": ["Training again", "Switching devices back to the previous model", "Deleting the app", "Adding data"], "a": 1, "hint": "Go back.", "why": "Keep the old model."}, {"lv": "m", "q": "Why ship different model variants?", "o": ["For fun", "Devices differ: NPU, GPU or CPU, memory and runtime versions", "To confuse users", "It is required by law"], "a": 1, "hint": "Hardware differs.", "why": "Best per group."}, {"lv": "m", "q": "A device group has a runtime too old for the new opset. You", "o": ["Force the update", "Keep the old model for that group", "Crash the app", "Send raw data"], "a": 1, "hint": "Compatibility.", "why": "Never ship what cannot load."}, {"lv": "m", "q": "PSI measures", "o": ["Battery", "How much a distribution has shifted from a reference", "Model size", "Latency"], "a": 1, "hint": "Drift.", "why": "Above 0.25 needs a look."}, {"lv": "m", "q": "Telemetry from devices should be", "o": ["Raw inputs", "Privacy safe aggregates such as rates and histograms", "Screenshots", "Nothing"], "a": 1, "hint": "Aggregates.", "why": "Respect privacy."}, {"lv": "h", "q": "Why use a random control group during rollout?", "o": ["To save money", "Early adopters differ, so compare like with like", "To slow down", "Stores require it"], "a": 1, "hint": "Fair comparison.", "why": "Random split."}, {"lv": "h", "q": "Automatic halt rules should be set", "o": ["After problems appear", "Before the rollout starts", "Never", "By users"], "a": 1, "hint": "In advance.", "why": "No arguing during an incident."}, {"lv": "h", "q": "Rollouts on the edge take weeks because", "o": ["Servers are slow", "Devices download only when online or charging and users update slowly", "Models are big", "Stores are closed"], "a": 1, "hint": "Device behaviour.", "why": "Plan for many versions."}, {"lv": "x", "q": "Interview: a new int8 model raised crash reports on some phones after a 5 percent rollout. What do you do?", "o": ["Push to 100 percent", "Halt, roll back the affected group, find the common factor (chip, runtime, memory), reproduce on a reference device, fix or exclude that group, add a compatibility check, then resume with a control group", "Delete telemetry", "Retrain from scratch"], "a": 1, "hint": "Halt, isolate, fix, guard.", "why": "Then resume carefully."}], "calc": [{"lv": "e", "q": "1 percent of 2,000,000 devices is how many?", "ans": "20000", "hint": "2e6 &times; 0.01.", "steps": ["1 percent.", "2,000,000 / 100.", "<span class=\"eq\">20,000 devices<\/span>"]}, {"lv": "e", "q": "Baseline crash rate 0.2 percent. Halt rule: 1.5 times baseline. Halt above what percent? (1 decimal)", "ans": "0.3", "hint": "0.2 &times; 1.5.", "steps": ["Baseline 0.2.", "&times; 1.5.", "<span class=\"eq\">0.3 percent<\/span>"]}, {"lv": "m", "q": "Baseline median 18 ms, halt above plus 10 percent. Limit in ms? (1 decimal)", "ans": "19.8", "hint": "18 &times; 1.1.", "steps": ["10 percent of 18 = 1.8.", "18 + 1.8.", "<span class=\"eq\">19.8 ms<\/span>"]}, {"lv": "m", "q": "One bin had 10 percent at launch and 20 percent now. Its PSI term? (3 decimals)", "ans": "0.069", "hint": "(0.2 - 0.1) &times; ln(2).", "steps": ["Difference 0.1.", "ln(0.2 / 0.1) = 0.693.", "<span class=\"eq\">0.0693<\/span>"], "tol": 0.001}, {"lv": "h", "q": "Another bin: 40 percent to 30 percent. Its PSI term? (3 decimals)", "ans": "0.029", "hint": "(0.3 - 0.4) &times; ln(0.75).", "steps": ["Difference -0.1.", "ln(0.75) = -0.2877.", "<span class=\"eq\">0.0288, always positive<\/span>"], "tol": 0.001}, {"lv": "h", "q": "A 40 MB model update to 2,000,000 devices. Total download in TB? (1 TB = 1e6 MB)", "ans": "80", "hint": "40 &times; 2e6 / 1e6.", "steps": ["80,000,000 MB.", "Divide by 1e6.", "<span class=\"eq\">80 TB<\/span>"]}], "assign": [{"id": "psi", "lv": "e", "title": "Population stability index", "task": "<p>Write <code>psi(e, a)<\/code> for two lists of shares that each sum to 1 and have no zeros. Return the sum of (a_i - e_i) &times; ln(a_i / e_i), rounded to 3 decimals.<\/p>", "starter": "import math\n\ndef psi(e, a):\n    # your code here\n    pass\n", "tests": [{"call": "psi([0.5, 0.5], [0.5, 0.5])", "want": 0.0}, {"call": "psi([0.1, 0.9], [0.2, 0.8])", "want": 0.081}, {"call": "psi([0.25, 0.25, 0.5], [0.5, 0.25, 0.25])", "want": 0.347}], "solution": "import math\n\ndef psi(e, a):\n    return round(sum((y - x) * math.log(y / x) for x, y in zip(e, a)), 3)\n", "hint": "Zip and sum.", "why": "<p>Real systems add a tiny number to empty bins to avoid division by zero.<\/p>"}, {"id": "gate", "lv": "m", "title": "A rollout gate", "task": "<p>Write <code>gate(base_crash, base_ms, crash, ms)<\/code> returning \"continue\" if crash is at most 1.5 &times; base_crash and ms at most 1.1 &times; base_ms, else \"halt\".<\/p>", "starter": "def gate(base_crash, base_ms, crash, ms):\n    # your code here\n    pass\n", "tests": [{"call": "gate(0.002, 18.0, 0.0025, 18.9)", "want": "continue"}, {"call": "gate(0.002, 18.0, 0.009, 19.2)", "want": "halt"}, {"call": "gate(0.002, 18.0, 0.002, 20.0)", "want": "halt"}], "solution": "def gate(base_crash, base_ms, crash, ms):\n    return \"continue\" if crash <= base_crash * 1.5 and ms <= base_ms * 1.1 else \"halt\"\n", "hint": "Two checks, both must pass.", "why": "<p>Write gates down before the rollout.<\/p>"}], "must": [["Edge MLOps", "Fleets of varied devices, slow updates, no raw data, fixed memory, battery and heat."], ["Package", "Registry (for example MLflow) with data, code, export settings, opset, runtime, metrics, hash. Variants per hardware. Compatibility per device group."], ["Rollout", "Stages 1, 5, 20, 50, 100 percent. Automatic halts (crash 1.5x, latency +10 percent). Random control group. Keep the old model."], ["Delivery", "Play AI packs with device targeting, Apple Background Assets, AWS IoT Greengrass, Azure IoT Edge."], ["Monitor", "Health, model and input signals as aggregates. PSI = sum (a - e) ln(a / e): under 0.1 stable, over 0.25 investigate."]], "summary": "<p>Record every model version, ship each device group a variant it can run, roll out in stages with automatic halts, and watch privacy safe signals for drift.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"compat": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 7, "ev": "line", "d": {"G.fleet": "[('2025 flagships', 120000, (1, 32), 28, 3000, True), ('2023 mid range', 450000, (1, 20..."}}, {"l": 9, "ev": "line", "d": {"G.model": "{'needs_runtime': (1, 18), 'opset': 17, 'ram_mb': 350, 'variants': {'npu': 'int8 QDQ', ..."}}, {"l": 10, "ev": "line", "d": {"G.name": "'2025 flagships'", "G.n": "120000", "G.rt": "(1, 32)", "G.opset": "28", "G.ram": "3000", "G.npu": "True"}}, {"l": 11, "ev": "line", "d": {"G.ok": "True"}}, {"l": 12, "ev": "line", "d": {"G.variant": "'int8 QDQ'"}}, {"l": 13, "ev": "line", "d": {"G.reason": "''"}}, {"l": 9, "ev": "line", "o": "2025 flagships  120,000 devices -> int8 QDQ \n"}, {"l": 10, "ev": "line", "d": {"G.name": "'2023 mid range'", "G.n": "450000", "G.rt": "(1, 20)", "G.opset": "21", "G.ram": "900", "G.npu": "False"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.variant": "'int8 dynamic'"}}, {"l": 13, "ev": "line"}, {"l": 9, "ev": "line", "o": "2023 mid range  450,000 devices -> int8 dynamic \n"}, {"l": 10, "ev": "line", "d": {"G.name": "'2021 budget'", "G.n": "200000", "G.rt": "(1, 16)", "G.opset": "17", "G.ram": "400"}}, {"l": 11, "ev": "line", "d": {"G.ok": "False"}}, {"l": 12, "ev": "line", "d": {"G.variant": "'keep the old model'"}}, {"l": 13, "ev": "line", "d": {"G.reason": "'runtime too old'"}}, {"l": 9, "ev": "line", "o": "2021 budget     200,000 devices -> keep the old model runtime too old\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "psi": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.psi": "<function psi>"}}, {"l": 9, "ev": "line", "d": {"G.launch": "[0.1, 0.2, 0.4, 0.2, 0.1]"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.name": "'same as launch'", "G.now": "[0.11, 0.19, 0.4, 0.2, 0.1]"}}, {"l": 4, "ev": "call", "s": ["module", "psi()"], "d": {"L.expected": "[0.1, 0.2, 0.4, 0.2, 0.1]", "L.actual": "[0.11, 0.19, 0.4, 0.2, 0.1]"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.e": "array([0.1, 0.2, 0.4, 0.2, 0.1])", "L.a": "array([0.11, 0.19, 0.4 , 0.2 , 0.1 ])"}}, {"l": 6, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.v": "0.0014660347419187532", "L.expected": null, "L.actual": null, "L.e": null, "L.a": null}}, {"l": 14, "ev": "line", "d": {"G.flag": "'stable'"}}, {"l": 9, "ev": "line", "o": "same as launch    PSI 0.001 -> stable\n"}, {"l": 12, "ev": "line", "d": {"G.name": "'winter, darker'", "G.now": "[0.2, 0.3, 0.3, 0.15, 0.05]"}}, {"l": 4, "ev": "call", "s": ["module", "psi()"], "d": {"L.expected": "[0.1, 0.2, 0.4, 0.2, 0.1]", "L.actual": "[0.2, 0.3, 0.3, 0.15, 0.05]"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.e": "array([0.1, 0.2, 0.4, 0.2, 0.1])", "L.a": "array([0.2 , 0.3 , 0.3 , 0.15, 0.05])"}}, {"l": 6, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.v": "0.18767089876257537", "L.expected": null, "L.actual": null, "L.e": null, "L.a": null}}, {"l": 14, "ev": "line", "d": {"G.flag": "'watch'"}}, {"l": 9, "ev": "line", "o": "winter, darker    PSI 0.188 -> watch\n"}, {"l": 12, "ev": "line", "d": {"G.name": "'new phone camera'", "G.now": "[0.02, 0.08, 0.3, 0.35, 0.25]"}}, {"l": 4, "ev": "call", "s": ["module", "psi()"], "d": {"L.expected": "[0.1, 0.2, 0.4, 0.2, 0.1]", "L.actual": "[0.02, 0.08, 0.3, 0.35, 0.25]"}}, {"l": 5, "ev": "line"}, {"l": 6, "ev": "line", "d": {"L.e": "array([0.1, 0.2, 0.4, 0.2, 0.1])", "L.a": "array([0.02, 0.08, 0.3 , 0.35, 0.25])"}}, {"l": 6, "ev": "return"}, {"l": 13, "ev": "line", "s": ["module"], "d": {"G.v": "0.4888641060362414", "L.expected": null, "L.actual": null, "L.e": null, "L.a": null}}, {"l": 14, "ev": "line", "d": {"G.flag": "'investigate'"}}, {"l": 9, "ev": "line", "o": "new phone camera  PSI 0.489 -> investigate\n"}, {"l": 9, "ev": "return"}], "tail": "", "err": null, "cut": false}, "rollout": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.stages": "[0.01, 0.05, 0.2, 0.5, 1.0]"}}, {"l": 4, "ev": "line", "d": {"G.baseline_crash": "0.002", "G.baseline_ms": "18.0"}}, {"l": 6, "ev": "line", "d": {"G.observed": "[(0.002, 18.5), (0.0025, 18.9), (0.009, 19.2)]"}}, {"l": 7, "ev": "line", "d": {"G.share": "0.01", "G.crash": "0.002", "G.ms": "18.5"}}, {"l": 8, "ev": "line", "d": {"G.ok": "True"}}, {"l": 9, "ev": "line", "o": "   1% of devices: crash rate 0.20%, median 18.5 ms -> continue\n"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.share": "0.05", "G.crash": "0.0025", "G.ms": "18.9"}}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "o": "   5% of devices: crash rate 0.25%, median 18.9 ms -> continue\n"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"G.share": "0.2", "G.crash": "0.009", "G.ms": "19.2"}}, {"l": 8, "ev": "line", "d": {"G.ok": "False"}}, {"l": 9, "ev": "line", "o": "  20% of devices: crash rate 0.90%, median 19.2 ms -> HALT and roll back\n"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/eawidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

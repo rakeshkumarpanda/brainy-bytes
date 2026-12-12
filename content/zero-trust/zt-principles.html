@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero trust principles: never trust, always verify · Zero Trust and Cloud Identity</title>
+<meta name="description" content="zero trust, never trust always verify, castle and moat, NIST SP 800-207, seven tenets, PEP, PDP, policy engine, policy administrator, BeyondCorp, Kindervag, assume breach, blast radius, lateral movement">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/zt.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap ztp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=zero-trust&amp;p=found">Zero Trust and Cloud Identity learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=zero-trust&amp;p=found" target="_top">Zero Trust and Cloud Identity</a><span>›</span><span>Foundations</span><span>›</span><span>Step 1: Identity and zero trust</span><span>›</span><span>Zero trust principles</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 2 of 2 · Foundations</div>
+    <h1>Zero trust principles: never trust, always verify</h1>
+    <p class="lead">Why the castle and moat model failed, where zero trust came from, the seven tenets of NIST SP 800-207, the policy decision and enforcement points, and how assuming breach shrinks the blast radius.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#zt-principles" data-topic="cheatsheet" data-h="zt-principles">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Never trust, always verify</span></a></li><li><a href="#history" data-l="history"><span class="n">2</span><span class="t">Where zero trust came from</span></a></li><li><a href="#tenets" data-l="tenets"><span class="n">3</span><span class="t">The seven tenets of NIST SP 800-207</span></a></li><li><a href="#parts" data-l="parts"><span class="n">4</span><span class="t">The decision point and the enforcement point</span></a></li><li><a href="#assume" data-l="assume"><span class="n">5</span><span class="t">Assume breach and limit the blast radius</span></a></li><li><a href="#myths" data-l="myths"><span class="n">6</span><span class="t">Common myths about zero trust</span></a></li><li><a href="#recap" data-l="recap"><span class="n">7</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Never trust, always verify</h2>
+<div class="vt-talk" hidden>For many years, companies protected computers like a castle with a moat. Everything inside the office network was trusted, and the firewall at the edge was the moat. The problem is that once someone gets inside, through one stolen laptop or one tricked employee, they are trusted everywhere. Zero trust turns this around. No person, device or network is trusted just because of where it is. Every request to every resource is checked, using who is asking, what device they use, how risky the request looks, and how sensitive the resource is. The short motto is: never trust, always verify. It does not mean trusting nobody. It means trust is earned for each request and never assumed.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Zero trust is a security model where no user, device or network location is trusted by default, and every access request is checked.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Attackers who get inside one place should not be able to move everywhere. Remote work and cloud apps also removed the single network edge.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Check identity, device health and context on every request, give the least access needed for one session, encrypt all traffic, watch everything and adjust.</div></div></div>
+<div class="scene"><div class="scene-h">Real world scenario: a hospital</div><p>In an old hospital, anyone in a white coat could walk into any ward. In a modern one, your badge opens only the wards you work in, and only during your shift. The pharmacy needs your badge and a PIN. Cameras and logs show who went where. That is zero trust in a building.</p></div>
+<div class="cvz" data-viz="ztcastle"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="history" data-l="history" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Where zero trust came from</h2>
+<div class="vt-talk" hidden>The phrase zero trust was made popular in 2010 by John Kindervag, an analyst at Forrester Research, who argued that networks should have no trusted inside. Google built one of the first large real examples, called BeyondCorp, after Chinese state hackers broke into Google and other companies in an attack known as Operation Aurora in 2009. Google moved its staff off the trusted office network and made every app check the user and the device instead, and it published how in a paper in December 2014. In the United States, Executive Order 14028 of May 2021 told federal agencies to move to zero trust, and the memo M-22-09 of January 2022 set the targets. NIST, the US standards agency, wrote the main definition in Special Publication 800-207 in August 2020.</div>
+<div class="tw"><table class="cvt zt-std"><thead><tr><th>Standard</th><th>Number or date</th><th>What it covers</th></tr></thead><tbody><tr><td>Forrester zero trust model</td><td>2010</td><td>John Kindervag names the idea: no trusted inside network</td></tr><tr><td>Google BeyondCorp</td><td>Dec 2014 paper</td><td>Access by user and device, not by office network</td></tr><tr><td>NIST SP 800-207</td><td>Aug 2020</td><td>The standard definition, tenets and logical parts</td></tr><tr><td>US Executive Order 14028</td><td>12 May 2021</td><td>Federal agencies must plan a move to zero trust</td></tr><tr><td>OMB M-22-09</td><td>26 Jan 2022</td><td>Federal zero trust strategy with phishing resistant MFA</td></tr><tr><td>CISA Zero Trust Maturity Model 2.0</td><td>Apr 2023</td><td>Five pillars and four maturity stages</td></tr><tr><td>NIST SP 1800-35</td><td>Jun 2025</td><td>19 example builds with 24 vendors</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tenets" data-l="tenets" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>The seven tenets of NIST SP 800-207</h2>
+<div class="vt-talk" hidden>NIST lists seven tenets, which are the basic beliefs of zero trust. You do not need to learn the exact words, but you should know the ideas. Everything is a resource, not only servers. Every connection is protected, even inside the office. Access is given per session, not forever. Decisions use a changing policy that looks at many signals. Devices are watched for health. Checks happen before every access and are strictly enforced. And the company collects data about everything to keep improving.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Tenet</th><th>In plain words</th><th>Example</th></tr></thead><tbody><tr><td>1. All data and services are resources</td><td>A laptop, an API and a printer all need protecting</td><td>The office printer is on the list</td></tr><tr><td>2. All communication is secured</td><td>Encrypt even inside the building</td><td>TLS between two internal services</td></tr><tr><td>3. Access per session</td><td>Permission is for now, not forever</td><td>Access ends when the session ends</td></tr><tr><td>4. Dynamic policy</td><td>Decide using many changing signals</td><td>Who, which device, where, when, how risky</td></tr><tr><td>5. Monitor asset health</td><td>Know if a device is patched and safe</td><td>An unpatched laptop gets less access</td></tr><tr><td>6. Strict checks before access</td><td>No request skips the check</td><td>Every API call carries a token that is verified</td></tr><tr><td>7. Collect and improve</td><td>Use logs to tune policy</td><td>Unusual logins teach new rules</td></tr></tbody></table></div>
+<div class="note note-warn"><b>Common mistake</b><div>Zero trust is not a product you buy. It is a way of designing access, and products help with parts of it.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="parts" data-l="parts" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>The decision point and the enforcement point</h2>
+<div class="vt-talk" hidden>NIST describes zero trust with a small set of parts. The policy enforcement point, called the PEP, is the gate in front of a resource, such as a proxy or an API gateway. It stops every request and asks for a decision. The policy decision point, called the PDP, makes that decision. Inside it, the policy engine looks at the signals and decides allow or deny, and the policy administrator tells the gate to open or close the connection. Signals come from many places: the identity provider, device management, threat intelligence, activity logs and data labels. The key idea is that the gate never decides alone from where the request came from.</div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>Short name</th><th>Job</th><th>Real examples</th></tr></thead><tbody><tr><td>Policy enforcement point</td><td>PEP</td><td>Stops each request, asks, then allows or blocks</td><td>Identity aware proxy, API gateway, ZTNA connector</td></tr><tr><td>Policy engine</td><td>PE</td><td>Decides allow, deny or step up using signals</td><td>Conditional Access engine, OPA</td></tr><tr><td>Policy administrator</td><td>PA</td><td>Opens or closes the path, gives session tokens</td><td>The IdP issuing a short token</td></tr><tr><td>Signal sources</td><td></td><td>Give facts to the engine</td><td>IdP, device management, threat feeds, SIEM, data labels</td></tr></tbody></table></div>
+<div class="zt-poly" data-k="decide"><div class="zt-ph"><b>A tiny policy engine: allow, step up or deny</b><div class="zt-tabs" role="tablist"><button type="button" class="zt-pt on" data-zl="py">Python</button><button type="button" class="zt-pt" data-zl="js">JavaScript</button><button type="button" class="zt-pt" data-zl="ts">TypeScript</button></div></div><div class="zt-pp" data-zl="py"><pre class="code zt-src">def decide(req):
+    if not req[&quot;user_ok&quot;]:
+        return &quot;deny&quot;
+    if not req[&quot;device_healthy&quot;]:
+        return &quot;deny&quot;
+    if req[&quot;sensitivity&quot;] == &quot;high&quot; and not req[&quot;phishing_resistant_mfa&quot;]:
+        return &quot;step up&quot;
+    if req[&quot;risk&quot;] &gt; 70:
+        return &quot;step up&quot;
+    return &quot;allow&quot;
+
+requests = [
+    {&quot;name&quot;: &quot;Ana, managed laptop, payroll, passkey&quot;, &quot;user_ok&quot;: True, &quot;device_healthy&quot;: True, &quot;sensitivity&quot;: &quot;high&quot;, &quot;phishing_resistant_mfa&quot;: True, &quot;risk&quot;: 10},
+    {&quot;name&quot;: &quot;Ana, old phone without updates&quot;, &quot;user_ok&quot;: True, &quot;device_healthy&quot;: False, &quot;sensitivity&quot;: &quot;low&quot;, &quot;phishing_resistant_mfa&quot;: True, &quot;risk&quot;: 10},
+    {&quot;name&quot;: &quot;Ben, payroll with SMS code only&quot;, &quot;user_ok&quot;: True, &quot;device_healthy&quot;: True, &quot;sensitivity&quot;: &quot;high&quot;, &quot;phishing_resistant_mfa&quot;: False, &quot;risk&quot;: 20},
+    {&quot;name&quot;: &quot;Ben, wiki, new country at 3 am&quot;, &quot;user_ok&quot;: True, &quot;device_healthy&quot;: True, &quot;sensitivity&quot;: &quot;low&quot;, &quot;phishing_resistant_mfa&quot;: False, &quot;risk&quot;: 85},
+]
+for r in requests:
+    print(f&quot;{decide(r):8} {r[&#x27;name&#x27;]}&quot;)</pre><div class="zt-cap">Real output, from CPython when this page was built</div><pre class="zt-out" data-no-try="1">allow    Ana, managed laptop, payroll, passkey
+deny     Ana, old phone without updates
+step up  Ben, payroll with SMS code only
+step up  Ben, wiki, new country at 3 am</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-principles/decide.py" download>Download decide.py</a><span>Run it with <code>python3 decide.py</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="js" hidden><pre class="code zt-src">function decide(req) {
+  if (!req.userOk) return &quot;deny&quot;;
+  if (!req.deviceHealthy) return &quot;deny&quot;;
+  if (req.sensitivity === &quot;high&quot; &amp;&amp; !req.phishingResistantMfa) return &quot;step up&quot;;
+  if (req.risk &gt; 70) return &quot;step up&quot;;
+  return &quot;allow&quot;;
+}
+
+const requests = [
+  { name: &quot;Ana, managed laptop, payroll, passkey&quot;, userOk: true, deviceHealthy: true, sensitivity: &quot;high&quot;, phishingResistantMfa: true, risk: 10 },
+  { name: &quot;Ana, old phone without updates&quot;, userOk: true, deviceHealthy: false, sensitivity: &quot;low&quot;, phishingResistantMfa: true, risk: 10 },
+  { name: &quot;Ben, payroll with SMS code only&quot;, userOk: true, deviceHealthy: true, sensitivity: &quot;high&quot;, phishingResistantMfa: false, risk: 20 },
+  { name: &quot;Ben, wiki, new country at 3 am&quot;, userOk: true, deviceHealthy: true, sensitivity: &quot;low&quot;, phishingResistantMfa: false, risk: 85 },
+];
+for (const r of requests) console.log(decide(r).padEnd(8) + &quot; &quot; + r.name);</pre><div class="zt-cap">Real output, from Node.js when this page was built</div><pre class="zt-out" data-no-try="1">allow    Ana, managed laptop, payroll, passkey
+deny     Ana, old phone without updates
+step up  Ben, payroll with SMS code only
+step up  Ben, wiki, new country at 3 am</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-principles/decide.js" download>Download decide.js</a><span>Run it with <code>node decide.js</code>, or press Try it in the playground to step through it line by line.</span></div></div><div class="zt-pp" data-zl="ts" hidden><pre class="code zt-src">type Request = { name: string; userOk: boolean; deviceHealthy: boolean; sensitivity: &quot;low&quot; | &quot;high&quot;; phishingResistantMfa: boolean; risk: number };
+type Decision = &quot;allow&quot; | &quot;step up&quot; | &quot;deny&quot;;
+
+function decide(req: Request): Decision {
+  if (!req.userOk) return &quot;deny&quot;;
+  if (!req.deviceHealthy) return &quot;deny&quot;;
+  if (req.sensitivity === &quot;high&quot; &amp;&amp; !req.phishingResistantMfa) return &quot;step up&quot;;
+  if (req.risk &gt; 70) return &quot;step up&quot;;
+  return &quot;allow&quot;;
+}
+
+const requests: Request[] = [
+  { name: &quot;Ana, managed laptop, payroll, passkey&quot;, userOk: true, deviceHealthy: true, sensitivity: &quot;high&quot;, phishingResistantMfa: true, risk: 10 },
+  { name: &quot;Ana, old phone without updates&quot;, userOk: true, deviceHealthy: false, sensitivity: &quot;low&quot;, phishingResistantMfa: true, risk: 10 },
+  { name: &quot;Ben, payroll with SMS code only&quot;, userOk: true, deviceHealthy: true, sensitivity: &quot;high&quot;, phishingResistantMfa: false, risk: 20 },
+  { name: &quot;Ben, wiki, new country at 3 am&quot;, userOk: true, deviceHealthy: true, sensitivity: &quot;low&quot;, phishingResistantMfa: false, risk: 85 },
+];
+for (const r of requests) console.log(decide(r).padEnd(8) + &quot; &quot; + r.name);</pre><div class="zt-cap">Real output, from Node.js after a strict tsc check when this page was built</div><pre class="zt-out" data-no-try="1">allow    Ana, managed laptop, payroll, passkey
+deny     Ana, old phone without updates
+step up  Ben, payroll with SMS code only
+step up  Ben, wiki, new country at 3 am</pre><div class="py-dlrow"><a class="py-dl" href="./files/zt-principles/decide.ts" download>Download decide.ts</a><span>Run it with <code>node --experimental-strip-types decide.ts (Node.js 22.6 or newer)</code>, or press Try it in the playground to step through it line by line.</span></div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="assume" data-l="assume" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Assume breach and limit the blast radius</h2>
+<div class="vt-talk" hidden>Zero trust has a second big idea: assume breach. Plan as if an attacker is already inside, because one day one will be. Then make sure one stolen login or one infected laptop can reach as little as possible. This reach is called the blast radius. You shrink it with least privilege, which means giving only the access a job needs, with short sessions, with splitting networks and apps into small zones, and with watching for unusual movement. The program below compares how far one stolen sales laptop gets under each model.</div>
+<div class="cv-code" data-k="lateral"></div><div class="py-dlrow"><a class="py-dl" href="./files/zt-principles/lateral.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 lateral.py</code>.</span></div>
+<div class="zt-risk"><b>What is at risk</b><div>In a flat trusted network, one stolen laptop can reach every server, including payroll and backups. Ransomware gangs rely on this to spread and to destroy backups before they ask for money.</div></div>
+<div class="zt-case"><div class="zt-case-h"><b>Real incident: Target stores</b><span>November to December 2013</span></div><div class="zt-case-b"><p>Attackers stole the network login of a heating and air conditioning supplier that connected to Target for billing. From that supplier connection they moved across Target’s network to the till systems in stores and stole about 40 million payment card numbers.</p></div><div class="zt-case-l"><b>The identity lesson</b> A supplier login should reach only the one billing app it needs. Segmenting by identity and checking every request would have stopped the move from billing to tills.</div></div>
+<div class="ml-link ga-see"><div><b>Segmentation, firewalls and zero trust</b><span>The network side of shrinking the blast radius, with firewall rules and zones.</span></div><a class="ck-nb-a" href="../../subject.html?s=ethical-hacking&amp;t=eh-segment" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="myths" data-l="myths" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>Common myths about zero trust</h2>
+<div class="vt-talk" hidden>Because zero trust is popular, many products call themselves zero trust. It helps to know the common myths. Zero trust does not mean you can throw away firewalls, because network controls are still one layer. It does not mean users are treated as criminals, because good zero trust often makes logins smoother, for example with passkeys and fewer VPN steps. And it is not a one time project. It is a journey that moves step by step, which the next chapter measures with the CISA maturity model.</div>
+<div class="vs"><div class="vs-h">Old model against zero trust</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Castle and moat</th><th>Zero trust</th></tr></thead><tbody><tr><td>What is trusted?</td><td>Anything inside the network</td><td>Nothing by default</td></tr><tr><td>When is access checked?</td><td>Once, at the VPN or edge</td><td>On every request and during the session</td></tr><tr><td>What decides?</td><td>Network location and IP address</td><td>Identity, device, context and data sensitivity</td></tr><tr><td>If one laptop is stolen?</td><td>It can reach most things</td><td>It reaches only what that user needed</td></tr><tr><td>Logs</td><td>Mostly at the edge</td><td>Everywhere, used to tune policy</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Zero trust swaps location based trust for checked identity, device and context, request by request.</p></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Do not trust anything just because it is inside. Check every time.</p></div><div class="ld-p" data-ld="college" hidden><p>The seven tenets, PEP and PDP, least privilege and assume breach.</p></div><div class="ld-p" data-ld="masters" hidden><p>Designing policies with identity, device and risk signals, and rolling them out without breaking work.</p></div><div class="ld-p" data-ld="research" hidden><p>Continuous evaluation, shared signals between vendors, and measuring maturity across a whole enterprise.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain never trust, always verify.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Draw PEP and PDP for one app.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Plan zero trust for a company.</div></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Never trust, always verify</b>: no trust from network location. Every request is checked.</li><li><b>History</b>: Kindervag 2010, BeyondCorp paper 2014, NIST SP 800-207 Aug 2020, EO 14028 May 2021, M-22-09 Jan 2022.</li><li><b>Seven tenets</b>: resources, secure all traffic, per session, dynamic policy, monitor assets, strict checks, collect and improve.</li><li><b>Parts</b>: PEP (gate), PDP made of policy engine and policy administrator, fed by signals.</li><li><b>Assume breach</b>: shrink the blast radius with least privilege, short sessions and segmentation.</li></ol><p class="rc-next"><b>Next:</b> Foundations 2.1: the NIST and CISA models in practice.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: a policy decision and blast radius counting.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/zt-principles/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/zt-principles/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./zt-intro.html" data-topic="zt-intro"><small>Previous topic</small><b>Identity basics</b></a><a class="next" href="./zt-models.html" data-topic="zt-models"><small>Next topic</small><b>Zero trust models</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "zt-principles", "topic": "zt-principles", "subject": "zero-trust", "title": "Zero trust principles: never trust, always verify", "codes": {"lateral": {"src": "# Castle and moat against zero trust: how far does one stolen laptop get?\nservers = [\"mail\", \"files\", \"payroll\", \"backups\", \"build\"]\nallowed_for_sales_laptop = {\"mail\", \"files\"}       # what the job really needs\n\ndef reach(model):\n    reached = []\n    for s in servers:\n        if model == \"castle\":\n            reached.append(s)                        # inside the network means trusted\n        elif s in allowed_for_sales_laptop:\n            reached.append(s)                        # zero trust: each request is checked\n    return reached\n\nfor model in [\"castle\", \"zero trust\"]:\n    r = reach(model)\n    print(f\"{model:10} reaches {len(r)} of {len(servers)}: {', '.join(r)}\")", "stdin": "", "out": "castle     reaches 5 of 5: mail, files, payroll, backups, build\nzero trust reaches 2 of 5: mail, files"}}, "quiz": [{"lv": "e", "q": "The zero trust motto is", "o": ["Trust but verify", "Never trust, always verify", "Trust the network", "Verify once"], "a": 1, "hint": "No default trust.", "why": "Trust is earned per request."}, {"lv": "e", "q": "In the castle and moat model, what is trusted?", "o": ["Nothing", "Anything inside the network", "Only passkeys", "Only the cloud"], "a": 1, "hint": "The moat is the firewall.", "why": "That is why one break in reaches everything."}, {"lv": "e", "q": "Which NIST publication defines zero trust architecture?", "o": ["SP 800-63", "SP 800-207", "SP 800-53", "SP 800-61"], "a": 1, "hint": "August 2020.", "why": "800-63 is digital identity, 800-61 is incident response."}, {"lv": "e", "q": "Blast radius means", "o": ["A bomb", "How much one compromised identity or device can reach", "Network speed", "Password length"], "a": 1, "hint": "How far damage spreads.", "why": "Least privilege shrinks it."}, {"lv": "m", "q": "The PEP is", "o": ["The part that stops each request and enforces the decision", "A password", "A log file", "A device"], "a": 0, "hint": "Enforcement point.", "why": "Examples are proxies and API gateways."}, {"lv": "m", "q": "Google built BeyondCorp after", "o": ["The 2017 WannaCry worm", "Operation Aurora in 2009", "Y2K", "The 2013 Target breach"], "a": 1, "hint": "State attackers.", "why": "The paper came out in December 2014."}, {"lv": "m", "q": "Tenet 3 says access is granted", "o": ["Forever", "Per session", "Per year", "Per office"], "a": 1, "hint": "For now.", "why": "Access ends when the session ends."}, {"lv": "m", "q": "Why encrypt traffic inside the office?", "o": ["It is faster", "Zero trust secures all communication regardless of location", "Old law", "Printers need it"], "a": 1, "hint": "Tenet 2.", "why": "An attacker inside could read plain traffic."}, {"lv": "h", "q": "Is zero trust a product you can buy?", "o": ["Yes, one box", "No, it is a design approach that many products support", "Only from Google", "Only for governments"], "a": 1, "hint": "A way of designing.", "why": "Vendors sell parts of it."}, {"lv": "h", "q": "In the Target breach, which zero trust control would have helped most?", "o": ["Longer passwords for shoppers", "Limiting the supplier login to its one billing app and checking each request", "Faster tills", "More Wi-Fi"], "a": 1, "hint": "Supplier reach.", "why": "Segmentation by identity limits lateral movement."}, {"lv": "x", "q": "Interview: a CEO asks if zero trust means we can drop the VPN tomorrow. Answer.", "o": ["Yes, at once", "Not tomorrow. Zero trust is a staged journey: inventory apps and identities, put strong MFA and device checks in front of each app with a proxy or ZTNA, move app by app, keep monitoring, then retire the VPN when every app is covered", "Never drop the VPN", "Buy one product"], "a": 1, "hint": "A journey.", "why": "The roadmap chapter turns this into phases."}], "calc": [{"lv": "e", "q": "NIST SP 800-207 lists how many tenets?", "ans": "7", "hint": "Count the table rows.", "steps": ["Resources, secure traffic, per session.", "Dynamic policy, monitor, strict checks, collect.", "<span class=\"eq\">7 tenets<\/span>"]}, {"lv": "e", "q": "BeyondCorp was published in 2014 and SP 800-207 in 2020. How many years apart?", "ans": "6", "hint": "Subtract.", "steps": ["2020.", "Minus 2014.", "<span class=\"eq\">6 years<\/span>"]}, {"lv": "m", "q": "In the program, the castle model reaches 5 servers and zero trust reaches 2. By what percent does zero trust shrink the reach?", "ans": "60", "hint": "Change over old.", "steps": ["Change: 5 - 2 = 3.", "3 / 5 = 0.6.", "<span class=\"eq\">60 percent<\/span>"]}, {"lv": "m", "q": "A company has 120 apps. Each app gets a PEP. If 30 are done, how many are left?", "ans": "90", "hint": "Subtract.", "steps": ["120 apps.", "Minus 30.", "<span class=\"eq\">90 apps<\/span>"]}, {"lv": "h", "q": "Target lost about 40 million card numbers. If each costs a bank 5 dollars to replace, what is the total in millions of dollars?", "ans": "200", "hint": "Multiply.", "steps": ["40 million cards.", "&times; 5 dollars.", "<span class=\"eq\">200 million dollars<\/span>"]}, {"lv": "h", "q": "A session lasts 8 hours and the policy re-checks every 15 minutes. How many checks in one session (count the first at the start)?", "ans": "33", "hint": "Checks every 15 minutes plus the first.", "steps": ["8 hours = 480 minutes.", "480 / 15 = 32 more checks.", "<span class=\"eq\">32 + 1 = 33 checks<\/span>"]}], "assign": [{"id": "decide", "lv": "e", "title": "Write the policy decision", "task": "<p>Write <code>decide(user_ok, device_ok, high, strong_mfa, risk)<\/code>. Return \"deny\" if the user or the device is not ok. Return \"step up\" if the resource is high sensitivity without strong MFA, or if risk is above 70. Otherwise return \"allow\".<\/p>", "starter": "def decide(user_ok, device_ok, high, strong_mfa, risk):\n    # your code here\n    pass\n", "tests": [{"call": "decide(True, True, True, True, 10)", "want": "allow"}, {"call": "decide(True, False, False, True, 0)", "want": "deny"}, {"call": "decide(True, True, True, False, 0)", "want": "step up"}, {"call": "decide(True, True, False, False, 71)", "want": "step up"}, {"call": "decide(False, True, False, True, 0)", "want": "deny"}], "solution": "def decide(user_ok, device_ok, high, strong_mfa, risk):\n    if not user_ok or not device_ok:\n        return \"deny\"\n    if (high and not strong_mfa) or risk > 70:\n        return \"step up\"\n    return \"allow\"\n", "hint": "Deny first, then step up, then allow.", "why": "<p>Ordering rules from strictest to most open is how real policy engines are read.<\/p>"}, {"id": "radius", "lv": "m", "title": "Measure the blast radius", "task": "<p>Write <code>radius(servers, allowed, model)<\/code>. servers is a list, allowed is a set. For model \"castle\" return how many servers can be reached (all of them). For any other model return how many servers are also in allowed.<\/p>", "starter": "def radius(servers, allowed, model):\n    # your code here\n    pass\n", "tests": [{"call": "radius([\"a\", \"b\", \"c\"], {\"a\"}, \"castle\")", "want": 3}, {"call": "radius([\"a\", \"b\", \"c\"], {\"a\"}, \"zero trust\")", "want": 1}, {"call": "radius([], set(), \"zero trust\")", "want": 0}, {"call": "radius([\"a\", \"b\"], {\"a\", \"b\", \"z\"}, \"zt\")", "want": 2}], "solution": "def radius(servers, allowed, model):\n    if model == \"castle\":\n        return len(servers)\n    return sum(1 for s in servers if s in allowed)\n", "hint": "Count only servers in the allowed set.", "why": "<p>Counting reach per identity is a real way to measure least privilege.<\/p>"}], "must": [["Zero trust", "No user, device or network location is trusted by default. Every request is checked with identity, device, context and resource sensitivity. Never trust, always verify."], ["History", "Kindervag at Forrester 2010, Google BeyondCorp paper Dec 2014 after Operation Aurora 2009, NIST SP 800-207 Aug 2020, EO 14028 May 2021, OMB M-22-09 Jan 2022."], ["Seven tenets", "Everything is a resource, secure all communication, per session access, dynamic policy, monitor asset posture, strict checks before access, collect data and improve."], ["PEP and PDP", "The policy enforcement point stops each request. The policy decision point (policy engine plus policy administrator) decides, fed by IdP, device, threat and log signals."], ["Assume breach", "Plan as if an attacker is inside. Shrink the blast radius with least privilege, short sessions and segmentation. Target 2013 shows a supplier login moving to tills."]], "summary": "<p>No trust from location. A gate (PEP) asks a decision point (PDP) on every request, using identity, device and context, and the blast radius stays small.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"lateral": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.servers": "['mail', 'files', 'payroll', 'backups', 'build']"}}, {"l": 5, "ev": "line", "d": {"G.allowed_for_sales_laptop": "{'files', 'mail'}"}}, {"l": 14, "ev": "line", "d": {"G.reach": "<function reach>"}}, {"l": 15, "ev": "line", "d": {"G.model": "'castle'"}}, {"l": 5, "ev": "call", "s": ["module", "reach()"], "d": {"L.model": "'castle'"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "[]"}}, {"l": 8, "ev": "line", "d": {"L.s": "'mail'"}}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "['mail']"}}, {"l": 8, "ev": "line", "d": {"L.s": "'files'"}}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "['mail', 'files']"}}, {"l": 8, "ev": "line", "d": {"L.s": "'payroll'"}}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "['mail', 'files', 'payroll']"}}, {"l": 8, "ev": "line", "d": {"L.s": "'backups'"}}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "['mail', 'files', 'payroll', 'backups']"}}, {"l": 8, "ev": "line", "d": {"L.s": "'build'"}}, {"l": 9, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "['mail', 'files', 'payroll', 'backups', 'build']"}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"G.r": "['mail', 'files', 'payroll', 'backups', 'build']", "L.model": null, "L.reached": null, "L.s": null}}, {"l": 14, "ev": "line", "o": "castle     reaches 5 of 5: mail, files, payroll, backups, build\n"}, {"l": 15, "ev": "line", "d": {"G.model": "'zero trust'"}}, {"l": 5, "ev": "call", "s": ["module", "reach()"], "d": {"L.model": "'zero trust'"}}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "[]"}}, {"l": 8, "ev": "line", "d": {"L.s": "'mail'"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "['mail']"}}, {"l": 8, "ev": "line", "d": {"L.s": "'files'"}}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line"}, {"l": 7, "ev": "line", "d": {"L.reached": "['mail', 'files']"}}, {"l": 8, "ev": "line", "d": {"L.s": "'payroll'"}}, {"l": 10, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.s": "'backups'"}}, {"l": 10, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"L.s": "'build'"}}, {"l": 10, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "return"}, {"l": 16, "ev": "line", "s": ["module"], "d": {"G.r": "['mail', 'files']", "L.model": null, "L.reached": null, "L.s": null}}, {"l": 14, "ev": "line", "o": "zero trust reaches 2 of 5: mail, files\n"}, {"l": 14, "ev": "return"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/ztwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
