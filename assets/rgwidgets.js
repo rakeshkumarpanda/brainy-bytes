@@ -1311,3 +1311,289 @@ const RGP = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Building RAG 6.1 to 6.5  Ingestion, chunking, the full pipeline, RAG evaluation and graph retrieval
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { terms } = RGZ;
+  /* wrap text but stop after max lines, ending with ... when cut */
+  function wrapN(g, s, x, y, w, o, max) {
+    const lh = o.lh || (o.s || 12) + 4, out = [];
+    let line = '';
+    String(s).split(/\s+/).filter(Boolean).forEach(word => {
+      const t = line ? line + ' ' + word : word;
+      if (line && MLZ.tw(g, t, o) > w) { out.push(line); line = word; } else line = t;
+    });
+    if (line) out.push(line);
+    const shown = out.slice(0, max);
+    if (out.length > max) shown[max - 1] = shown[max - 1].replace(/\S*$/, '...');
+    shown.forEach((l, i) => D.text(g, l, x, y + i * lh, o));
+    return y + shown.length * lh;
+  }
+  const hash = s => { let h = 5381; for (const ch of s) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return h.toString(16).padStart(8, '0'); };
+
+  /* ---------- 6.1 ingestion: load, clean, keep metadata ---------- */
+  const RAW = {
+    pdf: { name: 'refunds.pdf', lines: ['ACME Help Centre | Page 3', 'Refund policy', 'Refunds for the XJ-4471 are paid with-', 'in 7 days of the return.', '   Keep the original     box.   ', 'ACME Help Centre | Page 4', 'Money goes back to the card you paid with.'] },
+    html: { name: 'battery.html', lines: ['<nav>Home | Shop | Help</nav>', '<h1>Battery care</h1>', '<p>The XJ-4471 battery lasts&nbsp;about two days.</p>', '<script>track()</script>', '<p>Charge it  to 80 percent for a longer life.</p>', '<footer>Copyright ACME</footer>'] }
+  };
+  function stages(kind, extra) {
+    const lines = RAW[kind].lines.concat(extra.trim() ? [extra] : []);
+    const st = [{ name: 'Load', lines, say: `Load ${RAW[kind].name}. This is the raw text a ${kind === 'pdf' ? 'PDF text extractor' : 'web page download'} gives us, mess and all.` }];
+    let cur = lines;
+    if (kind === 'pdf') {
+      cur = cur.filter(l => !/\|\s*Page \d+/.test(l));
+      st.push({ name: 'Drop headers and footers', lines: cur, say: 'The line "ACME Help Centre | Page N" repeats on every page. It carries no meaning, so it goes.' });
+      const j = [];
+      cur.forEach(l => { if (j.length && /-$/.test(j[j.length - 1].trim())) j[j.length - 1] = j[j.length - 1].trim().slice(0, -1) + l.trim(); else j.push(l); });
+      cur = j;
+      st.push({ name: 'Join broken words', lines: cur, say: '"with-" at the end of a line and "in" on the next were one word. Joined, it reads "within" again, so keyword search can find it.' });
+    } else {
+      cur = cur.filter(l => !/^<(nav|script|footer)/i.test(l.trim()));
+      st.push({ name: 'Drop menus and scripts', lines: cur, say: 'Menus, scripts and footers repeat on every page of a site. They are removed before anything else.' });
+      cur = cur.map(l => l.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, 'and'));
+      st.push({ name: 'Strip tags', lines: cur, say: 'Tags such as &lt;p&gt; and entities such as &amp;nbsp; are turned into plain text. The heading text stays because it tells us the topic.' });
+    }
+    cur = cur.map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    st.push({ name: 'Tidy spaces', lines: cur, say: 'Runs of spaces become one space and empty lines go. Clean text gives cleaner chunks and embeddings.' });
+    const text = cur.join(' ');
+    st.push({ name: 'Add metadata', lines: cur, meta: { source: RAW[kind].name, title: cur[0], chars: text.length, hash: hash(text) }, end: true, say: `Each document keeps its source, title and a hash of its text (${hash(text)}). The hash lets the next run skip files that did not change.` });
+    return st;
+  }
+  trace('rgingest', {
+    title: 'From a messy file to clean text',
+    sub: 'Pick a file type and, if you like, add your own messy line to it. Each step shows the text after one cleaning job, the way a real ingestion script works through a file.',
+    W: 660, H: 420,
+    params: [{ k: 'kind', label: 'File', type: 'select', v: 'pdf', opts: [['pdf', 'A PDF page'], ['html', 'A web page']] }, { k: 'extra', label: 'Add your own line (optional)', type: 'text', v: '' }],
+    tips: [{ t: 'A PDF with page headers and a broken word.', play: true }, { t: 'A web page with menus and tags.', set: { kind: 'html' }, play: true }, { t: 'Add a footer line of your own.', set: { kind: 'pdf', extra: 'ACME Help Centre | Page 5' }, play: true }],
+    frames(p) { return stages(p.kind, p.extra).map((s, i, all) => ({ ...s, i, names: all.map(x => x.name) })); },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      f.names.forEach((n, i) => {
+        const y = 16 + i * 46, on = i === f.i, done = i < f.i;
+        MLZ.rr(g, 16, y, 170, 38, 8, { fill: on ? CYP.tint(z, 'blue', 0.35) : done ? CYP.tint(z, 'green', 0.2) : c.surf, stroke: c.line, w: 1 });
+        D.text(g, n, 26, y + 24, { s: MLZ.fit(g, n, 150, 12, { b: on }), b: on, c: c.ink });
+      });
+      D.text(g, f.meta ? 'Clean text and metadata' : 'Text now', 206, 24, { s: 13, b: true, c: c.ink });
+      let y = 36;
+      f.lines.slice(0, 8).forEach(l => {
+        MLZ.rr(g, 206, y, 438, 28, 6, { fill: c.surf, stroke: c.line, w: 1 });
+        D.text(g, l.length > 70 ? l.slice(0, 67) + '...' : l, 214, y + 18, { s: 11, c: c.ink });
+        y += 33;
+      });
+      if (f.meta) {
+        MLZ.rr(g, 206, y + 4, 438, 76, 8, { fill: CYP.tint(z, 'purple', 0.15), stroke: c.line, w: 1 });
+        [['source', f.meta.source], ['title', f.meta.title], ['characters', f.meta.chars], ['hash', f.meta.hash]].forEach(([k, v], i) =>
+          D.text(g, `${k}: ${v}`, 216 + (i % 2) * 214, y + 30 + Math.floor(i / 2) * 28, { s: 11.5, b: i === 3, c: c.ink }));
+      }
+      if (f.end) CYP.banner(z, z.H - 42, 'Ready to chunk and embed', true);
+    }
+  });
+
+  /* ---------- 6.2 chunking: fixed, sentence and recursive ---------- */
+  const DOC = 'Refund policy. Refunds for the XJ-4471 are paid within 7 days of the return. Keep the original box and receipt.\n\nMoney goes back to the card you paid with. Gift cards are refunded as store credit.\n\nBattery care. The XJ-4471 battery lasts about two days. Charge it to 80 percent for a longer life. Do not leave it in a hot car.';
+  const FACT = 'paid within 7 days';
+  const sentences = t => t.replace(/\n\n/g, ' ').match(/[^.]+\./g).map(s => s.trim());
+  function pack(units, size, overlap) {
+    const out = [];
+    let cur = [];
+    units.forEach(u => {
+      const len = cur.join(' ').length;
+      if (cur.length && len + 1 + u.length > size) { out.push(cur.join(' ')); cur = overlap > 0 ? [cur[cur.length - 1]] : []; if (cur.length && cur[0].length + 1 + u.length > size) cur = []; }
+      cur.push(u);
+    });
+    if (cur.length) out.push(cur.join(' '));
+    return out;
+  }
+  function chunkIt(mode, size, overlap) {
+    if (mode === 'fixed') {
+      const t = DOC.replace(/\n\n/g, ' '), out = [], step = Math.max(10, size - overlap);
+      for (let i = 0; i < t.length; i += step) { out.push(t.slice(i, i + size)); if (i + size >= t.length) break; }
+      return out;
+    }
+    if (mode === 'sentence') return pack(sentences(DOC), size, overlap);
+    return DOC.split('\n\n').flatMap(par => par.length <= size ? [par] : pack(par.match(/[^.]+\./g).map(s => s.trim()), size, overlap));
+  }
+  trace('rgchunk', {
+    title: 'Cut one help page into chunks',
+    sub: 'Choose a way to split, a chunk size in characters and an overlap. Each step adds one chunk. Watch whether the key fact "paid within 7 days" stays in one piece.',
+    W: 660, H: 440,
+    params: [{ k: 'mode', label: 'Splitter', type: 'select', v: 'fixed', opts: [['fixed', 'Fixed size, cut anywhere'], ['sentence', 'Pack whole sentences'], ['recursive', 'Paragraphs first, then sentences']] },
+      { k: 'size', label: 'Chunk size (characters)', min: 60, max: 240, step: 10, v: 60 }, { k: 'overlap', label: 'Overlap (characters, or one sentence when above 0)', min: 0, max: 60, step: 10, v: 0 }],
+    tips: [{ t: 'Fixed size cuts the fact in half.', play: true }, { t: 'Whole sentences keep it together.', set: { mode: 'sentence' }, play: true }, { t: 'Paragraphs first keep topics apart.', set: { mode: 'recursive', size: 160 }, play: true }],
+    frames(p) {
+      const ch = chunkIt(p.mode, p.size, p.overlap), fr = [{ ch: [], say: `The page has ${DOC.replace(/\n\n/g, ' ').length} characters in three paragraphs.` }];
+      ch.forEach((x, i) => fr.push({ ch: ch.slice(0, i + 1), say: `Chunk ${i + 1} has ${x.length} characters: "${x.length > 60 ? x.slice(0, 57) + '...' : x}"` }));
+      const whole = ch.some(x => x.includes(FACT)), avg = Math.round(ch.reduce((s, x) => s + x.length, 0) / ch.length);
+      fr.push({ ch, end: true, ok: whole, say: `${ch.length} chunks, about ${avg} characters each. ${whole ? 'The fact "paid within 7 days" sits whole inside one chunk.' : 'The fact "paid within 7 days" was cut across two chunks, so neither chunk answers the refund question well.'}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, cols = ['blue', 'green', 'purple', 'orange'];
+      f.ch.slice(0, 10).forEach((x, i) => {
+        const col = i % 2, row = Math.floor(i / 2), X = 16 + col * 318, Y = 14 + row * 70;
+        const has = x.includes(FACT);
+        MLZ.rr(g, X, Y, 310, 62, 8, { fill: CYP.tint(z, cols[i % 4], has ? 0.4 : 0.15), stroke: has ? c.cv : c.line, w: has ? 2.2 : 1 });
+        D.text(g, `#${i + 1}  ${x.length} chars`, X + 8, Y + 14, { s: 10.5, b: true, c: c.ink2 });
+        wrapN(g, x, X + 8, Y + 29, 294, { s: 10.5, c: c.ink, lh: 13 }, 3);
+      });
+      if (f.ch.length > 10) D.text(g, `+${f.ch.length - 10} more chunks`, 16, 368, { s: 11.5, b: true, c: c.ink2 });
+      if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'The key fact stayed in one chunk' : 'The key fact was split', f.ok);
+    }
+  });
+
+  /* ---------- 6.3 the full pipeline with citations ---------- */
+  const KB = ['Refunds for the XJ-4471 are paid within 7 days of the return.', 'Money goes back to the card you paid with.', 'The XJ-4471 battery lasts about two days.', 'Returns need the original box and receipt.', 'Delivery takes 2 to 5 days.'];
+  const QS = {
+    refund: { q: 'How long does an XJ-4471 refund take?', ans: 'Refunds are paid within 7 days of the return [1], back to the card you paid with [2].', cites: [1, 2] },
+    battery: { q: 'How long does the XJ-4471 battery last?', ans: 'The battery lasts about two days [1].', cites: [1] },
+    ceo: { q: 'Who is the CEO of ACME?', ans: 'I do not know. The help pages do not say.', cites: [] }
+  };
+  trace('rgpipeline', {
+    title: 'One question through the whole RAG pipeline',
+    sub: 'Pick a question. The trace retrieves the best three help pages by shared words, numbers them in the prompt, and shows an answer that cites them. A language model would write the answer. Here it is fixed so you can follow each step.',
+    W: 660, H: 440,
+    params: [{ k: 'q', label: 'Question', type: 'select', v: 'refund', opts: Object.entries(QS).map(([k, v]) => [k, v.q]) }, { k: 'min', label: 'Minimum shared words to count as relevant', min: 1, max: 3, v: 1 }],
+    tips: [{ t: 'A question the pages answer.', play: true }, { t: 'A question the pages cannot answer.', set: { q: 'ceo' }, play: true }, { t: 'Raise the bar for relevance.', set: { q: 'battery', min: 3 }, play: true }],
+    frames(p) {
+      const Q = QS[p.q], qt = terms(Q.q.replace(/-/g, ' '));
+      const scored = KB.map((d, i) => ({ i, s: terms(d.replace(/-/g, ' ')).filter(w => qt.includes(w)).length })).sort((a, b) => b.s - a.s || a.i - b.i);
+      const top = scored.filter(x => x.s >= p.min).slice(0, 3);
+      const answer = top.length ? Q.ans : 'I do not know. No help page was relevant enough.';
+      const okCites = (answer.match(/\[(\d)\]/g) || []).every(t => +t[1] <= top.length);
+      return [
+        { st: 0, Q, scored, top, say: `Question: "${Q.q}"` },
+        { st: 1, Q, scored, top, say: `Retrieve: score all ${KB.length} pages. ${top.length} reach at least ${p.min} shared word${p.min > 1 ? 's' : ''} and go into the prompt.` },
+        { st: 2, Q, scored, top, say: 'Build the prompt: number each page as a source and tell the model to answer only from them, cite them, and say it does not know otherwise.' },
+        { st: 3, Q, scored, top, answer, say: `Answer: "${answer}"` },
+        { st: 4, Q, scored, top, answer, end: true, ok: okCites, say: okCites ? 'Check: every [n] in the answer points at a real source, so the reader can verify it.' : 'Check: the answer cites a source that was not in the prompt. Show a warning instead of the answer.' }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      ['Question', 'Retrieve', 'Prompt', 'Answer', 'Check'].forEach((n, i) => {
+        const x = 16 + i * 128, on = i === f.st;
+        MLZ.rr(g, x, 12, 116, 32, 8, { fill: on ? CYP.tint(z, 'blue', 0.4) : i < f.st ? CYP.tint(z, 'green', 0.2) : c.surf, stroke: c.line, w: 1 });
+        D.text(g, n, x + 58, 33, { a: 'middle', s: 12, b: on, c: c.ink });
+      });
+      D.text(g, f.Q.q, 16, 70, { s: 12.5, b: true, c: c.ink });
+      if (f.st >= 1) f.scored.forEach((x, r) => {
+        const y = 84 + r * 34, pick = f.top.findIndex(t => t.i === x.i);
+        MLZ.rr(g, 16, y, 300, 28, 6, { fill: pick >= 0 ? CYP.tint(z, 'green', 0.3) : c.surf, stroke: c.line, w: 1 });
+        wrapN(g, KB[x.i], 24, y + 18, 250, { s: 10.5, c: c.ink }, 1);
+        D.text(g, pick >= 0 && f.st >= 2 ? `[${pick + 1}]` : String(x.s), 308, y + 18, { a: 'right', s: 11, b: true, c: c.ink2 });
+      });
+      if (f.st >= 2) {
+        MLZ.rr(g, 334, 84, 310, 164, 8, { fill: CYP.tint(z, 'purple', 0.12), stroke: c.line, w: 1 });
+        let y = wrapN(g, 'Answer only from the sources. Cite them like [1]. If they do not answer, say you do not know.', 344, 102, 290, { s: 10.5, b: true, c: c.ink, lh: 13 }, 3);
+        f.top.forEach((t, n) => { y = wrapN(g, `[${n + 1}] ${KB[t.i]}`, 344, y + 4, 290, { s: 10.5, c: c.ink, lh: 13 }, 2); });
+        wrapN(g, 'Question: ' + f.Q.q, 344, y + 6, 290, { s: 10.5, c: c.ink2, lh: 13 }, 2);
+      }
+      if (f.st >= 3) {
+        MLZ.rr(g, 334, 258, 310, 76, 8, { fill: CYP.tint(z, 'green', 0.18), stroke: c.line, w: 1 });
+        wrapN(g, f.answer, 344, 278, 290, { s: 11.5, c: c.ink, lh: 15 }, 4);
+      }
+      if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'Every citation is real' : 'A citation points nowhere', f.ok);
+    }
+  });
+
+  /* ---------- 6.4 RAG evaluation: the triad ---------- */
+  const CASES = {
+    good: { q: 'How long does an XJ-4471 refund take?', ctx: 'Refunds for the XJ-4471 are paid within 7 days of the return.', a: 'XJ-4471 refunds are paid within 7 days of the return.' },
+    wrong: { q: 'How long does an XJ-4471 refund take?', ctx: 'Delivery takes 2 to 5 days across the country.', a: 'Delivery takes 2 to 5 days.' },
+    made: { q: 'How long does an XJ-4471 refund take?', ctx: 'Refunds for the XJ-4471 are paid within 7 days of the return.', a: 'Refunds are paid within 7 days. You also get a free charger as an apology.' }
+  };
+  const cover = (a, b) => { const t = terms(a.replace(/-/g, ' ')), u = terms(b.replace(/-/g, ' ')); return t.length ? t.filter(w => u.includes(w)).length / t.length : 0; };
+  trace('rgeval', {
+    title: 'Grade one RAG answer three ways',
+    sub: 'Pick a case, then edit the answer if you like. The trace scores context relevance, groundedness and answer relevance with simple word overlap. Real tools ask a language model to judge, but they measure the same three things.',
+    W: 660, H: 430,
+    params: [{ k: 'cs', label: 'Case', type: 'select', v: 'good', opts: [['good', 'Good retrieval, faithful answer'], ['wrong', 'Wrong page retrieved'], ['made', 'Answer adds a made up claim']] }, { k: 'ans', label: 'Answer (edit it)', type: 'text', v: CASES.good.a }],
+    tips: [{ t: 'A good answer.', play: true }, { t: 'The wrong page was retrieved.', set: { cs: 'wrong', ans: CASES.wrong.a }, play: true }, { t: 'The answer invents something.', set: { cs: 'made', ans: CASES.made.a }, play: true }],
+    frames(p) {
+      const C = CASES[p.cs], a = p.ans.trim() || '(empty)';
+      const sents = a.match(/[^.!?]+[.!?]?/g).map(s => s.trim()).filter(Boolean);
+      const sup = sents.map(s => cover(s, C.ctx) >= 0.6);
+      const m = { cr: Math.min(1, cover(C.q, C.ctx) * 1.5), gr: sup.filter(Boolean).length / sents.length, ar: Math.min(1, cover(C.q, a) * 1.5) };
+      const base = { C, a, sents, sup, m };
+      return [
+        { ...base, ph: 0, say: 'The question, the retrieved context and the answer. Three scores, three questions.' },
+        { ...base, ph: 1, say: `Context relevance: does the context match the question? ${MLZ.f2(m.cr, 2)}. ${m.cr < 0.5 ? 'Low, so the retriever is the problem.' : 'Good.'}` },
+        { ...base, ph: 2, say: `Groundedness: is each answer sentence supported by the context? ${sup.filter(Boolean).length} of ${sents.length} sentences, so ${MLZ.f2(m.gr, 2)}. ${m.gr < 1 ? 'Something in the answer is not in the context.' : 'Nothing was made up.'}` },
+        { ...base, ph: 3, end: true, ok: m.cr >= 0.5 && m.gr === 1 && m.ar >= 0.5, say: `Answer relevance: does the answer address the question? ${MLZ.f2(m.ar, 2)}. Low groundedness points at the generator, low context relevance at the retriever.` }
+      ];
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      [['Question', f.C.q, 'blue'], ['Context', f.C.ctx, 'purple']].forEach(([n, t, col], i) => {
+        MLZ.rr(g, 16, 12 + i * 52, 628, 44, 8, { fill: CYP.tint(z, col, 0.13), stroke: c.line, w: 1 });
+        D.text(g, n, 26, 30 + i * 52, { s: 11, b: true, c: c.ink2 });
+        wrapN(g, t, 110, 30 + i * 52, 524, { s: 11.5, c: c.ink, lh: 14 }, 2);
+      });
+      D.text(g, 'Answer, sentence by sentence', 16, 132, { s: 12, b: true, c: c.ink });
+      f.sents.slice(0, 3).forEach((s, i) => {
+        const y = 142 + i * 36, show = f.ph >= 2;
+        MLZ.rr(g, 16, y, 628, 30, 6, { fill: !show ? c.surf : f.sup[i] ? CYP.tint(z, 'green', 0.3) : CYP.tint(z, 'red', 0.25), stroke: c.line, w: 1 });
+        wrapN(g, s, 24, y + 19, 540, { s: 11, c: c.ink }, 1);
+        if (show) D.text(g, f.sup[i] ? 'supported' : 'not in context', 636, y + 19, { a: 'right', s: 10.5, b: true, c: c.ink2 });
+      });
+      [['context relevance', f.m.cr, 1], ['groundedness', f.m.gr, 2], ['answer relevance', f.m.ar, 3]].forEach(([n, v, ph], i) => {
+        const y = 262 + i * 38;
+        D.text(g, n, 16, y + 16, { s: 12, b: true, c: f.ph >= ph ? c.ink : c.ink2 });
+        MLZ.rr(g, 170, y + 2, 400, 20, 6, { fill: c.surf, stroke: c.line, w: 1 });
+        if (f.ph >= ph) { MLZ.rr(g, 170, y + 2, Math.max(2, 400 * v), 20, 6, { fill: CYP.tint(z, v >= 0.5 ? 'green' : 'red', 0.55) }); D.text(g, MLZ.f2(v, 2), 580, y + 17, { s: 12, b: true, c: c.ink }); }
+      });
+      if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'Relevant, grounded and on topic' : 'At least one score is low', f.ok);
+    }
+  });
+
+  /* ---------- 6.5 graph retrieval: follow relations hop by hop ---------- */
+  const N = { xj: ['XJ-4471 phone', 330, 70], bat: ['Battery B7', 150, 170], scr: ['Screen S5', 330, 190], chg: ['Charger C2', 510, 170], pol: ['Refund policy', 560, 70], volt: ['VoltCo', 110, 280], luma: ['LumaTech', 330, 300], pune: ['Pune', 110, 370] };
+  const E = [['xj', 'bat', 'has part'], ['xj', 'scr', 'has part'], ['xj', 'chg', 'ships with'], ['xj', 'pol', 'covered by'], ['bat', 'volt', 'made by'], ['scr', 'luma', 'made by'], ['volt', 'pune', 'based in']];
+  const GQ = {
+    parts: { q: 'What parts does the XJ-4471 have?', want: ['bat', 'scr'] },
+    maker: { q: 'Who makes the XJ-4471 battery?', want: ['volt'] },
+    city: { q: 'In which city is the XJ-4471 battery maker based?', want: ['pune'] }
+  };
+  trace('rggraph', {
+    title: 'Answer a question by walking a knowledge graph',
+    sub: 'Facts are stored as entity, relation, entity. Pick a question and how many hops the search may take from the XJ-4471. Each step follows one more hop. Plain vector search would need one chunk that holds every link at once.',
+    W: 660, H: 440,
+    params: [{ k: 'q', label: 'Question', type: 'select', v: 'maker', opts: Object.entries(GQ).map(([k, v]) => [k, v.q]) }, { k: 'hops', label: 'Hops allowed', min: 1, max: 3, v: 2 }],
+    tips: [{ t: 'Two hops: phone, battery, maker.', play: true }, { t: 'Three hops are needed for the city.', set: { q: 'city', hops: 2 }, play: true }, { t: 'Allow three hops.', set: { q: 'city', hops: 3 }, play: true }],
+    frames(p) {
+      const Q = GQ[p.q], seen = { xj: 0 }, used = [], fr = [{ seen: { ...seen }, used: [], h: 0, Q, say: `Start at the entity named in the question: XJ-4471 phone.` }];
+      let front = ['xj'];
+      for (let h = 1; h <= p.hops && front.length; h++) {
+        const next = [];
+        E.forEach(([a, b, r], i) => { if (front.includes(a) && seen[b] === undefined) { seen[b] = h; used.push(i); next.push(b); } });
+        front = next;
+        fr.push({ seen: { ...seen }, used: used.slice(), h, Q, say: `Hop ${h}: follow every relation out of the last layer and reach ${next.map(n => N[n][0]).join(', ') || 'nothing new'}.` });
+      }
+      const ok = Q.want.every(w => seen[w] !== undefined);
+      const last = fr[fr.length - 1];
+      last.end = true; last.ok = ok;
+      last.say += ok ? ` Found ${Q.want.map(w => N[w][0]).join(' and ')}. The path of relations is the evidence for the answer.` : ' The answer is further away. Allow one more hop.';
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      D.text(g, f.Q.q, 16, 24, { s: 12.5, b: true, c: c.ink });
+      E.forEach(([a, b, r], i) => {
+        const [, x1, y1] = N[a], [, x2, y2] = N[b], on = f.used.includes(i);
+        D.line(g, x1, y1, x2, y2, on ? c.cv : c.line, on ? 2.6 : 1.2, on ? null : [4, 3]);
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        MLZ.rr(g, mx - 34, my - 9, 68, 18, 5, { fill: c.bg || '#fff', stroke: c.line, w: 0.8 });
+        D.text(g, r, mx, my + 4, { a: 'middle', s: 9.5, c: on ? c.ink : c.ink2 });
+      });
+      Object.entries(N).forEach(([k, [name, x, y]]) => {
+        const h = f.seen[k], want = f.Q.want.includes(k) && h !== undefined;
+        MLZ.rr(g, x - 58, y - 15, 116, 30, 8, { fill: want ? CYP.tint(z, 'green', 0.5) : h !== undefined ? CYP.tint(z, 'blue', 0.3) : c.surf, stroke: want ? c.cv : c.line, w: want ? 2.2 : 1 });
+        D.text(g, name, x, y + 4, { a: 'middle', s: 11, b: h !== undefined, c: c.ink });
+      });
+      if (f.end) CYP.banner(z, z.H - 42, f.ok ? 'Answer reached through the graph' : 'Not enough hops', f.ok);
+    }
+  });
+})();

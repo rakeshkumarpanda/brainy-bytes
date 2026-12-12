@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingesting documents · RAG and Vector Databases</title>
+<meta name="description" content="document ingestion, PDF parsing, pypdf, PyMuPDF, Docling, MarkItDown, Unstructured, Apache Tika, OCR, cleaning, boilerplate, metadata, content hash, incremental ingestion, upsert">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/cyber.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/aisec.css">
+<link rel="stylesheet" href="../../assets/rag.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp cyp gap asp rgp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=rag&amp;p=build">RAG and Vector Databases learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=rag&amp;p=build" target="_top">RAG and Vector Databases</a><span>›</span><span>Building RAG systems</span><span>›</span><span>Step 1: From files to chunks</span><span>›</span><span>Ingestion</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 1 of 1 · Building RAG systems</div>
+    <h1>Ingesting documents</h1>
+    <p class="lead">How to turn PDFs, web pages, Office files and scans into clean text with metadata, which parser to use for each, and how to keep the index in sync with hashes and upserts.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#rg-ingest" data-topic="cheatsheet" data-h="rg-ingest">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">Garbage in, garbage out</span></a></li><li><a href="#formats" data-l="formats"><span class="n">2</span><span class="t">Reading every kind of file</span></a></li><li><a href="#clean" data-l="clean"><span class="n">3</span><span class="t">Cleaning and structure</span></a></li><li><a href="#sync" data-l="sync"><span class="n">4</span><span class="t">Metadata and keeping in sync</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Garbage in, garbage out</h2>
+<div class="vt-talk" hidden>Before anything can be searched it has to be read. Company knowledge lives in PDFs, Word files, slide decks, web pages, wikis, tickets and scanned forms. Each format hides text in its own way. A PDF stores letters at positions on a page, so headers, page numbers and words broken across lines come out mixed with the real text. A web page wraps the useful words in menus and scripts. Ingestion is the job of turning all of that into clean text with a note of where it came from. Teams that build RAG often say most of their time went here, not into the model.</div>
+<div class="wwh"><div class="wwh-c wwh-what"><b class="wwh-t">What it is</b><div>Ingestion loads documents from their sources, extracts text and structure, cleans it, attaches metadata and keeps the index in step with the source.</div></div><div class="wwh-c wwh-why"><b class="wwh-t">Why we need it</b><div>Every later step works on this text. A repeated footer or a broken word becomes a wrong chunk, a confusing embedding and a bad answer.</div></div><div class="wwh-c wwh-how"><b class="wwh-t">How it works</b><div>Use a parser that fits the format, remove boilerplate, keep headings and tables, store source, title, page and a content hash, and re-ingest only what changed.</div></div></div>
+<div class="cvz" data-viz="rgingest"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="formats" data-l="formats" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Reading every kind of file</h2>
+<div class="vt-talk" hidden>Pick the parser by format. Plain text and Markdown need nothing. HTML needs the main content pulled out of the page furniture. PDFs are the hard case. A text based PDF can be read with pypdf, which is pure Python, or PyMuPDF, which is fast but licensed under the AGPL unless you buy a commercial licence. When layout matters, with columns and tables, newer tools such as IBM’s Docling run layout models and write Markdown that keeps headings and tables. Microsoft’s MarkItDown converts many Office formats to Markdown. A scanned page is only a picture, so it needs OCR, such as Tesseract, before any text exists.</div>
+<div class="tw"><table class="cvt ga-stack"><thead><tr><th>Tool</th><th>What it does</th><th>When to pick it</th></tr></thead><tbody><tr><td>pypdf</td><td>Pure Python PDF text extraction</td><td>Simple text PDFs, no extra installs</td></tr><tr><td>PyMuPDF</td><td>Fast PDF text, images and positions</td><td>Speed, if the AGPL or a paid licence suits you</td></tr><tr><td>Docling (IBM)</td><td>Layout and table models, exports Markdown or JSON</td><td>Reports, manuals, tables, multi column pages</td></tr><tr><td>MarkItDown (Microsoft)</td><td>Converts Office files, PDF and HTML to Markdown</td><td>Mixed folders of everyday files</td></tr><tr><td>Unstructured</td><td>Splits files into typed elements such as titles and tables</td><td>Many formats through one interface</td></tr><tr><td>Apache Tika</td><td>Java server that reads over a thousand file types</td><td>Existing Java stacks</td></tr><tr><td>Tesseract OCR</td><td>Turns images of text into text</td><td>Scans and photos</td></tr></tbody></table></div>
+<div class="pl"><div class="pl-h"><span>convert_with_docling.py</span><small>python</small></div><pre class="pl-b"><span class="pl-r"><span class="pl-n">1</span><span class="pl-c"># uv add docling        (downloads layout and table models on first run)</span></span><span class="pl-r"><span class="pl-n">2</span><span class="pl-c">from docling.document_converter import DocumentConverter</span></span><span class="pl-r"><span class="pl-n">3</span><span class="pl-c"> </span></span><span class="pl-r"><span class="pl-n">4</span><span class="pl-c">converter = DocumentConverter()</span></span><span class="pl-r"><span class="pl-n">5</span><span class="pl-c">result = converter.convert(&quot;manuals/xj-4471.pdf&quot;)     # PDF, DOCX, PPTX, HTML and images</span></span><span class="pl-r"><span class="pl-n">6</span><span class="pl-c">markdown = result.document.export_to_markdown()        # headings and tables kept as Markdown</span></span><span class="pl-r"><span class="pl-n">7</span><span class="pl-c">open(&quot;xj-4471.md&quot;, &quot;w&quot;).write(markdown)</span></span></pre><ol class="pl-notes"><li><b>Line 1</b> The first run downloads the layout models.</li><li><b>Line 5</b> One call for PDF, Office files, HTML or images.</li><li><b>Line 6</b> Markdown keeps headings and tables, which helps chunking later.</li></ol></div>
+<div class="note note-tip"><b>Remember</b><div>Open ten converted files and read them before you index thousands. Most ingestion bugs are visible to the eye in minutes.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="clean" data-l="clean" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Cleaning and structure</h2>
+<div class="vt-talk" hidden>Cleaning removes what repeats and repairs what broke. A line that appears at the top of every page is a header, so drop it. A word cut with a hyphen at the end of a line should be joined again. Odd spacing becomes one space. At the same time keep the structure that carries meaning: headings, lists and tables. A heading such as Refunds tells search what the next paragraph is about. Keeping the heading path, like Help, Refunds, with each section is one of the cheapest ways to improve retrieval.</div>
+<div class="cv-code" data-k="clean"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-ingest/clean.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 clean.py</code>.</span></div>
+<div class="pl rg-ts"><div class="pl-h"><span>sections.ts</span><small>TypeScript</small></div><pre class="src">// Split a Markdown page into sections and keep the heading path as metadata
+type Section = { source: string; path: string[]; text: string };
+
+function sections(source: string, md: string): Section[] {
+  const out: Section[] = [];
+  const path: string[] = [];
+  let buf: string[] = [];
+  const flush = () =&gt; {
+    const text = buf.join(&quot; &quot;).trim();
+    if (text) out.push({ source, path: [...path], text });
+    buf = [];
+  };
+  for (const line of md.split(&quot;\n&quot;)) {
+    const m = /^(#{1,3})\s+(.*)$/.exec(line);
+    if (m) { flush(); path.length = m[1].length - 1; path.push(m[2]); }
+    else buf.push(line);
+  }
+  flush();
+  return out;
+}
+
+const md = &quot;# Help\n## Refunds\nPaid within 7 days.\n## Battery\nLasts about two days.\n### Charging\nStop at 80 percent.&quot;;
+for (const s of sections(&quot;help.md&quot;, md)) console.log(s.path.join(&quot; &gt; &quot;), &quot;|&quot;, s.text);</pre><div class="rg-tsout"><b>Output (Node.js, recorded when this page was built)</b><pre>Help &gt; Refunds | Paid within 7 days.
+Help &gt; Battery | Lasts about two days.
+Help &gt; Battery &gt; Charging | Stop at 80 percent.</pre></div><ol class="pl-notes"><li><b>Line 2</b> Each section remembers its file and its heading path.</li><li><b>Line 14</b> A heading of level n trims the path to n - 1 entries, then adds itself.</li><li><b>Line 23</b> The heading path is printed before the text, like a breadcrumb.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Tables flattened into one long line lose their meaning. Keep them as Markdown tables, or write one sentence per row, such as XJ-4471 battery: two days.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="sync" data-l="sync" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Metadata and keeping in sync</h2>
+<div class="vt-talk" hidden>Every document should carry metadata: where it came from, its title, the page or section, when it changed, who may see it, and a hash of its content. The source lets the answer cite it. The access field is used for filtering, which the security chapter covers. The hash is a short fingerprint of the text. If the fingerprint is the same as last time, the file did not change and there is no need to embed it again, which saves time and money. Files that disappear from the source must be deleted from the index too, or the bot keeps quoting an old offer.</div>
+<div class="cv-code" data-k="incremental"></div><div class="py-dlrow"><a class="py-dl" href="./files/rg-ingest/incremental.py" download>Download this program (.py)</a><span>Save it, open it in any editor and run it with <code>python3 incremental.py</code>.</span></div>
+<div class="pgv" data-no-try="1"><div class="pgv-h"><span>Upsert only changed documents</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><ol class="pl-notes"><li><b>Line 1</b> Insert every incoming document with an md5 hash of its body.</li><li><b>Line 3</b> A source that already exists becomes an update instead.</li><li><b>Line 5</b> The WHERE clause skips the update when the hash is the same.</li><li><b>Line 6</b> RETURNING lists only rows that were inserted or changed, so only these need new embeddings.</li></ol><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE docs (source text PRIMARY KEY, content_hash text, body text, version int DEFAULT 1);\nINSERT INTO docs (source, content_hash, body) VALUES\n  (&#x27;refunds.md&#x27;, md5(&#x27;Refunds are paid within 7 days.&#x27;), &#x27;Refunds are paid within 7 days.&#x27;),\n  (&#x27;battery.md&#x27;, md5(&#x27;The battery lasts about two days.&#x27;), &#x27;The battery lasts about two days.&#x27;);\nCREATE TABLE incoming (source text, body text);\nINSERT INTO incoming VALUES (&#x27;refunds.md&#x27;, &#x27;Refunds are paid within 5 days.&#x27;), (&#x27;battery.md&#x27;, &#x27;The battery lasts about two days.&#x27;), (&#x27;delivery.md&#x27;, &#x27;Delivery takes 2 to 5 days.&#x27;);\n&quot;, &quot;out&quot;: [{&quot;line&quot;: 1, &quot;sql&quot;: &quot;INSERT INTO docs AS d (source, content_hash, body)\nSELECT source, md5(body), body FROM incoming\nON CONFLICT (source) DO UPDATE\n  SET content_hash = EXCLUDED.content_hash, body = EXCLUDED.body, version = d.version + 1\n  WHERE d.content_hash &lt;&gt; EXCLUDED.content_hash\nRETURNING source, version&quot;, &quot;cols&quot;: [&quot;source&quot;, &quot;version&quot;], &quot;rows&quot;: [[&quot;refunds.md&quot;, &quot;2&quot;], [&quot;delivery.md&quot;, &quot;1&quot;]]}, {&quot;line&quot;: 7, &quot;sql&quot;: &quot;SELECT source, version, left(content_hash, 8) AS hash FROM docs ORDER BY source&quot;, &quot;cols&quot;: [&quot;source&quot;, &quot;version&quot;, &quot;hash&quot;], &quot;rows&quot;: [[&quot;battery.md&quot;, &quot;1&quot;, &quot;af9a2f0c&quot;], [&quot;delivery.md&quot;, &quot;1&quot;, &quot;6e78e5c7&quot;], [&quot;refunds.md&quot;, &quot;2&quot;, &quot;c2b3e150&quot;]]}], &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;INSERT INTO docs AS d (source, content_hash, body)\nSELECT source, md5(body), body FROM incoming\nON CONFLICT (source) DO UPDATE\n  SET content_hash = EXCLUDED.content_hash, body = EXCLUDED.body, version = d.version + 1\n  WHERE d.content_hash &lt;&gt; EXCLUDED.content_hash\nRETURNING source, version;\nSELECT source, version, left(content_hash, 8) AS hash FROM docs ORDER BY source;&quot;}</pre></div>
+<div class="pgv pgv-lab" data-no-try="1"><div class="pgv-h"><span>SQL lab: Which files need embedding</span><small>PostgreSQL 19.0 with pgvector, live in your browser</small></div><div class="pgv-task"><b>Your task</b><div>Using <code>incoming</code> and <code>docs</code>, return the <b>source</b> of every incoming file that is new or whose <code>md5(body)</code> differs from the stored <code>content_hash</code>. Order by source.</div><div class="pgv-hint"><b>Hint</b> LEFT JOIN docs on source. Keep rows with no match or a different hash.</div></div><div class="pgv-edw"></div><div class="pgv-bar"><button type="button" class="pgv-check">Check</button><button type="button" class="pgv-show">Show the answer</button><button type="button" class="pgv-run">Run all</button><button type="button" class="pgv-step">Step one statement</button><button type="button" class="pgv-reset">Reset</button><span class="pgv-st" role="status"></span></div><div class="pgv-out"></div><div class="pgv-ans" hidden><b>One model answer</b><pre>SELECT i.source
+FROM incoming i
+LEFT JOIN docs d ON d.source = i.source
+WHERE d.source IS NULL OR d.content_hash &lt;&gt; md5(i.body)
+ORDER BY i.source;</pre></div><div class="pgv-verdict"></div><pre class="pgv-json" hidden>{&quot;setup&quot;: &quot;CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE docs (source text PRIMARY KEY, content_hash text, body text, version int DEFAULT 1);\nINSERT INTO docs (source, content_hash, body) VALUES\n  (&#x27;refunds.md&#x27;, md5(&#x27;Refunds are paid within 7 days.&#x27;), &#x27;Refunds are paid within 7 days.&#x27;),\n  (&#x27;battery.md&#x27;, md5(&#x27;The battery lasts about two days.&#x27;), &#x27;The battery lasts about two days.&#x27;);\nCREATE TABLE incoming (source text, body text);\nINSERT INTO incoming VALUES (&#x27;refunds.md&#x27;, &#x27;Refunds are paid within 5 days.&#x27;), (&#x27;battery.md&#x27;, &#x27;The battery lasts about two days.&#x27;), (&#x27;delivery.md&#x27;, &#x27;Delivery takes 2 to 5 days.&#x27;);\n&quot;, &quot;lab&quot;: {&quot;want&quot;: {&quot;cols&quot;: [&quot;source&quot;], &quot;rows&quot;: [[&quot;delivery.md&quot;], [&quot;refunds.md&quot;]]}, &quot;ordered&quot;: true}, &quot;pg&quot;: &quot;19.0&quot;, &quot;vec&quot;: &quot;0.8.7&quot;, &quot;src&quot;: &quot;SELECT source\nFROM incoming\nORDER BY source;&quot;}</pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="vt-talk" hidden>Beginners load a folder of text files. Intermediate learners parse PDFs and web pages, clean them and keep metadata. Professionals run incremental, hashed ingestion on a schedule with deletes. Experts handle layout heavy documents, tables and scans with layout models and OCR, and check extraction quality with samples.</div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Read text files and store them with their names.</p></div><div class="ld-p" data-ld="college" hidden><p>Parse PDFs and HTML, remove boilerplate, keep headings.</p></div><div class="ld-p" data-ld="masters" hidden><p>Hashes, upserts and deletes, run on a schedule, with access metadata.</p></div><div class="ld-p" data-ld="research" hidden><p>Layout models, tables, OCR, and measured extraction quality.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Explain why ingestion quality limits RAG.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build an incremental ingester for a folder.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Design ingestion for many sources with access rules.</div></div></div>
+<div class="ga-setup"><b>Set it up: Docling and MarkItDown</b><ol><li><b>Install</b> <code>uv add docling markitdown</code> in your lab project from chapter 1.5.</li><li><b>Convert</b> Run Docling on one PDF and MarkItDown on one Word file, and compare the Markdown.</li><li><b>Read</b> Open both outputs and look for broken tables, headers and lost headings.</li></ol></div>
+<div class="ga-lab"><b>Hands on lab: Ingest a folder</b><div>Point the incremental program at a folder of 20 files of mixed types. Store source, title, hash and text in a PostgreSQL table. Edit two files and delete one, run again, and check that only those three are touched.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li>Ingestion turns files into <b>clean text plus metadata</b>. It sets the ceiling for everything after it.</li><li>Pick parsers by format: <b>pypdf</b>, <b>PyMuPDF</b>, <b>Docling</b>, <b>MarkItDown</b>, <b>Unstructured</b>, <b>Tika</b>, and <b>OCR</b> for scans.</li><li>Remove headers, footers and menus. Join broken words. Keep <b>headings and tables</b>.</li><li>Store source, title, section, access and a <b>content hash</b>.</li><li>Re-embed only <b>new or changed</b> files, and delete what is gone.</li></ol><p class="rc-next"><b>Next:</b> Building RAG 6.2: chunking strategies.</p>
+<div class="ck-nb"><div class="ck-nb-i">.py</div><div class="ck-nb-t"><b>Practice files for this chapter</b><span>Two tasks: remove a repeated header, and sort files into new, changed, same and gone.</span><small>practice.py has every assignment with its starter code and tests. solutions.py has the model answers. Each program of the lessons also has its own download link under it.</small></div><span class="py-dl2"><a class="ck-nb-a" href="./files/rg-ingest/practice.py" download>Download practice.py</a><a class="ck-nb-a alt" href="./files/rg-ingest/solutions.py" download>Download solutions.py</a></span></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><span></span><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "rg-ingest", "topic": "rg-ingest", "subject": "rag", "title": "Ingesting documents", "codes": {"clean": {"src": "# Clean text that came out of a PDF: drop repeated headers, join broken words, tidy spaces\nimport re\nfrom collections import Counter\n\npages = [\n    \"ACME Help Centre | Page 3\\nRefund policy\\nRefunds for the XJ-4471 are paid with-\\nin 7 days of the return.\",\n    \"ACME Help Centre | Page 4\\nMoney   goes back to the card\\nyou paid with.\",\n]\n\nlines_per_page = [p.split(\"\\n\") for p in pages]\nfirst_lines = Counter(re.sub(r\"\\d+\", \"#\", lines[0]) for lines in lines_per_page)\nrepeated = {pattern for pattern, n in first_lines.items() if n == len(pages)}\nprint(\"repeated header pattern:\", repeated)\n\nclean_pages = []\nfor lines in lines_per_page:\n    kept = [l for l in lines if re.sub(r\"\\d+\", \"#\", l) not in repeated]\n    text = \"\\n\".join(kept)\n    text = re.sub(r\"-\\n(\\w)\", r\"\\1\", text)      # join a word broken across lines\n    text = re.sub(r\"\\s+\", \" \", text).strip()     # one space everywhere\n    clean_pages.append(text)\n\nfor n, t in enumerate(clean_pages, start=3):\n    print(f\"page {n}: {t}\")", "stdin": "", "out": "repeated header pattern: {'ACME Help Centre | Page #'}\npage 3: Refund policy Refunds for the XJ-4471 are paid within 7 days of the return.\npage 4: Money goes back to the card you paid with."}, "incremental": {"src": "# Incremental ingestion: only re-embed files whose content hash changed\nimport hashlib\n\ndef sha(text):\n    return hashlib.sha256(text.encode()).hexdigest()[:12]\n\nstored = {                       # what the index already holds: source -> hash\n    \"refunds.md\": sha(\"Refunds are paid within 7 days.\"),\n    \"battery.md\": sha(\"The battery lasts about two days.\"),\n    \"old-offer.md\": sha(\"Free case with every phone.\"),\n}\ntoday = {                        # what the folder holds now\n    \"refunds.md\": \"Refunds are paid within 5 days.\",\n    \"battery.md\": \"The battery lasts about two days.\",\n    \"delivery.md\": \"Delivery takes 2 to 5 days.\",\n}\n\nnew = [s for s in today if s not in stored]\nchanged = [s for s in today if s in stored and stored[s] != sha(today[s])]\nsame = [s for s in today if s in stored and stored[s] == sha(today[s])]\ngone = [s for s in stored if s not in today]\n\nprint(\"embed (new):     \", new)\nprint(\"re-embed (edit): \", changed)\nprint(\"skip (same):     \", same)\nprint(\"delete (gone):   \", gone)", "stdin": "", "out": "embed (new):      ['delivery.md']\nre-embed (edit):  ['refunds.md']\nskip (same):      ['battery.md']\ndelete (gone):    ['old-offer.md']"}}, "quiz": [{"lv": "e", "q": "Why does ingestion quality matter so much?", "o": ["It is the slowest step", "Every later step works on its text, so its mistakes flow into chunks, embeddings and answers", "It sets the model", "It does not"], "a": 1, "hint": "Garbage in.", "why": "Garbage out."}, {"lv": "e", "q": "A scanned page needs", "o": ["Nothing", "OCR to turn the image into text", "A bigger model", "HTML parsing"], "a": 1, "hint": "It is a picture.", "why": "For example Tesseract."}, {"lv": "e", "q": "What is a content hash used for?", "o": ["Encryption", "Spotting unchanged files so they are not embedded again", "Ranking", "Compression"], "a": 1, "hint": "Fingerprint.", "why": "Same hash, same text."}, {"lv": "e", "q": "A line repeated at the top of every page is probably", "o": ["The answer", "A header to remove", "A table", "A title to keep"], "a": 1, "hint": "Boilerplate.", "why": "Drop it."}, {"lv": "m", "q": "Why keep the heading path with each section?", "o": ["Style", "It tells search what the text is about and helps citations", "It is required by PDF", "Speed"], "a": 1, "hint": "Context.", "why": "Help, Refunds."}, {"lv": "m", "q": "PyMuPDF is licensed under", "o": ["MIT", "AGPL or a commercial licence", "Public domain", "GPL 2 only"], "a": 1, "hint": "Check before shipping.", "why": "Dual licensed."}, {"lv": "m", "q": "Docling is useful because it", "o": ["Is a vector database", "Uses layout and table models to keep structure when converting to Markdown", "Trains embeddings", "Runs OCR only"], "a": 1, "hint": "Layout.", "why": "From IBM."}, {"lv": "m", "q": "A file deleted from the source should", "o": ["Stay in the index", "Be deleted from the index too", "Be re-embedded", "Be hashed again"], "a": 1, "hint": "Stale answers.", "why": "Sync deletes."}, {"lv": "h", "q": "ON CONFLICT ... DO UPDATE ... WHERE hash differs does what with an unchanged file?", "o": ["Updates it", "Skips it, and RETURNING leaves it out", "Errors", "Deletes it"], "a": 1, "hint": "The WHERE blocks the update.", "why": "Only changed rows come back."}, {"lv": "h", "q": "A flattened table in a chunk is a problem because", "o": ["It is long", "The link between row and column is lost, so values lose their meaning", "It has numbers", "Tables are not text"], "a": 1, "hint": "Structure.", "why": "Keep Markdown tables."}, {"lv": "x", "q": "Interview: your RAG bot quotes a discount that ended last month. Likely cause and fix?", "o": ["Model too small", "Ingestion does not sync deletes or edits. Add hashed incremental runs that also remove documents gone from the source", "Raise temperature", "Add more chunks"], "a": 1, "hint": "Stale index.", "why": "Sync the source."}], "calc": [{"lv": "e", "q": "1,000 files, 40 changed since yesterday. Files to embed with hashing?", "ans": "40", "hint": "Only changed.", "steps": ["960 are the same.", "40 changed.", "<span class=\"eq\">40<\/span>"]}, {"lv": "e", "q": "A PDF has 12 pages and a 1 line header on each. Header lines removed?", "ans": "12", "hint": "One per page.", "steps": ["12 pages.", "1 each.", "<span class=\"eq\">12<\/span>"]}, {"lv": "m", "q": "2 million tokens of documents, embedding costs 0.02 dollars per million tokens. Full re-embed cost in dollars?", "ans": "0.04", "hint": "Multiply.", "steps": ["2 &times; 0.02.", "Dollars.", "<span class=\"eq\">0.04 dollars<\/span>"]}, {"lv": "m", "q": "5 percent of 10,000 files change each day. Files embedded per day with hashing?", "ans": "500", "hint": "Percent of total.", "steps": ["10,000 &times; 0.05.", "Only changes.", "<span class=\"eq\">500<\/span>"]}, {"lv": "h", "q": "OCR at 2 seconds a page, 3,000 scanned pages, 4 workers. Minutes?", "ans": "25", "hint": "Divide by workers.", "steps": ["6,000 seconds of work.", "1,500 seconds with 4 workers.", "<span class=\"eq\">25 minutes<\/span>"]}, {"lv": "h", "q": "Full nightly re-embed takes 90 minutes. Hashing skips 95 percent of files. Minutes now?", "ans": "4.5", "hint": "5 percent remains.", "steps": ["90 &times; 0.05.", "Assume time scales with files.", "<span class=\"eq\">4.5 minutes<\/span>"]}], "assign": [{"id": "header", "lv": "e", "title": "Remove a repeated header", "task": "<p>Write <code>strip_header(pages)<\/code>. Each page is a string with lines separated by <code>\\n<\/code>. If every page has the same first line, remove it from every page. Return the list of pages.<\/p>", "starter": "def strip_header(pages):\n    # your code here\n    pass\n", "tests": [{"call": "strip_header([\"H\\na\", \"H\\nb\"])", "want": ["a", "b"]}, {"call": "strip_header([\"H\\na\", \"X\\nb\"])", "want": ["H\na", "X\nb"]}, {"call": "strip_header([\"T\\nx\\ny\"])", "want": ["x\ny"]}], "solution": "def strip_header(pages):\n    firsts = {p.split(\"\\n\")[0] for p in pages}\n    if len(firsts) != 1:\n        return pages\n    return [\"\\n\".join(p.split(\"\\n\")[1:]) for p in pages]\n", "hint": "Collect the first lines in a set. One value means a shared header.", "why": "<p>Real cleaners also mask page numbers before comparing.<\/p>"}, {"id": "sync", "lv": "m", "title": "Sort files for a sync", "task": "<p>Write <code>plan(stored, today)<\/code>. Both are dicts of source to hash. Return a dict with keys <code>new<\/code>, <code>changed<\/code>, <code>gone<\/code>, each a sorted list of sources.<\/p>", "starter": "def plan(stored, today):\n    # your code here\n    pass\n", "tests": [{"call": "plan({\"a\": \"1\", \"b\": \"2\"}, {\"a\": \"1\", \"b\": \"3\", \"c\": \"4\"})", "want": {"new": ["c"], "changed": ["b"], "gone": []}}, {"call": "plan({\"a\": \"1\"}, {})", "want": {"new": [], "changed": [], "gone": ["a"]}}], "solution": "def plan(stored, today):\n    return {\n        \"new\": sorted(s for s in today if s not in stored),\n        \"changed\": sorted(s for s in today if s in stored and stored[s] != today[s]),\n        \"gone\": sorted(s for s in stored if s not in today),\n    }\n", "hint": "Three comprehensions over the two dicts.", "why": "<p>Unchanged files are skipped, which is the whole point.<\/p>"}], "must": [["Ingestion first", "Clean text plus metadata sets the ceiling for retrieval and answers."], ["Parsers", "pypdf, PyMuPDF (AGPL), Docling, MarkItDown, Unstructured, Tika, and OCR for scans."], ["Clean", "Drop headers, footers and menus. Join broken words. Keep headings and tables."], ["Metadata", "Source, title, section, updated time, access and a content hash on every document."], ["Sync", "Embed new and changed files only, and delete files gone from the source."]], "summary": "<p>Clean, structured text with good metadata is the foundation every other RAG step stands on.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"clean": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.Counter": "<type Counter>"}}, {"l": 7, "ev": "line"}, {"l": 5, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.pages": "['ACME Help Centre | Page 3\\nRefund policy\\nRefunds for the XJ-4471 are paid with-\\nin ..."}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.lines_per_page": "[['ACME Help Centre | Page 3', 'Refund policy', 'Refunds for the XJ-4471 are paid with-..."}}, {"l": 11, "ev": "call", "s": ["module", "<genexpr>()"], "d": {"L..0": "<list_iterator object at 0x7ffab9de0700>"}}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return", "d": {"L.lines": "['ACME Help Centre | Page 3', 'Refund policy', 'Refunds for the XJ-4471 are paid with-'..."}}, {"l": 11, "ev": "call"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return", "d": {"L.lines": "['ACME Help Centre | Page 4', 'Money   goes back to the card', 'you paid with.']"}}, {"l": 11, "ev": "call"}, {"l": 11, "ev": "line"}, {"l": 11, "ev": "return"}, {"l": 12, "ev": "line", "s": ["module"], "d": {"G.first_lines": "Counter({'ACME Help Centre | Page #': 2})", "L..0": null, "L.lines": null}}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.repeated": "{'ACME Help Centre | Page #'}"}}, {"l": 15, "ev": "line", "o": "repeated header pattern: {'ACME Help Centre | Page #'}\n"}, {"l": 16, "ev": "line", "d": {"G.clean_pages": "[]"}}, {"l": 17, "ev": "line", "d": {"G.lines": "['ACME Help Centre | Page 3', 'Refund policy', 'Refunds for the XJ-4471 are paid with-'..."}}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line", "d": {"G.kept": "['Refund policy', 'Refunds for the XJ-4471 are paid with-', 'in 7 days of the return.']"}}, {"l": 19, "ev": "line", "d": {"G.text": "'Refund policy\\nRefunds for the XJ-4471 are paid with-\\nin 7 days of the return.'"}}, {"l": 20, "ev": "line", "d": {"G.text": "'Refund policy\\nRefunds for the XJ-4471 are paid within 7 days of the return.'"}}, {"l": 21, "ev": "line", "d": {"G.text": "'Refund policy Refunds for the XJ-4471 are paid within 7 days of the return.'"}}, {"l": 16, "ev": "line", "d": {"G.clean_pages": "['Refund policy Refunds for the XJ-4471 are paid within 7 days of the return.']"}}, {"l": 17, "ev": "line", "d": {"G.lines": "['ACME Help Centre | Page 4', 'Money   goes back to the card', 'you paid with.']"}}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 17, "ev": "line"}, {"l": 18, "ev": "line", "d": {"G.kept": "['Money   goes back to the card', 'you paid with.']"}}, {"l": 19, "ev": "line", "d": {"G.text": "'Money   goes back to the card\\nyou paid with.'"}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"G.text": "'Money goes back to the card you paid with.'"}}, {"l": 16, "ev": "line", "d": {"G.clean_pages": "['Refund policy Refunds for the XJ-4471 are paid within 7 days of the return.', 'Money ..."}}, {"l": 23, "ev": "line"}, {"l": 24, "ev": "line", "d": {"G.n": "3", "G.t": "'Refund policy Refunds for the XJ-4471 are paid within 7 days of the return.'"}}, {"l": 23, "ev": "line", "o": "page 3: Refund policy Refunds for the XJ-4471 are paid within 7 days of the return.\n"}, {"l": 24, "ev": "line", "d": {"G.n": "4", "G.t": "'Money goes back to the card you paid with.'"}}, {"l": 23, "ev": "line", "o": "page 4: Money goes back to the card you paid with.\n"}, {"l": 23, "ev": "return"}], "tail": "", "err": null, "cut": false}, "incremental": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.sha": "<function sha>"}}, {"l": 4, "ev": "call", "s": ["module", "sha()"], "d": {"L.text": "'Refunds are paid within 7 days.'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 9, "ev": "line", "s": ["module"], "d": {"L.text": null}}, {"l": 4, "ev": "call", "s": ["module", "sha()"], "d": {"L.text": "'The battery lasts about two days.'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 10, "ev": "line", "s": ["module"], "d": {"L.text": null}}, {"l": 4, "ev": "call", "s": ["module", "sha()"], "d": {"L.text": "'Free case with every phone.'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 7, "ev": "line", "s": ["module"], "d": {"L.text": null}}, {"l": 13, "ev": "line", "d": {"G.stored": "{'refunds.md': '54271fa4a37b', 'battery.md': '3228929a6bc5', 'old-offer.md': 'fd05ad8a1..."}}, {"l": 14, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 18, "ev": "line", "d": {"G.today": "{'refunds.md': 'Refunds are paid within 5 days.', 'battery.md': 'The battery lasts abou..."}}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 18, "ev": "line"}, {"l": 19, "ev": "line", "d": {"G.new": "['delivery.md']"}}, {"l": 4, "ev": "call", "s": ["module", "sha()"], "d": {"L.text": "'Refunds are paid within 5 days.'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 19, "ev": "line", "s": ["module"], "d": {"L.text": null}}, {"l": 4, "ev": "call", "s": ["module", "sha()"], "d": {"L.text": "'The battery lasts about two days.'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 19, "ev": "line", "s": ["module"], "d": {"L.text": null}}, {"l": 19, "ev": "line"}, {"l": 20, "ev": "line", "d": {"G.changed": "['refunds.md']"}}, {"l": 4, "ev": "call", "s": ["module", "sha()"], "d": {"L.text": "'Refunds are paid within 5 days.'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.text": null}}, {"l": 4, "ev": "call", "s": ["module", "sha()"], "d": {"L.text": "'The battery lasts about two days.'"}}, {"l": 5, "ev": "line"}, {"l": 5, "ev": "return"}, {"l": 20, "ev": "line", "s": ["module"], "d": {"L.text": null}}, {"l": 20, "ev": "line"}, {"l": 21, "ev": "line", "d": {"G.same": "['battery.md']"}}, {"l": 21, "ev": "line"}, {"l": 21, "ev": "line"}, {"l": 21, "ev": "line"}, {"l": 23, "ev": "line", "d": {"G.gone": "['old-offer.md']"}}, {"l": 24, "ev": "line", "o": "embed (new):      ['delivery.md']\n"}, {"l": 25, "ev": "line", "o": "re-embed (edit):  ['refunds.md']\n"}, {"l": 26, "ev": "line", "o": "skip (same):      ['battery.md']\n"}, {"l": 26, "ev": "return", "o": "delete (gone):    ['old-offer.md']\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/cywidgets.js"></script>
+<script src="../../assets/cywidgets4.js"></script>
+<script src="../../assets/aswidgets.js"></script>
+<script src="../../assets/gawidgets.js"></script>
+<script src="../../assets/pgvlab.js"></script>
+<script src="../../assets/rgwidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
