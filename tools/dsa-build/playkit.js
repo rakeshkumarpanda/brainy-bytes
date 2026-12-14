@@ -114,7 +114,8 @@
   /* ---------- effects ---------- */
   function burst(stage) {
     if (reduce()) return;
-    const host = stage.querySelector('.pk-cell.yes, .pk-n.yes, .pk-bit.yes, .pk-chip.yes, td.yes, .pk-plate.yes') || stage.querySelector('.pk-face');
+    const host = stage.querySelector('.pk-cell.yes, .pk-n.yes, .pk-bit.yes, .pk-chip.yes, td.yes, .pk-plate.yes, .pk-bar.yes')
+      || stage.querySelector('.pk-cell.win, .pk-n.win, .pk-chip.win, td.win, .pk-bar.win') || stage;   /* the face sits outside the stage */
     const box = stage.getBoundingClientRect(), hb = host.getBoundingClientRect();
     const x = hb.left - box.left + hb.width / 2, y = hb.top - box.top + hb.height / 2;
     const colors = ['var(--yellow)', 'var(--pink)', 'var(--green)', 'var(--blue)', 'var(--orange)', 'var(--purple)'];
