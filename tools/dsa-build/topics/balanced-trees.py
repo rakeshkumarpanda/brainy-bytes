@@ -2802,5 +2802,5 @@ T = t.finish({
     'viz': VIZ_JS,
     'css': '.pk-row{justify-content:center} .pk-n.rb-r circle{fill:#e5484d; stroke:#a8282d} .pk-n.rb-r text{fill:#fff} .pk-n.rb-b circle{fill:#2b2b33; stroke:#8a8a96} .pk-n.rb-b text{fill:#fff} .pk-e.rb-r{stroke:#e5484d; stroke-width:4.5} .pk-n.hl circle{stroke:var(--accent); stroke-width:5; r:21px} .pk-cell.lnk{border:0; background:none; min-width:18px; padding:0; color:var(--ink2)}',
     'prev': ('heaps', 'heaps', '⛰️ Heaps in depth'),
-    'next': ('graphs', 'graphs', '🕸️ Graphs'),
+    'next': ('segment-trees', 'segment-trees', '🪵 Segment and Fenwick trees'),
 })

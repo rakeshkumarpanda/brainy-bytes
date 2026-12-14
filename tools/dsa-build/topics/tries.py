@@ -2408,7 +2408,7 @@ TALK = {
 }
 
 T = t.finish({
-    'slug': 'tries', 'title': 'Tries in Depth', 'short': 'Tries in depth', 'emoji': '🌲', 'topic': 'tries', 'prefix': 'dsatrie',
+    'slug': 'tries', 'title': 'Tries in Depth', 'short': 'Tries in depth', 'emoji': '🔡', 'topic': 'tries', 'prefix': 'dsatrie',
     'module': ('🌳', 'Trees and graphs'),
     'lead': 'Store words letter by letter so that words with the same beginning share one path. Build a trie, power an autocomplete box, delete words without breaking others, find the biggest XOR with a binary trie, squeeze chains into a radix tree and find many words on a grid in one walk.',
     'desc': 'Tries in DSA: prefix trees with insert, search and starts with, prefix counts and autocomplete, deletion with pruning, binary tries for maximum XOR, compressed radix trees and Word Search II, with LeetCode problems in Python, JavaScript, Java and TypeScript.',

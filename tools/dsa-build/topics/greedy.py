@@ -1513,6 +1513,6 @@ T = t.finish({
     'added': '2026-11-23',
     'parts': PARTS, 'info': INFO, 'real': REAL, 'say': SAY, 'quiz': QUIZ, 'calc': CALC, 'talk': TALK,
     'viz': VIZ_JS, 'css': '',
-    'prev': ('advanced-graphs', 'advanced-graphs', '🧭 Advanced graphs'),
+    'prev': ('advanced-graphs-2', 'advanced-graphs-2', '🧩 Advanced graphs 2'),
     'next': ('dynamic-programming', 'dynamic-programming', '🧠 Dynamic programming 1'),
 })

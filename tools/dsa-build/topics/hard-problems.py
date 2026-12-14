@@ -2063,6 +2063,6 @@ T = t.finish({
     'added': '2026-11-23',
     'parts': PARTS, 'info': INFO, 'real': REAL, 'say': SAY, 'quiz': QUIZ, 'calc': CALC, 'talk': TALK,
     'viz': VIZ_JS, 'css': '',
-    'prev': ('special-structures', 'special-structures', '🛗 Special structures'),
+    'prev': ('geometry', 'geometry', '📐 Computational geometry'),
     'next': None,
 })

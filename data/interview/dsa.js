@@ -50,6 +50,11 @@ IQ_SETS["dsa"] = {
     "🧩",
     "Recursion and DP",
     "Fibonacci, climbing stairs, coin change and knapsack show how to turn recursion into a table."
+   ],
+   [
+    "🚀",
+    "Advanced topics",
+    "Tries, segment trees, 0-1 BFS, digit DP, Nim, rate limiters and the cross product come up in harder rounds."
    ]
   ],
   "key": "dsa-interview"
@@ -521,6 +526,113 @@ IQ_SETS["dsa"] = {
    "explain": "<p>Permutations, combinations, N queens and Sudoku follow the same choose, explore, un-choose pattern. A bit mask from 0 to 2ⁿ − 1 also lists every subset.</p>",
    "kind": "Coding",
    "acode": "def subsets(nums):\n    out, cur = [], []\n    def go(i):\n        out.append(cur[:])\n        for j in range(i, len(nums)):\n            cur.append(nums[j])\n            go(j + 1)\n            cur.pop()\n    go(0)\n    return out"
+  },
+  {
+   "id": "trie",
+   "topic": "Advanced topics",
+   "lv": "m",
+   "q": "When would you use a trie instead of a hash set of words?",
+   "hint": "Think about questions that start with \"all words beginning with\".",
+   "answer": "Use a trie when you need prefix questions: autocomplete, \"does any word start with this\", or the longest matching prefix. Each node is one letter, so insert and search take O(L) for a word of length L, and every word that shares a prefix shares the same path.",
+   "explain": "<p>A hash set answers \"is this exact word here\" just as fast, but it cannot list words by prefix without scanning them all. Tries also power word search on a grid (LeetCode 212) and XOR maximum problems with a binary trie.</p>",
+   "points": [
+    "O(L) insert and search",
+    "Shared prefixes share nodes",
+    "Prefix and autocomplete queries"
+   ]
+  },
+  {
+   "id": "segment-tree",
+   "topic": "Advanced topics",
+   "lv": "h",
+   "q": "An array gets many range sum queries and many point updates mixed together. Which structure do you use?",
+   "hint": "A prefix sum array makes each update slow.",
+   "answer": "A segment tree or a Fenwick (binary indexed) tree. Both answer a range sum and apply a point update in O(log n). A prefix sum array answers queries in O(1) but needs O(n) to update, so it only suits arrays that never change.",
+   "explain": "<p>A Fenwick tree is shorter to write and uses i &amp; −i to jump between nodes. A segment tree is more flexible: it can hold minimums or maximums and supports range updates with lazy propagation.</p>",
+   "points": [
+    "O(log n) query and update",
+    "Fenwick for sums",
+    "Segment tree with lazy propagation for range updates"
+   ]
+  },
+  {
+   "id": "binary-lifting",
+   "topic": "Advanced topics",
+   "lv": "x",
+   "q": "How can you answer many lowest common ancestor queries on a big tree quickly?",
+   "hint": "Store a jump of 2^k steps up for every node.",
+   "answer": "Use binary lifting. Precompute up[k][v], the ancestor 2^k steps above v, in O(n log n). For a query, lift the deeper node to the same depth, then lift both nodes together by the largest jumps that keep them apart. Their parent is the LCA. Each query takes O(log n).",
+   "explain": "<p>An Euler tour with a sparse table gives O(1) queries after O(n log n) setup. The same jump table also answers \"the k-th ancestor of v\" (LeetCode 1483).</p>"
+  },
+  {
+   "id": "zero-one-bfs",
+   "topic": "Advanced topics",
+   "lv": "h",
+   "q": "Edges in a graph cost either 0 or 1. How do you find shortest paths faster than Dijkstra?",
+   "hint": "A deque can keep the queue sorted for you.",
+   "answer": "Use 0-1 BFS with a deque. When you relax an edge of weight 0, push the node to the front. For weight 1, push it to the back. The deque stays sorted by distance, so every node is settled in O(1) and the whole search takes O(V + E).",
+   "explain": "<p>A common example is a grid where moving into an empty cell is free and breaking a wall costs 1 (LeetCode 2290). Multi source BFS, which starts from many cells at once, is another BFS trick that often appears with it.</p>"
+  },
+  {
+   "id": "bipartite",
+   "topic": "Advanced topics",
+   "lv": "m",
+   "q": "How do you check whether a graph can be split into two groups with every edge going between the groups?",
+   "hint": "Try to colour the graph with two colours.",
+   "answer": "Run BFS or DFS and colour each node the opposite colour of its parent. If an edge ever joins two nodes of the same colour, the graph is not bipartite. This happens exactly when the graph has an odd length cycle. The check takes O(V + E).",
+   "explain": "<p>LeetCode 785 and 886 are this problem. Bipartite graphs are also where matching algorithms such as Kuhn's augmenting paths and Hopcroft-Karp apply.</p>"
+  },
+  {
+   "id": "digit-dp",
+   "topic": "Advanced topics",
+   "lv": "x",
+   "q": "How do you count numbers up to N with some digit property, when N can be as large as 10^18?",
+   "hint": "Build the number digit by digit from the left.",
+   "answer": "Use digit DP. Walk the digits of N from the left with a state of position, a \"tight\" flag that says whether the prefix still equals N, and whatever the property needs (a digit sum, a mask of used digits). Memoise on that state. The work is about the number of digits times the states times 10, not N.",
+   "explain": "<p>Count of numbers with unique digits, numbers without a digit 4, or the count of digit 1 (LeetCode 233) all follow this template. Remember a \"started\" flag when leading zeros matter.</p>"
+  },
+  {
+   "id": "nim",
+   "topic": "Advanced topics",
+   "lv": "h",
+   "q": "In Nim, players take any number of stones from one pile, and whoever takes the last stone wins. Who wins?",
+   "hint": "Write the pile sizes in binary.",
+   "answer": "XOR all the pile sizes. If the result is 0, the player to move loses with perfect play. Otherwise the player to move wins by shrinking a pile so the XOR becomes 0. By the Sprague-Grundy theorem, any impartial game splits into Nim piles using Grundy numbers (the mex of the values you can move to).",
+   "explain": "<p>For games with different goals for each side, like tic-tac-toe, use minimax with alpha-beta pruning instead. For two player DP over an array, store the lead of the player to move, not the totals.</p>"
+  },
+  {
+   "id": "rate-limiter",
+   "topic": "Advanced topics",
+   "lv": "h",
+   "q": "Design a rate limiter that allows short bursts but caps the average request rate.",
+   "hint": "Think of tokens dripping into a bucket.",
+   "answer": "Use a token bucket. It holds at most capacity tokens and gains rate tokens per second. Each request first adds the tokens earned since the last request (never above capacity), then spends one token or is denied. That needs only two numbers per user, the tokens left and the last time, and no background timer.",
+   "explain": "<p>A sliding window log keeps request times in a queue and is exact but uses more memory. A leaky bucket sends requests out at a steady pace instead of allowing bursts.</p>",
+   "points": [
+    "Capacity sets the burst",
+    "Rate sets the long term speed",
+    "Top up lazily when a request arrives"
+   ]
+  },
+  {
+   "id": "consistent-hashing",
+   "topic": "Advanced topics",
+   "lv": "h",
+   "q": "Why do distributed caches use consistent hashing instead of hash(key) mod n?",
+   "hint": "What happens to the keys when a server is added or removed?",
+   "answer": "With mod n, changing the number of servers changes almost every key's server, so the cache is nearly emptied. Consistent hashing puts servers and keys on a ring, and each key belongs to the next server clockwise. When a server leaves, only its own keys move, about 1/n of them.",
+   "explain": "<p>Each server is placed many times as virtual nodes so the load stays even. Amazon Dynamo and Apache Cassandra use this idea.</p>"
+  },
+  {
+   "id": "cross-product",
+   "topic": "Advanced topics",
+   "lv": "m",
+   "q": "How do you tell whether three points make a left turn, a right turn or a straight line?",
+   "hint": "Avoid slopes, because they need division.",
+   "answer": "Compute the cross product (B − A) × (C − A) = (Bx − Ax)(Cy − Ay) − (By − Ay)(Cx − Ax). Positive means a left (counterclockwise) turn, negative means a right turn, and 0 means the points are collinear. With whole number coordinates it is exact.",
+   "explain": "<p>This one test drives segment intersection, the shoelace area formula, point in polygon checks and the monotone chain convex hull, which sorts the points and keeps only left turns in O(n log n).</p>",
+   "kind": "Coding",
+   "acode": "def cross(a, b, c):\n    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])"
   }
  ]
 };

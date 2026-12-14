@@ -1753,6 +1753,6 @@ T = t.finish({
     'added': '2026-11-23',
     'parts': PARTS, 'info': INFO, 'real': REAL, 'say': SAY, 'quiz': QUIZ, 'calc': CALC, 'talk': TALK,
     'viz': VIZ_JS, 'css': '',
-    'prev': ('dynamic-programming-2', 'dynamic-programming-2', '🧬 Dynamic programming 2'),
+    'prev': ('game-theory', 'game-theory', '♟️ Game theory'),
     'next': ('special-structures', 'special-structures', '🛗 Special structures'),
 })
