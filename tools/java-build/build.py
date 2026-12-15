@@ -48,6 +48,7 @@ M2 = 'https://repo1.maven.org/maven2/'
 MAVEN = {'h2.jar': M2 + 'com/h2database/h2/2.3.232/h2-2.3.232.jar',
          'junit.jar': M2 + 'org/junit/platform/junit-platform-console-standalone/6.1.3/junit-platform-console-standalone-6.1.3.jar',
          'mockito.jar': M2 + 'org/mockito/mockito-core/5.25.0/mockito-core-5.25.0.jar',
+         'mockito-junit.jar': M2 + 'org/mockito/mockito-junit-jupiter/5.25.0/mockito-junit-jupiter-5.25.0.jar',
          'byte-buddy.jar': M2 + 'net/bytebuddy/byte-buddy/1.18.17/byte-buddy-1.18.17.jar',
          'byte-buddy-agent.jar': M2 + 'net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar',
          'objenesis.jar': M2 + 'org/objenesis/objenesis/3.6/objenesis-3.6.jar',

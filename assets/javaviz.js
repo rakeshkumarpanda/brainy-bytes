@@ -12,6 +12,10 @@
    <div class="viz" data-viz="jfmt"></div>        a DateTimeFormatter pattern read letter by letter, with the YYYY trap
    <div class="viz" data-viz="jmvn"></div>        the Maven phases one command runs, and where a failing test stops them
    <div class="viz" data-viz="jresolve"></div>    two versions of one library: nearest wins in Maven, highest wins in Gradle
+   <div class="viz" data-viz="jjunit"></div>      the order JUnit runs lifecycle methods and tests, with a fresh object per test
+   <div class="viz" data-viz="jmock"></div>       stubbing a Mockito mock, running the real code, then verifying the recorded calls
+   <div class="viz" data-viz="jdecor"></div>      decorators wrapping a coffee, with cost() going in and the prices coming back out
+   <div class="viz" data-viz="jobserver"></div>   one event published to the listeners that are subscribed
    JAVAPAGE.start(opts) wires the whole page: comic, quiz, narrator, diagrams and the line by line viewer. */
 (() => {
   const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
@@ -454,6 +458,155 @@
       P.load(steps.length + 1);
     }
     b.querySelectorAll('[data-in]').forEach(i => i.addEventListener('input', build));
+    build();
+  };
+
+  /* ---------- jjunit: the order JUnit calls lifecycle methods and tests ---------- */
+  W.jjunit = el => {
+    const b = K.shell(el, 'The order JUnit runs things in', 'Choose how many tests the class has and which one fails, then press Play. Watch the fresh test object made for every test.');
+    b.innerHTML = `${K.slider('n', 'Tests in the class', 1, 5, 3, 1)} ${row('Failing test number (0 for none)', '<input class="jv-in" data-in="f" value="2" style="width:60px">')}
+      <pre class="jv-code" data-log style="min-height:120px;max-height:260px"></pre>
+      <p style="margin:6px 0"><span class="jv-res yes" data-pass>0 passed</span> <span class="jv-res no" data-fail>0 failed</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { log: [], pass: 0, fail: 0, m: 'Press ▶ Play.' };
+      $('[data-log]', b).innerHTML = st.log.map((l, i) => `<div class="${i === st.log.length - 1 ? (l.bad ? 'bad' : 'on') : ''}">${esc(l.t)}</div>`).join('');
+      const lg = $('[data-log]', b); lg.scrollTop = lg.scrollHeight;
+      $('[data-pass]', b).textContent = st.pass + ' passed'; $('[data-fail]', b).textContent = st.fail + ' failed';
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 900);
+    function build() {
+      const n = +$('[data-sl="n"]', b).value, bad = Math.floor(+$('[data-in="f"]', b).value || 0);
+      const log = []; let pass = 0, fail = 0;
+      const add = (t, m, isBad) => { log.push({ t, bad: isBad }); steps.push({ log: log.slice(), pass, fail, m }); };
+      steps = [];
+      add('@BeforeAll startOnce()   // static', '@BeforeAll runs <b>once</b>, before any test, so it must be static. Good for expensive setup such as a test database.');
+      for (let i = 1; i <= n; i++) {
+        const id = 100 + i * 37;
+        add(`new CartTest()            // object #${id}`, `JUnit makes a <b>fresh object</b> of the test class for test ${i}, so fields left over from another test can never leak in.`);
+        add('  @BeforeEach freshCart()', '@BeforeEach runs before this test and builds a new Cart.');
+        if (i === bad) { fail++; add(`  @Test test${i}()   ✘ expected: <5> but was: <4>`, `Test ${i} fails. JUnit records it and <b>keeps going</b> with the other tests.`, true); }
+        else { pass++; add(`  @Test test${i}()   ✔`, `Test ${i} passes.`); }
+        add('  @AfterEach cleanUp()', '@AfterEach runs even when the test failed, so clean up always happens.');
+      }
+      add('@AfterAll endOnce()       // static', `@AfterAll runs once at the end. Result: ${pass} passed, ${fail} failed${fail ? ', so the build is red' : ', so the build is green'}.`, fail > 0);
+      P.load(steps.length + 1);
+    }
+    K.wireSlider(b, 'n', build);
+    $('[data-in="f"]', b).addEventListener('input', build);
+    build();
+  };
+
+  /* ---------- jmock: stubbing a mock, running the code, verifying the calls ---------- */
+  W.jmock = el => {
+    const b = K.shell(el, 'Inside a Mockito test', 'Decide what the stubbed gateway answers and which email the test expects, then press Play to follow the calls.');
+    b.innerHTML = `${K.seg('ans', [['true', 'charge returns true'], ['false', 'charge returns false'], ['throw', 'charge throws']], 'true')}
+      ${row('Customer email', '<input class="jv-in" data-in="e" value="asha@example.com" style="width:220px">')}
+      <div class="jv-grid2"><div><b>Calls the mocks recorded</b><pre class="jv-code" data-rec style="min-height:70px;white-space:pre-wrap;padding:8px 12px"></pre></div><div><b>Result</b><div data-res style="margin-top:6px"></div></div></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let ans = 'true', steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rec: [], res: '', m: 'Press ▶ Play.' };
+      $('[data-rec]', b).textContent = st.rec.join('\n') || '(no calls yet)';
+      $('[data-res]', b).innerHTML = st.res;
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1300);
+    function build() {
+      const e = $('[data-in="e"]', b).value.trim() || 'asha@example.com';
+      const rec = [];
+      steps = [];
+      const add = (m, res = '') => steps.push({ rec: rec.slice(), res, m });
+      add('<code>@Mock</code> made two fake objects, a PaymentGateway and a Mailer. Every method on them does nothing and returns a default (false, 0 or null) until you stub it.');
+      add(ans === 'throw' ? '<code>when(gateway.charge(...)).thenThrow(new IllegalStateException("gateway timeout"))</code> tells the fake gateway to fail.' : `<code>when(gateway.charge("4111", 250.0)).thenReturn(${ans})</code> decides the answer before the code runs.`);
+      rec.push('gateway.charge("4111", 250.0)');
+      add('The test calls the <b>real</b> OrderService.checkout. It calls the gateway, and the mock records the call with its arguments.');
+      if (ans === 'throw') {
+        add('The gateway throws, so checkout never reaches the mailer.', '<span class="jv-res no">IllegalStateException</span>');
+        add('<code>assertThrows</code> passes, and <code>verifyNoInteractions(mailer)</code> passes too: no email was sent for a failed payment.', '<span class="jv-res yes">test passes</span>');
+      } else if (ans === 'false') {
+        add('The gateway answered false, so checkout returns "DECLINED" without touching the mailer.', '<span class="jv-res">"DECLINED"</span>');
+        add('<code>verify(mailer, never()).send(anyString(), anyString())</code> checks the recording: no send call. The test passes.', '<span class="jv-res yes">test passes</span>');
+      } else {
+        rec.push(`mailer.send("${e}", "Paid 250.0. Thank you!")`);
+        add('The gateway answered true, so checkout sends the receipt. The mailer mock records that call too.', '<span class="jv-res">"PAID"</span>');
+        const ok = e === 'asha@example.com';
+        add(ok ? '<code>verify(mailer).send("asha@example.com", ...)</code> finds exactly this call in the recording. The test passes.'
+          : `The test expects <code>send("asha@example.com", ...)</code> but the recording has <code>send("${esc(e)}", ...)</code>. Mockito fails with <mark>Argument(s) are different!</mark> and shows both calls.`,
+          ok ? '<span class="jv-res yes">test passes</span>' : '<span class="jv-res no">test fails</span>');
+      }
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'ans', v => { ans = v; build(); });
+    $('[data-in="e"]', b).addEventListener('input', build);
+    build();
+  };
+
+  /* ---------- jdecor: decorators wrap layer by layer, and cost() travels in and back out ---------- */
+  W.jdecor = el => {
+    const ADD = { Milk: 30, Caramel: 45, Cream: 25, Shot: 40 };
+    const b = K.shell(el, 'Wrap a coffee in decorators', 'Type the add-ons from the inside out, separated by commas, then press Play. cost() is passed inward to the espresso and the prices are added on the way back out.');
+    b.innerHTML = `${row('Add-ons (Milk, Caramel, Cream, Shot)', '<input class="jv-in" data-in="a" value="Milk, Milk, Caramel" style="width:240px">')}
+      <div data-box style="margin:10px 0"></div><pre class="jv-code" data-code style="white-space:pre-wrap;padding:8px 12px"></pre><div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let layers = [], steps = [];
+    const draw = (on, sums) => {
+      let html = `<span class="jv-chip t0" style="display:inline-block;${on === 0 ? 'outline:3px solid var(--yellow)' : ''}">Espresso 120${sums[0] != null ? ' → ' + sums[0] : ''}</span>`;
+      layers.forEach((l, i) => { html = `<div style="border:2px solid var(--line);border-radius:12px;padding:8px;margin:2px;${on === i + 1 ? 'outline:3px solid var(--yellow);' : ''}background:var(--g${(i % 4) + 1})"><b style="font-size:13px">${l} +${ADD[l]}${sums[i + 1] != null ? ' → ' + sums[i + 1] : ''}</b>${html}</div>`; });
+      $('[data-box]', b).innerHTML = html;
+    };
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { on: -1, sums: [], m: 'Press ▶ Play.' };
+      draw(st.on, st.sums);
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1100);
+    function build() {
+      const raw = $('[data-in="a"]', b).value.split(',').map(s => s.trim()).filter(Boolean);
+      const bad = raw.filter(x => !(x in ADD));
+      layers = raw.filter(x => x in ADD).slice(0, 6);
+      let expr = 'new Espresso()';
+      layers.forEach(l => { expr = `new ${l}(${expr})`; });
+      $('[data-code]', b).textContent = `Coffee order = ${expr};\norder.cost();`;
+      steps = [];
+      const n = layers.length;
+      if (bad.length) steps.push({ on: -1, sums: [], m: `${esc(bad.join(', '))} is not a decorator here, so it was left out. Pick from Milk, Caramel, Cream and Shot.` });
+      for (let i = n; i >= 1; i--) steps.push({ on: i, sums: [], m: `<b>${layers[i - 1]}</b>.cost() cannot answer alone, so it calls <code>inner.cost()</code> on the layer inside it.` });
+      const sums = [120];
+      steps.push({ on: 0, sums: sums.slice(), m: 'The espresso in the middle knows its own price: <b>120</b>. Now the answers travel back out.' });
+      for (let i = 1; i <= n; i++) { sums[i] = sums[i - 1] + ADD[layers[i - 1]]; steps.push({ on: i, sums: sums.slice(), m: `${layers[i - 1]} takes ${sums[i - 1]} from inside and adds ${ADD[layers[i - 1]]}: <b>${sums[i]}</b>.` }); }
+      steps.push({ on: -1, sums: sums.slice(), m: `The order costs <mark>${sums[n]} rupees</mark>. No class had to change to make this combination. Every layer has the same Coffee interface, so they stack in any order.` });
+      P.load(steps.length + 1);
+    }
+    $('[data-in="a"]', b).addEventListener('input', build);
+    build();
+  };
+
+  /* ---------- jobserver: one event published to whichever listeners are subscribed ---------- */
+  W.jobserver = el => {
+    const LS = [['email', 'Email receipt', () => true], ['stock', 'Reserve stock', () => true], ['fraud', 'Fraud check (over 5000)', a => a > 5000], ['points', 'Loyalty points (1 per 100)', () => true]];
+    const b = K.shell(el, 'Publish one order event', 'Tick the listeners that are subscribed, type the order amount, then press Play. The bus calls each listener in the order they subscribed.');
+    b.innerHTML = `<div class="jv-row" style="flex-wrap:wrap;gap:10px">${LS.map(l => `<label><input type="checkbox" data-l="${l[0]}" checked> ${l[1]}</label>`).join('')}</div>
+      ${row('Order amount', '<input class="jv-in" data-in="amt" value="8800" style="width:110px">')}
+      <div class="jv-lanes" data-ls style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div><div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { st: {}, m: 'Press ▶ Play.' };
+      $('[data-ls]', b).innerHTML = LS.filter(l => $(`[data-l="${l[0]}"]`, b).checked).map(l => `<div class="jv-lane"><b>${l[1]}</b><div>${st.st[l[0]] ? `<span class="jv-chip ${st.st[l[0]][0]}">${esc(st.st[l[0]][1])}</span>` : '<span class="jv-chip">waiting</span>'}</div></div>`).join('') || '<p>No listeners. Publishing still works, nobody hears it.</p>';
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1100);
+    function build() {
+      const amt = Math.max(0, +$('[data-in="amt"]', b).value || 0), on = LS.filter(l => $(`[data-l="${l[0]}"]`, b).checked);
+      const state = {};
+      steps = [{ st: {}, m: `<code>bus.publish(new OrderPlaced("A-102", ${amt}))</code>. The order code only knows the bus, not who is listening.` }];
+      for (const [id, name, when] of on) {
+        const acts = when(amt);
+        const out = id === 'points' ? `+${Math.floor(amt / 100)} points` : id === 'fraud' ? (acts ? 'review A-102' : 'ignored, small order') : id === 'email' ? 'receipt sent' : 'items reserved';
+        state[id] = [acts ? 't2' : 't0', out];
+        steps.push({ st: { ...state }, m: `The bus calls <b>${name}</b>.accept(event): ${esc(out)}.` });
+      }
+      steps.push({ st: { ...state }, m: on.length ? `${on.length} listener(s) reacted to one publish. Adding a new one is one more <code>subscribe</code> call, and the order code never changes.` : 'With no listeners the event simply goes nowhere. The sender does not break.' });
+      P.load(steps.length + 1);
+    }
+    b.querySelectorAll('[data-l], [data-in]').forEach(i => i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', build));
     build();
   };
 
