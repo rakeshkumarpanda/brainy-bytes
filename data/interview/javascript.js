@@ -951,6 +951,36 @@ IQ_SETS["javascript"] = {
    "explain": "<p>Missing awaits are one of the most common causes of false passes and flaky tests. The typescript-eslint rule <code>no-floating-promises</code> and the Playwright lint rule <code>missing-playwright-await</code> catch them in review, before they reach CI.</p>",
    "kind": "Scenario",
    "code": "test(\"order is paid\", async ({ page }) => {\n  await page.goto(\"/orders/42\");\n  expect(page.getByTestId(\"status\")).toHaveText(\"Paid\");\n});"
+  },
+  {
+   "id": "bytes-len",
+   "topic": "Arrays and strings",
+   "lv": "m",
+   "q": "What does this print and why?",
+   "hint": "Characters are not bytes, and a byte holds 0 to 255.",
+   "answer": "It prints 5 6 and then 0,1,255. The string has 5 characters, but é takes 2 bytes in UTF-8, so the encoded array has 6 bytes. A Uint8Array stores each number modulo 256, so 256 becomes 0, 257 becomes 1 and -1 becomes 255.",
+   "explain": "<p>Use Uint8ClampedArray when you want values clamped to 0 and 255 instead, as canvas pixel data does. Always size buffers by bytes, never by string length.</p>",
+   "kind": "Output",
+   "code": "const bytes = new TextEncoder().encode(\"héllo\");\nconsole.log(\"héllo\".length, bytes.length);\nconsole.log(Array.from(new Uint8Array([256, 257, -1])).join(\",\"));",
+   "acode": "5 6\n0,1,255"
+  },
+  {
+   "id": "sw-strategy",
+   "topic": "Engine and runtime",
+   "lv": "m",
+   "q": "Which caching strategies can a service worker use, and when does each fit?",
+   "hint": "Who answers first, the cache or the network?",
+   "answer": "Cache first answers from the cache and goes to the network only on a miss, which suits versioned files like app.3f2a.js. Network first tries the network and falls back to the cache when offline, which suits pages and API data that should be fresh. Stale while revalidate answers from the cache at once and refreshes the cache in the background, which suits avatars and news lists where slightly old data is fine.",
+   "explain": "<p>Mention versioned cache names that are cleaned up in the activate event, and that a new service worker waits until old tabs close unless you call skipWaiting.</p>"
+  },
+  {
+   "id": "worker-transfer",
+   "topic": "Async and the event loop",
+   "lv": "h",
+   "q": "How do you keep the page smooth while processing a large file in JavaScript?",
+   "hint": "Move the work off the main thread.",
+   "answer": "Run the heavy work in a Web Worker, which has its own thread and event loop. The page and the worker talk with postMessage, and the data is copied with the structured clone algorithm. For big ArrayBuffers pass them in the transfer list, so ownership moves to the worker without a copy and the buffer becomes empty on the sending side.",
+   "explain": "<p>Read the file as a stream with file.stream() so memory stays small, and report progress back with postMessage. A worker cannot touch the DOM.</p>"
   }
  ]
 };
