@@ -14926,6 +14926,22 @@ function goProModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-reflect", title: "Reflection and unsafe", emoji: "1.3", page: "content/golang/go-reflect.html",
+        summary: "Reflection basics, struct tags with a working validator, setting fields through pointers, calling methods by name, and safe use of unsafe.",
+        keywords: ["reflect", "struct tags", "Kind", "CanSet", "unsafe"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-15",
+        sections: [
+        { id: "what", title: "What reflection is", emoji: "", group: "Lesson", keywords: ["reflection", "reflect.TypeOf", "reflect.ValueOf", "Kind", "reflect.Type", "reflect.Value", "laws of reflection"] },
+        { id: "tags", title: "Struct tags and a tiny validator", emoji: "", group: "Lesson", keywords: ["struct tags", "StructTag.Get", "Type.Fields", "Value.Fields", "Go 1.26", "reflect.TypeFor", "validator", "IsZero"] },
+        { id: "set", title: "Changing values and calling methods", emoji: "", group: "Lesson", keywords: ["settable", "CanSet", "Elem", "addressable", "SetString", "SetInt", "MethodByName", "Call", "reflection cost", "panic"] },
+        { id: "unsafe", title: "The unsafe package", emoji: "", group: "Lesson", keywords: ["unsafe", "unsafe.Sizeof", "unsafe.Offsetof", "unsafe.Alignof", "unsafe.Pointer", "unsafe.String", "unsafe.Slice", "StringData", "zero copy", "padding"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "zero fields"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] },
     { id: "go-p2", title: "Writing great Go", emoji: "2", step: 2, part: "pro", level: "Expert", blurb: "Design, security and careers.", topics: [
