@@ -598,7 +598,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'grid with sticky and weight for forms, pack for simple stacks, never both in one parent.',
     'StringVar, IntVar and BooleanVar keep widgets in step. The Canvas draws items you move with move and coords, animated with after().',
     'Callbacks must return fast: after() for timers and steps, threads with a queue for slow work. Keep the model apart from the view so you can test it.'],
-    'Next: how Python itself runs your code, from source to bytecode.')}
+    'Next: dates, times and time zones.')}
 {files('Three tasks: place keypad buttons in a grid, read and centre window geometry strings, and write a to do list model with undo.')}
 ''', kw=['summary', 'recap'])
 

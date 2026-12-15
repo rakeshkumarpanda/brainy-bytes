@@ -7427,7 +7427,7 @@ function pyAdvModules() {
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] },
-    { id: "py-a3", title: "Professional code: style, testing and logging", emoji: "3", step: 3, part: "advanced", level: "Advanced", blurb: "Write code others can read, prove it works with tests, and find problems fast with logging and debugging.", topics: [
+    { id: "py-a3", title: "Professional code: style, types, testing, logging and packaging", emoji: "3", step: 3, part: "advanced", level: "Advanced", blurb: "Write code others can read, check it with types, prove it works with tests, find problems fast with logging, and ship it as a package.", topics: [
       { id: "py-style", title: "Clean code: PEP 8, docstrings and type hints", emoji: "3.1", page: "content/python/py-style.html",
         summary: "Zen of Python, PEP 8 layout and names, bug preventing habits, docstrings, doctest, type hints, ruff, black, mypy.",
         keywords: ["PEP 8", "PEP 257", "PEP 20", "type hints", "mypy", "ruff", "black", "docstring", "doctest", "Protocol", "clean code", "PCPP"],
@@ -7484,6 +7484,51 @@ function pyAdvModules() {
         { id: "maths", title: "The maths: log volume, rotation and bisecting", emoji: "", group: "Lesson", keywords: ["log volume", "storage", "rotation", "sampling", "bisect", "error budget", "SLO"] },
         { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "structured logging", "JSON logs", "pdb.pm"] },
         { id: "leetcode", title: "LeetCode practice", emoji: "", group: "Lesson", keywords: ["LeetCode", "logs", "sliding window", "parsing", "sorting", "time windows"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-typing", title: "Type hints in depth: generics, protocols and checkers", emoji: "3.4", page: "content/python/py-typing.html",
+        summary: "mypy, generics, variance, Protocols, TypedDict, Literal, narrowing, ParamSpec, overload, pydantic.",
+        keywords: ["type hints", "typing", "mypy", "pyright", "generics", "Protocol", "TypedDict", "Literal", "narrowing", "ParamSpec", "pydantic", "variance"],
+        minutes: 80, counts: {"lessons": 12, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-15",
+        sections: [
+        { id: "idea", title: "Type hints in depth: why types help a dynamic language", emoji: "", group: "Lesson", keywords: ["type hints", "annotations", "type checker", "mypy", "pyright", "static typing", "dynamic typing", "PEP 484", "PEP 649", "deferred annotations", "annotationlib"] },
+        { id: "checker", title: "Running a type checker: mypy finds four bugs", emoji: "", group: "Lesson", keywords: ["mypy", "pyright", "strict mode", "reveal_type", "type: ignore", "union-attr", "CI", "pyproject.toml", "ty", "Pyrefly"] },
+        { id: "generics", title: "Generics: one function or class for many types", emoji: "", group: "Lesson", keywords: ["generics", "TypeVar", "PEP 695", "type parameter", "bound", "constraints", "type alias", "variance", "invariant", "covariant", "contravariant", "Sequence"] },
+        { id: "protocol", title: "Protocols: duck typing that a checker understands", emoji: "", group: "Lesson", keywords: ["Protocol", "structural typing", "duck typing", "nominal typing", "runtime_checkable", "ABC", "PEP 544", "interface"] },
+        { id: "shapes", title: "Shapes of data: TypedDict, Literal, Final and NewType", emoji: "", group: "Lesson", keywords: ["TypedDict", "NotRequired", "Required", "ReadOnly", "Literal", "Final", "NewType", "JSON shape", "PEP 589", "PEP 655", "PEP 705", "PEP 728"] },
+        { id: "narrow", title: "Narrowing: None, isinstance, TypeIs and assert_never", emoji: "", group: "Lesson", keywords: ["narrowing", "Optional", "None check", "isinstance", "TypeIs", "TypeGuard", "PEP 742", "assert_never", "exhaustiveness", "match"] },
+        { id: "callables", title: "Functions as values: Callable, ParamSpec, overload, Self and override", emoji: "", group: "Lesson", keywords: ["Callable", "ParamSpec", "decorator typing", "overload", "Self", "override", "PEP 612", "PEP 673", "PEP 698", "Never", "NoReturn"] },
+        { id: "runtime", title: "Types at run time: validation with dataclasses and pydantic", emoji: "", group: "Lesson", keywords: ["runtime validation", "get_type_hints", "dataclass", "pydantic", "BaseModel", "ValidationError", "FastAPI", "msgspec", "page objects"] },
+        { id: "maths", title: "The maths: types as sets", emoji: "", group: "Lesson", keywords: ["type theory", "subtyping", "set of values", "union", "covariance", "contravariance", "invariance", "Liskov"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "gradual typing", "Any", "stub files", "pyi"] },
+        { id: "leetcode", title: "LeetCode practice", emoji: "", group: "Lesson", keywords: ["LeetCode", "binary tree", "linked list", "Optional", "design", "typed solutions"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-packaging", title: "Packaging: virtual environments, pyproject.toml, uv and PyPI", emoji: "3.5", page: "content/python/py-packaging.html",
+        summary: "venv, pip and uv, pyproject.toml, versions and rules, lock files, wheels, PyPI, PEP 723 scripts, supply chain safety.",
+        keywords: ["packaging", "pip", "uv", "venv", "pyproject.toml", "wheel", "PyPI", "semantic versioning", "lock file", "dependencies", "PEP 723", "supply chain"],
+        minutes: 75, counts: {"lessons": 11, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-15",
+        sections: [
+        { id: "idea", title: "Packaging: from a folder of code to pip install", emoji: "", group: "Lesson", keywords: ["packaging", "package", "distribution", "wheel", "sdist", "PyPI", "pip", "uv", "dependencies", "pyproject.toml", "works on my machine"] },
+        { id: "venv", title: "Virtual environments, pip and uv", emoji: "", group: "Lesson", keywords: ["virtual environment", "venv", "activate", "pip", "uv", "uv venv", "uv pip", "conda", "externally managed", "PEP 668", "site-packages"] },
+        { id: "pyproject", title: "pyproject.toml: one file that describes the project", emoji: "", group: "Lesson", keywords: ["pyproject.toml", "PEP 621", "project table", "build-system", "build backend", "hatchling", "setuptools", "uv_build", "console scripts", "entry points", "extras", "src layout", "tomllib", "importlib.metadata"] },
+        { id: "versions", title: "Version numbers and dependency rules", emoji: "", group: "Lesson", keywords: ["semantic versioning", "SemVer", "PEP 440", "version specifier", "compatible release", "pin", "environment marker", "dependency resolution", "resolver"] },
+        { id: "lock", title: "Resolving and locking: the same install everywhere", emoji: "", group: "Lesson", keywords: ["resolver", "dependency tree", "lock file", "uv.lock", "pylock.toml", "PEP 751", "hashes", "reproducible builds", "requirements.txt", "dependency groups", "PEP 735", "graphlib", "topological sort"] },
+        { id: "build", title: "Building and publishing a wheel", emoji: "", group: "Lesson", keywords: ["build", "uv build", "python -m build", "wheel", "sdist", "METADATA", "RECORD", "platform tags", "manylinux", "PyPI", "TestPyPI", "publish", "twine", "trusted publishing", "2FA"] },
+        { id: "scripts", title: "One file scripts with their own dependencies", emoji: "", group: "Lesson", keywords: ["PEP 723", "inline script metadata", "uv run", "pipx", "uvx", "supply chain", "typosquatting", "dependency confusion", "pip-audit", "security"] },
+        { id: "maths", title: "The maths: versions, ranges and dependency graphs", emoji: "", group: "Lesson", keywords: ["version comparison", "interval", "intersection", "topological sort", "Kahn", "cycle", "NP-complete", "PubGrub", "SAT solver"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "manylinux", "compiled extensions", "reproducible builds"] },
+        { id: "leetcode", title: "LeetCode practice", emoji: "", group: "Lesson", keywords: ["LeetCode", "dependency graph", "topological sort", "Kahn", "cycle detection", "reachability", "graphlib"] },
         { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
@@ -7662,6 +7707,28 @@ function pyAdvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-datetime", title: "Dates, times and time zones", emoji: "6.5", page: "content/python/py-datetime.html",
+        summary: "date, datetime and timedelta, strftime and strptime, ISO 8601, zoneinfo, daylight saving, clocks, calendars.",
+        keywords: ["datetime", "date", "timedelta", "strftime", "strptime", "ISO 8601", "time zone", "zoneinfo", "UTC", "daylight saving", "leap year", "perf_counter"],
+        minutes: 70, counts: {"lessons": 11, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-15",
+        sections: [
+        { id: "idea", title: "Dates and times: moments, lengths and clocks", emoji: "", group: "Lesson", keywords: ["datetime", "date", "time", "timedelta", "moment", "duration", "time zone", "UTC", "ISO 8601"] },
+        { id: "format", title: "Text to dates and back: strftime, strptime and ISO 8601", emoji: "", group: "Lesson", keywords: ["strftime", "strptime", "format codes", "isoformat", "fromisoformat", "ISO 8601", "date.strptime", "parsing dates", "ValueError"] },
+        { id: "aware", title: "Naive and aware: time zones with zoneinfo", emoji: "", group: "Lesson", keywords: ["naive datetime", "aware datetime", "tzinfo", "zoneinfo", "ZoneInfo", "IANA", "tzdata", "astimezone", "replace", "UTC", "utcnow deprecated"] },
+        { id: "dst", title: "Daylight saving time: missing and repeated hours", emoji: "", group: "Lesson", keywords: ["daylight saving time", "DST", "BST", "GMT", "fold", "PEP 495", "ambiguous time", "missing time", "wall clock", "IANA database", "tzdata"] },
+        { id: "clocks", title: "Clocks and timers: time, monotonic and perf_counter", emoji: "", group: "Lesson", keywords: ["time.time", "epoch", "Unix time", "timestamp", "monotonic", "perf_counter", "sleep", "year 2038", "clock"] },
+        { id: "calendar", title: "Calendars, leap years and month maths", emoji: "", group: "Lesson", keywords: ["calendar", "leap year", "isleap", "monthrange", "weekday", "add months", "relativedelta", "Gregorian calendar"] },
+        { id: "project", title: "Real world: ages, meetings and working days", emoji: "", group: "Lesson", keywords: ["age calculation", "meeting planner", "working days", "business days", "testing dates", "freezegun", "time-machine", "dependency injection"] },
+        { id: "maths", title: "The maths: day numbers and offsets", emoji: "", group: "Lesson", keywords: ["ordinal", "day count", "weekday formula", "leap year count", "offset", "UTC conversion", "2038 problem", "seconds per day"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "leap seconds", "time safe design"] },
+        { id: "leetcode", title: "LeetCode practice", emoji: "", group: "Lesson", keywords: ["LeetCode", "clock problems", "minutes after midnight", "modulo", "intervals", "permutations"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] },
     { id: "py-a8", title: "Exam practice", emoji: "8", step: 8, part: "advanced", level: "All levels", blurb: "Practise for the PCPP1 exam with four papers, a bug hunt, the traps, a mock quiz and timed problems.", topics: [
@@ -7682,6 +7749,29 @@ function pyAdvModules() {
         { id: "leetcode", title: "LeetCode review set", emoji: "", group: "Lesson", keywords: ["LeetCode", "review", "generator", "cache", "dynamic programming", "sliding window", "OrderedDict"] },
         { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
         { id: 'quiz', title: 'Mock quiz', emoji: '', group: 'Check yourself' }
+      ] }
+    ] },
+    { id: "py-a9", title: "Staying current", emoji: "9", step: 9, part: "advanced", level: "Expert", blurb: "See what each new Python release added, from 3.12 to 3.15, and how to upgrade safely.", topics: [
+      { id: "py-whats-new", title: "What is new in Python: from 3.12 to 3.15", emoji: "9.1", page: "content/python/py-whats-new.html",
+        summary: "The yearly release cycle, the headline features of 3.12 to 3.15, and how to upgrade safely.",
+        keywords: ["what is new", "Python 3.15", "Python 3.14", "Python 3.13", "Python 3.12", "t-strings", "free threading", "frozendict", "lazy import", "sentinel", "upgrade"],
+        minutes: 60, counts: {"lessons": 10, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-15",
+        sections: [
+        { id: "idea", title: "Python changes every year: how releases work", emoji: "", group: "Lesson", keywords: ["Python versions", "release cycle", "PEP 602", "end of life", "security support", "upgrade", "deprecation", "Python 3.15", "Python 3.14"] },
+        { id: "v312", title: "Python 3.12: generics made easy and f-strings without limits", emoji: "", group: "Lesson", keywords: ["Python 3.12", "PEP 695", "PEP 701", "f-strings", "itertools.batched", "type statement", "PEP 684", "distutils"] },
+        { id: "v313", title: "Python 3.13: a new shell, free threading and JIT experiments", emoji: "", group: "Lesson", keywords: ["Python 3.13", "REPL", "free threading", "no GIL", "PEP 703", "JIT", "PEP 744", "PEP 667", "copy.replace", "PEP 594", "dead batteries"] },
+        { id: "v314", title: "Python 3.14: t-strings, lazy annotations and an official free threaded Python", emoji: "", group: "Lesson", keywords: ["Python 3.14", "t-strings", "template strings", "PEP 750", "string.templatelib", "PEP 649", "annotationlib", "PEP 758", "PEP 779", "free threading", "concurrent.interpreters", "zstd", "PEP 784", "uuid7", "PEP 768", "PEP 765"] },
+        { id: "v315", title: "Python 3.15: frozendict, sentinel, lazy imports and UTF-8 everywhere", emoji: "", group: "Lesson", keywords: ["Python 3.15", "frozendict", "PEP 814", "sentinel", "PEP 661", "lazy imports", "PEP 810", "PEP 798", "UTF-8 default", "PEP 686", "profiling", "Tachyon", "PEP 799", "re.prefixmatch"] },
+        { id: "upgrade", title: "Upgrading safely: a checklist", emoji: "", group: "Lesson", keywords: ["upgrade", "porting", "DeprecationWarning", "warnings as errors", "CI matrix", "requires-python", "free threading", "python3.14t", "sys._is_gil_enabled"] },
+        { id: "maths", title: "The maths: support windows and version arithmetic", emoji: "", group: "Lesson", keywords: ["support window", "end of life", "release year", "deprecation period"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "release candidates", "PEPs"] },
+        { id: "leetcode", title: "LeetCode practice", emoji: "", group: "Lesson", keywords: ["LeetCode", "batched", "pairwise", "zip strict", "match statement", "modern Python"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

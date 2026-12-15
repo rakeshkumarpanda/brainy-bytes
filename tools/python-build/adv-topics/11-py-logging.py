@@ -424,7 +424,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Pass values as %s arguments so text is only built when needed. Use logger.exception inside except. Never log secrets.',
     'Configure once with dictConfig. Rotate files so logs do not fill the disk. Libraries only call getLogger.',
     'Debug with f"{x=}", assert for things that must always be true (off with -O), and pdb or breakpoint() to stop and look.'],
-    'Step 4 is about speed: complexity and the data structures in collections, heapq and bisect.')}
+    'Next: type hints in depth, with generics, protocols and a real type checker.')}
 {files('Three tasks: decide whether a level is shown, capture the log lines of a function, and summarise a log file.')}
 ''', kw=['summary', 'recap'])
 
@@ -581,7 +581,7 @@ K.must('Configuration', 'dictConfig once at start, RotatingFileHandler (maxBytes
 K.must('Debugging', 'f"{x=}", assert (removed by -O, not for input checks), breakpoint() and python -m pdb: b, c, n, s, p, l, w, q.')
 
 T = K.topic(
-    slug='py-logging', topic='py-logging', step=(3, 'Professional code: style, testing and logging', 'py-a3', 'Write code others can read, prove it works with tests, and find problems fast with logging and debugging.', 'Advanced'),
+    slug='py-logging', topic='py-logging', step=(3, 'Professional code: style, types, testing, logging and packaging', 'py-a3', 'Write code others can read, check it with types, prove it works with tests, find problems fast with logging, and ship it as a package.', 'Advanced'),
     title='Logging and debugging', short='Logging and debugging', badge='3.3', minutes=70,
     lead='Know what your program is doing and find out why it went wrong. Learn the five log levels, basicConfig, loggers, handlers and formatters, the logger tree, good logging habits, dictConfig and rotating files, and debugging with print, assert and the pdb debugger.',
     desc='logging levels, basicConfig, getLogger and the logger hierarchy, propagate, StreamHandler, FileHandler, Formatter fields, lazy %s formatting, logger.exception, isEnabledFor, logging.config.dictConfig, RotatingFileHandler, TimedRotatingFileHandler, QueueHandler, print versus logging, f-string self documenting expressions, assert and -O, pdb and breakpoint(), log volume, error budgets.',
