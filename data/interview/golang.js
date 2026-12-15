@@ -489,6 +489,36 @@ IQ_SETS["golang"] = {
    "answer": "A token bucket per client: golang.org/x/time/rate.Limiter with Allow or Wait, kept in a map keyed by client ID with cleanup of idle entries, applied in HTTP middleware that returns 429. For many pods, move the counters to Redis or a gateway so the limit is shared.",
    "explain": "<p>A tiny version can be built from a buffered channel refilled by a ticker.</p>",
    "kind": "Design"
+  },
+  {
+   "id": "struct-tags",
+   "topic": "Types and errors",
+   "lv": "m",
+   "q": "What does this print and why?",
+   "hint": "Tags are plain strings that reflect can read.",
+   "answer": "It prints Name name false and then Age age true. reflect.TypeOf gives the struct type, Field(i) gives each field, and Tag.Get reads one key from the tag string. Age has no validate key, so Get returns an empty string.",
+   "explain": "<p>This is how encoding/json and validation libraries know field names and rules. Reflection is slower and skips compile time checks, so keep it at the edges, such as decoding and validation, and use generics or interfaces elsewhere.</p>",
+   "kind": "Output",
+   "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"reflect\"\n)\n\ntype User struct {\n\tName string `json:\"name\" validate:\"required\"`\n\tAge  int    `json:\"age\"`\n}\n\nfunc main() {\n\tt := reflect.TypeOf(User{})\n\tfor i := 0; i < t.NumField(); i++ {\n\t\tf := t.Field(i)\n\t\tfmt.Println(f.Name, f.Tag.Get(\"json\"), f.Tag.Get(\"validate\") == \"\")\n\t}\n}\n",
+   "acode": "Name name false\nAge age true"
+  },
+  {
+   "id": "html-template",
+   "topic": "Services",
+   "lv": "m",
+   "q": "Why should a Go web page use html/template and not text/template?",
+   "hint": "Where does user text end up?",
+   "answer": "html/template escapes values based on where they appear: as HTML text, inside an attribute, inside a URL or inside JavaScript. So a comment like <code>&lt;script&gt;</code> typed by a user is shown as text and does not run. text/template does no escaping at all, which makes cross site scripting easy.",
+   "explain": "<p>Embed templates into the binary with go:embed and parse them once at start up. Only wrap a value in template.HTML when you are sure it is safe, because that turns escaping off.</p>"
+  },
+  {
+   "id": "slog",
+   "topic": "Tooling and testing",
+   "lv": "m",
+   "q": "What does log/slog give you over the old log package?",
+   "hint": "Key value pairs, levels and handlers.",
+   "answer": "slog writes structured logs: a message plus key value attributes such as <code>slog.Info(\"order paid\", \"id\", 42)</code>. It has levels (Debug, Info, Warn, Error) and handlers, so the same calls can print text for a developer or JSON for a log system. Calling logger.With adds fields like a request id once, and every later line carries them.",
+   "explain": "<p>A LevelVar lets you switch to Debug while the service runs without a restart. Never log secrets: implement LogValuer on a type to hide them.</p>"
   }
  ]
 };

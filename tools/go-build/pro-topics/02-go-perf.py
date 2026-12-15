@@ -230,7 +230,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Reuse</b>: sync.Pool for hot temporary buffers. Always Reset.',
     '<b>Compiler help</b>: escape analysis, inlining, PGO with default.pgo.',
     '<b>Readable first</b>: optimise only hot paths a profile shows.'],
-    'Under the hood 2.1: idiomatic design.')}
+    'Under the hood 1.3: reflection and unsafe.')}
 ''', kw=['summary'])
 
 K.quiz('e', 'What should come before optimising?', ['Rewriting', 'Measuring with benchmarks and profiles', 'Adding goroutines', 'Guessing'], 1, 'Measure.', 'Guesses are often wrong.')

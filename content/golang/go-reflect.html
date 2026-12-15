@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflection and unsafe · Go Programming</title>
+<meta name="description" content="Go reflection with the reflect package: TypeOf, ValueOf, Kind, Interface, struct tags and Tag.Get, Type.Fields and Value.Fields iterators from Go 1.26, TypeFor, settable values, Elem, CanSet, MethodByName, Call, reflection cost against generics, and the unsafe package: Sizeof, Offsetof, Alignof, unsafe.String, unsafe.Slice, StringData, SliceData.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=pro">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=pro" target="_top">Go Programming</a><span>›</span><span>Under the hood and career</span><span>›</span><span>Step 1: Under the hood</span><span>›</span><span>Reflection and unsafe</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Expert</div>
+    <h1>Reflection and unsafe</h1>
+    <p class="lead">See how encoders, validators and config loaders work with types they have never seen. Read types, values and struct tags, change values through pointers, call methods by name, and learn the few safe uses of the unsafe package.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-reflect" data-topic="cheatsheet" data-h="go-reflect">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What reflection is</span></a></li><li><a href="#tags" data-l="tags"><span class="n">2</span><span class="t">Struct tags and a tiny validator</span></a></li><li><a href="#set" data-l="set"><span class="n">3</span><span class="t">Changing values and calling methods</span></a></li><li><a href="#unsafe" data-l="unsafe"><span class="n">4</span><span class="t">The unsafe package</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>What reflection is</h2>
+<div class="vt-talk" hidden>Normally Go knows every type when it compiles your program. Sometimes code must work with types it has never seen: encoding slash json turns any struct into text, fmt dot Println prints anything, and an ORM maps any struct to a table. These packages use reflection, which means a program looking at its own values while it runs, the way a customs officer opens a parcel to see what is inside. reflect dot TypeOf tells you the type. reflect dot ValueOf gives you the value. Kind tells you the basic shape, such as int, string, slice or struct.</div>
+<div class="go-run" data-k="basics"><div class="pl-h"><span>TypeOf, ValueOf and Kind</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;reflect&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Rupees int</span>
+<span class="ln"></span>
+<span class="ln">type Order struct {</span>
+<span class="ln">	ID    int</span>
+<span class="ln">	Items []string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func describe(x any) {</span>
+<span class="ln">	t := reflect.TypeOf(x)</span>
+<span class="ln">	v := reflect.ValueOf(x)</span>
+<span class="ln">	fmt.Printf(&quot;%-14v kind=%-7v value=%v\n&quot;, t, t.Kind(), v)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	describe(42)</span>
+<span class="ln">	describe(Rupees(250))</span>
+<span class="ln">	describe(&quot;chai&quot;)</span>
+<span class="ln">	describe([]string{&quot;tea&quot;, &quot;bun&quot;})</span>
+<span class="ln">	describe(Order{ID: 7, Items: []string{&quot;dosa&quot;}})</span>
+<span class="ln">	describe(&amp;Order{ID: 8})</span>
+<span class="ln"></span>
+<span class="ln">	v := reflect.ValueOf(Rupees(250))</span>
+<span class="ln">	fmt.Println(v.Int()+50, v.Type().Name(), v.Kind() == reflect.Int)</span>
+<span class="ln"></span>
+<span class="ln">	back := v.Interface().(Rupees)</span>
+<span class="ln">	fmt.Println(back)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 16</b> TypeOf gives the static type, such as main.Rupees.</li><li><b>Line 17</b> ValueOf gives the value inside the interface.</li><li><b>Line 18</b> Kind is the basic shape: int, string, slice, struct, ptr.</li><li><b>Line 23</b> A named type: the Type is main.Rupees but the Kind is still int.</li><li><b>Line 30</b> Int works for every integer kind and returns an int64.</li><li><b>Line 32</b> Interface turns a reflect.Value back into a normal Go value.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>int            kind=int     value=42
+main.Rupees    kind=int     value=250
+string         kind=string  value=chai
+[]string       kind=slice   value=[tea bun]
+main.Order     kind=struct  value={7 [dosa]}
+*main.Order    kind=ptr     value=&amp;{8 []}
+300 Rupees true
+250</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "reflect" error: unable to find source related to: "reflect". Either the ). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-reflect/basics.go" download>Download basics.go</a><span>Run it with <code>go run basics.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Idea</th><th>Means</th><th>Example</th></tr></thead><tbody><tr><td>Type</td><td>The full type, with its name and package</td><td><code>main.Rupees</code>, <code>[]string</code></td></tr><tr><td>Kind</td><td>The basic shape, one of about 26 values</td><td><code>reflect.Int</code>, <code>reflect.Struct</code>, <code>reflect.Pointer</code></td></tr><tr><td>Value</td><td>The data, with methods like Int, String, Len, Field</td><td><code>v.Int()</code>, <code>v.Len()</code></td></tr><tr><td>Interface()</td><td>Back from a Value to a normal Go value</td><td><code>v.Interface().(Rupees)</code></td></tr></tbody></table></div>
+<details class="deep"><summary>Going deeper: the three laws of reflection</summary><div class="deep-b"><p>Rob Pike summed reflection up in three rules in the Go blog post The Laws of Reflection. One: reflection goes from an interface value to a reflection object (TypeOf and ValueOf take an <code>any</code>). Two: it goes back again with <code>Interface()</code>. Three: to change a value through reflection, the value must be settable, which means you reached it through a pointer.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tags" data-l="tags" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Struct tags and a tiny validator</h2>
+<div class="vt-talk" hidden>A struct tag is a small piece of text in back quotes after a field, like json colon name. The compiler keeps it, and reflection can read it. This is how encoding slash json knows the JSON names, and how validation libraries know which fields are required. Below we build a small validator, the same idea as the popular go playground validator library. It walks every field with the Fields iterator that arrived in Go 1.26, reads the validate tag, and checks each rule. Try the animation first: type fields, tags and values, then step through the checks.</div>
+<div class="cvz" data-viz="govalid"></div>
+<div class="go-run" data-k="validate"><div class="pl-h"><span>A struct tag validator in 40 lines</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;reflect&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Signup struct {</span>
+<span class="ln">	Name  string `validate:&quot;required,min=3&quot;`</span>
+<span class="ln">	Email string `validate:&quot;required&quot;`</span>
+<span class="ln">	Age   int    `validate:&quot;min=18&quot;`</span>
+<span class="ln">	Ref   string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func validate(x any) []string {</span>
+<span class="ln">	var problems []string</span>
+<span class="ln">	v := reflect.ValueOf(x)</span>
+<span class="ln">	for f, fv := range v.Fields() {</span>
+<span class="ln">		tag := f.Tag.Get(&quot;validate&quot;)</span>
+<span class="ln">		if tag == &quot;&quot; {</span>
+<span class="ln">			continue</span>
+<span class="ln">		}</span>
+<span class="ln">		for rule := range strings.SplitSeq(tag, &quot;,&quot;) {</span>
+<span class="ln">			name, arg, _ := strings.Cut(rule, &quot;=&quot;)</span>
+<span class="ln">			n, _ := strconv.Atoi(arg)</span>
+<span class="ln">			switch {</span>
+<span class="ln">			case name == &quot;required&quot; &amp;&amp; fv.IsZero():</span>
+<span class="ln">				problems = append(problems, f.Name+&quot; is required&quot;)</span>
+<span class="ln">			case name == &quot;min&quot; &amp;&amp; fv.Kind() == reflect.String &amp;&amp; fv.Len() &lt; n:</span>
+<span class="ln">				problems = append(problems, fmt.Sprintf(&quot;%s needs at least %d letters&quot;, f.Name, n))</span>
+<span class="ln">			case name == &quot;min&quot; &amp;&amp; fv.Kind() == reflect.Int &amp;&amp; fv.Int() &lt; int64(n):</span>
+<span class="ln">				problems = append(problems, fmt.Sprintf(&quot;%s must be at least %d&quot;, f.Name, n))</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return problems</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(validate(Signup{Name: &quot;Asha&quot;, Email: &quot;asha@example.com&quot;, Age: 21}))</span>
+<span class="ln">	for _, p := range validate(Signup{Name: &quot;Al&quot;, Age: 15}) {</span>
+<span class="ln">		fmt.Println(&quot;-&quot;, p)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	t := reflect.TypeFor[Signup]()</span>
+<span class="ln">	for f := range t.Fields() {</span>
+<span class="ln">		fmt.Printf(&quot;%-5s %-6v tag=%q\n&quot;, f.Name, f.Type, f.Tag)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> A struct tag: text that the compiler stores and reflection can read.</li><li><b>Line 20</b> Value.Fields (Go 1.26) gives each field and its value as an iterator.</li><li><b>Line 21</b> Read one key from the tag.</li><li><b>Line 25</b> SplitSeq (Go 1.24) gives the rules one by one without building a slice.</li><li><b>Line 29</b> IsZero is true for "", 0, false, nil and empty structs.</li><li><b>Line 47</b> TypeFor (Go 1.22) gets a Type without making a value.</li><li><b>Line 48</b> Type.Fields is the Go 1.26 iterator over struct fields.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>[]
+- Name needs at least 3 letters
+- Email is required
+- Age must be at least 18
+Name  string tag=&quot;validate:\&quot;required,min=3\&quot;&quot;
+Email string tag=&quot;validate:\&quot;required\&quot;&quot;
+Age   int    tag=&quot;validate:\&quot;min=18\&quot;&quot;
+Ref   string tag=&quot;&quot;</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "reflect" error: unable to find source related to: "reflect". Either the ). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-reflect/validate.go" download>Download validate.go</a><span>Run it with <code>go run validate.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Tags are only text. A typo such as <code>valdate:"required"</code> compiles fine and is silently ignored. <code>go vet</code> checks that tags follow the <code>key:"value"</code> format, but not that the key is one your library knows.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="set" data-l="set" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Changing values and calling methods</h2>
+<div class="vt-talk" hidden>Reading is safe. Changing values with reflection needs one more step. When you pass a struct to ValueOf, Go gives reflection a copy, and changing a copy would be pointless, so Go refuses. Pass a pointer instead, call Elem to follow it, and now the fields are settable. This is exactly how a config loader fills your struct from environment variables, and how json dot Unmarshal fills the struct you pass with an ampersand. You can also find a method by name and call it, which is how some routers and RPC systems work.</div>
+<div class="go-run" data-k="setter"><div class="pl-h"><span>Fill any struct from settings</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;reflect&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Config struct {</span>
+<span class="ln">	Port    int</span>
+<span class="ln">	Host    string</span>
+<span class="ln">	Debug   bool</span>
+<span class="ln">	Workers int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (c Config) Addr() string { return c.Host + &quot;:&quot; + strconv.Itoa(c.Port) }</span>
+<span class="ln"></span>
+<span class="ln">// load fills any struct from text settings, the way env and flag libraries do</span>
+<span class="ln">func load(dst any, settings map[string]string) error {</span>
+<span class="ln">	v := reflect.ValueOf(dst)</span>
+<span class="ln">	if v.Kind() != reflect.Pointer || v.Elem().Kind() != reflect.Struct {</span>
+<span class="ln">		return fmt.Errorf(&quot;need a pointer to a struct, got %v&quot;, v.Type())</span>
+<span class="ln">	}</span>
+<span class="ln">	s := v.Elem()</span>
+<span class="ln">	for f, fv := range s.Fields() {</span>
+<span class="ln">		text, ok := settings[f.Name]</span>
+<span class="ln">		if !ok {</span>
+<span class="ln">			continue</span>
+<span class="ln">		}</span>
+<span class="ln">		switch fv.Kind() {</span>
+<span class="ln">		case reflect.String:</span>
+<span class="ln">			fv.SetString(text)</span>
+<span class="ln">		case reflect.Int:</span>
+<span class="ln">			n, err := strconv.Atoi(text)</span>
+<span class="ln">			if err != nil {</span>
+<span class="ln">				return fmt.Errorf(&quot;%s: %q is not a number&quot;, f.Name, text)</span>
+<span class="ln">			}</span>
+<span class="ln">			fv.SetInt(int64(n))</span>
+<span class="ln">		case reflect.Bool:</span>
+<span class="ln">			fv.SetBool(text == &quot;true&quot;)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	var c Config</span>
+<span class="ln">	err := load(&amp;c, map[string]string{&quot;Port&quot;: &quot;8080&quot;, &quot;Host&quot;: &quot;localhost&quot;, &quot;Debug&quot;: &quot;true&quot;})</span>
+<span class="ln">	fmt.Printf(&quot;%+v %v\n&quot;, c, err)</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(load(c, nil))</span>
+<span class="ln">	fmt.Println(load(&amp;c, map[string]string{&quot;Workers&quot;: &quot;four&quot;}))</span>
+<span class="ln"></span>
+<span class="ln">	v := reflect.ValueOf(c)</span>
+<span class="ln">	fmt.Println(v.Field(0).CanSet(), reflect.ValueOf(&amp;c).Elem().Field(0).CanSet())</span>
+<span class="ln"></span>
+<span class="ln">	m := v.MethodByName(&quot;Addr&quot;)</span>
+<span class="ln">	out := m.Call(nil)</span>
+<span class="ln">	fmt.Println(out[0])</span>
+<span class="ln"></span>
+<span class="ln">	defer func() { fmt.Println(&quot;recovered:&quot;, recover()) }()</span>
+<span class="ln">	v.Field(0).SetInt(9090)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 19</b> One function that fills any struct. env and flag libraries work like this.</li><li><b>Line 21</b> Only a pointer lets us change the caller's struct.</li><li><b>Line 24</b> Elem follows the pointer to the struct itself.</li><li><b>Line 32</b> Set methods change the real field.</li><li><b>Line 51</b> Passing the struct, not a pointer, is caught with a clear error.</li><li><b>Line 55</b> A copy cannot be set, a field reached through a pointer can.</li><li><b>Line 57</b> Find a method by its name at run time.</li><li><b>Line 58</b> Call it with a slice of argument Values.</li><li><b>Line 62</b> Setting an unaddressable value panics. Reflection moves type errors to run time.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>{Port:8080 Host:localhost Debug:true Workers:0} &lt;nil&gt;
+need a pointer to a struct, got main.Config
+Workers: &quot;four&quot; is not a number
+false true
+localhost:8080
+recovered: reflect: reflect.Value.SetInt using unaddressable value</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "reflect" error: unable to find source related to: "reflect". Either the ). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-reflect/setter.go" download>Download setter.go</a><span>Run it with <code>go run setter.go</code></span></div></div>
+<div class="vs"><div class="vs-h">Reflection against generics and type switches</div><div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Reflection</th><th>Generics or a type switch</th></tr></thead><tbody><tr><td>When are type errors found?</td><td>At run time, as panics or errors</td><td>At compile time</td></tr><tr><td>Speed</td><td>Slower, often 10 to 100 times for simple field access</td><td>As fast as normal code</td></tr><tr><td>Works on unknown struct fields</td><td>Yes</td><td>No</td></tr><tr><td>Best for</td><td>Encoders, ORMs, validators, config loaders</td><td>Containers, algorithms, a fixed set of types</td></tr></tbody></table></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="unsafe" data-l="unsafe" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>The unsafe package</h2>
+<div class="vt-talk" hidden>The package called unsafe lets you step outside Go's type rules. You can ask how many bytes a value takes, where a field sits in memory, and you can look at the bytes of a string without copying them. The Go team gives it this name on purpose: code that imports it may break on a new Go version or another processor, and a mistake corrupts memory silently. Use it only when a profiler proves that a copy really matters, inside a small, well tested function.</div>
+<div class="go-run" data-k="unsafe"><div class="pl-h"><span>Sizes, offsets and zero copy views</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;unsafe&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Loose struct {</span>
+<span class="ln">	A bool</span>
+<span class="ln">	B int64</span>
+<span class="ln">	C bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Tight struct {</span>
+<span class="ln">	B int64</span>
+<span class="ln">	A bool</span>
+<span class="ln">	C bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;Loose:&quot;, unsafe.Sizeof(Loose{}), &quot;bytes, Tight:&quot;, unsafe.Sizeof(Tight{}), &quot;bytes&quot;)</span>
+<span class="ln">	fmt.Println(&quot;offset of B in Loose:&quot;, unsafe.Offsetof(Loose{}.B), &quot; align of int64:&quot;, unsafe.Alignof(int64(0)))</span>
+<span class="ln"></span>
+<span class="ln">	// Zero copy: look at the bytes of a string without copying them (Go 1.20)</span>
+<span class="ln">	s := &quot;namaste&quot;</span>
+<span class="ln">	b := unsafe.Slice(unsafe.StringData(s), len(s))</span>
+<span class="ln">	fmt.Println(b[:4], len(b))</span>
+<span class="ln"></span>
+<span class="ln">	// And the other way: a string view of a byte slice, valid only while the bytes never change</span>
+<span class="ln">	raw := []byte(&quot;chai&quot;)</span>
+<span class="ln">	view := unsafe.String(unsafe.SliceData(raw), len(raw))</span>
+<span class="ln">	fmt.Println(view)</span>
+<span class="ln"></span>
+<span class="ln">	// The safe copy, which is what you should normally write</span>
+<span class="ln">	safe := string(raw)</span>
+<span class="ln">	raw[0] = &#x27;C&#x27;</span>
+<span class="ln">	fmt.Println(view, safe)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 21</b> Sizeof shows padding: the same three fields take 24 or 16 bytes.</li><li><b>Line 22</b> Offsetof: where a field starts inside the struct.</li><li><b>Line 26</b> StringData and Slice (Go 1.20) give the string's bytes without copying.</li><li><b>Line 31</b> A string that shares memory with the byte slice.</li><li><b>Line 36</b> Changing the bytes changes the "immutable" string too. This is the danger.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>Loose: 24 bytes, Tight: 16 bytes
+offset of B in Loose: 8  align of int64: 8
+[110 97 109 97] 7
+chai
+Chai chai</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "unsafe" error: unable to find source related to: "unsafe". Either the GO). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-reflect/unsafe.go" download>Download unsafe.go</a><span>Run it with <code>go run unsafe.go</code></span></div></div>
+<div class="walk"><div class="walk-h"><span>Rules for unsafe code</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Measure first. Most programs never need it.</li><li>Use only the patterns listed in the unsafe.Pointer documentation.</li><li>Never change bytes that a string made with unsafe.String still points to.</li><li>Prefer unsafe.Slice, unsafe.String, StringData and SliceData over pointer arithmetic.</li><li>Run go vet, which reports some invalid unsafe.Pointer conversions.</li><li>Keep it in one small function with tests, and comment why it is needed.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Struct layout and padding</b><span>The structs chapter shows why field order changes the size of a struct.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-structs" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>TypeOf, ValueOf and Kind. Read struct tags.</p></div><div class="ld-p" data-ld="college" hidden><p>Walk fields with Fields, check IsZero, build a small validator.</p></div><div class="ld-p" data-ld="masters" hidden><p>Settable values through pointers, MethodByName and Call, knowing when generics are the better tool.</p></div><div class="ld-p" data-ld="research" hidden><p>Write encoders and ORMs, cache reflect lookups per type for speed, use unsafe only behind benchmarks.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Look inside values.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Change them safely.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Build libraries.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: Count the empty fields</b></div><div class="go-task-t"><p>Finish <code>empty</code> so it returns how many fields of any struct are still their zero value. It must print <code>empty: 2</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>empty: 2</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;reflect&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Profile struct {</span>
+<span class="ln">	Name  string</span>
+<span class="ln">	City  string</span>
+<span class="ln">	Age   int</span>
+<span class="ln">	Phone string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func empty(x any) int {</span>
+<span class="ln">	_ = reflect.ValueOf(x)</span>
+<span class="ln">	return 0</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;empty:&quot;, empty(Profile{Name: &quot;Ravi&quot;, Age: 30}))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Range over Value.Fields and count the fields where IsZero is true.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;reflect&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Profile struct {</span>
+<span class="ln">	Name  string</span>
+<span class="ln">	City  string</span>
+<span class="ln">	Age   int</span>
+<span class="ln">	Phone string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func empty(x any) int {</span>
+<span class="ln">	n := 0</span>
+<span class="ln">	for _, fv := range reflect.ValueOf(x).Fields() {</span>
+<span class="ln">		if fv.IsZero() {</span>
+<span class="ln">			n++</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return n</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;empty:&quot;, empty(Profile{Name: &quot;Ravi&quot;, Age: 30}))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>Reflection</b> looks at values while the program runs: TypeOf, ValueOf, Kind, Interface.</li><li><b>Struct tags</b> are text read with Tag.Get. Type.Fields and Value.Fields iterate fields since Go 1.26.</li><li><b>Changing values</b> needs a pointer and Elem. Otherwise CanSet is false and Set panics.</li><li><b>Cost</b>: slower and checked only at run time. Prefer generics when the types are known.</li><li><b>unsafe</b>: Sizeof, Offsetof, zero copy views with String and Slice. Only after measuring.</li></ol><p class="rc-next"><b>Next:</b> Under the hood 2.1: idiomatic design.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-perf.html" data-topic="go-perf"><small>Previous topic</small><b>Performance</b></a><a class="next" href="./go-design.html" data-topic="go-design"><small>Next topic</small><b>Idiomatic design</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-reflect", "topic": "go-reflect", "subject": "golang", "title": "Reflection and unsafe", "codes": {}, "quiz": [{"lv": "e", "q": "Which package lets a Go program look at its own types while running?", "o": ["fmt", "reflect", "runtime", "types"], "a": 1, "hint": "reflect.", "why": "TypeOf and ValueOf."}, {"lv": "e", "q": "type Rupees int. What is the Kind of Rupees(5)?", "o": ["Rupees", "int", "struct", "named"], "a": 1, "hint": "Basic shape.", "why": "The Type is main.Rupees."}, {"lv": "e", "q": "Which method reads one key from a struct tag?", "o": ["Tag.Read", "Tag.Get", "Tag.Lookup only", "Field.Tag()"], "a": 1, "hint": "Get.", "why": "Lookup also says whether the key exists."}, {"lv": "m", "q": "Why does SetInt panic on reflect.ValueOf(cfg).Field(0)?", "o": ["Wrong kind", "The value is a copy, so it is not settable", "Fields are read only", "SetInt does not exist"], "a": 1, "hint": "Addressability.", "why": "Use reflect.ValueOf(&cfg).Elem()."}, {"lv": "m", "q": "Which Go version added Type.Fields and Value.Fields iterators?", "o": ["1.18", "1.22", "1.26", "1.21"], "a": 2, "hint": "Iterators.", "why": "Go 1.26, February 2026."}, {"lv": "m", "q": "What does IsZero report for an int field holding 0?", "o": ["false", "true", "It panics", "nil"], "a": 1, "hint": "Zero value.", "why": "Same for \"\", false and nil."}, {"lv": "m", "q": "Best tool for a function that sums a slice of any number type?", "o": ["reflect", "Generics", "unsafe", "A map of funcs"], "a": 1, "hint": "Known at compile time.", "why": "Generics are checked and fast."}, {"lv": "h", "q": "What does unsafe.Sizeof report for <code>struct { A bool; B int64; C bool }<\/code> on 64 bit?", "o": ["10", "16", "24", "17"], "a": 2, "hint": "Padding.", "why": "Each bool is padded to 8 bytes around the int64."}, {"lv": "h", "q": "A string made with unsafe.String shares bytes with a slice. What happens if the slice changes?", "o": ["A copy protects it", "The string changes too, breaking Go's rule that strings never change", "Compile error", "Panic"], "a": 1, "hint": "Shared memory.", "why": "Only do it with bytes that never change."}, {"lv": "h", "q": "How do encoding/json and ORMs find field names?", "o": ["Code generation only", "Reflection over struct fields and tags", "Comments", "Variable names at runtime only"], "a": 1, "hint": "Reflection.", "why": "Many cache the result per type."}, {"lv": "x", "q": "Interview: your JSON encoder is slow on hot paths. What do libraries do?", "o": ["Nothing", "Cache reflect lookups per type or generate code ahead of time", "Use unsafe everywhere", "Switch to XML"], "a": 1, "hint": "Cache or generate.", "why": "Examples are easyjson style generators and per type encoder caches."}], "calc": [{"lv": "e", "q": "Loose has bool, int64, bool. Sizes with padding: 8 + 8 + 8. Total bytes?", "ans": "24", "hint": "Add.", "steps": ["A bool is 1 byte, but B must start at a multiple of 8.", "So A is padded to 8 bytes, and C is padded to 8 at the end.", "<span class=\"eq\">8 + 8 + 8 = 24<\/span>"]}, {"lv": "e", "q": "Tight has int64, bool, bool: 8 + 1 + 1, rounded up to a multiple of 8. Total?", "ans": "16", "hint": "Round up.", "steps": ["8 + 1 + 1 = 10.", "Next multiple of 8.", "<span class=\"eq\">16<\/span>"]}, {"lv": "m", "q": "A million Loose structs instead of Tight. Extra bytes in MB (1 MB = 1,000,000 bytes)?", "ans": "8", "hint": "Difference times count.", "steps": ["Loose is 24 bytes, Tight is 16 bytes.", "24 &minus; 16 = 8 bytes extra each.", "<span class=\"eq\">8 &times; 1,000,000 = 8 MB<\/span>"]}, {"lv": "m", "q": "<code>Signup{Name: \"Al\", Age: 15}<\/code>. Name needs min 3, Email required, Age min 18. How many problems?", "ans": "3", "hint": "Check each rule.", "steps": ["Name too short.", "Email empty.", "Age under 18.", "<span class=\"eq\">3<\/span>"]}, {"lv": "h", "q": "Direct field access takes 1 ns and reflect access 40 ns. Time for 5 million reflect reads, in ms?", "ans": "200", "hint": "Multiply.", "steps": ["Each reflect read takes 40 ns.", "<span class=\"eq\">5,000,000 &times; 40 ns = 200,000,000 ns<\/span>", "1 ms is 1,000,000 ns, so this is 200 ms."]}, {"lv": "h", "q": "Same work with direct access. Time saved in ms?", "ans": "195", "hint": "Subtract.", "steps": ["Direct reads take 1 ns each.", "<span class=\"eq\">5,000,000 &times; 1 ns = 5 ms<\/span>", "<span class=\"eq\">200 &minus; 5 = 195 ms<\/span>"]}], "assign": [], "must": [["Basics", "reflect.TypeOf(x), reflect.ValueOf(x), t.Kind(), v.Interface(), reflect.TypeFor[T]()."], ["Structs", "for f, fv := range v.Fields() (Go 1.26), f.Tag.Get(\"json\"), fv.IsZero()."], ["Setting", "reflect.ValueOf(&x).Elem(), CanSet, SetString, SetInt, SetBool. A copy panics."], ["Methods", "v.MethodByName(\"Name\").Call([]reflect.Value{...})."], ["unsafe", "Sizeof, Alignof, Offsetof, unsafe.String, unsafe.Slice, StringData, SliceData. Measure first."]], "summary": "<p>Reflection reads and changes values whose types are unknown at compile time. Use it for libraries, prefer generics for known types, and keep unsafe for measured hot spots.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

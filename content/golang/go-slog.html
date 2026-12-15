@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured logging with log/slog · Go Programming</title>
+<meta name="description" content="Go log/slog structured logging: Logger, TextHandler, JSONHandler, levels Debug Info Warn Error, HandlerOptions, ReplaceAttr, LevelVar, With, Group, WithGroup, LogValuer for masking secrets, context aware custom handlers, NewMultiHandler (Go 1.26), DiscardHandler (Go 1.24), go vet slog checks, testing/slogtest.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=std">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=std" target="_top">Go Programming</a><span>›</span><span>Standard library and tools</span><span>›</span><span>Step 3: Tools</span><span>›</span><span>Logging with slog</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 2 of 2 · Advanced</div>
+    <h1>Structured logging with log/slog</h1>
+    <p class="lead">Write logs that machines can search: levels, key value pairs, text and JSON handlers, request fields with With and groups, masking secrets with LogValue, changing the level while running, and custom and multi handlers.</p>
+    <div class="cv-chips"><span class="cv-chip">About 40 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-slog" data-topic="cheatsheet" data-h="go-slog">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">From log lines to structured logs</span></a></li><li><a href="#levels" data-l="levels"><span class="n">2</span><span class="t">Levels and handlers</span></a></li><li><a href="#attrs" data-l="attrs"><span class="n">3</span><span class="t">Context fields, groups and hiding secrets</span></a></li><li><a href="#handler" data-l="handler"><span class="n">4</span><span class="t">Custom handlers, context and many outputs</span></a></li><li><a href="#ladder" data-l="ladder"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>From log lines to structured logs</h2>
+<div class="vt-talk" hidden>Imagine a hospital where every nurse writes notes as free sentences. Finding every patient with a fever above 102 means reading every page. If each note is a form with fixed boxes, a computer can search it in a second. Logs are the same. The old log package writes sentences. The log slash slog package, added in Go 1.21, writes records: a level, a message, and key value pairs. A TextHandler shows them as key equals value for people, and a JSONHandler writes one JSON object per line for log systems such as Loki, Elasticsearch or CloudWatch.</div>
+<div class="go-run" data-k="basics"><div class="pl-h"><span>The same event with log, TextHandler and JSONHandler</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// noTime removes the time field so this page prints the same thing every run</span>
+<span class="ln">func noTime(groups []string, a slog.Attr) slog.Attr {</span>
+<span class="ln">	if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {</span>
+<span class="ln">		return slog.Attr{}</span>
+<span class="ln">	}</span>
+<span class="ln">	return a</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	log.SetFlags(0)</span>
+<span class="ln">	log.SetOutput(os.Stdout)</span>
+<span class="ln">	log.Printf(&quot;order %d failed for %s: %s&quot;, 1042, &quot;asha&quot;, &quot;card declined&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	opts := &amp;slog.HandlerOptions{ReplaceAttr: noTime}</span>
+<span class="ln">	text := slog.New(slog.NewTextHandler(os.Stdout, opts))</span>
+<span class="ln">	text.Info(&quot;order failed&quot;, &quot;order&quot;, 1042, &quot;user&quot;, &quot;asha&quot;, &quot;reason&quot;, &quot;card declined&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	jsonLog := slog.New(slog.NewJSONHandler(os.Stdout, opts))</span>
+<span class="ln">	jsonLog.Info(&quot;order failed&quot;, &quot;order&quot;, 1042, &quot;user&quot;, &quot;asha&quot;, &quot;reason&quot;, &quot;card declined&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	jsonLog.Debug(&quot;cart details&quot;, &quot;items&quot;, 3)</span>
+<span class="ln">	jsonLog.Warn(&quot;slow payment gateway&quot;, slog.Int(&quot;ms&quot;, 2300))</span>
+<span class="ln">	jsonLog.Error(&quot;gateway down&quot;, slog.String(&quot;gateway&quot;, &quot;upi&quot;), slog.Bool(&quot;retry&quot;, true))</span>
+<span class="ln"></span>
+<span class="ln">	jsonLog.Info(&quot;odd args&quot;, &quot;order&quot;, 1042, &quot;lonely&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> Only for this page: drop the time so the output is the same on every run.</li><li><b>Line 20</b> The old log package: one sentence, hard for a machine to search.</li><li><b>Line 23</b> TextHandler writes key=value pairs.</li><li><b>Line 26</b> JSONHandler writes one JSON object per line.</li><li><b>Line 29</b> Debug is below the default Info level, so nothing is written.</li><li><b>Line 30</b> Typed attributes: no chance of a missing value.</li><li><b>Line 33</b> A key without a value is shown as !BADKEY. go vet catches this.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>order 1042 failed for asha: card declined
+level=INFO msg=&quot;order failed&quot; order=1042 user=asha reason=&quot;card declined&quot;
+{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;order failed&quot;,&quot;order&quot;:1042,&quot;user&quot;:&quot;asha&quot;,&quot;reason&quot;:&quot;card declined&quot;}
+{&quot;level&quot;:&quot;WARN&quot;,&quot;msg&quot;:&quot;slow payment gateway&quot;,&quot;ms&quot;:2300}
+{&quot;level&quot;:&quot;ERROR&quot;,&quot;msg&quot;:&quot;gateway down&quot;,&quot;gateway&quot;:&quot;upi&quot;,&quot;retry&quot;:true}
+{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;odd args&quot;,&quot;order&quot;:1042,&quot;!BADKEY&quot;:&quot;lonely&quot;}</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:18,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:18,&quot;vars&quot;:[]}]},{&quot;line&quot;:19,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:19,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:20,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:20,&quot;vars&quot;:[]}]},{&quot;line&quot;:22,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:22,&quot;vars&quot;:[[&quot;opts&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:23,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:23,&quot;vars&quot;:[[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;nil&quot;,&quot;&quot;]]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.506218766 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.506218766 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=order failed&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=order failed&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;user=asha&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;user=asha&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;reason=card declined&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:42,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;reason=card declined&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[]}]},{&quot;line&quot;:24,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:24,&quot;vars&quot;:[[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:26,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:26,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;nil&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.50665373 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.50665373 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=order failed&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=order failed&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;user=asha&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;user=asha&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;reason=card declined&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:116,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;reason=card declined&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[]}]},{&quot;line&quot;:27,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:27,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:29,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:29,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.506838537 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.506838537 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=WARN&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=WARN&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=slow payment gateway&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=slow payment gateway&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;ms=2300&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:206,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;ms=2300&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[]}]},{&quot;line&quot;:30,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:30,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.507033612 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.507033612 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=ERROR&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=ERROR&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=gateway down&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=gateway down&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;gateway=upi&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;gateway=upi&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;retry=true&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:262,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;retry=true&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[]}]},{&quot;line&quot;:31,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:31,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.507156837 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;time=2026-12-15 08:02:04.507156837 +0000 UTC&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;level=INFO&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=odd args&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;msg=odd args&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[] (nil)&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;order=1042&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;a&quot;,&quot;!BADKEY=lonely&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:330,&quot;stack&quot;:[{&quot;fn&quot;:&quot;noTime&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;a&quot;,&quot;!BADKEY=lonely&quot;,&quot;&quot;],[&quot;groups&quot;,&quot;[]&quot;,&quot;&quot;]]},{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:396,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]},{&quot;line&quot;:33,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:396,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:33,&quot;vars&quot;:[[&quot;jsonLog&quot;,&quot;&amp;{handler:0xc0003958d0}&quot;,&quot;&quot;],[&quot;opts&quot;,&quot;&amp;{AddSource:false Level:&lt;nil&gt; ReplaceAttr:0x4cda60}&quot;,&quot;&quot;],[&quot;text&quot;,&quot;&amp;{handler:0xc000394e80}&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;order 1042 failed for asha: card declined\nlevel=INFO msg=\&quot;order failed\&quot; order=1042 user=asha reason=\&quot;card declined\&quot;\n{\&quot;level\&quot;:\&quot;INFO\&quot;,\&quot;msg\&quot;:\&quot;order failed\&quot;,\&quot;order\&quot;:1042,\&quot;user\&quot;:\&quot;asha\&quot;,\&quot;reason\&quot;:\&quot;card declined\&quot;}\n{\&quot;level\&quot;:\&quot;WARN\&quot;,\&quot;msg\&quot;:\&quot;slow payment gateway\&quot;,\&quot;ms\&quot;:2300}\n{\&quot;level\&quot;:\&quot;ERROR\&quot;,\&quot;msg\&quot;:\&quot;gateway down\&quot;,\&quot;gateway\&quot;:\&quot;upi\&quot;,\&quot;retry\&quot;:true}\n{\&quot;level\&quot;:\&quot;INFO\&quot;,\&quot;msg\&quot;:\&quot;odd args\&quot;,\&quot;order\&quot;:1042,\&quot;!BADKEY\&quot;:\&quot;lonely\&quot;}\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-slog/basics.go" download>Download basics.go</a><span>Run it with <code>go run basics.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Level</th><th>Number</th><th>Use it for</th></tr></thead><tbody><tr><td><code>slog.LevelDebug</code></td><td>-4</td><td>Details for chasing a bug, usually off in production</td></tr><tr><td><code>slog.LevelInfo</code></td><td>0</td><td>Normal events: server started, order placed</td></tr><tr><td><code>slog.LevelWarn</code></td><td>4</td><td>Something odd that did not break: a slow query, a retry</td></tr><tr><td><code>slog.LevelError</code></td><td>8</td><td>Something failed and needs a person to look</td></tr></tbody></table></div>
+<div class="go-run go-proj" data-k="vet"><div class="pl-h"><span>go vet catches broken key value pairs</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/demo</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;log/slog&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	slog.Info(&quot;order placed&quot;, &quot;order&quot;, 1042, &quot;user&quot;)</span>
+<span class="ln">	slog.Warn(&quot;low stock&quot;, 12, &quot;items&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 6</b> The value for "user" is missing.</li><li><b>Line 7</b> A number where a key should be.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go vet .
+main.go:6:2: call to slog.Info missing a final value
+main.go:7:25: slog.Warn arg &quot;12&quot; should be a string or a slog.Attr (possible missing key or value)</pre></div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Levels and handlers</h2>
+<div class="vt-talk" hidden>Every record has a level, and every handler has a minimum level. Records below it are dropped before any formatting work happens, so debug calls cost almost nothing when debug is off. Step through the animation: change the handler level and watch which calls reach the output. In real services the level often comes from an environment variable, and a LevelVar lets an admin turn on debug logs for a few minutes during an incident without restarting anything.</div>
+<div class="cvz" data-viz="goslevel"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="attrs" data-l="attrs" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Context fields, groups and hiding secrets</h2>
+<div class="vt-talk" hidden>Most log lines in a web request share the same facts: the request id, the user, the route. Instead of repeating them, call With once and get a logger that adds them to every record. Group and WithGroup nest related fields, like an address with city and pin code. Logs are read by many people and kept for months, so they must never contain passwords, card numbers or tokens. A type can implement LogValue to decide how it appears in logs, so a card always shows only its last four digits, wherever someone logs it.</div>
+<div class="go-run" data-k="attrs"><div class="pl-h"><span>With, groups and a LogValuer that masks card numbers</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Card struct {</span>
+<span class="ln">	Number string</span>
+<span class="ln">	Holder string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// LogValue decides how a Card looks in logs, so the full number never leaks</span>
+<span class="ln">func (c Card) LogValue() slog.Value {</span>
+<span class="ln">	return slog.GroupValue(</span>
+<span class="ln">		slog.String(&quot;last4&quot;, c.Number[len(c.Number)-4:]),</span>
+<span class="ln">		slog.String(&quot;holder&quot;, c.Holder),</span>
+<span class="ln">	)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	log := slog.New(slog.NewJSONHandler(os.Stdout, &amp;slog.HandlerOptions{</span>
+<span class="ln">		ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {</span>
+<span class="ln">			if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {</span>
+<span class="ln">				return slog.Attr{}</span>
+<span class="ln">			}</span>
+<span class="ln">			return a</span>
+<span class="ln">		},</span>
+<span class="ln">	}))</span>
+<span class="ln"></span>
+<span class="ln">	reqLog := log.With(&quot;request_id&quot;, &quot;r-7f3a&quot;, &quot;user&quot;, &quot;asha&quot;)</span>
+<span class="ln">	reqLog.Info(&quot;cart loaded&quot;, &quot;items&quot;, 3)</span>
+<span class="ln"></span>
+<span class="ln">	reqLog.Info(&quot;paying&quot;, &quot;card&quot;, Card{Number: &quot;4111111111111111&quot;, Holder: &quot;Asha Rao&quot;})</span>
+<span class="ln"></span>
+<span class="ln">	reqLog.Info(&quot;shipped&quot;, slog.Group(&quot;address&quot;, &quot;city&quot;, &quot;Pune&quot;, &quot;pin&quot;, &quot;411001&quot;))</span>
+<span class="ln"></span>
+<span class="ln">	payLog := reqLog.WithGroup(&quot;payment&quot;)</span>
+<span class="ln">	payLog.Info(&quot;charged&quot;, &quot;amount&quot;, 499, &quot;currency&quot;, &quot;INR&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 14</b> LogValuer: the type decides how it looks in logs.</li><li><b>Line 16</b> Only the last four digits ever reach the log.</li><li><b>Line 31</b> With returns a logger that adds these fields to every record.</li><li><b>Line 34</b> The full card number is passed in, but LogValue hides it.</li><li><b>Line 36</b> Group nests related fields together.</li><li><b>Line 38</b> WithGroup puts every later field under one name.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;cart loaded&quot;,&quot;request_id&quot;:&quot;r-7f3a&quot;,&quot;user&quot;:&quot;asha&quot;,&quot;items&quot;:3}
+{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;paying&quot;,&quot;request_id&quot;:&quot;r-7f3a&quot;,&quot;user&quot;:&quot;asha&quot;,&quot;card&quot;:{&quot;last4&quot;:&quot;1111&quot;,&quot;holder&quot;:&quot;Asha Rao&quot;}}
+{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;shipped&quot;,&quot;request_id&quot;:&quot;r-7f3a&quot;,&quot;user&quot;:&quot;asha&quot;,&quot;address&quot;:{&quot;city&quot;:&quot;Pune&quot;,&quot;pin&quot;:&quot;411001&quot;}}
+{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;charged&quot;,&quot;request_id&quot;:&quot;r-7f3a&quot;,&quot;user&quot;:&quot;asha&quot;,&quot;payment&quot;:{&quot;amount&quot;:499,&quot;currency&quot;:&quot;INR&quot;}}</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner prints something different for it. The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-slog/attrs.go" download>Download attrs.go</a><span>Run it with <code>go run attrs.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>India's data protection law of 2023 and card rules such as PCI DSS treat logs like any other stored data. A full card number or Aadhaar number in a log file is a leak, even if nobody meant to keep it.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="handler" data-l="handler" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Custom handlers, context and many outputs</h2>
+<div class="vt-talk" hidden>A Handler is the part that decides what happens to a record: format it, filter it, send it somewhere. You can wrap a handler to add behaviour. The example adds the request id that middleware stored in the context, so every log line of one request can be found together. Go 1.26 added NewMultiHandler, which sends each record to several handlers: readable text for the terminal and JSON errors for the alerting system. Go 1.24 added DiscardHandler for tests that should stay quiet.</div>
+<div class="go-run" data-k="handler"><div class="pl-h"><span>A request id handler, a LevelVar and a MultiHandler</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type ctxKey struct{}</span>
+<span class="ln"></span>
+<span class="ln">// RequestID is a Handler that wraps another one and adds the request id it finds in the context</span>
+<span class="ln">type RequestID struct{ slog.Handler }</span>
+<span class="ln"></span>
+<span class="ln">func (h RequestID) Handle(ctx context.Context, r slog.Record) error {</span>
+<span class="ln">	if id, ok := ctx.Value(ctxKey{}).(string); ok {</span>
+<span class="ln">		r.AddAttrs(slog.String(&quot;request_id&quot;, id))</span>
+<span class="ln">	}</span>
+<span class="ln">	return h.Handler.Handle(ctx, r)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (h RequestID) WithAttrs(as []slog.Attr) slog.Handler { return RequestID{h.Handler.WithAttrs(as)} }</span>
+<span class="ln">func (h RequestID) WithGroup(name string) slog.Handler  { return RequestID{h.Handler.WithGroup(name)} }</span>
+<span class="ln"></span>
+<span class="ln">func noTime(groups []string, a slog.Attr) slog.Attr {</span>
+<span class="ln">	if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {</span>
+<span class="ln">		return slog.Attr{}</span>
+<span class="ln">	}</span>
+<span class="ln">	return a</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	level := new(slog.LevelVar) // Info by default, can change while the program runs</span>
+<span class="ln">	opts := &amp;slog.HandlerOptions{Level: level, ReplaceAttr: noTime}</span>
+<span class="ln"></span>
+<span class="ln">	screen := slog.NewTextHandler(os.Stdout, opts)</span>
+<span class="ln">	errorsOnly := slog.NewJSONHandler(os.Stdout, &amp;slog.HandlerOptions{Level: slog.LevelError, ReplaceAttr: noTime})</span>
+<span class="ln">	log := slog.New(RequestID{slog.NewMultiHandler(screen, errorsOnly)}) // NewMultiHandler: Go 1.26</span>
+<span class="ln"></span>
+<span class="ln">	ctx := context.WithValue(context.Background(), ctxKey{}, &quot;r-91c2&quot;)</span>
+<span class="ln">	log.InfoContext(ctx, &quot;search&quot;, &quot;q&quot;, &quot;running shoes&quot;)</span>
+<span class="ln">	log.DebugContext(ctx, &quot;cache miss&quot;, &quot;key&quot;, &quot;shoes:p1&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	level.Set(slog.LevelDebug) // for example after an admin call to /debug/loglevel</span>
+<span class="ln">	log.DebugContext(ctx, &quot;cache miss&quot;, &quot;key&quot;, &quot;shoes:p1&quot;)</span>
+<span class="ln">	log.ErrorContext(ctx, &quot;search backend timeout&quot;, &quot;after_ms&quot;, 800)</span>
+<span class="ln"></span>
+<span class="ln">	quiet := slog.New(slog.DiscardHandler) // Go 1.24: a logger for tests that prints nothing</span>
+<span class="ln">	quiet.Error(&quot;never shown&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> A custom Handler that wraps another one.</li><li><b>Line 15</b> Read the request id that middleware put in the context.</li><li><b>Line 16</b> Add it to the record, then pass the record on.</li><li><b>Line 32</b> A LevelVar can change while the program runs.</li><li><b>Line 37</b> NewMultiHandler (Go 1.26) sends each record to several handlers.</li><li><b>Line 41</b> Not written yet: the level is still Info.</li><li><b>Line 43</b> Turn on debug logs without a restart.</li><li><b>Line 45</b> Errors go to both handlers: text for people, JSON for the error store.</li><li><b>Line 47</b> DiscardHandler (Go 1.24) drops everything, handy in tests.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>level=INFO msg=search q=&quot;running shoes&quot; request_id=r-91c2
+level=DEBUG msg=&quot;cache miss&quot; key=shoes:p1 request_id=r-91c2
+level=ERROR msg=&quot;search backend timeout&quot; after_ms=800 request_id=r-91c2
+{&quot;level&quot;:&quot;ERROR&quot;,&quot;msg&quot;:&quot;search backend timeout&quot;,&quot;after_ms&quot;:800,&quot;request_id&quot;:&quot;r-91c2&quot;}</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (undefined selector log/slog.NewMultiHandler). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-slog/handler.go" download>Download handler.go</a><span>Run it with <code>go run handler.go</code></span></div></div>
+<div class="walk"><div class="walk-h"><span>Logging habits for real services</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Create one logger in main and pass it down, or set it with slog.SetDefault.</li><li>Use JSON in production and text on your laptop.</li><li>Add request ids with With or a context handler.</li><li>Never log secrets. Give sensitive types a LogValue method.</li><li>Log errors once, where they are handled, not at every return.</li><li>Use LogAttrs or typed attributes on hot paths, and check Enabled before expensive work.</li><li>Test custom handlers with testing/slogtest.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Logs in containers</b><span>The Docker and cloud chapter shows JSON logs going to standard output for the platform to collect.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-docker" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ladder" data-l="ladder" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>slog.Info with key value pairs. Text and JSON handlers.</p></div><div class="ld-p" data-ld="college" hidden><p>Levels, HandlerOptions, With for request fields, groups.</p></div><div class="ld-p" data-ld="masters" hidden><p>LogValuer for secrets, LevelVar, context aware handlers, MultiHandler.</p></div><div class="ld-p" data-ld="research" hidden><p>Write fast custom handlers, test them with slogtest, connect slog to OpenTelemetry traces and log sampling at scale.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Write records.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Add context.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Run logging at scale.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Log an order as JSON</b></div><div class="go-task-t"><p>Create a JSON logger on standard output without the time field and log the message <code>order placed</code> with <code>id</code> 7 and <code>city</code> Pune. It must print the line shown.</p></div><div class="go-want"><b>When it works, it prints</b><pre>{&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;order placed&quot;,&quot;id&quot;:7,&quot;city&quot;:&quot;Pune&quot;}</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func noTime(groups []string, a slog.Attr) slog.Attr {</span>
+<span class="ln">	if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {</span>
+<span class="ln">		return slog.Attr{}</span>
+<span class="ln">	}</span>
+<span class="ln">	return a</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	_ = os.Stdout</span>
+<span class="ln">	_ = noTime</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> slog.New(slog.NewJSONHandler(os.Stdout, opts)), then Info with the message and the pairs.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func noTime(groups []string, a slog.Attr) slog.Attr {</span>
+<span class="ln">	if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {</span>
+<span class="ln">		return slog.Attr{}</span>
+<span class="ln">	}</span>
+<span class="ln">	return a</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	log := slog.New(slog.NewJSONHandler(os.Stdout, &amp;slog.HandlerOptions{ReplaceAttr: noTime}))</span>
+<span class="ln">	log.Info(&quot;order placed&quot;, &quot;id&quot;, 7, &quot;city&quot;, &quot;Pune&quot;)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>slog</b> (Go 1.21) writes records: level, message, key value pairs. Text for people, JSON for machines.</li><li><b>Levels</b>: Debug -4, Info 0, Warn 4, Error 8. LevelVar changes the level while running.</li><li><b>Context fields</b>: With, Group, WithGroup. Request ids with a context handler.</li><li><b>Secrets</b>: LogValue masks sensitive types everywhere. Never log passwords or card numbers.</li><li><b>New helpers</b>: DiscardHandler (Go 1.24), NewMultiHandler (Go 1.26). go vet checks key value pairs.</li></ol><p class="rc-next"><b>Next:</b> Building real systems 1.1: HTTP servers.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-tools.html" data-topic="go-tools"><small>Previous topic</small><b>Go tools</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-slog", "topic": "go-slog", "subject": "golang", "title": "Structured logging with log/slog", "codes": {}, "quiz": [{"lv": "e", "q": "Which Go version added log/slog?", "o": ["1.18", "1.21", "1.24", "1.26"], "a": 1, "hint": "Go 1.21.", "why": "August 2023."}, {"lv": "e", "q": "What is the default level of a new slog handler?", "o": ["Debug", "Info", "Warn", "Error"], "a": 1, "hint": "Info.", "why": "Debug records are dropped."}, {"lv": "e", "q": "Which handler writes one JSON object per line?", "o": ["TextHandler", "JSONHandler", "log.Println", "fmt.Println"], "a": 1, "hint": "JSON.", "why": "Easy for log systems to search."}, {"lv": "m", "q": "What does logger.With(\"request_id\", id) return?", "o": ["Nothing", "A new logger that adds the field to every record", "A string", "A context"], "a": 1, "hint": "A child logger.", "why": "The parent is not changed."}, {"lv": "m", "q": "slog.Info(\"x\", \"user\") has no value for user. What appears?", "o": ["An error", "!BADKEY", "user=nil", "It panics"], "a": 1, "hint": "Odd pairs.", "why": "go vet reports it before you run."}, {"lv": "m", "q": "How do you stop a Card type from ever logging its full number?", "o": ["Never log it", "Implement LogValue on Card", "Use Debug level", "Use TextHandler"], "a": 1, "hint": "LogValuer.", "why": "Every handler asks the type how to show itself."}, {"lv": "m", "q": "What lets you turn on debug logs without a restart?", "o": ["Rebuild", "A slog.LevelVar in HandlerOptions", "An environment variable read once", "log.SetFlags"], "a": 1, "hint": "LevelVar.", "why": "Call Set from an admin endpoint."}, {"lv": "h", "q": "Which function sends every record to several handlers?", "o": ["slog.Tee", "slog.NewMultiHandler", "io.MultiWriter only", "slog.Fanout"], "a": 1, "hint": "Go 1.26.", "why": "It calls each enabled handler."}, {"lv": "h", "q": "Why are Debug calls cheap when the level is Info?", "o": ["They are not", "The handler says not Enabled, so the record is never built or formatted", "Go removes them at compile time", "They run in a goroutine"], "a": 1, "hint": "Enabled check.", "why": "Arguments are still evaluated, so avoid expensive ones."}, {"lv": "h", "q": "Which package tests that a custom handler follows the rules?", "o": ["testing/quick", "testing/slogtest", "log/slogcheck", "go vet"], "a": 1, "hint": "slogtest.", "why": "It runs a set of standard checks."}, {"lv": "x", "q": "Interview: logs cost too much at 50,000 requests a second. What do you do?", "o": ["Delete logging", "Raise the level, sample repeated records, drop noisy fields, and keep errors", "Log to a file", "Use fmt"], "a": 1, "hint": "Reduce volume.", "why": "Sampling keeps the shape without every line."}], "calc": [{"lv": "e", "q": "Levels are Debug -4, Info 0, Warn 4, Error 8. With the handler at Warn, how many of the four levels are written?", "ans": "2", "hint": "Count levels at least 4.", "steps": ["Warn is 4, Error is 8.", "Debug and Info are below 4.", "<span class=\"eq\">2 levels<\/span>"]}, {"lv": "e", "q": "A request writes 6 log lines and each repeats a 20 byte request id. Bytes of request id per request?", "ans": "120", "hint": "Multiply.", "steps": ["Each line carries the id once.", "There are 6 lines.", "<span class=\"eq\">6 &times; 20 = 120 bytes<\/span>"]}, {"lv": "m", "q": "A service writes 300 bytes per line, 10 lines per request, 1,000 requests a second. MB per second? (1 MB = 1,000,000 bytes)", "ans": "3", "hint": "Multiply then divide.", "steps": ["300 &times; 10 = 3,000 bytes per request.", "3,000 &times; 1,000 = 3,000,000 bytes.", "<span class=\"eq\">3 MB per second<\/span>"]}, {"lv": "m", "q": "At 3 MB a second, how many GB are written in one day? (86,400 seconds, 1 GB = 1,000 MB)", "ans": "259.2", "hint": "Multiply then divide.", "steps": ["3 &times; 86,400 = 259,200 MB.", "Divide by 1,000.", "<span class=\"eq\">259.2 GB a day<\/span>"]}, {"lv": "h", "q": "Turning off Debug removes 7 of the 10 lines per request. New MB per second from the last example?", "ans": "0.9", "hint": "Keep 3 of 10.", "steps": ["3 MB per second before.", "3 of 10 lines remain, which is 30 percent.", "<span class=\"eq\">3 &times; 0.3 = 0.9 MB per second<\/span>"]}, {"lv": "h", "q": "A card number 4111111111111111 is masked to its last 4 digits. How many digits are hidden?", "ans": "12", "hint": "16 minus 4.", "steps": ["A card number here has 16 digits.", "Only 4 are logged.", "<span class=\"eq\">16 &minus; 4 = 12<\/span>"]}], "assign": [], "must": [["Start", "slog.New(slog.NewJSONHandler(os.Stdout, opts)), slog.SetDefault(l), slog.Info(\"msg\", \"k\", v)."], ["Options", "HandlerOptions{Level: lv, AddSource: true, ReplaceAttr: f}. LevelVar for runtime changes."], ["Fields", "l.With(\"k\", v), slog.Group(\"g\", ...), l.WithGroup(\"g\"), slog.Int, slog.String, slog.Any."], ["Safety", "Implement LogValue() slog.Value on sensitive types. Never log secrets."], ["Handlers", "Wrap a Handler and override Handle, WithAttrs, WithGroup. NewMultiHandler (1.26), DiscardHandler (1.24), testing/slogtest."]], "summary": "<p>Log records, not sentences. Pick levels with care, add request fields once, mask secrets with LogValue, and send JSON to your log system.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
