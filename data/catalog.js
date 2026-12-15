@@ -2989,6 +2989,25 @@ function jsModules() {
         { id: "bytes", title: "Show storage sizes", emoji: "🏋️", group: "Expert practice" },
         { id: 'quiz', title: 'Quiz', emoji: '🎯', group: 'Check yourself' },
         { id: 'numbers', title: 'Number crunch', emoji: '🧮', group: 'Check yourself' }
+      ] },
+      { id: "js-workers-realtime", title: "Workers, shared memory and real-time connections in depth", emoji: "⚡", page: "content/javascript/js-workers-realtime.html",
+        summary: "Worker pools, copy against transfer against share, a real race condition fixed with Atomics, BroadcastChannel across tabs, WebSocket rooms and heartbeats, reconnect backoff with jitter, SSE that resumes by id, and a live cricket score service at scale.",
+        keywords: ["worker pool", "worker_threads", "transferable", "SharedArrayBuffer", "Atomics", "race condition", "BroadcastChannel", "MessageChannel", "WebSocket", "heartbeat", "exponential backoff", "jitter", "Server-Sent Events", "Last-Event-ID", "pub/sub"],
+        added: "2026-10-20",
+        sections: [
+        { id: "why", title: "One thread, many jobs", emoji: "🧵", group: "QA essential", keywords: ["main thread", "CPU bound", "worker_threads", "worker pool", "task queue", "Piscina", "availableParallelism", "blocking the event loop"] },
+        { id: "transfer", title: "Copy, transfer or share", emoji: "📦", group: "Lesson", keywords: ["structured clone", "structuredClone", "postMessage", "transferable", "transfer list", "detached ArrayBuffer", "MessageChannel", "MessagePort", "copy cost"] },
+        { id: "atomics", title: "Shared memory and Atomics", emoji: "⚛️", group: "Lesson", keywords: ["SharedArrayBuffer", "Atomics", "Atomics.add", "Atomics.wait", "Atomics.notify", "race condition", "lost update", "Int32Array", "cross origin isolation", "COOP", "COEP", "Spectre"] },
+        { id: "channels", title: "Talking between tabs and frames", emoji: "📻", group: "QA essential", keywords: ["MessageChannel", "BroadcastChannel", "tabs in sync", "cross tab logout", "iframe messaging", "postMessage targetOrigin"] },
+        { id: "rooms", title: "WebSockets in production: rooms and heartbeats", emoji: "💬", group: "QA essential", keywords: ["WebSocket server", "ws library", "rooms", "channels", "broadcast to room", "heartbeat", "ping pong", "dead connections", "idle timeout"] },
+        { id: "reconnect", title: "Reconnecting without a stampede", emoji: "🔁", group: "Lesson", keywords: ["reconnect", "exponential backoff", "jitter", "full jitter", "thundering herd", "retry ceiling", "Server-Sent Events", "Last-Event-ID", "retry field", "EventSource"] },
+        { id: "scenario", title: "Real world scenario: live scores for a final", emoji: "🎬", group: "Lesson", keywords: ["live scores", "SSE against WebSocket", "pub/sub", "Redis", "load balancer", "sticky sessions", "scaling WebSockets", "fan out"] },
+        { id: "delays", title: "Backoff delays", emoji: "🏋️", group: "Easy practice" },
+        { id: "queue", title: "Run jobs with a limit", emoji: "🏋️", group: "Medium practice" },
+        { id: "chunks", title: "Split work into chunks", emoji: "🏋️", group: "Hard practice" },
+        { id: "missed", title: "Events after the last id", emoji: "🏋️", group: "Expert practice" },
+        { id: 'quiz', title: 'Quiz', emoji: '🎯', group: 'Check yourself' },
+        { id: 'numbers', title: 'Number crunch', emoji: '🧮', group: 'Check yourself' }
       ] }
     ] },
     { id: "js-testing", title: "Testing with JavaScript", emoji: "🧪", blurb: "Unit tests, API tests and browser automation with node:test, Jest, Vitest, Mocha, supertest, Playwright, Selenium and Cypress.", topics: [

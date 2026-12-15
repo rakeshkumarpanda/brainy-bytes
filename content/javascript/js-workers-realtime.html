@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workers, shared memory and real-time connections in depth · JavaScript</title>
+<meta name="description" content="Workers and real time in depth: worker pools with a queue, structured clone against transfer, SharedArrayBuffer, Atomics and race conditions, cross origin isolation, MessageChannel and BroadcastChannel, WebSocket rooms and heartbeats, exponential backoff with jitter, Server-Sent Events with Last-Event-ID, and scaling live updates with pub/sub.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🔬 JavaScript in depth</span><span>›</span><span>Chapter 21 of 33</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">⚡</span><div><h1>Workers, shared memory and real-time connections in depth</h1><p class="lead">Heavy work freezes a page or a server, and live connections drop all the time. This chapter builds a worker pool, transfers big data instead of copying it, shows the race that SharedArrayBuffer invites and how Atomics prevents it, keeps tabs in sync, then hardens real time features with WebSocket rooms, heartbeats, reconnect backoff with jitter and resumable Server-Sent Events.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 25 min read</span><span class="chip">📚 7 parts</span><span class="chip">🎬 2 animations</span><span class="chip">▶ 7 runnable examples</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 10 quiz questions</span><span class="chip">🧮 8 calculations</span><span class="chip">🧪 3 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>Testers break live features on purpose: drop the connection, restart the server, open two tabs, and check that nothing is lost, doubled or sent to the wrong room.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#why" class="qa"><span>🧵</span>One thread, many jobs</a><a href="#transfer"><span>📦</span>Copy, transfer or share</a><a href="#atomics"><span>⚛️</span>Shared memory and Atomics</a><a href="#channels" class="qa"><span>📻</span>Talking between tabs and frames</a><a href="#rooms" class="qa"><span>💬</span>WebSockets in production: rooms and heartbeats</a><a href="#reconnect"><span>🔁</span>Reconnecting without a stampede</a><a href="#scenario"><span>🎬</span>Real world scenario: live scores for a final</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec qa-part" id="why" data-say="why"><div class="sec-num">Part 1</div><h2><span class="sec-em">🧵</span><span>One thread, many jobs</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Test runners use worker pools, and tests that share files, ports or globals break when workers run in parallel.</span></div>
+<p>A JavaScript program runs your code on one main thread. While it is busy, nothing else happens: clicks wait, animations freeze, and a server stops answering every other user. Waiting for the network is fine, because <code>await</code> hands the thread back. Heavy <b>calculation</b> is the problem. Chapter 33 showed the first worker. This chapter goes further: pools of workers, sharing memory safely, and connections that stay open for live updates.</p>
+<p>Starting a worker costs time and memory, so a busy server keeps a fixed <b>pool</b> of them and feeds jobs through a queue, the way a bank keeps a few counters open and customers take a token.</p>
+<div class="codewrap" data-k="pool"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A worker pool: a few threads, many jobs, a queue in between · ▶ Runs</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">import</span> { <span class="t">Worker</span> } <span class="k">from</span> <span class="s">"node:worker_threads"</span>;
+<span class="k">import</span> os <span class="k">from</span> <span class="s">"node:os"</span>;
+
+<span class="c">// The work each thread does: hash a password many times (slow on purpose, like bcrypt)</span>
+<span class="k">const</span> job = <span class="s">`
+  const { parentPort } = require("node:worker_threads");
+  const { createHash } = require("node:crypto");
+  parentPort.on("message", ({ id, text }) =&gt; {
+    let h = text;
+    for (let i = 0; i &lt; 20000; i++) h = createHash("sha256").update(h).digest("hex");
+    parentPort.postMessage({ id, hash: h.slice(0, 12) });
+  });
+`</span>;
+
+<span class="k">class</span> <span class="t">Pool</span> {
+  constructor(size) {
+    <span class="k">this</span>.idle = <span class="t">Array</span>.<span class="k">from</span>({ length: size }, () =&gt; <span class="k">new</span> <span class="t">Worker</span>(job, { eval: <span class="k">true</span> }));
+    <span class="k">this</span>.all = [...<span class="k">this</span>.idle];
+    <span class="k">this</span>.queue = [];
+  }
+  run(task) {
+    <span class="k">return</span> <span class="k">new</span> <span class="t">Promise</span>(resolve =&gt; { <span class="k">this</span>.queue.push({ task, resolve }); <span class="k">this</span>.next(); });
+  }
+  next() {
+    <span class="k">if</span> (!<span class="k">this</span>.queue.length || !<span class="k">this</span>.idle.length) <span class="k">return</span>;      <span class="c">// wait for a free worker</span>
+    <span class="k">const</span> worker = <span class="k">this</span>.idle.pop(), { task, resolve } = <span class="k">this</span>.queue.shift();
+    worker.once(<span class="s">"message"</span>, result =&gt; { <span class="k">this</span>.idle.push(worker); resolve(result); <span class="k">this</span>.next(); });
+    worker.postMessage(task);
+  }
+  close() { <span class="k">return</span> <span class="t">Promise</span>.all(<span class="k">this</span>.all.map(w =&gt; w.terminate())); }
+}
+
+<span class="k">const</span> pool = <span class="k">new</span> <span class="t">Pool</span>(<span class="t">Math</span>.min(<span class="n">4</span>, os.availableParallelism()));
+<span class="k">const</span> users = [<span class="s">"asha"</span>, <span class="s">"ravi"</span>, <span class="s">"meera"</span>, <span class="s">"john"</span>, <span class="s">"fatima"</span>, <span class="s">"li"</span>];
+<span class="k">const</span> results = <span class="k">await</span> <span class="t">Promise</span>.all(users.map((text, id) =&gt; pool.run({ id, text })));
+<span class="k">for</span> (<span class="k">const</span> r <span class="k">of</span> results) console.log(users[r.id].padEnd(<span class="n">7</span>), r.hash);
+<span class="k">await</span> pool.close();
+console.log(<span class="s">"6 jobs shared by"</span>, pool.all.length, <span class="s">"threads, results in the order asked"</span>);</pre><div class="out"><span>Output</span><pre>asha    796023c664ef
+ravi    15067d91ce98
+meera   e1449e6aabee
+john    7f8295c83530
+fatima  27c239aa4b6b
+li      f814e4c68d7b
+6 jobs shared by 4 threads, results in the order asked</pre></div></div>
+<p>Libraries such as Piscina do exactly this for Node.js servers. In the browser the same idea keeps a photo editor or a spreadsheet smooth while it calculates.</p>
+</section>
+<section class="card reveal jsec" id="transfer" data-say="transfer"><div class="sec-num">Part 2</div><h2><span class="sec-em">📦</span><span>Copy, transfer or share</span></h2>
+
+<p>Messages between threads are <b>copied</b> with the structured clone algorithm, the same one <code>structuredClone()</code> uses. Copying 8 MB takes time and doubles the memory. A <b>transfer</b> moves the bytes instead: the sender's buffer becomes empty (detached) and the receiver owns it, like handing over a parcel rather than photocopying it.</p>
+<div class="codewrap" data-k="transfer" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Transfer big data instead of copying it · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">const</span> { port1, port2 } = <span class="k">new</span> <span class="t">MessageChannel</span>();
+<span class="k">const</span> got = <span class="k">new</span> <span class="t">Promise</span>(r =&gt; (port2.onmessage = e =&gt; r(e.data)));
+
+<span class="k">const</span> photo = <span class="k">new</span> <span class="t">ArrayBuffer</span>(<span class="n">8</span> * <span class="n">1024</span> * <span class="n">1024</span>);        <span class="c">// 8 MB of image bytes</span>
+console.log(<span class="s">"before:"</span>, photo.byteLength, <span class="s">"bytes on this side"</span>);
+
+port1.postMessage(photo, [photo]);                     <span class="c">// the second argument lists what to transfer</span>
+console.log(<span class="s">"after: "</span>, photo.byteLength, <span class="s">"bytes on this side, detached:"</span>, photo.detached);
+
+<span class="k">const</span> arrived = <span class="k">await</span> got;
+console.log(<span class="s">"other side got"</span>, arrived.byteLength, <span class="s">"bytes, nothing was copied"</span>);
+port1.close();
+
+<span class="c">// A copy is the default: structuredClone shows what postMessage does without a transfer list</span>
+<span class="k">const</span> copy = structuredClone({ when: <span class="k">new</span> <span class="t">Date</span>(<span class="n">0</span>), tags: <span class="k">new</span> <span class="t">Set</span>([<span class="s">"a"</span>]) });
+console.log(copy.when <span class="k">instanceof</span> <span class="t">Date</span>, copy.tags.has(<span class="s">"a"</span>));
+<span class="k">try</span> { structuredClone({ run() {} }); } <span class="k">catch</span> (e) { console.log(<span class="s">"functions cannot be sent:"</span>, e.name); }</pre><div class="out"><span>Output</span><pre>before: 8388608 bytes on this side
+after:  0 bytes on this side, detached: true
+other side got 8388608 bytes, nothing was copied
+true true
+functions cannot be sent: DataCloneError</pre></div></div>
+<div class="tw"><table class="jt"><tr><th>Way</th><th>Cost</th><th>After sending</th><th>Use for</th></tr>
+<tr><td>Copy (default)</td><td>time and memory grow with size</td><td>both sides have their own copy</td><td>small objects</td></tr>
+<tr><td>Transfer</td><td>almost free</td><td>the sender loses it</td><td>images, audio, big files</td></tr>
+<tr><td>SharedArrayBuffer</td><td>free</td><td>both sides see the same bytes</td><td>counters, ring buffers, WebAssembly threads</td></tr></table></div>
+</section>
+<section class="card reveal jsec" id="atomics" data-say="atomics"><div class="sec-num">Part 3</div><h2><span class="sec-em">⚛️</span><span>Shared memory and Atomics</span></h2>
+
+<p>A <b>SharedArrayBuffer</b> is memory that several threads see at the same time. That is fast, and also dangerous. <code>counter[0]++</code> looks like one step but is three: read the value, add one, write it back. Two threads can both read 41 and both write 42, and one update is lost. This is called a <b>race condition</b>.</p>
+<div class="viz" data-viz="jsrace"></div>
+<div class="codewrap" data-k="atomics"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">SharedArrayBuffer and Atomics: the race and the fix · ▶ Runs</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">import</span> { <span class="t">Worker</span> } <span class="k">from</span> <span class="s">"node:worker_threads"</span>;
+
+<span class="k">const</span> job = <span class="s">`
+  const { workerData } = require("node:worker_threads");
+  const { shared, atomic } = workerData;
+  const counter = new Int32Array(shared);
+  for (let i = 0; i &lt; 200000; i++) {
+    if (atomic) Atomics.add(counter, 0, 1);       // one indivisible step
+    else counter[0]++;                            // read, add, write: three steps another thread can cut into
+  }
+`</span>;
+
+<span class="k">async</span> <span class="k">function</span> count(atomic) {
+  <span class="k">const</span> shared = <span class="k">new</span> <span class="t">SharedArrayBuffer</span>(<span class="n">4</span>);       <span class="c">// 4 bytes every thread can see</span>
+  <span class="k">const</span> workers = <span class="t">Array</span>.<span class="k">from</span>({ length: <span class="n">4</span> }, () =&gt; <span class="k">new</span> <span class="t">Worker</span>(job, { eval: <span class="k">true</span>, workerData: { shared, atomic } }));
+  <span class="k">await</span> <span class="t">Promise</span>.all(workers.map(w =&gt; <span class="k">new</span> <span class="t">Promise</span>(done =&gt; w.on(<span class="s">"exit"</span>, done))));
+  <span class="k">return</span> <span class="k">new</span> <span class="t">Int32Array</span>(shared)[<span class="n">0</span>];
+}
+
+console.log(<span class="s">"expected:     800000"</span>);
+<span class="k">const</span> plain = <span class="k">await</span> count(<span class="k">false</span>);
+console.log(<span class="s">"plain ++:    "</span>, plain, plain &lt; <span class="n">800000</span> ? <span class="s">"(updates were lost, and the number changes every run)"</span> : <span class="s">"(lucky this time)"</span>);
+console.log(<span class="s">"Atomics.add: "</span>, <span class="k">await</span> count(<span class="k">true</span>));</pre><div class="out"><span>Output</span><pre>expected:     800000
+plain ++:     796094 (updates were lost, and the number changes every run)
+Atomics.add:  800000</pre></div></div>
+<p><b>Atomics</b> make each step indivisible, so no other thread can cut in. <code>Atomics.wait</code> and <code>Atomics.notify</code> also let threads sleep until another one signals, which is how locks and queues are built. In browsers, SharedArrayBuffer is only allowed on <b>cross origin isolated</b> pages, served with the headers <code>Cross-Origin-Opener-Policy: same-origin</code> and <code>Cross-Origin-Embedder-Policy: require-corp</code>. This rule arrived after the Spectre attacks of 2018 showed that precise shared timers can leak memory between sites.</p>
+</section>
+<section class="card reveal jsec qa-part" id="channels" data-say="channels"><div class="sec-num">Part 4</div><h2><span class="sec-em">📻</span><span>Talking between tabs and frames</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-tool">Playwright</span><span class="qa-why">Playwright can open several pages in one context, which is how multi tab behaviour is tested.</span></div>
+<p>Not every message needs a thread. A <b>MessageChannel</b> is a private pipe with two ends, used between a page and an iframe or a worker. A <b>BroadcastChannel</b> lets every tab and worker of the same site hear each other, so adding an item in one tab, or logging out, updates all the others at once.</p>
+<div class="codewrap" data-k="broadcast" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">BroadcastChannel: keep every open tab in sync · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// BroadcastChannel: every context with the same channel name hears each message, like tabs of one site</span>
+<span class="k">const</span> tabA = <span class="k">new</span> <span class="t">BroadcastChannel</span>(<span class="s">"cart"</span>);
+<span class="k">const</span> tabB = <span class="k">new</span> <span class="t">BroadcastChannel</span>(<span class="s">"cart"</span>);
+<span class="k">const</span> tabC = <span class="k">new</span> <span class="t">BroadcastChannel</span>(<span class="s">"cart"</span>);
+
+<span class="k">const</span> heard = [];
+tabB.onmessage = e =&gt; heard.push(<span class="s">"tab B: "</span> + <span class="t">JSON</span>.stringify(e.data));
+tabC.onmessage = e =&gt; heard.push(<span class="s">"tab C: "</span> + <span class="t">JSON</span>.stringify(e.data));
+
+tabA.postMessage({ type: <span class="s">"added"</span>, item: <span class="s">"pen"</span>, count: <span class="n">3</span> });    <span class="c">// the sender does not hear itself</span>
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">50</span>));
+console.log(heard.join(<span class="s">"\n"</span>));
+
+tabA.postMessage({ type: <span class="s">"logout"</span> });
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">50</span>));
+console.log(heard.at(-<span class="n">1</span>));
+[tabA, tabB, tabC].forEach(c =&gt; c.close());</pre><div class="out"><span>Output</span><pre>tab B: {&quot;type&quot;:&quot;added&quot;,&quot;item&quot;:&quot;pen&quot;,&quot;count&quot;:3}
+tab C: {&quot;type&quot;:&quot;added&quot;,&quot;item&quot;:&quot;pen&quot;,&quot;count&quot;:3}
+tab C: {&quot;type&quot;:&quot;logout&quot;}</pre></div></div>
+<div class="qa-box">Multi tab bugs are common and rarely tested: log out in one tab and check the other tab stops showing private data, add to the cart in two tabs and check the count, and change the language in one tab.</div>
+</section>
+<section class="card reveal jsec qa-part" id="rooms" data-say="rooms"><div class="sec-num">Part 5</div><h2><span class="sec-em">💬</span><span>WebSockets in production: rooms and heartbeats</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Live features need tests for rooms, dropped clients and messages that go to the wrong people.</span></div>
+<p>Chapter 13 opened a first WebSocket. Real chat and live score servers add two things. <b>Rooms</b> send a message only to the people who joined that match or that group. <b>Heartbeats</b> find dead connections: a phone that walked into a lift never says goodbye, so the server sends a ping every 30 seconds and closes sockets that did not answer the last one.</p>
+<div class="codewrap" data-k="rooms"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">WebSocket rooms and a heartbeat · ▶ Runs</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">import</span> { <span class="t">WebSocketServer</span> } <span class="k">from</span> <span class="s">"ws"</span>;
+
+<span class="c">// A chat server with rooms and a heartbeat that drops dead connections</span>
+<span class="k">const</span> wss = <span class="k">new</span> <span class="t">WebSocketServer</span>({ port: <span class="n">0</span> });
+<span class="k">const</span> rooms = <span class="k">new</span> <span class="t">Map</span>();                                     <span class="c">// room name to a Set of sockets</span>
+
+wss.on(<span class="s">"connection"</span>, (socket, req) =&gt; {
+  <span class="k">const</span> room = <span class="k">new</span> <span class="t">URL</span>(req.url, <span class="s">"http://x"</span>).searchParams.<span class="k">get</span>(<span class="s">"room"</span>);
+  <span class="k">if</span> (!rooms.has(room)) rooms.<span class="k">set</span>(room, <span class="k">new</span> <span class="t">Set</span>());
+  rooms.<span class="k">get</span>(room).add(socket);
+  socket.alive = <span class="k">true</span>;
+  socket.on(<span class="s">"pong"</span>, () =&gt; (socket.alive = <span class="k">true</span>));
+  socket.on(<span class="s">"message"</span>, text =&gt; { <span class="k">for</span> (<span class="k">const</span> s <span class="k">of</span> rooms.<span class="k">get</span>(room)) <span class="k">if</span> (s !== socket) s.send(<span class="s">`[${room}] ${text}`</span>); });
+  socket.on(<span class="s">"close"</span>, () =&gt; rooms.<span class="k">get</span>(room).<span class="k">delete</span>(socket));
+});
+
+<span class="k">const</span> heartbeat = setInterval(() =&gt; {
+  <span class="k">for</span> (<span class="k">const</span> s <span class="k">of</span> wss.clients) {
+    <span class="k">if</span> (!s.alive) { s.terminate(); <span class="k">continue</span>; }              <span class="c">// no pong since the last ping</span>
+    s.alive = <span class="k">false</span>;
+    s.ping();
+  }
+}, <span class="n">30_000</span>);
+
+<span class="k">const</span> url = room =&gt; <span class="s">`ws://localhost:${wss.address().port}/?room=${room}`</span>;
+<span class="k">const</span> join = <span class="k">async</span> (name, room) =&gt; {
+  <span class="k">const</span> ws = <span class="k">new</span> <span class="t">WebSocket</span>(url(room));                      <span class="c">// the browser style client built into Node.js</span>
+  ws.inbox = [];
+  ws.onmessage = e =&gt; ws.inbox.push(<span class="s">`${name} got ${e.data}`</span>);
+  <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; (ws.onopen = r));
+  <span class="k">return</span> ws;
+};
+
+<span class="k">const</span> asha = <span class="k">await</span> join(<span class="s">"asha"</span>, <span class="s">"cricket"</span>), ravi = <span class="k">await</span> join(<span class="s">"ravi"</span>, <span class="s">"cricket"</span>), meera = <span class="k">await</span> join(<span class="s">"meera"</span>, <span class="s">"movies"</span>);
+asha.send(<span class="s">"Kohli is on 99!"</span>);
+meera.send(<span class="s">"Interval now"</span>);
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">100</span>));
+console.log([...asha.inbox, ...ravi.inbox, ...meera.inbox].join(<span class="s">"\n"</span>) || <span class="s">"(nobody else in the room)"</span>);
+console.log(<span class="s">"rooms:"</span>, [...rooms].map(([k, v]) =&gt; <span class="s">`${k}=${v.size}`</span>).join(<span class="s">", "</span>));
+[asha, ravi, meera].forEach(w =&gt; w.close());
+clearInterval(heartbeat);
+wss.close();</pre><div class="out"><span>Output</span><pre>ravi got [cricket] Kohli is on 99!
+rooms: cricket=2, movies=1</pre></div></div>
+<p>Load balancers and mobile networks often cut connections that are silent for a minute or two, which is another reason heartbeats exist.</p>
+</section>
+<section class="card reveal jsec" id="reconnect" data-say="reconnect"><div class="sec-num">Part 6</div><h2><span class="sec-em">🔁</span><span>Reconnecting without a stampede</span></h2>
+
+<p>Connections will drop. When a server restarts, every client tries to reconnect. If all of them retry every second, the fresh server is flattened again, a <b>thundering herd</b>. The fix is <b>exponential backoff</b> (wait 0.5 s, then 1 s, 2 s, 4 s, up to a ceiling) with <b>jitter</b>, a random part, so the retries spread out.</p>
+<div class="viz" data-viz="jsbackoff"></div>
+<div class="codewrap" data-k="backoff" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Reconnect with exponential backoff and jitter · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Reconnect delays: exponential growth, a ceiling, and random jitter so a million phones do not retry together</span>
+<span class="k">function</span> delays({ base = <span class="n">500</span>, factor = <span class="n">2</span>, cap = <span class="n">30_000</span>, tries = <span class="n">8</span>, jitter = <span class="k">true</span>, random = <span class="t">Math</span>.random }) {
+  <span class="k">const</span> out = [];
+  <span class="k">for</span> (<span class="k">let</span> n = <span class="n">0</span>; n &lt; tries; n++) {
+    <span class="k">const</span> exp = <span class="t">Math</span>.min(cap, base * factor ** n);
+    out.push(<span class="t">Math</span>.round(jitter ? random() * exp : exp));     <span class="c">// "full jitter": anywhere from 0 to exp</span>
+  }
+  <span class="k">return</span> out;
+}
+
+console.log(<span class="s">"no jitter:  "</span>, delays({ jitter: <span class="k">false</span> }).join(<span class="s">", "</span>));
+<span class="k">let</span> seed = <span class="n">7</span>;
+<span class="k">const</span> random = () =&gt; ((seed = (seed * <span class="n">16807</span>) % <span class="n">2147483647</span>) / <span class="n">2147483647</span>);   <span class="c">// repeatable dice for this page</span>
+console.log(<span class="s">"full jitter:"</span>, delays({ random }).join(<span class="s">", "</span>));
+
+<span class="c">// What a real client does with it</span>
+<span class="k">async</span> <span class="k">function</span> connect(open, opts) {
+  <span class="k">const</span> wait = delays(opts);
+  <span class="k">for</span> (<span class="k">let</span> n = <span class="n">0</span>; ; n++) {
+    <span class="k">try</span> { <span class="k">return</span> <span class="k">await</span> open(n); }
+    <span class="k">catch</span> (e) {
+      <span class="k">if</span> (n &gt;= wait.length) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"giving up after "</span> + (n + <span class="n">1</span>) + <span class="s">" tries"</span>);
+      console.log(<span class="s">`try ${n + 1} failed (${e.message}), waiting ${wait[n]} ms`</span>);
+      <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, wait[n] / <span class="n">100</span>));   <span class="c">// divided by 100 so this page runs fast</span>
+    }
+  }
+}
+<span class="k">const</span> socket = <span class="k">await</span> connect(n =&gt; n &lt; <span class="n">3</span> ? <span class="t">Promise</span>.reject(<span class="k">new</span> <span class="t">Error</span>(<span class="s">"server restarting"</span>)) : <span class="t">Promise</span>.resolve(<span class="s">"connected"</span>), { jitter: <span class="k">false</span> });
+console.log(socket);</pre><div class="out"><span>Output</span><pre>no jitter:   500, 1000, 2000, 4000, 8000, 16000, 30000, 30000
+full jitter: 0, 921, 578, 842, 5835, 8523, 9879, 22562
+try 1 failed (server restarting), waiting 500 ms
+try 2 failed (server restarting), waiting 1000 ms
+try 3 failed (server restarting), waiting 2000 ms
+connected</pre></div></div>
+<p>Server-Sent Events have reconnecting built in. Each event carries an <code>id</code>, and on reconnect the browser sends the last one in a <code>Last-Event-ID</code> header, so the server sends only what was missed.</p>
+<div class="codewrap" data-k="resume" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Server-Sent Events that resume where they left off · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">import</span> http <span class="k">from</span> <span class="s">"node:http"</span>;
+
+<span class="c">// Every event has an id. A client that reconnects sends Last-Event-ID and gets only what it missed.</span>
+<span class="k">const</span> events = [<span class="s">"toss: India bat"</span>, <span class="s">"over 1: 6 runs"</span>, <span class="s">"over 2: wicket!"</span>, <span class="s">"over 3: 11 runs"</span>, <span class="s">"over 4: 2 runs"</span>];
+
+<span class="k">const</span> server = http.createServer((req, res) =&gt; {
+  <span class="k">const</span> last = <span class="t">Number</span>(req.headers[<span class="s">"last-event-id"</span>] ?? -<span class="n">1</span>);
+  res.writeHead(<span class="n">200</span>, { <span class="s">"Content-Type"</span>: <span class="s">"text/event-stream"</span> });
+  res.write(<span class="s">"retry: 2000\n\n"</span>);                              <span class="c">// tells EventSource how long to wait before reconnecting</span>
+  <span class="k">const</span> upTo = last &lt; <span class="n">0</span> ? <span class="n">3</span> : events.length;                  <span class="c">// the first connection drops after 3 events</span>
+  <span class="k">for</span> (<span class="k">let</span> id = last + <span class="n">1</span>; id &lt; upTo; id++) res.write(<span class="s">`id: ${id}\ndata: ${events[id]}\n\n`</span>);
+  res.end();
+}).listen(<span class="n">0</span>);
+
+<span class="k">async</span> <span class="k">function</span> read(headers = {}) {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">`http://localhost:${server.address().port}/score`</span>, { headers });
+  <span class="k">const</span> text = <span class="k">await</span> res.text();
+  <span class="k">const</span> got = text.split(<span class="s">"\n\n"</span>).filter(b =&gt; b.startsWith(<span class="s">"id:"</span>)).map(b =&gt; ({ id: b.match(/id: (\d+)/)[<span class="n">1</span>], data: b.split(<span class="s">"data: "</span>)[<span class="n">1</span>] }));
+  got.forEach(e =&gt; console.log(<span class="s">`  #${e.id} ${e.data}`</span>));
+  <span class="k">return</span> got.at(-<span class="n">1</span>).id;
+}
+
+console.log(<span class="s">"first connection:"</span>);
+<span class="k">const</span> lastId = <span class="k">await</span> read();
+console.log(<span class="s">`connection dropped, reconnecting with Last-Event-ID: ${lastId}`</span>);
+<span class="k">await</span> read({ <span class="s">"Last-Event-ID"</span>: lastId });
+server.close();</pre><div class="out"><span>Output</span><pre>first connection:
+  #0 toss: India bat
+  #1 over 1: 6 runs
+  #2 over 2: wicket!
+connection dropped, reconnecting with Last-Event-ID: 2
+  #3 over 3: 11 runs
+  #4 over 4: 2 runs</pre></div></div>
+</section>
+<section class="card reveal jsec" id="scenario" data-say="scenario"><div class="sec-num">Part 7</div><h2><span class="sec-em">🎬</span><span>Real world scenario: live scores for a final</span></h2>
+
+<div class="scenario"><b>The situation</b>A sports app shows ball by ball scores of a cricket final to millions of fans. Scores flow one way, from the scorer to the fans, and every phone must catch up after a tunnel.</div>
+<p>One way updates suit Server-Sent Events: plain HTTP, automatic reconnects and resume by id. The team keeps WebSockets for the chat beside the score. Many servers sit behind a load balancer, and a pub/sub channel makes sure a score update reaches fans on every server.</p>
+<div class="codewrap" data-k="scale"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Fan out across many servers with pub/sub · Needs a Redis server, shown here</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Many servers behind a load balancer: a message from server A must reach fans connected to server B.</span>
+<span class="c">// Each server subscribes to a shared channel (Redis pub/sub here) and forwards to its own sockets.</span>
+<span class="k">import</span> { createClient } <span class="k">from</span> <span class="s">"redis"</span>;
+<span class="k">const</span> pub = createClient(), sub = pub.duplicate();
+<span class="k">await</span> <span class="t">Promise</span>.all([pub.connect(), sub.connect()]);
+
+<span class="k">await</span> sub.subscribe(<span class="s">"match:42"</span>, message =&gt; {
+  <span class="k">for</span> (<span class="k">const</span> socket <span class="k">of</span> localFans.<span class="k">get</span>(<span class="s">"match:42"</span>) ?? []) socket.send(message);
+});
+
+<span class="c">// When the scorer updates the score on any server:</span>
+<span class="k">await</span> pub.publish(<span class="s">"match:42"</span>, <span class="t">JSON</span>.stringify({ runs: <span class="n">187</span>, wickets: <span class="n">4</span>, over: <span class="s">"18.2"</span> }));</pre><div class="note-out"><span>What happens</span><p>Every server receives the score once and sends it to the fans connected to it.</p></div></div>
+<div class="tw"><table class="jt"><tr><th>Need</th><th>Choice</th></tr>
+<tr><td>Score updates, one way</td><td>SSE with event ids</td></tr>
+<tr><td>Chat, both ways</td><td>WebSocket with rooms and heartbeats</td></tr>
+<tr><td>Many servers</td><td>pub/sub (Redis, NATS or Kafka) behind the sockets</td></tr>
+<tr><td>Server restarts</td><td>backoff with jitter on every client</td></tr>
+<tr><td>Heavy stats on the server</td><td>a worker pool, so the event loop stays free</td></tr></table></div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./js-offline.html" data-topic="js-offline"><small>← Previous chapter</small><b>📴 Offline apps and storage</b></a><a class="next" href="./js-unit-testing.html" data-topic="js-unit-testing"><small>Next chapter →</small><b>🧪 Unit testing</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "Busy threads and live lines", "panels": [{"s": [["e", "🏦"], ["t", "pool.run(job)", {"b": 1}]], "h": "Worker pool", "t": "A few counters, a token queue.", "more": "The main thread stays free."}, {"s": [["e", "📦"], ["t", "postMessage(buf, [buf])", {"b": 1, "size": 10}]], "h": "Transfer", "t": "Hand over, do not photocopy.", "more": "The sender loses the bytes."}, {"s": [["e", "⚛️"], ["t", "Atomics.add(c, 0, 1)", {"b": 1, "size": 10}]], "h": "Atomics", "t": "No lost updates.", "more": "One indivisible step."}, {"s": [["e", "🔁"], ["t", "random() * min(cap, base * 2^n)", {"b": 1, "size": 9}]], "h": "Backoff", "t": "Retry later and later.", "more": "Jitter spreads the herd."}], "remember": "Run heavy work in a pool of workers, transfer big buffers, and use Atomics whenever threads share memory. Keep tabs in sync with BroadcastChannel. Give WebSockets rooms and heartbeats, reconnect with backoff and jitter, and let SSE resume with event ids."}, "real": [["🏏", "A sports app", "Sends ball by ball scores to millions of phones with one way streams, and lets each phone resume from the last ball it saw."], ["🖼️", "A photo editor in the browser", "Transfers each image to a pool of workers for filters, so the page never freezes while sliders move."], ["💬", "A chat service", "Pings every connection every 30 seconds and closes the ones that do not answer, so the online list stays true."]], "quiz": [{"lv": "e", "q": "Which work belongs in a worker thread?", "o": ["Hashing thousands of passwords", "Waiting for a fetch", "Reading a small JSON file", "Showing an alert"], "a": 0, "hint": "CPU heavy.", "why": "Waiting is already handled by async code."}, {"lv": "e", "q": "What happens to an ArrayBuffer after it is transferred?", "o": ["The sender's copy becomes empty (detached)", "Both sides keep a copy", "It is deleted everywhere", "It turns into a string"], "a": 0, "hint": "Handed over.", "why": "byteLength becomes 0 on the sending side."}, {"lv": "e", "q": "Which API lets every open tab of a site hear a logout message?", "o": ["BroadcastChannel", "localStorage.clear", "setTimeout", "fetch"], "a": 0, "hint": "Broadcast.", "why": "All contexts with the same channel name receive it."}, {"lv": "m", "q": "Why can <code>counter[0]++<\/code> lose updates on a SharedArrayBuffer?", "o": ["It is read, add and write, and another thread can cut in between", "Int32Array is too small", "SharedArrayBuffer is read only", "Workers cannot write"], "a": 0, "hint": "Three steps.", "why": "Atomics.add does it as one step."}, {"lv": "m", "q": "What do browsers require before a page may use SharedArrayBuffer?", "o": ["Cross origin isolation with COOP and COEP headers", "A service worker", "HTTP/3", "A manifest"], "a": 0, "hint": "After Spectre.", "why": "The page must be served with both headers."}, {"lv": "m", "q": "Why does a WebSocket server send pings?", "o": ["To find connections that died without closing", "To speed up messages", "To compress data", "To log users out"], "a": 0, "hint": "Heartbeat.", "why": "A client that misses a pong is closed."}, {"lv": "m", "q": "What does jitter add to retry delays?", "o": ["A random part, so clients spread out", "A fixed extra second", "A smaller ceiling", "Nothing useful"], "a": 0, "hint": "Spread the herd.", "why": "Without it every client retries at the same moment."}, {"lv": "h", "q": "Base 500 ms, factor 2, no jitter. What is the delay before the fourth retry (n = 3)?", "o": ["4000 ms", "2000 ms", "1500 ms", "8000 ms"], "a": 0, "hint": "base × 2ⁿ.", "why": "500 × 2³ = 4000."}, {"lv": "h", "q": "How does an EventSource catch up after reconnecting?", "o": ["It sends the last id in the Last-Event-ID header", "It downloads everything again", "It asks the user", "It cannot"], "a": 0, "hint": "Event ids.", "why": "The server sends only the events after that id."}, {"lv": "h", "q": "Many WebSocket servers sit behind a load balancer. How does a message reach fans on other servers?", "o": ["Each server subscribes to a shared pub/sub channel", "The load balancer copies sockets", "Browsers connect to every server", "It cannot be done"], "a": 0, "hint": "Fan out.", "why": "Redis, NATS or Kafka carry the message to every server."}], "calc": [{"lv": "e", "q": "A pool has 4 workers and each job takes 2 seconds. How many seconds do 8 jobs take?", "ans": "4", "hint": "Two rounds of four.", "steps": ["<span class=\"eq\">8 ÷ 4 = 2 rounds<\/span>", "<span class=\"eq\">2 × 2 = 4 seconds<\/span>"]}, {"lv": "e", "q": "With no pool and one thread, how many seconds do the same 8 jobs take?", "ans": "16", "hint": "One after another.", "steps": ["<span class=\"eq\">8 × 2 = 16 seconds<\/span>"]}, {"lv": "m", "q": "Base 500 ms, factor 2, ceiling 30000 ms, no jitter. What is the delay for n = 7?", "ans": "30000", "hint": "Check the ceiling.", "steps": ["<span class=\"eq\">500 × 2⁷ = 64000<\/span>", "The ceiling is 30000, so 30000 ms."]}, {"lv": "m", "q": "4 threads each add 1 to a shared counter 200000 times with Atomics. What is the final value?", "ans": "800000", "hint": "No lost updates.", "steps": ["<span class=\"eq\">4 × 200000 = 800000<\/span>"]}, {"lv": "m", "q": "A server pings every 30 seconds and closes a socket that missed one pong. What is the longest a dead socket can stay open, in seconds?", "ans": "60", "hint": "One missed ping plus the next check.", "steps": ["A ping goes out at 0 s and no pong comes.", "At 30 s it is marked dead only after the next check, and closed by 60 s at the latest."]}, {"lv": "h", "q": "Copying 8 MB to 4 workers sends how many MB in total? Transferring would send how many? Give the copy total.", "ans": "32", "hint": "Four copies.", "steps": ["<span class=\"eq\">8 × 4 = 32 MB copied<\/span>", "Transfers move the same bytes, so nothing extra is copied, but each buffer can go to only one worker."]}, {"lv": "h", "q": "An SSE client saw events up to id 41 before a tunnel. The server has events 0 to 50. How many does it send on reconnect?", "ans": "9", "hint": "After 41 up to 50.", "steps": ["<span class=\"eq\">50 − 41 = 9 events (42 to 50)<\/span>"]}, {"lv": "x", "q": "Full jitter picks a delay from 0 to base × 2ⁿ. With base 500 ms and n = 4, what is the average delay in ms?", "ans": "4000", "hint": "Half of the maximum.", "steps": ["<span class=\"eq\">500 × 2⁴ = 8000<\/span>", "<span class=\"eq\">8000 ÷ 2 = 4000<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome to workers, shared memory and real time connections. We will keep the main thread free and keep live connections healthy.", "hi": "Workers, shared memory और real time connections में स्वागत है। हम main thread को खाली रखेंगे और live connections को ठीक रखेंगे।", "kn": "Workers ಮತ್ತು real time ಸಂಪರ್ಕಗಳಿಗೆ ಸ್ವಾಗತ.", "or": "Workers ଏବଂ real time ସଂଯୋଗକୁ ସ୍ୱାଗତ।", "ar": "مرحبًا بك في العمال والذاكرة المشتركة والاتصالات الحية، سنُبقي الخيط الرئيسي حرًا والاتصالات الحية سليمة.", "de": "Willkommen zu Workern, geteiltem Speicher und Echtzeitverbindungen. Wir halten den Hauptthread frei und Live-Verbindungen gesund."}, {"id": "why", "h": "Worker pool", "en": "Heavy calculation blocks the main thread. A pool keeps a few workers ready and feeds them jobs from a queue.", "hi": "भारी calculation main thread को रोक देता है। Pool कुछ workers तैयार रखता है और queue से काम देता है।", "kn": "Pool ಕೆಲವು workers ಸಿದ್ಧವಾಗಿಡುತ್ತದೆ.", "or": "Pool କିଛି workers ପ୍ରସ୍ତୁତ ରଖେ।", "ar": "الحساب الثقيل يوقف الخيط الرئيسي، ويحتفظ المجمّع بعدد قليل من العمال ويغذيهم بالمهام من طابور.", "de": "Schwere Rechnungen blockieren den Hauptthread. Ein Pool hält ein paar Worker bereit und füttert sie aus einer Warteschlange."}, {"id": "transfer", "h": "Transfer", "en": "Messages are copied by default. Transferring a buffer moves it for free, and the sender loses it.", "hi": "Messages default रूप से copy होते हैं। Buffer transfer करने से वह मुफ़्त में चला जाता है और भेजने वाले के पास नहीं रहता।", "kn": "Transfer ಮಾಡಿದರೆ copy ಇಲ್ಲ.", "or": "Transfer କଲେ copy ନାହିଁ।", "ar": "تُنسخ الرسائل افتراضيًا، أما نقل المخزن المؤقت فينقله مجانًا ويفقده المرسل.", "de": "Nachrichten werden standardmäßig kopiert. Ein übertragener Puffer wandert kostenlos, und der Absender verliert ihn."}, {"id": "atomics", "h": "Atomics", "en": "Plus plus on shared memory is three steps, so two threads can lose an update. Atomics make each step indivisible.", "hi": "Shared memory पर plus plus तीन steps है, इसलिए दो threads एक update खो सकते हैं। Atomics हर step को अविभाज्य बनाते हैं।", "kn": "Atomics update ಕಳೆದುಹೋಗದಂತೆ ತಡೆಯುತ್ತದೆ.", "or": "Atomics update ହଜିବାକୁ ଦିଏ ନାହିଁ।", "ar": "الزيادة على الذاكرة المشتركة ثلاث خطوات فقد يضيع تحديث بين خيطين، وتجعل Atomics كل خطوة غير قابلة للتجزئة.", "de": "Plus plus auf geteiltem Speicher sind drei Schritte, so gehen Updates verloren. Atomics machen jeden Schritt unteilbar."}, {"id": "channels", "h": "Channels", "en": "A broadcast channel lets every tab of a site hear each message, so logout or cart changes reach all tabs at once.", "hi": "Broadcast channel से site के हर tab को हर message मिलता है, इसलिए logout या cart बदलाव सभी tabs तक पहुँचते हैं।", "kn": "Broadcast channel ಎಲ್ಲಾ tabs ಗೆ ತಿಳಿಸುತ್ತದೆ.", "or": "Broadcast channel ସବୁ tabs କୁ ଜଣାଏ।", "ar": "تسمح قناة البث لكل تبويبات الموقع بسماع كل رسالة، فيصل تسجيل الخروج أو تغيير السلة إلى كل التبويبات.", "de": "Ein Broadcast Channel lässt jeden Tab einer Seite jede Nachricht hören, so erreichen Logout oder Warenkorb alle Tabs."}, {"id": "rooms", "h": "Rooms and heartbeats", "en": "Rooms send messages only to the people who joined. Heartbeats ping every connection and close the ones that stopped answering.", "hi": "Rooms सिर्फ़ जुड़े लोगों को message भेजते हैं। Heartbeats हर connection को ping करते हैं और जवाब न देने वालों को बंद करते हैं।", "kn": "Rooms ಮತ್ತು heartbeats.", "or": "Rooms ଏବଂ heartbeats।", "ar": "ترسل الغرف الرسائل لمن انضم فقط، وتنبّه نبضات القلب كل اتصال وتغلق الذي توقف عن الرد.", "de": "Räume schicken Nachrichten nur an Mitglieder. Heartbeats pingen jede Verbindung und schließen stumme."}, {"id": "reconnect", "h": "Reconnect", "en": "Retry with exponential backoff and random jitter, so clients do not all hit a restarting server at once. Server sent events resume from the last id.", "hi": "Exponential backoff और random jitter के साथ retry करें, ताकि सभी clients एक साथ server पर न टूटें। Server sent events आखिरी id से आगे शुरू होते हैं।", "kn": "Backoff ಮತ್ತು jitter ಜೊತೆ retry ಮಾಡಿ.", "or": "Backoff ଓ jitter ସହ retry କରନ୍ତୁ।", "ar": "أعد المحاولة بتراجع أسّي وعشوائية حتى لا يضرب كل العملاء الخادم معًا، وتستأنف أحداث الخادم من آخر معرّف.", "de": "Wiederhole mit exponentiellem Backoff und Zufall, damit nicht alle Clients gleichzeitig kommen. Server-Sent Events setzen bei der letzten ID fort."}, {"id": "scenario", "h": "Scenario", "en": "Live scores flow one way with server sent events, chat uses WebSockets, and pub sub carries each update to every server.", "hi": "Live scores server sent events से एक तरफ़ जाते हैं, chat WebSockets इस्तेमाल करता है, और pub sub हर update को हर server तक ले जाता है।", "kn": "Score SSE, chat WebSocket.", "or": "Score SSE, chat WebSocket।", "ar": "تتدفق النتائج الحية في اتجاه واحد عبر أحداث الخادم، وتستخدم الدردشة WebSocket، وتنقل قناة النشر كل تحديث إلى كل خادم.", "de": "Live-Ergebnisse fließen per Server-Sent Events, der Chat nutzt WebSockets, und Pub/Sub bringt jedes Update zu jedem Server."}, {"id": "practice", "h": "Hands-on", "en": "Practise backoff delays, a tiny job queue, splitting work into chunks and filtering events after the last id.", "hi": "Backoff delays, छोटी job queue, काम को हिस्सों में बाँटना और आखिरी id के बाद के events चुनना अभ्यास करें।", "kn": "Backoff, queue, chunks ಅಭ್ಯಾಸ.", "or": "Backoff, queue, chunks ଅଭ୍ୟାସ।", "ar": "تدرّب على تأخيرات التراجع وطابور مهام صغير وتقسيم العمل إلى أجزاء وتصفية الأحداث بعد آخر معرّف.", "de": "Übe Backoff-Wartezeiten, eine kleine Job-Queue, das Aufteilen von Arbeit und das Filtern von Ereignissen nach der letzten ID."}], "ex": [{"id": "delays", "lv": "e", "title": "Backoff delays", "task": "<p>Write <code>backoff(base, cap, tries)<\/code> returning an array of <code>tries<\/code> delays: <code>base × 2ⁿ<\/code> for n = 0, 1, 2 and so on, never more than <code>cap<\/code>.<\/p>", "starter": "function backoff(base, cap, tries) {\n  \n}", "tests": [{"call": "backoff(500, 30000, 5)", "want": [500, 1000, 2000, 4000, 8000]}, {"call": "backoff(1000, 5000, 5)", "want": [1000, 2000, 4000, 5000, 5000]}, {"call": "backoff(100, 100, 2)", "want": [100, 100]}], "solution": "function backoff(base, cap, tries) {\n  return Array.from({ length: tries }, (_, n) => Math.min(cap, base * 2 ** n));\n}", "hint": "<code>Math.min(cap, base * 2 ** n)<\/code> for each n.", "why": "Without the ceiling, the tenth retry would wait over four minutes."}, {"id": "queue", "lv": "m", "title": "Run jobs with a limit", "task": "<p>Write <code>async limit(tasks, n)<\/code>. <code>tasks<\/code> is an array of functions that return promises. Run at most <code>n<\/code> at the same time and return all results in the original order.<\/p>", "starter": "async function limit(tasks, n) {\n  \n}", "tests": [{"call": "(async () => { let now = 0, most = 0; const t = Array.from({ length: 6 }, (_, i) => async () => { now++; most = Math.max(most, now); await new Promise(r => setTimeout(r, 10)); now--; return i * 2; }); const out = await limit(t, 2); return [out, most]; })()", "want": [[0, 2, 4, 6, 8, 10], 2]}, {"call": "(async () => limit([async () => \"a\"], 3))()", "want": ["a"]}], "solution": "async function limit(tasks, n) {\n  const results = new Array(tasks.length);\n  let next = 0;\n  async function lane() {\n    while (next < tasks.length) {\n      const i = next++;\n      results[i] = await tasks[i]();\n    }\n  }\n  await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, lane));\n  return results;\n}", "hint": "Start n \"lanes\" that each keep taking the next index until none are left.", "why": "This is the same idea as the worker pool, used for API calls that must not flood a server."}, {"id": "chunks", "lv": "h", "title": "Split work into chunks", "task": "<p>Write <code>chunks(total, parts)<\/code> that splits the numbers 0 to total into <code>parts<\/code> ranges <code>[from, to)<\/code> as equal as possible, giving the extra numbers to the first ranges.<\/p>", "starter": "function chunks(total, parts) {\n  \n}", "tests": [{"call": "chunks(10, 3)", "want": [[0, 4], [4, 7], [7, 10]]}, {"call": "chunks(8, 4)", "want": [[0, 2], [2, 4], [4, 6], [6, 8]]}, {"call": "chunks(2, 3)", "want": [[0, 1], [1, 2], [2, 2]]}], "solution": "function chunks(total, parts) {\n  const size = Math.floor(total / parts), extra = total % parts;\n  const out = [];\n  let from = 0;\n  for (let i = 0; i < parts; i++) {\n    const to = from + size + (i < extra ? 1 : 0);\n    out.push([from, to]);\n    from = to;\n  }\n  return out;\n}", "hint": "Each range gets <code>Math.floor(total / parts)<\/code>, and the first <code>total % parts<\/code> ranges get one more.", "why": "Even chunks keep every worker busy for about the same time."}, {"id": "missed", "lv": "x", "title": "Events after the last id", "task": "<p>Write <code>missed(events, lastId)<\/code>. <code>events<\/code> is an array of <code>{ id, data }<\/code> with number ids in order. Return the data of every event with an id greater than <code>lastId<\/code>. A <code>lastId<\/code> of <code>null<\/code> means the client saw nothing yet.<\/p>", "starter": "function missed(events, lastId) {\n  \n}", "tests": [{"call": "missed([{ id: 1, data: \"a\" }, { id: 2, data: \"b\" }, { id: 3, data: \"c\" }], 1)", "want": ["b", "c"]}, {"call": "missed([{ id: 5, data: \"x\" }], null)", "want": ["x"]}, {"call": "missed([{ id: 5, data: \"x\" }], 5)", "want": []}], "solution": "function missed(events, lastId) {\n  return events.filter(e => lastId === null || e.id > lastId).map(e => e.data);\n}", "hint": "Filter by id, then map to data.", "why": "This is what an SSE server does with the Last-Event-ID header."}], "dg": {}, "lanes": {}, "play": {}};
+JSPLAY.page({ title: "Workers, shared memory and real-time connections in depth", subject: "javascript" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

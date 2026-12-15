@@ -759,3 +759,108 @@
     build();
   };
 })();
+
+/* ===== Workers and real time (chapter js-workers-realtime) =====
+   <div class="viz" data-viz="jsrace"></div>     two threads add 1 to shared memory in an order you choose, with or without Atomics
+   <div class="viz" data-viz="jsbackoff"></div>  reconnect times for six clients, with exponential backoff and optional jitter */
+(() => {
+  const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
+
+  W.jsrace = el => {
+    const b = K.shell(el, 'Two threads, one counter', 'Each thread runs counter[0]++ once, which is read, add, write. Type the order the CPU gives them turns (A or B, one letter per turn), pick plain or Atomics, then press Play.');
+    b.innerHTML = `${K.seg('mode', [['plain', 'Plain counter[0]++'], ['atomic', 'Atomics.add']], 'plain')}
+      <div class="vz-row"><label class="jv-lbl">Turn order <input class="jv-in" data-in="ord" value="ABABAB" maxlength="12" style="width:150px;font-family:var(--font-mono)"></label>
+      <button type="button" class="qa-toggle" data-pre="AAABBB">One after the other</button><button type="button" class="qa-toggle" data-pre="ABABAB">Interleaved</button></div>
+      <div class="jv-grid2"><div><b>Thread A</b><div data-ta></div></div><div><b>Thread B</b><div data-tb></div></div></div>
+      <p style="margin:6px 0"><b>Shared memory counter[0]:</b> <span class="jv-res" data-mem>41</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let mode = 'plain', steps = [];
+    const reg = (t, s) => `<span class="jv-chip ${s.cur === t ? 't3' : ''}">register: ${s.r[t] ?? 'empty'}</span><span class="jv-chip">${s.done[t] ? 'finished' : 'next: ' + s.next[t]}</span>`;
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : steps.start;
+      $('[data-ta]', b).innerHTML = reg('A', s); $('[data-tb]', b).innerHTML = reg('B', s);
+      const m = $('[data-mem]', b); m.textContent = s.mem; m.className = 'jv-res ' + (s.cls || '');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1100);
+    function build() {
+      const ops = mode === 'plain' ? ['read', 'add 1', 'write'] : ['Atomics.add'];
+      const ord = $('[data-in="ord"]', b).value.toUpperCase().replace(/[^AB]/g, '');
+      const pc = { A: 0, B: 0 }, r = { A: null, B: null };
+      let mem = 41;
+      const snap = (cur, m, cls) => steps.push({ mem, cur, cls, m, r: { ...r }, next: { A: ops[pc.A], B: ops[pc.B] }, done: { A: pc.A >= ops.length, B: pc.B >= ops.length } });
+      steps = [];
+      steps.start = { mem, r: {}, next: { A: ops[0], B: ops[0] }, done: {}, m: 'Both threads want to add 1 to 41, so the right answer is 43. Press ▶ Play.' };
+      const queue = (ord + 'AAABBB').split('');
+      for (const t of queue) {
+        if (pc.A >= ops.length && pc.B >= ops.length) break;
+        if (pc[t] >= ops.length) continue;
+        const op = ops[pc[t]++];
+        if (op === 'read') { r[t] = mem; snap(t, `Thread ${t} reads ${mem} into its own register.`); }
+        else if (op === 'add 1') { r[t] += 1; snap(t, `Thread ${t} adds 1 in its register, making ${r[t]}. Memory still says ${mem}.`); }
+        else if (op === 'write') { const lost = mem !== r[t] - 1; mem = r[t]; snap(t, lost ? `Thread ${t} writes ${mem}. It never saw the other thread's write, so that update is overwritten.` : `Thread ${t} writes ${mem} back to memory.`); }
+        else { mem += 1; r[t] = mem; snap(t, `Thread ${t} runs Atomics.add. Read, add and write happen as one step, so no turn can cut in. Memory is now ${mem}.`); }
+      }
+      const ok = mem === 43;
+      steps.push({ ...steps[steps.length - 1], cur: null, cls: ok ? 'yes' : 'no', m: ok ? `Final value 43. Correct.${mode === 'plain' ? ' This time the turns did not overlap, but nothing guarantees that next time.' : ' Atomics give 43 whatever the turn order.'}` : `Final value ${mem}, not 43. One update was lost. This is a race condition. Switch to Atomics.add and play again.` });
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'mode', v => { mode = v; build(); });
+    $('[data-in="ord"]', b).addEventListener('input', build);
+    b.querySelectorAll('[data-pre]').forEach(x => x.addEventListener('click', () => { $('[data-in="ord"]', b).value = x.dataset.pre; build(); }));
+    build();
+  };
+
+  W.jsbackoff = el => {
+    const b = K.shell(el, 'Six phones reconnect after a server restart', 'Set the first wait, the ceiling and the number of tries. Turn jitter on or off, then press Play to see each retry land on the timeline.');
+    b.innerHTML = `<div class="vz-row">${K.slider('base', 'First wait', 100, 2000, 500, 100)} ms</div>
+      <div class="vz-row">${K.slider('cap', 'Ceiling', 1000, 16000, 8000, 1000)} ms</div>
+      <div class="vz-row">${K.slider('tries', 'Tries', 3, 8, 5, 1)}</div>
+      ${K.seg('jit', [['0', 'No jitter'], ['1', 'Full jitter']], '0')}
+      <button type="button" class="qa-toggle" data-dice>New dice</button>
+      <div data-tl style="position:relative;margin:10px 0;overflow:hidden"></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    const N = 6;
+    let base = 500, cap = 8000, tries = 5, jit = false, seed = 7, plan = [], maxT = 1, steps = [];
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    function make() {
+      let s = seed;
+      const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      plan = [];
+      for (let c = 0; c < N; c++) {
+        let t = 0; const at = [];
+        for (let n = 0; n < tries; n++) { const exp = Math.min(cap, base * 2 ** n); t += Math.round(jit ? r() * exp : exp); at.push(t); }
+        plan.push(at);
+      }
+      maxT = Math.max(...plan.flat(), 1);
+      steps = [];
+      for (let n = 0; n < tries; n++) {
+        const times = plan.map(a => a[n]);
+        const spread = Math.max(...times) - Math.min(...times);
+        const crowd = Math.max(...Object.values(times.reduce((o, t) => (o[Math.round(t / 100)] = (o[Math.round(t / 100)] || 0) + 1, o), {})));
+        const exp = Math.min(cap, base * 2 ** n);
+        steps.push({ n, m: `Try ${n + 1}: the wait before it is ${jit ? 'a random time from 0 to ' + exp : exp} ms${exp === cap ? ' (the ceiling)' : ''}. ${crowd > 1 ? `<mark>${crowd} phones hit the server in the same tenth of a second.</mark>` : 'No two phones arrive together.'} The retries are spread over ${spread} ms.` });
+      }
+      steps.push({ n: tries - 1, m: jit ? 'With jitter the phones arrive one by one, so the fresh server can accept them. This is what AWS recommends as full jitter.' : 'Without jitter every phone retries at the same moments. A million phones would knock the server down again. Turn jitter on.' });
+      P.load(steps.length + 1);
+    }
+    function draw(upto, msg) {
+      const W0 = 100;
+      let h = '';
+      for (let c = 0; c < N; c++) {
+        h += `<div style="position:relative;height:22px;border-bottom:1px dashed var(--line, #ccc)"><span style="position:absolute;left:0;top:2px;font-size:12px">Phone ${c + 1}</span>`;
+        plan[c].forEach((t, n) => { if (n <= upto) h += `<span title="${t} ms" style="position:absolute;top:4px;left:calc(64px + (100% - 80px) * ${t / maxT});width:12px;height:12px;border-radius:50%;background:${n === upto ? 'var(--orange)' : 'var(--green)'}"></span>`; });
+        h += '</div>';
+      }
+      h += `<div style="display:flex;justify-content:space-between;margin-left:64px;font-size:12px"><span>0 ms</span><span>${maxT} ms</span></div>`;
+      $('[data-tl]', b).innerHTML = h;
+      $('.vz-msg', b).innerHTML = msg;
+    }
+    const P = K.Player($('.vz-p', b), f => f ? draw(steps[f - 1].n, `<b>Step ${f} of ${steps.length}.</b> ${steps[f - 1].m}`) : draw(-1, 'The server restarted and six phones lost their connection. Press ▶ Play.'), 1100);
+    K.wireSlider(b, 'base', v => { base = +v; make(); });
+    K.wireSlider(b, 'cap', v => { cap = +v; make(); });
+    K.wireSlider(b, 'tries', v => { tries = +v; make(); });
+    K.wireSeg(b, 'jit', v => { jit = v === '1'; make(); });
+    $('[data-dice]', b).addEventListener('click', () => { rnd(); rnd(); make(); });
+    make();
+  };
+})();
