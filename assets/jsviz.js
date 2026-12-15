@@ -663,3 +663,99 @@
   };
   W.loopsim.plan = loopPlan;
 })();
+
+/* ===== Offline apps: caching strategies and the outbox (chapter js-offline) =====
+   <div class="viz" data-viz="jsswcache"></div>  one request through a service worker with a chosen strategy, online or offline
+   <div class="viz" data-viz="jsoutbox"></div>   orders queued while offline and flushed in order when the network returns */
+(() => {
+  const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
+  const row = (label, inner) => `<div class="vz-row"><span class="jv-lbl">${label}</span>${inner}</div>`;
+
+  W.jsswcache = el => {
+    const b = K.shell(el, 'Follow one request through the service worker', 'Pick a strategy, say whether the cache already has the file and whether the network works, then press Play.');
+    b.innerHTML = `${K.seg('st', [['cache', 'Cache first'], ['net', 'Network first'], ['swr', 'Stale while revalidate'], ['only', 'Network only']], 'cache')}
+      ${K.seg('hit', [['1', 'Cache has it'], ['0', 'Cache is empty']], '1')}
+      ${K.seg('on', [['1', 'Online'], ['0', 'Offline']], '1')}
+      <div class="jv-row" data-n style="flex-wrap:wrap"><span class="jv-node" data-n="page">Page</span><span class="jv-node" data-n="sw">Service worker</span><span class="jv-node" data-n="cache">Cache</span><span class="jv-node" data-n="net">Network</span></div>
+      <p style="margin:6px 0"><b>Page gets:</b> <span class="jv-res" data-res>?</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let st = 'cache', hit = true, on = true, steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { on: [], res: '?', cls: '', m: 'Press ▶ Play.' };
+      b.querySelectorAll('[data-n] .jv-node').forEach(n => n.classList.toggle('on', s.on.includes(n.dataset.n)));
+      const r = $('[data-res]', b); r.textContent = s.res; r.className = 'jv-res ' + (s.cls || '');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1100);
+    function build() {
+      steps = [{ on: ['page', 'sw'], res: '?', m: 'The page asks for <code>/menu.json</code>. The fetch event fires in the service worker first.' }];
+      const net = ok => ok ? { on: ['net'], m: 'The network answers with a fresh copy.' } : { on: ['net'], m: 'The network fails: <mark>TypeError: Failed to fetch</mark>.' };
+      const done = (res, good, m) => steps.push({ on: ['page'], res, cls: good ? 'yes' : 'no', m });
+      if (st === 'only') {
+        steps.push(net(on));
+        on ? done('fresh copy', true, 'Network only never touches the cache. Right for payments and logins.') : done('error page', false, 'Offline, network only has nothing to give. That is correct for a payment, which must never be faked.');
+      } else if (st === 'cache') {
+        steps.push({ on: ['cache'], m: hit ? 'Cache first looks in the cache and finds the file.' : 'Cache first looks in the cache. Nothing there.' });
+        if (hit) done('cached copy (instant)', true, 'Answered from the cache without touching the network. Fast, but it may be old until the cache name changes.');
+        else { steps.push(net(on)); on ? done('fresh copy', true, 'Fetched from the network, and usually stored in the cache for next time.') : done('error page', false, 'Not cached and offline, so the request fails.'); }
+      } else if (st === 'net') {
+        steps.push(net(on));
+        if (on) done('fresh copy', true, 'Network first got fresh data and saves a clone in the cache for later.');
+        else { steps.push({ on: ['cache'], m: hit ? 'The network failed, so the worker falls back to the cache and finds the saved copy.' : 'The network failed, and the cache is empty too.' }); hit ? done('saved copy', true, 'The user sees the last menu instead of an error. That is offline first.') : done('error page', false, 'Nothing saved yet. The first visit must happen online.'); }
+      } else {
+        steps.push({ on: ['cache'], m: hit ? 'Stale while revalidate answers straight away from the cache.' : 'The cache is empty, so it has to wait for the network this time.' });
+        if (hit) {
+          steps.push({ on: ['page'], res: 'cached copy (instant)', cls: 'yes', m: 'The page already has its answer.' });
+          steps.push(on ? { on: ['net', 'cache'], res: 'cached copy (instant)', cls: 'yes', m: 'In the background the worker fetches a fresh copy and updates the cache, so the next visit is newer.' } : { on: ['net'], res: 'cached copy (instant)', cls: 'yes', m: 'The background refresh fails quietly offline. The page is not affected.' });
+        } else { steps.push(net(on)); on ? done('fresh copy', true, 'Fetched and cached for next time.') : done('error page', false, 'Nothing cached and offline.'); }
+      }
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'st', v => { st = v; build(); });
+    K.wireSeg(b, 'hit', v => { hit = v === '1'; build(); });
+    K.wireSeg(b, 'on', v => { on = v === '1'; build(); });
+    build();
+  };
+
+  W.jsoutbox = el => {
+    const b = K.shell(el, 'Orders in a tunnel', 'Write one event per line: an order name, or the words offline, online or fail (the next send fails). Press Play to see the outbox and the server.');
+    b.innerHTML = `<textarea class="jv-in" data-in="ev" rows="7" style="width:100%;max-width:320px;font-family:var(--font-mono)">Sharma Stores\noffline\nLakshmi Traders\nPatel Mart\nonline\nGupta Kirana</textarea>
+      <div class="jv-grid2"><div><b>Outbox (IndexedDB)</b><div data-box></div></div><div><b>Server</b><div data-srv></div></div></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const chips = (a, t) => a.length ? a.map(x => `<span class="jv-chip ${t}">${esc(x)}</span>`).join('') : '<span class="jv-chip">empty</span>';
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { box: [], srv: [], m: 'Press ▶ Play.' };
+      $('[data-box]', b).innerHTML = chips(s.box, 't3'); $('[data-srv]', b).innerHTML = chips(s.srv, 't2');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1100);
+    function build() {
+      const ev = $('[data-in="ev"]', b).value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 14);
+      let online = true, failNext = false;
+      const box = [], srv = [];
+      steps = [];
+      const add = m => steps.push({ box: box.slice(), srv: srv.slice(), m });
+      const send = o => { if (!online) return false; if (failNext) { failNext = false; return false; } srv.push(o); return true; };
+      for (const e of ev) {
+        const w = e.toLowerCase();
+        if (w === 'offline') { online = false; add('The phone loses signal.'); continue; }
+        if (w === 'fail') { failNext = true; add('The next send will time out, as happens on weak signal.'); continue; }
+        if (w === 'online') {
+          online = true; add('Signal is back. The <code>online</code> event fires and the app flushes the outbox, oldest first.');
+          while (box.length) {
+            const o = box[0];
+            if (!send(o)) { add(`Sending ${esc(o)} failed, so it stays in the outbox and the flush stops to keep the order of orders.`); break; }
+            box.shift(); add(`${esc(o)} reached the server, and only now is it deleted from the outbox.`);
+          }
+          continue;
+        }
+        if (box.length) { box.push(e); add(`Older orders are still waiting, so ${esc(e)} joins the queue behind them.`); continue; }
+        if (send(e)) add(`${esc(e)} is sent straight away.`);
+        else { box.push(e); add(`Sending ${esc(e)} failed, so it is saved to the outbox in IndexedDB. Nothing is lost.`); }
+      }
+      add(`Done. The server has ${srv.length} order(s) and ${box.length} still wait. No order appears twice.`);
+      P.load(steps.length + 1);
+    }
+    $('[data-in="ev"]', b).addEventListener('input', build);
+    build();
+  };
+})();
