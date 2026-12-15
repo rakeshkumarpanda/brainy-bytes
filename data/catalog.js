@@ -302,7 +302,7 @@ window.CATALOG = {
       intro: 'Start with the Complete Java Session track: seven chapters that follow the session programs from the first class to reading Excel files, ending with all 66 practice programs. Then go deeper with nineteen reference chapters in seven modules. Every code block was compiled and run with JDK 21, and the real output, compile error or exception is shown under it. Each chapter has a comic strip, everyday examples, quizzes from easy to expert, number practice with full working, and a narrator who reads it aloud in six languages. Finish with the Interview Questions chapter, where you answer first, then use a hint, then see the full explanation.',
       tags: ['OOP', 'Exceptions', 'Collections', 'Threads', 'JVM'],
       layout: 'path',
-      modules: asPath('java', [cjsModule()].concat(javaModules(), javaNewModules(), sheetModule('java'), iqModule('java')), ['Beginner', 'Beginner', 'Intermediate', 'Intermediate', 'Intermediate', 'Advanced', 'Advanced', 'Advanced', 'Expert'])
+      modules: asPath('java', [cjsModule()].concat(javaModules(), javaNewModules(), sheetModule('java'), iqModule('java')), ['Beginner', 'Beginner', 'Intermediate', 'Intermediate', 'Intermediate', 'Advanced', 'Advanced', 'Advanced', 'Expert', 'Professional'])
     },
     {
       id: 'testng',
