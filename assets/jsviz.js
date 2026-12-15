@@ -864,3 +864,89 @@
     make();
   };
 })();
+
+/* ===== Binary data and streams (chapter js-binary-streams) =====
+   <div class="viz" data-viz="jsbytes"></div>     a number written into memory byte by byte, with the type and byte order you choose
+   <div class="viz" data-viz="jspressure"></div>  a fast producer and a slow consumer, with backpressure on or off */
+(() => {
+  const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
+  const TYPES = { u8: ['Uint8', 1], u16: ['Uint16', 2], i16: ['Int16', 2], u32: ['Uint32', 4], f32: ['Float32', 4] };
+
+  W.jsbytes = el => {
+    const b = K.shell(el, 'Write a number into memory', 'Type a number, pick a type and a byte order, then press Play to watch DataView place each byte.');
+    b.innerHTML = `<div class="vz-row"><label class="jv-lbl">Number <input class="jv-in" data-in="num" value="640" style="width:130px;font-family:var(--font-mono)"></label></div>
+      ${K.seg('ty', [['u8', 'Uint8'], ['u16', 'Uint16'], ['i16', 'Int16'], ['u32', 'Uint32'], ['f32', 'Float32']], 'u32')}
+      ${K.seg('en', [['big', 'Big endian'], ['little', 'Little endian']], 'big')}
+      <div data-cells style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div>
+      <p style="margin:6px 0"><b>Read back with the other byte order:</b> <span class="jv-res" data-other>?</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let ty = 'u32', en = 'big', bytes = [], steps = [], other = '';
+    const cell = (i, v, on) => `<div style="text-align:center"><div class="jv-chip ${on ? 't3' : ''}" style="min-width:44px;font-family:var(--font-mono)">${v == null ? '··' : v.toString(16).padStart(2, '0')}</div><div style="font-size:12px">byte ${i}${v == null ? '' : '<br>' + v}</div></div>`;
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { k: 0, m: 'Press ▶ Play.' };
+      $('[data-cells]', b).innerHTML = bytes.map((v, i) => cell(i, i < s.k ? v : null, i === s.k - 1)).join('');
+      $('[data-other]', b).textContent = f === steps.length ? other : '?';
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1000);
+    function build() {
+      const [name, size] = TYPES[ty];
+      const raw = $('[data-in="num"]', b).value.trim();
+      const n = Number(raw);
+      steps = [];
+      if (raw === '' || Number.isNaN(n)) { bytes = []; steps.push({ k: 0, m: 'Type a number such as 640 or -2 or 3.5.' }); other = ''; P.load(steps.length + 1); return; }
+      const dv = new DataView(new ArrayBuffer(size));
+      dv['set' + name](0, n, en === 'little');
+      bytes = [...new Uint8Array(dv.buffer)];
+      const back = dv['get' + name](0, en === 'little');
+      const flip = size > 1 ? dv['get' + name](0, en !== 'little') : back;
+      other = size > 1 ? String(flip) : 'same, one byte has no order';
+      const note = back !== n ? ` ${name} cannot hold ${esc(raw)} exactly, so it is stored as ${back}.` : '';
+      steps.push({ k: 0, m: `set${name}(0, ${esc(raw)}${size > 1 ? ', ' + (en === 'little') : ''}) needs ${size} byte${size > 1 ? 's' : ''}.${note}` });
+      bytes.forEach((v, i) => steps.push({ k: i + 1, m: `Byte ${i} gets 0x${v.toString(16).padStart(2, '0')} (${v}).${i === 0 && size > 1 ? (en === 'big' ? ' Big endian puts the largest part first, like writing 640 with the hundreds first.' : ' Little endian puts the smallest part first, as Intel and ARM processors do.') : ''}` }));
+      steps.push({ k: size, m: size > 1 ? `Reading these same bytes with the other byte order gives ${esc(other)}. This is why a file format always says which order it uses.` : 'A single byte reads the same either way.' });
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'ty', v => { ty = v; build(); });
+    K.wireSeg(b, 'en', v => { en = v; build(); });
+    $('[data-in="num"]', b).addEventListener('input', build);
+    build();
+  };
+
+  W.jspressure = el => {
+    const b = K.shell(el, 'Photos waiting to upload', 'The camera makes photos faster than the network uploads them. Set the speeds and the highWaterMark, turn backpressure on or off, then press Play.');
+    b.innerHTML = `<div class="vz-row">${K.slider('make', 'Camera makes per tick', 1, 4, 3, 1)}</div>
+      <div class="vz-row">${K.slider('up', 'Network uploads per tick', 1, 3, 1, 1)}</div>
+      <div class="vz-row">${K.slider('hwm', 'highWaterMark', 1, 6, 3, 1)}</div>
+      ${K.seg('bp', [['1', 'Backpressure on'], ['0', 'Backpressure off']], '1')}
+      <div data-q style="margin:10px 0"></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let make = 3, up = 1, hwm = 3, bp = true, steps = [];
+    const TICKS = 10;
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { q: 0, made: 0, done: 0, paused: false, m: 'Press ▶ Play.' };
+      const boxes = Array.from({ length: Math.min(s.q, 24) }, (_, i) => `<span class="jv-chip ${i >= hwm ? 'no' : 't3'}" style="min-width:18px">📷</span>`).join('');
+      $('[data-q]', b).innerHTML = `<div><b>Queue in memory:</b> ${s.q} photo${s.q === 1 ? '' : 's'} ${s.q > 24 ? '(showing 24)' : ''}</div><div style="display:flex;flex-wrap:wrap;gap:4px;min-height:30px;margin:4px 0">${boxes || '<span class="jv-chip">empty</span>'}</div>
+        <div>made ${s.made}, uploaded ${s.done}, camera ${s.paused ? '<mark>paused</mark>' : 'running'}</div>`;
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 900);
+    function build() {
+      steps = [];
+      let q = 0, made = 0, done = 0;
+      for (let t = 1; t <= TICKS; t++) {
+        const room = hwm - q;
+        const paused = bp && room <= 0;
+        const n = bp ? Math.max(0, Math.min(make, room)) : make;
+        q += n; made += n;
+        const u = Math.min(up, q); q -= u; done += u;
+        steps.push({ q, made, done, paused, m: `Tick ${t}: ${paused ? 'desiredSize is 0, so the camera waits.' : bp && n < make ? `desiredSize was ${room}, so the camera adds only ${n} and holds back.` : `the camera adds ${n}.`} The network uploads ${u}. ${bp ? `desiredSize is now ${hwm - q}.` : q > hwm ? `<mark>${q} photos wait, above the highWaterMark of ${hwm}.</mark>` : ''}` });
+      }
+      steps.push({ ...steps[steps.length - 1], m: bp ? `With backpressure the queue never went above ${hwm}. The camera simply waits for the slow side.` : make > up ? `Without backpressure the queue grows by ${make - up} every tick and never stops. A long video would crash the app.` : 'The network keeps up here, so the queue stays small even without backpressure. Raise the camera speed.' });
+      P.load(steps.length + 1);
+    }
+    K.wireSlider(b, 'make', v => { make = +v; build(); });
+    K.wireSlider(b, 'up', v => { up = +v; build(); });
+    K.wireSlider(b, 'hwm', v => { hwm = +v; build(); });
+    K.wireSeg(b, 'bp', v => { bp = v === '1'; build(); });
+    build();
+  };
+})();
