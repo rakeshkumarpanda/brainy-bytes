@@ -16729,6 +16729,25 @@ function rsAbsModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-a4", title: "Advanced traits", emoji: "4", step: 4, part: "abs", level: "Expert", blurb: "The trait tricks behind real libraries.", topics: [
+      { id: "rs-traits-adv", title: "Advanced traits", emoji: "2.9", page: "content/rust/rs-traits-adv.html",
+        summary: "dyn compatibility, blanket and extension traits, sealed traits, GATs, async fn in traits, upcasting and Any.",
+        keywords: ["dyn compatible", "blanket impl", "extension trait", "GAT", "trait upcasting"],
+        minutes: 50, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-15",
+        sections: [
+        { id: "dyncompat", title: "Which traits can be dyn", emoji: "", group: "Lesson", keywords: ["dyn compatible", "object safety", "E0038", "where Self: Sized", "vtable", "fat pointer", "trait object"] },
+        { id: "blanket", title: "Blanket impls and extension traits", emoji: "", group: "Lesson", keywords: ["blanket impl", "extension trait", "ToString", "Display", "?Sized", "sealed trait", "Indian number format"] },
+        { id: "gat", title: "Generic associated types", emoji: "", group: "Lesson", keywords: ["GAT", "generic associated types", "lending iterator", "Rust 1.65", "type Item<'a>", "where Self: 'a"] },
+        { id: "modern", title: "async fn in traits, upcasting and Any", emoji: "", group: "Lesson", keywords: ["async fn in traits", "RPITIT", "impl Trait in traits", "Rust 1.75", "trait upcasting", "Rust 1.86", "Any", "downcast_ref", "async-trait"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

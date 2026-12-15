@@ -2540,3 +2540,143 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* ===== Building abstractions 2.9: can this trait be used as dyn? ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner } = CYP;
+  trace('rsdyncheck', {
+    title: 'Can this trait be a dyn Trait?',
+    sub: 'Tick what the trait has. The compiler checks each method for a vtable slot, the way it decides E0038.',
+    W: 660, H: 390,
+    params: [
+      { k: 'selfret', label: 'a method fn dup(&self) -> Self', type: 'check', v: true },
+      { k: 'sized', label: '... and that method has where Self: Sized', type: 'check', v: false },
+      { k: 'generic', label: 'a generic method fn feed&lt;T&gt;(&amp;self, t: T)', type: 'check', v: false },
+      { k: 'noself', label: 'a function with no self: fn new() -> Self where Self: Sized', type: 'check', v: false },
+      { k: 'konst', label: 'an associated const MAX: u32', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A method that returns Self blocks dyn.', set: { selfret: true, sized: false, generic: false, noself: false, konst: false }, play: true },
+      { t: 'Add where Self: Sized to that method.', set: { selfret: true, sized: true, generic: false, noself: false, konst: false }, play: true },
+      { t: 'A generic method blocks dyn too.', set: { selfret: false, sized: false, generic: true, noself: true, konst: false }, play: true }
+    ],
+    frames(p) {
+      const on = k => p[k] === true || p[k] === 'true';
+      const lines = ['trait Shape {', '    fn area(&self) -> f64;'];
+      const checks = [{ line: 1, ok: true, slot: 'area', why: '<code>area(&amp;self)</code> takes self through a pointer and returns a known size. It gets a vtable slot.' }];
+      if (on('selfret')) { lines.push(`    fn dup(&self) -> Self${on('sized') ? ' where Self: Sized' : ''};`); checks.push(on('sized') ? { line: lines.length - 1, ok: true, skip: true, why: '<code>dup</code> returns Self, but <code>where Self: Sized</code> leaves it out of the vtable. It still works on concrete types.' } : { line: lines.length - 1, ok: false, why: '<code>dup</code> returns Self. Behind dyn the size of Self is unknown, so it cannot have a vtable slot.' }); }
+      if (on('generic')) { lines.push('    fn feed<T>(&self, t: T);'); checks.push({ line: lines.length - 1, ok: false, why: '<code>feed&lt;T&gt;</code> is generic. It would need one slot for every possible T, and a vtable is a fixed table.' }); }
+      if (on('noself')) { lines.push('    fn new() -> Self where Self: Sized;'); checks.push({ line: lines.length - 1, ok: true, skip: true, why: '<code>new()</code> has no self, but <code>where Self: Sized</code> excludes it, so it is allowed.' }); }
+      if (on('konst')) { lines.push('    const MAX: u32;'); checks.push({ line: lines.length - 1, ok: false, why: 'An associated const belongs to each type, not to a value, so it cannot be read through a dyn pointer.' }); }
+      lines.push('}');
+      const fr = [{ lines, k: 0, hl: -1, slots: [], say: 'To build <code>Box&lt;dyn Shape&gt;</code>, the compiler must make one vtable for every type: a fixed list of function pointers.' }];
+      const slots = [];
+      let bad = 0;
+      checks.forEach((ch, i) => { if (ch.ok && !ch.skip) slots.push(ch.slot); if (!ch.ok) bad++; fr.push({ lines, k: i + 1, hl: ch.line, badl: ch.ok ? -1 : ch.line, slots: [...slots], say: ch.why }); });
+      fr.push({ lines, k: checks.length, hl: -1, slots, end: true, ok: !bad, say: bad ? `error[E0038]: the trait Shape is not dyn compatible. ${bad} part${bad > 1 ? 's' : ''} cannot fit in a vtable. Add <code>where Self: Sized</code> to those methods, or move them to another trait.` : `Shape is dyn compatible. Its vtable has ${slots.length} method slot${slots.length > 1 ? 's' : ''} plus size, alignment and drop.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      codePanel(z, 16, 16, 400, f.lines, f.hl, { bad: f.badl });
+      D.text(z.g, 'vtable for Circle', 440, 30, { s: 12, b: true, c: c.ink2 });
+      ['drop', 'size', 'align', ...f.slots].forEach((s, i) => {
+        MLZ.rr(z.g, 440, 40 + i * 32, 200, 26, 6, { fill: CYP.tint(z, i < 3 ? 'blue' : 'green', i < 3 ? 0.1 : 0.25), stroke: c.line, w: 1 });
+        D.text(z.g, i < 3 ? s : `fn ${s}`, 452, 58 + i * 32, { s: 12, mono: true, c: c.ink });
+      });
+      if (f.end) banner(z, z.H - 44, f.ok ? 'dyn Shape is allowed' : 'error[E0038]: not dyn compatible', f.ok);
+    }
+  });
+})();
+
+/* ===== Memory and concurrency 3.7: a derive macro turns tokens into an impl ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { codePanel } = RSZ;
+  const { banner } = CYP;
+  trace('rstokens', {
+    title: 'Inside #[derive(Describe)]',
+    sub: 'Write a struct with named fields. Step through what the procedural macro receives, what syn builds from it, and the impl that quote! writes back.',
+    W: 660, H: 420,
+    params: [{ k: 'src', label: 'The struct', type: 'area', v: 'struct Order {\n    id: u32,\n    item: String,\n    paid: bool,\n}' }],
+    tips: [{ t: 'Play it for the Order struct.', play: true }, { t: 'Try a struct with two fields.', set: { src: 'struct Point {\n    x: i32,\n    y: i32,\n}' }, play: true }],
+    frames(p) {
+      const src = String(p.src);
+      const m = /struct\s+([A-Z]\w*)\s*\{([\s\S]*)\}/.exec(src);
+      if (!m) throw new Error('Write struct Name { field: Type, ... } with a capital letter at the start of the name.');
+      const name = m[1];
+      const fields = m[2].split(',').map(s => s.trim()).filter(Boolean).slice(0, 6).map(s => { const [f, t] = s.split(':').map(x => x && x.trim()); if (!f || !t || !/^[a-z_]\w*$/.test(f)) throw new Error(`"${s}" should look like name: Type`); return [f, t]; });
+      const toks = ['struct', name, '{', ...fields.flatMap(([f, t]) => [f, ':', t, ',']), '}'];
+      const fr = [{ stage: 0, toks: [], tree: [], out: [], say: `The compiler sees <code>#[derive(Describe)]</code> on ${name} and calls the derive function in the proc-macro crate, while it compiles your crate.` }];
+      fr.push({ stage: 1, toks, tree: [], out: [], say: `The function receives a <b>TokenStream</b>: ${toks.length} tokens, just words and symbols, with no meaning yet.` });
+      fr.push({ stage: 2, toks, tree: [`DeriveInput  ident: ${name}`], out: [], say: '<code>syn::parse_macro_input!</code> turns the tokens into a tree, a <code>DeriveInput</code> with the name of the type.' });
+      const tree = [`DeriveInput  ident: ${name}`, '  Data::Struct  Fields::Named'];
+      fields.forEach(([f, t], i) => { tree.push(`    field ${f}: ${t}`); fr.push({ stage: 2, toks, tree: [...tree], out: [], say: `Field ${i + 1}: syn gives its name <code>${f}</code> and its type <code>${t}</code>.` }); });
+      const out = [`impl Describe for ${name} {`, '    fn describe(&self) -> String {', `        let mut s = String::from("${name} {");`];
+      fr.push({ stage: 3, toks, tree, out: [...out], say: '<code>quote!</code> starts writing new Rust code. <code>#name</code> inside quote! is replaced by the real name.' });
+      fields.forEach(([f]) => { out.push(`        s += &format!(" ${f}={:?}", self.${f});`); fr.push({ stage: 3, toks, tree, out: [...out], hl: out.length - 1, say: `The repetition <code>#( ... )*</code> writes one line for the field <code>${f}</code>.` }); });
+      out.push('        s + " }"', '    }', '}');
+      fr.push({ stage: 4, toks, tree, out, end: true, say: `The new impl goes back to the compiler as tokens and is compiled with the rest of your code. One derive line wrote ${out.length} lines. <code>cargo expand</code> shows them.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, '1  TokenStream in', 16, 24, { s: 12, b: true, c: f.stage === 1 ? c.cv : c.ink2 });
+      let x = 16, y = 34;
+      f.toks.forEach(t => { const w = Math.max(22, t.length * 8 + 12); if (x + w > 316) { x = 16; y += 28; } MLZ.rr(z.g, x, y, w, 22, 5, { fill: CYP.tint(z, 'blue', 0.14), stroke: c.line, w: 1 }); D.text(z.g, t, x + w / 2, y + 15, { a: 'center', s: 11, mono: true, c: c.ink }); x += w + 4; });
+      D.text(z.g, '2  syn tree', 340, 24, { s: 12, b: true, c: f.stage === 2 ? c.cv : c.ink2 });
+      f.tree.forEach((t, i) => D.text(z.g, t, 340, 46 + i * 20, { s: MLZ.fit(z.g, t, 300, 11.5, { mono: true }), mono: true, c: c.ink }));
+      D.text(z.g, '3  quote! writes the impl', 16, 214, { s: 12, b: true, c: f.stage >= 3 ? c.cv : c.ink2 });
+      if (f.out.length) codePanel(z, 16, 222, 628, f.out.slice(-9), f.hl != null ? f.hl - Math.max(0, f.out.length - 9) : -1, { s: 11, lh: 17 });
+    }
+  });
+})();
+
+/* ===== Real world Rust 4.7: buffered writes save system calls ===== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner } = CYP;
+  trace('rsbufio', {
+    title: 'Why BufWriter is faster',
+    sub: 'Each write to a File is a system call, a trip into the operating system. BufWriter collects bytes in memory and makes one trip when the buffer is full.',
+    W: 660, H: 360,
+    params: [
+      { k: 'lines', label: 'Lines to write', type: 'range', v: 12, min: 1, max: 40 },
+      { k: 'len', label: 'Bytes per line', type: 'range', v: 20, min: 4, max: 60 },
+      { k: 'cap', label: 'Buffer size (bytes)', type: 'range', v: 64, min: 16, max: 256, step: 16 },
+      { k: 'buf', label: 'Use BufWriter', type: 'check', v: true }
+    ],
+    tips: [{ t: 'With a buffer: few trips.', set: { buf: true }, play: true }, { t: 'Without a buffer: one trip per line.', set: { buf: false }, play: true }],
+    frames(p) {
+      const n = +p.lines, len = +p.len, cap = +p.cap, buf = p.buf === true || p.buf === 'true';
+      let fill = 0, calls = 0, written = 0;
+      const fr = [{ i: 0, fill, calls, written, cap, say: `The program writes ${n} lines of ${len} bytes, ${n * len} bytes in all.` }];
+      for (let i = 1; i <= n; i++) {
+        let msg;
+        if (!buf) { calls++; written += len; msg = `Line ${i}: <code>file.write_all</code> goes straight to the operating system. System call number ${calls}.`; }
+        else if (len >= cap) { if (fill) { calls++; written += fill; fill = 0; } calls++; written += len; msg = `Line ${i} is as big as the buffer, so BufWriter sends what it holds, then this line directly. ${calls} calls so far.`; }
+        else if (fill + len > cap) { calls++; written += fill; fill = len; msg = `Line ${i} does not fit, so BufWriter flushes its buffer in one system call (number ${calls}) and keeps the new line in memory.`; }
+        else { fill += len; msg = `Line ${i} is copied into the buffer in memory. No system call. Buffer: ${fill} of ${cap} bytes.`; }
+        fr.push({ i, fill, calls, written, cap, say: msg });
+      }
+      if (buf && fill) { calls++; written += fill; fill = 0; fr.push({ i: n, fill, calls, written, cap, say: `The BufWriter is flushed (or dropped) and the last bytes go out in system call number ${calls}.` }); }
+      fr.push({ i: n, fill, calls, written, cap, end: true, buf, say: buf ? `${calls} system calls instead of ${n}. The default BufWriter buffer is 8 KB, so real programs save far more.` : `${calls} system calls, one per line. Each one costs far more than copying bytes in memory. Turn on BufWriter.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, W = 620;
+      D.text(z.g, 'your program', 20, 28, { s: 12, b: true, c: c.ink2 });
+      D.text(z.g, 'buffer in memory', 20, 88, { s: 12, b: true, c: c.ink2 });
+      MLZ.rr(z.g, 20, 96, W, 30, 6, { fill: c.surf, stroke: c.line, w: 1.2 });
+      if (f.fill) MLZ.rr(z.g, 20, 96, W * Math.min(1, f.fill / f.cap), 30, 6, { fill: CYP.tint(z, 'blue', 0.35) });
+      D.text(z.g, `${f.fill} / ${f.cap} bytes`, 30 + W / 2, 116, { a: 'center', s: 12, mono: true, c: c.ink });
+      D.text(z.g, 'line ' + f.i, 20, 56, { s: 12.5, mono: true, c: c.ink });
+      D.text(z.g, 'operating system (file on disk)', 20, 170, { s: 12, b: true, c: c.ink2 });
+      for (let k = 0; k < Math.min(f.calls, 40); k++) MLZ.rr(z.g, 20 + (k % 20) * 31, 180 + Math.floor(k / 20) * 30, 26, 24, 5, { fill: CYP.tint(z, 'orange', 0.35), stroke: c.line, w: 1 });
+      D.text(z.g, `system calls: ${f.calls}   bytes in the file: ${f.written}`, 20, 260, { s: 13, b: true, mono: true, c: c.ink });
+      if (f.end) banner(z, z.H - 44, f.buf ? `${f.calls} trips to the OS` : `${f.calls} trips, one per line`, f.buf);
+    }
+  });
+})();
