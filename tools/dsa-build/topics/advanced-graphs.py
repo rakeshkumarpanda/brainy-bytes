@@ -2420,6 +2420,6 @@ T = t.finish({
     'added': '2026-11-23',
     'parts': PARTS, 'info': INFO, 'real': REAL, 'say': SAY, 'quiz': QUIZ, 'calc': CALC, 'talk': TALK,
     'viz': VIZ_JS, 'css': '',
-    'prev': ('graphs', 'graphs', '🕸️ Graphs'),
-    'next': ('greedy', 'greedy', '🪙 Greedy algorithms'),
+    'prev': ('union-find', 'union-find', '🤝 Union find'),
+    'next': ('advanced-graphs-2', 'advanced-graphs-2', '🧩 Advanced graphs 2'),
 })

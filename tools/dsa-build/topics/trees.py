@@ -2095,6 +2095,6 @@ T = {
     'minutes': 15,
     'parts': PARTS, 'codes': CODES, 'info': INFO, 'real': REAL, 'say': SAY, 'practice': PRACTICE, 'quiz': QUIZ, 'calc': CALC,
     'viz': VIZ_JS, 'css': CSS,
-    'prev': ('divide-and-conquer', 'divide-and-conquer', '✂️ Divide and conquer'),
-    'next': ('heaps', 'heaps', '⛰️ Heaps in depth'),
+    'prev': ('search-techniques', 'search-techniques', '🔎 Search techniques'),
+    'next': ('tries', 'tries', '🔡 Tries in depth'),
 }

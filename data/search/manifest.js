@@ -9,7 +9,7 @@ window.LH_SEARCH_MANIFEST = {
  "cuda": "b2ee335c1f",
  "cyber-security": "c9c07c0e65",
  "deep-learning": "2bd9bab3ac",
- "dsa": "55ca68e39b",
+ "dsa": "46b271b699",
  "edge-ai": "ee2858c8ef",
  "ethical-hacking": "80148add7e",
  "genai": "0a51cf18b2",

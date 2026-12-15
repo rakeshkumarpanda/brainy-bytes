@@ -111,6 +111,10 @@
 .pk-bar.yes{background:var(--pk-yes); border-color:var(--pk-yes-line)}
 .pk-bar.no{background:var(--pk-no); border-color:var(--pk-no-line)}
 .pk-bar.done{opacity:.4}
+.pk-bar.piv{background:var(--pk-piv); border-color:var(--pk-piv-line)}
+.pk-bar.mv{background:var(--pk-mv); border-color:var(--pk-mv-line)}
+.pk-bar.win{background:var(--pk-yes); border-color:var(--pk-yes-line); box-shadow:0 0 0 3px var(--pk-yes-line)}
+@media (max-width:560px){.pk-bars{gap:3px} .pk-barw{min-width:15px} .pk-bar{width:14px; border-radius:6px 6px 3px 3px} .pk-bar span{font-size:9px}}
 .pk-barw small{font:700 10px var(--font-mono); color:var(--ink2); margin-top:3px}
 .pk-note{font-size:14px; padding:8px 12px; border-radius:14px; background:var(--surface); border:1.5px dashed var(--line)}
 .pk-empty{font:700 13px var(--font); color:var(--dimink); padding:10px}

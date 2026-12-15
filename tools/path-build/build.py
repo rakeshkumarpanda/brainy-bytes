@@ -39,7 +39,7 @@ import cheatsheet  # noqa: E402
 # name: shown on the cheatsheet. dir: the folder under content/. code: short code examples go on the cheatsheet.
 # sheet: False when the subject already has its own cheatsheets (Playwright has one per language).
 SUBJECTS = {
-    'dsa': {'name': 'Data Structures and Algorithms', 'dir': 'dsa', 'badge': 'DSA', 'code': False, 'compact_max': 8},
+    'dsa': {'name': 'Data Structures and Algorithms', 'dir': 'dsa', 'badge': 'DSA', 'code': False, 'compact_max': 12},
     'manual-testing': {'name': 'Manual Testing', 'dir': 'manual-testing', 'badge': 'MT', 'code': False, 'compact_max': 8},
     'java': {'name': 'Java', 'dir': 'java', 'badge': 'JAVA', 'code': True, 'compact_max': 12},
     'testng': {'name': 'TestNG', 'dir': 'testng', 'badge': 'TNG', 'code': True},
