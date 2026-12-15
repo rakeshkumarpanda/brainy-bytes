@@ -16864,6 +16864,23 @@ function rsSysModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-proc-macros", title: "Procedural macros in depth", emoji: "3.7", page: "content/rust/rs-proc-macros.html",
+        summary: "A derive, an attribute and a function like macro built with syn and quote, with good errors and tests.",
+        keywords: ["procedural macro", "derive", "syn", "quote", "TokenStream"],
+        minutes: 55, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-15",
+        sections: [
+        { id: "setup", title: "A crate that writes code", emoji: "", group: "Lesson", keywords: ["procedural macro", "proc-macro crate", "proc-macro = true", "TokenStream", "syn", "quote", "proc-macro2", "workspace"] },
+        { id: "derive", title: "Writing a derive macro", emoji: "", group: "Lesson", keywords: ["derive macro", "proc_macro_derive", "DeriveInput", "Data::Struct", "Fields::Named", "quote!", "#( )*", "stringify!"] },
+        { id: "errors", title: "Good error messages", emoji: "", group: "Lesson", keywords: ["syn::Error", "new_spanned", "to_compile_error", "span", "compile error", "error messages"] },
+        { id: "attrfn", title: "Attribute and function like macros", emoji: "", group: "Lesson", keywords: ["attribute macro", "proc_macro_attribute", "ItemFn", "function like macro", "LitStr", "tokio::main", "compile time checks"] },
+        { id: "testing", title: "Testing and debugging macros", emoji: "", group: "Lesson", keywords: ["testing macros", "parse_quote!", "proc_macro2", "trybuild", "cargo expand", "build time", "hygiene"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

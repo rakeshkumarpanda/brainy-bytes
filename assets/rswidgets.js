@@ -2599,7 +2599,7 @@ const RSZ = (() => {
   trace('rstokens', {
     title: 'Inside #[derive(Describe)]',
     sub: 'Write a struct with named fields. Step through what the procedural macro receives, what syn builds from it, and the impl that quote! writes back.',
-    W: 660, H: 420,
+    W: 660, H: 470,
     params: [{ k: 'src', label: 'The struct', type: 'area', v: 'struct Order {\n    id: u32,\n    item: String,\n    paid: bool,\n}' }],
     tips: [{ t: 'Play it for the Order struct.', play: true }, { t: 'Try a struct with two fields.', set: { src: 'struct Point {\n    x: i32,\n    y: i32,\n}' }, play: true }],
     frames(p) {
@@ -2614,10 +2614,10 @@ const RSZ = (() => {
       fr.push({ stage: 2, toks, tree: [`DeriveInput  ident: ${name}`], out: [], say: '<code>syn::parse_macro_input!</code> turns the tokens into a tree, a <code>DeriveInput</code> with the name of the type.' });
       const tree = [`DeriveInput  ident: ${name}`, '  Data::Struct  Fields::Named'];
       fields.forEach(([f, t], i) => { tree.push(`    field ${f}: ${t}`); fr.push({ stage: 2, toks, tree: [...tree], out: [], say: `Field ${i + 1}: syn gives its name <code>${f}</code> and its type <code>${t}</code>.` }); });
-      const out = [`impl Describe for ${name} {`, '    fn describe(&self) -> String {', `        let mut s = String::from("${name} {");`];
+      const out = [`impl ${name} {`, '    pub fn describe(&self) -> String {', `        let mut s = String::from("${name}");`, '        s.push_str(" {");'];
       fr.push({ stage: 3, toks, tree, out: [...out], say: '<code>quote!</code> starts writing new Rust code. <code>#name</code> inside quote! is replaced by the real name.' });
-      fields.forEach(([f]) => { out.push(`        s += &format!(" ${f}={:?}", self.${f});`); fr.push({ stage: 3, toks, tree, out: [...out], hl: out.length - 1, say: `The repetition <code>#( ... )*</code> writes one line for the field <code>${f}</code>.` }); });
-      out.push('        s + " }"', '    }', '}');
+      fields.forEach(([f]) => { out.push(`        s.push_str(&format!(" {}={:?}", "${f}", self.${f}));`); fr.push({ stage: 3, toks, tree, out: [...out], hl: out.length - 1, say: `The repetition <code>#( ... )*</code> writes one line for the field <code>${f}</code>.` }); });
+      out.push('        s.push_str(" }");', '        s', '    }', '}');
       fr.push({ stage: 4, toks, tree, out, end: true, say: `The new impl goes back to the compiler as tokens and is compiled with the rest of your code. One derive line wrote ${out.length} lines. <code>cargo expand</code> shows them.` });
       return fr;
     },
@@ -2629,7 +2629,7 @@ const RSZ = (() => {
       D.text(z.g, '2  syn tree', 340, 24, { s: 12, b: true, c: f.stage === 2 ? c.cv : c.ink2 });
       f.tree.forEach((t, i) => D.text(z.g, t, 340, 46 + i * 20, { s: MLZ.fit(z.g, t, 300, 11.5, { mono: true }), mono: true, c: c.ink }));
       D.text(z.g, '3  quote! writes the impl', 16, 214, { s: 12, b: true, c: f.stage >= 3 ? c.cv : c.ink2 });
-      if (f.out.length) codePanel(z, 16, 222, 628, f.out.slice(-9), f.hl != null ? f.hl - Math.max(0, f.out.length - 9) : -1, { s: 11, lh: 17 });
+      if (f.out.length) codePanel(z, 16, 222, 628, f.out.slice(-13), f.hl != null ? f.hl - Math.max(0, f.out.length - 13) : -1, { s: 11, lh: 17 });
     }
   });
 })();
