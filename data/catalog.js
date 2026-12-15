@@ -14779,6 +14779,22 @@ function goStdModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-slog", title: "Structured logging with log/slog", emoji: "3.2", page: "content/golang/go-slog.html",
+        summary: "Structured records, levels, request fields, masked secrets, custom handlers and many outputs with log/slog.",
+        keywords: ["log/slog", "structured logging", "JSONHandler", "LevelVar", "LogValuer"],
+        minutes: 40, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-15",
+        sections: [
+        { id: "why", title: "From log lines to structured logs", emoji: "", group: "Lesson", keywords: ["log/slog", "structured logging", "Go 1.21", "TextHandler", "JSONHandler", "log levels", "key value pairs", "go vet", "!BADKEY"] },
+        { id: "levels", title: "Levels and handlers", emoji: "", group: "Lesson", keywords: ["slog levels", "HandlerOptions", "Level", "LevelVar", "Enabled", "debug logs"] },
+        { id: "attrs", title: "Context fields, groups and hiding secrets", emoji: "", group: "Lesson", keywords: ["Logger.With", "slog.Group", "WithGroup", "LogValuer", "LogValue", "masking secrets", "PII in logs", "request id"] },
+        { id: "handler", title: "Custom handlers, context and many outputs", emoji: "", group: "Lesson", keywords: ["slog.Handler", "custom handler", "InfoContext", "context", "NewMultiHandler", "Go 1.26", "DiscardHandler", "Go 1.24", "slog.SetDefault", "testing/slogtest", "LogAttrs"] },
+        { id: "ladder", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "JSON logger"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
@@ -14832,6 +14848,22 @@ function goWebModules() {
         { id: "inject", title: "SQL injection and placeholders", emoji: "", group: "Lesson", keywords: ["SQL injection", "placeholders", "prepared statements", "security", "allow list"] },
         { id: "tx", title: "Transactions", emoji: "", group: "Lesson", keywords: ["transactions", "BeginTx", "Commit", "Rollback", "pgx", "sqlc", "GORM", "migrations"] },
         { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "safe query"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-templates", title: "Templates and go:embed", emoji: "1.4", page: "content/golang/go-templates.html",
+        summary: "text/template basics, template errors, safe pages with html/template, and one binary web apps with go:embed.",
+        keywords: ["text/template", "html/template", "go:embed", "embed.FS", "FuncMap"],
+        minutes: 45, counts: {"lessons": 6, "problems": 6, "quiz": 11, "assign": 0},
+        added: "2026-12-15",
+        sections: [
+        { id: "text", title: "Templates with text/template", emoji: "", group: "Lesson", keywords: ["text/template", "template actions", "pipeline", "range", "if else", "FuncMap", "template.Must", "Execute", "Helm"] },
+        { id: "errors", title: "When templates go wrong", emoji: "", group: "Lesson", keywords: ["parse error", "execute error", "missingkey=error", "bytes.Buffer", "template testing", "<no value>"] },
+        { id: "html", title: "Safe web pages with html/template", emoji: "", group: "Lesson", keywords: ["html/template", "contextual autoescaping", "XSS", "define", "block", "template", "layout", "ExecuteTemplate", "template.HTML"] },
+        { id: "embed", title: "Ship files inside the binary with go:embed", emoji: "", group: "Lesson", keywords: ["go:embed", "embed.FS", "embed string", "ParseFS", "FileServerFS", "single binary", "static files", "all: prefix", "io/fs"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "greeting template"] },
         { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
