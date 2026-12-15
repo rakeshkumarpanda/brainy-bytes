@@ -3993,6 +3993,38 @@ function javaNewModules() {
         { id: 'quiz', title: 'Quiz', emoji: '🎯', group: 'Check yourself' },
         { id: 'numbers', title: 'Number crunch', emoji: '🧮', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "projava", title: "Professional Java", emoji: "🛠️", blurb: "The tools of a working Java developer: dates and time zones, Maven and Gradle builds, tests with JUnit and Mockito, and the design patterns teams use every day.", topics: [
+      { id: "java-datetime", title: "Dates, times and time zones with java.time", emoji: "📅", page: "content/java/java-datetime.html",
+        summary: "Old Date and Calendar pitfalls, the java.time types, choosing the right type, time zones and daylight saving gaps and overlaps, Period against Duration, adjusters, formatting and parsing in any language, the YYYY bug, a Clock for testable code, storing time in databases and JSON, and a flight times scenario.",
+        keywords: ["java.time", "LocalDate", "LocalDateTime", "ZonedDateTime", "Instant", "ZoneId", "time zone", "daylight saving", "Period", "Duration", "DateTimeFormatter", "YYYY bug", "Clock", "Joda-Time", "JSR 310"],
+        added: "2026-12-15",
+        sections: [
+        { id: "why", title: "Why time is hard, and why java.time exists", emoji: "⏰", group: "Chapter 28", keywords: ["java.time", "JSR 310", "Joda-Time", "java.util.Date", "Calendar", "SimpleDateFormat thread safety", "immutable dates", "leap year bug", "Zune bug", "Azure leap day"] },
+        { id: "types", title: "The main types: LocalDate to Instant", emoji: "🧱", group: "Chapter 28", keywords: ["LocalDate", "LocalTime", "LocalDateTime", "ZonedDateTime", "OffsetDateTime", "Instant", "epoch seconds", "YearMonth", "MonthDay", "atZone", "immutability", "plusDays"] },
+        { id: "zones", title: "Time zones and daylight saving", emoji: "🌍", group: "Chapter 28", keywords: ["ZoneId", "time zone", "IANA tz database", "tzdata", "UTC offset", "daylight saving time", "DST gap", "DST overlap", "withZoneSameInstant", "withLaterOffsetAtOverlap", "plusHours against plusDays", "IST ambiguity"] },
+        { id: "period", title: "Period, Duration and adjusters", emoji: "📏", group: "Chapter 28", keywords: ["Period", "Duration", "ChronoUnit.DAYS.between", "Period.between", "age calculation", "leap year", "Year.isLeap", "TemporalAdjusters", "next Monday", "lastDayOfMonth", "plusMonths end of month"] },
+        { id: "format", title: "Formatting and parsing text", emoji: "🖨️", group: "Chapter 28", keywords: ["DateTimeFormatter", "ofPattern", "ISO 8601", "parse", "DateTimeParseException", "Locale", "localized date", "FormatStyle", "YYYY bug", "week based year", "pattern letters", "Twitter 2014 bug"] },
+        { id: "clock", title: "Testable time with Clock, and storing time", emoji: "🧪", group: "Chapter 28", keywords: ["Clock", "Clock.fixed", "Clock.offset", "testable time", "Instant.now(clock)", "JDBC java.time", "setObject LocalDate", "TIMESTAMP WITH TIME ZONE", "Jackson JavaTimeModule", "Date.from", "toInstant"] },
+        { id: "scenario", title: "Real world scenario: flight times on a booking site", emoji: "🎬", group: "Chapter 28", keywords: ["flight time zones", "booking site", "duration between instants", "common date mistakes", "store UTC", "local display time"] },
+        { id: 'quiz', title: 'Quiz', emoji: '🎯', group: 'Check yourself' },
+        { id: 'numbers', title: 'Number crunch', emoji: '🧮', group: 'Check yourself' }
+      ] },
+      { id: "java-build-tools", title: "Maven and Gradle: building real Java projects", emoji: "🏗️", page: "content/java/java-build-tools.html",
+        summary: "Why build tools exist, the standard folder layout, pom.xml coordinates and scopes, the Maven lifecycle with a real package run and a failing test, the dependency tree, nearest wins against highest wins, Gradle tasks and configurations, wrappers, multi module builds and BOMs, and a CI pipeline.",
+        keywords: ["Maven", "Gradle", "pom.xml", "build.gradle.kts", "dependency", "lifecycle", "mvn package", "dependency tree", "version conflict", "BOM", "wrapper", "mvnw", "gradlew", "multi module", "CI"],
+        added: "2026-12-15",
+        sections: [
+        { id: "why", title: "Why build tools exist", emoji: "🧰", group: "Chapter 29", keywords: ["build tool", "Maven", "Gradle", "Ant", "why build tools", "standard directory layout", "src/main/java", "src/test/java", "reproducible builds"] },
+        { id: "pom", title: "Maven: the pom.xml and coordinates", emoji: "📄", group: "Chapter 29", keywords: ["pom.xml", "Project Object Model", "groupId", "artifactId", "version", "coordinates", "dependency scope", "compile scope", "test scope", "provided scope", "runtime scope", "Maven Central", "local repository", "~/.m2"] },
+        { id: "lifecycle", title: "The Maven lifecycle and plugins", emoji: "🔁", group: "Chapter 29", keywords: ["Maven lifecycle", "phases", "mvn compile", "mvn test", "mvn package", "mvn verify", "mvn install", "mvn clean", "plugins", "goals", "surefire", "maven-compiler-plugin", "skipTests"] },
+        { id: "deps", title: "Transitive dependencies and version conflicts", emoji: "🌳", group: "Chapter 29", keywords: ["transitive dependencies", "dependency tree", "mvn dependency:tree", "version conflict", "nearest wins", "dependency mediation", "Gradle highest version", "NoSuchMethodError", "dependencyManagement", "BOM", "exclusions", "Log4Shell"] },
+        { id: "gradle", title: "Gradle: tasks, configurations and the Kotlin DSL", emoji: "🐘", group: "Chapter 29", keywords: ["Gradle", "build.gradle.kts", "Kotlin DSL", "Groovy DSL", "tasks", "task graph", "implementation", "api", "testImplementation", "runtimeOnly", "configurations", "incremental build", "build cache", "Gradle daemon", "toolchains"] },
+        { id: "wrapper", title: "Wrappers, multi module builds and BOMs", emoji: "📦", group: "Chapter 29", keywords: ["Maven wrapper", "mvnw", "Gradle wrapper", "gradlew", "gradle-wrapper.properties", "multi module", "parent POM", "modules", "version catalog", "libs.versions.toml", "platform", "BOM import"] },
+        { id: "scenario", title: "Real world scenario: a new developer and a CI pipeline", emoji: "🎬", group: "Chapter 29", keywords: ["onboarding", "CI pipeline", "GitHub Actions", "setup-java", "dependency cache", "mvnw verify", "Dependabot", "OWASP Dependency-Check", "Nexus", "Artifactory"] },
+        { id: 'quiz', title: 'Quiz', emoji: '🎯', group: 'Check yourself' },
+        { id: 'numbers', title: 'Number crunch', emoji: '🧮', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

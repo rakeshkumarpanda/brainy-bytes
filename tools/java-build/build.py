@@ -44,7 +44,14 @@ LANGS = ['en', 'hi', 'kn', 'or', 'ar', 'de']
 OLD_CHAPTERS = ['language-fundamentals', 'operators', 'flow-control', 'declarations-access-modifiers', 'oops-concepts', 'inner-classes',
                 'java-lang', 'exception-handling', 'enum', 'regex', 'i18n', 'collections', 'generics', 'multithreading', 'file-io',
                 'serialization', 'garbage-collection', 'assertions', 'development']
-MAVEN = {'h2.jar': 'https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar'}
+M2 = 'https://repo1.maven.org/maven2/'
+MAVEN = {'h2.jar': M2 + 'com/h2database/h2/2.3.232/h2-2.3.232.jar',
+         'junit.jar': M2 + 'org/junit/platform/junit-platform-console-standalone/6.1.3/junit-platform-console-standalone-6.1.3.jar',
+         'mockito.jar': M2 + 'org/mockito/mockito-core/5.25.0/mockito-core-5.25.0.jar',
+         'byte-buddy.jar': M2 + 'net/bytebuddy/byte-buddy/1.18.17/byte-buddy-1.18.17.jar',
+         'byte-buddy-agent.jar': M2 + 'net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar',
+         'objenesis.jar': M2 + 'org/objenesis/objenesis/3.6/objenesis-3.6.jar',
+         'assertj.jar': M2 + 'org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar'}
 PRELUDE = 'import module java.base; '  # put on line 1 so line numbers stay the same as the code on the page
 
 
@@ -214,8 +221,9 @@ def run_spec(spec):
             res = run_java(spec, d, v)
         elif spec['t'] == 'sh':
             write(d, spec['files'])
-            if 'h2.jar' in spec['cmd']:
-                shutil.copy(lib('h2.jar'), os.path.join(d, 'h2.jar'))
+            for name in MAVEN:
+                if re.search(r'(?<![\w-])' + re.escape(name), spec['cmd']):
+                    shutil.copy(lib(name), os.path.join(d, name))
             p = subprocess.run(spec['cmd'], cwd=d, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300, env=env(v))
             res = {'out': clean(p.stdout, d), 'code': p.returncode}
         else:
@@ -610,7 +618,7 @@ def catalog(chapters):
     else:
         src = src.rstrip('\n') + '\n\n' + new + '\n'
     hook_old, hook_new = "concat(javaModules(), iqModule('java'))", "concat(javaModules(), javaNewModules(), iqModule('java'))"
-    if hook_new not in src:
+    if hook_new not in src and 'javaModules(), javaNewModules()' not in src:
         if hook_old not in src:
             raise SystemExit('Could not find where the Java subject lists its modules in data/catalog.js')
         src = src.replace(hook_old, hook_new)
