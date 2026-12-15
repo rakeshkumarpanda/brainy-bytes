@@ -16992,6 +16992,26 @@ function rsAppsModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-r4", title: "Systems programming", emoji: "4", step: 4, part: "apps", level: "Advanced", blurb: "Files, folders and other programs.", topics: [
+      { id: "rs-files", title: "Files, folders and processes", emoji: "4.7", page: "content/rust/rs-files.html",
+        summary: "Paths, file reading and writing, buffering, folders, safe saves, file errors, Command and file locks.",
+        keywords: ["std::fs", "Path", "BufReader", "Command", "File::lock"],
+        minutes: 55, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 3},
+        added: "2026-12-15",
+        sections: [
+        { id: "paths", title: "Paths that work on every computer", emoji: "", group: "Lesson", keywords: ["Path", "PathBuf", "join", "push", "extension", "file_stem", "components", "OsStr", "to_string_lossy", "cross platform"] },
+        { id: "readwrite", title: "Reading and writing files", emoji: "", group: "Lesson", keywords: ["fs::read_to_string", "fs::write", "OpenOptions", "append", "BufReader", "lines", "BufWriter", "flush", "system call", "fs::exists"] },
+        { id: "folders", title: "Folders, walking a tree and safe saves", emoji: "", group: "Lesson", keywords: ["create_dir_all", "read_dir", "metadata", "recursion", "du", "atomic save", "rename", "copy", "remove_dir_all"] },
+        { id: "errors", title: "When files go wrong", emoji: "", group: "Lesson", keywords: ["io::Result", "ErrorKind", "NotFound", "PermissionDenied", "IsADirectory", "default settings", "? operator"] },
+        { id: "process", title: "Running other programs", emoji: "", group: "Lesson", keywords: ["std::process::Command", "output", "status", "spawn", "Stdio::piped", "exit code", "env", "shell injection", "wait_with_output"] },
+        { id: "lock", title: "Locking a file", emoji: "", group: "Lesson", keywords: ["File::lock", "try_lock", "unlock", "Rust 1.89", "single instance", "cron job"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
