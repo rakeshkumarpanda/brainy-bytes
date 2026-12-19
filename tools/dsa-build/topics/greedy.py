@@ -1228,8 +1228,20 @@ VIZ_JS = r'''
     for (let a = amount; a > 0; a -= from[a]) used.push(from[a]);
     return used.sort((x, y) => y - x);
   };
+  const COINS_CODE = {
+    python: ['def greedy_coins(amount, coins):', '    used = []',
+      '@sort    for c in sorted(coins, reverse=True):', '@fits        while amount >= c:', '@take            amount -= c', '@push            used.append(c)', '@done    return used'],
+    java: ['static List<Integer> greedyCoins(int amount, int[] coins) {', '    List<Integer> used = new ArrayList<>();', '@sort    int[] c = coins.clone(); Arrays.sort(c);',
+      '@loop    for (int i = c.length - 1; i >= 0; i--) {', '@fits        while (amount >= c[i]) {', '@take            amount -= c[i];', '@push            used.add(c[i]);', '        }', '    }', '@done    return used;', '}'],
+    javascript: ['function greedyCoins(amount, coins) {', '  const used = [];', '@sort  for (const c of [...coins].sort((x, y) => y - x)) {',
+      '@fits    while (amount >= c) {', '@take      amount -= c;', '@push      used.push(c);', '    }', '  }', '@done  return used;', '}'],
+    typescript: ['function greedyCoins(amount: number, coins: number[]): number[] {', '  const used: number[] = [];', '@sort  for (const c of [...coins].sort((x, y) => y - x)) {',
+      '@fits    while (amount >= c) {', '@take      amount -= c;', '@push      used.push(c);', '    }', '  }', '@done  return used;', '}']
+  };
   D.coins = el => PK.widget(el, {
     title: 'Grab the biggest coin', sub: 'Greedy always takes the biggest coin that still fits. Sometimes that is perfect, sometimes not.',
+    ask: 'A shopkeeper owes you some change and wants to hand over as few coins as possible. Which coins should go first?',
+    rule: 'Take the biggest coin that still fits', code: COINS_CODE,
     inputs: [{ k: 'coins', label: 'Coins', type: 'text', val: '1, 3, 4', w: 150 }, { k: 'amount', label: 'Amount', type: 'num', val: 6, min: 1, max: 99, w: 80 }],
     random: () => [{ coins: '1, 5, 10, 25', amount: 30 + Math.floor(Math.random() * 60) }, { coins: '1, 10, 25', amount: 30 }, { coins: '1, 3, 4', amount: 6 }, { coins: '1, 7, 10', amount: 14 }][Math.floor(Math.random() * 4)],
     check: v => { const c = ints(v.coins, 1, 6, 50); return c && c.includes(1) && Number.isInteger(v.amount) && v.amount >= 1 && v.amount <= 99 ? '' : 'Give one to six coin values up to 50, including 1, and an amount from 1 to 99.'; },
@@ -1238,18 +1250,21 @@ VIZ_JS = r'''
       let left = amount;
       const pic = (cur, cls = '') => [{ t: 'row', label: 'Coins, biggest first', cells: cs.map(c => '🪙' + c), cls: cur >= 0 ? { [cur]: cls } : {}, idx: false },
         { t: 'row', label: 'In the hand', cells: used.slice(), idx: false, cls: used.length ? { [used.length - 1]: 'yes' } : {} }];
-      F.push({ mood: 'think', msg: `Make ${amount} with as few coins as possible. Greedy rule: take the biggest coin that still fits.`, vars: { left, coins: 0 }, layers: pic(-1) });
+      F.push({ mood: 'think', msg: `Make ${amount} with as few coins as possible. First line the coins up, biggest first.`, vars: { left, coins: 0 }, layers: pic(-1), line: 'sort', calc: `need ${amount}, coins ${cs.join(' > ')}` });
       cs.forEach((c, i) => {
-        if (c > left) { F.push({ mood: 'look', msg: `${c} is bigger than the ${left} still needed. Skip it.`, vars: { left, coins: used.length }, layers: pic(i, 'no') }); return; }
+        if (c > left) { F.push({ mood: 'look', msg: `${c} is bigger than the ${left} still needed. Skip it.`, vars: { left, coins: used.length }, layers: pic(i, 'no'), line: 'fits', calc: `${c} > ${left} → skip ${c}` }); return; }
         while (left >= c) {
           left -= c;
           used.push(c);
-          F.push({ mood: 'work', msg: `Take ${c}. ${left} still needed.`, vars: { left, coins: used.length }, layers: pic(i, 'look') });
+          F.push({ mood: 'work', msg: `${c} fits, so take it. ${left} still needed.`, vars: { left, coins: used.length }, layers: pic(i, 'look'), line: ['take', 'push'], calc: `${left + c} − ${c} = ${left}` });
         }
       });
       const best = fewest(amount, cs);
-      if (best.length === used.length) F.push({ mood: 'wow', fx: 'rain', msg: `Greedy used <b>${used.length}</b> coins, and that is the fewest possible. With these coins the greedy choice is safe.`, vars: { coins: used.length }, layers: pic(-1) });
-      else F.push({ mood: 'sad', fx: 'shake', msg: `Greedy used ${used.length} coins, but <b>${best.join(' + ')}</b> needs only ${best.length}. Grabbing the biggest coin first was a trap here.`, vars: { greedy: used.length, best: best.length }, layers: pic(-1).concat([{ t: 'row', label: 'The fewest coins', cells: best, idx: false, cls: Object.fromEntries(best.map((_, i) => [i, 'win'])) }]) });
+      if (best.length === used.length) F.push({ mood: 'wow', fx: 'rain', msg: `Greedy used <b>${used.length}</b> coins, and that is the fewest possible. With these coins the greedy choice is safe.`, vars: { coins: used.length }, layers: pic(-1), line: 'done', calc: `${used.join(' + ')} = ${amount} → ${used.length} coins ✓`,
+        take: 'Greedy is quick: one pass, no going back. It is only safe when the coin values are built for it, like 1, 2, 5, 10.' });
+      else F.push({ mood: 'sad', fx: 'shake', msg: `Greedy used ${used.length} coins, but <b>${best.join(' + ')}</b> needs only ${best.length}. Grabbing the biggest coin first was a trap here.`, vars: { greedy: used.length, best: best.length }, layers: pic(-1).concat([{ t: 'row', label: 'The fewest coins', cells: best, idx: false, cls: Object.fromEntries(best.map((_, i) => [i, 'win'])) }]),
+        line: 'done', calc: [`greedy ${used.join(' + ')} → ${used.length} coins`, `best ${best.join(' + ')} → ${best.length} coins`, `${used.length} > ${best.length} ✗`],
+        take: 'The biggest coin now is not always best overall. When greedy can fail, dynamic programming checks every amount and finds the true fewest.' });
       return F;
     }
   });
@@ -1294,8 +1309,22 @@ VIZ_JS = r'''
 
   /* ---------- fractional knapsack ---------- */
   const ITEMS = [['🥇', 'gold', 60, 10], ['🥈', 'silver', 100, 20], ['🥉', 'bronze', 120, 30]];
+  const FRAC_CODE = {
+    python: ['def fractional_knapsack(items, capacity):', '    total = 0.0',
+      '@sort    for name, value, weight in sorted(items, key=lambda it: it[1] / it[2], reverse=True):',
+      '@take        take = min(weight, capacity)', '@add        total += value * take / weight', '@cap        capacity -= take', '@stop        if capacity == 0:', '            break', '@done    return total'],
+    java: ['static double fractionalKnapsack(List<Item> items, int capacity) {', '    List<Item> sorted = new ArrayList<>(items);',
+      '@sort    sorted.sort((a, b) -> Double.compare((double) b.value() / b.weight(), (double) a.value() / a.weight()));', '    double total = 0;',
+      '    for (Item it : sorted) {', '@take        int take = Math.min(it.weight(), capacity);', '@add        total += (double) it.value() * take / it.weight();', '@cap        capacity -= take;', '@stop        if (capacity == 0) break;', '    }', '@done    return total;', '}'],
+    javascript: ['function fractionalKnapsack(items, capacity) {', '  let total = 0;', '@sort  for (const [name, value, weight] of [...items].sort((a, b) => b[1] / b[2] - a[1] / a[2])) {',
+      '@take    const take = Math.min(weight, capacity);', '@add    total += value * take / weight;', '@cap    capacity -= take;', '@stop    if (capacity === 0) break;', '  }', '@done  return total;', '}'],
+    typescript: ['function fractionalKnapsack(items: Item[], capacity: number): number {', '  let total = 0;', '@sort  for (const [title, value, weight] of [...items].sort((a, b) => b[1] / b[2] - a[1] / a[2])) {',
+      '@take    const take = Math.min(weight, capacity);', '@add    total += value * take / weight;', '@cap    capacity -= take;', '@stop    if (capacity === 0) break;', '  }', '@done  return total;', '}']
+  };
   D.fractional = el => PK.widget(el, {
     title: 'Fill the bag by value per kilo', sub: 'Each square of the bag holds 5 kg. Dust can be split, bars cannot.',
+    ask: 'Your bag holds only so many kilos, and the treasure room has gold, silver and bronze. What do you pack first to carry away the most value?',
+    rule: 'Pack the best value per kilo first', code: FRAC_CODE,
     inputs: [{ k: 'cap', label: 'Bag holds (kg)', type: 'num', val: 50, min: 5, max: 60, w: 80 },
              { k: 'mode', label: 'Items are', type: 'seg', val: 'dust', opts: [['dust', '✨ Dust, can be split'], ['bars', '🧱 Bars, all or nothing']] }],
     random: () => ({ cap: 5 * (1 + Math.floor(Math.random() * 12)), mode: Math.random() < 0.5 ? 'dust' : 'bars' }),
@@ -1307,23 +1336,28 @@ VIZ_JS = r'''
       const pic = (cur, cls = 'look') => [
         { t: 'row', label: 'Items, best value per kg first', cells: order.map(it => `${it[0]} ${it[3]} kg`), tag: Object.fromEntries(order.map((it, i) => [i, `${it[2] / it[3]} per kg`])), cls: cur >= 0 ? { [cur]: cls } : {}, idx: false },
         { t: 'row', label: `The bag, ${cap} kg`, cells: Array.from({ length: cap / 5 }, (_, i) => bag[i] || ''), cls: Object.fromEntries(bag.map((_, i) => [i, 'yes'])), idx: false, small: true }];
-      F.push({ mood: 'think', msg: `Greedy rule: take the item with the best value per kilo first. ${split ? 'Dust can be split.' : 'Bars cannot be split.'}`, vars: { value: 0, 'kg left': left }, layers: pic(-1) });
+      F.push({ mood: 'think', msg: `Work out the value of one kilo of each item, then line them up best first. ${split ? 'Dust can be split.' : 'Bars cannot be split.'}`, vars: { value: 0, 'kg left': left }, layers: pic(-1),
+        line: 'sort', calc: order.map(it => `${it[1]} ${it[2]} ÷ ${it[3]} = ${it[2] / it[3]} per kg`) });
       order.forEach((it, i) => {
         if (!left) return;
-        if (!split && it[3] > left) { F.push({ mood: 'sad', msg: `${it[1]} weighs ${it[3]} kg but only ${left} kg is left, and a bar cannot be cut. Skip it.`, vars: { value, 'kg left': left }, layers: pic(i, 'no') }); return; }
+        if (!split && it[3] > left) { F.push({ mood: 'sad', msg: `${it[1]} weighs ${it[3]} kg but only ${left} kg is left, and a bar cannot be cut. Skip it.`, vars: { value, 'kg left': left }, layers: pic(i, 'no'), line: 'take', calc: `${it[3]} kg > ${left} kg left → skip ${it[1]}` }); return; }
         const take = Math.min(it[3], left), worth = it[2] * take / it[3];
         for (let k = 0; k < take / 5; k++) bag.push(it[0]);
         left -= take;
         value += worth;
-        F.push({ mood: 'work', msg: `Take ${take} of ${it[3]} kg of ${it[1]}, worth ${worth}.`, vars: { value, 'kg left': left }, layers: pic(i) });
+        F.push({ mood: 'work', msg: `Take ${take} of ${it[3]} kg of ${it[1]}, worth ${worth}.`, vars: { value, 'kg left': left }, layers: pic(i), line: ['take', 'add', 'cap'],
+          calc: [`take = min(${it[3]}, ${left + take}) = ${take} kg`, `value ${value - worth} + ${worth} = ${value}`], calcSay: `Take ${take} kilos. Value ${value - worth} plus ${worth} is ${value}.` });
       });
-      if (split) F.push({ mood: 'wow', fx: 'rain', msg: `Total value <b>${value}</b>. When items can be split, this greedy rule is always the best possible.`, vars: { value }, layers: pic(-1) });
+      if (split) F.push({ mood: 'wow', fx: 'rain', msg: `Total value <b>${value}</b>. When items can be split, this greedy rule is always the best possible.`, vars: { value }, layers: pic(-1), line: 'done', calc: `total = ${value}`,
+        take: 'If you can cut things, always fill up with the best value per kilo first. That simple rule can never be beaten.' });
       else {
         let best = 0;
         for (let m = 0; m < 8; m++) { let w = 0, v = 0; ITEMS.forEach((it, i) => { if (m >> i & 1) { w += it[3]; v += it[2]; } }); if (w <= cap) best = Math.max(best, v); }
         F.push(best === value
-          ? { mood: 'happy', msg: `Total value ${value}, which happens to be the best for a ${cap} kg bag.`, vars: { value, best }, layers: pic(-1) }
-          : { mood: 'sad', fx: 'shake', msg: `Greedy got ${value}, but the best whole bars are worth <b>${best}</b>. For all or nothing items, greedy fails. That problem needs dynamic programming.`, vars: { value, best }, layers: pic(-1) });
+          ? { mood: 'happy', msg: `Total value ${value}, which happens to be the best for a ${cap} kg bag.`, vars: { value, best }, layers: pic(-1), line: 'done', calc: `greedy ${value} = best ${best} ✓`,
+              take: 'Here greedy got lucky. With whole bars it can fail, so check a few bag sizes before you trust it.' }
+          : { mood: 'sad', fx: 'shake', msg: `Greedy got ${value}, but the best whole bars are worth <b>${best}</b>. For all or nothing items, greedy fails. That problem needs dynamic programming.`, vars: { value, best }, layers: pic(-1), line: 'done', calc: `greedy ${value} < best ${best} ✗`,
+              take: 'All or nothing items break the greedy rule. That version, the 0/1 knapsack, needs dynamic programming.' });
       }
       return F;
     }

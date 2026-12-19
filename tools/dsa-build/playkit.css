@@ -161,3 +161,57 @@
 .pk-grid td.wall{background:var(--ink2); border-color:var(--ink2); opacity:.75}
 .pk-grid td.look{transform:none; animation:pk-look 1s ease-in-out infinite}
 .pk-bub .vz-msg{border:0; background:none; padding:0; box-shadow:none; border-radius:0}
+
+/* ===== Clear-why panels: question card, rule strip, notepad, code with the running line, takeaway =====
+   Layout follows the widget's own width (container query), so it also works inside the subject drawer view. */
+.vz-b:has(> .pk-main), .vz-body:has(> .pk-main){container-type:inline-size}
+.pk-ask{display:flex; gap:12px; align-items:center; margin:2px 0 12px; padding:12px 16px; border-radius:var(--md-shape-l,20px);
+  background:var(--md-sc-lowest,var(--surface)); border:1.5px solid var(--md-outline-variant,var(--line)); box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.pk-ask p{margin:0; font:700 15.5px/1.4 var(--md-font,var(--font)); color:var(--md-on-surface,var(--ink))}
+.pk-q{flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font:800 17px var(--md-font,var(--font));
+  background:var(--md-primary-container,var(--accent-soft)); color:var(--md-on-primary-container,var(--accent-deep))}
+.pk-rule,.pk-take{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; border-radius:var(--md-shape-m,14px); padding:8px 14px; margin:0 0 10px}
+.pk-rule[hidden],.pk-take[hidden],.pk-pad[hidden]{display:none}
+.pk-rule{background:var(--md-sc-low,var(--pk-bub)); border:1.5px dashed var(--md-outline-variant,var(--pk-stage-line))}
+.pk-rule b,.pk-take b{font:800 11px var(--md-font,var(--font)); letter-spacing:1.2px; text-transform:uppercase; opacity:.75}
+.pk-rule span{font:700 13px var(--md-mono,var(--font-mono)); font-variant-ligatures:none; color:var(--md-primary,var(--accent))}
+.pk-take{margin:10px 0 0; background:var(--md-inverse-surface,#1d2335); color:var(--md-inverse-on-surface,#f2f4ff); animation:pk-rise .5s var(--pk-spring)}
+.pk-take span{font:700 14.5px/1.45 var(--md-font,var(--font))}
+.pk-main{display:grid; gap:12px; grid-template-columns:minmax(0,1fr)}
+.pk-side{display:flex; flex-direction:column; gap:12px; min-width:0}
+.pk-side:empty{display:none}
+@container (min-width:760px){
+  .pk-main:has(.pk-pad:not([hidden])), .pk-main.has-code{grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr)}
+}
+.pk-code,.pk-pad{border-radius:var(--md-shape-l,20px); border:1.5px solid var(--md-outline-variant,var(--pk-stage-line)); overflow:hidden; min-width:0}
+.pk-code{background:var(--md-sc-lowest,var(--surface))}
+.pk-ch{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid var(--md-outline-variant,var(--line))}
+.pk-ch > b{font:800 12.5px var(--md-font,var(--font)); margin-right:auto}
+.pk-langs{display:flex; flex-wrap:wrap; gap:4px}
+.pk-langs button,.pk-more{font:700 11.5px var(--md-font,var(--font)); padding:4px 9px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--md-outline-variant,var(--line)); background:transparent; color:var(--md-on-surface-variant,var(--ink2))}
+.pk-langs button[aria-pressed="true"]{background:var(--md-secondary-container,var(--accent-soft)); color:var(--md-on-secondary-container,var(--accent-deep)); border-color:transparent}
+.pk-more{display:none}
+.pk-src{position:relative; list-style:none; margin:0; padding:6px 0; max-height:280px; overflow:auto; scroll-behavior:smooth}
+.pk-ln{display:flex; padding:1px 10px 1px 0; border-left:4px solid transparent; transition:background .25s, border-color .25s}
+.pk-ln::before{content:attr(data-n); flex:none; width:30px; text-align:right; padding-right:10px; font:500 11.5px/1.7 var(--md-mono,var(--font-mono)); color:var(--md-outline,var(--ink3,#888))}
+.pk-ln code{font:500 12.5px/1.7 var(--md-mono,var(--font-mono)); white-space:pre; font-variant-ligatures:none; color:var(--md-on-surface,var(--ink)); background:none; padding:0}
+.pk-ln.on{background:var(--pk-look); border-left-color:var(--pk-look-line)}
+.pk-ln.on code{font-weight:700}
+.pk-pad{background:var(--md-sc-low,var(--pk-bub))}
+.pk-ph{font:800 12.5px var(--md-font,var(--font)); padding:8px 12px; border-bottom:1px solid var(--md-outline-variant,var(--line))}
+.pk-pl{list-style:none; margin:0; padding:6px 12px 8px; max-height:190px; overflow:auto}
+.pk-pl li{font:500 13px/1.6 var(--md-mono,var(--font-mono)); font-variant-ligatures:none; white-space:pre-wrap; color:var(--md-on-surface-variant,var(--ink2)); padding:1px 6px; border-radius:6px; overflow-wrap:anywhere}
+.pk-pl li.now{color:var(--md-on-surface,var(--ink)); font-weight:700; background:var(--pk-look); animation:pk-write .45s ease-out}
+.pk-pl li.pk-pe{font-family:var(--md-font,var(--font)); font-style:italic}
+@keyframes pk-write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pk-rise{from{transform:translateY(6px); opacity:0}to{transform:none; opacity:1}}
+/* narrow widget: code shows only the running line until the learner opens it, notepad keeps its last lines */
+@container (max-width:759px){
+  .pk-more{display:inline-block}
+  .pk-code:not(.open) .pk-ln:not(.on){display:none}
+  .pk-code:not(.open) .pk-src{max-height:none}
+  .pk-code:not(.open) .pk-src:not(:has(.pk-ln.on))::after{content:'Press All lines to read the code'; display:block; padding:2px 12px; font:italic 600 12px var(--md-font,var(--font)); color:var(--md-on-surface-variant,var(--ink2))}
+  .pk-pl{max-height:120px}
+}
+@media (prefers-reduced-motion: reduce){.pk-pl li.now,.pk-take{animation:none}}
