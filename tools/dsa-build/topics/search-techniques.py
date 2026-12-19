@@ -1488,8 +1488,16 @@ VIZ_JS = r'''
   });
 
   /* ---------- lower and upper bound ---------- */
+  const BOUNDS_CODE = {
+    python: ['def lower_bound(a, x):', '@init    lo, hi = 0, len(a)', '@loop    while lo < hi:', '@mid        mid = (lo + hi) // 2', '@cmp        if a[mid] < x:          # upper bound: a[mid] <= x', '@right            lo = mid + 1', '        else:', '@left            hi = mid', '@done    return lo'],
+    java: ['static int lowerBound(int[] a, int x) {', '@init    int lo = 0, hi = a.length;', '@loop    while (lo < hi) {', '@mid        int mid = (lo + hi) >>> 1;', '@cmp        if (a[mid] < x)          // upper bound: a[mid] <= x', '@right            lo = mid + 1;', '        else', '@left            hi = mid;', '    }', '@done    return lo;', '}'],
+    javascript: ['function lowerBound(a, x) {', '@init  let lo = 0, hi = a.length;', '@loop  while (lo < hi) {', '@mid    const mid = (lo + hi) >> 1;', '@cmp    if (a[mid] < x)          // upper bound: a[mid] <= x', '@right      lo = mid + 1;', '    else', '@left      hi = mid;', '  }', '@done  return lo;', '}'],
+    typescript: ['function lowerBound(a: number[], x: number): number {', '@init  let lo = 0, hi = a.length;', '@loop  while (lo < hi) {', '@mid    const mid = (lo + hi) >> 1;', '@cmp    if (a[mid] < x)          // upper bound: a[mid] <= x', '@right      lo = mid + 1;', '    else', '@left      hi = mid;', '  }', '@done  return lo;', '}']
+  };
   D.bounds = el => PK.widget(el, {
     title: 'First index at least x, or first index above x', sub: 'The range lo to hi is half open: hi itself is never checked. The loop stops when lo meets hi.',
+    ask: 'In a phone contact list sorted by name, how do you jump straight to the first name starting with "R" without reading from the top?',
+    rule: 'Check the middle, then throw away the half that cannot hold the answer', code: BOUNDS_CODE,
     inputs: [{ k: 'a', label: 'Sorted list', type: 'list', val: '1, 2, 4, 4, 4, 7, 9', w: 200 }, { k: 'x', label: 'x', type: 'num', val: 4, w: 60 },
              { k: 'm', label: 'Find', type: 'seg', val: 'lower', opts: [['lower', 'lower bound'], ['upper', 'upper bound']] }],
     random: () => { const a = Array.from({ length: rnd(6, 10) }, () => rnd(1, 12)).sort((p, q) => p - q); return { a, x: rnd(0, 13) }; },
@@ -1508,14 +1516,22 @@ VIZ_JS = r'''
         return [{ t: 'row', label: low ? `First index with value ≥ ${x}` : `First index with value > ${x}`, cells, cls, ptr }];
       };
       let lo = 0, hi = n;
-      F.push({ mood: 'think', msg: `lo = 0, hi = ${n}, one past the end. The answer is somewhere in 0 to ${n}.`, vars: { lo, hi }, layers: pic(lo, hi) });
+      F.push({ mood: 'think', msg: `lo = 0, hi = ${n}, one past the end. The answer is somewhere in 0 to ${n}.`, vars: { lo, hi }, layers: pic(lo, hi), line: 'init', calc: `lo = 0, hi = ${n} → ${n} places left` });
+      let checks = 0;
       while (lo < hi) {
         const mid = (lo + hi) >> 1, goRight = low ? a[mid] < x : a[mid] <= x;
-        F.push({ mood: 'look', msg: `mid = ${mid}, a[mid] = ${a[mid]}. Is it ${low ? '&lt;' : '≤'} ${x}? ${goRight ? 'Yes, so the answer is after mid: lo = mid + 1.' : 'No, so mid could be the answer: hi = mid.'}`, vars: { lo, hi, mid }, layers: pic(lo, hi, mid) });
+        checks++;
+        const was = [lo, hi];
         if (goRight) lo = mid + 1; else hi = mid;
+        F.push({ mood: 'look', msg: `mid = ${mid}, a[mid] = ${a[mid]}. Is it ${low ? '&lt;' : '≤'} ${x}? ${goRight ? 'Yes, so the answer is after mid: lo = mid + 1.' : 'No, so mid could be the answer: hi = mid.'}`, vars: { lo: was[0], hi: was[1], mid }, layers: pic(was[0], was[1], mid),
+          line: ['mid', 'cmp', goRight ? 'right' : 'left'],
+          calc: [`mid = (${was[0]} + ${was[1]}) // 2 = ${mid}`, `${a[mid]} ${low ? '<' : '≤'} ${x} ? ${goRight ? `yes → lo = ${lo}` : `no → hi = ${hi}`}  (${hi - lo} left)`],
+          calcSay: `mid is ${mid}. ${a[mid]} ${low ? 'less than' : 'at most'} ${x}? ${goRight ? 'Yes' : 'No'}. ${hi - lo} places left.` });
       }
       const found = low && lo < n && a[lo] === x;
-      F.push({ mood: lo < n ? 'wow' : 'happy', fx: 'rain', msg: lo < n ? `lo meets hi at <b>${lo}</b>. ${low ? (found ? `a[${lo}] = ${x} is the first copy of ${x}.` : `${x} is not in the list, and ${lo} is where it would be inserted.`) : `a[${lo}] = ${a[lo]} is the first value bigger than ${x}.`}` : `lo meets hi at <b>${n}</b>, the end. ${low ? `Every value is smaller than ${x}.` : `No value is bigger than ${x}.`}`, vars: { answer: lo }, layers: pic(lo, lo, undefined, lo < n ? { [lo]: 'win' } : {}) });
+      F.push({ mood: lo < n ? 'wow' : 'happy', fx: 'rain', msg: lo < n ? `lo meets hi at <b>${lo}</b>. ${low ? (found ? `a[${lo}] = ${x} is the first copy of ${x}.` : `${x} is not in the list, and ${lo} is where it would be inserted.`) : `a[${lo}] = ${a[lo]} is the first value bigger than ${x}.`}` : `lo meets hi at <b>${n}</b>, the end. ${low ? `Every value is smaller than ${x}.` : `No value is bigger than ${x}.`}`, vars: { answer: lo }, layers: pic(lo, lo, undefined, lo < n ? { [lo]: 'win' } : {}),
+        line: 'done', calc: `lo == hi == ${lo} after ${checks} check${checks === 1 ? '' : 's'} (list of ${n})`,
+        take: `Each check halves what is left, so ${n} items need at most ${Math.ceil(Math.log2(n + 1))} checks, and a million need only about 20. The list must be sorted for this to work.` });
       return F;
     }
   });

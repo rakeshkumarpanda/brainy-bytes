@@ -1207,8 +1207,16 @@ VIZ_JS = r'''
   });
 
   /* ---------- climbing stairs, filled from the bottom up ---------- */
+  const STAIRS_CODE = {
+    python: ['def climb(n, jumps):', '@base    ways = [1] + [0] * n', '@loop    for i in range(1, n + 1):', '@each        for j in jumps:', '@from            if i - j >= 0:', '@add                ways[i] += ways[i - j]', '@done    return ways[n]'],
+    java: ['static long climb(int n, int[] jumps) {', '@base    long[] ways = new long[n + 1]; ways[0] = 1;', '@loop    for (int i = 1; i <= n; i++)', '@each        for (int j : jumps)', '@from            if (i - j >= 0)', '@add                ways[i] += ways[i - j];', '@done    return ways[n];', '}'],
+    javascript: ['function climb(n, jumps) {', '@base  const ways = [1, ...new Array(n).fill(0)];', '@loop  for (let i = 1; i <= n; i++)', '@each    for (const j of jumps)', '@from      if (i - j >= 0)', '@add        ways[i] += ways[i - j];', '@done  return ways[n];', '}'],
+    typescript: ['function climb(n: number, jumps: number[]): number {', '@base  const ways: number[] = [1, ...new Array(n).fill(0)];', '@loop  for (let i = 1; i <= n; i++)', '@each    for (const j of jumps)', '@from      if (i - j >= 0)', '@add        ways[i] += ways[i - j];', '@done  return ways[n];', '}']
+  };
   D.stairs = el => PK.widget(el, {
     title: 'Hop up the stairs', sub: 'The ways to reach a stair are the ways to reach the stairs you could have jumped from, added up.',
+    ask: 'You climb the stairs at home taking 1 or 2 steps at a time. In how many different ways can you reach the top?',
+    rule: 'ways[i] = sum of ways[i − jump]', code: STAIRS_CODE,
     inputs: [{ k: 'n', label: 'Stairs', type: 'num', val: 6, min: 1, max: 12, w: 70 }, { k: 'jumps', label: 'Jumps', type: 'seg', val: '12', opts: [['12', '🐸 1 or 2'], ['123', '🦘 1, 2 or 3']] }],
     random: () => ({ n: rnd(4, 12), jumps: pick(['12', '123']) }),
     check: v => Number.isInteger(v.n) && v.n >= 1 && v.n <= 12 ? '' : 'Pick 1 to 12 stairs.',
@@ -1219,13 +1227,16 @@ VIZ_JS = r'''
         { t: 'bars', label: 'The staircase, stair 0 is the floor', vals: Array.from({ length: n + 1 }, (_, k) => k + 1), max: n + 1, cls: Object.assign({ [i]: 'cur' }, Object.fromEntries((from || []).map(k => [k, 'look']))) },
         { t: 'row', label: 'Ways to reach each stair', cells: ways.slice(), cls: Object.assign(Object.fromEntries(ways.map((v, k) => [k, v === '' ? '' : 'done'])), Object.fromEntries((from || []).map(k => [k, 'look'])), i >= 0 ? { [i]: 'cur' } : {}), ptr: i >= 0 ? { [i]: '🐸' } : {} },
       ];
-      F.push({ mood: 'think', msg: `There is exactly 1 way to stand on the floor: do nothing. Jumps allowed: ${steps.join(', ')}.`, vars: { stair: 0, ways: 1 }, layers: pic(0) });
+      F.push({ mood: 'think', msg: `There is exactly 1 way to stand on the floor: do nothing. Jumps allowed: ${steps.join(', ')}.`, vars: { stair: 0, ways: 1 }, layers: pic(0), line: 'base', calc: 'ways[0] = 1' });
       for (let i = 1; i <= n; i++) {
         const from = steps.map(s => i - s).filter(k => k >= 0);
         ways[i] = from.reduce((a, k) => a + ways[k], 0);
-        F.push({ mood: 'work', msg: `Stair ${i}: the last jump came from stair ${from.join(' or ')}. ${from.length > 1 ? from.map(k => ways[k]).join(' + ') + ' = ' : ''}<b>${pl(ways[i], 'way')}</b>.`, vars: { stair: i, ways: ways[i] }, layers: pic(i, from) });
+        F.push({ mood: 'work', msg: `Stair ${i}: the last jump came from stair ${from.join(' or ')}. ${from.length > 1 ? from.map(k => ways[k]).join(' + ') + ' = ' : ''}<b>${pl(ways[i], 'way')}</b>.`, vars: { stair: i, ways: ways[i] }, layers: pic(i, from),
+          line: ['each', 'add'], calc: `ways[${i}] = ${from.map(k => `ways[${k}]`).join(' + ')} = ${from.length > 1 ? from.map(k => ways[k]).join(' + ') + ' = ' : ''}${ways[i]}`,
+          calcSay: from.length > 1 ? `${from.map(k => ways[k]).join(' plus ')} is ${ways[i]}.` : `${ways[i]}.` });
       }
-      F.push({ mood: 'wow', fx: 'rain', msg: `<b>${ways[n]}</b> ways to climb ${n} stairs. Each box was worked out once, from boxes that were already done.`, vars: { ways: ways[n] }, layers: pic(n) });
+      F.push({ mood: 'wow', fx: 'rain', msg: `<b>${ways[n]}</b> ways to climb ${n} stairs. Each box was worked out once, from boxes that were already done.`, vars: { ways: ways[n] }, layers: pic(n), line: 'done', calc: `answer = ways[${n}] = ${ways[n]}`,
+        take: 'Solve the small stairs first and write each answer down. Every bigger stair just adds up answers you already have, so nothing is worked out twice.' });
       return F;
     }
   });
@@ -1263,8 +1274,16 @@ VIZ_JS = r'''
   });
 
   /* ---------- coin change, the dynamic programming way ---------- */
+  const COINDP_CODE = {
+    python: ['def fewest_coins(amount, coins):', '@base    best = [0] + [inf] * amount', '@loop    for a in range(1, amount + 1):', '@each        for c in coins:', '@try            if c <= a and best[a - c] + 1 < best[a]:', '@set                best[a] = best[a - c] + 1', '@done    return best[amount] if best[amount] != inf else -1'],
+    java: ['static int fewestCoins(int amount, int[] coins) {', '@base    int[] best = new int[amount + 1]; Arrays.fill(best, INF); best[0] = 0;', '@loop    for (int a = 1; a <= amount; a++)', '@each        for (int c : coins)', '@try            if (c <= a && best[a - c] + 1 < best[a])', '@set                best[a] = best[a - c] + 1;', '@done    return best[amount] == INF ? -1 : best[amount];', '}'],
+    javascript: ['function fewestCoins(amount, coins) {', '@base  const best = [0, ...new Array(amount).fill(Infinity)];', '@loop  for (let a = 1; a <= amount; a++)', '@each    for (const c of coins)', '@try      if (c <= a && best[a - c] + 1 < best[a])', '@set        best[a] = best[a - c] + 1;', '@done  return best[amount] === Infinity ? -1 : best[amount];', '}'],
+    typescript: ['function fewestCoins(amount: number, coins: number[]): number {', '@base  const best: number[] = [0, ...new Array(amount).fill(Infinity)];', '@loop  for (let a = 1; a <= amount; a++)', '@each    for (const c of coins)', '@try      if (c <= a && best[a - c] + 1 < best[a])', '@set        best[a] = best[a - c] + 1;', '@done  return best[amount] === Infinity ? -1 : best[amount];', '}']
+  };
   D.coindp = el => PK.widget(el, {
     title: 'Fewest coins, for real this time', sub: 'Work out the best for every amount from 0 up. Each amount adds one coin to an amount already solved.',
+    ask: 'Greedy gave 3 coins for 6 with coins 1, 3, 4. Can we be sure of the true fewest, every time?',
+    rule: 'best[a] = 1 + fewest of best[a − coin]', code: COINDP_CODE,
     inputs: [{ k: 'coins', label: 'Coins', type: 'text', val: '1, 3, 4', w: 140 }, { k: 'amount', label: 'Amount', type: 'num', val: 6, min: 1, max: 20, w: 70 }],
     random: () => pick([{ coins: '1, 3, 4', amount: 6 }, { coins: '1, 5, 6', amount: 10 }, { coins: '2, 5', amount: rnd(6, 13) }, { coins: '3, 7', amount: rnd(8, 15) }, { coins: '1, 7, 10', amount: 14 }]),
     check: v => ints(v.coins, 1, 4, 1, 20) && Number.isInteger(v.amount) && v.amount >= 1 && v.amount <= 20 ? '' : 'Give one to four coin values from 1 to 20 and an amount from 1 to 20.',
@@ -1273,7 +1292,7 @@ VIZ_JS = r'''
       best[0] = 0;
       const show = v => v === Infinity ? '✗' : v;
       const pic = (cls = {}, ptr = {}) => [{ t: 'row', label: 'Fewest coins for each amount', cells: best.map(show), cls, ptr }];
-      F.push({ mood: 'think', msg: `Coins ${cs.join(', ')}. Amount 0 needs 0 coins. Now fill every amount up to ${amount}.`, vars: {}, layers: pic({ 0: 'yes' }) });
+      F.push({ mood: 'think', msg: `Coins ${cs.join(', ')}. Amount 0 needs 0 coins. Now fill every amount up to ${amount}.`, vars: {}, layers: pic({ 0: 'yes' }), line: 'base', calc: 'best[0] = 0' });
       for (let a = 1; a <= amount; a++) {
         const opts = cs.filter(c => c <= a && best[a - c] !== Infinity);
         const cls = Object.fromEntries(best.map((v, k) => [k, k < a ? 'done' : ''])), ptr = {};
@@ -1281,7 +1300,7 @@ VIZ_JS = r'''
         if (!opts.length) {
           best[a] = Infinity;
           cls[a] = 'no';
-          F.push({ mood: 'sad', msg: `${a}: no coin lands on an amount that can be made. ${a} is impossible.`, vars: { amount: a }, layers: pic(cls, ptr) });
+          F.push({ mood: 'sad', msg: `${a}: no coin lands on an amount that can be made. ${a} is impossible.`, vars: { amount: a }, layers: pic(cls, ptr), line: 'try', calc: `best[${a}] = ✗ (no coin fits)`, calcSay: `${a} cannot be made.` });
           continue;
         }
         let c0 = opts[0];
@@ -1289,7 +1308,8 @@ VIZ_JS = r'''
         best[a] = best[a - c0] + 1;
         last[a] = c0;
         cls[a] = 'cur'; cls[a - c0] = 'yes';
-        F.push({ mood: 'work', msg: `${a}: try ${opts.map(c => `${a - c} + coin ${c}`).join(', ')}. Best is ${a - c0} (${pl(best[a - c0], 'coin')}) plus a ${c0}: <b>${pl(best[a], 'coin')}</b>.`, vars: { amount: a, coins: best[a] }, layers: pic(cls, ptr) });
+        F.push({ mood: 'work', msg: `${a}: try ${opts.map(c => `${a - c} + coin ${c}`).join(', ')}. Best is ${a - c0} (${pl(best[a - c0], 'coin')}) plus a ${c0}: <b>${pl(best[a], 'coin')}</b>.`, vars: { amount: a, coins: best[a] }, layers: pic(cls, ptr),
+          line: ['try', 'set'], calc: [`best[${a}] = 1 + min(${opts.map(c => `best[${a - c}]`).join(', ')})`, `       = 1 + min(${opts.map(c => best[a - c]).join(', ')}) = ${best[a]}`], calcSay: `Best for ${a} is 1 plus the smallest of ${opts.map(c => best[a - c]).join(', ')}, which is ${best[a]}.` });
       }
       let g = amount, gc = 0;
       for (const c of cs.slice().reverse()) while (g >= c) { g -= c; gc++; }
@@ -1301,7 +1321,8 @@ VIZ_JS = r'''
       const used = [], cls = {};
       for (let a = amount; a > 0; a -= last[a]) { used.push(last[a]); cls[a] = 'win'; }
       cls[0] = 'win';
-      F.push({ mood: 'wow', fx: 'rain', msg: `${amount} = <b>${used.join(' + ')}</b>, ${used.length} coin${used.length > 1 ? 's' : ''}. Follow the green boxes back to 0. ${greedy}`, vars: { coins: used.length }, layers: pic(cls) });
+      F.push({ mood: 'wow', fx: 'rain', msg: `${amount} = <b>${used.join(' + ')}</b>, ${used.length} coin${used.length > 1 ? 's' : ''}. Follow the green boxes back to 0. ${greedy}`, vars: { coins: used.length }, layers: pic(cls), line: 'done', calc: `${used.join(' + ')} = ${amount} → ${used.length} coin${used.length > 1 ? 's' : ''}`,
+        take: 'Dynamic programming tries every coin for every amount, but only once each. That is why it never falls into the trap that greedy does.' });
       return F;
     }
   });

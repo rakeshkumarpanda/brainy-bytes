@@ -16,6 +16,16 @@
    frame = { msg: 'html shown and read aloud', say: 'optional longer spoken text',
              mood: 'idle' | 'think' | 'look' | 'happy' | 'sad' | 'wow' | 'work',
              fx: 'burst' | 'shake' | 'rain', layers: [layer...], vars: {name: value} }
+   Clear-why panels (all optional, added Dec 2026 after comparing with video explainers):
+     widget: ask   'a real-life question shown on a card above the inputs'
+             rule  'THE RULE IN A FEW WORDS', a strip above the stage (a frame may set rule to change it)
+             code  {python: [...], java: [...], javascript: [...], typescript: [...]}, lines may start with '@key' written right before
+                   the line's own indent, to name them; the learner picks the language and the line named by frame.line lights up
+             take  'the one sentence to remember', a dark bar shown on the last frame (a frame may set take too)
+     frame:  calc  'working line' or ['line', 'line'], written on the notepad. The notepad is rebuilt from
+                   frames 0..k on every step, so Back, scrub and Reset always match the picture.
+             calcSay  words voice reads for the calc lines (else the symbols are read as words)
+             line  'key' or ['key', ...] of the code lines to light up
    layers:
      {t: 'row', label, cells: [...], cls: {i: cls}, ptr: {i: 'name'}, idx: true, tag: {i: 'small text'}}
      {t: 'grid', label, rows: [[...]], cls: {'r,c': cls}, rlab: [...], clab: [...], sq: true}
@@ -115,7 +125,8 @@
   /* ---------- effects ---------- */
   function burst(stage) {
     if (reduce()) return;
-    const host = stage.querySelector('.pk-cell.yes, .pk-n.yes, .pk-bit.yes, .pk-chip.yes, td.yes, .pk-plate.yes') || stage.querySelector('.pk-face');
+    const host = stage.querySelector('.pk-cell.yes, .pk-n.yes, .pk-bit.yes, .pk-chip.yes, td.yes, .pk-plate.yes, .pk-bar.yes')
+      || stage.querySelector('.pk-cell.win, .pk-n.win, .pk-chip.win, td.win, .pk-bar.win') || stage;   /* the face sits outside the stage */
     const box = stage.getBoundingClientRect(), hb = host.getBoundingClientRect();
     const x = hb.left - box.left + hb.width / 2, y = hb.top - box.top + hb.height / 2;
     const colors = ['var(--yellow)', 'var(--pink)', 'var(--green)', 'var(--blue)', 'var(--orange)', 'var(--purple)'];
@@ -135,6 +146,21 @@
     stage.classList.add('pk-shake');
   }
 
+  /* ---------- clear-why panels: question, rule, notepad, code, takeaway ---------- */
+  const LANGS = [['python', 'Python'], ['java', 'Java'], ['javascript', 'JavaScript'], ['typescript', 'TypeScript']];
+  const arr = v => v === undefined || v === null || v === '' ? [] : Array.isArray(v) ? v : [v];
+  const sayCalc = t => strip(t).replace(/\s[−-]\s/g, ' minus ').replace(/\+/g, ' plus ').replace(/×|\*/g, ' times ')
+    .replace(/≤|<=/g, ' is at most ').replace(/≥|>=/g, ' is at least ').replace(/\s<\s/g, ' is less than ').replace(/\s>\s/g, ' is more than ')
+    .replace(/→|->/g, ', so ').replace(/\s=\s/g, ' is ').replace(/✓/g, ' yes').replace(/✗/g, ' no').replace(/\s+/g, ' ').trim();
+  function codeLines(src) {   /* '@key' then the line's indent names a line, the name is not shown */
+    return src.map(t => { const m = /^@([\w-]+)(.*)$/.exec(t); return m ? { k: m[1], t: m[2] } : { k: '', t }; });
+  }
+  function getLang(code) {
+    let l = '';
+    try { l = localStorage.getItem('pk-lang') || ''; } catch (e) { /* private mode */ }
+    return code[l] ? l : LANGS.map(x => x[0]).find(x => code[x]);
+  }
+
   /* ---------- the widget ---------- */
   PK_widget.count = 0;
   function PK_widget(el, o) {
@@ -145,11 +171,34 @@
       if (f.type === 'seg') return `<label class="pk-in"><span>${f.label}</span>${K.seg(f.k, f.opts, f.val)}</label>`;
       return `<label class="pk-in"><span>${f.label}</span><input data-k="${f.k}" type="${f.type === 'num' ? 'number' : 'text'}" value="${esc(f.val)}"${f.min !== undefined ? ` min="${f.min}"` : ''}${f.max !== undefined ? ` max="${f.max}"` : ''} style="width:${f.w || (f.type === 'num' ? 80 : 220)}px" spellcheck="false" autocomplete="off"></label>`;
     };
-    b.innerHTML = `${inputs.length ? `<div class="pk-form">${inputs.map(field).join('')}<button type="button" class="pk-go">✨ Show me</button>${o.random ? '<button type="button" class="pk-rand">🎲 Surprise me</button>' : ''}</div>` : ''}
-      <div class="pk-stage" id="${id}"><div class="pk-layers"></div><div class="pk-vars"></div></div>
+    b.innerHTML = `${o.ask ? `<div class="pk-ask"><span class="pk-q" aria-hidden="true">?</span><p>${o.ask}</p></div>` : ''}${inputs.length ? `<div class="pk-form">${inputs.map(field).join('')}<button type="button" class="pk-go">✨ Show me</button>${o.random ? '<button type="button" class="pk-rand">🎲 Surprise me</button>' : ''}</div>` : ''}
+      <div class="pk-rule" hidden></div>
+      <div class="pk-main${o.code ? ' has-code' : ''}"><div class="pk-stage" id="${id}"><div class="pk-layers"></div><div class="pk-vars"></div></div>
+      <div class="pk-side">${o.code ? `<div class="pk-code"><div class="pk-ch"><b>Code</b><span class="pk-langs" role="group" aria-label="Code language">${LANGS.filter(x => o.code[x[0]]).map(([v, n]) => `<button type="button" data-lang="${v}">${n}</button>`).join('')}</span><button type="button" class="pk-more" aria-expanded="false">All lines</button></div><ol class="pk-src"></ol></div>` : ''}
+      <div class="pk-pad" hidden><div class="pk-ph">✏️ Notepad</div><ol class="pk-pl"></ol></div></div></div>
+      <div class="pk-take" hidden></div>
       <div class="pk-talk"><div class="pk-face" aria-hidden="true">🙂</div><div class="pk-bub"><b class="pk-who">Pip</b><div class="vz-msg" aria-live="polite"></div></div></div>
       <div class="vz-p"></div>`;
     const stage = $('.pk-stage', b), layers = $('.pk-layers', b), vars = $('.pk-vars', b), msg = $('.vz-msg', b), face = $('.pk-face', b), who = $('.pk-who', b);
+    const ruleEl = $('.pk-rule', b), takeEl = $('.pk-take', b), pad = $('.pk-pad', b), padL = $('.pk-pl', b), src = $('.pk-src', b);
+    let lang = o.code ? getLang(o.code) : '', lines = [];
+    function drawCode() {
+      if (!o.code) return;
+      lines = codeLines(o.code[lang]);
+      src.innerHTML = lines.map((x, i) => `<li class="pk-ln" data-n="${i + 1}"${x.k ? ` data-k="${esc(x.k)}"` : ''}><code>${esc(x.t) || ' '}</code></li>`).join('');
+      b.querySelectorAll('.pk-langs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.lang === lang)));
+    }
+    if (o.code) {
+      drawCode();
+      b.querySelectorAll('.pk-langs button').forEach(x => x.addEventListener('click', () => {
+        lang = x.dataset.lang;
+        try { localStorage.setItem('pk-lang', lang); } catch (e) { /* private mode */ }
+        drawCode();
+        if (last >= 0) show(last);
+      }));
+      const more = $('.pk-more', b), box = $('.pk-code', b);
+      more.addEventListener('click', () => { const open = box.classList.toggle('open'); more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Less' : 'All lines'; });
+    }
     let frames = [], last = -1;
     const vals = {};
     inputs.forEach(f => { vals[f.k] = f.val; });
@@ -190,8 +239,33 @@
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
         x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 650, easing: SPRING });
       });
+      /* rule strip carries forward, the takeaway replaces it on the last frame */
+      let rule = o.rule || '';
+      for (let j = 0; j <= k; j++) if (frames[j] && frames[j].rule !== undefined) rule = frames[j].rule;
+      const take = f.take || (k === frames.length - 1 && frames.length > 1 ? (typeof o.take === 'function' ? o.take(frames) : o.take) : '');
+      takeEl.innerHTML = take ? `<b>Remember</b><span>${take}</span>` : '';
+      takeEl.hidden = !take;
+      ruleEl.innerHTML = rule ? `<b>Rule</b><span>${rule}</span>` : '';
+      ruleEl.hidden = !rule;
+      /* notepad: every working line up to this frame, the newest ones lit */
+      const any = frames.some(x => arr(x.calc).length);
+      pad.hidden = !any;
+      if (any) {
+        const rows = [];
+        frames.slice(0, k + 1).forEach((x, j) => arr(x.calc).forEach(t => rows.push([t, j === k])));
+        padL.innerHTML = rows.length ? rows.map(([t, now]) => `<li${now ? ' class="now"' : ''}>${t}</li>`).join('') : '<li class="pk-pe">The working shows up here, one line per step.</li>';
+        padL.scrollTop = padL.scrollHeight;
+      }
+      /* code: light the named lines */
+      if (o.code) {
+        const on = new Set(arr(f.line));
+        let first = null;
+        src.querySelectorAll('.pk-ln').forEach(li => { const hit = on.has(li.dataset.k); li.classList.toggle('on', hit); if (hit && !first) first = li; });
+        if (first) src.scrollTop = Math.max(0, first.offsetTop - src.clientHeight / 2 + first.offsetHeight / 2);
+      }
       msg.innerHTML = f.msg || '';
-      const spoken = f.say || strip(f.msg || '');
+      const calcs = arr(f.calc);
+      const spoken = [f.say || strip(f.msg || ''), f.calcSay || calcs.map(sayCalc).join('. '), take ? 'Remember: ' + strip(take) : ''].filter(Boolean).join(' ');
       if (spoken) msg.dataset.say = spoken; else delete msg.dataset.say;
       const mood = f.mood || 'idle';
       face.textContent = FACE[mood] || FACE.idle;
