@@ -109,7 +109,7 @@ button.vt-vb.on::before{content:"\\1F50A  "}
   /* where each kind of animation keeps its controls and the line that explains the current step */
   const KINDS = [
     { ctl: '.cvz[data-on] > .z-body .z-ctl, .cvz[data-on] > .cw-grid > .z-body .z-ctl', stepped: c => !!c.querySelector('.stp'), host: c => c.closest('.cvz'),
-      read: h => h.querySelector(':scope > .z-read, :scope > .cw-grid > .z-read'), before: c => c.querySelector('.z-pos') },
+      read: h => h.querySelector('.z-read'), before: c => c.querySelector('.z-pos') },
     { ctl: '.vz-ctl', stepped: c => !!c.querySelector('[data-a="fwd"], .vz-play'), host: c => c.closest('.viz') || c.closest('.vz-body') || c.parentElement,
       read: h => h.querySelector('.vz-msg') || h.querySelector('[aria-live]') || h.querySelector('.wk-steps'), before: c => c.querySelector('.vz-cnt') }
   ];

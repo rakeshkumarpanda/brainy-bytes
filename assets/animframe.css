@@ -1,0 +1,114 @@
+/* ===== The frame around every animation of the site (built by assets/whypanels.js) =====
+   One layout for every subject, first used on the DSA pilot pages (assets/playkit.css): title with a Try it badge,
+   question card, the reader's inputs in a row, rule strip, the picture with the notepad (and code) beside it, Pip's
+   speech bubble, the takeaway bar, then the player bar (first, back, Play, next, last, slider, voice, step, speed).
+     .cw-host   a .cvz canvas animation (assets/cvviz.js, and the CW.trace ones of assets/clearwhy.js)
+     .an-main   the picture, notepad and speech bubble of a .viz player (assets/viz.js and assets/playkit.js)
+   The parts are only moved, never rebuilt, so every handler keeps working. Two columns start when the animation itself
+   is 760px wide (container query), so it also works inside the subject drawer. Material 3 tokens when md3.css is on
+   the page, the site tokens otherwise. */
+.cvz{container-type:inline-size}
+.cvz.cw-host{border-radius:var(--md-shape-xl,28px); padding:0}
+.cw-host,.an-main{--fb:var(--md-sc-low,var(--surface2)); --fl:var(--md-outline-variant,var(--line)); --fp:var(--md-primary,var(--cv,var(--accent))); --fpc:var(--md-primary-container,var(--cv-soft,var(--accent-soft))); --fop:var(--md-on-primary-container,var(--cv,var(--accent-deep)));
+  --fi:var(--md-on-surface,var(--ink)); --fi2:var(--md-on-surface-variant,var(--ink2)); --ff:var(--md-font,var(--font,inherit))}
+.cw-grid{display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "ask" "form" "rule" "stage" "side" "talk" "take" "ctl" "log" "tips";
+  column-gap:14px; padding:14px 16px 12px}
+@container (min-width:760px){
+  .cw-grid:has(.cw-side, > .why-pad:not([hidden])){grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);
+    grid-template-areas:"head head" "ask ask" "form form" "rule rule" "stage side" "talk talk" "take take" "ctl ctl" "log log" "tips tips"}
+  .cw-grid:has(.cw-code){grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr)}
+}
+.cw-host .z-body,.cw-host .z-stage,.cw-grid > .z-read,.cw-host .cw,.cw-host .cw-main,.cw-host .cw-now{display:contents}
+
+/* title */
+.cw-host .z-head{grid-area:head; padding:0 0 10px; border:0; background:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px}
+.cw-host .z-head > b{flex:1 1 100%; order:2; font:800 20px/1.25 var(--ff); color:var(--fi)}
+.cw-host .z-head > span:not(.cw-badge){flex:1 1 100%; order:3; font-size:14px; line-height:1.5; color:var(--fi2)}
+.cw-badge{font:800 11.5px var(--ff); letter-spacing:.6px; text-transform:uppercase; padding:4px 10px; border-radius:999px; background:var(--fpc); color:var(--fop)}
+.cw-host .z-head .rs{border:1.5px solid var(--fl); background:var(--md-sc-lowest,var(--surface)); color:var(--fi); border-radius:999px; padding:3px 12px; font:800 13px var(--ff); cursor:pointer}
+.cw-host .z-head .rs::before{content:'↺ '}
+.cw-host .z-head .rs:hover{border-color:var(--fp)}
+
+.md-fsel .cw-grid > .z-head{padding-right:56px}
+
+/* question, inputs, rule */
+.cw-host .cw-ask,.cw-grid > .why-ask{grid-area:ask; margin:0 0 12px}
+.cw-host .z-panel{grid-area:form; display:flex; flex-flow:row wrap; gap:10px 18px; align-items:flex-end; border:0; padding:0 2px 12px; background:none}
+.cw-host .z-panel:not(:has(.z-p:not([hidden]))){display:none}
+.cw-host .z-panel .z-p{flex:1 1 220px; min-width:0; max-width:360px}
+.cw-host .z-panel .z-p:has(textarea){flex:1 1 100%; max-width:none}
+.cw-host .z-panel .z-p.chk{flex:0 1 auto; padding-bottom:4px}
+.cw-host .z-panel .z-p[hidden]{display:none}
+.cw-host .z-panel select,.cw-host .z-panel input[type=text],.cw-host .z-panel input[type=number]{height:36px; box-sizing:border-box}
+.cw-host .cw-rule,.cw-grid > .why-rule{grid-area:rule; margin:0 0 12px}
+.vz-body > .why-rule,.vz-b > .why-rule{margin-top:8px}
+.an-form{display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin:2px 0 10px}
+
+/* picture */
+.cw-host .z-cwrap{grid-area:stage; align-self:start; min-width:0; overflow-x:auto; padding:8px; border-radius:20px; background:var(--fb); border:1.5px solid var(--fl)}
+.cw-host .z-cwrap canvas{border-radius:14px}
+
+/* notepad and code */
+.cw-host .cw-side,.cw-grid > .why-pad{grid-area:side; align-self:start; margin:0}
+@container (max-width:759px){ .cw-host .cw-side,.cw-grid > .why-pad{margin-top:12px} }
+.cw-ph::before{content:'✏️ '}
+
+/* Pip */
+.cw-host .cw-talk,.cw-host .cw > .cai-now{grid-area:talk}
+.cw-talk{display:flex; gap:10px; align-items:flex-start; margin:14px 0 6px}
+.cw-bub > :empty::before{content:'Try it. Press, move or type something and watch the picture change.'}
+.cw-face{flex:none; width:48px; height:48px; display:grid; place-items:center; font-size:28px; border-radius:50%; background:var(--fpc); animation:cw-bob 1.6s ease-in-out infinite}
+.cw-bub{flex:1; min-width:0; background:var(--md-sc-high,var(--fb)); border-radius:6px 20px 20px 20px; padding:8px 14px 10px; color:var(--fi)}
+.cw-who{display:block; font:800 11.5px var(--ff); letter-spacing:.3px; color:var(--fp)}
+.cw-bub .cai-now{margin:2px 0 0; font-size:14.5px; line-height:1.55; background:none; border:0; padding:0}
+.cw-bub > .z-read,.cw-bub > .vz-msg,.cw-bub > .mv-read,.cw-bub > .mv-calc,.cw-bub > .an-say{margin:2px 0 0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; min-height:22px; font-size:14.5px; line-height:1.55}
+
+/* takeaway */
+.cw-host .cw-take,.cw-grid > .why-take{grid-area:take; margin:6px 0 8px}
+
+/* player bar */
+.cw-host .z-ctl{grid-area:ctl; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; padding:8px 0 2px}
+.cw-host .z-ctl:not(:has(button)){display:none}
+.cw-host .z-ctl button{height:40px; min-width:40px; border-radius:999px; padding:0 14px; font:700 14px var(--ff); border:1px solid var(--fl); background:var(--md-sc-lowest,var(--surface)); color:var(--fi); cursor:pointer}
+.cw-host .z-ctl .cw-first,.cw-host .z-ctl .bk,.cw-host .z-ctl .stp,.cw-host .z-ctl .cw-last{font-size:0; padding:0; width:40px}
+.cw-host .z-ctl .cw-first::before{content:'⏮'; font-size:15px}
+.cw-host .z-ctl .bk::before{content:'◀'; font-size:14px}
+.cw-host .z-ctl .stp::before{content:'▶'; font-size:14px}
+.cw-host .z-ctl .cw-last::before{content:'⏭'; font-size:15px}
+.cw-host .z-ctl .play{background:var(--fp); color:var(--md-on-primary,#fff); border-color:transparent; padding:0 22px; font-weight:800}
+.cw-host .z-ctl .play::before{content:'▶ '}
+.cw-host .z-ctl .play.on::before{content:'⏸ '}
+.cw-host .z-ctl .cw-first{order:1} .cw-host .z-ctl .bk{order:2} .cw-host .z-ctl .play{order:3} .cw-host .z-ctl .stp{order:4}
+.cw-host .z-ctl .cw-last{order:5} .cw-host .cw-scrub{order:6} .cw-host .z-ctl .vt-vb{order:7}
+.cw-host .z-ctl .z-pos{order:8; font:700 13px var(--ff); color:var(--fi2)} .cw-host .z-ctl .cw-rate{order:9}
+.cw-host .z-ctl .cw-rate{height:40px; border:1px solid var(--fl); background:var(--md-sc-lowest,var(--surface)); color:var(--fi); border-radius:12px; padding:0 6px; font:700 14px var(--ff)}
+.cw-scrub{flex:1 1 140px; min-width:120px; height:6px; margin:0 4px; appearance:none; -webkit-appearance:none; border-radius:999px; cursor:pointer;
+  background:linear-gradient(90deg,var(--fp) var(--cw-fill,0%),var(--fl) var(--cw-fill,0%))}
+.cw-scrub::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--fp); border:0}
+.cw-scrub::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--fp); border:0}
+.cw-host .cai-log{grid-area:log; margin-top:8px}
+.cw-host .z-tips{grid-area:tips; margin:10px -16px -12px; padding:10px 16px 12px; border-top:1px solid var(--fl)}
+
+/* ===== .viz players: the picture, the notepad and Pip share one grid ===== */
+.vz-body:has(> .an-main),.vz-b:has(> .an-main){container-type:inline-size}
+.an-main{display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"pic" "side" "talk"; column-gap:14px}
+.an-pic{grid-area:pic; min-width:0}
+.an-pic > :first-child{margin-top:0}
+.an-pic > .wk-steps{max-height:none}
+.an-side{grid-area:side; min-width:0; align-self:start; display:grid; gap:10px; margin-top:12px}
+.an-side:not(:has(> :not([hidden]))){display:none}
+.an-side > .why-pad{margin:0}
+.an-main > .cw-talk,.an-main > .pk-talk{grid-area:talk}
+@container (min-width:760px){
+  .an-main:has(> .an-side > :not([hidden])){grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr); grid-template-areas:"pic side" "talk talk"}
+  .an-main:has(> .an-side > :not([hidden])) > .an-side{margin-top:0}
+  /* a wide drawing keeps the full width, so its words stay readable, and the notepad moves beside Pip */
+  .an-main.an-wide:has(> .an-side > :not([hidden])){grid-template-areas:"pic pic" "talk side"}
+  .an-main.an-wide:has(> .an-side > :not([hidden])) > .an-side{margin-top:14px}
+}
+.an-pic .mv-wrap.an-flat{grid-template-columns:minmax(0,1fr)}
+@keyframes cw-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){.cw-face{animation:none}}
+@media print{.cw-face{animation:none}}
+/* the room for the full screen button is needed beside the title only */
+html.md3ch .md-fsel.vz:has(.an-main){padding-right:16px}

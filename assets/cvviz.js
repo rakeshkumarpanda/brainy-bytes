@@ -80,7 +80,7 @@ const CVZ = (() => {
     };
     size();
     let timer = null;
-    const stopPlay = () => { if (timer) { clearInterval(timer); timer = null; } const b = el.querySelector('.z-ctl .play'); if (b) b.textContent = 'Play'; };
+    const stopPlay = () => { if (timer) { clearInterval(timer); timer = null; } const b = el.querySelector('.z-ctl .play'); if (b) { b.textContent = 'Play'; b.classList.remove('on'); } };
     /* keep = true means the values have not changed since the steps were last counted, so the trace is not worked
        out again. Step, Back, Play and a theme change only move through or repaint the steps already worked out. */
     function redraw(keep) {
@@ -129,15 +129,19 @@ const CVZ = (() => {
     function play() {
       if (timer) { stopPlay(); return; }
       if (z.step >= z.n) z.step = 0;
-      el.querySelector('.z-ctl .play').textContent = 'Pause';
+      const pb = el.querySelector('.z-ctl .play'); pb.textContent = 'Pause'; pb.classList.add('on');
       redraw(true);
       timer = setInterval(() => {
         if (!el.isConnected || z.step >= z.n) { stopPlay(); return; }
         /* with "Voice on", wait until the voice has finished explaining this step (assets/voiceteach.js) */
         if (window.__vtHold && window.__vtHold(el)) return;
         z.step++; redraw(true);
-      }, spec.speed ? spec.speed(z) : 700);
+      }, (spec.speed ? spec.speed(z) : 700) / (z.rate || 1));
     }
+    /* used by the player bar of assets/whypanels.js: jump to a step, and change the speed (0.5, 1, 2 or 4) */
+    z.go = k => { stopPlay(); z.step = Math.max(0, Math.min(z.n, k)); redraw(true); };
+    z.setSpeed = r => { z.rate = r; if (timer) { stopPlay(); play(); } };
+    el.cvzState = z;
     if (stepped) {
       el.querySelector('.z-ctl .play').onclick = play;
       el.querySelector('.z-ctl .stp').onclick = () => { stopPlay(); if (z.step < z.n) z.step++; redraw(true); };

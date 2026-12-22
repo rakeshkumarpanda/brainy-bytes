@@ -48,7 +48,7 @@
     setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
   });
   /* the animation roots of every widget library on the site */
-  const ANIM = ['.vz', '.cj-card', '[data-viz]:has(> .z-head)'];
+  const ANIM = ['.vz', '.cj-card', '[data-viz]:has(> .z-head)', '[data-viz]:has(> .cw-grid)'];
   function addAnimButtons(root = document) {
     if (!fsOK) return;
     ANIM.forEach(sel => {

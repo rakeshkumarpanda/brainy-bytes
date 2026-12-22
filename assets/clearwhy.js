@@ -15,7 +15,8 @@
 
    Everything else (title, sub, W, H, params, tips, frames, paint, speed) is exactly as in MLZ.trace, so the canvas,
    Play, Step, Back, Reset and the reader's own input all work the same. assets/voiceteach.js reads the step line,
-   and the notepad words and takeaway travel with it in a visually hidden span. The layout follows the widget's own
+   and the notepad words and takeaway travel with it in a visually hidden span. The grid, the inputs row and the
+   player bar around it come from assets/whypanels.js and assets/animframe.css, shared with every other subject. The layout follows the widget's own
    width (container query in assets/clearwhy.css): wide widgets put the notepad and code beside the step text,
    narrow ones stack them and show only the running code line until All lines is pressed. ===== */
 const CW = (() => {
@@ -71,40 +72,6 @@ const CW = (() => {
     return { ask, ruleH, takeH, side, spoken };
   }
 
-  /* Page chrome in the DSA playkit layout: one grid with the question on top, the reader's inputs as a form row,
-     the rule strip, the picture beside the code and notepad, Pip's speech bubble, the takeaway, then a media bar
-     (first, back, Play, step, last, scrubber). The CVZ nodes are only moved, so every handler keeps working.
-     Reset rebuilds the widget's HTML, so this runs on every draw and redoes the wrap when it is missing. */
-  function chrome(z, n) {
-    const el = z.el;
-    el.classList.add('cw-host');
-    if (!el.querySelector(':scope > .cw-grid')) {
-      const g = document.createElement('div');
-      g.className = 'cw-grid';
-      while (el.firstChild) g.appendChild(el.firstChild);
-      el.appendChild(g);
-      const head = g.querySelector('.z-head');
-      if (head && !head.querySelector('.cw-badge')) head.insertAdjacentHTML('afterbegin', '<span class="cw-badge">🎬 Try it</span>');
-    }
-    const ctl = el.querySelector('.z-ctl');
-    if (ctl && ctl.querySelector('.play') && !ctl.querySelector('.cw-first')) {
-      const stop = () => { const p = ctl.querySelector('.play'); if (p && p.textContent === 'Pause') p.click(); };
-      const jump = s => { const live = el.__cwz || z; stop(); live.step = Math.max(0, Math.min(live.state.n || 0, s)); live.redraw(true); };
-      const first = document.createElement('button'); first.type = 'button'; first.className = 'cw-first'; first.title = 'Go to the start'; first.setAttribute('aria-label', 'Go to the start');
-      const lastB = document.createElement('button'); lastB.type = 'button'; lastB.className = 'cw-last'; lastB.title = 'Go to the last step'; lastB.setAttribute('aria-label', 'Go to the last step');
-      const scrub = document.createElement('input'); scrub.type = 'range'; scrub.className = 'cw-scrub'; scrub.min = '0'; scrub.step = '1'; scrub.setAttribute('aria-label', 'Choose a step');
-      first.onclick = () => jump(0);
-      lastB.onclick = () => jump(1e9);
-      scrub.oninput = () => jump(Number(scrub.value));
-      ctl.prepend(first, lastB, scrub);
-      ctl.querySelector('.bk').title = 'Back one step'; ctl.querySelector('.bk').setAttribute('aria-label', 'Back one step');
-      ctl.querySelector('.stp').title = 'Next step'; ctl.querySelector('.stp').setAttribute('aria-label', 'Next step');
-    }
-    const sc = el.querySelector('.cw-scrub');
-    if (sc) { sc.max = String(n); sc.value = String(z.step); sc.style.setProperty('--cw-fill', (n ? z.step / n * 100 : 0) + '%'); }
-    z.state.n = n;
-  }
-
   function trace(name, spec) {
     def(name, {
       title: spec.title, sub: spec.sub, W: spec.W || 600, H: spec.H || 340, params: spec.params || [], tips: spec.tips || [],
@@ -131,7 +98,6 @@ const CW = (() => {
       },
       draw(z) {
         const fr = z.state.fr || [];
-        chrome(z, fr.length);
         if (z.state.err) {
           D.text(z.g, 'Please check the input.', z.W / 2, z.H / 2, { a: 'center', s: 14, c: z.col.red });
           return `<div class="cw">${spec.ask ? panels(spec, z, [], -1).ask : ''}<p class="cai-now"><b class="k">Input problem.</b> ${esc(z.state.err)}</p></div>`;

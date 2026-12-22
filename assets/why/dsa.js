@@ -498,5 +498,20 @@ WHY.add({
     "When you know all the questions, answer them in the order that saves work."],
   "pk:ufgrid": ["Land rises from the sea square by square. How many islands are there now?",
     "new land + 1, each merge - 1",
-    "Union find follows the count live, without colouring the map again."]
+    "Union find follows the count live, without colouring the map again."],
+  "pk:chain@hashing": ["Six coats share a few hooks. How do you find your coat without looking at all of them?",
+    "bucket = hash(key) mod number of buckets",
+    "Keys that land in the same bucket share a short chain, and you search only that chain."],
+  "pk:inv@segment-trees": ["Kids stand in a row. How many pairs have the taller one in front?",
+    "bigger ones already seen = seen − (seen that are at most x)",
+    "A tree of counts tells in a few steps how many earlier numbers are bigger."],
+  "pk:pal@recursion": ["How can you tell that racecar reads the same from both ends without writing it backwards?",
+    "ends equal: check the middle. Not equal: no",
+    "Each call peels off two letters, until one letter or none is left."],
+  "pk:subset@hard-problems": ["A friend shows you coins that add up to the exact price. Is checking it as hard as finding it?",
+    "find: up to 2<sup>n</sup> picks. Check: one sum",
+    "An answer can be very hard to find and still very easy to check."],
+  "pk:grid@tries": ["You look for words in a letter grid. When do you give up on a path?",
+    "no word starts with these letters: turn back",
+    "The trie stops a useless path at once, so many words are found in one walk."]
 });
