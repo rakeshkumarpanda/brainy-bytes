@@ -35,7 +35,10 @@ const inPage = async () => {
       if (cvz) { const b = w.querySelector('.stp'); for (let i = k; i < Math.min(n, 260); i++) b.click(); }
       else { const b = w.querySelector('[data-a="end"]'); if (b) b.click(); }
     }
+    /* the panels repaint on the next frame, which can be late when several checks run at once */
+    const pad = () => { const a = w.querySelector('.why-take'), q = w.querySelector('.why-pad'); return a && !a.hidden && q && !q.hidden; };
     await wait(30);
+    for (let i = 0; i < 25 && !pad(); i++) { if (!w.querySelector('.why-ask') || (!n && i > 3)) break; await wait(40); }
     const read = w.querySelector(cvz ? '.z-read' : '.vz-msg');
     const now = read && (read.querySelector('.cai-now') || read);
     const head = w.querySelector(cvz ? '.z-head' : '.vz-head');
