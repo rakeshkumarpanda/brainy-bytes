@@ -36,6 +36,8 @@ const CW = (() => {
     return code[l] ? l : Object.keys(code)[0];
   }
 
+  const talk = (face, who, body) => `<div class="cw-talk"><div class="cw-face" aria-hidden="true">${face}</div><div class="cw-bub"><b class="cw-who">${who}</b>${body}</div></div>`;
+
   function panels(spec, z, fr, k) {
     const f = k >= 0 ? fr[k] : null;
     const ask = spec.ask ? `<div class="cw-ask"><span class="cw-q" aria-hidden="true">?</span><p>${spec.ask}</p></div>` : '';
@@ -69,6 +71,40 @@ const CW = (() => {
     return { ask, ruleH, takeH, side, spoken };
   }
 
+  /* Page chrome in the DSA playkit layout: one grid with the question on top, the reader's inputs as a form row,
+     the rule strip, the picture beside the code and notepad, Pip's speech bubble, the takeaway, then a media bar
+     (first, back, Play, step, last, scrubber). The CVZ nodes are only moved, so every handler keeps working.
+     Reset rebuilds the widget's HTML, so this runs on every draw and redoes the wrap when it is missing. */
+  function chrome(z, n) {
+    const el = z.el;
+    el.classList.add('cw-host');
+    if (!el.querySelector(':scope > .cw-grid')) {
+      const g = document.createElement('div');
+      g.className = 'cw-grid';
+      while (el.firstChild) g.appendChild(el.firstChild);
+      el.appendChild(g);
+      const head = g.querySelector('.z-head');
+      if (head && !head.querySelector('.cw-badge')) head.insertAdjacentHTML('afterbegin', '<span class="cw-badge">🎬 Try it</span>');
+    }
+    const ctl = el.querySelector('.z-ctl');
+    if (ctl && ctl.querySelector('.play') && !ctl.querySelector('.cw-first')) {
+      const stop = () => { const p = ctl.querySelector('.play'); if (p && p.textContent === 'Pause') p.click(); };
+      const jump = s => { const live = el.__cwz || z; stop(); live.step = Math.max(0, Math.min(live.state.n || 0, s)); live.redraw(true); };
+      const first = document.createElement('button'); first.type = 'button'; first.className = 'cw-first'; first.title = 'Go to the start'; first.setAttribute('aria-label', 'Go to the start');
+      const lastB = document.createElement('button'); lastB.type = 'button'; lastB.className = 'cw-last'; lastB.title = 'Go to the last step'; lastB.setAttribute('aria-label', 'Go to the last step');
+      const scrub = document.createElement('input'); scrub.type = 'range'; scrub.className = 'cw-scrub'; scrub.min = '0'; scrub.step = '1'; scrub.setAttribute('aria-label', 'Choose a step');
+      first.onclick = () => jump(0);
+      lastB.onclick = () => jump(1e9);
+      scrub.oninput = () => jump(Number(scrub.value));
+      ctl.prepend(first, lastB, scrub);
+      ctl.querySelector('.bk').title = 'Back one step'; ctl.querySelector('.bk').setAttribute('aria-label', 'Back one step');
+      ctl.querySelector('.stp').title = 'Next step'; ctl.querySelector('.stp').setAttribute('aria-label', 'Next step');
+    }
+    const sc = el.querySelector('.cw-scrub');
+    if (sc) { sc.max = String(n); sc.value = String(z.step); sc.style.setProperty('--cw-fill', (n ? z.step / n * 100 : 0) + '%'); }
+    z.state.n = n;
+  }
+
   function trace(name, spec) {
     def(name, {
       title: spec.title, sub: spec.sub, W: spec.W || 600, H: spec.H || 340, params: spec.params || [], tips: spec.tips || [],
@@ -95,6 +131,7 @@ const CW = (() => {
       },
       draw(z) {
         const fr = z.state.fr || [];
+        chrome(z, fr.length);
         if (z.state.err) {
           D.text(z.g, 'Please check the input.', z.W / 2, z.H / 2, { a: 'center', s: 14, c: z.col.red });
           return `<div class="cw">${spec.ask ? panels(spec, z, [], -1).ask : ''}<p class="cai-now"><b class="k">Input problem.</b> ${esc(z.state.err)}</p></div>`;
@@ -104,11 +141,13 @@ const CW = (() => {
         let now;
         if (!z.step) {
           D.text(z.g, 'Press Step to begin. The picture builds up one step at a time.', z.W / 2, z.H / 2, { a: 'center', s: 14, c: z.col.ink2 });
-          now = '<p class="cai-now cai-start">Nothing is shown yet. Press <b>Step</b> to see the first step, or <b>Play</b> to watch every step. Each step adds one new piece and explains it here.</p>';
+          now = talk('🙂', 'Pip', '<p class="cai-now cai-start">Nothing is shown yet. Press <b>Play</b> to watch every step, or the next arrow to go one step at a time. Each step adds one new piece and I explain it here.</p>');
         } else {
           const f = fr[k];
           spec.paint(z, f, fr, k);
-          now = `<div class="cai-now"><b class="k">Step ${z.step} of ${fr.length}.</b> ${f.say}${P.spoken ? `<span class="cw-sr"> ${esc(P.spoken)}</span>` : ''}</div>` + (f.extra || '');
+          const end = z.step === fr.length && fr.length > 1;
+          now = talk(end ? '🥳' : z.step === 1 ? '🙂' : '🤔', end ? 'Pip · All done!' : 'Pip',
+            `<div class="cai-now"><b class="k">Step ${z.step} of ${fr.length}.</b> ${f.say}${P.spoken ? `<span class="cw-sr"> ${esc(P.spoken)}</span>` : ''}</div>`) + (f.extra || '');
         }
         const log = z.step > 1 ? `<details class="cai-log"><summary>Earlier steps (${z.step - 1})</summary><ol>${fr.slice(0, k).map(x => `<li>${x.say}</li>`).join('')}</ol></details>` : '';
         return `<div class="cw">${P.ask}${P.ruleH}<div class="cw-main${P.side ? ' has-side' : ''}"><div class="cw-now">${now}</div>${P.side}</div>${P.takeH}${log}</div>`;
