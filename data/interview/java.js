@@ -686,6 +686,45 @@ IQ_SETS["java"] = {
     "How do you handle flaky tests?",
     "How do you run the suite against several environments?"
    ]
+  },
+  {
+   "id": "plus-months",
+   "topic": "Java 8 and later",
+   "lv": "m",
+   "q": "What does this print and why?",
+   "hint": "There is no 31 February.",
+   "answer": "It prints 2024-02-29 and then 2025-02-28. plusMonths keeps the day of the month when it can, and when that day does not exist in the new month it uses the last valid day. 2024 is a leap year, so February has 29 days, and 2025 is not.",
+   "explain": "<p>java.time types such as LocalDate, ZonedDateTime and Instant are immutable, so every plus method returns a new object. Use Instant or ZonedDateTime for moments, and LocalDate only for calendar dates like a birthday.</p>",
+   "kind": "Output",
+   "code": "import java.time.LocalDate;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(LocalDate.of(2024, 1, 31).plusMonths(1));\n        System.out.println(LocalDate.of(2025, 1, 31).plusMonths(1));\n    }\n}",
+   "acode": "2024-02-29\n2025-02-28"
+  },
+  {
+   "id": "maven-gradle",
+   "topic": "Generics and more",
+   "lv": "m",
+   "q": "Two libraries need different versions of the same dependency. Which version do Maven and Gradle pick?",
+   "hint": "Nearest versus highest.",
+   "answer": "Maven picks the nearest definition in the dependency tree, and the first declared wins when two are at the same depth. Gradle picks the highest requested version by default. You can see the choice with <code>mvn dependency:tree</code> or <code>gradle dependencies</code>, and you can fix it with dependencyManagement in Maven or constraints and a platform (BOM) in Gradle.",
+   "explain": "<p>A wrong pick shows up at run time as NoSuchMethodError or ClassNotFoundException, which is why reading the tree is the first step when that happens.</p>"
+  },
+  {
+   "id": "mock-spy",
+   "topic": "Generics and more",
+   "lv": "m",
+   "q": "In Mockito, what is the difference between a mock and a spy, and when do you use each?",
+   "hint": "Fake object versus real object with a few changes.",
+   "answer": "A mock is a fake: every method does nothing and returns a default value until you stub it with <code>when(...).thenReturn(...)</code>. A spy wraps a real object, so real methods run unless you stub them. Use mocks for things outside your class, such as a payment gateway, and use spies rarely, for example on legacy code you cannot split yet.",
+   "explain": "<p>Check interactions with verify, such as <code>verify(gateway).charge(100)</code>. With a spy, stub with <code>doReturn(x).when(spy).method()</code> so the real method is not called while stubbing.</p>"
+  },
+  {
+   "id": "strategy",
+   "topic": "OOP",
+   "lv": "m",
+   "q": "Explain the Strategy pattern with an everyday example, and say which SOLID principle it helps.",
+   "hint": "Swap the how without touching the caller.",
+   "answer": "Strategy puts each way of doing a job behind one interface, and the caller holds that interface. A shop checkout can take a DiscountStrategy: none, festival sale or member price. Adding a new discount means adding a class, not editing the checkout, which is the Open Closed principle. In modern Java a strategy is often just a lambda for a functional interface.",
+   "explain": "<p>Related patterns to mention: Observer for event listeners, Decorator for adding behaviour like logging around an object, and Builder for objects with many optional fields.</p>"
   }
  ]
 };

@@ -151,3 +151,7 @@ body.qa-only .jsec:not(.qa-part), body.qa-only .toc a:not(.qa):not(.spec){displa
 .jv-eng .jv-lane{min-height:72px}
 .jsec pre.tree{max-width:100%;overflow-x:auto}
 .jsec p code,.jsec li code,.jsec td code{overflow-wrap:anywhere}
+/* segmented choices inside the step widgets (same look as xv.css, which JavaScript pages do not load) */
+.vz .vz-seg{flex-wrap:wrap; margin:4px 0}
+.vz .vz-seg button{border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px; padding:6px 12px; font:inherit; font-weight:800; font-size:14px; cursor:pointer}
+.vz .vz-seg button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}

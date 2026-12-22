@@ -663,3 +663,290 @@
   };
   W.loopsim.plan = loopPlan;
 })();
+
+/* ===== Offline apps: caching strategies and the outbox (chapter js-offline) =====
+   <div class="viz" data-viz="jsswcache"></div>  one request through a service worker with a chosen strategy, online or offline
+   <div class="viz" data-viz="jsoutbox"></div>   orders queued while offline and flushed in order when the network returns */
+(() => {
+  const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
+  const row = (label, inner) => `<div class="vz-row"><span class="jv-lbl">${label}</span>${inner}</div>`;
+
+  W.jsswcache = el => {
+    const b = K.shell(el, 'Follow one request through the service worker', 'Pick a strategy, say whether the cache already has the file and whether the network works, then press Play.');
+    b.innerHTML = `${K.seg('st', [['cache', 'Cache first'], ['net', 'Network first'], ['swr', 'Stale while revalidate'], ['only', 'Network only']], 'cache')}
+      ${K.seg('hit', [['1', 'Cache has it'], ['0', 'Cache is empty']], '1')}
+      ${K.seg('on', [['1', 'Online'], ['0', 'Offline']], '1')}
+      <div class="jv-row" data-n style="flex-wrap:wrap"><span class="jv-node" data-n="page">Page</span><span class="jv-node" data-n="sw">Service worker</span><span class="jv-node" data-n="cache">Cache</span><span class="jv-node" data-n="net">Network</span></div>
+      <p style="margin:6px 0"><b>Page gets:</b> <span class="jv-res" data-res>?</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let st = 'cache', hit = true, on = true, steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { on: [], res: '?', cls: '', m: 'Press ▶ Play.' };
+      b.querySelectorAll('[data-n] .jv-node').forEach(n => n.classList.toggle('on', s.on.includes(n.dataset.n)));
+      const r = $('[data-res]', b); r.textContent = s.res; r.className = 'jv-res ' + (s.cls || '');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1100);
+    function build() {
+      steps = [{ on: ['page', 'sw'], res: '?', m: 'The page asks for <code>/menu.json</code>. The fetch event fires in the service worker first.' }];
+      const net = ok => ok ? { on: ['net'], m: 'The network answers with a fresh copy.' } : { on: ['net'], m: 'The network fails: <mark>TypeError: Failed to fetch</mark>.' };
+      const done = (res, good, m) => steps.push({ on: ['page'], res, cls: good ? 'yes' : 'no', m });
+      if (st === 'only') {
+        steps.push(net(on));
+        on ? done('fresh copy', true, 'Network only never touches the cache. Right for payments and logins.') : done('error page', false, 'Offline, network only has nothing to give. That is correct for a payment, which must never be faked.');
+      } else if (st === 'cache') {
+        steps.push({ on: ['cache'], m: hit ? 'Cache first looks in the cache and finds the file.' : 'Cache first looks in the cache. Nothing there.' });
+        if (hit) done('cached copy (instant)', true, 'Answered from the cache without touching the network. Fast, but it may be old until the cache name changes.');
+        else { steps.push(net(on)); on ? done('fresh copy', true, 'Fetched from the network, and usually stored in the cache for next time.') : done('error page', false, 'Not cached and offline, so the request fails.'); }
+      } else if (st === 'net') {
+        steps.push(net(on));
+        if (on) done('fresh copy', true, 'Network first got fresh data and saves a clone in the cache for later.');
+        else { steps.push({ on: ['cache'], m: hit ? 'The network failed, so the worker falls back to the cache and finds the saved copy.' : 'The network failed, and the cache is empty too.' }); hit ? done('saved copy', true, 'The user sees the last menu instead of an error. That is offline first.') : done('error page', false, 'Nothing saved yet. The first visit must happen online.'); }
+      } else {
+        steps.push({ on: ['cache'], m: hit ? 'Stale while revalidate answers straight away from the cache.' : 'The cache is empty, so it has to wait for the network this time.' });
+        if (hit) {
+          steps.push({ on: ['page'], res: 'cached copy (instant)', cls: 'yes', m: 'The page already has its answer.' });
+          steps.push(on ? { on: ['net', 'cache'], res: 'cached copy (instant)', cls: 'yes', m: 'In the background the worker fetches a fresh copy and updates the cache, so the next visit is newer.' } : { on: ['net'], res: 'cached copy (instant)', cls: 'yes', m: 'The background refresh fails quietly offline. The page is not affected.' });
+        } else { steps.push(net(on)); on ? done('fresh copy', true, 'Fetched and cached for next time.') : done('error page', false, 'Nothing cached and offline.'); }
+      }
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'st', v => { st = v; build(); });
+    K.wireSeg(b, 'hit', v => { hit = v === '1'; build(); });
+    K.wireSeg(b, 'on', v => { on = v === '1'; build(); });
+    build();
+  };
+
+  W.jsoutbox = el => {
+    const b = K.shell(el, 'Orders in a tunnel', 'Write one event per line: an order name, or the words offline, online or fail (the next send fails). Press Play to see the outbox and the server.');
+    b.innerHTML = `<textarea class="jv-in" data-in="ev" rows="7" style="width:100%;max-width:320px;font-family:var(--font-mono)">Sharma Stores\noffline\nLakshmi Traders\nPatel Mart\nonline\nGupta Kirana</textarea>
+      <div class="jv-grid2"><div><b>Outbox (IndexedDB)</b><div data-box></div></div><div><b>Server</b><div data-srv></div></div></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const chips = (a, t) => a.length ? a.map(x => `<span class="jv-chip ${t}">${esc(x)}</span>`).join('') : '<span class="jv-chip">empty</span>';
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { box: [], srv: [], m: 'Press ▶ Play.' };
+      $('[data-box]', b).innerHTML = chips(s.box, 't3'); $('[data-srv]', b).innerHTML = chips(s.srv, 't2');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1100);
+    function build() {
+      const ev = $('[data-in="ev"]', b).value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 14);
+      let online = true, failNext = false;
+      const box = [], srv = [];
+      steps = [];
+      const add = m => steps.push({ box: box.slice(), srv: srv.slice(), m });
+      const send = o => { if (!online) return false; if (failNext) { failNext = false; return false; } srv.push(o); return true; };
+      for (const e of ev) {
+        const w = e.toLowerCase();
+        if (w === 'offline') { online = false; add('The phone loses signal.'); continue; }
+        if (w === 'fail') { failNext = true; add('The next send will time out, as happens on weak signal.'); continue; }
+        if (w === 'online') {
+          online = true; add('Signal is back. The <code>online</code> event fires and the app flushes the outbox, oldest first.');
+          while (box.length) {
+            const o = box[0];
+            if (!send(o)) { add(`Sending ${esc(o)} failed, so it stays in the outbox and the flush stops to keep the order of orders.`); break; }
+            box.shift(); add(`${esc(o)} reached the server, and only now is it deleted from the outbox.`);
+          }
+          continue;
+        }
+        if (box.length) { box.push(e); add(`Older orders are still waiting, so ${esc(e)} joins the queue behind them.`); continue; }
+        if (send(e)) add(`${esc(e)} is sent straight away.`);
+        else { box.push(e); add(`Sending ${esc(e)} failed, so it is saved to the outbox in IndexedDB. Nothing is lost.`); }
+      }
+      add(`Done. The server has ${srv.length} order(s) and ${box.length} still wait. No order appears twice.`);
+      P.load(steps.length + 1);
+    }
+    $('[data-in="ev"]', b).addEventListener('input', build);
+    build();
+  };
+})();
+
+/* ===== Workers and real time (chapter js-workers-realtime) =====
+   <div class="viz" data-viz="jsrace"></div>     two threads add 1 to shared memory in an order you choose, with or without Atomics
+   <div class="viz" data-viz="jsbackoff"></div>  reconnect times for six clients, with exponential backoff and optional jitter */
+(() => {
+  const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
+
+  W.jsrace = el => {
+    const b = K.shell(el, 'Two threads, one counter', 'Each thread runs counter[0]++ once, which is read, add, write. Type the order the CPU gives them turns (A or B, one letter per turn), pick plain or Atomics, then press Play.');
+    b.innerHTML = `${K.seg('mode', [['plain', 'Plain counter[0]++'], ['atomic', 'Atomics.add']], 'plain')}
+      <div class="vz-row"><label class="jv-lbl">Turn order <input class="jv-in" data-in="ord" value="ABABAB" maxlength="12" style="width:150px;font-family:var(--font-mono)"></label>
+      <button type="button" class="qa-toggle" data-pre="AAABBB">One after the other</button><button type="button" class="qa-toggle" data-pre="ABABAB">Interleaved</button></div>
+      <div class="jv-grid2"><div><b>Thread A</b><div data-ta></div></div><div><b>Thread B</b><div data-tb></div></div></div>
+      <p style="margin:6px 0"><b>Shared memory counter[0]:</b> <span class="jv-res" data-mem>41</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let mode = 'plain', steps = [];
+    const reg = (t, s) => `<span class="jv-chip ${s.cur === t ? 't3' : ''}">register: ${s.r[t] ?? 'empty'}</span><span class="jv-chip">${s.done[t] ? 'finished' : 'next: ' + s.next[t]}</span>`;
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : steps.start;
+      $('[data-ta]', b).innerHTML = reg('A', s); $('[data-tb]', b).innerHTML = reg('B', s);
+      const m = $('[data-mem]', b); m.textContent = s.mem; m.className = 'jv-res ' + (s.cls || '');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1100);
+    function build() {
+      const ops = mode === 'plain' ? ['read', 'add 1', 'write'] : ['Atomics.add'];
+      const ord = $('[data-in="ord"]', b).value.toUpperCase().replace(/[^AB]/g, '');
+      const pc = { A: 0, B: 0 }, r = { A: null, B: null };
+      let mem = 41;
+      const snap = (cur, m, cls) => steps.push({ mem, cur, cls, m, r: { ...r }, next: { A: ops[pc.A], B: ops[pc.B] }, done: { A: pc.A >= ops.length, B: pc.B >= ops.length } });
+      steps = [];
+      steps.start = { mem, r: {}, next: { A: ops[0], B: ops[0] }, done: {}, m: 'Both threads want to add 1 to 41, so the right answer is 43. Press ▶ Play.' };
+      const queue = (ord + 'AAABBB').split('');
+      for (const t of queue) {
+        if (pc.A >= ops.length && pc.B >= ops.length) break;
+        if (pc[t] >= ops.length) continue;
+        const op = ops[pc[t]++];
+        if (op === 'read') { r[t] = mem; snap(t, `Thread ${t} reads ${mem} into its own register.`); }
+        else if (op === 'add 1') { r[t] += 1; snap(t, `Thread ${t} adds 1 in its register, making ${r[t]}. Memory still says ${mem}.`); }
+        else if (op === 'write') { const lost = mem !== r[t] - 1; mem = r[t]; snap(t, lost ? `Thread ${t} writes ${mem}. It never saw the other thread's write, so that update is overwritten.` : `Thread ${t} writes ${mem} back to memory.`); }
+        else { mem += 1; r[t] = mem; snap(t, `Thread ${t} runs Atomics.add. Read, add and write happen as one step, so no turn can cut in. Memory is now ${mem}.`); }
+      }
+      const ok = mem === 43;
+      steps.push({ ...steps[steps.length - 1], cur: null, cls: ok ? 'yes' : 'no', m: ok ? `Final value 43. Correct.${mode === 'plain' ? ' This time the turns did not overlap, but nothing guarantees that next time.' : ' Atomics give 43 whatever the turn order.'}` : `Final value ${mem}, not 43. One update was lost. This is a race condition. Switch to Atomics.add and play again.` });
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'mode', v => { mode = v; build(); });
+    $('[data-in="ord"]', b).addEventListener('input', build);
+    b.querySelectorAll('[data-pre]').forEach(x => x.addEventListener('click', () => { $('[data-in="ord"]', b).value = x.dataset.pre; build(); }));
+    build();
+  };
+
+  W.jsbackoff = el => {
+    const b = K.shell(el, 'Six phones reconnect after a server restart', 'Set the first wait, the ceiling and the number of tries. Turn jitter on or off, then press Play to see each retry land on the timeline.');
+    b.innerHTML = `<div class="vz-row">${K.slider('base', 'First wait', 100, 2000, 500, 100)} ms</div>
+      <div class="vz-row">${K.slider('cap', 'Ceiling', 1000, 16000, 8000, 1000)} ms</div>
+      <div class="vz-row">${K.slider('tries', 'Tries', 3, 8, 5, 1)}</div>
+      ${K.seg('jit', [['0', 'No jitter'], ['1', 'Full jitter']], '0')}
+      <button type="button" class="qa-toggle" data-dice>New dice</button>
+      <div data-tl style="position:relative;margin:10px 0;overflow:hidden"></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    const N = 6;
+    let base = 500, cap = 8000, tries = 5, jit = false, seed = 7, plan = [], maxT = 1, steps = [];
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    function make() {
+      let s = seed;
+      const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      plan = [];
+      for (let c = 0; c < N; c++) {
+        let t = 0; const at = [];
+        for (let n = 0; n < tries; n++) { const exp = Math.min(cap, base * 2 ** n); t += Math.round(jit ? r() * exp : exp); at.push(t); }
+        plan.push(at);
+      }
+      maxT = Math.max(...plan.flat(), 1);
+      steps = [];
+      for (let n = 0; n < tries; n++) {
+        const times = plan.map(a => a[n]);
+        const spread = Math.max(...times) - Math.min(...times);
+        const crowd = Math.max(...Object.values(times.reduce((o, t) => (o[Math.round(t / 100)] = (o[Math.round(t / 100)] || 0) + 1, o), {})));
+        const exp = Math.min(cap, base * 2 ** n);
+        steps.push({ n, m: `Try ${n + 1}: the wait before it is ${jit ? 'a random time from 0 to ' + exp : exp} ms${exp === cap ? ' (the ceiling)' : ''}. ${crowd > 1 ? `<mark>${crowd} phones hit the server in the same tenth of a second.</mark>` : 'No two phones arrive together.'} The retries are spread over ${spread} ms.` });
+      }
+      steps.push({ n: tries - 1, m: jit ? 'With jitter the phones arrive one by one, so the fresh server can accept them. This is what AWS recommends as full jitter.' : 'Without jitter every phone retries at the same moments. A million phones would knock the server down again. Turn jitter on.' });
+      P.load(steps.length + 1);
+    }
+    function draw(upto, msg) {
+      const W0 = 100;
+      let h = '';
+      for (let c = 0; c < N; c++) {
+        h += `<div style="position:relative;height:22px;border-bottom:1px dashed var(--line, #ccc)"><span style="position:absolute;left:0;top:2px;font-size:12px">Phone ${c + 1}</span>`;
+        plan[c].forEach((t, n) => { if (n <= upto) h += `<span title="${t} ms" style="position:absolute;top:4px;left:calc(64px + (100% - 80px) * ${t / maxT});width:12px;height:12px;border-radius:50%;background:${n === upto ? 'var(--orange)' : 'var(--green)'}"></span>`; });
+        h += '</div>';
+      }
+      h += `<div style="display:flex;justify-content:space-between;margin-left:64px;font-size:12px"><span>0 ms</span><span>${maxT} ms</span></div>`;
+      $('[data-tl]', b).innerHTML = h;
+      $('.vz-msg', b).innerHTML = msg;
+    }
+    const P = K.Player($('.vz-p', b), f => f ? draw(steps[f - 1].n, `<b>Step ${f} of ${steps.length}.</b> ${steps[f - 1].m}`) : draw(-1, 'The server restarted and six phones lost their connection. Press ▶ Play.'), 1100);
+    K.wireSlider(b, 'base', v => { base = +v; make(); });
+    K.wireSlider(b, 'cap', v => { cap = +v; make(); });
+    K.wireSlider(b, 'tries', v => { tries = +v; make(); });
+    K.wireSeg(b, 'jit', v => { jit = v === '1'; make(); });
+    $('[data-dice]', b).addEventListener('click', () => { rnd(); rnd(); make(); });
+    make();
+  };
+})();
+
+/* ===== Binary data and streams (chapter js-binary-streams) =====
+   <div class="viz" data-viz="jsbytes"></div>     a number written into memory byte by byte, with the type and byte order you choose
+   <div class="viz" data-viz="jspressure"></div>  a fast producer and a slow consumer, with backpressure on or off */
+(() => {
+  const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
+  const TYPES = { u8: ['Uint8', 1], u16: ['Uint16', 2], i16: ['Int16', 2], u32: ['Uint32', 4], f32: ['Float32', 4] };
+
+  W.jsbytes = el => {
+    const b = K.shell(el, 'Write a number into memory', 'Type a number, pick a type and a byte order, then press Play to watch DataView place each byte.');
+    b.innerHTML = `<div class="vz-row"><label class="jv-lbl">Number <input class="jv-in" data-in="num" value="640" style="width:130px;font-family:var(--font-mono)"></label></div>
+      ${K.seg('ty', [['u8', 'Uint8'], ['u16', 'Uint16'], ['i16', 'Int16'], ['u32', 'Uint32'], ['f32', 'Float32']], 'u32')}
+      ${K.seg('en', [['big', 'Big endian'], ['little', 'Little endian']], 'big')}
+      <div data-cells style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div>
+      <p style="margin:6px 0"><b>Read back with the other byte order:</b> <span class="jv-res" data-other>?</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let ty = 'u32', en = 'big', bytes = [], steps = [], other = '';
+    const cell = (i, v, on) => `<div style="text-align:center"><div class="jv-chip ${on ? 't3' : ''}" style="min-width:44px;font-family:var(--font-mono)">${v == null ? '··' : v.toString(16).padStart(2, '0')}</div><div style="font-size:12px">byte ${i}${v == null ? '' : '<br>' + v}</div></div>`;
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { k: 0, m: 'Press ▶ Play.' };
+      $('[data-cells]', b).innerHTML = bytes.map((v, i) => cell(i, i < s.k ? v : null, i === s.k - 1)).join('');
+      $('[data-other]', b).textContent = f === steps.length ? other : '?';
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1000);
+    function build() {
+      const [name, size] = TYPES[ty];
+      const raw = $('[data-in="num"]', b).value.trim();
+      const n = Number(raw);
+      steps = [];
+      if (raw === '' || Number.isNaN(n)) { bytes = []; steps.push({ k: 0, m: 'Type a number such as 640 or -2 or 3.5.' }); other = ''; P.load(steps.length + 1); return; }
+      const dv = new DataView(new ArrayBuffer(size));
+      dv['set' + name](0, n, en === 'little');
+      bytes = [...new Uint8Array(dv.buffer)];
+      const back = dv['get' + name](0, en === 'little');
+      const flip = size > 1 ? dv['get' + name](0, en !== 'little') : back;
+      other = size > 1 ? String(flip) : 'same, one byte has no order';
+      const note = back !== n ? ` ${name} cannot hold ${esc(raw)} exactly, so it is stored as ${back}.` : '';
+      steps.push({ k: 0, m: `set${name}(0, ${esc(raw)}${size > 1 ? ', ' + (en === 'little') : ''}) needs ${size} byte${size > 1 ? 's' : ''}.${note}` });
+      bytes.forEach((v, i) => steps.push({ k: i + 1, m: `Byte ${i} gets 0x${v.toString(16).padStart(2, '0')} (${v}).${i === 0 && size > 1 ? (en === 'big' ? ' Big endian puts the largest part first, like writing 640 with the hundreds first.' : ' Little endian puts the smallest part first, as Intel and ARM processors do.') : ''}` }));
+      steps.push({ k: size, m: size > 1 ? `Reading these same bytes with the other byte order gives ${esc(other)}. This is why a file format always says which order it uses.` : 'A single byte reads the same either way.' });
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'ty', v => { ty = v; build(); });
+    K.wireSeg(b, 'en', v => { en = v; build(); });
+    $('[data-in="num"]', b).addEventListener('input', build);
+    build();
+  };
+
+  W.jspressure = el => {
+    const b = K.shell(el, 'Photos waiting to upload', 'The camera makes photos faster than the network uploads them. Set the speeds and the highWaterMark, turn backpressure on or off, then press Play.');
+    b.innerHTML = `<div class="vz-row">${K.slider('make', 'Camera makes per tick', 1, 4, 3, 1)}</div>
+      <div class="vz-row">${K.slider('up', 'Network uploads per tick', 1, 3, 1, 1)}</div>
+      <div class="vz-row">${K.slider('hwm', 'highWaterMark', 1, 6, 3, 1)}</div>
+      ${K.seg('bp', [['1', 'Backpressure on'], ['0', 'Backpressure off']], '1')}
+      <div data-q style="margin:10px 0"></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let make = 3, up = 1, hwm = 3, bp = true, steps = [];
+    const TICKS = 10;
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { q: 0, made: 0, done: 0, paused: false, m: 'Press ▶ Play.' };
+      const boxes = Array.from({ length: Math.min(s.q, 24) }, (_, i) => `<span class="jv-chip ${i >= hwm ? 'no' : 't3'}" style="min-width:18px">📷</span>`).join('');
+      $('[data-q]', b).innerHTML = `<div><b>Queue in memory:</b> ${s.q} photo${s.q === 1 ? '' : 's'} ${s.q > 24 ? '(showing 24)' : ''}</div><div style="display:flex;flex-wrap:wrap;gap:4px;min-height:30px;margin:4px 0">${boxes || '<span class="jv-chip">empty</span>'}</div>
+        <div>made ${s.made}, uploaded ${s.done}, camera ${s.paused ? '<mark>paused</mark>' : 'running'}</div>`;
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 900);
+    function build() {
+      steps = [];
+      let q = 0, made = 0, done = 0;
+      for (let t = 1; t <= TICKS; t++) {
+        const room = hwm - q;
+        const paused = bp && room <= 0;
+        const n = bp ? Math.max(0, Math.min(make, room)) : make;
+        q += n; made += n;
+        const u = Math.min(up, q); q -= u; done += u;
+        steps.push({ q, made, done, paused, m: `Tick ${t}: ${paused ? 'desiredSize is 0, so the camera waits.' : bp && n < make ? `desiredSize was ${room}, so the camera adds only ${n} and holds back.` : `the camera adds ${n}.`} The network uploads ${u}. ${bp ? `desiredSize is now ${hwm - q}.` : q > hwm ? `<mark>${q} photos wait, above the highWaterMark of ${hwm}.</mark>` : ''}` });
+      }
+      steps.push({ ...steps[steps.length - 1], m: bp ? `With backpressure the queue never went above ${hwm}. The camera simply waits for the slow side.` : make > up ? `Without backpressure the queue grows by ${make - up} every tick and never stops. A long video would crash the app.` : 'The network keeps up here, so the queue stays small even without backpressure. Raise the camera speed.' });
+      P.load(steps.length + 1);
+    }
+    K.wireSlider(b, 'make', v => { make = +v; build(); });
+    K.wireSlider(b, 'up', v => { up = +v; build(); });
+    K.wireSlider(b, 'hwm', v => { hwm = +v; build(); });
+    K.wireSeg(b, 'bp', v => { bp = v === '1'; build(); });
+    build();
+  };
+})();

@@ -237,7 +237,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>pprof</b> shows where CPU and memory go. -cpuprofile, -memprofile, go tool pprof -top or -http.',
     '<b>govulncheck</b> reports vulnerable code you really call. <b>golangci-lint</b> bundles linters.',
     '<b>Delve</b> debugs. The <b>tool directive</b> (Go 1.24) pins tools in go.mod.'],
-    'Building real systems 1.1: HTTP servers.')}
+    'Standard library 3.2: structured logging with slog.')}
 ''', kw=['summary'])
 
 K.quiz('e', 'Which tool gives all Go code the same layout?', ['go vet', 'gofmt', 'pprof', 'dlv'], 1, 'Format.', 'Editors run it on save.')

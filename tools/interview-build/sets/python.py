@@ -350,3 +350,29 @@ ITEMS = [
       '<p>FastAPI or DRF both fit. Count clicks through a queue so redirects never wait. Discuss what happens when two random codes clash (retry) and how long links are kept.</p>',
       kind='Design'),
 ]
+
+# Added with the dates, type hints, packaging and what is new chapters
+ITEMS += [
+    Q('dst-add', 'Objects and types', 'h', 'What does this print and why?',
+      'An aware datetime adds wall clock time in its own zone.',
+      'It prints 2026-03-08 12:00:00-04:00 and then -1 day, 20:00:00. Clocks in New York jumped forward on 8 March 2026, so adding one day keeps the same wall clock time, 12:00, while the offset changes from minus five hours to minus four. Only 23 real hours passed.',
+      '<p>To add an exact number of real hours, convert to UTC first, add, then convert back with astimezone. Store times in UTC and convert to a zone only for display.</p>',
+      kind='Output',
+      code='from datetime import datetime, timedelta\nfrom zoneinfo import ZoneInfo\n\nny = ZoneInfo("America/New_York")\nt = datetime(2026, 3, 7, 12, 0, tzinfo=ny)\nlater = t + timedelta(days=1)\nprint(later)\nprint(later.utcoffset())',
+      acode='2026-03-08 12:00:00-04:00\n-1 day, 20:00:00'),
+    Q('protocol', 'Testing and quality', 'm',
+      'What is the difference between a <code>Protocol</code> and an abstract base class?',
+      'Does the class have to name its parent?',
+      'An abstract base class works by inheritance: a class must subclass it, and Python checks the abstract methods when you create an object. A Protocol works by shape, which is called structural typing: any class with the right methods matches, without naming the Protocol at all. The type checker does that check before the program runs.',
+      '<p>Protocols suit code you do not own, such as a third party client that already has a read method. Add @runtime_checkable only when you truly need isinstance checks, and remember they check only that the method names exist.</p>'),
+    Q('wheel', 'Testing and quality', 'm',
+      'What is the difference between a wheel and a source distribution, and how do you publish a package safely?',
+      'One is ready to install, one must be built.',
+      'A wheel (.whl) is a ready built archive that pip or uv only unpacks, so installs are fast and need no compiler. A source distribution (.tar.gz) holds the source and pyproject.toml, and it must be built on the user machine. Build both with <code>uv build</code> or <code>python -m build</code>, then publish from CI with PyPI trusted publishing, which uses a short lived token instead of a saved password.',
+      '<p>Keep the version in one place, test the built wheel in a fresh environment before upload, and try TestPyPI first. A version number can never be reused on PyPI.</p>'),
+    Q('new-314', 'Objects and types', 'm',
+      'Name some changes in recent Python versions that matter at work.',
+      'Think 3.14 and 3.15.',
+      'Python 3.14 brought template strings (t-strings), lazy evaluation of annotations, and made the free threaded build without the GIL officially supported. Python 3.15 added frozendict, a sentinel helper, lazy imports with the <code>lazy import</code> statement, and made UTF-8 the default text encoding.',
+      '<p>When upgrading, run the test suite on the new version in CI first, read the removals in the What is New page, and check that every dependency has wheels for the new version.</p>'),
+]

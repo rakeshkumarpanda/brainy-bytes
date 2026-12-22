@@ -8,6 +8,14 @@
    <div class="viz" data-viz="jcf"></div>         CompletableFuture: calls one after another against calls in parallel
    <div class="viz" data-viz="jsql"></div>        a JDBC query built by gluing strings against a PreparedStatement
    <div class="viz" data-viz="jrelease"></div>    what you gain when you move from one Java version to another
+   <div class="viz" data-viz="jtime"></div>       a wall clock time turned into a ZonedDateTime, an Instant and other cities' clocks
+   <div class="viz" data-viz="jfmt"></div>        a DateTimeFormatter pattern read letter by letter, with the YYYY trap
+   <div class="viz" data-viz="jmvn"></div>        the Maven phases one command runs, and where a failing test stops them
+   <div class="viz" data-viz="jresolve"></div>    two versions of one library: nearest wins in Maven, highest wins in Gradle
+   <div class="viz" data-viz="jjunit"></div>      the order JUnit runs lifecycle methods and tests, with a fresh object per test
+   <div class="viz" data-viz="jmock"></div>       stubbing a Mockito mock, running the real code, then verifying the recorded calls
+   <div class="viz" data-viz="jdecor"></div>      decorators wrapping a coffee, with cost() going in and the prices coming back out
+   <div class="viz" data-viz="jobserver"></div>   one event published to the listeners that are subscribed
    JAVAPAGE.start(opts) wires the whole page: comic, quiz, narrator, diagrams and the line by line viewer. */
 (() => {
   const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
@@ -260,6 +268,346 @@
     }
     b.querySelectorAll('[data-in]').forEach(s => s.addEventListener('change', draw));
     draw();
+  };
+
+  /* ---------- jtime: a wall clock time becomes a ZonedDateTime, an Instant, and other cities' clocks ---------- */
+  const TZS = [['Asia/Kolkata', 'Kolkata'], ['Europe/London', 'London'], ['America/New_York', 'New York'], ['Asia/Tokyo', 'Tokyo'], ['Australia/Sydney', 'Sydney']];
+  const tzf = {};
+  const wallOf = (zone, ms) => {
+    const f = tzf[zone] || (tzf[zone] = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    const p = {};
+    f.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  };
+  const offMin = (zone, ms) => Math.round((wallOf(zone, ms) - ms) / 60000);
+  const p2 = n => String(n).padStart(2, '0');
+  const offStr = m => m === 0 ? 'Z' : (m < 0 ? '-' : '+') + p2(Math.floor(Math.abs(m) / 60)) + ':' + p2(Math.abs(m) % 60);
+  const isoT = ms => { const d = new Date(ms); return `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}T${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+  W.jtime = el => {
+    const b = K.shell(el, 'One wall clock time, step by step to an Instant', 'Type a local date and time, pick its zone and press Play. Try a tip to see the hour that never happens and the hour that happens twice.');
+    b.innerHTML = `${row('LocalDateTime', '<input class="jv-in" data-in="t" value="2026-07-01T19:30" style="width:190px">')}
+      ${row('ZoneId', `<select class="jv-in" data-in="z" style="width:200px">${TZS.map(z => `<option value="${z[0]}">${z[0]}</option>`).join('')}</select>`)}
+      ${K.seg('tip', [['2026-07-01T19:30|Asia/Kolkata', 'Cricket in Kolkata'], ['2026-03-08T02:30|America/New_York', 'Spring gap'], ['2026-11-01T01:30|America/New_York', 'Autumn overlap']], '2026-07-01T19:30|Asia/Kolkata')}
+      <pre class="jv-code" data-code></pre><div class="jv-lanes" data-rows style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div><div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { l: -1, rows: [], m: 'Press ▶ Play to follow the value through each type.' };
+      b.querySelectorAll('[data-code] div').forEach((d, i) => d.classList.toggle('on', i === st.l));
+      $('[data-rows]', b).innerHTML = st.rows.map(r => `<div class="jv-lane"><b>${esc(r[0])}</b><div><span class="jv-chip ${r[2] || 't0'}">${esc(r[1])}</span></div></div>`).join('');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1300);
+    function build() {
+      const txt = $('[data-in="t"]', b).value.trim(), zone = $('[data-in="z"]', b).value;
+      const code = [`LocalDateTime t = LocalDateTime.parse("${txt}");`, `ZonedDateTime z = t.atZone(ZoneId.of("${zone}"));`, 'Instant i = z.toInstant();', 'z.withZoneSameInstant(other)   // for every other city'];
+      $('[data-code]', b).innerHTML = code.map(l => `<div>${esc(l)}</div>`).join('');
+      const m = txt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+      steps = [];
+      if (!m) { steps.push({ l: 0, rows: [], m: 'LocalDateTime.parse throws <mark>DateTimeParseException</mark>. Write it as ISO text, for example 2026-07-01T19:30.' }); P.load(2); return; }
+      const [y, mo, d, h, mi] = m.slice(1).map(Number);
+      const wall = Date.UTC(y, mo - 1, d, h, mi), chk = new Date(wall);
+      if (chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d || h > 23 || mi > 59) { steps.push({ l: 0, rows: [], m: 'That date or time does not exist, so java.time throws <mark>DateTimeParseException</mark> instead of rolling it over like Calendar did.' }); P.load(2); return; }
+      const rows = [['LocalDateTime', isoT(wall).replace('T', ' '), 't0']];
+      steps.push({ l: 0, rows: rows.slice(), m: `A <b>LocalDateTime</b> is only a wall clock reading: ${isoT(wall)}. It is not yet a moment, because this reading happens at a different time in every city.` });
+      const cands = [...new Set([offMin(zone, wall - 86400000), offMin(zone, wall + 86400000)])];
+      const valid = cands.map(o => wall - o * 60000).filter(u => offMin(zone, u) * 60000 === wall - u).sort((a, c) => a - c);
+      let utc, off, kind = 'normal';
+      if (valid.length === 1) { utc = valid[0]; off = offMin(zone, utc); }
+      else if (valid.length === 2) { kind = 'overlap'; utc = valid[0]; off = offMin(zone, utc); }
+      else { kind = 'gap'; const o1 = Math.min(...cands), o2 = Math.max(...cands); utc = wall - o1 * 60000; off = o2; }
+      const shown = utc + off * 60000;
+      rows.push(['ZonedDateTime', `${isoT(shown).replace('T', ' ')}${offStr(off)} [${zone}]`, kind === 'normal' ? 't1' : 't3']);
+      const msg = kind === 'normal' ? `atZone looks up the rules of ${zone}. On this date the offset is <b>${offStr(off)}</b>, and there is exactly one such moment.`
+        : kind === 'gap' ? `The clocks in ${zone} jump forward that night, so ${isoT(wall).slice(11)} <b>never happens</b>. java.time moves the time forward by the length of the gap and gives <mark>${isoT(shown).slice(11)}${offStr(off)}</mark>.`
+        : `The clocks in ${zone} go back that night, so ${isoT(wall).slice(11)} <b>happens twice</b>. java.time keeps the earlier offset <mark>${offStr(off)}</mark>. Call withLaterOffsetAtOverlap() for the second one (${offStr(offMin(zone, valid[1]))}).`;
+      steps.push({ l: 1, rows: rows.slice(), m: msg });
+      rows.push(['Instant (UTC)', isoT(utc) + ':00Z', 't2']);
+      steps.push({ l: 2, rows: rows.slice(), m: `toInstant subtracts the offset: the moment is <b>${isoT(utc)}Z</b> on the UTC timeline. This is what a server should store.` });
+      TZS.filter(z => z[0] !== zone).forEach(([z, n]) => {
+        const o = offMin(z, utc), w = utc + o * 60000;
+        rows.push([n, `${isoT(w).replace('T', ' ')} ${offStr(o)}`, 't4']);
+        steps.push({ l: 3, rows: rows.slice(), m: `withZoneSameInstant(${z}): the same instant on ${n}'s clock is <b>${isoT(w).replace('T', ' ')}</b> (UTC${offStr(o)}).` });
+      });
+      steps.push({ l: 3, rows: rows.slice(), m: 'Every row is <b>one and the same moment</b>. Only the numbers on the wall clocks differ.' });
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'tip', v => { const [t, z] = v.split('|'); $('[data-in="t"]', b).value = t; $('[data-in="z"]', b).value = z; build(); });
+    b.querySelectorAll('[data-in]').forEach(i => i.addEventListener(i.tagName === 'SELECT' ? 'change' : 'input', build));
+    build();
+  };
+
+  /* ---------- jfmt: a DateTimeFormatter pattern read letter by letter, with the YYYY trap ---------- */
+  W.jfmt = el => {
+    const b = K.shell(el, 'Read a pattern letter by letter', 'Type a date and a pattern, then press Play. Each letter group turns into part of the text. Try YYYY with a date in the last days of December.');
+    b.innerHTML = `${row('LocalDateTime', '<input class="jv-in" data-in="d" value="2025-12-29T18:05" style="width:190px">')}
+      ${row('Pattern', '<input class="jv-in" data-in="p" value="dd MMM yyyy, hh:mm a" style="width:230px">')}
+      ${K.seg('tip', [['dd MMM yyyy, hh:mm a', 'Ticket style'], ['YYYY-MM-dd', 'The YYYY trap'], ['EEEE d MMMM uuuu HH:mm', 'Long form']], 'dd MMM yyyy, hh:mm a')}
+      <div class="jv-lanes" data-out style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))"></div><p style="margin:8px 0"><b>Result:</b> <span class="jv-res" data-res></span></p><div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    /* Locale.US week based year: weeks start on Sunday, week 1 is the week that contains 1 January */
+    const weekYear = dt => { const y = dt.getUTCFullYear(), dec31 = Date.UTC(y, 11, 31), jan1Next = new Date(Date.UTC(y + 1, 0, 1)); const startW1 = Date.UTC(y + 1, 0, 1) - jan1Next.getUTCDay() * 86400000; return dt.getTime() >= startW1 && dt.getTime() <= dec31 ? y + 1 : y; };
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { parts: [], res: '', m: 'Press ▶ Play.' };
+      $('[data-out]', b).innerHTML = st.parts.map((p, i) => `<div class="jv-lane"><b style="text-transform:none;font-family:var(--font-mono)">${esc(p[0])}</b><div><span class="jv-chip t${i % 5}"${p[2] ? ' style="background:var(--bad);border-color:var(--bad-line)"' : ''}>${esc(p[1])}</span></div></div>`).join('');
+      $('[data-res]', b).textContent = st.res || ' ';
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1000);
+    function build() {
+      const ds = $('[data-in="d"]', b).value.trim(), pat = $('[data-in="p"]', b).value;
+      const m = ds.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+      steps = [];
+      if (!m) { steps.push({ parts: [], res: 'DateTimeParseException', m: 'Write the date as 2025-12-29T18:05.' }); P.load(2); return; }
+      const [y, mo, d, h, mi] = m.slice(1).map(Number), dt = new Date(Date.UTC(y, mo - 1, d, h, mi));
+      const toks = pat.match(/([A-Za-z])\1*|'[^']*'|[^A-Za-z']+/g) || [];
+      const parts = [];
+      let res = '';
+      for (const t of toks) {
+        const c = t[0], n = t.length;
+        let v, m2, bad = false;
+        if (!/[A-Za-z]/.test(c)) { v = t.replace(/^'|'$/g, ''); m2 = `Text that is not a letter is copied as it is: "${esc(v)}".`; }
+        else if (c === 'y' || c === 'u') { v = n === 2 ? String(y).slice(2) : String(y).padStart(n, '0'); m2 = `<code>${t}</code> is the calendar year: ${v}.`; }
+        else if (c === 'Y') { const wy = weekYear(dt); v = n === 2 ? String(wy).slice(2) : String(wy); bad = wy !== y; m2 = `<code>${t}</code> is the <b>week based year</b>. ${bad ? `This date sits in the week that contains 1 January ${wy}, so it prints <mark>${wy}</mark>, a year ahead. Use yyyy or uuuu.` : 'On this date it equals the calendar year, which is why the bug hides most of the year.'}`; }
+        else if (c === 'M') { v = n >= 4 ? MON[mo - 1] : n === 3 ? MON[mo - 1].slice(0, 3) : String(mo).padStart(n, '0'); m2 = `<code>${t}</code> is the month: ${v}.`; }
+        else if (c === 'd') { v = String(d).padStart(n, '0'); m2 = `<code>${t}</code> is the day of the month: ${v}.`; }
+        else if (c === 'D') { const doy = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 1)) / 86400000) + 1; v = String(doy).padStart(n, '0'); bad = true; m2 = `<code>${t}</code> is the <b>day of the year</b> (${doy}), not the day of the month. A common slip when people meant dd.`; }
+        else if (c === 'E') { v = n >= 4 ? DOW[dt.getUTCDay()] : DOW[dt.getUTCDay()].slice(0, 3); m2 = `<code>${t}</code> is the day of the week: ${v}.`; }
+        else if (c === 'H') { v = String(h).padStart(n, '0'); m2 = `<code>${t}</code> is the hour on a 24 hour clock: ${v}.`; }
+        else if (c === 'h') { v = String(h % 12 || 12).padStart(n, '0'); m2 = `<code>${t}</code> is the hour on a 12 hour clock: ${v}. Pair it with a, or 06:05 is ambiguous.`; }
+        else if (c === 'm') { v = String(mi).padStart(n, '0'); m2 = `<code>${t}</code> is minutes: ${v}. Capital MM would be the month.`; }
+        else if (c === 'a') { v = h < 12 ? 'AM' : 'PM'; m2 = `<code>a</code> adds AM or PM: ${v}.`; }
+        else if (c === 's') { v = '00'.slice(0, Math.max(n, 2)); m2 = `<code>${t}</code> is seconds: ${v}.`; }
+        else { v = '?'; bad = true; m2 = `<code>${t}</code> is not handled in this demo. With a LocalDateTime, zone letters such as z throw an exception because there is no zone.`; }
+        res += v;
+        parts.push([t, v, bad]);
+        steps.push({ parts: parts.slice(), res, m: m2 });
+      }
+      steps.push({ parts: parts.slice(), res, m: `The formatter joined every piece: <mark>${esc(res)}</mark>.` });
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'tip', v => { $('[data-in="p"]', b).value = v; build(); });
+    b.querySelectorAll('[data-in]').forEach(i => i.addEventListener('input', build));
+    build();
+  };
+
+  /* ---------- jmvn: one Maven command runs every phase up to the one asked for ---------- */
+  W.jmvn = el => {
+    const PH = [['validate', '', 'checks the pom.xml is complete and correct'], ['compile', 'resources:resources, compiler:compile', 'copies resources and compiles src/main/java into target/classes'],
+      ['test', 'resources:testResources, compiler:testCompile, surefire:test', 'compiles src/test/java and runs every unit test'], ['package', 'jar:jar', 'packs target/classes into target/tipcalc-1.0.0.jar'],
+      ['verify', '(failsafe, checkstyle, jacoco if configured)', 'runs integration tests and quality checks'], ['install', 'install:install', 'copies the jar into ~/.m2/repository so your other projects can use it'],
+      ['deploy', 'deploy:deploy', 'uploads the jar to a shared repository such as Nexus']];
+    const b = K.shell(el, 'What does one Maven command run', 'Pick the phase you type after mvn, choose whether a test fails, then press Play.');
+    b.innerHTML = `${K.seg('ph', PH.slice(1).map(p => [p[0], 'mvn ' + p[0]]), 'package')}
+      ${K.seg('t', [['ok', 'All tests pass'], ['fail', 'One test fails']], 'ok')}
+      <div class="jv-row" data-ph style="flex-wrap:wrap">${PH.map(p => `<span class="jv-node" data-n="${p[0]}">${p[0]}</span>`).join('')}</div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let want = 'package', fail = false, steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { on: '', ok: [], bad: '', m: 'Press ▶ Play.' };
+      b.querySelectorAll('[data-ph] .jv-node').forEach(n => { n.classList.toggle('on', n.dataset.n === st.on); n.classList.toggle('ok', st.ok.includes(n.dataset.n)); n.style.outline = n.dataset.n === st.bad ? '3px solid var(--red)' : ''; });
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1200);
+    function build() {
+      steps = [];
+      const ok = [];
+      const last = PH.findIndex(p => p[0] === want);
+      for (let i = 0; i <= last; i++) {
+        const [n, goals, what] = PH[i];
+        if (n === 'test' && fail) {
+          steps.push({ on: n, ok: ok.slice(), bad: n, m: `<b>test</b>: surefire runs the tests and one fails. <mark>BUILD FAILURE</mark>. Maven stops here, so ${PH.slice(i + 1, last + 1).map(p => p[0]).join(', ') || 'nothing else'} never run${last > i ? '' : 's'} and no jar is made.` });
+          P.load(steps.length + 1);
+          return;
+        }
+        steps.push({ on: n, ok: ok.slice(), bad: '', m: `<b>${n}</b>${goals ? ` (${esc(goals)})` : ''}: ${what}.` });
+        ok.push(n);
+      }
+      steps.push({ on: '', ok: ok.slice(), bad: '', m: `<mark>BUILD SUCCESS</mark>. <code>mvn ${want}</code> ran ${last + 1} phases, every one before ${want} and ${want} itself.` });
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'ph', v => { want = v; build(); });
+    K.wireSeg(b, 't', v => { fail = v === 'fail'; build(); });
+    build();
+  };
+
+  /* ---------- jresolve: two paths ask for different versions of one library ---------- */
+  W.jresolve = el => {
+    const b = K.shell(el, 'Two libraries, two versions, one winner', 'Your app uses two libraries that both need jackson-databind. Change the versions and the depth, then press Play to see what Maven and Gradle each put on the classpath.');
+    b.innerHTML = `${row('Path A brings version', '<input class="jv-in" data-in="va" value="2.17.0" style="width:100px"> at depth <input class="jv-in" data-in="da" value="2" style="width:50px">')}
+      ${row('Path B brings version', '<input class="jv-in" data-in="vb" value="2.19.2" style="width:100px"> at depth <input class="jv-in" data-in="db" value="3" style="width:50px">')}
+      <pre class="jv-code" data-tree style="white-space:pre;padding:10px 12px"></pre>
+      <div class="jv-grid2"><div><b>Maven picks</b> <span class="jv-res" data-m>?</span></div><div><b>Gradle picks</b> <span class="jv-res" data-g>?</span></div></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    const cmp = (x, y) => { const a = x.split('.').map(Number), c = y.split('.').map(Number); for (let i = 0; i < Math.max(a.length, c.length); i++) { const d = (a[i] || 0) - (c[i] || 0); if (d) return d; } return 0; };
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { m: 'Press ▶ Play.', mv: '?', gr: '?' };
+      $('[data-m]', b).textContent = st.mv; $('[data-g]', b).textContent = st.gr;
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1300);
+    function build() {
+      const va = $('[data-in="va"]', b).value.trim() || '1.0', vb = $('[data-in="vb"]', b).value.trim() || '1.0';
+      const da = Math.min(5, Math.max(1, Math.floor(+$('[data-in="da"]', b).value || 1))), db = Math.min(5, Math.max(1, Math.floor(+$('[data-in="db"]', b).value || 1)));
+      const chain = (lib, d, v) => { let s = '', pad = '   '; for (let i = 1; i < d; i++) { s += `${pad.repeat(i)}\\- ${lib}-${i === 1 ? 'client' : 'core' + i}\n`; } return s + `${pad.repeat(d)}\\- jackson-databind:${v}`; };
+      $('[data-tree]', b).textContent = `com.shop:app\n${chain('payments', da, va)}\n${chain('search', db, vb)}`;
+      const near = da < db ? va : db < da ? vb : va, high = cmp(va, vb) >= 0 ? va : vb;
+      steps = [
+        { m: `Path A reaches jackson-databind <b>${esc(va)}</b> at depth ${da}. Path B reaches <b>${esc(vb)}</b> at depth ${db}. Only one copy can be on the classpath.`, mv: '?', gr: '?' },
+        { m: da === db ? `Maven looks for the nearest. Both are at depth ${da}, so the one <b>declared first</b> wins: ${esc(va)}.` : `Maven looks for the <b>nearest</b> to your project: depth ${Math.min(da, db)} beats depth ${Math.max(da, db)}, so Maven picks <b>${esc(near)}</b>.`, mv: near, gr: '?' },
+        { m: `Gradle compares the version numbers and picks the <b>highest</b>: ${esc(high)}.`, mv: near, gr: high },
+        { m: near === high ? 'Here both tools agree. Change a depth or a version to see them disagree.' : `The tools disagree. With Maven, the library that needed ${esc(high)} may call a method that ${esc(near)} does not have, and crash with <mark>NoSuchMethodError</mark>. Fix it by declaring the version you want in dependencyManagement or a BOM.`, mv: near, gr: high }];
+      P.load(steps.length + 1);
+    }
+    b.querySelectorAll('[data-in]').forEach(i => i.addEventListener('input', build));
+    build();
+  };
+
+  /* ---------- jjunit: the order JUnit calls lifecycle methods and tests ---------- */
+  W.jjunit = el => {
+    const b = K.shell(el, 'The order JUnit runs things in', 'Choose how many tests the class has and which one fails, then press Play. Watch the fresh test object made for every test.');
+    b.innerHTML = `${K.slider('n', 'Tests in the class', 1, 5, 3, 1)} ${row('Failing test number (0 for none)', '<input class="jv-in" data-in="f" value="2" style="width:60px">')}
+      <pre class="jv-code" data-log style="min-height:120px;max-height:260px"></pre>
+      <p style="margin:6px 0"><span class="jv-res yes" data-pass>0 passed</span> <span class="jv-res no" data-fail>0 failed</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { log: [], pass: 0, fail: 0, m: 'Press ▶ Play.' };
+      $('[data-log]', b).innerHTML = st.log.map((l, i) => `<div class="${i === st.log.length - 1 ? (l.bad ? 'bad' : 'on') : ''}">${esc(l.t)}</div>`).join('');
+      const lg = $('[data-log]', b); lg.scrollTop = lg.scrollHeight;
+      $('[data-pass]', b).textContent = st.pass + ' passed'; $('[data-fail]', b).textContent = st.fail + ' failed';
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 900);
+    function build() {
+      const n = +$('[data-sl="n"]', b).value, bad = Math.floor(+$('[data-in="f"]', b).value || 0);
+      const log = []; let pass = 0, fail = 0;
+      const add = (t, m, isBad) => { log.push({ t, bad: isBad }); steps.push({ log: log.slice(), pass, fail, m }); };
+      steps = [];
+      add('@BeforeAll startOnce()   // static', '@BeforeAll runs <b>once</b>, before any test, so it must be static. Good for expensive setup such as a test database.');
+      for (let i = 1; i <= n; i++) {
+        const id = 100 + i * 37;
+        add(`new CartTest()            // object #${id}`, `JUnit makes a <b>fresh object</b> of the test class for test ${i}, so fields left over from another test can never leak in.`);
+        add('  @BeforeEach freshCart()', '@BeforeEach runs before this test and builds a new Cart.');
+        if (i === bad) { fail++; add(`  @Test test${i}()   ✘ expected: <5> but was: <4>`, `Test ${i} fails. JUnit records it and <b>keeps going</b> with the other tests.`, true); }
+        else { pass++; add(`  @Test test${i}()   ✔`, `Test ${i} passes.`); }
+        add('  @AfterEach cleanUp()', '@AfterEach runs even when the test failed, so clean up always happens.');
+      }
+      add('@AfterAll endOnce()       // static', `@AfterAll runs once at the end. Result: ${pass} passed, ${fail} failed${fail ? ', so the build is red' : ', so the build is green'}.`, fail > 0);
+      P.load(steps.length + 1);
+    }
+    K.wireSlider(b, 'n', build);
+    $('[data-in="f"]', b).addEventListener('input', build);
+    build();
+  };
+
+  /* ---------- jmock: stubbing a mock, running the code, verifying the calls ---------- */
+  W.jmock = el => {
+    const b = K.shell(el, 'Inside a Mockito test', 'Decide what the stubbed gateway answers and which email the test expects, then press Play to follow the calls.');
+    b.innerHTML = `${K.seg('ans', [['true', 'charge returns true'], ['false', 'charge returns false'], ['throw', 'charge throws']], 'true')}
+      ${row('Customer email', '<input class="jv-in" data-in="e" value="asha@example.com" style="width:220px">')}
+      <div class="jv-grid2"><div><b>Calls the mocks recorded</b><pre class="jv-code" data-rec style="min-height:70px;white-space:pre-wrap;padding:8px 12px"></pre></div><div><b>Result</b><div data-res style="margin-top:6px"></div></div></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let ans = 'true', steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rec: [], res: '', m: 'Press ▶ Play.' };
+      $('[data-rec]', b).textContent = st.rec.join('\n') || '(no calls yet)';
+      $('[data-res]', b).innerHTML = st.res;
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1300);
+    function build() {
+      const e = $('[data-in="e"]', b).value.trim() || 'asha@example.com';
+      const rec = [];
+      steps = [];
+      const add = (m, res = '') => steps.push({ rec: rec.slice(), res, m });
+      add('<code>@Mock</code> made two fake objects, a PaymentGateway and a Mailer. Every method on them does nothing and returns a default (false, 0 or null) until you stub it.');
+      add(ans === 'throw' ? '<code>when(gateway.charge(...)).thenThrow(new IllegalStateException("gateway timeout"))</code> tells the fake gateway to fail.' : `<code>when(gateway.charge("4111", 250.0)).thenReturn(${ans})</code> decides the answer before the code runs.`);
+      rec.push('gateway.charge("4111", 250.0)');
+      add('The test calls the <b>real</b> OrderService.checkout. It calls the gateway, and the mock records the call with its arguments.');
+      if (ans === 'throw') {
+        add('The gateway throws, so checkout never reaches the mailer.', '<span class="jv-res no">IllegalStateException</span>');
+        add('<code>assertThrows</code> passes, and <code>verifyNoInteractions(mailer)</code> passes too: no email was sent for a failed payment.', '<span class="jv-res yes">test passes</span>');
+      } else if (ans === 'false') {
+        add('The gateway answered false, so checkout returns "DECLINED" without touching the mailer.', '<span class="jv-res">"DECLINED"</span>');
+        add('<code>verify(mailer, never()).send(anyString(), anyString())</code> checks the recording: no send call. The test passes.', '<span class="jv-res yes">test passes</span>');
+      } else {
+        rec.push(`mailer.send("${e}", "Paid 250.0. Thank you!")`);
+        add('The gateway answered true, so checkout sends the receipt. The mailer mock records that call too.', '<span class="jv-res">"PAID"</span>');
+        const ok = e === 'asha@example.com';
+        add(ok ? '<code>verify(mailer).send("asha@example.com", ...)</code> finds exactly this call in the recording. The test passes.'
+          : `The test expects <code>send("asha@example.com", ...)</code> but the recording has <code>send("${esc(e)}", ...)</code>. Mockito fails with <mark>Argument(s) are different!</mark> and shows both calls.`,
+          ok ? '<span class="jv-res yes">test passes</span>' : '<span class="jv-res no">test fails</span>');
+      }
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'ans', v => { ans = v; build(); });
+    $('[data-in="e"]', b).addEventListener('input', build);
+    build();
+  };
+
+  /* ---------- jdecor: decorators wrap layer by layer, and cost() travels in and back out ---------- */
+  W.jdecor = el => {
+    const ADD = { Milk: 30, Caramel: 45, Cream: 25, Shot: 40 };
+    const b = K.shell(el, 'Wrap a coffee in decorators', 'Type the add-ons from the inside out, separated by commas, then press Play. cost() is passed inward to the espresso and the prices are added on the way back out.');
+    b.innerHTML = `${row('Add-ons (Milk, Caramel, Cream, Shot)', '<input class="jv-in" data-in="a" value="Milk, Milk, Caramel" style="width:240px">')}
+      <div data-box style="margin:10px 0"></div><pre class="jv-code" data-code style="white-space:pre-wrap;padding:8px 12px"></pre><div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let layers = [], steps = [];
+    const draw = (on, sums) => {
+      let html = `<span class="jv-chip t0" style="display:inline-block;${on === 0 ? 'outline:3px solid var(--yellow)' : ''}">Espresso 120${sums[0] != null ? ' → ' + sums[0] : ''}</span>`;
+      layers.forEach((l, i) => { html = `<div style="border:2px solid var(--line);border-radius:12px;padding:8px;margin:2px;${on === i + 1 ? 'outline:3px solid var(--yellow);' : ''}background:var(--g${(i % 4) + 1})"><b style="font-size:13px">${l} +${ADD[l]}${sums[i + 1] != null ? ' → ' + sums[i + 1] : ''}</b>${html}</div>`; });
+      $('[data-box]', b).innerHTML = html;
+    };
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { on: -1, sums: [], m: 'Press ▶ Play.' };
+      draw(st.on, st.sums);
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1100);
+    function build() {
+      const raw = $('[data-in="a"]', b).value.split(',').map(s => s.trim()).filter(Boolean);
+      const bad = raw.filter(x => !(x in ADD));
+      layers = raw.filter(x => x in ADD).slice(0, 6);
+      let expr = 'new Espresso()';
+      layers.forEach(l => { expr = `new ${l}(${expr})`; });
+      $('[data-code]', b).textContent = `Coffee order = ${expr};\norder.cost();`;
+      steps = [];
+      const n = layers.length;
+      if (bad.length) steps.push({ on: -1, sums: [], m: `${esc(bad.join(', '))} is not a decorator here, so it was left out. Pick from Milk, Caramel, Cream and Shot.` });
+      for (let i = n; i >= 1; i--) steps.push({ on: i, sums: [], m: `<b>${layers[i - 1]}</b>.cost() cannot answer alone, so it calls <code>inner.cost()</code> on the layer inside it.` });
+      const sums = [120];
+      steps.push({ on: 0, sums: sums.slice(), m: 'The espresso in the middle knows its own price: <b>120</b>. Now the answers travel back out.' });
+      for (let i = 1; i <= n; i++) { sums[i] = sums[i - 1] + ADD[layers[i - 1]]; steps.push({ on: i, sums: sums.slice(), m: `${layers[i - 1]} takes ${sums[i - 1]} from inside and adds ${ADD[layers[i - 1]]}: <b>${sums[i]}</b>.` }); }
+      steps.push({ on: -1, sums: sums.slice(), m: `The order costs <mark>${sums[n]} rupees</mark>. No class had to change to make this combination. Every layer has the same Coffee interface, so they stack in any order.` });
+      P.load(steps.length + 1);
+    }
+    $('[data-in="a"]', b).addEventListener('input', build);
+    build();
+  };
+
+  /* ---------- jobserver: one event published to whichever listeners are subscribed ---------- */
+  W.jobserver = el => {
+    const LS = [['email', 'Email receipt', () => true], ['stock', 'Reserve stock', () => true], ['fraud', 'Fraud check (over 5000)', a => a > 5000], ['points', 'Loyalty points (1 per 100)', () => true]];
+    const b = K.shell(el, 'Publish one order event', 'Tick the listeners that are subscribed, type the order amount, then press Play. The bus calls each listener in the order they subscribed.');
+    b.innerHTML = `<div class="jv-row" style="flex-wrap:wrap;gap:10px">${LS.map(l => `<label><input type="checkbox" data-l="${l[0]}" checked> ${l[1]}</label>`).join('')}</div>
+      ${row('Order amount', '<input class="jv-in" data-in="amt" value="8800" style="width:110px">')}
+      <div class="jv-lanes" data-ls style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div><div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { st: {}, m: 'Press ▶ Play.' };
+      $('[data-ls]', b).innerHTML = LS.filter(l => $(`[data-l="${l[0]}"]`, b).checked).map(l => `<div class="jv-lane"><b>${l[1]}</b><div>${st.st[l[0]] ? `<span class="jv-chip ${st.st[l[0]][0]}">${esc(st.st[l[0]][1])}</span>` : '<span class="jv-chip">waiting</span>'}</div></div>`).join('') || '<p>No listeners. Publishing still works, nobody hears it.</p>';
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${st.m}` : st.m;
+    }, 1100);
+    function build() {
+      const amt = Math.max(0, +$('[data-in="amt"]', b).value || 0), on = LS.filter(l => $(`[data-l="${l[0]}"]`, b).checked);
+      const state = {};
+      steps = [{ st: {}, m: `<code>bus.publish(new OrderPlaced("A-102", ${amt}))</code>. The order code only knows the bus, not who is listening.` }];
+      for (const [id, name, when] of on) {
+        const acts = when(amt);
+        const out = id === 'points' ? `+${Math.floor(amt / 100)} points` : id === 'fraud' ? (acts ? 'review A-102' : 'ignored, small order') : id === 'email' ? 'receipt sent' : 'items reserved';
+        state[id] = [acts ? 't2' : 't0', out];
+        steps.push({ st: { ...state }, m: `The bus calls <b>${name}</b>.accept(event): ${esc(out)}.` });
+      }
+      steps.push({ st: { ...state }, m: on.length ? `${on.length} listener(s) reacted to one publish. Adding a new one is one more <code>subscribe</code> call, and the order code never changes.` : 'With no listeners the event simply goes nowhere. The sender does not break.' });
+      P.load(steps.length + 1);
+    }
+    b.querySelectorAll('[data-l], [data-in]').forEach(i => i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', build));
+    build();
   };
 
   /* ---------- the page ---------- */
