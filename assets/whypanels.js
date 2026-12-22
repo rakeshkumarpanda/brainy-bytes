@@ -56,7 +56,7 @@ window.WHY = window.WHY || (() => {
   const ST = new WeakMap();
   function attach(w) {
     const e = entry(w);
-    if (!e || w.querySelector('.pk-ask')) return null;
+    if (!e || w.querySelector('.pk-ask, .cw-ask')) return null;
     const cvz = w.classList.contains('cvz');
     const body = cvz ? w.querySelector(':scope > .z-body') : (w.querySelector('.vz-body') || w.querySelector('.vz-b'));
     if (!body) return null;

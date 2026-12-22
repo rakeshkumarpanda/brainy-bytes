@@ -46,7 +46,7 @@ const inPage = async () => {
     const read = w.querySelector(cvz ? '.z-read' : '.vz-msg');
     const now = read && (read.querySelector('.cai-now') || read);
     const head = w.querySelector(cvz ? '.z-head' : '.vz-head');
-    const native = !!w.querySelector('.pk-ask'), ask = w.querySelector('.why-ask'), take = w.querySelector('.why-take');
+    const native = !!w.querySelector('.pk-ask, .cw-ask'), ask = w.querySelector('.why-ask'), take = w.querySelector('.why-take');
     const wide = [...w.querySelectorAll('.why')].filter(x => !x.hidden && x.scrollWidth > x.clientWidth + 1).map(x => x.className);
     out.push({
       key, title: tidy(head && head.querySelector('b,h3,h4') || head, 120), sub: tidy(head && head.querySelector('span:not(.vz-badge),p') || w.querySelector('.vz-sub'), 260),
