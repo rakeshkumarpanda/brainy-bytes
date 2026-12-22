@@ -1,7 +1,8 @@
 /* Lists the animations of the site and checks their clear-why words (assets/why/<subject>.js).
-   Usage:  node tools/why-build/check.js [subject folder ...] [--dump file.json] [--all]
+   Usage:  node tools/why-build/check.js [subject folder ...] [--dump file.json] [--width 390]
      no option    opens every chapter page, mounts every animation, and prints the ones without an entry,
                   entries nothing uses, panels that did not show, text wider than its box and page errors
+     --width n    width of the window in pixels, 1280 when not given, 390 for a phone
      --dump file  also writes key, page, title, subtitle, steps and the last explanation of each animation, which is
                   what you need to read before writing an entry
    Run it after a new chapter or animation is added. Exit code 1 when something is missing. */
@@ -12,6 +13,8 @@ const args = process.argv.slice(2);
 const di = args.indexOf('--dump');
 const dump = di >= 0 ? args.splice(di, 2)[1] : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png' };
+const wi = args.indexOf('--width');
+const width = wi >= 0 ? +args.splice(wi, 2)[1] : 1280;
 const C = path.join(ROOT, 'content');
 const subjects = args.length ? args : fs.readdirSync(C).filter(d => fs.statSync(path.join(C, d)).isDirectory() && d !== '_template');
 
@@ -63,7 +66,7 @@ const inPage = async () => {
   const res = {}, words = {}, bad = [];
   subjects.forEach(s => { res[s] = []; });
   const worker = async () => {
-    const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+    const ctx = await b.newContext({ viewport: { width, height: 900 } });
     /* the pages are served from disk under a made up address, because fetch (sql.js, data files) is refused on file:// */
     await ctx.route(/^https?:/, r => {
       const u = new URL(r.request().url()), f = path.join(ROOT, decodeURIComponent(u.pathname));

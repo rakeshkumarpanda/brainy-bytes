@@ -20,7 +20,7 @@ WHY.add({
     "different seed, different split, different score",
     "Fix the seed to repeat a run, and use many seeds to judge a model."],
   "mlpsi": ["Last year most guests were children and now most are adults. How do you put that in one number?",
-    "sum of (q - p) * ln(q / p)",
+    "sum of (q - p) × ln(q / p)",
     "Below 0.1 is calm, above 0.25 needs a look."],
   "mldecay": ["The rules of the game change, or other players come. Which is worse for your old plan?",
     "concept drift: rule moves. data drift: inputs move",

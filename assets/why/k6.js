@@ -47,7 +47,7 @@ WHY.add({
     "sum, last value, share, spread",
     "The type decides what you can ask later, so use Trend for times."],
   "k6little": ["How many people are in the shop when one comes in each minute and stays for ten?",
-    "VUs = rate * (time + pause)",
+    "VUs = rate × (time + pause)",
     "Think time counts too, and leaving it out gives too few users."],
   "k6mods": ["A tool from the box, from the shop, or made at home?",
     "k6/...: built in. URL: remote. ./: your file",

@@ -38,6 +38,9 @@ window.WHY = window.WHY || (() => {
     const c = src.cloneNode(true);
     c.querySelectorAll('table, pre, details, canvas, svg, button, .cai-log').forEach(x => x.remove());
     c.querySelectorAll('br, p, div, li').forEach(x => x.append(' '));
+    /* powers and indexes keep their place: marked here, turned back into <sup> and <sub> by line() */
+    c.querySelectorAll('sup').forEach(x => { x.textContent = '\uE001' + x.textContent.trim() + '\uE002'; });
+    c.querySelectorAll('sub').forEach(x => { x.textContent = '\uE003' + x.textContent.trim() + '\uE004'; });
     const t = c.textContent.replace(/\s+/g, ' ').trim().replace(/^Step \d+( of \d+)?[.:]\s*/i, '');
     if (!t) return '';
     const m = /^(.+?[.!?])(?=\s+[A-Z0-9"'“]|$)/.exec(t);
@@ -46,6 +49,9 @@ window.WHY = window.WHY || (() => {
     if (one.length > 130) one = one.slice(0, 126).replace(/\s+\S*$/, '') + ' …';
     return one;
   }
+
+  const TAG = { '\uE001': '<sup>', '\uE002': '</sup>', '\uE003': '<sub>', '\uE004': '</sub>', '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+  const line = t => t.replace(/[\uE001-\uE004&<>]/g, m => TAG[m]);
 
   const ST = new WeakMap();
   function attach(w) {
@@ -96,7 +102,7 @@ window.WHY = window.WHY || (() => {
     if (sig !== s.last) {
       s.last = sig;
       s.list.innerHTML = html;
-      rows.forEach((r, i) => { s.list.children[i].textContent = r[1]; });
+      rows.forEach((r, i) => { s.list.children[i].innerHTML = line(r[1]); });
       s.list.scrollTop = s.list.scrollHeight;
     }
     s.take.hidden = k < n;
@@ -130,7 +136,8 @@ window.WHY = window.WHY || (() => {
 .why-rule,.why-take{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;border-radius:14px;padding:8px 14px;margin:0 0 10px}
 .why-rule{background:var(--ws2);border:1.5px dashed var(--wb)}
 .why-rule b,.why-take b{font:800 11px var(--wf);letter-spacing:1.2px;text-transform:uppercase;opacity:.8}
-.why-rule span{font:700 13px/1.5 var(--wm);font-variant-ligatures:none;color:var(--wl)}
+.why-rule sup,.why-rule sub,.why-pl sup,.why-pl sub{font-size:.78em;line-height:0}
+.why-rule span{min-width:0;overflow-wrap:anywhere;font:700 13px/1.5 var(--wm);font-variant-ligatures:none;color:var(--wl)}
 .why-take{margin:10px 0;background:var(--md-inverse-surface,#1d2335);color:var(--md-inverse-on-surface,#f2f4ff);animation:why-rise .5s ease-out}
 .why-take span{font:700 14.5px/1.45 var(--wf);flex:1 1 220px}
 .why-pad{border-radius:16px;border:1.5px solid var(--wb);overflow:hidden;min-width:0;background:var(--ws2)}

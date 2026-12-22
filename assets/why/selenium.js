@@ -32,7 +32,7 @@ WHY.add({
     "one place knows the button",
     "With page objects a change on the page means one edit."],
   "se-split": ["One long rope walk or ten short ones. Which one do you finish more often?",
-    "pass rate = (1 - fail) to the power of the steps",
+    "pass rate = (1 - fail)<sup>n</sup> for n steps",
     "Small tests fail less by chance and tell you exactly what broke."],
   "se-loadstrategy": ["Do you enter a shop when the door opens, or when every shelf is filled?",
     "none: at once. eager: DOM ready. normal: all loaded",
