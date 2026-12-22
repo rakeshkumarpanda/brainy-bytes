@@ -1,7 +1,8 @@
 # Role and the field 1.2: the engagement life cycle. Checked against The Pragmatic Engineer on the FDE role at OpenAI
 # (Colin Jarvis, 2025: scoping, validation and delivery), PostHog's FDE post, the Salesforce FDE blog post, Fortune
 # on the MIT NANDA GenAI Divide report (18 August 2025), the HPCwire BigDATAwire critique of that report (4 September
-# 2025) and a16z, "The Palantirization of everything" (January 2026).
+# 2025), a16z, "The Palantirization of everything" (January 2026), The Pragmatic Engineer on honest demos at OpenAI
+# and SC World on why procurement breaks down for AI (2025).
 from cvkit import Kit, ladder, note, deep, table, steps, viz, eq, scene
 from coreaikit import wwh, versus, recap
 from pykit import chapter, run, files, grow
@@ -85,6 +86,25 @@ days = total_weeks * 7
 print("Fits in 90 days" if days <= 90 else f"Over by {days - 90} days, cut scope or merge phases")
 ''')
 
+K.code('accounts', r'''
+# Running several accounts: split a 40 hour week by stage, and print the account plan line for each
+STAGE_HOURS = {"scope": 16, "validate": 12, "deliver": 14, "value review": 4}   # a made up planning guide
+
+accounts = [  # (account, stage, next use case candidate, renewal month)
+    ("Made up insurer", "deliver", "fraud triage", "2026-09"),
+    ("Made up hospital", "scope", "discharge letters", "2027-01"),
+    ("Made up retailer", "value review", "stock forecasts", "2026-06"),
+]
+
+want = {name: STAGE_HOURS[stage] for name, stage, _, _ in accounts}
+total = sum(want.values())
+scale = min(1.0, 40 / total)     # never plan more than 40 hours
+for name, stage, nxt, renew in accounts:
+    hours = round(want[name] * scale, 1)
+    print(f"{name:17s} {stage:12s} {hours:5.1f} h  next: {nxt:17s} renewal {renew}")
+print(f"Asked for {total} hours, planned {min(total, 40)}" + ("" if total <= 40 else ", so every account was scaled down"))
+''')
+
 GATES_TS = '''// A phase gate checker: the first phase with a missing item blocks the engagement
 const gates: Record<string, string[]> = {
   scope: ["owner agreed", "users shadowed", "prototype on synthetic data"],
@@ -156,6 +176,25 @@ Gate to enter validation (all must be true):
   [ ] owner and success measure agreed
   [ ] users shadowed onsite
   [ ] prototype runs on synthetic data""")}
+{versus('Free proof of concept or paid pilot', ['', 'Free proof of concept', 'Paid pilot'], [
+    ['Customer commitment', 'Low, nothing to lose by walking away', 'Budget, an owner and staff time are on the line'],
+    ['Data and access', 'Often synthetic or a small copy', 'Real data access is part of the deal'],
+    ['Ends with', 'A nice demo and a vague maybe', 'A yes or no against conversion criteria written up front'],
+    ['Conversion criteria', 'Rarely written', 'Written before the pilot starts: metric, threshold, date and who signs'],
+    ['Risk for the vendor', 'Many free pilots that never convert', 'Fewer pilots, each with a real buyer']],
+    'Prefer a paid pilot with written conversion criteria. If it must be free, still write the criteria and the date.')}
+{tmpl('Pilot conversion criteria (agreed before kickoff)', """Pilot: claims triage, made up insurer          Dates: 3 March to 25 April
+Converts to a production contract when ALL are true by 25 April:
+  1. Median time to first read under 1 day on live claims for 2 weeks
+  2. Eval pass rate of at least 90 percent on 300 cases labelled by claims handlers
+  3. Security review passed and data processing agreement signed
+  4. Claims director (signer) confirms in writing
+If not met: a review call on 28 April to decide stop, extend once, or change scope""")}
+{field('the paper path while you scope', [
+    ['Legal is still redlining the master agreement and the data processing agreement', 'Send legal a one page data flow diagram early, and build on synthetic data meanwhile'],
+    ['Procurement runs on a quarterly cycle and the order form slips', 'Ask on day one who signs, by when, and what review comes next, then plan work that needs no signed paper'],
+    ['A new AI vendor triggers an extra risk review', 'Ask for the questionnaire in week one and route it to your security team, never improvise an answer'],
+    ['The sponsor wants to start before anything is signed', 'Do discovery and a synthetic prototype only, no customer data until the paper allows it']])}
 {see('fde', 'fd-scope', 'Scope, estimates and the statement of work', 'The Discovery and scoping part turns this one pager into a signed scope with acceptance tests.')}
 ''', kw=['scoping', 'synthetic data', 'kickoff', 'success measure', 'sponsor', 'one pager'])
 
@@ -209,11 +248,12 @@ K.lesson('stall', 'Why pilots stall', f'''
     ['Good demo, unknown accuracy', 'Validate: eval set labelled by users, pass rate meets target'],
     ['Users drift back to the old way', 'Deliver: smallest end to end unit live in their real workflow'],
     ['It breaks after the FDE leaves', 'Hand over: runbook, training and a named support owner']])}
+{deep('Expectation inflation after the demo', '<p>Executives who saw a slick demo, or read about AI in the news, often expect full automation within weeks. The gap between that hope and a careful rollout can sink a pilot that is working. Three habits help. Demo the limits as well as the wins, including two or three cases the system gets wrong. Agree graduated autonomy up front, so starting at advise or propose is the plan and not a disappointment. And report the eval numbers every week, so the sponsor’s picture follows the data instead of the demo. The Pragmatic Engineer describes OpenAI’s FDEs showing customers honest results, including where the model was not yet good enough.</p>')}
 {run('plan90')}
 {deep('Ninety day sprints and a few customers', '<p>a16z\u2019s January 2026 essay on companies copying Palantir\u2019s model suggests guardrails for the vendor: sprints of about 90 days to production, and focus on 3 to 5 customers at a time. A fixed horizon forces a thin first slice, and a short customer list stops FDEs from being spread across too many accounts.</p>')}
 ''', kw=['pilot purgatory', 'MIT NANDA', 'stalled pilot', '90 day sprint', 'integration gap', 'success measure'])
 
-K.lesson('expand', 'Hand over, generalise, land and expand', f'''
+K.lesson('expand', 'Close, review value, land and expand', f'''
 {talk('An engagement is not finished when the system goes live. It is finished when the customer can run it without you, and when your product team has learned something for the next customer. Handing over means a runbook, training and a named person who owns support. Generalising means writing a short field note: what broke, what you built by hand, and which part should become a product feature. Done well, this also grows the account. A customer who sees one problem solved properly usually asks for the next one. People call this land and expand: land one small win, then expand to more teams and more problems.')}
 {story('A second agent after a week of fixes', '2025', '<p>Salesforce describes a reservation platform whose first AI agent struggled because of data problems. The FDE pod fixed the data issues within a week, and the customer went on to launch a second agent. Feedback from FDEs like these also led Salesforce to build Agentforce Observability into the product.</p>', 'https://www.salesforce.com/blog/forward-deployed-engineer/')}
 {field('the last two weeks', [
@@ -227,6 +267,25 @@ K.lesson('expand', 'Hand over, generalise, land and expand', f'''
     ['FDE', 'Priya on your platform team owns it. The runbook covers the six cases we saw. Anything else comes to our support queue.'],
     ['Sponsor', 'The fraud team wants something like this.'],
     ['FDE', 'Then we start with a scoping week for fraud, with its own owner and success measure.']])}
+{table(['Exit criterion for the engagement (not the code)', 'Who confirms it'], [
+    ['The success measure met its target for an agreed period', 'Customer owner, in writing'],
+    ['The customer team ran the system alone for at least a week', 'Customer platform lead'],
+    ['Open issues are listed, each with an owner on the customer side', 'FDE and customer owner'],
+    ['Support path agreed: what reaches the vendor and how', 'Account team'],
+    ['Close-out note sent: results, decisions, what is left, next candidates', 'FDE, copied to the sponsor']])}
+{steps('Value reviews after launch', [
+    '<b>Day 30</b>: usage and the success measure against the baseline. Fix the top friction users report.',
+    '<b>Day 60</b>: the same numbers, plus cost per task and any drift in quality. Agree what to widen next.',
+    '<b>Day 90</b>: a short value report in the sponsor’s own numbers, usually at a quarterly business review or steering committee. This is what the renewal will rest on.'])}
+{tmpl('Account plan on one page', """Account: made up insurer              Sponsor: claims director        Renewal: September
+Live use case:       claims triage, 120 handlers, first read under 1 day
+Value so far:        9 days to 1 day median, about 400 handler hours a month saved
+Next candidates:     1. fraud triage (owner: fraud lead)  2. broker email replies  3. policy search
+Risks:               champion moves to a new role in June, model version retires in Q3
+People:              champion, economic buyer, IT security lead, procurement contact
+Next 30 days:        day 60 review, scoping week for fraud, second champion in operations""")}
+{run('accounts')}
+{note('Many FDEs run 2 to 4 accounts at once. Give each a fixed block of the week by its stage, keep one running note per account, and say early when the total asks for more than 40 hours.', 'tip')}
 {see('genai', 'ga-cases', 'Generative AI case studies', 'Real deployments told end to end, useful for seeing how engagements grow.')}
 {see('fde', 'fd-handover', 'Handover, training and adoption', 'The Hand over and grow part covers runbooks, training and adoption in depth.')}
 ''', kw=['handover', 'generalise', 'field note', 'land and expand', 'runbook', 'support owner'])
@@ -238,7 +297,8 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Validation</b>: an eval set labelled by users, hill climbing, a pass rate against an agreed target.',
     '<b>Delivery</b>: the smallest end to end unit first, with a rollback plan and a demo.',
     '<b>Autonomy</b>: advise, propose, sandbox, live. The safe rung is the lower of what evals earn and what harm allows.',
-    '<b>Stalls</b>: no owner, no measure, no real data, no fit with work. Gates catch them early.'],
+    '<b>Stalls</b>: no owner, no measure, no real data, no fit with work, inflated expectations. Gates and honest demos catch them early.',
+    '<b>Close</b>: paid pilots with conversion criteria, a formal close, value reviews at 30, 60 and 90 days, and an account plan for what comes next.'],
     'Role and the field 1.3: onsite work, travel and acting under ambiguity.')}
 {ladder(
     '<p>Do the work in order and check a short list before each next step.</p>',
@@ -261,6 +321,10 @@ K.quiz('m', 'Evals earn the sandbox rung, but harm is high and caps the system a
 K.quiz('h', 'Which gate item would have caught a pilot that only ever ran on a copy of the data?', ['Runbook written', 'Real data access approved', 'Demo given', 'Field note sent'], 1, 'Validation.', 'Copies hide the access and data quality problems of live systems.')
 K.quiz('h', 'How should you present the MIT NANDA 5 percent figure?', ['As settled fact', 'As a contested study with a warning sign, noting critics of its method', 'As a lie', 'Never mention it'], 1, 'Be honest about method.', 'Critics said the calculation was unclear and modest gains counted as failures.')
 K.quiz('h', 'The sponsor asks for a second use case during handover. What is the best move?', ['Add it to the current scope quietly', 'Write it down and scope it as a new engagement with its own gates', 'Refuse', 'Promise it by Friday'], 1, 'Land and expand.', 'New work gets its own owner, measure and gates.')
+K.quiz('e', 'What makes a paid pilot easier to convert than a free proof of concept?', ['It has a longer demo', 'Conversion criteria, an owner and a budget are agreed before it starts', 'It uses more tokens', 'It needs no security review'], 1, 'Commitment up front.', 'Write the metric, threshold, date and signer before kickoff.')
+K.quiz('m', 'When does an engagement formally close?', ['When the code compiles', 'When exit criteria are met: the measure held its target, the customer ran it alone and a close-out note was sent', 'When the FDE flies home', 'When the invoice is paid'], 1, 'Done means the engagement, not the code.', 'Exit criteria are agreed and confirmed in writing.')
+K.quiz('m', 'An executive expects full automation in four weeks after a slick demo. Best move?', ['Agree to keep them happy', 'Show the failing cases and eval numbers, and agree graduated autonomy as the plan', 'Avoid the executive', 'Cancel the pilot'], 1, 'Reset with data.', 'Honest demos and weekly eval numbers keep expectations tied to reality.')
+K.quiz('h', 'Legal is still redlining the data processing agreement. What can the FDE do meanwhile?', ['Use real data anyway', 'Scope, shadow users and prototype on synthetic data, and send legal a data flow diagram', 'Stop all work', 'Sign it yourself'], 1, 'Work that needs no paper.', 'Real data waits for the signed paper.')
 K.quiz('x', 'Interview: how do you know an AI system you deployed is actually working?', ['Users said the demo looked good', 'An eval set labelled by users, a pass rate against an agreed target, and the business measure tracked in production', 'The model is the newest one', 'No errors in the logs'], 1, 'Evals plus the business number.', 'This is the core theme reported for OpenAI\u2019s FDE loop.')
 
 # ------------------------------------------------------------------------------------------------ problems
@@ -270,6 +334,9 @@ K.calc('m', 'A prompt change lifts correct answers from 120 to 150 out of 200. B
 K.calc('m', 'A system passes 92 percent of 250 eval cases. How many cases fail?', '20', 'Failures are the rest.', ['Fail rate: 100 &minus; 92 = 8 percent.', '250 &times; 0.08.', eq('20 cases')], check=20)
 K.calc('h', 'Partnered builds succeeded about 67 percent of the time, internal builds about a third as often. About what percent is that, to one decimal place?', '22.3', 'Divide by 3.', ['A third as often means divide by 3.', '67 / 3 = 22.33.', eq('about 22.3 percent')], check=22.3, tol=0.05)
 K.calc('h', 'Five gates have 3 items each. 13 items are true. What percent of gate items are done, to one decimal place?', '86.7', 'Count all items first.', ['5 &times; 3 = 15 items.', '13 / 15 = 0.8667.', eq('86.7 percent, and the engagement is still blocked')], check=86.7, tol=0.05)
+
+K.calc('m', 'You run 3 accounts that ask for 16, 14 and 20 hours in a 40 hour week. Scale every account by the same factor. How many hours does the 20 hour account get?', '16', 'Factor is 40 over the total.', ['Total asked: 16 + 14 + 20 = 50 hours.', 'Factor: 40 / 50 = 0.8.', eq('20 &times; 0.8 = 16 hours')], check=16)
+K.calc('h', 'A pilot must hit a 90 percent pass rate on 300 labelled cases to convert. It passes 263. How many more passes does it need?', '7', 'Target count minus passes.', ['Target: 300 &times; 0.90 = 270 passes.', 'Now: 263 passes.', eq('270 &minus; 263 = 7 more')], check=7)
 
 # ------------------------------------------------------------------------------------------------ assignments
 K.assign('blocker', 'e', 'Find the blocking gate',
@@ -313,13 +380,15 @@ K.must('Phases', 'Scope, validate, deliver, hand over, generalise. Each phase en
 K.must('Scoping', 'Days onsite, an owner, a success measure with a number and a date, and a prototype on synthetic data.')
 K.must('Validation', 'Users label real cases, you hill climb on the eval set, and the pass rate must meet the agreed target.')
 K.must('Smallest end to end unit', 'Ship a thin slice that runs through every real system before widening it.')
+K.must('Paid pilot', 'Write conversion criteria before the pilot starts: metric, threshold, date and who signs.')
+K.must('Close and review', 'Close against exit criteria, then review value at 30, 60 and 90 days in the sponsor’s own numbers.')
 K.must('Graduated autonomy', 'Advise, propose, sandbox, live. The safe rung is the lower of what the evals earn and what the harm allows.')
 
 T = K.topic(
     slug='fd-engage', topic='fd-engage', step=(1, 'The role', 'fd-r1', 'What an FDE is, how an engagement runs and what life onsite is like.', 'Beginner'),
-    title='The engagement life cycle', short='Engagement life cycle', badge='1.2', minutes=50,
-    lead='How an FDE moves one customer problem from a first meeting to a product lesson: scoping, validation with user labelled evals, delivery of the smallest end to end unit, graduated autonomy for AI systems, handover and why so many pilots stall.',
-    desc='engagement life cycle, phase gates, exit criteria, scoping, validation, evals, smallest end to end unit, graduated autonomy, pilot to production, land and expand, MIT NANDA',
+    title='The engagement life cycle', short='Engagement life cycle', badge='1.2', minutes=55,
+    lead='How an FDE moves one customer problem from a first meeting to a product lesson: scoping, validation with user labelled evals, delivery of the smallest end to end unit, graduated autonomy for AI systems, why pilots stall, and how to close, review value and plan the account.',
+    desc='engagement life cycle, phase gates, exit criteria, scoping, validation, evals, smallest end to end unit, graduated autonomy, pilot to production, land and expand, paid pilot, proof of concept, conversion criteria, procurement, value review, QBR, account plan, MIT NANDA',
     summary='The phases of an FDE engagement, the gates between them, graduated autonomy and why pilots stall.',
     keywords=['engagement', 'phase gate', 'validation', 'graduated autonomy', 'pilot to production'],
     recap='<p>Move the problem through gates in order, prove it with user labelled evals, ship the thinnest real slice and leave the customer able to run it.</p>',

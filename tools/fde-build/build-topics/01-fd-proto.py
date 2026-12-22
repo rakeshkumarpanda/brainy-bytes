@@ -115,6 +115,61 @@ faked = [name for name, on in FLAGS.items() if not on]
 print("Say in the demo that these are not real yet:", ", ".join(faked))
 ''')
 
+K.code('swap', r'''
+# One interface for the model. The demo can run on the stub with no network,
+# and the real client drops in later without touching the screen code.
+class StubModel:
+    name = "stub"
+    def answer(self, question, rows):
+        if not rows:
+            return "No open claims for this team."
+        top = max(rows, key=lambda r: r[1])
+        return f"Claim {top[0]} has been open {top[1]} days. Call the customer today."
+
+class RealModel:
+    name = "provider-x"   # in the real build this calls the customer approved model
+    def __init__(self, online):
+        self.online = online
+    def answer(self, question, rows):
+        if not self.online:
+            raise ConnectionError("model endpoint not reachable")
+        return "(real model answer here)"
+
+def pick_model(mode, online):
+    return StubModel() if mode == "stub" else RealModel(online)
+
+def ask(model, question, rows):
+    try:
+        return model.name, model.answer(question, rows)
+    except ConnectionError:
+        return "stub (fallback)", StubModel().answer(question, rows)
+
+rows = [(2, 40), (5, 61), (7, 9)]
+for mode, online in [("stub", False), ("real", True), ("real", False)]:
+    used, text = ask(pick_model(mode, online), "Which claim first?", rows)
+    print(f"mode={mode:4s} online={str(online):5s} -> {used}: {text}")
+''')
+
+K.code('debtreg', r'''
+# The prototype debt register: every fake, shortcut and hard coded value, listed before the demo
+DEBT = [
+    ("fake", "Login is a demo user, no single sign on", "high", "before pilot"),
+    ("hardcode", "Team list typed into the code", "low", "before pilot"),
+    ("shortcut", "No retry when the model times out", "medium", "before pilot"),
+    ("fake", "Summaries come from the stub model", "high", "say in demo"),
+    ("shortcut", "Synthetic data only, 200 rows", "medium", "say in demo"),
+]
+WEIGHT = {"low": 1, "medium": 2, "high": 3}
+
+total = 0
+for kind, what, risk, when in DEBT:
+    total += WEIGHT[risk]
+    print(f"{kind:9s} {risk:6s} {when:12s} {what}")
+say = [what for kind, what, risk, when in DEBT if when == "say in demo"]
+print("debt points:", total)
+print("say out loud in the demo:", " | ".join(say))
+''')
+
 FASTAPI = '''from fastapi import FastAPI
 import sqlite3
 
@@ -137,6 +192,20 @@ def ask(team: str):
         return {"answer": "No open claims for this team."}
     top = data["open"][0]
     return {"answer": fake_llm(f"oldest: claim {top['id']}, {top['days']} days")}'''
+
+STREAMLIT = '''import sqlite3
+import streamlit as st
+from models import pick_model
+
+model = pick_model("stub", online=False)
+st.title("Oldest open claims (prototype, synthetic data)")
+db = sqlite3.connect("seed.db")
+team = st.selectbox("Team", ["motor", "home", "travel"])
+rows = db.execute("SELECT id, days_open FROM claims WHERE status='open' AND team=? "
+                  "ORDER BY days_open DESC", (team,)).fetchall()
+st.table([{"claim": i, "days open": d} for i, d in rows])
+if st.button("Summarise"):
+    st.write(model.answer("Which claim first?", rows))   # one interface, stub or real'''
 
 RUN_SH = '''#!/usr/bin/env bash
 # run.sh: start the claims prototype on your laptop with one command
@@ -245,9 +314,46 @@ K.lesson('stack', 'A thin UI over a small API', f'''
     ['SQLite or DuckDB', 'A database in a single file, no server', 'Prototype data up to a few gigabytes'],
     ['Streamlit or a notebook', 'A screen from a Python script', 'Internal users who only need to read results'],
     ['Plain HTML with fetch', 'A page that calls your API', 'The screen will grow into the real front end']])}
+{deep('From a notebook to a clickable app in an hour', '<p>Many prototypes start as a notebook: a few cells that load the sample, run the query and print the answer. Users cannot click a notebook. Tools such as Streamlit and Gradio turn the same Python into a web page with a drop down, a button and a table, in a few dozen lines, with no front end code. A static HTML page that reads a JSON file is even simpler, and it can be emailed. Pick by who will use it and how long it lives. A notebook app is perfect for three internal users this week. When the screen will grow into the real product, or must sit behind the customer\u2019s single sign on, move to an API with a proper page.</p>')}
+{show('app_streamlit.py (the notebook turned into a page, run it on your laptop)', STREAMLIT, {5: 'The model comes from one function, so the page never knows if it is the stub or the real one.', 6: 'Say on the screen that this is a prototype on synthetic data.', 8: 'A drop down in one line. Streamlit reruns the script top to bottom on every click.', 11: 'A table from a list of dictionaries.', 12: 'Buttons are plain if statements, which keeps the code readable for the customer\u2019s team.'})}
+{table(['Option', 'Time to first click', 'Good for', 'Grows into production'], [
+    ['Notebook only', 'Minutes', 'You and one analyst', 'No'],
+    ['Streamlit or Gradio page', 'About an hour', 'A few internal users this week', 'Rarely, it is usually rewritten'],
+    ['Static HTML over a JSON file', 'About an hour', 'A read only view you can email or host anywhere', 'No, but it travels well'],
+    ['Small API plus a plain page', 'Half a day to a day', 'A screen that will become the real front end', 'Yes, with hardening']])}
 {see('python', 'py-fastapi', 'FastAPI in the Python subject', 'Routes, path and query parameters, models and running the server, taught from the start.')}
 {see('javascript', 'js-http-node', 'HTTP from JavaScript', 'How fetch, requests and responses work when your page talks to the prototype API.')}
 ''', kw=['FastAPI', 'SQLite', 'stub model', 'thin UI', 'fetch', 'run script', 'prototype stack'])
+
+K.lesson('where', 'Where it runs, the model swap and the debt register', f'''
+{talk('Three quiet decisions decide whether a prototype helps or hurts later. First, where it runs. Your own company\u2019s sandbox is quick to set up, but the customer\u2019s rules may forbid their real data from going there. The customer\u2019s own cloud account, often called their tenant, is slower to get into, but real data may live there. Second, how the model is plugged in. If the screen talks to one small interface, you can run the demo on a stub with no network at all and switch to the real model later by changing one setting. Third, honesty about shortcuts. Every fake, hard coded value and missing retry goes on one list, the debt register, before anyone sees the demo. A list nobody hides is a plan. Shortcuts nobody wrote down become surprises.')}
+{versus('Where the prototype runs', ['', 'Vendor sandbox (your account)', 'Customer tenant (their account)'], [
+    ['Setup time', 'Hours, you control it', 'Days to weeks, their IT controls it'],
+    ['Data allowed', 'Synthetic data, or a sample only if the contract and the customer allow it', 'Real data under their own controls'],
+    ['Who can see it', 'Your team, and guests you invite', 'Their staff, through their sign in'],
+    ['Risk', 'Real data leaving their walls', 'Slow access and changes need tickets'],
+    ['Typical use', 'Day one to the first demo', 'Pilot and anything with real data']],
+    'Ask on day one where real data may live. The answer often decides the whole prototype plan.')}
+{field('where it runs', [
+    ['The sponsor emails you a real spreadsheet for the sandbox', 'Thank them, do not load it, and ask the data owner which place is approved. Delete the email copy once that is settled'],
+    ['The customer tenant needs two weeks for an account', 'Build on synthetic data in the sandbox now, and file the tenant request on the same day'],
+    ['The model provider is not approved for their data yet', 'Run on the stub model through the same interface, and say so on screen'],
+    ['The demo room has no network', 'Switch the interface to the stub with one setting, which the swap program below shows']])}
+{run('swap')}
+{run('debtreg')}
+{table(['Debt kind', 'Example', 'What happens to it'], [
+    ['Fake', 'Login is a demo user, the summaries come from a stub', 'Said out loud in the demo, made real before the pilot'],
+    ['Hard code', 'Team names or thresholds typed into the code', 'Moved into a config file before the pilot'],
+    ['Shortcut', 'No retries, no tests beyond the golden path, no logging', 'Fixed or accepted in writing, with an owner'],
+    ['Data', 'Synthetic rows only, or a small sample', 'Re-tested on a real sample before anyone relies on the numbers']])}
+{tmpl('prototype debt register', """Prototype: <name>        Demo: <date>        Owner: <name>
+| # | Kind (fake, hard code, shortcut, data) | What exactly | Risk (low, med, high) | Say in demo or fix before pilot | Owner |
+| 1 | fake      | Login is a demo user behind flag real_login | high | fix before pilot | <name> |
+| 2 | shortcut  | No retry on model timeout                    | med  | fix before pilot | <name> |
+| 3 | data      | 200 synthetic rows only                      | med  | say in demo      | <name> |
+Total open items: <n>      Reviewed with the customer on: <date>""")}
+{see('fde', 'fd-llmapp', 'The customer AI app skeleton', 'The model interface grows into a gateway with approved models, schema checks, redaction and tracing.')}
+''', kw=['vendor sandbox', 'customer tenant', 'model interface', 'stub model', 'offline demo', 'debt register', 'prototype debt'])
 
 K.lesson('stop', 'When to stop polishing', f'''
 {talk('A prototype is done when it has answered its question, not when it looks finished. Polishing a button colour feels like progress, but if the customer has already said yes, that is the design we want, every extra hour on the prototype is an hour not spent making the real thing safe. Stop when users can do the golden path themselves, when you have heard their main objection, and when the next step is clear: throw it away, or start building it properly. Sometimes the best prototype is not about AI at all. It is about watching one person struggle and building the small tool that removes the struggle.')}
@@ -281,6 +387,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Real, faked or cut</b>: build for real if it fits, fake it honestly if that is cheap, otherwise cut it and say so.',
     '<b>Throwaway or evolutionary</b>: decide before the first line, using users, data, lifetime, owner and sensitivity.',
     '<b>Data</b>: synthetic on day one, an approved real sample as soon as allowed. Real data finds the bugs you did not imagine.',
+    '<b>Where and how</b>: real data only where the customer allows it, the model behind one swappable interface, and every shortcut on the debt register.',
     '<b>Stop</b>: when the question is answered. The best prototype may be a small tool that removes one person\u2019s struggle.'],
     'Next: Demos that land, scripting and running a demo on the customer\u2019s data with a fallback for every failure.')}
 {files('Two tasks: score a prototype as throwaway or evolutionary, and plan which features are real, faked or cut.')}
@@ -297,6 +404,9 @@ K.quiz('m', 'Which answer pushes most strongly toward an evolutionary prototype?
 K.quiz('h', 'In the Phoenix story told on Latent Space, what caused the out of memory failure?', ['A DDoS attack', 'Blank timestamps defaulting to the 1970 epoch', 'A bad network cable', 'Too many users'], 1, 'Blank values in real data.', 'About 2.3 million keyspaces were created, and nobody had tested on real data.')
 K.quiz('h', 'How did the team in the Parquet viewer story unblock the migration?', ['Argued with the engineer', 'Watched how she worked and built a small viewer overnight', 'Escalated to her manager', 'Cancelled the migration'], 1, 'Observe the user.', 'Runtime fell from about 17 hours to about 2.')
 K.quiz('h', 'A customer loved your throwaway demo and wants to use it with 40 users next week. Best move?', ['Let them use it as is', 'Explain it is a throwaway, and scope a hardened version or a short rewrite as the next step', 'Refuse to talk about it', 'Delete it immediately without telling them'], 1, 'Avoid hack debt.', 'Plan the rewrite in the next scope instead of patching the prototype.')
+K.quiz('m', 'Why put the model behind one small interface in a prototype?', ['It makes the model smarter', 'So the demo can run on a stub offline and the real model can be swapped in by one setting', 'It is required by FastAPI', 'To hide the code from the customer'], 1, 'Swap without touching the screen.', 'The screen calls one function, the setting decides stub or real.')
+K.quiz('h', 'The sponsor emails a real customer spreadsheet so you can load it into your vendor sandbox. What do you do?', ['Load it, the sponsor said yes', 'Do not load it, ask the data owner where real data may live, and delete the copy once that is settled', 'Post it in the team chat', 'Load half of it'], 1, 'Where may real data live.', 'A sponsor is not always the data owner, and a sandbox may not be an approved place.')
+K.quiz('m', 'What belongs in the prototype debt register?', ['Only bugs users found', 'Every fake, hard coded value, shortcut and data limit, listed before the demo', 'The team\u2019s travel costs', 'Nothing until production'], 1, 'Listed before the demo.', 'A visible list of shortcuts becomes the pilot plan.')
 K.quiz('x', 'Interview: you have three days to prototype on customer data you do not have yet. What do you do?', ['Wait for access', 'Build the golden path on synthetic data shaped like a sample schema, request approved access in parallel, and switch when it arrives', 'Copy production data to your laptop', 'Only write a design document'], 1, 'Never blocked, never unsafe.', 'Synthetic first, approved real sample next, and say which one the demo uses.')
 
 # ------------------------------------------------------------------------------------------------ problems
@@ -306,6 +416,8 @@ K.calc('m', 'Answers: pilot (1), sample data (1), 10 weeks (1), our team owns it
 K.calc('m', 'A job ran about 17 hours before and about 2 hours after the Parquet change. How many hours were saved per run?', '15', 'Before minus after.', ['Before: 17 hours.', 'After: 2 hours.', eq('17 &minus; 2 = 15 hours')], check=15)
 K.calc('h', 'Out of 20 synthetic rows, 20 percent should have a blank amount to match the sample. How many rows is that?', '4', 'Percent of a count.', ['20 percent is 0.20.', '20 &times; 0.20.', eq('4 rows')], check=4)
 K.calc('h', 'With 4 days, the golden path takes 5 half days, a chart 2, and login 4 real or 1 faked. If login is faked, how many half days are left?', '0', 'Capacity minus every cost.', ['Capacity = 4 &times; 2 = 8.', 'Login real needs 4 but only 1 is left after 5 + 2, so fake it for 1.', eq('8 &minus; 5 &minus; 2 &minus; 1 = 0')], check=0)
+
+K.calc('m', 'A debt register has 2 high items (3 points each), 2 medium (2 each) and 1 low (1). What is the debt score?', '11', 'Weight each item, then add.', ['High: 2 &times; 3 = 6.', 'Medium: 2 &times; 2 = 4.', 'Low: 1 &times; 1 = 1.', eq('6 + 4 + 1 = 11 points')], check=11)
 
 # ------------------------------------------------------------------------------------------------ assignments
 K.assign('keep', 'e', 'Keep or toss',
@@ -355,13 +467,13 @@ K.must('Time box', 'Fix the demo date first, then choose what fits. Show real us
 K.must('Golden path', 'Build the one journey from data in to answer out end to end before anything else.')
 K.must('Real, faked or cut', 'Every extra feature is one of the three, and every fake is named out loud in the demo.')
 K.must('Keep or toss', 'Decide throwaway or evolutionary before coding, from users, data, lifetime, owner and sensitivity.')
-K.must('Data', 'Synthetic data on day one, an approved real sample as soon as allowed. Real data finds the blanks and odd codes.')
+K.must('Data', 'Synthetic data on day one, an approved real sample in an approved place as soon as allowed. Real data finds the blanks and odd codes.')
 
 T = K.topic(
     slug='fd-proto', topic='fd-proto', step=(1, 'Prototype and show', 'fd-b1', 'Prototype on customer data in days, demo it well and design it for real load.', 'Intermediate'),
     title='Rapid prototyping on customer data', short='Rapid prototyping', badge='3.1', minutes=50,
-    lead='A working prototype on data that looks like the customer\u2019s, in days: time boxing, the golden path, honest faking, synthetic and sampled data, a thin stack and the throwaway or evolve decision made up front.',
-    desc='rapid prototyping, time box, golden path, Wizard of Oz, synthetic data, throwaway prototype, evolutionary prototype, FastAPI, SQLite, feature flags',
+    lead='A working prototype on data that looks like the customer\u2019s, in days: time boxing, the golden path, honest faking, synthetic and sampled data, a thin stack from notebook to page, where it may run, a swappable model, the debt register and the throwaway or evolve decision made up front.',
+    desc='rapid prototyping, time box, golden path, Wizard of Oz, synthetic data, throwaway prototype, evolutionary prototype, FastAPI, SQLite, Streamlit, feature flags, vendor sandbox, customer tenant, debt register',
     summary='A data-backed prototype in days, with the throwaway or evolve decision made up front.',
     keywords=['prototype', 'time box', 'golden path', 'synthetic data', 'Wizard of Oz', 'feature flag'],
     recap='<p>Fix the date, build the golden path for real, name every fake, and decide early whether the code lives on.</p>',

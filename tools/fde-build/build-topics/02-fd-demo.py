@@ -65,6 +65,31 @@ for name, test, fix in CHECKS:
 print(f"{len(fixes)} fixes before the room fills")
 ''')
 
+K.code('cutplan', r'''
+# Two cuts of the same demo: the executive cut fits in 5 minutes, the practitioner cut in 20.
+# Each beat has a length per cut. A zero means the beat is left out of that cut.
+BEATS = [
+    ("Pain in their numbers", 1.0, 2),
+    ("Before: today's spreadsheet", 0.5, 3),
+    ("After: oldest claims list", 1.5, 5),
+    ("After: open one claim and read the summary", 0, 4),
+    ("After: edge case with missing notes", 0, 3),
+    ("Known limit and how we measure it", 0.5, 1),
+    ("Value and the ask", 1.5, 2),
+]
+
+def cut(which):
+    col = 1 if which == "exec" else 2
+    shown = [(b[0], b[col]) for b in BEATS if b[col] > 0]
+    return shown, sum(m for _, m in shown)
+
+for which, limit in [("exec", 5), ("practitioner", 20)]:
+    shown, total = cut(which)
+    print(f"{which} cut: {len(shown)} beats, {total} of {limit} minutes")
+    for name, minutes in shown:
+        print(f"   {minutes:>4} min  {name}")
+''')
+
 OFFLINE_SH = '''#!/usr/bin/env bash
 # demo-offline.sh: switch the demo to the stub model and cached answers in one command
 set -euo pipefail
@@ -143,6 +168,12 @@ K.lesson('golden', 'A seeded golden path on their data', f'''
     ['The best example contains a real customer name', 'Ask first, or mask it, even in a closed room'],
     ['Yesterday\u2019s rehearsal closed the claim you planned to show', 'Run the reset script and check the fingerprint'],
     ['A user asks to try it themselves', 'Hand over the mouse on the golden path. It builds more trust than any slide']])}
+{table(['Demo environment hygiene', 'Why'], [
+    ['A separate demo tenant or account, never the production one', 'A click in the demo cannot change real records or send real emails'],
+    ['A reset script run right before each demo', 'Every audience sees the same known good state'],
+    ['No real personal data on screen, masked or synthetic instead', 'Screens get photographed, recorded and shared after the meeting'],
+    ['Demo users with demo names and the least access', 'A recording never shows a real login or an admin menu'],
+    ['A written list of what data appears, agreed with the sponsor', 'Nobody is surprised to see their own team\u2019s numbers in a room of strangers']])}
 {see('rag', 'rg-project', 'A full RAG project', 'If your demo is a question answering tool over documents, this project shows the full system behind the golden path.')}
 ''', kw=['golden path', 'seed data', 'reset script', 'fingerprint', 'customer data', 'repeatable demo'])
 
@@ -183,8 +214,31 @@ K.lesson('honest', 'Honest limits build trust', f'''
 {deep('Demo debt', '<p>Every shortcut taken to make a demo work is a debt. A hard coded answer, a filter that hides the hard cases, a faked login. Write each one in the demo script under known limits, and turn each one into a task before the pilot starts. If the list is long, the pilot plan must include the time to pay it back.</p>')}
 ''', kw=['honest limits', 'trust', 'oversell', 'demo debt', 'evals', 'voice model'])
 
+K.lesson('cuts', 'Two cuts, live questions and expectations', f'''
+{talk('The same demo is told differently to different people. A chief executive has five minutes and wants to know what changes for the business. The people who will use the tool every day want twenty minutes of their real workflow, including the awkward cases. So you prepare two cuts of the same story: an executive cut and a practitioner cut. During either one, someone will ask, can it do this other thing. There are only three honest answers: yes, and you show it, no, and you say why, or let me test that on your data and tell you by Friday. Guessing yes is how demos create promises nobody can keep.')}
+{versus('Two cuts of one demo', ['', 'Executive cut', 'Practitioner cut'], [
+    ['Length', 'About 5 minutes', 'About 20 minutes'],
+    ['Opens with', 'The pain as a business number', 'The task as they do it today'],
+    ['Shows', 'One before and after, the result only', 'The full workflow, clicks, edge cases and a known limit'],
+    ['Questions you expect', 'Cost, risk, time to value, who else uses it', 'Can it handle this case, where does the data come from, what if it is wrong'],
+    ['The ask', 'A decision: fund a pilot, name an owner', 'A commitment: ten users for four weeks, feedback every Friday']],
+    'Same data, same golden path, different length and a different ask.')}
+{run('cutplan')}
+{table(['The question', 'Honest yes', 'Honest no', 'Let me test it'], [
+    ['Can it read our scanned forms?', 'Show one scanned form now', 'Not yet, it reads typed text only today', 'Send me ten scans and I will report the accuracy by Friday'],
+    ['Can it answer in Spanish?', 'Ask one question in Spanish live', 'We have not tested Spanish, so I will not claim it', 'I will run your 50 Spanish questions through the eval set'],
+    ['Can it update the claim for me?', 'Show the draft and the approval step', 'It drafts, a person approves. That is on purpose', 'I will check what your claims system allows us to write']])}
+{deep('Expectation inflation after a great demo', '<p>A smooth demo can make leaders believe the work is nearly done and that the tool will run on its own next month. That gap between what they saw and what is true is the most common way a good demo turns into a bad pilot. Three habits keep it honest. Show the eval numbers next to the demo, for example 41 of 50 test questions answered correctly, so people see a rate and not a single lucky answer. Agree graduated autonomy: the tool drafts and a person approves first, then it acts alone on low risk cases once the numbers hold, then more. Say the date for each stage out loud, and write it in the follow up note.</p>')}
+{field('live questions', [
+    ['The sponsor asks for a feature you have not built', 'Say no or let me test it, and write it on a visible list during the meeting'],
+    ['A sales colleague answers yes to a question you know is a no', 'Correct it kindly in the room, then talk to them after. A wrong yes costs more later'],
+    ['An executive says this will replace the team by summer', 'Show the autonomy stages and the eval numbers, and say what the people still decide'],
+    ['A user asks about a case the golden path does not cover', 'Try it live only if the practitioner cut planned for it, otherwise test it on their data and report back']])}
+{see('fde', 'fd-pushback', 'Saying no, negotiation and expectations', 'How to say no with options, and reset expectations that have drifted after a demo.')}
+''', kw=['executive demo', 'practitioner demo', 'demo cut', 'can it do X', 'expectation inflation', 'graduated autonomy'])
+
 K.lesson('ask', 'Closing with a clear ask', f'''
-{talk('A demo without an ask is a show. A demo with an ask moves the work forward. The ask is one specific thing, with a who, a what and a when, that the people in the room can say yes to today. Not, let us know what you think. Instead: can we run a four week pilot with the motor team starting on the 3rd, with Asha as the owner on your side? After the meeting you send a short note within a day that repeats the ask, the known limits and the next step, so nobody remembers it differently.')}
+{talk('A demo without an ask is a show. A demo with an ask moves the work forward. The ask is one specific thing, with a who, a what and a when, that the people in the room can say yes to today. Not, let us know what you think. Instead: can we run a four week pilot with the motor team starting on the 3rd, with Asha as the owner on your side? After the meeting you send a short note within 24 hours with the recording, the questions you still owe, the ask restated and the next steps with names and dates, so nobody remembers it differently.')}
 {script('Closing the demo', [
     ('FDE', 'That is the oldest claims list working on last month\u2019s motor claims. One known limit: summaries are wrong on about one in ten claims with missing notes, and we are measuring that.'),
     ('Claims director', 'It looks useful. What do you need from us?'),
@@ -192,6 +246,22 @@ K.lesson('ask', 'Closing with a clear ask', f'''
     ('Claims director', 'Ten handlers is fine. Asha, can you own it?'),
     ('Asha', 'Yes, if the summaries stay read only for now.'),
     ('FDE', 'Agreed, read only. I will send the pilot plan and the limits today.')])}
+{tmpl('follow up email, within 24 hours', """Subject: Claims prototype demo, recording and next step
+
+Hi <sponsor>,
+Thank you for the time today. The recording is here: <link, shared with the attendees only>.
+
+What you saw: the oldest open motor claims with a one line summary, on last month's approved sample.
+Known limits: summaries are wrong on about 1 in 10 claims with missing notes. We are measuring this on 50 test claims.
+Questions we owe you: scanned forms (answer by Friday 14th), Spanish questions (answer by Friday 14th).
+
+The ask, as agreed: a four week pilot with 10 motor handlers from Monday 3rd, Asha as your owner, read only summaries.
+Next steps:
+  1. <you> confirm the 10 handlers by Wednesday
+  2. <me> send the pilot plan and the eval method by Thursday
+  3. Weekly results every Friday at 10:00
+
+Thanks, <name>""")}
 {ladder(
     '<p>A demo is a short story: the problem, how it is today, how it is with the tool, and what you ask for next.</p>',
     '<p>Seed a golden path on their data, rehearse it, run a preflight list and prepare a fallback for each likely failure.</p>',
@@ -208,6 +278,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Golden path</b>: seeded, rehearsed, 3 to 5 clicks, with a reset script and a fingerprint check.',
     '<b>Fallbacks</b>: offline mode for the network, a cached answer for a slow model, the truth for a wrong answer.',
     '<b>Preflight</b>: the same checklist, on the presenting machine, on the day. It grows after every surprise.',
+    '<b>Two cuts</b>: an executive cut of about 5 minutes and a practitioner cut of about 20, and only yes, no or let me test for live questions.',
     '<b>Honest limits and a clear ask</b>: show one known limit, then ask for one specific next step with a who and a when.'],
     'Next: System design for FDEs, sizing and designing the app for the load real departments put on it.')}
 {files('Two tasks: score a demo run with one failure, and run a preflight checklist on a laptop.')}
@@ -224,6 +295,10 @@ K.quiz('m', 'Which is a clear ask?', ['Let us know what you think', 'A four week
 K.quiz('h', 'What did OpenAI\u2019s FDEs do when evals showed the voice model was not good enough?', ['Hid the results', 'Said so, took the data to research, and the customer later became the first to deploy', 'Cancelled the project', 'Switched vendors'], 1, 'Honest and feedback.', 'The fix also improved the Realtime API for everyone.')
 K.quiz('h', 'What is demo debt?', ['Money owed for a demo', 'Shortcuts taken to make the demo work, which must be paid back before the pilot', 'A loan for hardware', 'Unpaid overtime'], 1, 'Like hack debt.', 'Hard coded answers, hidden hard cases and faked parts.')
 K.quiz('h', 'You must present on the customer\u2019s meeting room PC. Which preflight item matters most that you may skip on your own laptop?', ['Font choice', 'Screen width, installed software and a backup plan that their policy allows', 'Desktop wallpaper', 'Battery colour'], 1, 'Unknown machine.', 'Test at their resolution and ask before plugging in a USB stick.')
+K.quiz('e', 'How long is a typical executive cut of a demo?', ['About 5 minutes', 'About 2 hours', 'A full day', 'About 45 minutes'], 0, 'Short and about the business.', 'The practitioner cut is about 20 minutes and shows the full workflow.')
+K.quiz('m', 'Someone asks live: can it read our scanned forms? You have never tested that. Best answer?', ['Yes, of course', 'Let me test it on ten of your scans and report the accuracy by Friday', 'No, never', 'Change the subject'], 1, 'Yes, no or let me test.', 'A guessed yes becomes a promise nobody can keep.')
+K.quiz('m', 'Which belongs in demo environment hygiene?', ['Demo in the production tenant to look real', 'A separate demo tenant, a reset script and no real personal data on screen', 'Admin logins so every menu shows', 'Real customer names for realism'], 1, 'Separate, reset, masked.', 'Screens get recorded and shared, and clicks must not touch real records.')
+K.quiz('h', 'After a great demo the executive says the tool will run alone next month. What do you do?', ['Agree, it keeps them happy', 'Show the eval numbers and agree graduated autonomy stages with dates', 'Say nothing', 'Promise full automation'], 1, 'Expectation inflation.', 'A person approves first, autonomy grows as the numbers hold.')
 K.quiz('x', 'Interview: tell us about a demo that went wrong and what you did.', ['Say it never happens', 'Describe the failure, the prepared fallback, how you were honest with the room and what you changed afterwards', 'Blame the network team', 'Talk about slides'], 1, 'Story with a lesson.', 'Interviewers look for preparation, honesty and a lasting fix such as a new preflight check.')
 
 # ------------------------------------------------------------------------------------------------ problems
@@ -233,6 +308,8 @@ K.calc('m', 'A preflight has 7 checks at about 2 minutes each. You start 20 minu
 K.calc('m', 'Each rehearsal changes 3 rows of the demo data. After 4 rehearsals without a reset, how many rows may differ?', '12', 'Rows per rehearsal times rehearsals.', ['3 rows each time.', '4 rehearsals.', eq('3 &times; 4 = 12 rows')], check=12)
 K.calc('h', 'Demos and POCs are named in 3 of 12 FDE job posts. What percentage is that?', '25', 'Fraction to percent.', ['3 / 12 = 0.25.', '0.25 &times; 100.', eq('25 percent')], check=25)
 K.calc('h', 'Normal model calls take 2 seconds, but 1 in 10 times out at 30 seconds. What is the average wait per call in seconds?', '4.8', 'Weighted average over 10 calls.', ['9 normal calls: 9 &times; 2 = 18 seconds.', '1 timeout: 30 seconds.', eq('(18 + 30) / 10 = 4.8 seconds')], check=4.8)
+
+K.calc('m', 'The executive cut has beats of 1, 0.5, 1.5, 0.5 and 1.5 minutes. How many minutes are left in a 5 minute slot?', '0', 'Add the beats, subtract from 5.', ['1 + 0.5 + 1.5 = 3.', '3 + 0.5 + 1.5 = 5.', eq('5 &minus; 5 = 0 minutes left')], check=0)
 
 # ------------------------------------------------------------------------------------------------ assignments
 K.assign('trust', 'e', 'Score a demo run',
@@ -273,13 +350,13 @@ K.must('Four beats', 'Pain, before, after, value and ask. Most of the time goes 
 K.must('Golden path', 'Seed it, rehearse it, and reset it to a fingerprinted known good state before every run.')
 K.must('Fallbacks', 'Decide them before the meeting: offline mode, a cached answer, a backup recording, and the truth for a wrong answer.')
 K.must('Preflight', 'The same checklist on the presenting machine on the day. Add a check after every surprise.')
-K.must('Honest limits and the ask', 'Show one known limit on purpose, then ask for one specific next step with a who and a when.')
+K.must('Honest limits and the ask', 'Show one known limit and the eval numbers, ask for one specific next step with a who and a when, and send the follow up within 24 hours.')
 
 T = K.topic(
     slug='fd-demo', topic='fd-demo', step=(1, 'Prototype and show', 'fd-b1', 'Prototype on customer data in days, demo it well and design it for real load.', 'Intermediate'),
     title='Demos that land', short='Demos that land', badge='3.2', minutes=45,
-    lead='Script, rehearse and run demos on the customer\u2019s data: the four beat story, a seeded golden path, a fallback for every failure, a preflight checklist, honest limits and a clear ask.',
-    desc='demo script, live demo, golden path, preflight checklist, offline mode, demo fallback, honest limits, demo debt, closing ask',
+    lead='Script, rehearse and run demos on the customer\u2019s data: the four beat story, a seeded golden path in a clean demo tenant, a fallback for every failure, a preflight checklist, executive and practitioner cuts, honest answers to live questions, honest limits, a clear ask and the follow up.',
+    desc='demo script, live demo, golden path, preflight checklist, offline mode, demo fallback, executive demo, demo tenant, honest limits, demo debt, graduated autonomy, closing ask, follow up email',
     summary='Script, rehearse and run demos on the customer\u2019s data, with a fallback ready for every failure.',
     keywords=['demo', 'preflight', 'fallback', 'golden path', 'honest limits', 'the ask'],
     recap='<p>Tell a four beat story on their data, have a fallback for every failure, show a known limit and ask for one clear next step.</p>',

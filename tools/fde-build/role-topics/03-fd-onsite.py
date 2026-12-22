@@ -1,7 +1,8 @@
 # Role and the field 1.3: onsite work, travel and ambiguity. Checked against Nabeel Qureshi, "Reflections on Palantir"
 # (Airbus in Toulouse, "get on a plane first", pilots spent nearly all their time on data access), the Palantir,
 # OpenAI, Anthropic, Cohere and Databricks FDE job posts (travel figures, December 2026), KDnuggets on the FDE role
-# and The Pragmatic Engineer, "Is the FDE role becoming less desirable" (March 2026).
+# and The Pragmatic Engineer, "Is the FDE role becoming less desirable" (March 2026). The Cohere Dubai FDE post asks
+# for English and Arabic. LeadDev and PostHog describe context switching across accounts.
 from cvkit import Kit, ladder, note, deep, table, steps, viz, eq, scene
 from coreaikit import wwh, versus, recap
 from pykit import chapter, run, files, grow
@@ -121,7 +122,7 @@ K.lesson('plane', 'Why FDEs get on the plane', f'''
     'Go onsite for the moments that need it, and work remotely in between.')}
 ''', kw=['onsite', 'travel', 'get on a plane', 'shadowing', 'trust', 'Airbus'])
 
-K.lesson('firstweek', 'The first week playbook', f'''
+K.lesson('firstweek', 'The first week and the first 90 days', f'''
 {talk('The first week sets the tone for the whole engagement. On day one you meet the sponsor, get your badge and laptop, and file every access request you will need, even ones for weeks later, because approvals take time. On day two you sit with real users and watch. By midweek you build something small on made up data, so you have something to show. By Friday you show it, agree how success will be measured, and write a short note of what you learned and what is still unknown. Even with no data access at all, a good first week is full.')}
 {viz('fdonsweek')}
 {tmpl('First week checklist', """Before you fly
@@ -138,7 +139,12 @@ Day 5   agree the success measure, send the week note with open assumptions""")}
     ['The customer laptop arrives on Thursday', 'Do discovery and paper maps until then, build on your own laptop with synthetic data only'],
     ['Users are too busy to talk', 'Ask to sit beside them during real work and stay quiet, then ask three questions at the end'],
     ['The sponsor cancels the Friday review', 'Send the week note anyway and book the next slot before you leave']])}
-''', kw=['first week', 'playbook', 'kickoff', 'access request', 'shadowing', 'week note'])
+{table(['Long embed', 'Goal', 'Trust you are earning', 'Proof at the end'], [
+    ['Days 1 to 30', 'Learn the work and the people', 'You listen, you are careful with data, you deliver small things on time', 'A system map, an assumptions log, a prototype users have touched'],
+    ['Days 31 to 60', 'Ship the first real slice', 'Your code runs on their systems without breaking anything', 'The smallest end to end unit live for a few users, with a rollback plan'],
+    ['Days 61 to 90', 'Widen and hand over parts', 'Their team trusts your judgement and starts to run what you built', 'A measured result, a runbook, a named owner and the next use case']])}
+{note('Some embeds last a year or more, like Qureshi’s time at Airbus. Repeat the 30, 60 and 90 day review every quarter, so the customer sees steady progress and you see when the work has drifted from the outcome.', 'tip')}
+''', kw=['first week', '30 60 90 day plan', 'playbook', 'kickoff', 'access request', 'shadowing', 'week note'])
 
 K.lesson('access', 'Working with partial access', f'''
 {talk('Waiting for access is the most common way to lose a week. Some days you have none, some days you can read a small sample, and only later do you get full access to build and deploy. Each level still allows useful work. With no access you can interview, map the systems and build on synthetic data. With read access you can profile real data and test your assumptions. With full access you can deploy. The skill is to always know what you can do at your current level, and to keep every request moving.')}
@@ -153,8 +159,19 @@ K.lesson('access', 'Working with partial access', f'''
     ['Sam', 'It needs the data owner to approve. That is Dr Lee, and she is in theatre most mornings.'],
     ['FDE', 'Thanks. I will write a three line summary she can approve from her phone, and copy you. Is after 2pm a good time to ask?'],
     ['Sam', 'Yes, try after 2pm.']])}
+{versus('Where your code runs at a strict customer', ['', 'Customer issued laptop', 'Virtual desktop (VDI)', 'Jump host'], [
+    ['What it is', 'A laptop the customer owns, set up by their IT', 'A desktop that runs in their data centre, seen through a window on your screen', 'One hardened server you log in to, then reach inner systems from there'],
+    ['What you may install', 'Only their approved software list', 'Usually nothing, or a short approved list', 'Usually nothing, tools must be approved and copied in'],
+    ['Typical pain', 'No admin rights, blocked package downloads', 'Lag, no copy and paste out, small screens', 'Every tool and package needs a ticket'],
+    ['How to cope', 'Ask for your tool list on day one, use their package mirror', 'Keep notes inside the desktop, never copy data out', 'Prepare an offline bundle of approved packages and scripts in advance']])}
+{field('your own tools are blocked', [
+    ['Your favourite editor is not on the approved list', 'Use what is approved this week and file a request with the reason, not a workaround'],
+    ['pip and npm cannot reach the internet', 'Ask for the customer’s internal package mirror, or send a list of packages for review'],
+    ['Copy and paste out of the virtual desktop is disabled', 'That control is deliberate. Write notes inside it, and share only what is approved'],
+    ['Your own chat and AI tools are blocked', 'Do not paste customer text into personal tools from your phone. Use only tools the customer approved']])}
+{see('fde', 'fd-network', 'Corporate networks, proxies and certificates', 'The customer’s environment part shows how proxies, certificates and offline bundles work in detail.')}
 {see('fde', 'fd-dataaccs', 'Getting safe access to customer data', 'The customer\u2019s environment part teaches the access patterns themselves: read replicas, masking and service accounts.')}
-''', kw=['partial access', 'synthetic data', 'access request', 'read only', 'data owner'])
+''', kw=['partial access', 'synthetic data', 'access request', 'customer laptop', 'VDI', 'jump host', 'data owner'])
 
 K.lesson('ambiguity', 'Acting under ambiguity: ask, assume and label, escalate', f'''
 {talk('Every day onsite you hit questions nobody answered. You have three moves. You can ask the person who knows. You can make a sensible guess, write it down as an assumption with a name next to it, and keep working. Or you can escalate, which means taking it to the sponsor or the owner of a rule. The trick is to match the move to the stakes. Small choices you could undo, like a date format, deserve a labelled guess. Questions about what a word means, like what counts as late, need the owner. Anything you cannot undo, or any rule about data, goes up in writing.')}
@@ -195,7 +212,7 @@ K.lesson('travel', 'Travel rhythm and recovery', f'''
 {deep('Planning a sustainable rhythm', '<p>Agree a pattern with your manager, for example one week onsite then two weeks remote, and keep it unless something important changes. Book recovery time after long flights. Keep onsite weeks for the moments that need presence: discovery, the first demo, go live and handover. Pragmatic Engineer and KDnuggets both list travel and context switching as main reasons people leave the role.</p>')}
 ''', kw=['travel', 'cadence', 'burnout', 'recovery', 'trip preparation', 'go bag'])
 
-K.lesson('rules', 'Safety and data rules onsite', f'''
+K.lesson('rules', 'Data rules, safety, culture and language onsite', f'''
 {talk('Inside a customer\u2019s building you are a guest who can see private things. You may walk past screens with patient names or bank balances. The rules are simple and strict. Wear your badge, follow their sign in rules, and never let someone follow you through a secure door. Keep customer data on customer machines. Do not take photos of screens or whiteboards unless someone says you may. Lock your screen when you stand up. And look after yourself too: know where you are staying, share your travel plan with your team, and leave if you feel unsafe.')}
 {table(['Do', 'Do not'], [
     ['Use the customer laptop or approved jump host for their data', 'Copy their data to your laptop, a USB stick or a personal drive'],
@@ -208,14 +225,23 @@ K.lesson('rules', 'Safety and data rules onsite', f'''
     ['You need a log line to debug a failing import', 'Log the record id and the error, mask names and numbers'],
     ['Someone holds the secure door open for you', 'Thank them and badge in yourself'],
     ['You are asked to stay late alone in an empty site', 'Tell your team where you are, or come back in the morning']])}
+{table(['Working across language and culture', 'What it looks like'], [
+    ['Learn the meeting norms', 'Who speaks first, how decisions are made, whether a quiet yes means yes. Ask your sponsor in week one'],
+    ['Write for second language readers', 'Short sentences, one idea each, no idioms, dates written as 3 March 2026'],
+    ['Translate the artefacts users touch', 'Screens, help text, training and runbooks in the users’ language, checked by a native speaker on their team'],
+    ['Test the AI in every language users write in', 'Add cases in each language to the evals, because quality can differ by language'],
+    ['Respect the calendar', 'Local weekends, holidays and prayer times shape when meetings and go lives can happen']])}
+{note('Some posts ask for this directly. Cohere’s FDE post for Dubai asks for English and Arabic. Even when you share a language, a short written recap after each meeting catches misunderstandings early.', 'tip')}
 {see('python', 'py-logging', 'Logging in Python', 'How to log useful facts with levels and formats, so you can debug without printing private data.')}
-''', kw=['data rules', 'personal safety', 'badge', 'clean desk', 'masking', 'customer laptop'])
+''', kw=['data rules', 'personal safety', 'badge', 'masking', 'culture', 'language', 'meeting norms', 'translation'])
 
 K.lesson('recap', 'Chapter summary', f'''
 {recap([
     '<b>Go onsite</b> for discovery, the first week, demos, go live and handover. The real workflow only shows up in person.',
     '<b>First week</b>: file every access request on day one, shadow users, prototype on synthetic data, send a week note.',
-    '<b>Partial access</b>: always know what your current level allows, and never work around a control.',
+    '<b>Partial access</b>: always know what your current level allows, cope with customer laptops, virtual desktops and jump hosts, and never work around a control.',
+    '<b>Long embeds</b>: a 30, 60 and 90 day trust plan, repeated each quarter.',
+    '<b>Culture and language</b>: learn meeting norms, write plainly, translate what users touch and test the AI in their languages.',
     '<b>Ambiguity</b>: assume and label two way doors, ask the owner about meaning, escalate one way doors and data rules.',
     '<b>Agency and travel</b>: own blockers, batch accounts, keep a rhythm and plan recovery.'],
     'Role and the field 1.4: stakeholders, champions and hard conversations.')}
@@ -240,6 +266,9 @@ K.quiz('m', 'What does batching accounts do?', ['Adds more meetings', 'Cuts the 
 K.quiz('h', 'Which travel figure did the Databricks AI FDE post state?', ['Every week', 'Once every 4 to 8 weeks', 'Never', '75 percent'], 1, 'A rhythm, not a percent.', 'Other posts give percentages, such as 20 to 40 at Cohere.')
 K.quiz('h', 'Which is the best log line when an import fails on a patient record?', ['The full record with name and date of birth', 'The record id and the error, with personal data masked', 'Nothing at all', 'A screenshot of the record'], 1, 'Enough to debug, nothing more.', 'Log what you need and mask personal data.')
 K.quiz('h', 'According to Qureshi, what took nearly all the time in early Palantir pilots?', ['Writing slides', 'Negotiating access to data', 'Training models', 'Travel bookings'], 1, 'Data access.', 'This is why access requests go in on day one.')
+K.quiz('e', 'You work in a virtual desktop and copy and paste out of it is disabled. What do you do?', ['Photograph the screen', 'Treat it as a deliberate control, keep notes inside it and share only what is approved', 'Email the data to yourself', 'Install a tool to get round it'], 1, 'A control, not a bug.', 'Never work around a security control.')
+K.quiz('m', 'What is the goal of days 31 to 60 in a long embed?', ['Only meetings', 'Ship the first real slice on their systems with a rollback plan', 'Write the final report', 'Hand over everything'], 1, 'First real slice.', 'Days 1 to 30 learn, 31 to 60 ship a slice, 61 to 90 widen and hand over parts.')
+K.quiz('h', 'Users write in English and Arabic. What must the evals include?', ['English only', 'Test cases in each language users write in', 'No tests', 'Only translated English cases'], 1, 'Quality can differ by language.', 'Add cases in each language and have native speakers check them.')
 K.quiz('x', 'Interview: you arrive onsite and the data you were promised is not ready. Walk us through your week.', ['Fly home and wait', 'File and chase every request with named approvers, shadow users, map systems, prototype on synthetic data, and show it on Friday with a written note of open assumptions', 'Ask a friend at the customer to export it', 'Build nothing until access arrives'], 1, 'Stay useful without shortcuts.', 'Interviewers look for ownership without working around controls.')
 
 # ------------------------------------------------------------------------------------------------ problems
@@ -249,6 +278,8 @@ K.calc('m', 'One trip every 4 weeks for a 52 week year. How many trips is that?'
 K.calc('m', 'An 8 hour day alternates two accounts every hour, which gives 7 switches. Batching gives 1 switch. How many switches are saved?', '6', 'Subtract.', ['Alternating: 7 switches between 8 hours.', 'Batched: one switch at lunch.', eq('7 &minus; 1 = 6 saved')], check=6)
 K.calc('h', 'A 10 week pilot gets real data access at the end of week 4. What percent of the pilot is left for work on real data?', '60', 'Weeks left over total weeks.', ['Weeks left: 10 &minus; 4 = 6.', '6 / 10 = 0.6.', eq('60 percent')], check=60)
 K.calc('h', 'A post states up to 50 percent travel. How many working weeks away is that in a 46 week working year, and how many nights if each week away has 4 hotel nights?', '92', 'Weeks first, then nights.', ['46 &times; 0.5 = 23 weeks away.', '23 &times; 4 nights.', eq('92 hotel nights')], check=92)
+
+K.calc('m', 'A long embed has review points every 30 days. How many reviews happen in a 360 day embed?', '12', 'Divide the days by the gap.', ['Gap: 30 days.', '360 / 30.', eq('12 reviews')], check=12)
 
 # ------------------------------------------------------------------------------------------------ assignments
 K.assign('stale', 'e', 'Chase the stale assumptions',
@@ -290,13 +321,15 @@ K.must('Go onsite', 'Real workflows, workarounds and trust show up in person. Go
 K.must('Day one', 'File every access request on day one with a named approver, then build on synthetic data while you wait.')
 K.must('Match the move', 'Assume and label two way doors, ask the owner about meaning, escalate one way doors and data rules in writing.')
 K.must('Never work around a control', 'Customer data stays on customer machines. No copies to laptops, USB sticks or chat tools.')
+K.must('Locked down machines', 'Customer laptops, virtual desktops and jump hosts allow only approved tools. Ask for the list on day one and bring an offline bundle.')
+K.must('Culture and language', 'Learn the meeting norms, write plain short sentences, translate what users touch and test the AI in each language.')
 K.must('Rhythm', 'Travel of 20 to 50 percent is common. Batch accounts, keep a fixed rhythm and plan recovery.')
 
 T = K.topic(
     slug='fd-onsite', topic='fd-onsite', step=(1, 'The role', 'fd-r1', 'What an FDE is, how an engagement runs and what life onsite is like.', 'Beginner'),
-    title='Onsite, travel and ambiguity', short='Onsite and ambiguity', badge='1.3', minutes=45,
-    lead='Working inside a customer\u2019s building and calendar: why FDEs travel, a first week playbook that works even with no access, how to act when nobody has the answer, high agency across accounts, a travel rhythm that lasts and the safety and data rules of a good guest.',
-    desc='FDE onsite, first week playbook, travel percentage, ambiguity, assume and label, escalate, high agency, context switching, data rules onsite, burnout',
+    title='Onsite, travel and ambiguity', short='Onsite and ambiguity', badge='1.3', minutes=55,
+    lead='Working inside a customer\u2019s building and calendar: why FDEs travel, a first week playbook that works even with no access, a 30, 60 and 90 day plan for long embeds, locked down customer machines, how to act when nobody has the answer, high agency across accounts, a travel rhythm that lasts and the safety, data, culture and language rules of a good guest.',
+    desc='FDE onsite, first week playbook, travel percentage, ambiguity, assume and label, escalate, high agency, context switching, customer laptop, VDI, jump host, 30 60 90 day plan, culture, language, data rules onsite, burnout',
     summary='Why FDEs go onsite, how to run the first week, act under ambiguity, travel sustainably and follow the customer\u2019s rules.',
     keywords=['onsite', 'first week', 'ambiguity', 'travel', 'high agency'],
     recap='<p>Go where the work happens, stay useful at every access level, match each move to its stakes and keep a rhythm you can sustain.</p>',

@@ -41,7 +41,7 @@ _cache = None
 PLANNED = {'fd-' + s for s in (
     'role engage onsite stakehold writing discover sysmap usecase decomp scope proto demo sysdesign llmapp ragfield '
     'agentint evals network identity secreview comply dataaccs integrate pipeline containers cloud onprem deliver '
-    'observe incident handover feedback reuse career interview capstone').split()}
+    'observe incident handover feedback reuse career interview capstone pushback models text2sql voice adopt').split()}
 
 _LOADER = r'''
 const fs = require('fs'), vm = require('vm');
