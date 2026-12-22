@@ -11,6 +11,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2);
 const di = args.indexOf('--dump');
 const dump = di >= 0 ? args.splice(di, 2)[1] : null;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png' };
 const C = path.join(ROOT, 'content');
 const subjects = args.length ? args : fs.readdirSync(C).filter(d => fs.statSync(path.join(C, d)).isDirectory() && d !== '_template');
 
@@ -63,14 +64,18 @@ const inPage = async () => {
   subjects.forEach(s => { res[s] = []; });
   const worker = async () => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
-    await ctx.route(/^https?:/, r => r.abort());
+    /* the pages are served from disk under a made up address, because fetch (sql.js, data files) is refused on file:// */
+    await ctx.route(/^https?:/, r => {
+      const u = new URL(r.request().url()), f = path.join(ROOT, decodeURIComponent(u.pathname));
+      if (u.host !== 'site.test' || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.abort();
+      return r.fulfill({ path: f, contentType: TYPES[path.extname(f)] || 'application/octet-stream' });
+    });
     while (jobs.length) {
       const [s, f] = jobs.shift();
       const p = await ctx.newPage();
-      /* sql.js cannot fetch its wasm file from file://, that is not about the animations */
-      p.on('pageerror', e => /wasm/.test(e.message) || bad.push(`${s}/${f}: page error ${e.message}`));
+      p.on('pageerror', e => bad.push(`${s}/${f}: page error ${e.message}`));
       try {
-        await p.goto('file://' + path.join(C, s, f), { waitUntil: 'load', timeout: 60000 });
+        await p.goto(`http://site.test/content/${s}/${f}`, { waitUntil: 'load', timeout: 60000 });
         await p.waitForTimeout(300);
         const r = await p.evaluate(inPage);
         r.out.forEach(x => res[s].push({ page: r.page, ...x }));
