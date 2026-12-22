@@ -261,7 +261,7 @@ const FDE4 = (() => {
         fr.push({ ph: 1, n: i + 1, say: `<b>${c[1]}</b>: ${FDZ.esc(c[3])}`, calc: `${c[1].toLowerCase()}: ${c[0] === 'ok' ? 'OK' : c[0] === 'warn' ? 'question' : 'send back'}`, line: KEYS[i] });
       });
       const verdict = fails ? 'fail' : warns ? 'warn' : 'ok';
-      fr.push({ ph: 2, n: r.length, say: verdict === 'fail' ? `<b>${fails} field${fails > 1 ? 's' : ''} would send this back.</b> Fix them before you submit.` : verdict === 'warn' ? `<b>Approved with ${warns} question${warns > 1 ? 's' : ''}.</b> Answer them in the ticket.` : '<b>Approved.</b> Small, exact and expiring.', calc: `${fails} send back, ${warns} questions`, line: 'v' });
+      fr.push({ ph: 2, n: r.length, say: verdict === 'fail' ? `<b>${fails} field${fails > 1 ? 's' : ''} would send this back.</b> Fix ${fails > 1 ? 'them' : 'it'} before you submit.` : verdict === 'warn' ? `<b>Approved with ${warns} question${warns > 1 ? 's' : ''}.</b> Answer ${warns > 1 ? 'them' : 'it'} in the ticket.` : '<b>Approved.</b> Small, exact and expiring.', calc: `${fails} send back, ${warns} question${warns === 1 ? '' : 's'}`, line: 'v' });
       fr.forEach(f => { f.r = r; f.verdict = verdict; f.fails = fails; f.warns = warns; });
       return fr;
     },
@@ -272,7 +272,9 @@ const FDE4 = (() => {
         const y = y0 + i * (rh + 4), on = i < f.n;
         D.text(z.g, row[1], 20, y + 28, { s: 12.5, b: true, c: c.ink });
         MLZ.rr(z.g, 110, y + 4, 230, rh - 8, 8, { fill: c.surf, stroke: c.line, w: 1 });
-        D.text(z.g, row[2], 118, y + 28, { s: MLZ.fit(z.g, row[2], 214, 12, { mono: true }), mono: true, c: c.ink });
+        const vs = MLZ.fit(z.g, row[2], 214, 12, { mono: true });
+        if (vs >= 10) D.text(z.g, row[2], 118, y + 28, { s: vs, mono: true, c: c.ink });
+        else FDE4.box(z, row[2], 118, y + 8, 214, rh - 14, { s: 11, mono: true, c: c.ink });
         if (on) {
           MLZ.rr(z.g, 350, y + 2, z.W - 366, rh - 4, 8, { fill: FDZ.tint(z, COL[row[0]], i === f.n - 1 && f.ph === 1 ? 0.32 : 0.16), stroke: FDZ.col(z, COL[row[0]]), w: i === f.n - 1 && f.ph === 1 ? 2.2 : 1 });
           const pw = FDZ.pill(z, 358, y + 13, TAG[row[0]], COL[row[0]], { s: 10.5 });

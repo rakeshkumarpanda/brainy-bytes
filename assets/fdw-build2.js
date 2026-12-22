@@ -850,7 +850,9 @@
         }
         const col = s.kind === 'agent' ? 'purple' : 'accent', now = i === f.n - 1;
         MLZ.rr(z.g, x, y + 3, w, 30, 5, { fill: FDZ.tint(z, col, now ? 0.5 : 0.28), stroke: FDZ.col(z, col), w: now ? 2.2 : 1 });
-        D.text(z.g, s.label, x + 5, y + 22, { s: MLZ.fit(z.g, s.label, w - 10, 11.5), c: c.ink });
+        const fs = MLZ.fit(z.g, s.label, w - 10, 11.5);
+        if (fs >= 9.5) D.text(z.g, s.label, x + 5, y + 22, { s: fs, c: c.ink });
+        else D.text(z.g, s.label, Math.max(X0 + MLZ.tw(z.g, s.label, { s: 10.5 }) / 2, Math.min(X0 + BW - MLZ.tw(z.g, s.label, { s: 10.5 }) / 2, x + w / 2)), y + 47, { a: 'center', s: 10.5, b: true, c: FDZ.col(z, col) });
       });
       D.arrow(z.g, X0, 156, X0 + BW, 156, c.ink2, 1.2);
       D.text(z.g, 'time', X0 + BW, 172, { a: 'right', s: 11, c: c.ink2 });

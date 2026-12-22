@@ -12,6 +12,7 @@ window.LH_SEARCH_MANIFEST = {
  "dsa": "46b271b699",
  "edge-ai": "ee2858c8ef",
  "ethical-hacking": "80148add7e",
+ "fde": "4d09ccef39",
  "genai": "0a51cf18b2",
  "git": "a0a405282f",
  "golang": "b40b745053",

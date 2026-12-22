@@ -240,7 +240,7 @@ function keepOrToss(users: string, data: string, weeks: number, owner: string, s
       const nx = gx + run / 10 * gw;
       D.line(z.g, gx + gw / 2, gy - 4, gx + gw / 2, gy + 26, c.red, 2, [4, 3]);
       z.g.save(); z.g.fillStyle = c.ink; z.g.beginPath(); z.g.moveTo(nx, gy + 24); z.g.lineTo(nx - 7, gy + 36); z.g.lineTo(nx + 7, gy + 36); z.g.closePath(); z.g.fill(); z.g.restore();
-      D.text(z.g, 'score ' + run, nx, gy + 54, { a: 'center', s: 12.5, b: true, c: c.ink });
+      D.text(z.g, 'score ' + run, Math.max(gx + 30, Math.min(gx + gw - 30, nx)), gy + 54, { a: 'center', s: 12.5, b: true, c: c.ink });
       if (f.ph >= 2) {
         const body = f.keep ? 'Repository, tests on the golden path, config files, feature flags, a README.' : 'One folder, hard coded is fine, a big DEMO label, a date to delete it.';
         FDZ.node(z, gx, 150, gw, 92, f.keep ? 'Build it to grow' : 'Build it to throw away', body, { on: true, col: f.keep ? 'green' : 'orange' });
