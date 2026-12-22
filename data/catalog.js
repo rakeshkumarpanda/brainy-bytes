@@ -105,6 +105,9 @@ window.CATALOG = {
         { id: 'tools', title: 'Coding Tools', icon: 'terminal', color: '#2e7d32',
           blurb: 'Write and run code right here in seven languages, and watch it run one line at a time.',
           subjects: ['code-playground'] },
+        { id: 'careers', title: 'Career Paths', icon: 'travel_explore', color: '#5b3cc4',
+          blurb: 'Complete courses for a whole job role. Each one teaches what the role needs that other subjects do not, and links the rest in the right order.',
+          subjects: ['fde'] },
         { id: 'systems', title: 'Systems and DevOps', icon: 'dns', color: '#e65100',
           blurb: 'Unix and Linux from your first command to the kernel, version control and CI/CD pipelines with Git, and parallel programming on the GPU with CUDA.',
           subjects: ['linux', 'git', 'cuda'] }
@@ -902,6 +905,31 @@ window.CATALOG = {
           intro: 'Watch identity like a defender, learn from the breaches that changed the field, see where digital identity is going, and plan your path into identity and zero trust work.' }
       ],
       modules: ztFoundModules().concat(ztAuthnModules(), ztOauthModules(), ztIamModules(), ztArchModules(), ztOpsModules(), sheetModule('zero-trust'), iqModule('zero-trust'))
+    },
+    {
+      id: 'fde',
+      title: 'Forward Deployed Engineer',
+      emoji: '🧭',
+      color: '#5b3cc4',
+      layout: 'path',
+      blurb: 'Become the engineer who sits with a customer, finds the real problem and ships working software on their own data and systems, in six sections: the role and the field, discovery and scoping, building and proving AI solutions with evals, the customer\u2019s networks, identity, security and data, shipping and running the system, and handover, product feedback, career and interviews.',
+      intro: 'Pick a section at the top, then follow its steps in order. A forward deployed engineer writes production code inside one customer\u2019s world and owns the outcome there, so this course mixes engineering with the people side of the job: discovery calls, scoping, demos, security reviews and handover. Every chapter starts with simple everyday words and real stories from companies such as Palantir, OpenAI and Salesforce, and goes all the way to the level of a senior FDE. Topics the site already teaches in full, such as Python, SQL, RAG, AI agents and zero trust, are linked instead of repeated, and the chapters here teach the field part: messy data, customer rules, permissions and sign off. Step by step animations start empty and fill in as you press Step, take your own input, show a question card, a rule, a notepad with the working, the running line of code and the one thing to remember, and a voice can read each step aloud. Every Python program runs in your browser and can be stepped through line by line, and TypeScript programs open in the Code Playground. Models and customer systems inside the programs are small stand ins, so nothing needs an API key. Facts about the role come from real job posts and first hand write ups up to December 2026.',
+      tags: ['Forward deployed engineer', 'FDE', 'Customer discovery', 'Problem decomposition', 'Scoping', 'Statement of work', 'Prototyping', 'Demos', 'System design', 'LLM apps', 'RAG', 'Agents', 'MCP', 'Evals', 'SSO', 'Security review', 'Compliance', 'Integrations', 'Data pipelines', 'Docker', 'Kubernetes', 'Cloud', 'Air gapped', 'Terraform', 'Observability', 'Incidents', 'Handover', 'Product feedback'],
+      parts: [
+        { id: 'role', title: 'Role and the field', blurb: 'What an FDE is, how an engagement runs, life onsite with travel and ambiguity, stakeholders and champions, and writing for customers.',
+          intro: 'Start here. You learn what makes this role different from a software engineer, a sales engineer or a consultant, how a customer engagement runs from kickoff to handover, how to work onsite, who the people around you are, and how to write updates and design notes people actually read.' },
+        { id: 'disc', title: 'Discovery and scoping', blurb: 'Customer discovery and shadowing, mapping systems and data, choosing the use case and the business case, problem decomposition, and scope with a statement of work.',
+          intro: 'Find the real problem before writing code. You learn to interview and shadow users, draw the customer\u2019s systems and data, pick a use case worth doing, break a vague ask into pieces, and agree a scope with clear acceptance tests.' },
+        { id: 'build', title: 'Build and prove', blurb: 'Rapid prototypes on customer data, demos that land, system design, the AI app skeleton, RAG on messy documents, agents and MCP in the enterprise, and evals as acceptance tests.',
+          intro: 'Build fast and prove it works. You ship a prototype in days, run a demo that answers the right question, design for real load, and apply LLMs, RAG and agents inside a company, then prove quality with evals the customer signs off.' },
+        { id: 'env', title: 'The customer\u2019s environment', blurb: 'Corporate networks, proxies and certificates, SSO and provisioning, security reviews, privacy and compliance, safe data access, enterprise integrations, and data pipelines.',
+          intro: 'Pass every gate between your code and the customer\u2019s data. You learn how company networks, identity providers, security teams and privacy rules work from the vendor engineer\u2019s side, and how to connect to old and new systems safely.' },
+        { id: 'ship', title: 'Ship and operate', blurb: 'Containers and Kubernetes for customer installs, AWS, Azure and GCP, on-prem and air-gapped sites, infrastructure as code with safe releases, observability with SLOs and cost, and incidents.',
+          intro: 'Put it into production in someone else\u2019s world. You package and install your system in the customer\u2019s clusters, clouds and disconnected sites, release it safely, watch it with dashboards the customer can read, and fix problems without direct access.' },
+        { id: 'grow', title: 'Hand over and grow', blurb: 'Handover, training and adoption, the field to product feedback loop, what to productise, the FDE career path, interviews with the decomposition round, and a capstone engagement.',
+          intro: 'Leave the customer in good hands and make the product better for the next one. Then plan your career, prepare for FDE interviews, and run a full simulated engagement from first call to handover.' }
+      ],
+      modules: fdRoleModules().concat(fdDiscModules(), fdBuildModules(), fdEnvModules(), fdShipModules(), fdGrowModules())
     }
   ]
 };
@@ -19405,3 +19433,145 @@ function rgProdModules() {
   ];
 }
 /* ===== end of rg-prod-build ===== */
+
+/* placeholder until the first chapter of this section is built by tools/fde-build/build.py */
+function fdGrowModules() { return []; }
+
+/* ===== fd-role-build: Forward Deployed Engineer chapters. Generated by tools/fde-build/build.py, edit the topic files instead. ===== */
+function fdRoleModules() {
+  return [
+    { id: "fd-r1", title: "The role", emoji: "1", step: 1, part: "role", level: "Beginner", blurb: "What an FDE is, how an engagement runs and what life onsite is like.", topics: [
+      { id: "fd-engage", title: "The engagement life cycle", emoji: "1.2", page: "content/fde/fd-engage.html",
+        summary: "The phases of an FDE engagement, the gates between them, graduated autonomy and why pilots stall.",
+        keywords: ["engagement", "phase gate", "validation", "graduated autonomy", "pilot to production"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-19",
+        sections: [
+        { id: "shape", title: "The shape of an engagement", emoji: "", group: "Lesson", keywords: ["engagement", "phase", "gate", "exit criteria", "life cycle", "pilot"] },
+        { id: "scoping", title: "Scoping: days onsite and a prototype on synthetic data", emoji: "", group: "Lesson", keywords: ["scoping", "synthetic data", "kickoff", "success measure", "sponsor", "one pager"] },
+        { id: "validate", title: "Validation: evals from user labels", emoji: "", group: "Lesson", keywords: ["validation", "evals", "labels", "hill climbing", "pass rate", "target"] },
+        { id: "deliver", title: "Delivery: the smallest end to end unit", emoji: "", group: "Lesson", keywords: ["delivery", "smallest end to end unit", "thin slice", "pilot", "production", "rollback"] },
+        { id: "autonomy", title: "Graduated autonomy: advise, propose, act", emoji: "", group: "Lesson", keywords: ["graduated autonomy", "advise", "propose", "act", "human in the loop", "harm", "sandbox"] },
+        { id: "stall", title: "Why pilots stall", emoji: "", group: "Lesson", keywords: ["pilot purgatory", "MIT NANDA", "stalled pilot", "90 day sprint", "integration gap", "success measure"] },
+        { id: "expand", title: "Hand over, generalise, land and expand", emoji: "", group: "Lesson", keywords: ["handover", "generalise", "field note", "land and expand", "runbook", "support owner"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of fd-role-build ===== */
+
+/* ===== fd-disc-build: Forward Deployed Engineer chapters. Generated by tools/fde-build/build.py, edit the topic files instead. ===== */
+function fdDiscModules() {
+  return [
+    { id: "fd-d1", title: "Find the real problem", emoji: "1", step: 1, part: "disc", level: "Beginner", blurb: "Discovery and shadowing, mapping systems and data, and choosing a use case worth doing.", topics: [
+      { id: "fd-discover", title: "Customer discovery and shadowing", emoji: "2.1", page: "content/fde/fd-discover.html",
+        summary: "Interviews and shadowing that uncover the real workflow and pain, not the requested feature.",
+        keywords: ["discovery", "Mom Test", "shadowing", "five whys", "jobs to be done"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-19",
+        sections: [
+        { id: "first", title: "Why discovery comes before code", emoji: "", group: "Lesson", keywords: ["discovery", "customer discovery", "requested feature", "real problem", "scoping phase"] },
+        { id: "mom", title: "Asking questions people cannot be polite about", emoji: "", group: "Lesson", keywords: ["Mom Test", "interview questions", "past behaviour", "opinion", "leading question", "future guess"] },
+        { id: "jtbd", title: "Asks, needs and the job to be done", emoji: "", group: "Lesson", keywords: ["jobs to be done", "job story", "ask vs need", "feature request", "outcome"] },
+        { id: "shadow", title: "Shadowing a user for a day", emoji: "", group: "Lesson", keywords: ["shadowing", "contextual inquiry", "workaround", "observation", "think aloud"] },
+        { id: "whys", title: "From symptom to root cause", emoji: "", group: "Lesson", keywords: ["five whys", "root cause", "symptom", "process map", "current state", "blameless"] },
+        { id: "pain", title: "Counting the pain", emoji: "", group: "Lesson", keywords: ["quantify pain", "baseline", "hours lost", "cost of delay", "error cost"] },
+        { id: "synth", title: "From notes to a discovery readout", emoji: "", group: "Lesson", keywords: ["synthesis", "affinity map", "themes", "discovery readout", "tagging notes"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of fd-disc-build ===== */
+
+/* ===== fd-build-build: Forward Deployed Engineer chapters. Generated by tools/fde-build/build.py, edit the topic files instead. ===== */
+function fdBuildModules() {
+  return [
+    { id: "fd-b1", title: "Prototype and show", emoji: "1", step: 1, part: "build", level: "Intermediate", blurb: "Prototype on customer data in days, demo it well and design it for real load.", topics: [
+      { id: "fd-proto", title: "Rapid prototyping on customer data", emoji: "3.1", page: "content/fde/fd-proto.html",
+        summary: "A data-backed prototype in days, with the throwaway or evolve decision made up front.",
+        keywords: ["prototype", "time box", "golden path", "synthetic data", "Wizard of Oz", "feature flag"],
+        minutes: 50, counts: {"lessons": 7, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-19",
+        sections: [
+        { id: "timebox", title: "A prototype in days, not months", emoji: "", group: "Lesson", keywords: ["prototype", "time box", "rapid prototyping", "golden path", "demo day", "scope"] },
+        { id: "kinds", title: "Throwaway or evolutionary", emoji: "", group: "Lesson", keywords: ["throwaway prototype", "evolutionary prototype", "hack debt", "keep or toss", "rewrite"] },
+        { id: "golden", title: "Golden path first, and the Wizard of Oz", emoji: "", group: "Lesson", keywords: ["golden path", "walking skeleton", "Wizard of Oz", "stub", "feature flag", "end to end"] },
+        { id: "data", title: "Synthetic data or a sample of real data", emoji: "", group: "Lesson", keywords: ["synthetic data", "sample data", "test data", "data shape", "epoch bug", "blank values"] },
+        { id: "stack", title: "A thin UI over a small API", emoji: "", group: "Lesson", keywords: ["FastAPI", "SQLite", "stub model", "thin UI", "fetch", "run script", "prototype stack"] },
+        { id: "stop", title: "When to stop polishing", emoji: "", group: "Lesson", keywords: ["stop polishing", "Parquet viewer", "decision note", "done criteria", "change management"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of fd-build-build ===== */
+
+/* ===== fd-env-build: Forward Deployed Engineer chapters. Generated by tools/fde-build/build.py, edit the topic files instead. ===== */
+function fdEnvModules() {
+  return [
+    { id: "fd-e1", title: "Networks, identity and reviews", emoji: "1", step: 1, part: "env", level: "Intermediate", blurb: "Get through the network, the identity provider, the security review and the privacy rules.", topics: [
+      { id: "fd-network", title: "Corporate networks, proxies and certificates", emoji: "4.1", page: "content/fde/fd-network.html",
+        summary: "Debug egress proxies, TLS inspection, split DNS and firewall rules at a customer site, and write requests that get approved.",
+        keywords: ["proxy", "TLS inspection", "root CA", "split DNS", "firewall request"],
+        minutes: 50, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-19",
+        sections: [
+        { id: "first", title: "What breaks first on a customer network", emoji: "", group: "Lesson", keywords: ["corporate network", "egress", "proxy", "TLS inspection", "private DNS", "allow list"] },
+        { id: "proxy", title: "Egress proxies, HTTPS_PROXY and NO_PROXY", emoji: "", group: "Lesson", keywords: ["HTTPS_PROXY", "NO_PROXY", "CONNECT", "egress proxy", "environment variables", "NODE_USE_ENV_PROXY"] },
+        { id: "certs", title: "TLS inspection and custom root certificates", emoji: "", group: "Lesson", keywords: ["TLS inspection", "root CA", "REQUESTS_CA_BUNDLE", "NODE_EXTRA_CA_CERTS", "certificate verify failed", "Let’s Encrypt", "trust store"] },
+        { id: "dns", title: "Split DNS, private zones and private endpoints", emoji: "", group: "Lesson", keywords: ["split DNS", "private zone", "resolver", "private endpoint", "PrivateLink", "NXDOMAIN"] },
+        { id: "reach", title: "VPNs, bastions and getting in at all", emoji: "", group: "Lesson", keywords: ["VPN", "bastion", "jump host", "ProxyJump", "ZTNA", "virtual desktop"] },
+        { id: "firewall", title: "Writing a firewall change request that gets approved", emoji: "", group: "Lesson", keywords: ["firewall change request", "allow list", "least privilege", "expiry", "source and destination", "business reason"] },
+        { id: "gobag", title: "The network go bag", emoji: "", group: "Lesson", keywords: ["go bag", "curl -v", "openssl s_client", "getent", "dig", "runbook"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of fd-env-build ===== */
+
+/* ===== fd-ship-build: Forward Deployed Engineer chapters. Generated by tools/fde-build/build.py, edit the topic files instead. ===== */
+function fdShipModules() {
+  return [
+    { id: "fd-s1", title: "Package and place", emoji: "1", step: 1, part: "ship", level: "Intermediate", blurb: "Containers, Kubernetes, the big clouds and disconnected sites.", topics: [
+      { id: "fd-containers", title: "Containers and Kubernetes for customer installs", emoji: "5.1", page: "content/fde/fd-containers.html",
+        summary: "Package your app as a small pinned image, install it with Compose or Helm into the customer’s world, and debug pods that will not start.",
+        keywords: ["Docker", "Kubernetes", "Helm", "CrashLoopBackOff", "Compose"],
+        minutes: 55, counts: {"lessons": 8, "problems": 6, "quiz": 11, "assign": 2},
+        added: "2026-12-19",
+        sections: [
+        { id: "why", title: "Installing into someone else’s world", emoji: "", group: "Lesson", keywords: ["container", "image", "Docker", "Compose", "Kubernetes", "Helm", "OpenShift", "customer install"] },
+        { id: "setup", title: "Set up your toolkit and practise", emoji: "", group: "Lesson", keywords: ["install Docker", "Docker Desktop", "kubectl", "kind", "Helm", "practice cluster", "version skew", "beginner", "expert", "kind lab"] },
+        { id: "image", title: "Images that pass the customer’s review", emoji: "", group: "Lesson", keywords: ["layer", "build cache", "multi-stage build", "non-root", "USER", "digest", "SBOM", "image scan", "private registry"] },
+        { id: "compose", title: "Compose for a single host install", emoji: "", group: "Lesson", keywords: ["Docker Compose", "compose.yaml", "single host", "healthcheck", "volume", "env file", "Docker Hub rate limit", "mirror"] },
+        { id: "kube", title: "Kubernetes objects you will touch", emoji: "", group: "Lesson", keywords: ["Deployment", "pod", "Service", "Ingress", "ConfigMap", "Secret", "requests", "limits", "readiness probe", "liveness probe", "startup probe", "securityContext"] },
+        { id: "helm", title: "Helm charts and values per customer", emoji: "", group: "Lesson", keywords: ["Helm", "chart", "values file", "release", "helm upgrade --install", "helm template", "atomic", "rollback", "imagePullSecrets", "proxy"] },
+        { id: "debug", title: "Reading a crash loop and a stuck rollout", emoji: "", group: "Lesson", keywords: ["CrashLoopBackOff", "ImagePullBackOff", "OOMKilled", "Pending", "events", "kubectl logs --previous", "rollout undo", "Reddit Pi Day"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
+    ] }
+  ];
+}
+/* ===== end of fd-ship-build ===== */
