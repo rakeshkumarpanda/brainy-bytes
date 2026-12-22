@@ -18,6 +18,9 @@
 /* the side by side Code Playground on lessons that teach code (assets/playside.js decides where it shows) */
 (() => { const me = document.currentScript; if (!me || !me.src || window.__playSideLoad) return; window.__playSideLoad = true;
   const s = document.createElement('script'); s.src = new URL('playside.js', me.src).href; s.defer = true; document.head.appendChild(s); })();
+/* the question, rule, notepad and takeaway panels around every animation (assets/whypanels.js) */
+(() => { const me = document.currentScript; if (!me || !me.src || window.__whyLoad) return; window.__whyLoad = true;
+  const s = document.createElement('script'); s.src = new URL('whypanels.js', me.src).href; document.head.appendChild(s); })();
 (() => {
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
   if (!synth || window.__voiceTeach) return;
@@ -122,6 +125,8 @@ button.vt-vb.on::before{content:"\\1F50A  "}
     const t = copy.textContent;
     return t.replace(/\s+/g, ' ').trim().slice(0, 700);
   }
+  /* on the last step the takeaway of assets/whypanels.js is read too */
+  const fullText = (read, host) => { const t = stepText(read); return t && window.WHY ? t + window.WHY.say(host) : t; };
   function paintAll() {
     document.querySelectorAll('button.vt-vb').forEach(x => {
       x.textContent = voiceOn ? 'Voice on' : 'Voice off';
@@ -168,12 +173,12 @@ button.vt-vb.on::before{content:"\\1F50A  "}
       voiceOn = !voiceOn;
       store.set('vt-voice-steps', voiceOn ? '1' : '0');
       paintAll();
-      if (voiceOn) { const t = stepText(read); if (t) { lastSaid.set(read, t); stopAll(); sayStep(host, t); } } else { holdEl = null; synth.cancel(); }
+      if (voiceOn) { const t = fullText(read, host); if (t) { lastSaid.set(read, t); stopAll(); sayStep(host, t); } } else { holdEl = null; synth.cancel(); }
     });
     new MutationObserver(() => {
       if (!voiceOn || !read.isConnected) return;
       if (!playing() && Date.now() - touched > 2000) return;
-      const t = stepText(read);
+      const t = fullText(read, host);
       if (!t || lastSaid.get(read) === t) return;
       lastSaid.set(read, t);
       stopAll();

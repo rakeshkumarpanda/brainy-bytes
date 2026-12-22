@@ -526,7 +526,7 @@ K.must('Docstrings', 'PEP 257: """One line summary.""" then details. __doc__ and
 K.must('Type hints and tools', 'list[int], int | None, Callable, Protocol, TypedDict, Literal, Final, def f[T]. Not checked at run time: use mypy, ruff and black.')
 
 T = K.topic(
-    slug='py-style', topic='py-style', step=(3, 'Professional code: style, testing and logging', 'py-a3', 'Write code others can read, prove it works with tests, and find problems fast with logging and debugging.', 'Advanced'),
+    slug='py-style', topic='py-style', step=(3, 'Professional code: style, types, testing, logging and packaging', 'py-a3', 'Write code others can read, check it with types, prove it works with tests, find problems fast with logging, and ship it as a package.', 'Advanced'),
     title='Clean code: PEP 8, docstrings and type hints', short='Style and type hints', badge='3.1', minutes=70,
     lead='Write code that is easy to read and hard to break. Learn the Zen of Python, the PEP 8 layout and naming rules, the habits that prevent bugs, PEP 257 docstrings with doctest, type hints from simple to generic, and the tools that check all of it: ruff, black and mypy.',
     desc='PEP 20, PEP 8 indentation, line length, blank lines, imports, whitespace and names, programming recommendations (is None, truthiness, isinstance, mutable defaults), PEP 257 docstrings, doctest, type hints, __annotations__, list[int], unions, Callable, Literal, TypedDict, Protocol, Final, generics and aliases with PEP 695 syntax, ruff, black, mypy, cyclomatic complexity.',

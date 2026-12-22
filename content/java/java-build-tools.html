@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maven and Gradle: building real Java projects · Java</title>
+<meta name="description" content="Maven and Gradle explained with real builds: the standard layout, pom.xml and coordinates, scopes, the Maven lifecycle and plugins, transitive dependencies, the dependency tree and version conflicts, BOMs, Gradle with the Kotlin DSL, tasks and configurations, wrappers, multi module builds, version catalogs and a GitHub Actions pipeline.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🛠️ Professional Java</span><span>›</span><span>Chapter 29 of 29</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🏗️</span><div><h1>Maven and Gradle: building real Java projects</h1><p class="lead">Real Java projects are not compiled by hand. A build tool downloads libraries, compiles, runs every test and packages the result the same way on every machine. This chapter builds one small project with Maven and with Gradle, for real, and explains the pom.xml, the lifecycle, dependency trees and conflicts, Gradle tasks, wrappers, multi module builds and CI.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 25 min read</span><span class="chip">📚 7 parts</span><span class="chip">🎬 3 animations</span><span class="chip">▶ 7 examples run on a real JDK</span><span class="chip">👣 0 line by line replays</span><span class="chip">🎯 10 quiz questions</span><span class="chip">🧮 7 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every example below was compiled and run on openjdk version &quot;25.0.5.1-condaforge&quot; 2026-11-17 when this page was built, so each output is real. Press <b>👣 Run line by line</b> on an example to replay that run one line at a time.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#why"><span>🧰</span>Why build tools exist</a><a href="#pom"><span>📄</span>Maven: the pom.xml and coordinates</a><a href="#lifecycle"><span>🔁</span>The Maven lifecycle and plugins</a><a href="#deps"><span>🌳</span>Transitive dependencies and version conflicts</a><a href="#gradle"><span>🐘</span>Gradle: tasks, configurations and the Kotlin DSL</a><a href="#wrapper"><span>📦</span>Wrappers, multi module builds and BOMs</a><a href="#scenario"><span>🎬</span>Real world scenario: a new developer and a CI pipeline</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="why" data-say="why"><div class="sec-num">Part 1</div><h2><span class="sec-em">🧰</span><span>Why build tools exist</span></h2>
+<p>Think of a big cooking order for a wedding. Someone must buy the right ingredients in the right amounts, cook in the right order, taste every dish, and pack it all for delivery. A build tool does that job for code. It downloads the libraries your project needs, compiles in the right order, runs every test, and packs the result into a jar, every time the same way, on every laptop and on the CI server.</p>
+<p>Without one, teams copied jar files by hand into a <code>lib</code> folder and wrote long <code>javac</code> commands. Versions drifted, builds worked on one machine and failed on another. Apache <b>Maven</b> (2004) fixed this with a standard layout and a central repository of libraries. <b>Gradle</b> (2008) kept the same repository and layout and added a programmable build script. Android projects use Gradle, and most enterprise Java projects use one of the two. In Java job descriptions both appear far more often than any other build tool.</p>
+<p>Both tools agree on where things live, so any Java developer can open any project:</p>
+<div class="codewrap tests" data-k="layout"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The standard folder layout every Maven and Gradle project shares · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/shop/Tip.java</div><pre class="src" data-file="src/main/java/com/shop/Tip.java"><span class="k">package</span> com.shop;
+
+<span class="k">import</span> org.apache.commons.lang3.<span class="t">StringUtils</span>;
+
+<span class="k">public</span> <span class="k">class</span> <span class="t">Tip</span> {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">double</span> tip(<span class="k">double</span> bill, <span class="k">int</span> percent) {
+        <span class="k">return</span> <span class="t">Math</span>.round(bill * percent) / <span class="n">100.0</span>;
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(<span class="t">String</span>[] args) {
+        <span class="t">System</span>.out.println(<span class="t">StringUtils</span>.center(<span class="s">" Tip calculator "</span>, <span class="n">30</span>, <span class="s">'*'</span>));
+        <span class="t">System</span>.out.println(<span class="s">"Tip on 850 at 10%: "</span> + tip(<span class="n">850</span>, <span class="n">10</span>));
+    }
+}</pre><div class="fname">📄 src/test/java/com/shop/TipTest.java</div><pre class="src" data-file="src/test/java/com/shop/TipTest.java"><span class="k">package</span> com.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.assertEquals;
+
+<span class="k">class</span> <span class="t">TipTest</span> {
+    <span class="a">@Test</span>
+    <span class="k">void</span> tenPercent() {
+        assertEquals(<span class="n">85.0</span>, <span class="t">Tip</span>.tip(<span class="n">850</span>, <span class="n">10</span>));
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ find . -type f | sort</pre></div><div class="out"><span>Terminal output</span><pre>./pom.xml
+./src/main/java/com/shop/Tip.java
+./src/test/java/com/shop/TipTest.java</pre></div></div>
+</section>
+<section class="card reveal jsec" id="pom" data-say="pom"><div class="sec-num">Part 2</div><h2><span class="sec-em">📄</span><span>Maven: the pom.xml and coordinates</span></h2>
+<p>A Maven project is described by one file, <b>pom.xml</b> (Project Object Model). Every library in the world is named by three <b>coordinates</b>: <code>groupId</code> (usually a reversed domain, such as org.apache.commons), <code>artifactId</code> (the name) and <code>version</code>. Together they work like a full postal address.</p>
+<div class="codewrap" data-k="pom"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">pom.xml: the whole description of a small Maven project · The file used by the real builds below</span><button type="button" class="copy">Copy</button></div><pre class="src">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;<span class="k">project</span> <span class="a">xmlns</span>=<span class="s">"http://maven.apache.org/POM/4.0.0"</span>&gt;
+  &lt;<span class="k">modelVersion</span>&gt;4.0.0&lt;/<span class="k">modelVersion</span>&gt;
+
+  <span class="c">&lt;!-- the coordinates: who made it, what it is called, which version --&gt;</span>
+  &lt;<span class="k">groupId</span>&gt;com.shop&lt;/<span class="k">groupId</span>&gt;
+  &lt;<span class="k">artifactId</span>&gt;tipcalc&lt;/<span class="k">artifactId</span>&gt;
+  &lt;<span class="k">version</span>&gt;1.0.0&lt;/<span class="k">version</span>&gt;
+  &lt;<span class="k">packaging</span>&gt;jar&lt;/<span class="k">packaging</span>&gt;
+
+  &lt;<span class="k">properties</span>&gt;
+    &lt;<span class="k">maven</span><span class="a">.compiler.release</span>&gt;25&lt;/<span class="k">maven</span><span class="a">.compiler.release</span>&gt;
+    &lt;<span class="k">project</span><span class="a">.build.sourceEncoding</span>&gt;UTF-8&lt;/<span class="k">project</span><span class="a">.build.sourceEncoding</span>&gt;
+  &lt;/<span class="k">properties</span>&gt;
+
+  &lt;<span class="k">dependencies</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.apache.commons&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;commons-lang3&lt;/<span class="k">artifactId</span>&gt;
+      &lt;<span class="k">version</span>&gt;3.20.0&lt;/<span class="k">version</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.junit.jupiter&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;junit-jupiter&lt;/<span class="k">artifactId</span>&gt;
+      &lt;<span class="k">version</span>&gt;6.1.3&lt;/<span class="k">version</span>&gt;
+      &lt;<span class="k">scope</span>&gt;test&lt;/<span class="k">scope</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+  &lt;/<span class="k">dependencies</span>&gt;
+&lt;/<span class="k">project</span>&gt;</pre><div class="note-out"><span>What happens</span><p>Coordinates, the Java version, one library for the app and one only for tests.</p></div></div>
+<p>The <code>scope</code> says when a library is needed. <code>compile</code> (the default) is needed always. <code>test</code> only for tests, so JUnit never ships to customers. <code>provided</code> is supplied by the server at run time, such as the servlet API. <code>runtime</code> is needed to run but not to compile, such as a JDBC driver.</p>
+<div class="viz" data-viz="flow" data-k="resolve"></div>
+</section>
+<section class="card reveal jsec" id="lifecycle" data-say="lifecycle"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔁</span><span>The Maven lifecycle and plugins</span></h2>
+<p>Maven builds in fixed <b>phases</b>: validate, compile, test, package, verify, install and deploy. Asking for one phase runs every phase before it. Each phase does its work through <b>plugin goals</b>, for example <code>compiler:compile</code> and <code>surefire:test</code>.</p>
+<div class="viz" data-viz="jmvn"></div>
+<div class="codewrap tests" data-k="mvnpkg"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">mvn package runs every phase up to package · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn package</pre></div><div class="out"><span>Terminal output</span><pre>[INFO] --- resources:3.5.0:resources (default-resources) @ tipcalc ---
+[INFO] --- compiler:3.16.0:compile (default-compile) @ tipcalc ---
+[INFO] Compiling 1 source file with javac [debug release 25] to target/classes
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tipcalc ---
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ tipcalc ---
+[INFO] Compiling 1 source file with javac [debug release 25] to target/test-classes
+[INFO] --- surefire:3.6.1:test (default-test) @ tipcalc ---
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in com.shop.TipTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] --- jar:3.5.1:jar (default-jar) @ tipcalc ---
+[INFO] Building jar: target/tipcalc-1.0.0.jar
+[INFO] BUILD SUCCESS
+target/tipcalc-1.0.0.jar</pre></div></div>
+<p>Tests are a gate. If one test fails, the build stops and no jar is produced, so broken code never reaches the next step.</p>
+<div class="codewrap tests" data-k="mvnfail"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A failing test stops the build before a jar is made · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/shop/TipTest.java</div><pre class="src" data-file="src/test/java/com/shop/TipTest.java"><span class="k">package</span> com.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.assertEquals;
+
+<span class="k">class</span> <span class="t">TipTest</span> {
+    <span class="a">@Test</span>
+    <span class="k">void</span> tenPercent() {
+        assertEquals(<span class="n">80.0</span>, <span class="t">Tip</span>.tip(<span class="n">850</span>, <span class="n">10</span>));
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn package</pre></div><div class="out"><span>Terminal output</span><pre>[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.146 s &lt;&lt;&lt; FAILURE! -- in com.shop.TipTest
+[ERROR] Failures: 
+[ERROR]   TipTest.tenPercent:9 expected: &lt;80.0&gt; but was: &lt;85.0&gt;
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] BUILD FAILURE</pre></div></div>
+<div class="tw"><table class="jt"><tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>mvn clean</code></td><td>deletes the target folder</td></tr>
+<tr><td><code>mvn test</code></td><td>compiles and runs the unit tests</td></tr>
+<tr><td><code>mvn package</code></td><td>makes the jar in target</td></tr>
+<tr><td><code>mvn verify</code></td><td>also runs integration tests and checks, what CI usually runs</td></tr>
+<tr><td><code>mvn install</code></td><td>copies the jar into your local repository for other projects</td></tr>
+<tr><td><code>mvn -DskipTests package</code></td><td>skips tests, fine for a quick try, never for a release</td></tr></table></div>
+</section>
+<section class="card reveal jsec" id="deps" data-say="deps"><div class="sec-num">Part 4</div><h2><span class="sec-em">🌳</span><span>Transitive dependencies and version conflicts</span></h2>
+<p>Libraries use other libraries. JUnit needs opentest4j and apiguardian, and those may need more. These are <b>transitive dependencies</b>, and the build tool fetches them for you. <code>dependency:tree</code> shows the whole family tree:</p>
+<div class="codewrap tests" data-k="tree"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">mvn dependency:tree shows every library, including the ones your libraries need · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn dependency:tree</pre></div><div class="out"><span>Terminal output</span><pre>com.shop:tipcalc:jar:1.0.0
++- org.apache.commons:commons-lang3:jar:3.20.0:compile
+\- org.junit.jupiter:junit-jupiter:jar:6.1.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.1.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.1.3:test
+   |  +- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   |  \- org.jspecify:jspecify:jar:1.0.0:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.1.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.1.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.1.3:test</pre></div></div>
+<p>Trouble starts when two libraries want different versions of the same third library. Only one can be on the classpath. <b>Maven</b> picks the version <b>nearest</b> to your project in the tree, and the first one declared if two are equally near. <b>Gradle</b> picks the <b>highest</b> version requested. The wrong choice shows up later as <code>NoSuchMethodError</code> or <code>ClassNotFoundException</code> at run time.</p>
+<div class="viz" data-viz="jresolve"></div>
+<p>The fix is to decide the version yourself: declare it directly, put it in <code>dependencyManagement</code>, or import a <b>BOM</b> (bill of materials) that lists matching versions for a whole family of libraries. Security matters here too. In December 2021 the Log4Shell flaw in Log4j 2 reached thousands of applications as a transitive dependency, and teams used <code>dependency:tree</code> to find where it hid.</p>
+</section>
+<section class="card reveal jsec" id="gradle" data-say="gradle"><div class="sec-num">Part 5</div><h2><span class="sec-em">🐘</span><span>Gradle: tasks, configurations and the Kotlin DSL</span></h2>
+<p>Gradle describes the same project with a script, <code>build.gradle.kts</code>, written in Kotlin (older projects use Groovy in <code>build.gradle</code>). Instead of phases, Gradle has <b>tasks</b> that depend on each other, and it skips any task whose inputs did not change, so repeat builds are fast.</p>
+<div class="codewrap tests" data-k="gradle"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">gradle build run: the same project built by Gradle · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 build.gradle.kts</div><pre class="src" data-file="build.gradle.kts">plugins {
+    application                       // adds compile, test, jar and run tasks
+}
+
+group = <span class="s">"com.shop"</span>
+version = <span class="s">"1.0.0"</span>
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(<span class="n">25</span>) }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation(<span class="s">"org.apache.commons:commons-lang3:3.20.0"</span>)
+    testImplementation(<span class="s">"org.junit.jupiter:junit-jupiter:6.1.3"</span>)
+    testRuntimeOnly(<span class="s">"org.junit.platform:junit-platform-launcher"</span>)
+}
+
+application {
+    mainClass = <span class="s">"com.shop.Tip"</span>
+}
+
+tasks.test {
+    useJUnitPlatform()
+}</pre><div class="fname">📄 settings.gradle.kts</div><pre class="src" data-file="settings.gradle.kts">rootProject.name = <span class="s">"tipcalc"</span></pre><div class="cmd"><span>Terminal</span><pre>$ gradle build run</pre></div><div class="out"><span>Terminal output</span><pre>&gt; Task :compileJava
+&gt; Task :processResources NO-SOURCE
+&gt; Task :classes
+&gt; Task :jar
+&gt; Task :startScripts
+&gt; Task :distTar
+&gt; Task :distZip
+&gt; Task :assemble
+&gt; Task :compileTestJava
+&gt; Task :processTestResources NO-SOURCE
+&gt; Task :testClasses
+&gt; Task :test
+&gt; Task :check
+&gt; Task :build
+&gt; Task :run
+******* Tip calculator *******
+Tip on 850 at 10%: 85.0</pre></div></div>
+<p>Where Maven has scopes, Gradle has <b>configurations</b>. <code>implementation</code> is needed to compile and run, <code>testImplementation</code> only for tests, <code>runtimeOnly</code> only at run time, and <code>api</code> (from the java-library plugin) also exposes the library to projects that use yours.</p>
+<div class="codewrap tests" data-k="gradledeps"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Gradle configurations: what is on the test runtime classpath · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ gradle -q dependencies --configuration testRuntimeClasspath</pre></div><div class="out"><span>Terminal output</span><pre>+--- org.apache.commons:commons-lang3:3.20.0
++--- org.junit.jupiter:junit-jupiter:6.1.3
+|    +--- org.junit.jupiter:junit-jupiter-engine:6.1.3
+|    |    +--- org.junit:junit-bom:6.1.3
+|    |    |    +--- org.junit.jupiter:junit-jupiter:6.1.3 (c)
+|    |    |    +--- org.junit.jupiter:junit-jupiter-api:6.1.3 (c)
+|    |    |    +--- org.junit.jupiter:junit-jupiter-engine:6.1.3 (c)
+|    |    |    +--- org.junit.jupiter:junit-jupiter-params:6.1.3 (c)
+|    |    |    +--- org.junit.platform:junit-platform-engine:6.1.3 (c)
+|    |    |    +--- org.junit.platform:junit-platform-launcher:6.1.3 (c)
+|    |    |    \--- org.junit.platform:junit-platform-commons:6.1.3 (c)
+|    |    +--- org.junit.platform:junit-platform-engine:6.1.3
+|    |    |    +--- org.junit:junit-bom:6.1.3 (*)
+|    |    |    +--- org.opentest4j:opentest4j:1.3.0
+|    |    |    \--- org.junit.platform:junit-platform-commons:6.1.3
+|    |    |         \--- org.junit:junit-bom:6.1.3 (*)
+|    |    \--- org.junit.jupiter:junit-jupiter-api:6.1.3
+|    |         +--- org.junit:junit-bom:6.1.3 (*)
+|    |         +--- org.opentest4j:opentest4j:1.3.0
+|    |         \--- org.junit.platform:junit-platform-commons:6.1.3 (*)
+|    +--- org.junit:junit-bom:6.1.3 (*)
+|    +--- org.junit.jupiter:junit-jupiter-api:6.1.3 (*)
+|    \--- org.junit.jupiter:junit-jupiter-params:6.1.3
+|         +--- org.junit:junit-bom:6.1.3 (*)
+|         \--- org.junit.jupiter:junit-jupiter-api:6.1.3 (*)
+\--- org.junit.platform:junit-platform-launcher -&gt; 6.1.3</pre></div></div>
+<p>Gradle draws the tree with a few marks. <code>(*)</code> means this part was already shown above. <code>(c)</code> is a constraint, a version rule that comes from a BOM, here the JUnit BOM. <code>-&gt; 6.1.3</code> on the last line means no version was written for the launcher, so Gradle took 6.1.3 from that BOM.</p>
+<div class="tw"><table class="jt"><tr><th></th><th>Maven</th><th>Gradle</th></tr>
+<tr><td>Build file</td><td>pom.xml, declarative XML</td><td>build.gradle.kts, a Kotlin script</td></tr>
+<tr><td>Unit of work</td><td>phases and plugin goals</td><td>tasks in a graph</td></tr>
+<tr><td>Speed tricks</td><td>simple and predictable</td><td>up to date checks, build cache, daemon</td></tr>
+<tr><td>Conflicts</td><td>nearest version wins</td><td>highest version wins</td></tr>
+<tr><td>Common in</td><td>enterprise and Spring projects</td><td>Android, Kotlin and large builds</td></tr></table></div>
+</section>
+<section class="card reveal jsec" id="wrapper" data-say="wrapper"><div class="sec-num">Part 6</div><h2><span class="sec-em">📦</span><span>Wrappers, multi module builds and BOMs</span></h2>
+<p>A project should not depend on which Maven or Gradle version happens to be installed. The <b>wrapper</b> is a tiny script plus a properties file kept in the project. Running <code>./gradlew build</code> or <code>./mvnw verify</code> downloads exactly the pinned version the first time, so every laptop and CI server builds the same way.</p>
+<div class="codewrap tests" data-k="wrapper"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The wrapper pins the Gradle version inside the project · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ gradle wrapper</pre></div><div class="out"><span>Terminal output</span><pre>gradle/wrapper/gradle-wrapper.jar
+gradle/wrapper/gradle-wrapper.properties
+gradlew
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip</pre></div></div>
+<p>Large applications are split into <b>modules</b>, for example core logic, a REST API and a batch job. A parent build lists the modules and decides library versions once for all of them.</p>
+<div class="codewrap" data-k="multi"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A parent POM with modules and a BOM · Not run on this page</span><button type="button" class="copy">Copy</button></div><pre class="src"><span class="c">&lt;!-- parent pom.xml of a multi module project --&gt;</span>
+&lt;<span class="k">modules</span>&gt;
+  &lt;<span class="k">module</span>&gt;shop-core&lt;/<span class="k">module</span>&gt;
+  &lt;<span class="k">module</span>&gt;shop-api&lt;/<span class="k">module</span>&gt;
+&lt;/<span class="k">modules</span>&gt;
+
+&lt;<span class="k">dependencyManagement</span>&gt;              <span class="c">&lt;!-- versions decided once, for every module --&gt;</span>
+  &lt;<span class="k">dependencies</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.junit&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;junit-bom&lt;/<span class="k">artifactId</span>&gt;
+      &lt;<span class="k">version</span>&gt;6.1.3&lt;/<span class="k">version</span>&gt;
+      &lt;<span class="k">type</span>&gt;pom&lt;/<span class="k">type</span>&gt;
+      &lt;<span class="k">scope</span>&gt;import&lt;/<span class="k">scope</span>&gt;         <span class="c">&lt;!-- a BOM: one version for the whole JUnit family --&gt;</span>
+    &lt;/<span class="k">dependency</span>&gt;
+  &lt;/<span class="k">dependencies</span>&gt;
+&lt;/<span class="k">dependencyManagement</span>&gt;</pre><div class="note-out"><span>What happens</span><p>Every module inherits the same versions, so shop-core and shop-api never disagree.</p></div></div>
+<div class="codewrap" data-k="gradlemulti"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same idea in Gradle: included builds and a version catalog · Not run on this page</span><button type="button" class="copy">Copy</button></div><pre class="src"><span class="c">// settings.gradle.kts</span>
+rootProject.name = <span class="s">"shop"</span>
+include(<span class="s">"shop-core"</span>, <span class="s">"shop-api"</span>)
+
+<span class="c">// gradle/libs.versions.toml, the version catalog</span>
+[versions]
+junit = <span class="s">"6.1.3"</span>
+[libraries]
+commons-lang3 = <span class="s">"org.apache.commons:commons-lang3:3.20.0"</span>
+junit-bom = { module = <span class="s">"org.junit:junit-bom"</span>, version.ref = <span class="s">"junit"</span> }
+
+<span class="c">// shop-api/build.gradle.kts</span>
+dependencies {
+    implementation(project(<span class="s">":shop-core"</span>))     <span class="c">// another module of the same build</span>
+    implementation(libs.commons.lang3)        <span class="c">// from the catalog</span>
+    testImplementation(platform(libs.junit.bom))
+}</pre><div class="note-out"><span>What happens</span><p>Modules depend on each other with project(...) and share versions through libs.versions.toml.</p></div></div>
+</section>
+<section class="card reveal jsec" id="scenario" data-say="scenario"><div class="sec-num">Part 7</div><h2><span class="sec-em">🎬</span><span>Real world scenario: a new developer and a CI pipeline</span></h2>
+<div class="scenario"><b>The situation</b>A new developer joins a team on Monday. By lunch they must clone the project, build it, run every test and see their first change checked by CI.</div>
+<p>With a wrapper and a standard layout, day one is three commands: <code>git clone</code>, <code>./mvnw verify</code>, and opening the project in the IDE, which reads pom.xml or build.gradle.kts and sets everything up. The same command runs on every push:</p>
+<div class="codewrap" data-k="ci"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A CI pipeline that builds and tests on every push · Not run on this page</span><button type="button" class="copy">Copy</button></div><pre class="src"><span class="c"># .github/workflows/build.yml</span>
+name: build
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: <span class="n">25</span>
+          cache: maven                 <span class="c"># reuses ~/.m2 between runs</span>
+      - run: ./mvnw -B verify          <span class="c"># the wrapper, so CI uses the same Maven as you</span></pre><div class="note-out"><span>What happens</span><p>GitHub Actions installs JDK 25, restores the dependency cache and runs every test.</p></div></div>
+<div class="tw"><table class="jt"><tr><th>Good habit</th><th>Why</th></tr>
+<tr><td>Commit the wrapper files</td><td>everyone uses the same tool version</td></tr>
+<tr><td>Pin every version, avoid ranges such as [1.0,)</td><td>builds stay repeatable</td></tr>
+<tr><td>Run <code>verify</code> or <code>build</code> in CI on every pull request</td><td>broken code is caught before merge</td></tr>
+<tr><td>Scan dependencies (OWASP Dependency-Check, Dependabot)</td><td>known security holes are flagged early</td></tr>
+<tr><td>Use a company mirror (Nexus, Artifactory)</td><td>faster builds and control over what is downloaded</td></tr></table></div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-datetime.html" data-topic="java-datetime"><small>← Previous chapter</small><b>📅 Dates and time zones</b></a><span></span></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "Builds without surprises", "panels": [{"s": [["e", "📄"], ["t", "groupId : artifactId : version", {"b": 1, "size": 10}]], "h": "Coordinates", "t": "Every library has an address.", "more": "Maven Central serves them."}, {"s": [["e", "🔁"], ["t", "compile → test → package", {"b": 1, "size": 10}]], "h": "Lifecycle", "t": "One phase runs all before it.", "more": "A failing test stops the jar."}, {"s": [["e", "🌳"], ["t", "dependency:tree", {"b": 1}]], "h": "Transitive", "t": "Libraries bring libraries.", "more": "Decide conflicting versions yourself."}, {"s": [["e", "📦"], ["t", "./gradlew build", {"b": 1}]], "h": "Wrapper", "t": "Same tool version everywhere.", "more": "Commit it with the code."}], "remember": "A build tool downloads libraries by their coordinates, compiles, tests and packages in a fixed order. Maven uses pom.xml and phases, Gradle uses a Kotlin script and tasks. Check the dependency tree, pin versions with a BOM, and always build with the wrapper."}, "real": [["🛡️", "A bank in December 2021", "Searched every service with dependency:tree to find Log4j 2 hidden as a transitive dependency during the Log4Shell alert, then forced a safe version through dependencyManagement."], ["📱", "Android apps", "Every Android project is built by Gradle with the Android plugin, so app developers meet build.gradle.kts on their first day."], ["🏢", "A company with 200 services", "Publishes one parent POM and BOM, so every team gets the same tested versions of Spring, Jackson and JUnit."]], "quiz": [{"lv": "e", "q": "Which three values name a library in Maven?", "o": ["groupId, artifactId and version", "name, size and date", "package, class and method", "url, port and path"], "a": 0, "hint": "Coordinates.", "why": "For example org.apache.commons : commons-lang3 : 3.20.0."}, {"lv": "e", "q": "Where does Maven expect the main Java source files?", "o": ["src/main/java", "src/java", "java/src/main", "source"], "a": 0, "hint": "Standard layout.", "why": "Tests go in src/test/java."}, {"lv": "e", "q": "Which scope keeps JUnit out of the shipped application?", "o": ["test", "compile", "provided", "system"], "a": 0, "hint": "Only for tests.", "why": "Test scope libraries are on the classpath only when compiling and running tests."}, {"lv": "m", "q": "What does <code>mvn package<\/code> run?", "o": ["Every phase from validate up to package", "Only the package phase", "Only the tests", "install and deploy"], "a": 0, "hint": "Lifecycle order.", "why": "Asking for a phase runs all the phases before it."}, {"lv": "m", "q": "Two paths bring different versions of the same library. Which one does Maven pick?", "o": ["The one nearest to your project in the tree", "Always the highest", "Always the lowest", "Both, side by side"], "a": 0, "hint": "Dependency mediation.", "why": "Gradle picks the highest by default."}, {"lv": "m", "q": "Why commit <code>gradlew<\/code> and the wrapper properties file?", "o": ["So everyone builds with the same Gradle version", "To make the jar smaller", "To skip tests", "Because Gradle cannot run otherwise"], "a": 0, "hint": "Pinned versions.", "why": "The wrapper downloads the pinned version on first use."}, {"lv": "m", "q": "Which Gradle configuration matches Maven's compile scope for an application?", "o": ["implementation", "testImplementation", "compileOnly", "runtimeOnly"], "a": 0, "hint": "Needed to compile and run.", "why": "compileOnly is closer to Maven's provided scope."}, {"lv": "h", "q": "An app fails at run time with <code>NoSuchMethodError<\/code> after adding a library. What is the most likely cause?", "o": ["A version conflict put an older copy of a library on the classpath", "A syntax error", "The JDK is too new", "A missing semicolon"], "a": 0, "hint": "It compiled against one version and runs with another.", "why": "Run dependency:tree to see which version won."}, {"lv": "h", "q": "What does a BOM import in <code>dependencyManagement<\/code> do?", "o": ["Sets matching versions for a family of libraries without adding them", "Adds every library in the family to the classpath", "Builds the project faster", "Publishes the project"], "a": 0, "hint": "Bill of materials.", "why": "You still declare each library you use, but without a version."}, {"lv": "h", "q": "Why are repeat Gradle builds often much faster than the first?", "o": ["Tasks whose inputs and outputs did not change are skipped", "Gradle skips tests the second time", "It uses a smaller JDK", "It deletes the cache"], "a": 0, "hint": "UP-TO-DATE.", "why": "The build cache can even reuse outputs from other machines."}], "calc": [{"lv": "e", "q": "A Maven lifecycle has these phases in order: validate, compile, test, package, verify, install, deploy. How many phases does <code>mvn package<\/code> run?", "ans": "4", "hint": "Count up to package.", "steps": ["<span class=\"eq\">validate, compile, test, package = 4<\/span>"]}, {"lv": "e", "q": "A project declares 2 libraries. Each one brings 3 others, and those bring none. How many libraries end up on the classpath?", "ans": "8", "hint": "Direct plus transitive.", "steps": ["<span class=\"eq\">2 + 2 × 3 = 8<\/span>"]}, {"lv": "m", "q": "A clean build takes 90 seconds. With up to date checks, a change to one of 9 equal modules rebuilds only that module and the 2 that depend on it. About how many seconds does it take?", "ans": "30", "hint": "Three of nine modules.", "steps": ["<span class=\"eq\">90 × 3 ÷ 9 = 30 seconds<\/span>"]}, {"lv": "m", "q": "Library A needs json 2.1 and library B needs json 2.4. Which json version does Gradle pick by default? Answer as a number.", "ans": "2.4", "hint": "Highest wins.", "steps": ["Gradle upgrades to the highest version that was requested."]}, {"lv": "h", "q": "In the tree, your project uses A, which uses json 2.1. It also uses B, which uses C, which uses json 2.4. Which version does Maven pick?", "ans": "2.1", "hint": "Nearest wins.", "steps": ["json 2.1 is at depth 2, json 2.4 is at depth 3.", "Maven picks the nearer one, 2.1."]}, {"lv": "h", "q": "A CI build downloads 120 MB of dependencies at 20 MB per second. With the cache restored it downloads nothing. How many seconds does the cache save per run?", "ans": "6", "hint": "Divide.", "steps": ["<span class=\"eq\">120 ÷ 20 = 6 seconds<\/span>"]}, {"lv": "x", "q": "A team runs 40 CI builds a day and the dependency cache saves 45 seconds per build. How many minutes are saved per day?", "ans": "30", "hint": "Multiply, then convert.", "steps": ["<span class=\"eq\">40 × 45 = 1800 seconds<\/span>", "<span class=\"eq\">1800 ÷ 60 = 30 minutes<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome to building Java projects with Maven and Gradle. Every build on this page really ran.", "hi": "Maven और Gradle से Java projects build करने में स्वागत है। इस page का हर build सच में चला है।", "kn": "Maven ಮತ್ತು Gradle ಮೂಲಕ Java project build ಮಾಡಲು ಸ್ವಾಗತ.", "or": "Maven ଏବଂ Gradle ସହିତ Java project build କରିବାକୁ ସ୍ୱାଗତ।", "ar": "مرحبًا بك في بناء مشاريع Java باستخدام Maven وGradle، وكل عملية بناء في هذه الصفحة شُغّلت فعلًا.", "de": "Willkommen zum Bauen von Java-Projekten mit Maven und Gradle. Jeder Build auf dieser Seite lief wirklich."}, {"id": "why", "h": "Why", "en": "A build tool downloads libraries, compiles, tests and packages your code the same way on every machine.", "hi": "Build tool libraries download करता है, code compile, test और package करता है, हर machine पर एक जैसा।", "kn": "Build tool library ತರುತ್ತದೆ, compile, test, package ಮಾಡುತ್ತದೆ.", "or": "Build tool library ଆଣେ, compile, test, package କରେ।", "ar": "تنزّل أداة البناء المكتبات وتترجم الشيفرة وتختبرها وتحزمها بالطريقة نفسها على كل جهاز.", "de": "Ein Build-Tool lädt Bibliotheken, kompiliert, testet und verpackt deinen Code auf jedem Rechner gleich."}, {"id": "pom", "h": "pom.xml", "en": "The pom file names every library by group id, artifact id and version. The scope says when it is needed.", "hi": "Pom file हर library को group id, artifact id और version से बताती है। Scope बताता है कि वह कब चाहिए।", "kn": "Pom file group id, artifact id, version ಮೂಲಕ library ಹೆಸರಿಸುತ್ತದೆ.", "or": "Pom file group id, artifact id, version ଦ୍ୱାରା library ନାମ ଦିଏ।", "ar": "يسمّي ملف pom كل مكتبة بمعرّف المجموعة ومعرّف القطعة والإصدار، ويحدد النطاق متى تكون مطلوبة.", "de": "Die pom-Datei nennt jede Bibliothek mit Group-ID, Artifact-ID und Version. Der Scope sagt, wann sie gebraucht wird."}, {"id": "lifecycle", "h": "Lifecycle", "en": "Maven runs phases in order: compile, test, package, verify, install, deploy. If a test fails, no jar is made.", "hi": "Maven phases क्रम से चलाता है: compile, test, package, verify, install, deploy। अगर test fail हो तो jar नहीं बनता।", "kn": "Maven phase ಕ್ರಮವಾಗಿ ಓಡಿಸುತ್ತದೆ. Test ವಿಫಲವಾದರೆ jar ಇಲ್ಲ.", "or": "Maven phase କ୍ରମରେ ଚଲାଏ। Test ବିଫଳ ହେଲେ jar ନାହିଁ।", "ar": "يشغّل Maven المراحل بالترتيب: الترجمة ثم الاختبار ثم التحزيم ثم التحقق ثم التثبيت ثم النشر، وإذا فشل اختبار لا يُصنع ملف jar.", "de": "Maven führt Phasen der Reihe nach aus: compile, test, package, verify, install, deploy. Schlägt ein Test fehl, entsteht kein JAR."}, {"id": "deps", "h": "Dependencies", "en": "Libraries bring their own libraries. When versions conflict, Maven picks the nearest and Gradle picks the highest. Decide important versions yourself.", "hi": "Libraries अपनी libraries साथ लाती हैं। Versions टकराने पर Maven सबसे पास वाला और Gradle सबसे ऊँचा चुनता है। ज़रूरी versions खुद तय करें।", "kn": "Maven ಹತ್ತಿರದದ್ದು, Gradle ದೊಡ್ಡದು ಆರಿಸುತ್ತದೆ.", "or": "Maven ପାଖ, Gradle ବଡ଼ version ବାଛେ।", "ar": "تجلب المكتبات مكتباتها الخاصة، وعند تعارض الإصدارات يختار Maven الأقرب ويختار Gradle الأعلى، فحدد الإصدارات المهمة بنفسك.", "de": "Bibliotheken bringen eigene Bibliotheken mit. Bei Konflikten nimmt Maven die nächste, Gradle die höchste Version. Lege wichtige Versionen selbst fest."}, {"id": "gradle", "h": "Gradle", "en": "Gradle uses a Kotlin script with tasks. It skips tasks whose inputs did not change, so repeat builds are fast.", "hi": "Gradle tasks वाली Kotlin script इस्तेमाल करता है। जिन tasks के inputs नहीं बदले उन्हें छोड़ देता है, इसलिए दोबारा build तेज़ होते हैं।", "kn": "Gradle Kotlin script ಮತ್ತು task ಬಳಸುತ್ತದೆ.", "or": "Gradle Kotlin script ଏବଂ task ବ୍ୟବହାର କରେ।", "ar": "يستخدم Gradle نصًا برمجيًا بلغة Kotlin مكوّنًا من مهام، ويتخطى المهام التي لم تتغير مدخلاتها فتصبح عمليات البناء المتكررة سريعة.", "de": "Gradle nutzt ein Kotlin-Skript mit Tasks und überspringt Tasks ohne geänderte Eingaben, deshalb sind wiederholte Builds schnell."}, {"id": "wrapper", "h": "Wrapper", "en": "The wrapper pins the build tool version inside the project. Big projects split into modules that share versions through a BOM.", "hi": "Wrapper build tool का version project में तय करता है। बड़े projects modules में बँटते हैं जो BOM से versions साझा करते हैं।", "kn": "Wrapper version ಸ್ಥಿರಗೊಳಿಸುತ್ತದೆ.", "or": "Wrapper version ସ୍ଥିର କରେ।", "ar": "يثبّت الغلاف إصدار أداة البناء داخل المشروع، وتنقسم المشاريع الكبيرة إلى وحدات تتشارك الإصدارات عبر BOM.", "de": "Der Wrapper legt die Version des Build-Tools im Projekt fest. Große Projekte teilen sich in Module, die Versionen über eine BOM teilen."}, {"id": "scenario", "h": "Scenario", "en": "A new developer clones the project, runs the wrapper and the IDE sets everything up. CI runs the same command on every push.", "hi": "नया developer project clone करता है, wrapper चलाता है और IDE सब set कर देता है। CI हर push पर वही command चलाता है।", "kn": "ಹೊಸ developer clone ಮಾಡಿ wrapper ಓಡಿಸುತ್ತಾರೆ.", "or": "ନୂଆ developer clone କରି wrapper ଚଲାନ୍ତି।", "ar": "ينسخ المطوّر الجديد المشروع ويشغّل الغلاف فتجهّز بيئة التطوير كل شيء، ويشغّل نظام CI الأمر نفسه مع كل دفع.", "de": "Eine neue Entwicklerin klont das Projekt, startet den Wrapper, und die IDE richtet alles ein. CI führt bei jedem Push denselben Befehl aus."}], "dg": {"resolve": {"t": "Where a dependency comes from", "w": 900, "h": 300, "mw": 640, "n": [["pom", 30, 120, 190, 60, "pom.xml", {"c": 5, "sub": "commons-lang3 3.20.0"}], ["local", 300, 30, 250, 60, "Local repository", {"c": 1, "sub": "~/.m2/repository"}], ["central", 300, 210, 250, 60, "Maven Central", {"c": 2, "sub": "repo.maven.apache.org"}], ["cp", 640, 120, 230, 60, "Classpath", {"c": 4, "sub": "javac and java use it"}]], "e": [["pom", "local", {"t": "1. look here first", "id": "a"}], ["local", "central", {"t": "2. not found", "id": "b"}], ["central", "local", {"t": "3. download and keep", "id": "c", "d": 1}], ["local", "cp", {"t": "4. use", "id": "d"}]], "st": [[["pom"], "The build file names each library by its coordinates: groupId, artifactId and version."], [["local", "a"], "Maven first looks in the local repository on your disk. Gradle has its own cache in ~/.gradle/caches."], [["central", "b"], "If the file is not there, it is fetched from a remote repository, Maven Central by default, or a company mirror such as Nexus or Artifactory."], [["local", "c"], "The jar and its pom are saved locally, so the next build works offline and fast."], [["cp", "d"], "The jar is put on the classpath for compiling and running. Its own dependencies are found the same way, again and again."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "Maven and Gradle: building real Java projects" });
+</script>
+
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 10 · Topic 2 of 4 · Professional" data-sheet="./cheatsheet.html#java-build-tools"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

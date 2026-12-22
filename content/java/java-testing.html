@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing with JUnit 6, AssertJ and Mockito · Java</title>
+<meta name="description" content="Unit testing in Java with JUnit 6, AssertJ and Mockito, all run on the JUnit console launcher: the test pyramid, @Test and assertions, failure messages, lifecycle methods, @Nested and @DisplayName, parameterized tests with @CsvSource and @MethodSource, fluent assertions, mocks, stubs, verify and ArgumentCaptor, TDD, regression tests and coverage with JaCoCo.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+
+
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🛠️ Professional Java</span><span>›</span><span>Chapter 30 of 30</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🧪</span><div><h1>Testing with JUnit 6, AssertJ and Mockito</h1><p class="lead">Tests are small programs that check your program every time anything changes. This chapter writes and runs real JUnit 6 tests: reading a failure, the test lifecycle, nested and parameterized tests, fluent AssertJ checks, Mockito mocks that stand in for a payment gateway, and the test driven way teams fix bugs for good.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 25 min read</span><span class="chip">📚 8 parts</span><span class="chip">🎬 3 animations</span><span class="chip">▶ 7 examples run on a real JDK</span><span class="chip">👣 0 line by line replays</span><span class="chip">🎯 11 quiz questions</span><span class="chip">🧮 8 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every example below was compiled and run on openjdk version &quot;25.0.5.1-condaforge&quot; 2026-11-17 when this page was built, so each output is real. Press <b>👣 Run line by line</b> on an example to replay that run one line at a time.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#why"><span>🛡️</span>Why we write tests</a><a href="#first"><span>✅</span>Your first JUnit test</a><a href="#red"><span>🔴</span>Reading a failing test</a><a href="#lifecycle"><span>🔄</span>Lifecycle, nested tests and display names</a><a href="#param"><span>🔢</span>Parameterized tests</a><a href="#assertj"><span>🗣️</span>Fluent assertions with AssertJ</a><a href="#mockito"><span>🎭</span>Mocks and stubs with Mockito</a><a href="#scenario"><span>🎬</span>Real world scenario: TDD, coverage and CI</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="why" data-say="why"><div class="sec-num">Part 1</div><h2><span class="sec-em">🛡️</span><span>Why we write tests</span></h2>
+<p>A test is a small program that checks another program. You write down what the code should do, and the computer checks it every time anyone changes anything. It is like a checklist a pilot runs before every flight, quick, boring and the reason planes rarely crash.</p>
+<p>Skipping tests can be very costly. On 1 August 2012 the trading firm Knight Capital deployed new code to only seven of its eight servers. Old code that had been left switched off woke up on the eighth, sent millions of wrong orders, and the firm lost about 440 million US dollars in 45 minutes. Automated tests and checked deployments are how teams stop such mistakes before they reach customers.</p>
+<div class="viz" data-viz="flow" data-k="pyramid"></div>
+<p><b>JUnit</b> is the standard testing framework for Java. JUnit 6, released on 30 September 2025, needs Java 17 or newer and gives the Platform, Jupiter and Vintage parts one shared version number. The current release is 6.1.3. <b>Mockito</b> creates stand ins for slow or risky parts, and <b>AssertJ</b> makes checks read like sentences.</p>
+</section>
+<section class="card reveal jsec" id="first" data-say="first"><div class="sec-num">Part 2</div><h2><span class="sec-em">✅</span><span>Your first JUnit test</span></h2>
+<p>A JUnit test is a method marked with <code>@Test</code>. Most tests follow three steps, often called <b>arrange, act, assert</b>: set things up, do the one action, then check the result with an assertion such as <code>assertEquals(expected, actual)</code>. <code>assertThrows</code> checks that bad input is refused with the right exception.</p>
+<div class="codewrap tests" data-k="first"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Your first JUnit tests: arrange, act, assert · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 Cart.java</div><pre class="src" data-file="Cart.java"><span class="k">import</span> java.util.*;
+
+<span class="k">public</span> <span class="k">class</span> <span class="t">Cart</span> {
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">Integer</span>&gt; items = <span class="k">new</span> <span class="t">LinkedHashMap</span>&lt;&gt;();
+
+    <span class="k">public</span> <span class="k">void</span> add(<span class="t">String</span> item, <span class="k">int</span> qty) {
+        <span class="k">if</span> (qty &lt;= <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"quantity must be positive: "</span> + qty);
+        items.merge(item, qty, <span class="t">Integer</span>::sum);
+    }
+
+    <span class="k">public</span> <span class="k">int</span> count() {
+        <span class="k">return</span> items.values().stream().mapToInt(<span class="t">Integer</span>::intValue).sum();
+    }
+
+    <span class="k">public</span> <span class="t">List</span>&lt;<span class="t">String</span>&gt; names() {
+        <span class="k">return</span> <span class="t">List</span>.copyOf(items.keySet());
+    }
+}</pre><div class="fname">📄 CartTest.java</div><pre class="src" data-file="CartTest.java"><span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.*;
+
+<span class="k">class</span> <span class="t">CartTest</span> {
+    <span class="a">@Test</span>
+    <span class="k">void</span> newCartIsEmpty() {
+        assertEquals(<span class="n">0</span>, <span class="k">new</span> <span class="t">Cart</span>().count());
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> addingTheSameItemTwiceAddsUp() {
+        <span class="t">Cart</span> cart = <span class="k">new</span> <span class="t">Cart</span>();               <span class="c">// arrange</span>
+        cart.add(<span class="s">"pen"</span>, <span class="n">2</span>);
+        cart.add(<span class="s">"pen"</span>, <span class="n">3</span>);                   <span class="c">// act</span>
+        assertEquals(<span class="n">5</span>, cart.count());        <span class="c">// assert</span>
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> zeroQuantityIsRejected() {
+        <span class="t">Cart</span> cart = <span class="k">new</span> <span class="t">Cart</span>();
+        <span class="k">var</span> e = assertThrows(<span class="t">IllegalArgumentException</span>.<span class="k">class</span>, () -&gt; cart.add(<span class="s">"pen"</span>, <span class="n">0</span>));
+        assertEquals(<span class="s">"quantity must be positive: 0"</span>, e.getMessage());
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ javac -cp &quot;libs/*&quot; -d out *.java
+$ java -cp &quot;out:libs/*&quot; org.junit.platform.console.ConsoleLauncher execute --scan-class-path</pre></div><div class="out"><span>Terminal output</span><pre>╷
+└─ JUnit Jupiter ✔
+   └─ CartTest ✔
+      ├─ zeroQuantityIsRejected() ✔
+      ├─ addingTheSameItemTwiceAddsUp() ✔
+      └─ newCartIsEmpty() ✔
+[         0 tests skipped         ]
+[         3 tests successful      ]
+[         0 tests failed          ]</pre></div></div>
+<p>Each test runs on its own, in a fresh object of the test class, so one test can never spoil another. Name tests after the behaviour they check, so a failing name already tells you what broke.</p>
+</section>
+<section class="card reveal jsec" id="red" data-say="red"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔴</span><span>Reading a failing test</span></h2>
+<p>A failing test is good news: it found a problem before a customer did. Here a discount function subtracts rupees instead of a percentage. One test catches it and prints exactly what it expected and what it got.</p>
+<div class="codewrap tests" data-k="red"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A failing test tells you what was expected and what came out · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 Price.java</div><pre class="src" data-file="Price.java"><span class="k">public</span> <span class="k">class</span> <span class="t">Price</span> {
+    <span class="c">/** Final price after a percentage discount, never below zero. */</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="k">double</span> afterDiscount(<span class="k">double</span> price, <span class="k">int</span> percent) {
+        <span class="k">return</span> price - percent;            <span class="c">// bug: subtracts rupees instead of a percentage</span>
+    }
+}</pre><div class="fname">📄 PriceTest.java</div><pre class="src" data-file="PriceTest.java"><span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.assertEquals;
+
+<span class="k">class</span> <span class="t">PriceTest</span> {
+    <span class="a">@Test</span>
+    <span class="k">void</span> tenPercentOffAThousand() {
+        assertEquals(<span class="n">900.0</span>, <span class="t">Price</span>.afterDiscount(<span class="n">1000</span>, <span class="n">10</span>));
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> zeroPercentChangesNothing() {
+        assertEquals(<span class="n">499.0</span>, <span class="t">Price</span>.afterDiscount(<span class="n">499</span>, <span class="n">0</span>));
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ javac -cp &quot;libs/*&quot; -d out *.java
+$ java -cp &quot;out:libs/*&quot; org.junit.platform.console.ConsoleLauncher execute --scan-class-path</pre></div><div class="out"><span>Terminal output</span><pre>╷
+└─ JUnit Jupiter ✔
+   └─ PriceTest ✔
+      ├─ tenPercentOffAThousand() ✘ expected: &lt;900.0&gt; but was: &lt;990.0&gt;
+      └─ zeroPercentChangesNothing() ✔
+Failures (1):
+  JUnit Jupiter:PriceTest:tenPercentOffAThousand()
+    =&gt; org.opentest4j.AssertionFailedError: expected: &lt;900.0&gt; but was: &lt;990.0&gt;
+       PriceTest.tenPercentOffAThousand(PriceTest.java:7)
+[         0 tests skipped         ]
+[         1 tests successful      ]
+[         1 tests failed          ]</pre></div></div>
+<p>Notice the second test passed even with the bug, because a 0 percent discount hides it. One test is rarely enough. Good tests cover the normal case, the edges (0, 100, negative values) and the error cases. After the fix, both tests pass:</p>
+<div class="codewrap tests" data-k="green"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">After the fix, the same tests pass · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 Price.java</div><pre class="src" data-file="Price.java"><span class="k">public</span> <span class="k">class</span> <span class="t">Price</span> {
+    <span class="c">/** Final price after a percentage discount, never below zero. */</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="k">double</span> afterDiscount(<span class="k">double</span> price, <span class="k">int</span> percent) {
+        <span class="k">double</span> cut = price * percent / <span class="n">100.0</span>;
+        <span class="k">return</span> <span class="t">Math</span>.max(<span class="n">0</span>, price - cut);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ javac -cp &quot;libs/*&quot; -d out *.java
+$ java -cp &quot;out:libs/*&quot; org.junit.platform.console.ConsoleLauncher execute --scan-class-path</pre></div><div class="out"><span>Terminal output</span><pre>╷
+└─ JUnit Jupiter ✔
+   └─ PriceTest ✔
+      ├─ tenPercentOffAThousand() ✔
+      └─ zeroPercentChangesNothing() ✔
+[         0 tests skipped         ]
+[         2 tests successful      ]
+[         0 tests failed          ]</pre></div></div>
+</section>
+<section class="card reveal jsec" id="lifecycle" data-say="lifecycle"><div class="sec-num">Part 4</div><h2><span class="sec-em">🔄</span><span>Lifecycle, nested tests and display names</span></h2>
+<p>JUnit calls special methods around your tests. <code>@BeforeEach</code> runs before every test, for example to make a fresh cart. <code>@BeforeAll</code> runs once for the whole class, for example to start a test database. <code>@AfterEach</code> and <code>@AfterAll</code> clean up. <code>@Nested</code> groups tests that share a situation, and <code>@DisplayName</code> gives them readable names.</p>
+<div class="viz" data-viz="jjunit"></div>
+<div class="codewrap tests" data-k="lifecycle"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Lifecycle, display names, nested groups and a disabled test · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 LifecycleTest.java</div><pre class="src" data-file="LifecycleTest.java"><span class="k">import</span> org.junit.jupiter.api.*;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.*;
+
+<span class="a">@DisplayName</span>(<span class="s">"A shopping cart"</span>)
+<span class="k">class</span> <span class="t">LifecycleTest</span> {
+    <span class="k">static</span> <span class="k">int</span> made = <span class="n">0</span>;
+    <span class="t">Cart</span> cart;
+
+    <span class="t">LifecycleTest</span>() { made++; }       <span class="c">// JUnit calls this once per test</span>
+
+    <span class="a">@BeforeAll</span> <span class="k">static</span> <span class="k">void</span> startOnce() { <span class="t">System</span>.out.println(<span class="s">"BeforeAll: open the test database once"</span>); }
+    <span class="a">@BeforeEach</span> <span class="k">void</span> freshCart() { cart = <span class="k">new</span> <span class="t">Cart</span>(); <span class="t">System</span>.out.println(<span class="s">"  BeforeEach on test object #"</span> + made); }
+    <span class="a">@AfterEach</span> <span class="k">void</span> cleanUp() { <span class="t">System</span>.out.println(<span class="s">"  AfterEach"</span>); }
+    <span class="a">@AfterAll</span> <span class="k">static</span> <span class="k">void</span> endOnce() { <span class="t">System</span>.out.println(<span class="s">"AfterAll: close the database"</span>); }
+
+    <span class="a">@Test</span> <span class="a">@DisplayName</span>(<span class="s">"starts empty"</span>)
+    <span class="k">void</span> empty() { assertEquals(<span class="n">0</span>, cart.count()); }
+
+    <span class="a">@Nested</span> <span class="a">@DisplayName</span>(<span class="s">"after adding a pen and an ink pot"</span>)
+    <span class="k">class</span> <span class="t">WithItems</span> {
+        <span class="a">@BeforeEach</span> <span class="k">void</span> fill() { cart.add(<span class="s">"pen"</span>, <span class="n">1</span>); cart.add(<span class="s">"ink"</span>, <span class="n">2</span>); }
+
+        <span class="a">@Test</span> <span class="a">@DisplayName</span>(<span class="s">"counts 3 items"</span>)
+        <span class="k">void</span> count() { assertEquals(<span class="n">3</span>, cart.count()); }
+
+        <span class="a">@Test</span> <span class="a">@DisplayName</span>(<span class="s">"keeps the order of adding"</span>)
+        <span class="k">void</span> order() {
+            assertAll(
+                () -&gt; assertEquals(<span class="s">"pen"</span>, cart.names().get(<span class="n">0</span>)),
+                () -&gt; assertEquals(<span class="s">"ink"</span>, cart.names().get(<span class="n">1</span>)));
+        }
+    }
+
+    <span class="a">@Test</span> <span class="a">@Disabled</span>(<span class="s">"waiting for the coupons feature"</span>)
+    <span class="k">void</span> coupons() { fail(<span class="s">"not written yet"</span>); }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ javac -cp &quot;libs/*&quot; -d out *.java
+$ java -cp &quot;out:libs/*&quot; org.junit.platform.console.ConsoleLauncher execute --scan-class-path</pre></div><div class="out"><span>Terminal output</span><pre>BeforeAll: open the test database once
+  BeforeEach on test object #1
+  AfterEach
+  BeforeEach on test object #3
+  AfterEach
+  BeforeEach on test object #4
+  AfterEach
+AfterAll: close the database
+╷
+└─ JUnit Jupiter ✔
+   └─ A shopping cart ✔
+      ├─ starts empty ✔
+      ├─ coupons() ↷ waiting for the coupons feature
+      └─ after adding a pen and an ink pot ✔
+         ├─ counts 3 items ✔
+         └─ keeps the order of adding ✔
+[         1 tests skipped         ]
+[         3 tests successful      ]
+[         0 tests failed          ]</pre></div></div>
+<p>The counter shows that every test runs on its own new object. The numbers can jump, because a nested group also needs objects of the outer class. <code>assertAll</code> runs every check in the group and reports all failures together instead of stopping at the first. <code>@Disabled</code> skips a test but keeps it visible in the report, with a reason.</p>
+</section>
+<section class="card reveal jsec" id="param" data-say="param"><div class="sec-num">Part 5</div><h2><span class="sec-em">🔢</span><span>Parameterized tests</span></h2>
+<p>Often the same check must work for many inputs. Instead of copying a test ten times, a <b>parameterized test</b> runs one method once per input row. <code>@CsvSource</code> gives rows of values, <code>@ValueSource</code> a simple list, and <code>@MethodSource</code> any values a method returns.</p>
+<div class="codewrap tests" data-k="param"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One test method, many inputs: parameterized tests · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 RulesTest.java</div><pre class="src" data-file="RulesTest.java"><span class="k">import</span> org.junit.jupiter.params.<span class="t">ParameterizedTest</span>;
+<span class="k">import</span> org.junit.jupiter.params.provider.*;
+<span class="k">import</span> java.time.<span class="t">Year</span>;
+<span class="k">import</span> java.util.stream.<span class="t">Stream</span>;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.*;
+
+<span class="k">class</span> <span class="t">RulesTest</span> {
+    <span class="a">@ParameterizedTest</span>(name = <span class="s">"{0} is a leap year: {1}"</span>)
+    <span class="a">@CsvSource</span>({<span class="s">"2024, true"</span>, <span class="s">"2026, false"</span>, <span class="s">"1900, false"</span>, <span class="s">"2000, true"</span>})
+    <span class="k">void</span> leapYears(<span class="k">int</span> year, <span class="k">boolean</span> leap) {
+        assertEquals(leap, <span class="t">Year</span>.isLeap(year));
+    }
+
+    <span class="a">@ParameterizedTest</span>
+    <span class="a">@ValueSource</span>(ints = {<span class="n">0</span>, -<span class="n">1</span>, -<span class="n">50</span>})
+    <span class="k">void</span> badQuantities(<span class="k">int</span> qty) {
+        assertThrows(<span class="t">IllegalArgumentException</span>.<span class="k">class</span>, () -&gt; <span class="k">new</span> <span class="t">Cart</span>().add(<span class="s">"pen"</span>, qty));
+    }
+
+    <span class="k">static</span> <span class="t">Stream</span>&lt;<span class="t">String</span>&gt; blanks() { <span class="k">return</span> <span class="t">Stream</span>.of(<span class="s">""</span>, <span class="s">"   "</span>, <span class="s">"\t"</span>); }
+
+    <span class="a">@ParameterizedTest</span>
+    <span class="a">@MethodSource</span>(<span class="s">"blanks"</span>)
+    <span class="k">void</span> blankNames(<span class="t">String</span> s) {
+        assertTrue(s.isBlank());
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ javac -cp &quot;libs/*&quot; -d out *.java
+$ java -cp &quot;out:libs/*&quot; org.junit.platform.console.ConsoleLauncher execute --scan-class-path</pre></div><div class="out"><span>Terminal output</span><pre>╷
+└─ JUnit Jupiter ✔
+   └─ RulesTest ✔
+      ├─ blankNames(String) ✔
+      │  ├─ [1] &quot;&quot; ✔
+      │  ├─ [2] &quot;   &quot; ✔
+      │  └─ [3] &quot;\t&quot; ✔
+      ├─ badQuantities(int) ✔
+      │  ├─ [1] 0 ✔
+      │  ├─ [2] -1 ✔
+      │  └─ [3] -50 ✔
+      └─ leapYears(int, boolean) ✔
+         ├─ &quot;2024&quot; is a leap year: &quot;true&quot; ✔
+         ├─ &quot;2026&quot; is a leap year: &quot;false&quot; ✔
+         ├─ &quot;1900&quot; is a leap year: &quot;false&quot; ✔
+         └─ &quot;2000&quot; is a leap year: &quot;true&quot; ✔
+[         0 tests skipped         ]
+[        10 tests successful      ]
+[         0 tests failed          ]</pre></div></div>
+<p>The leap year rows are the classic edge cases: 1900 is divisible by 4 but not a leap year, and 2000 is. Each row shows up as its own test in the report, so you see exactly which input failed.</p>
+</section>
+<section class="card reveal jsec" id="assertj" data-say="assertj"><div class="sec-num">Part 6</div><h2><span class="sec-em">🗣️</span><span>Fluent assertions with AssertJ</span></h2>
+<p>AssertJ lets you chain checks after <code>assertThat(...)</code>, and your IDE suggests only the checks that fit the type. A list gets <code>hasSize</code> and <code>containsExactly</code>, a number gets <code>isBetween</code>, an exception gets <code>hasMessageContaining</code>. The second test fails on purpose to show how clearly it reports a difference.</p>
+<div class="codewrap tests" data-k="assertj"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">AssertJ: fluent assertions and clearer failure messages · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 FluentTest.java</div><pre class="src" data-file="FluentTest.java"><span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.*;
+
+<span class="k">class</span> <span class="t">FluentTest</span> {
+    <span class="a">@Test</span>
+    <span class="k">void</span> readsLikeASentence() {
+        <span class="t">Cart</span> cart = <span class="k">new</span> <span class="t">Cart</span>();
+        cart.add(<span class="s">"pen"</span>, <span class="n">1</span>);
+        cart.add(<span class="s">"ink"</span>, <span class="n">2</span>);
+        assertThat(cart.names()).hasSize(<span class="n">2</span>).containsExactly(<span class="s">"pen"</span>, <span class="s">"ink"</span>).doesNotContain(<span class="s">"paper"</span>);
+        assertThat(cart.count()).isBetween(<span class="n">1</span>, <span class="n">5</span>);
+        assertThatThrownBy(() -&gt; cart.add(<span class="s">"pen"</span>, -<span class="n">1</span>))
+                .isInstanceOf(<span class="t">IllegalArgumentException</span>.<span class="k">class</span>)
+                .hasMessageContaining(<span class="s">"positive"</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> clearFailureMessages() {
+        <span class="t">Cart</span> cart = <span class="k">new</span> <span class="t">Cart</span>();
+        cart.add(<span class="s">"pen"</span>, <span class="n">1</span>);
+        assertThat(cart.names()).containsExactly(<span class="s">"pen"</span>, <span class="s">"paper"</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ javac -cp &quot;libs/*&quot; -d out *.java
+$ java -cp &quot;out:libs/*&quot; org.junit.platform.console.ConsoleLauncher execute --scan-class-path</pre></div><div class="out"><span>Terminal output</span><pre>╷
+└─ JUnit Jupiter ✔
+   └─ FluentTest ✔
+      ├─ readsLikeASentence() ✔
+      └─ clearFailureMessages() ✘ 
+               Expecting actual:
+                 [&quot;pen&quot;]
+               to contain exactly (and in same order):
+                 [&quot;pen&quot;, &quot;paper&quot;]
+               but could not find the following elements:
+                 [&quot;paper&quot;]
+Failures (1):
+  JUnit Jupiter:FluentTest:clearFailureMessages()
+    =&gt; org.opentest4j.AssertionFailedError: 
+Expecting actual:
+  [&quot;pen&quot;]
+to contain exactly (and in same order):
+  [&quot;pen&quot;, &quot;paper&quot;]
+but could not find the following elements:
+  [&quot;paper&quot;]
+       FluentTest.clearFailureMessages(FluentTest.java:21)
+[         0 tests skipped         ]
+[         1 tests successful      ]
+[         1 tests failed          ]</pre></div></div>
+</section>
+<section class="card reveal jsec" id="mockito" data-say="mockito"><div class="sec-num">Part 7</div><h2><span class="sec-em">🎭</span><span>Mocks and stubs with Mockito</span></h2>
+<p>An order service charges a card and sends an email. A unit test must not charge a real card or email a real person. A <b>mock</b> is a stand in object that looks like the real one. You <b>stub</b> it to decide its answers (<code>when(...).thenReturn(...)</code>), and afterwards you <b>verify</b> how it was called (<code>verify(...)</code>).</p>
+<div class="viz" data-viz="jmock"></div>
+<div class="codewrap tests" data-k="mockito"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Mockito: stub the payment gateway, verify the email · 🖥️ Run in a terminal · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 OrderService.java</div><pre class="src" data-file="OrderService.java"><span class="k">public</span> <span class="k">class</span> <span class="t">OrderService</span> {
+    <span class="k">private</span> <span class="k">final</span> <span class="t">PaymentGateway</span> gateway;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Mailer</span> mailer;
+
+    <span class="k">public</span> <span class="t">OrderService</span>(<span class="t">PaymentGateway</span> gateway, <span class="t">Mailer</span> mailer) {
+        <span class="k">this</span>.gateway = gateway;
+        <span class="k">this</span>.mailer = mailer;
+    }
+
+    <span class="k">public</span> <span class="t">String</span> checkout(<span class="t">String</span> email, <span class="t">String</span> card, <span class="k">double</span> amount) {
+        <span class="k">if</span> (!gateway.charge(card, amount)) {
+            <span class="k">return</span> <span class="s">"DECLINED"</span>;
+        }
+        mailer.send(email, <span class="s">"Paid "</span> + amount + <span class="s">". Thank you!"</span>);
+        <span class="k">return</span> <span class="s">"PAID"</span>;
+    }
+}</pre><div class="fname">📄 OrderServiceTest.java</div><pre class="src" data-file="OrderServiceTest.java"><span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.junit.jupiter.api.extension.<span class="t">ExtendWith</span>;
+<span class="k">import</span> org.mockito.*;
+<span class="k">import</span> org.mockito.junit.jupiter.<span class="t">MockitoExtension</span>;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.assertEquals;
+<span class="k">import</span> <span class="k">static</span> org.mockito.<span class="t">Mockito</span>.*;
+
+<span class="a">@ExtendWith</span>(<span class="t">MockitoExtension</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">OrderServiceTest</span> {
+    <span class="a">@Mock</span> <span class="t">PaymentGateway</span> gateway;          <span class="c">// a fake that records every call</span>
+    <span class="a">@Mock</span> <span class="t">Mailer</span> mailer;
+    <span class="a">@InjectMocks</span> <span class="t">OrderService</span> orders;      <span class="c">// the real class, built with the two mocks</span>
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> paidOrderSendsOneEmail() {
+        <span class="k">when</span>(gateway.charge(<span class="s">"4111"</span>, <span class="n">250.0</span>)).thenReturn(<span class="k">true</span>);       <span class="c">// stub: decide the answer</span>
+
+        assertEquals(<span class="s">"PAID"</span>, orders.checkout(<span class="s">"asha@example.com"</span>, <span class="s">"4111"</span>, <span class="n">250.0</span>));
+
+        verify(mailer).send(<span class="s">"asha@example.com"</span>, <span class="s">"Paid 250.0. Thank you!"</span>);   <span class="c">// check the call happened</span>
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> declinedCardSendsNoEmail() {
+        <span class="k">when</span>(gateway.charge(anyString(), anyDouble())).thenReturn(<span class="k">false</span>);
+
+        assertEquals(<span class="s">"DECLINED"</span>, orders.checkout(<span class="s">"ravi@example.com"</span>, <span class="s">"0000"</span>, <span class="n">99.0</span>));
+
+        verify(mailer, never()).send(anyString(), anyString());
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> captureWhatWasSent() {
+        <span class="k">when</span>(gateway.charge(any(), anyDouble())).thenReturn(<span class="k">true</span>);
+        <span class="t">ArgumentCaptor</span>&lt;<span class="t">String</span>&gt; text = <span class="t">ArgumentCaptor</span>.forClass(<span class="t">String</span>.<span class="k">class</span>);
+
+        orders.checkout(<span class="s">"meera@example.com"</span>, <span class="s">"4111"</span>, <span class="n">10.0</span>);
+
+        verify(mailer).send(eq(<span class="s">"meera@example.com"</span>), text.capture());
+        assertEquals(<span class="s">"Paid 10.0. Thank you!"</span>, text.getValue());
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> gatewayDown() {
+        <span class="k">when</span>(gateway.charge(any(), anyDouble())).thenThrow(<span class="k">new</span> <span class="t">IllegalStateException</span>(<span class="s">"gateway timeout"</span>));
+        <span class="k">var</span> e = org.junit.jupiter.api.<span class="t">Assertions</span>.assertThrows(<span class="t">IllegalStateException</span>.<span class="k">class</span>,
+                () -&gt; orders.checkout(<span class="s">"x@example.com"</span>, <span class="s">"4111"</span>, <span class="n">5.0</span>));
+        assertEquals(<span class="s">"gateway timeout"</span>, e.getMessage());
+        verifyNoInteractions(mailer);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ javac -cp &quot;libs/*&quot; -d out *.java
+$ java -cp &quot;out:libs/*&quot; org.junit.platform.console.ConsoleLauncher execute --scan-class-path</pre></div><div class="out"><span>Terminal output</span><pre>╷
+└─ JUnit Jupiter ✔
+   └─ OrderServiceTest ✔
+      ├─ paidOrderSendsOneEmail() ✔
+      ├─ gatewayDown() ✔
+      ├─ declinedCardSendsNoEmail() ✔
+      └─ captureWhatWasSent() ✔
+[         0 tests skipped         ]
+[         4 tests successful      ]
+[         0 tests failed          ]</pre></div></div>
+<div class="tw"><table class="jt"><tr><th>Stand in</th><th>What it does</th><th>Example</th></tr>
+<tr><td>Stub</td><td>returns fixed answers</td><td>the gateway always says yes</td></tr>
+<tr><td>Mock</td><td>also records calls so you can verify them</td><td>the mailer was called once</td></tr>
+<tr><td>Spy</td><td>wraps a real object and records calls</td><td><code>spy(new ArrayList&lt;&gt;())</code></td></tr>
+<tr><td>Fake</td><td>a small working version</td><td>an in memory repository</td></tr></table></div>
+<p>Mock the things you do not own or cannot run fast, such as payment gateways, clocks and remote APIs. Do not mock simple values or the class you are testing.</p>
+</section>
+<section class="card reveal jsec" id="scenario" data-say="scenario"><div class="sec-num">Part 8</div><h2><span class="sec-em">🎬</span><span>Real world scenario: TDD, coverage and CI</span></h2>
+<div class="scenario"><b>The situation</b>A customer reports a wrong total when a coupon is used. The team wants the bug fixed and never back again.</div>
+<p>They follow <b>test driven development</b> in three steps. Red: write a test that reproduces the bug and watch it fail, like the discount test above. Green: change the code until it passes. Refactor: tidy the code while the tests stay green. The new test stays in the project as a <b>regression test</b>, so the same bug can never quietly return.</p>
+<div class="codewrap" data-k="mvn"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Tests and coverage in a Maven build · Not run on this page</span><button type="button" class="copy">Copy</button></div><pre class="src"><span class="c">&lt;!-- pom.xml: tests run in "mvn test", coverage report in "mvn verify" --&gt;</span>
+&lt;<span class="k">dependency</span>&gt;
+  &lt;<span class="k">groupId</span>&gt;org.junit.jupiter&lt;/<span class="k">groupId</span>&gt;
+  &lt;<span class="k">artifactId</span>&gt;junit-jupiter&lt;/<span class="k">artifactId</span>&gt;
+  &lt;<span class="k">version</span>&gt;6.1.3&lt;/<span class="k">version</span>&gt;
+  &lt;<span class="k">scope</span>&gt;test&lt;/<span class="k">scope</span>&gt;
+&lt;/<span class="k">dependency</span>&gt;
+&lt;<span class="k">dependency</span>&gt;
+  &lt;<span class="k">groupId</span>&gt;org.mockito&lt;/<span class="k">groupId</span>&gt;
+  &lt;<span class="k">artifactId</span>&gt;mockito-junit-jupiter&lt;/<span class="k">artifactId</span>&gt;
+  &lt;<span class="k">version</span>&gt;5.25.0&lt;/<span class="k">version</span>&gt;
+  &lt;<span class="k">scope</span>&gt;test&lt;/<span class="k">scope</span>&gt;
+&lt;/<span class="k">dependency</span>&gt;
+
+&lt;<span class="k">plugin</span>&gt;
+  &lt;<span class="k">groupId</span>&gt;org.jacoco&lt;/<span class="k">groupId</span>&gt;
+  &lt;<span class="k">artifactId</span>&gt;jacoco-maven-plugin&lt;/<span class="k">artifactId</span>&gt;
+  &lt;<span class="k">executions</span>&gt;
+    &lt;<span class="k">execution</span>&gt;&lt;<span class="k">goals</span>&gt;&lt;<span class="k">goal</span>&gt;prepare-agent&lt;/<span class="k">goal</span>&gt;&lt;/<span class="k">goals</span>&gt;&lt;/<span class="k">execution</span>&gt;
+    &lt;<span class="k">execution</span>&gt;&lt;<span class="k">id</span>&gt;report&lt;/<span class="k">id</span>&gt;&lt;<span class="k">phase</span>&gt;verify&lt;/<span class="k">phase</span>&gt;&lt;<span class="k">goals</span>&gt;&lt;<span class="k">goal</span>&gt;report&lt;/<span class="k">goal</span>&gt;&lt;/<span class="k">goals</span>&gt;&lt;/<span class="k">execution</span>&gt;
+  &lt;/<span class="k">executions</span>&gt;
+&lt;/<span class="k">plugin</span>&gt;</pre><div class="note-out"><span>What happens</span><p>mvn test runs the tests through Surefire, and mvn verify writes a JaCoCo coverage report in target/site/jacoco.</p></div></div>
+<p>Coverage tools such as JaCoCo show which lines the tests ran. Many teams aim for about 70 to 80 percent on business logic. Coverage shows what was never tested, but high coverage alone does not prove the checks are good, so read the assertions too.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-build-tools.html" data-topic="java-build-tools"><small>← Previous chapter</small><b>🏗️ Maven and Gradle</b></a><span></span></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "Tests are your safety net", "panels": [{"s": [["e", "✅"], ["t", "@Test void addsUp()", {"b": 1}]], "h": "A test", "t": "Arrange, act, assert.", "more": "One behaviour per test."}, {"s": [["e", "🔴"], ["t", "expected: <900.0> but was: <990.0>", {"b": 1, "size": 9}]], "h": "Red", "t": "A failure is a gift.", "more": "It names what went wrong."}, {"s": [["e", "🔢"], ["t", "@CsvSource", {"b": 1}]], "h": "Many inputs", "t": "One method, many rows.", "more": "Edge cases included."}, {"s": [["e", "🎭"], ["t", "when(...).thenReturn(true)", {"b": 1, "size": 10}]], "h": "Mocks", "t": "No real card is charged.", "more": "Verify the calls afterwards."}], "remember": "Write small unit tests with @Test and assertions, cover edge cases with parameterized tests, use AssertJ for readable checks, and Mockito to replace slow or risky parts. Reproduce every bug with a failing test before fixing it."}, "real": [["📈", "A trading firm in 2012", "Lost about 440 million US dollars in 45 minutes when old code woke up on one server during a deployment. Automated checks of every deployment became standard advice after it."], ["🏦", "A bank", "Mocks the card network in thousands of unit tests that run in seconds, and keeps a small set of slower integration tests against a test card network."], ["🛒", "An online shop", "Adds a regression test for every bug customers report, so the same mistake never ships twice."]], "quiz": [{"lv": "e", "q": "Which annotation marks a test method in JUnit?", "o": ["@Test", "@Check", "@Run", "@Unit"], "a": 0, "hint": "JUnit Jupiter.", "why": "Import it from org.junit.jupiter.api."}, {"lv": "e", "q": "In <code>assertEquals(900.0, price)<\/code>, which value is the expected one?", "o": ["900.0, the first argument", "price, the second argument", "Both are the same", "Neither"], "a": 0, "hint": "Expected first.", "why": "Swapping them makes failure messages misleading."}, {"lv": "e", "q": "Which method checks that code throws an exception?", "o": ["assertThrows", "assertTrue", "assertNull", "fail"], "a": 0, "hint": "It also returns the exception.", "why": "You can then check its message."}, {"lv": "m", "q": "How often does a <code>@BeforeEach<\/code> method run in a class with 5 tests?", "o": ["5 times", "Once", "10 times", "Never"], "a": 0, "hint": "Each.", "why": "@BeforeAll would run once."}, {"lv": "m", "q": "What does <code>when(gateway.charge(...)).thenReturn(true)<\/code> do?", "o": ["Stubs the mock to answer true", "Charges a real card", "Verifies a call happened", "Creates a spy"], "a": 0, "hint": "Stubbing.", "why": "verify(...) checks calls afterwards."}, {"lv": "m", "q": "What should a unit test usually mock?", "o": ["A payment gateway or remote API", "The class being tested", "A String", "A simple record"], "a": 0, "hint": "Slow or risky parts.", "why": "Mocking the class under test tests nothing."}, {"lv": "m", "q": "What is the order in test driven development?", "o": ["Red, green, refactor", "Green, red, refactor", "Refactor, red, green", "Code, ship, test"], "a": 0, "hint": "Fail first.", "why": "Seeing the test fail proves it can catch the bug."}, {"lv": "h", "q": "Why might a test with a 0 percent discount pass even when the discount code is wrong?", "o": ["0 percent hides the bug because nothing is subtracted either way", "JUnit skips zero values", "Doubles cannot be 0", "assertEquals ignores zeros"], "a": 0, "hint": "Edge cases can hide bugs.", "why": "Use several values, including normal ones."}, {"lv": "h", "q": "What does <code>assertAll<\/code> change?", "o": ["It runs every check in the group and reports all failures", "It stops at the first failure", "It runs checks in parallel threads", "It hides failures"], "a": 0, "hint": "Grouped assertions.", "why": "Plain assertions stop at the first failure."}, {"lv": "h", "q": "What is an <code>ArgumentCaptor<\/code> for?", "o": ["Grabbing the value a mock was called with so you can check it", "Making a mock return a value", "Running a test many times", "Measuring coverage"], "a": 0, "hint": "Capture.", "why": "Use it with verify(...)."}, {"lv": "h", "q": "What minimum Java version does JUnit 6 need?", "o": ["Java 17", "Java 8", "Java 11", "Java 25"], "a": 0, "hint": "Released September 2025.", "why": "JUnit 5 needed Java 8."}], "calc": [{"lv": "e", "q": "A test class has 4 tests. How many times does <code>@BeforeAll<\/code> run?", "ans": "1", "hint": "All means once.", "steps": ["@BeforeAll runs once before all tests of the class."]}, {"lv": "e", "q": "A parameterized test has 6 rows in its @CsvSource. How many test runs appear in the report?", "ans": "6", "hint": "One per row.", "steps": ["Each row becomes its own test run."]}, {"lv": "m", "q": "A test class has 3 tests, each with @BeforeEach and @AfterEach. How many before and after calls happen in total?", "ans": "6", "hint": "Two per test.", "steps": ["<span class=\"eq\">3 × 2 = 6<\/span>"]}, {"lv": "m", "q": "A unit test takes 4 ms and an end to end test takes 8 seconds. How many unit tests run in the time of one end to end test?", "ans": "2000", "hint": "Same units first.", "steps": ["<span class=\"eq\">8 s = 8000 ms<\/span>", "<span class=\"eq\">8000 ÷ 4 = 2000<\/span>"]}, {"lv": "m", "q": "Tests ran 420 of the 600 lines of business logic. What is the line coverage in percent?", "ans": "70", "hint": "Lines run divided by all lines.", "steps": ["<span class=\"eq\">420 ÷ 600 × 100 = 70%<\/span>"]}, {"lv": "h", "q": "What does this print?", "ans": "900.0", "hint": "A 10 percent discount on 1000.", "steps": ["<span class=\"eq\">1000 × 10 ÷ 100 = 100<\/span>", "<span class=\"eq\">1000 − 100 = 900.0<\/span>"], "code": "double price = 1000, cut = price * 10 / 100.0;\nSystem.out.println(Math.max(0, price - cut));", "run": 1}, {"lv": "h", "q": "With the bug <code>price - percent<\/code>, what does a 10 percent discount on 1000 give?", "ans": "990", "hint": "Subtracts 10 rupees.", "steps": ["<span class=\"eq\">1000 − 10 = 990<\/span>", "The test expected 900, so it fails."]}, {"lv": "x", "q": "A suite has 1200 unit tests at 5 ms, 60 integration tests at 500 ms and 5 end to end tests at 20 s. How many seconds does it take in total?", "ans": "136", "hint": "Add the three groups.", "steps": ["<span class=\"eq\">1200 × 5 ms = 6 s<\/span>", "<span class=\"eq\">60 × 0.5 s = 30 s<\/span>", "<span class=\"eq\">5 × 20 s = 100 s<\/span>", "<span class=\"eq\">6 + 30 + 100 = 136 s<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome to testing Java code with JUnit, AssertJ and Mockito. Every test on this page really ran.", "hi": "JUnit, AssertJ और Mockito से Java code test करने में स्वागत है। इस page का हर test सच में चला है।", "kn": "JUnit, AssertJ ಮತ್ತು Mockito ಮೂಲಕ Java test ಮಾಡಲು ಸ್ವಾಗತ.", "or": "JUnit, AssertJ ଏବଂ Mockito ସହିତ Java test କରିବାକୁ ସ୍ୱାଗତ।", "ar": "مرحبًا بك في اختبار شيفرة Java باستخدام JUnit وAssertJ وMockito، وكل اختبار في هذه الصفحة شُغّل فعلًا.", "de": "Willkommen zum Testen von Java-Code mit JUnit, AssertJ und Mockito. Jeder Test auf dieser Seite lief wirklich."}, {"id": "why", "h": "Why test", "en": "A test is a small program that checks another program every time code changes. Most tests are fast unit tests, with fewer integration and end to end tests.", "hi": "Test एक छोटा program है जो हर बदलाव पर दूसरे program की जाँच करता है। ज़्यादातर tests तेज़ unit tests होते हैं।", "kn": "Test ಇನ್ನೊಂದು program ಅನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.", "or": "Test ଅନ୍ୟ program କୁ ଯାଞ୍ଚ କରେ।", "ar": "الاختبار برنامج صغير يفحص برنامجًا آخر عند كل تغيير، ومعظم الاختبارات اختبارات وحدة سريعة.", "de": "Ein Test ist ein kleines Programm, das bei jeder Änderung ein anderes prüft. Die meisten Tests sind schnelle Unit-Tests."}, {"id": "first", "h": "First test", "en": "Mark a method with at Test. Arrange the objects, act once, then assert the result.", "hi": "Method पर at Test लगाइए। Objects तैयार करें, एक काम करें, फिर result assert करें।", "kn": "At Test ಹಾಕಿ, arrange, act, assert.", "or": "At Test ଲଗାନ୍ତୁ, arrange, act, assert।", "ar": "ضع التعليق Test على الدالة، جهّز الكائنات، نفّذ فعلًا واحدًا، ثم تحقق من النتيجة.", "de": "Markiere eine Methode mit at Test. Vorbereiten, einmal handeln, dann das Ergebnis prüfen."}, {"id": "red", "h": "Failing test", "en": "A failing test prints what it expected and what it got. Cover normal values, edges and errors.", "hi": "Fail होने वाला test बताता है कि क्या चाहिए था और क्या मिला। सामान्य values, किनारे और errors सब cover करें।", "kn": "ವಿಫಲ test ನಿರೀಕ್ಷೆ ಮತ್ತು ಫಲಿತಾಂಶ ತೋರಿಸುತ್ತದೆ.", "or": "ବିଫଳ test ଆଶା ଏବଂ ଫଳ ଦେଖାଏ।", "ar": "يطبع الاختبار الفاشل ما توقعه وما حصل عليه، فغطِّ القيم العادية والحدود والأخطاء.", "de": "Ein fehlschlagender Test zeigt Erwartung und Ergebnis. Teste normale Werte, Grenzen und Fehler."}, {"id": "lifecycle", "h": "Lifecycle", "en": "Before each runs before every test, before all runs once. Nested groups share a situation and display names make reports readable.", "hi": "Before each हर test से पहले चलता है, before all एक बार। Nested groups एक स्थिति साझा करते हैं।", "kn": "Before each ಪ್ರತಿ test ಮೊದಲು, before all ಒಮ್ಮೆ.", "or": "Before each ପ୍ରତି test ପୂର୍ବରୁ, before all ଥରେ।", "ar": "يعمل BeforeEach قبل كل اختبار وBeforeAll مرة واحدة، وتتشارك المجموعات المتداخلة حالة واحدة.", "de": "Before each läuft vor jedem Test, before all einmal. Verschachtelte Gruppen teilen eine Situation."}, {"id": "param", "h": "Parameterized", "en": "A parameterized test runs one method once for each input row, so every edge case gets its own line in the report.", "hi": "Parameterized test हर input row के लिए एक method चलाता है।", "kn": "ಒಂದು method ಪ್ರತಿ input ಗೆ ಓಡುತ್ತದೆ.", "or": "ଗୋଟିଏ method ପ୍ରତି input ପାଇଁ ଚାଲେ।", "ar": "يشغّل الاختبار ذو المعاملات الدالة نفسها مرة لكل صف من المدخلات.", "de": "Ein parametrisierter Test führt eine Methode für jede Eingabezeile aus."}, {"id": "assertj", "h": "AssertJ", "en": "AssertJ chains checks after assert that, reads like a sentence and prints clear differences.", "hi": "AssertJ assert that के बाद checks जोड़ता है और साफ़ अंतर दिखाता है।", "kn": "AssertJ ವಾಕ್ಯದಂತೆ ಓದುತ್ತದೆ.", "or": "AssertJ ବାକ୍ୟ ପରି ପଢ଼େ।", "ar": "تربط AssertJ الفحوص بعد assertThat فتقرأ كجملة وتطبع الفروق بوضوح.", "de": "AssertJ verkettet Prüfungen nach assertThat und zeigt Unterschiede klar an."}, {"id": "mockito", "h": "Mockito", "en": "A mock stands in for a slow or risky part. Stub its answers with when then return, and verify the calls afterwards.", "hi": "Mock धीमे या जोखिम वाले हिस्से की जगह लेता है। When then return से जवाब तय करें, फिर calls verify करें।", "kn": "Mock ನಿಜವಾದ ಭಾಗದ ಬದಲು ನಿಲ್ಲುತ್ತದೆ.", "or": "Mock ପ୍ରକୃତ ଅଂଶର ସ୍ଥାନ ନିଏ।", "ar": "يقوم الكائن الوهمي مقام جزء بطيء أو خطر، فحدد إجاباته ثم تحقق من الاستدعاءات بعد ذلك.", "de": "Ein Mock ersetzt einen langsamen oder riskanten Teil. Lege Antworten fest und prüfe danach die Aufrufe."}, {"id": "scenario", "h": "Scenario", "en": "Reproduce a bug with a failing test, fix it until green, tidy the code, and keep the test forever as a regression test.", "hi": "Bug को fail होने वाले test से दोहराएँ, green होने तक ठीक करें, और test को हमेशा regression test की तरह रखें।", "kn": "Bug ಗೆ test ಬರೆಯಿರಿ, ಸರಿಪಡಿಸಿ.", "or": "Bug ପାଇଁ test ଲେଖି ଠିକ୍ କରନ୍ତୁ।", "ar": "أعد إنتاج الخطأ باختبار فاشل، وأصلحه حتى ينجح، ثم احتفظ بالاختبار دائمًا اختبارَ انحدار.", "de": "Bilde einen Fehler mit einem fehlschlagenden Test nach, behebe ihn und behalte den Test als Regressionstest."}], "dg": {"pyramid": {"t": "The test pyramid", "w": 900, "h": 300, "mw": 640, "n": [["e2e", 345, 20, 210, 56, "End to end", {"c": 3, "sub": "a few, slow, whole system"}], ["int", 260, 110, 380, 56, "Integration tests", {"c": 2, "sub": "some: database, HTTP, Spring context"}], ["unit", 160, 200, 580, 60, "Unit tests", {"c": 4, "sub": "many: one class, milliseconds each, mocks for the rest"}]], "e": [["unit", "int", {"id": "a"}], ["int", "e2e", {"id": "b"}]], "st": [[["unit"], "The base is many small unit tests. Each checks one class in milliseconds, with mocks standing in for slow parts."], [["int", "a"], "Fewer integration tests check that parts work together: a real database, an HTTP call, a Spring context."], [["e2e", "b"], "At the top, a few end to end tests drive the whole system like a user. They are slow and break easily, so keep them few."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "Testing with JUnit 6, AssertJ and Mockito" });
+</script>
+
+
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 10 · Topic 3 of 4 · Professional" data-sheet="./cheatsheet.html#java-testing"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

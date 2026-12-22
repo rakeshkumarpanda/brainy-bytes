@@ -1911,3 +1911,154 @@ const GOZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Under the hood 1.3  a struct tag validator walking fields with reflection
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('govalid', {
+    title: 'Reflection checks every field against its tag',
+    sub: 'One field per line: name, type (string or int), the validate tag (or -), and the value (- means empty). Step through the checks.',
+    W: 620, H: 380,
+    params: [{ k: 'rows', label: 'Fields (name type tag value)', type: 'area', v: 'Name string required,min=3 Al\nEmail string required -\nAge int min=18 15\nRef string - -' }],
+    tips: [{ t: 'Play it: three rules fail.', play: true }, { t: 'Fix the values so every check passes.', set: { rows: 'Name string required,min=3 Asha\nEmail string required asha@example.com\nAge int min=18 21\nRef string - -' }, play: true }],
+    frames(p) {
+      const rows = String(p.rows).split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6).map(l => {
+        const [n, t, tag, ...rest] = l.split(/\s+/);
+        if (!n || !/^[A-Z]\w*$/.test(n)) throw new Error(`"${n || ''}" must be an exported field name that starts with a capital letter.`);
+        if (t !== 'string' && t !== 'int') throw new Error(`The type of ${n} must be string or int.`);
+        let v = rest.join(' ');
+        if (v === '-' || v === '') v = t === 'int' ? '0' : '';
+        if (t === 'int' && !/^-?\d+$/.test(v)) throw new Error(`${n} is an int, so its value must be a whole number.`);
+        return { n, t, tag: tag && tag !== '-' ? tag : '', v, st: [] };
+      });
+      const probs = [];
+      const fr = [{ i: -1, rows: JSON.parse(JSON.stringify(rows)), probs: [], say: 'validate(x) gets the struct as an <code>any</code>. <code>reflect.ValueOf(x).Fields()</code> walks the fields one by one.' }];
+      rows.forEach((r, i) => {
+        if (!r.tag) { r.res = 'skip'; fr.push({ i, rows: JSON.parse(JSON.stringify(rows)), probs: probs.slice(), say: `<b>${r.n}</b> has no validate tag, so <code>Tag.Get("validate")</code> returns "" and the field is skipped.` }); return; }
+        const zero = r.t === 'int' ? Number(r.v) === 0 : r.v === '';
+        let bad = false; const said = [];
+        r.tag.split(',').forEach(rule => {
+          const [name, arg] = rule.split('='), n = Number(arg);
+          if (name === 'required') { if (zero) { bad = true; probs.push(`${r.n} is required`); said.push('<code>required</code>: IsZero is true, so it fails'); } else said.push('<code>required</code>: has a value, passes'); }
+          else if (name === 'min' && r.t === 'string') { if (r.v.length < n) { bad = true; probs.push(`${r.n} needs at least ${n} letters`); said.push(`<code>min=${n}</code>: Len is ${r.v.length}, too short`); } else said.push(`<code>min=${n}</code>: Len is ${r.v.length}, passes`); }
+          else if (name === 'min' && r.t === 'int') { if (Number(r.v) < n) { bad = true; probs.push(`${r.n} must be at least ${n}`); said.push(`<code>min=${n}</code>: Int is ${r.v}, too small`); } else said.push(`<code>min=${n}</code>: Int is ${r.v}, passes`); }
+          else said.push(`<code>${rule}</code> is not a rule this validator knows, so it is ignored`);
+        });
+        r.res = bad ? 'bad' : 'ok';
+        fr.push({ i, rows: JSON.parse(JSON.stringify(rows)), probs: probs.slice(), say: `<b>${r.n}</b> (${r.t}) tag <code>validate:"${r.tag}"</code>. ${said.join('. ')}.` });
+      });
+      fr.push({ i: rows.length, rows, probs, done: true, say: probs.length ? `${probs.length} problem${probs.length > 1 ? 's' : ''} found. The same function works for any struct, because reflection reads the fields at run time.` : 'Every rule passed, so validate returns an empty list.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      ['field', 'type', 'tag', 'value', 'result'].forEach((h, k) => D.text(z.g, h, [20, 120, 190, 340, 470][k], 22, { s: 12, b: true, c: c.ink2 }));
+      f.rows.forEach((r, i) => {
+        const y = 32 + i * 34, on = i === f.i;
+        box(z, 14, y, 96, 28, r.n, { mono: true, s: 12.5, b: true, fill: on ? tint(z, c.cv, 0.25) : c.surf });
+        D.text(z.g, r.t, 120, y + 19, { s: 12.5, mono: true });
+        D.text(z.g, r.tag || '-', 190, y + 19, { s: 12, mono: true, c: r.tag ? c.ink : c.ink2 });
+        D.text(z.g, r.t === 'string' ? JSON.stringify(r.v) : r.v, 340, y + 19, { s: 12.5, mono: true });
+        if (r.res) box(z, 466, y, 140, 28, r.res === 'ok' ? 'passes' : r.res === 'bad' ? 'fails' : 'no tag', { s: 12.5, b: true, fill: tint(z, r.res === 'ok' ? c.green : r.res === 'bad' ? c.red : c.ink2, 0.22) });
+      });
+      panel(z, 14, 244, 592, 128, 'problems returned', f.probs.length ? f.probs.slice(-5) : ['none yet']);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Building real systems 1.4  html/template escapes the same text differently in each place
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const html = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&#34;').replace(/'/g, '&#39;').replace(/\+/g, '&#43;');
+  const url = s => encodeURIComponent(s).replace(/[!'()*]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
+  const js = s => JSON.stringify(s).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/'/g, '\\u0027').replace(/\+/g, '\\u002b');
+  const PLACES = [
+    ['HTML text', '<p>{{.}}</p>', v => `<p>${html(v)}</p>`, 'Inside normal text, < > & " and \' become HTML entities, so a script tag shows as text.'],
+    ['Attribute', '<a title="{{.}}">', v => `<a title="${html(v)}">`, 'Inside an attribute, quotes are escaped too, so the value cannot close the attribute and add onclick.'],
+    ['URL query', '<a href="/s?q={{.}}">', v => `<a href="/s?q=${url(v)}">`, 'Inside a URL, the text is percent encoded, so & and spaces cannot start a new parameter.'],
+    ['JavaScript', '<script>var q = {{.}}</script>', v => `<script>var q = ${js(v)}</script>`, 'Inside a script, the value becomes a quoted JavaScript string with < and > written as \\u003c and \\u003e.']
+  ];
+  trace('gohtmlesc', {
+    title: 'One value, four places, four kinds of escaping',
+    sub: 'Type what a user might enter. html/template works out where {{.}} sits in the page and escapes the value for that place.',
+    W: 620, H: 330,
+    params: [{ k: 'v', label: 'User input', type: 'text', v: '<script>alert("hi")</script> & more' }, { k: 'raw', label: 'Use text/template (no escaping)', type: 'check', v: false }],
+    tips: [{ t: 'Play it with a script tag as input.', play: true }, { t: 'Turn on text/template to see the attack get through.', set: { raw: true }, play: true }, { t: 'Try a value that breaks out of an attribute.', set: { v: '" onmouseover="alert(1)', raw: false }, play: true }],
+    frames(p) {
+      const v = String(p.v).slice(0, 60);
+      const fr = [{ k: 0, say: `The template gets the value <code>${html(v)}</code>. ${p.raw ? 'text/template pastes it in exactly as it is.' : 'html/template parses the page first and knows the context of every {{.}}.'}` }];
+      PLACES.forEach((pl, i) => fr.push({ k: i + 1, say: `<b>${pl[0]}</b>: ${p.raw ? 'pasted in unchanged. A browser would run or break on it.' : pl[3]}` }));
+      fr.push({ k: PLACES.length, done: true, say: p.raw ? 'With text/template every place is open to cross site scripting. Use html/template for anything a browser shows.' : 'Every place is safe, and you did not write a single escape call. This is called contextual autoescaping.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, v = String(z.p.v).slice(0, 60);
+      PLACES.forEach((pl, i) => {
+        const y = 14 + i * 76, on = i < f.k;
+        D.text(z.g, pl[0], 20, y + 16, { s: 12.5, b: true, c: i === f.k - 1 ? c.cv : c.ink2 });
+        D.text(z.g, pl[1], 130, y + 16, { s: 12, mono: true, c: c.ink2 });
+        if (on) {
+          const out = z.p.raw ? pl[1].replace('{{.}}', v) : pl[2](v);
+          box(z, 14, y + 26, 592, 36, out.length > 84 ? out.slice(0, 82) + '…' : out, { mono: true, s: 11.5, fill: tint(z, z.p.raw ? c.red : c.green, 0.18) });
+        }
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Standard library 3.2  log levels decide which slog records reach the output
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const LV = { DEBUG: -4, INFO: 0, WARN: 4, ERROR: 8 };
+  const q = s => /^[\w.:\/@-]+$/.test(s) ? s : JSON.stringify(s);
+  trace('goslevel', {
+    title: 'Which log lines get through',
+    sub: 'One log call per line: LEVEL message key=value ... Pick the handler level and format, then step through the calls.',
+    W: 620, H: 330,
+    params: [
+      { k: 'calls', label: 'Log calls', type: 'area', v: 'DEBUG cache miss key=shoes:p1\nINFO search q=shoes user=asha\nWARN slow query ms=850\nERROR payment failed order=1042' },
+      { k: 'lv', label: 'Handler level', type: 'select', v: 'INFO', opts: [['DEBUG', 'Debug (everything)'], ['INFO', 'Info (the default)'], ['WARN', 'Warn'], ['ERROR', 'Error only']] },
+      { k: 'fmt', label: 'Handler', type: 'select', v: 'json', opts: [['text', 'TextHandler'], ['json', 'JSONHandler']] }
+    ],
+    tips: [{ t: 'Play it with the default Info level.', play: true }, { t: 'Switch to Debug, as you might while chasing a bug.', set: { lv: 'DEBUG' }, play: true }, { t: 'Now Error only, as a noisy service might in production.', set: { lv: 'ERROR', fmt: 'text' }, play: true }],
+    frames(p) {
+      const calls = String(p.calls).split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6).map(l => {
+        const m = /^(DEBUG|INFO|WARN|ERROR)\s+(.*)$/i.exec(l);
+        if (!m) throw new Error('Start each line with DEBUG, INFO, WARN or ERROR.');
+        const words = m[2].split(/\s+/), kv = words.filter(w => w.includes('=')).map(w => w.split('=')), msg = words.filter(w => !w.includes('=')).join(' ');
+        return { lv: m[1].toUpperCase(), msg, kv };
+      });
+      const min = LV[p.lv];
+      const out = [];
+      const fr = [{ k: 0, out: [], say: `The handler level is <b>${p.lv}</b> (${min}). Each record is kept only if its level is at least ${min}. Levels are numbers: DEBUG -4, INFO 0, WARN 4, ERROR 8.` }];
+      calls.forEach((cl, i) => {
+        const keep = LV[cl.lv] >= min;
+        if (keep) out.push(p.fmt === 'json' ? JSON.stringify(Object.assign({ level: cl.lv, msg: cl.msg }, Object.fromEntries(cl.kv.map(([k, v]) => [k, /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v])))) : `level=${cl.lv} msg=${q(cl.msg)} ${cl.kv.map(([k, v]) => k + '=' + q(v)).join(' ')}`.trim());
+        cl.keep = keep;
+        fr.push({ k: i + 1, out: out.slice(), say: `<code>slog.${cl.lv[0] + cl.lv.slice(1).toLowerCase()}("${cl.msg}"${cl.kv.map(([k, v]) => `, "${k}", ${/^-?\d+$/.test(v) ? v : '"' + v + '"'}`).join('')})</code>: level ${LV[cl.lv]} ${keep ? '≥' : '<'} ${min}, so it is ${keep ? '<b>written</b>' : 'dropped before any formatting work is done'}.` });
+      });
+      fr.push({ k: calls.length, out, done: true, calls, say: `${out.length} of ${calls.length} records were written. Changing a <code>slog.LevelVar</code> changes this while the program runs, with no restart.` });
+      fr.forEach(x => { x.calls = calls; });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.calls.forEach((cl, i) => {
+        const y = 12 + i * 30, seen = i < f.k;
+        box(z, 14, y, 70, 24, cl.lv, { s: 11.5, b: true, fill: tint(z, { DEBUG: c.ink2, INFO: c.cv, WARN: c.orange || c.cv, ERROR: c.red }[cl.lv], 0.25) });
+        D.text(z.g, cl.msg, 94, y + 17, { s: 12.5, c: seen && !cl.keep ? c.ink2 : c.ink });
+        if (seen) D.text(z.g, cl.keep ? 'written' : 'dropped', 600, y + 17, { s: 12, a: 'right', b: true, c: cl.keep ? c.green : c.ink2 });
+      });
+      panel(z, 14, 200, 592, 122, 'stdout', f.out.length ? f.out.slice(-5).map(s => ({ t: s, s: 11 })) : ['(nothing yet)']);
+    }
+  });
+})();

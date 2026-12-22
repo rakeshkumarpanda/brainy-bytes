@@ -1422,3 +1422,322 @@
     }
   });
 })();
+
+/* =====================================================================================================
+   Advanced 6.5  one moment on many clocks: a naive time gets a zone, becomes UTC, then shows in other zones.
+   The offsets come from the browser's own time zone database (Intl), the same IANA data zoneinfo reads.
+   ===================================================================================================== */
+(() => {
+  const { trace, head, D, box } = PYZ;
+  const ZONES = [['Asia/Kolkata', 'Kolkata'], ['Europe/London', 'London'], ['America/New_York', 'New York'], ['Asia/Tokyo', 'Tokyo'], ['Australia/Sydney', 'Sydney']];
+  const fmts = {};
+  function wallOf(zone, ms) {
+    const f = fmts[zone] || (fmts[zone] = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    const p = {};
+    f.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  }
+  const offsetMin = (zone, ms) => Math.round((wallOf(zone, ms) - ms) / 60000);
+  const pad = n => String(n).padStart(2, '0');
+  const offTxt = m => (m < 0 ? '-' : '+') + pad(Math.floor(Math.abs(m) / 60)) + ':' + pad(Math.abs(m) % 60);
+  const iso = ms => { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+  const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function parse(s) {
+    const m = String(s).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})$/);
+    if (!m) throw new Error('Write the time as YYYY-MM-DD HH:MM, for example 2026-07-01 19:30.');
+    const [y, mo, d, h, mi] = m.slice(1).map(Number);
+    const ms = Date.UTC(y, mo - 1, d, h, mi);
+    const t = new Date(ms);
+    if (t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d || h > 23 || mi > 59) throw new Error('That date or time does not exist, so strptime would raise ValueError.');
+    return ms;
+  }
+  function frames(p) {
+    const wall = parse(p.when), zone = p.zone, name = ZONES.find(z => z[0] === zone)[1];
+    const cands = [...new Set([offsetMin(zone, wall - 86400000), offsetMin(zone, wall + 86400000)])];
+    const valid = cands.map(o => wall - o * 60000).filter(u => offsetMin(zone, u) * 60000 === wall - u).sort((a, b) => a - b);
+    const fr = [];
+    const rows = [];
+    const add = (say, o = {}) => fr.push({ wall, zone, name, rows: rows.slice(), say, ...o });
+    add(`strptime reads the text and builds a <b>naive</b> datetime: ${iso(wall)}. It has no zone yet (tzinfo=None), so it could be any of many real moments.`, { stage: 1 });
+    let utc, off, kind = 'normal';
+    if (valid.length === 1) {
+      utc = valid[0]; off = offsetMin(zone, utc);
+      add(`replace(tzinfo=ZoneInfo("${zone}")) attaches the zone. On this date ${name} is UTC${offTxt(off)}, so the datetime is now <b>aware</b>: one exact moment.`, { stage: 2, off });
+    } else if (valid.length === 2) {
+      kind = 'fold'; utc = valid[0]; off = offsetMin(zone, utc);
+      add(`This wall time happens <b>twice</b> in ${name}: the clocks go back that night. fold=0 (the default) picks the first one, UTC${offTxt(off)}. fold=1 would be UTC${offTxt(offsetMin(zone, valid[1]))}, one hour later in real time.`, { stage: 2, off, warn: true });
+    } else {
+      kind = 'gap'; off = Math.min(...cands); utc = wall - off * 60000;
+      add(`This wall time <b>never happens</b> in ${name}: the clocks jump forward that night. Python does not stop you. With fold=0 it uses the offset from before the jump, UTC${offTxt(off)}.`, { stage: 2, off, warn: true });
+    }
+    add(`astimezone(UTC) subtracts the offset: ${iso(wall)} &minus; (${offTxt(off)}) = <b>${iso(utc)} UTC</b>. This is the value a server stores.`, { stage: 3, off, utc });
+    ZONES.filter(z => z[0] !== zone).forEach(([z, n]) => {
+      const o = offsetMin(z, utc), w = utc + o * 60000;
+      const shift = Math.round((Date.UTC(new Date(w).getUTCFullYear(), new Date(w).getUTCMonth(), new Date(w).getUTCDate()) - Date.UTC(new Date(wall).getUTCFullYear(), new Date(wall).getUTCMonth(), new Date(wall).getUTCDate())) / 86400000);
+      rows.push({ n, o, w, shift });
+      add(`astimezone(ZoneInfo("${z}")): UTC${offTxt(o)} on this date, so ${n} shows <b>${iso(w).slice(11)}</b> on ${DAY[new Date(w).getUTCDay()]}${shift ? (shift > 0 ? ', the next day' : ', the day before') : ', the same day'}.`, { stage: 4, off, utc });
+    });
+    add(`Every row is the <b>same moment</b>. Only the wall clock numbers differ. ${kind === 'normal' ? 'Try a tip below to see a missing or a repeated hour.' : 'Daylight saving made this case special, which is why real programs store UTC and convert only to show.'}`, { stage: 5, off, utc, kind });
+    return fr;
+  }
+  trace('pydatetime', {
+    title: 'One moment, many clocks',
+    sub: 'Type a wall clock time and pick its city. Step through naive, aware, UTC and the other cities.',
+    W: 600, H: 380,
+    params: [
+      { k: 'when', label: 'Wall clock time (YYYY-MM-DD HH:MM)', type: 'text', v: '2026-07-01 19:30' },
+      { k: 'zone', label: 'Where that clock is', type: 'select', v: 'Asia/Kolkata', opts: ZONES.map(z => [z[0], z[1] + ' (' + z[0] + ')']) }],
+    tips: [
+      { t: 'A cricket match at 19:30 in Kolkata, in July.', set: { when: '2026-07-01 19:30', zone: 'Asia/Kolkata' }, play: true },
+      { t: 'The same match in January: London is one hour different.', set: { when: '2026-01-15 19:30', zone: 'Asia/Kolkata' }, play: true },
+      { t: '01:30 in London on 29 March 2026 never happens.', set: { when: '2026-03-29 01:30', zone: 'Europe/London' }, play: true },
+      { t: '01:30 in London on 25 October 2026 happens twice.', set: { when: '2026-10-25 01:30', zone: 'Europe/London' }, play: true }],
+    frames: p => frames(p),
+    paint(z, f) {
+      const c = z.col;
+      head(z, `naive datetime in ${f.name}`, 16, 20);
+      box(z, 16, 28, 270, 40, `${iso(f.wall)}   tzinfo=None`, { mono: true, s: 14, b: f.stage === 1, stroke: f.stage === 1 ? c.cv : c.line });
+      if (f.stage >= 2) {
+        head(z, 'aware datetime', 314, 20);
+        box(z, 314, 28, 270, 40, `${iso(f.wall)}${offTxt(f.off)}`, { mono: true, s: 14, b: f.stage === 2, stroke: f.warn ? c.orange : (f.stage === 2 ? c.cv : c.line) });
+        D.line(z.g, 288, 48, 312, 48, c.ink2, 2);
+      }
+      if (f.stage >= 3) {
+        head(z, 'stored in UTC', 16, 92);
+        box(z, 16, 100, 568, 40, `${iso(f.utc)}+00:00   (UTC)`, { mono: true, s: 15, b: true, stroke: c.green, fill: c.dark ? '#14321f' : '#dcfce7' });
+      }
+      if (f.stage >= 4) {
+        head(z, 'shown with astimezone() in other cities', 16, 166);
+        f.rows.forEach((r, i) => {
+          const y = 176 + i * 44;
+          box(z, 16, y, 130, 36, r.n, { s: 13, b: true });
+          box(z, 154, y, 170, 36, iso(r.w).slice(11) + '  UTC' + offTxt(r.o), { mono: true, s: 13, b: i === f.rows.length - 1 && f.stage === 4, stroke: i === f.rows.length - 1 && f.stage === 4 ? c.cv : c.line });
+          box(z, 332, y, 252, 36, `${DAY[new Date(r.w).getUTCDay()]} ${iso(r.w).slice(0, 10)}${r.shift ? (r.shift > 0 ? '  (next day)' : '  (day before)') : ''}`, { mono: true, s: 12.5, c: r.shift ? c.orange : c.ink });
+        });
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Advanced 3.4  how a type checker reads code line by line: what it knows about each name, where the type
+   narrows, and which line it reports. The "your own value" case works out the type of the reader's literal.
+   ===================================================================================================== */
+(() => {
+  const { trace, head, codeView, D, box } = PYZ;
+  const CASES = {
+    none: {
+      code: ['def find(orders: list[Order], id: int) -> Order | None:', '    ...', '', 'first = find(orders, 7)', 'print(first.status)', 'if first is not None:', '    print(first.status)'],
+      steps: [
+        [0, { find: '(list[Order], int) -> Order | None' }, 'The checker reads the def line and remembers the signature. It never runs the body.', null],
+        [3, { first: 'Order | None' }, 'first gets the return type of find: <b>Order | None</b>. Either could come back.', null],
+        [4, { first: 'Order | None' }, 'first.status: None has no .status, so this line could crash for some inputs.', 'error: Item "None" of "Order | None" has no attribute "status"'],
+        [5, { first: 'Order  (narrowed)' }, 'Inside if first is not None, the None part is removed from the set. first is now just <b>Order</b>.', null],
+        [6, { first: 'Order  (narrowed)' }, 'Now .status is safe. Narrowing is how you fix most Optional errors.', 'ok: no error on this line']]
+    },
+    variance: {
+      code: ['def feed_all(pets: list[Animal]) -> None:', '    pets.append(Animal())', '', 'def count_all(pets: Sequence[Animal]) -> int:', '    return len(pets)', '', 'dogs: list[Dog] = [Dog()]', 'feed_all(dogs)', 'count_all(dogs)'],
+      steps: [
+        [0, { feed_all: '(list[Animal]) -> None' }, 'feed_all takes a list it may change: it appends a plain Animal.', null],
+        [3, { feed_all: '(list[Animal]) -> None', count_all: '(Sequence[Animal]) -> int' }, 'count_all takes a Sequence, which is read only.', null],
+        [6, { dogs: 'list[Dog]' }, 'dogs is declared as a list of Dog.', null],
+        [7, { dogs: 'list[Dog]' }, 'list is <b>invariant</b>. If this were allowed, feed_all would put a non dog into your dog list.', 'error: incompatible type "list[Dog]"; expected "list[Animal]"'],
+        [8, { dogs: 'list[Dog]' }, 'Sequence is <b>covariant</b>: nothing can be added, so a Sequence[Dog] is safe as a Sequence[Animal].', 'ok: no error on this line']]
+    },
+    literal: {
+      code: ['Status = Literal["placed", "shipped", "delivered"]', '', 'class Order:', '    status: Status', '', 'o = Order()', 'o.status = "shipped"', 'o.status = "shiped"'],
+      steps: [
+        [0, { Status: '{"placed", "shipped", "delivered"}' }, 'A Literal type is a small set of exact values.', null],
+        [3, { 'Order.status': 'Status' }, 'Every Order has a status from that set.', null],
+        [6, { 'Order.status': 'Status', '"shipped"': 'Literal["shipped"]' }, '"shipped" is in the set, so the assignment is fine.', 'ok: no error on this line'],
+        [7, { 'Order.status': 'Status', '"shiped"': 'Literal["shiped"]' }, 'A one letter typo makes a value outside the set. Without the hint this bug would only show when a customer\'s order never moves.', 'error: Incompatible types in assignment (Literal["shiped"])']]
+    }
+  };
+  function literalType(s) {
+    const t = String(s).trim();
+    if (!t) throw new Error('Type a value, for example "Asha", None, 42 or ["a"].');
+    if (/^(['"]).*\1$/.test(t)) return 'str';
+    if (t === 'None') return 'None';
+    if (t === 'True' || t === 'False') return 'bool';
+    if (/^[+-]?\d[\d_]*$/.test(t)) return 'int';
+    if (/^[+-]?\d*\.\d+([eE][+-]?\d+)?$/.test(t)) return 'float';
+    if (/^\[.*\]$/.test(t)) return 'list[...]';
+    if (/^\{.*\}$/.test(t)) return 'dict or set';
+    throw new Error('Use a Python value: text in quotes, a number, True, False, None, a list [..] or a dict {..}.');
+  }
+  function own(v) {
+    const t = literalType(v);
+    const okType = t === 'str' || t === 'None';
+    const code = ['def greet(name: str | None) -> str:', '    if name is None:', '        return "Hi stranger"', '    return "Hi " + name', '', `greet(${v.trim()})`];
+    const steps = [
+      [0, { greet: '(str | None) -> str' }, 'greet accepts a <b>str</b> or <b>None</b>, the set str &cup; {None}.', null],
+      [5, { greet: '(str | None) -> str', argument: t }, `The checker works out the type of your value: <b>${t}</b>.`, null],
+      [5, { greet: '(str | None) -> str', argument: t }, okType ? `${t} is inside str | None, so the call is accepted.` : `${t} is not inside str | None. Python would still run the call, and "Hi " + ${t === 'list[...]' ? 'a list' : 'it'} would crash inside greet.`, okType ? 'ok: no error' : `error: Argument 1 to "greet" has incompatible type "${t}"`]];
+    if (okType) steps.push([t === 'None' ? 2 : 3, { greet: '(str | None) -> str', name: t === 'None' ? 'None  (narrowed)' : 'str  (narrowed)' }, t === 'None' ? 'Inside greet, the is None branch handles this value.' : 'After the is None check, name is a str, so "Hi " + name type checks.', 'ok']);
+    return { code, steps };
+  }
+  trace('pytyping', {
+    title: 'What the type checker knows, line by line',
+    sub: 'Pick a case, or type your own value for greet(). Each step reads one line and shows the types it knows.',
+    W: 600, H: 380,
+    params: [
+      { k: 'case', label: 'Case', type: 'select', v: 'none', opts: [['none', 'Order | None: narrowing'], ['variance', 'list[Dog] versus list[Animal]'], ['literal', 'A Literal and a typo'], ['own', 'Your own value for greet()']] },
+      { k: 'val', label: 'Your value (for the last case)', type: 'text', v: '"Asha"', help: 'Try None, 42, ["a"] or "Ben".' }],
+    tips: [
+      { t: 'Watch first change from Order | None to Order.', set: { case: 'none' }, play: true },
+      { t: 'See why a list of dogs is not a list of animals.', set: { case: 'variance' }, play: true },
+      { t: 'Pass 42 to greet.', set: { case: 'own', val: '42' }, play: true },
+      { t: 'Pass None to greet.', set: { case: 'own', val: 'None' }, play: true }],
+    frames(p) {
+      const c = p.case === 'own' ? own(p.val) : CASES[p.case];
+      return c.steps.map(([line, env, say, verdict]) => ({ code: c.code, line, env, say, verdict }));
+    },
+    paint(z, f) {
+      const c = z.col;
+      head(z, 'Code (the checker reads it, it does not run it)', 16, 18);
+      const y2 = codeView(z, f.code, f.line, 16, 26, 568, { s: 12 });
+      head(z, 'What the checker knows now', 16, y2 + 22);
+      const keys = Object.keys(f.env);
+      keys.forEach((k, i) => {
+        const y = y2 + 30 + i * 34;
+        box(z, 16, y, 170, 28, k, { mono: true, s: 12.5, b: true });
+        box(z, 194, y, 390, 28, f.env[k], { mono: true, s: 12.5, stroke: /narrowed/.test(f.env[k]) ? c.green : c.line });
+      });
+      if (f.verdict) {
+        const bad = f.verdict.startsWith('error');
+        box(z, 16, z.H - 46, 568, 36, f.verdict, { mono: true, s: 12.5, b: true, stroke: bad ? c.red : c.green, fill: bad ? (c.dark ? '#3b1414' : '#fee2e2') : (c.dark ? '#14321f' : '#dcfce7') });
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Advanced 3.5  from a project folder to an installed command: read pyproject.toml, bump the version, build
+   the sdist and wheel, resolve a dependency rule against the versions on the index, install, run.
+   ===================================================================================================== */
+(() => {
+  const { trace, head, D, box } = PYZ;
+  const STAGES = ['Project folder', 'Read pyproject.toml', 'Bump the version', 'Build the sdist', 'Build the wheel', 'Resolve rich', 'Install in a venv', 'Run the command'];
+  const AVAIL = ['12.6.0', '13.0.0', '13.9.4', '14.1.0', '15.0.0'];
+  const OPS = { '>=': (a, b) => a >= 0, '<=': (a, b) => a <= 0, '==': a => a === 0, '!=': a => a !== 0, '>': a => a > 0, '<': a => a < 0 };
+  const norm = v => { const p = String(v).trim().split('.').map(Number); if (p.some(isNaN) || !p.length) throw new Error(`"${v}" is not a version like 1.2.0.`); while (p.length < 3) p.push(0); return p; };
+  const cmp = (a, b) => { const x = norm(a), y = norm(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+  function check(v, spec) {
+    const why = [];
+    for (let r of String(spec).split(',')) {
+      r = r.trim(); if (!r) continue;
+      const op = ['>=', '<=', '==', '!=', '>', '<'].find(o => r.startsWith(o));
+      if (!op) throw new Error(`"${r}" needs one of >= <= == != > < in front.`);
+      if (!OPS[op](cmp(v, r.slice(op.length)))) why.push(r);
+    }
+    return why;
+  }
+  function frames(p) {
+    const name = String(p.name).trim().toLowerCase();
+    if (!/^[a-z][a-z0-9._-]*$/.test(name)) throw new Error('A project name uses letters, digits, dots, dashes and underscores, and starts with a letter.');
+    const old = norm(p.version).join('.');
+    const [ma, mi, pa] = norm(old);
+    const ver = p.bump === 'major' ? `${ma + 1}.0.0` : p.bump === 'minor' ? `${ma}.${mi + 1}.0` : p.bump === 'patch' ? `${ma}.${mi}.${pa + 1}` : old;
+    const wn = name.replace(/[-.]+/g, '_');
+    const verdicts = AVAIL.map(v => ({ v, out: check(v, p.rule) }));
+    const ok = verdicts.filter(x => !x.out.length).map(x => x.v);
+    const pick = ok.length ? ok.reduce((a, b) => (cmp(a, b) > 0 ? a : b)) : null;
+    const F = [];
+    const add = (i, lines, say, o = {}) => F.push({ i, lines, say, ...o });
+    add(0, ['pyproject.toml', 'README.md', 'src/', `  ${wn}/`, '    __init__.py', '    cli.py', 'tests/', '  test_split.py'], 'A package starts as an ordinary folder. The code lives in src/, and pyproject.toml holds the facts about it.');
+    add(1, ['[project]', `name = "${name}"`, `version = "${old}"`, 'requires-python = ">=3.12"', `dependencies = ["rich${p.rule}"]`, '[project.scripts]', `${name} = "${wn}.cli:main"`], 'The build tool reads the [project] table: the name, the version, which Python it needs, its dependency rule and the command it should create.');
+    add(2, [`${old}  ->  ${ver}`, '', p.bump === 'major' ? 'major: something old may break' : p.bump === 'minor' ? 'minor: a new feature, nothing breaks' : p.bump === 'patch' ? 'patch: only bug fixes' : 'no bump: PyPI refuses to take', 'the same version twice'], p.bump === 'none' ? 'You kept the version. PyPI never lets you upload the same name and version again, so a real release needs a bump.' : `A ${p.bump} release under semantic versioning changes ${old} to <b>${ver}</b>.`);
+    add(3, [`dist/${wn}-${ver}.tar.gz`, '', 'the source code + pyproject.toml', 'must be BUILT before installing'], 'The build backend packs the source into an <b>sdist</b>, a .tar.gz archive.');
+    add(4, [`dist/${wn}-${ver}-py3-none-any.whl`, '', 'py3   any Python 3', 'none  no compiled extension', 'any   any operating system', `${wn}-${ver}.dist-info/METADATA`], 'Then it builds a <b>wheel</b>: a zip that installs by simply unpacking. The three tags say where it can run.');
+    add(5, verdicts.map(x => `rich ${x.v.padEnd(7)} ${x.out.length ? 'x  breaks ' + x.out.join(',') : (x.v === pick ? '✓  picked (newest that fits)' : '✓  fits')}`), pick ? `The resolver checks every rich version on the index against <b>rich${p.rule}</b> and takes the newest that fits: <b>${pick}</b>.` : `No version of rich fits <b>rich${p.rule}</b>. The install stops with "No matching distribution found".`, { bad: !pick });
+    if (!pick) return F;
+    add(6, ['.venv/lib/python3.14/site-packages/', `  ${wn}/`, `  ${wn}-${ver}.dist-info/`, `  rich/   (${pick})`, '  pygments/  markdown_it/  mdurl/', '.venv/bin/' + name, '   (a launcher that calls main())'], `The installer unpacks the wheels into the venv\'s site-packages and writes a small <b>${name}</b> launcher in .venv/bin.`);
+    add(7, [`$ ${name} 1200 4`, `${name} ${ver}: each person pays 330.0`], 'Typing the command runs main(). importlib.metadata finds the installed version, so the printed number always matches pyproject.toml.');
+    return F;
+  }
+  trace('pypackage', {
+    title: 'From a project folder to a command you can type',
+    sub: 'Change the name, version, bump or dependency rule, then step through build, resolve and install.',
+    W: 600, H: 340,
+    params: [
+      { k: 'name', label: 'Project name', type: 'text', v: 'tipcalc' },
+      { k: 'version', label: 'Current version', type: 'text', v: '1.2.0' },
+      { k: 'bump', label: 'Release type', type: 'select', v: 'minor', opts: [['patch', 'patch (bug fix)'], ['minor', 'minor (new feature)'], ['major', 'major (breaking change)'], ['none', 'no bump']] },
+      { k: 'rule', label: 'Rule for rich', type: 'text', v: '>=13,<15', help: 'Available on the index: 12.6.0, 13.0.0, 13.9.4, 14.1.0, 15.0.0.' }],
+    tips: [
+      { t: 'A breaking change: watch the major number.', set: { bump: 'major' }, play: true },
+      { t: 'A rule that skips a broken release: >=13,!=13.9.4,<15', set: { rule: '>=13,!=13.9.4,<15' }, play: true },
+      { t: 'A rule nothing fits: >=16', set: { rule: '>=16' }, play: true }],
+    frames: p => frames(p),
+    paint(z, f) {
+      const c = z.col;
+      head(z, 'Pipeline', 16, 18);
+      STAGES.forEach((s, i) => {
+        const done = i < f.i, now = i === f.i;
+        box(z, 16, 26 + i * 37, 176, 31, s, { s: 12.5, b: now, stroke: now ? (f.bad ? c.red : c.cv) : done ? c.green : c.line, c: i > f.i ? c.ink2 : c.ink, fill: now ? (c.dark ? '#1e3a5f' : '#dbeafe') : c.surf });
+      });
+      head(z, STAGES[f.i], 212, 18);
+      rrPanel(z, 212, 26, 372, 290);
+      f.lines.forEach((ln, i) => {
+        D.text(z.g, ln, 226, 50 + i * 26, { s: 13, mono: true, c: /^rich .* x /.test(ln) ? c.red : /picked|->/.test(ln) ? c.green : c.ink, b: /picked|->|^\$/.test(ln) });
+      });
+    }
+  });
+  function rrPanel(z, x, y, w, h) { const c = z.col; D.rect(z.g, x, y, w, h, { fill: c.bg, stroke: c.line, w: 1 }); }
+})();
+
+/* =====================================================================================================
+   Advanced 9.1  the yearly release train: each version's release year and five year support window, which
+   versions are alive in the reader's year, and the upgrade path from the reader's version.
+   ===================================================================================================== */
+(() => {
+  const { trace, head, D, box } = PYZ;
+  const NEWS = { 8: 'walrus :=, positional-only /', 9: 'dict | merge, zoneinfo', 10: 'match statement, X | Y types', 11: 'faster CPython, ExceptionGroup, tomllib', 12: 'def f[T], type statement, f-strings', 13: 'new shell, free threading (experimental)', 14: 't-strings, deferred annotations, zstd', 15: 'frozendict, sentinel, lazy import', 16: 'planned for October 2027' };
+  function frames(p) {
+    const year = Math.round(+p.year), cur = +p.cur;
+    if (!(year >= 2019 && year <= 2032)) throw new Error('Pick a year from 2019 to 2032.');
+    const F = [];
+    const vs = [];
+    for (let n = 8; n <= 16; n++) {
+      const rel = 2011 + n, eol = rel + 5;
+      const state = year < rel ? 'future' : year >= eol ? 'eol' : 'alive';
+      vs.push({ n, rel, eol, state });
+      F.push({ vs: vs.slice(), year, cur, say: `Python 3.${n} ${rel <= 2026 ? 'came out' : 'is planned for'} in October ${rel}: ${NEWS[n]}. Support ends in ${eol}. In ${year} it is <b>${state === 'alive' ? 'supported' : state === 'eol' ? 'past its end of life' : 'not out yet'}</b>.` });
+    }
+    const v = vs.find(x => x.n === cur);
+    const newest = Math.min(16, year - 2011);
+    const path = []; for (let m = cur + 1; m <= newest; m++) path.push(m);
+    F.push({ vs, year, cur, mark: true, say: `Your version 3.${cur} ${v.state === 'alive' ? `is supported until ${v.eol}` : v.state === 'eol' ? `stopped getting security fixes in ${v.eol}` : 'is not released yet in that year'}.` });
+    F.push({ vs, year, cur, mark: true, path, say: path.length ? `Upgrade one minor version at a time: ${path.map(m => '3.' + m).join(', ')}. Fix DeprecationWarnings at each step.` : 'You already run the newest version released by then. Test the next release candidate in CI.' });
+    return F;
+  }
+  trace('pyrelease', {
+    title: 'The Python release train',
+    sub: 'One version every October, five years of support. Pick your version and a year, then step along the timeline.',
+    W: 600, H: 400,
+    params: [
+      { k: 'cur', label: 'Your Python version', type: 'select', v: '11', opts: [8, 9, 10, 11, 12, 13, 14, 15].map(n => [String(n), '3.' + n]) },
+      { k: 'year', label: 'This year', type: 'text', v: '2026', num: true }],
+    tips: [
+      { t: 'A lab still on 3.10 in 2026.', set: { cur: '10', year: 2026 }, play: true },
+      { t: 'Up to date: 3.15 in 2026.', set: { cur: '15', year: 2026 }, play: true },
+      { t: 'Look ahead: 3.12 in 2029.', set: { cur: '12', year: 2029 }, play: true }],
+    frames: p => frames(p),
+    paint(z, f) {
+      const c = z.col, x0 = 92, x1 = 584, y0 = 6, y1 = 2033;
+      const X = y => x0 + (y - 2019) / (y1 - 2019) * (x1 - x0);
+      head(z, 'Version', 16, 22);
+      for (let y = 2019; y <= 2033; y += 2) { D.text(z.g, String(y), X(y), 22, { a: 'center', s: 10.5, c: c.ink2 }); D.line(z.g, X(y), 28, X(y), 28 + 9 * 34, c.line, 1); }
+      f.vs.forEach((v, i) => {
+        const y = 34 + i * 34;
+        const col = v.state === 'alive' ? c.green : v.state === 'eol' ? c.red : c.ink2;
+        D.text(z.g, '3.' + v.n, 52, y + 19, { a: 'center', s: 13, b: v.n === f.cur, mono: true, c: v.n === f.cur ? c.cv : c.ink });
+        box(z, X(v.rel + 0.8), y + 4, X(v.eol + 0.8) - X(v.rel + 0.8), 22, v.state === 'alive' ? 'supported' : v.state === 'eol' ? 'end of life' : 'future', { s: 11, stroke: col, c: col, fill: f.mark && v.n === f.cur ? (c.dark ? '#1e3a5f' : '#dbeafe') : c.surf });
+        if (f.path && f.path.includes(v.n)) D.text(z.g, 'step ' + (f.path.indexOf(v.n) + 1), X(v.eol + 0.8) + 6, y + 19, { s: 11, b: true, c: c.orange });
+      });
+      const xn = X(f.year + 0.95);
+      D.line(z.g, xn, 26, xn, 34 + 9 * 34, c.orange, 2.5);
+      D.text(z.g, 'now', xn, 34 + 9 * 34 + 14, { a: 'center', s: 11, b: true, c: c.orange });
+    }
+  });
+})();

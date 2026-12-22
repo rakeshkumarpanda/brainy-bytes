@@ -296,7 +296,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Placeholders</b> (? or $1) stop SQL injection. Never glue user text into SQL.',
     '<b>Transactions</b>: BeginTx, defer Rollback, Commit.',
     '<b>Pool settings</b> and db.Stats keep production healthy. pgx, sqlc, GORM and migration tools help.'],
-    'Building real systems 2.1: gRPC and protobuf.')}
+    'Building real systems 1.4: templates and go:embed.')}
 ''', kw=['summary'])
 
 K.quiz('e', 'What is sql.DB?', ['One connection', 'A pool of connections safe for many goroutines', 'A table', 'A driver'], 1, 'Pool.', 'Open it once.')

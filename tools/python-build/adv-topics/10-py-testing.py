@@ -777,7 +777,7 @@ K.must('pytest', 'test_ functions with plain assert, fixtures by parameter name,
 K.must('Strategy', 'Edges and just outside, every fixed bug, coverage is not correctness, property tests with Hypothesis, the test pyramid, TDD.')
 
 T = K.topic(
-    slug='py-testing', topic='py-testing', step=(3, 'Professional code: style, testing and logging', 'py-a3', 'Write code others can read, prove it works with tests, and find problems fast with logging and debugging.', 'Advanced'),
+    slug='py-testing', topic='py-testing', step=(3, 'Professional code: style, types, testing, logging and packaging', 'py-a3', 'Write code others can read, check it with types, prove it works with tests, find problems fast with logging, and ship it as a package.', 'Advanced'),
     title='Testing: unittest, pytest and mocks', short='Testing', badge='3.2', minutes=80,
     lead='Prove that your code works, and keep it working. Learn unittest test cases, fixtures and subTest, reading failures, mocks and patch, pytest with fixtures, parametrize and approx, coverage, property based testing with Hypothesis, and what to test.',
     desc='why test, Arrange Act Assert, unittest TestCase and assertions, setUp and tearDown, subTest, skip, PASSED, FAILED and ERROR, unittest.mock Mock, return_value, side_effect, assert_called_once_with, patch and patch.object, dependency injection, pytest fixtures, parametrize, approx, raises, tmp_path, monkeypatch, coverage, Hypothesis, the test pyramid, boundary values, TDD, mutation testing.',

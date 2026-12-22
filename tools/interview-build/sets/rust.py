@@ -371,3 +371,29 @@ ITEMS = [
       '<p>ripgrep is a real tool built this way, and is a good reference to mention.</p>',
       kind='Design'),
 ]
+
+# Added with the advanced traits, procedural macros and files chapters
+ITEMS += [
+    Q('path-parts', 'Collections and iterators', 'm', 'What does this print and why?',
+      'The stem stops at the last dot.',
+      'It prints Some("report.final"), then Some("csv"), then /data/report.final.json. file_stem is the file name without the last extension, extension is the part after the last dot, and with_extension swaps only that last part. Both methods return Option because a path like /data has no file name with an extension.',
+      '<p>Use Path and PathBuf instead of joining strings, so the same code works with slashes on Linux and backslashes on Windows.</p>',
+      kind='Output',
+      code='use std::path::Path;\n\nfn main() {\n    let p = Path::new("/data/report.final.csv");\n    println!("{:?}", p.file_stem());\n    println!("{:?}", p.extension());\n    println!("{}", p.with_extension("json").display());\n}',
+      acode='Some("report.final")\nSome("csv")\n/data/report.final.json'),
+    Q('dyn-compat', 'Types and traits', 'h',
+      'Why can some traits not be used as <code>dyn Trait</code>?',
+      'A vtable needs one fixed function per method.',
+      'A trait object calls methods through a table of function pointers, so every method must have one fixed signature. A generic method would need a different function for every type, and a method returning Self needs to know the size of Self. Such traits are not dyn compatible and the compiler gives error E0038. Fix it by adding <code>where Self: Sized</code> to those methods, or by splitting the trait.',
+      '<p>This was called object safety in older books. Associated types, supertraits and the newtype pattern are other common advanced trait questions.</p>'),
+    Q('proc-macro', 'Unsafe and macros', 'h',
+      'What kinds of procedural macros exist, and how is one built?',
+      'Derive, attribute, function like.',
+      'There are three kinds: derive macros like <code>#[derive(Builder)]</code>, attribute macros like <code>#[route(GET, "/")]</code>, and function like macros such as <code>sql!(...)</code>. Each lives in its own crate with <code>proc-macro = true</code>, receives a TokenStream, usually parses it with syn, and builds new code with quote.',
+      '<p>Report errors with syn::Error and to_compile_error so the user sees a message at the right line, and test with cargo expand and trybuild.</p>'),
+    Q('bufwriter', 'Performance and design', 'm',
+      'A program writes a million short lines to a file and is slow. What is the first fix?',
+      'Count the system calls.',
+      'Wrap the File in a BufWriter. Each write to a plain File is a system call, a trip into the operating system. BufWriter collects bytes in memory and writes them in large chunks, so a million writes become a few hundred system calls. Call flush, or let it drop, so the last bytes reach the file.',
+      '<p>Reading works the same way with BufReader and its lines method. Errors from the final flush on drop are ignored, so call flush yourself when the data matters.</p>'),
+]

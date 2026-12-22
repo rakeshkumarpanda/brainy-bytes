@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templates and go:embed · Go Programming</title>
+<meta name="description" content="Go templates: text/template actions, pipelines, range, if, with, FuncMap, Must, missingkey=error, range over int (Go 1.24), html/template contextual autoescaping, define, block, layouts, template.HTML, go:embed with string, []byte and embed.FS, ParseFS, http.FileServerFS (Go 1.22), single binary web apps.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=web">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=web" target="_top">Go Programming</a><span>›</span><span>Building real systems</span><span>›</span><span>Step 1: Web services</span><span>›</span><span>Templates and embed</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 4 of 4 · Intermediate</div>
+    <h1>Templates and go:embed</h1>
+    <p class="lead">Fill text and web pages from data with text/template and html/template, keep pages safe with contextual escaping, catch template errors early, and pack templates, CSS and files into one binary with go:embed.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">11 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-templates" data-topic="cheatsheet" data-h="go-templates">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#text" data-l="text"><span class="n">1</span><span class="t">Templates with text/template</span></a></li><li><a href="#errors" data-l="errors"><span class="n">2</span><span class="t">When templates go wrong</span></a></li><li><a href="#html" data-l="html"><span class="n">3</span><span class="t">Safe web pages with html/template</span></a></li><li><a href="#embed" data-l="embed"><span class="n">4</span><span class="t">Ship files inside the binary with go:embed</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">6</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="text" data-l="text" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Templates with text/template</h2>
+<div class="vt-talk" hidden>A template is a letter with blanks, like a wedding card where only the names change. You write the text once, mark the blanks with double curly braces, and Go fills them from your data. A dot means the current data. You can loop with range, choose with if, and pass values through functions with a pipe sign, the way water flows through pipes. Go uses templates for web pages, emails, config files and even code generation. Kubernetes Helm charts and the docker command line format flag use this same template language.</div>
+<div class="go-run" data-k="bill"><div class="pl-h"><span>A shop bill from one template</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">	&quot;text/template&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Item struct {</span>
+<span class="ln">	Name  string</span>
+<span class="ln">	Qty   int</span>
+<span class="ln">	Price float64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Bill struct {</span>
+<span class="ln">	Shop  string</span>
+<span class="ln">	Items []Item</span>
+<span class="ln">	Paid  bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">const bill = `{{.Shop | upper}}</span>
+<span class="ln">{{range $i, $it := .Items}}{{add $i 1}}. {{printf &quot;%-8s&quot; $it.Name}} x{{$it.Qty}}  ₹{{printf &quot;%.2f&quot; (total $it)}}</span>
+<span class="ln">{{else}}No items.</span>
+<span class="ln">{{end}}{{if .Paid}}Paid, thank you!{{else}}Please pay at the counter.{{end}}</span>
+<span class="ln">{{range 3}}*{{end}}</span>
+<span class="ln">`</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	funcs := template.FuncMap{</span>
+<span class="ln">		&quot;upper&quot;: strings.ToUpper,</span>
+<span class="ln">		&quot;add&quot;:   func(a, b int) int { return a + b },</span>
+<span class="ln">		&quot;total&quot;: func(it Item) float64 { return float64(it.Qty) * it.Price },</span>
+<span class="ln">	}</span>
+<span class="ln">	t := template.Must(template.New(&quot;bill&quot;).Funcs(funcs).Parse(bill))</span>
+<span class="ln"></span>
+<span class="ln">	t.Execute(os.Stdout, Bill{Shop: &quot;Sharma Sweets&quot;, Items: []Item{{&quot;Ladoo&quot;, 4, 15}, {&quot;Samosa&quot;, 2, 12.5}}, Paid: true})</span>
+<span class="ln">	t.Execute(os.Stdout, Bill{Shop: &quot;Empty Cart&quot;})</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 21</b> A pipeline: the value flows into the upper function.</li><li><b>Line 22</b> range loops over the slice. {{else}} runs when it is empty.</li><li><b>Line 24</b> if and else pick text by a condition.</li><li><b>Line 25</b> Since Go 1.24, range also works over a number.</li><li><b>Line 29</b> FuncMap adds your own functions to templates.</li><li><b>Line 34</b> Must panics on a parse error, so a broken template stops the program at start up.</li><li><b>Line 36</b> Execute fills the template with data and writes the result.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>SHARMA SWEETS
+1. Ladoo    x4  ₹60.00
+2. Samosa   x2  ₹25.00
+Paid, thank you!
+***
+EMPTY CART
+No items.
+Please pay at the counter.
+***</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "text/template" error: unable to find source related to: "text/template".). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-templates/bill.go" download>Download bill.go</a><span>Run it with <code>go run bill.go</code></span></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Action</th><th>What it does</th></tr></thead><tbody><tr><td><code>{{.Name}}</code></td><td>Print a field of the current data</td></tr><tr><td><code>{{if .Paid}} ... {{else}} ... {{end}}</code></td><td>Choose text by a condition</td></tr><tr><td><code>{{range .Items}} ... {{else}} ... {{end}}</code></td><td>Loop, with text for an empty list</td></tr><tr><td><code>{{with .Address}} ... {{end}}</code></td><td>Change the dot to a value, skip if empty</td></tr><tr><td><code>{{.Name | upper}}</code></td><td>Pipe a value into a function</td></tr><tr><td><code>{{- .Name -}}</code></td><td>Trim the spaces and new lines around an action</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="errors" data-l="errors" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>When templates go wrong</h2>
+<div class="vt-talk" hidden>Templates are checked in two moments. Parse checks the shape, so a missing brace fails at once. But a misspelled field name is only found when the template runs with real data. And by then, part of the page may already be written to the user. Three habits help: parse every template at start up with Must so a broken file stops the program before it serves anyone, render into a buffer first and only send it if there was no error, and use the missingkey equals error option so a missing map key fails loudly instead of printing no value.</div>
+<div class="go-run" data-k="errors"><div class="pl-h"><span>Parse errors, run time errors and missing keys</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;text/template&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type User struct{ Name string }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	_, err := template.New(&quot;bad&quot;).Parse(&quot;Hello {{.Name}&quot;)</span>
+<span class="ln">	fmt.Println(&quot;parse error:&quot;, err)</span>
+<span class="ln"></span>
+<span class="ln">	t := template.Must(template.New(&quot;t&quot;).Parse(&quot;Hi {{.Nmae}}\n&quot;))</span>
+<span class="ln">	err = t.Execute(os.Stdout, User{Name: &quot;Asha&quot;})</span>
+<span class="ln">	fmt.Println(&quot;exec error:&quot;, err)</span>
+<span class="ln"></span>
+<span class="ln">	m := template.Must(template.New(&quot;m&quot;).Parse(&quot;City: {{.city}}\n&quot;))</span>
+<span class="ln">	m.Execute(os.Stdout, map[string]string{})</span>
+<span class="ln">	strict := template.Must(template.New(&quot;m&quot;).Option(&quot;missingkey=error&quot;).Parse(&quot;City: {{.city}}\n&quot;))</span>
+<span class="ln">	err = strict.Execute(os.Stdout, map[string]string{})</span>
+<span class="ln">	fmt.Println(&quot;\nstrict error:&quot;, err)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> A missing brace is a parse error.</li><li><b>Line 15</b> A typo in a field name is only found when the template runs.</li><li><b>Line 16</b> Execute already wrote "Hi " before it failed.</li><li><b>Line 19</b> A missing map key prints <no value> by default.</li><li><b>Line 21</b> missingkey=error turns a missing key into an error instead.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>parse error: template: bad:1: bad character U+007D &#x27;}&#x27;
+Hi exec error: template: t:1:5: executing &quot;t&quot; at &lt;.Nmae&gt;: can&#x27;t evaluate field Nmae in type main.User
+City: &lt;no value&gt;
+City: 
+strict error: template: m:1:8: executing &quot;m&quot; at &lt;.city&gt;: map has no entry for key &quot;city&quot;</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "text/template" error: unable to find source related to: "text/template".). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-templates/errors.go" download>Download errors.go</a><span>Run it with <code>go run errors.go</code></span></div></div>
+<div class="walk"><div class="walk-h"><span>Safe rendering habits</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Parse all templates once at start up with template.Must.</li><li>Execute into a bytes.Buffer, then write it to the response only if err is nil.</li><li>Use Option("missingkey=error") for maps.</li><li>Test every template with sample data in a unit test.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="html" data-l="html" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Safe web pages with html/template</h2>
+<div class="vt-talk" hidden>For web pages, always use html slash template. It has the same language as text slash template, but it understands HTML. It works out whether each blank sits in normal text, inside an attribute, inside a link, or inside a script, and escapes the value the right way for that place. So a review that contains a script tag is shown as text instead of running in every visitor's browser. This protection is called contextual autoescaping. Layouts are built from named pieces with define, block and template, like a newspaper page with fixed header and footer and a changing story in the middle.</div>
+<div class="cvz" data-viz="gohtmlesc"></div>
+<div class="go-run" data-k="layout"><div class="pl-h"><span>A layout with blocks and automatic escaping</span><small>Go</small></div><pre class="src go-src" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;html/template&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">const layout = `{{define &quot;page&quot;}}&lt;html&gt;&lt;title&gt;{{block &quot;title&quot; .}}Shop{{end}}&lt;/title&gt;</span>
+<span class="ln">&lt;body&gt;{{template &quot;content&quot; .}}&lt;/body&gt;&lt;/html&gt;</span>
+<span class="ln">{{end}}`</span>
+<span class="ln"></span>
+<span class="ln">const product = `{{define &quot;title&quot;}}{{.Name}} | Shop{{end}}</span>
+<span class="ln">{{define &quot;content&quot;}}&lt;h1&gt;{{.Name}}&lt;/h1&gt;</span>
+<span class="ln">&lt;p&gt;{{.Review}}&lt;/p&gt;</span>
+<span class="ln">&lt;a href=&quot;/search?q={{.Name}}&quot; title=&quot;{{.Review}}&quot;&gt;More like this&lt;/a&gt;</span>
+<span class="ln">&lt;script&gt;var name = {{.Name}};&lt;/script&gt;{{end}}`</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	t := template.Must(template.New(&quot;site&quot;).Parse(layout))</span>
+<span class="ln">	template.Must(t.Parse(product))</span>
+<span class="ln"></span>
+<span class="ln">	data := map[string]string{</span>
+<span class="ln">		&quot;Name&quot;:   `Tea &amp; &quot;Biscuits&quot;`,</span>
+<span class="ln">		&quot;Review&quot;: `&lt;script&gt;steal(document.cookie)&lt;/script&gt; tasty!`,</span>
+<span class="ln">	}</span>
+<span class="ln">	t.ExecuteTemplate(os.Stdout, &quot;page&quot;, data)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 8</b> block defines a default that other files can replace.</li><li><b>Line 9</b> template includes another named template.</li><li><b>Line 12</b> The product file overrides the title block.</li><li><b>Line 14</b> In HTML text, the script tag is escaped.</li><li><b>Line 15</b> In a URL, the same value is percent encoded.</li><li><b>Line 16</b> In JavaScript, it becomes a safe quoted string.</li><li><b>Line 26</b> ExecuteTemplate runs one named template.</li></ol><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>&lt;html&gt;&lt;title&gt;Tea &amp;amp; &amp;#34;Biscuits&amp;#34; | Shop&lt;/title&gt;
+&lt;body&gt;&lt;h1&gt;Tea &amp;amp; &amp;#34;Biscuits&amp;#34;&lt;/h1&gt;
+&lt;p&gt;&amp;lt;script&amp;gt;steal(document.cookie)&amp;lt;/script&amp;gt; tasty!&lt;/p&gt;
+&lt;a href=&quot;/search?q=Tea%20%26%20%22Biscuits%22&quot; title=&quot;&amp;lt;script&amp;gt;steal(document.cookie)&amp;lt;/script&amp;gt; tasty!&quot;&gt;More like this&lt;/a&gt;
+&lt;script&gt;var name = &quot;Tea \u0026 \&quot;Biscuits\&quot;&quot;;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</pre></div><p class="go-nostep">Step by step is not shown for this program, because the browser runner does not support a feature it uses (import "html/template" error: unable to find source related to: "html/template".). The output above is from real Go.</p><div class="py-dlrow"><a class="py-dl" href="./files/go-templates/layout.go" download>Download layout.go</a><span>Run it with <code>go run layout.go</code></span></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>Never turn escaping off by wrapping user input in <code>template.HTML</code>. That type tells html/template the text is already safe, so any script inside it runs. Use it only for HTML your own code produced.</div></div>
+<div class="ml-link ga-see"><div><b>Cross site scripting</b><span>The security chapter shows the same attack against text/template.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-security" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="embed" data-l="embed" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Ship files inside the binary with go:embed</h2>
+<div class="vt-talk" hidden>A Go program builds into one file, which is easy to copy to a server. But a web app also needs templates, CSS, images and maybe a version file. Since Go 1.16, a go colon embed comment puts those files inside the binary at build time, like packing your tiffin into the school bag instead of carrying it separately. A string or byte slice variable gets one file. An embed dot FS variable gets a whole folder, and it works with ParseFS, FileServerFS and every io slash fs function. Below, the second command moves the files away and runs the built program, and it still works.</div>
+<div class="go-run go-proj" data-k="shop"><div class="pl-h"><span>A shop page with embedded templates and CSS</span><small>5 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+static/style.css
+templates/home.tmpl
+version.txt</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/shop</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>version.txt</span><small>txt</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">1.4.2</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>templates/home.tmpl</span><small>tmpl</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">&lt;h1&gt;{{.Shop}}&lt;/h1&gt;</span>
+<span class="ln">&lt;ul&gt;{{range .Items}}&lt;li&gt;{{.}}&lt;/li&gt;{{end}}&lt;/ul&gt;</span>
+<span class="ln">&lt;footer&gt;version {{.Version}}&lt;/footer&gt;</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>static/style.css</span><small>css</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">h1 { color: teal; }</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;embed&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;html/template&quot;</span>
+<span class="ln">	&quot;io/fs&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">//go:embed version.txt</span>
+<span class="ln">var version string</span>
+<span class="ln"></span>
+<span class="ln">//go:embed templates/*.tmpl</span>
+<span class="ln">var templateFiles embed.FS</span>
+<span class="ln"></span>
+<span class="ln">//go:embed static</span>
+<span class="ln">var staticFiles embed.FS</span>
+<span class="ln"></span>
+<span class="ln">var pages = template.Must(template.ParseFS(templateFiles, &quot;templates/*.tmpl&quot;))</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(&quot;version:&quot;, strings.TrimSpace(version))</span>
+<span class="ln">	fs.WalkDir(staticFiles, &quot;.&quot;, func(path string, d fs.DirEntry, err error) error {</span>
+<span class="ln">		fmt.Println(&quot;embedded:&quot;, path)</span>
+<span class="ln">		return nil</span>
+<span class="ln">	})</span>
+<span class="ln"></span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.Handle(&quot;GET /static/&quot;, http.FileServerFS(staticFiles))</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /{$}&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		pages.ExecuteTemplate(w, &quot;home.tmpl&quot;, map[string]any{</span>
+<span class="ln">			&quot;Shop&quot;: &quot;Sharma Sweets&quot;, &quot;Items&quot;: []string{&quot;Ladoo&quot;, &quot;Jalebi&quot;}, &quot;Version&quot;: strings.TrimSpace(version),</span>
+<span class="ln">		})</span>
+<span class="ln">	})</span>
+<span class="ln"></span>
+<span class="ln">	for _, path := range []string{&quot;/&quot;, &quot;/static/style.css&quot;, &quot;/static/missing.css&quot;} {</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		mux.ServeHTTP(rec, httptest.NewRequest(&quot;GET&quot;, path, nil))</span>
+<span class="ln">		fmt.Printf(&quot;\nGET %s -&gt; %d %s\n%s&quot;, path, rec.Code, rec.Header().Get(&quot;Content-Type&quot;), rec.Body.String())</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 13</b> A go:embed comment right above a package level variable.</li><li><b>Line 14</b> A string variable gets the file as text.</li><li><b>Line 16</b> Patterns can match many files.</li><li><b>Line 17</b> embed.FS is a read only file system inside the binary.</li><li><b>Line 22</b> ParseFS reads templates straight from the embedded files.</li><li><b>Line 26</b> embed.FS works with every io/fs function.</li><li><b>Line 32</b> FileServerFS (Go 1.22) serves the embedded files over HTTP.</li><li><b>Line 40</b> httptest lets us call the server without a network.</li></ol></div><div class="go-out"><b>Real run with Go 1.27.4</b><pre>$ go run .
+version: 1.4.2
+embedded: .
+embedded: static
+embedded: static/style.css
+
+GET / -&gt; 200 text/html; charset=utf-8
+&lt;h1&gt;Sharma Sweets&lt;/h1&gt;
+&lt;ul&gt;&lt;li&gt;Ladoo&lt;/li&gt;&lt;li&gt;Jalebi&lt;/li&gt;&lt;/ul&gt;
+&lt;footer&gt;version 1.4.2&lt;/footer&gt;
+
+GET /static/style.css -&gt; 200 text/css; charset=utf-8
+h1 { color: teal; }
+
+GET /static/missing.css -&gt; 404 text/plain; charset=utf-8
+404 page not found
+$ sh -c go build -o shop . &amp;&amp; mkdir gone &amp;&amp; mv templates static version.txt gone/ &amp;&amp; ./shop | head -2
+version: 1.4.2
+embedded: .</pre></div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Rule</th><th>Why</th></tr></thead><tbody><tr><td>The comment goes right above a package level <code>var</code></td><td>Embedding happens at build time, not inside functions</td></tr><tr><td>Import <code>embed</code>, even as <code>_ "embed"</code> for string and []byte</td><td>The compiler needs the package</td></tr><tr><td>Paths are relative to the package folder, and cannot use <code>..</code></td><td>A package can only embed its own files</td></tr><tr><td>Files starting with . or _ are skipped unless you write <code>all:</code></td><td>So .git and editor files are not shipped by accident</td></tr><tr><td>Embedded files are read only</td><td>They are part of the program</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>From beginner to expert</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Fill a text/template with a struct. Use if and range.</p></div><div class="ld-p" data-ld="college" hidden><p>FuncMap, Must, render into a buffer, missingkey=error.</p></div><div class="ld-p" data-ld="masters" hidden><p>html/template layouts with define and block, contextual escaping, embedding templates and static files.</p></div><div class="ld-p" data-ld="research" hidden><p>Template caches per page, hot reload in development with os.DirFS and embed in production, code generation with go generate and text/template.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Fill blanks.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Build safe pages.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Ship one binary.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: A greeting card</b></div><div class="go-task-t"><p>Write a template that prints <code>Happy Diwali, Meera!</code> then <code>From: Ravi, Asha</code> using the fields of <code>Card</code>. Use range with a comma between names.</p></div><div class="go-want"><b>When it works, it prints</b><pre>Happy Diwali, Meera!
+From: Ravi, Asha</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;text/template&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Card struct {</span>
+<span class="ln">	Festival string</span>
+<span class="ln">	To       string</span>
+<span class="ln">	From     []string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	const card = `TODO`</span>
+<span class="ln">	t := template.Must(template.New(&quot;card&quot;).Parse(card))</span>
+<span class="ln">	t.Execute(os.Stdout, Card{&quot;Diwali&quot;, &quot;Meera&quot;, []string{&quot;Ravi&quot;, &quot;Asha&quot;}})</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Index 0 is false in if, so the comma is written only before the second name onwards.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;text/template&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Card struct {</span>
+<span class="ln">	Festival string</span>
+<span class="ln">	To       string</span>
+<span class="ln">	From     []string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	const card = `Happy {{.Festival}}, {{.To}}!</span>
+<span class="ln">From: {{range $i, $n := .From}}{{if $i}}, {{end}}{{$n}}{{end}}</span>
+<span class="ln">`</span>
+<span class="ln">	t := template.Must(template.New(&quot;card&quot;).Parse(card))</span>
+<span class="ln">	t.Execute(os.Stdout, Card{&quot;Diwali&quot;, &quot;Meera&quot;, []string{&quot;Ravi&quot;, &quot;Asha&quot;}})</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Chapter summary</h2>
+<ol class="rc"><li><b>text/template</b>: {{.Field}}, if, range with else, with, pipes, FuncMap. Range over numbers since Go 1.24.</li><li><b>Errors</b>: Must at start up, render into a buffer, missingkey=error.</li><li><b>html/template</b>: the same language with contextual escaping. Layouts with define, block and template.</li><li><b>go:embed</b>: string, []byte or embed.FS, filled at build time. ParseFS and FileServerFS read it.</li><li><b>One binary</b>: templates, CSS and images travel inside the program.</li></ol><p class="rc-next"><b>Next:</b> Building real systems 2.1: gRPC and protobuf.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-db.html" data-topic="go-db"><small>Previous topic</small><b>Databases</b></a><a class="next" href="./go-grpc.html" data-topic="go-grpc"><small>Next topic</small><b>gRPC</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-templates", "topic": "go-templates", "subject": "golang", "title": "Templates and go:embed", "codes": {}, "quiz": [{"lv": "e", "q": "What does {{.Name}} print?", "o": ["The word Name", "The Name field of the current data", "A variable called dot", "Nothing"], "a": 1, "hint": "Dot is the data.", "why": "Fields are read from the value passed to Execute."}, {"lv": "e", "q": "Which package should render web pages?", "o": ["text/template", "html/template", "fmt", "strings"], "a": 1, "hint": "html/template.", "why": "It escapes by context."}, {"lv": "e", "q": "Which comment puts a file inside the binary?", "o": ["//go:generate", "//go:embed", "//go:build", "// embed:"], "a": 1, "hint": "go:embed.", "why": "Since Go 1.16."}, {"lv": "m", "q": "What does {{else}} inside range do?", "o": ["Runs for every item", "Runs when the list is empty", "Breaks the loop", "Not allowed"], "a": 1, "hint": "Empty case.", "why": "Like an empty cart message."}, {"lv": "m", "q": "Why use template.Must at start up?", "o": ["Speed", "A broken template stops the program before it serves anyone", "It escapes HTML", "It caches files"], "a": 1, "hint": "Fail fast.", "why": "Must panics on a parse error."}, {"lv": "m", "q": "A map key is missing. What does a default template print?", "o": ["An error", "<no value>", "nil", "Nothing at all"], "a": 1, "hint": "Default.", "why": "Option(\"missingkey=error\") makes it fail."}, {"lv": "m", "q": "Which variable type holds a whole embedded folder?", "o": ["string", "[]byte", "embed.FS", "os.File"], "a": 2, "hint": "A file system.", "why": "It works with io/fs."}, {"lv": "h", "q": "html/template meets a value inside href=\"/s?q={{.}}\". What happens?", "o": ["HTML entities only", "It is percent encoded for a URL", "Nothing", "It is removed"], "a": 1, "hint": "Context.", "why": "Each place gets its own escaping."}, {"lv": "h", "q": "Which files does //go:embed static skip?", "o": ["None", "Files starting with . or _", "CSS files", "Large files"], "a": 1, "hint": "Hidden files.", "why": "Write all:static to include them."}, {"lv": "h", "q": "Why render into a bytes.Buffer first?", "o": ["Speed", "So a failed template does not send half a page", "html/template needs it", "Buffers escape HTML"], "a": 1, "hint": "All or nothing.", "why": "Then send a clean error page instead."}, {"lv": "x", "q": "Interview: how do you get hot reload of templates in development but one binary in production?", "o": ["Not possible", "Use os.DirFS in development and embed.FS in production behind the same fs.FS", "Copy files by hand", "Use text/template"], "a": 1, "hint": "Both are fs.FS.", "why": "Pick one with a flag or build tag."}], "calc": [{"lv": "e", "q": "A bill has items 4 ladoo at 15 and 2 samosa at 12.5. Total in rupees?", "ans": "85", "hint": "Add both lines.", "steps": ["4 &times; 15 = 60.", "2 &times; 12.5 = 25.", "<span class=\"eq\">60 + 25 = 85<\/span>"]}, {"lv": "e", "q": "{{range 3}}*{{end}} prints how many stars?", "ans": "3", "hint": "Range over a number.", "steps": ["range 3 gives 0, 1 and 2.", "One star each time.", "<span class=\"eq\">3 stars<\/span>"]}, {"lv": "m", "q": "A page has 5 places with {{.Name}}. html/template escapes how many times per render?", "ans": "5", "hint": "Each place.", "steps": ["Every action is escaped where it appears.", "Five actions.", "<span class=\"eq\">5<\/span>"]}, {"lv": "m", "q": "Embedding 3 templates of 4 KB and a 20 KB CSS file adds about how many KB to the binary?", "ans": "32", "hint": "Add sizes.", "steps": ["3 &times; 4 = 12 KB.", "Plus 20 KB of CSS.", "<span class=\"eq\">12 + 20 = 32 KB<\/span>"]}, {"lv": "h", "q": "Parsing a template takes 2 ms. A page gets 500 requests a second. CPU ms per second saved by parsing once at start up?", "ans": "1000", "hint": "Parse cost times requests.", "steps": ["Parsing per request: 500 &times; 2 ms.", "Parsing once: almost nothing per request.", "<span class=\"eq\">1000 ms saved each second<\/span>"]}, {"lv": "h", "q": "html/template turns each less than sign into a 4 character entity. A review has 40 other characters and 6 less than signs. Length after escaping?", "ans": "64", "hint": "Each sign grows to 4 characters.", "steps": ["The 40 other characters stay as they are.", "6 signs become 6 &times; 4 = 24 characters.", "<span class=\"eq\">40 + 24 = 64<\/span>"]}], "assign": [], "must": [["Actions", "{{.F}}, {{if}} {{else}} {{end}}, {{range}} {{else}} {{end}}, {{with}}, {{. | fn}}, {{- trim -}}."], ["Setup", "template.Must(template.New(\"x\").Funcs(fm).Parse(s)), Option(\"missingkey=error\"), Execute into a buffer."], ["HTML", "html/template escapes by context. define, block, template, ExecuteTemplate. Never wrap user input in template.HTML."], ["Embed", "//go:embed file (string, []byte) or dir (embed.FS). all: includes hidden files. No .. paths."], ["Serve", "template.ParseFS(fsys, \"templates/*.tmpl\"), http.FileServerFS(fsys) (Go 1.22)."]], "summary": "<p>Templates turn data into text. Use html/template for pages, check templates at start up, and embed templates and files so the program ships as one binary.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary data and streams in depth · JavaScript</title>
+<meta name="description" content="Binary data and streams in depth: file signatures and DataView byte order, CRC checks, UTF-8 with TextEncoder and TextDecoder, Uint8Array toBase64, fromBase64, toHex and fromHex, Blob and File, slice for chunked uploads, resizable ArrayBuffer, transfer and Float16Array, ReadableStream, WritableStream and TransformStream, CompressionStream, backpressure with highWaterMark, and streaming a large CSV.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🔬 JavaScript in depth</span><span>›</span><span>Chapter 22 of 34</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🚰</span><div><h1>Binary data and streams in depth</h1><p class="lead">Photos, PDFs, uploads and exports are bytes, and big ones should never be loaded in one go. This chapter reads a real PNG header with DataView, converts text with UTF-8, base64 and hex, uses Blob and File, tries resizable buffers and Float16Array, then builds Web Stream pipelines with gzip, backpressure and a 200,000 row CSV that streams.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 25 min read</span><span class="chip">📚 6 parts</span><span class="chip">🎬 2 animations</span><span class="chip">▶ 7 runnable examples</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 10 quiz questions</span><span class="chip">🧮 8 calculations</span><span class="chip">🧪 2 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>Testers feed apps real and broken files: wrong signatures, cut off downloads, huge exports and slow networks, and check that nothing crashes or silently corrupts data.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#why" class="qa"><span>🧱</span>Files are just bytes</a><a href="#encode"><span>🔤</span>Text, base64, hex and newer buffers</a><a href="#files" class="qa"><span>📎</span>Blob and File</a><a href="#streams"><span>🚰</span>Web Streams</a><a href="#pressure"><span>🚦</span>Backpressure</a><a href="#scenario"><span>🎬</span>Real world scenario: a sales report that never ran out of memory</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec qa-part" id="why" data-say="why"><div class="sec-num">Part 1</div><h2><span class="sec-em">🧱</span><span>Files are just bytes</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Testers check uploads with real files: a renamed .exe pretending to be a .png is caught by its signature, not by its name.</span></div>
+<p>A photo, a song, a PDF and a ZIP file are all long rows of numbers from 0 to 255 called <b>bytes</b>. Chapter 8 introduced ArrayBuffer, typed arrays and DataView. This chapter uses them for real work. Every file format starts with a few known bytes, called a <b>signature</b> or magic number, followed by fields at fixed positions. Reading a format means knowing which byte means what, like reading a railway ticket where the PNR is always in the same box.</p>
+<div class="viz" data-viz="jsbytes"></div>
+<p>PNG stores its numbers <b>big endian</b>, the largest byte first, as most network protocols do. Read the same four bytes little endian and the width becomes a number in the billions. A CRC check at the end of every chunk tells a program when a download was damaged.</p>
+<div class="codewrap" data-k="png" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Read a PNG header byte by byte · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">import</span> { crc32 } <span class="k">from</span> <span class="s">"node:zlib"</span>;
+
+<span class="c">// The first 33 bytes of a real PNG photo, 640 × 480 pixels, as they sit on disk</span>
+<span class="k">const</span> file = <span class="t">Uint8Array</span>.fromHex(
+  <span class="s">"89504e470d0a1a0a"</span> +                 <span class="c">// signature: every PNG starts with these 8 bytes</span>
+  <span class="s">"0000000d"</span> + <span class="s">"49484452"</span> +            <span class="c">// chunk length 13, chunk type "IHDR"</span>
+  <span class="s">"00000280"</span> + <span class="s">"000001e0"</span> +            <span class="c">// width, height (big endian 32 bit numbers)</span>
+  <span class="s">"08"</span> + <span class="s">"02"</span> + <span class="s">"00"</span> + <span class="s">"00"</span> + <span class="s">"00"</span> +   <span class="c">// bit depth, colour type, compression, filter, interlace</span>
+  <span class="s">"bab34bb3"</span>                           <span class="c">// CRC check of the chunk</span>
+);
+
+<span class="k">const</span> view = <span class="k">new</span> <span class="t">DataView</span>(file.buffer);
+<span class="k">const</span> isPng = file.subarray(<span class="n">0</span>, <span class="n">8</span>).toHex() === <span class="s">"89504e470d0a1a0a"</span>;
+<span class="k">const</span> type = <span class="k">new</span> <span class="t">TextDecoder</span>().decode(file.subarray(<span class="n">12</span>, <span class="n">16</span>));
+<span class="k">const</span> width = view.getUint32(<span class="n">16</span>);          <span class="c">// DataView reads big endian unless told otherwise</span>
+<span class="k">const</span> height = view.getUint32(<span class="n">20</span>);
+<span class="k">const</span> colour = { <span class="n">0</span>: <span class="s">"grey"</span>, <span class="n">2</span>: <span class="s">"RGB"</span>, <span class="n">3</span>: <span class="s">"palette"</span>, <span class="n">4</span>: <span class="s">"grey + alpha"</span>, <span class="n">6</span>: <span class="s">"RGBA"</span> }[file[<span class="n">25</span>]];
+console.log({ isPng, type, width, height, bitDepth: file[<span class="n">24</span>], colour });
+
+<span class="c">// Is the chunk damaged? Recompute its CRC over type + data and compare</span>
+<span class="k">const</span> stored = view.getUint32(<span class="n">29</span>);
+<span class="k">const</span> actual = crc32(file.subarray(<span class="n">12</span>, <span class="n">29</span>));
+console.log(<span class="s">"CRC ok:"</span>, stored === actual, stored.toString(<span class="n">16</span>), actual.toString(<span class="n">16</span>));
+
+<span class="c">// The same 4 bytes read the other way round give nonsense</span>
+console.log(<span class="s">"width read little endian:"</span>, view.getUint32(<span class="n">16</span>, <span class="k">true</span>));</pre><div class="out"><span>Output</span><pre>{
+  isPng: true,
+  type: &#x27;IHDR&#x27;,
+  width: 640,
+  height: 480,
+  bitDepth: 8,
+  colour: &#x27;RGB&#x27;
+}
+CRC ok: true bab34bb3 bab34bb3
+width read little endian: 2147614720</pre></div></div>
+</section>
+<section class="card reveal jsec" id="encode" data-say="encode"><div class="sec-num">Part 2</div><h2><span class="sec-em">🔤</span><span>Text, base64, hex and newer buffers</span></h2>
+
+<p>Text becomes bytes through an <b>encoding</b>. UTF-8, the encoding of almost the whole web, uses one byte for English letters and up to four for other characters, so "Chai ☕ ₹20" is 10 characters but 14 bytes. <b>Base64</b> turns any bytes into safe letters for JSON, email and URLs, and <b>hex</b> writes each byte as two digits. The old <code>btoa</code> breaks on anything outside the first 256 characters. ECMAScript 2026 added <code>toBase64</code>, <code>fromBase64</code>, <code>toHex</code> and <code>fromHex</code> straight on <code>Uint8Array</code>.</p>
+<div class="codewrap" data-k="b64" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Text, bytes, base64 and hex · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Text becomes bytes with an encoding. UTF-8 uses 1 to 4 bytes per character.</span>
+<span class="k">const</span> bytes = <span class="k">new</span> <span class="t">TextEncoder</span>().encode(<span class="s">"Chai ☕ ₹20"</span>);
+console.log(bytes.length, <span class="s">"bytes:"</span>, bytes.toHex());
+
+<span class="c">// btoa only understands characters 0 to 255, so it fails on real text</span>
+<span class="k">try</span> { btoa(<span class="s">"Chai ☕ ₹20"</span>); } <span class="k">catch</span> (e) { console.log(<span class="s">"btoa:"</span>, e.name); }
+
+<span class="c">// Uint8Array has base64 and hex built in (ECMAScript 2026)</span>
+<span class="k">const</span> b64 = bytes.toBase64();
+console.log(<span class="s">"base64:"</span>, b64);
+console.log(<span class="s">"url safe:"</span>, bytes.toBase64({ alphabet: <span class="s">"base64url"</span>, omitPadding: <span class="k">true</span> }));
+<span class="k">const</span> back = <span class="t">Uint8Array</span>.fromBase64(b64);
+console.log(<span class="s">"decoded:"</span>, <span class="k">new</span> <span class="t">TextDecoder</span>().decode(back));
+
+<span class="c">// A broken byte sequence: the decoder can replace it or refuse it</span>
+<span class="k">const</span> broken = <span class="t">Uint8Array</span>.<span class="k">of</span>(<span class="n">0x43</span>, <span class="n">0x68</span>, <span class="n">0xe2</span>, <span class="n">0x98</span>);          <span class="c">// "Ch" plus half of ☕</span>
+console.log(<span class="s">"lenient:"</span>, <span class="k">new</span> <span class="t">TextDecoder</span>().decode(broken));
+<span class="k">try</span> { <span class="k">new</span> <span class="t">TextDecoder</span>(<span class="s">"utf-8"</span>, { fatal: <span class="k">true</span> }).decode(broken); }
+<span class="k">catch</span> (e) { console.log(<span class="s">"strict:"</span>, e.name); }</pre><div class="out"><span>Output</span><pre>14 bytes: 4368616920e2989520e282b93230
+btoa: InvalidCharacterError
+base64: Q2hhaSDimJUg4oK5MjA=
+url safe: Q2hhaSDimJUg4oK5MjA
+decoded: Chai ☕ ₹20
+lenient: Ch�
+strict: TypeError</pre></div></div>
+<p>A cut off download can end halfway through a character. A normal <code>TextDecoder</code> shows the replacement sign �, and one made with <code>fatal: true</code> throws, which is safer when the data matters.</p>
+<p>Buffers also learned new tricks. ECMAScript 2024 gave ArrayBuffer a <code>resize</code> method and <code>transfer()</code>, and ECMAScript 2025 added <b>Float16Array</b>, half sized decimal numbers used for AI model weights and graphics. Half size means less precision: 0.1 becomes 0.0999755859375, and anything above 65504 becomes Infinity.</p>
+<div class="codewrap" data-k="modern" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Resizable buffers, transfer() and Float16Array · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Resizable buffers (ECMAScript 2024): grow memory without copying into a new buffer by hand</span>
+<span class="k">const</span> buf = <span class="k">new</span> <span class="t">ArrayBuffer</span>(<span class="n">4</span>, { maxByteLength: <span class="n">64</span> });
+<span class="k">const</span> view = <span class="k">new</span> <span class="t">Uint8Array</span>(buf);                 <span class="c">// a length-tracking view follows the buffer</span>
+view.<span class="k">set</span>([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]);
+buf.resize(<span class="n">8</span>);
+console.log(buf.byteLength, view.length, view.join(<span class="s">" "</span>));
+
+<span class="c">// transfer(): move the bytes to a new buffer and detach the old one</span>
+<span class="k">const</span> moved = buf.transfer();
+console.log(<span class="s">"old:"</span>, buf.byteLength, buf.detached, <span class="s">" new:"</span>, moved.byteLength);
+
+<span class="c">// Float16Array (ECMAScript 2025): half the size of Float32, used for AI model weights and graphics</span>
+<span class="k">const</span> weights = [<span class="n">0.1</span>, <span class="n">3.14159</span>, <span class="n">65504</span>, <span class="n">70000</span>];
+<span class="k">const</span> f16 = <span class="t">Float16Array</span>.<span class="k">from</span>(weights);
+console.log(f16.join(<span class="s">", "</span>));
+console.log(<span class="s">"bytes per number:"</span>, <span class="t">Float16Array</span>.<span class="t">BYTES_PER_ELEMENT</span>, <span class="s">"against"</span>, <span class="t">Float32Array</span>.<span class="t">BYTES_PER_ELEMENT</span>);</pre><div class="out"><span>Output</span><pre>8 8 1 2 3 4 0 0 0 0
+old: 0 true  new: 8
+0.0999755859375, 3.140625, 65504, Infinity
+bytes per number: 2 against 4</pre></div></div>
+</section>
+<section class="card reveal jsec qa-part" id="files" data-say="files"><div class="sec-num">Part 3</div><h2><span class="sec-em">📎</span><span>Blob and File</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Upload tests use Blob and File objects to send files of exact sizes, including the size just over the limit.</span></div>
+<p>A <b>Blob</b> is a lump of bytes with a type such as <code>text/csv</code> or <code>image/png</code>. A <b>File</b> is a Blob with a name and a date, which is exactly what an <code>&lt;input type="file"&gt;</code> gives you. Blobs are read with promises: <code>text()</code>, <code>bytes()</code>, <code>arrayBuffer()</code> or <code>stream()</code>. <code>slice()</code> cuts a piece without reading anything, so a 2 GB video can be uploaded in 5 MB parts that resume after a failure.</p>
+<div class="codewrap" data-k="blob" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Blob and File: bytes with a name and a type · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// A Blob is an immutable lump of bytes with a type. A File is a Blob with a name and a date.</span>
+<span class="k">const</span> csv = <span class="s">"name,amount\nAsha,250\nRavi,120\n"</span>;
+<span class="k">const</span> file = <span class="k">new</span> <span class="t">File</span>([csv], <span class="s">"bills.csv"</span>, { type: <span class="s">"text/csv"</span>, lastModified: <span class="t">Date</span>.<span class="t">UTC</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">1</span>) });
+console.log(file.name, file.type, file.size, <span class="s">"bytes"</span>);
+
+<span class="c">// Read it in different shapes. All of these return promises.</span>
+console.log(<span class="t">JSON</span>.stringify(<span class="k">await</span> file.text()));
+<span class="k">const</span> bytes = <span class="k">await</span> file.bytes();                 <span class="c">// Uint8Array</span>
+console.log(<span class="s">"first bytes:"</span>, bytes.subarray(<span class="n">0</span>, <span class="n">4</span>).toHex());
+
+<span class="c">// slice() makes a new Blob without reading anything, so huge files can be read piece by piece</span>
+<span class="k">const</span> head = file.slice(<span class="n">0</span>, <span class="n">11</span>);
+console.log(<span class="s">"header:"</span>, <span class="k">await</span> head.text());
+
+<span class="c">// Build a file from parts, then turn it into a URL a page could download (browsers) or send with fetch</span>
+<span class="k">const</span> report = <span class="k">new</span> <span class="t">Blob</span>([<span class="s">"total,"</span>, <span class="t">String</span>(<span class="n">370</span>), <span class="s">"\n"</span>], { type: <span class="s">"text/csv"</span> });
+<span class="k">const</span> res = <span class="k">new</span> <span class="t">Response</span>(report);
+console.log(res.headers.<span class="k">get</span>(<span class="s">"content-type"</span>), <span class="k">await</span> res.text());</pre><div class="out"><span>Output</span><pre>bills.csv text/csv 30 bytes
+&quot;name,amount\nAsha,250\nRavi,120\n&quot;
+first bytes: 6e616d65
+header: name,amount
+text/csv total,370</pre></div></div>
+<p>In a browser, <code>URL.createObjectURL(blob)</code> gives a link for a download button or an image preview. Call <code>URL.revokeObjectURL</code> when you are done, or the bytes stay in memory until the page closes.</p>
+</section>
+<section class="card reveal jsec" id="streams" data-say="streams"><div class="sec-num">Part 4</div><h2><span class="sec-em">🚰</span><span>Web Streams</span></h2>
+
+<p>Reading a whole file before using it is like filling a bucket before you can drink. A <b>stream</b> hands out the data in chunks as it arrives, so work starts at once and memory stays small. Web Streams have three kinds: a <b>ReadableStream</b> gives chunks, a <b>WritableStream</b> takes them, and a <b>TransformStream</b> sits in between and changes them. <code>pipeThrough</code> joins them into a pipeline, and <code>for await</code> reads the end.</p>
+<div class="codewrap" data-k="streams" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Web Streams: filter log lines, then gzip and back · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// A ReadableStream hands out chunks one at a time. Here the source is a list of log lines.</span>
+<span class="k">const</span> lines = [<span class="s">"GET /menu 200"</span>, <span class="s">"GET /cart 500"</span>, <span class="s">"POST /pay 200"</span>, <span class="s">"GET /menu 404"</span>];
+<span class="k">const</span> source = <span class="k">new</span> <span class="t">ReadableStream</span>({
+  pull(controller) {                          <span class="c">// called whenever the reader wants more</span>
+    <span class="k">if</span> (lines.length) controller.enqueue(lines.shift());
+    <span class="k">else</span> controller.close();
+  },
+});
+
+<span class="c">// A TransformStream changes chunks as they pass. This one keeps only errors.</span>
+<span class="k">const</span> onlyErrors = <span class="k">new</span> <span class="t">TransformStream</span>({
+  transform(line, controller) {
+    <span class="k">const</span> status = <span class="t">Number</span>(line.split(<span class="s">" "</span>).at(-<span class="n">1</span>));
+    <span class="k">if</span> (status &gt;= <span class="n">400</span>) controller.enqueue(<span class="s">`⚠ ${line}`</span>);
+  },
+});
+
+<span class="k">for</span> <span class="k">await</span> (<span class="k">const</span> chunk <span class="k">of</span> source.pipeThrough(onlyErrors)) console.log(chunk);
+
+<span class="c">// Built-in transforms: text to bytes, gzip, and back again</span>
+<span class="k">const</span> text = <span class="s">"chai "</span>.repeat(<span class="n">2000</span>);
+<span class="k">const</span> gz = <span class="t">ReadableStream</span>.<span class="k">from</span>([text])
+  .pipeThrough(<span class="k">new</span> <span class="t">TextEncoderStream</span>())
+  .pipeThrough(<span class="k">new</span> <span class="t">CompressionStream</span>(<span class="s">"gzip"</span>));
+<span class="k">const</span> zipped = <span class="k">await</span> <span class="k">new</span> <span class="t">Response</span>(gz).bytes();
+console.log(<span class="s">`${text.length} bytes of text became ${zipped.length} bytes of gzip`</span>);
+
+<span class="k">let</span> unzipped = <span class="s">""</span>;
+<span class="k">const</span> back = <span class="k">new</span> <span class="t">Blob</span>([zipped]).stream()
+  .pipeThrough(<span class="k">new</span> <span class="t">DecompressionStream</span>(<span class="s">"gzip"</span>))
+  .pipeThrough(<span class="k">new</span> <span class="t">TextDecoderStream</span>());
+<span class="k">for</span> <span class="k">await</span> (<span class="k">const</span> piece <span class="k">of</span> back) unzipped += piece;
+console.log(<span class="s">"round trip ok:"</span>, unzipped === text);</pre><div class="out"><span>Output</span><pre>⚠ GET /cart 500
+⚠ GET /menu 404
+10000 bytes of text became 57 bytes of gzip
+round trip ok: true</pre></div></div>
+<p>The same API works in browsers, Node.js, Deno and Bun. <code>fetch</code> bodies are ReadableStreams, and the built in <code>TextDecoderStream</code>, <code>CompressionStream</code> and <code>DecompressionStream</code> plug straight into a pipeline. Node.js also has its older streams, and <code>Readable.fromWeb</code> and <code>Readable.toWeb</code> convert between the two.</p>
+</section>
+<section class="card reveal jsec" id="pressure" data-say="pressure"><div class="sec-num">Part 5</div><h2><span class="sec-em">🚦</span><span>Backpressure</span></h2>
+
+<p>What if the producer is faster than the consumer, such as a phone taking photos faster than the network can upload them? Without control the waiting chunks pile up until the app runs out of memory. <b>Backpressure</b> is the signal that flows backwards: the consumer is full, so the producer pauses. Each stream has a <b>highWaterMark</b>, the number of chunks it is happy to hold, and <code>desiredSize</code> says how much room is left.</p>
+<div class="viz" data-viz="jspressure"></div>
+<div class="codewrap" data-k="pressure" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Backpressure between a fast producer and a slow consumer · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// A fast producer and a slow consumer. Backpressure makes the producer wait instead of filling memory.</span>
+<span class="k">const</span> sleep = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, ms));
+<span class="k">let</span> made = <span class="n">0</span>;
+
+<span class="k">const</span> fast = <span class="k">new</span> <span class="t">ReadableStream</span>({
+  <span class="k">async</span> pull(controller) {
+    made++;
+    controller.enqueue(<span class="s">`photo ${made}`</span>);
+    console.log(<span class="s">`made photo ${made}   (room left in the queue: ${controller.desiredSize})`</span>);
+    <span class="k">if</span> (made === <span class="n">6</span>) controller.close();
+  },
+}, { highWaterMark: <span class="n">2</span> });                     <span class="c">// keep at most 2 chunks waiting</span>
+
+<span class="k">const</span> slow = <span class="k">new</span> <span class="t">WritableStream</span>({
+  <span class="k">async</span> write(chunk) {
+    <span class="k">await</span> sleep(<span class="n">30</span>);                           <span class="c">// uploading is slow</span>
+    console.log(<span class="s">`   uploaded ${chunk}`</span>);
+  },
+}, { highWaterMark: <span class="n">1</span> });
+
+<span class="k">await</span> fast.pipeTo(slow);
+console.log(<span class="s">"done, and never more than a few photos waited in memory"</span>);</pre><div class="out"><span>Output</span><pre>made photo 1   (room left in the queue: 2)
+made photo 2   (room left in the queue: 1)
+made photo 3   (room left in the queue: 0)
+   uploaded photo 1
+made photo 4   (room left in the queue: 0)
+   uploaded photo 2
+made photo 5   (room left in the queue: 0)
+   uploaded photo 3
+made photo 6   (room left in the queue: 0)
+   uploaded photo 4
+   uploaded photo 5
+   uploaded photo 6
+done, and never more than a few photos waited in memory</pre></div></div>
+<p>Pipes handle backpressure for you. Code that calls <code>controller.enqueue</code> in a loop without looking at <code>desiredSize</code>, or Node code that ignores the <code>false</code> returned by <code>write</code>, loses it and fills memory.</p>
+</section>
+<section class="card reveal jsec" id="scenario" data-say="scenario"><div class="sec-num">Part 6</div><h2><span class="sec-em">🎬</span><span>Real world scenario: a sales report that never ran out of memory</span></h2>
+
+<div class="scenario"><b>The situation</b>A shop chain's admin page downloaded the whole sales export, a CSV with 200,000 rows, then split it into lines. On older office laptops the tab crashed with "Aw, Snap! Out of memory" every month end.</div>
+<p>The fix streams the response. Bytes become text with <code>TextDecoderStream</code>, a small transform cuts text into lines, keeping any half line for the next chunk, and the totals are added up as the lines pass. Memory stays flat however big the file grows, and the server side uses Node's own backpressure with the <code>drain</code> event.</p>
+<div class="codewrap" data-k="csv" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Stream a 200,000 row CSV and total it without loading it all · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">import</span> http <span class="k">from</span> <span class="s">"node:http"</span>;
+
+<span class="c">// A server sends 200,000 sales rows as one long CSV, written piece by piece</span>
+<span class="k">const</span> cities = [<span class="s">"Pune"</span>, <span class="s">"Delhi"</span>, <span class="s">"Chennai"</span>, <span class="s">"Kolkata"</span>];
+<span class="k">const</span> server = http.createServer(<span class="k">async</span> (req, res) =&gt; {
+  res.writeHead(<span class="n">200</span>, { <span class="s">"Content-Type"</span>: <span class="s">"text/csv"</span> });
+  res.write(<span class="s">"city,amount\n"</span>);
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">200_000</span>; i++) {
+    <span class="k">const</span> ok = res.write(<span class="s">`${cities[i % 4]},${(i % 50) + 1}\n`</span>);
+    <span class="k">if</span> (!ok) <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; res.once(<span class="s">"drain"</span>, r));     <span class="c">// Node's own backpressure</span>
+  }
+  res.end();
+}).listen(<span class="n">0</span>);
+
+<span class="c">// Turns text pieces into whole lines. A piece can end in the middle of a line, so keep the rest.</span>
+<span class="k">function</span> splitLines() {
+  <span class="k">let</span> rest = <span class="s">""</span>;
+  <span class="k">return</span> <span class="k">new</span> <span class="t">TransformStream</span>({
+    transform(piece, controller) {
+      <span class="k">const</span> parts = (rest + piece).split(<span class="s">"\n"</span>);
+      rest = parts.pop();                                        <span class="c">// the unfinished last line</span>
+      <span class="k">for</span> (<span class="k">const</span> line <span class="k">of</span> parts) controller.enqueue(line);
+    },
+    flush(controller) { <span class="k">if</span> (rest) controller.enqueue(rest); },
+  });
+}
+
+<span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">`http://localhost:${server.address().port}/sales.csv`</span>);
+<span class="k">const</span> rows = res.body.pipeThrough(<span class="k">new</span> <span class="t">TextDecoderStream</span>()).pipeThrough(splitLines());
+
+<span class="k">const</span> totals = {};
+<span class="k">let</span> count = -<span class="n">1</span>;                                       <span class="c">// -1 skips the header line</span>
+<span class="k">for</span> <span class="k">await</span> (<span class="k">const</span> line <span class="k">of</span> rows) {
+  count++;
+  <span class="k">if</span> (count === <span class="n">0</span>) <span class="k">continue</span>;
+  <span class="k">const</span> [city, amount] = line.split(<span class="s">","</span>);
+  totals[city] = (totals[city] ?? <span class="n">0</span>) + <span class="t">Number</span>(amount);
+}
+console.log(<span class="s">"rows:"</span>, count.toLocaleString(<span class="s">"en-IN"</span>));
+console.log(totals);
+server.close();</pre><div class="out"><span>Output</span><pre>rows: 2,00,000
+{ Pune: 1250000, Delhi: 1300000, Chennai: 1250000, Kolkata: 1300000 }</pre></div></div>
+<div class="tw"><table class="jt"><tr><th>Step</th><th>Tool</th></tr>
+<tr><td>Bytes from the network</td><td><code>res.body</code>, a ReadableStream</td></tr>
+<tr><td>Bytes to text</td><td><code>TextDecoderStream</code>, which handles characters split across chunks</td></tr>
+<tr><td>Text to lines</td><td>a TransformStream that keeps the unfinished line</td></tr>
+<tr><td>Totals</td><td><code>for await</code> over the lines</td></tr>
+<tr><td>A huge export to save</td><td><code>pipeThrough(new CompressionStream("gzip"))</code> before writing</td></tr></table></div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./js-workers-realtime.html" data-topic="js-workers-realtime"><small>← Previous chapter</small><b>⚡ Workers and real-time</b></a><a class="next" href="./js-unit-testing.html" data-topic="js-unit-testing"><small>Next chapter →</small><b>🧪 Unit testing</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "Bytes and streams", "panels": [{"s": [["e", "🧱"], ["t", "view.getUint32(16)", {"b": 1}]], "h": "DataView", "t": "Read fields at known places.", "more": "Mind the byte order."}, {"s": [["e", "🔤"], ["t", "bytes.toBase64()", {"b": 1}]], "h": "Base64 and hex", "t": "Built into Uint8Array.", "more": "btoa breaks on ₹ and ☕."}, {"s": [["e", "🚰"], ["t", "body.pipeThrough(t)", {"b": 1, "size": 10}]], "h": "Streams", "t": "Chunks, not buckets.", "more": "Work starts at once."}, {"s": [["e", "🚦"], ["t", "highWaterMark: 2", {"b": 1}]], "h": "Backpressure", "t": "A full consumer pauses the producer.", "more": "Memory stays flat."}], "remember": "Files are bytes at known places, so read them with DataView and the right byte order. Use TextEncoder and TextDecoder for text, and the Uint8Array base64 and hex methods instead of btoa. Treat Blobs and Files as promises of bytes, and process big data as streams that respect backpressure."}, "real": [["🖼️", "An image upload form", "Checks the first bytes of a file to make sure a \"photo.png\" really is a PNG before it uploads anything."], ["🎥", "A video platform", "Slices big files into parts with Blob.slice, so a failed upload restarts from the last part instead of the start."], ["📊", "An admin dashboard", "Streams a large CSV export line by line, so the browser tab never runs out of memory."]], "quiz": [{"lv": "e", "q": "How many bytes does UTF-8 use for the letter \"A\"?", "o": ["1", "2", "4", "8"], "a": 0, "hint": "English letters are small.", "why": "ASCII characters take one byte in UTF-8."}, {"lv": "e", "q": "Why does <code>btoa(\"₹20\")<\/code> throw?", "o": ["btoa only handles characters 0 to 255", "The string is too short", "Base64 cannot hold numbers", "btoa needs await"], "a": 0, "hint": "Old API.", "why": "Encode to bytes first, or use Uint8Array.prototype.toBase64."}, {"lv": "e", "q": "What does a File add to a Blob?", "o": ["A name and a last modified date", "Compression", "A stream of events", "Nothing"], "a": 0, "hint": "Name and date.", "why": "Both have size, type and the read methods."}, {"lv": "m", "q": "PNG stores width as 00 00 02 80. Read big endian, what is the width?", "o": ["640", "128", "2147614720", "2"], "a": 0, "hint": "0x280.", "why": "2 × 256 + 128 = 640."}, {"lv": "m", "q": "What does <code>blob.slice(0, 1000)<\/code> read from disk?", "o": ["Nothing yet, it makes a new Blob that points at those bytes", "The whole file", "The first 1000 lines", "One kilobyte of text"], "a": 0, "hint": "Lazy.", "why": "Bytes are read only when text(), bytes() or stream() is called."}, {"lv": "m", "q": "What does a TransformStream do?", "o": ["Takes chunks in and gives changed chunks out", "Stores chunks on disk", "Sends chunks over the network", "Sorts all chunks"], "a": 0, "hint": "Middle of the pipe.", "why": "Examples are TextDecoderStream and CompressionStream."}, {"lv": "m", "q": "What does <code>desiredSize<\/code> of 0 tell a producer?", "o": ["The queue is full, so wait", "The stream has closed", "Send exactly one more chunk", "An error happened"], "a": 0, "hint": "Backpressure.", "why": "It is highWaterMark minus what is queued."}, {"lv": "h", "q": "A line splitter gets the chunks \"a,1\\nb\" and \",2\\n\". Why must it keep \"b\" for later?", "o": ["The line was cut in the middle by the chunk boundary", "Because b is the header", "Streams reverse order", "It does not need to"], "a": 0, "hint": "Half lines.", "why": "Chunks do not respect line endings, so the rest joins the next chunk."}, {"lv": "h", "q": "What happens to 70000 stored in a Float16Array?", "o": ["It becomes Infinity", "It is stored exactly", "It becomes 65535", "It throws an error"], "a": 0, "hint": "Too big.", "why": "The largest finite half float is 65504."}, {"lv": "h", "q": "Node <code>res.write()<\/code> returned false. What should the code do?", "o": ["Wait for the drain event before writing more", "Write faster", "Close the response", "Ignore it"], "a": 0, "hint": "Node backpressure.", "why": "false means the internal buffer is over its highWaterMark."}], "calc": [{"lv": "e", "q": "How many hex digits does one byte take?", "ans": "2", "hint": "Two digits from 00 to ff.", "steps": ["One byte is 0 to 255, which is 00 to ff in hex."]}, {"lv": "e", "q": "How many bytes does UTF-8 use for \"Chai ☕ ₹20\"?", "ans": "14", "hint": "Count each character.", "steps": ["\"Chai\", two spaces and \"20\" are 8 one byte characters.", "☕ and ₹ take 3 bytes each.", "<span class=\"eq\">8 + 3 + 3 = 14<\/span>"]}, {"lv": "m", "q": "Base64 turns every 3 bytes into 4 letters. How many letters does 300 bytes become?", "ans": "400", "hint": "Groups of three.", "steps": ["<span class=\"eq\">300 ÷ 3 = 100 groups<\/span>", "<span class=\"eq\">100 × 4 = 400 letters<\/span>"]}, {"lv": "m", "q": "Read the two bytes 01 00 as a little endian Uint16. What number is it?", "ans": "1", "hint": "Smallest byte first.", "steps": ["Little endian puts the low byte first.", "<span class=\"eq\">0x01 + 0x00 × 256 = 1<\/span>"]}, {"lv": "m", "q": "A 2 GB video (2048 MB) is uploaded in 5 MB parts. How many parts?", "ans": "410", "hint": "Round up.", "steps": ["<span class=\"eq\">2048 ÷ 5 = 409.6<\/span>", "The last part is smaller, so 410 parts."]}, {"lv": "h", "q": "A Float32Array holds 1,000,000 weights. How many MB does a Float16Array of the same weights save? (1 MB = 1,000,000 bytes)", "ans": "2", "hint": "Bytes per number.", "steps": ["<span class=\"eq\">1,000,000 × 4 = 4 MB<\/span>", "<span class=\"eq\">1,000,000 × 2 = 2 MB<\/span>", "<span class=\"eq\">4 − 2 = 2 MB saved<\/span>"]}, {"lv": "h", "q": "A stream has highWaterMark 5 and 3 chunks queued. What is desiredSize?", "ans": "2", "hint": "Room left.", "steps": ["<span class=\"eq\">5 − 3 = 2<\/span>"]}, {"lv": "x", "q": "Each CSV row is about 12 bytes. Loading 200,000 rows at once as text needs at least how many KB? (1 KB = 1000 bytes)", "ans": "2400", "hint": "Rows times size.", "steps": ["<span class=\"eq\">200,000 × 12 = 2,400,000 bytes<\/span>", "<span class=\"eq\">2,400,000 ÷ 1000 = 2400 KB<\/span>", "Splitting it into line strings costs several times more, which is why streaming wins."]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome to binary data and streams. We will read real file bytes and process big data in small chunks.", "hi": "Binary data और streams में स्वागत है। हम असली file bytes पढ़ेंगे और बड़े data को छोटे chunks में संभालेंगे।", "kn": "Binary data ಮತ್ತು streams ಗೆ ಸ್ವಾಗತ.", "or": "Binary data ଓ streams କୁ ସ୍ୱାଗତ।", "ar": "مرحبًا بك في البيانات الثنائية والتدفقات، سنقرأ بايتات ملفات حقيقية ونعالج البيانات الكبيرة على أجزاء صغيرة.", "de": "Willkommen zu Binärdaten und Streams. Wir lesen echte Dateibytes und verarbeiten große Daten in kleinen Stücken."}, {"id": "why", "h": "Files are bytes", "en": "Every file starts with known bytes. Data view reads fields at fixed places, and the byte order must match the format.", "hi": "हर file कुछ जाने पहचाने bytes से शुरू होती है। Data view तय जगहों से fields पढ़ता है, और byte order format से मेल खाना चाहिए।", "kn": "ಪ್ರತಿ file ತಿಳಿದ bytes ನಿಂದ ಆರಂಭ.", "or": "ପ୍ରତି file ଜଣା bytes ରୁ ଆରମ୍ଭ।", "ar": "يبدأ كل ملف ببايتات معروفة، ويقرأ DataView الحقول من أماكن ثابتة، ويجب أن يطابق ترتيب البايتات الصيغة.", "de": "Jede Datei beginnt mit bekannten Bytes. DataView liest Felder an festen Stellen, und die Bytereihenfolge muss passen."}, {"id": "encode", "h": "Encodings", "en": "UTF-8 turns text into one to four bytes per character. Use the new base64 and hex methods on Uint8Array instead of btoa.", "hi": "UTF-8 हर character को एक से चार bytes में बदलता है। btoa की जगह Uint8Array के नए base64 और hex methods इस्तेमाल करें।", "kn": "UTF-8 ಒಂದರಿಂದ ನಾಲ್ಕು bytes.", "or": "UTF-8 ଏକରୁ ଚାରି bytes।", "ar": "يحوّل UTF-8 كل حرف إلى بايت واحد حتى أربعة، واستخدم طرق base64 وhex الجديدة بدل btoa.", "de": "UTF-8 macht aus jedem Zeichen ein bis vier Bytes. Nutze die neuen base64- und hex-Methoden statt btoa."}, {"id": "files", "h": "Blob and File", "en": "A blob is bytes with a type, and a file adds a name. Read them with promises, and slice big files into parts.", "hi": "Blob type वाले bytes हैं, और file उसमें नाम जोड़ती है। इन्हें promises से पढ़ें, और बड़ी files को हिस्सों में काटें।", "kn": "Blob ಮತ್ತು File.", "or": "Blob ଓ File।", "ar": "الـ Blob بايتات لها نوع، والملف يضيف اسمًا، اقرأها بالوعود وقسّم الملفات الكبيرة إلى أجزاء.", "de": "Ein Blob sind Bytes mit Typ, eine Datei hat zusätzlich einen Namen. Lies sie mit Promises und teile große Dateien."}, {"id": "streams", "h": "Streams", "en": "Streams hand out data in chunks. Transform streams change each chunk, and pipe through joins them into a pipeline.", "hi": "Streams data को chunks में देते हैं। Transform streams हर chunk बदलते हैं, और pipe through उन्हें pipeline में जोड़ता है।", "kn": "Streams chunks ನಲ್ಲಿ ಕೊಡುತ್ತವೆ.", "or": "Streams chunks ରେ ଦିଏ।", "ar": "تعطي التدفقات البيانات على أجزاء، وتغيّر تدفقات التحويل كل جزء، وتربطها pipeThrough في خط واحد.", "de": "Streams geben Daten in Stücken aus. Transform-Streams ändern jedes Stück, und pipeThrough verbindet sie."}, {"id": "pressure", "h": "Backpressure", "en": "When the consumer is slow, backpressure pauses the producer, so waiting chunks never fill the memory.", "hi": "जब consumer धीमा हो, backpressure producer को रोक देता है, ताकि इंतज़ार करते chunks memory न भरें।", "kn": "Backpressure producer ಅನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ.", "or": "Backpressure producer କୁ ଅଟକାଏ।", "ar": "عندما يكون المستهلك بطيئًا يوقف الضغط العكسي المنتج، فلا تملأ الأجزاء المنتظرة الذاكرة.", "de": "Ist der Verbraucher langsam, bremst Backpressure den Erzeuger, damit wartende Stücke den Speicher nicht füllen."}, {"id": "scenario", "h": "Scenario", "en": "A huge sales export is streamed, decoded, split into lines and totalled as it arrives, so memory stays flat.", "hi": "बड़ा sales export stream होता है, decode होता है, lines में बँटता है और आते आते जुड़ता है, इसलिए memory स्थिर रहती है।", "kn": "CSV stream ಆಗುತ್ತದೆ.", "or": "CSV stream ହୁଏ।", "ar": "يُبث تصدير مبيعات ضخم ويُفك ترميزه ويُقسم إلى أسطر ويُجمع أثناء وصوله، فتبقى الذاكرة ثابتة.", "de": "Ein riesiger Verkaufsexport wird gestreamt, dekodiert, in Zeilen geteilt und summiert, der Speicher bleibt flach."}, {"id": "practice", "h": "Hands-on", "en": "Practise writing hex, reading a big endian number, splitting chunks into lines and counting UTF-8 bytes.", "hi": "Hex लिखना, big endian number पढ़ना, chunks को lines में बाँटना और UTF-8 bytes गिनना अभ्यास करें।", "kn": "Hex, endian, lines ಅಭ್ಯಾಸ.", "or": "Hex, endian, lines ଅଭ୍ୟାସ।", "ar": "تدرّب على كتابة hex وقراءة عدد big endian وتقسيم الأجزاء إلى أسطر وعدّ بايتات UTF-8.", "de": "Übe Hex schreiben, Big-Endian-Zahlen lesen, Stücke in Zeilen teilen und UTF-8-Bytes zählen."}], "ex": [{"id": "hex", "lv": "e", "title": "Bytes to hex", "task": "<p>Write <code>toHex(bytes)<\/code> that turns an array of numbers from 0 to 255 into a hex string with two lowercase digits per byte, without using <code>Uint8Array.prototype.toHex<\/code>.<\/p>", "starter": "function toHex(bytes) {\n  \n}", "tests": [{"call": "toHex([0, 255, 16])", "want": "00ff10"}, {"call": "toHex([137, 80, 78, 71])", "want": "89504e47"}, {"call": "toHex([])", "want": ""}], "solution": "function toHex(bytes) {\n  return bytes.map(b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}", "hint": "<code>b.toString(16)<\/code> gives hex, and <code>padStart(2, \"0\")<\/code> adds the missing zero.", "why": "Hex dumps are how developers look inside files and network packets."}, {"id": "u32", "lv": "m", "title": "Read a big endian number", "task": "<p>Write <code>readU32BE(bytes, at)<\/code> that reads four bytes starting at index <code>at<\/code> as one unsigned big endian number, without DataView.<\/p>", "starter": "function readU32BE(bytes, at) {\n  \n}", "tests": [{"call": "readU32BE([0, 0, 2, 128], 0)", "want": 640}, {"call": "readU32BE([9, 0, 0, 1, 224], 1)", "want": 480}, {"call": "readU32BE([255, 255, 255, 255], 0)", "want": 4294967295}], "solution": "function readU32BE(bytes, at) {\n  return bytes[at] * 2 ** 24 + bytes[at + 1] * 2 ** 16 + bytes[at + 2] * 2 ** 8 + bytes[at + 3];\n}", "hint": "The first byte is worth 2²⁴, the next 2¹⁶, then 2⁸, then 1. Avoid <code>&lt;&lt; 24<\/code>, which turns big values negative.", "why": "This is what <code>getUint32<\/code> does inside every image and font reader."}, {"id": "lines", "lv": "h", "title": "Chunks to lines", "task": "<p>Write <code>toLines(chunks)<\/code>. <code>chunks<\/code> is an array of text pieces that may cut lines anywhere. Return the complete lines (split on <code>\\n<\/code>), including a last line without a newline, and no empty lines.<\/p>", "starter": "function toLines(chunks) {\n  \n}", "tests": [{"call": "toLines([\"a,1\\nb\", \",2\\nc,3\"])", "want": ["a,1", "b,2", "c,3"]}, {"call": "toLines([\"x\\n\", \"y\\n\"])", "want": ["x", "y"]}, {"call": "toLines([\"he\", \"llo\"])", "want": ["hello"]}], "solution": "function toLines(chunks) {\n  const out = [];\n  let rest = \"\";\n  for (const c of chunks) {\n    const parts = (rest + c).split(\"\\n\");\n    rest = parts.pop();\n    out.push(...parts.filter(Boolean));\n  }\n  if (rest) out.push(rest);\n  return out;\n}", "hint": "Keep the last piece after splitting, because it may be unfinished.", "why": "This is the heart of every streaming CSV, log and JSON lines reader."}, {"id": "utf8", "lv": "x", "title": "Count UTF-8 bytes", "task": "<p>Write <code>utf8Length(text)<\/code> that returns how many bytes the text takes in UTF-8, without TextEncoder or Blob. Code points below 128 take 1 byte, below 2048 take 2, below 65536 take 3, and the rest take 4.<\/p>", "starter": "function utf8Length(text) {\n  \n}", "tests": [{"call": "utf8Length(\"Chai ☕ ₹20\")", "want": 14}, {"call": "utf8Length(\"é\")", "want": 2}, {"call": "utf8Length(\"😀\")", "want": 4}, {"call": "utf8Length(\"\")", "want": 0}], "solution": "function utf8Length(text) {\n  let n = 0;\n  for (const ch of text) {\n    const cp = ch.codePointAt(0);\n    n += cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;\n  }\n  return n;\n}", "hint": "<code>for...of<\/code> walks whole characters, so an emoji counts once, and <code>codePointAt(0)<\/code> gives its number.", "why": "Databases and APIs limit size in bytes, not characters, so \"255 characters\" of Hindi text may not fit."}], "dg": {}, "lanes": {}, "play": {}};
+JSPLAY.page({ title: "Binary data and streams in depth", subject: "javascript" });
+</script>
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 6 · Topic 3 of 3 · Advanced" data-sheet="./cheatsheet.html#js-binary-streams"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
