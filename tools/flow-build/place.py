@@ -5,6 +5,8 @@
 For every page below it writes the widget tags into the page itself and into the topic file of its builder, at the
 same spot, so a later rebuild keeps them. Running it again changes nothing: a widget that is already there is skipped.
 
+Each page also gets a script tag for assets/flowkit.js before </body>.
+
 Spots:
   ('end', id)       the end of a lesson: a CV builder lesson (K.lesson('id', ...) / <article id="id">) or a pathskin
                     section (part('id', ...) / <section id="id">)
@@ -42,7 +44,14 @@ PAGES = [
         (('end', 'if-else'), ['cf-if', 'cf-ifelse', 'cf-elif', 'cf-nested']), (('end', 'switch'), ['cf-switch']),
         (('end', 'while'), ['cf-while', 'cf-infinite']), (('end', 'do-while'), ['cf-dowhile']), (('end', 'for'), ['cf-for', 'cf-nested-loops']),
         (('end', 'for-each'), ['cf-foreach']), (('end', 'break'), ['cf-break']), (('end', 'continue'), ['cf-continue'])]),
+    ('content/java/cjs-control-flow.html', None, 'java', [
+        (('before', '<div class="c3" data-k="cjc_grade"'), ['cf-if', 'cf-ifelse', 'cf-elif', 'cf-nested', 'cf-switch']),
+        (('before', '<div class="c3" data-k="cjc_loops"'), ['cf-while', 'cf-dowhile', 'cf-for', 'cf-foreach', 'cf-nested-loops', 'cf-infinite']),
+        (('before', '<div class="c3" data-k="cjc_break"'), ['cf-break', 'cf-continue'])]),
 ]
+# voiceteach.js loads flowkit.js too, but a page that names it itself shows the animations even when a browser
+# still holds an older cached voiceteach.js
+TAG = '<script src="../../assets/flowkit.js" defer></script>'
 
 
 def block(keys, lang):
@@ -97,6 +106,9 @@ def main():
                 i = spot_src(src, spot)
                 src = src[:i] + block(todo, lang) + src[i:]
             src_p.write_text(src, encoding='utf-8')
+        if TAG not in html:
+            i = html.rindex('</body>')
+            html = html[:i] + TAG + '\n' + html[i:]
         p.write_text(html, encoding='utf-8')
         print('placed', page)
 
