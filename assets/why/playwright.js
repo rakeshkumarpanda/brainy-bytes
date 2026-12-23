@@ -90,5 +90,17 @@ WHY.add({
     "Follow the layout and Maven finds your tests by itself."],
   "flow:pw-visual/layers": ["The page works, but it looks wrong or a blind person cannot use it. Which check finds that?",
     "function, picture, structure, accessibility",
-    "Every kind of check sees something the others miss."]
+    "Every kind of check sees something the others miss."],
+  "pwwalk@pw-intro": ["A customer signs in to a shop. How would you check that without touching the mouse?",
+    "open, fill, click, check",
+    "A test does what a person does, and then it checks what the page says."],
+  "pwwalk@pw-locators": ["A table has many orders and each one has the same button. How do you press the right one?",
+    "find the row first, then the button inside it",
+    "Narrow down to one row, and the same button name is no longer a problem."],
+  "pwwalk@pw-assertions": ["You search in a shop. How do you know that the list on the screen is the right one?",
+    "expect(...) looks again until it is true or time is up",
+    "A good check waits for the page, so you never have to guess how long to sleep."],
+  "pwwalk@pw-pages": ["The card form is a small window inside the shop page. How do you type in it?",
+    "page, then frameLocator, then the field",
+    "Go into the frame first, and then everything works as on a normal page."]
 });

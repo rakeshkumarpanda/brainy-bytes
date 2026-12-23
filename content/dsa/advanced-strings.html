@@ -3260,7 +3260,7 @@ const OUTS = {"zfunc": {"py": "z of aabxaab: [0, 1, 0, 0, 3, 1, 0]\nabra in abra
   /* ---------- effects ---------- */
   function burst(stage) {
     if (reduce()) return;
-    const host = stage.querySelector('.pk-cell.yes, .pk-n.yes, .pk-bit.yes, .pk-chip.yes, td.yes, .pk-plate.yes') || stage.querySelector('.pk-face');
+    const host = stage.querySelector('.pk-cell.yes, .pk-n.yes, .pk-bit.yes, .pk-chip.yes, td.yes, .pk-plate.yes') || stage;
     const box = stage.getBoundingClientRect(), hb = host.getBoundingClientRect();
     const x = hb.left - box.left + hb.width / 2, y = hb.top - box.top + hb.height / 2;
     const colors = ['var(--yellow)', 'var(--pink)', 'var(--green)', 'var(--blue)', 'var(--orange)', 'var(--purple)'];

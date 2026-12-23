@@ -432,5 +432,8 @@ WHY.add({
     "It limits the harm when something slips through."],
   "cycsrf": ["Someone gives you a letter to post, and it is an order to your bank. What does the bank see?",
     "cookie goes along by itself, the token does not",
-    "Ask for a token that another site cannot know, and set SameSite."]
+    "Ask for a token that another site cannot know, and set SameSite."],
+  "cychain@cy-tls": ["A stranger shows you an ID card. Who says that the card is real?",
+    "each certificate is signed by the one above it",
+    "The browser trusts a site only when every signature leads up to a root it already knows."]
 });
