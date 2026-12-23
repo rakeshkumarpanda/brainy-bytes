@@ -1026,6 +1026,13 @@ else                                 System.out.println("Not divisible by 2 or 3
 <div class="viz" data-viz="flow" data-k="elseif"></div>
 <div class="grid2"><div class="box"><h4>switch with break</h4><p>Matches one value against <code>case</code> labels. Without <code>break</code>, execution <b>falls through</b> into the next case. <code>default</code> handles everything else.</p></div>
 <div class="box"><h4>switch expression (Java 14+)</h4><p><code>String d = switch (day) { case 6, 7 -&gt; "weekend"; default -&gt; "weekday"; };</code> No fall through and it returns a value.</p></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="java"></div>
 <div class="c3" data-k="cjc_grade" data-label="Grades with else if, days with switch"></div>
 </section>
 
@@ -1037,6 +1044,14 @@ else                                 System.out.println("Not divisible by 2 or 3
 <tr><td><code>for (int x : arr) { }</code></td><td>Once per element</td><td>Reading every element of an array or collection</td></tr></table></div></div>
 <p>All three parts of a <code>for</code> are optional: <code>for (; i &lt; 5; )</code> works if <code>i</code> is set before and changed inside. Leave out the condition and the loop never ends.</p>
 <div class="viz" data-viz="flow" data-k="forloop"></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="java"></div>
 <div class="c3" data-k="cjc_loops" data-label="The same sum with four loops, and do while running once"></div>
 <div class="tip">Python has <code>while</code> and <code>for x in ...</code> (a for each loop), with <code>range(start, stop, step)</code> for counting. It has no do while. JavaScript has all four, plus <code>for...of</code> for values and <code>for...in</code> for keys.</div>
 </section>
@@ -1044,6 +1059,10 @@ else                                 System.out.println("Not divisible by 2 or 3
 <section class="card reveal jsec" id="break-continue" data-say="break-continue"><div class="sec-num">Part 4</div><h2><span class="sec-em">⏭️</span><span>break, continue and labelled loops</span></h2>
 <div class="grid2"><div class="box"><h4>break</h4><p>Leaves the innermost loop at once. With a label, <code>break outer;</code> leaves an outer loop too.</p></div>
 <div class="box"><h4>continue</h4><p>Skips the rest of this pass and starts the next one.</p></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="java"></div>
 <div class="c3" data-k="cjc_break" data-label="Skipping, stopping early and leaving two loops at once"></div>
 <div class="tip">Python has no labels. Leave nested loops with a flag, a function that returns, or the <code>for ... else</code> clause. JavaScript supports labels like Java.</div>
 </section>
@@ -3512,5 +3531,6 @@ const OUTS = {"cjc_operators": {"py": "a = 5, b = 7, i = 7\n17 / 5 = 3, 17 % 5 =
 <!-- pathskin --><script src="../../assets/voiceteach.js"></script>
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<script src="../../assets/flowkit.js" defer></script>
 </body>
 </html>
