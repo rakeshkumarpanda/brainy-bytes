@@ -308,6 +308,12 @@ PARTS = [
 <p>Deep nesting is hard to read. Handle the bad cases first and return early, so the main logic stays at the left edge.</p>
 [[guard]]
 <div class="qa-box">Every <code>if</code> and <code>else</code> is a path that needs a test. The shipping fee above has five paths, so it needs at least five test cases, plus the boundary values 499, 500, 998 and 999. Branch coverage reports count exactly these paths.</div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="javascript typescript"></div>
 ''', qa=True, qa_why='Each branch is a test case, and coverage tools measure how many branches your tests reach.',
         kw=['if', 'else', 'else if', 'condition', 'guard clause', 'early return', 'branch coverage', 'boundary value']),
     part('switch', '🎛️', 'switch and lookup tables', '''
@@ -315,6 +321,9 @@ PARTS = [
 [[switch]]
 <p>When each case only picks a value, an object used as a lookup table is shorter and easier to extend.</p>
 [[lookup]]
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="javascript typescript"></div>
 ''', kw=['switch', 'case', 'default', 'break', 'fall through', 'lookup table', 'object map']),
     part('loops', '🔁', 'Loops', '''
 <p>Loops repeat work. Pick the loop by what you are repeating over.</p>
@@ -327,10 +336,22 @@ PARTS = [
 <tr><td><code>while (condition)</code></td><td>you do not know how many times, such as polling until something is ready</td></tr>
 <tr><td><code>do { } while (condition)</code></td><td>the body must run at least once</td></tr>
 </table></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="javascript typescript"></div>
 <h3>break, continue and labels</h3>
 [[break-continue]]
 [[entries]]
 <div class="warn">A <code>while</code> loop whose condition never becomes false runs forever and freezes the page or the test. Every polling loop needs a timeout, as shown later in this chapter.</div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="javascript typescript"></div>
 ''', kw=['for loop', 'while', 'do while', 'for...of', 'for...in', 'break', 'continue', 'label', 'Object.entries', 'infinite loop']),
     part('async-loops', '⏱️', 'Loops with async steps', '''
 <p>Test code is full of steps that take time: open a page, click, wait for a response. These steps return promises and are written with <code>await</code> ({{ch:js-async}} explains how they work). Loops and <code>await</code> have one trap that breaks many first test suites.</p>

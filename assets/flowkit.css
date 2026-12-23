@@ -1,0 +1,31 @@
+/* ===== Control flow pictures (assets/flowkit.css), used by assets/flowkit.js ===== */
+.fk-wrap{display:flex; justify-content:center}
+.fk-svg{width:100%; height:auto; overflow:visible; color:var(--box-line, #9aa7bd)}
+.fk-n path,.fk-n rect{fill:var(--md-sc-lowest, var(--surface, #fff)); stroke:var(--box-line, #9aa7bd); stroke-width:2; transition:fill .3s, stroke .3s, opacity .3s}
+.fk-n text{font:600 12px var(--md-mono, var(--font-mono, monospace)); font-variant-ligatures:none; text-anchor:middle; fill:var(--md-on-surface, var(--ink, #1d2335))}
+.fk-n.fk-term path,.fk-n.fk-term rect{fill:var(--md-sc-high, var(--pk-bub, #eef4ff))}
+.fk-n.fk-dia path{fill:var(--md-sc-low, var(--pk-bub, #eef4ff))}
+.fk-n.yes path,.fk-n.yes rect{fill:var(--pk-yes); stroke:var(--pk-yes-line)}
+.fk-n.cur path,.fk-n.cur rect{fill:var(--pk-look); stroke:var(--pk-look-line); stroke-width:3.5}
+.fk-n.cur{animation:fk-pulse 1.1s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+.fk-n.cur text{font-weight:800}
+.fk-n.skip{opacity:.28}
+.fk-e{fill:none; stroke:var(--box-line, #9aa7bd); stroke-width:2; stroke-linejoin:round; transition:stroke .3s, opacity .3s}
+.fk-e.yes{stroke:var(--pk-yes-line); stroke-width:3}
+.fk-e.run{stroke:var(--pk-look-line); stroke-width:4; stroke-dasharray:8 6; animation:fk-dash .7s linear infinite}
+.fk-e.skip{opacity:.25; stroke-dasharray:4 5}
+.fk-e.miss{stroke:var(--pk-no-line); stroke-dasharray:3 5; opacity:.8}
+.fk-m{fill:var(--box-line, #9aa7bd)}
+.fk-m.yes{fill:var(--pk-yes-line)} .fk-m.run{fill:var(--pk-look-line)} .fk-m.miss{fill:var(--pk-no-line)} .fk-m.skip{opacity:.3}
+.fk-el{font:800 11px var(--md-font, var(--font, sans-serif)); fill:var(--md-on-surface-variant, var(--ink2, #556)); paint-order:stroke; stroke:var(--pk-stage, #f7faff); stroke-width:4px}
+.fk-el.run{fill:var(--pk-look-line)} .fk-el.yes{fill:var(--pk-yes-line)} .fk-el.skip{opacity:.3}
+.fk-out{font:600 12.5px/1.6 var(--md-mono, var(--font-mono, monospace)); background:#14192a; color:#d9f7e6; border-radius:12px; padding:8px 12px; min-height:30px}
+.fk-out div::before{content:'> '; opacity:.5}
+.fk-out div.new{color:#ffe08a; animation:fk-in .45s ease}
+.fk-none{opacity:.55; font-style:italic}
+.cf-nobrk .pk-ln[data-k="brk1"] code{text-decoration:line-through; opacity:.45}
+@keyframes fk-pulse{50%{transform:scale(1.05)}}
+@keyframes fk-dash{to{stroke-dashoffset:-14}}
+@keyframes fk-in{from{opacity:0; transform:translateX(-6px)}}
+@media (prefers-reduced-motion: reduce){.fk-n.cur,.fk-e.run,.fk-out div.new{animation:none}}
+.cf-noinc .pk-ln[data-k="up"] code{text-decoration:line-through; opacity:.45}

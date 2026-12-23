@@ -146,6 +146,12 @@ K.lesson('chain', 'if, elif and else chains', f'''
     ['Use when', 'The cases exclude each other (a grade)', 'Several things can be true together (flags)', 'A second question only makes sense after the first'],
     ['Risk', 'Wrong order catches cases too early', 'Several outputs when you wanted one', 'Deep indentation that is hard to read']],
     'an elif chain is the usual choice. Use separate ifs for independent checks and keep nesting to two levels.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="python"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="python"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="python"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="python"></div>
 ''', kw=['elif', 'else', 'chain', 'order of conditions', 'nested if', 'separate if'])
 
 K.lesson('truthy', 'Truthy and falsy values', f'''
@@ -196,6 +202,9 @@ K.lesson('match', 'match and case: pattern matching', f'''
     ['Class', 'An instance of the class, with attributes', 'case Point(x=0, y=y):'],
     ['Guard', 'The pattern plus a condition', 'case int(n) if n &gt; 0:']])}
 {note('A plain name in a case is a capture, not a comparison. case RED: catches everything and binds it to RED. To compare with a constant, use a dotted name such as case Color.RED:.', 'warn')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="python"></div>
 ''', kw=['match', 'case', 'pattern matching', 'structural pattern matching', 'capture pattern', 'wildcard', 'guard', 'sequence pattern', 'mapping pattern', 'PEP 634'])
 
 K.lesson('maths', 'The maths: boolean algebra', f'''

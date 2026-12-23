@@ -56,6 +56,12 @@ func main() {
       11: 'else if must sit on the same line as the closing brace.',
       16: 'Go style returns early instead of a final else.',
       21: 'A short statement before the condition. n and err only exist inside this if and its else.'})}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="go"></div>
 ''', kw=['if', 'else', 'else if', 'if with short statement', 'early return'])
 
 K.lesson('for', 'for: the only loop', f'''
@@ -94,6 +100,12 @@ func main() {
       14: 'Only a condition: this is Go\'s while loop.',
       15: '% 2 == 0 means n is even.',
       24: 'Range over an int (Go 1.22 and newer): i takes 0, 1 and 2.'})}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="go"></div>
 ''', kw=['for loop', 'while loop', 'infinite loop', 'range over int', 'Collatz', 'Go 1.22'])
 
 K.lesson('range', 'range, break, continue and labels', f'''
@@ -132,6 +144,12 @@ outer:
       17: 'A label names the outer loop.',
       22: 'break outer leaves both loops at once.'})}
 {deep('the Go 1.22 loop variable change', '<p>Before Go 1.22, a loop like <code>for i := 0; i &lt; 3; i++</code> had one variable i shared by every pass. Goroutines or closures created in the loop often all saw the final value. From Go 1.22, in modules whose go.mod says go 1.22 or newer, every pass gets its own copy, so each closure sees its own value.</p>')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="go"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="go"></div>
 ''', kw=['range', 'break', 'continue', 'labels', 'nested loops', 'loop variable', 'Go 1.22'])
 
 K.lesson('switch', 'switch', f'''
@@ -177,6 +195,9 @@ func main() {
     ['Fall into next case', 'Automatic (bug source)', 'Only with fallthrough'],
     ['Several values', 'Several case lines', 'case 1, 2, 3:'],
     ['Conditions as cases', 'No', 'switch with no value']], 'Go switches are safer and shorter.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="go"></div>
 ''', kw=['switch', 'case', 'default', 'fallthrough', 'tagless switch', 'BMI'])
 
 K.lesson('levels', 'From beginner to expert', f'''

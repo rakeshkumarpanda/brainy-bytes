@@ -148,6 +148,10 @@ K.lesson('range', 'for loops and range()', f'''
 {run('range')}
 {note('range(5) is 0, 1, 2, 3, 4: five numbers, but 5 itself is not included. This "stop is excluded" rule matches list indexes, so range(len(items)) gives every valid index.', 'exam')}
 {deep('range is lazy', '<p>range(10**12) does not build a trillion numbers. It is a small object that knows start, stop and step and works out each number when asked. len(), indexing and the in test are all O(1) maths, for example 999 in range(0, 10**12, 3) is answered instantly.</p>')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="python"></div>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="python"></div>
 ''', kw=['for', 'range', 'start stop step', 'stop excluded', 'counting down', 'lazy range'])
 
 K.lesson('control', 'break, continue, pass and else', f'''
@@ -158,6 +162,10 @@ K.lesson('control', 'break, continue, pass and else', f'''
     ['pass', 'Does nothing. A placeholder where a statement is needed', 'An empty block you will write later'],
     ['else (on a loop)', 'Runs once after the loop if it was not stopped by break', 'Say "not found" after a search']])}
 {note('The loop else is not "else if the loop did not run". It means "no break happened". A for loop over an empty list runs its else block.', 'exam')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="python"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="python"></div>
 ''', kw=['break', 'continue', 'pass', 'loop else', 'for else', 'while else', 'search'])
 
 K.lesson('patterns', 'Loop patterns every programmer uses', f'''
@@ -177,6 +185,9 @@ K.lesson('nested', 'Loops inside loops', f'''
 {fxs(fx('Turns of a nested loop', 'outer &times; inner', '3 rows &times; 5 columns = 15 prints. Three nested loops of n each run n<sup>3</sup> times.', key=True),
      fx('Triangle loop', '1 + 2 + ... + n = n(n + 1)/2', 'When the inner loop runs i times on turn i, the total is a triangular number.', key=True))}
 {note('break only leaves the inner loop. To leave two loops at once, put them in a function and use return, or set a flag and check it in the outer loop.', 'warn')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="python"></div>
 ''', kw=['nested loops', 'multiplication table', 'pattern printing', 'triangular number', 'break inner loop'])
 
 K.lesson('pythonic', 'enumerate, zip, reversed and sorted', f'''
@@ -198,6 +209,11 @@ K.lesson('whileuse', 'When to use while', f'''
     ['Examples', 'Each student, each line of a file, range(10)', 'Digits of a number, asking until the input is valid, a game loop, Collatz']],
     'use for whenever you walk over a collection or a range. Use while when you wait for something to happen.')}
 {note('An infinite loop is not always a bug: servers and games run while True: with a break or return inside. In the REPL or a terminal, press Ctrl+C to stop a runaway loop.', 'tip')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="python"></div>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="python"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="python"></div>
 ''', kw=['while', 'unknown number of turns', 'digits', 'Collatz', 'while True', 'Ctrl+C'])
 
 K.lesson('maths', 'The maths of loops', f'''

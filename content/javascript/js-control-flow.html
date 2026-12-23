@@ -74,6 +74,12 @@ cart is empty
 unknown coupon
 saved 50</pre></div></div>
 <div class="qa-box">Every <code>if</code> and <code>else</code> is a path that needs a test. The shipping fee above has five paths, so it needs at least five test cases, plus the boundary values 499, 500, 998 and 999. Branch coverage reports count exactly these paths.</div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="javascript typescript"></div>
 </section>
 <section class="card reveal jsec" id="switch" data-say="switch"><div class="sec-num">Part 2</div><h2><span class="sec-em">🎛️</span><span>switch and lookup tables</span></h2>
 
@@ -111,6 +117,9 @@ default</pre></div></div>
 <div class="codewrap" data-k="lookup" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">An object lookup instead of a switch · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">const</span> <span class="t">ICONS</span> = { passed: <span class="s">"✅"</span>, failed: <span class="s">"❌"</span>, broken: <span class="s">"❌"</span>, skipped: <span class="s">"⏭️"</span> };
 <span class="k">const</span> icon = status =&gt; <span class="t">ICONS</span>[status] ?? <span class="s">"❓"</span>;
 console.log(icon(<span class="s">"passed"</span>), icon(<span class="s">"broken"</span>), icon(<span class="s">"flaky"</span>));</pre><div class="out"><span>Output</span><pre>✅ ❌ ❓</pre></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="javascript typescript"></div>
 </section>
 <section class="card reveal jsec" id="loops" data-say="loops"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔁</span><span>Loops</span></h2>
 
@@ -156,6 +165,14 @@ for...in role = admin</pre></div></div>
 <tr><td><code>while (condition)</code></td><td>you do not know how many times, such as polling until something is ready</td></tr>
 <tr><td><code>do { } while (condition)</code></td><td>the body must run at least once</td></tr>
 </table></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="javascript typescript"></div>
 <h3>break, continue and labels</h3>
 <div class="codewrap" data-k="break-continue" data-play="worker" data-strict="1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">break, continue and labels · ▶ Runs</span><button type="button" class="try">✏️ Edit and run</button><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">const</span> results = [<span class="s">"pass"</span>, <span class="s">"pass"</span>, <span class="s">"skip"</span>, <span class="s">"fail"</span>, <span class="s">"pass"</span>];
 <span class="k">for</span> (<span class="k">const</span> r <span class="k">of</span> results) {
@@ -193,6 +210,10 @@ mei: pass
 2 search
 3 checkout</pre></div></div>
 <div class="warn">A <code>while</code> loop whose condition never becomes false runs forever and freezes the page or the test. Every polling loop needs a timeout, as shown later in this chapter.</div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="javascript typescript"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="javascript typescript"></div>
 </section>
 <section class="card reveal jsec qa-part" id="async-loops" data-say="async-loops"><div class="sec-num">Part 4</div><h2><span class="sec-em">⏱️</span><span>Loops with async steps</span></h2>
 <div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-tool">Playwright</span><span class="qa-tool">WebdriverIO</span><span class="qa-tool">Selenium</span><span class="qa-tool">Cypress</span><span class="qa-why">Awaiting inside forEach is one of the most common causes of flaky UI tests.</span></div>

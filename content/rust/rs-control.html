@@ -38,21 +38,42 @@
 <div class="cv-code" data-k="notbool"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/notbool.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
 <div class="rs-cc"><b>Read the compiler like a teacher</b><div>Rust never treats a number as true or false. Write the comparison you mean, such as <code>if number != 0</code>.</div></div>
 <div class="note note-tip"><b>Remember</b><div>No round brackets are needed around the condition. Curly braces around each branch are always required, even for one line.</div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="rust"></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="match" data-l="match" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>match: choose by pattern</h2>
 <div class="vt-talk" hidden>match compares a value against patterns, top to bottom, and runs the first arm that fits. Patterns can be exact values, several values joined with a vertical bar, ranges like 90 to 100, or guards that add an if. The underscore matches anything. match must be exhaustive, which means every possible value must be covered, so you cannot forget a case. Think of a coin sorting machine where every coin must fall into some slot.</div>
 <div class="cv-code" data-k="matchit"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/matchit.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
 <div class="tw"><table class="cvt "><thead><tr><th>Pattern</th><th>Matches</th></tr></thead><tbody><tr><td><code>5</code></td><td>exactly 5</td></tr><tr><td><code>6 | 7</code></td><td>6 or 7</td></tr><tr><td><code>90..=100</code></td><td>90 to 100, both included</td></tr><tr><td><code>n if n &gt; 7</code></td><td>any value bigger than 7, bound to n (a guard)</td></tr><tr><td><code>_</code></td><td>anything else</td></tr></tbody></table></div>
 <div class="note note-exam"><b>In the exam</b><div>If you remove the _ arm from describe, rustc says error[E0004]: non-exhaustive patterns: 101_u32..=u32::MAX not covered. It names exactly which values you forgot.</div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="rust"></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="loop" data-l="loop" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>loop, break with a value, and labels</h2>
 <div class="vt-talk" hidden>loop repeats forever until you break out. break can carry a value out, which makes loop handy for retrying until something works. When loops are inside loops, a plain break leaves only the innermost one. Give the outer loop a label that starts with an apostrophe, like counting up, and break with that label to leave it.</div>
 <div class="cv-code" data-k="loopval"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/loopval.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
 <div class="cv-code" data-k="labels"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/labels.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
 <div class="cvz" data-viz="rsloop"></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="rust"></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="while" data-l="while" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>while and for</h2>
 <div class="vt-talk" hidden>while repeats as long as a condition is true. for walks through every item of a collection or a range, and it is the loop Rust programmers use most, because it can never run past the end. 1 dot dot 4 is the range 1, 2, 3, without the 4. 1 dot dot equals 4 includes the 4. rev goes backwards, step by skips, and enumerate gives the position with each item.</div>
 <div class="cv-code" data-k="whilefor"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/whilefor.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
 <div class="tw"><table class="cvt "><thead><tr><th>Range</th><th>Values</th></tr></thead><tbody><tr><td><code>1..4</code></td><td>1, 2, 3</td></tr><tr><td><code>1..=4</code></td><td>1, 2, 3, 4</td></tr><tr><td><code>(1..4).rev()</code></td><td>3, 2, 1</td></tr><tr><td><code>(0..10).step_by(3)</code></td><td>0, 3, 6, 9</td></tr><tr><td><code>..</code> in a slice</td><td>the whole thing: <code>&amp;a[..]</code></td></tr></tbody></table></div>
 <div class="vs"><div class="vs-h">Which loop?</div><div class="tw"><table class="cvt "><thead><tr><th>Loop</th><th>Use it when</th><th>Example</th></tr></thead><tbody><tr><td>for</td><td>You go through items or a range (most of the time)</td><td>for p in planets</td></tr><tr><td>while</td><td>You repeat while a condition holds</td><td>while fuel > 0</td></tr><tr><td>loop</td><td>You repeat until you decide to break, maybe with a value</td><td>retry until success</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> Prefer for. Index based while loops can go out of bounds and are slower because each index is checked.</p></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="rust"></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="letelse" data-l="letelse" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>let else and if let chains</h2>
 <div class="vt-talk" hidden>Two newer tools make code flatter. let else unpacks a value and, if the pattern does not fit, runs an else block that must leave, for example with return. It became stable in Rust 1.65. if let chains, stable in Rust 1.88 for the 2024 edition, let you join an if let with more conditions using double ampersand.</div>
 <div class="cv-code" data-k="letelse"></div><div class="py-dlrow"><a class="py-dl" href="./files/rs-control/letelse.rs" download>Download this program (.rs)</a><span>Save it as <code>main.rs</code>, then run <code>rustc main.rs</code> and <code>./main</code>, or paste it into <code>src/main.rs</code> of a Cargo project and run <code>cargo run</code>.</span></div>
