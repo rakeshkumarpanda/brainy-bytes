@@ -19,7 +19,7 @@
    Clear-why panels (all optional, added Dec 2026 after comparing with video explainers):
      widget: ask   'a real-life question shown on a card above the inputs'
              rule  'THE RULE IN A FEW WORDS', a strip above the stage (a frame may set rule to change it)
-             code  {python: [...], java: [...], javascript: [...], typescript: [...]}, lines may start with '@key' written right before
+             code  {python: [...], java: [...], javascript: [...], typescript: [...], go, rust or bash}, lines may start with '@key' written right before
                    the line's own indent, to name them; the learner picks the language and the line named by frame.line lights up
              take  'the one sentence to remember', a dark bar shown on the last frame (a frame may set take too)
      frame:  calc  'working line' or ['line', 'line'], written on the notepad. The notepad is rebuilt from
@@ -147,7 +147,7 @@
   }
 
   /* ---------- clear-why panels: question, rule, notepad, code, takeaway ---------- */
-  const LANGS = [['python', 'Python'], ['java', 'Java'], ['javascript', 'JavaScript'], ['typescript', 'TypeScript']];
+  const LANGS = [['python', 'Python'], ['java', 'Java'], ['javascript', 'JavaScript'], ['typescript', 'TypeScript'], ['go', 'Go'], ['rust', 'Rust'], ['bash', 'bash']];
   const arr = v => v === undefined || v === null || v === '' ? [] : Array.isArray(v) ? v : [v];
   const sayCalc = t => strip(t).replace(/\s[−-]\s/g, ' minus ').replace(/\+/g, ' plus ').replace(/×|\*/g, ' times ')
     .replace(/≤|<=/g, ' is at most ').replace(/≥|>=/g, ' is at least ').replace(/\s<\s/g, ' is less than ').replace(/\s>\s/g, ' is more than ')

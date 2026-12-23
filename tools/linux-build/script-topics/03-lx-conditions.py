@@ -39,6 +39,12 @@ else
 fi""", note='grep -q gives only a status, which is perfect for if. ! turns success into failure and back. The second mkdir failed because the folder now exists. The fruit list has the word apple on 3 lines, so the first branch ran.')}
 {note('a && b || c is not a full if. If b itself fails, c runs too. Use a real if when the middle command can fail.', 'warn')}
 {talk('The if statement in bash works differently from most languages. It does not test a true or false value. It runs a command and looks at the exit status. Zero means success, so the then part runs. Any other status moves on to the next elif, and finally to else. The block always ends with the word fi, which is if spelled backwards. Because any command can be the condition, you can write if grep dash q apple fruits dot t x t, and the block runs only when the word is found. An exclamation mark in front reverses the result. You will often see the short form with double ampersand and double bar. It reads well, but it has a trap: if the middle command fails, the last one runs as well. So use a proper if whenever the middle command might fail.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="bash"></div>
 ''', kw=['if', 'then', 'elif', 'else', 'fi', 'condition', 'exit status', 'grep -q', '! negation', '&& ||', 'if statement'])
 
 K.lesson('test', 'test and [ ]: files, strings and numbers', f'''
@@ -143,6 +149,9 @@ case abc in a*) echo "starts with a" ;;& *c) echo "ends with c" ;; esac""", note
     ('Write an if with elif and else that prints big when n is over 20, medium when it is over 10, and small otherwise.', 'if (( n > 20 )); then echo big; elif (( n > 10 )); then echo medium; else echo small; fi', [{'cmd': r'^\s*if\b.*\belif\b.*\belse\b'}, {'out': '^medium$'}]),
     ('Use case on $n so that two-digit numbers starting with 1 print teen and everything else prints other.', 'case $n in 1?) echo teen ;; *) echo other ;; esac', [{'cmd': r'^\s*case\b'}, {'out': '^teen$'}])])}
 {talk('The case statement chooses between many possibilities by pattern. You give it one value, then a list of arms. Each arm starts with a pattern and a closing parenthesis, followed by the commands, and ends with two semicolons. Bash tests the patterns from the top and runs only the first arm that matches, so put specific patterns first and the catch all star last. A vertical bar lets one arm accept several patterns, such as y or yes. The patterns are the same wildcards you use for file names, so star dot j p g matches every JPEG name. That makes case the natural choice for service scripts that accept start, stop and restart, and for sorting files by type. Two less common endings exist: semicolon ampersand runs the next arm as well, and two semicolons with an ampersand keeps testing the remaining patterns.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="bash"></div>
 ''', kw=['case', 'esac', 'pattern', ';;', ';&', ';;&', '*)', 'catch-all', 'service script', 'start stop restart', 'usage message'])
 
 K.lesson('levels', 'Decisions from school to research', f'''

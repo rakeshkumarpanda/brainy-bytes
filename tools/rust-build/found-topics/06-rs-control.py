@@ -144,6 +144,12 @@ K.lesson('if', 'if, else if and else', f'''
 {run('notbool')}
 {compiler('Rust never treats a number as true or false. Write the comparison you mean, such as <code>if number != 0</code>.')}
 {note('No round brackets are needed around the condition. Curly braces around each branch are always required, even for one line.', 'tip')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="rust"></div>
 ''', kw=['if', 'else if', 'condition', 'bool', 'E0308'])
 
 K.lesson('match', 'match: choose by pattern', f'''
@@ -157,6 +163,9 @@ K.lesson('match', 'match: choose by pattern', f'''
     ['<code>_</code>', 'anything else'],
 ])}
 {note('If you remove the _ arm from describe, rustc says error[E0004]: non-exhaustive patterns: 101_u32..=u32::MAX not covered. It names exactly which values you forgot.', 'exam')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="rust"></div>
 ''', kw=['match', 'pattern', 'range pattern', 'guard', 'exhaustive', 'E0004'])
 
 K.lesson('loop', 'loop, break with a value, and labels', f'''
@@ -164,6 +173,11 @@ K.lesson('loop', 'loop, break with a value, and labels', f'''
 {run('loopval')}
 {run('labels')}
 {viz('rsloop')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="rust"></div>
 ''', kw=['loop', 'break', 'continue', 'loop label', 'break value'])
 
 K.lesson('while', 'while and for', f'''
@@ -181,6 +195,13 @@ K.lesson('while', 'while and for', f'''
     ['while', 'You repeat while a condition holds', 'while fuel > 0'],
     ['loop', 'You repeat until you decide to break, maybe with a value', 'retry until success'],
 ], 'Prefer for. Index based while loops can go out of bounds and are slower because each index is checked.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="rust"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="rust"></div>
 ''', kw=['while', 'for', 'range', 'rev', 'step_by', 'enumerate'])
 
 K.lesson('letelse', 'let else and if let chains', f'''

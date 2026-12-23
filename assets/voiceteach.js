@@ -18,6 +18,11 @@
 /* the side by side Code Playground on lessons that teach code (assets/playside.js decides where it shows) */
 (() => { const me = document.currentScript; if (!me || !me.src || window.__playSideLoad) return; window.__playSideLoad = true;
   const s = document.createElement('script'); s.src = new URL('playside.js', me.src).href; s.defer = true; document.head.appendChild(s); })();
+/* the if, switch and loop flowcharts (assets/flowkit.js), only on pages that place one */
+(() => { const me = document.currentScript; if (!me || !me.src || window.__flowLoad) return;
+  const go = () => { if (window.__flowLoad || !document.querySelector('.viz[data-pk^="cf-"]')) return; window.__flowLoad = true;
+    const s = document.createElement('script'); s.src = new URL('flowkit.js', me.src).href; document.head.appendChild(s); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
 /* the question, rule, notepad and takeaway panels around every animation (assets/whypanels.js) */
 (() => { const me = document.currentScript; if (!me || !me.src || window.__whyLoad) return; window.__whyLoad = true;
   const s = document.createElement('script'); s.src = new URL('whypanels.js', me.src).href; document.head.appendChild(s); })();

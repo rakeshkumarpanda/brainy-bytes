@@ -65,6 +65,12 @@
     <span class="t">System</span>.out.println(<span class="s">"This else belongs to the inner if"</span>);
 <span class="t">System</span>.out.println(<span class="s">"done"</span>);</pre><div class="out"><span>Output</span><pre>done</pre></div></div>
 <p>Nothing is printed except "done", because the outer if is false and the else is attached to the inner if.</p>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-if" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-ifelse" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-elif" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="switch" data-say="switch"><div class="sec-num">Part 3</div><h2><span class="sec-em">🎛️</span><span>switch</span></h2>
@@ -144,6 +150,9 @@
     <span class="k">default</span> -&gt; <span class="s">"something else"</span>;
 };
 <span class="t">System</span>.out.println(text);</pre><div class="out"><span>Output</span><pre>a big integer 42</pre></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-switch" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="while" data-say="while"><div class="sec-num">Part 4</div><h2><span class="sec-em">🔁</span><span>while loop</span></h2>
@@ -170,6 +179,10 @@
 }
 <span class="t">System</span>.out.println(<span class="s">"Bye"</span>);</pre><div class="out"><span>Output</span><pre>Bye</pre></div></div>
 <div class="exam">If <code>a</code> and <code>b</code> were <code>final</code>, then <code>a &gt; b</code> would become the constant <code>false</code> and the loop body would be an unreachable statement.</div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="do-while" data-say="do-while"><div class="sec-num">Part 5</div><h2><span class="sec-em">🔂</span><span>do while loop</span></h2>
@@ -188,6 +201,9 @@
     <span class="t">System</span>.out.println(<span class="s">"Hello"</span>);
 } <span class="k">while</span> (<span class="k">true</span>);
 <span class="t">System</span>.out.println(<span class="s">"Bye"</span>);</pre><div class="err"><span>❌ Compile error</span><pre>unreachable statement</pre></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="for" data-say="for"><div class="sec-num">Part 6</div><h2><span class="sec-em">🔢</span><span>for loop</span></h2>
@@ -221,6 +237,10 @@ update</pre></div></div>
 2 4</pre></div></div>
 <div class="codewrap"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Two different types cannot be declared together · ❌ Does not compile</span><button type="button" class="copy">Copy</button></div><pre class="src"><span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>, <span class="k">long</span> j = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++) { }</pre><div class="err"><span>❌ Compile error</span><pre>&lt;identifier&gt; expected</pre></div></div>
 <div class="tip"><code>for (;;)</code> is an endless loop, the same as <code>while (true)</code>.</div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="java"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="for-each" data-say="for-each"><div class="sec-num">Part 7</div><h2><span class="sec-em">🍡</span><span>for-each loop</span></h2>
@@ -248,6 +268,9 @@ ARM
 <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; a.length; i++) a[i] = a[i] * <span class="n">10</span>;
 <span class="t">System</span>.out.println(<span class="t">Arrays</span>.toString(a));</pre><div class="out"><span>Output</span><pre>[1, 2, 3]
 [10, 20, 30]</pre></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="break" data-say="break"><div class="sec-num">Part 8</div><h2><span class="sec-em">🛑</span><span>break</span></h2>
@@ -260,6 +283,9 @@ ARM
 }</pre><div class="out"><span>Output</span><pre>found 7</pre></div></div>
 <div class="codewrap"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">break outside a loop or switch · ❌ Does not compile</span><button type="button" class="copy">Copy</button></div><pre class="src"><span class="k">int</span> x = <span class="n">10</span>;
 <span class="k">if</span> (x == <span class="n">10</span>) <span class="k">break</span>;</pre><div class="err"><span>❌ Compile error</span><pre>break outside switch or loop</pre></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="continue" data-say="continue"><div class="sec-num">Part 9</div><h2><span class="sec-em">⏭️</span><span>continue</span></h2>
@@ -279,6 +305,9 @@ ARM
     x++;
     <span class="t">System</span>.out.print(x + <span class="s">" "</span>);
 } <span class="k">while</span> (++x &lt; <span class="n">10</span>);</pre><div class="out"><span>Output</span><pre>1 4 6 8 10 </pre></div></div>
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="java"></div>
 </section>
 
 <section class="card reveal jsec" id="labels" data-say="labels"><div class="sec-num">Part 10</div><h2><span class="sec-em">🏷️</span><span>Labeled break and continue</span></h2>

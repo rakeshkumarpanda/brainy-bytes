@@ -39,6 +39,11 @@ for f in *.xyz; do echo "found [$f]"; done
 echo "after the loop f is still [$f]\"""", note='The quotes kept New Delhi as one item. *.txt was sorted alphabetically. With no matching file, *.xyz stayed as literal text and the loop ran once with it. After shopt -s nullglob the pattern vanished and the loop did not run at all. The loop variable keeps the last value it had.')}
 {note('Do not loop over $(ls) or $(cat file). File names with spaces are split into pieces. Use a glob for files and while read for lines.', 'warn')}
 {talk('A for loop repeats its body once for every item in a list. Bash builds the list first with all the usual expansions, so you can give plain words, a wildcard pattern that becomes file names, a brace range such as one dot dot ten, or dollar at sign in quotes for every argument of the script. Then the loop variable takes each item in turn, and the body between do and done runs once per item. There is also a second form borrowed from the C language, with double parentheses and three parts: a start, a test and a step, which is handy for counting. One surprise: if a pattern such as star dot x y z matches no file, bash keeps the pattern as plain text and the loop runs once with it. The nullglob option fixes that by removing patterns that match nothing. Try the animation with your own list and body to watch every pass.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-for" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-foreach" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-nested-loops" data-lang="bash"></div>
 ''', kw=['for loop', 'for in', 'do done', 'C-style for', 'for (( ))', 'loop over files', 'glob in for', 'brace range', 'nullglob', 'for arg in "$@"'])
 
 K.lesson('while', 'while and until, and reading files line by line', f'''
@@ -70,6 +75,11 @@ while read -r f; do (( count++ )); done < <(grep a fruits.txt)
 echo "with < <( ): count=$count\"""", note='IFS= keeps leading spaces and -r keeps backslashes, so each line arrives exactly as written. The header line of marks.csv was skipped with continue. After the pipe the count was still 0, because every part of a pipeline runs in its own subshell and its variables are lost. Process substitution kept the loop in the current shell.')}
 {note('The last line of a file without a final newline is still read into the variable, but read returns 1, so the loop skips it. Write while IFS= read -r line || [ -n "$line" ] to keep it.', 'tip')}
 {talk('A while loop keeps going as long as its condition command succeeds. Until is the mirror image: it keeps going as long as the command fails, which reads nicely for waiting, such as until the server answers. The most important pattern of all is reading a file line by line. Write while I F S equals nothing, read dash r line, and put the file after done with a less than sign. The empty IFS keeps spaces at the start of the line, and dash r keeps backslashes as they are. To split each line into fields, set IFS to a comma and give read several variable names, which turns a CSV file into variables in one step. One famous trap: if you pipe into a while loop, the loop runs in a subshell, so counters you change inside are lost when it ends. Feed the loop with a less than sign and process substitution instead, and the variables survive.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-while" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-dowhile" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-infinite" data-lang="bash"></div>
 ''', kw=['while loop', 'until loop', 'while true', 'while read', 'read line by line', 'IFS= read -r', 'CSV fields', 'process substitution', 'pipe subshell', 'last line without newline'])
 
 K.lesson('control', 'break, continue and whole-loop redirection', f'''
@@ -116,6 +126,10 @@ Pick a size: 4""", note='select prints the menu to stderr, shows PS3 as the prom
     ('Set n to 1, then use until to double n until it is at least 100, and print the final n.', 'n=1; until (( n >= 100 )); do (( n *= 2 )); done; echo $n', [{'cmd': r'\buntil\b'}, {'out': '^128$'}]),
     ('Print the numbers 1 to 10 but stop the loop with break when the number reaches 4, so only 1, 2 and 3 appear.', 'for n in {1..10}; do (( n == 4 )) && break; echo $n; done', [{'cmd': r'\bbreak\b'}, {'out': '^3$'}])])}
 {talk('Two small commands give you full control inside a loop. Break leaves the loop at once and carries on after done. Continue skips the rest of the current pass and jumps to the next one. In nested loops, add a number: break two leaves both loops, and continue two moves straight to the next pass of the outer loop. You can also treat the whole loop as one command. Put a greater than sign and a file name after done, and the output of every pass goes into that file, which is opened only once. Or pipe the whole loop into sort. For file names that may contain spaces or even new lines, the safe pattern is find with dash print zero, read with dash d and an empty delimiter, and an empty IFS. Finally, select builds a numbered menu for interactive scripts and keeps asking until you break out.')}
+
+<p class="cf-intro">Step through it. The box that runs lights up yellow, the road already taken turns green, and the road not taken fades.</p>
+<div class="viz" data-viz="pk" data-pk="cf-break" data-lang="bash"></div>
+<div class="viz" data-viz="pk" data-pk="cf-continue" data-lang="bash"></div>
 ''', kw=['break', 'continue', 'break 2', 'nested loops', 'done > file', 'loop output', 'select menu', 'PS3', 'find -print0', 'read -d', 'safe file names'])
 
 K.lesson('levels', 'Loops from school to research', f'''
