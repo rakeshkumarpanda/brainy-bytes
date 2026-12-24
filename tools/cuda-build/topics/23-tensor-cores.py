@@ -112,10 +112,12 @@ K.lesson('tc', 'Tensor cores and where their speed comes from', f'''
     ['A100 FP16 / BF16', '108 × 4', '256', '1.41 GHz', '312 TFLOP/s'],
     ['A100 TF32', '108 × 4', '128', '1.41 GHz', '156 TFLOP/s (FP32 CUDA cores: 19.5)'],
     ['H100 SXM BF16', '132 × 4', '512', '1.83 GHz', '989 TFLOP/s']])}
+{viz('mmastep')}
 {code('peaks')}
 <p>On an A100, FP16 tensor cores are 16 times the FP32 CUDA cores. About 8 times comes from the hardware (TF32 against FP32) and 2 times from the narrower numbers. Both happen together.</p>
 {note('Real kernels rarely see the data sheet peak. Under a heavy matmul an H100 hits its 700 W power limit and lowers its clock, so 750 TFLOP/s may be closer to what is reachable than 750 ÷ 989 = 76 percent suggests.', 'tip')}
 {deep('What Ampere added', '<p>BF16, TF32 and FP64 on tensor cores. cp.async copies global memory straight into shared memory while the SM keeps computing, which allows deep pipelines. Structured sparsity: if 2 of every 4 weights are zero, tensor cores can skip them for up to 2 times the speed. Libraries: cuBLAS, cuDNN, CUTLASS, cuSPARSE, cuFFT.</p>')}
+{scene('a cashier who scans the whole basket', '<p>A cashier who scans items one by one is a CUDA core. Imagine a cashier who puts the whole basket on a plate and reads every price in one beep. That is a tensor core: one instruction does a whole small matrix product. The catch is the same as at the till: you only gain if the basket is full, which is why matrix sizes should be multiples of the tile.</p>')}
 ''', kw=['tensor core', 'D = AB + C', 'FMA', 'peak TFLOP/s', 'V100', 'A100', 'H100', 'T4', 'TF32', 'structured sparsity', 'cp.async'])
 
 K.lesson('wmma', 'Programming tensor cores with WMMA', f'''

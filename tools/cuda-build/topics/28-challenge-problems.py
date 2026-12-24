@@ -2,7 +2,10 @@
 # homework questions of well known parallel computing courses (for example UIUC ECE 408 and its textbook by Kirk and Hwu,
 # Stanford CS149, CMU 15-418, and the GPU and HPC courses of the IITs and IISc). They are not copied from those courses.
 # Every number was recomputed in Python. Hardware limits used: A100 (CC 8.0) 65,536 registers, 2048 threads, 32 blocks,
-# up to 164 KB shared memory per SM with 1 KB reserved per block.
+# up to 164 KB shared memory per SM with 1 KB reserved per block. Dec 2026 gap round: problems 7 to 11 (SpMV, merge
+# path, hierarchical all-reduce, KV cache sizing, FlashAttention traffic). Llama 3 70B KV numbers from the Llama 3 paper
+# Table 3 (80 layers, 8 KV heads, head size 128), link speeds as in chapter 10.1, FlashAttention HBM access bound from
+# Dao et al. arXiv 2205.14135 (standard attention Θ(Nd + N²), FlashAttention Θ(N²d²M⁻¹)).
 from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq
 from cudakit import cu
 
@@ -22,6 +25,15 @@ print("P4 Hillis-Steele adds:", 1024 * 10 - 1023, " Blelloch adds:", 2 * 1023)
 print("P5 BM + BN limit:", 48 * 1024 // (2 * 32 * 4))
 print("P6 divergence efficiency:", round((8 * 20 + 24 * 10) / (32 * 30), 3))
 print("P7 Amdahl:", round(1 / (0.05 + 0.95 / 1024), 2), " Gustafson:", round(0.05 + 0.95 * 1024, 2))
+nnz, rows = 10 ** 7, 10 ** 6
+b = nnz * 8 + (rows + 1) * 4 + rows * 4 + rows * 4
+print("P7 SpMV MB:", round(b / 1e6, 1), " AI:", round(2 * nnz / b, 3), " us at 1.555 TB/s:", round(b / 1.555e12 * 1e6, 1))
+print("P9 flat ring ms:", 2 * 63 / 64 * 2 / 50 * 1e3, " hierarchical ms:", round(2 * 7 / 8 * 2 / 450 * 1e3 + 2 * 7 / 8 * 0.25 / 50 * 1e3, 2))
+kv = 0.9 * 640e9 - 140e9
+print("P10 KV tokens:", int(kv // 327680), " requests of 8192:", int(kv // 327680 // 8192))
+N, d = 8192, 128
+std, fl = 4 * N * d * 2 + 4 * N * N * 2, 2 * N * d * 2 + 2 * N * d * 2 * (N // 128)
+print("P11 standard MB:", round(std / 1e6, 1), " flash MB:", round(fl / 1e6, 1))
 ''')
 
 K.lesson('intro', 'How to use these problems', f'''
@@ -120,10 +132,78 @@ K.lesson('p6', 'Problem 6: divergence, overlap and scaling', f'''
 {viz('amdahl')}
 ''', kw=['divergence', 'lane efficiency', 'pipeline', 'Amdahl', 'Gustafson'])
 
+K.lesson('p7', 'Problem 7: how fast can SpMV be?', f'''
+<p><b>Problem.</b> A sparse matrix has 1,000,000 rows and 10,000,000 nonzeros (10 per row on average), stored in CSR with FP32 values and 32 bit column numbers. You compute y = Ax with FP32 vectors on an A100 (1.555 TB/s). (a) Count the bytes if every value of x is read from memory only once. (b) What is the arithmetic intensity and the best possible time? (c) What if every access to x misses the cache and loads its own 32 byte sector? (d) Why is "one thread per row" a poor mapping here, and what does "one warp per row" cost?</p>
+{steps('Solution (a) and (b)', [
+    'Values and column numbers: 10⁷ × (4 + 4) = 80 MB.',
+    'Row starts: (10⁶ + 1) × 4 ≈ 4 MB. x: 4 MB. y: 4 MB.',
+    'Total about 92 MB. FLOPs: 2 per nonzero = 2 × 10⁷.',
+    'AI = 2 × 10⁷ ÷ 92 × 10⁶ ≈ 0.217 FLOP/byte, far below any ridge.',
+    eq('Best time 92 MB ÷ 1.555 TB/s ≈ 59.2 μs, about 338 GFLOP/s')])}
+{steps('Solution (c) and (d)', [
+    'Scattered x: 10⁷ × 32 bytes = 320 MB more, 412 MB in all, about 265 μs, 4.5 times slower.',
+    'One thread per row: neighbouring threads read val at addresses about 10 values apart, so a warp touches many sectors for each load (poor coalescing).',
+    'One warp per row: loads are coalesced, but only about 10 of 32 lanes have work.',
+    eq('Use a few lanes per row (for example 8 or 16), or let cuSPARSE choose')])}
+<p>SpMV is the classic memory bound kernel. The only real lever is bytes: smaller indices, reordering rows so x stays in cache, or formats such as ELL or blocked CSR for regular matrices.</p>
+{viz('roofline')}
+''', kw=['SpMV', 'CSR', 'memory bound', 'arithmetic intensity', 'cuSPARSE', 'coalescing'])
+
+K.lesson('p8', 'Problem 8: merging two sorted arrays in parallel', f'''
+<p><b>Problem.</b> A = [1, 4, 6, 9, 12, 14, 15, 20] and B = [2, 3, 5, 7, 8, 10, 11, 13] are sorted. Four threads must each write 4 elements of the merged output C. (a) Where does each thread start in A and in B? (b) How does a thread find its start without the others? (c) What is the total work for p threads and arrays of m and n?</p>
+{steps('Solution', [
+    'Thread t writes C[4t] to C[4t + 3]. Its start is the <b>co-rank</b>: i elements of A and j = 4t − i of B come before it.',
+    'The right i is the one where A[i − 1] ≤ B[j] and B[j − 1] &lt; A[i]. Each thread finds it with a binary search on i alone.',
+    'Thread 0: i = 0, j = 0. Thread 1: i = 2, j = 2 (1, 4 and 2, 3 come first). Thread 2: i = 3, j = 5. Thread 3: i = 5, j = 7.',
+    'Then each thread does an ordinary sequential merge of 4 outputs from its two starting points.',
+    eq('Work O(m + n + p log(min(m, n))), and every thread writes the same amount')])}
+<p>This is the <b>merge path</b> idea used in GPU merge sort (Kirk and Hwu, chapter on merge, and the Merge Path paper by Green, McColl and Bader). The binary search makes the split balanced even when one array has all the small values. In practice a block first finds its own co-rank, loads its pieces of A and B into shared memory, and its threads search inside the tile.</p>
+''', kw=['merge', 'merge path', 'co-rank', 'binary search', 'load balance', 'merge sort'])
+
+K.lesson('p9', 'Problem 9: a hierarchical all-reduce', f'''
+<p><b>Problem.</b> 64 GPUs sit in 8 servers of 8. Inside a server NVLink gives 450 GB/s each way per GPU, between servers each GPU has a 50 GB/s network card. Every GPU holds 2 GB of gradients. (a) How long does one flat ring over all 64 GPUs take, limited by the network? (b) Instead: reduce-scatter inside each server, all-reduce each shard across the 8 servers, then all-gather inside the server. How long? (c) Why is it faster?</p>
+{steps('Solution', [
+    'Flat ring: 2 × 63 ÷ 64 × 2 GB ÷ 50 GB/s = 78.75 ms.',
+    'Reduce-scatter in the server: 7 ÷ 8 × 2 GB ÷ 450 GB/s ≈ 3.89 ms. Each GPU now owns a summed shard of 0.25 GB.',
+    'All-reduce of the shard across 8 servers: 2 × 7 ÷ 8 × 0.25 GB ÷ 50 GB/s = 8.75 ms.',
+    'All-gather in the server: another 3.89 ms.',
+    eq('3.89 + 8.75 + 3.89 ≈ 16.5 ms, about 4.8 times faster')])}
+<p>The slow network now carries only one eighth of the data per GPU, and all 8 network cards of a server work at the same time on different shards. NCCL builds this kind of schedule (rings and trees that follow the topology) automatically.</p>
+{viz('ringallreduce')}
+''', kw=['all-reduce', 'hierarchical', 'NCCL', 'topology', 'reduce-scatter', 'all-gather'])
+
+K.lesson('p10', 'Problem 10: how many users fit? KV cache sizing', f'''
+<p><b>Problem.</b> You serve Llama 3 70B (80 layers, 8 KV heads, head size 128) in BF16 on 8 H100 SXM GPUs with 80 GB each. Keep 10 percent of memory free for activations and workspace (count 1 GB as 10⁹ bytes). (a) Bytes of KV cache per token. (b) How many tokens of cache fit? (c) How many requests of 8192 tokens can run at once? (d) What changes with an FP8 KV cache?</p>
+{steps('Solution', [
+    'Per token: 2 (key and value) × 80 × 8 × 128 × 2 bytes = 327,680 bytes.',
+    'Weights: 70 × 10⁹ × 2 = 140 GB. Usable memory: 0.9 × 640 = 576 GB. Left for the cache: 436 GB.',
+    '436 × 10⁹ ÷ 327,680 ≈ 1,330,566 tokens.',
+    'Requests of 8192 tokens: 1,330,566 ÷ 8192 ≈ 162.',
+    eq('FP8 cache: 1 byte per value, so about 324 requests')])}
+<p>Real servers do better than this count because most requests are far shorter than their limit. That is the job of paged allocation: give memory to tokens that exist, not to tokens that might.</p>
+{viz('kvcache')}
+''', kw=['KV cache', 'Llama 3 70B', 'capacity planning', 'batch size', 'FP8 KV', 'PagedAttention'])
+
+K.lesson('p11', 'Problem 11: FlashAttention memory traffic', f'''
+<p><b>Problem.</b> One attention head with sequence length N = 8192 and head size d = 128 in BF16. (a) How big is the score matrix S = QKᵀ for one head, and for a batch of 8 with 32 heads? (b) Standard attention writes S, reads it for softmax, writes P and reads P for PV. Count the HBM bytes, including reading Q, K, V and writing O. (c) FlashAttention keeps S and P on chip. With query tiles of 128 rows, it reads Q once, writes O once, and reads all of K and V once per query tile. Count its bytes. (d) What does the FlashAttention paper say about the general case?</p>
+{steps('Solution (a) and (b)', [
+    'S has N² = 67,108,864 values × 2 bytes = 134.2 MB for one head.',
+    'Batch 8 × 32 heads: 34.4 GB, which would not fit beside the model at all.',
+    'Standard traffic: 4 passes over S or P = 536.9 MB, plus Q, K, V and O: 4 × 8192 × 128 × 2 = 8.4 MB.',
+    eq('About 545 MB per head')])}
+{steps('Solution (c) and (d)', [
+    'Q in and O out: 2 × 2.1 MB = 4.2 MB.',
+    'K and V, 4.2 MB together, read once per query tile: 8192 ÷ 128 = 64 tiles, 268.4 MB.',
+    'Total about 273 MB, half the standard count, and no N × N memory at all.',
+    'The paper bounds HBM accesses by Θ(Nd + N²) for standard attention and Θ(N²d²M⁻¹) for FlashAttention, with M the on chip memory size. Bigger tiles and L2 reuse of K and V cut the real traffic further.',
+    eq('The big win is memory: O(N) extra instead of O(N²)')])}
+{viz('attnmem')}
+''', kw=['FlashAttention', 'HBM traffic', 'score matrix', 'tiling', 'IO aware', 'memory footprint'])
+
 K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>Hard problems are several easy ones joined together. Find the pieces first.</p>',
-    '<p>Write down the limit formulas you need: ridge, occupancy, gcd for banks, scan work, tile AI, pipeline time, Amdahl.</p>',
+    '<p>Write down the limit formulas you need: ridge, occupancy, gcd for banks, scan work, tile AI, pipeline time, Amdahl, SpMV bytes, co-rank, ring cost, KV per token and attention traffic.</p>',
     '<p>Always check with a second method: a small Python loop, a widget, or a limiting case such as n = 1.</p>',
     '<p>Research papers on GPU kernels are built from exactly these models, then confirmed with Nsight measurements.</p>')}
 ''', kw=['ladder', 'problem solving'])
@@ -140,6 +220,11 @@ K.quiz('h', 'Which scan is better on a GPU with far fewer lanes than n?', ['Hill
 K.quiz('h', 'Forcing registers from 40 to 32 per thread can', ['Never hurt', 'Cause spills to local memory', 'Reduce occupancy', 'Remove shared memory'], 1, 'Fewer registers than needed.', 'Measure both.')
 K.quiz('x', '48 KB double buffered, BK = 32, FP32. Best square tile', ['64', '96', '128', '192'], 1, 'BM + BN ≤ 192.', '96 × 96.')
 K.quiz('x', 'Warp with 8 lanes on 20 instructions and 24 on 10. Efficiency', ['41.7 %', '50 %', '62.5 %', '75 %'], 0, '400 ÷ 960.', '41.7 percent.')
+
+K.quiz('m', 'SpMV in CSR is usually', ['Compute bound', 'Memory bound, about 0.2 FLOP per byte', 'Latency free', 'Tensor core bound'], 1, '2 FLOPs per 8 or more bytes.', 'Bytes are the only lever.')
+K.quiz('h', 'In merge path, each thread finds its start by', ['Scanning all of A', 'A binary search for its co-rank on one diagonal', 'Asking thread 0', 'Sorting again'], 1, 'i + j = d.', 'Balanced work for every thread.')
+K.quiz('h', 'A hierarchical all-reduce beats a flat ring across servers because', ['It sends nothing', 'The slow network carries only a shard per GPU, on all cards at once', 'It skips the sum', 'NVLink is slower'], 1, 'Reduce-scatter first.', 'About 4.8 times in problem 9.')
+K.quiz('x', 'FlashAttention mainly removes', ['FLOPs', 'The N × N score matrix from HBM', 'The softmax', 'K and V'], 1, 'Tiles and online softmax.', 'O(N) extra memory.')
 
 K.calc('e', 'Conflict degree for stride 8?', '8', 'gcd(8, 32).',
        ['8 divides 32.', 'gcd = 8.', eq('8 way')], check=8)
@@ -163,6 +248,17 @@ K.calc('x', 'Gustafson speedup for the same case? (one decimal)', '972.9', '0.05
        ['0.95 × 1024 = 972.8.', '+ 0.05.', eq('≈ 972.9')], check=972.9, tol=0.05)
 K.calc('x', 'AI of the best square tile in the 48 KB budget (FP32)?', '24', 'T ÷ 4 with T = 96.',
        ['BM = BN = 96.', '96 ÷ 4.', eq('24 FLOP/byte')], check=24)
+
+K.calc('m', 'SpMV of problem 7: best time on the A100, μs? (one decimal)', '59.2', '92 MB ÷ 1.555 TB/s.',
+       ['About 92 × 10⁶ bytes.', '÷ 1.555 × 10¹².', eq('59.2 μs')], check=(10 ** 7 * 8 + (10 ** 6 + 1) * 4 + 8 * 10 ** 6) / 1.555e12 * 1e6, tol=0.05)
+K.calc('m', 'Merge path: thread 2 writes C[8] onwards. How many elements of A come before it?', '3', 'Co-rank of diagonal 8.',
+       ['The first 8 outputs are 1 to 8.', 'From A: 1, 4, 6.', eq('i = 3, j = 5')], check=3)
+K.calc('h', 'Problem 9: hierarchical all-reduce time, ms? (one decimal)', '16.5', '3.89 + 8.75 + 3.89.',
+       ['Inside the server twice: 2 × 3.889.', 'Across servers 8.75.', eq('16.5 ms')], check=2 * 7 / 8 * 2 / 450 * 1e3 + 8.75, tol=0.05)
+K.calc('h', 'Problem 10: requests of 8192 tokens that fit with a BF16 KV cache? (whole requests)', '162', '436 GB ÷ 327,680 ÷ 8192.',
+       ['1,330,566 tokens.', '÷ 8192 = 162.4.', eq('162 requests')], check=162)
+K.calc('x', 'Problem 11: standard attention bytes ÷ FlashAttention bytes for one head? (one decimal)', '2.0', '545.3 MB ÷ 272.6 MB.',
+       ['Standard 545.3 MB.', 'Flash 272.6 MB.', eq('2.0, before L2 reuse')], check=2.0)
 
 K.assign('occ', 'h', 'An occupancy calculator',
          '<p>Write <code>occupancy(threads, regs, smem_kb)</code> for an A100: 65,536 registers, 2048 threads, 32 blocks and 164 KB of shared memory per SM, with 1 KB reserved per block when the block uses shared memory. Return the occupancy as a percentage rounded to one decimal (active warps ÷ 64).</p>',
@@ -194,17 +290,39 @@ def scan_work(n):
     return [hs, 2 * (n - 1), k, 2 * k]
 ''', 'Step d of Hillis and Steele updates n − 2^d values.', '<p>Hillis and Steele does more work but fewer steps.</p>')
 
+K.assign('corank', 'x', 'Merge path co-rank',
+         '<p>Write <code>corank(d, A, B)</code> for sorted lists A and B: return i, the number of elements of A among the first d elements of the merged output, with ties taken from A first. Use a binary search on i.</p>',
+         '''
+def corank(d, A, B):
+    # your code here
+    pass
+''', [("corank(4, [1, 4, 6, 9, 12, 14, 15, 20], [2, 3, 5, 7, 8, 10, 11, 13])", 2), ("corank(8, [1, 4, 6, 9, 12, 14, 15, 20], [2, 3, 5, 7, 8, 10, 11, 13])", 3), ("corank(3, [1, 2, 3], [4, 5])", 3), ("corank(2, [5, 6], [1, 2, 3])", 0), ("corank(2, [1, 2], [1, 2])", 1)],
+         '''
+def corank(d, A, B):
+    lo, hi = max(0, d - len(B)), min(d, len(A))
+    while lo < hi:
+        i = (lo + hi) // 2
+        j = d - i
+        if j > 0 and i < len(A) and B[j - 1] >= A[i]:
+            lo = i + 1
+        else:
+            hi = i
+    return lo
+''', 'If B[j − 1] is not smaller than A[i], A[i] still belongs before the split, so i must grow.', '<p>With ties from A first, the split for d = 2 in [1, 2] and [1, 2] takes A[0] = 1 and B[0] = 1.</p>')
+
 K.must('Batch threshold', 'n × n layer: AI = nB ÷ (n + 2B). A100 4096: 223. H100 4096: 345. A100 1024: 330.')
 K.must('Occupancy', 'Blocks = min(registers, threads, block limit, shared memory). Registers bind at 40 × 256 on an A100: 75 percent.')
 K.must('Banks', 'Stride k gives a gcd(k, 32) way conflict. Pad rows to 33 for column reads.')
 K.must('Scan work', 'Hillis and Steele n log n − (n − 1) in log n steps. Blelloch 2(n − 1) in 2 log n steps.')
 K.must('Tile budget', 'Double buffered FP32 with BK = 32 in 48 KB: BM + BN ≤ 192, best 96 × 96, AI 24.')
+K.must('SpMV and merge', 'CSR SpMV moves about 8 bytes per nonzero for 2 FLOPs. Merge path: binary search for the co-rank, then a sequential merge per thread.')
+K.must('Scaling and LLMs', 'Hierarchical all-reduce keeps the network for shards. KV per token = 2 × layers × KV heads × head size × bytes. FlashAttention removes the N × N matrix.')
 
 T = K.topic(
     slug='challenge-problems', topic='challenge-problems', step=(12, 'Exam practice', 'gpu-exam', 'Quiz 1 solved, hard problems in the style of top university courses, and a final revision.', 'Pro'),
     title='Challenge problems', short='Challenge problems', badge='12.2', minutes=60,
     lead='Hard multi step problems in the style of graduate GPU and parallel computing courses, each with a full worked solution, a widget to check your picture, and code that recomputes every number.',
-    desc='Batch thresholds on the H100 and A100, an occupancy puzzle with the register limit, bank conflicts by gcd and padding, work and steps of two scans, choosing a tile under a shared memory budget, divergence efficiency, pipeline overlap, and Amdahl against Gustafson.',
+    desc='Batch thresholds on the H100 and A100, an occupancy puzzle with the register limit, bank conflicts by gcd and padding, work and steps of two scans, choosing a tile under a shared memory budget, divergence efficiency, pipeline overlap, Amdahl against Gustafson, SpMV bounds, parallel merge with co-ranks, a hierarchical all-reduce, KV cache capacity and FlashAttention memory traffic.',
     summary='Hard multi step problems with full solutions.',
-    keywords=['challenge', 'hard problems', 'occupancy', 'bank conflicts', 'scan', 'tile size'],
+    keywords=['challenge', 'hard problems', 'occupancy', 'bank conflicts', 'scan', 'tile size', 'SpMV', 'merge path', 'all-reduce', 'KV cache', 'FlashAttention'],
     recap='<p>Hard problems join easy ideas. Find the limit formula for each piece, combine them, and check with a second method.</p>')

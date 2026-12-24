@@ -87,6 +87,7 @@ K.lesson('div', 'Warp divergence', f'''
 {viz('diverge')}
 {code('div')}
 {note('Divergence only happens inside a warp. If whole warps take the same side, as with if ((tid / 32) % 2 == 0), there is no divergence cost at all.', 'tip')}
+{scene('one school bus, many destinations', '<p>A school bus carries 32 children who must all ride together. If half live in the east and half in the west, the bus drives east with half of them, then west with the other half, and every child sits through both trips. That is a divergent warp. Seat the children by where they live, so each bus goes one way, and the trip time halves.</p>')}
 ''', kw=['warp divergence', 'SIMT mask', 'branch', 'efficiency', 'paths', 'serialisation'])
 
 K.lesson('q9', 'Quiz 1 question 9', f'''

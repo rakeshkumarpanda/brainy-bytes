@@ -1,6 +1,9 @@
 # Chapter 9.1: Low precision numbers and quantisation. Source: lecture 9 (slides 2 to 5: math limited and memory
 # limited layers, slides 10, 11 and 19: formats, the bits formula, which format when, quantisation named in class,
-# slide 17: wider accumulator), workbook 9.3 and P9.1.6. Corrections from the notes: slide 11's bars are illustrative,
+# slide 17: wider accumulator), workbook 9.3 and P9.1.6. Dec 2026 gap round: FP6 and FP4 rows from the OCP Microscaling
+# spec (arXiv 2310.10537: E2M3 max 7.5, E3M2 max 28, E2M1 max 6, no infinity or NaN, MX blocks of 32 with an E8M0 scale),
+# NVFP4 from the Blackwell Ultra blog (16 values per FP8 E4M3 scale plus an FP32 tensor scale), and the cuda_fp4.h and
+# cuda_fp6.h types (__nv_fp4_e2m1, __nv_fp6_e2m3, __nv_fp6_e3m2) checked in the CUDA 12.9 headers. Corrections from the notes: slide 11's bars are illustrative,
 # and TF32 is not a storage format. Beyond the lecture: zero point and per channel scales, and FP8 scaling factors.
 from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq
 from cudakit import cu
@@ -32,6 +35,35 @@ __global__ void to_16bit(const float *x, __half *h, __nv_bfloat16 *b, int n) {
         h[i] = __float2half(x[i]);                 // FP16: 5 exponent bits, 10 mantissa bits
         b[i] = __float2bfloat16(x[i]);             // BF16: 8 exponent bits, 7 mantissa bits
     }
+}
+'''
+
+FP4 = r'''
+#include <cstdio>
+#include <cuda_fp4.h>
+#include <cuda_fp6.h>
+
+__global__ void round_trip(const float *x, float *f4, float *f6, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) {
+        __nv_fp4_e2m1 a(x[i]);                     // round to the nearest FP4 value
+        __nv_fp6_e2m3 b(x[i]);                     // round to the nearest FP6 E2M3 value
+        f4[i] = float(a);                          // back to FP32 to see what was kept
+        f6[i] = float(b);
+    }
+}
+
+int main() {
+    const int n = 6;
+    float h[n] = {0.3f, 1.2f, 2.6f, 5.0f, 7.0f, 100.0f}, r4[n], r6[n];
+    float *x, *f4, *f6;
+    cudaMalloc(&x, sizeof h); cudaMalloc(&f4, sizeof h); cudaMalloc(&f6, sizeof h);
+    cudaMemcpy(x, h, sizeof h, cudaMemcpyHostToDevice);
+    round_trip<<<1, 32>>>(x, f4, f6, n);
+    cudaMemcpy(r4, f4, sizeof h, cudaMemcpyDeviceToHost);
+    cudaMemcpy(r6, f6, sizeof h, cudaMemcpyDeviceToHost);
+    for (int i = 0; i < n; ++i) printf("%6.2f -> FP4 %4.2f, FP6 E2M3 %5.3f\n", h[i], r4[i], r6[i]);
+    return 0;
 }
 '''
 
@@ -86,7 +118,11 @@ K.lesson('formats', 'How a float is stored, and the formats side by side', f'''
     ['FP16', '5', '10', '65,504', '9.8 × 10⁻⁴', '3.3'],
     ['BF16', '8', '7', '3.4 × 10³⁸', '7.8 × 10⁻³', '2.4'],
     ['FP8 E4M3', '4', '3', '448', '0.125', 'about 1'],
-    ['FP8 E5M2', '5', '2', '57,344', '0.25', 'under 1']])}
+    ['FP8 E5M2', '5', '2', '57,344', '0.25', 'under 1'],
+    ['FP6 E3M2', '3', '2', '28', '0.25', 'under 1'],
+    ['FP6 E2M3', '2', '3', '7.5', '0.125', 'about 1'],
+    ['FP4 E2M1', '2', '1', '6', '0.5', 'under 1']])}
+<p>The last three rows are the Blackwell formats from the OCP Microscaling (MX) spec. They have no infinity and no NaN, and FP4 E2M1 can only hold 16 values: 0, 0.5, 1, 1.5, 2, 3, 4 and 6 with a sign. That is far too few on their own, so they are always used with a <b>block scale</b> (lesson 3).</p>
 <p>Exponent bits give <b>range</b>: each extra bit doubles how many powers of two are available. Mantissa bits give <b>detail</b>: they split each interval such as [1, 2) into 2<sup>M</sup> equal steps. Type any number below and see what each format keeps.</p>
 {viz('formats')}
 {steps('π in FP16', [
@@ -104,7 +140,8 @@ K.lesson('which', 'Which format when, and why the sum stays wide', f'''
     ['TF32', 'FP32 code on Ampere and later, about 8 times faster on an A100', 'not a storage format: memory still holds FP32'],
     ['FP16', 'inference, training with loss scaling', 'tiny range: gradients underflow, 70,000 overflows'],
     ['BF16', 'the default for training large models', 'only about 2 to 3 digits'],
-    ['FP8, FP4', 'Hopper and Blackwell training and inference', 'needs a scale factor per tensor or per block'],
+    ['FP8', 'Hopper and Blackwell training and inference', 'needs a scale factor per tensor or per block'],
+    ['FP6, FP4 (MXFP6, MXFP4, NVFP4)', 'Blackwell inference and low precision training', 'only usable with a scale for every small block'],
     ['INT8, INT4', 'inference after quantisation', 'needs a scale factor, accuracy must be checked']])}
 <p>TF32 keeps FP32 in memory. The tensor core rounds the inputs to 10 mantissa bits inside, multiplies, and adds the results in FP32. The professor joked that it should have been called TF19, since it uses 1 + 8 + 10 bits.</p>
 <p><b>Mixed precision.</b> A and B are stored in a narrow format, but the running sum is kept in FP32. Why it matters: add 1 to an FP16 sum again and again. Once the sum reaches 2048, the gap between FP16 numbers is 2, so 2048 + 1 rounds back to 2048 and the sum stops growing.</p>
@@ -114,7 +151,15 @@ K.lesson('which', 'Which format when, and why the sum stays wide', f'''
     'FP32 accumulator: error 0.000026.',
     eq('About 7600 times smaller error with the wide accumulator')])}
 {note('Loss scaling for FP16 training: multiply the loss by a large number such as 1024 before back propagation so that small gradients do not round to 0, then divide the gradients by the same number. BF16 has the range of FP32 and does not need it.', 'tip')}
+<p><b>Block scaled formats on Blackwell.</b> Blackwell tensor cores read FP6 and FP4 directly, but a 4 bit number needs a scale for every small group. The OCP <b>MX</b> formats (MXFP8, MXFP6, MXFP4) give each block of 32 values one power of two scale stored in 8 bits (E8M0). NVIDIA\'s <b>NVFP4</b> gives each block of 16 values an FP8 E4M3 scale, plus one FP32 scale for the whole tensor, so the scale itself can be finer than a power of two. Chapter 9.4 shows this with an animation. CUDA has types for these numbers in <code>cuda_fp4.h</code> and <code>cuda_fp6.h</code>.</p>
+{cu('fp4_round_trip.cu', FP4, {
+    9: '__nv_fp4_e2m1 is the FP4 type of cuda_fp4.h. The constructor rounds a float to the nearest of its 16 values.',
+    10: 'The FP6 E2M3 type of cuda_fp6.h has 8 steps between powers of two instead of 2.',
+    11: 'Converting back to float shows exactly what survived.'},
+    out='  0.30 -> FP4 0.50, FP6 E2M3 0.250\n  1.20 -> FP4 1.00, FP6 E2M3 1.250\n  2.60 -> FP4 3.00, FP6 E2M3 2.500\n  5.00 -> FP4 4.00, FP6 E2M3 5.000\n  7.00 -> FP4 6.00, FP6 E2M3 7.000\n100.00 -> FP4 6.00, FP6 E2M3 7.500')}
+<p>Without a scale, 100 can only become 6, the largest FP4 value (the conversion saturates), and 0.3 becomes 0.5. 5.0 sits exactly between 4 and 6 and rounds to the even choice, 4. With a block scale, the block is first divided by its largest value ÷ 6, so the numbers land inside the FP4 range.</p>
 {note('Slide 11\'s bars (TF32, FP16 and BF16 at 4 times, FP8 at 8, FP4 at 16) are labelled illustrative. On an A100, TF32 is 8 times and FP16 16 times the FP32 CUDA core rate. Always use the data sheet of the GPU in front of you.', 'exam')}
+{scene('the Patriot missile clock, 1991', '<p>On 25 February 1991 a Patriot missile battery in Dhahran, Saudi Arabia failed to stop an incoming Scud missile, and 28 soldiers were killed. The system counted time in tenths of a second in a 24 bit fixed point register, and 1 ÷ 10 has no exact binary form, so every tick lost a tiny bit. After about 100 hours running, the clock was off by about 0.34 seconds, in which a Scud flies more than half a kilometre. Small rounding errors that add up are the reason the running sum must stay wide.</p>')}
 ''', kw=['TF32', 'FP16', 'BF16', 'loss scaling', 'mixed precision', 'accumulator', 'FP8', 'INT8'])
 
 K.lesson('quant', 'Quantisation step by step', f'''

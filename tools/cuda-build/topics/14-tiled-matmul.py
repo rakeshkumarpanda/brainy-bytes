@@ -112,6 +112,7 @@ K.lesson('tiles', 'Tiles in shared memory', f'''
     '256 × 128.',
     eq('32,768 loads per block, 16 times fewer than 524,288')])}
 {code('loads')}
+{scene('photocopying one chapter at a time', '<p>A class of 16 needs one long book. If every pupil walks to the library for every page, the corridor is jammed. Instead the teacher photocopies one chapter, puts the copies on the desks, and everyone reads from the desk. When the chapter is done, the next one is copied. The library is global memory, the desk copies are the shared memory tile, and the chapter is one phase of the loop.</p>')}
 ''', kw=['tiling', 'phases', 'shared memory tile', 'Quiz 1 question 3', 'reuse', 'AI T/4'])
 
 K.lesson('sync', 'Two barriers per phase: Quiz 1 question 4', f'''
@@ -121,6 +122,7 @@ K.lesson('sync', 'Two barriers per phase: Quiz 1 question 4', f'''
     'Statement a: thread (5, 10) can start the inner loop before thread (5, 3) has written its value. With no barrier nothing stops it, so a can happen: true.',
     'Statement b: thread (3, 12) can overwrite tileB[3][12] for the next k while another thread is still reading it. Also possible: true.',
     eq('Both true: answer 3. The fix is the two barriers in matmul_tiled.cu')])}
+{viz('tilerace')}
 {cu('matmul_tiled.cu', TILED, {4: 'This version also handles N that is not a multiple of T.', 11: '⌈N ÷ T⌉ phases.', 13: 'Out of range elements are loaded as 0, so they add nothing to the sum.', 15: 'Barrier 1: the tile must be complete before it is read (statement a).', 18: 'Barrier 2: nobody may overwrite the tile while others still read it (statement b).', 20: 'Only threads inside C write their result.'})}
 ''', kw=['__syncthreads', 'two barriers', 'Quiz 1 question 4', 'race', 'read after write', 'write after read'])
 
