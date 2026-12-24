@@ -1361,4 +1361,228 @@
     }
   });
 
+  /* ================================================================ Chapter 8.2: generative models */
+  const sched = (kind, T) => {
+    const ab = [1];
+    if (kind === 'cos') {
+      const fc = t => Math.cos(((t / T) + 0.008) / 1.008 * Math.PI / 2) ** 2;
+      for (let t = 1; t <= T; t++) ab.push(fc(t) / fc(0));
+    } else {
+      let a = 1;
+      for (let t = 1; t <= T; t++) { const b = 1e-4 + (0.02 - 1e-4) * (t - 1) / (T - 1); a *= 1 - b; ab.push(a); }
+    }
+    return ab;
+  };
+  const GEN_IMG = (() => { /* a 16 x 16 smiley made of grey values from -1 to 1 */
+    const N = 16, img = [];
+    for (let i = 0; i < N; i++) { img.push([]); for (let j = 0; j < N; j++) {
+      const dx = j - 7.5, dy = i - 7.5, r = Math.hypot(dx, dy);
+      let v = r < 7 ? 0.7 : -0.9;
+      if (Math.hypot(j - 5, i - 5.5) < 1.3 || Math.hypot(j - 10, i - 5.5) < 1.3) v = -0.9;
+      if (i >= 9 && i <= 10.5 && Math.abs(dx) < 4 && r > 3) v = -0.9;
+      img[i].push(v);
+    } }
+    return img;
+  })();
+  const toGrey = v => clamp(Math.round((v + 1) * 127.5), 0, 255);
+  def('fwdnoise', {
+    title: 'Forward diffusion: add noise a little at a time',
+    sub: 'Training images are slowly turned into pure noise. Thanks to a closed form, any step t can be made in one jump: keep √ᾱ<sub>t</sub> of the picture and add √(1 − ᾱ<sub>t</sub>) of noise.',
+    W: 560, H: 270,
+    params: [
+      { k: 'kind', label: 'Noise schedule', type: 'select', v: 'lin', opts: [['lin', 'Linear β from 0.0001 to 0.02 (DDPM)'], ['cos', 'Cosine (Nichol and Dhariwal)']] },
+      { k: 'T', label: 'Total steps T', type: 'select', v: 1000, num: true, opts: [[100, '100'], [1000, '1000']] },
+      { k: 'seed', label: 'Noise seed', type: 'range', min: 1, max: 9, v: 3 }
+    ],
+    tips: [
+      { t: 'Press Play with the linear schedule. By the middle steps the face is almost gone, and the curve shows why: ᾱ falls fast.', set: { kind: 'lin', T: 1000 }, play: true },
+      { t: 'Switch to the cosine schedule. The picture survives longer, so the network gets more useful middle steps to learn from.', set: { kind: 'cos' }, play: true },
+      { t: 'Change the seed. The noise pattern changes but the amount of noise at each step stays the same, because it is set by the schedule.', set: { seed: 7 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    speed: () => 1000,
+    draw(z) {
+      const { g, p, step } = z;
+      const T0 = p.T, ab = sched(p.kind, T0), ts = [0, 0.1, 0.25, 0.5, 0.75, 1].map(x => Math.round(x * T0));
+      const r = CVZ.rng(p.seed * 17), noise = GEN_IMG.map(row => row.map(() => CVZ.gauss(r)));
+      const c = 4.6;
+      ts.forEach((t, k) => {
+        const X = 12 + k * 90, Y = 30, a = ab[t];
+        if (k > step) { D.rect(g, X, Y, 16 * c, 16 * c, { stroke: z.col.line, dash: [3, 3] }); return; }
+        const im = GEN_IMG.map((row, i) => row.map((v, j) => toGrey(Math.sqrt(a) * v + Math.sqrt(1 - a) * noise[i][j])));
+        D.image(g, im, X, Y, c);
+        D.rect(g, X, Y, 16 * c, 16 * c, { stroke: k === step ? z.col.cv : z.col.line, w: k === step ? 2.5 : 1 });
+        T(g, `t = ${t}`, X + 8 * c, Y + 16 * c + 16, { s: 11, b: true, a: 'center', c: z.col.ink });
+        mono(g, `ᾱ ${f(a, 3)}`, X + 8 * c, Y + 16 * c + 32, z.col.ink2, { s: 10.5, a: 'center' });
+      });
+      const m = D.axes(g, z, [60, 160, 300, 80], [0, T0], [0, 1], { nx: 4, ny: 2, fx: v => Math.round(v), fy: v => f(v, 1) });
+      D.curve(g, x => ab[Math.round(x)], [0, T0], m, z.col.cv, 2);
+      D.curve(g, x => 1 - ab[Math.round(x)], [0, T0], m, z.col.orange, 2, 200, [4, 3]);
+      D.circle(g, m.sx(ts[step]), m.sy(ab[ts[step]]), 4, { fill: z.col.cv });
+      T(g, 'ᾱ', 18, 182, { s: 12, b: true, c: z.col.cv });
+      T(g, 'signal kept ᾱ (solid)', 380, 176, { s: 11, c: z.col.cv, b: true });
+      T(g, 'noise share 1 − ᾱ (dashed)', 380, 196, { s: 11, c: z.col.orange, b: true });
+      const a = ab[ts[step]];
+      mono(g, `√ᾱ = ${f(Math.sqrt(a), 3)}`, 380, 222, z.col.ink, { s: 11 });
+      mono(g, `√(1 − ᾱ) = ${f(Math.sqrt(1 - a), 3)}`, 380, 240, z.col.ink, { s: 11 });
+      const msgs = ['Step 0 is the clean training picture, a small 16 × 16 face.',
+        `At t = ${ts[1]} only a little noise has been mixed in. The face is easy to see.`,
+        `At t = ${ts[2]} the picture keeps ${f(Math.sqrt(a) * 100, 0)}% of its strength.`,
+        `Half way, at t = ${ts[3]}, the noise is stronger than the face.`,
+        `At t = ${ts[4]} almost nothing of the face is left.`,
+        `At t = ${T0} the image is almost pure noise. ᾱ is about ${f(a, 5)}.`];
+      return `<b>${msgs[step]}</b><br><span class="big">x<sub>t</sub> = √ᾱ<sub>t</sub> x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) ε</span>, where ε is random noise and ᾱ<sub>t</sub> is the product of (1 − β) up to step t.`;
+    }
+  });
+
+  def('revdenoise', {
+    title: 'Reverse diffusion: start from noise and remove it step by step',
+    sub: 'A trained network looks at a noisy image and guesses the noise in it. Subtracting part of that guess, again and again, turns random noise into a picture. A weaker network leaves more mess behind.',
+    W: 560, H: 270,
+    params: [
+      { k: 'n', label: 'Sampling steps', type: 'select', v: 8, num: true, opts: [[4, '4'], [8, '8'], [16, '16']] },
+      { k: 'err', label: 'How wrong the noise guess is', type: 'range', min: 0, max: 0.6, step: 0.05, v: 0.15 },
+      { k: 'seed', label: 'Starting noise seed', type: 'range', min: 1, max: 9, v: 5 }
+    ],
+    tips: [
+      { t: 'Press Play. The face appears from the noise a little more each step.', set: { n: 8, err: 0.15, seed: 5 }, play: true },
+      { t: 'Raise the guess error to 0.6. The network cannot remove the noise well and the result stays grainy. Training makes the guess better.', set: { err: 0.6 }, play: true },
+      { t: 'Use 16 steps with a small error. More, smaller steps give a cleaner result but take longer. Fast samplers try to get the same quality in fewer steps.', set: { n: 16, err: 0.1 }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => z.p.n,
+    speed: z => 3600 / z.p.n,
+    draw(z) {
+      const { g, p, step } = z;
+      const ab = sched('cos', 1000), ts = Array.from({ length: p.n + 1 }, (_, k) => Math.round(1000 * (1 - k / p.n)));
+      const r = CVZ.rng(p.seed * 31);
+      let x = GEN_IMG.map(row => row.map(() => CVZ.gauss(r)));
+      const frames = [x];
+      for (let k = 0; k < p.n; k++) {
+        const a = Math.max(ab[ts[k]], 1e-5), an = ab[ts[k + 1]];
+        /* the guess of the noise is the true noise plus an error */
+        const eps = x.map((row, i) => row.map((v, j) => (v - Math.sqrt(a) * GEN_IMG[i][j]) / Math.sqrt(1 - a) + p.err * CVZ.gauss(r)));
+        const x0 = x.map((row, i) => row.map((v, j) => clamp((v - Math.sqrt(1 - a) * eps[i][j]) / Math.sqrt(a), -1.5, 1.5)));
+        x = x0.map((row, i) => row.map((v, j) => Math.sqrt(an) * v + Math.sqrt(1 - an) * eps[i][j]));
+        frames.push(x);
+      }
+      const c = 9, X = 20, Y = 30;
+      D.image(g, frames[step].map(row => row.map(toGrey)), X, Y, c);
+      D.rect(g, X, Y, 16 * c, 16 * c, { stroke: z.col.cv, w: 2 });
+      T(g, `step ${step} of ${p.n}, t = ${ts[step]}`, X, 20, { s: 11.5, b: true, c: z.col.ink });
+      const sx = 190, sc = 2.4;
+      T(g, 'All steps so far', sx, 20, { s: 11.5, b: true, c: z.col.ink });
+      frames.slice(0, step + 1).forEach((fr, k) => {
+        const col = k % 8, row = Math.floor(k / 8);
+        D.image(g, fr.map(rw => rw.map(toGrey)), sx + col * 44, Y + row * 46, sc);
+      });
+      const err = Math.sqrt(frames[step].flat().reduce((s, v, i) => s + (v - GEN_IMG.flat()[i]) ** 2, 0) / 256);
+      mono(g, `distance from a clean face: ${f(err, 3)}`, sx, 230, err < 0.25 ? z.col.green : z.col.ink, { s: 11, b: true });
+      const msgs = step === 0 ? 'Sampling starts from pure random noise. There is no picture in it yet.'
+        : step < p.n ? `Step ${step}: the network guesses the noise, the sampler removes part of it and keeps a little noise for the next step.`
+        : 'The last step removes the remaining noise. A good noise guesser ends with a clean picture.';
+      return `<b>${msgs}</b><br>Here the guess is the true noise plus a random error, to show what a better or worse network does. A real network has learned the guess from millions of images.`;
+    }
+  });
+
+  def('cfgguide', {
+    title: 'Classifier free guidance: push harder toward the prompt',
+    sub: 'The network predicts the noise twice: once with the prompt and once with an empty prompt. Guidance takes the difference, which points toward the prompt, and stretches it by the scale w.',
+    W: 560, H: 270,
+    params: [
+      { k: 'w', label: 'Guidance scale w', type: 'range', min: 0, max: 15, step: 0.5, v: 7.5 },
+      { k: 'ang', label: 'How different the two guesses are (degrees)', type: 'range', min: 5, max: 60, v: 25 },
+      { k: 'ans', label: 'Show the final direction', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Press Play with w = 7.5, the default in many Stable Diffusion pipelines. The final arrow points well past the prompt guess.', set: { w: 7.5, ang: 25 }, play: true },
+      { t: 'Set w = 1. The result is exactly the prompt guess, with no extra push.', set: { w: 1 }, play: true },
+      { t: 'Set w = 0. Now the prompt is ignored completely. Then try w = 15: the image follows the prompt strongly but colours and detail can look overdone.', set: { w: 0 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const O = [70, 200], L = 120, d = Math.PI / 180;
+      const u = [L * Math.cos(10 * d), -L * Math.sin(10 * d)], c = [L * Math.cos((10 + p.ang) * d), -L * Math.sin((10 + p.ang) * d)];
+      const diff = [c[0] - u[0], c[1] - u[1]], gd = [u[0] + p.w * diff[0], u[1] + p.w * diff[1]];
+      const big = step >= 4 && p.ans ? gd : c, sc = Math.min(1, 300 / Math.max(1, Math.hypot(big[0], big[1])), 175 / Math.max(1, -big[1] + 1));
+      const P = v => [O[0] + v[0] * sc, O[1] + v[1] * sc];
+      D.circle(g, O[0], O[1], 4, { fill: z.col.ink });
+      T(g, 'noisy image', O[0] - 40, O[1] + 20, { s: 11, c: z.col.ink2 });
+      if (step >= 1) { const e = P(u); D.arrow(g, O[0], O[1], e[0], e[1], z.col.ink2, 2.5); T(g, 'no prompt', e[0] + 6, e[1] + 4, { s: 11, b: true, c: z.col.ink2 }); }
+      if (step >= 2) { const e = P(c); D.arrow(g, O[0], O[1], e[0], e[1], z.col.cv, 2.5); T(g, 'with prompt', e[0] + 6, e[1] - 4, { s: 11, b: true, c: z.col.cv }); }
+      if (step >= 3) { const a = P(u), b = P(c); D.arrow(g, a[0], a[1], b[0], b[1], z.col.orange, 2, 6); }
+      if (step >= 4 && p.ans) { const e = P(gd); D.arrow(g, O[0], O[1], e[0], e[1], z.col.green, 3); T(g, `w = ${p.w}`, e[0] + 6, e[1] + 4, { s: 11, b: true, c: z.col.green }); }
+      const RX = 392;
+      T(g, 'The sum', RX, 34, { b: true, s: 12, c: z.col.ink });
+      mono(g, 'ε = ε(∅)', RX, 56, z.col.ink, { s: 10.5 });
+      mono(g, '  + w × (ε(text) − ε(∅))', RX, 72, z.col.ink, { s: 10.5 });
+      mono(g, `w = ${p.w}`, RX, 94, z.col.ink, { s: 11.5, b: true });
+      mono(g, `length of push: ${f(p.w * Math.hypot(diff[0], diff[1]) / L, 2)}`, RX, 114, z.col.orange, { s: 11 });
+      T(g, sc < 1 ? `(arrows drawn at ${f(sc * 100, 0)}% size)` : ' ', RX, 134, { s: 10.5, c: z.col.ink2 });
+      T(g, 'w = 0: ignore the prompt', RX, 170, { s: 11, c: z.col.ink2 });
+      T(g, 'w = 1: plain prompt guess', RX, 188, { s: 11, c: z.col.ink2 });
+      T(g, 'w > 1: follow the prompt harder', RX, 206, { s: 11, c: z.col.ink2 });
+      T(g, 'too big: harsh, oversaturated', RX, 224, { s: 11, c: z.col.ink2 });
+      const msgs = ['Every sampling step starts at the current noisy image.',
+        'First the network guesses the noise with an empty prompt. This is what any image would do here.',
+        'Then it guesses again with your prompt, for example "a red bus in the rain".',
+        'The orange arrow is the difference. It is the direction that the prompt adds.',
+        p.ans ? `Guidance stretches that difference by w = ${p.w} and adds it to the empty prompt guess.` : 'Work out where the final arrow points for this w, then tick Show the final direction.'];
+      return `<b>${msgs[step]}</b><br>Training drops the prompt for a small share of images, so one network learns both guesses. That is why no separate classifier is needed.`;
+    }
+  });
+
+  def('ganmode', {
+    title: 'A GAN learns to fool a judge, and can get stuck on one trick',
+    sub: 'Real data (blue) has three groups, like three kinds of handwritten digit. The generator (orange) makes fakes. The discriminator learns to tell them apart, and the generator moves its fakes to wherever the judge is fooled.',
+    W: 560, H: 270,
+    params: [
+      { k: 'it', label: 'Training rounds to show', type: 'select', v: 6, num: true, opts: [[4, '4'], [6, '6'], [8, '8']] },
+      { k: 'collapse', label: 'Mode collapse (the generator finds one trick)', type: 'check', v: false },
+      { k: 'seed', label: 'Seed', type: 'range', min: 1, max: 9, v: 2 }
+    ],
+    tips: [
+      { t: 'Press Play. Round by round, the fakes spread out to cover all three real groups. The judge can no longer tell real from fake.', set: { collapse: false, it: 6 }, play: true },
+      { t: 'Tick mode collapse and Play. The fakes all pile on one group. Each fake looks real, but the variety is gone.', set: { collapse: true }, play: true },
+      { t: 'This is why GAN results are checked for variety too, for example with FID, which compares the spread of real and fake images.', set: { collapse: true, it: 8 }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => z.p.it,
+    speed: () => 900,
+    draw(z) {
+      const { g, p, step } = z;
+      const modes = [-2, 0.5, 2.6], r = CVZ.rng(p.seed * 13);
+      const real = Array.from({ length: 450 }, (_, i) => modes[i % 3] + CVZ.gauss(r) * 0.35);
+      const fr = step / p.it;
+      const fake = Array.from({ length: 450 }, (_, i) => {
+        const z0 = -4 + CVZ.gauss(r) * 0.5;
+        const tgt = p.collapse ? modes[1] + CVZ.gauss(r) * 0.18 : modes[i % 3] + CVZ.gauss(r) * 0.35;
+        return z0 + (tgt - z0) * Math.min(1, fr * 1.05);
+      });
+      const lo = -5.5, hi = 4.5, bins = 40, bw = (hi - lo) / bins;
+      const hist = a => { const h = new Array(bins).fill(0); a.forEach(v => { const k = Math.floor((v - lo) / bw); if (k >= 0 && k < bins) h[k]++; }); return h; };
+      const hr = hist(real), hf = hist(fake), mx = Math.max(...hr, ...hf);
+      const m = D.axes(g, z, [40, 24, 330, 180], [lo, hi], [0, mx], { nx: 5, ny: 2, xl: 'a feature of the image', fx: v => f(v, 0), fy: v => Math.round(v) });
+      const dh = (h, col) => h.forEach((cn, k) => { if (cn) { g.save(); g.globalAlpha = 0.55; D.rect(g, m.sx(lo + k * bw), m.sy(cn), 330 / bins - 1, m.sy(0) - m.sy(cn), { fill: col }); g.restore(); } });
+      dh(hr, z.col.cv); dh(hf, z.col.orange);
+      const covered = modes.map(md => fake.filter(v => Math.abs(v - md) < 0.8).length / 150);
+      const RX = 396;
+      T(g, `Round ${step} of ${p.it}`, RX, 34, { b: true, s: 12, c: z.col.ink });
+      modes.forEach((md, k) => mono(g, `group ${k + 1}: ${f(Math.min(covered[k], 9.99) * 100, 0)}% fakes`, RX, 60 + k * 20, covered[k] > 0.5 ? z.col.green : z.col.red, { s: 11 }));
+      T(g, '100% means as many fakes', RX, 136, { s: 10.5, c: z.col.ink2 });
+      T(g, 'as real points in that group', RX, 152, { s: 10.5, c: z.col.ink2 });
+      D.rect(g, RX, 178, 12, 12, { fill: z.col.cv }); T(g, 'real data', RX + 18, 188, { s: 11, c: z.col.ink });
+      D.rect(g, RX, 198, 12, 12, { fill: z.col.orange }); T(g, 'generator output', RX + 18, 208, { s: 11, c: z.col.ink });
+      let msg;
+      if (!step) msg = 'At the start the generator makes poor fakes, all far from the real data. The judge spots them easily.';
+      else if (step < p.it) msg = p.collapse ? 'The generator has found one group that fools the judge and keeps piling fakes there.' : 'Each round the judge learns where fakes sit, and the generator moves its fakes toward the real groups.';
+      else msg = p.collapse ? 'Mode collapse: every fake looks real, but two of the three kinds of data are never made.' : 'The fakes now cover all three groups. At best the judge can only guess, right half the time.';
+      return `<b>${msg}</b><br><span class="big">min<sub>G</sub> max<sub>D</sub> E[log D(x)] + E[log(1 − D(G(z)))]</span>. This picture is a simplified simulation of the training story.`;
+    }
+  });
+
 })();

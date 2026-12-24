@@ -243,6 +243,18 @@ WHY.add({
     "Count the fewest letter fixes and divide by the length of the true text."],
   "qrlevel": ["Why can your phone still read a QR code with a coffee stain on it?",
     "level L, M, Q, H rebuild about 7, 15, 25, 30%",
-    "Extra check data repairs damage, but only if the corner finders can still be seen."]
+    "Extra check data repairs damage, but only if the corner finders can still be seen."],
+  "fwdnoise": ["Ink spreads through water until it is all grey. Can you jump straight to any moment?",
+    "x<sub>t</sub> = √ᾱ<sub>t</sub> x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) ε",
+    "Keep a shrinking share of the picture and add a growing share of noise."],
+  "revdenoise": ["How do you sculpt a statue out of a block of static?",
+    "guess the noise, remove part of it, repeat",
+    "Many small cleaning steps turn pure noise into a picture, if the noise guess is good."],
+  "cfgguide": ["Your friend gives directions to the bus stop. What if you walk a bit further the way they point?",
+    "ε = ε(∅) + w × (ε(text) − ε(∅))",
+    "The difference between with and without the prompt is pushed harder by the scale w."],
+  "ganmode": ["A forger learns that one fake note always fools the guard. Why make any other kind?",
+    "min<sub>G</sub> max<sub>D</sub> E[log D(x)] + E[log(1 − D(G(z)))]",
+    "Fooling the judge is not enough, the fakes must also cover all the variety of real data."]
 });
 /* ---- gap round: B end ---- */
