@@ -150,3 +150,147 @@
     }
   });
 })();
+
+/* ---------- 5.6 warp primitives: shuffles, ballots, cooperative groups tiles ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ, { box, nums } = CUDAZ2;
+  def('shuffle', {
+    title: 'Warp shuffles: lanes read each other\u2019s registers', sub: 'Each row is one shuffle step. Arrows show which lane each lane reads from. Grey numbers are lanes whose result nobody uses.',
+    W: 640, H: 300,
+    params: [
+      { k: 'mode', label: 'Pattern', type: 'select', v: 'down', opts: [['down', '__shfl_down_sync: reduce into lane 0'], ['xor', '__shfl_xor_sync: every lane gets the sum'], ['up', '__shfl_up_sync: inclusive scan'], ['idx', '__shfl_sync: broadcast one lane']] },
+      { k: 'L', label: 'Lanes shown (a real warp has 32)', type: 'select', v: '8', opts: [['8', '8'], ['16', '16'], ['32', '32']] },
+      { k: 'vals', label: 'Lane values (missing ones are filled with 1, 2, 3 ...)', type: 'text', v: '3, 1, 7, 0, 4, 1, 6, 3' },
+      { k: 'src', label: 'Source lane for the broadcast', v: 0, min: 0, max: 31, step: 1, show: p => p.mode === 'idx' }
+    ],
+    tips: [
+      { t: 'Down: offsets 4, 2, 1 on 8 lanes. Lane 0 ends with 25, the others hold partial or junk sums.', set: { mode: 'down', L: '8', vals: '3, 1, 7, 0, 4, 1, 6, 3' }, play: true },
+      { t: 'Xor butterfly: every lane swaps with a partner, so every lane ends with 25.', set: { mode: 'xor', L: '8' }, play: true },
+      { t: 'Up: lane l adds lane l − d. The last row is the inclusive scan 3, 4, 11, 11, 15, 16, 22, 25.', set: { mode: 'up', L: '8' }, play: true },
+      { t: 'A full warp of 32 lanes with values 1 to 32: five steps, total 528.', set: { mode: 'xor', L: '32', vals: '' }, play: true },
+      { t: 'Broadcast lane 5 to all lanes in one step.', set: { mode: 'idx', L: '8', src: 5 }, play: true }
+    ],
+    steps: z => z.p.mode === 'idx' ? 1 : Math.log2(+z.p.L),
+    draw(z) {
+      const L = +z.p.L, mode = z.p.mode, g = z.g, src0 = Math.min(z.p.src, L - 1);
+      const given = nums(z.p.vals, L), v0 = Array.from({ length: L }, (_, i) => i < given.length ? given[i] : i + 1);
+      const rows = [[v0.slice(), [], v0.map(() => true), 'start: every lane holds one value']];
+      let v = v0.slice(), good = v0.map(() => true);
+      if (mode === 'idx') rows.push([v.map(() => v[src0]), v.map((_, l) => [src0, l]), good, `__shfl_sync(mask, v, ${src0}): every lane reads lane ${src0}`]);
+      else {
+        const ds = []; if (mode === 'up') for (let d = 1; d < L; d *= 2) ds.push(d); else for (let d = L / 2; d >= 1; d /= 2) ds.push(d);
+        for (const d of ds) {
+          const ed = [], nv = v.slice(), ng = good.slice();
+          for (let l = 0; l < L; l++) {
+            if (mode === 'down') { const s = l + d < L ? l + d : l; ed.push([s, l]); nv[l] = v[l] + v[s]; ng[l] = good[l] && l + d < L && good[s]; }
+            if (mode === 'xor') { const s = l ^ d; ed.push([s, l]); nv[l] = v[l] + v[s]; }
+            if (mode === 'up') { if (l >= d) { ed.push([l - d, l]); nv[l] = v[l] + v[l - d]; } }
+          }
+          v = nv; good = ng;
+          rows.push([v.slice(), ed, good.slice(), mode === 'down' ? `offset ${d}: lane l adds lane l + ${d}` : mode === 'xor' ? `mask bit ${d}: lane l adds lane l XOR ${d}` : `distance ${d}: lanes ${d} and up add lane l − ${d}`]);
+        }
+      }
+      const cw = Math.min(76, 608 / L), rh = Math.min(66, 284 / rows.length), sh = Math.min(z.step, rows.length - 1), fs = cw >= 30 ? 13 : cw >= 18 ? 10 : 8;
+      for (let r = 0; r <= sh; r++) {
+        const [vals, ed, ok, lab] = rows[r], y = 8 + r * rh, cy = y + rh - 26;
+        if (r === sh) ed.forEach(([s, t]) => { if (s !== t) D.line(g, 16 + s * cw + cw / 2, cy - rh + 22, 16 + t * cw + cw / 2, cy, z.col.orange, 1.2); });
+        g.save(); g.font = `${r === sh ? 800 : 600} 12px Nunito, system-ui, sans-serif`; const tw = g.measureText(lab).width; g.restore();
+        D.rect(g, 14, cy - 19, tw + 6, 15, { fill: z.col.surf || z.col.bg });
+        W(z, lab, 16, cy - 7, { s: 12, c: r === sh ? z.col.cv : z.col.ink2, b: r === sh });
+        for (let l = 0; l < L; l++) {
+          const hit = ed.some(e => e[1] === l && e[0] !== l) && r === sh, junk = !ok[l] && mode === 'down';
+          D.rect(g, 16 + l * cw, cy, cw - 2, 22, { fill: hit ? (junk ? z.col.line : z.col.green) : z.col.bg, stroke: z.col.line, w: 0.5 });
+          W(z, String(vals[l]), 16 + l * cw + (cw - 2) / 2, cy + 15, { s: fs, a: 'center', mono: true, c: junk ? z.col.ink2 : hit ? '#fff' : z.col.ink });
+        }
+      }
+      const sum = v0.reduce((a, b) => a + b, 0), last = rows[sh][0];
+      if (z.step === 0) return `Every lane starts with its own value. The ${L} values add up to ${fmt(sum)}. Press Step to run the first shuffle.`;
+      const tail = { down: `Lane 0 holds ${fmt(last[0])}${sh === rows.length - 1 ? `, the full sum ${fmt(sum)}` : ''}.`, xor: `Every lane holds a partial sum of its group of ${2 ** sh} lanes${sh === rows.length - 1 ? `, and now every lane has the full sum ${fmt(sum)}` : ''}.`, up: `Lane l now holds the sum of up to ${2 ** sh} values ending at l.`, idx: `Every lane now holds ${fmt(last[0])}, the value of lane ${src0}.` }[mode];
+      return `${rows[sh][3].replace(/^./, c => c.toUpperCase())}. ${tail} That took ${sh} shuffle${sh > 1 ? 's' : ''}, and a full warp needs ${mode === 'idx' ? 1 : 5}.`;
+    }
+  });
+
+  def('ballot', {
+    title: 'Warp votes and one atomic per warp', sub: 'Lanes vote on a question. The ballot packs the answers into one 32 bit number. The leader then reserves slots for the whole warp.',
+    W: 640, H: 330,
+    params: [
+      { k: 'vals', label: 'Lane values (32, others filled with 0)', type: 'text', v: '5 -2 8 0 3 -7 1 9 -1 4 0 6 -3 2 7 -5 0 1 -4 8 2 -6 3 0 9 -8 1 5 -2 0 4 6' },
+      { k: 't', label: 'Question: is the value above', v: 0, min: -9, max: 9, step: 1 },
+      { k: 'n', label: 'Live lanes (i < n), the rest are past the end', v: 32, min: 1, max: 32, step: 1 },
+      { k: 'base', label: 'Counter value before the warp\u2019s atomic', v: 100, min: 0, max: 1000, step: 1 }
+    ],
+    tips: [
+      { t: 'Keep positive values. 18 lanes vote yes, one atomic reserves 18 slots starting at 100.', set: { t: 0, n: 32 }, play: true },
+      { t: 'Only 20 lanes have data. The live mask is 0x000fffff and lanes 20 to 31 never vote.', set: { t: 0, n: 20 }, play: true },
+      { t: 'Ask "above 8?": only lanes 7 and 24 vote yes, so the leader is lane 7.', set: { t: 8, n: 32 }, play: true },
+      { t: 'Ask "above 9?": nobody votes yes, __any_sync is false, and no atomic is needed.', set: { t: 9, n: 32 }, play: true }
+    ],
+    steps: () => 5,
+    draw(z) {
+      const { t, n, base } = z.p, s = z.step, g = z.g;
+      const given = nums(z.p.vals, 32), v = Array.from({ length: 32 }, (_, i) => i < given.length ? given[i] : 0);
+      const live = n >= 32 ? 0xffffffff : (2 ** n - 1), yes = v.map((x, l) => l < n && x > t);
+      let m = 0; yes.forEach((y, l) => { if (y) m += 2 ** l; });
+      const cnt = yes.filter(Boolean).length, leader = yes.indexOf(true);
+      const hex = x => '0x' + (x >>> 0).toString(16).padStart(8, '0');
+      const cw = 38, x0 = 16, RH = 58;
+      const row = (k, label, cell) => { const y = 16 + k * RH; W(z, label, x0, y + 8, { s: 11, b: true, c: z.col.ink2 }); for (let l = 0; l < 32; l++) { const [txt, fill, ink] = cell(l), yy = y + 13 + (l >= 16 ? 21 : 0), xx = x0 + (l % 16) * cw; D.rect(g, xx, yy, cw - 2, 19, { fill, stroke: z.col.line, w: 0.5 }); W(z, txt, xx + cw / 2 - 1, yy + 14, { s: 11, a: 'center', mono: true, c: ink || z.col.ink }); } };
+      row(0, 'lane values: lanes 0 to 15 on top, 16 to 31 below', l => [String(v[l]), l < n ? z.col.bg : z.col.line, l < n ? z.col.ink : z.col.ink2]);
+      if (s >= 1) row(1, `live mask = __ballot_sync(0xffffffff, i < n) = ${hex(live)}`, l => [l < n ? '1' : '0', l < n ? z.col.teal : z.col.bg, l < n ? '#fff' : z.col.ink2]);
+      if (s >= 2) row(2, `ballot of v > ${t} = ${hex(m)}`, l => [yes[l] ? '1' : '0', yes[l] ? z.col.green : z.col.bg, yes[l] ? '#fff' : z.col.ink2]);
+      const rk = l => { let r = 0; for (let k = 0; k < l; k++) if (yes[k]) r++; return r; };
+      if (s >= 4) row(3, 'rank = popc(ballot AND lanes below me)', l => yes[l] ? [String(rk(l)), l === leader ? z.col.orange : z.col.cv, '#fff'] : ['', z.col.bg]);
+      if (s >= 5 && cnt) row(4, `slot = base ${base} + rank`, l => yes[l] ? [String(base + rk(l)), z.col.purple, '#fff'] : ['', z.col.bg]);
+      if (s >= 3) W(z, `popc = ${cnt}   any = ${cnt > 0}   all = ${cnt === n}   leader = ${leader}`, x0, 318, { s: 12, mono: true, b: true, c: z.col.cv });
+      const say = [
+        `Each of the 32 lanes holds one value. The warp will ask "is my value above ${t}?".`,
+        `The live mask comes first. It names the ${n} lanes that have data, and it is made before any branch so every lane takes part.`,
+        `Each live lane votes. The ballot packs the ${cnt} yes votes into the single number ${hex(m)}, and every lane gets a copy.`,
+        cnt ? `Counting is free now. __popc gives ${cnt} yes votes, __ffs − 1 picks lane ${leader} as leader, and all is ${cnt === n}.` : 'Nobody voted yes. __any_sync is false, so the warp skips the atomic altogether.',
+        cnt ? `Each yes lane counts the yes lanes below it. That rank is its place among the warp\u2019s kept values, from 0 to ${cnt - 1}.` : 'With no yes votes there are no ranks to compute.',
+        cnt ? `The leader does one atomicAdd(count, ${cnt}) and gets back ${base}. A shuffle shares it, and each lane writes at ${base} + rank. That is 1 atomic instead of ${cnt}.` : 'No atomic and no writes: the cheapest case.'];
+      return say[s];
+    }
+  });
+
+  def('cgtiles', {
+    title: 'Cooperative groups: cutting a block into tiles', sub: 'tiled_partition<N> splits the block into tiles of N threads. Pick a thread to see its ranks.',
+    W: 640, H: 300,
+    params: [
+      { k: 'B', label: 'Threads in the block', v: 128, min: 32, max: 256, step: 32 },
+      { k: 'N', label: 'Tile size N', type: 'select', v: '16', opts: [['4', '4'], ['8', '8'], ['16', '16'], ['32', '32 (a warp)']] },
+      { k: 't', label: 'Look at thread (block.thread_rank())', v: 37, min: 0, max: 255, step: 1 }
+    ],
+    tips: [
+      { t: 'Tiles of 16 in a 128 thread block: 8 tiles. Thread 37 is rank 5 in tile 2.', set: { B: 128, N: '16', t: 37 }, play: true },
+      { t: 'Tiles of 32 are warps. Thread 200 of a 256 block is in tile 6 at rank 8.', set: { B: 256, N: '32', t: 200 }, play: true },
+      { t: 'Tiles of 4 make 64 little groups in a 256 block, each reduced in 2 shuffle steps.', set: { B: 256, N: '4', t: 9 }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const B = z.p.B, N = +z.p.N, t = Math.min(z.p.t, B - 1), s = z.step, g = z.g;
+      const tile = Math.floor(t / N), rank = t % N, cw = 18, rows = B / 32, cols = [z.col.cv, z.col.purple, z.col.teal, z.col.orange];
+      for (let i = 0; i < B; i++) {
+        const r = Math.floor(i / 32), c = i % 32, tl = Math.floor(i / N);
+        let fill = z.col.bg;
+        if (s >= 2) fill = cols[tl % 4];
+        if (s >= 3 && tl !== tile) fill = z.col.bg;
+        D.rect(g, 16 + c * cw, 24 + r * 22, cw - 1, 20, { fill, stroke: i === t && s >= 3 ? z.col.red : z.col.line, w: i === t && s >= 3 ? 2.5 : 0.5 });
+        if (s >= 3 && tl === tile) W(z, String(i % N), 16 + c * cw + 8, 24 + r * 22 + 14, { s: 9, a: 'center', mono: true, c: '#fff' });
+      }
+      W(z, `block of ${B} threads, ${rows} warp${rows > 1 ? 's' : ''} (one row each)`, 16, 14, { s: 11, b: true, c: z.col.ink2 });
+      const y = 24 + rows * 22 + 22;
+      if (s >= 1) W(z, `cg::thread_block block = cg::this_thread_block();  block.size() = ${B}`, 16, y, { s: 11.5, mono: true });
+      if (s >= 2) W(z, `auto tile = cg::tiled_partition<${N}>(block);  ${B / N} tiles of ${N}`, 16, y + 20, { s: 11.5, mono: true });
+      if (s >= 3) W(z, `thread ${t}: tile.meta_group_rank() = ${tile}, tile.thread_rank() = ${rank}`, 16, y + 40, { s: 11.5, mono: true, c: z.col.red });
+      if (s >= 4) W(z, `cg::reduce(tile, v, cg::plus<float>()) takes log\u2082 ${N} = ${Math.log2(N)} shuffle steps`, 16, y + 60, { s: 11.5, mono: true, c: z.col.green });
+      const say = [
+        `A block of ${B} threads starts as one flat list. The hardware runs it as ${rows} warps of 32.`,
+        'this_thread_block() names the whole block as an object. Its sync() is the same barrier as __syncthreads().',
+        `tiled_partition<${N}> cuts the block into ${B / N} tiles of ${N} threads. Each colour is one tile${N < 32 ? ', and several tiles share a warp' : ', and each tile is exactly one warp'}.`,
+        `Thread ${t} sits in tile ${t} ÷ ${N} = ${tile} at rank ${t} mod ${N} = ${rank}. Code inside the tile only ever sees ranks 0 to ${N - 1}.`,
+        `Each tile reduces on its own in ${Math.log2(N)} steps, with no mask to write. Tile size must be a power of two up to 32 for these shuffle based tiles.`];
+      return say[s];
+    }
+  });
+})();

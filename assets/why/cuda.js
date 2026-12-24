@@ -138,6 +138,15 @@ WHY.add({
     "nvidia-smi shows the ceiling, nvcc --version shows what you build with."],
   "drvcheck": ["A new game needs a newer phone system. Do you update the game or the phone?",
     "13.x needs driver ≥ 580, 12.x needs ≥ 525",
-    "Update the driver first, then pick a toolkit that still knows your GPU."]
+    "Update the driver first, then pick a toolkit that still knows your GPU."],
+  "shuffle": ["Pupils in one row pass notes sideways. How many passes until the first pupil knows everybody's total?",
+    "down: lane l reads l + d. xor: lane l reads l XOR d. 5 steps for 32 lanes",
+    "Shuffles swap registers inside a warp, with no shared memory and no barrier."],
+  "ballot": ["A teacher counts raised hands in one glance. Who collects the papers?",
+    "ballot = one bit per lane. count = popc, leader = ffs − 1",
+    "One vote, one atomic per warp, and every lane knows its own slot."],
+  "cgtiles": ["A class of 128 splits into teams of 16. What number are you in your team?",
+    "tile = t ÷ N, rank = t mod N",
+    "Name the group, and its sync and shuffles come without a mask to get wrong."]
 });
 /* ---- gap round: D end ---- */
