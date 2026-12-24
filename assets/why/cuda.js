@@ -189,6 +189,15 @@ WHY.add({
     "CUTLASS cuts a GEMM into block tiles, warp tiles and tensor core tiles."],
   "fusedpass": ["Do you walk to the shop three times for three items, or once with a list?",
     "chain of calls = many passes, fused call = one pass",
-    "Each library call reads and writes memory, so a fused call is faster for memory bound work."]
+    "Each library call reads and writes memory, so a fused call is faster for memory bound work."],
+  "opdispatch": ["A new dish needs a menu entry, a picture of the plate and a recipe. Who reads which?",
+    "custom_op + register_fake + register_autograd, checked by opcheck",
+    "PyTorch picks the real kernel, the fake kernel or the backward depending on the situation."],
+  "tritonblock": ["Buses take 16 children each. How many buses for 40 children, and how many empty seats?",
+    "programs = ⌈n ÷ BLOCK_SIZE⌉, mask = offsets &lt; n",
+    "Each Triton program handles a whole block, and the mask switches off lanes past the end."],
+  "softmaxfuse": ["Would you carry the shopping home after every item, or once at the end?",
+    "naive 8MN + 4M elements, fused 2MN",
+    "A fused softmax keeps each row on chip and moves about 4 times less data."]
 });
 /* ---- gap round: E end ---- */

@@ -1035,3 +1035,123 @@
     }
   });
 })();
+
+/* ---------- 11.4 PyTorch custom ops and Triton: what a call does, Triton blocks and masks, fused softmax traffic ---------- */
+(() => {
+  const { def, D } = CVZ, { cdiv, fmt, W } = CUDAZ;
+  const PATHS = {
+    eager: [['you call mylib.vadd(x, y)', 'You call the op like any PyTorch function.'],
+      ['dispatcher: real CUDA tensors', 'PyTorch looks at the inputs. They are real tensors on the GPU, so it picks the CUDA kernel you registered.'],
+      ['your CUDA kernel runs', 'Your kernel is launched on the current CUDA stream and writes a real output tensor.'],
+      ['result: real numbers', 'The answer comes back as a normal tensor.']],
+    compile: [['torch.compile traces the model', 'torch.compile runs the model once with fake tensors that have a shape, a dtype and a device but no data.'],
+      ['dispatcher: fake tensors', 'Fake tensors cannot go into a real kernel, so PyTorch calls the fake kernel from register_fake.'],
+      ['fake kernel returns empty_like(x)', 'The fake kernel only says what the output looks like: its shape, dtype and device.'],
+      ['graph knows the output shape', 'Now the compiler can plan the rest of the graph around your op without a graph break.']],
+    backward: [['loss.backward()', 'Training needs gradients, so autograd walks back through the graph.'],
+      ['autograd finds your op', 'A custom op has no gradient unless you give one with register_autograd.'],
+      ['setup_context saved inputs', 'setup_context ran in the forward pass and saved what backward needs, here nothing for an add.'],
+      ['backward returns grad, grad', 'For z = x + y the gradient flows unchanged to both inputs.']]
+  };
+  def('opdispatch', {
+    title: 'What happens when PyTorch calls your custom op', sub: 'The same op takes a different path when it runs for real, when torch.compile traces it, and when autograd needs its gradient. Step along each path.',
+    W: 620, H: 260,
+    params: [{ k: 'm', label: 'Situation', type: 'select', v: 'eager', opts: [['eager', 'normal call on GPU tensors'], ['compile', 'traced by torch.compile'], ['backward', 'backward pass in training']] }],
+    tips: [
+      { t: 'A normal call: the dispatcher sends real tensors to your CUDA kernel.', set: { m: 'eager' }, play: true },
+      { t: 'Under torch.compile the fake kernel answers instead. Without register_fake, tracing fails.', set: { m: 'compile' }, play: true },
+      { t: 'In training, register_autograd supplies the backward.', set: { m: 'backward' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, P = PATHS[z.p.m], s = z.step, col = { eager: z.col.cv, compile: z.col.purple, backward: z.col.orange }[z.p.m];
+      P.forEach(([t], i) => {
+        const x = 16 + i * 151, on = i < s;
+        D.rect(g, x, 60, 136, 70, { fill: on ? col : z.col.bg, stroke: i === s - 1 ? z.col.ink : z.col.line, w: i === s - 1 ? 2 : 1 });
+        const words = t.split(' '), lines = [];
+        let cur = '';
+        words.forEach(w => { if ((cur + ' ' + w).length > 17) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
+        lines.push(cur);
+        lines.slice(0, 3).forEach((l, k) => W(z, l, x + 8, 82 + k * 17, { s: 10.5, mono: true, c: on ? '#fff' : z.col.ink2 }));
+        if (i < P.length - 1) D.arrow(g, x + 137, 95, x + 150, 95, z.col.ink2, 1.5);
+      });
+      W(z, { eager: 'registered: the CUDA kernel', compile: 'registered: register_fake', backward: 'registered: register_autograd' }[z.p.m], 16, 40, { s: 12, b: true });
+      if (s >= 4) W(z, { eager: 'custom_op + CUDA kernel', compile: 'custom_op + register_fake', backward: 'custom_op + register_autograd' }[z.p.m] + ' all checked by torch.library.opcheck', 16, 180, { s: 11.5, mono: true, c: z.col.green });
+      return s ? P[s - 1][1] : 'A custom op is a name with a schema, plus one piece of code for each situation. Press Step.';
+    }
+  });
+
+  def('tritonblock', {
+    title: 'Triton programs, offsets and masks', sub: 'In Triton each program handles a whole block of elements. Step through the programs of a vector add and see how the mask stops the last one reading past the end.',
+    W: 620, H: 270,
+    params: [
+      { k: 'n', label: 'n (length of the vectors)', v: 40, min: 1, max: 64, step: 1 },
+      { k: 'b', label: 'BLOCK_SIZE', type: 'select', v: '16', opts: [['8', '8'], ['16', '16'], ['32', '32']] }
+    ],
+    tips: [
+      { t: 'n = 40 with blocks of 16: three programs, and the last has 8 lanes masked off.', set: { n: 40, b: '16' }, play: true },
+      { t: 'n = 64 with blocks of 32: two programs and no masked lanes.', set: { n: 64, b: '32' }, play: true },
+      { t: 'n = 1: one program, 15 of its 16 lanes do nothing.', set: { n: 1, b: '16' }, play: true }
+    ],
+    steps: z => cdiv(z.p.n, +z.p.b),
+    draw(z) {
+      const g = z.g, n = z.p.n, B = +z.p.b, P = cdiv(n, B), s = z.step, cw = Math.min(18, 588 / (P * B));
+      W(z, `grid = cdiv(${n}, ${B}) = ${P} program${P === 1 ? '' : 's'}`, 16, 22, { s: 12, b: true });
+      for (let p = 0; p < P; p++) for (let l = 0; l < B; l++) {
+        const i = p * B + l, x = 16 + i * cw, on = p < s, ok = i < n;
+        D.rect(g, x, 50, cw - 1, 28, { fill: on ? (ok ? (p === s - 1 ? z.col.orange : z.col.cv) : z.col.red) : (ok ? z.col.bg : z.col.surf), stroke: z.col.line, w: 0.5 });
+        if (l === 0) W(z, `pid ${p}`, x, 44, { s: 9.5, c: z.col.ink2 });
+      }
+      D.line(g, 16 + n * cw, 40, 16 + n * cw, 90, z.col.red, 2);
+      W(z, `n = ${n}`, Math.min(16 + n * cw + 4, 560), 102, { s: 10, c: z.col.red });
+      if (s) {
+        const p = s - 1, lo = p * B, live = Math.min(B, n - lo);
+        W(z, `pid = tl.program_id(0) = ${p}`, 16, 140, { s: 11.5, mono: true });
+        W(z, `offsets = ${p} * ${B} + tl.arange(0, ${B})  covers ${lo} to ${lo + B - 1}`, 16, 162, { s: 11.5, mono: true });
+        W(z, `mask = offsets < ${n}  keeps ${live} of ${B} lanes`, 16, 184, { s: 11.5, mono: true, c: live < B ? z.col.red : z.col.green });
+        W(z, 'tl.load(x_ptr + offsets, mask=mask), add, tl.store(..., mask=mask)', 16, 206, { s: 11, mono: true, c: z.col.ink2 });
+      }
+      if (!s) return `A vector add of ${n} elements in blocks of ${B} needs ${P} programs, one per block. Press Step.`;
+      const lo = (s - 1) * B, live = Math.min(B, n - lo);
+      return live < B ? `Program ${s - 1} covers ${lo} to ${lo + B - 1}, but only ${live} of these exist. The mask turns the other ${B - live} lanes off, so nothing past the end is read or written.` : `Program ${s - 1} covers ${lo} to ${lo + B - 1}. All ${B} lanes are inside the vector.`;
+    }
+  });
+
+  def('softmaxfuse', {
+    title: 'Softmax in five PyTorch calls or one Triton kernel', sub: 'Row softmax of an M × N matrix. Each separate PyTorch call reads and writes memory. The fused kernel keeps a row on chip. Step through the traffic counted in the Triton tutorial.',
+    W: 620, H: 280,
+    params: [
+      { k: 'M', label: 'Rows M', v: 4096, min: 256, max: 16384, step: 256 },
+      { k: 'N', label: 'Columns N', v: 1024, min: 128, max: 8192, step: 128 },
+      { k: 'how', label: 'Way', type: 'select', v: 'naive', opts: [['naive', 'five PyTorch calls'], ['fused', 'one fused Triton kernel']] }
+    ],
+    tips: [
+      { t: 'The naive version reads 5MN + 2M and writes 3MN + 2M elements.', set: { M: 4096, N: 1024, how: 'naive' }, play: true },
+      { t: 'The fused kernel reads MN and writes MN, about 4 times less.', set: { M: 4096, N: 1024, how: 'fused' }, play: true }
+    ],
+    steps: z => z.p.how === 'naive' ? 5 : 1,
+    draw(z) {
+      const g = z.g, { M, N } = z.p, MN = M * N, naive = z.p.how === 'naive', s = z.step;
+      const ops = naive ? [['x.max(dim=1)', MN, M], ['z = x - max', MN + M, MN], ['num = exp(z)', MN, MN], ['den = num.sum(dim=1)', MN, M], ['num / den', MN + M, MN]] : [['fused softmax kernel', MN, MN]];
+      const full = 8 * MN + 4 * M, sc = 560 / full;
+      let x = 20, rd = 0, wr = 0;
+      W(z, 'elements read (blue) and written (orange)', 20, 24, { s: 11, b: true });
+      ops.forEach(([t, r, w], i) => {
+        if (i >= s) return;
+        D.rect(g, x, 40, r * sc, 30, { fill: z.col.cv, stroke: z.col.line, w: 0.5 });
+        D.rect(g, x, 74, w * sc, 30, { fill: z.col.orange, stroke: z.col.line, w: 0.5 });
+        W(z, t, 20, 130 + i * 18, { s: 10.5, mono: true, b: i === s - 1 });
+        W(z, `reads ${fmt(r)}, writes ${fmt(w)}`, 260, 130 + i * 18, { s: 10.5, c: z.col.ink2 });
+        x += Math.max(r, w) * sc; rd += r; wr += w;
+      });
+      if (s >= ops.length) {
+        const tot = rd + wr;
+        W(z, `total ${fmt(tot)} elements = ${(tot / MN).toFixed(2)} × MN, ${fmt(tot * 4 / 1e6)} MB in FP32`, 20, 236, { s: 12.5, b: true, c: naive ? z.col.red : z.col.green });
+        W(z, naive ? 'fused would move 2 × MN, about 4 times less' : 'one read and one write of the matrix', 20, 260, { s: 11.5, c: z.col.ink2 });
+      }
+      if (!s) return `Softmax of each row of a ${fmt(M)} × ${fmt(N)} matrix. Press Step to count the memory traffic.`;
+      const [t, r, w] = ops[s - 1];
+      return `${t} reads ${fmt(r)} and writes ${fmt(w)} elements. ${naive ? 'Each call is its own kernel, so the data goes to memory and back.' : 'The row is loaded once, the max, exp, sum and divide happen in registers.'}`;
+    }
+  });
+})();
