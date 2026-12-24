@@ -1179,7 +1179,7 @@
   def('geo-stitch', {
     title: 'Stitching two photos into a panorama',
     sub: 'Two photos overlap. Find features, match them, let RANSAC keep the matches that agree on one motion, warp photo B onto photo A, then hide the seam.',
-    W: 560, H: 260,
+    W: 560, H: 284,
     params: [
       { k: 'exp', label: 'Photo B is brighter by', type: 'range', min: 0, max: 60, v: 35 },
       { k: 'blend', label: 'Seam', type: 'select', v: 'feather', opts: [['none', 'Hard cut'], ['feather', 'Feather (fade across the overlap)']] }
