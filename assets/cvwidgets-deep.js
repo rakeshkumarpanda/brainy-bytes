@@ -1585,4 +1585,230 @@
     }
   });
 
+  /* ================================================================ Chapter 9.1: shipping a model */
+  def('fpsbudget', {
+    title: 'Where do the milliseconds go? A camera frame from start to finish',
+    sub: 'A frame is decoded, resized, run through the model, cleaned up with NMS and drawn. Add the stages to get the latency. Run them as a pipeline and the slowest stage alone sets the frames per second.',
+    W: 560, H: 270,
+    params: [
+      { k: 'pre', label: 'Decode and resize (ms)', type: 'range', min: 1, max: 30, v: 6 },
+      { k: 'model', label: 'Model (ms)', type: 'range', min: 2, max: 80, v: 22 },
+      { k: 'post', label: 'NMS and drawing (ms)', type: 'range', min: 1, max: 30, v: 5 },
+      { k: 'cam', label: 'Camera speed', type: 'select', v: 30, num: true, opts: [[15, '15 FPS'], [30, '30 FPS'], [60, '60 FPS']] },
+      { k: 'pipe', label: 'Run the stages as a pipeline (each on its own thread or device)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Press Play. 6 + 22 + 5 = 33 ms per frame, just inside the 33.3 ms budget of a 30 FPS camera.', set: { pre: 6, model: 22, post: 5, cam: 30, pipe: false }, play: true },
+      { t: 'Choose a 60 FPS camera. The budget shrinks to 16.7 ms and the model alone is too slow. Frames will be dropped.', set: { cam: 60 }, play: true },
+      { t: 'Now tick the pipeline. While the model works on frame 2, frame 3 is already being resized. FPS is set by the 22 ms model, but each frame still takes 33 ms from camera to screen.', set: { pipe: true, cam: 30 }, play: true },
+      { t: 'Halve the model with FP16 (try 11 ms). Pre and post processing now matter as much as the model. Speeding up only the model has limits.', set: { model: 11, pipe: false }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1100,
+    draw(z) {
+      const { g, p, step } = z;
+      const st = [['decode + resize', p.pre, z.col.purple], ['model', p.model, z.col.cv], ['NMS + draw', p.post, z.col.orange]];
+      const lat = p.pre + p.model + p.post, slow = Math.max(p.pre, p.model, p.post), budget = 1000 / p.cam;
+      const fps = 1000 / (p.pipe ? slow : lat);
+      const X = 20, Wd = 520, scale = Wd / Math.max(budget * 1.25, lat * 1.05);
+      T(g, 'One frame, time from left to right (ms)', X, 22, { b: true, s: 11.5, c: z.col.ink });
+      let x = X;
+      st.forEach(([n, ms, col], k) => {
+        if (k >= step) return;
+        D.rect(g, x, 34, ms * scale, 34, { fill: col });
+        if (ms * scale > 46) T(g, `${ms} ms`, x + ms * scale / 2, 56, { s: 11, b: true, c: '#ffffff', a: 'center' });
+        x += ms * scale;
+      });
+      st.forEach(([n, , col], k) => { D.rect(g, X + k * 150, 80, 10, 10, { fill: col }); T(g, n, X + k * 150 + 16, 89, { s: 11, c: z.col.ink }); });
+      const bx = X + budget * scale;
+      D.line(g, bx, 28, bx, 76, z.col.red, 2, [4, 3]);
+      T(g, `budget ${f(budget, 1)} ms`, Math.min(bx + 4, 456), 30, { s: 10.5, b: true, c: z.col.red });
+      if (step >= 4 && p.pipe) {
+        T(g, 'As a pipeline, three frames are in flight at once', X, 118, { s: 11.5, b: true, c: z.col.ink });
+        for (let fr = 0; fr < 3; fr++) {
+          let t0 = fr * slow;
+          st.forEach(([, ms, col]) => { D.rect(g, X + t0 * scale * 0.5, 128 + fr * 18, ms * scale * 0.5 - 1, 14, { fill: col }); t0 += ms; });
+          T(g, `frame ${fr + 1}`, Math.min(X + (fr * slow + lat) * scale * 0.5 + 6, 500), 140 + fr * 18, { s: 10.5, c: z.col.ink2 });
+        }
+      }
+      const RX = 20, RY = 206;
+      if (step >= 4) {
+        mono(g, `latency ${lat} ms`, RX, RY, z.col.ink, { s: 12, b: true });
+        mono(g, `throughput ${f(fps, 1)} FPS`, RX + 170, RY, fps >= p.cam - 1e-9 ? z.col.green : z.col.red, { s: 12, b: true });
+        mono(g, `camera ${p.cam} FPS`, RX + 380, RY, z.col.ink2, { s: 12 });
+        T(g, fps >= p.cam - 1e-9 ? 'Keeps up with the camera.' : `Too slow: about ${f(Math.max(0, 1 - fps / p.cam) * 100, 0)}% of frames will be dropped or queued.`, RX, RY + 26, { s: 11.5, b: true, c: fps >= p.cam - 1e-9 ? z.col.green : z.col.red });
+      }
+      const msgs = ['A frame must be finished before the next one arrives, or frames pile up.',
+        `Decoding the camera image and resizing it to the model size takes ${p.pre} ms.`,
+        `The model itself takes ${p.model} ms. This is the number people quote, but it is only part of the story.`,
+        `NMS and drawing the boxes take ${p.post} ms more.`,
+        p.pipe ? `As a pipeline the slowest stage (${slow} ms) sets the rate: ${f(fps, 1)} FPS, while each frame still takes ${lat} ms end to end.` : `One after another the stages add up to ${lat} ms, so the rate is 1000 ÷ ${lat} = ${f(fps, 1)} FPS.`];
+      return `<b>${msgs[step]}</b><br><span class="big">FPS = 1000 ÷ latency in ms</span> when stages run one after another, and 1000 ÷ the slowest stage when they run as a pipeline.`;
+    }
+  });
+
+  def('quantint8', {
+    title: 'INT8 quantization: scale, zero point and rounding',
+    sub: 'Floating point numbers are mapped to whole numbers from 0 to 255 (or −128 to 127). The scale says how much one step is worth, the zero point says which whole number stands for 0.0.',
+    W: 560, H: 270,
+    params: [
+      { k: 'vals', label: 'Float values (weights or activations)', type: 'text', v: '-1.2, -0.4, 0, 0.35, 0.9, 2.6' },
+      { k: 'mode', label: 'Scheme', type: 'select', v: 'asym', opts: [['asym', 'Asymmetric uint8, 0 to 255 with a zero point'], ['sym', 'Symmetric int8, −127 to 127, zero point 0']] },
+      { k: 'ans', label: 'Show the dequantized values and errors', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Press Play. The range −1.2 to 2.6 is cut into 255 steps, each about 0.0149 wide.', set: { vals: '-1.2, -0.4, 0, 0.35, 0.9, 2.6', mode: 'asym', ans: false }, play: true },
+      { t: 'Switch to symmetric. The range must cover −2.6 to 2.6 even though no value is below −1.2, so each step is wider and rounding errors grow.', set: { mode: 'sym' }, play: true },
+      { t: 'Add one outlier, 40, to the list. Every step becomes huge and the small values lose almost all detail. That is why calibration often clips rare extremes.', set: { vals: '-1.2, -0.4, 0, 0.35, 0.9, 40', mode: 'asym' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const v = String(p.vals).split(/[\s,]+/).map(Number).filter(x => isFinite(x)).slice(0, 8);
+      const xs = v.length ? v : [0];
+      const lo = Math.min(0, ...xs), hi = Math.max(0, ...xs);
+      let sc, zp, qmin, qmax;
+      if (p.mode === 'sym') { qmin = -127; qmax = 127; sc = Math.max(Math.abs(lo), Math.abs(hi)) / 127 || 1; zp = 0; }
+      else { qmin = 0; qmax = 255; sc = (hi - lo) / 255 || 1; zp = Math.round(-lo / sc); }
+      const q = xs.map(x => clamp(Math.round(x / sc) + zp, qmin, qmax)), dq = q.map(k => sc * (k - zp));
+      T(g, 'Step 1: range', 16, 24, { b: true, s: 11.5, c: z.col.ink });
+      if (step >= 1) mono(g, p.mode === 'sym' ? `max |x| = ${f(Math.max(Math.abs(lo), Math.abs(hi)), 3)}` : `min = ${f(lo, 3)}, max = ${f(hi, 3)}`, 120, 24, z.col.ink, { s: 11 });
+      T(g, 'Step 2: scale, zero point', 16, 48, { b: true, s: 11.5, c: z.col.ink });
+      if (step >= 2) mono(g, `scale = ${f(sc, 5)}   zero point = ${zp}`, 196, 48, z.col.cv, { s: 11, b: true });
+      const cw = Math.min(64, 520 / xs.length), X = 16, Y = 70;
+      mono(g, 'float', X, Y + 22, z.col.ink2, { s: 10.5 });
+      mono(g, 'int', X, Y + 52, z.col.ink2, { s: 10.5 });
+      mono(g, 'back', X, Y + 82, z.col.ink2, { s: 10.5 });
+      mono(g, 'error', X, Y + 112, z.col.ink2, { s: 10.5 });
+      xs.forEach((x, i) => {
+        const cx = X + 50 + i * cw + cw / 2;
+        D.rect(g, cx - cw / 2 + 2, Y + 6, cw - 4, 24, { fill: z.col.bg, stroke: z.col.line });
+        mono(g, f(x, 3), cx, Y + 22, z.col.ink, { s: 10.5, a: 'center' });
+        if (step >= 3) { D.rect(g, cx - cw / 2 + 2, Y + 36, cw - 4, 24, { fill: z.col.surf, stroke: z.col.cv }); mono(g, String(q[i]), cx, Y + 52, z.col.cv, { s: 11, b: true, a: 'center' }); }
+        if (step >= 4 && p.ans) {
+          mono(g, f(dq[i], 3), cx, Y + 82, z.col.ink, { s: 10.5, a: 'center' });
+          mono(g, f(Math.abs(dq[i] - x), 4), cx, Y + 112, Math.abs(dq[i] - x) > sc * 0.51 ? z.col.red : z.col.green, { s: 10, a: 'center' });
+        }
+      });
+      if (step >= 4) {
+        const mx = Math.max(...dq.map((d, i) => Math.abs(d - xs[i])));
+        T(g, p.ans ? `Largest error ${f(mx, 4)}, never more than half a step (${f(sc / 2, 4)}) unless a value was clipped.` : 'Work out the values back in float, then tick the box to check.', 16, 222, { s: 11.5, b: true, c: z.col.ink });
+        T(g, `Memory: 4 bytes per value become 1 byte, 4 times smaller.`, 16, 244, { s: 11, c: z.col.ink2 });
+      }
+      const msgs = ['Each float is stored in 4 bytes. INT8 stores it in 1 byte, but first we need a mapping.',
+        p.mode === 'sym' ? 'Symmetric: use the largest absolute value, so the range is centred on zero.' : 'Asymmetric: find the smallest and largest value, and include 0.0 so that zero is exact.',
+        p.mode === 'sym' ? 'scale = max |x| ÷ 127 and the zero point is 0.' : 'scale = (max − min) ÷ 255, and zero point = round(−min ÷ scale), the integer that means 0.0.',
+        'Each value becomes q = round(x ÷ scale) + zero point, clipped to the allowed range.',
+        'To use it, the runtime computes scale × (q − zero point). The small difference is the rounding error.'];
+      return `<b>${msgs[step]}</b><br><span class="big">q = round(x ÷ s) + z, &nbsp; x ≈ s × (q − z)</span>`;
+    }
+  });
+
+  def('batchtput', {
+    title: 'Batching: more images per second, but each waits longer',
+    sub: 'A GPU has a fixed cost to start each run and a small cost per extra image. Sending images in batches spreads the fixed cost, so throughput rises, while the time for each batch, the latency, grows.',
+    W: 560, H: 270,
+    params: [
+      { k: 'fix', label: 'Fixed cost per run (ms)', type: 'range', min: 1, max: 30, v: 8 },
+      { k: 'per', label: 'Extra cost per image (ms)', type: 'range', min: 0.2, max: 6, step: 0.1, v: 1.5 },
+      { k: 'lim', label: 'Latency limit for users (ms)', type: 'range', min: 10, max: 100, v: 40 }
+    ],
+    tips: [
+      { t: 'Press Play. Going from batch 1 to batch 8 multiplies throughput, while latency rises more slowly.', set: { fix: 8, per: 1.5, lim: 40 }, play: true },
+      { t: 'Lower the latency limit to 15 ms. Only small batches are allowed, which is the usual case for a live camera.', set: { lim: 15 }, play: true },
+      { t: 'Set the fixed cost to 1 ms. When there is little to spread, batching gains almost nothing.', set: { fix: 1, lim: 40 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 6,
+    speed: () => 900,
+    draw(z) {
+      const { g, p, step } = z;
+      const B = [1, 2, 4, 8, 16, 32], L = b => p.fix + p.per * b, TP = b => 1000 * b / L(b);
+      const maxTP = TP(32), maxL = L(32);
+      const m1 = D.axes(g, z, [52, 22, 200, 170], [0, 32], [0, maxTP * 1.05], { nx: 4, ny: 2, xl: 'batch size', yl: 'images per second', fx: v => Math.round(v), fy: v => Math.round(v) });
+      const m2 = D.axes(g, z, [310, 22, 200, 170], [0, 32], [0, Math.max(maxL, p.lim) * 1.05], { nx: 4, ny: 2, xl: 'batch size', yl: 'latency (ms)', fx: v => Math.round(v), fy: v => Math.round(v) });
+      D.line(g, m2.sx(0), m2.sy(p.lim), m2.sx(32), m2.sy(p.lim), z.col.red, 1.5, [4, 3]);
+      T(g, 'limit', m2.sx(32) - 28, m2.sy(p.lim) - 4, { s: 10.5, b: true, c: z.col.red });
+      const shown = B.slice(0, step);
+      shown.forEach((b, k) => {
+        const ok = L(b) <= p.lim;
+        D.circle(g, m1.sx(b), m1.sy(TP(b)), 4, { fill: ok ? z.col.cv : z.col.ink2 });
+        D.circle(g, m2.sx(b), m2.sy(L(b)), 4, { fill: ok ? z.col.green : z.col.red });
+        if (k) { const a = shown[k - 1]; D.line(g, m1.sx(a), m1.sy(TP(a)), m1.sx(b), m1.sy(TP(b)), z.col.cv, 1.5); D.line(g, m2.sx(a), m2.sy(L(a)), m2.sx(b), m2.sy(L(b)), z.col.ink2, 1.5); }
+      });
+      const okB = B.filter(b => L(b) <= p.lim), best = okB.length ? okB[okB.length - 1] : null;
+      if (step) { const b = B[step - 1]; mono(g, `batch ${b}: ${f(L(b), 1)} ms, ${f(TP(b), 0)} images/s`, 52, 250, z.col.ink, { s: 11.5, b: true }); }
+      if (step === 6) mono(g, best ? `best within limit: batch ${best}` : 'no batch meets the limit', 330, 250, best ? z.col.green : z.col.red, { s: 11.5, b: true });
+      const msg = !step ? 'Each run of the model costs a fixed start up time plus a little per image.'
+        : step < 6 ? `With batch ${B[step - 1]} one run takes ${f(L(B[step - 1]), 1)} ms but handles ${B[step - 1]} images, so throughput is ${f(TP(B[step - 1]), 0)} per second.`
+        : best ? `The largest batch that keeps latency under ${p.lim} ms is ${best}. Servers use this, live cameras usually keep batch 1.` : `Even batch 1 takes ${f(L(1), 1)} ms, which is over the limit. Make the model faster first.`;
+      return `<b>${msg}</b><br><span class="big">latency(b) = fixed + b × per image, &nbsp; throughput = b ÷ latency(b)</span>`;
+    }
+  });
+
+  def('prunemag', {
+    title: 'Pruning: remove the smallest weights',
+    sub: 'Many weights in a trained network are close to zero and matter little. Magnitude pruning sets the smallest ones to exactly zero. The 2:4 pattern keeps 2 of every 4 in a row, a shape that NVIDIA GPUs can run faster.',
+    W: 560, H: 270,
+    params: [
+      { k: 'sp', label: 'Share of weights to remove (%)', type: 'range', min: 0, max: 90, step: 5, v: 50 },
+      { k: 'kind', label: 'Pattern', type: 'select', v: 'free', opts: [['free', 'Unstructured: smallest anywhere'], ['24', '2:4 structured: 2 of every 4 in a row'], ['row', 'Whole rows (remove channels)']] },
+      { k: 'seed', label: 'Seed', type: 'range', min: 1, max: 9, v: 4 }
+    ],
+    tips: [
+      { t: 'Press Play with 50% unstructured. Half the weights go, but the output of the layer hardly changes.', set: { sp: 50, kind: 'free' }, play: true },
+      { t: 'Choose 2:4. It is also 50%, but the zeros follow a fixed pattern that sparse tensor cores can skip.', set: { kind: '24' }, play: true },
+      { t: 'Choose whole rows. Removing channels makes the layer really smaller on any hardware, but the error is larger. Push it to 80% and watch the error grow.', set: { kind: 'row', sp: 80 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const N = 8, r = CVZ.rng(p.seed * 7);
+      const W = Array.from({ length: N }, () => Array.from({ length: N }, () => CVZ.gauss(r) * 0.6 * (r() < 0.6 ? 0.3 : 1)));
+      const x = Array.from({ length: N }, () => CVZ.gauss(r));
+      const keep = W.map(row => row.map(() => true));
+      const sp = p.kind === '24' ? 50 : p.sp;
+      if (p.kind === 'free') {
+        const all = W.flat().map((v, i) => [Math.abs(v), i]).sort((a, b) => a[0] - b[0]);
+        all.slice(0, Math.round(sp / 100 * N * N)).forEach(([, i]) => { keep[Math.floor(i / N)][i % N] = false; });
+      } else if (p.kind === '24') {
+        W.forEach((row, i) => { for (let j = 0; j < N; j += 4) { const grp = [0, 1, 2, 3].map(k => [Math.abs(row[j + k]), j + k]).sort((a, b) => a[0] - b[0]); keep[i][grp[0][1]] = false; keep[i][grp[1][1]] = false; } });
+      } else {
+        const rows = W.map((row, i) => [row.reduce((s, v) => s + v * v, 0), i]).sort((a, b) => a[0] - b[0]);
+        rows.slice(0, Math.round(sp / 100 * N)).forEach(([, i]) => keep[i].fill(false));
+      }
+      const y0 = W.map(row => row.reduce((s, v, j) => s + v * x[j], 0));
+      const y1 = W.map((row, i) => row.reduce((s, v, j) => s + (keep[i][j] ? v : 0) * x[j], 0));
+      const err = Math.sqrt(y0.reduce((s, v, i) => s + (v - y1[i]) ** 2, 0) / y0.reduce((s, v) => s + v * v, 1e-9));
+      const c = 26, X = 16, Y = 30, mxv = Math.max(...W.flat().map(Math.abs));
+      T(g, step >= 2 ? 'After pruning' : 'Trained weights (8 × 8 layer)', X, 20, { b: true, s: 11.5, c: z.col.ink });
+      W.forEach((row, i) => row.forEach((v, j) => {
+        const gone = step >= 2 && !keep[i][j], mark = step === 1 && !keep[i][j];
+        const a = Math.abs(v) / mxv, col = v >= 0 ? `rgba(14,116,144,${0.15 + 0.85 * a})` : `rgba(234,88,12,${0.15 + 0.85 * a})`;
+        D.rect(g, X + j * c, Y + i * c, c - 2, c - 2, { fill: gone ? z.col.surf : col, stroke: mark ? z.col.red : z.col.line, w: mark ? 2 : 1 });
+        if (gone) mono(g, '0', X + j * c + c / 2 - 1, Y + i * c + c / 2 + 4, z.col.ink2, { s: 10, a: 'center' });
+      }));
+      const kept = keep.flat().filter(Boolean).length, RX = 246;
+      T(g, 'Result', RX, 34, { b: true, s: 12, c: z.col.ink });
+      mono(g, `weights kept   ${kept} of ${N * N}`, RX, 58, z.col.ink, { s: 11 });
+      mono(g, `sparsity       ${f(100 - kept / N / N * 100, 0)}%`, RX, 78, z.col.ink, { s: 11 });
+      if (step >= 3) mono(g, `output change  ${f(err * 100, 1)}%`, RX, 98, err < 0.15 ? z.col.green : z.col.red, { s: 11, b: true });
+      T(g, 'Blue is positive and orange negative.', RX, 136, { s: 10.5, c: z.col.ink2 });
+      T(g, 'Paler squares are closer to zero.', RX, 154, { s: 10.5, c: z.col.ink2 });
+      T(g, 'Zeros only save time if the runtime and', RX, 184, { s: 10.5, c: z.col.ink2 });
+      T(g, 'hardware can skip them, so the 2:4 and', RX, 202, { s: 10.5, c: z.col.ink2 });
+      T(g, 'whole channel patterns matter in practice.', RX, 220, { s: 10.5, c: z.col.ink2 });
+      const msgs = ['This is one small layer. Each square is a weight, stronger colour means a bigger value.',
+        'The red outlines mark the weights that will be removed for this pattern.',
+        'They are set to exactly zero. In practice the network is then fine tuned briefly to recover.',
+        `For one test input, the layer output changed by ${f(err * 100, 1)}%. Small weights carried little of the result.`];
+      return `<b>${msgs[step]}</b><br>Prune, fine tune, measure accuracy again. Do it in a few rounds rather than all at once.`;
+    }
+  });
+
 })();

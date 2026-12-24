@@ -255,6 +255,18 @@ WHY.add({
     "The difference between with and without the prompt is pushed harder by the scale w."],
   "ganmode": ["A forger learns that one fake note always fools the guard. Why make any other kind?",
     "min<sub>G</sub> max<sub>D</sub> E[log D(x)] + E[log(1 − D(G(z)))]",
-    "Fooling the judge is not enough, the fakes must also cover all the variety of real data."]
+    "Fooling the judge is not enough, the fakes must also cover all the variety of real data."],
+  "fpsbudget": ["The camera sends a new photo every 33 ms. What happens if you need 40 ms for each one?",
+    "FPS = 1000 ÷ latency (ms), or 1000 ÷ slowest stage in a pipeline",
+    "Add up every stage, not just the model, and compare with the frame budget."],
+  "quantint8": ["Can you write prices with whole rupees only and still keep the bill close?",
+    "q = round(x ÷ s) + z, x ≈ s × (q − z)",
+    "A scale and a zero point squeeze floats into 256 steps, with an error of at most half a step."],
+  "batchtput": ["Should the bus leave with one passenger, or wait until it is full?",
+    "throughput = b ÷ (fixed + b × per image)",
+    "Bigger batches share the fixed cost and serve more images, but each one waits longer."],
+  "prunemag": ["If you remove the quietest players from a choir, does the song change much?",
+    "zero the weights with the smallest |w|, then fine tune",
+    "Small weights matter little, and patterned zeros are the ones hardware can skip."]
 });
 /* ---- gap round: B end ---- */
