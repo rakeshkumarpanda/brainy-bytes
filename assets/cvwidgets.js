@@ -304,7 +304,7 @@
       for (let b = 0; b < B; b += Math.ceil(B / 6)) D.text(g, Math.round(b * span / B) + '°', hx + (b + 0.5) * 180 / B, hy + 154, { a: 'center', s: 10, c: z.col.ink2 });
       const bx = 64 / cs - 1, by = 128 / cs - 1, len = bx * by * 4 * B;
       if (st < 4) return say(z, words, '');
-      D.text(g, `Blocks of 2 × 2 cells: ${bx} × ${by} = ${bx * by}`, hx, 225, { s: 12, c: z.col.ink });
+      D.text(g, `2 × 2 cell blocks: ${bx} × ${by} = ${bx * by}`, hx, 225, { s: 11, c: z.col.ink });
       D.text(g, `Numbers per block: 4 × ${B} = ${4 * B}`, hx, 245, { s: 12, c: z.col.ink });
       D.text(g, `Descriptor length: ${len.toLocaleString()}`, hx, 265, { s: 12, b: true, c: z.col.cv });
       return say(z, words, `<span class="big">length = (${64 / cs} − 1) × (${128 / cs} − 1) blocks × 4 cells × ${B} bins = ${len.toLocaleString()}</span><br>Each pixel votes into the two nearest bins, split by how close its angle is to each bin centre, with a weight equal to its gradient magnitude. ${p.signed ? 'Signed bins keep dark to bright and bright to dark apart.' : 'Unsigned bins treat an angle and the angle plus 180° as the same, so a dark coat on a light wall and a light coat on a dark wall give the same glyph.'}`);

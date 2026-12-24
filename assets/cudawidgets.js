@@ -1845,7 +1845,7 @@
       D.line(g, X(60), py, X(60), py + ph, z.col.ink2, 1, [4, 3]);
       D.line(g, px, Y(60), px + pw, Y(60), z.col.ink2, 1, [4, 3]);
       W(z, 'compute % →', px + pw - 70, py + ph + 16, { s: 10, c: z.col.ink2 });
-      W(z, 'memory %', 16, py + 8, { s: 10, c: z.col.ink2 });
+      W(z, 'memory % ↑', 16, py - 10, { s: 10, c: z.col.ink2 });
       W(z, 'latency bound', X(4), Y(8), { s: 10, c: z.col.ink2 });
       W(z, 'memory bound', X(4), Y(94), { s: 10, c: z.col.ink2 });
       W(z, 'compute bound', X(64), Y(8), { s: 10, c: z.col.ink2 });
