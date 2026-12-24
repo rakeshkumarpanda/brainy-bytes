@@ -216,6 +216,18 @@ WHY.add({
     "Nearest copies, linear blends two, cubic blends four and can overshoot."],
   "geo-pyramid": ["Why do striped shirts flicker on TV?",
     "blur, then keep every second pixel",
-    "Blurring before shrinking stops fine detail from turning into false patterns."]
+    "Blurring before shrinking stops fine detail from turning into false patterns."],
+  "geo-homog": ["A poster on the wall looks squashed from the side. How do you unsquash it?",
+    "[u, v, 1] ∝ H [x, y, 1], 4 point pairs give 8 equations",
+    "Four matching corners fix the 3 × 3 homography that maps one plane onto another."],
+  "geo-ransac": ["Some witnesses lie. How do you find the story most of them agree on?",
+    "sample 2, fit, count points within the threshold, keep the best",
+    "RANSAC only needs one lucky sample with no outliers, then the majority votes for it."],
+  "geo-ransacn": ["How many lottery tickets do you buy to be 99% sure of one win?",
+    "N = log(1 − p) ÷ log(1 − (1 − e)<sup>s</sup>)",
+    "More outliers or bigger samples make the rounds explode, so match well and sample small."],
+  "geo-stitch": ["You turn on the spot and take three photos. How do they become one wide view?",
+    "match, RANSAC, warp, then blend the overlap",
+    "Aligned photos still differ in brightness, so the seam is faded across the overlap."]
 });
 /* ---- gap round: A end ---- */

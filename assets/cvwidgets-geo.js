@@ -973,4 +973,252 @@
       return `<b>${msg}</b><br>cv2.pyrDown halves an image with exactly this blur, cv2.pyrUp doubles it. Keeping the Laplacian levels lets you rebuild the original exactly.`;
     }
   });
+  /* ------------------------------------------------------------------ 3.1 homography, RANSAC and stitching */
+  /* solve A x = b by Gaussian elimination with partial pivoting */
+  function solve(A, b) {
+    const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let piv = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      if (Math.abs(M[piv][c]) < 1e-12) return null;
+      [M[c], M[piv]] = [M[piv], M[c]];
+      for (let r = 0; r < n; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j]; }
+    }
+    return M.map((r, i) => r[n] / r[i]);
+  }
+  /* the 8 x 8 DLT system with h33 = 1, from 4 pairs (x, y) -> (u, v) */
+  function dlt4(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    const h = solve(A, b);
+    return { A, b, H: h ? [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]] : null };
+  }
+  const QUADS = {
+    tilt: [[60, 40], [210, 70], [200, 200], [50, 230]],
+    side: [[40, 60], [230, 20], [230, 250], [40, 210]],
+    flat: [[40, 40], [220, 40], [220, 220], [40, 220]],
+    twist: [[120, 30], [230, 130], [130, 240], [20, 140]]
+  };
+  def('geo-homog', {
+    title: 'A homography from 4 point pairs (DLT)',
+    sub: 'The flat poster on the left is seen in the photo on the right as a four sided shape. Each corner pair gives two equations, so four pairs fix the 8 unknowns of H. Click the right picture to move the nearest corner.',
+    W: 560, H: 290,
+    params: [
+      { k: 'q', label: 'Photo view', type: 'select', v: 'tilt', opts: [['tilt', 'Tilted, from the left'], ['side', 'Seen from the side'], ['flat', 'Straight on'], ['twist', 'Turned 45 degrees']] },
+      { k: 'ans', label: 'Show the solved H', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play it. Step 2 builds 8 equations, step 3 solves them, step 4 maps the whole grid with H.', set: { q: 'tilt' }, play: true },
+      { t: 'Straight on: H is just a scale and a shift. Its bottom row is [0, 0, 1], so it is affine.', set: { q: 'flat', ans: true }, play: true },
+      { t: 'Seen from the side: the bottom row of H is no longer zero. That perspective part makes the far edge shorter.', set: { q: 'side', ans: true }, play: true }
+    ],
+    init(z) { z.state.quad = null; },
+    change(z, k) { if (k === 'q') z.state.quad = null; },
+    click(z, x, y, kind) {
+      const q = z.state.quad || QUADS[z.p.q].map(c => c.slice());
+      const X = x - 300, Y = y - 20;
+      if (kind === 'down') { let best = 0, bd = 1e9; q.forEach((c, i) => { const d = Math.hypot(c[0] - X, c[1] - Y); if (d < bd) { bd = d; best = i; } }); z.state.drag = best; }
+      if (z.state.drag !== undefined && X >= 0 && X <= 250 && Y >= 0 && Y <= 260) q[z.state.drag] = [X, Y];
+      z.state.quad = q;
+    },
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const src = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      const dst = (z.state.quad || QUADS[p.q]).map(c => c.slice());
+      const { H } = dlt4(src, dst);
+      const LX = 20, LY = 40, LS = 200;
+      T(g, 'poster (u, v from 0 to 1)', LX, 26, { b: true, s: 12, c: z.col.ink });
+      T(g, 'photo (pixels)', 300, 14, { b: true, s: 12, c: z.col.ink });
+      D.rect(g, LX, LY, LS, LS, { fill: z.col.bg, stroke: z.col.ink2 });
+      D.rect(g, 300, 20, 250, 260, { stroke: z.col.line });
+      const cols = [z.col.red, z.col.orange, z.col.green, z.col.purple];
+      for (let i = 1; i < 6; i++) { D.line(g, LX + i * LS / 6, LY, LX + i * LS / 6, LY + LS, z.col.line, 0.8); D.line(g, LX, LY + i * LS / 6, LX + LS, LY + i * LS / 6, z.col.line, 0.8); }
+      D.circle(g, LX + 0.62 * LS, LY + 0.35 * LS, 6, { fill: z.col.cv });
+      src.forEach((c, i) => D.circle(g, LX + c[0] * LS, LY + c[1] * LS, 6, { fill: cols[i] }));
+      g.save(); g.beginPath(); dst.forEach((c, i) => (i ? g.lineTo(300 + c[0], 20 + c[1]) : g.moveTo(300 + c[0], 20 + c[1]))); g.closePath(); g.strokeStyle = z.col.ink2; g.lineWidth = 1.5; g.stroke(); g.restore();
+      if (step >= 1) dst.forEach((c, i) => { D.circle(g, 300 + c[0], 20 + c[1], 6, { fill: cols[i] }); D.line(g, LX + src[i][0] * LS, LY + src[i][1] * LS, 300 + c[0], 20 + c[1], cols[i], 1, [3, 4]); });
+      if (step >= 4 && H) {
+        for (let i = 0; i <= 6; i++) {
+          const a = [], b2 = [];
+          for (let j = 0; j <= 20; j++) { const t = j / 20; a.push(app3(H, i / 6, t)); b2.push(app3(H, t, i / 6)); }
+          [a, b2].forEach(ln => { g.save(); g.beginPath(); ln.forEach((o, k) => (k ? g.lineTo(300 + o[0], 20 + o[1]) : g.moveTo(300 + o[0], 20 + o[1]))); g.strokeStyle = 'rgba(14,116,144,.55)'; g.lineWidth = 1; g.stroke(); g.restore(); });
+        }
+      }
+      if (step >= 5 && H) { const o = app3(H, 0.62, 0.35); D.circle(g, 300 + o[0], 20 + o[1], 6, { fill: z.col.cv }); D.line(g, LX + 0.62 * LS, LY + 0.35 * LS, 300 + o[0], 20 + o[1], z.col.cv, 1.5); }
+      const by = LY + LS + 20;
+      if (step === 2) T(g, '8 equations: 2 per pair, 8 unknowns (h33 = 1)', LX, by, { s: 11.5, mono: true, c: z.col.ink });
+      if (step >= 3 && H) {
+        if (p.ans) H.forEach((r, i) => T(g, `[ ${r.map(v => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(i === 2 ? 4 : 1).padStart(8)).join(' ')} ]`, LX, by - 6 + i * 15, { s: 10.5, mono: true, c: i === 2 ? z.col.red : z.col.ink }));
+        else T(g, 'H is solved. Tick Show the solved H.', LX, by, { s: 11.5, c: z.col.ink2 });
+      }
+      if (!H) T(g, 'three corners lie on one line: no homography', LX, by + 30, { s: 11.5, b: true, c: z.col.red });
+      const msg = ['Press Step to find the homography from the four corners.', 'Each coloured corner of the poster is matched with the same corner in the photo. That gives four point pairs.', 'Each pair gives two equations, one for u and one for v. Four pairs give eight equations for the eight unknown numbers of H.', 'Solving the eight equations gives H. Its bottom row holds the perspective part.', 'H now maps every point of the poster. The grid lines stay straight, but parallel lines can meet.', 'Any other poster point, like the blue dot, lands exactly where H sends it. This is how a scanner app flattens a page.'][step];
+      return `<b>${msg}</b><br>[u, v, 1] ∝ H [x, y, 1]. cv2.getPerspectiveTransform solves exactly 4 pairs. cv2.findHomography takes many pairs and can use RANSAC.`;
+    }
+  });
+
+  function ransacData(p) {
+    const R = CVZ.rng(p.seed), n = 30, pts = [];
+    const no = Math.round(n * p.e);
+    for (let i = 0; i < n - no; i++) { const x = 10 + R() * 220; pts.push([x, 0.45 * x + 50 + CVZ.gauss(R) * 4, 1]); }
+    for (let i = 0; i < no; i++) pts.push([10 + R() * 220, 10 + R() * 200, 0]);
+    const runs = [];
+    let best = null;
+    for (let it = 0; it < p.N; it++) {
+      const i = Math.floor(R() * n); let j = Math.floor(R() * n); if (j === i) j = (j + 1) % n;
+      const [x1, y1] = pts[i], [x2, y2] = pts[j];
+      const a = y1 - y2, b = x2 - x1, c = x1 * y2 - x2 * y1, L = Math.hypot(a, b) || 1;
+      const inl = pts.map(q => Math.abs(a * q[0] + b * q[1] + c) / L < p.thr);
+      const cnt = inl.filter(Boolean).length;
+      if (!best || cnt > best.cnt) best = { a, b, c, cnt, inl, it };
+      runs.push({ i, j, a, b, c, cnt, inl, best: { ...best } });
+    }
+    let fit = null;
+    if (best) {
+      const P = pts.filter((q, k) => best.inl[k]), m = P.length;
+      const sx = P.reduce((s2, q) => s2 + q[0], 0), sy = P.reduce((s2, q) => s2 + q[1], 0), sxx = P.reduce((s2, q) => s2 + q[0] * q[0], 0), sxy = P.reduce((s2, q) => s2 + q[0] * q[1], 0);
+      const sl = (m * sxy - sx * sy) / (m * sxx - sx * sx || 1); fit = { sl, ic: (sy - sl * sx) / m };
+    }
+    const all = (() => { const m = n, sx = pts.reduce((s2, q) => s2 + q[0], 0), sy = pts.reduce((s2, q) => s2 + q[1], 0), sxx = pts.reduce((s2, q) => s2 + q[0] * q[0], 0), sxy = pts.reduce((s2, q) => s2 + q[0] * q[1], 0); const sl = (m * sxy - sx * sy) / (m * sxx - sx * sx || 1); return { sl, ic: (sy - sl * sx) / m }; })();
+    return { pts, runs, fit, all };
+  }
+  def('geo-ransac', {
+    title: 'RANSAC: guess from two points, count who agrees, keep the best',
+    sub: 'Thirty points, some on a line and some outliers. Each round picks two points at random, draws the line through them and counts the points within the threshold. Least squares on all points is pulled away by the outliers.',
+    W: 560, H: 290,
+    params: [
+      { k: 'e', label: 'Share of outliers e', type: 'range', min: 0, max: 0.7, step: 0.05, v: 0.4 },
+      { k: 'thr', label: 'Inlier threshold (pixels)', type: 'range', min: 2, max: 30, v: 8 },
+      { k: 'N', label: 'Rounds N', type: 'range', min: 1, max: 30, v: 12 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 50, v: 7 }
+    ],
+    tips: [
+      { t: 'Play with 40% outliers. Most rounds pick at least one outlier and find few friends. The best round wins.', set: { e: 0.4, N: 12, thr: 8 }, play: true },
+      { t: 'Raise the outliers to 70% and use only 3 rounds. Now RANSAC often never draws two good points, and fails.', set: { e: 0.7, N: 3 }, play: true },
+      { t: 'Set the threshold to 30. Outliers near the line now count as inliers, so the final line is less accurate.', set: { e: 0.4, N: 12, thr: 30 }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => z.p.N + 1,
+    speed: () => 650,
+    draw(z) {
+      const { g, p, step } = z;
+      const Dt = ransacData(p), X0 = 14, Y0 = 20, W = 250, H = 250;
+      D.rect(g, X0, Y0, W, H, { fill: z.col.bg, stroke: z.col.line });
+      const P = q => [X0 + q[0], Y0 + H - q[1]];
+      const clipLine = (a, b, c, col, w, dash) => { g.save(); g.beginPath(); g.rect(X0, Y0, W, H); g.clip(); if (Math.abs(b) > 1e-9) { const y1 = -(a * 0 + c) / b, y2 = -(a * 250 + c) / b; D.line(g, ...P([0, y1]), ...P([250, y2]), col, w, dash); } else { const x = -c / a; D.line(g, ...P([x, 0]), ...P([x, 260]), col, w, dash); } g.restore(); };
+      const r = step >= 1 && step <= p.N ? Dt.runs[step - 1] : null, fin = step > p.N;
+      const inl = fin ? Dt.runs[p.N - 1].best.inl : r ? r.inl : null;
+      Dt.pts.forEach((q, k) => D.circle(g, ...P(q), r && (k === r.i || k === r.j) ? 6 : 4, { fill: inl ? (inl[k] ? z.col.green : z.col.ink2) : z.col.cv, stroke: r && (k === r.i || k === r.j) ? z.col.red : null, w: 2.5 }));
+      if (r) { clipLine(r.a, r.b, r.c, z.col.orange, 2); clipLine(r.best.a, r.best.b, r.best.c, z.col.green, 1.5, [5, 4]); }
+      if (fin) { clipLine(-Dt.all.sl, 1, -Dt.all.ic, z.col.red, 1.5, [4, 4]); if (Dt.fit) clipLine(-Dt.fit.sl, 1, -Dt.fit.ic, z.col.green, 2.5); }
+      const RX = 285;
+      T(g, 'round  inliers  best so far', RX, 26, { s: 11.5, mono: true, b: true, c: z.col.ink });
+      const shown = Dt.runs.slice(0, Math.min(step, p.N)), from = Math.max(0, shown.length - 9);
+      shown.slice(from).forEach((o, k) => T(g, `${String(from + k + 1).padStart(4)}   ${String(o.cnt).padStart(5)}   ${String(o.best.cnt).padStart(8)}${o.best.it === from + k ? '  new best' : ''}`, RX, 48 + k * 20, { s: 11.5, mono: true, c: o.best.it === from + k ? z.col.green : z.col.ink }));
+      const trueIn = Dt.pts.filter(q => q[2]).length;
+      T(g, `points on the true line: ${trueIn} of 30`, RX, 240, { s: 11.5, c: z.col.ink2 });
+      if (fin) T(g, `final fit on ${Dt.runs[p.N - 1].best.cnt} inliers (green)`, RX, 262, { s: 11.5, b: true, c: z.col.green });
+      const msg = step === 0 ? 'Press Step to run one round of RANSAC at a time.' : r ? (r.best.it === step - 1 ? `Round ${step} picked the two red ringed points and found ${r.cnt} points that agree, the best so far.` : `Round ${step} found only ${r.cnt} points that agree, fewer than the best of ${r.best.cnt}, so it is forgotten.`) : 'The best round\'s inliers are fitted again with least squares (green). The red dashed line is least squares on all points, pulled away by outliers.';
+      return `<b>${msg}</b><br>RANSAC = random sample consensus (Fischler and Bolles, 1981). It never needs to know which points are outliers. It only needs one lucky sample with no outliers in it.`;
+    }
+  });
+
+  def('geo-ransacn', {
+    title: 'How many RANSAC rounds are enough?',
+    sub: 'Build the formula one piece at a time. e is the share of outliers, s the points per sample, p the confidence you want that at least one sample is clean.',
+    W: 560, H: 270,
+    params: [
+      { k: 's', label: 'Points per sample s', type: 'select', v: 4, num: true, opts: [[2, '2 (a line)'], [3, '3 (an affine map)'], [4, '4 (a homography)'], [7, '7 (fundamental matrix, 7 point)'], [8, '8 (fundamental matrix, 8 point)']] },
+      { k: 'e', label: 'Outlier share e', type: 'range', min: 0.05, max: 0.8, step: 0.05, v: 0.5 },
+      { k: 'p', label: 'Confidence p', type: 'select', v: 0.99, num: true, opts: [[0.9, '0.90'], [0.95, '0.95'], [0.99, '0.99'], [0.999, '0.999']] },
+      { k: 'ans', label: 'Show N', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'A homography (s = 4) with half the matches wrong needs about 72 rounds for 99% confidence. Work it out, then tick Show N.', set: { s: 4, e: 0.5, p: 0.99 }, play: true },
+      { t: 'Switch to s = 8 with the same e. The rounds jump to over a thousand. Small samples are why minimal solvers matter.', set: { s: 8, e: 0.5, p: 0.99, ans: true }, play: true },
+      { t: 'Back to s = 4, outliers at 20%. Only 9 rounds. Good matches (ratio test first) make RANSAC fast.', set: { s: 4, e: 0.2, p: 0.99, ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const N = x => Math.ceil(Math.log(1 - p.p) / Math.log(1 - (1 - x) ** p.s));
+      const good = 1 - p.e, all = good ** p.s, fail = 1 - all, Nv = N(p.e);
+      const lines = [
+        [`one point is an inlier:      1 − e = ${f(good, 3)}`, 1],
+        [`all ${p.s} points are inliers:  (1 − e)^${p.s} = ${f(all, 4)}`, 2],
+        [`one sample is spoiled:       1 − (1 − e)^${p.s} = ${f(fail, 4)}`, 3],
+        [`all N samples are spoiled:   (${f(fail, 4)})^N = 1 − p = ${f(1 - p.p, 3)}`, 4],
+        [p.ans ? `N = log(1 − p) ÷ log(1 − (1 − e)^s) = ${Nv}` : 'N = log(1 − p) ÷ log(1 − (1 − e)^s) = ?', 5]
+      ];
+      lines.forEach(([t2, k], i) => { if (step >= k) T(g, t2, 14, 26 + i * 22, { s: 12, mono: true, b: k === 5, c: k === 5 ? z.col.red : z.col.ink }); });
+      const X = 60, Y = 140, Wd = 470, Ht = 100;
+      const ymax = Math.log10(5000);
+      D.rect(g, X, Y, Wd, Ht, { fill: z.col.bg, stroke: z.col.line });
+      [1, 10, 100, 1000].forEach(v => { const y = Y + Ht - Math.log10(v) / ymax * Ht; D.line(g, X, y, X + Wd, y, z.col.line, 0.6, [3, 3]); T(g, String(v), X - 6, y + 4, { a: 'right', s: 10.5, c: z.col.ink2 }); });
+      [0, 0.2, 0.4, 0.6, 0.8].forEach(v => T(g, String(v), X + v / 0.8 * Wd, Y + Ht + 14, { a: 'center', s: 10.5, c: z.col.ink2 }));
+      T(g, 'outlier share e', X + Wd, Y + Ht + 28, { a: 'right', s: 11, c: z.col.ink2 });
+      T(g, 'N (log scale)', X, Y - 6, { s: 11, c: z.col.ink2 });
+      if (step >= 5) {
+        g.save(); g.beginPath(); g.rect(X, Y, Wd, Ht); g.clip(); g.strokeStyle = z.col.orange; g.lineWidth = 2; g.beginPath();
+        for (let i = 1; i <= 80; i++) { const e = i / 100, y = Y + Ht - Math.log10(Math.max(1, N(e))) / ymax * Ht; if (i === 1) g.moveTo(X + e / 0.8 * Wd, y); else g.lineTo(X + e / 0.8 * Wd, y); }
+        g.stroke(); g.restore();
+        if (p.ans) D.circle(g, X + p.e / 0.8 * Wd, Y + Ht - Math.min(1, Math.log10(Math.max(1, Nv)) / ymax) * Ht, 5, { fill: z.col.red });
+      }
+      const msg = ['Press Step to build the formula.', 'A point picked at random is good with chance 1 − e.', `A sample needs all ${p.s} points good, so the chances multiply: (1 − e)^${p.s}.`, 'So a sample is spoiled by at least one outlier with chance 1 − (1 − e)^s.', 'RANSAC fails only if every one of N samples is spoiled. We want that chance to be at most 1 − p.', p.ans ? `Taking logs gives N = ${Nv} rounds. The orange curve shows N for every e.` : 'Taking logs of both sides gives N. Work it out, then tick Show N.'][step];
+      return `<b>${msg}</b><br>The curve explodes as e grows and as s grows, which is why a good matcher before RANSAC and a small sample size both pay off.`;
+    }
+  });
+
+  const PAN = CVZ.sceneRGB(96, 40);
+  def('geo-stitch', {
+    title: 'Stitching two photos into a panorama',
+    sub: 'Two photos overlap. Find features, match them, let RANSAC keep the matches that agree on one motion, warp photo B onto photo A, then hide the seam.',
+    W: 560, H: 260,
+    params: [
+      { k: 'exp', label: 'Photo B is brighter by', type: 'range', min: 0, max: 60, v: 35 },
+      { k: 'blend', label: 'Seam', type: 'select', v: 'feather', opts: [['none', 'Hard cut'], ['feather', 'Feather (fade across the overlap)']] }
+    ],
+    tips: [
+      { t: 'Play it with feathering. Wrong matches (red) are thrown out by RANSAC, and the fade hides the brightness step.', set: { blend: 'feather', exp: 35 }, play: true },
+      { t: 'Use a hard cut. The exposure difference shows as a sharp line down the sky. Real stitchers also correct exposure and blend many frequency bands.', set: { blend: 'none', exp: 35 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    speed: () => 1100,
+    draw(z) {
+      const { g, p, step } = z;
+      const A0 = 0, B0 = 40, Wc = 56, Hh = 40, cell = 4.2, dy = 0;
+      const crop = (x0, add) => PAN.map(r => r.slice(x0, x0 + Wc).map(c => c.map(v => clamp(v + add))));
+      const A = crop(A0, 0), B = crop(B0, p.exp);
+      const AX = 14, BX = 300, Y = 30;
+      const feats = [[44, 8], [48, 20], [52, 30], [46, 34], [50, 12], [54, 24], [42, 26]];
+      const wrong = [[45, 15, 10, 30], [51, 6, 5, 34]];
+      if (step < 4) {
+        D.image(g, A, AX, Y, cell); D.image(g, B, BX, Y, cell);
+        T(g, 'photo A', AX, 22, { b: true, s: 12, c: z.col.ink }); T(g, 'photo B', BX, 22, { b: true, s: 12, c: z.col.ink });
+        if (step >= 1) { feats.forEach(([x, y]) => { D.circle(g, AX + x * cell, Y + y * cell, 4, { stroke: '#ffeb3b', w: 2 }); D.circle(g, BX + (x - B0) * cell, Y + y * cell, 4, { stroke: '#ffeb3b', w: 2 }); }); wrong.forEach(([x, y, x2, y2]) => { D.circle(g, AX + x * cell, Y + y * cell, 4, { stroke: '#ffeb3b', w: 2 }); D.circle(g, BX + x2 * cell, Y + y2 * cell, 4, { stroke: '#ffeb3b', w: 2 }); }); }
+        if (step >= 2) {
+          feats.forEach(([x, y]) => D.line(g, AX + x * cell, Y + y * cell, BX + (x - B0) * cell, Y + y * cell, step >= 3 ? z.col.green : z.col.cv, 1.5));
+          wrong.forEach(([x, y, x2, y2]) => D.line(g, AX + x * cell, Y + y * cell, BX + x2 * cell, Y + y2 * cell, step >= 3 ? z.col.red : z.col.cv, 1.5, step >= 3 ? [4, 3] : null));
+        }
+        if (step >= 3) T(g, `RANSAC: ${feats.length} inliers agree on a shift of ${B0} pixels, ${wrong.length} outliers rejected`, AX, Y + Hh * cell + 22, { s: 11.5, b: true, c: z.col.ink });
+      } else {
+        const tot = B0 + Wc, sc = 532 / (tot * cell), c2 = cell * sc;
+        const out = [];
+        for (let y = 0; y < Hh; y++) { const row = []; for (let x = 0; x < tot; x++) { const inA = x < Wc, inB = x >= B0; let c; if (inA && inB) { const wB = p.blend === 'feather' && step >= 5 ? (x - B0) / (Wc - B0) : (step >= 5 ? (x >= (B0 + Wc) / 2 ? 1 : 0) : 1); const a = A[y][x], b = B[y + dy][x - B0]; c = a.map((v, k) => Math.round(v * (1 - wB) + b[k] * wB)); } else c = inA ? A[y][x] : B[y][x - B0]; row.push(c); } out.push(row); }
+        D.image(g, out, 14, Y, c2);
+        D.rect(g, 14 + B0 * c2, Y, (Wc - B0) * c2, Hh * c2, { stroke: z.col.orange, w: 2, dash: [5, 3] });
+        T(g, step >= 5 ? (p.blend === 'feather' ? 'panorama, feathered seam' : 'panorama, hard cut in the middle of the overlap') : 'photo B warped onto photo A (B drawn on top)', 14, 22, { b: true, s: 12, c: z.col.ink });
+        T(g, 'orange box: the overlap', 14, Y + Hh * c2 + 20, { s: 11.5, c: z.col.orange });
+      }
+      const msg = ['Press Step to stitch.', 'Keypoints such as ORB corners are found in both photos (yellow rings).', 'Descriptors are matched. Most matches are right, but two point to the wrong place.', 'RANSAC fits one motion from the matches. Here it is a pure shift. Real panoramas need a homography from 4 matches per sample.', 'Photo B is warped into the coordinates of photo A and drawn over it. The brightness step is plain to see.', p.blend === 'feather' ? 'Across the overlap the weight slides from A to B, so the step fades away.' : 'A hard cut keeps one photo on each side of a line, and the exposure difference stays visible.'][step];
+      return `<b>${msg}</b><br>cv2.Stitcher_create() runs this whole pipeline for many photos: features, matching, RANSAC, bundle adjustment, warping, exposure compensation and multi band blending.`;
+    }
+  });
 })();
