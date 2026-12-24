@@ -567,7 +567,7 @@
       { k: 'm', label: 'Image values (0 to 255)', type: 'area', v: '80 80 80 80\n100 100 100 100\n120 120 120 120\n140 140 140 140' }
     ],
     tips: [
-      { t: 'The default is the lecture example. The four levels 80, 100, 120, 140 become 0, 85, 170, 255.', set: { m: '80 80 80 80\n100 100 100 100\n120 120 120 120\n140 140 140 140' }, play: true },
+      { t: 'The default is the worked example. The four levels 80, 100, 120, 140 become 0, 85, 170, 255.', set: { m: '80 80 80 80\n100 100 100 100\n120 120 120 120\n140 140 140 140' }, play: true },
       { t: 'Make most pixels one value: 50 50 50 50 / 50 50 50 50 / 50 50 200 200 / 200 220 220 250. Popular values take a big share of the output range.', set: { m: '50 50 50 50\n50 50 50 50\n50 50 200 200\n200 220 220 250' }, play: true },
       { t: 'Try an image with only two values, 10 and 20. Equalisation sends them to 0 and 255, the strongest possible contrast.', set: { m: '10 10 20 20\n10 10 20 20' }, play: true }
     ],
@@ -685,7 +685,7 @@
     W: 560, H: 310,
     params: [
       { k: 'inp', label: 'Input', type: 'select', v: 'edge', opts: [['edge', 'Vertical edge'], ['spike', 'One bright spike'], ['lecture', 'Noisy patch']] },
-      { k: 'ker', label: 'Kernel', type: 'select', v: 'box', opts: [['box', 'Mean (box) 1/9'], ['gauss', 'Gaussian 1/16'], ['sharpen', 'Sharpen (notebook)'], ['highpass', 'High pass 1/9 (lecture)'], ['sobelx', 'Sobel x'], ['identity', 'Identity'], ['custom', 'My own kernel']] },
+      { k: 'ker', label: 'Kernel', type: 'select', v: 'box', opts: [['box', 'Mean (box) 1/9'], ['gauss', 'Gaussian 1/16'], ['sharpen', 'Sharpen (notebook)'], ['highpass', 'High pass 1/9 (worked example)'], ['sobelx', 'Sobel x'], ['identity', 'Identity'], ['custom', 'My own kernel']] },
       { k: 'custom', label: 'My own kernel (3 rows)', type: 'area', v: '0 0 0\n0 2 0\n0 0 0', show: p => p.ker === 'custom' },
       { k: 'pad', label: 'Border', type: 'select', v: 'zero', opts: [['zero', 'Zero padding (same size)'], ['replicate', 'Replicate the edge (same size)'], ['valid', 'No padding (output shrinks)']] },
       { k: 'stride', label: 'Stride', type: 'select', v: 1, num: true, opts: [[1, '1'], [2, '2']] }
@@ -896,7 +896,7 @@
     tips: [
       { t: 'Person walking right, camera fixed. HOF has one strong → bar: the dominant direction.', set: { scene: 'walk', sp: 2, pan: 0 } },
       { t: 'Now pan the camera by 3. The background floods HOF with ← votes and the walker is lost. MBH ignores the uniform background and still outlines the person.', set: { scene: 'walk', sp: 2, pan: 3 } },
-      { t: 'Two people in opposite directions: HOF shows two peaks, → and ←. Their HOF features are different, as the lecture concluded.', set: { scene: 'two', sp: 2, pan: 0 } },
+      { t: 'Two people in opposite directions: HOF shows two peaks, → and ←. Their HOF features are different, as the chapter concluded.', set: { scene: 'two', sp: 2, pan: 0 } },
       { t: 'A ball moving up with a fixed camera. HOF alone shows the ↑ direction clearly, so MBH adds little here.', set: { scene: 'ball', sp: 3, pan: 0 } },
       { t: 'Cyclist with speed 2 and swing 3. HOF says right. MBH lights up the pedalling legs, where motion differs from the steady torso.', set: { scene: 'cycle', sp: 2, limb: 3, pan: 0 } }
     ],
@@ -1085,7 +1085,7 @@
       { k: 'y', label: 'True class', type: 'select', v: 0, num: true, opts: [[0, 'Dog'], [1, 'Cat'], [2, 'Wolf']] }
     ],
     tips: [
-      { t: 'The default is the lecture example: logits 2.0, 1.0, 0.1 give probabilities 0.659, 0.242 and 0.099.', set: { z1: 2, z2: 1, z3: 0.1, T: 1 } },
+      { t: 'The default is the worked example: logits 2.0, 1.0, 0.1 give probabilities 0.659, 0.242 and 0.099.', set: { z1: 2, z2: 1, z3: 0.1, T: 1 } },
       { t: 'Add 3 to every logit (5, 4, 3.1). The SoftMax bars do not move at all, only differences matter. The sigmoids all rise.', set: { z1: 5, z2: 4, z3: 3.1, T: 1 } },
       { t: 'Raise the temperature to 4. The probabilities flatten and the model looks unsure. Lower it to 0.3 and the top class takes almost everything.', set: { z1: 2, z2: 1, z3: 0.1, T: 4 } },
       { t: 'Set the true class to Wolf. The loss jumps, and the gradient p − y pushes the wolf logit up and the others down.', set: { z1: 2, z2: 1, z3: 0.1, T: 1, y: 2 } },
@@ -1241,7 +1241,7 @@
       D.text(g, 'dots: centre of every window position', X, Y + H * sc + 16, { s: 11, c: z.col.ink2 });
       const tf = N * p.gflops / 1000, secs = tf / 10;
       [`across: ⌊${640 - w} ÷ ${p.s}⌋ + 1 = ${nx}`, `down: ⌊${480 - h} ÷ ${p.s}⌋ + 1 = ${ny}`, `windows = ${nx} × ${ny} = ${N.toLocaleString('en-GB')}`, `window ${(idx + 1).toLocaleString('en-GB')} of ${N.toLocaleString('en-GB')}`, `compute ≈ ${f(tf, 2)} TFLOPs`, `≈ ${f(secs, 2)} s on a 10 TFLOP/s GPU`, `real time needs about 0.03 s`].forEach((t, i) => D.text(g, t, 312, 22 + i * 21, { s: 12, mono: true, c: i === 5 ? (secs > 0.03 ? z.col.red : z.col.green) : z.col.ink }));
-      return `<span class="big">windows = (⌊(W − w) ÷ s⌋ + 1) × (⌊(H − h) ÷ s⌋ + 1)</span><br>And this is for one window shape at one scale. Real objects come in many sizes and shapes, so the count multiplies again. Neighbouring windows also recompute almost the same pixels. These are the four problems from the lecture: location, scale, shape and computation.`;
+      return `<span class="big">windows = (⌊(W − w) ÷ s⌋ + 1) × (⌊(H − h) ÷ s⌋ + 1)</span><br>And this is for one window shape at one scale. Real objects come in many sizes and shapes, so the count multiplies again. Neighbouring windows also recompute almost the same pixels. These are the four problems from the lesson: location, scale, shape and computation.`;
     }
   });
 
@@ -1257,11 +1257,11 @@
       { k: 'ty', label: 't<sub>y</sub> (shift down, in anchor heights)', type: 'range', min: -0.6, max: 0.6, step: 0.01, v: -0.05 },
       { k: 'tw', label: 't<sub>w</sub> (log of width ratio)', type: 'range', min: -1, max: 1, step: 0.01, v: 0.2 },
       { k: 'th', label: 't<sub>h</sub> (log of height ratio)', type: 'range', min: -1, max: 1, step: 0.01, v: -0.1 },
-      { k: 'gt', label: 'True object', type: 'select', v: 'lec', opts: [['lec', 'Lecture: centre (108, 112), 75 × 110'], ['wide', 'A wide object: centre (90, 130), 130 × 70'], ['small', 'A small object: centre (120, 100), 30 × 40']] }
+      { k: 'gt', label: 'True object', type: 'select', v: 'lec', opts: [['lec', 'Worked example: centre (108, 112), 75 × 110'], ['wide', 'A wide object: centre (90, 130), 130 × 70'], ['small', 'A small object: centre (120, 100), 30 × 40']] }
     ],
     tips: [
-      { t: 'The defaults are the lecture decoding example: t = (0.10, −0.05, 0.20, −0.10) turns the anchor into a box centred at (106, 114), 73.28 × 108.58.', set: { tx: 0.1, ty: -0.05, tw: 0.2, th: -0.1, gt: 'lec' } },
-      { t: 'Set t to the encoded target of the lecture object, (0.13, −0.07, 0.22, −0.09). The blue box now sits on the green one. This target is exactly what training asks the network to output.', set: { tx: 0.13, ty: -0.07, tw: 0.22, th: -0.09, gt: 'lec' } },
+      { t: 'The defaults are the worked decoding example: t = (0.10, −0.05, 0.20, −0.10) turns the anchor into a box centred at (106, 114), 73.28 × 108.58.', set: { tx: 0.1, ty: -0.05, tw: 0.2, th: -0.1, gt: 'lec' } },
+      { t: 'Set t to the encoded target of the worked example object, (0.13, −0.07, 0.22, −0.09). The blue box now sits on the green one. This target is exactly what training asks the network to output.', set: { tx: 0.13, ty: -0.07, tw: 0.22, th: -0.09, gt: 'lec' } },
       { t: 'Pick the wide object. The anchor is tall, so the targets are large and the anchor overlaps it poorly. This is why detectors use several anchor shapes.', set: { gt: 'wide' } },
       { t: 'Move t<sub>w</sub> to −1 and then to +1. The width is multiplied by e<sup>−1</sup> ≈ 0.37 or e ≈ 2.72. It can never become negative.', set: { tw: -1 } },
       { t: 'Press Play to decode in order: start at the anchor, move its centre, stretch it, then compare with the true box.', set: { tx: 0.1, ty: -0.05, tw: 0.2, th: -0.1, gt: 'lec' }, play: true }
@@ -1398,7 +1398,7 @@
       { k: 'show', label: 'Left plot shows', type: 'select', v: 'loss', opts: [['loss', 'Loss'], ['grad', 'Gradient (slope)']] }
     ],
     tips: [
-      { t: 'Lecture example: errors 0.2, 0.3, 0.4 and 10. With squared error the bad box gives 100 against 0.29 for the other three, about 345 times more.', set: { e4: 10, d: 1, show: 'loss' } },
+      { t: 'Worked example: errors 0.2, 0.3, 0.4 and 10. With squared error the bad box gives 100 against 0.29 for the other three, about 345 times more.', set: { e4: 10, d: 1, show: 'loss' } },
       { t: 'Switch the plot to Gradient. MSE slope keeps growing with the error, Huber flattens at δ. With Huber the bad box pushes only about 1.1 times as hard as the three good boxes together.', set: { show: 'grad' } },
       { t: 'Set the bad error to 0.5. Now every box is inside the quadratic zone and Huber behaves exactly like ½e².', set: { e4: 0.5 } }
     ],
@@ -1429,7 +1429,7 @@
       { k: 'ph', label: 'p<sub>t</sub> of a hard object anchor (10 of them)', type: 'range', min: 0.05, max: 0.6, step: 0.01, v: 0.1 }
     ],
     tips: [
-      { t: 'Lecture example: 100,000 easy anchors at 0.99 and 10 hard ones at 0.10. Under cross entropy the easy ones own 97.8% of the loss. Under focal loss with γ = 2 they own about 0.5%.', set: { gam: 2, ne: 5, pe: 0.99, ph: 0.1 } },
+      { t: 'Worked example: 100,000 easy anchors at 0.99 and 10 hard ones at 0.10. Under cross entropy the easy ones own 97.8% of the loss. Under focal loss with γ = 2 they own about 0.5%.', set: { gam: 2, ne: 5, pe: 0.99, ph: 0.1 } },
       { t: 'Set γ to 0. Focal loss becomes plain cross entropy, and the background takes over again.', set: { gam: 0 } },
       { t: 'Set γ to 5. Even moderately easy examples are almost silenced. The RetinaNet paper found γ = 2 worked best.', set: { gam: 5 } },
       { t: 'Press Play to see the plain loss first, then the focal curve, then who owns the total loss under each.', set: { gam: 2, ne: 5, pe: 0.99, ph: 0.1 }, play: true }
@@ -1475,8 +1475,8 @@
       { k: 'thr', label: 'Threshold α for a hit', type: 'range', min: 0.3, max: 0.95, step: 0.05, v: 0.5 }
     ],
     tips: [
-      { t: 'The lecture box B = (80, 70, 180, 170): intersection 70 × 80 = 5,600, union 14,400, IoU 0.389. A miss at α = 0.5.', set: { x: 80, y: 70, w: 100, h: 100 } },
-      { t: 'The second lecture prediction (60, 55, 160, 155) gives IoU 0.747, a hit.', set: { x: 60, y: 55, w: 100, h: 100 } },
+      { t: 'The worked example box B = (80, 70, 180, 170): intersection 70 × 80 = 5,600, union 14,400, IoU 0.389. A miss at α = 0.5.', set: { x: 80, y: 70, w: 100, h: 100 } },
+      { t: 'The second example prediction (60, 55, 160, 155) gives IoU 0.747, a hit.', set: { x: 60, y: 55, w: 100, h: 100 } },
       { t: 'Make B huge (x = 0, y = 0, 200 × 200). It covers A completely, yet IoU is only 0.25 because the union is large. IoU punishes boxes that are too big as well as too small.', set: { x: 0, y: 0, w: 200, h: 200 } },
       { t: 'Raise α to 0.75, the stricter COCO style criterion. Boxes that passed at 0.5 now fail.', set: { x: 60, y: 55, w: 100, h: 100, thr: 0.75 } },
       { t: 'Press Play to work out IoU in order: the two boxes, the overlap, the union, then the score.', play: true }
@@ -1575,7 +1575,7 @@
       { k: 'v', label: 'Corner values f(2,4) f(3,4) f(2,5) f(3,5)', type: 'text', v: '10 20 30 50' }
     ],
     tips: [
-      { t: 'The lecture point (2.3, 4.6) with corners 10, 20, 30 and 50 gives 26.8. The nearest corner, (2, 5), has the largest weight, 0.42.', set: { x: 2.3, y: 4.6, v: '10 20 30 50' } },
+      { t: 'The worked example point (2.3, 4.6) with corners 10, 20, 30 and 50 gives 26.8. The nearest corner, (2, 5), has the largest weight, 0.42.', set: { x: 2.3, y: 4.6, v: '10 20 30 50' } },
       { t: 'Move the point onto a corner, for example (3, 5). That corner\'s weight becomes 1 and the answer is exactly its value.', set: { x: 3, y: 5 } },
       { t: 'Use the values 42 43 52 53, which follow f = 10y + x. At (2.5, 4.5) you get 47.5 = 10 × 4.5 + 2.5 exactly. Bilinear interpolation reproduces such formulas exactly, which the RoIAlign example relies on.', set: { v: '42 43 52 53', x: 2.5, y: 4.5 } },
       { t: 'Press Play to blend in order: find the point, measure how far in it is, give each corner its weight, then add up.', set: { x: 2.3, y: 4.6, v: '10 20 30 50' }, play: true }
@@ -1623,7 +1623,7 @@
       { k: 'K', label: 'Classes K', type: 'range', min: 1, max: 100, v: 80 }
     ],
     tips: [
-      { t: 'The lecture case: 640 × 640 gives levels of 80, 40, 20, 10 and 5 cells, 8,525 cells, 76,725 anchors and about 6.1 million class scores.', set: { n: 640, A: 9, K: 80 } },
+      { t: 'The worked example: 640 × 640 gives levels of 80, 40, 20, 10 and 5 cells, 8,525 cells, 76,725 anchors and about 6.1 million class scores.', set: { n: 640, A: 9, K: 80 } },
       { t: 'Set A to 1. Anchor free detectors such as FCOS predict one box per cell, nine times fewer predictions.', set: { A: 1 } },
       { t: 'Double the input to 1280. Every level grows 4 times, and so does the work. Larger images help small objects but cost time.', set: { n: 1280, A: 9 } },
       { t: 'Press Play to add the levels one by one, from the fine P3 to the coarse P7, and then count everything.', set: { n: 640, A: 9, K: 80 }, play: true }
@@ -1662,7 +1662,7 @@
 
   def('prsweep', {
     title: 'The score threshold trades precision against recall',
-    sub: 'The slide 84 detections. Cup, Cat and Dog are real objects. Keep only the boxes whose score is at least the threshold, then count.',
+    sub: 'Six detections from one photo. Cup, Cat and Dog are real objects. Keep only the boxes whose score is at least the threshold, then count.',
     W: 560, H: 270,
     params: [
       { k: 'thr', label: 'Score threshold', type: 'range', min: 0, max: 1, step: 0.01, v: 0.4 },
@@ -1772,7 +1772,7 @@
       { k: 'hl', label: 'Highlight IoU threshold', type: 'range', min: 0.5, max: 0.95, step: 0.05, v: 0.75 }
     ],
     tips: [
-      { t: 'The lecture numbers. AP at 0.5 is 0.80 but the COCO average is only 0.559, because tight boxes are demanded.', set: { v: '0.80 0.78 0.75 0.71 0.66 0.60 0.52 0.42 0.27 0.08' } },
+      { t: 'The worked example numbers. AP at 0.5 is 0.80 but the COCO average is only 0.559, because tight boxes are demanded.', set: { v: '0.80 0.78 0.75 0.71 0.66 0.60 0.52 0.42 0.27 0.08' } },
       { t: 'A detector with sloppy boxes: same 0.80 at IoU 0.5, but the COCO AP drops to 0.289.', set: { v: '0.80 0.70 0.55 0.40 0.25 0.12 0.05 0.02 0 0' } },
       { t: 'A detector with very tight boxes: the curve stays high and the COCO AP reaches 0.692. Both detectors look equal under the PASCAL VOC rule.', set: { v: '0.80 0.80 0.79 0.78 0.77 0.75 0.72 0.66 0.55 0.30' } },
       { t: 'Press Play to score the detector at each IoU threshold in turn, from the easy 0.50 to the strict 0.95, then take the mean.', play: true }
@@ -1805,7 +1805,7 @@
       { k: 'b', label: 'Latency budget (ms)', type: 'range', min: 20, max: 260, step: 5, v: 100 }
     ],
     tips: [
-      { t: 'The lecture example. C and G are dominated by D, which is both more accurate and faster. The frontier is A, B, D, E and F.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 28 120', b: 100 } },
+      { t: 'The worked example. C and G are dominated by D, which is both more accurate and faster. The frontier is A, B, D, E and F.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 28 120', b: 100 } },
       { t: 'A phone app with a 50 ms budget. The best choice is B with mAP 24.', set: { b: 50 } },
       { t: 'Change G to "G 33 100". No model is both at least as accurate and at least as fast, so G joins the frontier.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 33 100' } },
       { t: 'Add a new model "H 38 120". It dominates both E and F, and the frontier gets shorter.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 28 120\nH 38 120', b: 260 } },
@@ -1913,7 +1913,7 @@
       { k: 'rule', label: 'Block rule', type: 'select', v: 'maj', opts: [['maj', 'Strict majority (more than half)'], ['any', 'Any pixel present (like max pooling)']] }
     ],
     tips: [
-      { t: 'The lecture case, ×4. Only one block of the blob survives (IoU 0.444), and the line and the small object vanish. All foreground together scores 0.235.', set: { fac: 4, off: 0, rule: 'maj' } },
+      { t: 'The worked example, ×4. Only one block of the blob survives (IoU 0.444), and the line and the small object vanish. All foreground together scores 0.235.', set: { fac: 4, off: 0, rule: 'maj' } },
       { t: 'Try ×2. The blob lines up with the blocks and comes back perfectly, but the 2 pixel structures still never win a block.', set: { fac: 2, off: 0, rule: 'maj' } },
       { t: 'Try ×8. The blob IoU rises to 0.562, higher than at ×4. Damage depends on how a shape sits on the grid, not only on the factor.', set: { fac: 8, off: 0, rule: 'maj' } },
       { t: 'Stay at ×8 and shift the blob 2 pixels right. It now straddles two blocks, wins neither, and disappears completely (IoU 0).', set: { fac: 8, off: 2, rule: 'maj' } },
@@ -2016,7 +2016,7 @@
       { k: 'F', label: 'Factor', type: 'select', num: true, v: 2, opts: [[2, '×2'], [3, '×3'], [4, '×4']] }
     ],
     tips: [
-      { t: 'The lecture case. Bilinear gives rows 0, 25, 75, 100 then 25, 50, 100, 125 and so on: a smooth ramp.', set: { v: '0 100; 100 200', m: 'bil', F: 2 } },
+      { t: 'The worked example. Bilinear gives rows 0, 25, 75, 100 then 25, 50, 100, 125 and so on: a smooth ramp.', set: { v: '0 100; 100 200', m: 'bil', F: 2 } },
       { t: 'Switch to nearest neighbour. Each value is copied into a 2 × 2 block. Simple and exact, but blocky edges.', set: { v: '0 100; 100 200', m: 'near', F: 2 } },
       { t: 'Align corners keeps the corner values on the corners and spreads the rest evenly: 0, 33, 67, 100. Frameworks differ, so check which one yours uses.', set: { v: '0 100; 100 200', m: 'ac', F: 2 } },
       { t: 'Use the class IDs 1 3; 1 3 (road and car). Bilinear invents 1.5 and 2.5, values that are not classes. Masks must be resized with nearest neighbour.', set: { v: '1 3; 1 3', m: 'bil', F: 2 } },
@@ -2057,12 +2057,12 @@
     W: 560, H: 290,
     params: [
       { k: 'x', label: 'Input map', type: 'text', v: '1 2; 3 4' },
-      { k: 'k', label: 'Kernel', type: 'select', v: 'corner', opts: [['corner', '3 × 3 corners and centre (lecture)'], ['ones3', '3 × 3 all ones'], ['ones4', '4 × 4 all ones'], ['ones2', '2 × 2 all ones']] },
+      { k: 'k', label: 'Kernel', type: 'select', v: 'corner', opts: [['corner', '3 × 3 corners and centre (worked example)'], ['ones3', '3 × 3 all ones'], ['ones4', '4 × 4 all ones'], ['ones2', '2 × 2 all ones']] },
       { k: 's', label: 'Stride', type: 'select', num: true, v: 2, opts: [[1, '1'], [2, '2'], [3, '3']] },
       { k: 'cnt', label: 'Show how many placements cover each cell', type: 'check', v: false }
     ],
     tips: [
-      { t: 'Press Play. The lecture case gives a 5 × 5 output. The centre receives 1 + 2 + 3 + 4 = 10 because all four corner weights land there.', set: { x: '1 2; 3 4', k: 'corner', s: 2, cnt: false }, play: true },
+      { t: 'Press Play. The worked example gives a 5 × 5 output. The centre receives 1 + 2 + 3 + 4 = 10 because all four corner weights land there.', set: { x: '1 2; 3 4', k: 'corner', s: 2, cnt: false }, play: true },
       { t: 'Use the 3 × 3 ones kernel and tick the count. Cells are covered 1, 2 or 4 times in a regular pattern. That uneven overlap causes checkerboard artefacts.', set: { k: 'ones3', s: 2, cnt: true } },
       { t: 'Use the 4 × 4 kernel with stride 2. The kernel size is divisible by the stride, so the inner cells are covered evenly. This is the usual fix.', set: { k: 'ones4', s: 2, cnt: true } },
       { t: 'The 2 × 2 kernel with stride 2 never overlaps: each value fills its own 2 × 2 block, exactly like nearest neighbour with learnable weights.', set: { k: 'ones2', s: 2, cnt: false } }
@@ -2147,7 +2147,7 @@
     sub: 'The contracting path halves the size and doubles the channels. The expanding path does the reverse, and each level receives a copy of the encoder map of the same size.',
     W: 560, H: 300,
     params: [
-      { k: 'in', label: 'Input size', type: 'select', num: true, v: 572, opts: [[572, '572 (original paper)'], [256, '256 (lecture slide)'], [512, '512'], [128, '128']] },
+      { k: 'in', label: 'Input size', type: 'select', num: true, v: 572, opts: [[572, '572 (original paper)'], [256, '256 (worked example)'], [512, '512'], [128, '128']] },
       { k: 'pad', label: '3 × 3 convolutions', type: 'select', v: 'valid', opts: [['valid', 'Valid, no padding (2015 paper)'], ['same', 'Same padding (modern code)']] },
       { k: 'b', label: 'Base channels', type: 'select', num: true, v: 64, opts: [[16, '16'], [32, '32'], [64, '64']] },
       { k: 'd', label: 'Number of poolings', type: 'range', min: 2, max: 5, step: 1, v: 4 },
@@ -2155,7 +2155,7 @@
     ],
     tips: [
       { t: 'The original U-Net: 572 in, 388 out, because every unpadded 3 × 3 conv trims 2 pixels and skips must be cropped. About 31.0 million parameters.', set: { in: 572, pad: 'valid', b: 64, d: 4, fuse: 'cat' } },
-      { t: 'The lecture slide: 256 with same padding goes 256, 128, 64, 32, 16 and back. Output equals input.', set: { in: 256, pad: 'same', b: 64, d: 4, fuse: 'cat' } },
+      { t: 'The worked example: 256 with same padding goes 256, 128, 64, 32, 16 and back. Output equals input.', set: { in: 256, pad: 'same', b: 64, d: 4, fuse: 'cat' } },
       { t: 'Halve the base channels to 32. Parameters fall about 4 times, because each conv cost grows with input channels times output channels.', set: { b: 32 } },
       { t: 'Switch the fusion to add. The first decoder conv at each level takes half the channels, so the decoder gets cheaper.', set: { fuse: 'add' } },
       { t: 'Press Play to build the U one level at a time: down the encoder, through the bottleneck, then up the decoder with each skip.', set: { in: 256, pad: 'same', b: 64, d: 4, fuse: 'cat' }, play: true }
@@ -2217,7 +2217,7 @@
     ],
     tips: [
       { t: 'Plain cross-entropy. The confident road pixel adds only 0.010, the badly predicted person adds 2.303 and dominates.', set: { mode: 'ce' } },
-      { t: 'Weighted CE with the slide weights. The person pixel is multiplied by 5. The mean is divided by the total weight of the valid pixels.', set: { mode: 'wce', w: 'road 0.5 car 2 person 5' } },
+      { t: 'Weighted CE with the example weights. The person pixel is multiplied by 5. The mean is divided by the total weight of the valid pixels.', set: { mode: 'wce', w: 'road 0.5 car 2 person 5' } },
       { t: 'Focal loss with γ = 2. Easy pixels near 1 almost vanish, so the boundary pixels and the person carry nearly all of the loss.', set: { mode: 'fl', gam: 2 } },
       { t: 'Look at the bottom line. Dividing by all pixels, including the ignored one, gives a lower and wrong mean.', set: { mode: 'ce' } },
       { t: 'Press Play to score the pixels one by one and then take the mean.', set: { mode: 'ce' }, play: true }

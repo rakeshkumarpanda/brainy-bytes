@@ -62,7 +62,7 @@ print("PSNR:", round(psnr, 2), "dB")
 ''')
 
 K.lesson('noise', 'Four kinds of noise', f'''
-<p>No camera records a perfect copy of the scene. The lecture calls noise the unwanted guests in an image: random changes caused by the sensor, the electronics, poor light, the weather or errors during transmission. Each kind of noise has its own pattern, and each pattern calls for a different filter. Using the wrong filter either leaves the noise or destroys real detail.</p>
+<p>No camera records a perfect copy of the scene. Think of noise as unwanted guests in an image: random changes caused by the sensor, the electronics, poor light, the weather or errors during transmission. Each kind of noise has its own pattern, and each pattern calls for a different filter. Using the wrong filter either leaves the noise or destroys real detail.</p>
 {fxs(
     fx('Additive noise', '<i>g</i>(<i>x</i>, <i>y</i>) = <i>f</i>(<i>x</i>, <i>y</i>) + <i>n</i>(<i>x</i>, <i>y</i>)', '<i>f</i> is the true image, <i>g</i> the one you record. The noise does not depend on the brightness.', key=True),
     fx('Multiplicative (speckle) noise', '<i>g</i>(<i>x</i>, <i>y</i>) = <i>f</i>(<i>x</i>, <i>y</i>) · (1 + <i>n</i>(<i>x</i>, <i>y</i>))', 'The noise is scaled by the signal, so bright regions get noisier than dark ones.', key=True))}
@@ -72,7 +72,7 @@ K.lesson('noise', 'Four kinds of noise', f'''
     ['Speckle', 'Granular texture whose strength grows with local brightness', 'Ultrasound and SAR (synthetic aperture radar)', 'Adaptive or median type filters'],
     ['Poisson (shot)', 'Grain that is worst in low light', 'Too few photons reach the sensor', 'Denoising with variance stabilisation']])}
 {viz('noiselab')}
-<p>The lecture made one more point that is easy to miss. High frequency is not a type of noise. It only means the intensity changes quickly from pixel to pixel. Gaussian and impulse noise both contain strong high frequencies, but so do real edges and fine texture. A filter that simply removes all high frequencies therefore blurs away detail along with the noise.</p>
+<p>Here is one more point that is easy to miss. High frequency is not a type of noise. It only means the intensity changes quickly from pixel to pixel. Gaussian and impulse noise both contain strong high frequencies, but so do real edges and fine texture. A filter that simply removes all high frequencies therefore blurs away detail along with the noise.</p>
 {note('Salt and pepper pushes a few pixels straight to an extreme by a sudden jump. Speckle changes values gradually by multiplying them. The mechanisms differ, which is why they need different filters.', 'exam')}
 ''', kw=['noise', 'Gaussian noise', 'white noise', 'salt and pepper', 'impulse noise', 'speckle', 'Poisson noise', 'shot noise', 'additive noise', 'multiplicative noise', 'SAR', 'ultrasound'])
 
@@ -110,10 +110,10 @@ K.lesson('smoothing', 'Smoothing: mean, Gaussian and median', f'''
 K.lesson('sharpening', 'Sharpening and the Laplacian', f'''
 <p>Sharpening is the opposite job. It makes edges and fine detail stand out by boosting quick changes. Two kernels appear in this course, and they are closely related.</p>
 {fxs(
-    fx('Lecture high pass kernel', '<i>h</i> = ' + frac('1', '9') + mat([[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]]), 'The weights add up to 0. In a flat region every neighbour cancels the centre and the output is 0. At an edge the output is large.', key=True),
+    fx('A simple high pass kernel', '<i>h</i> = ' + frac('1', '9') + mat([[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]]), 'The weights add up to 0. In a flat region every neighbour cancels the centre and the output is 0. At an edge the output is large.', key=True),
     fx('Notebook sharpening kernel', '<i>h</i> = ' + mat([[0, -1, 0], [-1, 5, -1], [0, -1, 0]]), 'The weights add up to 1, so flat regions keep their brightness while edges get extra contrast. The project used this kernel in Stage 3.', key=True),
     fx('Unsharp masking', 'sharpened = <i>f</i> + <i>k</i> (<i>f</i> − <i>G</i><sub>σ</sub> ∗ <i>f</i>)', '<i>f</i> − <i>G</i> ∗ <i>f</i> is the detail that a blur removes. Add <i>k</i> times it back.'))}
-<p>Both kernels come from the same recipe. The lecture kernel is the identity minus the box average: the centre weight is 1 − 1/9 = 8/9 and the others are −1/9. So it equals <b>original minus low pass</b>, which is the high pass part. The notebook kernel equals the identity minus the 4 neighbour Laplacian [[0, 1, 0], [1, −4, 1], [0, 1, 0]], which is <b>original plus high pass</b>. The Laplacian is a discrete second derivative, and it is exactly what the lecture means by highlights edges and fine details.</p>
+<p>Both kernels come from the same recipe. This kernel is the identity minus the box average: the centre weight is 1 − 1/9 = 8/9 and the others are −1/9. So it equals <b>original minus low pass</b>, which is the high pass part. The notebook kernel equals the identity minus the 4 neighbour Laplacian [[0, 1, 0], [1, −4, 1], [0, 1, 0]], which is <b>original plus high pass</b>. The Laplacian is a discrete second derivative, and it is exactly what people mean by highlights edges and fine details.</p>
 {viz('edge1d')}
 {steps('Sharpening one pixel with the notebook kernel', [
     'A pixel of value 100 has four neighbours (up, down, left, right) of value 80.',
@@ -133,7 +133,7 @@ K.lesson('frequency', 'The frequency view and learning from noise', f'''
     ['Sharpen = original + high pass', 'Everything, with extra edges', 'Nothing', 'Crisper edges, more visible noise']])}
 <p>For large kernels the frequency route is faster, because a fast Fourier transform costs about <i>N</i> log <i>N</i> operations, while direct convolution costs <i>N</i> × <i>k</i>². For the small kernels used here, direct filtering wins.</p>
 <h3>Noise is also added on purpose</h3>
-<p>The lecturer described a review of a medical imaging paper. The reviewers said the test images were too clean to represent real clinics. The fix was to add different kinds and combinations of noise to the test set and show the model still worked. Noise is therefore not only something to remove. It is a tool for testing robustness.</p>
+<p>Here is a story from a review of a medical imaging paper. The reviewers said the test images were too clean to represent real clinics. The fix was to add different kinds and combinations of noise to the test set and show the model still worked. Noise is therefore not only something to remove. It is a tool for testing robustness.</p>
 <p>A whole family of models learns by removing noise. A <b>denoising autoencoder</b> (Vincent and colleagues, 2008) is trained to rebuild a clean image from a deliberately corrupted copy. <b>Diffusion models</b>, behind most current image generators, add Gaussian noise to real images over many small steps and train a network to undo one step at a time. To generate a picture they start from pure noise and run the learned denoising process repeatedly.</p>
 {code('psnr')}
 {ladder(
@@ -152,7 +152,7 @@ K.quiz('e', 'What do the weights of the 3 × 3 mean filter add up to?', ['0', '1
        'Nine weights of 1/9.', '9 × 1/9 = 1, so a flat region keeps its brightness.')
 K.quiz('m', 'Speckle noise is modelled as', ['g = f + n', 'g = f · (1 + n)', 'g = 255 − f', 'g = n'], 1,
        'It grows with the signal.', 'Speckle is multiplicative. Brighter regions get proportionally larger errors, which is why it looks granular and signal dependent.')
-K.quiz('m', 'The lecture high pass kernel (1/9)[[−1, −1, −1], [−1, 8, −1], [−1, −1, −1]] is applied to a flat region of value 120. The output is', ['120', '0', '960', '−120'], 1,
+K.quiz('m', 'The high pass kernel (1/9)[[−1, −1, −1], [−1, 8, −1], [−1, −1, −1]] is applied to a flat region of value 120. The output is', ['120', '0', '960', '−120'], 1,
        'The weights add to 0.', '(8 × 120 − 8 × 120) ÷ 9 = 0. High pass kernels give zero in flat regions and respond only at changes.')
 K.quiz('m', 'Why does the median preserve edges better than the mean?', [
     'It is faster', 'It always returns a value that occurred in the window and ignores outliers, so it does not invent in between values', 'It uses a larger window', 'It is linear'], 1,
@@ -170,7 +170,7 @@ K.quiz('h', 'A detector was tested on blurred images and then on the same images
     'Compare 0.6706, 0.6176 and 0.6277.', 'mAP50 was 0.6706 on the original images, 0.6176 after blur and 0.6277 after sharpening. Some edge contrast returns, the lost fine detail does not.')
 K.quiz('x', 'Why are diffusion models connected to this chapter?', [
     'They use the median filter', 'They are trained to remove Gaussian noise step by step, and generate images by denoising pure noise', 'They store images as JPEG', 'They only work on video'], 1,
-    'Add noise, then learn to remove it.', 'This is the denoising principle the lecture described, the same idea as a denoising autoencoder applied over many noise levels.')
+    'Add noise, then learn to remove it.', 'This is the denoising principle from the lesson, the same idea as a denoising autoencoder applied over many noise levels.')
 K.quiz('x', 'Filtering with a separable 9 × 9 Gaussian as two 1D passes needs how many multiplications per pixel instead of 81?', ['9', '18', '40', '72'], 1,
     'One pass of 9 along rows, one pass of 9 along columns.', '9 + 9 = 18 multiplications instead of 9 × 9 = 81, a saving of 4.5 times.')
 
@@ -179,7 +179,7 @@ K.calc('e', 'Apply the 3 × 3 mean filter to the centre of [[10, 20, 10], [100, 
        ['Sum: 10 + 20 + 10 + 100 + 20 + 10 + 10 + 10 + 20 = 210.', 'Divide by 9.', eq('210 ÷ 9 ≈ 23.33'), 'The single outlier 100 pulls the result well above the typical value of 10 to 20.'], check=210 / 9, tol=0.006)
 K.calc('e', 'Apply the 3 × 3 median filter to the same patch. What is the output?', '10', 'Sort the nine values and take the 5th.',
        ['Values: 10, 20, 10, 100, 20, 10, 10, 10, 20.', 'Sorted: 10, 10, 10, 10, 10, 20, 20, 20, 100.', eq('5th value = 10'), 'The outlier sits at the end of the list and has no effect.'], check=10)
-K.calc('e', 'What is the sum of the weights in the lecture high pass kernel (1/9)[[−1, −1, −1], [−1, 8, −1], [−1, −1, −1]]?', '0', 'Eight weights of −1 and one of 8, all divided by 9.',
+K.calc('e', 'What is the sum of the weights in the high pass kernel (1/9)[[−1, −1, −1], [−1, 8, −1], [−1, −1, −1]]?', '0', 'Eight weights of −1 and one of 8, all divided by 9.',
        ['Neighbours: 8 × (−1) = −8.', 'Centre: 8.', eq('(−8 + 8) ÷ 9 = 0'), 'A zero sum means flat regions give zero output, the signature of an edge or high pass kernel.'], check=0)
 K.calc('m', 'Speckle noise g = f(1 + n) acts on a pixel with f = 200 and n = 0.1. By how much does the pixel change?', '20', 'Work out g, then g − f.',
        ['g = 200 × (1 + 0.1) = 200 × 1.1.', 'g = 220.', eq('g − f = 220 − 200 = 20'), 'The same n on a pixel of value 50 would change it by only 5. Speckle grows with brightness.'], check=20)
@@ -277,14 +277,14 @@ def psnr(a, b):
 
 K.must('Noise models', 'Additive g = f + n (Gaussian, salt and pepper), multiplicative g = f(1 + n) (speckle). Gaussian → averaging or Gaussian filter, impulse → median, speckle → adaptive or median type, shot → denoising.')
 K.must('Convolution', 'Slide a kernel, multiply and add. Output size ⌊(W − k + 2P) ÷ S⌋ + 1. True convolution flips the kernel, correlation does not.')
-K.must('Smoothing', 'Mean (1/9)·ones, Gaussian with σ (OpenCV σ = 1.7 for 9 × 9), median for outliers. Lecture patch: mean 23.33, median 10.')
-K.must('Sharpening', 'Lecture high pass (1/9)[[−1, −1, −1], [−1, 8, −1], [−1, −1, −1]] sums to 0. Notebook kernel [[0, −1, 0], [−1, 5, −1], [0, −1, 0]] sums to 1 and equals identity minus Laplacian.')
+K.must('Smoothing', 'Mean (1/9)·ones, Gaussian with σ (OpenCV σ = 1.7 for 9 × 9), median for outliers. Worked patch: mean 23.33, median 10.')
+K.must('Sharpening', 'High pass (1/9)[[−1, −1, −1], [−1, 8, −1], [−1, −1, −1]] sums to 0. Notebook kernel [[0, −1, 0], [−1, 5, −1], [0, −1, 0]] sums to 1 and equals identity minus Laplacian.')
 K.must('Frequency view', 'g = h ∗ f ⟺ G = H · F. Low pass blurs, high pass keeps edges. Noise is added on purpose for robustness tests and is the core of denoising autoencoders and diffusion models.')
 
 T = K.topic(
     slug='noise-filtering', topic='filtering', step=(2, 'Images as numbers', 'cv-image-basics', 'How pictures are stored, coloured, compressed, measured and cleaned before any recognition happens.', 'School and college'),
     title='Noise, convolution and filtering', short='Noise and filtering', badge='2.3', minutes=45,
-    lead='Name the four kinds of noise, slide a kernel by hand, compare mean, Gaussian and median filters, and see why sharpening helps edges but also boosts noise, using the same kernels as the lectures and the project notebook.',
+    lead='Name the four kinds of noise, slide a kernel by hand, compare mean, Gaussian and median filters, and see why sharpening helps edges but also boosts noise, using the same kernels as the project notebook.',
     desc='Gaussian, impulse, speckle and Poisson noise, convolution and padding, output size, mean, Gaussian and median filters, the Laplacian and unsharp masking, PSNR and the frequency view.',
     summary='Noise models, convolution and output size, mean, Gaussian and median smoothing, sharpening kernels, PSNR and the convolution theorem.',
     keywords=['noise', 'salt and pepper', 'speckle', 'convolution', 'kernel', 'padding', 'stride', 'mean filter', 'Gaussian blur', 'median filter', 'sharpening', 'Laplacian', 'unsharp masking', 'PSNR', 'frequency domain'],

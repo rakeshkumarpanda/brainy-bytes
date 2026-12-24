@@ -1,5 +1,5 @@
 # Chapter 1: what computer vision is, the recognition tasks, why vision is hard, the cost of images and video,
-# and where computer vision sits inside AI. Source: lecture 1 of the course notes.
+# and where computer vision sits inside AI. Source: an introductory computer vision course, lecture 1.
 from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq
 
 K = Kit()
@@ -51,7 +51,7 @@ print("one hour:", round(per_second * 3600 / 1e9, 1), "GB")
 # ---------------------------------------------------------------- lessons
 K.lesson('what', 'What computer vision is', f'''
 <p>Computer vision is the part of computer science that teaches machines to understand pictures and videos. A camera gives the computer only a grid of numbers. Computer vision is everything that happens between those numbers and an answer such as "a child is crossing the road in front of the car".</p>
-<p>The course notes use a careful definition: <b>computer vision uses algorithms and representations to compute properties of the physical world from visual data.</b> Notice the words "physical world". The goal is not the picture itself. The goal is the real scene that the picture came from.</p>
+<p>Here is a careful definition worth keeping: <b>computer vision uses algorithms and representations to compute properties of the physical world from visual data.</b> Notice the words "physical world". The goal is not the picture itself. The goal is the real scene that the picture came from.</p>
 <h3>Three jobs computer vision does</h3>
 {table(['Job', 'The question it answers', 'Everyday example'], [
     ['Measurement', 'How big, how far, what shape, how fast?', 'A phone measuring a room, a car estimating the distance to the car in front'],
@@ -83,12 +83,12 @@ K.lesson('tasks', 'What recognition involves', f'''
 <p>Detection is really two jobs at once: <b>classification</b> (what it is) and <b>localisation</b> (where it is). Category recognition says "this is a building". Instance recognition says "this is the Eiffel Tower". Relationship recognition is a big step beyond detection, because two correctly found boxes say nothing about whether the person is holding the bag or just standing near it.</p>
 <h3>Context changes the answer</h3>
 <p>The same small rectangle can be a book in a classroom, a traffic sign by a road and a tray in a kitchen. Recognition uses the surroundings, not just the pixels inside the object. This is why scene recognition often helps object recognition.</p>
-{scene('a self driving car at a junction', '<p>A car approaching a junction needs almost every task in the table. Detection finds the pedestrian, the cyclist and the traffic light. Attribute recognition reads the light as red. Activity recognition notices the pedestrian has started walking. Relationship recognition notices the cyclist is moving into the car\'s lane. Measurement estimates that the pedestrian is 14 metres away. A mistake in any one of them can lead to a wrong decision, which is why the notes stress that recognition errors become action errors for autonomous agents.</p>')}
+{scene('a self driving car at a junction', '<p>A car approaching a junction needs almost every task in the table. Detection finds the pedestrian, the cyclist and the traffic light. Attribute recognition reads the light as red. Activity recognition notices the pedestrian has started walking. Relationship recognition notices the cyclist is moving into the car\'s lane. Measurement estimates that the pedestrian is 14 metres away. A mistake in any one of them can lead to a wrong decision, which is why recognition errors become action errors for autonomous agents.</p>')}
 {note('Examiners like the pair detection versus recognition. Detection finds and localises objects. Recognition decides what they are and what they mean. Categorisation gives a class, instance recognition names one particular object.', 'exam')}
 ''', kw=['object detection', 'classification', 'instance recognition', 'scene recognition', 'attribute', 'activity recognition', 'relationship', 'context'])
 
 K.lesson('hard', 'Why vision is hard', f'''
-<p>People find vision easy, so it is surprising how hard it is for machines. The reason is that the numbers in an image change a lot when the world changes only a little. The notes list the main troublemakers.</p>
+<p>People find vision easy, so it is surprising how hard it is for machines. The reason is that the numbers in an image change a lot when the world changes only a little. Here are the main troublemakers.</p>
 {table(['Challenge', 'What happens', 'Example'], [
     ['Illumination', 'The same object gives different numbers under different light', 'Night, glare, shadows, a face lit from one side'],
     ['Viewpoint and pose', 'The shape on the image changes with the camera angle', 'A car from the front and from the side'],
@@ -104,7 +104,7 @@ K.lesson('hard', 'Why vision is hard', f'''
 {viz('nuisance')}
 {fx('Normalised cross correlation (NCC)', f'NCC = {frac("Σ (<i>T</i> − <i>T̄</i>)(<i>I</i> − <i>Ī</i>)", "√( Σ (<i>T</i> − <i>T̄</i>)² · Σ (<i>I</i> − <i>Ī</i>)² )")}', '<i>T</i> is the template, <i>I</i> is the image patch, and a bar means the average. The score runs from −1 to 1. If <i>I</i> = <i>a</i>·<i>T</i> + <i>b</i> with <i>a</i> &gt; 0, the score is exactly 1, so brightness and contrast changes do not matter.')}
 <h3>Robustness, generalisation and imbalance</h3>
-<p>Three words from the notes that are easy to mix up:</p>
+<p>Three words that are easy to mix up:</p>
 <ul>
 <li><b>Robustness</b> is staying correct under the variations you expect, such as different lighting or a slightly different pose.</li>
 <li><b>Generalisation</b> is staying correct on new data that differs from the training data, for example a model trained on clean city roads used on rural roads with potholes. The training data and the deployment data come from different distributions. This is called distribution shift.</li>
@@ -141,13 +141,13 @@ K.lesson('cost', 'Images, video and their cost', f'''
     ['Time', 'Can each frame be processed before the next one arrives?', 'A car at 72 km/h moves 2 metres in 100 ms'],
     ['Memory', 'Can the frames and the model fit on the device?', 'Phones, drones and cameras have little memory'],
     ['Energy', 'How much battery or power does it use?', 'Edge devices run on small batteries']])}
-<p>The notes stress the trade off between accuracy, speed, memory and energy. A very accurate model can be too slow for real time use, and a very fast model can miss things. Video adds a fourth difficulty: the system must keep track of the same object across frames, decide whether movement is real or caused by the camera moving, and keep its answers consistent over time.</p>
+<p>Always keep the trade off in mind between accuracy, speed, memory and energy. A very accurate model can be too slow for real time use, and a very fast model can miss things. Video adds a fourth difficulty: the system must keep track of the same object across frames, decide whether movement is real or caused by the camera moving, and keep its answers consistent over time.</p>
 <h3>Limited supervision</h3>
 <p>Supervised learning needs labelled examples, and labels are expensive. In some areas the data is rare by nature: rare diseases, rare natural disasters, unusual factory faults. Medical data is also private and needs experts to label it. The usual tools are transfer learning, self supervised learning, few shot learning, semi supervised learning, careful augmentation and domain adaptation. None of them removes the need for good, representative data.</p>
 ''', kw=['pixel count', 'image size', 'bytes', 'bit depth', 'video data rate', 'frames per second', 'time memory energy', 'limited supervision', 'medical data'])
 
 K.lesson('ai', 'Where computer vision sits in AI', f'''
-<p>Computer vision uses ideas from all of artificial intelligence. The notes give a simple nesting: artificial intelligence contains machine learning, machine learning contains deep learning, and deep learning includes convolutional networks (CNNs), recurrent networks (RNNs), transformers and other designs.</p>
+<p>Computer vision uses ideas from all of artificial intelligence. Think of it as boxes inside boxes: artificial intelligence contains machine learning, machine learning contains deep learning, and deep learning includes convolutional networks (CNNs), recurrent networks (RNNs), transformers and other designs.</p>
 {table(['Era', 'How features were made', 'Example'], [
     ['Classical vision', 'People design the features by hand, then a simple classifier decides', 'SIFT or HOG features with a support vector machine'],
     ['Deep learning', 'The network learns the features from labelled data', 'CNNs such as AlexNet and ResNet'],
@@ -155,13 +155,13 @@ K.lesson('ai', 'Where computer vision sits in AI', f'''
 <h3>What a CNN learns, layer by layer</h3>
 <p>CNNs tend to learn a hierarchy. Early layers respond to edges and simple light and dark patterns. Middle layers respond to textures, corners and parts. Deeper layers respond to whole objects and concepts. This mirrors the staged view of vision in the next chapter, where edges come first and meaning comes last.</p>
 <h3>The brain and AI</h3>
-<p>The notes put it this way: the brain inspires AI, and AI helps us understand the brain. Studies of the visual cortex found neurons that respond to edges at particular orientations, which inspired layered feature detectors. Today, neural networks are used as models to compare with brain recordings. The notes also warn against taking the analogy literally. An artificial neuron is not a biological neuron, and supervised learning is not how children learn.</p>
+<p>Put simply, the brain inspires AI, and AI helps us understand the brain. Studies of the visual cortex found neurons that respond to edges at particular orientations, which inspired layered feature detectors. Today, neural networks are used as models to compare with brain recordings. Still, do not take the analogy literally. An artificial neuron is not a biological neuron, and supervised learning is not how children learn.</p>
 {ladder(
     '<p>Old computer vision was like giving a robot a checklist: "a face has two eyes and a mouth". New computer vision is like showing a robot thousands of faces and letting it work out the checklist itself.</p>',
-    '<p>In a classical pipeline you compute a feature vector by hand (for example a histogram of edge directions) and train a classifier on it. In deep learning, the feature extractor is a stack of learned layers trained end to end with the classifier, using gradient descent on a loss function.</p>',
+    '<p>In a classical pipeline you compute a feature vector by hand (for example a histogram of edge directions) and train a classifier on it. In deep learning, the feature extractor is a stack of learned layers trained end to end with the classifier, using gradient descent on a loss function. A <b>loss function</b> is one number that says how wrong the model is on the training pictures, and <b>gradient descent</b> nudges every weight a little in the direction that makes that number smaller, again and again, like walking downhill in fog one small step at a time.</p>',
     '<p>Learned features win when labelled data and compute are plentiful, because the network can discover features no person would design. Classical features still win when data is scarce, compute is tight, or you need to explain each decision. Many real systems mix both, for example classical keypoints for camera tracking and a CNN for recognition.</p>',
     '<p>Representation learning asks what makes a good feature space. Self supervised methods learn from unlabelled images by predicting missing parts or matching two views of the same image. Multimodal models align images with text so that a single space supports classification, retrieval and question answering without task specific labels.</p>')}
-{note('Do not say that classical features such as HOG are needed "because CNNs overfit". The notes correct this. Overfitting depends on data size, model size, regularisation and augmentation. Classical features are useful because they are efficient, simple and easy to interpret.', 'warn')}
+{note('Do not say that classical features such as HOG are needed "because CNNs overfit". That is not quite right. Overfitting depends on data size, model size, regularisation and augmentation. Classical features are useful because they are efficient, simple and easy to interpret.', 'warn')}
 ''', kw=['AI hierarchy', 'machine learning', 'deep learning', 'CNN', 'transformer', 'feature hierarchy', 'brain and AI', 'classical vision', 'foundation models'])
 
 K.lesson('python', 'Images in Python', f'''
@@ -175,12 +175,12 @@ K.lesson('python', 'Images in Python', f'''
 ''', kw=['python image', 'nested list', 'numpy', 'opencv', 'imread', 'BGR', 'crop', 'flip', 'shape'])
 
 # ---------------------------------------------------------------- quiz
-K.quiz('e', 'Which definition matches the course notes?', [
+K.quiz('e', 'Which definition of computer vision is the most careful one?', [
     'Computer vision makes pictures look nicer',
     'Computer vision uses algorithms and representations to compute properties of the physical world from visual data',
     'Computer vision is the study of cameras and lenses',
     'Computer vision is another name for image compression'], 1,
-    'The notes stress "the physical world".',
+    'The careful definition stresses "the physical world".',
     'The aim is to learn about the real scene, such as sizes, distances, objects and events, from images and video. Making pictures look nicer is image processing, which is only one tool.')
 K.quiz('e', 'A system says "this photo shows the Taj Mahal". Which task is this?', [
     'Categorisation', 'Instance recognition', 'Scene recognition', 'Attribute recognition'], 1,
@@ -225,12 +225,12 @@ K.quiz('h', 'Why is video so much more expensive than a single image?', [
     'Only because video files have sound'], 1,
     'Think about both data size and the extra tasks.',
     'Raw data grows with the frame rate, for example 30 frames each second. The system must also keep objects consistent across frames, separate camera motion from object motion and recognise activities, which a single image never needs.')
-K.quiz('x', 'Which statement about classical features and deep learning matches the notes?', [
+K.quiz('x', 'Which statement about classical features and deep learning is correct?', [
     'HOG is needed because CNNs always overfit',
     'Classical features are useful for efficiency, simplicity, interpretability and when domain knowledge is clear, and can complement deep models',
     'Classical features are always more accurate than CNNs',
     'Deep learning cannot use edges'], 1,
-    'The notes include a correction about overfitting.',
+    'Remember the correction about overfitting.',
     'Overfitting depends on data, model size and training. The real reasons to use classical features are low cost, low data needs, interpretability and known structure, and they can sit inside a larger deep pipeline.')
 K.quiz('x', 'A camera sees I = 2T + 5 everywhere, where T is the stored template. What is the normalised cross correlation?', ['0', '0.5', '1', '2'], 2,
     'A positive scale and an added constant are both removed.',
@@ -240,7 +240,7 @@ K.quiz('x', 'A camera sees I = 2T + 5 everywhere, where T is the stored template
 K.calc('e', 'How many pixels are in a 32 × 32 image?', '1024', 'Multiply the two sides.',
        ['Pixels = rows × columns.', eq('32 × 32 = 1,024'), 'So a 32 × 32 thumbnail has 1,024 pixels.'], check=32 * 32)
 K.calc('e', 'How many pixels are in a 2048 × 2048 image?', '4194304', 'Multiply 2048 by 2048.',
-       ['Pixels = rows × columns.', eq('2048 × 2048 = 4,194,304'), 'That is about 4.2 million pixels, as in the lecture.'], check=2048 * 2048)
+       ['Pixels = rows × columns.', eq('2048 × 2048 = 4,194,304'), 'That is about 4.2 million pixels, as in the worked example.'], check=2048 * 2048)
 K.calc('e', 'How many grey levels can an 8 bit pixel take?', '256', 'Levels = 2 to the power of the bits.',
        ['Each extra bit doubles the number of values.', eq('2<sup>8</sup> = 256'), 'The values run from 0 to 255.'], check=2 ** 8)
 K.calc('e', 'How many numbers are stored for a 640 × 480 colour image?', '921600', 'N = H × W × C with C = 3.',

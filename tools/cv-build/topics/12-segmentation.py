@@ -66,7 +66,7 @@ print("IoU =", round(inter / union, 3))
 ''', stdin='4\n')
 
 K.lesson('tasks', 'From one label to a label per pixel', f'''
-<p>Each vision task adds a question. Classification asks what the image shows. Detection asks what and roughly where. <b>Semantic segmentation</b> asks what is at every single pixel. The lecturer put it as semantic understanding plus spatial precision: features are extracted, every pixel gets a score per class, and the scores become the final mask.</p>
+<p>Each vision task adds a question. Classification asks what the image shows. Detection asks what and roughly where. <b>Semantic segmentation</b> asks what is at every single pixel. Think of it as meaning plus exact place: features are extracted, every pixel gets a score per class, and the scores become the final mask.</p>
 {table(['Task', 'Question', 'Output', 'Size'], [
     ['Classification', 'What is this image?', 'One label', '1 label (C scores)'],
     ['Detection', 'What, and roughly where?', 'Class, box and score per object', 'N × (4 + 1 + C)'],
@@ -78,7 +78,7 @@ K.lesson('tasks', 'From one label to a label per pixel', f'''
 <li>For a tumour, area, growth and the exact outline drive treatment. A rectangle overestimates the area.</li>
 <li>Even a perfect ellipse fills only πab ÷ (2a · 2b) = π ÷ 4 ≈ 78.5% of its box. A 4 pixel lane marking running diagonally across a 100 × 100 box fills about 566 pixels, 5.7% of it.</li>
 </ul>
-<p>A student asked: if segmentation is better, why not use it everywhere? The lecturer gave three reasons. It is heavy to compute (a 512 × 512 image needs 262,144 predictions instead of 1). Every pixel needs a label, so annotation is slow (the Cityscapes authors report more than 1.5 hours per finely labelled image). And if classification answers the question, use classification.</p>
+<p>If segmentation is better, why not use it everywhere? There are three reasons. It is heavy to compute (a 512 × 512 image needs 262,144 predictions instead of 1). Every pixel needs a label, so annotation is slow (the Cityscapes authors report more than 1.5 hours per finely labelled image). And if classification answers the question, use classification.</p>
 {table(['Field', 'Classes', 'Why shape matters'], [
     ['Autonomous driving', 'road, sidewalk, vehicles, pedestrians', 'Free space is a region, not a box'],
     ['Medical imaging', 'tumour, organ, tissue', 'Area, margin, surgical and radiation planning'],
@@ -90,14 +90,14 @@ K.lesson('tasks', 'From one label to a label per pixel', f'''
     ['Three people', 'All labelled person', 'Person 1, 2 and 3', 'People separate, sky and sand labelled too'],
     ['Counting', 'Not possible from the mask', 'Yes', 'Yes, for countable things'],
     ['Typical model and metric', 'FCN, U-Net, DeepLab, mIoU', 'Mask R-CNN, mask AP', 'Panoptic FPN, Mask2Former, PQ']])}
-<p>The lecturer\'s example: two cars that touch become one green blob in a semantic mask, so it looks like one big car. Counting by connected components fails exactly there.</p>
+<p>For example, two cars that touch become one green blob in a semantic mask, so it looks like one big car. Counting by connected components fails exactly there.</p>
 {viz('segkinds')}
 {code('count')}
 {fx('Panoptic quality', 'PQ = ' + frac('Σ<sub>matched</sub> IoU', '|TP| + ½|FP| + ½|FN|') + ' = SQ × RQ', 'Segmentation quality (mean IoU of matched segments) times recognition quality (an F1 style count). Three matches with IoU 0.8, 0.7, 0.9, one FP and one FN: SQ = 0.80, RQ = 3 ÷ 4 = 0.75, PQ = 0.60.')}
 ''', kw=['semantic segmentation', 'dense prediction', 'mask', 'bounding box', 'instance segmentation', 'panoptic segmentation', 'things and stuff', 'connected components', 'panoptic quality', 'annotation cost'])
 
 K.lesson('output', 'What the network outputs', f'''
-<p>The input stays a 256 × 256 × 3 image. Before the final decision the output is 256 × 256 × C. The lecturer: the channels become classes. Channel k is a score map for class k, high where the network believes class k is present. The final mask is 256 × 256, one class ID per pixel.</p>
+<p>The input stays a 256 × 256 × 3 image. Before the final decision the output is 256 × 256 × C. The channels become classes. Channel k is a score map for class k, high where the network believes class k is present. The final mask is 256 × 256, one class ID per pixel.</p>
 {fxs(
     fx('SoftMax at each pixel', '<i>P</i>(<i>c</i> | <i>x</i>, <i>y</i>) = ' + frac('<i>e</i><sup><i>z</i><sub><i>c</i></sub>(<i>x</i>, <i>y</i>)</sup>', 'Σ<sub><i>k</i></sub> <i>e</i><sup><i>z</i><sub><i>k</i></sub>(<i>x</i>, <i>y</i>)</sup>'), 'Positive, and the C values add to 1. Road competes with the other four classes, car with the other four, and so on.', key=True),
     fx('Label', '<i>Y</i>(<i>x</i>, <i>y</i>) = argmax<sub><i>c</i></sub> <i>P</i>(<i>c</i> | <i>x</i>, <i>y</i>)', 'Before argmax: H × W × C. After argmax: H × W.'))}
@@ -109,9 +109,9 @@ K.lesson('output', 'What the network outputs', f'''
     'The largest is sky, so this pixel becomes sky.'])}
 {code('softmax')}
 {deep('Why argmax of SoftMax equals argmax of the logits', '<p>Every class shares the same positive denominator, and the exponential is strictly increasing. If z<sub>a</sub> &gt; z<sub>b</sub> then e<sup>z<sub>a</sub></sup> &gt; e<sup>z<sub>b</sub></sup> and p<sub>a</sub> &gt; p<sub>b</sub>. The order is preserved, so inference can skip SoftMax. It is still needed for the loss and for confidence values.</p>')}
-<p>Why SoftMax and not sigmoid? A student answered well: sigmoids do not add up to one. Two sigmoids can give 0.9 and 0.5 for the same pixel. Use SoftMax when each pixel has exactly one class. Use one sigmoid per class when a pixel may carry several labels at once, such as a vessel inside a lesion.</p>
+<p>Why SoftMax and not sigmoid? Because sigmoids do not add up to one. Two sigmoids can give 0.9 and 0.5 for the same pixel. Use SoftMax when each pixel has exactly one class. Use one sigmoid per class when a pixel may carry several labels at once, such as a vessel inside a lesion.</p>
 <h3>The ground truth</h3>
-<p>A mask is a matrix of class IDs. Colours are only for display. The slide used a 5 × 5 mask with 0 sky, 1 building, 2 road, 3 car and 4 person.</p>
+<p>A mask is a matrix of class IDs. Colours are only for display. Here is a 5 × 5 mask with 0 sky, 1 building, 2 road, 3 car and 4 person.</p>
 {mat([[0, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 3, 3, 3], [2, 2, 2, 2, 4], [2, 2, 2, 2, 4]])}
 {steps('Read a mask like the network does', [
     'Count each ID: sky 7, building 3, road 10, car 3, person 2. Total 25.',
@@ -129,7 +129,7 @@ K.lesson('where', 'Why a classifier loses the WHERE', f'''
     ['One vector, one label', 'The output must keep the spatial grid']])}
 {deep('Convolution is equivariant, global pooling is invariant', '<p>Let y[n] = Σ<sub>k</sub> w[k] x[n − k]. Shift the input by a: x′[n] = x[n − a]. Then y′[n] = Σ<sub>k</sub> w[k] x[n − a − k] = y[n − a]. Shifting then convolving equals convolving then shifting. That is <b>equivariance</b>.</p><p>Global average pooling averages over all positions, so the shift disappears: the output is <b>invariant</b>. Segmentation wants the equivariant part and must not throw it away with pooling and fully connected layers. Strided layers are only roughly equivariant, because a shift that is not a multiple of the stride changes the output.</p>')}
 <h3>Receptive field</h3>
-<p>The students defined it well: how much of the original image one neuron can see. The kernel stays 3 × 3, but its coverage in input pixels grows with depth and stride.</p>
+<p>It means how much of the original image one neuron can see. The kernel stays 3 × 3, but its coverage in input pixels grows with depth and stride.</p>
 {fx('Receptive field recurrence', '<i>r</i><sub><i>l</i></sub> = <i>r</i><sub><i>l</i>−1</sub> + (<i>k</i> − 1) · <i>d</i><sub><i>l</i></sub> · <i>j</i><sub><i>l</i>−1</sub>, &nbsp; <i>j</i><sub><i>l</i></sub> = <i>j</i><sub><i>l</i>−1</sub> · <i>s</i><sub><i>l</i></sub>', 'Start with r = 1 and j = 1. k is the kernel size, d the dilation, s the stride, j the jump between neighbouring cells in input pixels.', key=True)}
 {viz('rfstack')}
 {steps('Four 3 × 3 layers', [
@@ -149,7 +149,7 @@ K.lesson('where', 'Why a classifier loses the WHERE', f'''
     ['Resolution', 'High', 'Low'],
     ['Good at', 'Edges, textures, boundaries (WHERE)', 'Objects and context (WHAT)'],
     ['Weakness', 'Weak meaning', 'Coarse location']])}
-{note('The slide warned: do not memorise architecture names. FCN, U-Net, DeepLab and transformers are different answers to one question: how do we combine WHAT is present with exactly WHERE it is?', 'exam')}
+{note('Do not memorise architecture names. FCN, U-Net, DeepLab and transformers are different answers to one question: how do we combine WHAT is present with exactly WHERE it is?', 'exam')}
 ''', kw=['invariance', 'equivariance', 'global pooling', 'receptive field', 'jump', 'stride', 'downsampling', 'thin structures', 'Nyquist', 'data processing inequality', 'WHAT and WHERE'])
 
 K.lesson('dense', 'The dense prediction family', f'''
@@ -163,7 +163,7 @@ K.lesson('dense', 'The dense prediction family', f'''
     ['Surface normals', 'H × W × 3', 'unit vector', 'angular or cosine loss'],
     ['Keypoint heat maps', 'H × W × K', 'probability per joint', 'MSE on Gaussian blobs']])}
 <h3>Depth</h3>
-<p>The lecturer\'s example: photograph the classroom and a depth map shows the front row close and each later row further away. Students listed uses: driving, robotic surgery, crop growth tracking, terrain from the air, pits on turbine blades and warehouse robots. Depth comes from two cameras (stereo), from LiDAR or time of flight, or from one image with a learned model.</p>
+<p>Photograph a classroom and a depth map shows the front row close and each later row further away. Depth has many uses: driving, robotic surgery, crop growth tracking, terrain from the air, pits on turbine blades and warehouse robots. Depth comes from two cameras (stereo), from LiDAR or time of flight, or from one image with a learned model.</p>
 <h3>Optical flow</h3>
 {steps("One pixel's flow", [
     'A bright point is at (10, 10) in frame t and at (13, 14) in frame t + 1.',

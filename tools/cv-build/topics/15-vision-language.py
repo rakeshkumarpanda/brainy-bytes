@@ -6,7 +6,7 @@
 # and lectures 7 and 8, chapter 14 (transformers, SegFormer, MaskFormer, SAM, open vocabulary segmentation).
 # Facts checked: CLIP (Radford and colleagues, 2021) trained on 400 million image-text pairs with a batch of 32,768,
 # SAM (Kirillov and colleagues, 2023) with SA-1B of 11 million images and 1.1 billion masks, ViT (2020), stereo Z = fB/d.
-from cvkit import Kit, fx, fxs, frac, sqrt, mat, ladder, scene, note, deep, table, steps, code, viz, eq
+from cvkit import Kit, fx, fxs, frac, sqrt, mat, ladder, scene, note, deep, table, steps, code, viz, eq, setup, local
 
 K = Kit()
 
@@ -59,15 +59,18 @@ for err in (0.5, 1.0, 2.0):
 ''', stdin='0.12\n42\n')
 
 K.lesson('bridge', 'From pixels to meaning to words', f'''
-<p>The lecturer split vision into two levels. <b>Low level vision</b> works on the signal: brightness, contrast, colour, noise, edges, blur, sharpness and resolution. <b>High level vision</b> works on meaning: classification, detection, scene recognition, activity recognition, captioning and visual question answering.</p>
+<p>Vision works at two levels. <b>Low level vision</b> works on the signal: brightness, contrast, colour, noise, edges, blur, sharpness and resolution. <b>High level vision</b> works on meaning: classification, detection, scene recognition, activity recognition, captioning and visual question answering.</p>
 {fx('The processing ladder', 'pixels → edges and textures → shapes → objects → scenes and activities', 'Pixel changes reveal edges, edges form shapes, shapes reveal objects, and objects with their relations describe the scene.', key=True)}
 <p>Everything up to now used a fixed list of classes: 20 for VOC, 80 for COCO, 19 for Cityscapes. Adding a class meant collecting and labelling new data. Language removes that limit. If a model understands that a picture matches the words a photo of a zebra, any class that can be described becomes available.</p>
 {table(['Model', 'Question it answers', 'Output'], [
     ['CLIP', 'Which text best matches this image?', 'Similarity scores, zero-shot labels'],
     ['DALL-E', 'What image should be created from this text?', 'A new image'],
     ['SAM', 'Which pixels belong to the object I point at?', 'Masks, without class names'],
-    ['Language-guided segmentation', 'Which pixels match this phrase?', 'A mask for the phrase']])}
-{note('Some models now beat the estimated human error on the ImageNet benchmark. The lecturer\'s caution: that is task specific. The same models can still fail under unusual conditions, distribution shift, adversarial changes, occlusion and new categories. Benchmark superiority is not general intelligence.', 'warn')}
+    ['Language-guided segmentation', 'Which pixels match this phrase?', 'A mask for the phrase'],
+    ['Vision language model (VLM)', 'What is in this picture, in words? Answer my question about it.', 'Free text']])}
+<p>Think about how you talk to a friend about a photo. You point (a prompt), you name things (labels), and you ask questions (what is that sign?). Each model in the table copies one of these habits. CLIP learns to name, SAM learns to point, and a vision language model learns to answer. In the rest of this chapter you will meet each one, and see which job each is good at.</p>
+{scene('Typing dog into your phone gallery', '<p>Open the photo app on most modern phones and type beach, dog or birthday cake into the search box. Pictures appear that you never labelled. Nobody sat down and tagged your photos. A model that links pictures with words did it, by putting each photo and each search word into the same space and returning the photos that sit closest to the words.</p><p>This is the idea behind CLIP in the next lesson. It also explains the odd misses. Search for a rare word, or a word that people rarely write next to photos, and the results get worse, because the model learned from captions that people actually wrote.</p>')}
+{note('Some models now beat the estimated human error on the ImageNet benchmark. Be careful: that is task specific. The same models can still fail under unusual conditions, distribution shift, adversarial changes, occlusion and new categories. Benchmark superiority is not general intelligence.', 'warn')}
 ''', kw=['low level vision', 'high level vision', 'processing ladder', 'fixed classes', 'vision and language', 'benchmark', 'human level'])
 
 K.lesson('clip', 'CLIP: one space for images and text', f'''
@@ -93,10 +96,46 @@ K.lesson('clip', 'CLIP: one space for images and text', f'''
     ['The contrastive loss updates both encoders', 'The highest similarity gives the class']])}
 <p>Wording matters. A photo of a dog, an image of a dog and a close-up picture of a dog give slightly different embeddings, so the prompt is part of the classifier. Averaging several wordings per class, called prompt ensembling, usually helps.</p>
 {note('CLIP and SAM both take prompts but answer different questions. CLIP says what an image corresponds to and outputs scores. SAM says which pixels belong to the object and outputs masks.', 'exam')}
+<h3>SigLIP: the same idea with a simpler loss</h3>
+<p><b>SigLIP</b> (Zhai and colleagues, Google, 2023) keeps the two encoders but changes the loss. CLIP runs a SoftMax over each whole row of the batch, so every score competes with every other one. SigLIP asks a plain yes or no question for every cell of the grid with a sigmoid: is this image and this caption a true pair? Each cell is scored on its own, so no row wide sum is needed. This makes very large batches cheaper and works well with small ones too. SigLIP encoders are now a common choice for the image side of vision language models.</p>
+<h3>From matching to talking: vision language models</h3>
+<p>CLIP can pick the best caption from a list, but it cannot write one. A <b>vision language model</b> (VLM) can. The common recipe, made popular by <b>LLaVA</b> (Liu and colleagues, 2023), has three parts:</p>
+<ol>
+<li>A pre-trained image encoder, such as a CLIP or SigLIP vision transformer, turns the picture into patch embeddings.</li>
+<li>A small <b>connector</b>, at first just one learned projection, maps those embeddings into the word space of a language model.</li>
+<li>A large language model reads the image tokens and the question together and writes the answer word by word.</li>
+</ol>
+<p>Training happens in two rounds: first teach the connector to line up pictures with captions, then fine tune on instructions such as describe this chart or what is unusual here. Open families such as Qwen-VL and large commercial assistants follow the same broad idea, with bigger encoders, more image tokens and much more data.</p>
+{table(['Job', 'Model family', 'Output'], [
+    ['Name a whole image from a list', 'CLIP, SigLIP', 'Scores over your class prompts'],
+    ['Find boxes for any words', 'OWL-ViT (2022), Grounding DINO (2023), YOLO-World (2024)', 'Boxes for each phrase'],
+    ['Masks for a click or a phrase', 'SAM, SAM 2, SAM 3', 'Masks, and IDs for SAM 3'],
+    ['Answer questions about a picture', 'LLaVA style VLMs', 'Free text']])}
+{note('A VLM writes fluent text, and fluent is not the same as correct. It can describe an object that is not there. When the answer matters, check it with a detector or a person.', 'warn')}
+{setup('zero-shot CLIP on your own photo', [
+    ('Install', 'In a fresh environment run <code>pip install torch transformers pillow</code>.'),
+    ('Weights', 'The first run downloads the openai/clip-vit-base-patch32 weights from the Hugging Face hub, a few hundred megabytes.'),
+    ('No GPU needed', 'One image on a laptop CPU takes about a second or two. Colab works too.')])}
+{local('Zero-shot classification with Hugging Face transformers', '''
+from PIL import Image
+from transformers import CLIPModel, CLIPProcessor
+
+name = "openai/clip-vit-base-patch32"
+model = CLIPModel.from_pretrained(name)
+processor = CLIPProcessor.from_pretrained(name)
+
+image = Image.open("my_photo.jpg")                       # any photo of your own
+labels = ["a photo of a dog", "a photo of a cat", "a photo of a cricket bat"]
+
+inputs = processor(text=labels, images=image, return_tensors="pt", padding=True)
+probs = model(**inputs).logits_per_image.softmax(dim=1)[0]   # one row: this image against every prompt
+for text, p in zip(labels, probs.tolist()):
+    print(f"{p:.3f}  {text}")
+''', 'python', 'Add a new label line and run again. No training is needed, which is the whole point of zero-shot.')}
 ''', kw=['CLIP', 'image encoder', 'text encoder', 'embedding', 'shared space', 'cosine similarity', 'contrastive learning', 'InfoNCE', 'temperature', 'negatives', 'zero-shot', 'prompt', 'prompt ensembling'])
 
 K.lesson('transformers', 'Transformers for dense prediction', f'''
-<p>The vision transformer (ViT, Dosovitskiy and colleagues, 2020) was introduced in chapter 5.1. A student asked how it differs from the transformer used for text. The lecturer: in NLP each word is a token, in vision the image is cut into patches and each patch is one token. The transformer block itself, self-attention plus a small MLP, is the same.</p>
+<p>The vision transformer (ViT, Dosovitskiy and colleagues, 2020) was introduced in chapter 5.1. How does it differ from the transformer used for text? In language each word is a token, in vision the image is cut into patches and each patch is one token. The transformer block itself, self-attention plus a small MLP, is the same.</p>
 <p>Why use it for segmentation? Pixel labels often depend on long range context: road against wall, river against shadow. Self-attention lets every position exchange information with every other one in a single layer. A CNN needs many layers or dilation to see that far. The price is cost.</p>
 {fxs(
     fx('Tokens', '<i>N</i> = (<i>n</i> ÷ <i>p</i>)²', 'n image side, p patch side. A 224 image with 16 × 16 patches gives 14² = 196 tokens of 16 · 16 · 3 = 768 numbers each.', key=True),
@@ -118,20 +157,23 @@ K.lesson('transformers', 'Transformers for dense prediction', f'''
 ''', kw=['vision transformer', 'ViT', 'patch', 'token', 'self-attention', 'attention cost', 'windowed attention', 'Swin', 'positional encoding', 'SegFormer', 'MaskFormer', 'Mask2Former', 'mask classification', 'Hungarian matching'])
 
 K.lesson('sam', 'Promptable and language-guided segmentation', f'''
-<p>The lecturer: after DeepLab, backbones moved to transformers, then to foundation models where the prompt is an input, for example segment only the pedestrian in this image.</p>
+<p>After DeepLab, backbones moved to transformers, then to foundation models where the prompt is an input, for example segment only the pedestrian in this image.</p>
 <h3>Segment Anything (SAM)</h3>
 <p>Released by Meta AI in 2023. Three parts: a large ViT image encoder that runs once per image, a prompt encoder for points, boxes or rough masks, and a light mask decoder that returns several candidate masks with quality scores when a prompt is ambiguous. It was trained on SA-1B, about 11 million images and 1.1 billion masks, built with a data engine in which the model itself helped annotate. That is about 100 masks per image.</p>
-{note('SAM is class agnostic. It tells you where an object is, not what it is. Pair it with a detector or CLIP when you need names.', 'warn')}
+<h3>SAM 2 and SAM 3</h3>
+<p><b>SAM 2</b> (Meta, 2024) works on images and videos. It adds a memory: click an object once in one frame and it follows that object through the rest of the clip, using what it remembers from earlier frames.</p>
+<p><b>SAM 3</b> (Meta, November 2025) adds <b>concept prompts</b>. You can give a short noun phrase such as yellow school bus, or an example picture, or both. It returns a mask and an ID for every matching object in the image or video, not just one. The paper calls this task promptable concept segmentation.</p>
+{note('The original SAM is class agnostic: it tells you where an object is, not what it is, so people pair it with a detector or CLIP when they need names. SAM 3 changes this for short noun phrases, because the words themselves say what to find. It is still not a full scene describer, and long sentences need a language model on top.', 'warn')}
 {viz('samprompt')}
-<p>A student asked what promptable means. The lecturer compared it with ChatGPT: whatever you write is the prompt. Here the prompt tells the model which object to segment, as a click, a box or a phrase. One frozen model serves many tasks without retraining, which is what foundation model means.</p>
+<p>What does promptable mean? Think of a chat assistant: whatever you write is the prompt. Here the prompt tells the model which object to segment, as a click, a box or a phrase. One frozen model serves many tasks without retraining, which is what foundation model means.</p>
 <h3>Open vocabulary and language-guided masks</h3>
-<p>Classic segmentation has a fixed class list. Language-guided segmentation takes a query such as segment the red car and returns the matching region. Labels can come from text, models move beyond fixed datasets, and masks connect to captions, grounding, question answering and agents. The slide called this the bridge from the vision half of the course to the language half.</p>
+<p>Classic segmentation has a fixed class list. Language-guided segmentation takes a query such as segment the red car and returns the matching region. Labels can come from text, models move beyond fixed datasets, and masks connect to captions, grounding, question answering and agents. This is the bridge from vision to language.</p>
 {table(['Building block', 'What it does'], [
     ['CLIP', 'Aligns whole images with text'],
     ['LSeg, OpenSeg', 'Align per pixel embeddings with the text embedding of a class name'],
     ['CLIPSeg', 'Segments from a text or image prompt'],
     ['Grounded-SAM', 'A text driven detector (Grounding DINO) finds boxes, SAM turns them into masks']])}
-{deep('Conditioning, guidance, grounding and VQA', '<p>The lecturer explained language conditioning with an example: make my face a smiling face. The text is a condition on what the model produces. Language guided stresses a query at inference time that steers the output. Mechanically both feed text embeddings into the network, by concatenation, cross-attention or feature scaling, and the terms overlap in practice.</p><p>Segment the red car is strictly <b>referring expression segmentation</b>, a grounding task whose answer is a mask. <b>Visual question answering</b> answers with text, such as what colour is the car. Both need the same image and text alignment, which is why the slide links them.</p>')}
+{deep('Conditioning, guidance, grounding and VQA', '<p>Here is an example of language conditioning: make my face a smiling face. The text is a condition on what the model produces. Language guided stresses a query at inference time that steers the output. Mechanically both feed text embeddings into the network, by concatenation, cross-attention or feature scaling, and the terms overlap in practice.</p><p>Segment the red car is strictly <b>referring expression segmentation</b>, a grounding task whose answer is a mask. <b>Visual question answering</b> answers with text, such as what colour is the car. Both need the same image and text alignment, which is why they are studied together.</p>')}
 ''', kw=['SAM', 'Segment Anything', 'promptable', 'foundation model', 'SA-1B', 'class agnostic', 'open vocabulary', 'language guided segmentation', 'CLIPSeg', 'Grounded-SAM', 'referring expression', 'VQA', 'conditioning'])
 
 K.lesson('generate', 'Generating and restoring images', f'''
@@ -141,27 +183,24 @@ K.lesson('generate', 'Generating and restoring images', f'''
     ['Main task', 'Matching or classification', 'Creating a new image'],
     ['Output', 'Similarity or a class', 'A generated image'],
     ['Objective', 'Align embeddings', 'Generate images conditioned on text']])}
-<p>Early generators struggled with object counts, human hands, text inside images, spatial relations, consistency and long prompts. The lecturer asked students to check which of these problems remain open.</p>
+<p>Early generators struggled with object counts, human hands, text inside images, spatial relations, consistency and long prompts. Many have improved a lot since then, so check recent results before you assume a problem is still open.</p>
 {table(['Generative family', 'Idea', 'Where in this course'], [
     ['GAN', 'A generator and a discriminator compete', 'Chapter 6.2, the GAN story'],
     ['VAE', 'Encode to a distribution, sample, decode', 'Chapter 7.2, side topic'],
-    ['Diffusion', 'Learn to remove noise step by step, usually with a U-Net denoiser', 'Chapter 7.2 mentions the U-Net inside'],
+    ['Diffusion', 'Learn to remove noise step by step, with a U-Net or a transformer denoiser', 'Chapter 8.2 covers it in full'],
     ['Autoregressive', 'Predict image tokens one after another, like text', 'The first DALL-E']])}
+<h3>Latent diffusion, in one paragraph</h3>
+<p>Most text to image tools today are <b>diffusion</b> models. Training adds noise to real pictures, a little at a time, and teaches a network to undo one small step of it. Generation starts from pure noise and undoes it step by step, steered by the text. <b>Latent diffusion</b> (Rombach and colleagues, CVPR 2022), the idea behind Stable Diffusion, made this much cheaper: an autoencoder first squeezes the picture into a small latent grid, the noise and denoising happen there, and the decoder turns the clean latent back into pixels. You will meet the full story, with the maths and a step by step animation, in chapter 8.2.</p>
 <h3>Restoration</h3>
 <p>Restoration tries to recover the true image from a degraded one: noise, blur, motion, compression, sensor limits, poor light, low resolution. It is not the same as making the picture look nice. Its history runs through space and medicine: enhancing lunar images from the Ranger 7 mission in the 1960s and tomographic reconstruction in the 1970s.</p>
-<p>The lecturer\'s research example: expensive MRI scanners give clean images slowly, faster or cheaper scans give noisier ones, and a model trained on pairs maps low quality to high quality. That could cut exam time and cost, but raises a safety question: how do we know the restored image is medically correct? Use separate training, validation and test sets, clinical benchmarks, expert review against the original, and clinical measures such as whether lesions and boundaries are preserved.</p>
+<p>Here is a research example: expensive MRI scanners give clean images slowly, faster or cheaper scans give noisier ones, and a model trained on pairs maps low quality to high quality. That could cut exam time and cost, but raises a safety question: how do we know the restored image is medically correct? Use separate training, validation and test sets, clinical benchmarks, expert review against the original, and clinical measures such as whether lesions and boundaries are preserved.</p>
 <h3>Super-resolution</h3>
-<p>A student asked how a model can produce a high resolution image when none exists at deployment. During training it sees pairs and learns f(low resolution) ≈ high resolution. At deployment it applies f to a new image. That is inference, not recovery: the model fills in plausible details that may not match the true scene.</p>
+<p>How can a model produce a high resolution image when none exists at deployment? During training it sees pairs and learns f(low resolution) ≈ high resolution. At deployment it applies f to a new image. That is inference, not recovery: the model fills in plausible details that may not match the true scene.</p>
 {note('A visually attractive restored image can still contain wrong information. In medicine, legal evidence and inspection, invented detail is dangerous, so validate restoration on the task it serves, not on how it looks.', 'warn')}
 ''', kw=['DALL-E', 'text to image', 'generative models', 'GAN', 'VAE', 'diffusion', 'restoration', 'MRI', 'super-resolution', 'hallucination', 'validation'])
 
 K.lesson('threed', '3D from many photographs', f'''
-<p>A camera flattens the 3D world into 2D. <b>3D reconstruction</b> recovers the shapes, positions and scene geometry, and the camera viewpoints, from several images. The lecture showed Building Rome in a Day (Agarwal and colleagues, ICCV 2009), which reconstructed city landmarks from ordinary internet photos taken by different people, with different cameras, resolutions and lighting.</p>
-<ol>
-<li><b>Match features.</b> Find the same physical points in several photos: corners, textures, architectural details. This is where SIFT style keypoints from chapter 1.2 earn their place.</li>
-<li><b>Estimate camera poses.</b> Where each camera stood and which way it faced.</li>
-<li><b>Triangulate.</b> Each match gives one viewing ray per camera. The rays meet at the 3D point.</li>
-</ol>
+<p>A camera flattens the 3D world into 2D. <b>3D reconstruction</b> gets the depth back from several pictures. A famous early example, Building Rome in a Day (Agarwal and colleagues, ICCV 2009), rebuilt city landmarks from ordinary tourist photos found on the internet. The recipe is short: match the same points across photos, work out where each camera stood, then intersect the viewing rays. Step 3 of this subject, chapters 3.1 to 3.4, teaches all of this properly: the pinhole camera, calibration, homographies, RANSAC, epipolar geometry and multi-view reconstruction. Here we keep only the one formula you need for two side by side cameras.</p>
 {fxs(
     fx('Stereo depth', '<i>Z</i> = ' + frac('<i>f</i> <i>B</i>', '<i>d</i>'), 'f focal length in pixels, B baseline between the cameras, d disparity: how far the point shifts between the two images.', key=True),
     fx('Depth error', 'Δ<i>Z</i> ≈ ' + frac('<i>Z</i>²', '<i>f</i> <i>B</i>') + ' Δ<i>d</i>', 'Error grows with the square of distance and falls with a wider baseline.'))}
@@ -172,7 +211,7 @@ K.lesson('threed', '3D from many photographs', f'''
     'A 1 pixel mistake: Z² ÷ (fB) = 4 ÷ 84 ≈ 0.048 m, about 5 cm.',
     'At 8 m the disparity is only 10.5 pixels and the same mistake costs about 0.8 m.'])}
 {code('stereo')}
-<p>Good reconstructions are used in digital maps, heritage preservation, architecture, robotics, augmented and virtual reality, urban planning, film and navigation. They are not perfect copies. Errors come from wrong matches, repeated textures, moving objects, poor light, occlusion and weak camera geometry.</p>
+<p>Your two eyes do the same trick. Hold a finger close and blink each eye in turn: the finger jumps a lot, so it is near. A far tree barely moves, so it is far. That jump is the disparity.</p>
 {ladder(
     '<p>Some models now understand pictures and words together. They can sort photos into categories you just type in, cut out whatever you click on, or draw a new picture from a sentence. Two cameras can also tell how far away something is, the same way your two eyes do.</p>',
     '<p>CLIP maps images and text into one space and is trained to pull matching pairs together. Zero-shot classification picks the prompt with the highest cosine similarity. SAM returns masks for points or boxes. Stereo depth is Z = fB ÷ d.</p>',

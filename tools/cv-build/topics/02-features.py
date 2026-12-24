@@ -119,7 +119,7 @@ K.lesson('gradients', 'Image gradients', f'''
 ''', kw=['gradient', 'derivative', 'Sobel', 'Prewitt', 'central difference', 'gradient magnitude', 'gradient direction', 'atan2', 'edge'])
 
 K.lesson('sift', 'SIFT: keypoints that survive zoom and rotation', f'''
-<p>SIFT (Scale Invariant Feature Transform, David Lowe, 2004) finds distinctive points and describes them so the same point can be matched between two photos, even if one is zoomed, rotated or lit differently. The notes stress that it is invariant, or at least robust, to scale and rotation. It does not promise that every point matches after any change.</p>
+<p>SIFT (Scale Invariant Feature Transform, David Lowe, 2004) finds distinctive points and describes them so the same point can be matched between two photos, even if one is zoomed, rotated or lit differently. It is built to be invariant, or at least robust, to scale and rotation. It does not promise that every point matches after any change.</p>
 <h3>The four steps</h3>
 <ol>
 <li><b>Scale space search.</b> Blur the image with Gaussians of growing width σ and subtract neighbouring blurs. This difference of Gaussians (DoG) responds strongly to blobs whose size matches σ. Keypoints are the maxima and minima across position and scale.</li>
@@ -164,13 +164,13 @@ K.lesson('hog', 'HOG: describing shape with edge directions', f'''
 ''', kw=['HOG', 'histogram of oriented gradients', 'Dalal Triggs', 'cells', 'blocks', 'bins', 'block normalisation', 'pedestrian detection', 'SVM', '3780'])
 
 K.lesson('today', 'Why classical features still matter', f'''
-<p>CNNs and transformers are more accurate on most benchmarks, so why learn SIFT and HOG? The notes give four reasons.</p>
+<p>CNNs and transformers are more accurate on most benchmarks, so why learn SIFT and HOG? There are four good reasons.</p>
 {table(['Reason', 'What it means', 'Example'], [
     ['Efficiency', 'Little memory, little power, no training data needed', 'A doorbell camera, a microcontroller, a drone'],
     ['Interpretability', 'You can say why the system fired', 'A HOG glyph shows the shoulder edges that made the detector fire'],
     ['Domain knowledge', 'If you know the key pattern, you can measure it directly', 'Finding a logo, a QR code, the straight edges of a document'],
     ['Working with deep models', 'They can prepare or support a learned model', 'Keypoints for camera tracking in AR, matching in 3D reconstruction']])}
-<p>Classical keypoints are still used inside modern systems. Building 3D models from internet photo collections, which the second lecture shows with the city of Rome, relies on matching keypoints across thousands of photos and then triangulating the matched points.</p>
+<p>Classical keypoints are still used inside modern systems. Building 3D models from internet photo collections, as the well known Rome photo project showed, relies on matching keypoints across thousands of photos and then triangulating the matched points.</p>
 {ladder(
     '<p>Some jobs need a big powerful machine and some need a pocket knife. Hand made features are the pocket knife: small, quick and easy to understand.</p>',
     '<p>A HOG plus SVM detector runs in real time on a CPU and needs a few thousand labelled windows. A CNN detector is more accurate but needs a GPU and tens of thousands of labelled images. Choose by accuracy needs, hardware and data.</p>',
@@ -214,7 +214,7 @@ K.quiz('h', 'A HOG person detector misses people who are sitting down. The best 
     'HOG captures the edge layout of the training pose, and sitting changes that layout',
     'Sitting people have no gradients',
     'The SVM is too fast'], 1,
-    'HOG is a template of edge directions.', 'HOG is tolerant to small shifts but not to big pose changes. The notes list deformable and posed objects as a HOG weakness.')
+    'HOG is a template of edge directions.', 'HOG is tolerant to small shifts but not to big pose changes. Deformable and posed objects are a known HOG weakness.')
 K.quiz('x', 'Which statement about edges is correct?', [
     'Every edge is an object boundary',
     'An edge marks a change in intensity, which can come from a boundary, a surface fold, a material change, a shadow or lighting',
