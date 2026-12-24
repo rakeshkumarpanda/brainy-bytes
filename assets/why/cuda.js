@@ -177,6 +177,12 @@ WHY.add({
     "Prefetch before the kernel, and keep CPU and GPU off the same pages at the same time."],
   "mempool": ["Every evening you buy new plates and throw them away after dinner. Why not keep them in the cupboard?",
     "cudaMallocAsync and cudaFreeAsync run in stream order, reusing a pool",
-    "A pool removes hidden waits, so the GPU never stands idle for the allocator."]
+    "A pool removes hidden waits, so the GPU never stands idle for the allocator."],
+  "asyncpipe": ["One person fills plates and another carries them. Why does the line move twice as fast?",
+    "T ≈ load + (n − 1) × max(load, compute) + compute",
+    "Load the next tile while computing this one, and add stages to absorb slow loads."],
+  "l2window": ["A huge delivery fills the front shelf every day and pushes your spices to the back. How do you keep them handy?",
+    "marked = num_bytes × hitRatio ≤ set aside",
+    "Mark only the hot table as persisting, and make sure it fits in the part of L2 you set aside."]
 });
 /* ---- gap round: D end ---- */

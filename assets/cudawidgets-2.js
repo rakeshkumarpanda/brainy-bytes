@@ -780,4 +780,105 @@
       return `After ${s} iteration${s > 1 ? 's' : ''} the malloc and free loop has taken ${fmt(done1)} µs and the pool loop ${fmt(done2)} µs. The pool pays for memory once and reuses it in stream order.`;
     }
   });
+  /* ---------- 7.4 asynchronous copies: load and compute overlap with S pipeline stages ---------- */
+  const pipeSim = p => {
+    const n = p.n, S = +p.S, le = [], ce = [], ls = [], cs = [];
+    for (let i = 0; i < n; i++) {
+      const L = p.load + (p.slow && i % 4 === 3 ? p.slow : 0);
+      /* tile i reuses the buffer of tile i - S, so its copy waits until that tile was computed */
+      ls[i] = S === 1 ? (i ? ce[i - 1] : 0) : Math.max(i ? le[i - 1] : 0, i - S >= 0 ? ce[i - S] : 0);
+      le[i] = ls[i] + L;
+      cs[i] = Math.max(le[i], i ? ce[i - 1] : 0);
+      ce[i] = cs[i] + p.comp;
+    }
+    return { ls, le, cs, ce };
+  };
+  def('asyncpipe', {
+    title: 'Load and compute overlap with pipeline stages', sub: 'Top lane: the copy of each tile into shared memory. Bottom lane: the SM computing on it. Stages are the tile buffers in shared memory.',
+    W: 640, H: 250,
+    params: [
+      { k: 'n', label: 'Tiles', v: 8, min: 2, max: 16, step: 1 },
+      { k: 'load', label: 'Load time per tile', v: 3, min: 1, max: 8, step: 1 },
+      { k: 'comp', label: 'Compute time per tile', v: 2, min: 1, max: 8, step: 1 },
+      { k: 'S', label: 'Stages (tile buffers)', type: 'select', v: '2', opts: [['1', '1: load, then compute, no overlap'], ['2', '2: double buffering'], ['3', '3 stages'], ['4', '4 stages']] },
+      { k: 'slow', label: 'Extra delay on every 4th load', v: 0, min: 0, max: 8, step: 1 }
+    ],
+    tips: [
+      { t: 'One buffer: the SM waits for every load. 8 tiles take 8 × (3 + 2) = 40.', set: { n: 8, load: 3, comp: 2, S: '1', slow: 0 }, play: true },
+      { t: 'Double buffering: the next tile loads while this one is computed. Memory is now the bottleneck.', set: { n: 8, load: 3, comp: 2, S: '2', slow: 0 }, play: true },
+      { t: 'Load and compute equal: double buffering almost halves the time.', set: { n: 8, load: 2, comp: 2, S: '2', slow: 0 }, play: true },
+      { t: 'A slow load every 4th tile. Compare 2 stages with 4 stages: deeper pipelines absorb the bumps.', set: { n: 12, load: 2, comp: 3, S: '2', slow: 5 }, play: true }
+    ],
+    steps: z => z.p.n,
+    draw(z) {
+      const g = z.g, s = z.step, p = z.p, n = p.n, r = pipeSim(p);
+      const serial = r.le.reduce((a, _, i) => a + (r.le[i] - r.ls[i]) + p.comp, 0), end = r.ce[n - 1];
+      const sx = 480 / Math.max(serial, end);
+      const lane = (y, lab) => { W(z, lab, 16, y + 20, { s: 12, b: true }); D.rect(g, 140, y, 480, 30, { fill: z.col.bg, stroke: z.col.line, w: 0.5 }); };
+      lane(30, 'copy to shared'); lane(90, 'SM computes');
+      for (let i = 0; i < Math.min(s, n); i++) {
+        const cur = i === s - 1, c1 = cur ? z.col.orange : z.col.purple, c2 = cur ? z.col.orange : z.col.green;
+        D.rect(g, 140 + r.ls[i] * sx, 30, Math.max(1, (r.le[i] - r.ls[i]) * sx - 1), 30, { fill: c1 });
+        D.rect(g, 140 + r.cs[i] * sx, 90, Math.max(1, p.comp * sx - 1), 30, { fill: c2 });
+        if (sx * Math.min(p.comp, r.le[i] - r.ls[i]) > 14) { W(z, String(i), 140 + r.ls[i] * sx + 4, 50, { s: 11, c: '#fff', mono: true }); W(z, String(i), 140 + r.cs[i] * sx + 4, 110, { s: 11, c: '#fff', mono: true }); }
+      }
+      D.rect(g, 140 + serial * sx - 1, 24, 2, 104, { fill: z.col.red });
+      W(z, `no overlap ends at ${fmt(serial)}`, Math.min(140 + serial * sx, 620), 146, { s: 11, a: 'right', c: z.col.red });
+      const S = +p.S, done = s ? r.ce[Math.min(s, n) - 1] : 0;
+      W(z, `time so far ${fmt(done)}   finish ${fmt(end)}   speedup ${fmt(Math.round(100 * serial / end) / 100)}`, 16, 180, { s: 13, b: true, c: z.col.cv });
+      W(z, `tiles in flight while computing: ${S - 1}   shared memory used: ${S} tile buffer${S > 1 ? 's' : ''}`, 16, 206, { s: 11.5, c: z.col.ink2 });
+      W(z, 'purple: copies, green: compute, orange: the tile of this step, red line: the time with no overlap', 16, 232, { s: 11, c: z.col.ink2 });
+      if (s === 0) return `There are ${n} tiles to load and compute with ${S} stage${S > 1 ? 's' : ''}. Press Step to follow tile 0.`;
+      const i = s - 1, idle = r.cs[i] - (i ? r.ce[i - 1] : 0);
+      return `Tile ${i} is copied from ${fmt(r.ls[i])} to ${fmt(r.le[i])} and computed from ${fmt(r.cs[i])} to ${fmt(r.ce[i])}. ${idle > 0 ? `The SM sat idle for ${fmt(idle)} waiting for this copy.` : 'The copy was ready before the SM needed it, so the SM did not wait.'}`;
+    }
+  });
+
+  /* ---------- 7.4 L2 persistence: a hot table against a big stream ---------- */
+  def('l2window', {
+    title: 'L2 persistence: keep a hot table, stream the rest', sub: 'Each step launches one kernel that reads a small table and streams a big array once. The bar is L2. The counter adds the table bytes that came from DRAM. A simple model, not a cache simulator.',
+    W: 640, H: 260,
+    params: [
+      { k: 'l2', label: 'L2 size', type: 'select', v: '50', opts: [['40', 'A100: 40 MB'], ['50', 'H100: 50 MB']] },
+      { k: 'aside', label: 'Set aside for persisting lines (MiB)', v: 20, min: 0, max: 40, step: 1 },
+      { k: 'win', label: 'Window: table size (MiB)', v: 4, min: 1, max: 64, step: 1 },
+      { k: 'hit', label: 'hitRatio', v: 1, min: 0, max: 1, step: 0.05 },
+      { k: 'big', label: 'Streamed array per kernel (MiB)', v: 256, min: 16, max: 1024, step: 16 },
+      { k: 'on', label: 'Use the persistence window', type: 'check', v: true },
+      { k: 'K', label: 'Kernels', v: 8, min: 2, max: 16, step: 1 }
+    ],
+    tips: [
+      { t: 'No window: the 256 MiB stream flushes the table out of L2, so every kernel reads it again from DRAM.', set: { on: false, win: 4, big: 256, aside: 20, hit: 1 }, play: true },
+      { t: 'With a window: after the first kernel the 4 MiB table stays in the set aside part.', set: { on: true, win: 4, big: 256, aside: 20, hit: 1 }, play: true },
+      { t: 'A 30 MiB window with 10 MiB set aside and hitRatio 1: marked lines evict each other. Try hitRatio 0.3.', set: { on: true, win: 30, aside: 10, hit: 1 }, play: true }
+    ],
+    steps: z => z.p.K,
+    draw(z) {
+      const g = z.g, p = z.p, s = z.step, L2 = +p.l2, aside = Math.min(p.aside, L2 * 0.75);
+      const fitsNormal = p.big + p.win <= L2 - (p.on ? aside : 0);
+      const marked = p.on ? p.win * p.hit : 0;
+      const kept = !p.on ? (fitsNormal ? p.win : 0) : marked <= aside ? marked + (fitsNormal ? p.win - marked : 0) : aside * aside / marked;
+      const perKernel = p.win - Math.min(p.win, kept);
+      const dram = s ? p.win + (s - 1) * perKernel : 0;
+      const bx = 16, bw = 600, sx = bw / L2;
+      W(z, `L2 (${L2} MB)`, bx, 34, { s: 12, b: true });
+      D.rect(g, bx, 42, bw, 40, { fill: z.col.bg, stroke: z.col.line });
+      if (p.on && aside > 0) { D.rect(g, bx, 42, aside * sx, 40, { fill: z.col.bg, stroke: z.col.purple, w: 2 }); W(z, 'set aside', bx + 4, 98, { s: 11, c: z.col.purple }); }
+      if (s > 0) {
+        const keptW = Math.min(kept, p.on ? aside : L2) * sx;
+        if (keptW > 0) D.rect(g, bx + 2, 46, Math.max(2, keptW - 4), 32, { fill: z.col.green });
+        const x0 = bx + (p.on ? aside : keptW / sx) * sx;
+        D.rect(g, x0 + 2, 46, Math.max(2, bx + bw - x0 - 4), 32, { fill: z.col.orange });
+        W(z, 'streamed lines', bx + bw - 4, 98, { s: 11, a: 'right', c: z.col.orange });
+      }
+      W(z, `table bytes kept in L2 between kernels: ${fmt(Math.round(kept * 10) / 10)} of ${p.win} MiB`, 16, 136, { s: 12.5, b: true, c: kept >= p.win ? z.col.green : z.col.ink });
+      W(z, `marked persisting: ${fmt(Math.round(marked * 10) / 10)} MiB   set aside: ${fmt(p.on ? aside : 0)} MiB`, 16, 162, { s: 11.5, c: marked > aside ? z.col.red : z.col.ink2 });
+      W(z, `table bytes read from DRAM after ${s} kernel${s === 1 ? '' : 's'}: ${fmt(Math.round(dram * 10) / 10)} MiB`, 16, 196, { s: 13, b: true, c: z.col.cv });
+      W(z, 'green: table lines that survive, orange: lines of the stream, purple frame: the set aside part', 16, 232, { s: 11, c: z.col.ink2 });
+      if (s === 0) return `Each of ${p.K} kernels reads a ${p.win} MiB table and streams ${p.big} MiB once. Press Step to launch the first kernel.`;
+      if (s === 1) return `The first kernel always reads the table from DRAM. That is ${p.win} MiB.`;
+      if (marked > aside && p.on) return `Kernel ${s} runs, but ${fmt(Math.round(marked * 10) / 10)} MiB are marked persisting and only ${fmt(aside)} MiB are set aside. Persisting lines evict each other, so lower hitRatio to about ${fmt(Math.round(100 * aside / p.win) / 100)}.`;
+      return `Kernel ${s} runs. ${perKernel > 0 ? `${fmt(Math.round(perKernel * 10) / 10)} MiB of the table had been pushed out and came again from DRAM.` : 'The whole table was still in L2, so it cost no DRAM traffic.'}`;
+    }
+  });
 })();
