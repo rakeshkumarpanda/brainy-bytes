@@ -326,7 +326,7 @@ def upsample(m, f):
             row.append(round(float(val), 1))
         out.append(row)
     return out
-''', 'Map each output row and column to a fractional input coordinate, then blend the four neighbours as in chapter 5.3.',
+''', 'Map each output row and column to a fractional input coordinate, then blend the four neighbours as in chapter 6.3.',
          '<p>Both test maps are linear, so bilinear reproduces them exactly. A 1 × 1 map stays constant.</p>')
 
 K.must('FCN', 'An FC layer equals a conv with the map size as kernel, so classifiers become dense predictors. FCN-32s, 16s and 8s predict at 1/32, 1/16 and 1/8 and fuse earlier maps.')
@@ -336,8 +336,8 @@ K.must('U-Net', 'Contracting path, bottleneck, expanding path, skip at every lev
 K.must('DeepLab', 'Dilated 3 × 3: k<sub>eff</sub> = 2r + 1, 9 weights, padding r. Rates 1, 2, 4, 8 give a field of 31. ASPP: rates 6, 12, 18 + 1 × 1 + pooling. v3+ adds a decoder at stride 4.')
 
 T = K.topic(
-    slug='segmentation-architectures', topic='seg-architectures', step=(6, 'Understanding every pixel', 'cv-segmentation', 'Semantic segmentation from the output tensor to modern architectures, losses, metrics and debugging.', 'College and masters'),
-    title='Segmentation architectures', short='FCN, U-Net and DeepLab', badge='6.2', minutes=60,
+    slug='segmentation-architectures', topic='seg-architectures', step=(7, 'Understanding every pixel', 'cv-segmentation', 'Semantic segmentation from the output tensor to modern architectures, losses, metrics and debugging.', 'College and masters'),
+    title='Segmentation architectures', short='FCN, U-Net and DeepLab', badge='7.2', minutes=60,
     lead='Follow the line of designs that turned classifiers into pixel labellers: FCN, learned upsampling, encoder-decoders with skip connections, U-Net, and DeepLab with dilated convolution and ASPP. Each one fixes a specific failure of the one before.',
     desc='Fully convolutional networks, FCN-32s to 8s, nearest, bilinear and transposed convolution upsampling, checkerboard artefacts, the bottleneck, autoencoders and VAEs, skip connections, U-Net sizes and parameters, dilated convolution, ASPP, DeepLabv3+ and choosing a model from failures.',
     summary='FCN, upsampling and transposed convolution, encoder-decoders and skip connections, U-Net, dilated convolution, ASPP and DeepLab.',

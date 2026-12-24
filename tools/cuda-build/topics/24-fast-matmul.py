@@ -1,4 +1,4 @@
-# Chapter 8.3: How fast matmul kernels are built. Source: the matmul blog recommended in lecture 9 (Aleksa Gordic,
+# Chapter 9.3: How fast matmul kernels are built. Source: the matmul blog recommended in lecture 9 (Aleksa Gordic,
 # "Inside NVIDIA GPUs: Anatomy of high performance matmul kernels") as explained in the L9 to L12 notes: the H100
 # machine, memory hierarchy, speed of light and throttling, PTX and SASS, the naive kernel and the 13 times access order
 # effect, the H100 roofline, tile intensity, warp tiling, TMA, swizzling, wgmma, pipelines and the performance ladder.
@@ -137,7 +137,7 @@ K.lesson('hopper', 'Hopper tricks: TMA, swizzling, wgmma, pipelines', f'''
     'So chunks 2 and 7 of row 5 swap places.',
     eq('XOR with a fixed value is its own inverse')])}
 <p><b>wgmma.</b> On Hopper a warp group (4 warps, 128 threads) issues asynchronous tensor core instructions of shape m64nNk16. A 64 × 64 output needs four m64n64k16 calls for K = 64, and the accumulator is spread as 64 × 64 ÷ 128 = 32 FP32 registers per thread.</p>
-<p><b>Producer and consumer pipeline.</b> One warp group only issues TMA loads into a ring of shared memory buffers. One or two other warp groups only run tensor core maths. Two barriers per buffer (full and empty) keep them in step. This is the stream overlap idea from chapter 6.2, inside one SM.</p>
+<p><b>Producer and consumer pipeline.</b> One warp group only issues TMA loads into a ring of shared memory buffers. One or two other warp groups only run tensor core maths. Two barriers per buffer (full and empty) keep them in step. This is the stream overlap idea from chapter 7.2, inside one SM.</p>
 {table(['Trick', 'What it fixes'], [
     ['Persistent kernel', 'one long lived block per SM loops over tiles, so stores overlap the next loads and no wave is half empty'],
     ['Hilbert curve order of tiles', 'neighbouring SMs use the same strips of A and B, so L2 hits go up'],
@@ -237,8 +237,8 @@ K.must('Hopper', 'TMA copies tiles, swizzle slot = chunk XOR row, wgmma on 4 war
 K.must('Ladder', '32 (no tensor cores) to 317 (tensor cores + TMA) to 764 TFLOP/s, about 77 percent of peak.')
 
 T = K.topic(
-    slug='fast-matmul', topic='fast-matmul', step=(8, 'Tensor cores and fast matmul', 'gpu-tensor', 'Use narrow number formats, tensor cores and tiling tricks to get close to the peak speed of a modern GPU.', 'Pro'),
-    title='How fast matmul kernels are built', short='Fast matmul', badge='8.3', minutes=50,
+    slug='fast-matmul', topic='fast-matmul', step=(9, 'Tensor cores and fast matmul', 'gpu-tensor', 'Use narrow number formats, tensor cores and tiling tricks to get close to the peak speed of a modern GPU.', 'Pro'),
+    title='How fast matmul kernels are built', short='Fast matmul', badge='9.3', minutes=50,
     lead='Follow a matmul on the H100 from 0.24 to 764 TFLOP/s: coalescing, tiles, tensor cores, TMA, swizzling, wgmma and pipelines, with the maths behind each step.',
     desc='The H100 machine and memory pyramid, the BF16 speed of light and power throttling, the naive kernel and the 13 times index order effect, tile quantisation, tile arithmetic intensity and why square tiles win, thread and warp tiling, TMA, XOR swizzling, wgmma, producer and consumer pipelines, persistent kernels, Hilbert order, clusters and the performance ladder.',
     summary='H100 peak, naive kernel, tile intensity, swizzling, wgmma, pipelines, the ladder.',

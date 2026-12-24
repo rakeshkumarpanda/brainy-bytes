@@ -1,4 +1,4 @@
-# Chapter 2.4: Occupancy. Source: lecture 2 (thread and block limits per SM), lecture 7 and 8 (register limited
+# Chapter 2.5: Occupancy. Source: lecture 2 (thread and block limits per SM), lecture 7 and 8 (register limited
 # occupancy, rounding registers to 256 per warp, __launch_bounds__), lecture 9 to 12 (the occupancy calculator
 # screenshot, shared memory limits), workbook 2.3, 7.5 and 9.7.
 # Beyond the lecture: cudaOccupancyMaxActiveBlocksPerMultiprocessor and cudaOccupancyMaxPotentialBlockSize, and why
@@ -72,7 +72,7 @@ for b in [32, 64, 128, 256, 512, 1024]:
 ''')
 
 K.lesson('what', 'What occupancy means', f'''
-<p>Chapter 2.3 showed that an SM hides waiting by switching between warps. <b>Occupancy</b> says how many warps an SM really holds compared with the most it could hold.</p>
+<p>Chapter 2.4 showed that an SM hides waiting by switching between warps. <b>Occupancy</b> says how many warps an SM really holds compared with the most it could hold.</p>
 {fxs(
     fx('Occupancy', 'occupancy = active warps per SM ÷ maximum warps per SM', 'A100: maximum 64 warps (2048 threads). 48 active warps is 75 percent.', key=True),
     fx('Blocks that fit', 'blocks = min(warp limit, block limit, register limit, shared memory limit)', 'Every resource must fit at the same time, so the tightest one decides.', key=True))}
@@ -227,7 +227,7 @@ K.must('Not the goal', 'Enough warps to hide latency is enough. Measure achieved
 
 T = K.topic(
     slug='occupancy', topic='occupancy', step=(2, 'The CUDA programming model', 'gpu-model', 'Write and launch kernels, index threads in 1, 2 and 3 dimensions, and see how warps and SMs run them and how many fit.', 'College'),
-    title='Occupancy: how many warps fit on an SM', short='Occupancy', badge='2.4', minutes=45,
+    title='Occupancy: how many warps fit on an SM', short='Occupancy', badge='2.5', minutes=45,
     lead='Work out how many blocks fit on one SM from four limits, threads, blocks, registers and shared memory, and learn when chasing 100 percent is not worth it.',
     desc='Occupancy, the four limits, small block traps, register allocation in chunks of 256, __launch_bounds__, shared memory reserve, the occupancy API and calculator, and why low occupancy kernels can be fast.',
     summary='Occupancy from four limits, register rounding, shared memory reserve, launch bounds and the occupancy API.',

@@ -115,7 +115,7 @@ K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>Shared memory is a fast shelf for a team. It has 32 doors. Spread the team over the doors, or let everyone read the same thing.</p>',
     '<p>bank = word mod 32, conflict = gcd(stride, 32). Pad 2-D tiles to an odd width. __syncthreads() between writing and reading a tile.</p>',
-    '<p>Shared memory and L1 share one SRAM per SM. You can ask for a bigger shared carve out with cudaFuncSetAttribute and cudaFuncAttributePreferredSharedMemoryCarveout. More shared memory per block lowers occupancy (chapter 2.4).</p>',
+    '<p>Shared memory and L1 share one SRAM per SM. You can ask for a bigger shared carve out with cudaFuncSetAttribute and cudaFuncAttributePreferredSharedMemoryCarveout. More shared memory per block lowers occupancy (chapter 2.5).</p>',
     '<p>Swizzled layouts (XOR of row and column bits) avoid conflicts without wasting padding. CUTLASS and the Hopper TMA use them for matrix tiles.</p>')}
 ''', kw=['ladder', 'carve out', 'swizzle', 'CUTLASS'])
 

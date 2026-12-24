@@ -94,7 +94,7 @@ K.lesson('levels', 'From intuition to research', f'''
     '<p>Extra helpers only speed up the part of a job that can be shared. The part that must be done by one person sets the limit.</p>',
     '<p>S = 1 ÷ ((1 − P) + P ÷ N), ceiling 1 ÷ (1 − P). Count copy in plus kernel plus copy out. Use P = (1 − 1/S) ÷ (1 − 1/N) to measure how parallel a program is.</p>',
     '<p>Amdahl applies to every part of a pipeline: a 10 times faster kernel inside an 8.66 ms frame where the kernel is 1.65 ms gives only about 1.21 times overall (workbook P1.4.7). Profile first, then speed up the biggest part.</p>',
-    '<p>Hill and Marty extended Amdahl to multicore chip design (few big cores against many small ones), and asymmetric chips like CPU plus GPU systems follow from it. Overlapping copies with compute (chapter 6.2) and unified memory with prefetching attack the serial copy term directly.</p>')}
+    '<p>Hill and Marty extended Amdahl to multicore chip design (few big cores against many small ones), and asymmetric chips like CPU plus GPU systems follow from it. Overlapping copies with compute (chapter 7.2) and unified memory with prefetching attack the serial copy term directly.</p>')}
 {steps('Work it out: the frame that will not speed up (workbook P1.4.7)', [
     'Frame 8.66 ms, kernel 1.65 ms, so p = 1.65 ÷ 8.66 ≈ 0.1905.',
     'Kernel gets s = 10 times faster: S = 1 ÷ (0.8095 + 0.01905).',

@@ -48,7 +48,7 @@ K.lesson('designs', 'Two ways to build a processor', f'''
 {scene('the gardener (from the lecture)', '<p>One 25 year old gardener picks up any single leaf faster than a 10 year old. But leaves are scattered everywhere, and 25 children can each grab a different leaf at the same moment. The children clear the garden first. Each child is slower, the team is faster. That is a GPU.</p>')}
 {viz('race')}
 {note('GPU does not mean "always faster". A GPU wins only when there is enough independent work to keep thousands of small units busy. For a single small task the CPU usually wins.', 'warn')}
-<p>Teachers in the class asked if a GPU is SIMD and a CPU is SISD. Broadly yes. SISD means a single instruction works on a single piece of data. SIMD means one instruction works on many pieces of data at once. NVIDIA calls its version <b>SIMT</b>, single instruction multiple threads: 32 threads (a warp) run the same instruction together, but each thread has its own registers and can take its own branch. Chapter 2.3 shows this in detail.</p>
+<p>Teachers in the class asked if a GPU is SIMD and a CPU is SISD. Broadly yes. SISD means a single instruction works on a single piece of data. SIMD means one instruction works on many pieces of data at once. NVIDIA calls its version <b>SIMT</b>, single instruction multiple threads: 32 threads (a warp) run the same instruction together, but each thread has its own registers and can take its own branch. Chapter 2.4 shows this in detail.</p>
 ''', kw=['CPU vs GPU', 'design philosophy', 'control', 'cache', 'ALU', 'gardener analogy', 'SIMD', 'SIMT'])
 
 K.lesson('latency', 'Latency, throughput and frames per second', f'''
@@ -101,14 +101,14 @@ K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>A CPU is one very fast worker. A GPU is thousands of slower workers. If the job can be split into many small pieces that do not depend on each other, the many workers finish first.</p>',
     '<p>Latency is time per job, throughput is jobs per second. Peak = FLOPs per tick × clock × cores. Power ∝ V²f, so GPUs use many cores at a moderate clock. Use ⌈N ÷ C⌉ rounds for batch time.</p>',
-    '<p>GPUs hide the long latency of each operation by keeping thousands of threads in flight and switching between them every cycle at no cost. The design only pays off when the program exposes enough parallelism, which Little\'s law turns into a number in chapter 2.3.</p>',
+    '<p>GPUs hide the long latency of each operation by keeping thousands of threads in flight and switching between them every cycle at no cost. The design only pays off when the program exposes enough parallelism, which Little\'s law turns into a number in chapter 2.4.</p>',
     '<p>Modern accelerators mix the ideas: GPUs gained tensor cores (fixed function matrix units), and research chips explore near memory and in memory computing, systolic arrays (the TPU) and dataflow designs. Picking hardware is now a question of matching arithmetic intensity, precision and memory bandwidth to the workload.</p>')}
 {steps('Work it out: the T4 peak (workbook P1.2.5)', [
     'Cores = 40 SMs × 64 = 2560.',
     'FLOPs per tick = 2560 × 2 = 5120 (one FMA each).',
     'Per second = 5120 × 1.59 × 10⁹ = 8.1408 × 10¹².',
     eq('Peak ≈ 8.14 TFLOP/s, and the T4 data sheet says 8.1')])}
-{deep('why the GPU took over deep learning', '<p>Training a neural network is mostly matrix multiplication, millions of identical multiply adds. That is exactly the kind of work a GPU was built for in graphics. In 2012 AlexNet was trained on two consumer GPUs, and since then GPU makers have added hardware for the exact number formats AI uses (chapter 8.1).</p>')}
+{deep('why the GPU took over deep learning', '<p>Training a neural network is mostly matrix multiplication, millions of identical multiply adds. That is exactly the kind of work a GPU was built for in graphics. In 2012 AlexNet was trained on two consumer GPUs, and since then GPU makers have added hardware for the exact number formats AI uses (chapter 9.1).</p>')}
 ''', kw=['ladder', 'T4 peak', 'deep learning', 'AlexNet', 'systolic array'])
 
 # ---------------------------------------------------------------- quiz
@@ -133,7 +133,7 @@ K.quiz('h', 'A 3 stage pipeline has stages of 4, 6 and 5 ms. Its steady throughp
 K.quiz('h', 'Halving both voltage and clock of a core and filling the same power budget gives', ['2 cores, same work', '8 cores, 4 times the work', '4 cores, 2 times the work', '16 cores, 8 times the work'], 1,
        '(½)² × ½.', 'Each slow core uses ⅛ of the power, so 8 fit, each at half speed: 4 times the work.')
 K.quiz('x', 'Which statement about SIMT is correct?', ['Each thread has its own instruction stream fetched separately', 'A warp of 32 threads shares one instruction stream, but each thread has its own registers and may branch', 'SIMT is the same as SISD', 'SIMT needs one ALU per warp'], 1,
-       'NVIDIA\'s variant of SIMD.', 'Threads in a warp issue the same instruction together, yet keep private state and can diverge (chapter 6.1).')
+       'NVIDIA\'s variant of SIMD.', 'Threads in a warp issue the same instruction together, yet keep private state and can diverge (chapter 7.1).')
 K.quiz('x', 'Peak FLOP/s doubles if you double', ['Only the memory bandwidth', 'Cores, clock or FLOPs per tick per core (any one of them)', 'The cache size', 'The number of threads launched'], 1,
        'Look at the product.', 'Peak is a product of three factors. Memory and threads change achieved speed, not the peak.')
 

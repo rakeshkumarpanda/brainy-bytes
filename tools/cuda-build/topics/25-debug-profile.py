@@ -1,4 +1,4 @@
-# Chapter 9.1: Debugging and profiling CUDA code. Source: lecture 12 (slides 3 to 6: printf and compute-sanitizer,
+# Chapter 11.1: Debugging and profiling CUDA code. Source: lecture 12 (slides 3 to 6: printf and compute-sanitizer,
 # slides 11 to 16: cuda-gdb, slides 17 to 23: Visual Profiler, Nsight Systems, Nsight Compute and the example report),
 # lecture 7 (slides 2 and 4: PTX and SASS), workbook 12.2. Correction from the notes: slide 6 says threads 0 to 21 write
 # out of bounds, but all 32 do (indices 10 to 41). Beyond the lecture: a CUDA_CHECK macro, CUDA_LAUNCH_BLOCKING, the
@@ -123,7 +123,7 @@ K.lesson('sanitizer', 'compute-sanitizer', f'''
 <p><b>compute-sanitizer</b> runs your program and watches every memory access. It has four tools.</p>
 {table(['Tool', 'Finds', 'Example in this course'], [
     ['memcheck (default)', 'out of bounds or misaligned accesses, bad frees, leaks', 'badAccess above'],
-    ['racecheck', 'shared memory races (a missing __syncthreads)', 'unsafe_inc in chapter 7.2'],
+    ['racecheck', 'shared memory races (a missing __syncthreads)', 'unsafe_inc in chapter 8.2'],
     ['initcheck', 'reads of global memory that was never written', 'reading cudaMalloc memory before setting it'],
     ['synccheck', 'illegal barriers (a __syncthreads inside a divergent if)', 'the reduction in chapter 5.1']])}
 {sh('Run the tools', '''
@@ -296,8 +296,8 @@ K.must('Reading a report', 'Time = cycles ÷ clock. SM active ÷ elapsed shows i
 K.must('PTX and SASS', 'PTX is virtual and portable (%ctaid.x, ld.global), SASS is the real code (S2R, LDG, FADD, STG). See them with nvcc -ptx, cuobjdump -sass.')
 
 T = K.topic(
-    slug='debug-profile', topic='debug-profile', step=(9, 'Tools and Python on the GPU', 'gpu-tools', 'Find bugs and bottlenecks with the CUDA tools, then write GPU code from Python.', 'College'),
-    title='Debugging and profiling CUDA code', short='Debug and profile', badge='9.1', minutes=45,
+    slug='debug-profile', topic='debug-profile', step=(11, 'Tools and Python on the GPU', 'gpu-tools', 'Find bugs and bottlenecks with the CUDA tools, then write GPU code from Python.', 'College'),
+    title='Debugging and profiling CUDA code', short='Debug and profile', badge='11.1', minutes=45,
     lead='Catch errors at the right line, find bad memory accesses with compute-sanitizer, step through a kernel with cuda-gdb, read an Nsight Compute report, and look inside PTX and SASS.',
     desc='A CUDA_CHECK macro and where kernel errors appear, device printf, the four compute-sanitizer tools with the slide 6 correction, a cuda-gdb session on an off by one bug, Nsight Systems against Nsight Compute, the lecture 12 report read line by line, latency bound kernels and stall reasons, and real PTX for vector add.',
     summary='Error checks, compute-sanitizer, cuda-gdb, Nsight, PTX and SASS.',

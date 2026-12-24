@@ -131,7 +131,7 @@ K.lesson('constant', 'Constant memory and caches', f'''
 ''', kw=['constant memory', 'cudaMemcpyToSymbol', 'broadcast', 'L1', 'L2', 'texture cache', '__restrict__', '__ldg'])
 
 K.lesson('host', 'Host memory: pageable, pinned and unified', f'''
-<p>Data starts in the CPU\'s RAM. Normal <code>malloc</code> memory is <b>pageable</b>: the operating system may move it. The GPU\'s copy engine cannot read such memory directly, so the driver first copies it into a hidden locked buffer. <b>Pinned</b> (page locked) memory from <code>cudaMallocHost</code> skips that extra copy and is required for copies that overlap with kernels (chapter 6.2).</p>
+<p>Data starts in the CPU\'s RAM. Normal <code>malloc</code> memory is <b>pageable</b>: the operating system may move it. The GPU\'s copy engine cannot read such memory directly, so the driver first copies it into a hidden locked buffer. <b>Pinned</b> (page locked) memory from <code>cudaMallocHost</code> skips that extra copy and is required for copies that overlap with kernels (chapter 7.2).</p>
 {fxs(
     fx('Copy time', 't = bytes ÷ bandwidth', 'The PCIe link is far slower than the GPU\'s own DRAM, so copy once and reuse.', key=True),
     fx('Worth sending to the GPU', 't<sub>copy in</sub> + t<sub>kernel</sub> + t<sub>copy out</sub> &lt; t<sub>CPU</sub>', 'From chapter 1.2: count the copies too.'))}

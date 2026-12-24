@@ -1,4 +1,4 @@
-# Chapter 2.3: SMs, warps and SIMT. Source: lecture 1 (Fermi SM), lecture 2 (execution model, warps and wasted lanes,
+# Chapter 2.4: SMs, warps and SIMT. Source: lecture 1 (Fermi SM), lecture 2 (execution model, warps and wasted lanes,
 # required parallelism = latency × throughput for Fermi and Kepler, registers per thread), lecture 3 (software to
 # hardware mapping and its correction), workbook 2.2, 2.4 and 2.5, Quiz 1 question 10.
 # Beyond the lecture: independent thread scheduling since Volta and the warp size constant warpSize.
@@ -77,7 +77,7 @@ K.lesson('warps', 'Warps, lanes and SIMT', f'''
 {scene('a school trip in 32 seat buses', '<p>The school hires buses with exactly 32 seats. 100 children need 4 buses, and the last bus leaves with only 4 children and 28 empty seats. The fuel cost is the same for a full bus. Choosing 96 or 128 children per trip wastes nothing.</p>')}
 {cu('who_am_i.cu', WARPID, {4: 'Linear thread number inside the block, x fastest. This is the order the hardware uses to cut warps.', 5: 'warpSize is a built in constant, 32 on every NVIDIA GPU so far.', 7: 'Only lane 0 of each warp prints, so we see one line per warp.', 13: 'A 16 × 16 block has 256 threads, so 8 warps of two rows each.'}, out='block 0: warp 0 starts at thread (0, 0)\nblock 0: warp 1 starts at thread (0, 2)\n... (8 lines, warp w starts at row 2w)')}
 {code('warps')}
-{deep('independent thread scheduling (Volta and later)', '<p>Since Volta each thread has its own program counter, so threads of a diverged warp can interleave and even wait for each other. The warp still issues one instruction at a time for its active lanes, so divergence still costs time (chapter 6.1), and code that relies on all 32 lanes being in step must say so with __syncwarp().</p>')}
+{deep('independent thread scheduling (Volta and later)', '<p>Since Volta each thread has its own program counter, so threads of a diverged warp can interleave and even wait for each other. The warp still issues one instruction at a time for its active lanes, so divergence still costs time (chapter 7.1), and code that relies on all 32 lanes being in step must say so with __syncwarp().</p>')}
 ''', kw=['warp', 'lane', 'SIMT', 'warpSize', 'wasted lanes', 'efficiency', '2-D warps', 'independent thread scheduling'])
 
 K.lesson('little', "Hiding latency: Little's law", f'''
@@ -106,14 +106,14 @@ K.lesson('registers', 'Registers: the hidden limit', f'''
     'The kernel needs 40 registers per thread and the SM has 65,536.',
     '65,536 ÷ 40 = 1638.4 threads.',
     'Threads come in whole warps: 1638 ÷ 32 = 51.2, so 51 warps.',
-    eq('51 warps = 1632 threads (the exact allocation rules are in chapter 2.4)')])}
+    eq('51 warps = 1632 threads (the exact allocation rules are in chapter 2.5)')])}
 ''', kw=['registers per thread', 'register file', 'spilling', 'local memory', 'bits per register'])
 
 K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>The GPU moves threads around in groups of 32, like buses. While one bus waits at a red light, the driver of another bus goes. With enough buses the road is always busy.</p>',
     '<p>warps = ⌈B/32⌉, warp = ⌊t/32⌋, lane = t mod 32. Little: in flight = latency × throughput, divide by 32 for warps. Registers per thread = register file ÷ threads.</p>',
-    '<p>Each SM has 4 sub partitions on recent GPUs, each with its own scheduler issuing one warp instruction per tick. Occupancy (chapter 2.4) measures how many warps are resident, and the profiler\'s "stall reasons" say why ready warps are missing.</p>',
+    '<p>Each SM has 4 sub partitions on recent GPUs, each with its own scheduler issuing one warp instruction per tick. Occupancy (chapter 2.5) measures how many warps are resident, and the profiler\'s "stall reasons" say why ready warps are missing.</p>',
     '<p>Volkov showed that high ILP can beat high occupancy: fewer warps with more independent work per thread reach peak bandwidth. Modern GEMM kernels run at low occupancy with large register tiles and asynchronous copies.</p>')}
 ''', kw=['ladder', 'sub partitions', 'Volkov', 'ILP vs occupancy'])
 
@@ -199,7 +199,7 @@ K.must('Registers', 'Registers per thread = file ÷ threads. 65,536 on modern SM
 
 T = K.topic(
     slug='warps-sms', topic='warps-sms', step=(2, 'The CUDA programming model', 'gpu-model', 'Write and launch kernels, index threads in 1, 2 and 3 dimensions, and see how warps and SMs run them and how many fit.', 'College'),
-    title="SMs, warps and hiding latency", short='Warps and SMs', badge='2.3', minutes=45,
+    title="SMs, warps and hiding latency", short='Warps and SMs', badge='2.4', minutes=45,
     lead="Look inside an SM, see how blocks are cut into warps of 32, and use Little's law to work out how many warps a GPU needs to hide its latency.",
     desc="The software to hardware mapping and its correction, the Fermi SM, warps, lanes and SIMT, wasted lanes, 2-D blocks into warps, Little's law for Fermi and Kepler, bytes in flight, registers per thread, spilling and naming registers.",
     summary="SM anatomy, warps and lanes, wasted lanes, Little's law and latency hiding, and registers per thread.",

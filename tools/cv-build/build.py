@@ -40,7 +40,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 CFG = {
     'subject': 'computer-vision', 'name': 'Computer Vision', 'topics': os.path.join(HERE, 'topics'),
     'func': 'cvModules', 'marker': 'cv-build', 'builder': 'tools/cv-build/build.py', 'badge': 'CV',
-    'widgets': ['cvviz.js', 'cvwidgets.js'], 'css': ['cv.css'], 'body': 'cvp',
+    'widgets': ['cvviz.js', 'cvwidgets.js', 'cvwidgets-geo.js', 'cvwidgets-deep.js'], 'css': ['cv.css'], 'body': 'cvp',
 }
 # A subject split into sections sets 'part' (the section id written on each module in the catalog) and 'part_name'.
 # Other subjects may also set 'min_calc' (worked problems needed per chapter, 10 when not set) and 'langsheet'

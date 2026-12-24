@@ -1,4 +1,4 @@
-# Chapter 10.3: Exam revision. A one page formula sheet in three groups, every slide correction found while writing the
+# Chapter 12.3: Exam revision. A one page formula sheet in three groups, every slide correction found while writing the
 # subject (each one is explained in its own chapter), the traps that cost marks, and mixed problems with fresh numbers.
 # T4 figures used: 40 SMs, 64 FP32 cores per SM, 1.59 GHz boost, 320 GB/s, 1024 threads and 16 blocks per SM (CC 7.5).
 # Every number below was recomputed in Python (see the code cell).
@@ -155,7 +155,7 @@ K.lesson('levels', 'From intuition to research', f'''
     '<p>A GPU is fast when many small jobs run at once and the data is close by. Almost every formula here counts one of those two things.</p>',
     '<p>For any kernel, write down threads, warps, bytes, FLOPs and the limiting resource. Then pick the formula.</p>',
     '<p>Combine models: roofline for the ceiling, occupancy and Little\'s law for latency hiding, waves for the tail, Amdahl for the copies.</p>',
-    '<p>Research on GPU kernels checks these models against Nsight measurements and then attacks the gap, as in the fast matmul ladder of chapter 8.3.</p>')}
+    '<p>Research on GPU kernels checks these models against Nsight measurements and then attacks the gap, as in the fast matmul ladder of chapter 9.3.</p>')}
 ''', kw=['ladder', 'summary'])
 
 K.quiz('e', 'Ridge point of a GPU with 8 TFLOP/s and 320 GB/s', ['2.5', '25', '40', '250'], 1, '8000 ÷ 320.', '25 FLOP per byte.')
@@ -230,8 +230,8 @@ K.must('T4 numbers', '40 SMs, 8.14 TFLOP/s FP32, 320 GB/s, ridge 25.4, 1024 thre
 K.must('Next step rule', 'Memory bound: reuse data (tiles). Copy bound: keep data on the GPU or overlap. Latency bound: more warps or more independent work.')
 
 T = K.topic(
-    slug='exam-revision', topic='exam-revision', step=(10, 'Exam practice', 'gpu-exam', 'Quiz 1 solved, hard problems in the style of top university courses, and a final revision.', 'Pro'),
-    title='Exam revision', short='Exam revision', badge='10.3', minutes=45,
+    slug='exam-revision', topic='exam-revision', step=(12, 'Exam practice', 'gpu-exam', 'Quiz 1 solved, hard problems in the style of top university courses, and a final revision.', 'Pro'),
+    title='Exam revision', short='Exam revision', badge='12.3', minutes=45,
     lead='The whole subject on a few screens: a one week plan, three formula sheets, every slide correction, the traps that cost marks, and mixed problems with fresh numbers.',
     desc='A one week revision plan, formula sheets for speed and limits, threads and memory, and patterns and formats, a table of every slide correction, common exam traps, and five mixed problems on a T4 with full steps.',
     summary='Formula sheets, slide corrections, traps and mixed problems.',

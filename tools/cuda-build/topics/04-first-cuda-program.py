@@ -1,4 +1,4 @@
-# Chapter 2.1: the first CUDA program. Source: lecture 3 (workload execution, the nine step recipe, hello world with
+# Chapter 2.2: the first CUDA program. Source: lecture 3 (workload execution, the nine step recipe, hello world with
 # device code, parallel blocks, the full vector addition program, arbitrary sizes, host and device coordination,
 # JIT CUDA from Python with Numba), Quiz 1 question 6 (kernel return type) and question 8 (global memory).
 # Beyond the lecture: error checking with cudaGetLastError, compiling with nvcc for a target architecture, and
@@ -247,7 +247,7 @@ K.must('Asynchronous', 'Launch returns at once. cudaMemcpy and cudaDeviceSynchro
 
 T = K.topic(
     slug='first-cuda-program', topic='first-cuda-program', step=(2, 'The CUDA programming model', 'gpu-model', 'Write and launch kernels, index threads in 1, 2 and 3 dimensions, and see how warps and SMs run them and how many fit.', 'College'),
-    title='Your first CUDA program', short='First CUDA program', badge='2.1', minutes=50,
+    title='Your first CUDA program', short='First CUDA program', badge='2.2', minutes=50,
     lead='Write, compile and run a complete CUDA program: allocate device memory, copy data, launch a kernel, copy back and check every call for errors.',
     desc='Host and device, the six step recipe, function qualifiers and why kernels return void, the complete vector addition program line by line, nvcc and compute capability, hello world from the GPU, asynchronous launches, error checking and unified memory.',
     summary='Host and device, the CUDA recipe, __global__ void kernels, vector add line by line, nvcc, asynchronous launches, error checks and unified memory.',

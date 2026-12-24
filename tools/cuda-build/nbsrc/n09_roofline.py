@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '09-measure-your-roofline.ipynb', 'title': 'Measure your own roofline',
       'intro': '''
-This notebook goes with chapter 4.2 (roofline) and chapter 8.2 (tensor cores and arithmetic intensity).
+This notebook goes with chapter 4.2 (roofline) and chapter 9.2 (tensor cores and arithmetic intensity).
 You will measure the memory bandwidth and the FP32 compute rate of your GPU with two tiny kernels, draw the roofline
 with matplotlib, and place three kernels on it by their arithmetic intensity.
 

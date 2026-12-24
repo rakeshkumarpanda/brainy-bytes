@@ -1,4 +1,4 @@
-# Chapter 2.2: thread indexing in 1, 2 and 3 dimensions. Source: lecture 2 (launch configuration, global index),
+# Chapter 2.3: thread indexing in 1, 2 and 3 dimensions. Source: lecture 2 (launch configuration, global index),
 # lecture 3 (organising blocks, dim3, slides 15 to 16 worked example with its correction, images as matrices,
 # matrix vector multiplication), lecture 4 (one thread per pixel), workbook 2.1, 3.1 and 3.2, Quiz 1 question 7.
 # Beyond the lecture: grid stride loops and the limits on grid and block sizes, from the CUDA guide.
@@ -226,7 +226,7 @@ K.must('Grid stride', 'Start at i = idx, keep going while i &lt; n, and add bloc
 
 T = K.topic(
     slug='thread-indexing', topic='thread-indexing', step=(2, 'The CUDA programming model', 'gpu-model', 'Write and launch kernels, index threads in 1, 2 and 3 dimensions, and see how warps and SMs run them and how many fit.', 'College'),
-    title='Threads, blocks and grids: indexing in 1-D, 2-D and 3-D', short='Thread indexing', badge='2.2', minutes=50,
+    title='Threads, blocks and grids: indexing in 1-D, 2-D and 3-D', short='Thread indexing', badge='2.3', minutes=50,
     lead='Give every thread its own piece of data: the global index, rounding up, 2-D images, 3-D grids, going backwards from a thread number, and grid stride loops.',
     desc='threadIdx, blockIdx, blockDim and gridDim, the global index and the guard, rounding up and idle threads, dim3, image indexing in row major order, linear thread order, the slide 16 correction, grid stride loops, one thread per row and Quiz 1 question 7.',
     summary='The global index, blocks and idle threads, dim3 and 2-D image indexing, going backwards, grid stride loops and matrix vector per row.',

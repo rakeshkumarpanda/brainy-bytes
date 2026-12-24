@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '04-parallel-reduction.ipynb', 'title': 'Parallel reduction: summing a million numbers',
       'intro': '''
-This notebook goes with chapter 5.1 (reduction) and chapter 7.2 (atomics).
+This notebook goes with chapter 5.1 (reduction) and chapter 8.2 (atomics).
 You will add up a long list three ways: one atomic add per element, a tree inside each block in shared memory,
 and the same tree with sequential addressing. Each version is checked against NumPy.
 
@@ -50,7 +50,7 @@ print("atomic sum:", out.copy_to_host()[0])
       2: 'x is the input, out is a one element array that holds the total.',
       3: 'Global index.',
       4: 'Bounds check.',
-      5: 'Read, add and write out[0] as one step that no other thread can split. Without atomic, updates would be lost (chapter 7.1).',
+      5: 'Read, add and write out[0] as one step that no other thread can split. Without atomic, updates would be lost (chapter 8.1).',
       7: 'A one element array set to zero on the GPU.',
       8: 'Launch enough blocks to cover N.',
       9: 'Copy the total back. It may differ from NumPy in the last digits because float additions happen in a different order.'}),

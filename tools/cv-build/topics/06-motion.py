@@ -325,8 +325,8 @@ K.must('Action pipeline', 'Interest points → patches → HOG, HOF, MBH → k-m
 K.must('Video tasks', 'Interpolation predicts a missing middle frame. Also stabilisation, denoising, re-identification, propagation over time, context graphs and video RAG.')
 
 T = K.topic(
-    slug='motion-video', topic='motion', step=(3, 'Motion and video', 'cv-motion', 'Adding time: how pixels move between frames, how motion is described, and how actions were recognised before and after deep learning.', 'College'),
-    title='Optical flow, HOF, MBH and video tasks', short='Motion and video', badge='3.1', minutes=50,
+    slug='motion-video', topic='motion', step=(4, 'Motion and video', 'cv-motion', 'Adding time: how pixels move between frames, how motion is described, and how actions were recognised before and after deep learning.', 'College'),
+    title='Optical flow, HOF, MBH and video tasks', short='Motion and video', badge='4.1', minutes=50,
     lead='Add time to images. Measure how each pixel moves with optical flow, see why a single edge cannot reveal its full motion, describe motion with HOF and MBH, and follow the classic action recognition pipeline to today\'s video tasks.',
     desc='Optical flow vectors, magnitude and speed, sparse and dense flow, brightness constancy and the aperture problem, HOF, MBH and the lecture scenarios, bag of visual words with k-means and SVM, and modern video tasks.',
     summary='Optical flow and the aperture problem, HOF versus MBH with every lecture scenario, the bag of visual words pipeline and modern video tasks.',

@@ -103,7 +103,7 @@ def evaluate_detector(dataset_yaml, stage_name):
     ['Recall', 'Of the real objects, what share were found?'],
     ['mAP50', 'Area under the precision and recall curve per class, averaged over classes, with a match needing IoU at least 0.5'],
     ['mAP50-95', 'The same, averaged over ten IoU thresholds 0.50, 0.55 and so on up to 0.95, so loose boxes score lower']])}
-<p>Chapter 5.4 derives these in full. The point to keep here: mAP50-95 rewards tight boxes, so anything that blurs object edges should hurt it the most.</p>
+<p>Chapter 6.4 derives these in full. The point to keep here: mAP50-95 rewards tight boxes, so anything that blurs object edges should hurt it the most.</p>
 ''', kw=['project', 'COCO128', 'YOLO11n', 'model.val', 'controlled experiment', 'dataset YAML', 'labels', 'precision', 'recall', 'mAP50', 'mAP50-95'])
 
 K.lesson('blur', 'Stage 2: the Gaussian blur', f'''
@@ -145,7 +145,7 @@ K.lesson('sharpen', 'Stage 3: the sharpening kernel', f'''
 <h3>Why sharpening cannot undo the blur</h3>
 <p>A linear filter multiplies each frequency by its gain. The 9 × 9 blur keeps only about 3 percent of the wave at half the finest frequency and about 0.5 percent of the finest. The kernel multiplies those by 3 and 5, giving about 9 and 3 percent. The detail is not hidden somewhere waiting to be revealed. Most of it is gone, and 8 bit rounding after the blur removed even more. Meanwhile any noise or JPEG artefact at those frequencies is boosted just as strongly as real detail.</p>
 {note('filter2D computes correlation, not convolution, so the kernel is not flipped. For symmetric kernels such as this one the two are identical. The border default reflects the image without repeating the edge pixel (BORDER_REFLECT_101).', 'warn')}
-{deep('Could anything restore more?', '<p>If the blur kernel is known, <b>deconvolution</b> divides by the blur gain in the frequency domain. Plain division explodes where the gain is near zero, so the Wiener filter divides by gain² plus a noise to signal ratio, boosting only where the signal is still above the noise. Learned deblurring networks go further by filling in plausible detail from training data, with the same caution as super-resolution in chapter 7.1: plausible is not the same as true. The most reliable fix for a detector is usually to train it on blurred images, so it learns features that survive blur.</p>')}
+{deep('Could anything restore more?', '<p>If the blur kernel is known, <b>deconvolution</b> divides by the blur gain in the frequency domain. Plain division explodes where the gain is near zero, so the Wiener filter divides by gain² plus a noise to signal ratio, boosting only where the signal is still above the noise. Learned deblurring networks go further by filling in plausible detail from training data, with the same caution as super-resolution in chapter 8.1: plausible is not the same as true. The most reliable fix for a detector is usually to train it on blurred images, so it learns features that survive blur.</p>')}
 ''', kw=['sharpening kernel', 'filter2D', 'Laplacian', 'unsharp masking', 'high pass', 'halo', 'clipping', 'uint8', 'correlation', 'BORDER_REFLECT_101', 'deconvolution', 'Wiener filter', 'frequency response'])
 
 K.lesson('results', 'Reading the results', f'''
@@ -312,8 +312,8 @@ K.must('Results', 'Blur: P 0.6633 → 0.6802, R 0.5894 → 0.5358, mAP50 0.6706 
 K.must('Limits', 'COCO128 overlaps the training data, 128 images is a small sample, P and R come from the max F1 confidence, and one blur level was tested. Sharpen only images known to be blurred, and consider training with blur augmentation.')
 
 T = K.topic(
-    slug='project-lab', topic='project-lab', step=(8, 'Project lab', 'cv-project', 'Your own experiment rebuilt step by step: what blur and sharpening do to a YOLO detector, and how to read and question the results.', 'Hands on'),
-    title='Project lab: blur, sharpening and detection', short='Project: blur and sharpen', badge='8.1', minutes=50,
+    slug='project-lab', topic='project-lab', step=(10, 'Project lab', 'cv-project', 'Your own experiment rebuilt step by step: what blur and sharpening do to a YOLO detector, and how to read and question the results.', 'Hands on'),
+    title='Project lab: blur, sharpening and detection', short='Project: blur and sharpen', badge='10.1', minutes=50,
     lead='Rebuild the mini project from the notebook: evaluate YOLO11n on COCO128, blur every image with a 9 × 9 Gaussian, sharpen with the Laplacian kernel, and explain every change in precision, recall and mAP.',
     desc='The YOLO11n and COCO128 blur and sharpening experiment: dataset copies with unchanged labels, OpenCV Gaussian blur and its σ rule, the sharpening kernel as identity minus Laplacian and as unsharp masking, frequency gains, the precision puzzle, share of the loss won back, F1, and the limits of the conclusion.',
     summary='The project notebook step by step: Gaussian blur, the sharpening kernel, the results table and what it can and cannot show.',

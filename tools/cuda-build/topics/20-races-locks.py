@@ -1,4 +1,4 @@
-# Chapter 7.1: Race conditions and locks. Source: lecture 10 (slides 2 to 12: counter++ as three steps, the three
+# Chapter 8.1: Race conditions and locks. Source: lecture 10 (slides 2 to 12: counter++ as three steps, the three
 # requirements, Dekker's three attempts, Peterson), lecture 11 (slides 2 to 4: Bakery and Filter), workbook 10.1.
 # Corrections from the notes: slide 8 calls attempt 2 a deadlock (it breaks mutual exclusion), the class said the three
 # attempts fail the same way (they fail three different ways), and the class said Peterson does not solve the problem
@@ -306,8 +306,8 @@ K.must('Peterson', 'flag[me] = 1, turn = other, wait while flag[other] and turn 
 K.must('N threads', 'Bakery: tickets plus id, first come first served. Filter: N − 1 gates, starvation free but not bounded.')
 
 T = K.topic(
-    slug='races-locks', topic='races-locks', step=(7, 'Synchronisation', 'gpu-sync', 'Learn why shared updates go wrong, how classic locks fix it, and how GPUs use barriers and atomic instructions.', 'College'),
-    title='Race conditions and locks', short='Races and locks', badge='7.1', minutes=45,
+    slug='races-locks', topic='races-locks', step=(8, 'Synchronisation', 'gpu-sync', 'Learn why shared updates go wrong, how classic locks fix it, and how GPUs use barriers and atomic instructions.', 'College'),
+    title='Race conditions and locks', short='Races and locks', badge='8.1', minutes=45,
     lead='See why one line of code can lose updates, learn the three rules any lock must follow, and step through Dekker, Peterson, Bakery and Filter locks.',
     desc='counter++ as load, add and store, counting interleavings, the critical section rules, Dekker\'s three attempts with the slide 8 correction, the real Dekker algorithm, Peterson with a proof, volatile against fences, and the Bakery and Filter locks for N threads.',
     summary='Races, the three lock rules, Dekker, Peterson, Bakery and Filter.',

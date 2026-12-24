@@ -150,7 +150,7 @@ K.lesson('design', 'Designing a model: architecture, loss, optimisation', f'''
 <p>The lecturer asked what three dimensions every deep learning design has. A student guessed width and height. The answer: <b>architecture</b>, <b>loss function</b> and <b>optimisation</b>. The lecturer added that only about 1% of people work on optimisation, which needs a strong mathematical background, while most work goes into architectures and losses.</p>
 {table(['Axis', 'Question it answers', 'Examples'], [
     ['Architecture', 'Which functions can the model represent?', 'Convolutions, residual blocks, attention, feature pyramids'],
-    ['Loss', 'What do we ask it to do?', 'Cross entropy, Huber, focal loss (chapter 5.2)'],
+    ['Loss', 'What do we ask it to do?', 'Cross entropy, Huber, focal loss (chapter 6.2)'],
     ['Optimisation', 'How do we search for good weights?', 'SGD, momentum, Adam, learning rate schedules']])}
 {fx('Gradient descent', '<i>w</i> ← <i>w</i> − η ' + frac('∂<i>L</i>', '∂<i>w</i>'), 'η is the learning rate. Too large and training jumps around, too small and it crawls.', key=True)}
 <p><b>Regularisation</b> keeps a model from overfitting. A weight decay term lives inside the loss, as the lecture said. Dropout, data augmentation and early stopping also regularise, but they do it without any loss term.</p>
@@ -282,8 +282,8 @@ K.must('Architectures', 'AlexNet (GPU, ReLU, augmentation), VGG (stacked 3 × 3)
 K.must('Design axes', 'Architecture, loss, optimisation. 1 × 1 conv on 80 × 80 × 128 with 256 filters gives 80 × 80 × 256 and 33,024 parameters.')
 
 T = K.topic(
-    slug='classification-cnns', topic='cnns', step=(4, 'Recognising what is in an image', 'cv-recognition', 'From hand made features to learned ones: how convolutional networks classify images and how confident they really are.', 'College'),
-    title='Image classification and convolutional networks', short='Classification and CNNs', badge='4.1', minutes=55,
+    slug='classification-cnns', topic='cnns', step=(5, 'Recognising what is in an image', 'cv-recognition', 'From hand made features to learned ones: how convolutional networks classify images and how confident they really are.', 'College'),
+    title='Image classification and convolutional networks', short='Classification and CNNs', badge='5.1', minutes=55,
     lead='See how a network learns its own filters, turns scores into probabilities with SoftMax, measures its mistakes with cross entropy, and how AlexNet, VGG, Inception, ResNet and Vision Transformers pushed ImageNet error down.',
     desc='Image classification and ImageNet, convolution layers, ReLU and pooling, receptive fields, SoftMax and sigmoid, cross entropy and its gradient, confidence, inductive bias and calibration, and the classic architectures.',
     summary='Classification datasets, CNN layers and receptive fields, SoftMax and cross entropy, confidence and calibration, and AlexNet to ViT.',

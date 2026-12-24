@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '05-tiled-matmul.ipynb', 'title': 'Matrix multiply: naive and tiled in shared memory',
       'intro': '''
-This notebook goes with chapter 5.2 (tiled matrix multiply) and chapter 8.3 (fast matmul).
+This notebook goes with chapter 5.2 (tiled matrix multiply) and chapter 9.3 (fast matmul).
 You will write C = A × B two ways: one thread per output reading straight from global memory, and the tiled
 version that loads TILE × TILE blocks into shared memory. You will check both against NumPy and count the global reads.
 
@@ -134,7 +134,7 @@ print(f"global reads, naive: {naive_reads:,}   tiled: {tiled_reads:,}   (factor 
 ## 3. Time both on a GPU
 
 Matrix multiply does 2MNK FLOPs. Dividing by the time gives GFLOP/s, which you can compare with the T4 peak of about
-8 TFLOP/s in FP32. Neither kernel gets close. Chapter 8.3 shows the next steps: register tiles, vector loads and tensor cores.
+8 TFLOP/s in FP32. Neither kernel gets close. Chapter 9.3 shows the next steps: register tiles, vector loads and tensor cores.
 '''),
     code('''
 def best_ms(kernel, reps=3):

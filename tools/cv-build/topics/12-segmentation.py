@@ -297,8 +297,8 @@ K.must('Why classifiers fail', 'Convolution is equivariant, global pooling is in
 K.must('WHAT and WHERE', 'Early layers: high resolution, WHERE. Deep layers: semantics, WHAT. Every architecture in the next chapter combines the two. Same body, different head for depth, flow and keypoints.')
 
 T = K.topic(
-    slug='segmentation-basics', topic='segmentation', step=(6, 'Understanding every pixel', 'cv-segmentation', 'Semantic segmentation from the output tensor to modern architectures, losses, metrics and debugging.', 'College and masters'),
-    title='What segmentation predicts', short='Segmentation basics', badge='6.1', minutes=50,
+    slug='segmentation-basics', topic='segmentation', step=(7, 'Understanding every pixel', 'cv-segmentation', 'Semantic segmentation from the output tensor to modern architectures, losses, metrics and debugging.', 'College and masters'),
+    title='What segmentation predicts', short='Segmentation basics', badge='7.1', minutes=50,
     lead='Move from one label per image to one label per pixel. See what the network outputs, how SoftMax and argmax turn scores into a mask, and why a normal classifier throws away exactly the location information segmentation needs.',
     desc='Classification, detection and segmentation compared, why boxes are not enough, semantic, instance and panoptic segmentation, output tensors, SoftMax and argmax per pixel, ground truth masks, equivariance, receptive field, the downsampling trade-off and the dense prediction family.',
     summary='Pixel level classification, semantic, instance and panoptic masks, SoftMax per pixel, receptive field, the downsampling trade-off and dense prediction.',

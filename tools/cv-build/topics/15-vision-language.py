@@ -96,7 +96,7 @@ K.lesson('clip', 'CLIP: one space for images and text', f'''
 ''', kw=['CLIP', 'image encoder', 'text encoder', 'embedding', 'shared space', 'cosine similarity', 'contrastive learning', 'InfoNCE', 'temperature', 'negatives', 'zero-shot', 'prompt', 'prompt ensembling'])
 
 K.lesson('transformers', 'Transformers for dense prediction', f'''
-<p>The vision transformer (ViT, Dosovitskiy and colleagues, 2020) was introduced in chapter 4.1. A student asked how it differs from the transformer used for text. The lecturer: in NLP each word is a token, in vision the image is cut into patches and each patch is one token. The transformer block itself, self-attention plus a small MLP, is the same.</p>
+<p>The vision transformer (ViT, Dosovitskiy and colleagues, 2020) was introduced in chapter 5.1. A student asked how it differs from the transformer used for text. The lecturer: in NLP each word is a token, in vision the image is cut into patches and each patch is one token. The transformer block itself, self-attention plus a small MLP, is the same.</p>
 <p>Why use it for segmentation? Pixel labels often depend on long range context: road against wall, river against shadow. Self-attention lets every position exchange information with every other one in a single layer. A CNN needs many layers or dilation to see that far. The price is cost.</p>
 {fxs(
     fx('Tokens', '<i>N</i> = (<i>n</i> ÷ <i>p</i>)²', 'n image side, p patch side. A 224 image with 16 × 16 patches gives 14² = 196 tokens of 16 · 16 · 3 = 768 numbers each.', key=True),
@@ -142,9 +142,9 @@ K.lesson('generate', 'Generating and restoring images', f'''
     ['Objective', 'Align embeddings', 'Generate images conditioned on text']])}
 <p>Early generators struggled with object counts, human hands, text inside images, spatial relations, consistency and long prompts. The lecturer asked students to check which of these problems remain open.</p>
 {table(['Generative family', 'Idea', 'Where in this course'], [
-    ['GAN', 'A generator and a discriminator compete', 'Chapter 5.2, the GAN story'],
-    ['VAE', 'Encode to a distribution, sample, decode', 'Chapter 6.2, side topic'],
-    ['Diffusion', 'Learn to remove noise step by step, usually with a U-Net denoiser', 'Chapter 6.2 mentions the U-Net inside'],
+    ['GAN', 'A generator and a discriminator compete', 'Chapter 6.2, the GAN story'],
+    ['VAE', 'Encode to a distribution, sample, decode', 'Chapter 7.2, side topic'],
+    ['Diffusion', 'Learn to remove noise step by step, usually with a U-Net denoiser', 'Chapter 7.2 mentions the U-Net inside'],
     ['Autoregressive', 'Predict image tokens one after another, like text', 'The first DALL-E']])}
 <h3>Restoration</h3>
 <p>Restoration tries to recover the true image from a degraded one: noise, blur, motion, compression, sensor limits, poor light, low resolution. It is not the same as making the picture look nice. Its history runs through space and medicine: enhancing lunar images from the Ranger 7 mission in the 1960s and tomographic reconstruction in the 1970s.</p>
@@ -309,8 +309,8 @@ K.must('SAM and language', 'SAM: ViT encoder, prompt encoder, light decoder, SA-
 K.must('Generation, restoration, 3D', 'DALL-E makes images from text, CLIP matches them. Restoration and super-resolution infer plausible detail, so validate clinically. Stereo Z = fB ÷ d, error ≈ Z² Δd ÷ (fB).')
 
 T = K.topic(
-    slug='vision-language', topic='vision-language', step=(7, 'Vision meets language and 3D', 'cv-vlm', 'How modern models connect pictures with words, segment anything on request, generate and restore images, and recover depth from several views.', 'Masters and research'),
-    title='Connecting vision and language', short='CLIP, SAM and beyond', badge='7.1', minutes=60,
+    slug='vision-language', topic='vision-language', step=(8, 'Vision meets language and 3D', 'cv-vlm', 'How modern models connect pictures with words, segment anything on request, generate and restore images, and recover depth from several views.', 'Masters and research'),
+    title='Connecting vision and language', short='CLIP, SAM and beyond', badge='8.1', minutes=60,
     lead='See how CLIP learns one space for pictures and words, how text prompts become classifiers, how transformers and SAM changed segmentation, how DALL-E and restoration models generate pixels, and how two cameras recover depth.',
     desc='Low and high level vision, CLIP and contrastive learning, zero-shot classification and prompt design, vision transformers for dense prediction, SegFormer and mask classification, SAM and language-guided segmentation, DALL-E and generative families, restoration, super-resolution, 3D reconstruction and stereo triangulation.',
     summary='CLIP, contrastive learning and zero-shot prompts, transformers for segmentation, SAM, DALL-E, restoration and stereo triangulation.',

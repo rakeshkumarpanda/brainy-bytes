@@ -1,4 +1,4 @@
-# Chapter 6.1: Warp divergence and warp scheduling. Source: lecture 7 (warp divergence, SIMT masks, the warp
+# Chapter 7.1: Warp divergence and warp scheduling. Source: lecture 7 (warp divergence, SIMT masks, the warp
 # scheduling deck: round robin, greedy then oldest, two level), lecture 6 (latency hiding by counting warps),
 # Quiz 1 question 9 with Rakesh's worked solution, workbook 6.2, 7.3 and 7.4.
 # Beyond the lecture: predication for short branches, branch free code, and __syncwarp under independent thread
@@ -223,8 +223,8 @@ K.must('Schedulers', 'RR waits together, GTO spreads loads (best = (instructions
 K.must('Hiding', 'Warps = ⌈(W + c) ÷ c⌉. More ILP per warp means fewer warps needed.')
 
 T = K.topic(
-    slug='divergence-scheduling', topic='divergence-scheduling', step=(6, 'Execution and overlap', 'gpu-exec', 'See how branches and warp schedulers decide the speed of a warp, and overlap copies with kernels using streams.', 'College'),
-    title='Warp divergence and warp scheduling', short='Divergence', badge='6.1', minutes=45,
+    slug='divergence-scheduling', topic='divergence-scheduling', step=(7, 'Execution and overlap', 'gpu-exec', 'See how branches and warp schedulers decide the speed of a warp, and overlap copies with kernels using streams.', 'College'),
+    title='Warp divergence and warp scheduling', short='Divergence', badge='7.1', minutes=45,
     lead='See what happens when lanes of a warp disagree at a branch, solve Quiz 1 question 9, and compare round robin with greedy then oldest scheduling tick by tick.',
     desc='SIMT masks, warp time and efficiency for divergent branches, Quiz 1 question 9, branch free code, RR, GTO and two level schedulers with the workbook timelines, best possible finish and warps needed to hide waits.',
     summary='Divergence cost, Quiz 1 Q9, branch free tricks, warp schedulers, hiding waits.',

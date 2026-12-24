@@ -1,6 +1,6 @@
 # Chapter 5.5: Scan and histogram. Not in lectures 1 to 12: added because every GPU course and library relies on
 # them (stream compaction, radix sort, sparse matrices, image statistics). Builds on the reduction tree (chapter 5.1)
-# and atomics (chapter 7.2). Algorithms: Hillis and Steele (1986), Blelloch (1990), privatised histograms with shared
+# and atomics (chapter 8.2). Algorithms: Hillis and Steele (1986), Blelloch (1990), privatised histograms with shared
 # memory atomics as in the CUDA samples and "Programming Massively Parallel Processors".
 from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq
 from cudakit import cu, nb
@@ -107,7 +107,7 @@ K.lesson('hist', 'Histograms and atomic contention', f'''
 {fxs(
     fx('Global atomics without privatisation', 'one atomic per element', 'n = 10⁶ bytes → 10⁶ global atomics, all on 256 addresses.'),
     fx('Privatised (shared memory) histogram', 'global atomics = blocks × bins at most', 'Each block counts in fast shared memory, then merges once.', key=True))}
-{cu('histogram.cu', HIST, {5: 'A private histogram for this block in shared memory.', 6: 'Clear it with a block stride loop: 256 bins and any number of threads.', 8: 'Grid stride loop over the data (chapter 2.2).', 9: 'Shared memory atomics are much cheaper than global ones, and only threads of this block compete.', 12: 'Merge: at most 256 global atomics per block instead of one per element.'})}
+{cu('histogram.cu', HIST, {5: 'A private histogram for this block in shared memory.', 6: 'Clear it with a block stride loop: 256 bins and any number of threads.', 8: 'Grid stride loop over the data (chapter 2.3).', 9: 'Shared memory atomics are much cheaper than global ones, and only threads of this block compete.', 12: 'Merge: at most 256 global atomics per block instead of one per element.'})}
 {scene('a class vote', '<p>Asking 1000 pupils to walk to one ballot box makes a long queue. Letting each class count its own votes, then sending one sheet per class to the head teacher, removes the queue.</p>')}
 {nb('06-histogram-and-scan.ipynb', 'Notebook: histograms and the Blelloch scan', 'Global against private histograms, and a full up sweep and down sweep scan.')}
 ''', kw=['histogram', 'atomicAdd', 'contention', 'privatisation', 'shared memory atomics'])
@@ -122,7 +122,7 @@ K.lesson('levels', 'From intuition to research', f'''
 
 K.quiz('e', 'Inclusive scan of [1, 2, 3, 4]', ['[1, 3, 6, 10]', '[0, 1, 3, 6]', '[10, 9, 7, 4]', '[1, 2, 3, 4]'], 0, 'Running totals.', '1, 3, 6, 10.')
 K.quiz('e', 'Exclusive scan of [1, 2, 3, 4]', ['[1, 3, 6, 10]', '[0, 1, 3, 6]', '[0, 1, 2, 3]', '[1, 3, 6, 0]'], 1, 'Shift right, start at 0.', '0, 1, 3, 6.')
-K.quiz('e', 'Why must histogram increments be atomic?', ['For speed', 'Many threads may add to the same bin at once', 'Bins are in constant memory', 'They are not'], 1, 'Read, add, write.', 'Otherwise updates are lost (chapter 7.1).')
+K.quiz('e', 'Why must histogram increments be atomic?', ['For speed', 'Many threads may add to the same bin at once', 'Bins are in constant memory', 'They are not'], 1, 'Read, add, write.', 'Otherwise updates are lost (chapter 8.1).')
 K.quiz('m', 'Hillis and Steele steps for 16 values', ['4', '8', '15', '16'], 0, 'log₂ 16.', '4.')
 K.quiz('m', 'Additions of Hillis and Steele for 8 values', ['7', '14', '17', '24'], 2, '7 + 6 + 4.', '17.')
 K.quiz('m', 'Stream compaction uses', ['A reduction', 'An exclusive scan of keep flags', 'A sort', 'Atomics only'], 1, 'Positions.', 'The scan gives each kept value its slot.')

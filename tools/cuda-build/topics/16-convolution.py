@@ -118,7 +118,7 @@ K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>Slide a small stamp across a picture, multiply and add at each place. Sobel finds edges by comparing one side with the other.</p>',
     '<p>out = (W + 2P − K)/S + 1. Work out² K² Cin Cout. Tile (B + 2r)², loads per output (B + 2r)²/B². Weights in constant memory.</p>',
-    '<p>Deep learning convolutions are turned into matrix multiplies (im2col, chapter 8.2) or use Winograd and FFT methods, so tensor cores can run them. cuDNN picks the fastest algorithm per layer.</p>',
+    '<p>Deep learning convolutions are turned into matrix multiplies (im2col, chapter 9.2) or use Winograd and FFT methods, so tensor cores can run them. cuDNN picks the fastest algorithm per layer.</p>',
     '<p>Depthwise separable convolutions (chapter 1.3) cut the work by about K² and are memory bound. Implicit GEMM builds the im2col matrix on the fly in shared memory instead of storing it.</p>')}
 ''', kw=['ladder', 'im2col', 'Winograd', 'cuDNN', 'implicit GEMM'])
 

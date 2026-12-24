@@ -1,4 +1,4 @@
-# Chapter 9.2: GPU programming from Python. Source: lecture 4 (slide 12: just in time CUDA from Python, Numba, CuPy and
+# Chapter 11.2: GPU programming from Python. Source: lecture 4 (slide 12: just in time CUDA from Python, Numba, CuPy and
 # PyCUDA, the Numba vector add), the L3 and L4 notes' Numba Sobel exercise, the L7 and L8 class answer on Python routes
 # (CuPy, Numba, PyCUDA, Triton, PyTorch streams). Beyond the lecture: Numba shared memory, atomics and the CUDA
 # simulator, CuPy ElementwiseKernel and RawKernel, Triton masks, PyTorch pinned memory and streams. The Numba listings
@@ -174,7 +174,7 @@ K.lesson('triton', 'Triton: think in blocks', f'''
 ''', kw=['Triton', 'program_id', 'tl.arange', 'mask', 'tl.load', 'tl.store', 'block level'])
 
 K.lesson('torch', 'PyTorch: streams, pinned memory and tensor cores', f'''
-<p>The ideas of chapter 6.2 and 8.1 appear in PyTorch with friendlier names.</p>
+<p>The ideas of chapter 7.2 and 9.1 appear in PyTorch with friendlier names.</p>
 {cu('torch_overlap.py', TORCH, {3: 'pin_memory puts the tensor in page locked host memory so the copy can run asynchronously.', 4: 'A CUDA stream: an in order queue on the GPU.', 5: 'Work inside this block goes into stream s.', 6: 'non_blocking=True returns at once, like cudaMemcpyAsync.', 7: 'An FP16 matmul runs on tensor cores, with FP32 accumulation inside.', 8: 'Wait for the GPU before using the result on the CPU.'}, check=False, lang='python')}
 {table(['CUDA idea', 'PyTorch'], [
     ['cudaMallocHost', 'tensor.pin_memory()'],
@@ -268,8 +268,8 @@ K.must('CuPy', 'Each operation is a kernel and a full memory pass. Fuse with Ele
 K.must('Triton and PyTorch', 'Triton: program_id, offs, mask, tl.load and tl.store. PyTorch: pin_memory, non_blocking, Stream, synchronize.')
 
 T = K.topic(
-    slug='gpu-python', topic='gpu-python', step=(9, 'Tools and Python on the GPU', 'gpu-tools', 'Find bugs and bottlenecks with the CUDA tools, then write GPU code from Python.', 'College'),
-    title='GPU programming from Python', short='GPU Python', badge='9.2', minutes=40,
+    slug='gpu-python', topic='gpu-python', step=(11, 'Tools and Python on the GPU', 'gpu-tools', 'Find bugs and bottlenecks with the CUDA tools, then write GPU code from Python.', 'College'),
+    title='GPU programming from Python', short='GPU Python', badge='11.2', minutes=40,
     lead='Write the same kernels from Python: Numba with every CUDA idea one to one, CuPy for NumPy style arrays, Triton for block level kernels, and PyTorch for streams and tensor cores.',
     desc='The five Python routes and just in time compilation, Numba kernels with grid, copies, launches, shared memory, barriers and atomics, the CUDA simulator, CuPy element wise and raw kernels and the cost of separate passes, Triton programs and masks, and PyTorch pinned memory, streams and FP16 matmul.',
     summary='Numba, CuPy, Triton and PyTorch, mapped to CUDA C.',

@@ -38,12 +38,12 @@ K.lesson('map', 'How computer vision is examined', f'''
 <li>Histograms, contrast stretching and equalisation (chapter 2.2).</li>
 <li>Convolution by hand, Gaussian and median filters, edge kernels (chapters 1.2 and 2.3).</li>
 <li>Gradient magnitude and direction, Harris corners, HOG (chapter 1.2).</li>
-<li>Optical flow constraint (chapter 3.1).</li>
-<li>CNN output size, parameter count, receptive field (chapter 4.1).</li>
-<li>IoU, NMS, anchors and detection losses (chapters 5.1 to 5.3).</li>
-<li>Precision, recall, AP and mAP (chapter 5.4).</li>
-<li>Segmentation metrics: pixel accuracy, IoU, mIoU, Dice (chapters 6.1 and 6.3).</li>
-<li>Upsampling, transposed and dilated convolution, U-Net (chapter 6.2).</li>
+<li>Optical flow constraint (chapter 4.1).</li>
+<li>CNN output size, parameter count, receptive field (chapter 5.1).</li>
+<li>IoU, NMS, anchors and detection losses (chapters 6.1 to 6.3).</li>
+<li>Precision, recall, AP and mAP (chapter 6.4).</li>
+<li>Segmentation metrics: pixel accuracy, IoU, mIoU, Dice (chapters 7.1 and 7.3).</li>
+<li>Upsampling, transposed and dilated convolution, U-Net (chapter 7.2).</li>
 </ol>
 ''', kw=['exam pattern', 'revision', 'school', 'university exam', 'IIT', 'NPTEL', 'GATE', 'MIT', 'Stanford', 'Cambridge', 'method marks'])
 
@@ -95,7 +95,7 @@ K.lesson('semester', 'Tier 2: university semester and IIT course exams', f'''
     'TP = 8, FP = 2, FN = 12 − 8 = 4.',
     'P = 8 ÷ 10 = 0.8, R = 8 ÷ 12 ≈ 0.667.',
     'F1 = 2PR ÷ (P + R) = 1.0667 ÷ 1.4667 ≈ 0.727.'])}
-<p>Short notes and compare questions at this level: median against Gaussian filter for salt and pepper noise (chapter 2.3), one stage against two stage detectors (chapter 5.3), semantic against instance against panoptic segmentation (chapter 6.1), FCN against U-Net (chapter 6.2), dense against sparse optical flow (chapter 3.1).</p>
+<p>Short notes and compare questions at this level: median against Gaussian filter for salt and pepper noise (chapter 2.3), one stage against two stage detectors (chapter 6.3), semantic against instance against panoptic segmentation (chapter 7.1), FCN against U-Net (chapter 7.2), dense against sparse optical flow (chapter 4.1).</p>
 {note('Write the box format before computing IoU. (x1, y1, x2, y2) and (x, y, w, h) give very different answers from the same four numbers.', 'warn')}
 ''', kw=['Sobel', 'convolution by hand', 'gradient magnitude', 'gradient direction', 'Harris', 'IoU', 'parameter count', 'precision', 'recall', 'F1', 'short notes'])
 
@@ -145,7 +145,7 @@ K.lesson('derive', 'Tier 4: derivations, design and critique', f'''
     'So ΔZ ≈ Z² Δd ÷ (f B). Error grows with the square of depth and falls with focal length and baseline.',
     'With f = 500 px, B = 0.1 m and d = 25 px, Z = 2 m, and a 1 pixel error costs about 0.08 m.'])}
 <h3>Design and critique questions</h3>
-<p>A design question such as build a system that counts people in a crowded station has no single answer. Structure it as: the data and labels you need, the model family and why (detector, density map or segmentation), the metric that matches the goal, the failure cases (occlusion, scale, lighting) and how you would test them. A critique question gives an experiment, such as the blur and sharpening project in chapter 8.1, and asks what it shows. Name the controlled variable, the sample size, any train and test overlap, the operating point, and one experiment that would make the claim stronger.</p>
+<p>A design question such as build a system that counts people in a crowded station has no single answer. Structure it as: the data and labels you need, the model family and why (detector, density map or segmentation), the metric that matches the goal, the failure cases (occlusion, scale, lighting) and how you would test them. A critique question gives an experiment, such as the blur and sharpening project in chapter 10.1, and asks what it shows. Name the controlled variable, the sample size, any train and test overlap, the operating point, and one experiment that would make the claim stronger.</p>
 {note('In derivations, name each assumption when you use it: brightness constancy, small motion, rectified cameras, known σ. Examiners often ask what breaks when an assumption fails.', 'exam')}
 {ladder(
     '<p>At school you are asked what a picture is made of and how to change it. You show you can count and convert carefully.</p>',
@@ -250,8 +250,8 @@ K.calc('x', 'Cost ratio of a direct 15 × 15 blur to a separable one?', '7.5', '
 
 T = K.topic(
     slug='exam-revision', topic='exam-revision', kind='revision',
-    step=(9, 'Exam revision', 'cv-revision', 'Revise the whole subject by exam style, from school questions to IIT numericals, NPTEL and GATE style papers, and MIT and Cambridge style derivations.', 'All levels'),
-    title='Exam revision: from school to research universities', short='Exam revision', badge='9.1', minutes=60,
+    step=(11, 'Exam revision', 'cv-revision', 'Revise the whole subject by exam style, from school questions to IIT numericals, NPTEL and GATE style papers, and MIT and Cambridge style derivations.', 'All levels'),
+    title='Exam revision: from school to research universities', short='Exam revision', badge='11.1', minutes=60,
     lead='Practise the question shapes of every level with worked answers: image arithmetic, numericals by hand, quick multiple choice tricks, and derivations with their assumptions.',
     desc='Exam patterns by tier, worked questions on image size, grey conversion, Sobel, Harris, IoU, parameter counts, F1, cross entropy, mIoU, focal loss, separable Gaussians, optical flow and stereo error, a formula sheet and common mistakes.',
     summary='Exam style questions from school level to research universities, with worked answers, a formula sheet and a mock quiz.',

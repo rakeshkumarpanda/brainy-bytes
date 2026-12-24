@@ -1,4 +1,4 @@
-# Chapter 10.2: Challenge problems. Original multi step problems written in the style of the hardest exam and
+# Chapter 12.2: Challenge problems. Original multi step problems written in the style of the hardest exam and
 # homework questions of well known parallel computing courses (for example UIUC ECE 408 and its textbook by Kirk and Hwu,
 # Stanford CS149, CMU 15-418, and the GPU and HPC courses of the IITs and IISc). They are not copied from those courses.
 # Every number was recomputed in Python. Hardware limits used: A100 (CC 8.0) 65,536 registers, 2048 threads, 32 blocks,
@@ -201,8 +201,8 @@ K.must('Scan work', 'Hillis and Steele n log n − (n − 1) in log n steps. Ble
 K.must('Tile budget', 'Double buffered FP32 with BK = 32 in 48 KB: BM + BN ≤ 192, best 96 × 96, AI 24.')
 
 T = K.topic(
-    slug='challenge-problems', topic='challenge-problems', step=(10, 'Exam practice', 'gpu-exam', 'Quiz 1 solved, hard problems in the style of top university courses, and a final revision.', 'Pro'),
-    title='Challenge problems', short='Challenge problems', badge='10.2', minutes=60,
+    slug='challenge-problems', topic='challenge-problems', step=(12, 'Exam practice', 'gpu-exam', 'Quiz 1 solved, hard problems in the style of top university courses, and a final revision.', 'Pro'),
+    title='Challenge problems', short='Challenge problems', badge='12.2', minutes=60,
     lead='Hard multi step problems in the style of graduate GPU and parallel computing courses, each with a full worked solution, a widget to check your picture, and code that recomputes every number.',
     desc='Batch thresholds on the H100 and A100, an occupancy puzzle with the register limit, bank conflicts by gcd and padding, work and steps of two scans, choosing a tile under a shared memory budget, divergence efficiency, pipeline overlap, and Amdahl against Gustafson.',
     summary='Hard multi step problems with full solutions.',

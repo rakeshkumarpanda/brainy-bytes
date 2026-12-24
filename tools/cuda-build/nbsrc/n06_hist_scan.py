@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '06-histogram-and-scan.ipynb', 'title': 'Histograms with atomics and a block scan',
       'intro': '''
-This notebook goes with chapter 5.5 (scan and histogram) and chapter 7.2 (privatisation).
+This notebook goes with chapter 5.5 (scan and histogram) and chapter 8.2 (privatisation).
 You will build a histogram of byte values two ways, with global atomics and with a private copy per block in shared
 memory, and then write the work efficient Blelloch scan for one block.
 

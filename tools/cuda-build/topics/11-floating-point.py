@@ -109,7 +109,7 @@ K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>A float is a number in scientific notation with a fixed number of digits. Some numbers, like 0.1, cannot be written exactly, so tiny errors appear.</p>',
     '<p>value = (−1)^S × 1.f × 2^(E − bias). Float 1/8/23, bias 127. Align, add, normalise, round. Order changes sums.</p>',
-    '<p>Mixed precision: store in FP16 or BF16, multiply on tensor cores, accumulate in FP32 (chapter 8.1). Watch overflow in FP16 (largest 65,504) and use loss scaling in training.</p>',
+    '<p>Mixed precision: store in FP16 or BF16, multiply on tensor cores, accumulate in FP32 (chapter 9.1). Watch overflow in FP16 (largest 65,504) and use loss scaling in training.</p>',
     '<p>FP8 (E4M3 and E5M2) on Hopper and FP4 on Blackwell use per block scale factors to keep the range. Deterministic reductions fix the summation order so results repeat bit for bit.</p>')}
 ''', kw=['ladder', 'mixed precision', 'FP8', 'loss scaling', 'deterministic'])
 

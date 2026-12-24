@@ -1,4 +1,4 @@
-# Chapter 10.1: Quiz 1 solved step by step. Source: the Quiz 1 paper (10 questions) with the official answers, and
+# Chapter 12.1: Quiz 1 solved step by step. Source: the Quiz 1 paper (10 questions) with the official answers, and
 # Rakesh's worked solutions. Every answer below was recomputed. Q1 uses the per SM reading of the question (4 FMA per
 # cycle per SM), the only reading that lands in an option. Variants of each question follow for practice.
 from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq
@@ -228,8 +228,8 @@ K.must('Q5 and Q10', 'Column store with stride 2048 floats: 32 segments. Warps =
 K.must('Q6 to Q9', '__global__ void, y[2] = 13, global memory, tids 1 to 29 step 4 sum to 120.')
 
 T = K.topic(
-    slug='quiz1-solved', topic='quiz1-solved', step=(10, 'Exam practice', 'gpu-exam', 'Quiz 1 solved, hard problems in the style of top university courses, and a final revision.', 'Pro'),
-    title='Quiz 1 solved step by step', short='Quiz 1 solved', badge='10.1', minutes=40,
+    slug='quiz1-solved', topic='quiz1-solved', step=(12, 'Exam practice', 'gpu-exam', 'Quiz 1 solved, hard problems in the style of top university courses, and a final revision.', 'Pro'),
+    title='Quiz 1 solved step by step', short='Quiz 1 solved', badge='12.1', minutes=40,
     lead='All ten Quiz 1 questions worked out with the reasoning, the traps and a widget for each, followed by new variants of every question for practice.',
     desc='Peak throughput of one SM and the two readings of Q1, kernel return types, global memory, global loads in naive and tiled matmul, the missing barriers of Q4, segments for a transposed store, tracing a matrix vector kernel, the sum of divergent thread ids and counting warps.',
     summary='Quiz 1: all ten answers with steps, traps and variants.',

@@ -91,7 +91,7 @@ K.lesson('imbalance', 'Class imbalance: weighted CE, focal and Dice', f'''
 {code('weights')}
 {note('Very large weights can make training unstable or raise false positives. Weights can follow importance, not only frequency.', 'warn')}
 <h3>Focal loss</h3>
-{fx('Focal loss', 'FL = −(1 − <i>p</i><sub><i>t</i></sub>)<sup>γ</sup> ln <i>p</i><sub><i>t</i></sub>', 'The same function as in detection (chapter 5.2). It scales by difficulty rather than by class.')}
+{fx('Focal loss', 'FL = −(1 − <i>p</i><sub><i>t</i></sub>)<sup>γ</sup> ln <i>p</i><sub><i>t</i></sub>', 'The same function as in detection (chapter 6.2). It scales by difficulty rather than by class.')}
 {steps('An easy and a hard pixel, γ = 2', [
     'Easy road pixel, P = 0.99: CE = 0.01005, focal = 0.0001 × 0.01005 ≈ 1.0 × 10<sup>−6</sup>.',
     'Hard car pixel on the road boundary, P = 0.45: CE = 0.7985, focal = 0.55² × 0.7985 = 0.2415.',
@@ -333,8 +333,8 @@ K.must('Pipeline', 'Same spatial transform for image and mask, colour only for t
 K.must('Debugging', 'Six failures: boundary, small or thin, class confusion, domain shift, occlusion, over-smoothing. Check alignment, IDs, ignore handling, imbalance and per class IoU before blaming the architecture.')
 
 T = K.topic(
-    slug='segmentation-training', topic='seg-training', step=(6, 'Understanding every pixel', 'cv-segmentation', 'Semantic segmentation from the output tensor to modern architectures, losses, metrics and debugging.', 'College and masters'),
-    title='Training and evaluating segmentation', short='Losses, metrics and debugging', badge='6.3', minutes=60,
+    slug='segmentation-training', topic='seg-training', step=(7, 'Understanding every pixel', 'cv-segmentation', 'Semantic segmentation from the output tensor to modern architectures, losses, metrics and debugging.', 'College and masters'),
+    title='Training and evaluating segmentation', short='Losses, metrics and debugging', badge='7.3', minutes=60,
     lead='Train a pixel labeller and judge it honestly: pixel cross-entropy with ignore labels, weighted and focal losses for imbalance, Dice and IoU, mIoU from a confusion matrix, augmentation and mask resizing, data leakage, and a checklist for diagnosing bad masks.',
     desc='Ground truth masks and ignore labels, logits, pixel-wise cross-entropy, class imbalance, weighted CE, focal loss, soft Dice loss, pixel accuracy, Dice and IoU, mIoU, boundary metrics, augmentation, mask resizing, validation and leakage, six failure modes and a debugging checklist.',
     summary='Pixel cross-entropy, weighted CE, focal and Dice losses, Dice, IoU and mIoU, the accuracy trap, augmentation, leakage and debugging.',

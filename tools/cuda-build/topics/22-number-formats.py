@@ -1,4 +1,4 @@
-# Chapter 8.1: Low precision numbers and quantisation. Source: lecture 9 (slides 2 to 5: math limited and memory
+# Chapter 9.1: Low precision numbers and quantisation. Source: lecture 9 (slides 2 to 5: math limited and memory
 # limited layers, slides 10, 11 and 19: formats, the bits formula, which format when, quantisation named in class,
 # slide 17: wider accumulator), workbook 9.3 and P9.1.6. Corrections from the notes: slide 11's bars are illustrative,
 # and TF32 is not a storage format. Beyond the lecture: zero point and per channel scales, and FP8 scaling factors.
@@ -219,8 +219,8 @@ K.must('Wide accumulator', 'Narrow inputs, FP32 sums. In FP16, 2048 + 1 = 2048.'
 K.must('Quantisation', 'q = round(x ÷ s) + z, x̂ = s(q − z). Symmetric INT8: s = R ÷ 127. Error at most s ÷ 2 unless clipped.')
 
 T = K.topic(
-    slug='number-formats', topic='number-formats', step=(8, 'Tensor cores and fast matmul', 'gpu-tensor', 'Use narrow number formats, tensor cores and tiling tricks to get close to the peak speed of a modern GPU.', 'Pro'),
-    title='Low precision numbers and quantisation', short='Number formats', badge='8.1', minutes=40,
+    slug='number-formats', topic='number-formats', step=(9, 'Tensor cores and fast matmul', 'gpu-tensor', 'Use narrow number formats, tensor cores and tiling tricks to get close to the peak speed of a modern GPU.', 'Pro'),
+    title='Low precision numbers and quantisation', short='Number formats', badge='9.1', minutes=40,
     lead='Learn how FP32, TF32, FP16, BF16, FP8 and INT8 store a number, what each one loses, why sums stay in FP32, and how to quantise weights to 8 bits.',
     desc='Math limited and memory limited layers, the float formula and bias, range against detail, a six format comparison, TF32, loss scaling, mixed precision accumulation, symmetric and asymmetric quantisation with workbook 9.3, per channel scales and FP8 scaling.',
     summary='Float formats, range and detail, mixed precision, INT8 quantisation.',

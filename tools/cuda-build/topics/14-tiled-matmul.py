@@ -90,7 +90,7 @@ print(tiles(33, 32))
 
 K.lesson('naive', 'The plain kernel and its traffic', f'''
 <p>One thread computes one element of C = A × B. It walks along a row of A and down a column of B, so it loads 2N values from global memory to do N multiply-adds. Every value of A is loaded N times in total, once by each thread in its row of C.</p>
-{cu('matmul_naive.cu', NAIVE, {2: 'y picks the row of C, x picks the column, as in chapter 2.2.', 7: 'A[row × N + k] walks along a row. B[k × N + col] walks down a column, but neighbouring threads have neighbouring col, so that read is coalesced across the warp.', 8: 'One store per thread.'})}
+{cu('matmul_naive.cu', NAIVE, {2: 'y picks the row of C, x picks the column, as in chapter 2.3.', 7: 'A[row × N + k] walks along a row. B[k × N + col] walks down a column, but neighbouring threads have neighbouring col, so that read is coalesced across the warp.', 8: 'One store per thread.'})}
 {fxs(
     fx('Loads per thread (plain)', '2<i>N</i>', 'N from A and N from B.', key=True),
     fx('Loads per block (plain)', 'threads per block × 2<i>N</i>', 'Quiz 1 Q2: 256 × 2048 = 524,288.', key=True),
@@ -134,7 +134,7 @@ K.lesson('ragged', 'Ragged edges and tile size limits', f'''
 {fxs(
     fx('Shared memory for two tiles', 'bytes = 2 × <i>T</i>² × 4', 'T = 32: 8 KB. 48 KB allows T up to 78.'),
     fx('Thread limit', '<i>T</i>² ≤ 1024', 'So T ≤ 32 when each thread computes one output.'))}
-<p>With T = 32 on an A100 (19.5 TFLOP/s, 1555 GB/s) a 4096 matrix still needs about 11 ms for memory and 7 ms for maths: memory bound. Faster kernels give each thread several outputs (chapter 8.3).</p>
+<p>With T = 32 on an A100 (19.5 TFLOP/s, 1555 GB/s) a 4096 matrix still needs about 11 ms for memory and 7 ms for maths: memory bound. Faster kernels give each thread several outputs (chapter 9.3).</p>
 {nb('05-tiled-matmul.ipynb', 'Notebook: naive and tiled matrix multiply', 'Both kernels in Numba with a count of global reads and a GFLOP/s timing.')}
 ''', kw=['ragged edges', 'idle threads', 'zero padding', 'tile size limit', 'shared memory per tile'])
 

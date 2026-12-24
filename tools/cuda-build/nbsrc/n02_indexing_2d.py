@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '02-thread-indexing-2d.ipynb', 'title': '2D grids: one thread per pixel',
       'intro': '''
-This notebook goes with chapter 2.2 (thread indexing) and chapter 5.3 (stencils).
+This notebook goes with chapter 2.3 (thread indexing) and chapter 5.3 (stencils).
 You will launch a 2D grid of 2D blocks, give each thread one pixel of an image, turn a colour image into grey,
 and then blur it with a 3 × 3 box filter. Every result is checked against NumPy.
 

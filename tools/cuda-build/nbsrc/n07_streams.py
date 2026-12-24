@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '07-streams-overlap.ipynb', 'title': 'Streams: overlap copies with compute',
       'intro': '''
-This notebook goes with chapter 6.2 (streams and concurrency).
+This notebook goes with chapter 7.2 (streams and concurrency).
 You will split one big job into chunks, give each chunk its own stream, and let the copy of one chunk overlap with the
 kernel of another. Then you will compare the measured time with the pipeline formula: fill + (chunks − 1) × slowest stage + drain.
 
@@ -139,7 +139,7 @@ def predict(a, b, c, n):
 
 a = b = c = t_serial / 3 / CHUNKS
 print(f"if the three stages were equal: predicted {predict(a, b, c, CHUNKS):.1f} ms")
-print("chapter 6.2 example, stages 4, 6, 2 ms and 8 chunks:", predict(4, 6, 2, 8), "ms")
+print("chapter 7.2 example, stages 4, 6, 2 ms and 8 chunks:", predict(4, 6, 2, 8), "ms")
 ''', {1: 'The pipeline formula as a function.',
       2: 'Fill the pipe once, then one slowest stage per remaining chunk.',
       4: 'A rough guess: split the serial time into three equal stages per chunk.',

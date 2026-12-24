@@ -1,4 +1,4 @@
-# Chapter 7.2: Barriers, atomics and GPU locks. Source: lecture 10 (slides 13 to 18: __syncthreads, atomicCAS lock,
+# Chapter 8.2: Barriers, atomics and GPU locks. Source: lecture 10 (slides 13 to 18: __syncthreads, atomicCAS lock,
 # barrier against lock), lecture 11 (slides 5 to 10: priority locks, block priority, cooperative groups, who shares a
 # variable decides the synchronisation), lecture 12 (slides 9 and 10: unsafe_inc and the shared atomic fix), workbook
 # P10.1.6 and P10.2.5. Corrections from the notes: the slide's critical_kernel can hang before Volta and needs fences,
@@ -256,8 +256,8 @@ K.must('Privatisation', 'Count in shared memory, then one global atomicAdd per b
 K.must('Priority counter', 'Same level runs together, levels get skipped, and non resident blocks can deadlock. grid.sync() needs a cooperative launch.')
 
 T = K.topic(
-    slug='barriers-atomics', topic='barriers-atomics', step=(7, 'Synchronisation', 'gpu-sync', 'Learn why shared updates go wrong, how classic locks fix it, and how GPUs use barriers and atomic instructions.', 'College'),
-    title='Barriers, atomics and GPU locks', short='Barriers and atomics', badge='7.2', minutes=45,
+    slug='barriers-atomics', topic='barriers-atomics', step=(8, 'Synchronisation', 'gpu-sync', 'Learn why shared updates go wrong, how classic locks fix it, and how GPUs use barriers and atomic instructions.', 'College'),
+    title='Barriers, atomics and GPU locks', short='Barriers and atomics', badge='8.2', minutes=45,
     lead='Choose between a barrier and a lock, build a lock from atomicCAS without hanging the GPU, cut atomic traffic with privatisation, and see why a simple priority counter fails.',
     desc='__syncthreads against an atomicCAS lock, who shares a variable decides the tool, atomic functions, the intra warp deadlock and missing fences in the slide\'s lock, ticket locks, memory fence scopes, privatisation with workbook P10.1.6, the priority counter and its three problems, and cooperative groups with grid.sync.',
     summary='Barriers, atomics, CAS and ticket locks, privatisation, priority locks, grid sync.',

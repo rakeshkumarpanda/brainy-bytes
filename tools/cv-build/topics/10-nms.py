@@ -280,8 +280,8 @@ K.must('RetinaNet and FPN', 'ResNet + FPN + focal loss + prior bias. Early layer
 K.must('RoIAlign', 'Bilinear f = Σ weights × corners, weights are opposite areas and add to 1. (2.3, 4.6) gives 26.8. RoIAlign samples bins without rounding, so the detector trains end to end.')
 
 T = K.topic(
-    slug='nms-architectures', topic='nms', step=(5, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
-    title='IoU, NMS and detector architectures', short='IoU, NMS and architectures', badge='5.3', minutes=55,
+    slug='nms-architectures', topic='nms', step=(6, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
+    title='IoU, NMS and detector architectures', short='IoU, NMS and architectures', badge='6.3', minutes=55,
     lead='Measure overlap with IoU, remove duplicate boxes with non-maximum suppression, and open up the two classic designs: RetinaNet with its feature pyramid, and Faster R-CNN with region proposals and RoIAlign.',
     desc='Intersection over union, NMS and Soft-NMS step by step, one stage versus two stage meta-architectures, multi-stage training, the CNN hierarchy and FPN, shared heads, Faster R-CNN, bilinear interpolation and RoIAlign.',
     summary='IoU, NMS and Soft-NMS, one stage and two stage detectors, RetinaNet with FPN, Faster R-CNN, bilinear interpolation and RoIAlign.',

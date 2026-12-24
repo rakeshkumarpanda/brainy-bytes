@@ -295,8 +295,8 @@ K.must('Cross entropy and focal loss', 'BCE = −ln p<sub>t</sub>. FL = −α(1 
 K.must('Design axes', 'Architecture, loss, optimisation. GAN → DCGAN (architecture) → WGAN (loss, earth mover distance).')
 
 T = K.topic(
-    slug='detection-losses', topic='losses', step=(5, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
-    title='Training a detector: targets and losses', short='Targets and losses', badge='5.2', minutes=55,
+    slug='detection-losses', topic='losses', step=(6, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
+    title='Training a detector: targets and losses', short='Targets and losses', badge='6.2', minutes=55,
     lead='Decide which anchor learns which object, then see why boxes use Huber loss instead of squared error, and how focal loss stops thousands of easy background anchors from drowning the few real objects.',
     desc='Target assignment by IoU, the per-anchor objective, MSE, MAE and Huber loss with gradients, normalisation, class imbalance and its remedies, entropy and cross entropy, focal loss, prior bias initialisation and the GAN design story.',
     summary='Anchor targets by IoU, Huber loss for boxes, class imbalance, cross entropy and focal loss, bias initialisation and architecture versus loss.',

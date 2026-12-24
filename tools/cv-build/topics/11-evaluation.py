@@ -82,7 +82,7 @@ K.lesson('datasets', 'Datasets and the long tail', f'''
 <h3>The long tail</h3>
 <p>Plot the number of boxes per class with classes sorted by frequency and you get a few classes with huge counts and many with very few. A student called it class imbalance. The lecturer gave the more exact name: a <b>long tailed</b> dataset, where the imbalance is across semantic categories.</p>
 {table(['Imbalance', 'Where', 'Typical cure'], [
-    ['Foreground against background', 'Inside every image, most anchors see background', 'Focal loss, hard example mining (chapter 5.2)'],
+    ['Foreground against background', 'Inside every image, most anchors see background', 'Focal loss, hard example mining (chapter 6.2)'],
     ['Long tail', 'Across the dataset, some classes are rare', 'Repeat factor sampling, class balanced loss weights, decoupled training']])}
 {fx('Repeat factor sampling (LVIS)', '<i>r</i>(<i>c</i>) = max(1, ' + sqrt('<i>t</i> ÷ <i>f</i>(<i>c</i>)') + '), &nbsp; <i>r</i>(image) = max over its classes <i>r</i>(<i>c</i>)', '<i>f</i>(<i>c</i>) is the fraction of training images that contain class <i>c</i> and <i>t</i> is a threshold, 0.001 in the LVIS paper. Images with rare classes are shown <i>r</i> times per epoch.', key=True)}
 {steps('A rare class', [
@@ -337,8 +337,8 @@ K.must('mAP and COCO', 'mAP = mean AP over classes. COCO AP also averages IoU 0.
 K.must('Practice', 'Dominated models are never the right pick. Lower resolution and fewer proposals speed things up. Batch 32 to 2 makes BN 4 times noisier, so use frozen BN, GroupNorm or Sync-BN. Pre-training helps: 34.3 to 36.7 to 37.4. Long tail: r = max(1, √(t ÷ f)).')
 
 T = K.topic(
-    slug='detection-evaluation', topic='evaluation', step=(5, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
-    title='Evaluating and choosing detectors', short='Evaluation and mAP', badge='5.4', minutes=55,
+    slug='detection-evaluation', topic='evaluation', step=(6, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
+    title='Evaluating and choosing detectors', short='Evaluation and mAP', badge='6.4', minutes=55,
     lead='Score a detector properly: match boxes to objects, count true and false positives, trace the precision recall curve, compute AP and COCO mAP by hand, then choose and train a model with the speed and accuracy trade-off in mind.',
     desc='Datasets and the long tail, repeat factor sampling, TP, FP and FN matching, precision, recall and F1, the score threshold, the PR curve, average precision, mAP, the COCO protocol, the Pareto frontier, speed levers, batch norm with small batches and transfer learning.',
     summary='Datasets and the long tail, TP and FP matching, precision and recall, AP, mAP and COCO AP, the Pareto frontier, batch norm with small batches and transfer learning.',

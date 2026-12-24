@@ -1,4 +1,4 @@
-# Chapter 8.2: Tensor cores, GEMM and WMMA. Source: lecture 9 (slide 4: computation against communication,
+# Chapter 9.2: Tensor cores, GEMM and WMMA. Source: lecture 9 (slide 4: computation against communication,
 # slides 6 and 7: arithmetic intensity of a fully connected layer, slides 8 and 9: GEMM and implicit GEMM, slides 12 to
 # 15: tensor cores and their peaks, slides 16 to 19: WMMA, slides 20 and 21: Ampere, slide 22: warp granularity and wave
 # quantisation), workbook 9.1, 9.2, 9.4, 9.5 and 9.6. Correction from the notes: in real kernels the C tile lives in
@@ -235,8 +235,8 @@ K.must('WMMA', 'One warp per 16 × 16 tile, fragments, load_matrix_sync, mma_syn
 K.must('Waves', 'waves = ⌈blocks ÷ (SMs × blocks per SM)⌉, efficiency = n ÷ (W × waves). 217 blocks on 108 SMs: 67 percent.')
 
 T = K.topic(
-    slug='tensor-cores', topic='tensor-cores', step=(8, 'Tensor cores and fast matmul', 'gpu-tensor', 'Use narrow number formats, tensor cores and tiling tricks to get close to the peak speed of a modern GPU.', 'Pro'),
-    title='Tensor cores, GEMM and WMMA', short='Tensor cores', badge='8.2', minutes=50,
+    slug='tensor-cores', topic='tensor-cores', step=(9, 'Tensor cores and fast matmul', 'gpu-tensor', 'Use narrow number formats, tensor cores and tiling tricks to get close to the peak speed of a modern GPU.', 'Pro'),
+    title='Tensor cores, GEMM and WMMA', short='Tensor cores', badge='9.2', minutes=50,
     lead='Find out when a layer is limited by maths or by memory, turn convolutions into matrix multiplies, see where tensor core speed comes from, write a WMMA kernel and avoid half empty waves.',
     desc='The computation against communication test, arithmetic intensity of a fully connected layer and the batch 223 threshold, GEMM and implicit GEMM with im2col, tensor core peaks for V100, T4, A100 and H100, the complete WMMA kernel line by line, block tile organisation, Ampere features, warp granularity and wave quantisation.',
     summary='FC layer intensity, GEMM, im2col, tensor core peaks, WMMA, waves.',

@@ -290,8 +290,8 @@ K.must('Heads and anchor design', 'One backbone pass, conv heads score all ancho
 K.must('Trusting scores', 'Aleatoric (data noise) versus epistemic (model ignorance). SoftMax is valid but often overconfident. ECE measures it. Conformal prediction gives a coverage guarantee.')
 
 T = K.topic(
-    slug='detection-anchors', topic='anchors', step=(5, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
-    title='From sliding windows to anchor boxes', short='Sliding windows and anchors', badge='5.1', minutes=50,
+    slug='detection-anchors', topic='anchors', step=(6, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
+    title='From sliding windows to anchor boxes', short='Sliding windows and anchors', badge='6.1', minutes=50,
     lead='Find out what a detector must output, why scanning windows is hopeless, and how anchors with four learned corrections, scored by convolutional heads in a single pass, made detection fast.',
     desc='Detector outputs and box formats, sliding window counts and their four problems, anchor boxes, box encoding and decoding in log space, anchor density, convolutional heads, SSD and confidence calibration.',
     summary='Detector outputs, sliding window cost, anchors with box encoding and decoding, anchor grids and heads, and trusting confidence scores.',
