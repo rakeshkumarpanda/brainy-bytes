@@ -144,3 +144,23 @@ def viz(name, **data):
 def eq(s):
     """An equation on its own line, used inside worked problem steps."""
     return f'<span class="eq">{s}</span>'
+
+
+def setup(title, rows):
+    """Software setup steps. rows are (where or what, what to do). Shown as a numbered list in a box."""
+    items = ''.join(f'<li><b>{w}</b> {t}</li>' for w, t in rows)
+    return f'<div class="cv-setup"><b>Set it up: {title}</b><ol>{items}</ol></div>'
+
+
+def lab(title, text):
+    """A hands on lab to do on your own computer."""
+    return f'<div class="cv-lab"><b>Hands on lab: {title}</b><div>{text}</div></div>'
+
+
+def local(title, src, lang='python', why=''):
+    """A listing to read and run on your own computer (OpenCV, PyTorch, Ultralytics, nvcc ...). It is not run when the
+    page is built, and the page says so. src is shown as it is, escaped."""
+    w = f'<div class="cv-local-why">{why}</div>' if why else ''
+    return (f'<div class="cv-local"><div class="cv-local-h"><b>{title}</b><span>Run this one on your own computer or in Colab. '
+            f'It needs real libraries, so it is not run on this page.</span></div>{w}'
+            f'<pre class="cv-local-src" data-lang="{lang}"><code>{_html.escape(src.strip(chr(10)))}</code></pre></div>')
