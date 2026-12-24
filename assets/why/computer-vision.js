@@ -183,6 +183,18 @@ WHY.add({
     "Grabbing the best pair first can leave someone else with the worst seat."],
   "bytetrack": ["Your friend walks behind a pillar and you only half see them. Do you forget them?",
     "round 1: high boxes, round 2: low boxes to leftover tracks",
-    "Weak boxes can keep an old track alive, but they never start a new one."]
+    "Weak boxes can keep an old track alive, but they never start a new one."],
+  "backprop": ["Your relay team lost by 4 seconds. How much was each runner's fault?",
+    "dL/dw<sub>1</sub> = dL/dy × dy/dh × dh/dw<sub>1</sub>",
+    "Blame flows backward, multiplied by one local slope per step."],
+  "gdstep": ["You walk down a foggy valley. How long should each stride be?",
+    "w ← w − η × slope",
+    "Too small is slow, too big jumps out, and a schedule shrinks the stride over time."],
+  "augment": ["You have one photo of a house. Can it teach you about many houses?",
+    "change the pixels, keep the meaning",
+    "Flips, crops and colour changes make the network learn the object, not the exact picture."],
+  "overfit": ["A student learns last year's answers by heart. What happens in this year's exam?",
+    "train loss falls, val loss rises: overfitting",
+    "Keep the epoch with the best validation loss, and fight the gap with data and augmentation."]
 });
 /* ---- gap round: B end ---- */

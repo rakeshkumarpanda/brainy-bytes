@@ -324,4 +324,226 @@
       return `<b>${msg}</b><br>${p.mode === 'byte' ? 'ByteTrack: match high boxes first, then try the low boxes on the tracks that are still unmatched. Low boxes never start a new track, so noise stays out.' : 'This tracker throws away every box below the high threshold before matching, so a fading person looks like a person who left.'}`;
     }
   });
+  /* ================================================================ Chapter 5.2: training in practice */
+  def('backprop', {
+    title: 'Backpropagation on a tiny network',
+    sub: 'x goes in, h = ReLU(w1 · x), y = w2 · h, and the loss is L = (y − t)². The forward pass fills in the values. The backward pass sends the blame (the gradients) back, one chain rule step at a time.',
+    W: 560, H: 250,
+    params: [
+      { k: 'x', label: 'Input x', type: 'range', min: -3, max: 3, step: 0.5, v: 2 },
+      { k: 'w1', label: 'Weight w1', type: 'range', min: -2, max: 2, step: 0.1, v: 0.5 },
+      { k: 'w2', label: 'Weight w2', type: 'range', min: -4, max: 4, step: 0.1, v: 3 },
+      { k: 't', label: 'Target t (the right answer)', type: 'range', min: -3, max: 3, step: 0.5, v: 1 },
+      { k: 'lr', label: 'Learning rate', type: 'range', min: 0.005, max: 0.1, step: 0.005, v: 0.01 }
+    ],
+    tips: [
+      { t: 'Press Play with the lesson numbers. The gradient of w1 is 24, the largest, because its effect passes through w2 = 3 and x = 2.', set: { x: 2, w1: 0.5, w2: 3, t: 1, lr: 0.01 }, play: true },
+      { t: 'Make w1 negative, for example −0.5. ReLU outputs 0, its slope is 0, and w1 gets no gradient at all. This is a dead ReLU.', set: { w1: -0.5 }, play: true },
+      { t: 'Set the learning rate to 0.1. The step is so big that the new loss is larger than the old one. The update overshot.', set: { x: 2, w1: 0.5, w2: 3, t: 1, lr: 0.1 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 8,
+    speed: () => 1000,
+    calc(p) {
+      const a = p.w1 * p.x, h = Math.max(0, a), y = p.w2 * h, L = (y - p.t) ** 2;
+      const dy = 2 * (y - p.t), dw2 = dy * h, dh = dy * p.w2, rs = a > 0 ? 1 : 0, dw1 = dh * rs * p.x;
+      const n1 = p.w1 - p.lr * dw1, n2 = p.w2 - p.lr * dw2;
+      const h2 = Math.max(0, n1 * p.x), y2 = n2 * h2, L2 = (y2 - p.t) ** 2;
+      return { a, h, y, L, dy, dw2, dh, rs, dw1, n1, n2, L2 };
+    },
+    draw(z) {
+      const { g, p, step } = z;
+      const c = this.calc(p);
+      const nodes = [['x', 40, p.x, 0], ['h', 200, c.h, 1], ['y', 360, c.y, 2], ['L', 500, c.L, 3]];
+      const Y = 90;
+      D.arrow(g, 62, Y, 176, Y, z.col.ink2, 2); D.arrow(g, 222, Y, 336, Y, z.col.ink2, 2); D.arrow(g, 382, Y, 476, Y, z.col.ink2, 2);
+      T(g, '× w1 = ' + f(p.w1, 2) + ', ReLU', 119, Y - 12, { a: 'center', s: 11.5, c: z.col.ink2 });
+      T(g, '× w2 = ' + f(p.w2, 2), 279, Y - 12, { a: 'center', s: 11.5, c: z.col.ink2 });
+      T(g, '(y − ' + f(p.t, 2) + ')²', 429, Y - 12, { a: 'center', s: 11.5, c: z.col.ink2 });
+      nodes.forEach(([n, x, v, k]) => {
+        const on = k === 0 || step >= k;
+        D.circle(g, x, Y, 22, { fill: on ? z.col.cv : z.col.surf, stroke: z.col.cv, w: 2 });
+        T(g, n, x, Y + 5, { a: 'center', b: true, s: 15, c: on ? '#fff' : z.col.cv });
+        if (on) mono(g, f(v, 3), x, Y + 42, z.col.ink, { a: 'center', b: true });
+      });
+      const back = [[4, 500, 'dL/dy = 2(y − t) = ' + f(c.dy, 3)], [5, 360, 'dL/dw2 = dL/dy × h = ' + f(c.dw2, 3)], [6, 280, 'dL/dh = dL/dy × w2 = ' + f(c.dh, 3)], [7, 120, 'dL/dw1 = dL/dh × ReLU\u2032 × x = ' + f(c.dw1, 3)]];
+      back.forEach(([k, x, s], i) => { if (step >= k) { mono(g, s, 20, 162 + i * 18, z.col.red, { s: 11.5, b: step === k }); } });
+      if (step >= 4) D.arrow(g, 476, Y + 28, 382, Y + 28, z.col.red, 2);
+      if (step >= 6) D.arrow(g, 336, Y + 28, 222, Y + 28, z.col.red, 2);
+      if (step >= 7) D.arrow(g, 176, Y + 28, 62, Y + 28, z.col.red, 2);
+      if (step >= 8) mono(g, `new w1 = ${f(c.n1, 3)}, new w2 = ${f(c.n2, 3)}, new loss = ${f(c.L2, 3)}`, 20, 240, c.L2 < c.L ? z.col.green : z.col.red, { b: true, s: 11.5 });
+      const msgs = ['The network has only two weights. Press Play to push x through it.',
+        `Forward step 1: h = ReLU(${f(p.w1, 2)} × ${f(p.x, 2)}) = ${f(c.h, 3)}.`,
+        `Forward step 2: y = ${f(p.w2, 2)} × ${f(c.h, 3)} = ${f(c.y, 3)}.`,
+        `The loss compares y with the target: (${f(c.y, 3)} − ${f(p.t, 2)})² = ${f(c.L, 3)}.`,
+        `Backward starts at the end. Moving y up by a little changes L by 2(y − t) = ${f(c.dy, 3)} times as much.`,
+        `The gradient of w2 is the blame at y times what w2 multiplied, h. That gives ${f(c.dw2, 3)}.`,
+        `The blame passes back through w2 to h: ${f(c.dy, 3)} × ${f(p.w2, 2)} = ${f(c.dh, 3)}.`,
+        c.rs ? `ReLU let the signal through (slope 1), so the gradient of w1 is ${f(c.dh, 3)} × 1 × ${f(p.x, 2)} = ${f(c.dw1, 3)}.` : 'ReLU was closed (slope 0), so no blame reaches w1. Its gradient is 0.',
+        `Gradient descent moves each weight a small step against its gradient. The loss goes from ${f(c.L, 3)} to ${f(c.L2, 3)}.`];
+      return `<b>${msgs[step]}</b><br>Chain rule: dL/dw1 = dL/dy × dy/dh × dh/dw1. Each arrow backward multiplies by one local slope.`;
+    }
+  });
+
+  const SCHED = (kind, i, n, base) => {
+    if (kind === 'const') return base;
+    if (kind === 'step') return base * (i < n / 2 ? 1 : i < 3 * n / 4 ? 0.1 : 0.01);
+    const w = kind === 'warm' ? 3 : 0;
+    if (i < w) return base * (i + 1) / w;
+    return base * 0.5 * (1 + Math.cos(Math.PI * (i - w) / Math.max(1, n - w)));
+  };
+  def('gdstep', {
+    title: 'Gradient descent and the learning rate',
+    sub: 'The bowl is the loss for one weight w. Each step moves w downhill by learning rate × slope. The small chart on the right shows the learning rate the schedule uses at each step.',
+    W: 560, H: 270,
+    params: [
+      { k: 'lr', label: 'Starting learning rate', type: 'range', min: 0.05, max: 1.1, step: 0.05, v: 0.3 },
+      { k: 'w0', label: 'Starting weight w', type: 'range', min: -4, max: 4, step: 0.5, v: -3 },
+      { k: 'sch', label: 'Schedule', type: 'select', v: 'const', opts: [['const', 'Constant'], ['step', 'Step decay (× 0.1 at half way)'], ['cos', 'Cosine'], ['warm', 'Warm up for 3 steps, then cosine']] }
+    ],
+    tips: [
+      { t: 'Press Play with 0.3. The ball rolls down and settles near the bottom at w = 1.', set: { lr: 0.3, sch: 'const' }, play: true },
+      { t: 'Set the learning rate to 0.05. Every step is tiny and 16 steps are not enough to reach the bottom.', set: { lr: 0.05, sch: 'const' }, play: true },
+      { t: 'Set 0.95. The ball jumps from one side to the other. At 1.05 it flies out, which is what a loss that turns into NaN looks like.', set: { lr: 0.95, sch: 'const' }, play: true },
+      { t: 'Keep 0.95 but choose cosine. Big steps at first, small ones at the end, so it settles after all.', set: { lr: 0.95, sch: 'cos' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 16,
+    speed: () => 550,
+    run(p) { const L = w => (w - 1) ** 2 + 0.5, dL = w => 2 * (w - 1); const ws = [p.w0], lrs = []; for (let i = 0; i < 16; i++) { const lr = SCHED(p.sch, i, 16, p.lr); lrs.push(lr); ws.push(ws[i] - lr * dL(ws[i])); } return { L, ws, lrs }; },
+    draw(z) {
+      const { g, p, step } = z;
+      const { L, ws, lrs } = this.run(p);
+      const m = D.axes(g, z, [46, 14, 300, 210], [-5, 7], [0, 30], { nx: 6, ny: 3, xl: 'weight w', yl: 'loss', fx: v => Math.round(v), fy: v => Math.round(v) });
+      D.curve(g, L, [-5, 7], m, z.col.ink2, 2);
+      g.save(); g.beginPath(); g.rect(46, 14, 300, 210); g.clip();
+      for (let i = 0; i < step; i++) D.arrow(g, m.sx(clamp(ws[i], -5, 7)), m.sy(Math.min(30, L(ws[i]))), m.sx(clamp(ws[i + 1], -5, 7)), m.sy(Math.min(30, L(ws[i + 1]))), z.col.orange, 1.5, 6);
+      const w = ws[step];
+      D.circle(g, m.sx(clamp(w, -5, 7)), m.sy(Math.min(30, L(w))), 7, { fill: z.col.red });
+      g.restore();
+      const b = D.axes(g, z, [400, 30, 150, 110], [0, 16], [0, Math.max(...lrs) * 1.1 || 1], { nx: 2, ny: 2, fx: v => Math.round(v), fy: v => f(v, 2) });
+      lrs.forEach((v, i) => D.rect(g, b.sx(i) + 1, b.sy(v), 150 / 16 - 2, b.sy(0) - b.sy(v), { fill: i === step - 1 ? z.col.red : z.col.cv }));
+      T(g, 'learning rate per step', 400, 18, { s: 11, b: true, c: z.col.ink });
+      mono(g, `step ${step}: w = ${isFinite(w) ? f(w, 3) : 'overflow'}`, 400, 190, z.col.ink, { s: 11 });
+      mono(g, `loss = ${isFinite(L(w)) ? f(L(w), 3) : 'overflow'}`, 400, 208, z.col.ink, { s: 11 });
+      let msg = 'Press Play. The slope of this bowl at w is 2(w − 1), and the bottom is at w = 1.';
+      if (step > 0) {
+        const lr = lrs[step - 1], prev = ws[step - 1];
+        if (!isFinite(w) || Math.abs(w) > 1e6) msg = 'The weight has blown up. The learning rate was too large for this bowl.';
+        else msg = `Step ${step} moves w by ${f(lr, 3)} × ${f(2 * (prev - 1), 3)}, from ${f(prev, 3)} to ${f(w, 3)}.`;
+      }
+      return `<b>${msg}</b><br><span class="big">w ← w − η · dL/dw</span>. On this bowl any η above 1 makes each jump bigger than the last, so training diverges.`;
+    }
+  });
+
+  /* two small synthetic photos for the augmentation animation: the house scene and a ball on grass */
+  const IMG_W = 48, IMG_H = 32;
+  const BALL = (() => { const out = []; for (let y = 0; y < IMG_H; y++) { const r = []; for (let x = 0; x < IMG_W; x++) { let c = y < 12 ? [150, 200, 240] : [70 + (x * 7 + y * 3) % 20, 150, 60]; if (Math.hypot(x - 30, y - 19) < 8) c = [240, 130, 40]; if (Math.hypot(x - 30, y - 19) < 8 && Math.abs(x - 30 - (y - 19) * 0.3) < 1) c = [250, 250, 250]; r.push(c); } out.push(r); } return out; })();
+  def('augment', {
+    title: 'Data augmentation: one photo, many lessons',
+    sub: 'Augmentation changes a training photo in ways that keep its meaning, so the network cannot memorise exact pixels. Mixup and CutMix also mix the labels. Step through the recipes.',
+    W: 560, H: 250,
+    params: [
+      { k: 'lam', label: 'Mixup λ (share of the house photo)', type: 'range', min: 0, max: 1, step: 0.05, v: 0.7 },
+      { k: 'crop', label: 'Crop size (share of the width)', type: 'range', min: 0.4, max: 1, step: 0.05, v: 0.6 },
+      { k: 'jit', label: 'Colour jitter strength', type: 'range', min: 0, max: 0.8, step: 0.05, v: 0.4 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 9, v: 3 }
+    ],
+    tips: [
+      { t: 'Press Play to see six recipes on the same photo. The label stays house for the first four.', play: true },
+      { t: 'Set Mixup λ to 0.5. The picture is half house and half ball, and the label says so: 0.5 house, 0.5 ball.', set: { lam: 0.5 } },
+      { t: 'Change the seed. Every epoch the network sees a new random crop, flip and colour, so it never sees the exact same photo twice.', set: { seed: 7 } }
+    ],
+    startAtZero: true,
+    steps: () => 6,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p, step } = z;
+      const house = CVZ.sceneRGB(IMG_W, IMG_H), r = CVZ.rng(p.seed);
+      const cell = 4, X1 = 20, X2 = 300, Y = 40;
+      const names = ['original', 'horizontal flip', 'random crop and resize', 'colour jitter', 'mixup', 'cutmix', 'mosaic'];
+      let out = house, label = 'label: house 1.0';
+      const flip = im => im.map(row => row.slice().reverse());
+      const crop = (im, s, ox, oy) => { const cw = Math.round(IMG_W * s), ch = Math.round(IMG_H * s); return Array.from({ length: IMG_H }, (_, y) => Array.from({ length: IMG_W }, (_, x) => im[Math.min(IMG_H - 1, oy + Math.floor(y * ch / IMG_H))][Math.min(IMG_W - 1, ox + Math.floor(x * cw / IMG_W))])); };
+      const jit = (im, a, b2, c2) => im.map(row => row.map(px => { const m = (px[0] + px[1] + px[2]) / 3; return px.map(v => clamp(Math.round(((v - m) * c2 + m) * a + b2))); }));
+      const s = p.crop, ox = Math.floor(r() * IMG_W * (1 - s)), oy = Math.floor(r() * IMG_H * (1 - s));
+      const ja = 1 + (r() * 2 - 1) * p.jit, jb = (r() * 2 - 1) * 60 * p.jit, jc = 1 + (r() * 2 - 1) * p.jit;
+      if (step === 1) out = flip(house);
+      if (step === 2) { out = crop(house, s, ox, oy); }
+      if (step === 3) out = jit(house, ja, jb, jc);
+      if (step === 4) { out = house.map((row, y) => row.map((px, x) => px.map((v, k) => Math.round(p.lam * v + (1 - p.lam) * BALL[y][x][k])))); label = `label: house ${f(p.lam, 2)}, ball ${f(1 - p.lam, 2)}`; }
+      if (step === 5) { const bw = 20, bh = 14, bx = 4 + Math.floor(r() * 20), by = 2 + Math.floor(r() * 14); out = house.map((row, y) => row.map((px, x) => (x >= bx && x < bx + bw && y >= by && y < by + bh) ? BALL[y][x] : px)); const a = bw * bh / (IMG_W * IMG_H); label = `label: house ${f(1 - a, 3)}, ball ${f(a, 3)}`; }
+      if (step === 6) { const half = im => Array.from({ length: IMG_H / 2 }, (_, y) => Array.from({ length: IMG_W / 2 }, (_, x) => im[y * 2][x * 2])); const q = [half(house), half(BALL), half(flip(BALL)), half(jit(house, 0.8, 20, 1.3))]; out = Array.from({ length: IMG_H }, (_, y) => Array.from({ length: IMG_W }, (_, x) => q[(y >= IMG_H / 2 ? 2 : 0) + (x >= IMG_W / 2 ? 1 : 0)][y % (IMG_H / 2)][x % (IMG_W / 2)])); label = 'labels: every box from all 4 photos'; }
+      T(g, 'Training photo', X1, 26, { b: true, s: 12, c: z.col.ink });
+      D.image(g, house, X1, Y, cell);
+      if (step === 2) D.rect(g, X1 + ox * cell, Y + oy * cell, Math.round(IMG_W * s) * cell, Math.round(IMG_H * s) * cell, { stroke: z.col.red, w: 2 });
+      T(g, 'label: house 1.0', X1, Y + IMG_H * cell + 20, { s: 12, mono: true, c: z.col.ink2 });
+      D.arrow(g, X1 + IMG_W * cell + 14, Y + 64, X2 - 14, Y + 64, z.col.orange, 2.5);
+      T(g, names[step], X2, 26, { b: true, s: 12, c: z.col.ink });
+      D.image(g, out, X2, Y, cell);
+      if (step === 6) { D.line(g, X2 + IMG_W * cell / 2, Y, X2 + IMG_W * cell / 2, Y + IMG_H * cell, '#fff', 1.5); D.line(g, X2, Y + IMG_H * cell / 2, X2 + IMG_W * cell, Y + IMG_H * cell / 2, '#fff', 1.5); }
+      T(g, label, X2, Y + IMG_H * cell + 20, { s: 12, mono: true, c: step >= 4 ? z.col.orange : z.col.ink2, b: step >= 4 });
+      const why = ['This is the photo exactly as it was saved. Press Play to change it.',
+        'A horizontal flip is a mirror image. A house is still a house, but text and road signs would not be, so think before you flip.',
+        `A random crop takes ${Math.round(s * 100)}% of the width from a random place and stretches it back to full size. The network learns to recognise parts.`,
+        'Colour jitter changes brightness, contrast and saturation a little. The network stops relying on the exact shade of the light.',
+        `Mixup blends two photos as λ x1 + (1 − λ) x2 and blends their labels the same way, here λ = ${f(p.lam, 2)}.`,
+        'CutMix pastes a patch of the second photo, and the label is mixed by the share of the area it covers.',
+        'Mosaic, used by YOLO detectors, joins four photos in a 2 × 2 grid. Each photo shows objects at new sizes and places, with all their boxes.'];
+      return `<b>${why[step]}</b><br>Augmentation is only used on training photos. The validation and test photos are left as they are, apart from resizing.`;
+    }
+  });
+
+  def('overfit', {
+    title: 'Overfitting: watch the two curves part',
+    sub: 'Blue is the loss on the training photos, orange is the loss on held out validation photos. Step through the epochs. When orange turns up while blue keeps falling, the network is memorising.',
+    W: 560, H: 260,
+    params: [
+      { k: 'n', label: 'Training photos', type: 'select', v: '500', opts: [['500', '500 photos'], ['5000', '5,000 photos'], ['50000', '50,000 photos']] },
+      { k: 'aug', label: 'Use data augmentation', type: 'check', v: false },
+      { k: 'wd', label: 'Weight decay', type: 'range', min: 0, max: 0.1, step: 0.01, v: 0 },
+      { k: 'pre', label: 'Start from pretrained weights', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Press Play with 500 photos and nothing else. The gap opens early and the best epoch comes soon.', set: { n: '500', aug: false, wd: 0, pre: false }, play: true },
+      { t: 'Tick augmentation and add weight decay 0.05. The orange curve stays low for much longer.', set: { n: '500', aug: true, wd: 0.05 }, play: true },
+      { t: 'Choose 50,000 photos. More real data is the best cure of all.', set: { n: '50000', aug: false, wd: 0 }, play: true },
+      { t: 'Tick pretrained with 500 photos. Both curves start lower and the network learns faster.', set: { n: '500', pre: true, aug: true, wd: 0.02 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 30,
+    speed: () => 220,
+    curves(p) {
+      const n = +p.n, r = CVZ.rng(11);
+      const memo = (n === 500 ? 1 : n === 5000 ? 0.45 : 0.12) * (p.aug ? 0.4 : 1) * (1 - 6 * p.wd) * (p.pre ? 0.7 : 1);
+      const start = p.pre ? 1.4 : 2.3, floor = (n === 500 ? 0.55 : n === 5000 ? 0.4 : 0.28) * (p.pre ? 0.75 : 1);
+      const tr = [], va = [];
+      for (let e = 0; e <= 30; e++) {
+        const base = floor + (start - floor) * Math.exp(-e / (p.pre ? 3 : 5));
+        tr.push(Math.max(0.03, base - (base - 0.03) * Math.min(0.95, memo) * (1 - Math.exp(-e / 8))) + (r() - 0.5) * 0.02);
+        va.push(base + Math.max(0, memo * 0.0016 * (e - 3) ** 2) + (r() - 0.5) * 0.04);
+      }
+      return { tr, va };
+    },
+    draw(z) {
+      const { g, p, step } = z;
+      const { tr, va } = this.curves(p);
+      const m = D.axes(g, z, [50, 14, 330, 200], [0, 30], [0, 2.6], { nx: 6, ny: 2, xl: 'epoch', yl: 'loss', fx: v => Math.round(v), fy: v => f(v, 1) });
+      const line = (a, c) => { g.save(); g.strokeStyle = c; g.lineWidth = 2.2; g.beginPath(); for (let e = 0; e <= step; e++) { const y = m.sy(clamp(a[e], 0, 2.6)); if (e) g.lineTo(m.sx(e), y); else g.moveTo(m.sx(e), y); } g.stroke(); g.restore(); };
+      line(tr, z.col.cv); line(va, z.col.orange);
+      const best = va.slice(0, step + 1).reduce((b, v, i, a) => v < a[b] ? i : b, 0);
+      if (step > 0) { D.line(g, m.sx(best), 14, m.sx(best), 214, z.col.green, 1.5, [4, 3]); }
+      const RX = 400;
+      T(g, 'Epoch ' + step, RX, 26, { b: true, s: 12, c: z.col.ink });
+      mono(g, 'train loss ' + f(tr[step], 3), RX, 52, z.col.cv, { s: 11.5 });
+      mono(g, 'val loss   ' + f(va[step], 3), RX, 72, z.col.orange, { s: 11.5 });
+      mono(g, 'gap        ' + f(va[step] - tr[step], 3), RX, 92, z.col.ink, { s: 11.5 });
+      if (step > 0) { mono(g, 'best epoch ' + best, RX, 124, z.col.green, { s: 11.5, b: true }); T(g, 'green line = keep', RX, 144, { s: 10.5, c: z.col.ink2 }); T(g, 'this checkpoint', RX, 158, { s: 10.5, c: z.col.ink2 }); }
+      const gap = va[step] - tr[step];
+      let msg = 'Press Play to train for 30 epochs. One epoch means every training photo has been seen once.';
+      if (step > 0) msg = step - best >= 4 ? `Epoch ${step}: validation loss has not improved for ${step - best} epochs, so early stopping would end training and keep epoch ${best}.` : gap > 0.3 ? `Epoch ${step}: the gap is ${f(gap, 2)}. The network does much better on photos it has seen, a sign of overfitting.` : `Epoch ${step}: both losses are still close, so the network is learning things that also hold on new photos.`;
+      return `<b>${msg}</b><br>These curves are a made up but typical picture. On your own runs, plot both losses every epoch and look for the same shapes.`;
+    }
+  });
+
 })();
