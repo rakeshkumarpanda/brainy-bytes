@@ -192,6 +192,18 @@ WHY.add({
     "Each point votes for every line through it, and the true line collects the most votes."],
   "geo-ratio": ["Forty windows look alike. How sure is your best match?",
     "keep if d<sub>1</sub> ÷ d<sub>2</sub> &lt; 0.8",
-    "A match counts only when it beats the runner up clearly."]
+    "A match counts only when it beats the runner up clearly."],
+  "geo-otsu": ["Dark table, bright coins. Where do you draw the line between them?",
+    "maximise ω<sub>0</sub> ω<sub>1</sub> (μ<sub>0</sub> − μ<sub>1</sub>)<sup>2</sup>",
+    "Otsu tries every threshold and keeps the one that splits the histogram into two far apart groups."],
+  "geo-morph": ["Dust specks and holes spoil your mask. How do you tidy it?",
+    "opening = erode then dilate, closing = dilate then erode",
+    "Opening wipes away bits smaller than the element, closing fills gaps smaller than it."],
+  "geo-ccl": ["Ten coins on a cloth. How does the computer know there are ten?",
+    "flood each unlabelled white pixel with a new number",
+    "Every blob gets its own label, and 4 or 8 neighbours decides what counts as touching."],
+  "geo-shape": ["Coin, key or screw. Which number tells them apart?",
+    "circularity = 4πA ÷ P<sup>2</sup>",
+    "Only a circle reaches 1, so roundness separates shapes whatever their size."]
 });
 /* ---- gap round: A end ---- */

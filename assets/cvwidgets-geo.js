@@ -490,4 +490,254 @@
       return `<b>${msg}</b><br>Hamming distance counts differing bits, which a computer does with one XOR and a bit count. Lowe used a ratio of 0.8 for SIFT, and 0.7 to 0.8 is common for ORB too.`;
     }
   });
+  /* ------------------------------------------------------------------ 2.5 binary images and shapes */
+  const OTSU_PRESETS = {
+    coins: '2 6 14 22 18 9 4 2 3 8 17 24 16 7 3 1',
+    paper: '1 2 3 5 8 6 3 2 2 4 9 18 30 26 12 4',
+    one: '1 3 6 11 17 22 24 21 16 11 7 4 2 1 1 0'
+  };
+  function otsuScan(h) {
+    const L = h.length, N = h.reduce((a, b) => a + b, 0) || 1, mu = h.reduce((a, v, i) => a + i * v, 0) / N;
+    const out = [];
+    let w0 = 0, s0 = 0;
+    for (let t = 1; t < L; t++) {
+      w0 += h[t - 1] / N; s0 += (t - 1) * h[t - 1] / N;
+      const w1 = 1 - w0, m0 = w0 > 0 ? s0 / w0 : 0, m1 = w1 > 0 ? (mu - s0) / w1 : 0;
+      out.push({ t, w0, w1, m0, m1, vb: w0 * w1 * (m0 - m1) * (m0 - m1) });
+    }
+    return out;
+  }
+  def('geo-otsu', {
+    title: 'Otsu\'s method: try every threshold, keep the one that splits best',
+    sub: 'For each threshold t, pixels below are class 0 and the rest class 1. Otsu picks the t that makes the two class means as far apart as possible, weighted by how many pixels each class has.',
+    W: 560, H: 290,
+    params: [
+      { k: 'pre', label: 'Histogram', type: 'select', v: 'coins', opts: [['coins', 'Dark table, bright coins'], ['paper', 'Text on white paper'], ['one', 'One hump only'], ['mine', 'My own counts']] },
+      { k: 'mine', label: 'My 16 bin counts', type: 'text', v: '0 0 5 10 5 0 0 0 0 0 0 5 10 5 0 0', show: p => p.pre === 'mine' },
+      { k: 'ans', label: 'Show the answer', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play the coins histogram. The orange curve rises as t moves into the gap between the two humps and falls after it.', set: { pre: 'coins' }, play: true },
+      { t: 'Text on paper: far more paper pixels than ink. Otsu still finds the valley, because the weights ω0 and ω1 balance the classes.', set: { pre: 'paper' }, play: true },
+      { t: 'One hump only. The curve has no clear peak, so any threshold is a poor split. Otsu always returns a number, even when it should not.', set: { pre: 'one' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 16,
+    speed: () => 600,
+    draw(z) {
+      const { g, p, step } = z;
+      let h = nums(p.pre === 'mine' ? p.mine : OTSU_PRESETS[p.pre], [1]).map(v => Math.max(0, v)).slice(0, 16);
+      while (h.length < 16) h.push(0);
+      const sc = otsuScan(h), best = sc.reduce((a, b) => (b.vb > a.vb ? b : a), sc[0]);
+      const X = 40, Y = 30, W = 250, Hh = 160, bw = W / 16, mx = Math.max(1, ...h);
+      const t = step >= 1 && step <= 15 ? step : step >= 16 ? best.t : 0;
+      T(g, 'histogram (16 bins of brightness)', X, 20, { b: true, s: 12, c: z.col.ink });
+      h.forEach((v, i) => { const hh = v / mx * Hh; D.rect(g, X + i * bw + 1, Y + Hh - hh, bw - 2, hh, { fill: t && i < t ? z.col.cv : t ? z.col.orange : z.col.ink2 }); });
+      D.rect(g, X, Y, W, Hh, { stroke: z.col.line });
+      for (let i = 0; i < 16; i += 3) T(g, String(i), X + (i + 0.5) * bw, Y + Hh + 14, { a: 'center', s: 10, c: z.col.ink2 });
+      if (t) { D.line(g, X + t * bw, Y - 4, X + t * bw, Y + Hh + 4, z.col.red, 2.5); T(g, `t = ${t}`, X + t * bw, Y + Hh + 30, { a: 'center', s: 11.5, b: true, c: z.col.red }); }
+      const PX = 330, PY = 30, PW = 210, PH = 110, vmax = Math.max(1e-9, ...sc.map(o => o.vb));
+      T(g, 'between class variance σB²(t)', PX, 20, { b: true, s: 12, c: z.col.ink });
+      D.rect(g, PX, PY, PW, PH, { fill: z.col.bg, stroke: z.col.line });
+      const upto = step >= 16 ? 15 : step;
+      g.save(); g.strokeStyle = z.col.orange; g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i < upto; i++) { const o = sc[i], x = PX + (o.t - 0.5) / 16 * PW * 16 / 15.5, y = PY + PH - o.vb / vmax * (PH - 8); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.stroke(); g.restore();
+      for (let i = 0; i < upto; i++) { const o = sc[i]; D.circle(g, PX + (o.t - 0.5) / 16 * PW * 16 / 15.5, PY + PH - o.vb / vmax * (PH - 8), 2.5, { fill: z.col.orange }); }
+      if (t) {
+        const o = sc[t - 1];
+        const rows = [`ω0 = ${o.w0.toFixed(3)}   μ0 = ${o.m0.toFixed(2)}`, `ω1 = ${o.w1.toFixed(3)}   μ1 = ${o.m1.toFixed(2)}`, `σB² = ω0 ω1 (μ0 − μ1)²`, `    = ${o.vb.toFixed(3)}`];
+        rows.forEach((r, i) => T(g, r, PX, PY + PH + 26 + i * 20, { s: 12, mono: true, b: i === 3, c: i < 2 ? [z.col.cv, z.col.orange][i] : z.col.ink }));
+      }
+      if (step >= 16 && p.ans) T(g, `best t = ${best.t}`, PX + PW, PY + 14, { a: 'right', s: 12, b: true, c: z.col.red });
+      const msg = step === 0 ? 'Press Step to try the thresholds from left to right.' : step <= 15 ? (sc[step - 1].vb >= vmax * 0.999 ? 'This threshold gives the largest split so far, right in the valley between the humps.' : `Threshold ${step} splits the pixels into a blue class and an orange class. Compare their means.`) : (p.ans ? `Otsu keeps t = ${best.t}, where σB² is largest.` : 'All thresholds are tried. Find the peak of the curve, then tick Show the answer.');
+      return `<b>${msg}</b><br>cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU) does exactly this over all 256 levels and returns the chosen threshold first.`;
+    }
+  });
+
+  const MORPH0 = [
+    '000000000000000',
+    '000000000000000',
+    '001111000000100',
+    '001111000001110',
+    '001111000000100',
+    '001111000000000',
+    '001111000000000',
+    '000000000000000',
+    '000000001111100',
+    '000000001101100',
+    '000100001111100',
+    '000000000000000',
+    '000000000000000'];
+  const gridOf = rows => rows.map(r => r.split('').map(Number));
+  function morphPass(img, kind, se) {
+    const H = img.length, W = img[0].length;
+    return img.map((row, y) => row.map((v, x) => {
+      const vals = se.map(([dy, dx]) => { const yy = y + dy, xx = x + dx; return yy >= 0 && yy < H && xx >= 0 && xx < W ? img[yy][xx] : (kind === 'erode' ? 1 : 0); });
+      return kind === 'erode' ? Math.min(...vals) : Math.max(...vals);
+    }));
+  }
+  const SE = { square: [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => [a, b])), cross: [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]] };
+  def('geo-morph', {
+    title: 'Erosion, dilation, opening and closing, row by row',
+    sub: 'A structuring element slides over a black and white mask. Erosion keeps a pixel only if the whole element fits inside the white. Dilation turns a pixel white if the element touches any white. Click the left grid to paint.',
+    W: 560, H: 300,
+    params: [
+      { k: 'op', label: 'Operation', type: 'select', v: 'open', opts: [['erode', 'Erosion'], ['dilate', 'Dilation'], ['open', 'Opening (erode, then dilate)'], ['close', 'Closing (dilate, then erode)'], ['grad', 'Gradient (dilation minus erosion)']] },
+      { k: 'se', label: 'Structuring element', type: 'select', v: 'square', opts: [['square', '3 × 3 square'], ['cross', '3 × 3 cross']] }
+    ],
+    tips: [
+      { t: 'Opening: the lonely speck at row 10 and the small plus sign vanish, while the solid rectangle keeps its size.', set: { op: 'open', se: 'square' }, play: true },
+      { t: 'Closing: the hole inside the right shape fills in. Closing fills gaps smaller than the element.', set: { op: 'close' }, play: true },
+      { t: 'Gradient: only a band about two pixels wide around each outline is left. Shapes too thin to erode stay whole. It is a quick edge detector for masks.', set: { op: 'grad' }, play: true }
+    ],
+    init(z) { z.state.img = gridOf(MORPH0); },
+    click(z, x, y, kind) {
+      if (kind !== 'down') return;
+      const c = Math.floor((x - 14) / 16), r = Math.floor((y - 36) / 16);
+      if (r >= 0 && r < 13 && c >= 0 && c < 15) { z.state.img[r][c] ^= 1; z.n = this.steps(z); z.step = z.n; }
+    },
+    startAtZero: true,
+    steps(z) { return ['open', 'close', 'grad'].includes(z.p.op) ? 26 : 13; },
+    speed: () => 350,
+    draw(z) {
+      const { g, p, step } = z;
+      const img = z.state.img || gridOf(MORPH0), se = SE[p.se];
+      const two = ['open', 'close', 'grad'].includes(p.op);
+      const k1 = p.op === 'dilate' || p.op === 'close' ? 'dilate' : 'erode', k2 = p.op === 'open' ? 'dilate' : p.op === 'close' ? 'erode' : null;
+      const A = morphPass(img, k1, se);
+      let fin;
+      if (p.op === 'grad') { const Dl = morphPass(img, 'dilate', se); fin = Dl.map((r, y) => r.map((v, x) => v - A[y][x])); }
+      else fin = k2 ? morphPass(A, k2, se) : A;
+      const pass = step > 13 ? 2 : 1, row = step === 0 ? -1 : (step - 1) % 13;
+      const cell = 16, LX = 14, RX = 300, Y0 = 36;
+      const src = pass === 1 ? img : (p.op === 'grad' ? img : A);
+      const dst = pass === 1 ? (p.op === 'grad' ? A : A) : fin;
+      const nm = { erode: 'erosion', dilate: 'dilation' };
+      T(g, pass === 1 ? 'input mask (click to paint)' : (p.op === 'grad' ? 'input mask' : `after ${nm[k1]}`), LX, 24, { b: true, s: 12, c: z.col.ink });
+      T(g, two ? (pass === 1 ? (p.op === 'grad' ? 'pass 1: erosion' : `pass 1: ${nm[k1]}`) : (p.op === 'grad' ? 'pass 2: dilation − erosion' : `pass 2: ${nm[k2]}`)) : `output: ${nm[k1]}`, RX, 24, { b: true, s: 12, c: z.col.ink });
+      for (let y = 0; y < 13; y++) for (let x = 0; x < 15; x++) {
+        D.rect(g, LX + x * cell, Y0 + y * cell, cell, cell, { fill: src[y][x] ? z.col.ink : z.col.bg, stroke: z.col.line, w: 0.6 });
+        const shown = step > 0 && (y <= row || (pass === 2 && false));
+        const v = dst[y][x];
+        D.rect(g, RX + x * cell, Y0 + y * cell, cell, cell, { fill: shown ? (v ? z.col.cv : z.col.bg) : z.col.surf, stroke: z.col.line, w: 0.6 });
+      }
+      if (row >= 0) {
+        D.rect(g, LX - 2, Y0 + row * cell, 15 * cell + 4, cell, { stroke: z.col.orange, w: 2 });
+        D.rect(g, RX - 2, Y0 + row * cell, 15 * cell + 4, cell, { stroke: z.col.orange, w: 2 });
+      }
+      const ey = Y0 + 13 * cell + 22;
+      T(g, 'element:', LX, ey + 4, { s: 11.5, c: z.col.ink2 });
+      se.forEach(([dy, dx]) => D.rect(g, LX + 60 + (dx + 1) * 9, ey - 10 + (dy + 1) * 9, 8, 8, { fill: z.col.orange }));
+      const cnt = a => a.flat().reduce((s2, v) => s2 + v, 0);
+      T(g, `white pixels: in ${cnt(img)}, out ${step >= z.n ? cnt(fin) : '?'}`, RX, ey + 4, { s: 11.5, mono: true, c: z.col.ink });
+      const msg = step === 0 ? 'Press Step to slide the element over the mask one row at a time.' : (pass === 1 ? (k1 === 'erode' ? `Row ${row}: a pixel stays white only if every cell of the element over it is white.` : `Row ${row}: a pixel turns white if any cell of the element over it is white.`) : (p.op === 'grad' ? `Row ${row}: the outline is what dilation adds plus what erosion removes.` : (k2 === 'dilate' ? `Row ${row}: dilation grows the shapes that survived erosion back to their size.` : `Row ${row}: erosion shrinks the grown shapes back, but the filled holes stay filled.`)));
+      return `<b>${msg}</b><br>cv2.erode, cv2.dilate and cv2.morphologyEx(mask, cv2.MORPH_OPEN or cv2.MORPH_CLOSE, kernel), with the kernel from cv2.getStructuringElement.`;
+    }
+  });
+
+  const CCL0 = ['0000000000000', '0110000011000', '0110000001100', '0000110000110', '0000110000000', '0100000111100', '0010000100100', '0001000111100', '0000000000000'];
+  function cclAll(img, conn) {
+    const H = img.length, W = img[0].length, lab = img.map(r => r.map(() => 0)), comps = [];
+    const nb = conn === 8 ? [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]] : [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!img[y][x] || lab[y][x]) continue;
+      const id = comps.length + 1, st = [[y, x]], px = []; lab[y][x] = id;
+      while (st.length) { const [a, b] = st.pop(); px.push([a, b]); nb.forEach(([dy, dx]) => { const yy = a + dy, xx = b + dx; if (yy >= 0 && yy < H && xx >= 0 && xx < W && img[yy][xx] && !lab[yy][xx]) { lab[yy][xx] = id; st.push([yy, xx]); } }); }
+      const ys = px.map(q => q[0]), xs = px.map(q => q[1]);
+      comps.push({ id, px, area: px.length, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), seed: [y, x] });
+    }
+    return comps;
+  }
+  def('geo-ccl', {
+    title: 'Connected components: give every blob its own number',
+    sub: 'Scan the mask row by row. At each white pixel that has no label yet, start a new label and flood it to every white pixel you can reach. Click the grid to paint.',
+    W: 560, H: 260,
+    params: [
+      { k: 'conn', label: 'Neighbours', type: 'select', v: 4, num: true, opts: [[4, '4 (up, down, left, right)'], [8, '8 (diagonals too)']] }
+    ],
+    tips: [
+      { t: 'With 4 neighbours the diagonal line at the left counts as three separate blobs.', set: { conn: 4 }, play: true },
+      { t: 'Switch to 8 neighbours. The diagonal pixels now touch, so the line and the staircase on the right become single blobs.', set: { conn: 8 }, play: true }
+    ],
+    init(z) { z.state.img = gridOf(CCL0); },
+    click(z, x, y, kind) {
+      if (kind !== 'down') return;
+      const c = Math.floor((x - 14) / 22), r = Math.floor((y - 34) / 22);
+      if (r >= 0 && r < 9 && c >= 0 && c < 13) { z.state.img[r][c] ^= 1; z.n = this.steps(z); z.step = z.n; }
+    },
+    startAtZero: true,
+    steps(z) { return cclAll(z.state.img || gridOf(CCL0), z.p.conn).length; },
+    speed: () => 800,
+    draw(z) {
+      const { g, p, step } = z;
+      const img = z.state.img || gridOf(CCL0), comps = cclAll(img, p.conn);
+      const cols = [z.col.cv, z.col.orange, z.col.green, z.col.purple, z.col.red, z.col.teal, z.col.pink, z.col.yellow];
+      const cell = 22, X0 = 14, Y0 = 34;
+      T(g, `mask, ${p.conn} neighbour labelling`, X0, 22, { b: true, s: 12, c: z.col.ink });
+      const lab = img.map(r => r.map(() => 0));
+      comps.slice(0, step).forEach(c => c.px.forEach(([a, b]) => { lab[a][b] = c.id; }));
+      for (let y = 0; y < img.length; y++) for (let x = 0; x < img[0].length; x++) {
+        const L = lab[y][x];
+        D.rect(g, X0 + x * cell, Y0 + y * cell, cell, cell, { fill: L ? cols[(L - 1) % cols.length] : img[y][x] ? z.col.ink2 : z.col.bg, stroke: z.col.line, w: 0.6 });
+        if (L) T(g, String(L), X0 + (x + 0.5) * cell, Y0 + (y + 0.5) * cell + 4, { a: 'center', s: 10.5, b: true, mono: true, c: '#fff' });
+      }
+      if (step > 0) { const c = comps[step - 1]; D.rect(g, X0 + c.x0 * cell - 1, Y0 + c.y0 * cell - 1, (c.x1 - c.x0 + 1) * cell + 2, (c.y1 - c.y0 + 1) * cell + 2, { stroke: z.col.red, w: 2.5, dash: [4, 3] }); }
+      const RX = 314;
+      T(g, 'label  area  box (x, y, w, h)', RX, 22, { s: 11.5, mono: true, b: true, c: z.col.ink });
+      comps.slice(0, Math.min(step, 9)).forEach((c, i) => T(g, `${String(c.id).padStart(3)}    ${String(c.area).padStart(3)}   (${c.x0}, ${c.y0}, ${c.x1 - c.x0 + 1}, ${c.y1 - c.y0 + 1})`, RX, 44 + i * 20, { s: 11.5, mono: true, c: cols[i % cols.length] }));
+      if (step > 9) T(g, `... and ${step - 9} more`, RX, 44 + 9 * 20, { s: 11, c: z.col.ink2 });
+      const msg = step === 0 ? 'Press Step to find the blobs one at a time.' : step < z.n ? `Blob ${step} starts at row ${comps[step - 1].seed[0]}, column ${comps[step - 1].seed[1]} and floods ${comps[step - 1].area} pixels.` : `All ${z.n} blobs are labelled. Each now has an area and a bounding box.`;
+      return `<b>${msg}</b><br>cv2.connectedComponentsWithStats(mask, connectivity=${p.conn}) returns the count (plus 1 for the background), the label image, these stats and the centroids.`;
+    }
+  });
+
+  function shapePoly(kind, e, n) {
+    const pts = [];
+    if (kind === 'circle') for (let i = 0; i < 72; i++) { const a = i / 72 * 2 * Math.PI; pts.push([Math.cos(a), Math.sin(a) / e]); }
+    else if (kind === 'rect') pts.push([-1, -1 / e], [1, -1 / e], [1, 1 / e], [-1, 1 / e]);
+    else if (kind === 'tri') pts.push([0, -1], [0.866, 0.5], [-0.866, 0.5]);
+    else for (let i = 0; i < 2 * n; i++) { const a = i / (2 * n) * 2 * Math.PI - Math.PI / 2, r = i % 2 ? 0.45 : 1; pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+    return pts;
+  }
+  def('geo-shape', {
+    title: 'Shape measures: area, perimeter, box and circularity',
+    sub: 'Once a blob has an outline (a contour), a few numbers describe its shape. Circularity 4πA ÷ P² is 1 for a perfect circle and smaller for anything stretched or spiky.',
+    W: 560, H: 260,
+    params: [
+      { k: 'kind', label: 'Shape', type: 'select', v: 'circle', opts: [['circle', 'Circle or ellipse'], ['rect', 'Square or rectangle'], ['tri', 'Triangle'], ['star', 'Star']] },
+      { k: 'e', label: 'Stretch (width ÷ height)', type: 'range', min: 1, max: 4, step: 0.25, v: 1, show: p => p.kind === 'circle' || p.kind === 'rect' },
+      { k: 'n', label: 'Star points', type: 'range', min: 4, max: 9, v: 5, show: p => p.kind === 'star' },
+      { k: 'ans', label: 'Show circularity', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'A circle has circularity 1. Stretch it to 3 and the value drops, so a coin seen at an angle scores lower.', set: { kind: 'circle', e: 3, ans: true }, play: true },
+      { t: 'A square scores π ÷ 4 ≈ 0.785 whatever its size. Circularity ignores size, only shape counts.', set: { kind: 'rect', e: 1, ans: true }, play: true },
+      { t: 'A star has a long outline for its area, so its circularity is low. Guess first, then tick the answer.', set: { kind: 'star', n: 5 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    draw(z) {
+      const { g, p, step } = z;
+      const S = 80, CX = 130, CY = 135;
+      const pts = shapePoly(p.kind, p.e, p.n).map(([x, y]) => [CX + x * S, CY + y * S]);
+      let A = 0, P = 0;
+      for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; A += x1 * y2 - x2 * y1; P += Math.hypot(x2 - x1, y2 - y1); }
+      A = Math.abs(A) / 2;
+      const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+      const circ = 4 * Math.PI * A / (P * P);
+      g.save(); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
+      g.fillStyle = step >= 1 ? 'rgba(14,116,144,.35)' : z.col.bg; g.fill();
+      g.strokeStyle = step >= 2 ? z.col.orange : z.col.ink2; g.lineWidth = step >= 2 ? 3 : 1.5; g.stroke(); g.restore();
+      if (step >= 3) D.rect(g, Math.min(...xs), Math.min(...ys), bw, bh, { stroke: z.col.red, w: 1.5, dash: [5, 3] });
+      const RX = 290, rows = [];
+      if (step >= 1) rows.push([`area A = ${f(A, 0)} px²`, z.col.cv]);
+      if (step >= 2) rows.push([`perimeter P = ${f(P, 1)} px`, z.col.orange]);
+      if (step >= 3) { rows.push([`box = ${f(bw, 0)} × ${f(bh, 0)}, aspect ${f(bw / bh, 2)}`, z.col.red]); rows.push([`extent A ÷ box = ${f(A / (bw * bh), 3)}`, z.col.ink]); }
+      if (step >= 4) rows.push([p.ans ? `circularity 4πA ÷ P² = ${f(circ, 3)}` : 'circularity 4πA ÷ P² = ?', z.col.green]);
+      rows.forEach(([t2, c], i) => T(g, t2, RX, 50 + i * 28, { s: 12.5, mono: true, b: i === rows.length - 1, c }));
+      const msg = ['Press Step to measure the shape.', 'Area counts the pixels inside the outline. cv2.contourArea gives it from the contour.', 'Perimeter is the length of the outline. cv2.arcLength(contour, True) gives it.', 'The bounding box is the smallest upright rectangle around the shape, from cv2.boundingRect.', p.ans ? 'Circularity compares the area with the outline length. Only a circle reaches 1.' : 'Circularity compares the area with the outline length. Guess, then tick Show circularity.'][step];
+      return `<b>${msg}</b><br>Coins score near 1, keys and screws much lower, so one number separates them in a sorting machine.`;
+    }
+  });
 })();
