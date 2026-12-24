@@ -128,3 +128,13 @@ WHY.add({
     "CPU: short wait. GPU: many at once",
     "For one job take the CPU, and for thousands of equal ones the GPU."]
 });
+/* ---- gap round: E start ---- */
+WHY.add({
+  "gpubox": ["A parcel can go by motorway, by town road or by train. Which road is the bottleneck?",
+    "HBM &gt; NVLink &gt; PCIe &gt; network",
+    "Keep data on the closest, fastest shelf and use the slow roads as little as you can."],
+  "gpucost": ["You rent a van by the hour. Does renting two vans make the move cheaper?",
+    "cost = GPU hours × price, days = GPU hours ÷ GPUs ÷ 24",
+    "More GPUs finish sooner, but the bill depends only on the GPU hours."]
+});
+/* ---- gap round: E end ---- */
