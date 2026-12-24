@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '01-first-cuda-kernel.ipynb', 'title': 'Your first CUDA kernels',
       'intro': '''
-This notebook goes with chapters 2.1 (first CUDA program) and 9.2 (Python on the GPU).
+This notebook goes with chapters 2.2 (first CUDA program) and 9.2 (Python on the GPU).
 You will add two long lists of numbers on the GPU, first in Python with Numba, then in CUDA C with nvcc.
 
 How to run it: open it in Google Colab, choose Runtime, Change runtime type, T4 GPU, then run the cells from top to bottom.
@@ -35,7 +35,7 @@ print("simulator" if SIM else cuda.get_current_device().name, "| N =", N)
 ## 2. The kernel
 
 A kernel is a function that every GPU thread runs. Each thread works out its own global index and handles one element.
-This is the same formula as in chapter 2.2: global index = blockIdx.x × blockDim.x + threadIdx.x.
+This is the same formula as in chapter 2.3: global index = blockIdx.x × blockDim.x + threadIdx.x.
 '''),
     code('''
 @cuda.jit
@@ -113,7 +113,7 @@ print(f"NumPy on CPU {cpu_ms:.3f} ms")
 ## 5. The grid stride loop
 
 A grid stride loop lets a fixed number of threads cover any N. Each thread starts at its index and jumps by the total
-number of threads in the grid. This is the pattern from chapter 2.2.
+number of threads in the grid. This is the pattern from chapter 2.3.
 '''),
     code('''
 @cuda.jit
@@ -137,7 +137,7 @@ print("stride version correct:", np.allclose(d_c.copy_to_host(), a + b))
 ## 6. The same program in CUDA C
 
 The cell below writes a file with %%writefile. The next cell compiles it with nvcc and runs it.
-CUDA_CHECK stops the program with a clear message when a CUDA call fails (chapter 9.1).
+CUDA_CHECK stops the program with a clear message when a CUDA call fails (chapter 11.1).
 '''),
     code('''
 %%writefile vec_add.cu
@@ -214,8 +214,8 @@ int main() {
     md('''
 ## 7. Try these
 
-1. Remove the bounds check in the Numba kernel and set N to a value that is not a multiple of 256. On a real GPU run it under compute-sanitizer to see the out of bounds write (chapter 9.1).
-2. Change threads to 32, 64, 128, 512 and 1024 and time each. Explain the result with occupancy (chapter 2.4).
+1. Remove the bounds check in the Numba kernel and set N to a value that is not a multiple of 256. On a real GPU run it under compute-sanitizer to see the out of bounds write (chapter 11.1).
+2. Change threads to 32, 64, 128, 512 and 1024 and time each. Explain the result with occupancy (chapter 2.5).
 3. Write a kernel for c = 2a + b (SAXPY). Work out its bytes and its FLOPs, then its arithmetic intensity.
 '''),
 ]}

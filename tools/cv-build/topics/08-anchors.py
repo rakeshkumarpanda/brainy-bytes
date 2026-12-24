@@ -51,7 +51,7 @@ print("target t* =", [round(v, 4) for v in (tx, ty, tw, th)])
 ''')
 
 K.lesson('detector', 'What a detector predicts', f'''
-<p>Classification says what is in the picture. <b>Object detection</b> says what is there and where, for every object, however many there are. The lecture calls it a multi-task problem: identify each object and locate it.</p>
+<p>Classification says what is in the picture. <b>Object detection</b> says what is there and where, for every object, however many there are. It is a multi-task problem: identify each object and locate it.</p>
 {table(['Task', 'Answers', 'Output'], [
     ['Classification', 'What is in the image?', 'One class label'],
     ['Localisation', 'What and where, one object', 'One label and one box'],
@@ -61,6 +61,7 @@ K.lesson('detector', 'What a detector predicts', f'''
 {fxs(
     fx('Two box formats', '(<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>y</i><sub>2</sub>) &nbsp; ⟷ &nbsp; (<i>x</i><sub>c</sub>, <i>y</i><sub>c</sub>, <i>w</i>, <i>h</i>)', '<i>x</i><sub>c</sub> = (<i>x</i><sub>1</sub> + <i>x</i><sub>2</sub>) ÷ 2, <i>w</i> = <i>x</i><sub>2</sub> − <i>x</i><sub>1</sub>, and the same for <i>y</i>. Image <i>y</i> grows downwards.', key=True),
     fx('Detection output', '{{ class, box, confidence }} × <i>N</i> objects', '<i>N</i> is not known in advance. It can be 0 or 50.'))}
+{viz('boxfmt')}
 <h3>Why detection is harder than ImageNet classification</h3>
 <ul>
 <li>The number of outputs varies from image to image.</li>
@@ -75,7 +76,7 @@ K.lesson('detector', 'What a detector predicts', f'''
 ''', kw=['object detection', 'localisation', 'bounding box', 'class label', 'confidence score', 'box format', 'corners', 'centre size', 'multi-task', 'applications'])
 
 K.lesson('sliding', 'Sliding windows and their four problems', f'''
-<p>The simplest detector: take a window, place it in a corner, crop the patch, run a classifier that answers background or which class, then slide the window one step and repeat over the whole image. The lecturer compared it to working out a product by repeated addition, 2 + 2 + 2 + …, instead of multiplying. It always works, but the cost is huge.</p>
+<p>The simplest detector: take a window, place it in a corner, crop the patch, run a classifier that answers background or which class, then slide the window one step and repeat over the whole image. It is like working out a product by repeated addition, 2 + 2 + 2 + …, instead of multiplying. It always works, but the cost is huge.</p>
 {fx('Number of window positions', '<i>N</i> = (⌊' + frac('<i>W</i> − <i>w</i>', '<i>s</i>') + '⌋ + 1) × (⌊' + frac('<i>H</i> − <i>h</i>', '<i>s</i>') + '⌋ + 1)', 'Image <i>W</i> × <i>H</i>, window <i>w</i> × <i>h</i>, stride <i>s</i>. For every window shape and scale.', key=True)}
 {viz('slidewin')}
 {table(['Problem', 'What goes wrong'], [
@@ -87,15 +88,15 @@ K.lesson('sliding', 'Sliding windows and their four problems', f'''
     'Window 64 × 128 (a person shape), stride 8.',
     'Across: ⌊(640 − 64) ÷ 8⌋ + 1 = 72 + 1 = 73. Down: ⌊(480 − 128) ÷ 8⌋ + 1 = 44 + 1 = 45.',
     'Total: 73 × 45 = 3,285 windows for this one shape. Stride 4 gives 12,905 and stride 1 gives 203,681.',
-    'At about 4 GFLOPs per ResNet-50 pass, 3,285 windows need about 13 TFLOPs, over a second on a fast GPU. Add 9 shapes and it reaches about 94 TFLOPs, around 9 seconds. Real time needs about 30 milliseconds.'])}
+    'A FLOP is one multiply or add on decimal numbers. A GFLOP is a billion of them and a TFLOP a million million. At about 4 GFLOPs per ResNet-50 pass, 3,285 windows need about 13 TFLOPs, over a second on a fast GPU. Add 9 shapes and it reaches about 94 TFLOPs, around 9 seconds. Real time needs about 30 milliseconds.'])}
 {code('windows')}
 {note('Overlap between windows is a consequence, not a separate problem. A fine stride makes neighbouring windows overlap heavily, and that is why the same pixels are processed again and again.', 'exam')}
 ''', kw=['sliding window', 'stride', 'window count', 'location', 'scale', 'shape', 'computation', 'GFLOPs', 'brute force'])
 
 K.lesson('anchors', 'Anchor boxes and box regression', f'''
-<p>The fix is to test far fewer rough boxes and learn how to adjust them. An <b>anchor</b> is a predefined rough box at a fixed place. The lecturer put it simply: do not try to be perfect, just put one box. The network then predicts four corrections that move and resize the anchor onto the object.</p>
+<p>The fix is to test far fewer rough boxes and learn how to adjust them. An <b>anchor</b> is a predefined rough box at a fixed place. Put simply: do not try to be perfect, just put one box. The network then predicts four corrections that move and resize the anchor onto the object.</p>
 <p>Choosing a class is <b>classification</b>, a choice from a finite list. The corrections are <b>regression</b>, because a box can take infinitely many positions and sizes, so they are real numbers. Detection uses both.</p>
-<h3>The simple version from the lecture</h3>
+<h3>The simple version first</h3>
 {steps('Anchor centre (100, 150), size 40 × 80, corrections Δx = +5, Δy = −10, Δw = +8, Δh = +4', [
     'New centre x = 100 + 5 = 105, new centre y = 150 − 10 = 140.',
     'New width = 40 + 8 = 48, new height = 80 + 4 = 84.',
@@ -118,7 +119,7 @@ K.lesson('anchors', 'Anchor boxes and box regression', f'''
 ''', kw=['anchor', 'anchor box', 'bounding box regression', 'box encoding', 'box decoding', 'offsets', 'tx ty tw th', 'log space', 'regression versus classification'])
 
 K.lesson('density', 'Anchor grids, shapes and convolutional heads', f'''
-<p>Where do the anchors come from? Run the backbone CNN once over the whole image. Each position of its feature map sees a patch of the image through its receptive field and is treated as one sliding window anchor. The same small classifier and box regressor are applied at every position, and applying the same weights everywhere is exactly what a convolution does. One forward pass therefore scores every anchor at once. This answers the hint on the sliding window slide: fast, and not so inaccurate after all.</p>
+<p>Where do the anchors come from? Run the backbone CNN once over the whole image. The <b>backbone</b> is the part of a detector borrowed from an image classifier, such as a ResNet, that turns pixels into feature maps. Each position of its feature map sees a patch of the image through its receptive field and is treated as one sliding window anchor. The same small classifier and box regressor are applied at every position, and applying the same weights everywhere is exactly what a convolution does. One forward pass therefore scores every anchor at once. This answers the hint on the sliding window slide: fast, and not so inaccurate after all.</p>
 {fxs(
     fx('Heads as convolutions', 'class scores = SoftMax(Conv(<i>V</i>, <i>W</i><sub>cls</sub>)), &nbsp; offsets = Conv(<i>V</i>, <i>W</i><sub>loc</sub>)', '<i>V</i> is the feature map. Two heads, one backbone.'),
     fx('Head sizes', 'class channels = <i>k</i>(<i>C</i> + 1), &nbsp; box channels = 4<i>k</i>', '<i>k</i> anchors per position, <i>C</i> classes plus background.', key=True))}
@@ -129,10 +130,11 @@ K.lesson('density', 'Anchor grids, shapes and convolutional heads', f'''
 {viz('anchorgrid')}
 {fx('Anchor stride rule', 's ≤ 0.367 <i>w</i>', 'Worst case: the object sits midway between four grid points. Requiring IoU ≥ 0.5 there gives (<i>w</i> − <i>s</i>/2)² ≥ ⅔ <i>w</i>², which simplifies to this.')}
 {note('This is why anchor sizes grow with the stride of each feature level. RetinaNet uses anchors of 32 on its stride 8 level: 8 ÷ 32 = 0.25, safely under 0.367.', 'tip')}
+{scene('Counting packets on a supermarket shelf', '<p>Picture a shop that wants to know when the biscuit shelf runs low. A camera on the opposite shelf takes a photo every few minutes, and a detector counts the packets. The packets are small, many and packed tightly, side by side and stacked in rows. This is a hard case for anchors.</p><p>Think about what this lesson taught. Each packet is only a few dozen pixels wide, so it needs a fine grid with a small stride, or the nearest anchor will overlap it too little to learn from. The packets are tall and thin, so the anchor shapes must include a tall ratio. And because neighbouring packets touch, two true boxes can sit very close, so the later duplicate removal step must not merge them. Engineers in this job usually start by measuring the box sizes and shapes in their own labelled photos, then choose the anchor sizes, ratios and strides to match.</p>')}
 ''', kw=['anchor grid', 'feature map', 'convolutional heads', 'weight sharing', 'multiple anchors', 'aspect ratio', 'scale', 'SSD', '8732', 'anchor density', 'stride'])
 
 K.lesson('trust', 'How far can we trust the score?', f'''
-<p>The lecturer stressed that every model is uncertain, and that a field, <b>uncertainty quantification</b>, studies how much to trust predictions. The class listed where this matters: finance, cyclone forecasts, traffic, tumour diagnosis, drug discovery, fraud and surveillance. In each, a wrong answer has a cost.</p>
+<p>Every model is uncertain, and that a field, <b>uncertainty quantification</b>, studies how much to trust predictions. Think of where this matters: finance, cyclone forecasts, traffic, tumour diagnosis, drug discovery, fraud and surveillance. In each, a wrong answer has a cost.</p>
 <p>In detection, uncertainty applies to three things: the class, the box position, and whether the object exists at all.</p>
 {table(['Kind', 'Source', 'Does more data help?'], [
     ['Aleatoric', 'Noise in the data itself: blur, occlusion, a tiny object', 'No'],
@@ -148,7 +150,7 @@ K.lesson('trust', 'How far can we trust the score?', f'''
     '<p>A detector draws boxes around things and names them. Checking every possible box would take far too long, so it starts from a set of ready made boxes on a grid and learns to nudge each one into place.</p>',
     '<p>Sliding windows cost (⌊(W − w) ÷ s⌋ + 1)(⌊(H − h) ÷ s⌋ + 1) classifier passes per shape. Anchors plus regression of t = ((x − x<sub>a</sub>) ÷ w<sub>a</sub>, (y − y<sub>a</sub>) ÷ h<sub>a</sub>, ln(w ÷ w<sub>a</sub>), ln(h ÷ h<sub>a</sub>)) replace the search, and convolutional heads score all anchors in one pass.</p>',
     '<p>Anchor design is a coverage problem: the grid stride must satisfy s ≤ 0.367w for worst case IoU 0.5, so multi-scale feature maps carry anchors proportional to their stride. Calibration (ECE, temperature scaling) and the split between aleatoric and epistemic uncertainty decide whether scores can drive decisions.</p>',
-    '<p>Anchor free detectors (FCOS, CenterNet) predict boxes directly from points, and DETR treats detection as set prediction with a transformer and Hungarian matching, removing hand designed anchors and duplicate removal. Conformal methods are being extended to give coverage guarantees for boxes, not only classes.</p>')}
+    '<p>Anchor free detectors (FCOS, CenterNet) predict boxes directly from points, and DETR treats detection as set prediction (output an unordered set of boxes) with a transformer and Hungarian matching (pair each true box with exactly one prediction so the total cost is lowest), removing hand designed anchors and duplicate removal. Conformal methods are being extended to give coverage guarantees for boxes, not only classes.</p>')}
 ''', kw=['uncertainty quantification', 'aleatoric', 'epistemic', 'calibration', 'ECE', 'overconfident', 'conformal prediction', 'coverage guarantee', 'trust'])
 
 # ---------------------------------------------------------------- quiz
@@ -156,7 +158,7 @@ K.quiz('e', 'What three things does a detector output for each object?', ['Colou
        'What, where and how sure.', 'Class, four box numbers and a score. Detection repeats this for a variable number of objects.')
 K.quiz('e', 'Detection is described in the lecture as', ['Unsupervised', 'Multi-task: classification plus localisation', 'Only regression', 'Image compression'], 1,
        'What is it and where is it.', 'One backbone feeds a classification head and a box regression head, trained with a combined loss.')
-K.quiz('e', 'Which is a problem of sliding windows named in the lecture?', ['Too few windows', 'Shape: people are tall and cars are wide, so one window fits neither', 'Windows are always too large', 'They need no classifier'], 1,
+K.quiz('e', 'Which is a real problem of sliding windows?', ['Too few windows', 'Shape: people are tall and cars are wide, so one window fits neither', 'Windows are always too large', 'They need no classifier'], 1,
        'Four problems: location, scale, shape, computation.', 'A fixed window shape cannot match objects with very different aspect ratios.')
 K.quiz('m', 'Why are box corrections a regression problem?', [
     'Because there are 80 classes', 'Because box positions and sizes are continuous real numbers, not a finite list', 'Because anchors are random', 'Because regression is faster'], 1,
@@ -184,7 +186,7 @@ K.quiz('x', 'A model\'s SoftMax scores are always between 0 and 1 and add up to 
 # ---------------------------------------------------------------- worked problems
 K.calc('e', 'A box has corners (40, 30, 120, 190). What is its width?', '80', 'w = x<sub>2</sub> − x<sub>1</sub>.',
        ['x<sub>1</sub> = 40 and x<sub>2</sub> = 120.', '120 − 40.', eq('w = 80'), 'Its height is 190 − 30 = 160 and its centre is (80, 110).'], check=80)
-K.calc('e', 'Anchor centre (100, 150), size 40 × 80. The lecture corrections are Δx = +5, Δy = −10, Δw = +8, Δh = +4. What is the new height?', '84', 'Add Δh to the height.',
+K.calc('e', 'Anchor centre (100, 150), size 40 × 80. The corrections are Δx = +5, Δy = −10, Δw = +8, Δh = +4. What is the new height?', '84', 'Add Δh to the height.',
        ['The height starts at 80.', 'Δh = +4.', eq('80 + 4 = 84'), 'The full box: centre (105, 140), size 48 × 84.'], check=84)
 K.calc('e', 'How many horizontal window positions fit a 64 pixel wide window in a 640 pixel image at stride 8?', '73', '⌊(W − w) ÷ s⌋ + 1.',
        ['640 − 64 = 576.', '576 ÷ 8 = 72.', eq('72 + 1 = 73')], check=73)
@@ -290,8 +292,8 @@ K.must('Heads and anchor design', 'One backbone pass, conv heads score all ancho
 K.must('Trusting scores', 'Aleatoric (data noise) versus epistemic (model ignorance). SoftMax is valid but often overconfident. ECE measures it. Conformal prediction gives a coverage guarantee.')
 
 T = K.topic(
-    slug='detection-anchors', topic='anchors', step=(5, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
-    title='From sliding windows to anchor boxes', short='Sliding windows and anchors', badge='5.1', minutes=50,
+    slug='detection-anchors', topic='anchors', step=(6, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
+    title='From sliding windows to anchor boxes', short='Sliding windows and anchors', badge='6.1', minutes=50,
     lead='Find out what a detector must output, why scanning windows is hopeless, and how anchors with four learned corrections, scored by convolutional heads in a single pass, made detection fast.',
     desc='Detector outputs and box formats, sliding window counts and their four problems, anchor boxes, box encoding and decoding in log space, anchor density, convolutional heads, SSD and confidence calibration.',
     summary='Detector outputs, sliding window cost, anchors with box encoding and decoding, anchor grids and heads, and trusting confidence scores.',

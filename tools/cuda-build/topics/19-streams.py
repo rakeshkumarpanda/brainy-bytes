@@ -1,4 +1,4 @@
-# Chapter 6.2: Streams, asynchrony and overlap. Source: lecture 4 (slide 11: asynchronous launches, cudaMemcpy
+# Chapter 7.2: Streams, asynchrony and overlap. Source: lecture 4 (slide 11: asynchronous launches, cudaMemcpy
 # against cudaMemcpyAsync, the correction about what asynchrony really risks, the two stream Sobel project with pinned
 # buffers), lecture 6 (streams and the pipeline speedup), workbook 6.3.
 # Beyond the lecture: events for timing and for dependencies between streams, the legacy default stream, and CUDA
@@ -94,6 +94,7 @@ K.lesson('overlap', 'Overlapping copies and compute', f'''
 {code('pipe')}
 {cu('streams.cu', STREAMS, {13: 'Pinned memory: cudaMemcpyAsync from pageable memory would not overlap.', 18: 'Four independent queues.', 22: 'Each chunk is copied in, scaled and copied out in its own stream, so chunks can overlap.', 23: 'The fourth launch value names the stream.', 26: 'Wait for every stream before the CPU reads h.'}, out='h[0] = 2.0, h[N-1] = 2.0')}
 {nb('07-streams-overlap.ipynb', 'Notebook: streams and overlap', 'Chunked copies and kernels on 4 streams, compared with the pipeline formula.')}
+{scene('a busy restaurant kitchen', '<p>In a good kitchen one cook washes vegetables, another fries and a third plates the dishes, all at the same time on different orders. Nobody waits for the whole meal of table 1 before starting table 2. Copy in, kernel and copy out are those three cooks, and streams let them work on different chunks at once.</p>')}
 ''', kw=['streams', 'overlap', 'pipeline', 'chunks', 'copy engines', 'speedup 3N/(N+2)'])
 
 K.lesson('events', 'Events: timing and dependencies', f'''
@@ -191,8 +192,8 @@ K.must('Danger', 'Not kernels overwriting each other in one stream, but the CPU 
 K.must('Events', 'cudaEventRecord marks a point. ElapsedTime for timing, StreamWaitEvent for cross stream order.')
 
 T = K.topic(
-    slug='streams', topic='streams', step=(6, 'Execution and overlap', 'gpu-exec', 'See how branches and warp schedulers decide the speed of a warp, and overlap copies with kernels using streams.', 'College'),
-    title='Streams, asynchrony and overlap', short='Streams', badge='6.2', minutes=40,
+    slug='streams', topic='streams', step=(7, 'Execution and overlap', 'gpu-exec', 'See how branches and warp schedulers decide the speed of a warp, and overlap copies with kernels using streams.', 'College'),
+    title='Streams, asynchrony and overlap', short='Streams', badge='7.2', minutes=40,
     lead='Learn which CUDA calls make the CPU wait, split work into streams so copies and kernels run at the same time, and work out the speedup of a pipeline.',
     desc='Asynchronous launches, blocking and non blocking copies, the lecture 4 correction about asynchrony, streams and pinned memory, pipeline speedup 3N/(N + 2), unequal stages, events for timing and dependencies, and CUDA graphs.',
     summary='Async calls, streams, overlap speedup, pinned memory, events and graphs.',

@@ -52,6 +52,38 @@ for _ in range(10):
 print(s, s == 1.0)
 ''')
 
+K.code('kahan', r'''
+# Sum many small numbers in FP32, plainly and with Kahan summation. struct rounds a Python float to FP32.
+import struct
+f32 = lambda x: struct.unpack("f", struct.pack("f", x))[0]
+n = int(input("how many terms ") or 100000)
+x = f32(float(input("each term ") or 0.1))
+s = 0.0
+for _ in range(n):
+    s = f32(s + x)
+k, c = 0.0, 0.0
+for _ in range(n):
+    y = f32(x - c)
+    t = f32(k + y)
+    c = f32(f32(t - k) - y)
+    k = t
+exact = n * x
+print("plain FP32 sum :", s, " error", abs(s - exact))
+print("Kahan FP32 sum :", k, " error", abs(k - exact))
+print("exact (FP64)   :", exact)
+''', stdin='100000\n0.1\n', long=True)
+
+K.code('patriot', r'''
+# The Patriot clock (GAO report IMTEC-92-26): time counted in tenths of a second, and 1/10 chopped to 24 bits.
+bits = int(input("bits kept after the binary point ") or 23)
+hours = float(input("hours the system has run ") or 100)
+tenth = int(0.1 * 2 ** bits) / 2 ** bits        # chopped, not rounded
+err_per_tick = 0.1 - tenth
+ticks = hours * 3600 * 10
+print("error per tenth of a second:", err_per_tick)
+print("clock error after", hours, "hours:", round(ticks * err_per_tick, 4), "s")
+''', stdin='23\n100\n')
+
 K.lesson('format', 'Sign, exponent and mantissa', f'''
 <p>A float is stored like scientific notation in base 2: a sign, a power of two, and the digits after the point. The leading 1 is not stored, which buys one extra bit for free.</p>
 {fxs(
@@ -78,6 +110,8 @@ K.lesson('encode', 'Encoding by hand', f'''
     'Round to 23 bits: word 0x40B33333.',
     eq('The float holds 5.599999904632568')])}
 {code('enc')}
+{scene('the Patriot clock, Dhahran, 1991', '<p>On 25 February 1991 a Patriot air defence battery at Dhahran in Saudi Arabia failed to stop a Scud missile, which hit an Army barracks and killed 28 American soldiers. The US Government Accountability Office report (IMTEC-92-26) traced it to a software problem. The computer counted time in tenths of a second, and 1/10, like 0.6 above, has no exact binary form. Stored in a 24 bit register, each tenth was a tiny bit short. The battery had been running for over 100 hours, so the tiny error had added up to about 0.34 seconds, and the system looked for the Scud about 687 metres away from where it really was. Run the program below: the same chopping of 0.1 to 23 bits after the point gives the same 0.34 seconds.</p>')}
+{code('patriot')}
 {fxs(fx('Machine epsilon', 'ε = 2<sup>−mantissa bits</sup>', 'FP32: 2⁻²³ ≈ 1.19 × 10⁻⁷. The gap between 1 and the next float. Relative rounding error is at most ε ÷ 2.'))}
 ''', kw=['encode', '34.625', '5.6', 'rounding', 'machine epsilon', 'hex word'])
 
@@ -93,6 +127,7 @@ K.lesson('arith', 'Adding floats, and why order matters', f'''
     '1.1010 − 1.0001 = 0.1001 × 2².',
     eq('Normalise: 1.001 × 2¹ = 10.01₂ = 2.25')])}
 {code('order')}
+{viz('floatorder')}
 {note('A GPU reduction adds numbers in a different order from a CPU loop, so float sums can differ in the last digits. That is expected. Compare float results with a tolerance, never with ==.', 'exam')}
 {cu('fma.cu', FMA, {5: '__fmul_rn forces a separate multiply that is rounded before the add.', 6: 'fmaf computes a × b + c exactly and rounds once. GPUs do this in one instruction, counted as 2 FLOPs.', 12: 'With a = 1 + 2⁻¹², a² = 1 + 2⁻¹¹ + 2⁻²⁴. The 2⁻²⁴ term is lost by the separate multiply but kept by the FMA.'}, out='separate: 0\nfused:    5.960464478e-08')}
 ''', kw=['floating point addition', 'alignment', 'not associative', 'tolerance', 'FMA', 'rounding once'])
@@ -101,15 +136,23 @@ K.lesson('special', 'Special values and precision on GPUs', f'''
 {table(['Exponent field', 'Mantissa', 'Meaning'], [
     ['0', '0', '±0'], ['0', 'not 0', 'subnormal (tiny numbers, no hidden 1)'], ['1 to 254', 'anything', 'normal number'],
     ['255', '0', '±infinity (overflow, 1 ÷ 0)'], ['255', 'not 0', 'NaN (0 ÷ 0, √−1)']])}
-<p>Double precision costs more on most GPUs. Fermi did 1 TFLOP/s single and 0.5 TFLOP/s double. Gaming GPUs run FP64 at 1/32 or 1/64 of FP32. Use double where accuracy needs it, for example long sums in scientific codes.</p>
-{deep('Kahan summation', '<p>Keep a small correction c of the bits lost at each step: y = x − c, t = s + y, c = (t − s) − y, s = t. The error stops growing with the number of terms. It costs 4 operations per element instead of 1.</p>')}
-''', kw=['NaN', 'infinity', 'subnormal', 'double precision cost', 'Kahan summation'])
+<p><b>NaN spreads.</b> Any arithmetic with a NaN gives NaN, and NaN is not equal even to itself, so <code>x != x</code> is a classic NaN test (CUDA also has <code>isnan()</code>). One bad pixel or one division by zero in a long reduction turns the whole sum into NaN, which is often the first sign of a bug in a training run.</p>
+<p><b>Subnormals</b> fill the gap between 0 and the smallest normal float (about 1.18 × 10⁻³⁸ in FP32) by dropping the hidden 1. nvcc has a flag <code>-ftz=true</code> (flush to zero) that turns them into 0, and <code>--use_fast_math</code> switches it on together with faster, less accurate division, square root and sin or cos.</p>
+<p><b>Double precision costs more on most GPUs.</b> Fermi did 1 TFLOP/s single and 0.5 TFLOP/s double. Data center GPUs keep FP64 at half the FP32 rate: NVIDIA lists the H100 SXM at 67 TFLOPS FP32 and 34 TFLOPS FP64. Gaming GPUs run FP64 at 1/32 or 1/64 of FP32. Use double where accuracy needs it, for example long sums in scientific codes.</p>
+{table(['GPU (NVIDIA figures, checked December 2026)', 'FP32', 'FP64', 'FP64 ÷ FP32'], [
+    ['A100', '19.5 TFLOPS', '9.7 TFLOPS', 'about 1/2'],
+    ['H100 SXM', '67 TFLOPS', '34 TFLOPS', 'about 1/2'],
+    ['B200 (HGX B200 ÷ 8)', '75 TFLOPS', '37 TFLOPS', 'about 1/2']])}
+<p><b>Kahan summation</b> keeps a small correction c of the bits lost at each step: y = x − c, t = s + y, c = (t − s) − y, s = t. The error then stops growing with the number of terms. It costs 4 operations per element instead of 1, which on a memory bound GPU reduction is almost free.</p>
+{code('kahan')}
+{note('Never compile Kahan summation with flags that let a compiler reassociate floating point maths, such as -ffast-math for gcc or clang host code. The compiler may simplify (t − s) − y to 0 and quietly remove the correction.', 'warn')}
+''', kw=['NaN', 'infinity', 'subnormal', 'flush to zero', 'use_fast_math', 'double precision cost', 'Kahan summation'])
 
 K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>A float is a number in scientific notation with a fixed number of digits. Some numbers, like 0.1, cannot be written exactly, so tiny errors appear.</p>',
     '<p>value = (−1)^S × 1.f × 2^(E − bias). Float 1/8/23, bias 127. Align, add, normalise, round. Order changes sums.</p>',
-    '<p>Mixed precision: store in FP16 or BF16, multiply on tensor cores, accumulate in FP32 (chapter 8.1). Watch overflow in FP16 (largest 65,504) and use loss scaling in training.</p>',
+    '<p>Mixed precision: store in FP16 or BF16, multiply on tensor cores, accumulate in FP32 (chapter 9.1). Watch overflow in FP16 (largest 65,504) and use loss scaling in training.</p>',
     '<p>FP8 (E4M3 and E5M2) on Hopper and FP4 on Blackwell use per block scale factors to keep the range. Deterministic reductions fix the summation order so results repeat bit for bit.</p>')}
 ''', kw=['ladder', 'mixed precision', 'FP8', 'loss scaling', 'deterministic'])
 
@@ -189,6 +232,13 @@ def frac_bits(x, n):
 
 K.must('Format', 'value = (−1)^S × 1.f × 2^(E − bias). Float 1/8/23 bias 127, double 1/11/52 bias 1023.')
 K.must('Exact', 'Exact in binary only when the denominator is a power of 2. 5.6 is stored as 5.599999904632568.')
+K.quiz('m', 'The Patriot clock error at Dhahran grew because', ['The battery overheated', '0.1 has no exact binary form, and the small error was added every tenth of a second', 'The Scud was too fast', 'A NaN appeared'], 1, 'Accumulated rounding.', 'About 0.34 s after 100 hours (GAO IMTEC-92-26).')
+K.quiz('h', 'x != x is true exactly when x is', ['0', 'infinity', 'NaN', 'subnormal'], 2, 'NaN is unequal to everything.', 'A classic NaN test.')
+K.calc('m', '0.1 chopped to 23 bits after the point loses about 9.5 × 10⁻⁸ s per tick. Error after 100 hours of tenths, seconds? (two decimals)', '0.34', '100 × 3600 × 10 ticks.',
+       ['3,600,000 ticks.', '× 9.5367 × 10⁻⁸.', eq('≈ 0.34 s, as in the GAO report')], check=round(3600000 * (0.1 - int(0.1 * 2 ** 23) / 2 ** 23), 2), tol=0.005)
+K.calc('h', 'H100 SXM: 67 TFLOPS FP32 and 34 TFLOPS FP64. FP64 share of FP32, percent? (nearest whole)', '51', '34 ÷ 67.',
+       ['34 ÷ 67 = 0.507.', '× 100.', eq('≈ 51 %, about half')], check=round(100 * 34 / 67))
+
 K.must('Add', 'Align exponents, add mantissas, normalise, round. Not associative: compare with a tolerance.')
 K.must('FMA', 'a × b + c with one rounding, one instruction, counted as 2 FLOPs.')
 K.must('Formats', 'FP16 1/5/10 (max 65,504), BF16 1/8/7, TF32 1/8/10. Epsilon = 2^−mantissa bits.')

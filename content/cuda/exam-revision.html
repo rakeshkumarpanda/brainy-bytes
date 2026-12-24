@@ -10,13 +10,18 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
 <div class="cv-wrap">
-  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 10: Exam practice</span><span>›</span><span>Exam revision</span></div>
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 12: Exam practice</span><span>›</span><span>Exam revision</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 10 · Topic 3 of 3 · Pro</div>
+    <div class="cv-kicker">Step 12 · Topic 3 of 3 · Pro</div>
     <h1>Exam revision</h1>
     <p class="lead">The whole subject on a few screens: a one week plan, three formula sheets, every slide correction, the traps that cost marks, and mixed problems with fresh numbers.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">8 lessons</span><span class="cv-chip">10 animations</span><span class="cv-chip">24 formulas</span><span class="cv-chip">10 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#exam-revision" data-topic="cheatsheet" data-h="exam-revision">This chapter on the cheatsheet</a></div>
@@ -60,7 +65,7 @@
 <div class="walk"><div class="walk-h"><span>Problem E. Copies take 20 percent of a job and the kernel takes 80 percent. You make the kernel 50 times faster. What is the overall speedup, and what should you do next?</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Speedup of a part: 1 ÷ ((1 − p) + p ÷ s) with p = 0.8 and s = 50.</li><li>1 ÷ (0.2 + 0.016) = 1 ÷ 0.216 = 4.63.</li><li>The copies are now 0.2 ÷ 0.216 = 93 percent of the time.</li><li><span class="eq">4.63 times. Next: keep data on the GPU or overlap the copies with streams</span></li></ol></div>
 <div class="cvz" data-viz="peak"></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 8</div><h2>From intuition to research</h2>
-<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A GPU is fast when many small jobs run at once and the data is close by. Almost every formula here counts one of those two things.</p></div><div class="ld-p" data-ld="college" hidden><p>For any kernel, write down threads, warps, bytes, FLOPs and the limiting resource. Then pick the formula.</p></div><div class="ld-p" data-ld="masters" hidden><p>Combine models: roofline for the ceiling, occupancy and Little's law for latency hiding, waves for the tail, Amdahl for the copies.</p></div><div class="ld-p" data-ld="research" hidden><p>Research on GPU kernels checks these models against Nsight measurements and then attacks the gap, as in the fast matmul ladder of chapter 8.3.</p></div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A GPU is fast when many small jobs run at once and the data is close by. Almost every formula here counts one of those two things.</p></div><div class="ld-p" data-ld="college" hidden><p>For any kernel, write down threads, warps, bytes, FLOPs and the limiting resource. Then pick the formula.</p></div><div class="ld-p" data-ld="masters" hidden><p>Combine models: roofline for the ceiling, occupancy and Little's law for latency hiding, waves for the tail, Amdahl for the copies.</p></div><div class="ld-p" data-ld="research" hidden><p>Research on GPU kernels checks these models against Nsight measurements and then attacks the gap, as in the fast matmul ladder of chapter 9.3.</p></div></div>
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
@@ -102,7 +107,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -165,7 +170,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -194,7 +206,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

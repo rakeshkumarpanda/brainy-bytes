@@ -10,13 +10,18 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 2: The CUDA programming model</span><span>›</span><span>Occupancy</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 2 · Topic 4 of 4 · College</div>
+    <div class="cv-kicker">Step 2 · Topic 5 of 5 · College</div>
     <h1>Occupancy: how many warps fit on an SM</h1>
     <p class="lead">Work out how many blocks fit on one SM from four limits, threads, blocks, registers and shared memory, and learn when chasing 100 percent is not worth it.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">6 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#occupancy" data-topic="cheatsheet" data-h="occupancy">This chapter on the cheatsheet</a></div>
@@ -25,9 +30,9 @@
   <section class="cv-pane" data-pane="learn" role="tabpanel">
     <ol class="cv-stepper" aria-label="Lessons"><li><a href="#what" data-l="what"><span class="n">1</span><span class="t">What occupancy means</span></a></li><li><a href="#threads" data-l="threads"><span class="n">2</span><span class="t">Limit 1 and 2: threads and blocks</span></a></li><li><a href="#regs" data-l="regs"><span class="n">3</span><span class="t">Limit 3: registers, with rounding</span></a></li><li><a href="#smem" data-l="smem"><span class="n">4</span><span class="t">Limit 4: shared memory</span></a></li><li><a href="#levels" data-l="levels"><span class="n">5</span><span class="t">Is higher occupancy always faster?</span></a></li></ol>
     <article class="cv-lesson" id="what" data-l="what" hidden><div class="cv-lno">Lesson 1 of 5</div><h2>What occupancy means</h2>
-<p>Chapter 2.3 showed that an SM hides waiting by switching between warps. <b>Occupancy</b> says how many warps an SM really holds compared with the most it could hold.</p>
+<p>Chapter 2.4 showed that an SM hides waiting by switching between warps. <b>Occupancy</b> says how many warps an SM really holds compared with the most it could hold.</p>
 <div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Occupancy</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">occupancy = active warps per SM ÷ maximum warps per SM</div><div class="fx-n">A100: maximum 64 warps (2048 threads). 48 active warps is 75 percent.</div></div><div class="fx fx-key"><div class="fx-h"><span>Blocks that fit</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">blocks = min(warp limit, block limit, register limit, shared memory limit)</div><div class="fx-n">Every resource must fit at the same time, so the tightest one decides.</div></div></div>
-<div class="tw"><table class="cvt "><thead><tr><th>GPU (compute capability)</th><th>Max threads</th><th>Max warps</th><th>Max blocks</th><th>Registers</th><th>Shared memory per SM</th></tr></thead><tbody><tr><td>Fermi (2.0)</td><td>1536</td><td>48</td><td>8</td><td>32,768</td><td>48 KB</td></tr><tr><td>T4 (7.5)</td><td>1024</td><td>32</td><td>16</td><td>65,536</td><td>64 KB</td></tr><tr><td>A100 (8.0)</td><td>2048</td><td>64</td><td>32</td><td>65,536</td><td>up to 164 KB</td></tr><tr><td>RTX 30xx (8.6)</td><td>1536</td><td>48</td><td>16</td><td>65,536</td><td>up to 100 KB</td></tr><tr><td>H100 (9.0)</td><td>2048</td><td>64</td><td>32</td><td>65,536</td><td>up to 228 KB</td></tr></tbody></table></div>
+<div class="tw"><table class="cvt "><thead><tr><th>GPU (compute capability)</th><th>Max threads</th><th>Max warps</th><th>Max blocks</th><th>Registers</th><th>Shared memory per SM</th></tr></thead><tbody><tr><td>Fermi (2.0)</td><td>1536</td><td>48</td><td>8</td><td>32,768</td><td>48 KB</td></tr><tr><td>T4 (7.5)</td><td>1024</td><td>32</td><td>16</td><td>65,536</td><td>64 KB</td></tr><tr><td>A100 (8.0)</td><td>2048</td><td>64</td><td>32</td><td>65,536</td><td>up to 164 KB</td></tr><tr><td>RTX 30xx (8.6)</td><td>1536</td><td>48</td><td>16</td><td>65,536</td><td>up to 100 KB</td></tr><tr><td>H100 (9.0)</td><td>2048</td><td>64</td><td>32</td><td>65,536</td><td>up to 228 KB</td></tr><tr><td>B200 (10.0)</td><td>2048</td><td>64</td><td>32</td><td>65,536</td><td>up to 228 KB</td></tr><tr><td>RTX 50xx (12.0)</td><td>1536</td><td>48</td><td>32</td><td>65,536</td><td>128 KB</td></tr></tbody></table></div>
 <div class="scene"><div class="scene-h">Real world scenario: a cinema with four rules</div><p>A cinema lets in a group only if there are enough seats, the group count is under the limit, the snack counter has enough cups and the car park has space. The hall may have empty seats but still turn groups away because the car park is full. The SM works the same way.</p></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="threads" data-l="threads" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Limit 1 and 2: threads and blocks</h2>
 <p>An SM holds at most a fixed number of warps and a fixed number of blocks. Small blocks run into the block limit long before the warps are used up.</p>
@@ -93,7 +98,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -156,7 +161,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -185,7 +197,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

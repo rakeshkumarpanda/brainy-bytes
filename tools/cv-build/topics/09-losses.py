@@ -64,10 +64,13 @@ K.lesson('targets', 'Giving every anchor a target', f'''
 </ul>
 {viz('assign')}
 {table(['Detector', 'Positive', 'Background'], [['RetinaNet', 'IoU ≥ 0.5', 'IoU < 0.4'], ['Faster R-CNN region proposals', 'IoU > 0.7 (or the best anchor for an object)', 'IoU < 0.3']])}
-<p>A student asked whether Manhattan distance could replace Euclidean distance for matching. The lecturer said any distance can be used if it suits the problem. In practice most detectors use IoU because it is <b>scale invariant</b>: a 5 pixel centre error is huge for a 20 pixel box and tiny for a 500 pixel box, and IoU sees that difference while a plain distance does not.</p>
+<p>You might wonder whether Manhattan distance could replace Euclidean distance for matching. Any distance can be used if it suits the problem. In practice most detectors use IoU because it is <b>scale invariant</b>: a 5 pixel centre error is huge for a 20 pixel box and tiny for a 500 pixel box, and IoU sees that difference while a plain distance does not.</p>
 <h3>The training objective</h3>
 {fx('Per-anchor loss', '<i>L</i> = ' + frac('1', '<i>N</i>') + ' Σ<sub>anchors</sub> [ α <i>L</i><sub>cls</sub> + β δ(positive) <i>L</i><sub>loc</sub> ]', 'δ is 1 for a positive anchor and 0 otherwise, so background anchors only pay the class loss. <i>N</i> is often the number of positive anchors.', key=True)}
 <p>Two losses, one for what and one for where, added together. The rest of this chapter is about choosing each one well: a box loss that is not thrown by outliers, and a class loss that is not swamped by background.</p>
+<h3>How newer detectors choose positives</h3>
+<p>The fixed IoU thresholds above are simple but blind: an anchor can overlap an object well and still be a poor place to predict it from. Newer detectors pick positives more cleverly. FCOS (2019) treats points inside the object near its centre as positives, with no anchors at all. ATSS (2020) sets the IoU threshold for each object from the statistics of its own candidates. The task aligned assigner (TOOD, 2021), used by recent Ultralytics YOLO models, scores each candidate by a mix of its class score and its IoU, and keeps the few best. The goal is the same in every case: give each object a small number of good positives and call the rest background.</p>
+{note('Assignment is decided before the loss is computed. If the targets are wrong, no loss function can fix it, so check assignment first when a detector trains badly.', 'tip')}
 ''', kw=['target assignment', 'positive anchor', 'negative anchor', 'background', 'ignored anchor', 'IoU threshold', 'Euclidean', 'Manhattan', 'scale invariant', 'training objective', 'multi-task loss'])
 
 K.lesson('boxloss', 'Box loss: MSE, MAE and Huber', f'''
@@ -77,7 +80,7 @@ K.lesson('boxloss', 'Box loss: MSE, MAE and Huber', f'''
     fx('Huber (Smooth L1)', 'Huber(<i>e</i>) = ½<i>e</i>² if |<i>e</i>| ≤ 1, &nbsp; |<i>e</i>| − ½ otherwise', '<i>e</i> is prediction minus target, not Euler\'s number. The general form uses a threshold δ.', key=True),
     fx('Huber slope', '∂Huber ÷ ∂<i>e</i> = clip(<i>e</i>, −1, 1)', 'Proportional for small errors, capped for large ones.'))}
 <h3>Why not plain MSE for boxes?</h3>
-<p>The class gave the right instinct: large outliers should not dominate training. The lecturer explained why that matters early on. At the start every box is a rough guess, so MSE hands out huge penalties and the model does not learn smoothly. Her comparison: giving a full exam in the second class, before any introduction. Feedback should be smooth, hence the name smooth L1.</p>
+<p>Your instinct is right: large outliers should not dominate training. Here is why that matters early on. At the start every box is a rough guess, so MSE hands out huge penalties and the model does not learn smoothly. It is like giving a full exam in the second class, before any introduction. Feedback should be smooth, hence the name smooth L1.</p>
 <p>The deeper reason is the gradient. With MSE the push on each box is proportional to its error, so one box with error 10 pushes harder than all the good boxes together, and training becomes unstable. Huber caps the push at 1.</p>
 {viz('huber')}
 {steps('One bad box among four (the slide example)', [
@@ -86,9 +89,9 @@ K.lesson('boxloss', 'Box loss: MSE, MAE and Huber', f'''
     'Huber: 0.02, 0.045, 0.08 and 10 − 0.5 = 9.5.',
     'Gradients: with ½e² they are 0.2, 0.3, 0.4 and 10, so the outlier is 11 times the rest. With Huber they are 0.2, 0.3, 0.4 and 1, only 1.1 times.'])}
 {code('huber')}
-{deep('Huber is smooth and convex', '<p>At |e| = 1 the two pieces meet: ½ × 1² = 0.5 and 1 − ½ = 0.5. Their slopes also meet: e = 1 and sign(e) = 1. So the loss has no kink, unlike MAE at 0. Its slope clip(e, −1, 1) never decreases, which makes the loss convex with a single minimum at e = 0. A student asked if 0 was a saddle point. It is not: a saddle needs directions going both up and down, and a convex function has none. MSE is the maximum likelihood loss for Gaussian noise, MAE for Laplacian (heavier tailed) noise, and Huber sits between them.</p>')}
+{deep('Huber is smooth and convex', '<p>At |e| = 1 the two pieces meet: ½ × 1² = 0.5 and 1 − ½ = 0.5. Their slopes also meet: e = 1 and sign(e) = 1. So the loss has no kink, unlike MAE at 0. Its slope clip(e, −1, 1) never decreases, which makes the loss convex with a single minimum at e = 0. Is 0 a saddle point? It is not: a saddle needs directions going both up and down, and a convex function has none. MSE is the maximum likelihood loss for Gaussian noise, MAE for Laplacian (heavier tailed) noise, and Huber sits between them.</p>')}
 <h3>Why normalise</h3>
-<p>The lecture example: age runs from 20 to 30 while income runs into crores. Without scaling, income dominates every distance. Min-max scaling maps each feature to [0, 1]: x′ = (x − min) ÷ (max − min). For boxes the same idea appears as anchor relative encoding from the previous chapter: dividing by the anchor size makes a target mean the same thing for tiny and huge objects.</p>
+<p>Here is an example: age runs from 20 to 30 while income runs into crores. Without scaling, income dominates every distance. Min-max scaling maps each feature to [0, 1]: x′ = (x − min) ÷ (max − min). For boxes the same idea appears as anchor relative encoding from the previous chapter: dividing by the anchor size makes a target mean the same thing for tiny and huge objects.</p>
 ''', kw=['MSE', 'MAE', 'Huber loss', 'Smooth L1', 'outlier', 'gradient', 'clip', 'convex', 'normalisation', 'min-max scaling', 'mean', 'median'])
 
 K.lesson('imbalance', 'Class imbalance and cross entropy', f'''
@@ -104,10 +107,10 @@ K.lesson('imbalance', 'Class imbalance and cross entropy', f'''
     ['Down-weight negatives', 'Keep all, but give background a smaller weight', 'α-balanced cross entropy'],
     ['Online hard example mining', 'Compute every loss, keep only the hardest negatives', 'OHEM (Shrivastava and colleagues, 2016)'],
     ['Focal loss', 'Reshape the loss so easy examples contribute almost nothing', 'RetinaNet (Lin and colleagues, 2017)']])}
-<p>A student asked whether focal loss and hard mining are the same. The lecturer\'s answer: the idea is the same, the process differs. Mining is a selection that keeps or drops each example. Focal loss is a loss function that gives every example a continuous weight. She also compared it with token pruning in large language models, where unimportant tokens are removed to save computation. Pruning deletes, focal loss re-weights.</p>
+<p>Are focal loss and hard mining the same? The idea is the same, the process differs. Mining is a selection that keeps or drops each example. Focal loss is a loss function that gives every example a continuous weight. It is a little like token pruning in large language models, where unimportant tokens are removed to save computation. Pruning deletes, focal loss re-weights.</p>
 <h3>Entropy and cross entropy</h3>
 {fxs(
-    fx('Entropy', '<i>H</i>(<i>p</i>) = −Σ<sub><i>k</i></sub> <i>p</i><sub><i>k</i></sub> log <i>p</i><sub><i>k</i></sub>', 'Average surprise. Highest when all outcomes are equally likely, zero when the outcome is certain. The lecturer\'s picture: a messy table has high entropy, a tidy one low.'),
+    fx('Entropy', '<i>H</i>(<i>p</i>) = −Σ<sub><i>k</i></sub> <i>p</i><sub><i>k</i></sub> log <i>p</i><sub><i>k</i></sub>', 'Average surprise. Highest when all outcomes are equally likely, zero when the outcome is certain. Picture it this way: a messy table has high entropy, a tidy one low.'),
     fx('Binary cross entropy', 'BCE = −[ <i>y</i> ln <i>p</i> + (1 − <i>y</i>) ln(1 − <i>p</i>) ]', 'If <i>y</i> = 1 only the first term is active, if <i>y</i> = 0 only the second.', key=True),
     fx('p<sub>t</sub> notation', '<i>p</i><sub>t</sub> = <i>p</i> if <i>y</i> = 1, &nbsp; 1 − <i>p</i> if <i>y</i> = 0, &nbsp; so &nbsp; BCE = −ln <i>p</i><sub>t</sub>', 'p<sub>t</sub> is the probability given to the correct answer.'))}
 {code('entropy')}
@@ -136,10 +139,10 @@ K.lesson('focal', 'Focal loss and the RetinaNet bias trick', f'''
 ''', kw=['focal loss', 'gamma', 'alpha', 'modulating factor', 'RetinaNet', 'easy examples', 'hard examples', 'prior probability', 'bias initialisation', 'sigmoid'])
 
 K.lesson('axes', 'Architecture or loss: the GAN story', f'''
-<p>The lecturer used generative adversarial networks to show how a field moves forward along the design axes from the CNN chapter: architecture, loss and optimisation. A GAN (Goodfellow and colleagues, 2014) trains a generator against a discriminator.</p>
+<p>Generative adversarial networks show how a field moves forward along the design axes from the CNN chapter: architecture, loss and optimisation. A GAN (Goodfellow and colleagues, 2014) trains a generator against a discriminator.</p>
 {table(['Step', 'What changed', 'Axis'], [
     ['GAN (2014)', 'The discriminator is a binary classifier: real or fake, sigmoid and cross entropy', 'Original'],
-    ['DCGAN (2015)', 'Convolutional layers, batch normalisation, no fully connected layers, which made GANs train stably', 'Architecture'],
+    ['DCGAN (2015)', 'Convolutional layers, batch normalisation (rescaling each layer output to a steady mean and spread during training), no fully connected layers, which made GANs train stably', 'Architecture'],
     ['WGAN (2017)', 'The loss becomes the Wasserstein (earth mover) distance. The critic outputs a real number, not a probability', 'Loss']])}
 {fx('Earth mover distance in 1D', '<i>W</i><sub>1</sub> = Σ<sub><i>i</i></sub> |<i>F</i><sub><i>P</i></sub>(<i>i</i>) − <i>F</i><sub><i>Q</i></sub>(<i>i</i>)|', 'For unit spacing, using the cumulative sums <i>F</i>. It is the least total work to move one pile of earth into the shape of the other.')}
 {steps('Earth mover distance by hand', [
@@ -147,7 +150,7 @@ K.lesson('axes', 'Architecture or loss: the GAN story', f'''
     'Cumulative sums: F<sub>P</sub> = [0.5, 1.0, 1.0], F<sub>Q</sub> = [0, 0.5, 1.0].',
     'W<sub>1</sub> = 0.5 + 0.5 + 0 = 1.0.',
     'Check by moving earth: 0.5 from position 0 to 1 costs 0.5, and 0.5 from 1 to 2 costs 0.5. Total 1.0.'])}
-<p>Detection followed the same pattern: architecture upgrades such as feature pyramids, and loss upgrades such as Huber and focal loss. The lecturer\'s advice for a thesis: think architecture first, then loss, and choose optimisation only if you enjoy the mathematics.</p>
+<p>Detection followed the same pattern: architecture upgrades such as feature pyramids, and loss upgrades such as Huber and focal loss. Good advice for a thesis: think architecture first, then loss, and choose optimisation only if you enjoy the mathematics.</p>
 {ladder(
     '<p>To learn, a detector needs to know how wrong it was. For the box it measures the distance from the right answer, but stops a single crazy guess from shouting over everything else. For the label it learns to ignore the endless easy background and focus on the few real objects.</p>',
     '<p>Anchors are labelled by IoU thresholds. The loss is α L<sub>cls</sub> + β δ L<sub>loc</sub> per anchor. Huber gives quadratic loss near zero and linear beyond, capping gradients at 1. Focal loss −(1 − p<sub>t</sub>)<sup>γ</sup> ln p<sub>t</sub> with γ = 2 cuts the background share in the worked example from 97.8% to 0.54%.</p>',
@@ -175,7 +178,7 @@ K.quiz('h', 'Why does RetinaNet set the class bias so the starting probability i
        'What does p = 0.5 cost for 100,000 background anchors?', 'Each would pay −ln 0.5 ≈ 0.69, about 69,000 in total. Starting near the prior avoids the early blow-up.')
 K.quiz('h', 'Minimising cross entropy H(p, q) between data p and model q is equivalent to', ['Maximising entropy', 'Minimising KL(p ‖ q), since H(p, q) = H(p) + KL(p ‖ q)', 'Minimising MSE', 'Nothing useful'], 1,
        'H(p) is fixed by the data.', 'Only the KL term depends on the model, and it is zero exactly when q = p.')
-K.quiz('x', 'The lecture said WGAN changed the GAN from classification to regression. What does that mean?', [
+K.quiz('x', 'People say WGAN changed the GAN from classification to regression. What does that mean?', [
     'It predicts boxes', 'The critic outputs an unbounded real score whose difference between real and fake estimates the Wasserstein distance, instead of a probability', 'It removed the generator', 'It uses MSE'], 1,
     'No sigmoid at the end.', 'The discriminator became a critic with a real valued output and a 1-Lipschitz constraint, a loss change rather than an architecture change.')
 K.quiz('x', 'With thresholds 0.5 and 0.4, an anchor has IoU 0.45 with a person. It is', ['Positive', 'Background', 'Ignored, contributing no loss', 'Matched to the background box'], 2,
@@ -295,8 +298,8 @@ K.must('Cross entropy and focal loss', 'BCE = −ln p<sub>t</sub>. FL = −α(1 
 K.must('Design axes', 'Architecture, loss, optimisation. GAN → DCGAN (architecture) → WGAN (loss, earth mover distance).')
 
 T = K.topic(
-    slug='detection-losses', topic='losses', step=(5, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
-    title='Training a detector: targets and losses', short='Targets and losses', badge='5.2', minutes=55,
+    slug='detection-losses', topic='losses', step=(6, 'Finding objects', 'cv-detection', 'Object detection from the ground up: anchors, losses, duplicate removal, the main architectures and how detectors are scored.', 'College and masters'),
+    title='Training a detector: targets and losses', short='Targets and losses', badge='6.2', minutes=55,
     lead='Decide which anchor learns which object, then see why boxes use Huber loss instead of squared error, and how focal loss stops thousands of easy background anchors from drowning the few real objects.',
     desc='Target assignment by IoU, the per-anchor objective, MSE, MAE and Huber loss with gradients, normalisation, class imbalance and its remedies, entropy and cross entropy, focal loss, prior bias initialisation and the GAN design story.',
     summary='Anchor targets by IoU, Huber loss for boxes, class imbalance, cross entropy and focal loss, bias initialisation and architecture versus loss.',

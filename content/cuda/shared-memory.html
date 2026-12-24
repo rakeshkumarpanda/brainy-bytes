@@ -10,6 +10,11 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
@@ -41,7 +46,7 @@
 <div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">powers.cu</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">// 32 threads, each computes 32 powers of its own number into shared memory</span><span class="ln" data-n="2">__global__ void powers(float *out, const float *x) {</span><span class="ln" data-n="3">    __shared__ float A[32 * 32];</span><span class="ln" data-n="4">    __shared__ float B[32 * 32];</span><span class="ln" data-n="5">    int i = threadIdx.x;</span><span class="ln" data-n="6">    float v = 1.0f;</span><span class="ln" data-n="7">    for (int p = 0; p &lt; 32; ++p) {</span><span class="ln" data-n="8">        v *= x[i];</span><span class="ln ck-has" data-n="9">        A[32 * i + p] = v;      // layout A: lanes 32 words apart, every lane in bank 0</span><span class="ln ck-has" data-n="10">        B[32 * p + i] = v;      // layout B: lanes 1 word apart, one lane per bank</span><span class="ln" data-n="11">    }</span><span class="ln ck-has" data-n="12">    __syncthreads();</span><span class="ln ck-has" data-n="13">    for (int k = i; k &lt; 32 * 32; k += 32) out[k] = A[k] + B[k];</span><span class="ln" data-n="14">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="9"><b>Line 9</b><code>A[32 * i + p] = v;      // layout A: lanes 32 words apart, every lane in bank 0</code><span>Layout A: thread i owns a row of 32 values, so at one moment all lanes write column p: same bank.</span></li><li data-n="10"><b>Line 10</b><code>B[32 * p + i] = v;      // layout B: lanes 1 word apart, one lane per bank</code><span>Layout B: the 32 lanes write one row together: 32 different banks.</span></li><li data-n="12"><b>Line 12</b><code>__syncthreads();</code><span>Both tiles must be complete before they are copied out.</span></li><li data-n="13"><b>Line 13</b><code>for (int k = i; k &lt; 32 * 32; k += 32) out[k] = A[k] + B[k];</code><span>Copy out with consecutive lanes on consecutive words, which is also coalesced in global memory.</span></li></ol></details></div>
 <details class="deep"><summary>Going deeper: 8 byte values</summary><div class="deep-b"><p>A double covers two banks. Under the plain 32-bit model, lane t reading double t touches words 2t and 2t + 1, so 16 lanes fill the 32 banks and the warp needs 2 passes. Recent GPUs serve 64-bit accesses in two half warp phases, which gives the same 2 passes without any extra waiting.</p></div></details>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 4 of 4</div><h2>From intuition to research</h2>
-<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Shared memory is a fast shelf for a team. It has 32 doors. Spread the team over the doors, or let everyone read the same thing.</p></div><div class="ld-p" data-ld="college" hidden><p>bank = word mod 32, conflict = gcd(stride, 32). Pad 2-D tiles to an odd width. __syncthreads() between writing and reading a tile.</p></div><div class="ld-p" data-ld="masters" hidden><p>Shared memory and L1 share one SRAM per SM. You can ask for a bigger shared carve out with cudaFuncSetAttribute and cudaFuncAttributePreferredSharedMemoryCarveout. More shared memory per block lowers occupancy (chapter 2.4).</p></div><div class="ld-p" data-ld="research" hidden><p>Swizzled layouts (XOR of row and column bits) avoid conflicts without wasting padding. CUTLASS and the Hopper TMA use them for matrix tiles.</p></div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Shared memory is a fast shelf for a team. It has 32 doors. Spread the team over the doors, or let everyone read the same thing.</p></div><div class="ld-p" data-ld="college" hidden><p>bank = word mod 32, conflict = gcd(stride, 32). Pad 2-D tiles to an odd width. __syncthreads() between writing and reading a tile.</p></div><div class="ld-p" data-ld="masters" hidden><p>Shared memory and L1 share one SRAM per SM. You can ask for a bigger shared carve out with cudaFuncSetAttribute and cudaFuncAttributePreferredSharedMemoryCarveout. More shared memory per block lowers occupancy (chapter 2.5).</p></div><div class="ld-p" data-ld="research" hidden><p>Swizzled layouts (XOR of row and column bits) avoid conflicts without wasting padding. CUTLASS and the Hopper TMA use them for matrix tiles.</p></div></div>
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
@@ -83,7 +88,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -146,7 +151,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -175,7 +187,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

@@ -123,6 +123,6 @@ print("If only the kernel got 100 times faster, Amdahl says the whole job gets a
 
 1. Run the copy timing for sizes from 4 KB to 256 MB and plot GB/s against size. Explain the low numbers for small copies with the launch and latency cost.
 2. Work out the speedup if x and y were already on the GPU and only y came back.
-3. Read chapter 6.2 and split the job into 4 chunks on 4 streams. Predict the time with fill + N × slowest stage + drain.
+3. Read chapter 7.2 and split the job into 4 chunks on 4 streams. Predict the time with fill + N × slowest stage + drain.
 '''),
 ]}

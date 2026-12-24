@@ -1,4 +1,4 @@
-# Chapter 7.1: Race conditions and locks. Source: lecture 10 (slides 2 to 12: counter++ as three steps, the three
+# Chapter 8.1: Race conditions and locks. Source: lecture 10 (slides 2 to 12: counter++ as three steps, the three
 # requirements, Dekker's three attempts, Peterson), lecture 11 (slides 2 to 4: Bakery and Filter), workbook 10.1.
 # Corrections from the notes: slide 8 calls attempt 2 a deadlock (it breaks mutual exclusion), the class said the three
 # attempts fail the same way (they fail three different ways), and the class said Peterson does not solve the problem
@@ -161,6 +161,7 @@ K.lesson('race', 'Why counter = counter + 1 goes wrong', f'''
 {code('lockstep')}
 {cu('counter.cu', COUNTER, {3: 'Every thread reads the same counter, adds 1 and writes back. Updates are lost.', 4: 'This single line becomes a load, an add and a store.', 8: 'atomicAdd does the read, the add and the write as one step that nobody can split.', 15: 'One warp of 10 threads. In lock step they all read 0.', 19: 'Same launch with the atomic version.'}, out='unsafe: 1\natomic: 10')}
 {note('The unsafe result is not guaranteed to be 1. It depends on how the hardware schedules the threads. A race means the answer is unpredictable, which is worse than always wrong.', 'warn')}
+{scene('the Therac-25 radiation machine', '<p>Between 1985 and 1987 the Therac-25 radiation therapy machine gave several patients massive overdoses. Investigators (Leveson and Turner, 1993) traced part of the cause to race conditions in its software: when an operator edited the settings quickly, a task could act on old values before the update was seen. The code had passed tests at normal typing speed. Races hide in timing, which is why they must be designed out, not tested out.</p>')}
 ''', kw=['race condition', 'counter++', 'load add store', 'interleaving', '1680 orders', 'lost update', 'atomicAdd'])
 
 K.lesson('rules', 'The critical section and Dekker\'s three attempts', f'''
@@ -193,6 +194,7 @@ K.lesson('peterson', 'Peterson\'s algorithm and why it is correct', f'''
 <p><b>Progress.</b> If P1 does not want in, flag[1] is false and P0 walks straight in. If both want in, turn is 0 or 1, so exactly one of the two loop conditions is false. Somebody always gets in.</p>
 <p><b>Bounded waiting.</b> If P1 leaves and tries again at once, it first writes turn = 0, which makes itself wait and lets P0 go. So P0 waits for at most one turn of P1.</p>
 {note('In class the conclusion was that the deadlock danger is still looming. That is not correct. With reads and writes that happen in program order, Peterson meets all three rules. Swapping steps 1 and 2 (turn first, then flag) does break mutual exclusion, so the order matters.', 'exam')}
+{viz('storebuf')}
 {deep('Why volatile is not enough on real hardware', '<p>volatile only stops the compiler from keeping the variable in a register. Modern CPUs and GPUs may still reorder memory operations. A store can sit in a store buffer while a later load runs ahead. Then each thread reads the other flag as false before its own flag is visible, and both enter. You need a fence between the writes and the read: __threadfence() in CUDA, or std::atomic with sequential consistency in C++. In practice programmers use hardware atomic instructions, which is the next chapter.</p>')}
 ''', kw=['Peterson', 'turn', 'flag', 'proof', 'volatile', '__threadfence', 'memory reordering', 'store buffer'])
 
@@ -306,8 +308,8 @@ K.must('Peterson', 'flag[me] = 1, turn = other, wait while flag[other] and turn 
 K.must('N threads', 'Bakery: tickets plus id, first come first served. Filter: N − 1 gates, starvation free but not bounded.')
 
 T = K.topic(
-    slug='races-locks', topic='races-locks', step=(7, 'Synchronisation', 'gpu-sync', 'Learn why shared updates go wrong, how classic locks fix it, and how GPUs use barriers and atomic instructions.', 'College'),
-    title='Race conditions and locks', short='Races and locks', badge='7.1', minutes=45,
+    slug='races-locks', topic='races-locks', step=(8, 'Synchronisation', 'gpu-sync', 'Learn why shared updates go wrong, how classic locks fix it, and how GPUs use barriers and atomic instructions.', 'College'),
+    title='Race conditions and locks', short='Races and locks', badge='8.1', minutes=45,
     lead='See why one line of code can lose updates, learn the three rules any lock must follow, and step through Dekker, Peterson, Bakery and Filter locks.',
     desc='counter++ as load, add and store, counting interleavings, the critical section rules, Dekker\'s three attempts with the slide 8 correction, the real Dekker algorithm, Peterson with a proof, volatile against fences, and the Bakery and Filter locks for N threads.',
     summary='Races, the three lock rules, Dekker, Peterson, Bakery and Filter.',

@@ -63,7 +63,7 @@ print("normalised: ", [round(h / len(clip), 2) for h in hist])
 ''')
 
 K.lesson('flow', 'Video and optical flow', f'''
-<p>The lecture opens this part with one sentence: a video adds one more piece of information that a still image does not have, <b>time</b>. A video is a stack of frames, so it is 2D plus time, an image plus motion.</p>
+<p>Start with one sentence: a video adds one more piece of information that a still image does not have, <b>time</b>. A video is a stack of frames, so it is 2D plus time, an image plus motion.</p>
 <p><b>Optical flow</b> is the pattern of apparent motion of objects, surfaces and edges in a scene, caused by the relative motion between the camera and the scene. Compare frame T with frame T + 1, and give every point a <b>flow vector</b> (<i>u</i>, <i>v</i>): how far it moved across and how far it moved up or down.</p>
 {fxs(
     fx('Flow magnitude', '|(<i>u</i>, <i>v</i>)| = ' + sqrt('<i>u</i>² + <i>v</i>²'), 'How far the point moved between two frames, in pixels per frame.', key=True),
@@ -94,6 +94,7 @@ K.lesson('constancy', 'How flow is measured: brightness constancy', f'''
 {table(['Method', 'Extra assumption', 'Result'], [
     ['Lucas and Kanade', 'All pixels in a small window share one (u, v). Solve the window equations together by least squares.', 'Fast and local. Works at corners, fails on plain edges and flat areas. Used for sparse tracking.'],
     ['Horn and Schunck', 'The flow field is smooth over the whole image. Minimise the constraint error plus a smoothness penalty.', 'A dense field everywhere, but it blurs across object boundaries.']])}
+{note('Three words in plain English. A <b>Taylor expansion</b> says that over a tiny step a curve looks like a straight line, so a small change in brightness is about slope times step. The <b>structure tensor</b> is a 2 × 2 table, AᵀA, that adds up how strongly the brightness changes in x, in y and in both together across a small window. Its two <b>eigenvalues</b> are two numbers that say how much the brightness changes in the strongest direction and in the weakest one. Two big numbers mean a corner, one big and one small mean an edge, two small mean a flat patch.', 'tip')}
 {deep('the Lucas and Kanade equations', '<p>Stack the constraint for the <i>n</i> pixels of a window: <i>A</i> [<i>u</i>, <i>v</i>]<sup>T</sup> = −<i>b</i>, where row <i>i</i> of <i>A</i> is (<i>I</i><sub><i>x</i></sub>, <i>I</i><sub><i>y</i></sub>) at pixel <i>i</i> and <i>b</i> holds the <i>I</i><sub><i>t</i></sub> values. The least squares answer solves (<i>A</i><sup>T</sup><i>A</i>) [<i>u</i>, <i>v</i>]<sup>T</sup> = −<i>A</i><sup>T</sup><i>b</i>. The 2 × 2 matrix <i>A</i><sup>T</sup><i>A</i> is the same structure tensor used by the Harris corner detector. It can be inverted only when both of its eigenvalues are large, which happens at corners. That is the mathematical reason sparse trackers follow corners. Large motions break the Taylor approximation, so real systems run the method on an image pyramid, coarse to fine.</p>')}
 {scene('your phone camera', '<p>Video stabilisation, slow motion and the night mode that merges several frames all need to know how pixels moved between frames. Modern phones estimate flow with small neural networks descended from FlowNet (2015) and RAFT (2020), but the target they estimate is the same (<i>u</i>, <i>v</i>) field defined here.</p>')}
 ''', kw=['brightness constancy', 'optical flow constraint', 'aperture problem', 'Lucas Kanade', 'Horn Schunck', 'least squares', 'structure tensor', 'image pyramid', 'FlowNet', 'RAFT'])
@@ -101,7 +102,7 @@ K.lesson('constancy', 'How flow is measured: brightness constancy', f'''
 K.lesson('hof', 'HOF and MBH: describing motion', f'''
 <p>Before deep learning, action recognition used hand made <b>motion descriptors</b>: compact lists of numbers that summarise how a video moves. The pipeline is video frames → optical flow → HOF or MBH → action clue.</p>
 <h3>HOF: which way is the motion happening</h3>
-<p>The <b>histogram of oriented optical flow</b> counts motion directions. The lecture gives four steps.</p>
+<p>The <b>histogram of oriented optical flow</b> counts motion directions. It works in four steps.</p>
 <ol>
 <li>Take two consecutive frames, T and T + 1.</li>
 <li>Compute optical flow, a motion vector for each pixel or region.</li>
@@ -122,8 +123,8 @@ K.lesson('hof', 'HOF and MBH: describing motion', f'''
 {note('HOF is how things move. MBH is where motion differs. HOG is what it looks like. All three are the same operation, a local histogram of orientations, applied to three different signals.', 'tip')}
 ''', kw=['HOF', 'histogram of oriented optical flow', 'MBH', 'motion boundary histogram', 'HOG', 'motion descriptor', 'dominant direction', 'camera motion', 'flow gradient'])
 
-K.lesson('scenarios', 'Which descriptor? The lecture scenarios', f'''
-<p>The lecturer asked a series of which descriptor questions across both sessions. They are exactly the kind of reasoning exams test, so here they are with answers. Use the animation in the previous lesson to check each one.</p>
+K.lesson('scenarios', 'Which descriptor? Six puzzles', f'''
+<p>Here is a set of which descriptor puzzles. They are exactly the kind of reasoning exams test, so here they are with answers. Use the animation in the previous lesson to check each one.</p>
 {table(['Scenario', 'Answer', 'Why'], [
     ['Two people walk in opposite directions. Are their HOF features the same?', 'Different', 'HOF is direction sensitive. Their tallest bins are on opposite sides. Over the whole frame you would see two peaks.'],
     ['A person walks while the camera pans right. Which descriptor isolates the person?', 'MBH', 'The pan adds uniform motion to the background, which swamps HOF. MBH suppresses uniform motion and keeps the person boundaries.'],
@@ -136,8 +137,8 @@ K.lesson('scenarios', 'Which descriptor? The lecture scenarios', f'''
     ['Moving', 'Still', 'Uniform flow on the background, the person moves with it in the image', 'MBH (and it reports almost nothing, correctly)'],
     ['Moving the same way', 'Moving', 'The person can look almost still while the background streams past', 'MBH'],
     ['Moving the opposite way', 'Moving', 'Person and background flows point opposite ways and add up in size', 'MBH, or HOF after removing the camera motion']])}
-{note('The rule from the lecture: whenever camera motion is present and could contaminate HOF, prefer MBH. When nothing competes with the motion you care about, HOF alone is sufficient.', 'exam')}
-<h3>Two questions the lecture answered briefly</h3>
+{note('The rule to remember: whenever camera motion is present and could contaminate HOF, prefer MBH. When nothing competes with the motion you care about, HOF alone is sufficient.', 'exam')}
+<h3>Two short questions with short answers</h3>
 <p><b>Can HOF or MBH describe colour or appearance?</b> No. They are built only from flow direction and size. MBH gives at most a rough outline of a moving blob, enough to say human shaped, not enough to tell a fox from a dog.</p>
 <p><b>Is MBH still used?</b> Yes, where deep models cannot run: small edge devices with no GPU and little memory. Elsewhere, learned motion features have replaced it.</p>
 ''', kw=['scenario', 'camera panning', 'opposite directions', 'cheetah', 'cyclist', 'ball moving up', 'which descriptor', 'camera motion combinations'])
@@ -165,7 +166,7 @@ K.lesson('pipeline', 'The traditional action recognition pipeline', f'''
 ''', kw=['action recognition', 'space time interest points', 'STIP', 'visual words', 'bag of visual words', 'k-means', 'SVM', 'support vector machine', '3D CNN', 'two stream network', 'video transformer'])
 
 K.lesson('tasks', 'Modern video tasks', f'''
-<p>The lecture ended this part with a quick tour of current video problems. The point is breadth: know what each task is and why it is hard.</p>
+<p>Let us end with a quick tour of current video problems. The point is breadth: know what each task is and why it is hard.</p>
 {table(['Task', 'What it means', 'Notes from the lecture'], [
     ['Frame interpolation', 'Predict an unknown frame between two known frames', 'Used for slow motion (for example Super SloMo). Smooth interpolation in a generative model latent space shows the model learned a continuous space rather than memorising examples.'],
     ['Stabilisation', 'Remove unwanted camera shake', 'A phone feature and a preprocessing step, since shake corrupts flow, HOF and MBH. Gaps created by the correction can be filled like inpainting.'],
@@ -185,12 +186,12 @@ K.lesson('tasks', 'Modern video tasks', f'''
 
 # ---------------------------------------------------------------- quiz
 K.quiz('e', 'What extra information does a video have that a single image does not?', ['Colour', 'Time', 'Edges', 'Resolution'], 1,
-       'The lecture said it in one word.', 'A video is 2D plus time. Motion between frames is the new signal.')
+       'One word sums it up.', 'A video is 2D plus time. Motion between frames is the new signal.')
 K.quiz('e', 'A pixel has flow (u, v) = (6, 8). What is its magnitude?', ['14', '10', '48', '2'], 1,
        '√(u² + v²).', '√(36 + 64) = √100 = 10 pixels per frame.')
 K.quiz('e', 'When is sparse optical flow the better choice?', [
     'In a crowded scene where everything moves', 'When computing power is limited or the background is still and only a few objects need tracking', 'Always', 'Never'], 1,
-    'Sparse tracks only a few points.', 'The lecture rule: limited resources or a uniform background means sparse. Crowds need dense flow.')
+    'Sparse tracks only a few points.', 'The rule: limited resources or a uniform background means sparse. Crowds need dense flow.')
 K.quiz('m', 'Two people walk in opposite directions. Their HOF features are', ['The same', 'Different, because HOF is direction sensitive', 'Both empty', 'Identical to HOG'], 1,
        'Which bins are tallest?', 'One person fills the right bin and the other the left bin, so the histograms differ.')
 K.quiz('m', 'A person walks while the camera pans. Which descriptor best isolates the person\'s own motion?', ['HOG', 'HOF', 'MBH', 'A colour histogram'], 2,
@@ -317,7 +318,7 @@ def bag_of_words(descriptors, words):
 ''', 'For each descriptor compute the distance to every word and take the index of the smallest.',
          '<p>list.index returns the first minimum, which handles the tie in the last test. The counts vector is what an SVM would classify.</p>')
 
-K.must('Optical flow', 'Flow (u, v) per pixel between frames T and T + 1. Magnitude √(u² + v²), direction atan2(v, u), speed = magnitude × fps. Lecture: (3, 4) gives 5 px per frame, 150 px per second at 30 fps.')
+K.must('Optical flow', 'Flow (u, v) per pixel between frames T and T + 1. Magnitude √(u² + v²), direction atan2(v, u), speed = magnitude × fps. Worked example: (3, 4) gives 5 px per frame, 150 px per second at 30 fps.')
 K.must('Sparse and dense', 'Sparse tracks a few corners and is cheap. Dense gives every pixel a vector and suits crowded scenes but costs much more.')
 K.must('Brightness constancy', 'Ixu + Iyv + It = 0: one equation, two unknowns, so the aperture problem. Lucas and Kanade (window, least squares, corners) and Horn and Schunck (global smoothness).')
 K.must('HOF and MBH', 'HOF bins flow directions (how things move). MBH bins gradients of the flow (where motion differs) and ignores uniform camera motion. HOG is appearance.')
@@ -325,10 +326,10 @@ K.must('Action pipeline', 'Interest points → patches → HOG, HOF, MBH → k-m
 K.must('Video tasks', 'Interpolation predicts a missing middle frame. Also stabilisation, denoising, re-identification, propagation over time, context graphs and video RAG.')
 
 T = K.topic(
-    slug='motion-video', topic='motion', step=(3, 'Motion and video', 'cv-motion', 'Adding time: how pixels move between frames, how motion is described, and how actions were recognised before and after deep learning.', 'College'),
-    title='Optical flow, HOF, MBH and video tasks', short='Motion and video', badge='3.1', minutes=50,
+    slug='motion-video', topic='motion', step=(4, 'Motion and video', 'cv-motion', 'Adding time: how pixels move between frames, how motion is described, and how actions were recognised before and after deep learning.', 'College'),
+    title='Optical flow, HOF, MBH and video tasks', short='Motion and video', badge='4.1', minutes=50,
     lead='Add time to images. Measure how each pixel moves with optical flow, see why a single edge cannot reveal its full motion, describe motion with HOF and MBH, and follow the classic action recognition pipeline to today\'s video tasks.',
-    desc='Optical flow vectors, magnitude and speed, sparse and dense flow, brightness constancy and the aperture problem, HOF, MBH and the lecture scenarios, bag of visual words with k-means and SVM, and modern video tasks.',
-    summary='Optical flow and the aperture problem, HOF versus MBH with every lecture scenario, the bag of visual words pipeline and modern video tasks.',
+    desc='Optical flow vectors, magnitude and speed, sparse and dense flow, brightness constancy and the aperture problem, HOF, MBH and the which descriptor puzzles, bag of visual words with k-means and SVM, and modern video tasks.',
+    summary='Optical flow and the aperture problem, HOF versus MBH in every scenario, the bag of visual words pipeline and modern video tasks.',
     keywords=['optical flow', 'flow magnitude', 'sparse flow', 'dense flow', 'aperture problem', 'Lucas Kanade', 'HOF', 'MBH', 'action recognition', 'visual words', 'k-means', 'SVM', 'two stream', 'frame interpolation', 're-identification', 'video RAG'],
     recap='<p>Video adds time. Optical flow gives each pixel a motion vector, measured from brightness constancy, which on its own only sees motion across an edge. HOF summarises flow directions, MBH summarises where the flow changes and so ignores camera motion. Visual words and an SVM turned these into action labels before deep networks learned the whole chain.</p>')

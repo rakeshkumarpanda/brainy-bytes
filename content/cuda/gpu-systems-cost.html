@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU servers, power and cloud cost · GPU Programming</title>
+<meta name="description" content="Inside a DGX H100 and DGX B200: GPU chip, HBM, NVLink, NVSwitch, PCIe Gen5, CPUs and network cards. TDP and energy, data centre against gaming GPUs, MIG, renting on demand, spot and reserved with dated December 2026 prices, cost and days of a training run, and when a CPU is enough.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp cudap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 1: Why GPUs</span><span>›</span><span>GPU systems and cost</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 4 of 4 · School</div>
+    <h1>GPU servers, power and cloud cost</h1>
+    <p class="lead">Open up an 8 GPU server, follow the roads from HBM to NVLink to PCIe to the network, see how much power and cooling it needs, and work out what a training run costs to rent.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">3 animations</span><span class="cv-chip">6 formulas</span><span class="cv-chip">13 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#gpu-systems-cost" data-topic="cheatsheet" data-h="gpu-systems-cost">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#inside" data-l="inside"><span class="n">1</span><span class="t">A GPU server from the inside</span></a></li><li><a href="#power" data-l="power"><span class="n">2</span><span class="t">Power and cooling</span></a></li><li><a href="#dcgame" data-l="dcgame"><span class="n">3</span><span class="t">Data centre GPUs against gaming GPUs</span></a></li><li><a href="#cloud" data-l="cloud"><span class="n">4</span><span class="t">Renting GPUs in the cloud</span></a></li><li><a href="#cpu" data-l="cpu"><span class="n">5</span><span class="t">When a CPU is enough</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From intuition to research</span></a></li></ol>
+    <article class="cv-lesson" id="inside" data-l="inside" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>A GPU server from the inside</h2>
+<p>When people say "we trained on a thousand GPUs", the GPUs are not loose cards on a desk. They sit in big metal boxes called <b>servers</b>, usually eight GPUs per box, and the boxes sit in racks in a data centre. To write fast code for them you need a picture of what is inside one box, because every part is a road with its own speed limit.</p>
+<p>Start in the middle. The <b>GPU chip</b> itself (an H100 has 132 SMs and 50 MB of L2 cache) is the factory. Right next to it, on the same package, sit stacks of <b>HBM</b> (high bandwidth memory). HBM is the fastest road in the box: 80 GB at 3.35 TB/s on an H100 SXM. The data your kernel reads every microsecond lives here.</p>
+<p>Next come the roads between GPUs. Each H100 SXM has 18 <b>NVLink</b> links, 900 GB/s in total, and they all go to <b>NVSwitch</b> chips. A switch is like a junction where every road meets, so any GPU can talk to any other GPU at full speed at the same time. A board that carries the eight GPUs and their NVSwitch chips is called <b>HGX</b>. NVIDIA's own complete server built around it is called <b>DGX</b>. Other makers sell their own servers with the same HGX board inside.</p>
+<p>The CPUs sit further away. They talk to each GPU over <b>PCIe Gen5</b>, which carries 64 GB/s each way. That is fast for a disk but about 50 times slower than HBM. Finally, network cards (one 400 Gb/s ConnectX-7 per GPU in a DGX H100) join this box to the other boxes, so a thousand GPUs can act as one big machine.</p>
+<div class="cvz" data-viz="gpubox"></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Part</th><th>DGX H100 (user guide)</th><th>DGX B200 (product page)</th></tr></thead><tbody><tr><td>GPUs</td><td>8 × H100 SXM, 640 GB in total</td><td>8 × B200, 1,440 GB in total</td></tr><tr><td>GPU memory speed</td><td>3.35 TB/s per GPU</td><td>64 TB/s for all 8 (8 TB/s each)</td></tr><tr><td>GPU to GPU</td><td>NVLink 4, 900 GB/s per GPU</td><td>NVLink 5, 1.8 TB/s per GPU, 14.4 TB/s in total, 2 NVSwitch chips</td></tr><tr><td>CPUs and memory</td><td>2 × Xeon 8480C (56 cores each), 2 TB</td><td>2 × Xeon Platinum 8570 (112 cores in total), 2 TB</td></tr><tr><td>Network</td><td>8 × ConnectX-7, up to 400 Gb/s each</td><td>8 × ConnectX-7, up to 400 Gb/s each</td></tr><tr><td>Power at most</td><td>10.2 kW</td><td>about 14.3 kW</td></tr></tbody></table></div>
+<div class="cv-setup"><b>Set it up: see the roads inside your own machine</b><ol><li><b>Any NVIDIA machine</b> Run <code>nvidia-smi</code> to list the GPUs, their memory and their power use.</li><li><b>Links between GPUs</b> Run <code>nvidia-smi topo -m</code>. It prints a table. NV followed by a number means that many NVLink links. PIX, PXB or SYS mean the two GPUs talk over PCIe and the CPU.</li><li><b>NVLink state</b> Run <code>nvidia-smi nvlink --status</code> to see each link and its speed.</li><li><b>Colab</b> A free Colab T4 is a single PCIe card, so topo shows one GPU and no NVLink. That is fine for this chapter.</li></ol></div>
+<div class="cv-code ck-sh"><div class="cc-bar"><span class="lbl">Look at the links</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src"><span class="ln">nvidia-smi</span><span class="ln">nvidia-smi topo -m</span><span class="ln">nvidia-smi nvlink --status</span></pre></div>
+<div class="scene"><div class="scene-h">Real world scenario: a delivery company with eight warehouses</div><p>Think of a city delivery company. Each warehouse (a GPU) has its own huge shelf right behind the door (HBM). The eight warehouses are joined by private motorways through one big junction (NVSwitch). The head office (the CPU) is across town on an ordinary road (PCIe). Parcels for other cities go by train (the network). A good manager keeps each parcel on the closest shelf, and only sends things on the slow roads when there is no other way.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="power" data-l="power" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Power and cooling</h2>
+<p>A GPU turns electricity into maths and heat. The number to know is <b>TDP</b> (thermal design power), the most power the card is designed to draw and the heat the cooling must carry away. NVIDIA now often says <b>TGP</b> (total graphics power) for the whole board. Both mean "plan for this many watts".</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Chip or box</th><th>Power</th><th>Source</th></tr></thead><tbody><tr><td>H100 SXM</td><td>up to 700 W (configurable)</td><td>H100 product page</td></tr><tr><td>H100 NVL (PCIe card)</td><td>350 to 400 W</td><td>H100 product page</td></tr><tr><td>B200 in an HGX board</td><td>1000 W per GPU</td><td>Lenovo Press LP2226</td></tr><tr><td>Blackwell (top part)</td><td>up to 1200 W</td><td>NVIDIA Blackwell Ultra blog</td></tr><tr><td>Blackwell Ultra</td><td>up to 1400 W</td><td>NVIDIA Blackwell Ultra blog</td></tr><tr><td>GeForce RTX 5090</td><td>575 W</td><td>GeForce product page</td></tr><tr><td>DGX H100 (8 GPUs)</td><td>10.2 kW at most</td><td>DGX H100 user guide</td></tr><tr><td>DGX B200 (8 GPUs)</td><td>about 14.3 kW at most</td><td>DGX B200 product page</td></tr></tbody></table></div>
+<p>Look at the jump: in three generations the top chip went from 700 W to 1400 W. Power grows because a chip that does more maths per second flips more transistors per second, and each flip costs energy (chapter 1.1 showed dynamic power grows with voltage squared and clock).</p>
+<p>All that power becomes heat. The DGX H100 user guide gives 38,557 BTU per hour of heat and 1105 cubic feet of air per minute through the box. Its six 3.3 kW power supplies run with two spares (4 + 2), and the box weighs about 130 kg. A rack full of such boxes needs its own power feed and cooling plan, which is why data centres are built around their power supply.</p>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Energy</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">energy (kWh) = power (kW) × hours</div><div class="fx-n">One H100 at 700 W for 24 hours: 0.7 × 24 = 16.8 kWh.</div></div><div class="fx"><div class="fx-h"><span>Heat</span></div><div class="fx-b">BTU per hour = kW × 3412.14</div><div class="fx-n">10.2 kW → about 34,800 BTU per hour from the electrical side.</div></div><div class="fx"><div class="fx-h"><span>Work per watt</span></div><div class="fx-b">efficiency = FLOP/s ÷ W</div><div class="fx-n">The number that decides running cost once a cluster is big.</div></div></div>
+<div class="cv-code" data-k="energy"></div>
+<div class="note note-tip"><b>Remember</b><div>The user guide figure of 38,557 BTU per hour is a little higher than 10.2 × 3412 = 34,804, because it is measured for the whole system under its own test conditions. Use the vendor number for planning when there is one.</div></div>
+<div class="cv-setup"><b>Set it up: watch power and heat live</b><ol><li><b>Once</b> Run <code>nvidia-smi --query-gpu=name,power.draw,power.limit,temperature.gpu --format=csv</code>.</li><li><b>Every second</b> Add <code>-l 1</code> to the same command and start a big kernel in another window. Watch power.draw climb toward power.limit.</li><li><b>What to notice</b> When a GPU gets too hot or reaches its power limit, it lowers its clock. Your kernel then runs slower without any change in your code.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="dcgame" data-l="dcgame" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Data centre GPUs against gaming GPUs</h2>
+<p>A gaming card such as the RTX 5090 and a data centre GPU such as the H100 come from the same company and run the same CUDA code. So why does one go into a gaming PC and the other into a server? Because they are built for different jobs.</p>
+<div class="tw"><table class="cvt "><thead><tr><th></th><th>H100 SXM (data centre)</th><th>GeForce RTX 5090 (gaming)</th></tr></thead><tbody><tr><td>Memory</td><td>80 GB HBM3, 3.35 TB/s</td><td>32 GB GDDR7, 512 bit bus</td></tr><tr><td>GPU to GPU</td><td>NVLink 900 GB/s through NVSwitch</td><td>no NVLink, only PCIe</td></tr><tr><td>Power</td><td>up to 700 W</td><td>575 W</td></tr><tr><td>FP64 (science maths)</td><td>34 TFLOPS, 67 with FP64 tensor cores</td><td>built for graphics and AI, not FP64</td></tr><tr><td>Sharing one GPU</td><td>MIG: up to 7 separate GPUs of 10 GB</td><td>no MIG</td></tr><tr><td>Form</td><td>SXM module on an HGX board, cooled by the server</td><td>PCIe card with its own fans</td></tr><tr><td>Made for</td><td>running all day in racks, training big models</td><td>games, graphics, local AI on one desk</td></tr></tbody></table></div>
+<p>The big differences are <b>memory size</b>, <b>links between GPUs</b> and <b>FP64</b>. A 70 billion parameter model in BF16 needs 140 GB just for its weights, which does not fit in 32 GB. With eight H100s joined by NVLink it fits easily across 640 GB. Scientific codes (weather, chemistry) need FP64, which data centre parts do fast. <b>MIG</b> (multi instance GPU) lets one H100 be split into up to 7 small isolated GPUs, which is useful when a cloud rents out slices.</p>
+<p>A gaming card still has a strong place. For learning CUDA, for small models, for image work and for inference of models that fit in its memory, a single desktop card is cheap per FLOP and easy to own. Many researchers prototype on a desktop card, then rent data centre GPUs for the big run.</p>
+<div class="scene"><div class="scene-h">Real world scenario: a family car and a lorry</div><p>A family car and a lorry both have engines and wheels, and both drive on the same roads. The car is quick, cheap and easy to park. The lorry carries far more, can run day and night, and can be coupled to others in a convoy. You would not move house in the car, and you would not drive the lorry to school. Gaming GPUs are the car, data centre GPUs are the lorry.</p></div>
+<div class="note note-tip"><b>Remember</b><div>The same CUDA code runs on both. What changes is the compile target (sm_90 for H100, sm_120 for RTX 50 cards) and the numbers you plug into the roofline.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cloud" data-l="cloud" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Renting GPUs in the cloud</h2>
+<p>Most people never buy a data centre GPU. They rent one by the hour. Clouds sell GPU time in a few ways, and knowing them can halve a bill.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Way to rent</th><th>What it means</th><th>Good for</th></tr></thead><tbody><tr><td>On demand</td><td>pay a fixed price per hour, start and stop when you like</td><td>short jobs, experiments, anything that must not stop</td></tr><tr><td>Spot (or preemptible)</td><td>spare GPUs at a lower price that the cloud can take back at short notice</td><td>jobs that save checkpoints and can restart</td></tr><tr><td>Reserved or committed</td><td>promise to use GPUs for months or years for a lower rate</td><td>teams that use GPUs every day</td></tr></tbody></table></div>
+<p>Prices move every month, so always write the date next to a price. These are what two public price lists showed on <b>24 December 2026</b>:</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Provider and GPU</th><th>Price</th><th>Per GPU hour</th></tr></thead><tbody><tr><td>Lambda, NVIDIA HGX B200, on demand</td><td>$7.69 per GPU hour</td><td>$7.69</td></tr><tr><td>Lambda, NVIDIA HGX H100, on demand</td><td>$4.59 per GPU hour</td><td>$4.59</td></tr><tr><td>Lambda, NVIDIA HGX A100 80 GB, on demand</td><td>$3.19 per GPU hour</td><td>$3.19</td></tr><tr><td>AWS p5.48xlarge (8 × H100), on demand</td><td>$55.04 per hour</td><td>$6.88</td></tr><tr><td>AWS p5.48xlarge (8 × H100), spot</td><td>$30.261 per hour</td><td>about $3.78</td></tr></tbody></table></div>
+<p>Sources: lambda.com/pricing and instances.vantage.sh, both read on 24 December 2026. Spot prices change by the hour and by region.</p>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Cost of a run</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">cost = GPU hours × price per GPU hour</div><div class="fx-n">More GPUs do not change the bill, only how many days you wait.</div></div><div class="fx fx-key"><div class="fx-h"><span>Wall clock</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">days = GPU hours ÷ GPUs ÷ 24</div><div class="fx-n">1.46 M hours on 1024 GPUs ≈ 59 days.</div></div><div class="fx"><div class="fx-h"><span>Spot with restarts</span></div><div class="fx-b">cost = GPU hours × (1 + redo) × spot price</div><div class="fx-n">Redo is the share of work lost between the last checkpoint and each interruption.</div></div></div>
+<div class="cvz" data-viz="gpucost"></div>
+<div class="cv-code" data-k="cost"></div>
+<div class="walk"><div class="walk-h"><span>Worked example: Llama 3.1 8B, if you had rented</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>The model card says the 8B model used 1.46 million H100 GPU hours.</li><li>On demand at $4.59: 1,460,000 × 4.59 = $6,701,400, about $6.7 million.</li><li>On 1024 GPUs: 1,460,000 ÷ 1024 ÷ 24 ≈ 59.4 days.</li><li>Spot at $3.78 with 10 percent redone: 1,460,000 × 1.1 × 3.78 ≈ $6.07 million.</li><li><span class="eq">Spot saves about 9 percent here, and only if checkpoints are frequent</span></li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Meta trained Llama on its own clusters, so it did not pay these prices. The example only shows how to turn GPU hours into money with today's public prices.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cpu" data-l="cpu" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>When a CPU is enough</h2>
+<p>A GPU is not always the answer. Chapter 1.2 showed that copies over PCIe and the serial part of a program can wipe out a big kernel speed up. Here is a simple checklist before you rent or buy a GPU.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Sign</th><th>Why the CPU may win</th></tr></thead><tbody><tr><td>Small data (a few thousand items)</td><td>there is not enough work to fill thousands of lanes, and launch and copy time dominate</td></tr><tr><td>Lots of branches and pointer chasing</td><td>warps split (chapter 7.1) and memory reads do not coalesce</td></tr><tr><td>Data lives on the CPU and is used once</td><td>the copy over PCIe costs more than the compute it saves</td></tr><tr><td>Strict one at a time steps</td><td>Amdahl: the serial part decides the speed</td></tr><tr><td>A library already runs fast on the CPU</td><td>a tuned CPU library can beat a quick GPU port</td></tr></tbody></table></div>
+<div class="cvz" data-viz="pcie" data-cfg="{&quot;mb&quot;: 200, &quot;mbo&quot;: 200, &quot;bw&quot;: 32, &quot;k&quot;: 2, &quot;cpu&quot;: 20, &quot;reps&quot;: 1, &quot;every&quot;: false}"></div>
+<div class="cv-code" data-k="breakeven"></div>
+<p>Try the program with 400 MB of data over PCIe Gen4 (about 32 GB/s one way). The copies alone take 25 ms, so a kernel that is ten times faster than a 20 ms CPU loop still loses. Now keep the data on the GPU for 100 steps of a simulation, and the GPU wins easily, because the copy is paid only once.</p>
+<div class="scene"><div class="scene-h">Real world scenario: the corner shop and the warehouse</div><p>If you need one loaf of bread you walk to the corner shop, even though the big warehouse outside town sells bread cheaper. The trip is the cost. If you need bread for a whole wedding, the trip to the warehouse pays for itself. A GPU is the warehouse.</p></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>From intuition to research</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>GPUs live in big boxes of eight, joined by fast private roads. They use a lot of electricity, so they need strong cooling. Most people rent them by the hour.</p></div><div class="ld-p" data-ld="college" hidden><p>HBM (3.35 TB/s) is faster than NVLink (900 GB/s per GPU), which is faster than PCIe Gen5 (64 GB/s each way), which is faster than the network (400 Gb/s per card). Cost = GPU hours × price. Days = GPU hours ÷ GPUs ÷ 24.</p></div><div class="ld-p" data-ld="masters" hidden><p>Plan a run from the top. Count the FLOPs, divide by the FLOP/s you really reach (often 30 to 50 percent of peak), get GPU hours, then price them. Choose spot only with frequent checkpoints. Put the parts of a model that talk the most on GPUs joined by NVLink.</p></div><div class="ld-p" data-ld="research" hidden><p>At cluster scale the limits are power, cooling and network topology. Racks are planned in kilowatts, and training jobs are placed so that the heaviest collective traffic (chapter 10.1) stays inside one NVLink domain.</p></div></div>
+<details class="deep"><summary>Going deeper: FLOPs to GPU hours</summary><div class="deep-b"><p>A common estimate for training a dense transformer is about 6 × parameters × tokens FLOPs. Divide by the FLOP/s one GPU sustains, then by 3600, to get GPU hours. Measure your real sustained speed on a short run first, since peak numbers from datasheets are rarely reached.</p></div></details>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./first-workloads.html" data-topic="first-workloads"><small>Previous topic</small><b>First workloads</b></a><a class="next" href="./gpu-lab.html" data-topic="gpu-lab"><small>Next topic</small><b>GPU lab setup</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "gpu-systems-cost", "topic": "gpu-systems-cost", "subject": "cuda", "title": "GPU servers, power and cloud cost", "codes": {"cost": {"src": "# What does a training run cost if you rent the GPUs?\ngpu_hours = float(input(\"GPU hours the run needs (Llama 3.1 8B used 1460000): \"))\ngpus = int(input(\"GPUs in the cluster: \"))\non_demand = float(input(\"On demand price per GPU hour in $ (Lambda H100, Dec 2026: 4.59): \"))\nspot = float(input(\"Spot price per GPU hour in $ (AWS p5 spot, Dec 2026: 3.78): \"))\nredo = float(input(\"Share of work redone after spot interruptions (0.1 = 10 percent): \"))\n\ndays = gpu_hours / gpus / 24\ncost_od = gpu_hours * on_demand\ncost_spot = gpu_hours * (1 + redo) * spot\nprint(f\"wall clock      {days:8.1f} days on {gpus} GPUs\")\nprint(f\"on demand cost  ${cost_od / 1e6:8.2f} million\")\nprint(f\"spot cost       ${cost_spot / 1e6:8.2f} million (with {redo:.0%} redone)\")\nprint(f\"spot saves      {100 * (1 - cost_spot / cost_od):8.1f} percent\")", "stdin": "1460000\n1024\n4.59\n3.78\n0.1\n", "out": "GPU hours the run needs (Llama 3.1 8B used 1460000): GPUs in the cluster: On demand price per GPU hour in $ (Lambda H100, Dec 2026: 4.59): Spot price per GPU hour in $ (AWS p5 spot, Dec 2026: 3.78): Share of work redone after spot interruptions (0.1 = 10 percent): wall clock          59.4 days on 1024 GPUs\non demand cost  $    6.70 million\nspot cost       $    6.07 million (with 10% redone)\nspot saves           9.4 percent"}, "energy": {"src": "# Power, heat and energy of one 8 GPU server\ngpus = 8\ngpu_watts = float(input(\"Watts per GPU (H100 SXM 700, B200 1000): \"))\nbox_kw = float(input(\"Whole server at full power in kW (DGX H100 10.2, DGX B200 14.3): \"))\nhours = float(input(\"Hours of training: \"))\n\ngpu_kw = gpus * gpu_watts / 1000\nprint(\"GPUs alone           \", gpu_kw, \"kW\")\nprint(\"rest of the server   \", round(box_kw - gpu_kw, 1), \"kW (CPUs, memory, network, fans)\")\nenergy = box_kw * hours\nprint(\"energy used          \", round(energy, 1), \"kWh\")\nbtu = box_kw * 3412.14          # 1 kW of heat is 3412.14 BTU per hour\nprint(\"heat to remove        about\", round(btu), \"BTU per hour\")", "stdin": "700\n10.2\n24\n", "out": "Watts per GPU (H100 SXM 700, B200 1000): Whole server at full power in kW (DGX H100 10.2, DGX B200 14.3): Hours of training: GPUs alone            5.6 kW\nrest of the server    4.6 kW (CPUs, memory, network, fans)\nenergy used           244.8 kWh\nheat to remove        about 34804 BTU per hour"}, "breakeven": {"src": "# Is the GPU worth it once the copy over PCIe is counted?\nmb = float(input(\"Data to copy to the GPU and back, in MB: \"))\npcie = float(input(\"PCIe speed one way in GB/s (Gen4 x16 about 32, Gen5 x16 64): \"))\ncpu_ms = float(input(\"Time on the CPU in ms: \"))\ngpu_ms = float(input(\"Kernel time on the GPU in ms: \"))\n\ncopy_ms = 2 * mb / 1000 / pcie * 1000      # there and back\ntotal = copy_ms + gpu_ms\nprint(f\"copies {copy_ms:.2f} ms + kernel {gpu_ms:.2f} ms = {total:.2f} ms\")\nprint(f\"CPU alone {cpu_ms:.2f} ms\")\nprint(\"winner:\", \"GPU\" if total < cpu_ms else \"CPU\")\nprint(f\"the kernel must beat {cpu_ms - copy_ms:.2f} ms for the GPU to win\")", "stdin": "400\n32\n20\n2\n", "out": "Data to copy to the GPU and back, in MB: PCIe speed one way in GB/s (Gen4 x16 about 32, Gen5 x16 64): Time on the CPU in ms: Kernel time on the GPU in ms: copies 25.00 ms + kernel 2.00 ms = 27.00 ms\nCPU alone 20.00 ms\nwinner: CPU\nthe kernel must beat -5.00 ms for the GPU to win"}}, "quiz": [{"lv": "e", "q": "Which road inside a GPU server is the fastest?", "o": ["PCIe", "HBM next to the GPU", "The network card", "NVLink"], "a": 1, "hint": "It sits on the same package as the chip.", "why": "HBM on an H100 SXM gives 3.35 TB/s."}, {"lv": "e", "q": "What does an NVSwitch do?", "o": ["Cools the GPUs", "Joins every GPU to every other GPU at full NVLink speed", "Connects the CPU to the disk", "Turns the server on"], "a": 1, "hint": "A junction where all roads meet.", "why": "Any GPU can talk to any other at the same time."}, {"lv": "e", "q": "TDP tells you", "o": ["The clock speed", "How much power the chip is designed to draw and the heat to remove", "The memory size", "The price"], "a": 1, "hint": "Thermal design power.", "why": "Plan power and cooling with it."}, {"lv": "e", "q": "Cost of a run on rented GPUs is", "o": ["GPUs × days", "GPU hours × price per GPU hour", "TDP × price", "Days × price"], "a": 1, "hint": "Pay per GPU per hour.", "why": "The number of GPUs only changes the days."}, {"lv": "m", "q": "Why can a 70 billion parameter model in BF16 not be trained on one RTX 5090?", "o": ["It has no tensor cores", "Its weights alone are 140 GB and the card has 32 GB", "It cannot run CUDA", "It is too slow at FP64"], "a": 1, "hint": "70 × 10⁹ × 2 bytes.", "why": "140 GB does not fit in 32 GB."}, {"lv": "m", "q": "Spot GPUs are cheaper because", "o": ["They are older", "The cloud can take them back at short notice", "They have less memory", "They run slower"], "a": 1, "hint": "Spare capacity.", "why": "Your job must save checkpoints and restart."}, {"lv": "m", "q": "PCIe Gen5 x16 carries about how much each way?", "o": ["8 GB/s", "64 GB/s", "900 GB/s", "3.35 TB/s"], "a": 1, "hint": "Hopper blog.", "why": "128 GB/s in total, 64 each way."}, {"lv": "m", "q": "MIG on an H100 lets you", "o": ["Join 7 GPUs", "Split one GPU into up to 7 isolated smaller GPUs", "Run 7 times faster", "Use 7 CPUs"], "a": 1, "hint": "Multi instance GPU.", "why": "Each slice has its own memory and SMs."}, {"lv": "h", "q": "Doubling the GPUs of a perfectly scaling run changes the on demand bill by", "o": ["Doubles it", "Halves it", "Nothing, only the days halve", "Quadruples it"], "a": 2, "hint": "Same GPU hours.", "why": "Twice the GPUs for half the time."}, {"lv": "h", "q": "A 400 MB input used once, 20 ms on the CPU, 2 ms kernel, PCIe 32 GB/s each way. Who wins?", "o": ["GPU by 10 times", "CPU, because copies take 25 ms", "A tie", "Cannot tell"], "a": 1, "hint": "800 MB over 32 GB/s.", "why": "25 + 2 = 27 ms against 20 ms."}, {"lv": "x", "q": "Why is HGX not the same as DGX?", "o": ["HGX is a gaming card", "HGX is the 8 GPU board with NVSwitch, DGX is NVIDIA's complete server built on it", "DGX has no NVLink", "They are the same thing"], "a": 1, "hint": "Board against whole server.", "why": "Other makers build their own servers on HGX boards."}, {"lv": "x", "q": "Which number usually limits how many GPU servers a data centre can hold?", "o": ["Floor space", "Power and cooling", "The number of CPUs", "Cable colours"], "a": 1, "hint": "Kilowatts per rack.", "why": "A DGX B200 alone can draw about 14.3 kW."}], "calc": [{"lv": "e", "q": "One H100 SXM at 700 W runs for 10 hours. Energy in kWh?", "ans": "7", "hint": "kW × hours.", "steps": ["700 W = 0.7 kW.", "0.7 × 10.", "<span class=\"eq\">7 kWh<\/span>"]}, {"lv": "e", "q": "8 H100 GPUs at $4.59 per GPU hour for 24 hours. Cost in $?", "ans": "881.28", "hint": "GPUs × hours × price.", "steps": ["8 × 24 = 192 GPU hours.", "192 × 4.59.", "<span class=\"eq\">$881.28<\/span>"], "tol": 0.01}, {"lv": "e", "q": "AWS p5.48xlarge costs $55.04 an hour for 8 H100s. Price per GPU hour?", "ans": "6.88", "hint": "Divide by 8.", "steps": ["$55.04 for 8 GPUs.", "55.04 ÷ 8.", "<span class=\"eq\">$6.88<\/span>"], "tol": 0.005}, {"lv": "m", "q": "Llama 3.1 8B used 1.46 million GPU hours. On 1024 GPUs, how many days? (one decimal)", "ans": "59.4", "hint": "hours ÷ GPUs ÷ 24.", "steps": ["1,460,000 ÷ 1024 = 1425.8 hours.", "1425.8 ÷ 24.", "<span class=\"eq\">59.4 days<\/span>"], "tol": 0.05}, {"lv": "m", "q": "Same run at Lambda's $4.59 per H100 hour. Cost in millions of $? (two decimals)", "ans": "6.70", "hint": "GPU hours × price.", "steps": ["1,460,000 × 4.59 = 6,701,400.", "Divide by one million.", "<span class=\"eq\">$6.70 million<\/span>"], "tol": 0.005}, {"lv": "m", "q": "Energy of the 1.46 M GPU hours at 700 W, in MWh?", "ans": "1022", "hint": "GPU hours × 0.7 kW ÷ 1000.", "steps": ["1,460,000 × 0.7 = 1,022,000 kWh.", "÷ 1000 for MWh.", "<span class=\"eq\">1022 MWh for the GPUs alone<\/span>"]}, {"lv": "m", "q": "A 70 B parameter model in BF16 (2 bytes). Weights in GB?", "ans": "140", "hint": "parameters × bytes.", "steps": ["70 × 10⁹ × 2 bytes.", "= 140 × 10⁹ bytes.", "<span class=\"eq\">140 GB<\/span>"]}, {"lv": "m", "q": "Copy 10 GB over PCIe Gen5 at 64 GB/s. Time in ms?", "ans": "156.25", "hint": "GB ÷ GB/s.", "steps": ["10 ÷ 64 = 0.15625 s.", "× 1000.", "<span class=\"eq\">156.25 ms<\/span>"], "tol": 0.01}, {"lv": "h", "q": "Same 10 GB read from HBM at 3.35 TB/s. Time in ms? (two decimals)", "ans": "2.99", "hint": "10 ÷ 3350 s.", "steps": ["3.35 TB/s = 3350 GB/s.", "10 ÷ 3350 = 0.002985 s.", "<span class=\"eq\">about 2.99 ms, about 52 times faster than PCIe<\/span>"], "tol": 0.005}, {"lv": "h", "q": "Spot at $3.78 with 10 percent of work redone, 1.46 M hours. Cost in millions of $? (two decimals)", "ans": "6.07", "hint": "hours × 1.1 × price.", "steps": ["1,460,000 × 1.1 = 1,606,000 hours.", "× 3.78 = 6,070,680.", "<span class=\"eq\">$6.07 million<\/span>"], "tol": 0.005}, {"lv": "h", "q": "At what redo share does spot ($3.78) cost the same as on demand ($4.59)? Percent, one decimal.", "ans": "21.4", "hint": "(1 + r) × 3.78 = 4.59.", "steps": ["1 + r = 4.59 ÷ 3.78 = 1.2143.", "r = 0.2143.", "<span class=\"eq\">about 21.4 percent<\/span>"], "tol": 0.05}, {"lv": "x", "q": "Llama 3.1 405B used 30.84 M GPU hours. On 16,384 GPUs, days? (one decimal)", "ans": "78.4", "hint": "hours ÷ GPUs ÷ 24.", "steps": ["30,840,000 ÷ 16,384 = 1882.3 hours.", "÷ 24.", "<span class=\"eq\">about 78.4 days of pure training time<\/span>"], "tol": 0.05}, {"lv": "x", "q": "A DGX H100 at 10.2 kW runs for 30 days. Energy in MWh? (one decimal)", "ans": "7.3", "hint": "kW × hours ÷ 1000.", "steps": ["30 days = 720 hours.", "10.2 × 720 = 7344 kWh.", "<span class=\"eq\">about 7.3 MWh<\/span>"], "tol": 0.05}], "assign": [{"id": "runcost", "lv": "e", "title": "Cost and days of a run", "task": "<p>Write <code>run(gpu_hours, gpus, price)<\/code> that returns <code>[days, cost]<\/code>, with days rounded to one decimal and cost rounded to whole dollars.<\/p>", "starter": "def run(gpu_hours, gpus, price):\n    # your code here\n    pass\n", "tests": [{"call": "run(1460000, 1024, 4.59)", "want": [59.4, 6701400]}, {"call": "run(192, 8, 4.59)", "want": [1.0, 881]}, {"call": "run(24000, 1000, 2)", "want": [1.0, 48000]}], "solution": "def run(gpu_hours, gpus, price):\n    days = round(gpu_hours / gpus / 24, 1)\n    return [days, round(gpu_hours * price)]\n", "hint": "days = hours ÷ GPUs ÷ 24.", "why": "<p>The number of GPUs changes the days but not the cost.<\/p>"}, {"id": "spotpick", "lv": "m", "title": "On demand or spot?", "task": "<p>Write <code>pick(hours, od, spot, redo)<\/code>. It returns <code>\"spot\"<\/code> if hours × (1 + redo) × spot is lower than hours × od, else <code>\"on demand\"<\/code>.<\/p>", "starter": "def pick(hours, od, spot, redo):\n    # your code here\n    pass\n", "tests": [{"call": "pick(1000, 4.59, 3.78, 0.1)", "want": "spot"}, {"call": "pick(1000, 4.59, 3.78, 0.3)", "want": "on demand"}, {"call": "pick(10, 2.0, 1.0, 0.5)", "want": "spot"}, {"call": "pick(10, 2.0, 1.0, 1.0)", "want": "on demand"}], "solution": "def pick(hours, od, spot, redo):\n    return \"spot\" if hours * (1 + redo) * spot < hours * od else \"on demand\"\n", "hint": "Compare the two totals.", "why": "<p>A tie goes to on demand, since it cannot be interrupted.<\/p>"}, {"id": "winner", "lv": "h", "title": "Does the GPU win after the copies?", "task": "<p>Write <code>gpu_wins(mb, pcie_gbs, cpu_ms, gpu_ms, steps)<\/code>. The data (mb megabytes) is copied in once and out once over PCIe at pcie_gbs GB/s each way. The kernel runs <code>steps<\/code> times, and the CPU code also runs <code>steps<\/code> times. Return True if the GPU total is smaller.<\/p>", "starter": "def gpu_wins(mb, pcie_gbs, cpu_ms, gpu_ms, steps):\n    # your code here\n    pass\n", "tests": [{"call": "gpu_wins(400, 32, 20, 2, 1)", "want": false}, {"call": "gpu_wins(400, 32, 20, 2, 100)", "want": true}, {"call": "gpu_wins(1, 64, 0.01, 0.005, 1)", "want": false}, {"call": "gpu_wins(64, 64, 10, 1, 1)", "want": true}], "solution": "def gpu_wins(mb, pcie_gbs, cpu_ms, gpu_ms, steps):\n    copy_ms = 2 * mb / 1000 / pcie_gbs * 1000\n    return copy_ms + steps * gpu_ms < steps * cpu_ms\n", "hint": "Copy time = 2 × MB ÷ 1000 ÷ GB/s, in seconds.", "why": "<p>Keeping data on the GPU across many steps is what makes the copy worth it.<\/p>"}], "must": [["Roads in a server", "HBM 3.35 TB/s (H100 SXM) > NVLink 900 GB/s per GPU > PCIe Gen5 64 GB/s each way > network 400 Gb/s per card."], ["HGX and DGX", "HGX is the 8 GPU board with NVSwitch. DGX is NVIDIA's complete server on it. DGX H100: 8 GPUs, 640 GB, 10.2 kW."], ["Power", "H100 SXM up to 700 W, B200 1000 W in HGX, Blackwell Ultra up to 1400 W. Energy = kW × hours."], ["Cost", "Cost = GPU hours × price per GPU hour. Days = GPU hours ÷ GPUs ÷ 24. Date stamp every price."], ["Spot", "Cheaper per hour, can be taken back. Worth it only while redone work stays below 1 − spot ÷ on demand of the hours."], ["CPU enough", "Small data, branchy code, data used once on the CPU or serial steps: measure first, the CPU may win."]], "summary": "<p>A GPU server is a set of roads of very different speeds, so keep data close to the chip. Power and cooling limit how many GPUs fit in a data centre, and the cost of a run is simply GPU hours × price.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"cost": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.gpu_hours": "1460000.0"}, "o": "GPU hours the run needs (Llama 3.1 8B used 1460000): "}, {"l": 4, "ev": "line", "d": {"G.gpus": "1024"}, "o": "GPUs in the cluster: "}, {"l": 5, "ev": "line", "d": {"G.on_demand": "4.59"}, "o": "On demand price per GPU hour in $ (Lambda H100, Dec 2026: 4.59): "}, {"l": 6, "ev": "line", "d": {"G.spot": "3.78"}, "o": "Spot price per GPU hour in $ (AWS p5 spot, Dec 2026: 3.78): "}, {"l": 8, "ev": "line", "d": {"G.redo": "0.1"}, "o": "Share of work redone after spot interruptions (0.1 = 10 percent): "}, {"l": 9, "ev": "line", "d": {"G.days": "59.407552083333336"}}, {"l": 10, "ev": "line", "d": {"G.cost_od": "6701400.0"}}, {"l": 11, "ev": "line", "d": {"G.cost_spot": "6070680.000000001"}}, {"l": 12, "ev": "line", "o": "wall clock          59.4 days on 1024 GPUs\n"}, {"l": 13, "ev": "line", "o": "on demand cost  $    6.70 million\n"}, {"l": 14, "ev": "line", "o": "spot cost       $    6.07 million (with 10% redone)\n"}, {"l": 14, "ev": "return", "o": "spot saves           9.4 percent\n"}], "tail": "", "err": null, "cut": false}, "energy": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.gpus": "8"}}, {"l": 4, "ev": "line", "d": {"G.gpu_watts": "700.0"}, "o": "Watts per GPU (H100 SXM 700, B200 1000): "}, {"l": 5, "ev": "line", "d": {"G.box_kw": "10.2"}, "o": "Whole server at full power in kW (DGX H100 10.2, DGX B200 14.3): "}, {"l": 7, "ev": "line", "d": {"G.hours": "24.0"}, "o": "Hours of training: "}, {"l": 8, "ev": "line", "d": {"G.gpu_kw": "5.6"}}, {"l": 9, "ev": "line", "o": "GPUs alone            5.6 kW\n"}, {"l": 10, "ev": "line", "o": "rest of the server    4.6 kW (CPUs, memory, network, fans)\n"}, {"l": 11, "ev": "line", "d": {"G.energy": "244.79999999999998"}}, {"l": 12, "ev": "line", "o": "energy used           244.8 kWh\n"}, {"l": 13, "ev": "line", "d": {"G.btu": "34803.827999999994"}}, {"l": 13, "ev": "return", "o": "heat to remove        about 34804 BTU per hour\n"}], "tail": "", "err": null, "cut": false}, "breakeven": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.mb": "400.0"}, "o": "Data to copy to the GPU and back, in MB: "}, {"l": 4, "ev": "line", "d": {"G.pcie": "32.0"}, "o": "PCIe speed one way in GB/s (Gen4 x16 about 32, Gen5 x16 64): "}, {"l": 5, "ev": "line", "d": {"G.cpu_ms": "20.0"}, "o": "Time on the CPU in ms: "}, {"l": 7, "ev": "line", "d": {"G.gpu_ms": "2.0"}, "o": "Kernel time on the GPU in ms: "}, {"l": 8, "ev": "line", "d": {"G.copy_ms": "25.0"}}, {"l": 9, "ev": "line", "d": {"G.total": "27.0"}}, {"l": 10, "ev": "line", "o": "copies 25.00 ms + kernel 2.00 ms = 27.00 ms\n"}, {"l": 11, "ev": "line", "o": "CPU alone 20.00 ms\n"}, {"l": 12, "ev": "line", "o": "winner: CPU\n"}, {"l": 12, "ev": "return", "o": "the kernel must beat -5.00 ms for the GPU to win\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/cudalist.js"></script>
+<script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

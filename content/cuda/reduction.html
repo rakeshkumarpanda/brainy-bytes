@@ -10,16 +10,21 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 5: Parallel patterns</span><span>›</span><span>Reduction</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 5 · Topic 1 of 5 · College</div>
+    <div class="cv-kicker">Step 5 · Topic 1 of 6 · College</div>
     <h1>Parallel reduction</h1>
     <p class="lead">Add up millions of numbers in parallel with a tree, keep warps busy with the right pairing, avoid the barrier bug, and finish across blocks with atomics or warp shuffles.</p>
-    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">1 animation</span><span class="cv-chip">5 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#reduction" data-topic="cheatsheet" data-h="reduction">This chapter on the cheatsheet</a></div>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">5 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#reduction" data-topic="cheatsheet" data-h="reduction">This chapter on the cheatsheet</a></div>
   </header>
   <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
   <section class="cv-pane" data-pane="learn" role="tabpanel">
@@ -42,9 +47,11 @@
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="shfl" data-l="shfl" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Warp shuffles: the modern way</h2>
 <p>Inside one warp, threads can read each other's registers directly with <code>__shfl_down_sync</code>. No shared memory and no barrier are needed, because the 32 lanes of a warp step together when the mask names them all.</p>
 <div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">warp_sum.cu</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">// Warp level sum with shuffles: no shared memory, no __syncthreads inside a warp</span><span class="ln" data-n="2">__inline__ __device__ float warpSum(float v) {</span><span class="ln ck-has" data-n="3">    for (int off = 16; off &gt; 0; off &gt;&gt;= 1)</span><span class="ln ck-has" data-n="4">        v += __shfl_down_sync(0xffffffff, v, off);   // read v from lane + off</span><span class="ln" data-n="5">    return v;                                        // lane 0 holds the warp total</span><span class="ln" data-n="6">}</span><span class="ln" data-n="7"> </span><span class="ln" data-n="8">__global__ void sumShfl(const float *in, float *total, int n) {</span><span class="ln" data-n="9">    __shared__ float warpTotals[32];</span><span class="ln" data-n="10">    int i = blockIdx.x * blockDim.x + threadIdx.x;</span><span class="ln" data-n="11">    float v = (i &lt; n) ? in[i] : 0.0f;</span><span class="ln" data-n="12">    v = warpSum(v);</span><span class="ln" data-n="13">    int lane = threadIdx.x % 32, w = threadIdx.x / 32;</span><span class="ln ck-has" data-n="14">    if (lane == 0) warpTotals[w] = v;</span><span class="ln" data-n="15">    __syncthreads();</span><span class="ln" data-n="16">    if (w == 0) {</span><span class="ln ck-has" data-n="17">        v = (lane &lt; blockDim.x / 32) ? warpTotals[lane] : 0.0f;</span><span class="ln" data-n="18">        v = warpSum(v);</span><span class="ln" data-n="19">        if (lane == 0) atomicAdd(total, v);</span><span class="ln" data-n="20">    }</span><span class="ln" data-n="21">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="3"><b>Line 3</b><code>for (int off = 16; off &gt; 0; off &gt;&gt;= 1)</code><span>Offsets 16, 8, 4, 2, 1: five steps for 32 lanes.</span></li><li data-n="4"><b>Line 4</b><code>v += __shfl_down_sync(0xffffffff, v, off);   // read v from lane + off</code><span>Lane i adds the value held by lane i + off. The mask 0xffffffff says all 32 lanes take part.</span></li><li data-n="14"><b>Line 14</b><code>if (lane == 0) warpTotals[w] = v;</code><span>After warpSum, lane 0 of each warp holds that warp's total.</span></li><li data-n="17"><b>Line 17</b><code>v = (lane &lt; blockDim.x / 32) ? warpTotals[lane] : 0.0f;</code><span>Warp 0 then reduces the (at most 32) warp totals the same way.</span></li></ol></details></div>
+<div class="cvz" data-viz="shfldown"></div>
+<p>With <code>__shfl_down_sync</code> only lane 0 ends with the total, which is all a reduction needs. With <code>__shfl_xor_sync</code> lanes swap values in pairs (a butterfly), so every lane ends with the total, which helps when every thread needs the sum, for example to normalise a softmax row.</p>
 <div class="note note-tip"><b>Remember</b><div>Floating point addition is not associative (chapter 4.1), so the tree order gives a slightly different float sum from a CPU loop. Compare with a tolerance.</div></div>
 <details class="deep"><summary>Going deeper: CUB and Thrust</summary><div class="deep-b"><p>For production code, cub::DeviceReduce::Sum and thrust::reduce choose the block size, coarsening and shuffles for you and are tuned for each GPU. Writing your own is how you learn what they do.</p></div></details>
-<div class="ck-nb"><div class="ck-nb-i">ipynb</div><div class="ck-nb-t"><b>Notebook: parallel reduction</b><span>Atomic sum, interleaved tree and sequential tree, all checked against NumPy.</span><small>Open it in Google Colab (Runtime, Change runtime type, T4 GPU) or in Jupyter on a machine with an NVIDIA GPU. Every code line is explained in the cell under it.</small></div><a class="ck-nb-a" href="./notebooks/04-parallel-reduction.ipynb" download>Download notebook</a></div>
+<div class="ck-nb"><div class="ck-nb-i">ipynb</div><div class="ck-nb-t"><b>Notebook: parallel reduction</b><span>Atomic sum, interleaved tree and sequential tree, all checked against NumPy.</span><small>Open it in Google Colab (Runtime, Change runtime type, T4 GPU) or in Jupyter on a machine with an NVIDIA GPU. Every code line is explained in the cell under it.</small></div><span class="ck-nb-l" style="display:flex; flex-wrap:wrap; gap:8px"><a class="ck-nb-a" href="./notebooks/04-parallel-reduction.ipynb" download>Download notebook</a><a class="ck-nb-a" href="https://colab.research.google.com/github/rakeshkumarpanda/brainy-bytes/blob/main/content/cuda/notebooks/04-parallel-reduction.ipynb" target="_blank" rel="noopener">Open in Colab</a></span></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>From intuition to research</h2>
 <div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Adding numbers in pairs, then pairs of sums, finishes in a few rounds, like a knockout tournament.</p></div><div class="ld-p" data-ld="college" hidden><p>log₂ n levels, n − 1 additions, barriers outside ifs, sequential addressing, one atomic per block, shuffles inside warps.</p></div><div class="ld-p" data-ld="masters" hidden><p>The classic NVIDIA reduction sequence: interleaved, sequential addressing, first add during load, unroll the last warp, complete unrolling, many elements per thread. Each step removes a bottleneck and the last versions reach close to full memory bandwidth.</p></div><div class="ld-p" data-ld="research" hidden><p>A reduction reads every byte once with AI near 0.25, so it is memory bound. The target is the bandwidth roof. Decoupled look back (Merrill and Garland) does single pass scans and reductions across the whole grid.</p></div></div>
 <nav class="cv-lnav"></nav></article>
@@ -88,7 +95,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -151,7 +158,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -180,7 +194,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

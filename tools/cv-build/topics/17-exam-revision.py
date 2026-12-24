@@ -30,21 +30,24 @@ K.lesson('map', 'How computer vision is examined', f'''
     ['School and first year', 'Short answers, small calculations, labelled diagrams', 'Correct definitions and units, careful arithmetic', 'Lesson 2'],
     ['University semester and IIT course exams', 'Numericals by hand, short notes, compare and contrast', 'Every step shown, formula stated first, final answer boxed', 'Lesson 3'],
     ['NPTEL and GATE style papers', 'Multiple choice, multiple select and numerical answer type, no partial credit', 'Speed, recognising the trap option, exact rounding', 'Lesson 4'],
-    ['MIT, Stanford and Cambridge style', 'Derivations, proofs, design questions, critique of an experiment', 'Clear assumptions, a complete argument, trade offs named', 'Lesson 5']])}
+    ['MIT, Stanford and Cambridge style', 'Derivations, proofs, design questions, critique of an experiment', 'Clear assumptions, a complete argument, trade offs named', 'Lesson 5'],
+    ['Job interviews', 'Explain an idea aloud, code IoU or NMS from scratch, design a small system', 'Plain words, working code, honest trade offs', '<a href="./interview-questions.html">The interview questions page</a>']])}
 {note('In a numerical, write the formula, substitute, then compute. Most lost marks come from skipping the first line, so the examiner cannot give method marks when the arithmetic slips.', 'exam')}
 <h3>The ten ideas examined most often</h3>
 <ol>
 <li>Image as an array: size in bytes, colour to grey (chapter 2.1).</li>
 <li>Histograms, contrast stretching and equalisation (chapter 2.2).</li>
 <li>Convolution by hand, Gaussian and median filters, edge kernels (chapters 1.2 and 2.3).</li>
-<li>Gradient magnitude and direction, Harris corners, HOG (chapter 1.2).</li>
-<li>Optical flow constraint (chapter 3.1).</li>
-<li>CNN output size, parameter count, receptive field (chapter 4.1).</li>
-<li>IoU, NMS, anchors and detection losses (chapters 5.1 to 5.3).</li>
-<li>Precision, recall, AP and mAP (chapter 5.4).</li>
-<li>Segmentation metrics: pixel accuracy, IoU, mIoU, Dice (chapters 6.1 and 6.3).</li>
-<li>Upsampling, transposed and dilated convolution, U-Net (chapter 6.2).</li>
+<li>Gradient magnitude and direction and HOG (chapter 1.2), Canny edges and Harris corners (chapter 2.4).</li>
+<li>The pinhole camera, homography and stereo depth (chapters 3.1 to 3.4).</li>
+<li>Optical flow constraint (chapter 4.1).</li>
+<li>CNN output size, parameter count, receptive field (chapter 5.1).</li>
+<li>IoU, NMS, anchors and detection losses (chapters 6.1 to 6.3).</li>
+<li>Precision, recall, AP and mAP (chapter 6.4).</li>
+<li>Segmentation metrics: pixel accuracy, IoU, mIoU, Dice (chapters 7.1 and 7.3).</li>
+<li>Upsampling, transposed and dilated convolution, U-Net (chapter 7.2).</li>
 </ol>
+{scene('Two kinds of exam, one week apart', '<p>Imagine two friends. Asha has a semester exam on Monday and a job interview for a camera app company on Friday. On Monday the paper asks her to compute the IoU of two boxes by hand. She writes the formula, puts in the numbers, and boxes the answer, 0.39. Full marks.</p><p>On Friday the interviewer asks the same thing in a different way: write a function that computes IoU, then tell me what breaks when boxes do not overlap, or when one box has zero width. Now the marks go for clean code, for spotting the edge cases, and for saying the answer out loud in plain words. The idea is identical, the way it is checked is not. This chapter trains both: hand working for exams in lessons 2 to 5, and the interview questions page for Friday.</p>')}
 ''', kw=['exam pattern', 'revision', 'school', 'university exam', 'IIT', 'NPTEL', 'GATE', 'MIT', 'Stanford', 'Cambridge', 'method marks'])
 
 K.lesson('school', 'Tier 1: school and first year', f'''
@@ -95,7 +98,7 @@ K.lesson('semester', 'Tier 2: university semester and IIT course exams', f'''
     'TP = 8, FP = 2, FN = 12 − 8 = 4.',
     'P = 8 ÷ 10 = 0.8, R = 8 ÷ 12 ≈ 0.667.',
     'F1 = 2PR ÷ (P + R) = 1.0667 ÷ 1.4667 ≈ 0.727.'])}
-<p>Short notes and compare questions at this level: median against Gaussian filter for salt and pepper noise (chapter 2.3), one stage against two stage detectors (chapter 5.3), semantic against instance against panoptic segmentation (chapter 6.1), FCN against U-Net (chapter 6.2), dense against sparse optical flow (chapter 3.1).</p>
+<p>Short notes and compare questions at this level: median against Gaussian filter for salt and pepper noise (chapter 2.3), one stage against two stage detectors (chapter 6.3), semantic against instance against panoptic segmentation (chapter 7.1), FCN against U-Net (chapter 7.2), dense against sparse optical flow (chapter 4.1).</p>
 {note('Write the box format before computing IoU. (x1, y1, x2, y2) and (x, y, w, h) give very different answers from the same four numbers.', 'warn')}
 ''', kw=['Sobel', 'convolution by hand', 'gradient magnitude', 'gradient direction', 'Harris', 'IoU', 'parameter count', 'precision', 'recall', 'F1', 'short notes'])
 
@@ -145,7 +148,7 @@ K.lesson('derive', 'Tier 4: derivations, design and critique', f'''
     'So ΔZ ≈ Z² Δd ÷ (f B). Error grows with the square of depth and falls with focal length and baseline.',
     'With f = 500 px, B = 0.1 m and d = 25 px, Z = 2 m, and a 1 pixel error costs about 0.08 m.'])}
 <h3>Design and critique questions</h3>
-<p>A design question such as build a system that counts people in a crowded station has no single answer. Structure it as: the data and labels you need, the model family and why (detector, density map or segmentation), the metric that matches the goal, the failure cases (occlusion, scale, lighting) and how you would test them. A critique question gives an experiment, such as the blur and sharpening project in chapter 8.1, and asks what it shows. Name the controlled variable, the sample size, any train and test overlap, the operating point, and one experiment that would make the claim stronger.</p>
+<p>A design question such as build a system that counts people in a crowded station has no single answer. Structure it as: the data and labels you need, the model family and why (detector, density map or segmentation), the metric that matches the goal, the failure cases (occlusion, scale, lighting) and how you would test them. A critique question gives an experiment, such as the blur and sharpening project in chapter 10.1, and asks what it shows. Name the controlled variable, the sample size, any train and test overlap, the operating point, and one experiment that would make the claim stronger.</p>
 {note('In derivations, name each assumption when you use it: brightness constancy, small motion, rectified cameras, known σ. Examiners often ask what breaks when an assumption fails.', 'exam')}
 {ladder(
     '<p>At school you are asked what a picture is made of and how to change it. You show you can count and convert carefully.</p>',
@@ -248,10 +251,75 @@ K.calc('x', 'f = 500 px, B = 0.1 m, d = 25 px. Depth error for a 1 pixel dispari
 K.calc('x', 'Cost ratio of a direct 15 × 15 blur to a separable one?', '7.5', 'k² against 2k.',
        ['Direct: 225.', 'Separable: 30.', eq('225 ÷ 30 = 7.5')], check=7.5)
 
+# ---------------------------------------------------------------- mixed assignments
+K.assign('iou', 'e', 'IoU from scratch',
+         '<p>Write <code>iou(a, b)</code> for two boxes given as corners (x1, y1, x2, y2). Return the IoU rounded to 3 decimals. Boxes that do not touch, and boxes of zero area, must give 0 and must not crash.</p>',
+         '''
+def iou(a, b):
+    # your code here
+    pass
+''', [('iou((50, 50, 150, 150), (80, 70, 180, 170))', 0.389), ('iou((0, 0, 10, 10), (20, 20, 30, 30))', 0.0), ('iou((0, 0, 10, 10), (0, 0, 10, 10))', 1.0), ('iou((5, 5, 5, 5), (0, 0, 10, 10))', 0.0)],
+         '''
+def iou(a, b):
+    iw = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    ih = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = iw * ih
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return round(inter / union, 3) if union > 0 else 0.0
+''', 'Clamp the overlap width and height at 0, then guard the division.',
+         '<p>This is the exact question many interviews start with. The second and fourth tests are the edge cases interviewers ask about next.</p>')
+K.assign('miou', 'm', 'mIoU from two masks',
+         '<p>Write <code>miou(pred, true, C)</code>. Both masks are lists of rows of class IDs from 0 to C − 1. For each class, IoU = TP ÷ (TP + FP + FN). Skip a class that appears in neither mask. Return the mean over the remaining classes, rounded to 3 decimals.</p>',
+         '''
+def miou(pred, true, C):
+    # your code here
+    pass
+''', [('miou([[0, 0], [1, 1]], [[0, 0], [1, 1]], 2)', 1.0), ('miou([[0, 1], [1, 1]], [[0, 0], [1, 1]], 2)', 0.583), ('miou([[0, 0], [0, 0]], [[0, 0], [0, 0]], 3)', 1.0), ('miou([[2, 2], [0, 0]], [[0, 0], [2, 2]], 3)', 0.0)],
+         '''
+def miou(pred, true, C):
+    ious = []
+    for c in range(C):
+        tp = fp = fn = 0
+        for pr, tr in zip(pred, true):
+            for p, t in zip(pr, tr):
+                if p == c and t == c: tp += 1
+                elif p == c: fp += 1
+                elif t == c: fn += 1
+        if tp + fp + fn:
+            ious.append(tp / (tp + fp + fn))
+    return round(sum(ious) / len(ious), 3)
+''', 'Count TP, FP and FN per class over all pixels, then average only the classes that appear.',
+         '<p>In the second test class 0 has IoU 1 ÷ 2 = 0.5 and class 1 has 2 ÷ 3 = 0.667, so the mean is 0.583. Classes that appear nowhere are skipped, as most libraries do.</p>')
+K.assign('nmsx', 'h', 'Class aware NMS',
+         '<p>Write <code>nms_by_class(dets, thr=0.5)</code>. Each detection is (class name, score, box) with corner boxes. Run greedy NMS separately for each class, so boxes of different classes never remove each other. Return the kept detections sorted by score, highest first, as (class name, score) pairs.</p>',
+         '''
+def nms_by_class(dets, thr=0.5):
+    # your code here
+    pass
+''', [("nms_by_class([('dog', 0.9, (0, 0, 10, 10)), ('dog', 0.8, (1, 1, 11, 11)), ('cat', 0.7, (0, 0, 10, 10))])", [('dog', 0.9), ('cat', 0.7)]), ("nms_by_class([('a', 0.5, (0, 0, 4, 4)), ('a', 0.6, (10, 10, 14, 14))])", [('a', 0.6), ('a', 0.5)]), ('nms_by_class([])', [])],
+         '''
+def nms_by_class(dets, thr=0.5):
+    def iou(a, b):
+        iw = max(0, min(a[2], b[2]) - max(a[0], b[0])); ih = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        i = iw * ih; u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i
+        return i / u if u > 0 else 0
+    kept = []
+    for c in set(d[0] for d in dets):
+        mine = sorted([d for d in dets if d[0] == c], key=lambda d: -d[1])
+        keep = []
+        for d in mine:
+            if all(iou(d[2], k[2]) <= thr for k in keep):
+                keep.append(d)
+        kept += keep
+    kept.sort(key=lambda d: -d[1])
+    return [(d[0], d[1]) for d in kept]
+''', 'Group by class, run the usual greedy loop in each group, then merge and sort.',
+         '<p>The first test is the cat box on the dog from chapter 6.3. It survives because NMS never compares different classes.</p>')
+
 T = K.topic(
     slug='exam-revision', topic='exam-revision', kind='revision',
-    step=(9, 'Exam revision', 'cv-revision', 'Revise the whole subject by exam style, from school questions to IIT numericals, NPTEL and GATE style papers, and MIT and Cambridge style derivations.', 'All levels'),
-    title='Exam revision: from school to research universities', short='Exam revision', badge='9.1', minutes=60,
+    step=(11, 'Exam revision', 'cv-revision', 'Revise the whole subject by exam style, from school questions to IIT numericals, NPTEL and GATE style papers, and MIT and Cambridge style derivations.', 'All levels'),
+    title='Exam revision: from school to research universities', short='Exam revision', badge='11.1', minutes=60,
     lead='Practise the question shapes of every level with worked answers: image arithmetic, numericals by hand, quick multiple choice tricks, and derivations with their assumptions.',
     desc='Exam patterns by tier, worked questions on image size, grey conversion, Sobel, Harris, IoU, parameter counts, F1, cross entropy, mIoU, focal loss, separable Gaussians, optical flow and stereo error, a formula sheet and common mistakes.',
     summary='Exam style questions from school level to research universities, with worked answers, a formula sheet and a mock quiz.',

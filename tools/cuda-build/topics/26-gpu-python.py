@@ -1,9 +1,14 @@
-# Chapter 9.2: GPU programming from Python. Source: lecture 4 (slide 12: just in time CUDA from Python, Numba, CuPy and
+# Chapter 11.2: GPU programming from Python. Source: lecture 4 (slide 12: just in time CUDA from Python, Numba, CuPy and
 # PyCUDA, the Numba vector add), the L3 and L4 notes' Numba Sobel exercise, the L7 and L8 class answer on Python routes
 # (CuPy, Numba, PyCUDA, Triton, PyTorch streams). Beyond the lecture: Numba shared memory, atomics and the CUDA
 # simulator, CuPy ElementwiseKernel and RawKernel, Triton masks, PyTorch pinned memory and streams. The Numba listings
 # were run in Numba's CUDA simulator. The CuPy, Triton and PyTorch listings follow the official documented APIs.
-from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq
+# Dec 2026 gap round, newer NVIDIA routes: CUDA Python docs nvidia.github.io/cuda-python/latest (cuda.core, cuda.bindings,
+# cuda.pathfinder, cuda.compute, numba.cuda, numba-cuda-mlir, cuda.tile, nvmath-python), numba-cuda docs (the CUDA
+# target for Numba, in maintenance mode through CUDA 13, new work in Numba-CUDA-MLIR), cuTile Python quickstart
+# docs.nvidia.com/cuda/cutile-python/quickstart.html (pip install cuda-tile, CUDA 13.1+ or cuda-tile[tileiras],
+# compute capability 8.x to 12.x, driver r580+, @ct.kernel, ct.bid, ct.load, ct.store, ct.cdiv, ct.launch).
+from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq, local, setup
 from cudakit import cu, sh, nb
 
 K = Kit()
@@ -126,6 +131,26 @@ for b in range(blocks):
     print("block", b, ":", " ".join(row))
 ''')
 
+CUTILE = r'''
+import cupy as cp
+import cuda.tile as ct
+
+@ct.kernel
+def vector_add(a, b, c, tile_size: ct.Constant[int]):
+    pid = ct.bid(0)                                       # which block, like blockIdx.x
+    a_tile = ct.load(a, index=(pid,), shape=(tile_size,))  # a whole tile at once
+    b_tile = ct.load(b, index=(pid,), shape=(tile_size,))
+    ct.store(c, index=(pid,), tile=a_tile + b_tile)
+
+n, tile = 2 ** 12, 2 ** 4
+a = cp.random.uniform(-1, 1, n).astype(cp.float32)
+b = cp.random.uniform(-1, 1, n).astype(cp.float32)
+c = cp.empty_like(a)
+grid = (ct.cdiv(n, tile), 1, 1)
+ct.launch(cp.cuda.get_current_stream(), grid, vector_add, (a, b, c, tile))
+print(bool(cp.allclose(c, a + b)))
+'''
+
 K.lesson('routes', 'Five ways to reach the GPU from Python', f'''
 <p>The course writes CUDA C++ because it shows threads, shared memory and streams directly. The same ideas are available from Python, at different levels.</p>
 {table(['Library', 'You write', 'Good for'], [
@@ -135,7 +160,19 @@ K.lesson('routes', 'Five ways to reach the GPU from Python', f'''
     ['Triton', 'block level kernels, the compiler handles threads and tiling', 'fast custom deep learning kernels (used by PyTorch)'],
     ['PyTorch', 'tensors, torch.cuda streams, pinned memory', 'deep learning, and most real GPU work in Python']])}
 <p>All of them compile <b>just in time</b>: the kernel is built at run time for the GPU that is actually present.</p>
-''', kw=['Python', 'CuPy', 'Numba', 'PyCUDA', 'Triton', 'PyTorch', 'JIT'])
+<p><b>NVIDIA\'s own Python stack (as of December 2026).</b> NVIDIA now groups its Python packages under the name CUDA Python. The pieces you are most likely to meet:</p>
+{table(['Package', 'What it is for'], [
+    ['cuda.bindings', 'low level Python bindings to the CUDA C APIs (driver, runtime, NVRTC), what the old cuda-python package gave'],
+    ['cuda.core', 'a more Pythonic way to pick devices, make streams, compile and launch kernels'],
+    ['numba.cuda (numba-cuda)', 'the @cuda.jit kernels of the next lesson, now kept by NVIDIA as a separate package. It is in maintenance mode through CUDA 13, and new work goes to its successor, Numba-CUDA-MLIR'],
+    ['cuda.compute', 'the CCCL parallel algorithms (sort, scan, reduce) called from Python, the Python face of Thrust and CUB'],
+    ['cuda.tile (cuTile Python)', 'a tile based kernel language: you load and store whole tiles, like Triton'],
+    ['nvmath-python', 'NVIDIA\'s math libraries (such as cuBLAS and cuFFT) from Python']])}
+<p>The import line for Numba does not change: <code>from numba import cuda</code> still works, and the code in this chapter runs the same. <b>cuTile</b> is the newest route. Its documentation asks for a GPU of compute capability 8.x to 12.x, driver r580 or later, and either the CUDA Toolkit 13.1 or later or the <code>cuda-tile[tileiras]</code> extra. A kernel loads tiles, adds them and stores the result.</p>
+{local('cuTile Python vector add (after the cuTile quickstart)', CUTILE, 'python', 'pip install cuda-tile cupy-cuda13x, then run on a supported GPU. Compare it with the Triton add of lesson 4: ct.bid is tl.program_id, and a tile replaces the block of offsets.')}
+{note('These packages move fast. Check the CUDA Python and cuTile docs for the current names and versions before you install.', 'tip')}
+{scene('an automatic or a manual car', '<p>An automatic car is easy to drive and fine for most trips. A manual gives you more control when you need it, on a steep hill or a race track. CuPy and PyTorch are the automatic: they choose kernels for you. Numba, Triton and raw CUDA are the manual gears: more work, more control. Most people drive the automatic and switch only when they must.</p>')}
+''', kw=['Python', 'CuPy', 'Numba', 'PyCUDA', 'Triton', 'PyTorch', 'JIT', 'cuda-python', 'cuda.core', 'numba-cuda', 'cuTile', 'cuda.compute', 'nvmath-python'])
 
 K.lesson('numba', 'Numba: CUDA kernels written in Python', f'''
 <p>Every CUDA C idea has a Numba twin.</p>
@@ -174,7 +211,7 @@ K.lesson('triton', 'Triton: think in blocks', f'''
 ''', kw=['Triton', 'program_id', 'tl.arange', 'mask', 'tl.load', 'tl.store', 'block level'])
 
 K.lesson('torch', 'PyTorch: streams, pinned memory and tensor cores', f'''
-<p>The ideas of chapter 6.2 and 8.1 appear in PyTorch with friendlier names.</p>
+<p>The ideas of chapter 7.2 and 9.1 appear in PyTorch with friendlier names.</p>
 {cu('torch_overlap.py', TORCH, {3: 'pin_memory puts the tensor in page locked host memory so the copy can run asynchronously.', 4: 'A CUDA stream: an in order queue on the GPU.', 5: 'Work inside this block goes into stream s.', 6: 'non_blocking=True returns at once, like cudaMemcpyAsync.', 7: 'An FP16 matmul runs on tensor cores, with FP32 accumulation inside.', 8: 'Wait for the GPU before using the result on the CPU.'}, check=False, lang='python')}
 {table(['CUDA idea', 'PyTorch'], [
     ['cudaMallocHost', 'tensor.pin_memory()'],
@@ -268,8 +305,8 @@ K.must('CuPy', 'Each operation is a kernel and a full memory pass. Fuse with Ele
 K.must('Triton and PyTorch', 'Triton: program_id, offs, mask, tl.load and tl.store. PyTorch: pin_memory, non_blocking, Stream, synchronize.')
 
 T = K.topic(
-    slug='gpu-python', topic='gpu-python', step=(9, 'Tools and Python on the GPU', 'gpu-tools', 'Find bugs and bottlenecks with the CUDA tools, then write GPU code from Python.', 'College'),
-    title='GPU programming from Python', short='GPU Python', badge='9.2', minutes=40,
+    slug='gpu-python', topic='gpu-python', step=(11, 'Tools and Python on the GPU', 'gpu-tools', 'Find bugs and bottlenecks with the CUDA tools, then write GPU code from Python.', 'College'),
+    title='GPU programming from Python', short='GPU Python', badge='11.2', minutes=40,
     lead='Write the same kernels from Python: Numba with every CUDA idea one to one, CuPy for NumPy style arrays, Triton for block level kernels, and PyTorch for streams and tensor cores.',
     desc='The five Python routes and just in time compilation, Numba kernels with grid, copies, launches, shared memory, barriers and atomics, the CUDA simulator, CuPy element wise and raw kernels and the cost of separate passes, Triton programs and masks, and PyTorch pinned memory, streams and FP16 matmul.',
     summary='Numba, CuPy, Triton and PyTorch, mapped to CUDA C.',

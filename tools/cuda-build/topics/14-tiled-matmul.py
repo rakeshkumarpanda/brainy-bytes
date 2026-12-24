@@ -90,7 +90,7 @@ print(tiles(33, 32))
 
 K.lesson('naive', 'The plain kernel and its traffic', f'''
 <p>One thread computes one element of C = A × B. It walks along a row of A and down a column of B, so it loads 2N values from global memory to do N multiply-adds. Every value of A is loaded N times in total, once by each thread in its row of C.</p>
-{cu('matmul_naive.cu', NAIVE, {2: 'y picks the row of C, x picks the column, as in chapter 2.2.', 7: 'A[row × N + k] walks along a row. B[k × N + col] walks down a column, but neighbouring threads have neighbouring col, so that read is coalesced across the warp.', 8: 'One store per thread.'})}
+{cu('matmul_naive.cu', NAIVE, {2: 'y picks the row of C, x picks the column, as in chapter 2.3.', 7: 'A[row × N + k] walks along a row. B[k × N + col] walks down a column, but neighbouring threads have neighbouring col, so that read is coalesced across the warp.', 8: 'One store per thread.'})}
 {fxs(
     fx('Loads per thread (plain)', '2<i>N</i>', 'N from A and N from B.', key=True),
     fx('Loads per block (plain)', 'threads per block × 2<i>N</i>', 'Quiz 1 Q2: 256 × 2048 = 524,288.', key=True),
@@ -112,6 +112,7 @@ K.lesson('tiles', 'Tiles in shared memory', f'''
     '256 × 128.',
     eq('32,768 loads per block, 16 times fewer than 524,288')])}
 {code('loads')}
+{scene('photocopying one chapter at a time', '<p>A class of 16 needs one long book. If every pupil walks to the library for every page, the corridor is jammed. Instead the teacher photocopies one chapter, puts the copies on the desks, and everyone reads from the desk. When the chapter is done, the next one is copied. The library is global memory, the desk copies are the shared memory tile, and the chapter is one phase of the loop.</p>')}
 ''', kw=['tiling', 'phases', 'shared memory tile', 'Quiz 1 question 3', 'reuse', 'AI T/4'])
 
 K.lesson('sync', 'Two barriers per phase: Quiz 1 question 4', f'''
@@ -121,6 +122,7 @@ K.lesson('sync', 'Two barriers per phase: Quiz 1 question 4', f'''
     'Statement a: thread (5, 10) can start the inner loop before thread (5, 3) has written its value. With no barrier nothing stops it, so a can happen: true.',
     'Statement b: thread (3, 12) can overwrite tileB[3][12] for the next k while another thread is still reading it. Also possible: true.',
     eq('Both true: answer 3. The fix is the two barriers in matmul_tiled.cu')])}
+{viz('tilerace')}
 {cu('matmul_tiled.cu', TILED, {4: 'This version also handles N that is not a multiple of T.', 11: '⌈N ÷ T⌉ phases.', 13: 'Out of range elements are loaded as 0, so they add nothing to the sum.', 15: 'Barrier 1: the tile must be complete before it is read (statement a).', 18: 'Barrier 2: nobody may overwrite the tile while others still read it (statement b).', 20: 'Only threads inside C write their result.'})}
 ''', kw=['__syncthreads', 'two barriers', 'Quiz 1 question 4', 'race', 'read after write', 'write after read'])
 
@@ -134,7 +136,7 @@ K.lesson('ragged', 'Ragged edges and tile size limits', f'''
 {fxs(
     fx('Shared memory for two tiles', 'bytes = 2 × <i>T</i>² × 4', 'T = 32: 8 KB. 48 KB allows T up to 78.'),
     fx('Thread limit', '<i>T</i>² ≤ 1024', 'So T ≤ 32 when each thread computes one output.'))}
-<p>With T = 32 on an A100 (19.5 TFLOP/s, 1555 GB/s) a 4096 matrix still needs about 11 ms for memory and 7 ms for maths: memory bound. Faster kernels give each thread several outputs (chapter 8.3).</p>
+<p>With T = 32 on an A100 (19.5 TFLOP/s, 1555 GB/s) a 4096 matrix still needs about 11 ms for memory and 7 ms for maths: memory bound. Faster kernels give each thread several outputs (chapter 9.3).</p>
 {nb('05-tiled-matmul.ipynb', 'Notebook: naive and tiled matrix multiply', 'Both kernels in Numba with a count of global reads and a GFLOP/s timing.')}
 ''', kw=['ragged edges', 'idle threads', 'zero padding', 'tile size limit', 'shared memory per tile'])
 

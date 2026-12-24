@@ -392,10 +392,11 @@
       { k: 'row', label: 'Pixel row (or click)', v: 5, min: 0, max: 31, step: 1 }
     ],
     tips: [
-      { t: '20 × 12 image with 8 × 4 blocks: a 3 × 3 grid, and the last column of blocks hangs over the right edge (grey idle threads).', set: { w: 20, h: 12, bx: 8, by: 4, col: 12, row: 5 } },
+      { t: '20 × 12 image with 8 × 4 blocks: a 3 × 3 grid, and the last column of blocks hangs over the right edge (grey idle threads). Play shows the blocks one by one.', set: { w: 20, h: 12, bx: 8, by: 4, col: 12, row: 5 }, play: true },
       { t: 'Square 16 × 16 style blocks shrunk to 4 × 4: more blocks, each covers a little square.', set: { w: 16, h: 12, bx: 4, by: 4, col: 6, row: 9 } },
       { t: 'Wide blocks 16 × 2: a whole warp of 32 threads covers 2 rows of 16 pixels, neighbours in memory.', set: { w: 32, h: 8, bx: 16, by: 2, col: 20, row: 3 } }
     ],
+    steps: z => cdiv(z.p.w, z.p.bx) * cdiv(z.p.h, z.p.by),
     click(z, x, y, kind) {
       const { w, h } = z.p, cs = Math.min(300 / (Math.ceil(w / z.p.bx) * z.p.bx), 260 / (Math.ceil(h / z.p.by) * z.p.by));
       const c = Math.floor((x - 16) / cs), r = Math.floor((y - 20) / cs);
@@ -408,7 +409,8 @@
       for (let r = 0; r < gy * by; r++) for (let c = 0; c < gx * bx; c++) {
         const inside = r < h && c < w, blk = Math.floor(r / by) * gx + Math.floor(c / bx);
         const sameBlk = Math.floor(r / by) === Math.floor(row / by) && Math.floor(c / bx) === Math.floor(col / bx);
-        g.fillStyle = !inside ? z.col.bg : sameBlk ? 'rgba(118,185,0,0.45)' : (blk % 2 ? 'rgba(14,116,144,0.18)' : 'rgba(124,58,237,0.16)');
+        const all = z.step >= gx * gy, cur = !all && blk === z.step - 1, later = !all && blk >= z.step;
+        g.fillStyle = !inside ? z.col.bg : cur ? z.col.orange : later ? z.col.bg : sameBlk && all ? 'rgba(118,185,0,0.45)' : (blk % 2 ? 'rgba(14,116,144,0.18)' : 'rgba(124,58,237,0.16)');
         g.fillRect(16 + c * cs, 20 + r * cs, cs - 1, cs - 1);
       }
       for (let k = 0; k <= gx; k++) D.line(g, 16 + k * bx * cs, 20, 16 + k * bx * cs, 20 + gy * by * cs, z.col.ink, 1.5);
@@ -420,6 +422,12 @@
         `thread number in block`, `  = tx + ty·Bx = ${tX + tY * bx}`, `warp ${Math.floor((tX + tY * bx) / 32)}, lane ${(tX + tY * bx) % 32}`];
       L.forEach((l, i) => W(z, l, 340, 34 + i * 23, { s: 12.5, mono: true, c: i === 6 ? z.col.red : z.col.ink }));
       const idle = gx * bx * gy * by - w * h;
+      if (z.step < gx * gy) {
+        if (z.step === 0) return `The grid has ${gx} × ${gy} = ${gx * gy} blocks of ${bx} × ${by} threads. Press Step to place them one at a time.`;
+        const k = z.step - 1, kx = k % gx, ky = Math.floor(k / gx), c0 = kx * bx, r0 = ky * by;
+        const used = Math.max(0, Math.min(bx, w - c0)) * Math.max(0, Math.min(by, h - r0));
+        return `Block (${kx}, ${ky}) covers columns ${c0} to ${c0 + bx - 1} and rows ${r0} to ${r0 + by - 1} (orange). ${used} of its ${bx * by} threads land on pixels, the other ${bx * by - used} fail the bounds check. Blocks may run in any order on the GPU, this is only one order.`;
+      }
       return `Grid = (⌈${w} ÷ ${bx}⌉, ⌈${h} ÷ ${by}⌉) = (${gx}, ${gy}). Threads launched ${gx * bx * gy * by}, pixels ${w * h}, idle threads ${idle} (grey). The kernel must check <code>if (col &lt; width &amp;&amp; row &lt; height)</code>.`;
     }
   });
@@ -433,22 +441,29 @@
       { k: 't', label: 'Look at thread number t', v: 70, min: 0, max: 1023, step: 1 }
     ],
     tips: [
-      { t: 'Workbook worked example: a block of 100 threads makes 4 warps with 28 empty lanes (78 percent used). Thread 70 is lane 6 of warp 2.', set: { bx: 100, by: 1, t: 70 } },
+      { t: 'Workbook worked example: a block of 100 threads makes 4 warps with 28 empty lanes (78 percent used). Thread 70 is lane 6 of warp 2. Play cuts the warps one by one.', set: { bx: 100, by: 1, t: 70 }, play: true },
       { t: 'A 16 × 16 block: each warp is two rows of 16. Thread (x 5, y 3) is t = 53, warp 1, lane 21.', set: { bx: 16, by: 16, t: 53 } },
       { t: 'A block of 48: 2 warps, 16 empty lanes, 75 percent. Prefer multiples of 32.', set: { bx: 48, by: 1, t: 40 } }
     ],
+    steps: z => cdiv(z.p.bx * z.p.by, 32),
     draw(z) {
-      const { bx, by } = z.p, g = z.g, B = bx * by, nw = cdiv(B, 32), t = Math.min(z.p.t, B - 1);
+      const { bx, by } = z.p, g = z.g, B = bx * by, nw = cdiv(B, 32), t = Math.min(z.p.t, B - 1), all = z.step >= nw;
       const rows = Math.min(nw, 16), cs = Math.min(17, 540 / 32), ch = Math.min(14, 200 / rows);
       for (let w = 0; w < rows; w++) {
         W(z, `warp ${w}`, 16, 30 + w * ch + ch * 0.7, { s: Math.min(11, ch), mono: true });
         for (let l = 0; l < 32; l++) {
           const id = w * 32 + l, used = id < B;
-          D.rect(g, 70 + l * cs, 30 + w * ch, cs - 1, ch - 1, { fill: !used ? z.col.bg : id === t ? z.col.red : (Math.floor(id / bx) % 2 ? z.col.cv : z.col.green), stroke: used ? null : z.col.line });
+          const wait = !all && w >= z.step, cur = !all && w === z.step - 1;
+          D.rect(g, 70 + l * cs, 30 + w * ch, cs - 1, ch - 1, { fill: !used || wait ? z.col.bg : cur ? z.col.orange : id === t ? z.col.red : (Math.floor(id / bx) % 2 ? z.col.cv : z.col.green), stroke: used && !wait ? null : z.col.line });
         }
       }
       if (nw > rows) W(z, `… ${nw - rows} more warps`, 70, 30 + rows * ch + 12, { s: 11, c: z.col.ink2 });
       const eff = B / (32 * nw);
+      if (!all) {
+        if (z.step === 0) return `A block of ${B} threads will be cut into warps of 32. Press Step to cut the first warp.`;
+        const w0 = z.step - 1, first = w0 * 32, last = Math.min(B, first + 32) - 1;
+        return `Warp ${w0} takes threads ${first} to ${last} (orange). ${last - first + 1 < 32 ? `Only ${last - first + 1} threads are left, so ${32 - (last - first + 1)} lanes stay empty but still occupy the warp.` : 'All 32 lanes are full.'}`;
+      }
       return `Block of ${bx} × ${by} = ${B} threads → warps = ⌈${B} ÷ 32⌉ = <b>${nw}</b>, empty lanes = ${32 * nw - B}, lane efficiency = ${fmt(100 * eff)} percent.<br>
         Thread t = ${t}${by > 1 ? ` (x ${t % bx}, y ${Math.floor(t / bx)}, so t = x + y × ${bx})` : ''} sits in <b>warp ⌊${t} ÷ 32⌋ = ${Math.floor(t / 32)}, lane ${t % 32}</b> (red). Colours change with each row of the block, so you see how 2-D blocks are cut row by row.`;
     }
@@ -1830,7 +1845,7 @@
       D.line(g, X(60), py, X(60), py + ph, z.col.ink2, 1, [4, 3]);
       D.line(g, px, Y(60), px + pw, Y(60), z.col.ink2, 1, [4, 3]);
       W(z, 'compute % →', px + pw - 70, py + ph + 16, { s: 10, c: z.col.ink2 });
-      W(z, 'memory %', 16, py + 8, { s: 10, c: z.col.ink2 });
+      W(z, 'memory % ↑', 16, py - 10, { s: 10, c: z.col.ink2 });
       W(z, 'latency bound', X(4), Y(8), { s: 10, c: z.col.ink2 });
       W(z, 'memory bound', X(4), Y(94), { s: 10, c: z.col.ink2 });
       W(z, 'compute bound', X(64), Y(8), { s: 10, c: z.col.ink2 });

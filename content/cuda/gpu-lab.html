@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your GPU lab · GPU Programming</title>
+<meta name="description" content="Colab T4 runtime, %%writefile and !nvcc -arch=sm_75, reading nvidia-smi, driver against toolkit versions (CUDA 12.x and 13.x as of December 2026), Linux, WSL2 and Windows installs, deviceQuery, Nsight install, ERR_NVGPUCTRPERM, Docker with the NVIDIA Container Toolkit, the Numba simulator and Compiler Explorer.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp cudap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 2: The CUDA programming model</span><span>›</span><span>GPU lab setup</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 1 of 5 · College</div>
+    <h1>Set up your GPU lab</h1>
+    <p class="lead">Get a GPU in Colab in one minute, read nvidia-smi and nvcc --version, install CUDA on Linux, WSL2 or Windows, fix the profiler permission error, use Docker, and learn with no GPU at all.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">7 lessons</span><span class="cv-chip">3 animations</span><span class="cv-chip">13 worked problems</span><span class="cv-chip">14 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#gpu-lab" data-topic="cheatsheet" data-h="gpu-lab">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#ways" data-l="ways"><span class="n">1</span><span class="t">Three ways to get a GPU, and one way without</span></a></li><li><a href="#colab" data-l="colab"><span class="n">2</span><span class="t">Google Colab with a T4, step by step</span></a></li><li><a href="#smi" data-l="smi"><span class="n">3</span><span class="t">Reading nvidia-smi and nvcc --version</span></a></li><li><a href="#local" data-l="local"><span class="n">4</span><span class="t">Install CUDA on your own computer</span></a></li><li><a href="#tools" data-l="tools"><span class="n">5</span><span class="t">Profilers, containers and the permission error</span></a></li><li><a href="#nogpu" data-l="nogpu"><span class="n">6</span><span class="t">Learning with no GPU, and renting a big one</span></a></li><li><a href="#levels" data-l="levels"><span class="n">7</span><span class="t">From intuition to research</span></a></li></ol>
+    <article class="cv-lesson" id="ways" data-l="ways" hidden><div class="cv-lno">Lesson 1 of 7</div><h2>Three ways to get a GPU, and one way without</h2>
+<p>Before you can write a single kernel, you need a computer with an NVIDIA GPU, a <b>driver</b> that talks to it, and a <b>toolkit</b> that turns your code into GPU instructions. This chapter sets up that lab, step by step, so the rest of the course is something you run and not only read.</p>
+<p>You have four choices. Most learners start with the first one and never feel stuck.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Where</th><th>What you need</th><th>Cost</th><th>Good for</th></tr></thead><tbody><tr><td>Google Colab</td><td>a Google account and a browser</td><td>free tier, with limits on hours</td><td>every chapter of this course, a T4 GPU</td></tr><tr><td>Your own PC</td><td>an NVIDIA graphics card, Linux, Windows or WSL2</td><td>the card you already own</td><td>long runs, profilers, games and study</td></tr><tr><td>A cloud machine</td><td>an account with a cloud provider</td><td>paid by the hour</td><td>big GPUs such as A100, H100 or B200</td></tr><tr><td>No GPU at all</td><td>Python, or a browser</td><td>free</td><td>learning the ideas, reading PTX</td></tr></tbody></table></div>
+<p>A <b>GPU</b> is the card. The <b>driver</b> is the program from NVIDIA that lets the operating system use the card. The <b>CUDA toolkit</b> holds <code>nvcc</code> (the compiler), the runtime library, the math libraries and the profilers. You need a new enough driver for the toolkit you pick, and that rule is the most common reason a first install fails.</p>
+<ol class="ck-flow"><li><b>GPU</b><span>the hardware, with a compute capability such as 7.5</span></li><li><b>Driver</b><span>nvidia-smi shows its version</span></li><li><b>Toolkit</b><span>nvcc --version shows it</span></li><li><b>Your program</b><span>built for the right sm_XY</span></li></ol>
+<div class="scene"><div class="scene-h">Real world scenario: a learner's first evening</div><p>Priya has a laptop with no NVIDIA card and an exam in a month. She opens Colab, switches the runtime to a T4 GPU, types <code>!nvidia-smi</code>, and sees a real data centre GPU listed under her name in less than a minute. That evening she compiles her first kernel without installing anything. Later she adds a cheap second hand card to her desktop to run the profiler for longer. Most people learn CUDA this way: borrow first, buy later.</p></div>
+<div class="cvz" data-viz="buildpath"></div>
+<p>The picture above shows what happens to your <code>.cu</code> file. nvcc splits it into host code (normal C++ for the CPU) and device code. Device code becomes <b>PTX</b>, a virtual GPU assembly, and then <b>SASS</b>, the real machine code for one GPU family. Both can be packed in the program. If only PTX is packed, the driver compiles it on the first run (just in time). If the SASS is for a different family and there is no PTX, the kernel cannot run and you get an error.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="colab" data-l="colab" hidden><div class="cv-lno">Lesson 2 of 7</div><h2>Google Colab with a T4, step by step</h2>
+<p>Colab is a free Jupyter notebook in your browser. Its free tier gives you a <b>Tesla T4</b>, a data centre GPU with compute capability 7.5 and 16 GB of memory. Usage limits change, so expect the session to stop after some hours or when you are idle.</p>
+<div class="cv-setup"><b>Set it up: a GPU notebook in Colab</b><ol><li><b>Open</b> colab.research.google.com and sign in. Choose New notebook.</li><li><b>Runtime</b> Runtime menu, Change runtime type, Hardware accelerator: T4 GPU, Save.</li><li><b>Check</b> In a code cell type <code>!nvidia-smi</code> and press Shift and Enter. You should see Tesla T4.</li><li><b>Compiler</b> Type <code>!nvcc --version</code>. Colab images ship with a CUDA toolkit, and the last line names its release.</li><li><b>Write</b> Start a cell with <code>%%writefile hello.cu</code> and paste a CUDA program under it. Running the cell saves the file.</li><li><b>Build and run</b> <code>!nvcc -arch=sm_75 hello.cu -o hello</code> then <code>!./hello</code>.</li><li><b>Python</b> For the Python notebooks of this course, <code>!pip install numba-cuda</code> once per session if the import fails.</li></ol></div>
+<div class="cv-code ck-sh"><div class="cc-bar"><span class="lbl">In a Colab cell (the ! sends the line to the shell)</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src"><span class="ln">!nvidia-smi</span><span class="ln">!nvcc --version</span><span class="ln">!nvcc -arch=sm_75 hello.cu -o hello</span><span class="ln">!./hello</span></pre><div class="cc-cap">What ./hello prints (block order can change from run to run)</div><pre class="cc-out">block 0 thread 0 says hi
+block 0 thread 1 says hi
+block 0 thread 2 says hi
+block 0 thread 3 says hi
+block 1 thread 0 says hi
+block 1 thread 1 says hi
+block 1 thread 2 says hi
+block 1 thread 3 says hi
+status: no error</pre></div>
+<div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">hello.cu</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">#include &lt;cstdio&gt;</span><span class="ln" data-n="2"> </span><span class="ln ck-has" data-n="3">__global__ void hello() {</span><span class="ln ck-has" data-n="4">    printf("block %d thread %d says hi\n", blockIdx.x, threadIdx.x);</span><span class="ln" data-n="5">}</span><span class="ln" data-n="6"> </span><span class="ln" data-n="7">int main() {</span><span class="ln ck-has" data-n="8">    hello&lt;&lt;&lt;2, 4&gt;&gt;&gt;();</span><span class="ln ck-has" data-n="9">    cudaError_t e = cudaDeviceSynchronize();</span><span class="ln" data-n="10">    printf("status: %s\n", cudaGetErrorString(e));</span><span class="ln" data-n="11">    return 0;</span><span class="ln" data-n="12">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="3"><b>Line 3</b><code>__global__ void hello() {</code><span>__global__ marks a kernel: it runs on the GPU and is called from the CPU.</span></li><li data-n="4"><b>Line 4</b><code>printf("block %d thread %d says hi\n", blockIdx.x, threadIdx.x);</code><span>printf works inside kernels. The text is sent back when the GPU finishes.</span></li><li data-n="8"><b>Line 8</b><code>hello&lt;&lt;&lt;2, 4&gt;&gt;&gt;();</code><span>2 blocks of 4 threads: 8 lines of output.</span></li><li data-n="9"><b>Line 9</b><code>cudaError_t e = cudaDeviceSynchronize();</code><span>The launch returns at once. The sync waits for the GPU and returns the first error.</span></li></ol></details></div>
+<p><b>Why -arch=sm_75?</b> sm_75 is the T4. If you leave the flag out, a recent nvcc picks its own default target, which can be newer than the T4, and the program fails with "no kernel image is available for execution on the device". Naming the GPU you have removes that surprise. On your own machine <code>-arch=native</code> asks nvcc to build for the GPUs it finds.</p>
+<div class="cvz" data-viz="smiread"></div>
+<div class="note note-warn"><b>Common mistake</b><div>Colab disks are wiped when the session ends. Save .cu files to Google Drive (Files panel, Mount Drive) or download them before you leave.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="smi" data-l="smi" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>Reading nvidia-smi and nvcc --version</h2>
+<p>Two commands answer most "why does it not work" questions. Read them before you read anything else.</p>
+<div class="cv-code ck-sh"><div class="cc-bar"><span class="lbl">Two commands to read first</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src"><span class="ln">nvidia-smi</span><span class="ln">nvcc --version</span></pre><div class="cc-cap">An example. Your versions and numbers will differ</div><pre class="cc-out">+-----------------------------------------------------------------------------+
+| NVIDIA-SMI 550.54.15    Driver Version: 550.54.15    CUDA Version: 12.4     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|   0  Tesla T4            Off  | 00000000:00:04.0 Off |                    0 |
+| N/A   44C    P8     9W /  70W |      0MiB / 15360MiB |      0%      Default |
++-------------------------------+----------------------+----------------------+
+nvcc: NVIDIA (R) Cuda compiler driver
+Cuda compilation tools, release 12.4, V12.4.131</pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Field</th><th>What it tells you</th></tr></thead><tbody><tr><td>Driver Version</td><td>the NVIDIA driver installed on the machine</td></tr><tr><td>CUDA Version (top right of nvidia-smi)</td><td>the newest CUDA this driver can run. It is not the toolkit you installed</td></tr><tr><td>release in nvcc --version</td><td>the toolkit that compiles your code. It must be at most what the driver supports, or covered by minor version compatibility</td></tr><tr><td>Memory-Usage</td><td>memory in use and total. A T4 shows about 15 GiB usable</td></tr><tr><td>GPU-Util</td><td>how busy the GPU was in the last sample. 0 percent while your program runs means it is waiting on the CPU or on copies</td></tr><tr><td>Perf (P0 to P12)</td><td>power state. P0 is full speed, P8 is idle</td></tr><tr><td>Pwr: Usage / Cap</td><td>watts now and the limit. A T4 is a 70 W card</td></tr></tbody></table></div>
+<div class="walk"><div class="walk-h"><span>Is my setup consistent? A worked reading</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>nvidia-smi says Driver 550.54.15 and CUDA Version 12.4.</li><li>nvcc --version says release 12.4. The toolkit is not newer than what the driver supports, so it works.</li><li>If nvcc said release 13.0, the driver 550 is below 580, the minimum for any 13.x toolkit. Programs would fail with a driver too old error.</li><li><span class="eq">Fix: update the driver, or install a 12.x toolkit</span></li></ol></div>
+<div class="cv-code" data-k="compat"></div>
+<div class="note note-tip"><b>Remember</b><div>nvidia-smi -l 1 refreshes every second. Run it in a second terminal while your program runs to see memory and use climb.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="local" data-l="local" hidden><div class="cv-lno">Lesson 4 of 7</div><h2>Install CUDA on your own computer</h2>
+<p>A local install takes longer than Colab but gives you the profilers, long runs and no time limit. The order is always the same: <b>driver first, then toolkit, then a test</b>.</p>
+<div class="cvz" data-viz="drvcheck"></div>
+<p><b>Which toolkit?</b> NVIDIA ships two families side by side. As checked in December 2026, the newest release listed in NVIDIA's release notes was CUDA 13.4 (Update 2), and 12.9 was the last of the 12 family. CUDA 12.8 was the first release with Blackwell support (sm_100, sm_120). CUDA 13.0 removed offline compilation for Maxwell, Pascal and Volta, so a GTX 1080 (Pascal) or a V100 (Volta) needs a 12.x toolkit. CUDA 13 supports Turing (the T4, RTX 20 series) and every newer GPU.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Toolkit family</th><th>Minimum driver (minor version compatibility)</th><th>Oldest GPU it builds for</th></tr></thead><tbody><tr><td>CUDA 12.x</td><td>525 or newer</td><td>Maxwell (compute capability 5.0)</td></tr><tr><td>CUDA 13.x</td><td>580 or newer</td><td>Turing (compute capability 7.5)</td></tr></tbody></table></div>
+<div class="cv-setup"><b>Set it up: Linux (Ubuntu)</b><ol><li><b>Driver</b> Install the NVIDIA driver from your distribution (Ubuntu: Software and Updates, Additional Drivers) or from nvidia.com. Reboot, then run <code>nvidia-smi</code>.</li><li><b>Toolkit</b> Go to developer.nvidia.com/cuda-downloads, pick Linux, your distribution and "deb (network)". Run the commands it shows. Install the <code>cuda-toolkit</code> package so the driver you already chose is not replaced.</li><li><b>PATH</b> Add <code>export PATH=/usr/local/cuda/bin:$PATH</code> to <code>~/.bashrc</code>, open a new terminal, run <code>nvcc --version</code>.</li><li><b>Test</b> Build the small deviceQuery below, or clone github.com/NVIDIA/cuda-samples and build its deviceQuery.</li></ol></div>
+<div class="cv-setup"><b>Set it up: Windows 10 or 11 with WSL2 (Linux inside Windows)</b><ol><li><b>Windows driver</b> Install the normal NVIDIA Windows driver. It also serves WSL2. NVIDIA says: do not install any Linux display driver inside WSL.</li><li><b>WSL</b> In PowerShell: <code>wsl --install</code>, then open Ubuntu.</li><li><b>Toolkit</b> On the downloads page pick Linux, x86_64, WSL-Ubuntu. Install only the <code>cuda-toolkit-X-Y</code> package. The <code>cuda</code> and <code>cuda-drivers</code> packages try to install a Linux driver and break WSL.</li><li><b>Test</b> <code>nvidia-smi</code> and <code>nvcc --version</code> inside Ubuntu.</li></ol></div>
+<div class="cv-setup"><b>Set it up: Windows, native</b><ol><li><b>Compiler</b> Install Visual Studio (the free Community edition) with "Desktop development with C++". nvcc uses its C++ compiler for host code.</li><li><b>Driver</b> Install the NVIDIA driver. Since CUDA 13.0 the toolkit installer no longer bundles the Windows display driver.</li><li><b>Toolkit</b> Run the Windows installer from developer.nvidia.com/cuda-downloads.</li><li><b>Test</b> Open "x64 Native Tools Command Prompt", run <code>nvcc --version</code> and build deviceQuery.</li></ol></div>
+<p>On a Colab T4 it prints lines like these. The exact memory figure moves a little with the driver.</p>
+<div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">device_query.cu</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">#include &lt;cstdio&gt;</span><span class="ln" data-n="2">#include &lt;cuda_runtime.h&gt;</span><span class="ln" data-n="3"> </span><span class="ln" data-n="4">// A small deviceQuery: print what the runtime knows about every GPU it can see</span><span class="ln" data-n="5">int main() {</span><span class="ln" data-n="6">    int count = 0;</span><span class="ln ck-has" data-n="7">    cudaError_t e = cudaGetDeviceCount(&amp;count);</span><span class="ln" data-n="8">    if (e != cudaSuccess) {</span><span class="ln" data-n="9">        printf("No usable GPU: %s\n", cudaGetErrorString(e));</span><span class="ln" data-n="10">        return 1;</span><span class="ln" data-n="11">    }</span><span class="ln" data-n="12">    int drv = 0, rt = 0;</span><span class="ln ck-has" data-n="13">    cudaDriverGetVersion(&amp;drv);</span><span class="ln" data-n="14">    cudaRuntimeGetVersion(&amp;rt);</span><span class="ln" data-n="15">    printf("Driver supports CUDA %d.%d, program built with runtime %d.%d\n",</span><span class="ln" data-n="16">           drv / 1000, (drv % 1000) / 10, rt / 1000, (rt % 1000) / 10);</span><span class="ln" data-n="17">    for (int d = 0; d &lt; count; ++d) {</span><span class="ln" data-n="18">        cudaDeviceProp p;</span><span class="ln ck-has" data-n="19">        cudaGetDeviceProperties(&amp;p, d);</span><span class="ln" data-n="20">        printf("GPU %d: %s\n", d, p.name);</span><span class="ln ck-has" data-n="21">        printf("  compute capability %d.%d  (compile with -arch=sm_%d%d)\n", p.major, p.minor, p.major, p.minor);</span><span class="ln" data-n="22">        printf("  SMs %d, warp size %d, max threads per block %d\n", p.multiProcessorCount, p.warpSize, p.maxThreadsPerBlock);</span><span class="ln" data-n="23">        printf("  global memory %.1f GiB, L2 %d KiB, shared per block %zu KiB\n",</span><span class="ln" data-n="24">               p.totalGlobalMem / 1073741824.0, p.l2CacheSize / 1024, p.sharedMemPerBlock / 1024);</span><span class="ln" data-n="25">    }</span><span class="ln" data-n="26">    return 0;</span><span class="ln" data-n="27">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="7"><b>Line 7</b><code>cudaError_t e = cudaGetDeviceCount(&amp;count);</code><span>Returns an error if there is no driver or no GPU. Check it before anything else.</span></li><li data-n="13"><b>Line 13</b><code>cudaDriverGetVersion(&amp;drv);</code><span>Both versions are coded as 1000 × major + 10 × minor, so 12040 means 12.4.</span></li><li data-n="19"><b>Line 19</b><code>cudaGetDeviceProperties(&amp;p, d);</code><span>cudaDeviceProp has dozens of fields. These are the ones this course uses most.</span></li><li data-n="21"><b>Line 21</b><code>printf("  compute capability %d.%d  (compile with -arch=sm_%d%d)\n", p.major, p.minor, p.major, p.minor);</code><span>major and minor are the compute capability. They give the sm_XY you pass to nvcc.</span></li></ol></details><div class="cc-cap">What it prints</div><pre class="cc-out">Driver supports CUDA 12.4, program built with runtime 12.4
+GPU 0: Tesla T4
+  compute capability 7.5  (compile with -arch=sm_75)
+  SMs 40, warp size 32, max threads per block 1024
+  global memory 14.6 GiB, L2 4096 KiB, shared per block 48 KiB</pre></div>
+<div class="cv-code" data-k="arch"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="tools" data-l="tools" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Profilers, containers and the permission error</h2>
+<p>The toolkit already contains the command line profilers: <code>nsys</code> (Nsight Systems, the timeline) and <code>ncu</code> (Nsight Compute, one kernel in depth). The desktop programs that open their report files are separate free downloads from developer.nvidia.com for Windows, macOS and Linux, so you can profile on a remote Linux box and read the report on your laptop. Chapter 11.1 shows how to read them.</p>
+<div class="cv-code ck-sh"><div class="cc-bar"><span class="lbl">Profile on the GPU machine, read the report anywhere</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src"><span class="ln">nsys profile -o timeline ./vadd</span><span class="ln">ncu --set full -o kernel ./vadd</span><span class="ln ck-c"># copy timeline.nsys-rep and kernel.ncu-rep to your laptop and open them in the Nsight GUIs</span></pre></div>
+<p><b>The error everybody hits.</b> On many Linux machines <code>ncu</code> stops with <code>ERR_NVGPUCTRPERM</code>. The GPU performance counters are kept for administrators by default, so a normal user may not read them. NVIDIA's fix page gives two ways: run <code>sudo ncu ...</code> once, or allow all users with a driver option and a reboot.</p>
+<div class="cv-code ck-sh"><div class="cc-bar"><span class="lbl">Allow every user to read GPU counters (Ubuntu, from NVIDIA's ERR_NVGPUCTRPERM page)</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src"><span class="ln">echo 'options nvidia NVreg_RestrictProfilingToAdminUsers=0' | sudo tee /etc/modprobe.d/nvidia-profiling.conf</span><span class="ln">sudo update-initramfs -u -k all</span><span class="ln">sudo reboot</span><span class="ln ck-c"># after the reboot this should show RmProfilingAdminOnly: 0</span><span class="ln">grep RmProfilingAdminOnly /proc/driver/nvidia/params</span></pre></div>
+<p>On Windows the switch is in the NVIDIA App (System, Advanced, Developer, Manage GPU Performance Counters) or, on older drivers, the NVIDIA Control Panel Developer menu. On a shared cloud machine you may not be allowed to change it, so ask the admin or use <code>nsys</code>, which does not need the counters.</p>
+<p><b>Containers.</b> With Docker and the <b>NVIDIA Container Toolkit</b>, a container gets the GPU without installing CUDA on the host. Only the driver lives on the host. The toolkit lives in the image, so you can keep a CUDA 12 and a CUDA 13 project side by side.</p>
+<div class="cv-code ck-sh"><div class="cc-bar"><span class="lbl">Docker with the NVIDIA Container Toolkit (Ubuntu)</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src"><span class="ln">sudo apt-get install -y nvidia-container-toolkit</span><span class="ln">sudo nvidia-ctk runtime configure --runtime=docker</span><span class="ln">sudo systemctl restart docker</span><span class="ln">sudo docker run --rm --runtime=nvidia --gpus all ubuntu nvidia-smi</span></pre><div class="cc-cap">What you will see</div><pre class="cc-out">The same nvidia-smi table as on the host: the container sees the GPU.</pre></div>
+<details class="deep"><summary>Going deeper: which image</summary><div class="deep-b"><p>NVIDIA publishes <code>nvidia/cuda</code> images in three flavours: base (runtime only), runtime (plus libraries) and devel (plus nvcc and headers). Build in a devel image and ship in a runtime image to keep it small. Pick the tag that matches your toolkit and operating system from the image page.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="nogpu" data-l="nogpu" hidden><div class="cv-lno">Lesson 6 of 7</div><h2>Learning with no GPU, and renting a big one</h2>
+<p>You can learn most of this course with no GPU at all. Two tools help.</p>
+<p><b>1. The Numba simulator.</b> Numba runs Python kernels on the GPU. Set the environment variable <code>NUMBA_ENABLE_CUDASIM=1</code> before importing it and the same kernel runs on the CPU instead, one thread after another. It is slow, but indexing, shared memory, barriers and printing all behave like the real thing, so it is perfect for checking your logic. The built-in CUDA target of Numba is deprecated, and new work goes into NVIDIA's <code>numba-cuda</code> package. Install it with <code>pip install numba-cuda</code>. Your code still says <code>from numba import cuda</code>.</p>
+<div class="cv-local"><div class="cv-local-h"><b>Run a CUDA kernel on the CPU with the Numba simulator</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">pip install numba-cuda numpy first. Remove the environment line on a real GPU and the same code runs there.</div><pre class="cv-local-src" data-lang="python"><code>import os
+os.environ[&quot;NUMBA_ENABLE_CUDASIM&quot;] = &quot;1&quot;   # must be set before importing numba
+from numba import cuda
+import numpy as np
+
+@cuda.jit
+def add(a, b, c):
+    i = cuda.grid(1)
+    if i &lt; c.size:
+        c[i] = a[i] + b[i]
+
+a = np.arange(8, dtype=np.float32)
+b = 2 * a
+c = np.zeros_like(a)
+add[2, 4](a, b, c)          # 2 blocks of 4 threads, simulated
+print(c)                    # [ 0.  3.  6.  9. 12. 15. 18. 21.]</code></pre></div>
+<p><b>2. Compiler Explorer (godbolt.org).</b> Pick the language CUDA C++ and an NVCC compiler. Paste a kernel, add <code>-arch=sm_90</code> to the options, and you see the PTX next to your source, line by line, colour matched. You cannot run the program there, but it is the fastest way to see what <code>#pragma unroll</code> or <code>__restrict__</code> does to the code.</p>
+<p><b>3. Renting a big GPU.</b> When you need an A100, H100 or B200, cloud providers rent them by the hour. Stop the machine when you finish, because a forgotten machine bills all night. Chapter 1.4 works out the cost of a job. A good habit: develop and test on Colab or a small card, then rent the big GPU only for the timed run.</p>
+<div class="cv-code" data-k="fit"></div>
+<div class="walk"><div class="walk-h"><span>A no GPU study plan for one week</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Read a chapter here and step through its animations.</li><li>Write the kernel in Python with Numba and run it with NUMBA_ENABLE_CUDASIM=1 to check the indices.</li><li>Paste the CUDA C version into Compiler Explorer to see that it compiles and to read the PTX.</li><li>Once a week open Colab with a T4 and time the real thing.</li></ol></div>
+<div class="ck-nb"><div class="ck-nb-i">ipynb</div><div class="ck-nb-t"><b>Notebook: your first kernel in Colab</b><span>Checks the GPU, installs numba-cuda if needed, and runs vector add on the GPU or the simulator.</span><small>Open it in Google Colab (Runtime, Change runtime type, T4 GPU) or in Jupyter on a machine with an NVIDIA GPU. Every code line is explained in the cell under it.</small></div><span class="ck-nb-l" style="display:flex; flex-wrap:wrap; gap:8px"><a class="ck-nb-a" href="./notebooks/01-first-kernel.ipynb" download>Download notebook</a><a class="ck-nb-a" href="https://colab.research.google.com/github/rakeshkumarpanda/brainy-bytes/blob/main/content/cuda/notebooks/01-first-kernel.ipynb" target="_blank" rel="noopener">Open in Colab</a></span></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 7 of 7</div><h2>From intuition to research</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A GPU needs a driver to talk to the computer and a compiler to turn your code into its language. Colab lends you one for free, and a simulator lets you practise with none.</p></div><div class="ld-p" data-ld="college" hidden><p>Driver at least 525 for CUDA 12.x and 580 for 13.x. nvidia-smi shows the driver and the newest CUDA it can run, nvcc --version shows the toolkit. Build with -arch=sm_XY for your GPU (sm_75 on a T4).</p></div><div class="ld-p" data-ld="masters" hidden><p>Fat binaries: <code>-gencode arch=compute_75,code=sm_75</code> plus <code>code=compute_90</code> packs SASS for the T4 and PTX that newer GPUs can compile on first run. Containers pin a toolkit per project, and the driver on the host stays the only shared piece.</p></div><div class="ld-p" data-ld="research" hidden><p>On clusters a module system (<code>module load cuda/12.9</code>) picks a toolkit, and jobs request GPUs through Slurm. Reproducible results also pin the driver, the library versions and the GPU clocks, because profiler numbers move with each.</p></div></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./gpu-systems-cost.html" data-topic="gpu-systems-cost"><small>Previous topic</small><b>GPU systems and cost</b></a><a class="next" href="./first-cuda-program.html" data-topic="first-cuda-program"><small>Next topic</small><b>First CUDA program</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "gpu-lab", "topic": "gpu-lab", "subject": "cuda", "title": "Set up your GPU lab", "codes": {"compat": {"src": "# Will this toolkit run on my driver? The rule from NVIDIA's release notes (checked December 2026):\n# minor version compatibility lets any 13.x toolkit run on driver 580 or newer, and any 12.x toolkit on 525 or newer.\n# (Some features of a newer minor release can still need the newer driver of that release.)\nMIN = {12: 525, 13: 580}\ndriver = float(input(\"Driver version from nvidia-smi (for example 550.54) \") or 550.54)\ntoolkit = input(\"Toolkit version you want (for example 13.0) \") or \"13.0\"\nmajor = int(toolkit.split(\".\")[0])\nneed = MIN.get(major)\nprint(\"driver\", driver, \"toolkit\", toolkit)\nif need is None:\n    print(\"this page only knows the 12.x and 13.x rules\")\nelif driver >= need:\n    print(\"OK: a\", major, \"x toolkit needs driver\", need, \"or newer\")\nelse:\n    print(\"TOO OLD: a\", major, \"x toolkit needs driver\", need, \"or newer, so update the driver first\")", "stdin": "550.54\n13.0\n", "out": "Driver version from nvidia-smi (for example 550.54) Toolkit version you want (for example 13.0) driver 550.54 toolkit 13.0\nTOO OLD: a 13 x toolkit needs driver 580 or newer, so update the driver first"}, "arch": {"src": "# Which -arch flag do I pass to nvcc, and which toolkits can still build for this GPU?\n# Compute capabilities from NVIDIA's CUDA GPUs page. CUDA 13.0 removed offline compilation for\n# Maxwell (5.x), Pascal (6.x) and Volta (7.0), so those GPUs need a 12.x toolkit.\nGPUS = {\"T4\": 7.5, \"V100\": 7.0, \"A100\": 8.0, \"RTX 3090\": 8.6, \"RTX 4090\": 8.9, \"L4\": 8.9,\n        \"H100\": 9.0, \"B200\": 10.0, \"RTX 5090\": 12.0}\nname = input(\"GPU name \") or \"T4\"\ncc = GPUS.get(name)\nif cc is None:\n    print(\"not in this small table, run deviceQuery to read it\")\nelse:\n    flag = \"sm_\" + str(cc).replace(\".\", \"\")\n    print(name, \"has compute capability\", cc, \"so use -arch=\" + flag)\n    if cc < 7.5:\n        print(\"CUDA 13 cannot build for it, install a CUDA 12.x toolkit\")\n    else:\n        print(\"both CUDA 12.x and 13.x can build for it\")", "stdin": "T4\n", "out": "GPU name T4 has compute capability 7.5 so use -arch=sm_75\nboth CUDA 12.x and 13.x can build for it"}, "fit": {"src": "# Will my arrays fit in the GPU memory? A Colab T4 has 16 GB on the box, about 15 GiB usable.\nn = int(input(\"Elements per array \") or 200_000_000)\narrays = int(input(\"How many float32 arrays \") or 3)\ngpu_gib = float(input(\"GPU memory in GiB \") or 15.0)\nneed = n * 4 * arrays / 2**30\nprint(f\"need {need:.2f} GiB of {gpu_gib} GiB\")\nprint(\"fits\" if need < 0.9 * gpu_gib else \"too big: process it in chunks or use a bigger GPU\")", "stdin": "200000000\n3\n15\n", "out": "Elements per array How many float32 arrays GPU memory in GiB need 2.24 GiB of 15.0 GiB\nfits"}}, "quiz": [{"lv": "e", "q": "Which command shows the driver version and the GPU name?", "o": ["nvcc --version", "nvidia-smi", "gcc --version", "pip list"], "a": 1, "hint": "The system management tool.", "why": "nvidia-smi."}, {"lv": "e", "q": "In Colab, where do you choose a GPU?", "o": ["File, Settings", "Runtime, Change runtime type", "Tools, GPU", "It is always on"], "a": 1, "hint": "The runtime decides the machine.", "why": "Runtime, Change runtime type, T4 GPU."}, {"lv": "e", "q": "Which -arch flag matches a Colab T4?", "o": ["sm_70", "sm_75", "sm_80", "sm_90"], "a": 1, "hint": "Compute capability 7.5.", "why": "sm_75."}, {"lv": "e", "q": "What does %%writefile hello.cu do in a notebook cell?", "o": ["Compiles the file", "Saves the rest of the cell as hello.cu", "Runs the file", "Deletes the file"], "a": 1, "hint": "A cell magic.", "why": "It writes the cell text to a file."}, {"lv": "m", "q": "The CUDA Version at the top right of nvidia-smi is", "o": ["The installed toolkit", "The newest CUDA the driver can run", "The GPU compute capability", "The nvcc version"], "a": 1, "hint": "It comes from the driver.", "why": "It can differ from nvcc --version."}, {"lv": "m", "q": "Driver 550 and toolkit 13.0. What happens?", "o": ["Works", "Fails: 13.x needs driver 580 or newer", "Works only on Windows", "Works only for sm_75"], "a": 1, "hint": "Minimum for 13.x.", "why": "Update the driver or use 12.x."}, {"lv": "m", "q": "In WSL2 you should install", "o": ["A Linux NVIDIA driver inside WSL", "Only the Windows driver, and the cuda-toolkit package inside WSL", "No driver at all", "The cuda-drivers package"], "a": 1, "hint": "NVIDIA's WSL guide.", "why": "The Windows driver serves WSL."}, {"lv": "m", "q": "NUMBA_ENABLE_CUDASIM=1 makes Numba", "o": ["Use two GPUs", "Run kernels on the CPU, one thread after another", "Compile to PTX only", "Profile kernels"], "a": 1, "hint": "Simulator.", "why": "Good for checking logic without a GPU."}, {"lv": "h", "q": "ncu prints ERR_NVGPUCTRPERM. The cause is", "o": ["No GPU", "Performance counters are limited to admin users", "Wrong -arch", "Out of memory"], "a": 1, "hint": "Permissions.", "why": "Run with sudo or set NVreg_RestrictProfilingToAdminUsers=0."}, {"lv": "h", "q": "Which GPU can CUDA 13.0 no longer compile for?", "o": ["T4 (7.5)", "A100 (8.0)", "V100 (7.0)", "H100 (9.0)"], "a": 2, "hint": "Volta was dropped.", "why": "Use CUDA 12.x for Volta, Pascal and Maxwell."}, {"lv": "h", "q": "\"no kernel image is available for execution on the device\" usually means", "o": ["The kernel has a bug", "The binary has no SASS or PTX the GPU can use", "The GPU is busy", "The driver is too new"], "a": 1, "hint": "Wrong target.", "why": "Rebuild with the right -arch."}, {"lv": "x", "q": "Which is true of a Docker container with the NVIDIA Container Toolkit?", "o": ["The container needs its own driver", "The host driver is shared, the toolkit lives in the image", "GPUs cannot be used in containers", "Only CUDA 12 works"], "a": 1, "hint": "Driver on the host.", "why": "So images can pin different toolkits."}, {"lv": "x", "q": "cudaRuntimeGetVersion returns 12090. The runtime is", "o": ["1.209", "12.9", "120.9", "12.09"], "a": 1, "hint": "1000 × major + 10 × minor.", "why": "12.9."}, {"lv": "x", "q": "Why add code=compute_90 next to code=sm_75 in -gencode?", "o": ["It makes the T4 faster", "It packs PTX so newer GPUs can compile the kernel on first run", "It is required by Colab", "It turns on tensor cores"], "a": 1, "hint": "PTX is forward compatible.", "why": "The driver compiles PTX just in time."}], "calc": [{"lv": "e", "q": "Compute capability 8.6. Which sm number do you pass to nvcc?", "ans": "86", "hint": "Drop the dot.", "steps": ["8.6 → 86.", "-arch=sm_86.", "<span class=\"eq\">86<\/span>"]}, {"lv": "e", "q": "cudaDriverGetVersion returns 12040. Major version?", "ans": "12", "hint": "⌊12040 ÷ 1000⌋.", "steps": ["12040 ÷ 1000 = 12.04.", "Take the whole part.", "<span class=\"eq\">12<\/span>"]}, {"lv": "e", "q": "The same 12040: minor version?", "ans": "4", "hint": "(12040 mod 1000) ÷ 10.", "steps": ["12040 mod 1000 = 40.", "40 ÷ 10 = 4.", "<span class=\"eq\">CUDA 12.4<\/span>"]}, {"lv": "e", "q": "hello<<<2, 4>>>() prints one line per thread. How many lines?", "ans": "8", "hint": "Blocks × threads.", "steps": ["2 blocks.", "4 threads each.", "<span class=\"eq\">8<\/span>"]}, {"lv": "m", "q": "nvidia-smi shows 15360MiB on a T4. In GiB?", "ans": "15", "hint": "1024 MiB per GiB.", "steps": ["15360 ÷ 1024.", "= 15.", "<span class=\"eq\">15 GiB<\/span>"]}, {"lv": "m", "q": "Three float32 arrays of 200 million elements. GiB needed? (two decimals)", "ans": "2.24", "hint": "n × 4 × 3 ÷ 2³⁰.", "steps": ["200,000,000 × 4 = 800,000,000 bytes per array.", "× 3 = 2,400,000,000 bytes.", "<span class=\"eq\">÷ 1,073,741,824 = 2.24 GiB<\/span>"], "tol": 0.01}, {"lv": "m", "q": "Your driver is 570. How many versions below the CUDA 13 minimum is it?", "ans": "10", "hint": "580 − 570.", "steps": ["13.x needs 580.", "580 − 570.", "<span class=\"eq\">10, so a 12.x toolkit is the choice until you update<\/span>"]}, {"lv": "m", "q": "deviceQuery: 40 SMs, max 1024 threads per block. Blocks of 1024 for 1,000,000 threads?", "ans": "977", "hint": "⌈10⁶ ÷ 1024⌉.", "steps": ["1,000,000 ÷ 1024 = 976.56.", "Round up.", "<span class=\"eq\">977 blocks<\/span>"]}, {"lv": "h", "q": "A T4 has 40 SMs of 64 FP32 cores. Total FP32 cores?", "ans": "2560", "hint": "40 × 64.", "steps": ["40 SMs.", "64 each.", "<span class=\"eq\">2560<\/span>"]}, {"lv": "h", "q": "A program prints the T4 power cap 70 W while nvidia-smi shows 9 W in use. Share of the cap, percent? (one decimal)", "ans": "12.9", "hint": "9 ÷ 70.", "steps": ["9 ÷ 70 = 0.1286.", "× 100.", "<span class=\"eq\">12.9 percent: the GPU is idle (P8)<\/span>"], "tol": 0.05}, {"lv": "h", "q": "An L2 of 4194304 bytes. In KiB as deviceQuery prints it?", "ans": "4096", "hint": "÷ 1024.", "steps": ["4,194,304 ÷ 1024.", "= 4096.", "<span class=\"eq\">4096 KiB = 4 MiB<\/span>"]}, {"lv": "x", "q": "A fat binary packs SASS for sm_75, sm_80, sm_86 and sm_90 plus one PTX. How many device code images?", "ans": "5", "hint": "4 SASS + 1 PTX.", "steps": ["One SASS per -gencode code=sm_XY.", "Plus code=compute_90.", "<span class=\"eq\">5<\/span>"]}, {"lv": "x", "q": "A rented H100 bills by the second. 37 minutes of runtime is what share of an hour, percent? (one decimal)", "ans": "61.7", "hint": "37 ÷ 60.", "steps": ["37 ÷ 60 = 0.6167.", "× 100.", "<span class=\"eq\">61.7 percent of the hourly price<\/span>"], "tol": 0.05}], "assign": [{"id": "arch", "lv": "e", "title": "The nvcc flag for a compute capability", "task": "<p>Write <code>arch_flag(cc)<\/code> that turns a compute capability string such as <code>\"7.5\"<\/code> into the nvcc flag <code>\"-arch=sm_75\"<\/code>.<\/p>", "starter": "def arch_flag(cc):\n    # your code here\n    pass\n", "tests": [{"call": "arch_flag('7.5')", "want": "-arch=sm_75"}, {"call": "arch_flag('9.0')", "want": "-arch=sm_90"}, {"call": "arch_flag('12.0')", "want": "-arch=sm_120"}, {"call": "arch_flag('10.0')", "want": "-arch=sm_100"}], "solution": "def arch_flag(cc):\n    major, minor = cc.split('.')\n    return '-arch=sm_' + major + minor\n", "hint": "Split on the dot and join the two parts.", "why": "<p>12.0 becomes sm_120 and 10.0 becomes sm_100, not sm_12 or sm_10.<\/p>"}, {"id": "compat", "lv": "m", "title": "Can this driver run this toolkit?", "task": "<p>Write <code>can_run(driver, toolkit)<\/code>. driver is a number such as 550.54, toolkit a string such as \"13.0\". Use minor version compatibility: 12.x needs driver 525 or newer, 13.x needs 580 or newer. Return True or False, and False for any other major version.<\/p>", "starter": "def can_run(driver, toolkit):\n    # your code here\n    pass\n", "tests": [{"call": "can_run(550.54, '13.0')", "want": false}, {"call": "can_run(580.65, '13.0')", "want": true}, {"call": "can_run(525.6, '12.1')", "want": true}, {"call": "can_run(520.0, '12.0')", "want": false}, {"call": "can_run(600, '11.8')", "want": false}], "solution": "def can_run(driver, toolkit):\n    need = {12: 525, 13: 580}.get(int(toolkit.split('.')[0]))\n    return need is not None and driver >= need\n", "hint": "Look up the minimum by the major version.", "why": "<p>Inside one major family a newer minor toolkit runs on the family minimum driver, though some new features may need the newer driver.<\/p>"}, {"id": "version", "lv": "m", "title": "Decode a CUDA version number", "task": "<p>Write <code>decode(v)<\/code> for the integer that cudaRuntimeGetVersion returns (1000 × major + 10 × minor). Return a string like <code>\"12.4\"<\/code>.<\/p>", "starter": "def decode(v):\n    # your code here\n    pass\n", "tests": [{"call": "decode(12040)", "want": "12.4"}, {"call": "decode(13000)", "want": "13.0"}, {"call": "decode(12090)", "want": "12.9"}, {"call": "decode(11080)", "want": "11.8"}], "solution": "def decode(v):\n    return f\"{v // 1000}.{(v % 1000) // 10}\"\n", "hint": "Integer division and remainder.", "why": "<p>The last digit is kept for patch numbers and is 0 in these values.<\/p>"}], "must": [["The stack", "GPU, then driver (nvidia-smi), then toolkit (nvcc --version), then your program built for sm_XY."], ["Driver rule", "CUDA 12.x needs driver 525 or newer, CUDA 13.x needs 580 or newer. CUDA 13 builds for Turing (7.5) and later only."], ["Colab", "Runtime, Change runtime type, T4. %%writefile file.cu, then !nvcc -arch=sm_75 file.cu -o app and !./app."], ["WSL2", "Windows driver only, then the cuda-toolkit-X-Y package inside Ubuntu. Never a Linux driver inside WSL."], ["Profiler permission", "ERR_NVGPUCTRPERM: run ncu with sudo or set options nvidia NVreg_RestrictProfilingToAdminUsers=0 and reboot."], ["No GPU", "NUMBA_ENABLE_CUDASIM=1 runs Numba kernels on the CPU. godbolt.org shows nvcc PTX in the browser."]], "summary": "<p>Start in Colab with a T4, check nvidia-smi and nvcc --version, keep the driver new enough for the toolkit, build with the right -arch, and use the simulator when no GPU is near.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"compat": {"steps": [{"l": 4, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line", "d": {"G.MIN": "{12: 525, 13: 580}"}}, {"l": 6, "ev": "line", "d": {"G.driver": "550.54"}, "o": "Driver version from nvidia-smi (for example 550.54) "}, {"l": 7, "ev": "line", "d": {"G.toolkit": "'13.0'"}, "o": "Toolkit version you want (for example 13.0) "}, {"l": 8, "ev": "line", "d": {"G.major": "13"}}, {"l": 9, "ev": "line", "d": {"G.need": "580"}}, {"l": 10, "ev": "line", "o": "driver 550.54 toolkit 13.0\n"}, {"l": 12, "ev": "line"}, {"l": 15, "ev": "line"}, {"l": 15, "ev": "return", "o": "TOO OLD: a 13 x toolkit needs driver 580 or newer, so update the driver first\n"}], "tail": "", "err": null, "cut": false}, "arch": {"steps": [{"l": 4, "ev": "line", "s": ["module"]}, {"l": 5, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.GPUS": "{'T4': 7.5, 'V100': 7.0, 'A100': 8.0, 'RTX 3090': 8.6, 'RTX 4090': 8.9, 'L4': 8.9, 'H10..."}}, {"l": 7, "ev": "line", "d": {"G.name": "'T4'"}, "o": "GPU name "}, {"l": 8, "ev": "line", "d": {"G.cc": "7.5"}}, {"l": 11, "ev": "line"}, {"l": 12, "ev": "line", "d": {"G.flag": "'sm_75'"}}, {"l": 13, "ev": "line", "o": "T4 has compute capability 7.5 so use -arch=sm_75\n"}, {"l": 16, "ev": "line"}, {"l": 16, "ev": "return", "o": "both CUDA 12.x and 13.x can build for it\n"}], "tail": "", "err": null, "cut": false}, "fit": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.n": "200000000"}, "o": "Elements per array "}, {"l": 4, "ev": "line", "d": {"G.arrays": "3"}, "o": "How many float32 arrays "}, {"l": 5, "ev": "line", "d": {"G.gpu_gib": "15.0"}, "o": "GPU memory in GiB "}, {"l": 6, "ev": "line", "d": {"G.need": "2.2351741790771484"}}, {"l": 7, "ev": "line", "o": "need 2.24 GiB of 15.0 GiB\n"}, {"l": 7, "ev": "return", "o": "fits\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/cudalist.js"></script>
+<script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

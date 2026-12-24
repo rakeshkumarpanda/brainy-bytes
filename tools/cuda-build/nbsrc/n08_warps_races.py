@@ -2,7 +2,7 @@ from notebooks import md, code
 
 NB = {'file': '08-warps-races-atomics.ipynb', 'title': 'Warps, divergence, races and atomics',
       'intro': '''
-This notebook goes with chapters 2.3 (warps), 6.1 (divergence), 7.1 (races) and 7.2 (atomics).
+This notebook goes with chapters 2.4 (warps), 6.1 (divergence), 7.1 (races) and 7.2 (atomics).
 You will see a race lose updates, fix it with an atomic, measure the cost of a divergent branch, and sum a warp with
 shuffle instructions.
 

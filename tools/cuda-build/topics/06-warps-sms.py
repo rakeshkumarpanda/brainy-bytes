@@ -1,4 +1,4 @@
-# Chapter 2.3: SMs, warps and SIMT. Source: lecture 1 (Fermi SM), lecture 2 (execution model, warps and wasted lanes,
+# Chapter 2.4: SMs, warps and SIMT. Source: lecture 1 (Fermi SM), lecture 2 (execution model, warps and wasted lanes,
 # required parallelism = latency × throughput for Fermi and Kepler, registers per thread), lecture 3 (software to
 # hardware mapping and its correction), workbook 2.2, 2.4 and 2.5, Quiz 1 question 10.
 # Beyond the lecture: independent thread scheduling since Volta and the warp size constant warpSize.
@@ -64,7 +64,17 @@ K.lesson('sm', 'Streaming multiprocessors: what really runs your threads', f'''
     ['Load/store units', '16', 'Addresses for 16 threads per clock'],
     ['Special function units', '4', 'sin, cos, reciprocal, square root'],
     ['Shared memory / L1', '64 KB', 'Split 48/16 or 16/48 between shared memory and L1']])}
-<p>Fermi had 16 SMs × 32 cores = 512 cores. An A100 has 108 SMs with 64 FP32 cores each, an H100 has 132.</p>
+<p>Fermi had 16 SMs × 32 cores = 512 cores. Modern SMs are bigger and split into <b>4 sub partitions</b>, each with its own warp scheduler, its own slice of the register file and its own FP32 lanes. The H100 SM doubled the FP32 lanes of the A100 SM, from 64 to 128.</p>
+{table(['Modern SM (checked December 2026)', 'T4 (Turing, 7.5)', 'A100 (Ampere, 8.0)', 'H100 SXM5 (Hopper, 9.0)', 'RTX 5090 (Blackwell, 12.0)'], [
+    ['SMs on the chip', '40', '108', '132', '170'],
+    ['FP32 cores per SM', '64', '64', '128', '128'],
+    ['FP32 cores in total', '2,560', '6,912', '16,896', '21,760'],
+    ['Tensor cores per SM', '8', '4', '4', '4'],
+    ['Registers per SM', '65,536 × 32 bit (256 KB)', '65,536 × 32 bit (256 KB)', '65,536 × 32 bit (256 KB)', '65,536 × 32 bit (256 KB)'],
+    ['Max resident warps per SM', '32', '64', '64', '48'],
+    ['Max shared memory per SM', '64 KB', '164 KB', '228 KB', '128 KB (Blackwell tuning guide)'],
+    ['L2 cache (whole chip)', '4 MB', '40 MB', '50 MB', '96 MB']])}
+<p>Sources: NVIDIA's Hopper architecture blog (A100 and H100), the RTX Blackwell architecture whitepaper (RTX 5090), the T4 datasheet and NVIDIA's GTC 2019 T4 talk (2,560 cores, 320 tensor cores, 4 MB L2), and the compute capability tables of the CUDA Programming Guide. The data center Blackwell B200 (compute capability 10.0) keeps 64 resident warps and up to 228 KB of shared memory per SM, like Hopper.</p>
 ''', kw=['SM', 'streaming multiprocessor', 'Fermi', 'warp scheduler', 'register file', 'SFU', 'load store unit'])
 
 K.lesson('warps', 'Warps, lanes and SIMT', f'''
@@ -77,11 +87,11 @@ K.lesson('warps', 'Warps, lanes and SIMT', f'''
 {scene('a school trip in 32 seat buses', '<p>The school hires buses with exactly 32 seats. 100 children need 4 buses, and the last bus leaves with only 4 children and 28 empty seats. The fuel cost is the same for a full bus. Choosing 96 or 128 children per trip wastes nothing.</p>')}
 {cu('who_am_i.cu', WARPID, {4: 'Linear thread number inside the block, x fastest. This is the order the hardware uses to cut warps.', 5: 'warpSize is a built in constant, 32 on every NVIDIA GPU so far.', 7: 'Only lane 0 of each warp prints, so we see one line per warp.', 13: 'A 16 × 16 block has 256 threads, so 8 warps of two rows each.'}, out='block 0: warp 0 starts at thread (0, 0)\nblock 0: warp 1 starts at thread (0, 2)\n... (8 lines, warp w starts at row 2w)')}
 {code('warps')}
-{deep('independent thread scheduling (Volta and later)', '<p>Since Volta each thread has its own program counter, so threads of a diverged warp can interleave and even wait for each other. The warp still issues one instruction at a time for its active lanes, so divergence still costs time (chapter 6.1), and code that relies on all 32 lanes being in step must say so with __syncwarp().</p>')}
+{deep('independent thread scheduling (Volta and later)', '<p>Since Volta each thread has its own program counter, so threads of a diverged warp can interleave and even wait for each other. The warp still issues one instruction at a time for its active lanes, so divergence still costs time (chapter 7.1), and code that relies on all 32 lanes being in step must say so with __syncwarp().</p>')}
 ''', kw=['warp', 'lane', 'SIMT', 'warpSize', 'wasted lanes', 'efficiency', '2-D warps', 'independent thread scheduling'])
 
 K.lesson('little', "Hiding latency: Little's law", f'''
-<p>A GPU core waits about 20 ticks for an arithmetic result and several hundred ticks for global memory. It does not stall. Each tick the warp scheduler picks another warp that is ready and issues its instruction. The cost of switching is zero, because every warp keeps its registers on the SM all the time.</p>
+<p>In the lecture's model, a GPU core waits about 20 ticks for an arithmetic result and several hundred ticks for global memory. It does not stall. Each tick the warp scheduler picks another warp that is ready and issues its instruction. The cost of switching is zero, because every warp keeps its registers on the SM all the time.</p>
 {fxs(
     fx("Little's law", 'jobs in flight = latency (ticks) × throughput (jobs per tick)', 'To keep a pipe full you need as many jobs inside it as its length times its width.', key=True),
     fx('In warps', 'warps in flight = (latency × operations per tick) ÷ 32', 'One warp instruction is 32 operations.'),
@@ -106,14 +116,14 @@ K.lesson('registers', 'Registers: the hidden limit', f'''
     'The kernel needs 40 registers per thread and the SM has 65,536.',
     '65,536 ÷ 40 = 1638.4 threads.',
     'Threads come in whole warps: 1638 ÷ 32 = 51.2, so 51 warps.',
-    eq('51 warps = 1632 threads (the exact allocation rules are in chapter 2.4)')])}
+    eq('51 warps = 1632 threads (the exact allocation rules are in chapter 2.5)')])}
 ''', kw=['registers per thread', 'register file', 'spilling', 'local memory', 'bits per register'])
 
 K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>The GPU moves threads around in groups of 32, like buses. While one bus waits at a red light, the driver of another bus goes. With enough buses the road is always busy.</p>',
     '<p>warps = ⌈B/32⌉, warp = ⌊t/32⌋, lane = t mod 32. Little: in flight = latency × throughput, divide by 32 for warps. Registers per thread = register file ÷ threads.</p>',
-    '<p>Each SM has 4 sub partitions on recent GPUs, each with its own scheduler issuing one warp instruction per tick. Occupancy (chapter 2.4) measures how many warps are resident, and the profiler\'s "stall reasons" say why ready warps are missing.</p>',
+    '<p>Each SM has 4 sub partitions on recent GPUs, each with its own scheduler issuing one warp instruction per tick. Occupancy (chapter 2.5) measures how many warps are resident, and the profiler\'s "stall reasons" say why ready warps are missing.</p>',
     '<p>Volkov showed that high ILP can beat high occupancy: fewer warps with more independent work per thread reach peak bandwidth. Modern GEMM kernels run at low occupancy with large register tiles and asynchronous copies.</p>')}
 ''', kw=['ladder', 'sub partitions', 'Volkov', 'ILP vs occupancy'])
 
@@ -199,7 +209,7 @@ K.must('Registers', 'Registers per thread = file ÷ threads. 65,536 on modern SM
 
 T = K.topic(
     slug='warps-sms', topic='warps-sms', step=(2, 'The CUDA programming model', 'gpu-model', 'Write and launch kernels, index threads in 1, 2 and 3 dimensions, and see how warps and SMs run them and how many fit.', 'College'),
-    title="SMs, warps and hiding latency", short='Warps and SMs', badge='2.3', minutes=45,
+    title="SMs, warps and hiding latency", short='Warps and SMs', badge='2.4', minutes=45,
     lead="Look inside an SM, see how blocks are cut into warps of 32, and use Little's law to work out how many warps a GPU needs to hide its latency.",
     desc="The software to hardware mapping and its correction, the Fermi SM, warps, lanes and SIMT, wasted lanes, 2-D blocks into warps, Little's law for Fermi and Kepler, bytes in flight, registers per thread, spilling and naming registers.",
     summary="SM anatomy, warps and lanes, wasted lanes, Little's law and latency hiding, and registers per thread.",

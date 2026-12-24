@@ -30,13 +30,14 @@ sys.path.append(HERE)  # after the import above, so that 'build' still means the
 B.CFG.update({
     'subject': 'cuda', 'name': 'GPU Programming', 'topics': os.path.join(HERE, 'topics'),
     'func': 'cudaModules', 'marker': 'cuda-build', 'builder': 'tools/cuda-build/build.py', 'badge': 'GPU',
-    'widgets': ['cvviz.js', 'cudalist.js', 'cudawidgets.js'], 'css': ['cv.css', 'cuda.css'], 'body': 'cvp cudap',
-    'compact_max': 8,
+    'widgets': ['cvviz.js', 'cudalist.js', 'cudawidgets.js', 'cudawidgets-2.js', 'cudawidgets-3.js'], 'css': ['cv.css', 'cuda.css'], 'body': 'cvp cudap',
+    'compact_max': 14,
 })
 
 if __name__ == '__main__':
     fast = '--fast' in sys.argv
     chs = B.build([a for a in sys.argv[1:] if a != '--fast'])
+    B.md3()
     import check_cuda
     import cudakit
     import notebooks

@@ -1,4 +1,4 @@
-# Chapter 2.1: the first CUDA program. Source: lecture 3 (workload execution, the nine step recipe, hello world with
+# Chapter 2.2: the first CUDA program. Source: lecture 3 (workload execution, the nine step recipe, hello world with
 # device code, parallel blocks, the full vector addition program, arbitrary sizes, host and device coordination,
 # JIT CUDA from Python with Numba), Quiz 1 question 6 (kernel return type) and question 8 (global memory).
 # Beyond the lecture: error checking with cudaGetLastError, compiling with nvcc for a target architecture, and
@@ -136,11 +136,23 @@ nvcc -O3 -arch=sm_75 vector_add.cu -o vector_add
 ./vector_add
 # on Google Colab, put %%writefile vector_add.cu at the top of a cell, then run !nvcc ... in the next cell
 ''', 'c[10] = 30.0, c[999999] = 2999997.0')}
-<p><b>-arch=sm_75</b> compiles for compute capability 7.5 (a T4). Use sm_80 for an A100, sm_86 for an RTX 30 card, sm_89 for an RTX 40 card. nvcc splits the file: host code goes to the normal C++ compiler, device code becomes PTX (a virtual assembly) and then SASS (the real machine code of that GPU).</p>
+<p><b>-arch=sm_75</b> compiles for compute capability 7.5 (a T4, the free Colab GPU). Pick the number of the GPU you will run on (from NVIDIA's compute capability list, checked December 2026):</p>
+{table(['-arch', 'Compute capability', 'Example GPUs'], [
+    ['sm_75', '7.5 Turing', 'T4, RTX 20 series'],
+    ['sm_80', '8.0 Ampere', 'A100'],
+    ['sm_86', '8.6 Ampere', 'A10, RTX 3090'],
+    ['sm_89', '8.9 Ada', 'L4, L40S, RTX 4090'],
+    ['sm_90', '9.0 Hopper', 'H100, H200'],
+    ['sm_100', '10.0 Blackwell', 'B200, GB200'],
+    ['sm_103', '10.3 Blackwell Ultra', 'B300'],
+    ['sm_120', '12.0 Blackwell', 'RTX 5090, RTX PRO 6000 Blackwell']])}
+<p>CUDA 13.0 removed offline compilation for compute capability below 7.5, so with a CUDA 13 toolkit sm_75 (Turing) is the oldest target. Older cards such as the V100 (sm_70) need CUDA 12.x. To ship one program for many GPUs, repeat <code>-gencode arch=compute_XY,code=sm_XY</code> for each target and add PTX for the newest one so future GPUs can compile it at load time (chapter 2.1). nvcc splits the file: host code goes to the normal C++ compiler, device code becomes PTX (a virtual assembly) and then SASS (the real machine code of that GPU).</p>
 {nb('01-first-cuda-kernel.ipynb', 'Notebook: your first CUDA kernels', 'Hello world from the GPU, vector add in CUDA C with error checks, then the same kernel in Python with Numba, timed against NumPy.')}
 ''', kw=['vector add', 'cudaMalloc', 'cudaMemcpy', 'execution configuration', 'error checking', 'nvcc', 'arch', 'PTX', 'SASS'])
 
 K.lesson('hello', 'Hello world, asynchronous launches and unified memory', f'''
+<p>The most surprising rule for beginners: a kernel launch does not wait. It drops the kernel into a queue and the CPU moves on at once. Step through the timeline to see who waits for whom.</p>
+{viz('asynclaunch')}
 {cu('hello.cu', HELLO, {4: 'printf works inside a kernel. Output is buffered on the GPU and printed when the host synchronises.', 8: 'Two blocks of three threads: six lines of output.', 9: 'Kernel launches are asynchronous. Without this wait, main could return and the program end before the GPU prints anything.'}, out='Hello from block 0, thread 0\nHello from block 0, thread 1\nHello from block 0, thread 2\nHello from block 1, thread 0\nHello from block 1, thread 1\nHello from block 1, thread 2')}
 {note('The order of the six lines is not guaranteed. Blocks may run in any order, so block 1 can print first. Never write code that depends on the order blocks run in.', 'warn')}
 {cu('managed.cu', MANAGED, {11: 'cudaMallocManaged gives one pointer that works on both host and device. The driver moves pages to whichever side touches them (unified memory).', 12: 'The host fills the array directly, no cudaMemcpy.', 14: 'Now the wait is essential: the host may not read x until the kernel has finished.'}, title='beyond the lecture: unified memory', out='x[0] = 3.0')}
@@ -247,7 +259,7 @@ K.must('Asynchronous', 'Launch returns at once. cudaMemcpy and cudaDeviceSynchro
 
 T = K.topic(
     slug='first-cuda-program', topic='first-cuda-program', step=(2, 'The CUDA programming model', 'gpu-model', 'Write and launch kernels, index threads in 1, 2 and 3 dimensions, and see how warps and SMs run them and how many fit.', 'College'),
-    title='Your first CUDA program', short='First CUDA program', badge='2.1', minutes=50,
+    title='Your first CUDA program', short='First CUDA program', badge='2.2', minutes=50,
     lead='Write, compile and run a complete CUDA program: allocate device memory, copy data, launch a kernel, copy back and check every call for errors.',
     desc='Host and device, the six step recipe, function qualifiers and why kernels return void, the complete vector addition program line by line, nvcc and compute capability, hello world from the GPU, asynchronous launches, error checking and unified memory.',
     summary='Host and device, the CUDA recipe, __global__ void kernels, vector add line by line, nvcc, asynchronous launches, error checks and unified memory.',

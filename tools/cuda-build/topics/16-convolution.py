@@ -89,6 +89,7 @@ K.lesson('conv', 'Convolution: slide, multiply, add', f'''
     fx('Work', 'multiply-adds = out² × K² × C<sub>in</sub> × C<sub>out</sub>', 'AlexNet layer 1: 55² × 11² × 3 × 96 = 105,415,200.', key=True))}
 {code('sizes')}
 {note('Lecture 8 sharpens the pixel 30 at (2, 1) to 35. With neighbours 25, 35, 20 and 40 the result is 5 × 30 − 120 = 30. On a smooth slope sharpening changes nothing.', 'warn')}
+{scene('portrait mode on a phone', '<p>When a phone blurs the background in portrait mode, every output pixel is a weighted average of the pixels around it. Millions of pixels each need the same small recipe, which is exactly the job a GPU was built for. Each pixel also reads its neighbours, so neighbouring threads share most of their input, which is why halo tiles in shared memory pay off.</p>')}
 ''', kw=['convolution', 'filter', 'output size', 'padding', 'stride', 'multiply-adds', 'AlexNet'])
 
 K.lesson('sobel', 'Sobel edge detection (lecture 4)', f'''
@@ -118,7 +119,7 @@ K.lesson('levels', 'From intuition to research', f'''
 {ladder(
     '<p>Slide a small stamp across a picture, multiply and add at each place. Sobel finds edges by comparing one side with the other.</p>',
     '<p>out = (W + 2P − K)/S + 1. Work out² K² Cin Cout. Tile (B + 2r)², loads per output (B + 2r)²/B². Weights in constant memory.</p>',
-    '<p>Deep learning convolutions are turned into matrix multiplies (im2col, chapter 8.2) or use Winograd and FFT methods, so tensor cores can run them. cuDNN picks the fastest algorithm per layer.</p>',
+    '<p>Deep learning convolutions are turned into matrix multiplies (im2col, chapter 9.2) or use Winograd and FFT methods, so tensor cores can run them. cuDNN picks the fastest algorithm per layer.</p>',
     '<p>Depthwise separable convolutions (chapter 1.3) cut the work by about K² and are memory bound. Implicit GEMM builds the im2col matrix on the fly in shared memory instead of storing it.</p>')}
 ''', kw=['ladder', 'im2col', 'Winograd', 'cuDNN', 'implicit GEMM'])
 

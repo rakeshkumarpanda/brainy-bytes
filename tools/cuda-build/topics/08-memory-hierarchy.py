@@ -131,10 +131,11 @@ K.lesson('constant', 'Constant memory and caches', f'''
 ''', kw=['constant memory', 'cudaMemcpyToSymbol', 'broadcast', 'L1', 'L2', 'texture cache', '__restrict__', '__ldg'])
 
 K.lesson('host', 'Host memory: pageable, pinned and unified', f'''
-<p>Data starts in the CPU\'s RAM. Normal <code>malloc</code> memory is <b>pageable</b>: the operating system may move it. The GPU\'s copy engine cannot read such memory directly, so the driver first copies it into a hidden locked buffer. <b>Pinned</b> (page locked) memory from <code>cudaMallocHost</code> skips that extra copy and is required for copies that overlap with kernels (chapter 6.2).</p>
+<p>Data starts in the CPU\'s RAM. Normal <code>malloc</code> memory is <b>pageable</b>: the operating system may move it. The GPU\'s copy engine cannot read such memory directly, so the driver first copies it into a hidden locked buffer. <b>Pinned</b> (page locked) memory from <code>cudaMallocHost</code> skips that extra copy and is required for copies that overlap with kernels (chapter 7.2).</p>
 {fxs(
     fx('Copy time', 't = bytes ÷ bandwidth', 'The PCIe link is far slower than the GPU\'s own DRAM, so copy once and reuse.', key=True),
     fx('Worth sending to the GPU', 't<sub>copy in</sub> + t<sub>kernel</sub> + t<sub>copy out</sub> &lt; t<sub>CPU</sub>', 'From chapter 1.2: count the copies too.'))}
+{viz('hostmem')}
 {cu('pinned_vs_pageable.cu', PINNED, {8: 'cudaMallocHost returns page locked memory. Use it for buffers you copy often, and do not lock too much of the RAM.', 12: 'CUDA events time work on the GPU timeline. Elapsed time comes back in milliseconds.', 20: 'bytes ÷ ms ÷ 10⁶ gives GB/s.', 28: 'Every cudaMallocHost needs a cudaFreeHost.'}, out='(typical result: pinned is faster than pageable, how much depends on the machine)')}
 {cu('unified.cu', UNIFIED, {11: 'cudaMallocManaged gives one pointer that works on both CPU and GPU. Pages move on demand.', 13: 'Prefetching moves the pages before the kernel starts, so the kernel does not stop on page faults.', 15: 'The CPU must wait before reading results, otherwise it reads old values.'}, out='a[10] = 11.0')}
 {code('copy')}

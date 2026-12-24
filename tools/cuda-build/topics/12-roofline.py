@@ -39,7 +39,8 @@ int main() {
 
 K.code('roof', r'''
 # Roofline: attainable = min(peak, AI x bandwidth)
-gpus = {"Fermi": (1000, 144), "A100": (19500, 1555)}
+# (FP32 GFLOP/s, GB/s). H100 SXM from NVIDIA's H100 page. B200 per GPU = HGX B200 / 8 (600 TFLOPS FP32, 64 TB/s HBM3e)
+gpus = {"Fermi": (1000, 144), "A100": (19500, 1555), "H100 SXM": (67000, 3350), "B200": (75000, 8000)}
 kernels = {"SAXPY": 2 / 12, "naive matmul": 0.25, "tiled T=16": 4.0, "big GEMM": 50.0}
 for g, (P, B) in gpus.items():
     print(g, "ridge", round(P / B, 2), "FLOP/byte")
@@ -59,13 +60,26 @@ print("A100 peak GFLOP/s:", round(108 * 64 * 2 * 1.41, 1))
 print("4096^3 matmul at peak (ms):", round(2 * 4096 ** 3 / 19.5e12 * 1000, 2))
 ''')
 
+K.code('modern', r'''
+# Ridge points of modern GPUs, plain FP32 cores against BF16 tensor cores (dense), from NVIDIA figures.
+# B200 per GPU = HGX B200 (8 GPUs) / 8. BF16 dense = half of the sparse figure NVIDIA lists.
+gpus = {  # name: (FP32 TFLOPS, BF16 dense TFLOPS, memory TB/s)
+    "A100": (19.5, 312, 1.555),
+    "H100 SXM": (67, 989.5, 3.35),
+    "B200": (75, 2250, 8.0)}
+ai = float(input("arithmetic intensity of your kernel, FLOP per byte ") or 1)
+for name, (fp32, bf16, bw) in gpus.items():
+    print(f"{name:9s} ridge FP32 {fp32 / bw:6.1f}  ridge BF16 {bf16 / bw:6.1f}  "
+          f"attainable at AI {ai}: {min(bf16, ai * bw):7.1f} TFLOP/s")
+''', stdin='1\n')
+
 K.lesson('flops', 'Counting the work: FLOPs', f'''
 <p>A <b>FLOP</b> is one floating point operation: an add, a multiply, or half of an FMA. FLOP/s (or FLOPS) is a rate. The lecture warned that slides mix the two, so always check the unit.</p>
 {fxs(
     fx('Matrix multiply n × n', 'FLOPs = 2<i>n</i>³', 'Each of n² outputs needs n multiplies and n adds.', key=True),
     fx('Filter k × k', 'FLOPs = 2<i>k</i>² × outputs', 'A 5 × 5 filter on 1020 × 1020 outputs: 52,020,000.'),
     fx('Peak of a GPU', 'peak = SMs × cores per SM × 2 (FMA) × clock', 'A100: 108 × 64 × 2 × 1.41 GHz ≈ 19.5 TFLOP/s.', key=True),
-    fx('Efficiency', 'achieved ÷ peak', 'A simple kernel at 3171 GFLOP/s on an H100 with about 51,000 is about 6.2 percent.'))}
+    fx('Efficiency', 'achieved ÷ peak', 'A simple kernel at 3171 GFLOP/s on an H100 PCIe (114 SMs, about 51,000 GFLOP/s FP32 peak) is about 6.2 percent.'))}
 {code('flops')}
 {steps('Lecture 5: mul_add loop', ['x = a × x + b runs 50 times.', 'Each iteration is 2 FLOPs.', eq('100 FLOPs per call. In 1 second that is 100 FLOP/s')])}
 ''', kw=['FLOP', 'FLOP/s', 'FLOPs of matmul', 'peak', 'efficiency', 'FMA'])
@@ -94,9 +108,25 @@ K.lesson('roofline', 'The roofline model', f'''
     'The memory time is longer, so the kernel takes at least 0.4 ms.',
     eq('Speed 10⁹ ÷ 0.4 ms = 2.5 TFLOP/s, memory bound (AI 5 is below the ridge 20)')])}
 {code('roof')}
+{scene('the dhaba with a slow supply van', '<p>A highway dhaba hires the fastest cooks in town, but all the vegetables come on one small van. On a day of simple orders like plain rice, each dish needs a full crate, so the cooks wait for the van and the kitchen serves exactly as many plates as the van can feed. On a day of rich curries, where one crate of onions flavours dozens of plates, the cooks become the limit. The van is memory bandwidth, the cooks are the FLOP/s peak, and plates per crate is arithmetic intensity. The roofline is just the owner asking, for each dish, which of the two is the bottleneck today.</p>')}
 {note('For a memory bound kernel, doubling the maths units changes nothing. Only more bandwidth or more reuse helps. Doubling Fermi\'s cores gives plain matrix multiply no gain.', 'exam')}
 {nb('09-measure-your-roofline.ipynb', 'Notebook: measure your own roofline', 'Measure bandwidth and FP32 rate, then draw the roofline with three kernels on it.')}
 ''', kw=['roofline', 'ridge point', 'memory bound', 'compute bound', 'attainable performance'])
+
+K.lesson('modern', 'Rooflines of 2026 GPUs and tensor cores', f'''
+<p>A GPU has more than one roof. The plain FP32 cores give one peak, and the tensor cores (chapter 9.1) give a much higher one for matrix work in BF16, FP8 or FP4. The memory roof is the same for both. So the ridge point, where a kernel stops being memory bound, moves far to the right when you use tensor cores.</p>
+{table(['GPU (NVIDIA figures, checked December 2026)', 'FP32', 'BF16 tensor, dense', 'Memory bandwidth', 'Ridge FP32', 'Ridge BF16'], [
+    ['A100 (40 GB)', '19.5 TFLOPS', '312 TFLOPS', '1,555 GB/s', 'about 12.5', 'about 200'],
+    ['H100 SXM', '67 TFLOPS', '989.5 TFLOPS', '3,350 GB/s', 'about 20', 'about 295'],
+    ['B200 (HGX B200 ÷ 8)', '75 TFLOPS', '2,250 TFLOPS', '8,000 GB/s', 'about 9.4', 'about 281']])}
+<p>NVIDIA lists tensor core rates with sparsity, so the dense figures in the table are half of the listed ones. The B200 row divides the 8 GPU HGX B200 totals (600 TFLOPS FP32, 36 PFLOPS BF16 sparse, and 64 TB/s from the DGX B200 sheet) by 8.</p>
+{fxs(
+    fx('Tensor core ridge', 'AI<sub>ridge</sub> = tensor peak ÷ bandwidth', 'H100 SXM BF16: 989.5 × 10¹² ÷ 3.35 × 10¹² ≈ 295 FLOP per byte.', key=True),
+    fx('Matrix vector product', 'AI ≈ 2 FLOPs ÷ 2 bytes = 1 (BF16 weights)', 'Each weight is read once and used for one multiply add.'))}
+{code('modern')}
+<p>This is the arithmetic behind a fact every LLM engineer learns. When a chatbot writes its answer one token at a time for one user, every step is a matrix vector product: each weight is read from memory once and used once, so AI is about 1. On an H100 that kernel can reach only about 3.35 TFLOP/s out of nearly 1,000, so the speed of a single chat is set by memory bandwidth. Serving many users together (batching) turns the matrix vector product into a matrix matrix product, raises AI and climbs toward the tensor core roof.</p>
+{note('Newer GPUs raise compute faster than bandwidth for tensor work, so the BF16 ridge stays near 200 to 300 FLOP per byte. Most kernels outside big matrix multiplies sit left of it, which is why fusion and data reuse matter more each generation.', 'tip')}
+''', kw=['tensor core roof', 'ridge point', 'H100', 'B200', 'BF16', 'LLM decoding', 'batching', 'matrix vector'])
 
 K.lesson('bench', 'Reading benchmark numbers (lecture 4 Sobel)', f'''
 {table(['Picture', 'CPU (ms)', 'GPU kernel (ms)', 'Speedup'], [['Lena 512 × 512', '13.59', '0.188', 'about 72'], ['Kid', '47.27', '0.336', 'about 141']])}
@@ -177,6 +207,13 @@ def ai(flops, reads, writes, size):
 def ai(flops, reads, writes, size):
     return round(flops / ((reads + writes) * size), 3)
 ''', 'Bytes = (reads + writes) × size.', '<p>These are SAXPY, DAXPY, scale and x³ + x from workbook 3.4.</p>')
+
+K.quiz('m', 'Using tensor cores instead of FP32 cores moves the ridge point', ['Left', 'Right, because the compute roof rises and the memory roof stays', 'Nowhere', 'Below zero'], 1, 'peak ÷ bandwidth.', 'Higher peak, same bandwidth.')
+K.quiz('h', 'A batch 1 LLM decode step on an H100 is', ['Compute bound', 'Memory bound, AI about 1', 'Latency free', 'Limited by PCIe'], 1, 'Matrix vector.', 'Each weight is used once.')
+K.calc('m', 'H100 SXM BF16 dense 989.5 TFLOPS, 3.35 TB/s. Ridge in FLOP per byte? (nearest whole)', '295', 'peak ÷ bandwidth.',
+       ['989.5 ÷ 3.35.', '= 295.4.', eq('≈ 295')], check=round(989.5 / 3.35))
+K.calc('h', 'B200: 2,250 TFLOPS BF16 dense, 8 TB/s. Attainable at AI 1, TFLOP/s?', '8', 'min(peak, AI × B).',
+       ['1 × 8 = 8.', 'Far below 2,250.', eq('8 TFLOP/s, memory bound')], check=8)
 
 K.must('FLOPs', 'Matmul 2n³, k × k filter 2k² per output. Peak = SMs × cores × 2 × clock. FMA = 2 FLOPs.')
 K.must('Bandwidth', 'GB/s = (read + written bytes) ÷ 10⁹ ÷ s. Count both directions.')
