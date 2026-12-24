@@ -672,7 +672,7 @@
 
 /* ---------- 7.3 launch overhead and graphs, unified memory faults, stream ordered allocation ---------- */
 (() => {
-  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  const { def, D } = CVZ, { fmt, W } = CUDAZ, { box } = CUDAZ2;
   def('graphlaunch', {
     title: 'Three ways to launch the same small kernels', sub: 'Each lane is the wall clock time of one way. Green is the GPU running the kernel, grey is time between kernels. Defaults are NVIDIA\u2019s V100 blog measurements.',
     W: 640, H: 250,
@@ -879,6 +879,146 @@
       if (s === 1) return `The first kernel always reads the table from DRAM. That is ${p.win} MiB.`;
       if (marked > aside && p.on) return `Kernel ${s} runs, but ${fmt(Math.round(marked * 10) / 10)} MiB are marked persisting and only ${fmt(aside)} MiB are set aside. Persisting lines evict each other, so lower hitRatio to about ${fmt(Math.round(100 * aside / p.win) / 100)}.`;
       return `Kernel ${s} runs. ${perKernel > 0 ? `${fmt(Math.round(perKernel * 10) / 10)} MiB of the table had been pushed out and came again from DRAM.` : 'The whole table was still in L2, so it cost no DRAM traffic.'}`;
+    }
+  });
+  /* ---------- 8.3 memory model: which scope do two threads need? ---------- */
+  const RANK = ['thread', 'block', 'device', 'system'];
+  const PAIRS = { self: ['the same thread', 'thread', [190, 168]], blk: ['another thread of the same block', 'block', [250, 168]], dev: ['a thread in another block on the same GPU', 'device', [345, 168]], gpu: ['a thread on another GPU', 'system', [535, 168]], cpu: ['a CPU thread', 'system', [75, 168]] };
+  def('mmscopes', {
+    title: 'Thread scopes: who can see whom', sub: 'Thread A (in block 0 on GPU 0) releases a flag. Thread B acquires it. The scope of the operations must include both threads.',
+    W: 640, H: 300,
+    params: [
+      { k: 'pair', label: 'Thread B is', type: 'select', v: 'dev', opts: Object.entries(PAIRS).map(([k, v]) => [k, v[0]]) },
+      { k: 'scope', label: 'Scope used by both threads', type: 'select', v: 'block', opts: RANK.map(r => [r, `cuda::thread_scope_${r}`]) },
+      { k: 'ans', label: 'Show the smallest scope that works', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Two blocks with block scope: the classic bug of the Programming Guide example. It is a data race.', set: { pair: 'dev', scope: 'block' }, play: true },
+      { t: 'The fix: device scope covers every block of the GPU.', set: { pair: 'dev', scope: 'device' }, play: true },
+      { t: 'A CPU thread polls a flag the GPU sets: only system scope reaches it.', set: { pair: 'cpu', scope: 'device' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, s = z.step, pr = PAIRS[z.p.pair], need = pr[1], sc = z.p.scope, ok = RANK.indexOf(sc) >= RANK.indexOf(need);
+      const fr = (x, y, w, h, t, hot) => { D.rect(g, x, y, w, h, { fill: hot ? z.col.bg : null, stroke: hot ? (ok ? z.col.green : z.col.red) : z.col.line, w: hot ? 3 : 1 }); W(z, t, x + 6, y + 15, { s: 11, b: true, c: z.col.ink2 }); };
+      const area = { thread: null, block: [155, 100, 140, 100], device: [145, 60, 305, 150], system: [10, 24, 620, 200] };
+      const hot = s >= 3 ? sc : '';
+      fr(10, 24, 620, 200, 'system', hot === 'system');
+      fr(20, 60, 112, 150, 'CPU', false);
+      fr(145, 60, 305, 150, 'GPU 0 (device)', hot === 'device');
+      fr(462, 60, 158, 150, 'GPU 1', false);
+      fr(155, 100, 140, 100, 'block 0', hot === 'block');
+      fr(300, 100, 140, 100, 'block 1', false);
+      fr(472, 100, 138, 100, 'block 0', false);
+      const A = [190, 168], B = pr[2];
+      if (hot === 'thread') D.circle(g, A[0], A[1], 16, { stroke: ok ? z.col.green : z.col.red, w: 3 });
+      if (s >= 1) { D.circle(g, A[0], A[1], 9, { fill: z.col.purple }); W(z, 'A', A[0], A[1] + 4, { s: 11, a: 'center', b: true, c: '#fff' }); }
+      if (s >= 2 && z.p.pair !== 'self') { D.circle(g, B[0], B[1], 9, { fill: z.col.orange }); W(z, 'B', B[0], B[1] + 4, { s: 11, a: 'center', b: true, c: '#fff' }); }
+      if (s >= 4) W(z, ok ? `Synchronises: ${sc} scope includes thread B.` : `Data race: ${sc} scope does not include thread B.`, 16, 250, { s: 14, b: true, c: ok ? z.col.green : z.col.red });
+      if (z.p.ans) W(z, `smallest scope that works: ${need}`, 16, 280, { s: 12, c: z.col.cv });
+      if (s === 0) return 'Two threads will share a flag. Press Step to place them.';
+      if (s === 1) return 'Thread A sits in block 0 on GPU 0. It writes data and then releases a flag.';
+      if (s === 2) return `Thread B is ${pr[0]}. It acquires the flag and then reads the data.`;
+      if (s === 3) return `The frame shows what ${sc} scope covers. Every thread inside it can synchronise through this flag.`;
+      return ok ? `It works, because ${sc} scope includes both threads. A wider scope would also work but can cost more.` : `It is broken, because thread B is outside ${sc} scope. The Programming Guide calls this a data race, which is undefined behaviour.`;
+    }
+  });
+
+  /* ---------- 8.3 memory model: the writeXY and readXY litmus test ---------- */
+  const litmus = fence => {
+    const t1 = [['W', 'X', 10], ['W', 'Y', 20]], t2 = [['R', 'Y', 'B'], ['R', 'X', 'A']];
+    const ord = ops => fence ? [ops] : [ops, ops.slice().reverse()], out = [];
+    ord(t1).forEach(a => ord(t2).forEach(b => {
+      for (let m = 0; m < 16; m++) {
+        if ([0, 1, 2, 3].filter(k => m >> k & 1).length !== 2) continue;
+        let i = 0, j = 0; const seq = [];
+        for (let k = 0; k < 4; k++) seq.push(m >> k & 1 ? ['1', a[i++]] : ['2', b[j++]]);
+        const mem = { X: 1, Y: 2 }, reg = {};
+        seq.forEach(([, o]) => { if (o[0] === 'W') mem[o[1]] = o[2]; else reg[o[2]] = mem[o[1]]; });
+        out.push({ seq, A: reg.A, B: reg.B, swapped: a !== t1 || b !== t2 });
+      }
+    }));
+    return out;
+  };
+  def('fenceorder', {
+    title: 'The writeXY and readXY test: what can thread 2 see?', sub: 'X starts at 1 and Y at 2. Thread 1 writes X = 10 then Y = 20. Thread 2 reads Y into B then X into A. Each step tries one order of the four operations.',
+    W: 640, H: 300,
+    params: [
+      { k: 'fence', label: 'Fence between the two operations in each thread', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'With fences: only 6 interleavings, and A = 1 with B = 20 never appears.', set: { fence: true }, play: true },
+      { t: 'Without fences each thread\u2019s two operations may be seen swapped, so 24 orders, and A = 1, B = 20 appears.', set: { fence: false }, play: true }
+    ],
+    steps: z => litmus(z.p.fence).length,
+    draw(z) {
+      const g = z.g, all = litmus(z.p.fence), s = Math.min(z.step, all.length), seen = {};
+      all.slice(0, s).forEach(r => { const k = `${r.A},${r.B}`; seen[k] = (seen[k] || 0) + 1; });
+      if (s) {
+        const r = all[s - 1];
+        W(z, `order ${s} of ${all.length}${r.swapped ? ' (a thread\u2019s operations seen swapped)' : ''}`, 16, 30, { s: 12, b: true, c: r.swapped ? z.col.orange : z.col.ink2 });
+        r.seq.forEach(([t, o], k) => {
+          const x = 16 + k * 150, lab = o[0] === 'W' ? `${o[1]} = ${o[2]}` : `${o[2]} = ${o[1]}`;
+          D.rect(g, x, 42, 136, 40, { fill: t === '1' ? z.col.purple : z.col.teal });
+          W(z, `thread ${t}`, x + 68, 58, { s: 10, a: 'center', c: '#fff' });
+          W(z, lab, x + 68, 75, { s: 13, a: 'center', b: true, mono: true, c: '#fff' });
+          if (k < 3) D.arrow(g, x + 137, 62, x + 149, 62, z.col.ink2, 1.5, 5);
+        });
+        W(z, `result: A = ${r.A}, B = ${r.B}`, 16, 112, { s: 14, b: true, c: r.A === 1 && r.B === 20 ? z.col.red : z.col.cv });
+      }
+      W(z, 'outcomes found so far', 16, 148, { s: 12, b: true });
+      [[1, 2], [10, 20], [10, 2], [1, 20]].forEach(([a, b], k) => {
+        const n = seen[`${a},${b}`] || 0, x = 16 + k * 152, bad = a === 1 && b === 20;
+        D.rect(g, x, 160, 140, 56, { fill: n ? (bad ? z.col.red : z.col.green) : z.col.bg, stroke: z.col.line, w: 0.5 });
+        W(z, `A = ${a}, B = ${b}`, x + 70, 184, { s: 13, a: 'center', b: true, mono: true, c: n ? '#fff' : z.col.ink2 });
+        W(z, n ? `${n} order${n > 1 ? 's' : ''}` : 'not seen', x + 70, 204, { s: 11, a: 'center', c: n ? '#fff' : z.col.ink2 });
+      });
+      W(z, 'A simple model: a missing fence lets the other thread see two operations in swapped order.', 16, 250, { s: 11, c: z.col.ink2 });
+      if (s === 0) return `There are ${all.length} orders to try ${z.p.fence ? 'with' : 'without'} fences. Press Step to run the first one.`;
+      const r = all[s - 1];
+      return `This order gives A = ${r.A} and B = ${r.B}. ${r.A === 1 && r.B === 20 ? 'Thread 2 saw the new Y but the old X, which the fence forbids.' : `${Object.keys(seen).length} different outcome${Object.keys(seen).length > 1 ? 's' : ''} found so far.`}`;
+    }
+  });
+
+  /* ---------- 8.3 memory model: message passing between two blocks ---------- */
+  const FIX = { none: ['plain int data and flag', false], vol: ['volatile flag only', false], fence: ['__threadfence on both sides, volatile flag', true], rel: ['atomic_ref, device scope, release and acquire', true], blk: ['atomic_ref, block scope, release and acquire', false] };
+  def('msgpass', {
+    title: 'Message passing: data first, then the flag', sub: 'Block 0 writes x = 42 and then sets flag = 1. Block 1 waits for flag = 1 and then reads x. The memory system may deliver the write of x late.',
+    W: 640, H: 300,
+    params: [
+      { k: 'fix', label: 'How the code is written', type: 'select', v: 'none', opts: Object.entries(FIX).map(([k, v]) => [k, v[0]]) },
+      { k: 'late', label: 'The write of x is delivered late', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Plain code: the flag can arrive before the data, so block 1 reads x = 0.', set: { fix: 'none', late: true }, play: true },
+      { t: 'volatile forces real loads and stores, but gives no ordering. Still broken.', set: { fix: 'vol', late: true }, play: true },
+      { t: 'Release and acquire at device scope: the flag cannot overtake the data.', set: { fix: 'rel', late: true }, play: true },
+      { t: 'Block scope between two blocks: the Programming Guide calls this a data race.', set: { fix: 'blk', late: true }, play: true }
+    ],
+    steps: () => 5,
+    draw(z) {
+      const g = z.g, s = z.step, [name, safe] = FIX[z.p.fix], late = z.p.late;
+      const xHome = s >= 1 && (!late || (safe && s >= 2) || s >= 5), fHome = s >= 2;
+      const readX = s >= 4 ? (xHome ? 42 : 0) : null;
+      box(z, 16, 40, 170, 120, 'block 0', 'producer', false);
+      box(z, 454, 40, 170, 120, 'block 1', 'consumer', false);
+      W(z, 'global memory', 320, 32, { s: 12, b: true, a: 'center' });
+      D.rect(g, 230, 40, 180, 120, { fill: z.col.bg, stroke: z.col.line });
+      const cell = (y, lab, v, on) => { D.rect(g, 250, y, 140, 34, { fill: on ? z.col.green : z.col.surf || z.col.bg, stroke: z.col.line, w: 0.5 }); W(z, `${lab} = ${v}`, 320, y + 22, { s: 14, a: 'center', b: true, mono: true, c: on ? '#fff' : z.col.ink }); };
+      cell(56, 'x', xHome ? 42 : 0, xHome); cell(106, 'flag', fHome ? 1 : 0, fHome);
+      if (s >= 1 && !xHome) { D.rect(g, 196, 186, 248, 30, { fill: z.col.orange }); W(z, 'x = 42 still on its way', 320, 206, { s: 12, a: 'center', b: true, c: '#fff' }); }
+      if (s >= 1) D.arrow(g, 186, 72, 248, 72, z.col.purple, 2);
+      if (s >= 2) D.arrow(g, 186, 122, 248, 122, z.col.purple, 2);
+      if (s >= 3) D.arrow(g, 392, 122, 452, 122, z.col.teal, 2);
+      if (s >= 4) D.arrow(g, 392, 72, 452, 72, z.col.teal, 2);
+      W(z, `code: ${name}`, 16, 246, { s: 12, b: true, c: z.col.ink2 });
+      if (s >= 4) W(z, readX === 42 ? 'block 1 read x = 42: correct' : 'block 1 read x = 0: stale data', 16, 276, { s: 14, b: true, c: readX === 42 ? z.col.green : z.col.red });
+      if (s === 0) return `Block 0 will send x = 42 to block 1 using a flag. The code uses ${name}.`;
+      if (s === 1) return `Block 0 writes x = 42. ${late && !xHome ? 'The write is slow to reach the memory that block 1 reads.' : 'The write lands in memory.'}`;
+      if (s === 2) return safe ? `Block 0 sets flag = 1. ${late ? 'The release or fence makes it wait until x = 42 has landed first.' : 'x had already landed.'}` : `Block 0 sets flag = 1. Nothing orders it after the write of x, so the flag can overtake it.`;
+      if (s === 3) return 'Block 1 sees flag = 1 and leaves its waiting loop.';
+      if (s === 4) return readX === 42 ? 'Block 1 reads x and gets 42. The flag carried the data with it.' : `Block 1 reads x and gets 0. ${z.p.fix === 'blk' ? 'Block scope does not include block 1, so this is a data race.' : 'The flag arrived first, so the message was read before it was complete.'}`;
+      return safe ? 'Release on the writer and acquire on the reader together promise that the data is seen before the flag.' : 'Later the write of x does land, but too late. The fix is a release store and an acquire load at device scope.';
     }
   });
 })();

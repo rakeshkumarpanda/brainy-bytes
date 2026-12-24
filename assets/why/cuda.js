@@ -183,6 +183,15 @@ WHY.add({
     "Load the next tile while computing this one, and add stages to absorb slow loads."],
   "l2window": ["A huge delivery fills the front shelf every day and pushes your spices to the back. How do you keep them handy?",
     "marked = num_bytes × hitRatio ≤ set aside",
-    "Mark only the hot table as persisting, and make sure it fits in the part of L2 you set aside."]
+    "Mark only the hot table as persisting, and make sure it fits in the part of L2 you set aside."],
+  "mmscopes": ["You whisper a secret to your desk mate. Does a pupil in the next classroom hear it?",
+    "scope used ≥ smallest scope that holds both threads",
+    "Both threads must sit inside the scope of the atomic, or it is a data race."],
+  "fenceorder": ["A friend posts two photos, the cake and then the empty plate. Can you see the plate before the cake?",
+    "fence: X = 10 before Y = 20, so new Y means new X",
+    "A fence keeps one thread's operations in order for everyone in its scope."],
+  "msgpass": ["The SMS says your parcel arrived, but the door step is empty. What went wrong?",
+    "data, then store(flag, release) … load(flag, acquire), then data",
+    "Release on the flag store and acquire on the flag load keep the data ahead of the flag."]
 });
 /* ---- gap round: D end ---- */
