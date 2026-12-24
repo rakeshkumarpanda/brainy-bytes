@@ -40,6 +40,14 @@ K.lesson('speedup', 'Speedup and the trip over PCIe', f'''
     fx('Total GPU time', '<i>T</i><sub>GPU</sub> = <i>T</i><sub>copy in</sub> + <i>T</i><sub>kernel</sub> + <i>T</i><sub>copy out</sub>', 'The GPU is worth it only if T<sub>GPU</sub> &lt; T<sub>CPU</sub>.', key=True),
     fx('Copy time', '<i>T</i><sub>copy</sub> = bytes ÷ bandwidth', 'PCIe 3.0 x16 gives about 12 to 16 GB/s in practice. 12 GB/s = 12 × 10⁹ bytes per second.'))}
 <p>The GPU has its own memory. Data lives in the CPU\'s memory first, so it must travel over the PCIe bus to the GPU, and results must travel back. That trip can cost more than the computing.</p>
+<p>Each new PCIe generation doubles the speed of a lane, and a GPU slot has 16 lanes (x16). Big data center GPUs also talk to each other over <b>NVLink</b>, which is much faster than PCIe, but the trip from CPU memory still usually goes over PCIe.</p>
+{table(['Link (x16 unless noted)', 'Peak, each direction', 'Where you meet it'], [
+    ['PCIe 3.0', 'about 16 GB/s', 'T4 (the Colab GPU), older desktops'],
+    ['PCIe 4.0', 'about 32 GB/s', 'A100, RTX 4090'],
+    ['PCIe 5.0', 'about 64 GB/s', 'H100, RTX 5090'],
+    ['NVLink 4 (H100, 18 links)', '450 GB/s (900 GB/s both ways)', 'GPU to GPU inside a server'],
+    ['NVLink 5 (B200)', '900 GB/s (1.8 TB/s both ways)', 'GPU to GPU inside a server']])}
+<p>Real copies reach less than the peak, which is why this chapter uses 12 GB/s for a PCIe 3.0 machine. Peaks from NVIDIA's Hopper architecture blog (PCIe 5.0 x16 at 64 GB/s each way, NVLink 4 at 900 GB/s), its HGX B200 specifications (NVLink 5 at 1.8 TB/s per GPU) and the product pages of each GPU, checked December 2026.</p>
 {scene('a calculator friend across town', '<p>Your friend adds numbers 100 times faster than you, but lives a 30 minute bus ride away. For one sum you do it yourself. For ten thousand sums you take the bus. The bus ride is the PCIe copy.</p>')}
 {viz('pcie')}
 {table(['Grid', 'CPU (ms)', 'GPU (ms)', 'Shared GPU (ms)', 'GPU speedup'], [

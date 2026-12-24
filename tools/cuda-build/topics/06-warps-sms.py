@@ -64,7 +64,17 @@ K.lesson('sm', 'Streaming multiprocessors: what really runs your threads', f'''
     ['Load/store units', '16', 'Addresses for 16 threads per clock'],
     ['Special function units', '4', 'sin, cos, reciprocal, square root'],
     ['Shared memory / L1', '64 KB', 'Split 48/16 or 16/48 between shared memory and L1']])}
-<p>Fermi had 16 SMs × 32 cores = 512 cores. An A100 has 108 SMs with 64 FP32 cores each, an H100 has 132.</p>
+<p>Fermi had 16 SMs × 32 cores = 512 cores. Modern SMs are bigger and split into <b>4 sub partitions</b>, each with its own warp scheduler, its own slice of the register file and its own FP32 lanes. The H100 SM doubled the FP32 lanes of the A100 SM, from 64 to 128.</p>
+{table(['Modern SM (checked December 2026)', 'T4 (Turing, 7.5)', 'A100 (Ampere, 8.0)', 'H100 SXM5 (Hopper, 9.0)', 'RTX 5090 (Blackwell, 12.0)'], [
+    ['SMs on the chip', '40', '108', '132', '170'],
+    ['FP32 cores per SM', '64', '64', '128', '128'],
+    ['FP32 cores in total', '2,560', '6,912', '16,896', '21,760'],
+    ['Tensor cores per SM', '8', '4', '4', '4'],
+    ['Registers per SM', '65,536 × 32 bit (256 KB)', '65,536 × 32 bit (256 KB)', '65,536 × 32 bit (256 KB)', '65,536 × 32 bit (256 KB)'],
+    ['Max resident warps per SM', '32', '64', '64', '48'],
+    ['Max shared memory per SM', '64 KB', '164 KB', '228 KB', '128 KB (Blackwell tuning guide)'],
+    ['L2 cache (whole chip)', '4 MB', '40 MB', '50 MB', '96 MB']])}
+<p>Sources: NVIDIA's Hopper architecture blog (A100 and H100), the RTX Blackwell architecture whitepaper (RTX 5090), the T4 datasheet and NVIDIA's GTC 2019 T4 talk (2,560 cores, 320 tensor cores, 4 MB L2), and the compute capability tables of the CUDA Programming Guide. The data center Blackwell B200 (compute capability 10.0) keeps 64 resident warps and up to 228 KB of shared memory per SM, like Hopper.</p>
 ''', kw=['SM', 'streaming multiprocessor', 'Fermi', 'warp scheduler', 'register file', 'SFU', 'load store unit'])
 
 K.lesson('warps', 'Warps, lanes and SIMT', f'''
@@ -81,7 +91,7 @@ K.lesson('warps', 'Warps, lanes and SIMT', f'''
 ''', kw=['warp', 'lane', 'SIMT', 'warpSize', 'wasted lanes', 'efficiency', '2-D warps', 'independent thread scheduling'])
 
 K.lesson('little', "Hiding latency: Little's law", f'''
-<p>A GPU core waits about 20 ticks for an arithmetic result and several hundred ticks for global memory. It does not stall. Each tick the warp scheduler picks another warp that is ready and issues its instruction. The cost of switching is zero, because every warp keeps its registers on the SM all the time.</p>
+<p>In the lecture's model, a GPU core waits about 20 ticks for an arithmetic result and several hundred ticks for global memory. It does not stall. Each tick the warp scheduler picks another warp that is ready and issues its instruction. The cost of switching is zero, because every warp keeps its registers on the SM all the time.</p>
 {fxs(
     fx("Little's law", 'jobs in flight = latency (ticks) × throughput (jobs per tick)', 'To keep a pipe full you need as many jobs inside it as its length times its width.', key=True),
     fx('In warps', 'warps in flight = (latency × operations per tick) ÷ 32', 'One warp instruction is 32 operations.'),

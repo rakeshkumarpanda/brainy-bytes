@@ -39,7 +39,8 @@ int main() {
 
 K.code('roof', r'''
 # Roofline: attainable = min(peak, AI x bandwidth)
-gpus = {"Fermi": (1000, 144), "A100": (19500, 1555)}
+# (FP32 GFLOP/s, GB/s). H100 SXM from NVIDIA's H100 page. B200 per GPU = HGX B200 / 8 (600 TFLOPS FP32, 64 TB/s HBM3e)
+gpus = {"Fermi": (1000, 144), "A100": (19500, 1555), "H100 SXM": (67000, 3350), "B200": (75000, 8000)}
 kernels = {"SAXPY": 2 / 12, "naive matmul": 0.25, "tiled T=16": 4.0, "big GEMM": 50.0}
 for g, (P, B) in gpus.items():
     print(g, "ridge", round(P / B, 2), "FLOP/byte")
@@ -65,7 +66,7 @@ K.lesson('flops', 'Counting the work: FLOPs', f'''
     fx('Matrix multiply n × n', 'FLOPs = 2<i>n</i>³', 'Each of n² outputs needs n multiplies and n adds.', key=True),
     fx('Filter k × k', 'FLOPs = 2<i>k</i>² × outputs', 'A 5 × 5 filter on 1020 × 1020 outputs: 52,020,000.'),
     fx('Peak of a GPU', 'peak = SMs × cores per SM × 2 (FMA) × clock', 'A100: 108 × 64 × 2 × 1.41 GHz ≈ 19.5 TFLOP/s.', key=True),
-    fx('Efficiency', 'achieved ÷ peak', 'A simple kernel at 3171 GFLOP/s on an H100 with about 51,000 is about 6.2 percent.'))}
+    fx('Efficiency', 'achieved ÷ peak', 'A simple kernel at 3171 GFLOP/s on an H100 PCIe (114 SMs, about 51,000 GFLOP/s FP32 peak) is about 6.2 percent.'))}
 {code('flops')}
 {steps('Lecture 5: mul_add loop', ['x = a × x + b runs 50 times.', 'Each iteration is 2 FLOPs.', eq('100 FLOPs per call. In 1 second that is 100 FLOP/s')])}
 ''', kw=['FLOP', 'FLOP/s', 'FLOPs of matmul', 'peak', 'efficiency', 'FMA'])

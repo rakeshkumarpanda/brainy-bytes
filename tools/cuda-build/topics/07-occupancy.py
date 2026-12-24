@@ -81,7 +81,9 @@ K.lesson('what', 'What occupancy means', f'''
     ['T4 (7.5)', '1024', '32', '16', '65,536', '64 KB'],
     ['A100 (8.0)', '2048', '64', '32', '65,536', 'up to 164 KB'],
     ['RTX 30xx (8.6)', '1536', '48', '16', '65,536', 'up to 100 KB'],
-    ['H100 (9.0)', '2048', '64', '32', '65,536', 'up to 228 KB']])}
+    ['H100 (9.0)', '2048', '64', '32', '65,536', 'up to 228 KB'],
+    ['B200 (10.0)', '2048', '64', '32', '65,536', 'up to 228 KB'],
+    ['RTX 50xx (12.0)', '1536', '48', '32', '65,536', '128 KB']])}
 {scene('a cinema with four rules', '<p>A cinema lets in a group only if there are enough seats, the group count is under the limit, the snack counter has enough cups and the car park has space. The hall may have empty seats but still turn groups away because the car park is full. The SM works the same way.</p>')}
 ''', kw=['occupancy', 'active warps', 'max warps', 'compute capability', 'SM limits'])
 

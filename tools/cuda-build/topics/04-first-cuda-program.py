@@ -136,7 +136,17 @@ nvcc -O3 -arch=sm_75 vector_add.cu -o vector_add
 ./vector_add
 # on Google Colab, put %%writefile vector_add.cu at the top of a cell, then run !nvcc ... in the next cell
 ''', 'c[10] = 30.0, c[999999] = 2999997.0')}
-<p><b>-arch=sm_75</b> compiles for compute capability 7.5 (a T4). Use sm_80 for an A100, sm_86 for an RTX 30 card, sm_89 for an RTX 40 card. nvcc splits the file: host code goes to the normal C++ compiler, device code becomes PTX (a virtual assembly) and then SASS (the real machine code of that GPU).</p>
+<p><b>-arch=sm_75</b> compiles for compute capability 7.5 (a T4, the free Colab GPU). Pick the number of the GPU you will run on (from NVIDIA's compute capability list, checked December 2026):</p>
+{table(['-arch', 'Compute capability', 'Example GPUs'], [
+    ['sm_75', '7.5 Turing', 'T4, RTX 20 series'],
+    ['sm_80', '8.0 Ampere', 'A100'],
+    ['sm_86', '8.6 Ampere', 'A10, RTX 3090'],
+    ['sm_89', '8.9 Ada', 'L4, L40S, RTX 4090'],
+    ['sm_90', '9.0 Hopper', 'H100, H200'],
+    ['sm_100', '10.0 Blackwell', 'B200, GB200'],
+    ['sm_103', '10.3 Blackwell Ultra', 'B300'],
+    ['sm_120', '12.0 Blackwell', 'RTX 5090, RTX PRO 6000 Blackwell']])}
+<p>CUDA 13.0 removed offline compilation for compute capability below 7.5, so with a CUDA 13 toolkit sm_75 (Turing) is the oldest target. Older cards such as the V100 (sm_70) need CUDA 12.x. To ship one program for many GPUs, repeat <code>-gencode arch=compute_XY,code=sm_XY</code> for each target and add PTX for the newest one so future GPUs can compile it at load time (chapter 2.1). nvcc splits the file: host code goes to the normal C++ compiler, device code becomes PTX (a virtual assembly) and then SASS (the real machine code of that GPU).</p>
 {nb('01-first-cuda-kernel.ipynb', 'Notebook: your first CUDA kernels', 'Hello world from the GPU, vector add in CUDA C with error checks, then the same kernel in Python with Numba, timed against NumPy.')}
 ''', kw=['vector add', 'cudaMalloc', 'cudaMemcpy', 'execution configuration', 'error checking', 'nvcc', 'arch', 'PTX', 'SASS'])
 

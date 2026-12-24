@@ -14,7 +14,8 @@ def peak(cores, ghz, flops_per_tick):
 chips = [("CPU, 8 cores", 8, 2.0, 16),
          ("GPU, 2048 cores", 2048, 0.8, 2),
          ("NVIDIA T4", 40 * 64, 1.59, 2),
-         ("NVIDIA A100 FP32", 108 * 64, 1.41, 2)]
+         ("NVIDIA A100 FP32", 108 * 64, 1.41, 2),
+         ("NVIDIA H100 SXM FP32", 132 * 128, 1.98, 2)]   # 1.98 GHz reproduces NVIDIA's 67 TFLOPS FP32 figure
 for name, cores, ghz, f in chips:
     p = peak(cores, ghz, f)
     print(f"{name:18s} {p / 1e9:10.1f} GFLOP/s")
