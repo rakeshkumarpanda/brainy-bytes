@@ -144,6 +144,15 @@ WHY.add({
     "Split the warps into loaders and workers, and the slower of the two sets the pace."],
   "blockscale": ["A ruler with only eight marks. How do you measure both an ant and a cat with it?",
     "stored = round(x ÷ scale), used = stored × scale",
-    "A small shared scale per block lets 4 bit numbers follow the real size of the data."]
+    "A small shared scale per block lets 4 bit numbers follow the real size of the data."],
+  "onlinesoftmax": ["You count votes as they arrive and a bigger winner turns up late. Must you start counting again?",
+    "m′ = max(m, x), l′ = l × e<sup>m − m′</sup> + e<sup>x − m′</sup>",
+    "Keep a running max and a running sum, and shrink the sum when the max grows."],
+  "flashtile": ["You mark a huge exam one small pile at a time. Do you ever need the whole pile on your desk?",
+    "for each Q tile: for each K, V tile: update m, l, O",
+    "Make each score tile, use it at once, and throw it away, so the N × N matrix never reaches memory."],
+  "attnmem": ["Three cooks pass a giant tray between them through a slow door. What if one cook did all three jobs?",
+    "naive bytes ≈ (4Nd + 4N²) × 2",
+    "In plain attention the N × N matrix is almost all of the traffic, so fuse the steps and never store it."]
 });
 /* ---- gap round: E end ---- */

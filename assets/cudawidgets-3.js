@@ -272,3 +272,161 @@
     }
   });
 })();
+
+/* ---------- 9.5 attention: online softmax, FlashAttention tiles, memory traffic ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  const nums = (s, k) => String(s).split(/[ ,]+/).map(Number).filter(x => !isNaN(x) && isFinite(x)).slice(0, k);
+  const r4 = x => +x.toFixed(4);
+  def('onlinesoftmax', {
+    title: 'Online softmax: one pass with a running max and a running sum', sub: 'Read the scores one at a time. Keep only m (the largest so far) and l (the sum of e^(x − m) so far). When a new maximum arrives, shrink the old sum.',
+    W: 620, H: 290,
+    params: [
+      { k: 'vals', label: 'Scores (up to 10)', type: 'text', v: '2, 1, 4, 3' }
+    ],
+    tips: [
+      { t: 'The worked example: 2, 1, 4, 3. At the 4 the maximum jumps, so the old sum is multiplied by e^(2 − 4) = 0.135.', set: { vals: '2, 1, 4, 3' }, play: true },
+      { t: 'Scores that only go down: the maximum never changes and no correction is ever needed.', set: { vals: '9, 7, 4, 1, 0' }, play: true },
+      { t: 'Huge scores like 1000 would overflow e^x in FP32. Subtracting the running max keeps every exponent at 0 or below.', set: { vals: '1000, 999, 1002, 998' }, play: true }
+    ],
+    steps: z => nums(z.p.vals, 10).length + 1,
+    draw(z) {
+      const g = z.g, v = nums(z.p.vals, 10), n = v.length, s = z.step;
+      if (!n) return 'Type some scores.';
+      let m = -Infinity, l = 0;
+      const hist = [];
+      for (let i = 0; i < Math.min(s, n); i++) {
+        const mn = Math.max(m, v[i]), corr = m === -Infinity ? 0 : Math.exp(m - mn);
+        l = l * corr + Math.exp(v[i] - mn);
+        hist.push([v[i], m, mn, corr, l]);
+        m = mn;
+      }
+      const cw = Math.min(56, 580 / n);
+      W(z, 'scores x', 16, 24, { s: 11, b: true });
+      v.forEach((x, i) => {
+        const on = i < s, cur = i === s - 1;
+        D.rect(g, 16 + i * cw, 32, cw - 4, 28, { fill: cur ? z.col.cv : on ? z.col.surf : z.col.bg, stroke: z.col.line, w: 0.5 });
+        W(z, fmt(x), 16 + i * cw + (cw - 4) / 2, 51, { s: 11, a: 'center', mono: true, c: cur ? '#fff' : z.col.ink });
+      });
+      if (s >= 1) {
+        const shown = Math.min(s, n);
+        W(z, `running max m = ${fmt(r4(m))}`, 16, 92, { s: 13, b: true, mono: true, c: z.col.orange });
+        W(z, `running sum l = ${fmt(r4(l))}`, 16, 116, { s: 13, b: true, mono: true, c: z.col.green });
+        const h = hist[shown - 1];
+        if (s <= n) W(z, h[3] && h[2] > h[1] ? `new max: old l × e^(${fmt(h[1])} − ${fmt(h[2])}) = × ${fmt(r4(h[3]))}, then + e^(${fmt(h[0])} − ${fmt(h[2])})` : `l = l + e^(${fmt(h[0])} − ${fmt(r4(h[2]))}) = l + ${fmt(r4(Math.exp(h[0] - h[2])))}`, 16, 142, { s: 11.5, mono: true });
+      }
+      if (s > n) {
+        const p = v.map(x => Math.exp(x - m) / l);
+        W(z, 'softmax = e^(x − m) ÷ l', 16, 172, { s: 11, b: true });
+        p.forEach((x, i) => {
+          const hgt = 70 * x;
+          D.rect(g, 16 + i * cw, 254 - hgt, cw - 4, hgt, { fill: z.col.cv });
+          W(z, x.toFixed(3), 16 + i * cw + (cw - 4) / 2, 272, { s: cw > 50 ? 10.5 : 9, a: 'center', mono: true });
+        });
+        W(z, `sum = ${p.reduce((a, b) => a + b, 0).toFixed(3)}`, 604, 172, { s: 11, a: 'right', mono: true });
+      }
+      if (!s) return 'Softmax needs the largest score and the sum of exponentials. Online softmax finds both in one pass. Press Step.';
+      if (s <= n) { const h = hist[s - 1]; return `Score ${fmt(h[0])} arrives. ${h[2] > h[1] && h[1] !== -Infinity ? `It is a new maximum, so the old sum is rescaled by e^(old m − new m) = ${fmt(r4(h[3]))}.` : h[1] === -Infinity ? 'It is the first score, so m = ' + fmt(h[0]) + ' and l = 1.' : 'The maximum stays, so we just add its exponential.'} Now m = ${fmt(r4(h[2]))} and l = ${fmt(r4(h[4]))}.`; }
+      return `One pass is done. Every output is e^(x − ${fmt(r4(m))}) ÷ ${fmt(r4(l))}, the same answer as the two pass safe softmax, but the scores were read only once.`;
+    }
+  });
+
+  def('flashtile', {
+    title: 'FlashAttention: walk the tiles, never store the N × N matrix', sub: 'A block keeps one tile of Q in shared memory and walks across the tiles of K and V. Each step makes one small tile of scores, updates m, l and O, and throws the scores away.',
+    W: 620, H: 300,
+    params: [
+      { k: 't', label: 'Tiles drawn along each side (the top left corner of the matrix)', v: 4, min: 2, max: 8, step: 1 },
+      { k: 'n', label: 'Sequence length N', type: 'select', v: '4096', opts: [['1024', '1024'], ['4096', '4096'], ['16384', '16384'], ['65536', '65536']] },
+      { k: 'b', label: 'Tile size (rows of Q and of K, V per tile)', type: 'select', v: '128', opts: [['64', '64'], ['128', '128']] },
+      { k: 'd', label: 'Head size d', type: 'select', v: '64', opts: [['64', '64'], ['128', '128']] }
+    ],
+    tips: [
+      { t: 'Four tiles: Q tile 0 meets K and V tiles 0 to 3, then Q tile 1 starts. The score tiles in the middle are made and dropped.', set: { t: 4, n: '4096', b: '128', d: '64' }, play: true },
+      { t: 'N = 65536 with d = 128: the full score matrix would be 8 GB per head in FP16, yet each tile needs only a few KB of shared memory.', set: { t: 6, n: '65536', b: '128', d: '128' }, play: true }
+    ],
+    steps: z => z.p.t * z.p.t,
+    draw(z) {
+      const g = z.g, T = z.p.t, s = z.step, N = +z.p.n, d = +z.p.d, B = +z.p.b, all = N / B;
+      const cell = Math.min(30, 170 / T), x0 = 120, y0 = 70;
+      const qi = s ? Math.floor((s - 1) / T) : -1, kj = s ? (s - 1) % T : -1;
+      W(z, 'K and V tiles', x0, y0 - 40, { s: 11, b: true });
+      for (let j = 0; j < T; j++) { D.rect(g, x0 + j * cell, y0 - 30, cell - 3, 22, { fill: j === kj ? z.col.orange : z.col.bg, stroke: z.col.line, w: 0.5 }); W(z, `K${j}`, x0 + j * cell + (cell - 3) / 2, y0 - 15, { s: 9.5, a: 'center', c: j === kj ? '#fff' : z.col.ink2 }); }
+      W(z, 'Q tiles', 16, y0 - 15, { s: 11, b: true });
+      for (let i = 0; i < T; i++) {
+        D.rect(g, 64, y0 + i * cell, 46, cell - 3, { fill: i === qi ? z.col.cv : z.col.bg, stroke: z.col.line, w: 0.5 });
+        W(z, `Q${i}`, 87, y0 + i * cell + cell / 2 + 3, { s: 9.5, a: 'center', c: i === qi ? '#fff' : z.col.ink2 });
+        for (let j = 0; j < T; j++) {
+          const k = i * T + j + 1, done = k < s, now = k === s;
+          D.rect(g, x0 + j * cell, y0 + i * cell, cell - 3, cell - 3, { fill: now ? z.col.purple : done ? z.col.surf : z.col.bg, stroke: z.col.line, w: 0.5, dash: done ? [2, 2] : null });
+        }
+      }
+      const xr = x0 + T * cell + 24;
+      W(z, 'in shared memory now', xr, 30, { s: 11, b: true });
+      const kb = x => fmt(Math.round(x / 1024 * 10) / 10) + ' KB';
+      W(z, `Q tile ${B} × ${d} FP16: ${kb(B * d * 2)}`, xr, 52, { s: 11, mono: true });
+      W(z, `K and V tiles: ${kb(2 * B * d * 2)}`, xr, 72, { s: 11, mono: true });
+      W(z, `score tile ${B} × ${B}: ${kb(B * B * 4)} FP32`, xr, 92, { s: 11, mono: true });
+      W(z, 'kept per Q row: m, l and the O row', xr, 116, { s: 11, c: z.col.ink2 });
+      const full = N * N * 2, gb = x => x >= 2 ** 30 ? fmt(Math.round(x / 2 ** 30 * 100) / 100) + ' GB' : fmt(Math.round(x / 2 ** 20 * 10) / 10) + ' MB';
+      W(z, `naive stores S: ${gb(full)} per head`, xr, 150, { s: 11.5, b: true, c: z.col.red });
+      W(z, 'FlashAttention stores it: 0 bytes', xr, 172, { s: 11.5, b: true, c: z.col.green });
+      const kvReads = s ? (qi * T + kj + 1) : 0;
+      W(z, `tiles made: ${kvReads} of the ${T * T} drawn`, xr, 206, { s: 11, mono: true });
+      W(z, `whole matrix: ${fmt(all * all)} tiles`, xr, 226, { s: 11, mono: true });
+      if (!s) return 'The score matrix S = QKᵀ has N × N entries. FlashAttention never stores it. Press Step.';
+      return `Q tile ${qi} meets K and V tile ${kj}. The block computes a ${B} × ${B} tile of scores in shared memory, updates the running max m and sum l of each row, rescales its partial output O and adds P × V. ${kj === T - 1 ? `Row block ${qi} is finished: O is divided by l and written to HBM once.` : 'The score tile is then thrown away.'}`;
+    }
+  });
+
+  def('attnmem', {
+    title: 'Where the bytes go in naive attention', sub: 'Step through the four kernels of a plain attention and count what each reads and writes in HBM. Then compare with one fused FlashAttention kernel.',
+    W: 620, H: 280,
+    params: [
+      { k: 'n', label: 'Sequence length N', v: 4096, min: 256, max: 32768, step: 256 },
+      { k: 'd', label: 'Head size d', type: 'select', v: '64', opts: [['64', '64'], ['128', '128']] },
+      { k: 'br', label: 'FlashAttention Q tile rows', type: 'select', v: '128', opts: [['64', '64'], ['128', '128'], ['256', '256']] }
+    ],
+    tips: [
+      { t: 'N = 4096, d = 64: the N × N matrices are 64 times bigger than Q, K or V. They are almost all of the traffic.', set: { n: 4096, d: '64', br: '128' }, play: true },
+      { t: 'Double N to 8192: naive traffic grows about 4 times, the flash traffic about 4 times too in this simple model, but it never needs the N² buffer in memory.', set: { n: 8192, d: '64', br: '128' }, play: true }
+    ],
+    steps: () => 5,
+    draw(z) {
+      const g = z.g, N = z.p.n, d = +z.p.d, br = +z.p.br, s = z.step, b = 2;
+      const parts = [
+        ['S = Q Kᵀ', 'read Q, K, write S', 2 * N * d + N * N],
+        ['P = softmax(S)', 'read S, write P', 2 * N * N],
+        ['O = P V', 'read P, V, write O', N * N + 2 * N * d],
+        ['', '', 0]
+      ];
+      const naive = (4 * N * d + 4 * N * N) * b, flash = 2 * N * d * (1 + N / br) * b;
+      const mb = x => fmt(Math.round(x / 2 ** 20 * 10) / 10) + ' MB';
+      const mx = Math.max(naive, flash);
+      parts.slice(0, 3).forEach(([a, w, e], i) => {
+        const y = 24 + i * 44, on = s > i;
+        W(z, `${i + 1}. ${a}`, 16, y + 14, { s: 12, b: true, c: on ? z.col.ink : z.col.ink2 });
+        W(z, w, 16, y + 32, { s: 10.5, c: z.col.ink2 });
+        if (on) { const wd = Math.max(2, 330 * e * b / mx); D.rect(g, 180, y + 4, wd, 22, { fill: i === s - 1 ? z.col.red : z.col.surf }); W(z, mb(e * b), 186 + wd, y + 20, { s: 11, mono: true }); }
+      });
+      if (s >= 4) {
+        const y = 160;
+        W(z, 'naive total', 16, y + 16, { s: 12, b: true });
+        D.rect(g, 180, y + 2, 330 * naive / mx, 20, { fill: z.col.red }); W(z, mb(naive), 186 + 330 * naive / mx, y + 17, { s: 11, mono: true, a: naive / mx > 0.8 ? 'left' : 'left' });
+      }
+      if (s >= 5) {
+        const y = 196;
+        W(z, 'FlashAttention', 16, y + 16, { s: 12, b: true });
+        D.rect(g, 180, y + 2, Math.max(2, 330 * flash / mx), 20, { fill: z.col.green }); W(z, mb(flash), 186 + Math.max(2, 330 * flash / mx), y + 17, { s: 11, mono: true });
+        W(z, `naive ÷ flash ≈ ${(naive / flash).toFixed(1)} times less HBM traffic, and no ${mb(N * N * b)} buffer`, 16, 250, { s: 12, b: true, c: z.col.cv });
+      }
+      return [
+        `Plain attention runs three steps, each a separate kernel, and keeps an N × N matrix (${fmt(N)} × ${fmt(N)}) in HBM between them. Press Step.`,
+        `Step 1 reads Q and K (N × d each) and writes the N × N score matrix S: ${mb(parts[0][2] * b)} in FP16.`,
+        `Step 2 reads all of S and writes P of the same size. It does only a few FLOPs per number, so it is memory bound.`,
+        `Step 3 reads P and V and writes O. Again the N × N matrix dominates the bytes.`,
+        `In total about (4Nd + 4N²) × 2 bytes = ${mb(naive)} per head. Almost all of it is the N × N matrices.`,
+        `One fused kernel reads Q once, reads K and V once per Q tile of ${br} rows and writes O once: about 2Nd(1 + N ÷ ${br}) × 2 bytes = ${mb(flash)}.`
+      ][s];
+    }
+  });
+})();
