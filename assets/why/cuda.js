@@ -192,6 +192,21 @@ WHY.add({
     "A fence keeps one thread's operations in order for everyone in its scope."],
   "msgpass": ["The SMS says your parcel arrived, but the door step is empty. What went wrong?",
     "data, then store(flag, release) … load(flag, acquire), then data",
-    "Release on the flag store and acquire on the flag load keep the data ahead of the flag."]
+    "Release on the flag store and acquire on the flag load keep the data ahead of the flag."],
+  "gridstride": ["Eight helpers must fold 40 shirts. Each takes one, and when done jumps ahead 8 shirts. Who folds shirt 35?",
+    "i = global id, then i += gridDim.x × blockDim.x while i < n",
+    "A grid stride loop lets a fixed grid cover any length, one stride at a time."],
+  "asynclaunch": ["You hand your clothes to the laundry and walk on to the shop. When do you have to wait?",
+    "a launch returns at once, cudaMemcpy and cudaDeviceSynchronize wait",
+    "Do CPU work after the launch and sync only when you need the result."],
+  "hostmem": ["A courier will only pick up parcels from a locked counter. What if your parcel is still on your desk?",
+    "pageable = staging copy + DMA, pinned = DMA only, managed = faults unless prefetched",
+    "Pin buffers you copy often, and prefetch managed memory before the kernel needs it."],
+  "aossoa": ["You need only the phone numbers from 32 address cards. Is it faster to flip every card or read one list of numbers?",
+    "AoS stride = fields × 4 bytes, SoA stride = 4 bytes",
+    "Store each field in its own array, so a warp reads whole sectors of useful data."],
+  "floatorder": ["You add 1 rupee coins to a crore one at a time on a calculator with 8 digits. Where do the coins go?",
+    "(a + b) + c ≠ a + (b + c) in floating point",
+    "Change the order and the float sum changes, so compare with a tolerance."]
 });
 /* ---- gap round: D end ---- */

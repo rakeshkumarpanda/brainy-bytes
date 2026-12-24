@@ -93,6 +93,7 @@ K.lesson('arith', 'Adding floats, and why order matters', f'''
     '1.1010 − 1.0001 = 0.1001 × 2².',
     eq('Normalise: 1.001 × 2¹ = 10.01₂ = 2.25')])}
 {code('order')}
+{viz('floatorder')}
 {note('A GPU reduction adds numbers in a different order from a CPU loop, so float sums can differ in the last digits. That is expected. Compare float results with a tolerance, never with ==.', 'exam')}
 {cu('fma.cu', FMA, {5: '__fmul_rn forces a separate multiply that is rounded before the add.', 6: 'fmaf computes a × b + c exactly and rounds once. GPUs do this in one instruction, counted as 2 FLOPs.', 12: 'With a = 1 + 2⁻¹², a² = 1 + 2⁻¹¹ + 2⁻²⁴. The 2⁻²⁴ term is lost by the separate multiply but kept by the FMA.'}, out='separate: 0\nfused:    5.960464478e-08')}
 ''', kw=['floating point addition', 'alignment', 'not associative', 'tolerance', 'FMA', 'rounding once'])

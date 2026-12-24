@@ -151,6 +151,8 @@ nvcc -O3 -arch=sm_75 vector_add.cu -o vector_add
 ''', kw=['vector add', 'cudaMalloc', 'cudaMemcpy', 'execution configuration', 'error checking', 'nvcc', 'arch', 'PTX', 'SASS'])
 
 K.lesson('hello', 'Hello world, asynchronous launches and unified memory', f'''
+<p>The most surprising rule for beginners: a kernel launch does not wait. It drops the kernel into a queue and the CPU moves on at once. Step through the timeline to see who waits for whom.</p>
+{viz('asynclaunch')}
 {cu('hello.cu', HELLO, {4: 'printf works inside a kernel. Output is buffered on the GPU and printed when the host synchronises.', 8: 'Two blocks of three threads: six lines of output.', 9: 'Kernel launches are asynchronous. Without this wait, main could return and the program end before the GPU prints anything.'}, out='Hello from block 0, thread 0\nHello from block 0, thread 1\nHello from block 0, thread 2\nHello from block 1, thread 0\nHello from block 1, thread 1\nHello from block 1, thread 2')}
 {note('The order of the six lines is not guaranteed. Blocks may run in any order, so block 1 can print first. Never write code that depends on the order blocks run in.', 'warn')}
 {cu('managed.cu', MANAGED, {11: 'cudaMallocManaged gives one pointer that works on both host and device. The driver moves pages to whichever side touches them (unified memory).', 12: 'The host fills the array directly, no cudaMemcpy.', 14: 'Now the wait is essential: the host may not read x until the kernel has finished.'}, title='beyond the lecture: unified memory', out='x[0] = 3.0')}

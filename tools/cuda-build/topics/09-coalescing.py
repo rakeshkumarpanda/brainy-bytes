@@ -122,6 +122,7 @@ K.lesson('stride', 'The stride benchmark (lecture 11)', f'''
 K.lesson('layout', 'Data layout: AoS against SoA, and wider loads', f'''
 {cu('particles.cu', AOS, {1: 'Array of structures: x, y, z and mass of one particle sit together, 16 bytes per particle.', 3: 'Structure of arrays: all x values together, then all y values and so on.', 7: 'Reading only p[i].x makes lanes 16 bytes apart, so 3 of every 4 bytes fetched are wasted.', 12: 'Now lane i reads x[i]: a perfect stride 1 read.'})}
 {fxs(fx('Vector loads', 'float4: 32 lanes × 16 bytes = 512 bytes = 16 sectors, 100 percent', 'One instruction moves four floats per thread, so fewer instructions for the same bytes. The address must be 16 byte aligned.'))}
+{viz('aossoa')}
 {note('AoS is natural for the CPU and often slow on the GPU. When kernels touch only some fields, store each field in its own array.', 'tip')}
 {deep('L1 caching and 128 byte lines', '<p>L1 and L2 track data in 128 byte lines made of four 32 byte sectors. Older GPUs (Fermi, Kepler) moved whole 128 byte lines on an L1 miss, so a scattered warp could move 32 × 128 = 4096 bytes. Modern GPUs fetch only the sectors that are needed, which is why the course counts sectors.</p>')}
 ''', kw=['AoS', 'SoA', 'float4', 'vector loads', 'alignment', 'cache line', '128 bytes'])

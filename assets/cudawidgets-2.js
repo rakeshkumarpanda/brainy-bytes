@@ -1022,3 +1022,209 @@
     }
   });
 })();
+/* ---------- chapters 2.2 to 4.1: grid stride loops, async launches, host memory kinds, AoS against SoA, float order ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ, { nums } = CUDAZ2;
+
+  /* 2.3 a grid stride loop: a fixed grid walks over an array of any length */
+  def('gridstride', {
+    title: 'A grid stride loop: few threads, any length', sub: 'Each cell is one array element, coloured by the thread that handles it. Each step is one turn of the loop: every thread jumps ahead by the stride.',
+    W: 640, H: 260,
+    params: [
+      { k: 'n', label: 'Array length n', v: 40, min: 1, max: 96, step: 1 },
+      { k: 'b', label: 'Blocks (gridDim.x)', v: 2, min: 1, max: 8, step: 1 },
+      { k: 't', label: 'Threads per block (blockDim.x)', v: 8, min: 1, max: 32, step: 1 }
+    ],
+    tips: [
+      { t: '2 blocks of 8 threads cover 40 elements in 3 turns: stride 16.', set: { n: 40, b: 2, t: 8 }, play: true },
+      { t: 'One thread per element: a single turn, the loop body runs once.', set: { n: 32, b: 4, t: 8 }, play: true },
+      { t: 'Too few threads for a long array: 1 block of 4 threads needs 24 turns for 96 elements.', set: { n: 96, b: 1, t: 4 }, play: true }
+    ],
+    steps: z => Math.ceil(z.p.n / (z.p.b * z.p.t)),
+    draw(z) {
+      const { n, b, t } = z.p, g = z.g, S = b * t, turns = Math.ceil(n / S), s = Math.min(z.step, turns);
+      const per = 24, cw = Math.min(25, 608 / per), rows = Math.ceil(n / per);
+      const pal = [z.col.cv, z.col.purple, z.col.teal, z.col.pink, z.col.orange, z.col.yellow, z.col.green, z.col.accent];
+      for (let i = 0; i < n; i++) {
+        const x = 16 + (i % per) * cw, y = 24 + Math.floor(i / per) * 34, turn = Math.floor(i / S), th = i % S, done = turn < s, cur = turn === s - 1;
+        D.rect(g, x, y, cw - 2, 26, { fill: done ? pal[Math.floor(th / t) % pal.length] : z.col.bg, stroke: cur ? z.col.red : z.col.line, w: cur ? 2 : 0.5 });
+        if (done && cw >= 20) W(z, String(th), x + (cw - 2) / 2, y + 17, { s: 10, a: 'center', mono: true, c: '#fff' });
+      }
+      const y0 = 24 + rows * 34 + 10;
+      W(z, `stride = gridDim.x × blockDim.x = ${b} × ${t} = ${S}`, 16, y0 + 10, { s: 12.5, b: true, mono: true });
+      W(z, `turns of the loop = ⌈${n} ÷ ${S}⌉ = ${turns}`, 16, y0 + 32, { s: 12.5, mono: true, c: z.col.ink2 });
+      W(z, 'numbers: global thread id, colours: blocks, red frame: this turn', 16, y0 + 54, { s: 11, c: z.col.ink2 });
+      if (s === 0) return `${S} threads will cover ${n} elements. Press Step to run the first turn of the loop.`;
+      const lo = (s - 1) * S, hi = Math.min(n, s * S) - 1;
+      return `Turn ${s} handles elements ${lo} to ${hi}. Thread i works on i + ${s - 1} × ${S}${hi - lo + 1 < S ? `, and ${S - (hi - lo + 1)} threads find i ≥ n and leave the loop` : ''}.`;
+    }
+  });
+
+  /* 2.2 the CPU and GPU timelines of a launch */
+  def('asynclaunch', {
+    title: 'A kernel launch returns at once', sub: 'Top lane: the CPU thread. Bottom lane: the GPU. Each step is one line of the host program. Times are example inputs.',
+    W: 640, H: 250,
+    params: [
+      { k: 'cp', label: 'Each cudaMemcpy (ms)', v: 2, min: 1, max: 10, step: 1 },
+      { k: 'k', label: 'Kernel (ms)', v: 6, min: 1, max: 20, step: 1 },
+      { k: 'cpu', label: 'CPU work after the launch (ms)', v: 5, min: 0, max: 20, step: 1 },
+      { k: 'sync', label: 'cudaDeviceSynchronize right after the launch', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'The CPU work runs while the kernel runs. The copy back waits for the kernel.', set: { cp: 2, k: 6, cpu: 5, sync: false }, play: true },
+      { t: 'A sync right after the launch makes the CPU wait, so nothing overlaps.', set: { sync: true }, play: true }
+    ],
+    steps: () => 5,
+    draw(z) {
+      const { cp, k, cpu, sync } = z.p, g = z.g, s = z.step;
+      /* times of each event */
+      const t1 = cp, launch = t1 + 0.3, kEnd = t1 + k, cpuStart = sync ? kEnd : launch, cpuEnd = cpuStart + cpu;
+      const backStart = Math.max(cpuEnd, kEnd), end = backStart + cp, sx = 470 / Math.max(end, 1);
+      const lane = (y, lab) => { W(z, lab, 16, y + 20, { s: 12, b: true }); D.rect(g, 150, y, 470, 30, { fill: z.col.bg, stroke: z.col.line, w: 0.5 }); };
+      lane(30, 'CPU thread'); lane(100, 'GPU');
+      const bar = (y, a, b2, col, lab) => { if (b2 <= a) return; D.rect(g, 150 + a * sx, y, Math.max(1, (b2 - a) * sx - 1), 30, { fill: col }); if ((b2 - a) * sx > 60) W(z, lab, 150 + a * sx + 4, y + 19, { s: 11, c: '#fff', b: true }); };
+      if (s >= 1) { bar(30, 0, t1, z.col.orange, 'memcpy in'); bar(100, 0, t1, z.col.purple, 'copy in'); }
+      if (s >= 2) { bar(30, t1, launch, z.col.cv, ''); bar(100, t1, kEnd, z.col.green, 'kernel'); }
+      if (s >= 3) { if (sync) bar(30, launch, kEnd, z.col.red, 'waiting'); bar(30, cpuStart, cpuEnd, z.col.teal, 'CPU work'); }
+      if (s >= 4) { bar(30, cpuEnd, backStart, z.col.red, 'waiting'); bar(30, backStart, end, z.col.orange, 'memcpy out'); bar(100, backStart, end, z.col.purple, 'copy out'); }
+      if (s >= 5) W(z, `total ${fmt(Math.round(end * 10) / 10)} ms, without overlap it would be ${fmt(2 * cp + k + cpu)} ms`, 16, 170, { s: 13, b: true, c: z.col.cv });
+      W(z, 'orange: CPU inside cudaMemcpy, red: CPU waiting, teal: CPU doing its own work', 16, 205, { s: 11, c: z.col.ink2 });
+      W(z, 'green: kernel, purple: data on the PCIe bus', 16, 225, { s: 11, c: z.col.ink2 });
+      const msg = [
+        'The host program has five lines: copy in, launch, CPU work, copy back, done. Press Step to run them.',
+        'cudaMemcpy host to device returns only when the copy is done, so the CPU waits.',
+        'The launch puts the kernel in a queue and returns at once. The GPU starts it while the CPU moves on.',
+        sync ? 'cudaDeviceSynchronize makes the CPU wait for the kernel before it does its own work.' : 'The CPU does its own work while the kernel runs. This overlap is free speed.',
+        'cudaMemcpy device to host waits for the kernel in the same stream, then copies the result back.',
+        `The program is done after ${fmt(Math.round(end * 10) / 10)} ms. ${sync ? 'The early sync cost the overlap.' : 'The overlap saved time.'}`];
+      return msg[s];
+    }
+  });
+
+  /* 3.1 pageable, pinned and managed host memory */
+  def('hostmem', {
+    title: 'Pageable, pinned and managed memory', sub: 'Copying a buffer to the GPU in chunks. Pageable memory first goes through a pinned staging buffer. The speeds are example inputs, measure your own with bandwidthTest.',
+    W: 640, H: 260,
+    params: [
+      { k: 'mode', label: 'Host memory', type: 'select', v: 'page', opts: [['page', 'pageable (malloc, new)'], ['pin', 'pinned (cudaMallocHost)'], ['um', 'managed (cudaMallocManaged), no prefetch'], ['umpre', 'managed, with cudaMemPrefetchAsync']] },
+      { k: 'ch', label: 'Chunks', v: 8, min: 2, max: 16, step: 1 },
+      { k: 'stage', label: 'CPU staging copy per chunk (example, ms)', v: 1, min: 0, max: 5, step: 0.5 },
+      { k: 'dma', label: 'PCIe transfer per chunk (example, ms)', v: 1, min: 0.5, max: 5, step: 0.5 },
+      { k: 'fault', label: 'Extra cost per page fault (example, ms)', v: 1.5, min: 0, max: 5, step: 0.5 }
+    ],
+    tips: [
+      { t: 'Pageable: each chunk is copied by the CPU into a pinned buffer before the DMA engine can send it.', set: { mode: 'page' }, play: true },
+      { t: 'Pinned: the DMA engine reads straight from your buffer. Needed for cudaMemcpyAsync overlap.', set: { mode: 'pin' }, play: true },
+      { t: 'Managed without prefetch: the kernel faults and pages move one by one.', set: { mode: 'um' }, play: true },
+      { t: 'Managed with prefetch: one bulk move before the kernel, close to pinned speed.', set: { mode: 'umpre' }, play: true }
+    ],
+    steps: z => z.p.ch,
+    draw(z) {
+      const { mode, ch, stage, dma, fault } = z.p, g = z.g, s = Math.min(z.step, ch);
+      const per = mode === 'page' ? stage + dma : mode === 'um' ? dma + fault : dma;
+      const total = per * ch, worst = (Math.max(stage, fault) + dma) * ch, sx = 470 / worst;
+      W(z, 'host buffer', 16, 52, { s: 12, b: true }); W(z, 'GPU memory', 16, 182, { s: 12, b: true });
+      const cw = Math.min(36, 470 / ch);
+      for (let i = 0; i < ch; i++) {
+        D.rect(g, 150 + i * cw, 34, cw - 3, 28, { fill: i < s ? z.col.line : z.col.cv });
+        D.rect(g, 150 + i * cw, 164, cw - 3, 28, { fill: i < s ? z.col.green : z.col.bg, stroke: z.col.line, w: 0.5 });
+      }
+      if (mode === 'page') { D.rect(g, 150, 92, 120, 26, { fill: s && s < ch ? z.col.orange : z.col.bg, stroke: z.col.orange }); W(z, 'pinned staging buffer', 156, 109, { s: 11, c: s && s < ch ? '#fff' : z.col.ink2 }); }
+      if (mode === 'um' && s) W(z, `${s} page fault${s > 1 ? 's' : ''}`, 300, 110, { s: 12, b: true, c: z.col.red });
+      if (mode === 'umpre') W(z, 'one prefetch moves everything in stream order', 300, 110, { s: 12, c: z.col.ink2 });
+      if (mode === 'pin') W(z, 'DMA reads the buffer directly', 300, 110, { s: 12, c: z.col.ink2 });
+      D.rect(g, 150, 214, total * sx * s / ch, 14, { fill: z.col.purple });
+      W(z, `time ${fmt(Math.round(per * s * 10) / 10)} of ${fmt(Math.round(total * 10) / 10)} ms`, 16, 226, { s: 12, b: true });
+      const name = { page: 'pageable', pin: 'pinned', um: 'managed', umpre: 'prefetched managed' }[mode];
+      if (s === 0) return `${ch} chunks of ${name} memory will move to the GPU. Press Step to move the first chunk.`;
+      const why = { page: `The CPU first copies the chunk into pinned staging memory (${stage} ms), then the DMA engine sends it (${dma} ms).`, pin: `The DMA engine sends it straight from your buffer in ${dma} ms.`, um: `The GPU touched a page it did not have, so it faulted (${fault} ms) and the driver moved it (${dma} ms).`, umpre: `The prefetch moves it in bulk in ${dma} ms, with no fault.` }[mode];
+      return `Chunk ${s} has reached the GPU. ${why}`;
+    }
+  });
+
+  /* 3.2 array of structs against struct of arrays: what one warp reads */
+  def('aossoa', {
+    title: 'Array of structs against struct of arrays', sub: '8 threads of a warp each read the field x of particle i. Each box is 4 bytes. Grey lines mark 32 byte sectors, the unit memory is read in.',
+    W: 640, H: 270,
+    params: [
+      { k: 'lay', label: 'Layout', type: 'select', v: 'aos', opts: [['aos', 'array of structs: p[i].x, p[i].y ...'], ['soa', 'struct of arrays: x[i], y[i] ...']] },
+      { k: 'f', label: 'Fields per particle (floats)', v: 4, min: 1, max: 8, step: 1 },
+      { k: 'lanes', label: 'Threads shown', v: 8, min: 4, max: 16, step: 4 }
+    ],
+    tips: [
+      { t: 'AoS with 4 fields: lanes read every 4th float, so 4 times more sectors than needed.', set: { lay: 'aos', f: 4, lanes: 8 }, play: true },
+      { t: 'SoA: the same 8 reads are 32 contiguous bytes, one sector.', set: { lay: 'soa', f: 4, lanes: 8 }, play: true },
+      { t: 'AoS with 8 fields: every lane hits its own sector.', set: { lay: 'aos', f: 8, lanes: 8 }, play: true }
+    ],
+    steps: z => z.p.lanes,
+    draw(z) {
+      const { lay, f, lanes } = z.p, g = z.g, s = Math.min(z.step, lanes);
+      const words = lay === 'aos' ? lanes * f : lanes * f, per = 32, cw = Math.min(19, 608 / per);
+      const fieldOf = w => lay === 'aos' ? w % f : Math.floor(w / lanes), itemOf = w => lay === 'aos' ? Math.floor(w / f) : w % lanes;
+      const addr = i => lay === 'aos' ? i * f : i;   /* word index of x of particle i */
+      const read = new Set(), sectors = new Set();
+      for (let i = 0; i < s; i++) { read.add(addr(i)); sectors.add(Math.floor(addr(i) / 8)); }
+      const names = 'xyzwabcd';
+      for (let w = 0; w < words; w++) {
+        const x = 16 + (w % per) * cw, y = 30 + Math.floor(w / per) * 38, hit = read.has(w), sec = sectors.has(Math.floor(w / 8));
+        D.rect(g, x, y, cw - 1, 26, { fill: hit ? z.col.red : sec ? z.col.orange : z.col.bg, stroke: z.col.line, w: 0.5 });
+        W(z, names[fieldOf(w)], x + (cw - 1) / 2, y + 12, { s: 9, a: 'center', mono: true, c: hit || sec ? '#fff' : z.col.ink2 });
+        W(z, String(itemOf(w)), x + (cw - 1) / 2, y + 23, { s: 8, a: 'center', mono: true, c: hit || sec ? '#fff' : z.col.ink2 });
+        if (w % 8 === 0) D.line(g, x - 0.5, y - 4, x - 0.5, y + 30, z.col.ink2, 1.5);
+      }
+      const rowsUsed = Math.ceil(words / per), y0 = 30 + rowsUsed * 38 + 6;
+      const need = Math.ceil(lanes * 4 / 32), got = sectors.size, all = new Set(); for (let i = 0; i < lanes; i++) all.add(Math.floor(addr(i) / 8));
+      W(z, `sectors read so far: ${got}   at the end: ${all.size}   minimum for ${lanes} floats: ${need}`, 16, y0 + 10, { s: 12.5, b: true, c: all.size > need ? z.col.red : z.col.green });
+      W(z, `useful bytes: ${fmt(Math.round(100 * need / all.size))} % of what is fetched`, 16, y0 + 32, { s: 12, c: z.col.ink2 });
+      W(z, 'red: the float a lane wants, orange: other bytes of the same sector, fetched anyway', 16, y0 + 54, { s: 11, c: z.col.ink2 });
+      if (s === 0) return `${lanes} lanes will read x of particles 0 to ${lanes - 1}. Press Step to follow lane 0.`;
+      const a = addr(s - 1);
+      return `Lane ${s - 1} reads byte ${a * 4}, in sector ${Math.floor(a / 8)}. ${lay === 'aos' ? `Neighbouring lanes are ${f * 4} bytes apart, so ${f > 1 ? 'the warp drags in fields it does not use' : 'they are contiguous'}.` : 'Neighbouring lanes are 4 bytes apart, so the warp reads whole sectors with no waste.'}`;
+    }
+  });
+
+  /* 4.1 float addition order: the same numbers, different sums */
+  const f32 = Math.fround;
+  def('floatorder', {
+    title: 'Adding floats in a different order', sub: 'The same numbers added one by one in FP32, in the order you pick. Each step is one addition, rounded to the nearest float.',
+    W: 640, H: 270,
+    params: [
+      { k: 'vals', label: 'Numbers (comma separated)', type: 'text', v: '100000000, 1, 1, 1, 1, 1, 1, 1, 1, -100000000' },
+      { k: 'ord', label: 'Order', type: 'select', v: 'left', opts: [['left', 'left to right (one CPU thread)'], ['small', 'smallest magnitude first'], ['tree', 'pairs, like a GPU tree reduction']] },
+      { k: 'ans', label: 'Show the exact sum', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Left to right: each 1 is lost next to 100,000,000, so the sum is 0, not 8.', set: { vals: '100000000, 1, 1, 1, 1, 1, 1, 1, 1, -100000000', ord: 'left' }, play: true },
+      { t: 'Smallest first: the ones add to 8 before they meet the big numbers.', set: { ord: 'small' }, play: true },
+      { t: 'Tree order: a GPU reduction pairs neighbours, which gives yet another answer.', set: { ord: 'tree' }, play: true },
+      { t: '0.1 ten times: not exactly 1 in FP32.', set: { vals: '0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1', ord: 'left' }, play: true }
+    ],
+    steps: z => Math.max(0, nums(z.p.vals, 16).length - 1),
+    draw(z) {
+      const g = z.g, v = nums(z.p.vals, 16).map(f32), ord = z.p.ord;
+      const ops = [];  /* [a, b, result, label] */
+      if (ord === 'tree') {
+        let layer = v.slice();
+        while (layer.length > 1) { const nx = []; for (let i = 0; i < layer.length; i += 2) { if (i + 1 < layer.length) { const r = f32(layer[i] + layer[i + 1]); ops.push([layer[i], layer[i + 1], r]); nx.push(r); } else nx.push(layer[i]); } layer = nx; }
+      } else {
+        const list = ord === 'small' ? v.slice().sort((a, b) => Math.abs(a) - Math.abs(b)) : v.slice();
+        let acc = list[0] || 0; for (let i = 1; i < list.length; i++) { const r = f32(acc + list[i]); ops.push([acc, list[i], r]); acc = r; }
+      }
+      const s = Math.min(z.step, ops.length), exact = v.reduce((a, b) => a + b, 0);
+      const show = x => { const t = Number.isInteger(x) ? String(x) : x.toPrecision(9); return t.length > 14 ? x.toExponential(4) : t; };
+      const first = Math.max(0, s - 7);
+      for (let i = first; i < s; i++) {
+        const [a, b, r] = ops[i], y = 34 + (i - first) * 24, lost = f32(r - a) !== b;
+        W(z, `${i + 1}.`, 16, y, { s: 12, mono: true, c: z.col.ink2 });
+        W(z, `${show(a)} + ${show(b)} = ${show(r)}`, 46, y, { s: 12.5, mono: true, b: i === s - 1, c: lost ? z.col.red : z.col.ink });
+        if (lost) W(z, 'rounded', 470, y, { s: 11, c: z.col.red });
+      }
+      const res = s ? ops[s - 1][2] : (v[0] || 0);
+      W(z, `FP32 result so far: ${show(res)}`, 16, 222, { s: 13, b: true, c: z.col.cv });
+      if (z.p.ans) W(z, `exact sum (computed in FP64): ${show(exact)}`, 16, 248, { s: 12, c: z.col.ink2 });
+      if (s === 0) return `There are ${v.length} numbers to add in FP32, ${ops.length} additions in this order. Press Step for the first one.`;
+      const [a, b, r] = ops[s - 1], lost = f32(r - a) !== b;
+      return `Addition ${s} gives ${show(r)}. ${lost ? 'The exact answer needed more than 24 bits of mantissa, so it was rounded and part of the smaller number was lost.' : 'This one was exact.'}`;
+    }
+  });
+})();
