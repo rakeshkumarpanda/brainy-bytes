@@ -135,6 +135,15 @@ WHY.add({
     "Keep data on the closest, fastest shelf and use the slow roads as little as you can."],
   "gpucost": ["You rent a van by the hour. Does renting two vans make the move cheaper?",
     "cost = GPU hours × price, days = GPU hours ÷ GPUs ÷ 24",
-    "More GPUs finish sooner, but the bill depends only on the GPU hours."]
+    "More GPUs finish sooner, but the bill depends only on the GPU hours."],
+  "cluster": ["Four classrooms share one corridor. Can a pupil borrow a book from the next room without going to the library?",
+    "cluster = blocks that run together and read each other\'s shared memory",
+    "A cluster turns several SMs into one team with a bigger fast memory."],
+  "warpspec": ["In a kitchen one cook fetches and the others chop. Why is that faster than everyone doing both?",
+    "producer loads tile i + 1 while consumers multiply tile i",
+    "Split the warps into loaders and workers, and the slower of the two sets the pace."],
+  "blockscale": ["A ruler with only eight marks. How do you measure both an ant and a cat with it?",
+    "stored = round(x ÷ scale), used = stored × scale",
+    "A small shared scale per block lets 4 bit numbers follow the real size of the data."]
 });
 /* ---- gap round: E end ---- */

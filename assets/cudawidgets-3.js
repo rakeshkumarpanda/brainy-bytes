@@ -123,3 +123,152 @@
     }
   });
 })();
+
+/* ---------- 9.4 Hopper and Blackwell: clusters and distributed shared memory, warp specialisation, block scaled FP4 ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  def('cluster', {
+    title: 'A thread block cluster shares its shared memory', sub: 'Blocks of one cluster run at the same time on nearby SMs and can read each other\'s shared memory. Step through a cluster wide sum and compare with the trip through global memory.',
+    W: 620, H: 310,
+    params: [
+      { k: 'c', label: 'Blocks in the cluster', type: 'select', v: '4', opts: [['2', '2'], ['4', '4'], ['8', '8 (largest portable size)'], ['16', '16 (non portable, H100 only with an opt in)']] },
+      { k: 'kb', label: 'Shared memory per block (KB)', v: 64, min: 1, max: 227, step: 1 },
+      { k: 'vals', label: 'Partial sum of each block (comma separated)', type: 'text', v: '5, 3, 8, 2, 7, 1, 4, 6, 9, 2, 3, 5, 8, 1, 6, 4' }
+    ],
+    tips: [
+      { t: 'Four blocks each hold a partial sum. After cluster.sync(), block 0 reads the other three directly from their shared memory.', set: { c: '4', kb: 64 }, play: true },
+      { t: 'A cluster of 8 is the largest size every Hopper GPU must accept. Shared memory across the cluster adds up to 8 × the per block amount.', set: { c: '8', kb: 64 }, play: true },
+      { t: '16 blocks need cudaFuncAttributeNonPortableClusterSizeAllowed. With 227 KB each the cluster holds over 3.5 MB of shared memory.', set: { c: '16', kb: 227 }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, c = +z.p.c, s = z.step, kb = z.p.kb;
+      const v = String(z.p.vals).split(/[ ,]+/).map(Number).filter(x => !isNaN(x));
+      while (v.length < c) v.push(0);
+      const cols = Math.min(c, 8), rows = Math.ceil(c / 8), bw = 66, bh = 58, gap = 8;
+      for (let i = 0; i < c; i++) {
+        const x = 16 + (i % 8) * (bw + gap), y = 34 + Math.floor(i / 8) * (bh + 14);
+        const hot = s >= 3 && i > 0, me = s >= 3 && i === 0;
+        D.rect(g, x, y, bw, bh, { fill: me ? z.col.cv : z.col.bg, stroke: hot ? z.col.orange : z.col.line, w: hot ? 2.5 : 1 });
+        W(z, `block ${i}`, x + bw / 2, y + 16, { s: 10.5, a: 'center', b: true, c: me ? '#fff' : z.col.ink });
+        W(z, `SM ${i}`, x + bw / 2, y + 30, { s: 9.5, a: 'center', c: me ? '#fff' : z.col.ink2 });
+        if (s >= 1) W(z, `part = ${fmt(v[i])}`, x + bw / 2, y + 48, { s: 10, a: 'center', mono: true, c: me ? '#fff' : z.col.ink });
+        if (hot && i < 8) D.arrow(g, x + bw / 2, y + bh + 2, 16 + bw / 2 + 4, 34 + bh + 6, z.col.orange, 1.2, 6);
+      }
+      W(z, `cluster of ${c} block${c > 1 ? 's' : ''}, one GPC`, 16, 22, { s: 11, b: true, c: z.col.ink2 });
+      const y0 = 34 + rows * (bh + 14) + 20;
+      if (s >= 2) { D.rect(g, 16, y0, 588, 22, { fill: s === 2 ? z.col.purple : z.col.surf }); W(z, 'cluster.sync(): every block of the cluster has written its part', 310, y0 + 15, { s: 11, a: 'center', b: true, c: s === 2 ? '#fff' : z.col.ink }); }
+      const tot = v.slice(0, c).reduce((a, b) => a + b, 0);
+      if (s >= 3) W(z, `block 0 reads ${c - 1} remote parts with map_shared_rank and adds: total = ${fmt(tot)}`, 16, y0 + 46, { s: 11.5, b: true, c: z.col.cv });
+      if (s >= 4) {
+        W(z, `shared memory the cluster can reach: ${c} × ${kb} KB = ${fmt(c * kb)} KB`, 16, y0 + 70, { s: 11.5, mono: true });
+        W(z, 'without a cluster: write to global memory, end the kernel or use atomics, read back', 16, y0 + 92, { s: 11, c: z.col.ink2 });
+      }
+      return [
+        'A cluster is a group of blocks that the GPU promises to run at the same time. Press Step.',
+        `Each block computes its own partial sum in its own shared memory, as in chapter 5.1.`,
+        'All blocks wait at cluster.sync(). It is a barrier for the whole cluster, so every part is written before anyone reads it.',
+        `Block 0 maps the shared memory of the other blocks into its own address space and reads them directly over the SM to SM network. Total = ${fmt(tot)}.`,
+        `Distributed shared memory gives the cluster ${fmt(c * kb)} KB of fast on chip memory. NVIDIA reports about 7 times faster exchange than going through global memory.`
+      ][s];
+    }
+  });
+
+  def('warpspec', {
+    title: 'Warp specialisation: producers load, consumers compute', sub: 'One producer warp asks TMA for the next tiles while consumer warp groups run wgmma on the tiles already in shared memory. Change the stages and the times and step through the timeline.',
+    W: 620, H: 260,
+    params: [
+      { k: 'st', label: 'Pipeline stages (tile buffers in shared memory)', v: 2, min: 1, max: 5, step: 1 },
+      { k: 'ld', label: 'Time to load one tile (units)', v: 3, min: 1, max: 8, step: 1 },
+      { k: 'mm', label: 'Time to multiply one tile (units)', v: 4, min: 1, max: 8, step: 1 },
+      { k: 'k', label: 'Tiles along K', v: 6, min: 2, max: 10, step: 1 }
+    ],
+    tips: [
+      { t: 'One stage: the consumer waits for each load, then the producer waits for the buffer. Nothing overlaps.', set: { st: 1, ld: 3, mm: 4, k: 6 }, play: true },
+      { t: 'Two stages: loads hide behind multiplies. The run is close to load + K × multiply.', set: { st: 2, ld: 3, mm: 4, k: 6 }, play: true },
+      { t: 'Loads slower than multiplies: more stages cannot help, memory is the limit.', set: { st: 4, ld: 6, mm: 3, k: 6 }, play: true }
+    ],
+    steps: z => z.p.k,
+    draw(z) {
+      const g = z.g, { st, ld, mm, k } = z.p, s = z.step;
+      const L = [], M = [];
+      for (let i = 0; i < k; i++) {
+        const free = i >= st ? M[i - st][1] : 0;
+        const a = Math.max(i ? L[i - 1][1] : 0, free);
+        L.push([a, a + ld]);
+        const b = Math.max(L[i][1], i ? M[i - 1][1] : 0);
+        M.push([b, b + mm]);
+      }
+      const T = M[k - 1][1], sc = 520 / Math.max(T, k * (ld + mm) * 0.6);
+      W(z, 'producer warp (TMA loads)', 16, 36, { s: 11, b: true });
+      W(z, 'consumer warp groups (wgmma)', 16, 116, { s: 11, b: true });
+      for (let i = 0; i < k; i++) {
+        const on = i < s, col = on ? (i === s - 1 ? z.col.cv : z.col.surf) : z.col.bg;
+        D.rect(g, 80 + L[i][0] * sc, 46, (L[i][1] - L[i][0]) * sc - 1, 34, { fill: on ? z.col.orange : z.col.bg, stroke: z.col.line, w: 0.5 });
+        D.rect(g, 80 + M[i][0] * sc, 126, (M[i][1] - M[i][0]) * sc - 1, 34, { fill: on ? col : z.col.bg, stroke: z.col.line, w: 0.5 });
+        if ((L[i][1] - L[i][0]) * sc > 18) W(z, `L${i}`, 80 + L[i][0] * sc + 4, 68, { s: 10, mono: true, c: on ? '#fff' : z.col.ink2 });
+        if ((M[i][1] - M[i][0]) * sc > 18) W(z, `M${i}`, 80 + M[i][0] * sc + 4, 148, { s: 10, mono: true, c: on && i === s - 1 ? '#fff' : z.col.ink2 });
+      }
+      D.line(g, 80, 176, 80 + T * sc, 176, z.col.ink2, 1);
+      W(z, `finish at ${T} units`, 80 + T * sc, 194, { s: 11, a: 'right', b: true });
+      const serial = k * (ld + mm), best = ld + k * Math.max(ld, mm) + (mm > ld ? 0 : mm - 0);
+      W(z, `no overlap would take ${serial} units`, 16, 222, { s: 11.5, mono: true });
+      W(z, `the slower of load and multiply (${Math.max(ld, mm)}) sets the pace`, 16, 244, { s: 11.5, mono: true, c: z.col.ink2 });
+      if (!s) return 'The producer fills a ring of shared memory buffers, the consumers empty it. Press Step to add one tile at a time.';
+      const i = s - 1, wait = M[i][0] - (i ? M[i - 1][1] : L[0][1]);
+      return `Tile ${i}: loaded from ${L[i][0]} to ${L[i][1]}, multiplied from ${M[i][0]} to ${M[i][1]}.${i >= st ? ` The producer had to wait for buffer ${i % st} to be freed by tile ${i - st}.` : ''}${wait > 0 ? ` The consumers waited ${wait} units for data.` : ' The consumers did not wait.'} With ${st} stage${st > 1 ? 's' : ''} the whole run takes ${T} units against ${serial} without overlap.`;
+    }
+  });
+
+  const FP4 = [0, 0.5, 1, 1.5, 2, 3, 4, 6];
+  const q4 = x => { const a = Math.min(6, Math.abs(x)); let b = 0; FP4.forEach(v => { if (Math.abs(v - a) < Math.abs(b - a)) b = v; }); return Math.sign(x) * b; };
+  const e4m3 = x => { if (x <= 0) return 0; const e = Math.max(-6, Math.floor(Math.log2(x))); return Math.min(448, Math.round(x / 2 ** e * 8) / 8 * 2 ** e); };
+  def('blockscale', {
+    title: 'Block scaled FP4: one small scale per block of numbers', sub: 'FP4 can only hold 0, 0.5, 1, 1.5, 2, 3, 4 and 6. A shared scale per block stretches that grid over the real values. Type your numbers and step through.',
+    W: 620, H: 300,
+    params: [
+      { k: 'vals', label: 'Numbers in one block', type: 'text', v: '0.12, -0.5, 0.03, 0.9, -1.7, 0.25, 0.6, -0.08, 2.4, 0.01, -0.33, 0.75, 1.1, -0.2, 0.05, 0.4' },
+      { k: 'fmt', label: 'Format', type: 'select', v: 'nv', opts: [['nv', 'NVFP4: block of 16, FP8 E4M3 scale'], ['mx', 'MXFP4: block of 32, power of two (E8M0) scale'], ['none', 'Plain FP4, no scale']] }
+    ],
+    tips: [
+      { t: 'NVFP4: the scale is the largest magnitude ÷ 6, stored in FP8. The largest number lands exactly on 6.', set: { fmt: 'nv' }, play: true },
+      { t: 'MXFP4: the scale must be a power of two, so the grid fits less tightly and the error is a little larger.', set: { fmt: 'mx' }, play: true },
+      { t: 'No scale at all: every small number rounds to 0 or 0.5. This is why FP4 needs block scales.', set: { fmt: 'none' }, play: true },
+      { t: 'One outlier (50) in the block: the scale grows and the small numbers lose detail. Smaller blocks limit the harm.', set: { vals: '0.12, -0.5, 0.03, 0.9, 50, 0.25, 0.6, -0.08', fmt: 'nv' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, s = z.step, m = z.p.fmt;
+      const v = String(z.p.vals).split(/[ ,]+/).map(Number).filter(x => !isNaN(x)).slice(0, 16);
+      if (!v.length) v.push(0);
+      const amax = Math.max(...v.map(Math.abs)) || 1;
+      const sc = m === 'none' ? 1 : m === 'nv' ? e4m3(amax / 6) : 2 ** (Math.floor(Math.log2(amax)) - 2);
+      const q = v.map(x => q4(x / sc)), back = q.map(x => x * sc);
+      const err = v.reduce((a, x, i) => a + Math.abs(x - back[i]), 0) / v.length;
+      const n = v.length, cw = Math.min(36, 580 / n);
+      const row = (y, lab, arr, on, hl) => {
+        W(z, lab, 16, y - 6, { s: 10.5, b: true, c: on ? z.col.ink : z.col.ink2 });
+        arr.forEach((x, i) => {
+          D.rect(g, 16 + i * cw, y, cw - 2, 22, { fill: on ? (hl ? z.col.cv : z.col.surf) : z.col.bg, stroke: z.col.line, w: 0.5 });
+          if (on) W(z, (Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2)).replace(/^0\./, '.').replace(/^-0\./, '-.'), 16 + i * cw + (cw - 2) / 2, y + 15, { s: cw > 33 ? 9.5 : 8, a: 'center', mono: true, c: hl ? '#fff' : z.col.ink });
+        });
+      };
+      row(30, 'your numbers', v, true, s === 0);
+      row(84, `÷ scale ${m === 'none' ? '(none)' : fmt(+sc.toPrecision(4))}`, v.map(x => x / sc), s >= 1, s === 1);
+      row(138, 'rounded to the FP4 grid (stored, 4 bits each)', q, s >= 2, s === 2);
+      row(192, '× scale again (what the tensor core uses)', back, s >= 3, s === 3);
+      if (s >= 4) {
+        W(z, `average error ${fmt(+err.toPrecision(3))}`, 16, 244, { s: 13, b: true, c: z.col.cv });
+        const bits = m === 'nv' ? 4 + 8 / 16 : m === 'mx' ? 4 + 8 / 32 : 4;
+        W(z, `storage: ${bits} bits per number (${m === 'nv' ? '4 + one 8 bit scale per 16' : m === 'mx' ? '4 + one 8 bit scale per 32' : 'no scale'})`, 16, 268, { s: 11.5, mono: true });
+      }
+      return [
+        `A block of ${n} numbers waits to be stored in 4 bits each. The largest magnitude is ${fmt(amax)}.`,
+        m === 'none' ? 'Plain FP4 has no scale, so the numbers go straight onto the grid.' : m === 'nv' ? `NVFP4 picks scale = largest ÷ 6 = ${fmt(+(amax / 6).toPrecision(4))}, rounded to FP8 E4M3 gives ${fmt(+sc.toPrecision(4))}. Dividing puts the largest value near 6, the top of the FP4 grid.` : `MXFP4 picks a power of two: 2^(⌊log₂ ${fmt(amax)}⌋ − 2) = ${fmt(sc)}. The largest value lands between 4 and 8, and anything above 6 is clipped.`,
+        'Each scaled value is rounded to the nearest of ±0, 0.5, 1, 1.5, 2, 3, 4, 6. Those 4 bits are what is stored.',
+        'To use the numbers, the hardware multiplies them by the block scale again. Blackwell tensor cores do this inside the matrix multiply.',
+        `The average error is ${fmt(+err.toPrecision(3))}. NVFP4 also keeps one FP32 scale for the whole tensor, which this picture leaves out.`
+      ][s];
+    }
+  });
+})();
