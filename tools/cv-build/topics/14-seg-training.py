@@ -59,6 +59,33 @@ print("mIoU =", round(sum(ious) / n, 3))
 print("pixel accuracy =", round(sum(M[c][c] for c in range(n)) / total, 3))
 ''', stdin='road car person\n')
 
+K.code('miou_np', r'''
+# mIoU with NumPy: build the confusion matrix with bincount, then read IoU off it
+import numpy as np
+
+truth = np.array([[0, 0, 0, 1],
+                  [0, 0, 1, 1],
+                  [0, 2, 1, 1],
+                  [2, 2, 2, 1]])
+pred = np.array([[0, 0, 0, 0],
+                 [0, 0, 1, 1],
+                 [0, 0, 1, 1],
+                 [2, 2, 1, 1]])
+v = int(input("Class the model gives the pixel at row 2, column 1 (0, 1 or 2): "))
+pred[2, 1] = v
+n = 3
+
+M = np.bincount(n * truth.ravel() + pred.ravel(), minlength=n * n).reshape(n, n)
+print("confusion matrix (rows = truth):\n", M)
+tp = np.diag(M)
+fp = M.sum(axis=0) - tp
+fn = M.sum(axis=1) - tp
+iou = tp / (tp + fp + fn)
+print("IoU per class:", iou.round(3))
+print("mIoU =", round(float(iou.mean()), 3))
+print("pixel accuracy =", round(float(tp.sum() / M.sum()), 3))
+''', stdin='2\n')
+
 K.lesson('loss', 'Masks, logits and the pixel loss', f'''
 <p>Machine learning design has three parts: data (what goes in and what comes out), the model (the last two chapters), and training and evaluation (this one). Good segmentation is not only architecture, it is also data, loss, metric and understanding failures.</p>
 <h3>Ignore labels</h3>
@@ -138,6 +165,8 @@ K.lesson('metrics', 'Metrics: accuracy, Dice, IoU and mIoU', f'''
     'Road: TP 900, FN 25, FP 45, IoU 0.928. Car: TP 140, FN 40, FP 25, IoU 0.683. Person: TP 30, FN 20, FP 15, IoU 0.462.',
     'mIoU = 0.691. Pixel accuracy = 1,070 ÷ 1,155 = 0.926, much higher. Frequency weighted IoU (about 0.87) also follows the big classes.'])}
 {code('miou')}
+<p>On a real mask with millions of pixels the confusion matrix is built in one line. Every pixel gets the number n × truth + prediction, and <code>np.bincount</code> counts how often each number appears, which is exactly the n × n table. Change the class of one pixel and see how much one wrong pixel moves the IoU of a small class.</p>
+{code('miou_np')}
 {note('Benchmarks add one confusion matrix over the whole dataset, then compute IoU per class. Averaging per image IoUs is different and noisier, since an image without a class gives 0 ÷ 0. Say which one you report.', 'warn')}
 <h3>Boundaries</h3>
 <p>Two masks can have the same IoU while one has blurry edges and the other has sharp edges and a small area error. For surgical planning, lanes and thin structures, edges matter. Boundary F-score and Boundary IoU compare only pixels near the true contour. Hausdorff distance is the worst gap between the two outlines, and HD95 uses the 95th percentile to ignore stray outliers.</p>

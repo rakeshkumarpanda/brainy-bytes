@@ -71,6 +71,24 @@ image = ["person", "tiara"]                          # classes in one image
 print("this image is repeated", round(max(r[c] for c in image), 2), "times per epoch")
 ''', stdin='0.001\n')
 
+K.code('ap_np', r'''
+# AP with NumPy: running TP and FP counts come from one cumsum each
+import numpy as np
+
+marks = np.array([int(c) for c in input("marks, best first: ")])
+n_gt = int(input("number of ground truth objects: "))
+
+tp = np.cumsum(marks)
+fp = np.cumsum(1 - marks)
+recall = tp / n_gt
+precision = tp / (tp + fp)
+env = np.maximum.accumulate(precision[::-1])[::-1]   # best precision at this rank or later
+steps = np.diff(np.concatenate(([0.0], recall)))      # how much recall each rank adds
+print("precision:", precision.round(3))
+print("envelope: ", env.round(3))
+print("AP =", round(float((steps * env).sum()), 3))
+''', stdin='1101010100\n6\n')
+
 K.lesson('datasets', 'Datasets and the long tail', f'''
 <p>To score a detector you first need labelled images, then a metric that copes with boxes, duplicates and misses. This chapter builds both. Let us start with the four datasets almost every paper uses.</p>
 {table(['Dataset', 'Classes', 'Images (slide)', 'Notes'], [
@@ -160,6 +178,8 @@ K.lesson('ap', 'The PR curve and average precision', f'''
     'Area: 0.333 × 1.000 + 0.167 × 0.750 + 0.167 × 0.667 + 0.167 × 0.625 = 0.3333 + 0.1250 + 0.1111 + 0.1042 = 0.674.',
     '11 points: (4 × 1.0 + 2 × 0.75 + 0.667 + 2 × 0.625 + 0 + 0) ÷ 11 = 0.674 as well.'])}
 {code('ap')}
+<p>With NumPy the whole table comes from two running sums. <code>np.cumsum</code> counts TP and FP down the ranking, and <code>np.maximum.accumulate</code> run backwards gives the envelope. It prints the same AP of 0.674 as the loop above.</p>
+{code('ap_np')}
 {deep('Why use the envelope', '<p>A false positive at rank 3 lowers precision for a moment. A user who wants more recall would pick whichever threshold gives the best precision at that recall or higher, so the dip is never a real operating point. Taking the envelope removes the dip and makes AP less sensitive to the exact order of detections with nearly equal scores.</p>')}
 ''', kw=['PR curve', 'precision recall curve', 'average precision', 'AP', 'interpolated precision', 'envelope', '11 point', '101 point', 'area under curve', 'ranking'])
 

@@ -61,6 +61,25 @@ psnr = 10 * log10(255 ** 2 / mse)
 print("PSNR:", round(psnr, 2), "dB")
 ''')
 
+K.code('conv2d_np', r'''
+# The same 2D filter with NumPy: build every 3 x 3 window, then one multiply and sum
+import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
+
+img = np.array([[10, 10, 10, 90, 90]] * 5)
+k = np.array([[0, -1, 0],
+              [-1, 5, -1],
+              [0, -1, 0]])
+pad = input("Padding, none or zero: ").strip()
+if pad == "zero":
+    img = np.pad(img, 1)                         # a frame of zeros keeps the output 5 x 5
+
+win = sliding_window_view(img, (3, 3))          # shape (out_h, out_w, 3, 3), no copying
+print("windows:", win.shape)
+out = (win * k).sum(axis=(2, 3))                # multiply each window by k and add up
+print(out)
+''', stdin='none\n')
+
 K.lesson('noise', 'Four kinds of noise', f'''
 <p>No camera records a perfect copy of the scene. Think of noise as unwanted guests in an image: random changes caused by the sensor, the electronics, poor light, the weather or errors during transmission. Each kind of noise has its own pattern, and each pattern calls for a different filter. Using the wrong filter either leaves the noise or destroys real detail.</p>
 {fxs(
@@ -86,6 +105,8 @@ K.lesson('convolution', 'Convolution: sliding a kernel', f'''
 <h3>What happens at the border</h3>
 <p>At the edge of the image part of the kernel hangs over empty space. There are three common choices. <b>Zero padding</b> pretends the outside is black and keeps the size. <b>Replicate</b> copies the edge pixel outward, which avoids a dark frame. <b>Valid</b> (no padding) only computes where the kernel fits, so the output shrinks by <i>k</i> − 1. Turn the padding dial in the animation and watch the corner values change.</p>
 {code('conv2d')}
+<p>Here is the same filter written the way NumPy users write it. <code>sliding_window_view</code> builds every 3 × 3 window as a view, without copying the pixels, and one multiply and sum does all the windows at once. Type zero instead of none to add zero padding and see the output stay 5 × 5, with a darker frame.</p>
+{code('conv2d_np')}
 {deep('why convolution is linear and shift invariant', '<p>If you filter <i>af</i><sub>1</sub> + <i>bf</i><sub>2</sub> you get <i>a</i>(<i>h</i> ∗ <i>f</i><sub>1</sub>) + <i>b</i>(<i>h</i> ∗ <i>f</i><sub>2</sub>), because each output is a weighted sum. Shifting the input shifts the output by the same amount, because the same weights are used everywhere. Every operation that is both linear and shift invariant is a convolution with some kernel, namely its response to a single bright pixel (the impulse response). Try the spike input in the animation: the output is the kernel itself, flipped. This is also why a CNN layer can detect a pattern wherever it appears in the image.</p>')}
 ''', kw=['convolution', 'correlation', 'kernel', 'mask', 'spatial filtering', 'padding', 'zero padding', 'stride', 'output size', 'filter2D', 'impulse response', 'linear shift invariant'])
 

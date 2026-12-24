@@ -68,6 +68,35 @@ print("ratio:", round(ratio, 3))
 print("accept the match" if ratio < 0.8 else "reject: the best match is not clearly better")
 ''')
 
+K.code('sobel_np', r'''
+# Sobel on the whole patch at once with NumPy: one line per kernel tap, no pixel loop
+import numpy as np
+
+img = np.array([[10, 10, 10, 50, 50],
+                [10, 10, 10, 50, 50],
+                [10, 10, 10, 50, 50],
+                [10, 10, 10, 50, 50]], dtype=float)
+bright = float(input("Brightness of the right side (try 50 or 200): "))
+img[:, 3:] = bright
+
+KX = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+KY = KX.T                                        # Sobel y is Sobel x turned on its side
+
+H, W = img.shape
+gx = np.zeros((H - 2, W - 2))
+gy = np.zeros((H - 2, W - 2))
+for i in range(3):                               # 9 shifted copies of the image, each times one weight
+    for j in range(3):
+        part = img[i:i + H - 2, j:j + W - 2]
+        gx += KX[i, j] * part
+        gy += KY[i, j] * part
+
+mag = np.hypot(gx, gy)
+print("Gx:\n", gx)
+print("magnitude:\n", mag.round(1))
+print("edge pixels (magnitude > 100):", int((mag > 100).sum()))
+''', stdin='200\n')
+
 K.lesson('marr', "Marr's stages of vision", f'''
 <p>David Marr, a British neuroscientist working at MIT, described vision as a chain of representations rather than one big jump from pixels to meaning. His book <i>Vision</i> (published in 1982) still shapes how the subject is taught. The idea is simple: each stage removes some ambiguity and hands a cleaner description to the next.</p>
 {table(['Stage', 'What it contains', 'Question it answers'], [
@@ -115,6 +144,8 @@ K.lesson('gradients', 'Image gradients', f'''
     'Multiply by <i>K<sub>y</sub></i>: the top row and bottom row are the same, so they cancel and <i>G<sub>y</sub></i> = 0.',
     'Magnitude √(160² + 0²) = 160. Direction atan2(0, 160) = 0°, so the arrow points right, from the dark side to the bright side.'])}
 {code('sobel')}
+<p>Real code never loops over pixels one by one. The NumPy version below makes nine shifted copies of the whole image, multiplies each by one kernel weight and adds them up, so every pixel gets its Sobel value in the same few lines. Change the brightness of the right side and watch the magnitude grow with the contrast of the edge.</p>
+{code('sobel_np')}
 {note('With image coordinates the y axis points down. An angle of 90° therefore means "brightness increases downwards". Many textbooks draw y upwards, so check which convention a question uses.', 'warn')}
 ''', kw=['gradient', 'derivative', 'Sobel', 'Prewitt', 'central difference', 'gradient magnitude', 'gradient direction', 'atan2', 'edge'])
 

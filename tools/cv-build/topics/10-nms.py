@@ -78,6 +78,30 @@ print("IoU:", np.round(iou, 3))
 print("hits:", iou >= t)
 ''', stdin='0.5\n')
 
+K.code('nms_np', r'''
+# Greedy NMS for one class (five person boxes) with NumPy: one IoU row per kept box, not one pair at a time
+import numpy as np
+
+boxes = np.array([[40, 40, 120, 200], [108, 52, 186, 212], [46, 48, 126, 206],
+                  [30, 30, 112, 195], [200, 130, 300, 200]], dtype=float)
+scores = np.array([0.92, 0.88, 0.85, 0.60, 0.75])
+thr = float(input("IoU threshold: "))
+
+area = (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1])
+order = np.argsort(-scores)                      # indexes, best score first
+keep = []
+while order.size > 0:
+    i = order[0]
+    keep.append(int(i))
+    rest = order[1:]
+    w = np.clip(np.minimum(boxes[i, 2], boxes[rest, 2]) - np.maximum(boxes[i, 0], boxes[rest, 0]), 0, None)
+    h = np.clip(np.minimum(boxes[i, 3], boxes[rest, 3]) - np.maximum(boxes[i, 1], boxes[rest, 1]), 0, None)
+    iou = w * h / (area[i] + area[rest] - w * h)
+    print("keep", i, " IoU with the rest:", iou.round(2))
+    order = rest[iou <= thr]                     # drop every box that overlaps too much
+print("kept boxes:", keep)
+''', stdin='0.5\n')
+
 K.lesson('iou', 'Intersection over union', f'''
 <p>People sometimes mishear it as interaction of union. It is <b>intersection over union</b>: the area two boxes share divided by the area they cover together. It is the single most used number in detection: for matching anchors in training, for removing duplicates, and for marking predictions right or wrong in evaluation.</p>
 {fx('IoU', 'IoU(<i>A</i>, <i>B</i>) = ' + frac('|<i>A</i> ∩ <i>B</i>|', '|<i>A</i> ∪ <i>B</i>|') + ' = ' + frac('|<i>A</i> ∩ <i>B</i>|', '|<i>A</i>| + |<i>B</i>| − |<i>A</i> ∩ <i>B</i>|'), 'Between 0 and 1. The overlap rectangle runs from the larger of the left edges to the smaller of the right edges, and the same for top and bottom.', key=True)}
@@ -115,6 +139,8 @@ K.lesson('nms', 'Removing duplicates with NMS', f'''
     'Result {A, D}: A is the person, B and C were duplicates, and D is the dog, a different object.'])}
 {viz('nms')}
 {code('nms')}
+<p>Libraries run the same greedy loop with arrays. Each round keeps the best box left, computes its IoU with all remaining boxes in one step and throws out every box above the threshold. Try a threshold of 0.8 and see both duplicates survive.</p>
+{code('nms_np')}
 <h3>Weak spots</h3>
 {table(['Problem', 'What happens'], [
     ['Crowds', 'Two real people who overlap by more than the threshold: the lower scoring one is deleted.'],
