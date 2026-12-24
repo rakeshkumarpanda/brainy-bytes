@@ -170,3 +170,19 @@ WHY.add({
     "same object, other numbers",
     "Light, angle and size change the pixels, so a plain comparison fails."]
 });
+/* ---- gap round: B start ---- */
+WHY.add({
+  "trkiou": ["The children ran around the playground. Which child is which now?",
+    "match when IoU ≥ threshold, best pairs first",
+    "Small moves keep the overlap, and a forward guess saves the fast movers."],
+  "kalman1d": ["Your friend says the bus is 10 minutes away and the app says 6. Which do you believe?",
+    "K = P⁻ ÷ (P⁻ + R), x = x⁻ + K(z − x⁻)",
+    "Guess ahead, then move part of the way toward what you see."],
+  "trkassign": ["Three children and three chairs. How do you seat them so nobody walks far?",
+    "lowest total cost, not the cheapest first pair",
+    "Grabbing the best pair first can leave someone else with the worst seat."],
+  "bytetrack": ["Your friend walks behind a pillar and you only half see them. Do you forget them?",
+    "round 1: high boxes, round 2: low boxes to leftover tracks",
+    "Weak boxes can keep an old track alive, but they never start a new one."]
+});
+/* ---- gap round: B end ---- */
