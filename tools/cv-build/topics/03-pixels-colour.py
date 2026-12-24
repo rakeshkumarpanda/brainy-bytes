@@ -127,6 +127,10 @@ K.lesson('compression', 'Why and how images are compressed', f'''
 <li><b>Temporal redundancy</b> is between frames of a video: a still background, a slowly moving person.</li>
 </ul>
 {note('For medical, legal and industrial images, use lossless or very light compression. The fine edges that JPEG throws away can be the tumour boundary, the digit on a number plate or the crack in a weld.', 'warn')}
+<h3>Two everyday examples</h3>
+<p>Send a photo on a messaging app and look at the size of the file that arrives. It is often much smaller than the one you sent, because the app compresses it again to save data. Send it on again and it is compressed once more, and each round loses a little more fine detail. Screenshots of text, on the other hand, are often kept as PNG, because sharp letters look smudged after JPEG.</p>
+<p>JPEG also uses a trick from human eyes. We notice changes in brightness much more than changes in colour, so JPEG usually keeps brightness at full size and stores the two colour channels at half width and half height. This is called <b>4:2:0 chroma subsampling</b>, and it cuts the colour data to a quarter before any other compression starts. For a model, this means fine colour edges in a JPEG are softer than they look.</p>
+{fx('Compression ratio', 'ratio = ' + frac('original size', 'compressed size'), 'A 6 MB raw photo saved as a 600 KB JPEG has a ratio of 10 to 1.')}
 ''', kw=['compression', 'redundancy', 'lossy', 'lossless', 'PNG', 'JPEG', 'compression ratio', 'bits per pixel', 'spatial redundancy', 'temporal redundancy'])
 
 K.lesson('jpeg', 'The JPEG pipeline and the DCT', f'''

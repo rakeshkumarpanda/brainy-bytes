@@ -81,6 +81,10 @@ K.lesson('histogram', 'The image histogram', f'''
     ['Overexposed', 'Everything bunched near the bright end, little variation', 'Washed out, flat, low contrast'],
     ['Low contrast (fog)', 'A narrow hump in the middle', 'Grey and dull']])}
 {code('histogram')}
+<h3>Counting by hand</h3>
+<p>Take a tiny 2 × 3 grey image with the values 10, 10, 20 and 20, 20, 30. The histogram has three bars: value 10 appears 2 times, value 20 appears 3 times and value 30 once. Divide each count by the 6 pixels and you get the <b>normalised histogram</b>, 0.33, 0.5 and 0.17, which adds up to 1 and can be read as the chance that a random pixel has that value. Add the bars up from the left and you get the <b>cumulative</b> histogram, 0.33, 0.83 and 1. That running total is the key to equalisation later in this chapter.</p>
+{fx('Normalised histogram', '<i>p</i>(<i>r</i>) = ' + frac('<i>h</i>(<i>r</i>)', '<i>H</i> × <i>W</i>'), 'h(r) is the count of pixels with value r. The p values add up to 1.', key=True)}
+<p>A histogram works like a quick blood test for a photo. In one glance it tells you if the picture is too dark, too bright or flat, before you look at a single object in it.</p>
 ''', kw=['histogram', 'normalised histogram', 'CDF', 'cumulative distribution', 'how many not where', 'underexposed', 'overexposed', 'exposure'])
 
 K.lesson('brightness', 'Brightness, contrast and dynamic range', f'''
@@ -146,6 +150,10 @@ K.lesson('models', 'Why this matters for AI models', f'''
     ['A few huge values', 'Log or gamma below 1', 'Compresses highlights, lifts shadows'],
     ['Only one band matters', 'Grey level slicing', 'Removes everything else']])}
 {note('These methods change the input distribution. Apply exactly the same preprocessing at training time and at deployment, or the model sees two different worlds.', 'warn')}
+<h3>What networks expect: normalisation</h3>
+<p>Before a picture goes into a neural network, its values are usually rescaled. First divide by 255 so every value lies between 0 and 1. Then, for each colour channel, subtract a mean and divide by a standard deviation, so that a typical pixel is near 0 and most values lie between about −2 and 2. Networks pre-trained on ImageNet expect the ImageNet statistics: means 0.485, 0.456 and 0.406 and standard deviations 0.229, 0.224 and 0.225 for red, green and blue.</p>
+{fx('Per channel standardisation', '<i>x</i>′ = ' + frac('<i>x</i> ÷ 255 − μ<sub><i>c</i></sub>', 'σ<sub><i>c</i></sub>'), 'μ and σ are the mean and standard deviation of channel c over the training images.', key=True)}
+<p>Worked example: a red value of 200 becomes 200 ÷ 255 = 0.784, then (0.784 − 0.485) ÷ 0.229 ≈ 1.31. If you forget this step, or use different numbers than the model was trained with, the model sees a strange world and its accuracy can drop sharply, with no error message at all.</p>
 ''', kw=['preprocessing', 'dark image', 'low contrast', 'model bias', 'dominant region', 'distribution shift', 'feature extraction'])
 
 # ---------------------------------------------------------------- quiz

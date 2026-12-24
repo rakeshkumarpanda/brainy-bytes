@@ -56,6 +56,28 @@ for level in (5, 4, 3):
 print("parameters in the top-down path:", total)
 ''')
 
+K.code('iouvec', r'''
+# IoU of one box against many boxes at once, with NumPy (no Python loop)
+import numpy as np
+
+gt = np.array([50, 50, 150, 150])                     # x1, y1, x2, y2
+preds = np.array([[80, 70, 180, 170],
+                  [60, 55, 160, 155],
+                  [0, 0, 200, 200],
+                  [300, 300, 340, 340]])
+t = float(input("Hit threshold: "))
+
+x1 = np.maximum(gt[0], preds[:, 0])                   # overlap corners, one per prediction
+y1 = np.maximum(gt[1], preds[:, 1])
+x2 = np.minimum(gt[2], preds[:, 2])
+y2 = np.minimum(gt[3], preds[:, 3])
+inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+area = lambda b: (b[..., 2] - b[..., 0]) * (b[..., 3] - b[..., 1])
+iou = inter / (area(gt) + area(preds) - inter)
+print("IoU:", np.round(iou, 3))
+print("hits:", iou >= t)
+''', stdin='0.5\n')
+
 K.lesson('iou', 'Intersection over union', f'''
 <p>People sometimes mishear it as interaction of union. It is <b>intersection over union</b>: the area two boxes share divided by the area they cover together. It is the single most used number in detection: for matching anchors in training, for removing duplicates, and for marking predictions right or wrong in evaluation.</p>
 {fx('IoU', 'IoU(<i>A</i>, <i>B</i>) = ' + frac('|<i>A</i> ∩ <i>B</i>|', '|<i>A</i> ∪ <i>B</i>|') + ' = ' + frac('|<i>A</i> ∩ <i>B</i>|', '|<i>A</i>| + |<i>B</i>| − |<i>A</i> ∩ <i>B</i>|'), 'Between 0 and 1. The overlap rectangle runs from the larger of the left edges to the smaller of the right edges, and the same for top and bottom.', key=True)}
@@ -71,6 +93,11 @@ K.lesson('iou', 'Intersection over union', f'''
 <li>It is symmetric, IoU(A, B) = IoU(B, A), and unchanged by scaling the whole image.</li>
 <li>For two equal squares shifted sideways by a fraction s of their width, IoU = (1 − s) ÷ (1 + s). A 20% shift already drops it to 0.667, and a 50% shift to 0.333.</li>
 </ul>
+<p>Detectors do this for thousands of boxes at a time, so real code never loops in Python. It works on whole arrays at once, as the next program shows with NumPy. The trick is broadcasting: one true box is compared with every prediction in a single line.</p>
+{code('iouvec')}
+<h3>IoU as a loss: GIoU, DIoU and CIoU</h3>
+<p>If IoU says how good a box is, why not train on 1 − IoU directly? The catch: when two boxes do not touch, IoU is 0 whatever the distance, so the loss gives no hint which way to move. <b>GIoU</b> (Rezatofighi and colleagues, 2019) fixes this with the smallest box C that encloses both: GIoU = IoU − (area of C not covered by A or B) ÷ (area of C). It goes below 0 for far apart boxes and keeps pulling them together. <b>DIoU</b> and <b>CIoU</b> (Zheng and colleagues, 2020) add a penalty for the distance between the centres, and CIoU also one for different shapes. Many YOLO versions train their box head with CIoU.</p>
+{fx('Generalised IoU', 'GIoU = IoU − ' + frac('|<i>C</i>| − |<i>A</i> ∪ <i>B</i>|', '|<i>C</i>|') + ', &nbsp; loss = 1 − GIoU', 'C is the smallest box containing both A and B. GIoU lies between −1 and 1.')}
 ''', kw=['IoU', 'intersection over union', 'overlap', 'union', 'Jaccard index', 'threshold', 'shifted boxes'])
 
 K.lesson('nms', 'Removing duplicates with NMS', f'''

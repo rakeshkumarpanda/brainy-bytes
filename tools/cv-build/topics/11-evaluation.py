@@ -143,6 +143,7 @@ K.lesson('pr', 'Precision, recall and the score threshold', f'''
     ['≥ 0.6', '2', '2', '0', '1.00', '0.67'],
     ['≥ 0.95', '1', '1', '0', '1.00', '0.33']])}
 <p>Precision is not perfectly monotonic: 0.75 at 0.2, then 0.67 at 0.4. That zig-zag is the reason the next lesson smooths the curve. Instead of arguing about one threshold, look at all of them at once.</p>
+{scene('A hard hat detector on a building site', '<p>A construction company wants a camera to warn the site manager when someone walks in without a helmet. Each detection of a bare head raises an alarm. Two mistakes are possible. A missed bare head (a false negative) means a worker stays in danger. A false alarm (a false positive) means the manager walks over for nothing.</p><p>Which one hurts more? A miss can cost an injury, a false alarm costs a few minutes. So the team chooses the score threshold by <b>recall first</b>: they lower it until almost every bare head in their test videos is caught, then check that precision is still high enough that the manager does not start ignoring the alarms. If he does, the system has failed in a different way, so they track both numbers and agree the trade off in advance with the people who will use it.</p>')}
 ''', kw=['precision', 'recall', 'F1', 'harmonic mean', 'score threshold', 'trade-off', 'screening', 'fraud detection', 'false alarm', 'miss'])
 
 K.lesson('ap', 'The PR curve and average precision', f'''

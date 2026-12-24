@@ -80,6 +80,8 @@ K.lesson('classify', 'Image classification and its datasets', f'''
     ['Typical fix', 'Bigger model, more training', 'More data, augmentation, regularisation, early stopping']])}
 <p>The central lesson: more data often needs a more powerful architecture to learn from it. A small model on ImageNet underfits however long you train it.</p>
 {note('Classification gives one label for the whole image. Detection adds a box for each of a variable number of objects. Segmentation labels every pixel. Know all three outputs.', 'exam')}
+<h3>Two tricks every real project uses</h3>
+<p><b>Data augmentation</b> makes new training pictures from old ones: flip left to right, crop a little, rotate a few degrees, change brightness. A cat flipped is still a cat, so the label stays and the model learns that these changes do not matter. <b>Transfer learning</b> starts from a network already trained on a big dataset such as ImageNet, keeps its layers, and replaces only the last layer with one for your own classes. With a few hundred photos of your own you can often get a useful classifier, where training from scratch would need far more. Chapter 5.2 shows both in a real training loop.</p>
 ''', kw=['image classification', 'class probabilities', 'ImageNet', 'ILSVRC', 'PASCAL VOC', 'Caltech 101', 'inter-class variation', 'intra-class variation', 'underfitting', 'overfitting', 'capacity'])
 
 K.lesson('cnn', 'Convolutional neural networks', f'''
@@ -96,6 +98,15 @@ K.lesson('cnn', 'Convolutional neural networks', f'''
 <p>CNNs learn in layers. Early layers respond to simple edges and intensity patterns, much like Sobel and HOG. Middle layers combine these into textures, corners and parts. Deep layers respond to whole objects and meaningful concepts. This is the same climb from pixels to meaning that Marr described in chapter 1.2, but learned from data rather than designed.</p>
 {viz('receptive')}
 {code('layer')}
+<h3>Padding, stride and pooling in one picture</h3>
+<p>Three knobs decide the size of each feature map. <b>Padding</b> adds a border of zeros so a 3 × 3 filter can sit on the edge pixels, and with padding 1 the size stays the same. <b>Stride</b> is how far the filter jumps each time: stride 2 halves the size. <b>Pooling</b> takes the largest (max) or the average value of each small block, usually 2 × 2, which also halves the size and makes the map a little steadier when the object shifts.</p>
+{fx('Output size', 'out = ⌊' + frac('in + 2<i>p</i> − <i>k</i>', '<i>s</i>') + '⌋ + 1', 'in input size, p padding, k kernel size, s stride.', key=True)}
+{steps('Walk a 32 × 32 colour image through a small CNN', [
+    'Input: 32 × 32 × 3.',
+    'Conv 3 × 3, 16 filters, padding 1, stride 1: (32 + 2 − 3) ÷ 1 + 1 = 32, so 32 × 32 × 16. Weights: 3 × 3 × 3 × 16 + 16 = 448.',
+    'Max pool 2 × 2, stride 2: 16 × 16 × 16. No weights at all.',
+    'Conv 3 × 3, 32 filters, padding 1: 16 × 16 × 32. Weights: 3 × 3 × 16 × 32 + 32 = 4,640.',
+    'Max pool 2 × 2: 8 × 8 × 32 = 2,048 numbers, flattened and passed to a final layer with one output per class.'])}
 ''', kw=['CNN', 'convolutional neural network', 'convolution layer', 'filter', 'feature map', 'ReLU', 'activation', 'pooling', 'max pooling', 'average pooling', 'parameters', 'receptive field', 'feature hierarchy'])
 
 K.lesson('softmax', 'SoftMax, sigmoid and cross entropy', f'''

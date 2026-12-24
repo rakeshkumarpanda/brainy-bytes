@@ -172,6 +172,14 @@ K.lesson('python', 'Images in Python', f'''
 <pre class="cc-src"><span class="ln">import cv2                       # OpenCV</span><span class="ln">img = cv2.imread("street.jpg")   # shape (H, W, 3), values 0 to 255</span><span class="ln">print(img.shape, img.dtype)      # for example (1080, 1920, 3) uint8</span><span class="ln">crop = img[100:300, 200:500]     # rows 100 to 299, columns 200 to 499</span><span class="ln">mirror = img[:, ::-1]            # flip left to right</span><span class="ln">gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</span></pre>
 {note('OpenCV loads colour images in BGR order, not RGB. Most other libraries (Matplotlib, PIL, PyTorch models) expect RGB. Forgetting to convert is one of the most common bugs in vision code.', 'warn')}
 <p>Two indexing rules to keep straight: an image is indexed <b>row first, then column</b>, so <code>img[r][c]</code> means row <i>r</i> (the <i>y</i> position) and column <i>c</i> (the <i>x</i> position). And slices do not include their end, so <code>img[1:3]</code> gives rows 1 and 2.</p>
+<h3>Three habits that save hours</h3>
+<p>Real vision code keeps images in <b>NumPy arrays</b>, not lists. The ideas are the same as above, only faster and shorter. <code>img[10:50, 20:80]</code> crops rows 10 to 49 and columns 20 to 79 in one go, <code>img[:, ::-1]</code> flips left to right, and <code>img.shape</code> tells you (height, width, channels). Three habits catch most beginner bugs:</p>
+<ol>
+<li><b>Print the shape and the type first.</b> A photo from OpenCV is (H, W, 3) of type uint8. A PyTorch model wants (3, H, W) of floats. Many errors are only a shape mismatch.</li>
+<li><b>Watch uint8 overflow.</b> In uint8, 250 + 10 is 4, not 260, because the value wraps around. Convert to a float or a larger integer before adding or multiplying.</li>
+<li><b>Convert BGR to RGB once, at the start,</b> with <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code>, and never think about it again.</li>
+</ol>
+<p>Chapter 1.3 walks you through installing Python, NumPy, OpenCV and PyTorch on your own computer or in Colab, so you can run all of this on real photos.</p>
 ''', kw=['python image', 'nested list', 'numpy', 'opencv', 'imread', 'BGR', 'crop', 'flip', 'shape'])
 
 # ---------------------------------------------------------------- quiz

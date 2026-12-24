@@ -68,6 +68,9 @@ K.lesson('targets', 'Giving every anchor a target', f'''
 <h3>The training objective</h3>
 {fx('Per-anchor loss', '<i>L</i> = ' + frac('1', '<i>N</i>') + ' Σ<sub>anchors</sub> [ α <i>L</i><sub>cls</sub> + β δ(positive) <i>L</i><sub>loc</sub> ]', 'δ is 1 for a positive anchor and 0 otherwise, so background anchors only pay the class loss. <i>N</i> is often the number of positive anchors.', key=True)}
 <p>Two losses, one for what and one for where, added together. The rest of this chapter is about choosing each one well: a box loss that is not thrown by outliers, and a class loss that is not swamped by background.</p>
+<h3>How newer detectors choose positives</h3>
+<p>The fixed IoU thresholds above are simple but blind: an anchor can overlap an object well and still be a poor place to predict it from. Newer detectors pick positives more cleverly. FCOS (2019) treats points inside the object near its centre as positives, with no anchors at all. ATSS (2020) sets the IoU threshold for each object from the statistics of its own candidates. The task aligned assigner (TOOD, 2021), used by recent Ultralytics YOLO models, scores each candidate by a mix of its class score and its IoU, and keeps the few best. The goal is the same in every case: give each object a small number of good positives and call the rest background.</p>
+{note('Assignment is decided before the loss is computed. If the targets are wrong, no loss function can fix it, so check assignment first when a detector trains badly.', 'tip')}
 ''', kw=['target assignment', 'positive anchor', 'negative anchor', 'background', 'ignored anchor', 'IoU threshold', 'Euclidean', 'Manhattan', 'scale invariant', 'training objective', 'multi-task loss'])
 
 K.lesson('boxloss', 'Box loss: MSE, MAE and Huber', f'''

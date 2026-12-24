@@ -145,6 +145,7 @@ K.lesson('unet', 'U-Net', f'''
     ['Which should receive a skip?', 'C, the upsampled semantic map, receives A', 'C needs its boundaries refined'],
     ['Why does the decoder need A and B?', 'A is where, B is what', 'Masks need local edges plus global context']])}
 {note('A sentence worth keeping: deep features say this region is probably a car, skip features decide the car boundary is exactly here.', 'exam')}
+{scene('Mapping a flood from space', '<p>When a big flood hits, rescue teams need to know which streets are under water, today. Clouds often cover the area, so ordinary photos from satellites show only white. Radar satellites such as Sentinel-1 can see through cloud, and their images show calm water as dark. Public datasets such as Sen1Floods11 pair these radar images with hand drawn flood masks, so a network can learn to mark every water pixel.</p><p>U-Net style models are a common choice here, for the reason in this lesson. A flood edge runs through thin streets and around single houses. The deep layers know roughly where the water is, and the skip connections bring back the sharp detail needed to draw the edge street by street. The output map can be laid over a street map, so teams can plan which roads are still passable.</p>')}
 ''', kw=['U-Net', 'contracting path', 'expanding path', 'symmetric', 'valid convolution', '572 to 388', 'overlap tile', 'crop', 'parameters', 'nnU-Net', 'medical segmentation'])
 
 K.lesson('deeplab', 'Dilated convolution, ASPP and DeepLab', f'''
