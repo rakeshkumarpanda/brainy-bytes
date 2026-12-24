@@ -125,6 +125,7 @@ K.lesson('three-d', 'Three dimensions, going backwards, and the slide correction
 
 K.lesson('patterns', 'Grid stride loops and one thread per row', f'''
 <p>Two more patterns finish the picture. A <b>grid stride loop</b> lets a fixed size grid cover any N: each thread handles i, then i plus the total number of threads, and so on. It also reuses each thread\'s set up work and lets you launch just enough blocks to fill the GPU.</p>
+{viz('gridstride')}
 {cu('saxpy_stride.cu', STRIDE, {2: 'Start at my global index.', 3: 'Jump by the total number of threads in the grid. With 2 blocks of 8, thread 3 handles 3, 19, 35 and so on.', 4: 'SAXPY: y = a x + y, a classic BLAS routine.'})}
 <p><b>One thread per output row.</b> Quiz 1 question 7 launches one thread per row of a matrix vector product: thread i computes the dot product of row i of A with x.</p>
 {cu('matvec.cu', MATVEC, {2: 'With one block of 4 threads, thread 2 has i = 0 × 4 + 2 = 2.', 6: 'Row i starts at i × N in the flat row major array.', 8: 'One store per thread.'})}

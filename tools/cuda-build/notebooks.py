@@ -81,12 +81,54 @@ def to_ipynb(nb):
                          'language_info': {'name': 'python'}}}
 
 
+# The first cell of every notebook: check for a GPU and install numba-cuda when it is missing. The pip extras cu12 and
+# cu13 are the ones in the numba-cuda installation guide (checked 24 December 2026).
+SETUP = [
+    md("""
+## 0. Setup: check the GPU and install Numba CUDA
+
+Run this cell first. It lists the GPU, and installs the numba-cuda package (NVIDIA's CUDA target for Numba) if it is
+not there yet. It picks the build for CUDA 12 or CUDA 13 from the driver version that nvidia-smi reports.
+"""),
+    code('''
+import importlib.metadata, re, shutil, subprocess, sys
+smi = shutil.which("nvidia-smi")
+if smi:
+    print(subprocess.run([smi, "-L"], capture_output=True, text=True).stdout)
+else:
+    print("No NVIDIA GPU found. In Colab choose Runtime, Change runtime type, T4 GPU.")
+try:
+    print("numba-cuda", importlib.metadata.version("numba-cuda"), "is installed")
+except importlib.metadata.PackageNotFoundError:
+    head = subprocess.run([smi], capture_output=True, text=True).stdout if smi else ""
+    m = re.search(r"CUDA Version: (\\d+)", head)
+    extra = "cu13" if m and int(m.group(1)) >= 13 else "cu12"
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"numba-cuda[{extra}]"], check=True)
+    print("installed numba-cuda with the", extra, "extra")
+''', {1: 'Standard library tools: package versions, text search, finding programs, running commands and the Python path.',
+      2: 'Looks for the nvidia-smi program. It only exists when an NVIDIA driver is installed.',
+      3: 'There is a driver, so there may be a GPU.',
+      4: 'nvidia-smi -L prints one line per GPU, for example GPU 0: Tesla T4.',
+      5: 'No driver means no GPU for this runtime.',
+      6: 'Tells you how to switch Colab to a GPU runtime. The simulator cells still work without one.',
+      7: 'Try to read the installed version of numba-cuda.',
+      8: 'If this line prints, nothing needs installing.',
+      9: 'Raised when the package is not installed yet.',
+      10: 'The header of nvidia-smi names the highest CUDA version the driver supports.',
+      11: 'Finds the major version number, such as 12 or 13.',
+      12: 'numba-cuda offers the extras cu12 and cu13. Pick the one the driver can run.',
+      13: 'Installs the package with pip, quietly, into the Python that runs this notebook.',
+      14: 'Confirms what was installed.'}),
+]
+
+
 def load():
     out = []
     for p in sorted(glob.glob(os.path.join(HERE, 'nbsrc', 'n[0-9]*.py'))):
         m = importlib.import_module('nbsrc.' + os.path.basename(p)[:-3])
-        _check(m.NB)
-        out.append(m.NB)
+        nb = dict(m.NB, cells=SETUP + list(m.NB['cells']))
+        _check(nb)
+        out.append(nb)
     return out
 
 
