@@ -228,6 +228,18 @@ WHY.add({
     "More outliers or bigger samples make the rounds explode, so match well and sample small."],
   "geo-stitch": ["You turn on the spot and take three photos. How do they become one wide view?",
     "match, RANSAC, warp, then blend the overlap",
-    "Aligned photos still differ in brightness, so the seam is faded across the overlap."]
+    "Aligned photos still differ in brightness, so the seam is faded across the overlap."],
+  "geo-pinhole": ["Why does a bus far down the road look smaller than your hand?",
+    "x = f X ÷ Z",
+    "Twice as far means half as big, because only the ratio X ÷ Z reaches the sensor."],
+  "geo-kproj": ["Where in the photo will the corner of that box appear?",
+    "pixel ∝ K [R | t] X, then divide by the third number",
+    "Move the world into the camera, divide by depth, then scale and shift with K."],
+  "geo-distort": ["Why do lamp posts bend near the edges of a dashcam video?",
+    "x<sub>d</sub> = x (1 + k<sub>1</sub>r<sup>2</sup> + k<sub>2</sub>r<sup>4</sup>) + tangential terms",
+    "The lens bends rays more the further they are from the centre, and calibration measures how much."],
+  "geo-calib": ["How do you find a camera's focal length without opening it?",
+    "choose the parameters that make the reprojection error smallest",
+    "Project the known board corners with your guess, and keep the guess that lands closest to what you saw."]
 });
 /* ---- gap round: A end ---- */

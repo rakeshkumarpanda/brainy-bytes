@@ -1221,4 +1221,261 @@
       return `<b>${msg}</b><br>cv2.Stitcher_create() runs this whole pipeline for many photos: features, matching, RANSAC, bundle adjustment, warping, exposure compensation and multi band blending.`;
     }
   });
+  /* ------------------------------------------------------------------ 3.2 camera model and calibration */
+  /* rotation about the vertical axis: + turns the camera left, so things ahead move right in the picture */
+  const yawR = a => { const c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+  const rotX = a => { const c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]; };
+  const mm3 = (A, B) => A.map((r, i) => B[0].map((_, j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const mv3 = (A, v) => A.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+
+  def('geo-pinhole', {
+    title: 'The pinhole camera: similar triangles',
+    sub: 'Side view. Light from the top of the object goes straight through the hole and lands on the back wall, upside down. Move the object and change the focal length.',
+    W: 560, H: 320,
+    params: [
+      { k: 'f', label: 'Focal length f (pixels)', type: 'range', min: 200, max: 1000, step: 50, v: 600 },
+      { k: 'X', label: 'Object height X (m)', type: 'range', min: 0.5, max: 3, step: 0.1, v: 1.8 },
+      { k: 'Z', label: 'Distance Z (m)', type: 'range', min: 3, max: 8, step: 0.5, v: 4 },
+      { k: 'ans', label: 'Show the image height', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play it. Work out f X ÷ Z yourself before the last step, then tick the answer box.', set: { f: 600, X: 1.8, Z: 4 }, play: true },
+      { t: 'Set Z to 8. The object is twice as far, so its picture is exactly half as tall.', set: { Z: 8, ans: true }, play: true },
+      { t: 'Set f to 1000. A longer focal length makes everything bigger, like zooming in.', set: { f: 1000, Z: 4, ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const PX = 150, AY = 165, F = p.f / 12, Dz = p.Z * 40, Hc = p.X * 40;
+      const OX = PX + Dz, img = F * Hc / Dz, px = p.f * p.X / p.Z;
+      D.line(g, 20, AY, 545, AY, z.col.line, 1, [4, 4]);
+      T(g, 'optical axis', 20, AY - 6, { s: 11, c: z.col.ink2 });
+      D.rect(g, PX - 3, AY - 120, 6, 108, { fill: z.col.ink2 });
+      D.rect(g, PX - 3, AY + 12, 6, 70, { fill: z.col.ink2 });
+      T(g, 'pinhole', PX + 8, AY - 110, { s: 11, c: z.col.ink2 });
+      if (step >= 1) {
+        D.line(g, OX, AY, OX, AY - Hc, z.col.green, 4);
+        D.circle(g, OX, AY - Hc, 5, { fill: z.col.green });
+        T(g, `X = ${f(p.X, 1)} m`, OX + 8, AY - Hc / 2 + 4, { s: 11.5, b: true, c: z.col.green });
+        D.arrow(g, PX + 8, AY + 28, OX, AY + 28, z.col.ink2, 1.2, 6);
+        T(g, `Z = ${f(p.Z, 1)} m`, (PX + 8 + OX) / 2, AY + 46, { a: 'center', s: 11.5, c: z.col.ink2 });
+      }
+      if (step >= 2) {
+        D.line(g, PX - F, AY - 60, PX - F, AY + 88, z.col.ink, 2);
+        D.line(g, OX, AY - Hc, PX - F, AY + img, z.col.orange, 1.5);
+        D.line(g, PX - F, AY, PX - F, AY + img, z.col.red, 4);
+      }
+      if (step >= 3) {
+        D.line(g, PX + F, AY - 60, PX + F, AY + 4, z.col.cv, 2, [3, 3]);
+        D.line(g, PX + F, AY, PX + F, AY - img, z.col.red, 4);
+      }
+      if (step >= 4) { g.save(); g.fillStyle = 'rgba(234,88,12,.12)'; g.beginPath(); g.moveTo(PX, AY); g.lineTo(OX, AY); g.lineTo(OX, AY - Hc); g.closePath(); g.fill(); g.restore(); }
+      if (step >= 5) {
+        const O2 = PX + Dz * 2;
+        if (O2 < 545) { D.line(g, O2, AY, O2, AY - Hc, z.col.green, 2, [4, 3]); D.line(g, O2, AY - Hc, PX + F, AY - img / 2, z.col.orange, 1, [4, 3]); }
+        D.line(g, PX + F + 7, AY, PX + F + 7, AY - img / 2, z.col.purple, 4);
+      }
+      const L1 = 270;
+      if (step >= 2) T(g, step >= 3 ? 'solid black line: back wall    blue dashed: image plane in front' : 'solid black line: the back wall of the box', 20, L1, { s: 11.5, c: z.col.ink2 });
+      if (step >= 4) T(g, `x ÷ f = X ÷ Z, so x = f X ÷ Z = ${p.f} × ${f(p.X, 1)} ÷ ${f(p.Z, 1)}`, 20, L1 + 20, { s: 12, mono: true, c: z.col.ink });
+      if (step >= 4) T(g, p.ans ? `x = ${f(px, 1)} pixels${step >= 5 ? `, twice as far: ${f(px / 2, 1)} pixels` : ''}` : 'x = ? pixels (tick Show the image height)', 20, L1 + 40, { s: 12, mono: true, b: true, c: z.col.red });
+      const msg = ['Press Step to follow one ray of light.', 'An object of height X stands at distance Z in front of the hole.', 'The ray from its top goes straight through the hole and hits the back wall below the axis. The picture is upside down.', 'Vision draws the picture on a plane at distance f in front of the hole instead. Same size, but the right way up.', 'The small triangle (x and f) and the big one (X and Z) have the same angles, so x ÷ f = X ÷ Z.', 'Put the object twice as far away (dashed) and the ray is half as steep, so its picture (purple) is half as tall. Size falls as 1 ÷ Z.'][step];
+      return `<b>${msg}</b><br>x = f X ÷ Z. Only the ratio X ÷ Z survives, so a small near object and a big far one can look exactly the same.`;
+    }
+  });
+
+  const CUBE = (() => { const v = []; for (const a of [-0.75, 0.75]) for (const b of [-0.75, 0.75]) for (const c of [-0.75, 0.75]) v.push([a, b, 6 + c]); return v; })();
+  const CUBE_E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  def('geo-kproj', {
+    title: 'From the world to a pixel: P = K [R | t]',
+    sub: 'Seen from above on the left, a cube 6 m in front of the world origin. On the right, the 1280 × 720 picture. Turn and move the camera, change f, and follow one corner through each step.',
+    W: 560, H: 300,
+    params: [
+      { k: 'yaw', label: 'Camera turn (degrees, + is left)', type: 'range', min: -30, max: 30, v: 10 },
+      { k: 'tx', label: 'Camera moved sideways (m)', type: 'range', min: -2, max: 2, step: 0.25, v: 0.5 },
+      { k: 'f', label: 'Focal length f (pixels)', type: 'range', min: 400, max: 1200, step: 50, v: 800 },
+      { k: 'ans', label: 'Show the pixel of the red corner', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play it and watch the red corner. Step 1 moves it into camera coordinates, step 2 divides by depth, step 3 applies K.', set: { yaw: 10, tx: 0.5, f: 800 }, play: true },
+      { t: 'Set the turn to 0 and the shift to 0. The cube sits in the middle of the picture, and the far face looks smaller than the near face.', set: { yaw: 0, tx: 0, ans: true }, play: true },
+      { t: 'Raise f to 1200. The camera zooms in, so the cube grows and may leave the picture.', set: { yaw: 0, tx: 0, f: 1200, ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    draw(z) {
+      const { g, p, step } = z;
+      const R = yawR(p.yaw * Math.PI / 180), C = [p.tx, 0, 0];
+      const toCam = X => mv3(R, [X[0] - C[0], X[1] - C[1], X[2] - C[2]]);
+      const cx = 640, cy = 360;
+      const pix = Xc => [p.f * Xc[0] / Xc[2] + cx, p.f * Xc[1] / Xc[2] + cy];
+      const S = 22, OX = 140, OY = 198;
+      const top = (x, zz) => [OX + x * S, OY - zz * S];
+      D.rect(g, 10, 30, 260, 172, { fill: z.col.bg, stroke: z.col.line });
+      T(g, 'top view (x across, Z forward)', 10, 22, { b: true, s: 12, c: z.col.ink });
+      CUBE_E.forEach(([a, b]) => D.line(g, ...top(CUBE[a][0], CUBE[a][2]), ...top(CUBE[b][0], CUBE[b][2]), z.col.ink2, 1.5));
+      D.circle(g, ...top(CUBE[1][0], CUBE[1][2]), 5, { fill: z.col.red });
+      const cam = top(C[0], 0.4), fw = [-Math.sin(p.yaw * Math.PI / 180), Math.cos(p.yaw * Math.PI / 180)];
+      D.circle(g, cam[0], cam[1], 6, { fill: z.col.cv });
+      D.arrow(g, cam[0], cam[1], cam[0] + fw[0] * 40, cam[1] - fw[1] * 40, z.col.cv, 2, 7);
+      T(g, 'camera', cam[0] + 10, cam[1] + 4, { s: 11, c: z.col.cv });
+      const IX = 290, IY = 30, sc = 0.2;
+      D.rect(g, IX, IY, 256, 144, { fill: z.col.bg, stroke: z.col.ink2 });
+      T(g, 'the picture, 1280 × 720', IX, 22, { b: true, s: 12, c: z.col.ink });
+      const Xc = toCam(CUBE[1]), nx = Xc[0] / Xc[2], ny = Xc[1] / Xc[2], uv = pix(Xc);
+      if (step >= 4) {
+        g.save(); g.beginPath(); g.rect(IX, IY, 256, 144); g.clip();
+        CUBE_E.forEach(([a, b]) => { const A = toCam(CUBE[a]), B = toCam(CUBE[b]); if (A[2] > 0.1 && B[2] > 0.1) { const pa = pix(A), pb = pix(B); D.line(g, IX + pa[0] * sc, IY + pa[1] * sc, IX + pb[0] * sc, IY + pb[1] * sc, z.col.cv, 1.8); } });
+        g.restore();
+      }
+      if (step >= 3 && p.ans && uv[0] >= 0 && uv[0] <= 1280 && uv[1] >= 0 && uv[1] <= 720) D.circle(g, IX + uv[0] * sc, IY + uv[1] * sc, 5, { fill: z.col.red });
+      D.circle(g, IX + cx * sc, IY + cy * sc, 3, { fill: z.col.ink2 });
+      T(g, 'grey dot: the principal point (640, 360)', IX, IY + 144 + 18, { s: 11, c: z.col.ink2 });
+      const L = 20, Y0 = 228, fm = v => f(v, 2);
+      T(g, `red corner in the world  X = (${CUBE[1].map(v => fm(v)).join(', ')})`, L, Y0, { s: 11.5, mono: true, c: z.col.ink });
+      if (step >= 1) T(g, `1. camera coords R(X − C) = (${Xc.map(fm).join(', ')})`, L, Y0 + 18, { s: 11.5, mono: true, c: z.col.ink });
+      if (step >= 2) T(g, `2. divide by Z: (x, y) = (${f(nx, 3)}, ${f(ny, 3)})`, L, Y0 + 36, { s: 11.5, mono: true, c: z.col.ink });
+      if (step >= 3) T(g, p.ans ? `3. u = f x + cx = ${f(uv[0], 1)}, v = f y + cy = ${f(uv[1], 1)}` : '3. u = f x + cx = ?, v = f y + cy = ? (tick the answer box)', L, Y0 + 54, { s: 11.5, mono: true, b: true, c: z.col.red });
+      const msg = ['Press Step to send the red corner through the camera.', 'Rotate and shift the world so the camera sits at the origin looking along Z. This is the job of R and t, the extrinsics.', 'Divide by the depth Z. Far points shrink towards the centre. This one division is all of perspective.', 'Multiply by K: scale by the focal length and add the principal point to get pixel numbers.', 'Do the same for every corner and join them. The far face of the cube is smaller than the near face.'][step];
+      return `<b>${msg}</b><br>P = K [R | t] does all of this in one 3 × 4 matrix, and then you divide by the third number. t = −R C, where C is the camera position.`;
+    }
+  });
+
+  const dist5 = (x, y, q) => { const r2 = x * x + y * y, k = 1 + q.k1 * r2 + q.k2 * r2 * r2; return [x * k + 2 * q.p1 * x * y + q.p2 * (r2 + 2 * x * x), y * k + q.p1 * (r2 + 2 * y * y) + 2 * q.p2 * x * y]; };
+  def('geo-distort', {
+    title: 'Radial and tangential lens distortion',
+    sub: 'A straight grid seen through a lens. k1 and k2 bend it radially (barrel or pincushion), p1 and p2 skew it when the lens is not parallel to the sensor. The last step undoes it by iteration.',
+    W: 560, H: 290,
+    params: [
+      { k: 'k1', label: 'k1 (radial)', type: 'range', min: -0.5, max: 0.5, step: 0.05, v: -0.3 },
+      { k: 'k2', label: 'k2 (radial, r⁴)', type: 'range', min: -0.2, max: 0.2, step: 0.02, v: 0.06 },
+      { k: 'p1', label: 'p1 (tangential)', type: 'range', min: -0.05, max: 0.05, step: 0.01, v: 0 },
+      { k: 'p2', label: 'p2 (tangential)', type: 'range', min: -0.05, max: 0.05, step: 0.01, v: 0 },
+      { k: 'ans', label: 'Show where the red point lands', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play with k1 = −0.3. The edges are pulled in, so straight lines bulge out like a barrel. Wide lenses do this.', set: { k1: -0.3, k2: 0.06, p1: 0, p2: 0 }, play: true },
+      { t: 'Set k1 to +0.3. Now the corners are pushed out and the lines pinch in: pincushion distortion.', set: { k1: 0.3, k2: 0, p1: 0, p2: 0 }, play: true },
+      { t: 'Keep k1 = 0 and set p1 to 0.05. The grid shifts and leans, the mark of a tilted lens.', set: { k1: 0, k2: 0, p1: 0.05, p2: 0 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    draw(z) {
+      const { g, p, step } = z;
+      const BX = 20, BY = 26, BS = 240, M = v => BX + BS / 2 + v * BS / 2 / 1.0, N = v => BY + BS / 2 + v * BS / 2 / 1.0;
+      const q = { k1: step >= 1 ? p.k1 : 0, k2: step >= 1 ? p.k2 : 0, p1: step >= 2 ? p.p1 : 0, p2: step >= 2 ? p.p2 : 0 };
+      const full = { k1: p.k1, k2: p.k2, p1: p.p1, p2: p.p2 };
+      D.rect(g, BX, BY, BS, BS, { fill: z.col.bg, stroke: z.col.line });
+      g.save(); g.beginPath(); g.rect(BX, BY, BS, BS); g.clip();
+      const lim = 0.8, n = 8;
+      for (let i = 0; i <= n; i++) {
+        const c = -lim + 2 * lim * i / n;
+        [0, 1].forEach(dir => {
+          g.beginPath();
+          for (let j = 0; j <= 40; j++) {
+            const t = -lim + 2 * lim * j / 40, x = dir ? c : t, y = dir ? t : c;
+            const [a, b] = step >= 4 ? [x, y] : dist5(x, y, q);
+            if (j) g.lineTo(M(a), N(b)); else g.moveTo(M(a), N(b));
+          }
+          g.strokeStyle = step >= 4 ? z.col.green : z.col.cv; g.lineWidth = 1.3; g.stroke();
+        });
+      }
+      g.restore();
+      const P0 = [0.6, 0.45], Pd = dist5(P0[0], P0[1], full);
+      if (step >= 3) {
+        D.circle(g, M(P0[0]), N(P0[1]), 5, { stroke: z.col.ink, w: 2 });
+        if (p.ans) { D.arrow(g, M(P0[0]), N(P0[1]), M(Pd[0]), N(Pd[1]), z.col.red, 2, 6); D.circle(g, M(Pd[0]), N(Pd[1]), 4, { fill: z.col.red }); }
+      }
+      const RX = 285, L = (s, i, o = {}) => T(g, s, RX, 40 + i * 20, Object.assign({ s: 11.5, mono: true, c: z.col.ink }, o));
+      const r2 = P0[0] ** 2 + P0[1] ** 2, rad = 1 + p.k1 * r2 + p.k2 * r2 * r2;
+      L(`k1 = ${f(p.k1, 2)}  k2 = ${f(p.k2, 2)}`, 0);
+      L(`p1 = ${f(p.p1, 2)}  p2 = ${f(p.p2, 2)}`, 1);
+      if (step >= 3) {
+        L(`ideal point (x, y) = (0.6, 0.45)`, 3);
+        L(`r² = ${f(r2, 4)}`, 4);
+        L(`radial factor = ${f(rad, 4)}`, 5);
+        L(p.ans ? `lands at (${f(Pd[0], 3)}, ${f(Pd[1], 3)})` : 'lands at ? (tick the answer box)', 6, { b: true, c: z.col.red });
+      }
+      if (step >= 4) {
+        let x = Pd[0], y = Pd[1];
+        const tr = [];
+        for (let i = 0; i < 4; i++) { const rr = x * x + y * y, k = 1 + p.k1 * rr + p.k2 * rr * rr; const dx = 2 * p.p1 * x * y + p.p2 * (rr + 2 * x * x), dy = p.p1 * (rr + 2 * y * y) + 2 * p.p2 * x * y; x = (Pd[0] - dx) / k; y = (Pd[1] - dy) / k; tr.push([x, y]); }
+        tr.forEach(([a, b], i) => L(`undo, round ${i + 1}: (${f(a, 4)}, ${f(b, 4)})`, 8 + i * 0.85, { s: 11, c: z.col.green }));
+      }
+      const msg = ['Press Step to look through the lens.', 'Radial distortion scales each point by 1 + k1 r² + k2 r⁴. The further from the centre, the stronger the bend.', 'Tangential distortion adds a small push that depends on x y, from a lens tilted against the sensor.', 'Follow one point. Work out r², the radial factor and where the lens puts it.', 'Undistortion runs the model backwards by guessing and correcting a few times, and the grid is straight again.'][step];
+      return `<b>${msg}</b><br>OpenCV keeps (k1, k2, p1, p2, k3) in that order and applies them to x = X ÷ Z, y = Y ÷ Z before K. cv2.undistort straightens a whole picture.`;
+    }
+  });
+
+  /* three views of a 7 x 5 corner board, 3 cm squares, with a known pose. Detected corners carry seeded noise. */
+  const CB_VIEWS = [[0.4, 0.1, [0.02, 0, 0.45]], [-0.35, 0.3, [-0.03, 0.02, 0.5]], [0.1, -0.45, [0, -0.02, 0.42]]];
+  function calibData(p) {
+    const R0 = CVZ.rng(p.seed), out = [];
+    CB_VIEWS.forEach(([a, b, t]) => {
+      const R = mm3(yawR(a), rotX(b)), pts = [];
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) { const Xb = [(i - 3) * 0.03, (j - 2) * 0.03, 0]; const Xc = mv3(R, Xb).map((v, k) => v + t[k]); pts.push({ Xc, det: [800 * Xc[0] / Xc[2] + 320 + CVZ.gauss(R0) * p.noise, 800 * Xc[1] / Xc[2] + 240 + CVZ.gauss(R0) * p.noise] }); }
+      out.push(pts);
+    });
+    const rms = fg => { let s = 0, n = 0; out.forEach(v => v.forEach(o => { const u = fg * o.Xc[0] / o.Xc[2] + 320, w = fg * o.Xc[1] / o.Xc[2] + 240; s += (u - o.det[0]) ** 2 + (w - o.det[1]) ** 2; n++; })); return Math.sqrt(s / n); };
+    let best = 500, bv = 1e9; for (let fg = 500; fg <= 1100; fg += 1) { const e = rms(fg); if (e < bv) { bv = e; best = fg; } }
+    return { views: out, rms, best, bestErr: bv };
+  }
+  def('geo-calib', {
+    title: 'Calibration: choose the f that makes the reprojection error smallest',
+    sub: 'A checkerboard seen from three tilts (640 × 480 photos). Crosses are the detected corners. Circles are where your guess of f says they should be. The pose of each board is kept fixed so only f is free.',
+    W: 560, H: 290,
+    params: [
+      { k: 'fg', label: 'Your guess of f (pixels)', type: 'range', min: 500, max: 1100, step: 10, v: 650 },
+      { k: 'view', label: 'Photo shown', type: 'select', v: 0, num: true, opts: [[0, 'View 1'], [1, 'View 2'], [2, 'View 3']] },
+      { k: 'noise', label: 'Corner detection noise (pixels)', type: 'range', min: 0, max: 3, step: 0.25, v: 0.5 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 40, v: 3 },
+      { k: 'ans', label: 'Show the best f', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play it with f = 650. The circles miss the crosses, and the arrows (drawn 3 times longer) show by how much.', set: { fg: 650, noise: 0.5 }, play: true },
+      { t: 'Slide f until the RMS error is smallest, then tick Show the best f to check yourself.', set: { fg: 850 }, play: true },
+      { t: 'Raise the noise to 3 pixels. The best f is still near the truth, but the smallest error can no longer reach zero.', set: { noise: 3, ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const Dd = calibData(p), V = Dd.views[p.view], IX = 14, IY = 30, sc = 0.4;
+      D.rect(g, IX, IY, 256, 192, { fill: z.col.bg, stroke: z.col.ink2 });
+      T(g, `photo ${p.view + 1} of 3`, IX, 22, { b: true, s: 12, c: z.col.ink });
+      const at = (u, v) => [IX + u * sc, IY + v * sc];
+      g.save(); g.beginPath(); g.rect(IX, IY, 256, 192); g.clip();
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) if ((i + j) % 2 === 0) {
+        const c = [V[j * 7 + i], V[j * 7 + i + 1], V[(j + 1) * 7 + i + 1], V[(j + 1) * 7 + i]].map(o => at(800 * o.Xc[0] / o.Xc[2] + 320, 800 * o.Xc[1] / o.Xc[2] + 240));
+        g.beginPath(); c.forEach((q, k) => (k ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.fillStyle = 'rgba(100,116,139,.35)'; g.fill();
+      }
+      V.forEach(o => {
+        const d = at(...o.det);
+        if (step >= 1) { D.line(g, d[0] - 3, d[1], d[0] + 3, d[1], z.col.ink, 1.5); D.line(g, d[0], d[1] - 3, d[0], d[1] + 3, z.col.ink, 1.5); }
+        const pr = at(p.fg * o.Xc[0] / o.Xc[2] + 320, p.fg * o.Xc[1] / o.Xc[2] + 240);
+        if (step >= 2) D.circle(g, pr[0], pr[1], 3, { stroke: z.col.orange, w: 1.5 });
+        if (step >= 3) D.arrow(g, d[0], d[1], d[0] + (pr[0] - d[0]) * 3, d[1] + (pr[1] - d[1]) * 3, z.col.red, 1, 4);
+      });
+      g.restore();
+      const e = Dd.rms(p.fg);
+      if (step >= 3) T(g, `RMS error with f = ${p.fg}: ${f(e, 2)} px`, IX, IY + 192 + 20, { s: 12, mono: true, b: true, c: z.col.red });
+      const X = 330, Y = 40, Wd = 215, Ht = 150;
+      if (step >= 4) {
+        const emax = Math.max(Dd.rms(500), Dd.rms(1100));
+        const sx = v => X + (v - 500) / 600 * Wd, sy = v => Y + Ht - v / emax * Ht;
+        D.rect(g, X, Y, Wd, Ht, { fill: z.col.bg, stroke: z.col.line });
+        T(g, 'RMS error (px) against f', X, Y - 10, { s: 11.5, b: true, c: z.col.ink2 });
+        [500, 800, 1100].forEach(v => T(g, String(v), sx(v), Y + Ht + 14, { a: 'center', s: 10.5, c: z.col.ink2 }));
+        g.save(); g.strokeStyle = z.col.orange; g.lineWidth = 2; g.beginPath();
+        for (let v = 500; v <= 1100; v += 10) { const yy = sy(Dd.rms(v)); if (v === 500) g.moveTo(sx(v), yy); else g.lineTo(sx(v), yy); }
+        g.stroke(); g.restore();
+        D.circle(g, sx(p.fg), sy(e), 5, { fill: z.col.red });
+        if (step >= 5 && p.ans) { D.line(g, sx(Dd.best), Y, sx(Dd.best), Y + Ht, z.col.green, 1.5, [4, 3]); T(g, `best f = ${Dd.best}, ${f(Dd.bestErr, 2)} px`, X, Y + Ht + 34, { s: 12, mono: true, b: true, c: z.col.green }); }
+        else if (step >= 5) T(g, 'best f = ? (tick the answer box)', X, Y + Ht + 34, { s: 12, mono: true, c: z.col.ink2 });
+      }
+      const msg = ['Press Step to calibrate one number.', 'The detector finds the inner corners of the board in each photo (crosses).', 'Your guess of f projects the known 3D corners back into the photo (circles).', 'The gaps between crosses and circles are the reprojection errors. Their root mean square is the score.', 'Try every f and plot the score. It has one clear lowest point.', 'Calibration picks the f at the bottom of the curve. Real calibration searches over K, distortion and every pose at once in the same way.'][step];
+      return `<b>${msg}</b><br>The true f here is 800. cv2.calibrateCamera returns the RMS reprojection error first, so you can see how well the model fits.`;
+    }
+  });
 })();
