@@ -171,6 +171,15 @@ WHY.add({
     "In a ring every link works all the time, so the cost per GPU hardly grows with more GPUs."],
   "pipebubble": ["A car factory line with four stations starts empty in the morning. Who waits?",
     "bubble = (p − 1) ÷ (m + p − 1)",
-    "Cut the batch into many micro batches so the line is full most of the time."]
+    "Cut the batch into many micro batches so the line is full most of the time."],
+  "lanemask": ["A class register has 32 boxes but 64 children came today. Whose attendance is lost?",
+    "lanes per group: NVIDIA 32, AMD CDNA 64",
+    "Read warpSize and keep lane masks in 64 bits, so the code is right on both."],
+  "hipify": ["You move to a new city and the shops have new names. Do you change how you cook?",
+    "CUDA name → HIP name, same kernel",
+    "Most lines only get a hip prefix, but anything that assumes 32 lanes needs a person."],
+  "apipick": ["Do you buy a phone charger for one brand or one that fits every phone?",
+    "where it runs + who writes it = the tool",
+    "Pick the API by the hardware you must reach, not by habit."]
 });
 /* ---- gap round: E end ---- */

@@ -732,3 +732,151 @@
     }
   });
 })();
+
+/* ---------- 10.2 portability: warp or wavefront masks, hipify, choosing an API ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  def('lanemask', {
+    title: 'A ballot on 32 lanes and on 64 lanes', sub: 'Each lane votes on a condition. NVIDIA warps have 32 lanes, AMD Instinct wavefronts have 64. Step through building the mask and see what goes wrong with a 32 bit mask on 64 lanes.',
+    W: 620, H: 270,
+    params: [
+      { k: 'w', label: 'Lanes in a warp or wavefront', type: 'select', v: '64', opts: [['32', '32 (NVIDIA warp)'], ['64', '64 (AMD CDNA wavefront)']] },
+      { k: 'cond', label: 'Condition each lane tests', type: 'select', v: 'odd', opts: [['odd', 'lane is odd'], ['big', 'lane ≥ 40'], ['m5', 'lane % 5 == 0']] },
+      { k: 'bits', label: 'Mask variable', type: 'select', v: '32', opts: [['32', 'unsigned int (32 bits)'], ['64', 'uint64_t (64 bits)']] }
+    ],
+    tips: [
+      { t: '64 lanes with a 32 bit mask: lanes 32 to 63 cannot be stored, so their votes vanish. The count is wrong.', set: { w: '64', cond: 'odd', bits: '32' }, play: true },
+      { t: 'lane ≥ 40 with a 32 bit mask: every true vote is lost and the mask is 0.', set: { w: '64', cond: 'big', bits: '32' }, play: true },
+      { t: 'Use a 64 bit mask (and 1ull &lt;&lt; lane) and the same code works on both.', set: { w: '64', cond: 'odd', bits: '64' }, play: true }
+    ],
+    steps: () => 3,
+    draw(z) {
+      const g = z.g, n = +z.p.w, s = z.step, bits = +z.p.bits;
+      const f = { odd: l => l % 2 === 1, big: l => l >= 40, m5: l => l % 5 === 0 }[z.p.cond];
+      const vote = Array.from({ length: n }, (_, l) => f(l));
+      const cw = Math.min(18, 580 / 32), rows = n / 32;
+      for (let l = 0; l < n; l++) {
+        const x = 16 + (l % 32) * cw, y = 30 + Math.floor(l / 32) * 60, lost = s >= 2 && l >= bits;
+        D.rect(g, x, y, cw - 2, 22, { fill: s >= 1 ? (vote[l] ? (lost ? z.col.red : z.col.green) : z.col.bg) : z.col.bg, stroke: z.col.line, w: 0.5 });
+        if (l % 8 === 0) W(z, String(l), x, y - 4, { s: 9, c: z.col.ink2 });
+        if (s >= 1) W(z, vote[l] ? '1' : '0', x + (cw - 2) / 2, y + 15, { s: 9.5, a: 'center', mono: true, c: vote[l] ? '#fff' : z.col.ink2 });
+      }
+      const want = vote.filter(Boolean).length, got = vote.filter((v, l) => v && l < bits).length;
+      const y0 = 30 + rows * 60 + 6;
+      if (s >= 2) W(z, `mask = ballot(cond) stored in ${bits} bits: lanes ${bits >= n ? `0 to ${n - 1} all fit` : `${bits} to ${n - 1} do not fit`}`, 16, y0, { s: 11.5, mono: true });
+      if (s >= 3) {
+        W(z, `popcount(mask) = ${got}, true answer ${want}`, 16, y0 + 26, { s: 13, b: true, c: got === want ? z.col.green : z.col.red });
+        W(z, `portable code: read warpSize, use a 64 bit mask type, write 1ull << lane`, 16, y0 + 52, { s: 11, mono: true, c: z.col.ink2 });
+      }
+      return [
+        `A ${n === 32 ? 'warp' : 'wavefront'} of ${n} lanes runs in lock step. Each lane will test its condition. Press Step.`,
+        `Each lane votes 1 or 0. ${want} of the ${n} lanes vote 1.`,
+        bits >= n ? `A ${bits} bit mask has one bit for every lane.` : `The mask variable has only ${bits} bits, so the votes of lanes ${bits} to ${n - 1} are cut off. On AMD the HIP docs warn that shifts past bit 31 of a 32 bit mask clear the value.`,
+        got === want ? 'The count is right. The same code would be right on 32 and on 64 lanes.' : `The count is wrong: ${got} instead of ${want}. Code that assumed a warp of 32 breaks quietly on a wavefront of 64.`
+      ][s];
+    }
+  });
+
+  const SRC = {
+    vadd: [
+      ['#include <cuda_runtime.h>', '#include <hip/hip_runtime.h>'],
+      ['__global__ void add(const float *a, const float *b, float *c, int n) {', '__global__ void add(const float *a, const float *b, float *c, int n) {'],
+      ['  int i = blockIdx.x * blockDim.x + threadIdx.x;', '  int i = blockIdx.x * blockDim.x + threadIdx.x;'],
+      ['  if (i < n) c[i] = a[i] + b[i];', '  if (i < n) c[i] = a[i] + b[i];'],
+      ['}', '}'],
+      ['cudaMalloc(&da, bytes);', 'hipMalloc(&da, bytes);'],
+      ['cudaMemcpy(da, ha, bytes, cudaMemcpyHostToDevice);', 'hipMemcpy(da, ha, bytes, hipMemcpyHostToDevice);'],
+      ['add<<<blocks, 256>>>(da, db, dc, n);', 'add<<<blocks, 256>>>(da, db, dc, n);'],
+      ['cudaDeviceSynchronize();', 'hipDeviceSynchronize();'],
+      ['cudaFree(da);', 'hipFree(da);']
+    ],
+    warp: [
+      ['#include <cuda_runtime.h>', '#include <hip/hip_runtime.h>'],
+      ['unsigned mask = __ballot_sync(0xffffffff, x > 0);', 'unsigned long long mask = __ballot(x > 0);'],
+      ['int votes = __popc(mask);', 'int votes = __popcll(mask);'],
+      ['v += __shfl_down_sync(0xffffffff, v, 16);', 'v += __shfl_down(v, warpSize / 2);'],
+      ['if (threadIdx.x % 32 == 0) out[w] = v;', 'if (threadIdx.x % warpSize == 0) out[w] = v;'],
+      ['cudaStreamCreate(&s);', 'hipStreamCreate(&s);'],
+      ['cublasSgemm(handle, ...);', 'hipblasSgemm(handle, ...);']
+    ]
+  };
+  def('hipify', {
+    title: 'From CUDA to HIP, line by line', sub: 'hipify-perl renames by pattern and hipify-clang by parsing. Step through a file and see which lines change. Warp code needs a human as well as a tool.',
+    W: 620, H: 300,
+    params: [{ k: 'f', label: 'File', type: 'select', v: 'vadd', opts: [['vadd', 'vector add (host and kernel)'], ['warp', 'warp code (ballot, shuffle, cuBLAS)']] }],
+    tips: [
+      { t: 'Vector add: the kernel stays the same, only the runtime calls get a hip prefix.', set: { f: 'vadd' }, play: true },
+      { t: 'Warp code: a tool renames calls, but the 32 in masks and offsets must be changed by hand for 64 lane wavefronts.', set: { f: 'warp' }, play: true }
+    ],
+    steps: z => SRC[z.p.f].length,
+    draw(z) {
+      const g = z.g, L = SRC[z.p.f], s = z.step, rh = Math.min(26, 250 / L.length);
+      W(z, 'CUDA', 16, 18, { s: 11, b: true }); W(z, 'HIP', 318, 18, { s: 11, b: true });
+      let changed = 0, manual = 0;
+      L.forEach(([c, h], i) => {
+        const y = 26 + i * rh, on = i < s, diff = c !== h, man = /warpSize|ull|popcll/.test(h) && diff;
+        if (on && diff) changed++;
+        if (on && man) manual++;
+        D.rect(g, 16, y, 296, rh - 3, { fill: i === s - 1 ? z.col.surf : z.col.bg, stroke: z.col.line, w: 0.4 });
+        D.rect(g, 318, y, 296, rh - 3, { fill: on ? (man ? z.col.orange : diff ? z.col.green : z.col.surf) : z.col.bg, stroke: z.col.line, w: 0.4 });
+        const cut = t => t.length > 46 ? t.slice(0, 45) + '…' : t;
+        W(z, cut(c), 20, y + rh / 2 + 2, { s: 8.6, mono: true });
+        if (on) W(z, cut(h), 322, y + rh / 2 + 2, { s: 8.6, mono: true, c: man || diff ? '#fff' : z.col.ink });
+      });
+      W(z, `changed by the tool: ${changed - manual}   needs a person: ${manual}`, 16, 292, { s: 11.5, b: true, c: z.col.cv });
+      if (!s) return 'HIP keeps the CUDA programming model, so most lines carry over. Press Step.';
+      const [c, h] = L[s - 1];
+      return c === h ? 'This line is the same in HIP. Kernels, thread indices, __syncthreads and the triple angle bracket launch keep their names.' : /warpSize|ull|popcll/.test(h) ? 'This line needs thought, not only renaming. AMD Instinct GPUs run 64 lanes, so masks are 64 bit and offsets use warpSize.' : 'A simple rename: hipify replaces the cuda prefix with hip and the library name with its ROCm match.';
+    }
+  });
+
+  const Q = [
+    ['Which GPUs must it run on?', [['only NVIDIA', 'nv'], ['NVIDIA and AMD', 'nva'], ['any vendor, including Intel and phones', 'any'], ['Apple Macs and iPhones', 'apple']]],
+    ['Who writes the kernels?', [['you, in C++', 'cpp'], ['you, in Python', 'py'], ['nobody, use libraries', 'lib']]]
+  ];
+  const PICK = {
+    'nv,cpp': 'CUDA C++. The biggest tools, libraries and community, and the newest hardware features first.',
+    'nv,py': 'Triton, CuPy or Numba, or PyTorch with custom ops (chapter 11).',
+    'nv,lib': 'cuBLAS, cuDNN, CUTLASS and friends through PyTorch or your own C++ (chapter 11.3).',
+    'nva,cpp': 'HIP. One source builds with hipcc for AMD and with nvcc for NVIDIA. hipify starts the port.',
+    'nva,py': 'Triton or PyTorch. Both have ROCm builds, so the same Python runs on AMD Instinct GPUs.',
+    'nva,lib': 'rocBLAS and hipBLAS, MIOpen and RCCL on AMD, matching cuBLAS, cuDNN and NCCL.',
+    'any,cpp': 'SYCL (for example oneAPI DPC++ or AdaptiveCpp) for single source C++, or OpenCL for the widest reach.',
+    'any,py': 'Vulkan compute through a framework, or a portable framework such as PyTorch with several backends.',
+    'any,lib': 'A portable framework (PyTorch, ONNX Runtime) that already has kernels for each vendor.',
+    'apple,cpp': 'Metal Shading Language, a C++ based language, with Metal compute pipelines.',
+    'apple,py': 'MLX or PyTorch with the MPS backend, both built on Metal.',
+    'apple,lib': 'Metal Performance Shaders, Apple\'s library of tuned GPU kernels.'
+  };
+  def('apipick', {
+    title: 'Which GPU language should I pick?', sub: 'Answer two questions and step through the choice. There is no single best answer, only a best fit for where the code must run.',
+    W: 620, H: 230,
+    params: [
+      { k: 'hw', label: Q[0][0], type: 'select', v: 'nva', opts: Q[0][1].map(([a, b]) => [b, a]) },
+      { k: 'who', label: Q[1][0], type: 'select', v: 'cpp', opts: Q[1][1].map(([a, b]) => [b, a]) }
+    ],
+    tips: [
+      { t: 'NVIDIA and AMD with C++: HIP, because one source builds for both.', set: { hw: 'nva', who: 'cpp' }, play: true },
+      { t: 'Apple and Python: MLX or PyTorch on Metal.', set: { hw: 'apple', who: 'py' }, play: true },
+      { t: 'Any vendor and C++: SYCL or OpenCL.', set: { hw: 'any', who: 'cpp' }, play: true }
+    ],
+    steps: () => 3,
+    draw(z) {
+      const g = z.g, s = z.step, a = Q[0][1].find(x => x[1] === z.p.hw)[0], b = Q[1][1].find(x => x[1] === z.p.who)[0];
+      const box = (x, y, w, t1, t2, on, col) => { D.rect(g, x, y, w, 58, { fill: on ? col : z.col.bg, stroke: z.col.line }); W(z, t1, x + 10, y + 22, { s: 11, b: true, c: on ? '#fff' : z.col.ink2 }); W(z, t2, x + 10, y + 44, { s: 11, c: on ? '#fff' : z.col.ink2 }); };
+      box(16, 20, 280, 'Where it runs', a, s >= 1, z.col.cv);
+      box(320, 20, 284, 'Who writes kernels', b, s >= 2, z.col.purple);
+      if (s >= 1) D.arrow(g, 296, 49, 318, 49, z.col.ink2, 1.5);
+      const ans = PICK[`${z.p.hw},${z.p.who}`];
+      if (s >= 3) {
+        D.rect(g, 16, 100, 588, 100, { fill: z.col.surf, stroke: z.col.green, w: 2 });
+        const words = ans.split(' '), lines = [];
+        let cur = '';
+        words.forEach(w => { if ((cur + ' ' + w).length > 78) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
+        lines.push(cur);
+        lines.forEach((l, i) => W(z, l, 28, 128 + i * 22, { s: 12, b: i === 0 }));
+      }
+      return ['Two questions decide most of the choice. Press Step.', `First, where must the code run: ${a}?`, `Second, how will kernels be written: ${b}?`, ans][s];
+    }
+  });
+})();
