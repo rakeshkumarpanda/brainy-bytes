@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your kernels inside PyTorch: custom ops, torch.compile and Triton · GPU Programming</title>
+<meta name="description" content="Routes from PyTorch to the GPU, a CUDA kernel with a tensor wrapper (TORCH_CHECK, contiguous, data_ptr, the current stream), load_inline and CUDAExtension, TORCH_LIBRARY, torch.library.custom_op with mutates_args, register_fake for torch.compile, register_autograd with setup_context, opcheck, TorchInductor and graph breaks, fused softmax traffic, Triton programs, offsets and masks, a Triton vector add and softmax, and triton_op with wrap_triton.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp cudap">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 11: Tools and Python on the GPU</span><span>›</span><span>PyTorch custom ops</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 11 · Topic 4 of 4 · College</div>
+    <h1>Your kernels inside PyTorch: custom ops, torch.compile and Triton</h1>
+    <p class="lead">Call your own CUDA kernel from PyTorch with load_inline, turn it into a real operator with torch.library.custom_op, register_fake and register_autograd, test it with opcheck, see the Triton code torch.compile writes, and write Triton kernels for vector add and softmax.</p>
+    <div class="cv-chips"><span class="cv-chip">About 55 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">3 animations</span><span class="cv-chip">4 formulas</span><span class="cv-chip">12 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">3 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#pytorch-custom-ops" data-topic="cheatsheet" data-h="pytorch-custom-ops">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Why put your own kernel into PyTorch</span></a></li><li><a href="#inline" data-l="inline"><span class="n">2</span><span class="t">A CUDA kernel called from PyTorch</span></a></li><li><a href="#customop" data-l="customop"><span class="n">3</span><span class="t">custom_op, register_fake and opcheck</span></a></li><li><a href="#compile" data-l="compile"><span class="n">4</span><span class="t">torch.compile writes Triton for you</span></a></li><li><a href="#triton" data-l="triton"><span class="n">5</span><span class="t">Writing a Triton kernel: vector add and softmax</span></a></li><li><a href="#levels" data-l="levels"><span class="n">6</span><span class="t">From intuition to research</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Why put your own kernel into PyTorch</h2>
+<p>Most deep learning code is written in PyTorch, not in CUDA. You call <code>torch.matmul</code> or <code>torch.softmax</code>, and PyTorch runs a library or a built in kernel for you. That is fine until you have a step PyTorch cannot do quickly: a new attention variant, a strange activation, a custom quantised layer. Then you want <b>your</b> kernel, called like any other PyTorch function, with gradients, and working inside <code>torch.compile</code>.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Route</th><th>You write</th><th>Good for</th></tr></thead><tbody><tr><td>PyTorch operations only</td><td>Python</td><td>Most models. Try this first, then torch.compile.</td></tr><tr><td>torch.compile</td><td>nothing new</td><td>Fuses chains of element wise and reduction ops into generated Triton kernels.</td></tr><tr><td>A Triton kernel</td><td>Python with tl.* calls</td><td>Custom fused kernels without CUDA C++. Block level, the compiler handles threads.</td></tr><tr><td>A CUDA C++ extension</td><td>CUDA C++ plus a small wrapper</td><td>Full control: shared memory, warps, tensor core instructions, existing CUDA code.</td></tr></tbody></table></div>
+<p>Whichever kernel you write, the PyTorch tutorials ask for the same things around it: a <b>name and schema</b> so PyTorch knows the inputs and outputs, a <b>fake kernel</b> so <code>torch.compile</code> can trace it, a <b>backward</b> if you train through it, and a <b>test</b> with <code>opcheck</code>. The tutorial also gives one warning: if your operation can be built from existing PyTorch operations, you usually do not need a custom op at all.</p>
+<div class="scene"><div class="scene-h">Real world scenario: a new dish on a restaurant menu</div><p>A chef invents a new dish. Cooking it once in the kitchen is not enough. It needs a name on the menu, a description so the waiter can tell customers what comes on the plate, and a recipe card so other cooks can make it the same way. A custom op is the same: the kernel is the cooking, the schema is the menu entry, the fake kernel is the description of the plate, and opcheck is the head chef tasting it.</p></div>
+<div class="cv-setup"><b>Set it up: a machine to run this chapter</b><ol><li><b>GPU</b> Any NVIDIA GPU with a recent driver, or Google Colab with Runtime, Change runtime type, T4 GPU.</li><li><b>PyTorch</b> <code>pip install torch</code> with a CUDA build. Check with <code>python -c "import torch; print(torch.__version__, torch.cuda.is_available())"</code>.</li><li><b>Triton</b> The Linux PyTorch wheels for CUDA install Triton with them. Check with <code>python -c "import triton; print(triton.__version__)"</code>.</li><li><b>Compiler</b> load_inline needs nvcc and a C++ compiler. Colab has both. On your own machine install the CUDA toolkit and check <code>nvcc --version</code>.</li></ol></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="inline" data-l="inline" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>A CUDA kernel called from PyTorch</h2>
+<p>A PyTorch tensor on the GPU is just a pointer to GPU memory plus a shape, strides and a dtype. So calling your kernel from PyTorch means three steps: check the tensors, get their raw pointers, and launch on the stream PyTorch is using.</p>
+<p>Here is the CUDA part on its own. It is a normal vector add with a launcher that takes a stream.</p>
+<div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">vadd.cu</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">#include &lt;cstdio&gt;</span><span class="ln" data-n="2"> </span><span class="ln ck-has" data-n="3">__global__ void vadd_kernel(const float *a, const float *b, float *out, int n) {</span><span class="ln" data-n="4">    int i = blockIdx.x * blockDim.x + threadIdx.x;</span><span class="ln" data-n="5">    if (i &lt; n) out[i] = a[i] + b[i];</span><span class="ln" data-n="6">}</span><span class="ln" data-n="7"> </span><span class="ln" data-n="8">// The launcher PyTorch will call. It gets raw pointers and the stream to use.</span><span class="ln ck-has" data-n="9">void vadd_launch(const float *a, const float *b, float *out, int n, cudaStream_t s) {</span><span class="ln ck-has" data-n="10">    int threads = 256, blocks = (n + threads - 1) / threads;</span><span class="ln" data-n="11">    vadd_kernel&lt;&lt;&lt;blocks, threads, 0, s&gt;&gt;&gt;(a, b, out, n);</span><span class="ln" data-n="12">}</span><span class="ln" data-n="13"> </span><span class="ln" data-n="14">int main() {</span><span class="ln" data-n="15">    const int n = 1000;</span><span class="ln" data-n="16">    float *a, *b, *c;</span><span class="ln" data-n="17">    cudaMalloc(&amp;a, n * sizeof(float)); cudaMalloc(&amp;b, n * sizeof(float)); cudaMalloc(&amp;c, n * sizeof(float));</span><span class="ln" data-n="18">    vadd_launch(a, b, c, n, 0);</span><span class="ln" data-n="19">    printf("%s\n", cudaGetErrorString(cudaDeviceSynchronize()));</span><span class="ln" data-n="20">    return 0;</span><span class="ln" data-n="21">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="3"><b>Line 3</b><code>__global__ void vadd_kernel(const float *a, const float *b, float *out, int n) {</code><span>An ordinary kernel. PyTorch does not change how kernels are written.</span></li><li data-n="9"><b>Line 9</b><code>void vadd_launch(const float *a, const float *b, float *out, int n, cudaStream_t s) {</code><span>The launcher takes a stream, so the kernel runs in order with the other PyTorch work.</span></li><li data-n="10"><b>Line 10</b><code>int threads = 256, blocks = (n + threads - 1) / threads;</code><span>Grid size by ceiling division, as in chapter 2.1.</span></li></ol></details><div class="cc-cap">What it prints</div><pre class="cc-out">no error</pre></div>
+<p>And here is the C++ wrapper that turns tensors into pointers. It follows the pattern of the PyTorch C++ custom ops tutorial.</p>
+<div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">vadd_torch.cpp</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">#include &lt;torch/extension.h&gt;</span><span class="ln ck-has" data-n="2">#include &lt;ATen/cuda/CUDAContext.h&gt;</span><span class="ln" data-n="3"> </span><span class="ln" data-n="4">void vadd_launch(const float *a, const float *b, float *out, int n, cudaStream_t s);</span><span class="ln" data-n="5"> </span><span class="ln" data-n="6">torch::Tensor vadd(torch::Tensor a, torch::Tensor b) {</span><span class="ln ck-has" data-n="7">    TORCH_CHECK(a.is_cuda() &amp;&amp; b.is_cuda(), "inputs must be on the GPU");</span><span class="ln" data-n="8">    TORCH_CHECK(a.sizes() == b.sizes(), "shapes must match");</span><span class="ln" data-n="9">    TORCH_CHECK(a.dtype() == torch::kFloat, "float32 only");</span><span class="ln ck-has" data-n="10">    auto ac = a.contiguous(), bc = b.contiguous();</span><span class="ln ck-has" data-n="11">    auto out = torch::empty_like(ac);</span><span class="ln ck-has" data-n="12">    vadd_launch(ac.data_ptr&lt;float&gt;(), bc.data_ptr&lt;float&gt;(), out.data_ptr&lt;float&gt;(),</span><span class="ln" data-n="13">                (int)ac.numel(), at::cuda::getCurrentCUDAStream());</span><span class="ln" data-n="14">    return out;</span><span class="ln" data-n="15">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="2"><b>Line 2</b><code>#include &lt;ATen/cuda/CUDAContext.h&gt;</code><span>Gives at::cuda::getCurrentCUDAStream, the stream PyTorch is using right now.</span></li><li data-n="7"><b>Line 7</b><code>TORCH_CHECK(a.is_cuda() &amp;&amp; b.is_cuda(), "inputs must be on the GPU");</code><span>TORCH_CHECK raises a normal Python error with your message if the condition fails. Never let a wrong tensor reach the kernel.</span></li><li data-n="10"><b>Line 10</b><code>auto ac = a.contiguous(), bc = b.contiguous();</code><span>contiguous() makes sure the elements sit one after the other, as the kernel assumes. It copies only if needed.</span></li><li data-n="11"><b>Line 11</b><code>auto out = torch::empty_like(ac);</code><span>Allocate the output through PyTorch, so its caching allocator manages the memory.</span></li><li data-n="12"><b>Line 12</b><code>vadd_launch(ac.data_ptr&lt;float&gt;(), bc.data_ptr&lt;float&gt;(), out.data_ptr&lt;float&gt;(),</code><span>data_ptr<float>() is the raw GPU pointer. Launch on the current stream, not on stream 0.</span></li></ol></details></div>
+<div class="note note-warn"><b>Common mistake</b><div>Launching on stream 0 instead of the current PyTorch stream is a classic bug. It works in simple tests and breaks when PyTorch runs work on another stream, for example inside CUDA graphs or with data loading streams.</div></div>
+<p>The quickest way to build this is <code>torch.utils.cpp_extension.load_inline</code>. It takes C++ and CUDA source strings, compiles them with nvcc the first time you run it, and returns a Python module. The docs explain one catch: no bindings are made for code in <code>cuda_sources</code> by itself, so you declare the wrapper in <code>cpp_sources</code> and list its name in <code>functions</code>.</p>
+<div class="cv-local"><div class="cv-local-h"><b>load_inline: compile and call a CUDA kernel from Python</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">Run it in Colab with a GPU runtime. The first run compiles for a minute and prints the nvcc command because of verbose=True. Later runs reuse the build.</div><pre class="cv-local-src" data-lang="python"><code>import torch
+from torch.utils.cpp_extension import load_inline
+
+cuda_src = r&quot;&quot;&quot;
+__global__ void vadd_kernel(const float *a, const float *b, float *out, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &lt; n) out[i] = a[i] + b[i];
+}
+torch::Tensor vadd(torch::Tensor a, torch::Tensor b) {
+    TORCH_CHECK(a.is_cuda() &amp;&amp; a.sizes() == b.sizes() &amp;&amp; a.dtype() == torch::kFloat);
+    auto ac = a.contiguous(), bc = b.contiguous();
+    auto out = torch::empty_like(ac);
+    int n = ac.numel(), t = 256;
+    vadd_kernel&lt;&lt;&lt;(n + t - 1) / t, t, 0, at::cuda::getCurrentCUDAStream()&gt;&gt;&gt;(
+        ac.data_ptr&lt;float&gt;(), bc.data_ptr&lt;float&gt;(), out.data_ptr&lt;float&gt;(), n);
+    return out;
+}
+&quot;&quot;&quot;
+cpp_src = &quot;torch::Tensor vadd(torch::Tensor a, torch::Tensor b);&quot;   # the declaration bindings are made from
+
+ext = load_inline(name=&quot;vadd_ext&quot;, cpp_sources=cpp_src, cuda_sources=cuda_src,
+                  functions=[&quot;vadd&quot;], extra_cuda_cflags=[&quot;-O3&quot;], verbose=True)
+
+x = torch.randn(1_000_000, device=&quot;cuda&quot;)
+y = torch.randn(1_000_000, device=&quot;cuda&quot;)
+print(torch.allclose(ext.vadd(x, y), x + y))     # True</code></pre></div>
+<p>For a real project, put the sources in files and build them ahead of time with <code>setup.py</code> and <code>torch.utils.cpp_extension.CUDAExtension</code>. In C++, register the op with <code>TORCH_LIBRARY</code> (the schema, for example <code>"mymuladd(Tensor a, Tensor b, float c) -&gt; Tensor"</code>) and <code>TORCH_LIBRARY_IMPL(mylib, CUDA, m)</code> for the CUDA kernel. Then Python calls it as <code>torch.ops.mylib.mymuladd</code>.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="customop" data-l="customop" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>custom_op, register_fake and opcheck</h2>
+<p>The extension from the last lesson works when you call it directly, but PyTorch does not really know it. <code>torch.compile</code> cannot trace through it, autograd has no gradient for it, and nothing checks it. <code>torch.library.custom_op</code> fixes all three by turning a Python function into a real PyTorch operator.</p>
+<div class="cvz" data-viz="opdispatch"></div>
+<div class="cv-local"><div class="cv-local-h"><b>Make the extension a real PyTorch op</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">Run after the load_inline cell, so ext exists. opcheck prints nothing when all is well.</div><pre class="cv-local-src" data-lang="python"><code>import torch
+
+# 1. Name and schema. mutates_args=() promises the op changes none of its inputs.
+@torch.library.custom_op(&quot;mylib::vadd&quot;, mutates_args=())
+def vadd(a: torch.Tensor, b: torch.Tensor) -&gt; torch.Tensor:
+    return ext.vadd(a, b)                  # the load_inline extension from the last lesson
+
+# 2. The fake kernel: shape, dtype and device of the output, no real work.
+@vadd.register_fake
+def _(a, b):
+    torch._check(a.shape == b.shape)
+    return torch.empty_like(a)
+
+# 3. The gradient, so it can be trained through.
+def setup_context(ctx, inputs, output):
+    pass                                   # an add needs nothing saved
+
+def backward(ctx, grad):
+    return grad, grad                      # d(a + b)/da = d(a + b)/db = 1
+
+vadd.register_autograd(backward, setup_context=setup_context)
+
+# 4. Test every registration at once.
+x = torch.randn(1000, device=&quot;cuda&quot;, requires_grad=True)
+y = torch.randn(1000, device=&quot;cuda&quot;, requires_grad=True)
+torch.library.opcheck(vadd, (x, y))       # raises an error if something is wrong
+
+# 5. Use it inside a compiled model, with no graph break.
+@torch.compile(fullgraph=True)
+def f(x, y):
+    return torch.relu(vadd(x, y)) * 2
+print(f(x, y).sum())</code></pre></div>
+<div class="walk"><div class="walk-h"><span>What each part is for</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li><b>custom_op("mylib::vadd", mutates_args=())</b>: the name (library::op) and the promise that no input is changed. The type hints become the schema.</li><li><b>register_fake</b>: a fake (meta) kernel that returns an empty tensor of the right shape, dtype and device. torch.compile and torch.export use it to trace without running the real kernel.</li><li><b>register_autograd(backward, setup_context=...)</b>: setup_context saves what backward needs during the forward pass, and backward returns one gradient per input.</li><li><b>torch.library.opcheck(op, args)</b>: runs a set of tests on the op, including that the fake kernel and the real kernel agree and that the registrations are consistent.</li></ol></div>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>One rule for the fake kernel</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">fake(x).shape = real(x).shape</div><div class="fx-n">Same for dtype, device and strides. It must not look at the values.</div></div><div class="fx"><div class="fx-h"><span>Gradient of an add</span></div><div class="fx-b">∂(a + b) ÷ ∂a = ∂(a + b) ÷ ∂b = 1</div><div class="fx-n">So backward returns grad, grad.</div></div></div>
+<div class="note note-warn"><b>Common mistake</b><div>A fake kernel must never read the data. Under torch.compile there is no data, only shapes. If the output shape depends on the values (for example a nonzero count), the docs describe how to mark it as data dependent.</div></div>
+<p>If your op changes an input in place, list that argument in <code>mutates_args</code>. Lying here is dangerous: the compiler trusts the promise and may reorder or reuse memory around it.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="compile" data-l="compile" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>torch.compile writes Triton for you</h2>
+<p><code>torch.compile(model)</code> captures the model as a graph and hands it to its default backend, TorchInductor. On NVIDIA GPUs Inductor fuses chains of element wise operations and reductions, and writes them as <b>Triton kernels</b>, which Triton compiles to GPU code. Matrix multiplies usually still go to cuBLAS, or to Triton templates when autotuning chooses them.</p>
+<div class="cv-code ck-sh"><div class="cc-bar"><span class="lbl">See the Triton code that torch.compile writes</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src"><span class="ln ck-c"># run any script that uses torch.compile with this variable set</span><span class="ln">TORCH_LOGS="output_code" python my_model.py</span><span class="ln ck-c"># the log shows the generated Python file with @triton.jit kernels in it</span></pre></div>
+<p>Softmax is the classic example. Written as five PyTorch calls, every call is a separate kernel that reads its input from memory and writes its output back. The Triton fused softmax tutorial counts it: the naive version reads 5MN + 2M elements and writes 3MN + 2M. A fused kernel keeps each row on chip and reads and writes it once, about four times less traffic.</p>
+<div class="cvz" data-viz="softmaxfuse"></div>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Naive softmax traffic (Triton tutorial)</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">read 5MN + 2M, write 3MN + 2M</div><div class="fx-n">M rows, N columns, in elements.</div></div><div class="fx fx-key"><div class="fx-h"><span>Fused softmax traffic</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">read MN, write MN</div><div class="fx-n">So the speed up of a memory bound fused kernel is about (8MN + 4M) ÷ 2MN ≈ 4.</div></div></div>
+<div class="cv-code" data-k="traffic"></div>
+<p><b>Graph breaks.</b> When torch.compile meets code it cannot trace, for example a call into an unregistered extension, it splits the graph there and runs that part in plain Python. Each break stops fusion across it. That is why the custom op of the last lesson matters: with a fake kernel, the compiler traces straight through your op. <code>fullgraph=True</code> turns any break into an error, which makes them easy to find.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="triton" data-l="triton" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Writing a Triton kernel: vector add and softmax</h2>
+<p>Triton is a Python language for GPU kernels. The big difference from CUDA: a Triton <b>program</b> works on a whole <b>block</b> of elements at once, written as vector operations. You never write threadIdx or shared memory. The compiler decides how to spread a block over threads, warps and shared memory.</p>
+<div class="cvz" data-viz="tritonblock"></div>
+<div class="cv-local"><div class="cv-local-h"><b>Triton vector add (from the Triton tutorial)</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">Run in Colab with a GPU runtime. The first call compiles the kernel, later calls are fast.</div><pre class="cv-local-src" data-lang="python"><code>import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def add_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(axis=0)                       # which block this program handles
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets &lt; n_elements                       # switch off lanes past the end
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x + y, mask=mask)
+
+def add(x, y):
+    out = torch.empty_like(x)
+    n = out.numel()
+    grid = lambda meta: (triton.cdiv(n, meta[&quot;BLOCK_SIZE&quot;]),)   # number of programs
+    add_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+x = torch.rand(98432, device=&quot;cuda&quot;)
+y = torch.rand(98432, device=&quot;cuda&quot;)
+print(torch.max(torch.abs(add(x, y) - (x + y))))  # 0</code></pre></div>
+<div class="tw"><table class="cvt "><thead><tr><th>CUDA</th><th>Triton</th></tr></thead><tbody><tr><td>one thread handles one element</td><td>one program handles BLOCK_SIZE elements</td></tr><tr><td>blockIdx.x</td><td>tl.program_id(axis=0)</td></tr><tr><td>threadIdx.x</td><td>tl.arange(0, BLOCK_SIZE), a whole vector of offsets</td></tr><tr><td>if (i &lt; n)</td><td>mask = offsets &lt; n, passed to tl.load and tl.store</td></tr><tr><td>&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;</td><td>kernel[grid](...), grid = (triton.cdiv(n, BLOCK_SIZE),)</td></tr></tbody></table></div>
+<div class="cv-code" data-k="tgrid"></div>
+<p>The fused softmax gives each row to one program. BLOCK_SIZE must be a power of two, so it is <code>triton.next_power_of_2(n_cols)</code>, and the extra lanes are loaded as minus infinity, which the max ignores and exp turns into 0.</p>
+<div class="cv-local"><div class="cv-local-h"><b>Triton fused softmax, one row per program</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">A shortened form of the Triton tutorial kernel. The tutorial version also loops over rows with tl.range and tunes num_warps and num_stages.</div><pre class="cv-local-src" data-lang="python"><code>import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def softmax_kernel(out_ptr, in_ptr, in_stride, out_stride, n_cols, BLOCK_SIZE: tl.constexpr):
+    row = tl.program_id(0)                            # one program per row
+    cols = tl.arange(0, BLOCK_SIZE)
+    mask = cols &lt; n_cols
+    x = tl.load(in_ptr + row * in_stride + cols, mask=mask, other=-float(&quot;inf&quot;))
+    x = x - tl.max(x, axis=0)                         # subtract the max for safety
+    num = tl.exp(x)                                   # padded lanes give exp(-inf) = 0
+    out = num / tl.sum(num, axis=0)
+    tl.store(out_ptr + row * out_stride + cols, out, mask=mask)
+
+def softmax(x):
+    M, N = x.shape
+    out = torch.empty_like(x)
+    softmax_kernel[(M,)](out, x, x.stride(0), out.stride(0), N,
+                         BLOCK_SIZE=triton.next_power_of_2(N))
+    return out
+
+x = torch.randn(1823, 781, device=&quot;cuda&quot;)
+print(torch.allclose(softmax(x), torch.softmax(x, dim=1)))   # True</code></pre></div>
+<div class="cv-code" data-k="rowsoftmax"></div>
+<p>To use a Triton kernel inside <code>torch.compile</code> as a proper op, PyTorch 2.6 added <code>torch.library.triton_op</code> with <code>wrap_triton</code>. The compiler can then see inside the kernel and place it in its graph.</p>
+<div class="cv-local"><div class="cv-local-h"><b>A Triton kernel as a PyTorch op</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">Uses add_kernel from the vector add cell. register_autograd works on it the same way as on custom_op.</div><pre class="cv-local-src" data-lang="python"><code>import torch
+from torch.library import triton_op, wrap_triton
+
+@triton_op(&quot;mylib::tadd&quot;, mutates_args={})
+def tadd(x: torch.Tensor, y: torch.Tensor) -&gt; torch.Tensor:
+    out = torch.empty_like(x)
+    n = out.numel()
+    wrap_triton(add_kernel)[(triton.cdiv(n, 1024),)](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+# torch.compile can now see inside the Triton kernel and place it in its graph.</code></pre></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>From intuition to research</h2>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Your own kernel can be plugged into PyTorch like a new dish on a menu: it needs a name, a description of what comes out, and a taste test.</p></div><div class="ld-p" data-ld="college" hidden><p>Check tensors with TORCH_CHECK, pass data_ptr pointers, launch on the current stream, build with load_inline. Wrap it with custom_op, register_fake and register_autograd, and test with opcheck. Write Triton kernels with program_id, arange and masks.</p></div><div class="ld-p" data-ld="masters" hidden><p>Build ahead of time with CUDAExtension and TORCH_LIBRARY, keep torch.compile free of graph breaks, read the Triton code Inductor writes, fuse your own kernels where the compiler cannot, and autotune Triton block sizes.</p></div><div class="ld-p" data-ld="research" hidden><p>Write attention, quantised matmul and mixture of experts kernels as Triton or CUDA ops, make them work with torch.export and AOTInductor, and study how compilers choose fusions and schedules.</p></div></div>
+<details class="deep"><summary>Going deeper: Why Triton is block level</summary><div class="deep-b"><p>In CUDA you program one thread and the hardware runs them in warps of 32. In Triton you program a block, and the compiler chooses how many warps run it, how values move through shared memory, how loads are coalesced and pipelined, and on newer GPUs which tensor core instructions to use for <code>tl.dot</code>. You trade some control for much shorter kernels. When you need the last few percent, or a feature Triton does not expose, CUDA C++ or CUTLASS (chapter 11.3) is still the way.</p></div></details>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./library-stack.html" data-topic="library-stack"><small>Previous topic</small><b>Library stack</b></a><a class="next" href="./quiz1-solved.html" data-topic="quiz1-solved"><small>Next topic</small><b>Quiz 1 solved</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "pytorch-custom-ops", "topic": "pytorch-custom-ops", "subject": "cuda", "title": "Your kernels inside PyTorch: custom ops, torch.compile and Triton", "codes": {"tgrid": {"src": "# Which elements does each Triton program touch?\nn = int(input(\"Elements n: \"))\nB = int(input(\"BLOCK_SIZE (a power of two): \"))\nprograms = (n + B - 1) // B          # triton.cdiv(n, B)\nprint(f\"grid = {programs} programs\")\nfor pid in range(programs):\n    offsets = [pid * B + i for i in range(B)]\n    mask = [o < n for o in offsets]\n    print(f\"pid {pid}: offsets {offsets[0]} to {offsets[-1]}, {sum(mask)} of {B} lanes on\")\nprint(f\"lanes wasted: {programs * B - n}\")", "stdin": "40\n16\n", "out": "Elements n: BLOCK_SIZE (a power of two): grid = 3 programs\npid 0: offsets 0 to 15, 16 of 16 lanes on\npid 1: offsets 16 to 31, 16 of 16 lanes on\npid 2: offsets 32 to 47, 8 of 16 lanes on\nlanes wasted: 8"}, "rowsoftmax": {"src": "# The Triton softmax kernel for one row, in plain Python\nimport math\nrow = [float(v) for v in input(\"Row values, separated by spaces: \").split()]\nn = len(row)\nB = 1\nwhile B < n:\n    B *= 2                                   # triton.next_power_of_2(n)\nx = [row[i] if i < n else -math.inf for i in range(B)]   # tl.load with other=-inf\nm = max(x)\nnum = [math.exp(v - m) for v in x]           # padded lanes give exp(-inf) = 0\nden = sum(num)\nout = [v / den for v in num][:n]             # tl.store with the mask\nprint(f\"n = {n}, BLOCK_SIZE = {B}, max = {m}\")\nprint(\"softmax:\", [round(v, 4) for v in out], \"sum\", round(sum(out), 6))", "stdin": "1 2 3 4 5\n", "out": "Row values, separated by spaces: n = 5, BLOCK_SIZE = 8, max = 5.0\nsoftmax: [0.0117, 0.0317, 0.0861, 0.2341, 0.6364] sum 1.0"}, "traffic": {"src": "# Memory traffic of softmax: five PyTorch calls against one fused kernel (Triton tutorial count)\nM = int(input(\"Rows M: \"))\nN = int(input(\"Columns N: \"))\nbw = float(input(\"Memory bandwidth in GB/s: \"))\nnaive = (5 * M * N + 2 * M) + (3 * M * N + 2 * M)   # reads + writes, in elements\nfused = 2 * M * N                                   # read once, write once\nfor name, e in [(\"five calls\", naive), (\"fused kernel\", fused)]:\n    b = e * 4\n    print(f\"{name:13s} {e / 1e6:8.2f} M elements  {b / 1e6:8.1f} MB  {b / 1e9 / bw * 1e6:8.1f} us\")\nprint(f\"fused is about {naive / fused:.2f} x less traffic\")", "stdin": "4096\n1024\n2000\n", "out": "Rows M: Columns N: Memory bandwidth in GB/s: five calls       33.57 M elements     134.3 MB      67.1 us\nfused kernel      8.39 M elements      33.6 MB      16.8 us\nfused is about 4.00 x less traffic"}}, "quiz": [{"lv": "e", "q": "A PyTorch GPU tensor is, underneath,", "o": ["A Python list", "A pointer to GPU memory plus shape, strides and dtype", "A file", "A CPU array only"], "a": 1, "hint": "data_ptr.", "why": "That is why a kernel can use it directly."}, {"lv": "e", "q": "TORCH_CHECK(cond, msg) does what when cond is false?", "o": ["Nothing", "Raises a Python error with msg", "Crashes the GPU", "Prints a warning"], "a": 1, "hint": "Safe failure.", "why": "Check before launching."}, {"lv": "e", "q": "In Triton, one program handles", "o": ["One element", "A block of BLOCK_SIZE elements", "One warp only", "The whole tensor"], "a": 1, "hint": "Block level.", "why": "The compiler spreads it over threads."}, {"lv": "e", "q": "What stops a Triton program reading past the end of a vector?", "o": ["A barrier", "The mask passed to tl.load and tl.store", "Shared memory", "Nothing"], "a": 1, "hint": "offsets < n.", "why": "Like if (i < n) in CUDA."}, {"lv": "m", "q": "load_inline with only cuda_sources and functions=[\"vadd\"] fails to bind vadd. Why?", "o": ["Wrong name", "Bindings are not made from cuda_sources alone, declare vadd in cpp_sources", "nvcc is missing always", "functions must be a dict"], "a": 1, "hint": "Docs.", "why": "Declare the wrapper in cpp_sources."}, {"lv": "m", "q": "Why launch on at::cuda::getCurrentCUDAStream() and not stream 0?", "o": ["It is faster always", "So the kernel runs in order with the PyTorch work around it", "Stream 0 is forbidden", "For autograd"], "a": 1, "hint": "Ordering.", "why": "Wrong streams cause rare races."}, {"lv": "m", "q": "register_fake gives torch.compile", "o": ["The gradient", "The output shape, dtype and device without running the kernel", "A faster kernel", "A CPU kernel"], "a": 1, "hint": "Fake tensors.", "why": "No data, only metadata."}, {"lv": "m", "q": "mutates_args=() promises", "o": ["The op is fast", "The op changes none of its inputs", "The op has no outputs", "The op runs on CPU"], "a": 1, "hint": "Mutation contract.", "why": "List mutated inputs if any."}, {"lv": "h", "q": "Naive 5 call softmax reads and writes about how many times the traffic of a fused kernel?", "o": ["1", "2", "About 4", "10"], "a": 2, "hint": "(8MN + 4M) ÷ 2MN.", "why": "Triton tutorial."}, {"lv": "h", "q": "BLOCK_SIZE for a softmax row of 781 columns?", "o": ["781", "512", "1024", "800"], "a": 2, "hint": "next_power_of_2.", "why": "Padded lanes load −∞."}, {"lv": "h", "q": "A graph break in torch.compile means", "o": ["An error always", "The graph is split there, and fusion cannot cross it", "The GPU stops", "The model is wrong"], "a": 1, "hint": "Untraceable code.", "why": "fullgraph=True makes it an error."}, {"lv": "x", "q": "Why load the padded softmax lanes with other=-inf rather than 0?", "o": ["Speed", "So they do not change the max, and exp turns them into 0 in the sum", "Triton needs it", "To save memory"], "a": 1, "hint": "max and exp.", "why": "A 0 could be bigger than every real value."}], "calc": [{"lv": "e", "q": "Triton vector add, n = 98432, BLOCK_SIZE = 1024. Programs?", "ans": "97", "hint": "cdiv.", "steps": ["98432 ÷ 1024 = 96.1.", "Round up.", "<span class=\"eq\">97 programs<\/span>"]}, {"lv": "e", "q": "Lanes masked off in that launch?", "ans": "896", "hint": "97 × 1024 − 98432.", "steps": ["97 × 1024 = 99328.", "99328 − 98432.", "<span class=\"eq\">896 lanes<\/span>"]}, {"lv": "e", "q": "next_power_of_2(781)?", "ans": "1024", "hint": "Smallest power of two ≥ 781.", "steps": ["512 < 781.", "1024 ≥ 781.", "<span class=\"eq\">1024<\/span>"]}, {"lv": "m", "q": "Naive softmax on M = 4096, N = 1024. Elements read, in millions? (two decimals)", "ans": "20.98", "hint": "5MN + 2M.", "steps": ["MN = 4,194,304.", "5MN + 2M = 20,979,712.", "<span class=\"eq\">20.98 M<\/span>"], "tol": 0.005}, {"lv": "m", "q": "Elements written, in millions? (two decimals)", "ans": "12.59", "hint": "3MN + 2M.", "steps": ["3MN = 12,582,912.", "+ 8192.", "<span class=\"eq\">12.59 M<\/span>"], "tol": 0.005}, {"lv": "m", "q": "Fused traffic in MB at FP32? (one decimal)", "ans": "33.6", "hint": "2MN × 4 bytes.", "steps": ["2 × 4,194,304 = 8,388,608 elements.", "× 4 bytes.", "<span class=\"eq\">33.6 MB<\/span>"], "tol": 0.05}, {"lv": "m", "q": "Ratio naive ÷ fused traffic for that size? (three decimals)", "ans": "4.002", "hint": "(8MN + 4M) ÷ 2MN.", "steps": ["8MN + 4M = 33,570,816.", "÷ 8,388,608.", "<span class=\"eq\">4.002<\/span>"], "tol": 0.0005}, {"lv": "m", "q": "Fused softmax of 33.6 MB at 2000 GB/s, μs? (one decimal)", "ans": "16.8", "hint": "33.6 MB ÷ 2000 GB/s.", "steps": ["0.0336 GB ÷ 2000 GB/s.", "= 1.68 × 10⁻⁵ s.", "<span class=\"eq\">16.8 μs<\/span>"], "tol": 0.05}, {"lv": "h", "q": "CUDA launcher with 256 threads per block for n = 1,000,000. Blocks?", "ans": "3907", "hint": "cdiv(n, 256).", "steps": ["1,000,000 ÷ 256 = 3906.25.", "Round up.", "<span class=\"eq\">3907 blocks<\/span>"]}, {"lv": "h", "q": "Softmax on a row of 781 with BLOCK_SIZE 1024. Share of lanes doing no work, percent? (one decimal)", "ans": "23.7", "hint": "(1024 − 781) ÷ 1024.", "steps": ["243 idle lanes.", "243 ÷ 1024 = 0.2373.", "<span class=\"eq\">23.7 percent<\/span>"], "tol": 0.05}, {"lv": "h", "q": "A 4 call element wise chain on 10⁸ FP32 values, each call reads and writes. MB moved?", "ans": "3200", "hint": "4 × 2 × 400 MB.", "steps": ["Each call: read 400 MB, write 400 MB.", "× 4 calls.", "<span class=\"eq\">3200 MB, fused would be 800 MB<\/span>"]}, {"lv": "x", "q": "Gradient of z = a × b with respect to a, when b = 3 and the incoming grad is 2?", "ans": "6", "hint": "grad × b.", "steps": ["∂z ÷ ∂a = b.", "2 × 3.", "<span class=\"eq\">6, so setup_context must save b<\/span>"]}], "assign": [{"id": "tblocks", "lv": "e", "title": "Triton launch plan", "task": "<p>Write <code>plan(n, block)<\/code> that returns <code>[programs, masked]<\/code>: the number of Triton programs for n elements and the number of lanes the mask switches off.<\/p>", "starter": "def plan(n, block):\n    # your code here\n    pass\n", "tests": [{"call": "plan(40, 16)", "want": [3, 8]}, {"call": "plan(64, 32)", "want": [2, 0]}, {"call": "plan(1, 16)", "want": [1, 15]}, {"call": "plan(98432, 1024)", "want": [97, 896]}], "solution": "def plan(n, block):\n    p = (n + block - 1) // block\n    return [p, p * block - n]\n", "hint": "Ceiling division, then the lanes past n.", "why": "<p>This is triton.cdiv and the mask offsets &lt; n.<\/p>"}, {"id": "tsoftmax", "lv": "m", "title": "Softmax the Triton way", "task": "<p>Write <code>tri_softmax(row)<\/code> that mimics the Triton kernel: pad the row to the next power of two with minus infinity, subtract the max, take exp, divide by the sum, and return only the first len(row) values, each rounded to 4 decimals.<\/p>", "starter": "import math\ndef tri_softmax(row):\n    # your code here\n    pass\n", "tests": [{"call": "tri_softmax([0.0, 0.0])", "want": [0.5, 0.5]}, {"call": "tri_softmax([1.0, 2.0, 3.0])", "want": [0.09, 0.2447, 0.6652]}, {"call": "tri_softmax([1000.0, 1000.0, 1000.0])", "want": [0.3333, 0.3333, 0.3333]}, {"call": "tri_softmax([5.0])", "want": [1.0]}], "solution": "import math\ndef tri_softmax(row):\n    n, b = len(row), 1\n    while b < n:\n        b *= 2\n    x = row + [-math.inf] * (b - n)\n    m = max(x)\n    e = [math.exp(v - m) for v in x]\n    s = sum(e)\n    return [round(v / s, 4) for v in e[:n]]\n", "hint": "exp(-inf) is 0, so the padded lanes vanish from the sum.", "why": "<p>Subtracting the max keeps exp(1000) from overflowing.<\/p>"}, {"id": "fakeshape", "lv": "h", "title": "A fake kernel for a matmul op", "task": "<p>A fake kernel only works out the output metadata. Write <code>fake_mm(a, b)<\/code> where a and b are shapes as lists, for an op that multiplies a batch of matrices: a is [..., m, k] and b is [..., k, n] with equal leading batch dims. Return the output shape as a list, or the string \"error\" if the inner sizes or batch dims do not match.<\/p>", "starter": "def fake_mm(a, b):\n    # your code here\n    pass\n", "tests": [{"call": "fake_mm([2, 3], [3, 4])", "want": [2, 4]}, {"call": "fake_mm([8, 2, 3], [8, 3, 5])", "want": [8, 2, 5]}, {"call": "fake_mm([2, 3], [4, 5])", "want": "error"}, {"call": "fake_mm([8, 2, 3], [4, 3, 5])", "want": "error"}], "solution": "def fake_mm(a, b):\n    if len(a) != len(b) or a[-1] != b[-2] or a[:-2] != b[:-2]:\n        return 'error'\n    return a[:-2] + [a[-2], b[-1]]\n", "hint": "Check the inner size and the batch dims, then build [..., m, n].", "why": "<p>In PyTorch this is a register_fake function that calls torch._check and returns a.new_empty(shape).<\/p>"}], "must": [["Route", "PyTorch ops first, then torch.compile, then Triton, then a CUDA extension. If existing ops can do it, a custom op is usually not needed."], ["CUDA from PyTorch", "TORCH_CHECK the inputs, contiguous(), empty_like for outputs, data_ptr<float>(), launch on at::cuda::getCurrentCUDAStream()."], ["load_inline", "cpp_sources holds the declaration, cuda_sources the kernel and wrapper, functions the names to bind. CUDAExtension for real builds."], ["custom_op", "@torch.library.custom_op(\"lib::name\", mutates_args=()), @op.register_fake, op.register_autograd(backward, setup_context=...), torch.library.opcheck."], ["torch.compile", "Inductor writes fused Triton kernels. TORCH_LOGS=\"output_code\" shows them. fullgraph=True turns graph breaks into errors."], ["Triton", "pid = tl.program_id(0), offsets = pid × BLOCK + tl.arange(0, BLOCK), mask = offsets < n, grid = (triton.cdiv(n, BLOCK),). Softmax: next_power_of_2 and other=-inf."]], "summary": "<p>A kernel becomes useful when people can call it. Check and launch it on the current stream, give it a name and schema with custom_op, a fake kernel for torch.compile, a backward for training, and test it with opcheck. For many fused kernels, Triton is the shortest route.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"tgrid": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.n": "40"}, "o": "Elements n: "}, {"l": 4, "ev": "line", "d": {"G.B": "16"}, "o": "BLOCK_SIZE (a power of two): "}, {"l": 5, "ev": "line", "d": {"G.programs": "3"}}, {"l": 6, "ev": "line", "o": "grid = 3 programs\n"}, {"l": 7, "ev": "line", "d": {"G.pid": "0"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.offsets": "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.mask": "[True, True, True, True, True, True, True, True, True, True, True, True, True, True, Tr..."}}, {"l": 6, "ev": "line", "o": "pid 0: offsets 0 to 15, 16 of 16 lanes on\n"}, {"l": 7, "ev": "line", "d": {"G.pid": "1"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.offsets": "[16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 6, "ev": "line", "o": "pid 1: offsets 16 to 31, 16 of 16 lanes on\n"}, {"l": 7, "ev": "line", "d": {"G.pid": "2"}}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 7, "ev": "line"}, {"l": 8, "ev": "line", "d": {"G.offsets": "[32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.mask": "[True, True, True, True, True, True, True, True, False, False, False, False, False, Fal..."}}, {"l": 6, "ev": "line", "o": "pid 2: offsets 32 to 47, 8 of 16 lanes on\n"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "o": "lanes wasted: 8\n"}], "tail": "", "err": null, "cut": false}, "rowsoftmax": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line", "o": "Row values, separated by spaces: "}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line", "d": {"G.row": "[1.0, 2.0, 3.0, 4.0, 5.0]"}}, {"l": 5, "ev": "line", "d": {"G.n": "5"}}, {"l": 6, "ev": "line", "d": {"G.B": "1"}}, {"l": 7, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.B": "2"}}, {"l": 7, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.B": "4"}}, {"l": 7, "ev": "line"}, {"l": 6, "ev": "line", "d": {"G.B": "8"}}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 8, "ev": "line"}, {"l": 9, "ev": "line", "d": {"G.x": "[1.0, 2.0, 3.0, 4.0, 5.0, -inf, -inf, -inf]"}}, {"l": 10, "ev": "line", "d": {"G.m": "5.0"}}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "line"}, {"l": 11, "ev": "line", "d": {"G.num": "[0.01831563888873418, 0.049787068367863944, 0.1353352832366127, 0.36787944117144233, 1...."}}, {"l": 12, "ev": "line", "d": {"G.den": "1.5713174316646532"}}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 12, "ev": "line"}, {"l": 13, "ev": "line", "d": {"G.out": "[0.011656230956039605, 0.03168492079612427, 0.0861285444362687, 0.23412165725273662, 0...."}}, {"l": 14, "ev": "line", "o": "n = 5, BLOCK_SIZE = 8, max = 5.0\n"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "line"}, {"l": 14, "ev": "return", "o": "softmax: [0.0117, 0.0317, 0.0861, 0.2341, 0.6364] sum 1.0\n"}], "tail": "", "err": null, "cut": false}, "traffic": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line", "d": {"G.M": "4096"}, "o": "Rows M: "}, {"l": 4, "ev": "line", "d": {"G.N": "1024"}, "o": "Columns N: "}, {"l": 5, "ev": "line", "d": {"G.bw": "2000.0"}, "o": "Memory bandwidth in GB/s: "}, {"l": 6, "ev": "line", "d": {"G.naive": "33570816"}}, {"l": 7, "ev": "line", "d": {"G.fused": "8388608"}}, {"l": 8, "ev": "line", "d": {"G.name": "'five calls'", "G.e": "33570816"}}, {"l": 9, "ev": "line", "d": {"G.b": "134283264"}}, {"l": 7, "ev": "line", "o": "five calls       33.57 M elements     134.3 MB      67.1 us\n"}, {"l": 8, "ev": "line", "d": {"G.name": "'fused kernel'", "G.e": "8388608"}}, {"l": 9, "ev": "line", "d": {"G.b": "33554432"}}, {"l": 7, "ev": "line", "o": "fused kernel      8.39 M elements      33.6 MB      16.8 us\n"}, {"l": 10, "ev": "line"}, {"l": 10, "ev": "return", "o": "fused is about 4.00 x less traffic\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/cudalist.js"></script>
+<script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

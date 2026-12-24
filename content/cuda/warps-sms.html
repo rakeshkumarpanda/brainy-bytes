@@ -10,13 +10,18 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 2: The CUDA programming model</span><span>›</span><span>Warps and SMs</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 2 · Topic 3 of 4 · College</div>
+    <div class="cv-kicker">Step 2 · Topic 4 of 5 · College</div>
     <h1>SMs, warps and hiding latency</h1>
     <p class="lead">Look inside an SM, see how blocks are cut into warps of 32, and use Little's law to work out how many warps a GPU needs to hide its latency.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">9 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#warps-sms" data-topic="cheatsheet" data-h="warps-sms">This chapter on the cheatsheet</a></div>
@@ -29,7 +34,9 @@
 <div class="tw"><table class="cvt "><thead><tr><th>Software (what you write)</th><th>Hardware (what runs it)</th><th>Rule</th></tr></thead><tbody><tr><td>Thread</td><td>A CUDA core (one lane)</td><td>Has its own registers and program counter</td></tr><tr><td>Warp of 32 threads</td><td>A warp scheduler</td><td>Issues one instruction for all 32 lanes</td></tr><tr><td>Block (up to 1024 threads)</td><td>One SM</td><td>Stays on that SM until it finishes, shares its shared memory</td></tr><tr><td>Grid (all blocks of a launch)</td><td>The whole GPU</td><td>Blocks spread over all SMs in any order</td></tr></tbody></table></div>
 <div class="note note-warn"><b>Common mistake</b><div>In class it was said that grids sit inside cores. It is the other way round: a thread runs on a core, a block on one SM, and a grid across all SMs.</div></div>
 <div class="tw"><table class="cvt "><thead><tr><th>Fermi SM part (lecture 1)</th><th>Count</th><th>Job</th></tr></thead><tbody><tr><td>CUDA cores</td><td>32</td><td>Integer and floating point units, one lane each</td></tr><tr><td>Warp schedulers and dispatch units</td><td>2</td><td>Two warps can issue at the same time</td></tr><tr><td>Register file</td><td>32,768 × 32 bit</td><td>Private variables of every resident thread</td></tr><tr><td>Load/store units</td><td>16</td><td>Addresses for 16 threads per clock</td></tr><tr><td>Special function units</td><td>4</td><td>sin, cos, reciprocal, square root</td></tr><tr><td>Shared memory / L1</td><td>64 KB</td><td>Split 48/16 or 16/48 between shared memory and L1</td></tr></tbody></table></div>
-<p>Fermi had 16 SMs × 32 cores = 512 cores. An A100 has 108 SMs with 64 FP32 cores each, an H100 has 132.</p>
+<p>Fermi had 16 SMs × 32 cores = 512 cores. Modern SMs are bigger and split into <b>4 sub partitions</b>, each with its own warp scheduler, its own slice of the register file and its own FP32 lanes. The H100 SM doubled the FP32 lanes of the A100 SM, from 64 to 128.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Modern SM (checked December 2026)</th><th>T4 (Turing, 7.5)</th><th>A100 (Ampere, 8.0)</th><th>H100 SXM5 (Hopper, 9.0)</th><th>RTX 5090 (Blackwell, 12.0)</th></tr></thead><tbody><tr><td>SMs on the chip</td><td>40</td><td>108</td><td>132</td><td>170</td></tr><tr><td>FP32 cores per SM</td><td>64</td><td>64</td><td>128</td><td>128</td></tr><tr><td>FP32 cores in total</td><td>2,560</td><td>6,912</td><td>16,896</td><td>21,760</td></tr><tr><td>Tensor cores per SM</td><td>8</td><td>4</td><td>4</td><td>4</td></tr><tr><td>Registers per SM</td><td>65,536 × 32 bit (256 KB)</td><td>65,536 × 32 bit (256 KB)</td><td>65,536 × 32 bit (256 KB)</td><td>65,536 × 32 bit (256 KB)</td></tr><tr><td>Max resident warps per SM</td><td>32</td><td>64</td><td>64</td><td>48</td></tr><tr><td>Max shared memory per SM</td><td>64 KB</td><td>164 KB</td><td>228 KB</td><td>128 KB (Blackwell tuning guide)</td></tr><tr><td>L2 cache (whole chip)</td><td>4 MB</td><td>40 MB</td><td>50 MB</td><td>96 MB</td></tr></tbody></table></div>
+<p>Sources: NVIDIA's Hopper architecture blog (A100 and H100), the RTX Blackwell architecture whitepaper (RTX 5090), the T4 datasheet and NVIDIA's GTC 2019 T4 talk (2,560 cores, 320 tensor cores, 4 MB L2), and the compute capability tables of the CUDA Programming Guide. The data center Blackwell B200 (compute capability 10.0) keeps 64 resident warps and up to 228 KB of shared memory per SM, like Hopper.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="warps" data-l="warps" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Warps, lanes and SIMT</h2>
 <p>The SM does not schedule single threads. It schedules <b>warps</b>: 32 threads with consecutive linear thread numbers. All lanes of a warp execute the same instruction at the same time on their own data. NVIDIA calls this SIMT, single instruction, multiple threads.</p>
 <div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Warps per block</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">warps = ⌈<i>B</i> ÷ 32⌉</div><div class="fx-n">A part full warp still takes 32 lanes.</div></div><div class="fx fx-key"><div class="fx-h"><span>Warp and lane of thread t</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">warp = ⌊<i>t</i> ÷ 32⌋, lane = <i>t</i> − 32 × warp</div><div class="fx-n">For 2-D blocks first compute t = x + y × B<sub>x</sub>.</div></div><div class="fx"><div class="fx-h"><span>Wasted lanes</span></div><div class="fx-b">wasted = 32 × warps − <i>B</i><br>efficiency = <i>B</i> ÷ (32 × warps)</div><div class="fx-n">Use block sizes that are multiples of 32.</div></div></div>
@@ -39,9 +46,9 @@
 block 0: warp 1 starts at thread (0, 2)
 ... (8 lines, warp w starts at row 2w)</pre></div>
 <div class="cv-code" data-k="warps"></div>
-<details class="deep"><summary>Going deeper: independent thread scheduling (Volta and later)</summary><div class="deep-b"><p>Since Volta each thread has its own program counter, so threads of a diverged warp can interleave and even wait for each other. The warp still issues one instruction at a time for its active lanes, so divergence still costs time (chapter 6.1), and code that relies on all 32 lanes being in step must say so with __syncwarp().</p></div></details>
+<details class="deep"><summary>Going deeper: independent thread scheduling (Volta and later)</summary><div class="deep-b"><p>Since Volta each thread has its own program counter, so threads of a diverged warp can interleave and even wait for each other. The warp still issues one instruction at a time for its active lanes, so divergence still costs time (chapter 7.1), and code that relies on all 32 lanes being in step must say so with __syncwarp().</p></div></details>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="little" data-l="little" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Hiding latency: Little&#x27;s law</h2>
-<p>A GPU core waits about 20 ticks for an arithmetic result and several hundred ticks for global memory. It does not stall. Each tick the warp scheduler picks another warp that is ready and issues its instruction. The cost of switching is zero, because every warp keeps its registers on the SM all the time.</p>
+<p>In the lecture's model, a GPU core waits about 20 ticks for an arithmetic result and several hundred ticks for global memory. It does not stall. Each tick the warp scheduler picks another warp that is ready and issues its instruction. The cost of switching is zero, because every warp keeps its registers on the SM all the time.</p>
 <div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Little's law</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">jobs in flight = latency (ticks) × throughput (jobs per tick)</div><div class="fx-n">To keep a pipe full you need as many jobs inside it as its length times its width.</div></div><div class="fx"><div class="fx-h"><span>In warps</span></div><div class="fx-b">warps in flight = (latency × operations per tick) ÷ 32</div><div class="fx-n">One warp instruction is 32 operations.</div></div><div class="fx"><div class="fx-h"><span>Memory version</span></div><div class="fx-b">bytes in flight = bandwidth × latency</div><div class="fx-n">To use all the bandwidth, this many bytes must be on the way at every moment.</div></div></div>
 <div class="cvz" data-viz="littles"></div>
 <div class="walk"><div class="walk-h"><span>Workbook worked example: Fermi against Kepler</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Fermi: latency 20 ticks, 32 operations per tick. In flight 20 × 32 = 640 operations = 20 warps.</li><li>Kepler: latency 20 ticks, 192 operations per tick. In flight 20 × 192 = 3840 operations = 120 warps.</li><li><span class="eq">Kepler needs 6 times more parallel work to stay busy</span></li></ol></div>
@@ -51,9 +58,9 @@ block 0: warp 1 starts at thread (0, 2)
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="registers" data-l="registers" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Registers: the hidden limit</h2>
 <div class="fx-grid"><div class="fx"><div class="fx-h"><span>Registers per thread</span></div><div class="fx-b">registers per thread = registers on the SM ÷ threads on the SM</div><div class="fx-n">Lecture example: 32K registers for 1024 threads gives 32 each.</div></div><div class="fx"><div class="fx-h"><span>Binary K</span></div><div class="fx-b">32K = 32 × 1024 = 32,768<br>64K = 65,536</div><div class="fx-n">For registers K means 1024.</div></div><div class="fx"><div class="fx-h"><span>Bits to name a register</span></div><div class="fx-b">smallest <i>b</i> with 2<sup><i>b</i></sup> ≥ number of registers</div><div class="fx-n">An instruction names its operands, so 32 registers need 5 bits, 255 need 8.</div></div></div>
 <p>Every resident thread keeps all its variables in the SM's register file, which is fixed when the chip is made (65,536 on recent GPUs). A kernel that needs more registers per thread leaves room for fewer threads, so there are fewer warps to hide latency. If a kernel needs more registers than allowed, the compiler <b>spills</b> them to local memory, which lives in slow DRAM.</p>
-<div class="walk"><div class="walk-h"><span>How many threads fit by registers? (workbook P2.5.4)</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>The kernel needs 40 registers per thread and the SM has 65,536.</li><li>65,536 ÷ 40 = 1638.4 threads.</li><li>Threads come in whole warps: 1638 ÷ 32 = 51.2, so 51 warps.</li><li><span class="eq">51 warps = 1632 threads (the exact allocation rules are in chapter 2.4)</span></li></ol></div>
+<div class="walk"><div class="walk-h"><span>How many threads fit by registers? (workbook P2.5.4)</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>The kernel needs 40 registers per thread and the SM has 65,536.</li><li>65,536 ÷ 40 = 1638.4 threads.</li><li>Threads come in whole warps: 1638 ÷ 32 = 51.2, so 51 warps.</li><li><span class="eq">51 warps = 1632 threads (the exact allocation rules are in chapter 2.5)</span></li></ol></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>From intuition to research</h2>
-<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The GPU moves threads around in groups of 32, like buses. While one bus waits at a red light, the driver of another bus goes. With enough buses the road is always busy.</p></div><div class="ld-p" data-ld="college" hidden><p>warps = ⌈B/32⌉, warp = ⌊t/32⌋, lane = t mod 32. Little: in flight = latency × throughput, divide by 32 for warps. Registers per thread = register file ÷ threads.</p></div><div class="ld-p" data-ld="masters" hidden><p>Each SM has 4 sub partitions on recent GPUs, each with its own scheduler issuing one warp instruction per tick. Occupancy (chapter 2.4) measures how many warps are resident, and the profiler's "stall reasons" say why ready warps are missing.</p></div><div class="ld-p" data-ld="research" hidden><p>Volkov showed that high ILP can beat high occupancy: fewer warps with more independent work per thread reach peak bandwidth. Modern GEMM kernels run at low occupancy with large register tiles and asynchronous copies.</p></div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>The GPU moves threads around in groups of 32, like buses. While one bus waits at a red light, the driver of another bus goes. With enough buses the road is always busy.</p></div><div class="ld-p" data-ld="college" hidden><p>warps = ⌈B/32⌉, warp = ⌊t/32⌋, lane = t mod 32. Little: in flight = latency × throughput, divide by 32 for warps. Registers per thread = register file ÷ threads.</p></div><div class="ld-p" data-ld="masters" hidden><p>Each SM has 4 sub partitions on recent GPUs, each with its own scheduler issuing one warp instruction per tick. Occupancy (chapter 2.5) measures how many warps are resident, and the profiler's "stall reasons" say why ready warps are missing.</p></div><div class="ld-p" data-ld="research" hidden><p>Volkov showed that high ILP can beat high occupancy: fewer warps with more independent work per thread reach peak bandwidth. Modern GEMM kernels run at low occupancy with large register tiles and asynchronous copies.</p></div></div>
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
@@ -95,7 +102,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -158,7 +165,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -187,7 +201,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

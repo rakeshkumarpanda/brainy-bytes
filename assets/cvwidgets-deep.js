@@ -1515,7 +1515,7 @@
       if (step >= 1) { const e = P(u); D.arrow(g, O[0], O[1], e[0], e[1], z.col.ink2, 2.5); T(g, 'no prompt', e[0] + 6, e[1] + 4, { s: 11, b: true, c: z.col.ink2 }); }
       if (step >= 2) { const e = P(c); D.arrow(g, O[0], O[1], e[0], e[1], z.col.cv, 2.5); T(g, 'with prompt', e[0] + 6, e[1] - 4, { s: 11, b: true, c: z.col.cv }); }
       if (step >= 3) { const a = P(u), b = P(c); D.arrow(g, a[0], a[1], b[0], b[1], z.col.orange, 2, 6); }
-      if (step >= 4 && p.ans) { const e = P(gd); D.arrow(g, O[0], O[1], e[0], e[1], z.col.green, 3); T(g, `w = ${p.w}`, e[0] + 6, e[1] + 4, { s: 11, b: true, c: z.col.green }); }
+      if (step >= 4 && p.ans) { const e = P(gd); D.arrow(g, O[0], O[1], e[0], e[1], z.col.green, 3); T(g, `w = ${p.w}`, e[0] + 6, e[1] + 20, { s: 11, b: true, c: z.col.green }); }
       const RX = 392;
       T(g, 'The sum', RX, 34, { b: true, s: 12, c: z.col.ink });
       mono(g, 'ε = ε(∅)', RX, 56, z.col.ink, { s: 10.5 });

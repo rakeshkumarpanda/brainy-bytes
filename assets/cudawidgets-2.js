@@ -47,7 +47,7 @@
       D.arrow(z.g, 390, 86, 418, 92, z.col.ink2, 1.5); D.arrow(z.g, 390, 138, 418, 104, z.col.ink2, 1.5); D.arrow(z.g, 510, 95, 528, 95, z.col.ink2, 1.5);
       const verdict = tooOld ? 'nvcc stops: CUDA 13 has no Volta, Pascal or Maxwell targets.'
         : sassOk ? `The driver loads the sm_${sass} SASS. It runs at once.`
-        : ptxOk ? `No SASS fits, so the driver compiles compute_${ptx} PTX for sm_${gcc} on the first launch (a short delay, then cached).`
+        : ptxOk ? `No matching SASS, so the driver JIT compiles the compute_${ptx} PTX at first launch, then caches it.`
         : 'Nothing fits this GPU: "no kernel image is available for execution on the device".';
       W(z, 'Rule: SASS sm_XY runs on the same major number with an equal or newer minor.', 16, 196, { s: 11.5, c: z.col.ink2 });
       W(z, 'PTX compute_XY can be compiled by the driver for any GPU at XY or newer.', 16, 214, { s: 11.5, c: z.col.ink2 });
@@ -489,7 +489,7 @@
     draw(z) {
       const g = z.g, s = z.step;
       let keys = nums(z.p.keys, 16).map(v => Math.max(0, Math.min(15, Math.round(v))));
-      const nK = keys.length, cw = Math.min(36, 560 / Math.max(1, nK));
+      const nK = keys.length, cw = Math.min(36, 520 / Math.max(1, nK));
       const b = Math.min(3, Math.floor(Math.max(0, s - 1) / 3)), sub = s === 0 ? -1 : (s - 1) % 3;
       for (let q = 0; q < b; q++) keys = splitBy(keys, q);
       const zero = keys.map(k => (k >> b) & 1 ? 0 : 1), before = []; let acc = 0; zero.forEach(f => { before.push(acc); acc += f; });

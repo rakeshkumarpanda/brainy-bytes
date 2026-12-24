@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your computer vision lab · Computer Vision</title>
+<meta name="description" content="Virtual environments with uv or venv, pip packages, Windows, macOS and Linux notes, Jupyter and Google Colab with a GPU runtime, nvidia-smi and torch.cuda.is_available, imread and cvtColor, BGR versus RGB, images as NumPy arrays, views and copies, HWC and CHW, uint8 overflow and safe arithmetic.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=computer-vision">Computer Vision learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=computer-vision" target="_top">Computer Vision</a><span>›</span><span>Step 1: Seeing like a machine</span><span>›</span><span>Your vision lab</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 1 · Topic 3 of 3 · Start here</div>
+    <h1>Set up your computer vision lab</h1>
+    <p class="lead">Install Python, NumPy, OpenCV, PyTorch and Ultralytics in a clean environment, borrow a free GPU in Google Colab, run your first OpenCV program, and learn the three traps every beginner meets: BGR colour order, row first indexing and uint8 overflow.</p>
+    <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">3 animations</span><span class="cv-chip">7 formulas</span><span class="cv-chip">12 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">4 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#computer-vision-lab" data-topic="cheatsheet" data-h="computer-vision-lab">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#labwhy" data-l="labwhy"><span class="n">1</span><span class="t">Your lab: what you install and why</span></a></li><li><a href="#install" data-l="install"><span class="n">2</span><span class="t">Install Python, a virtual environment and the libraries</span></a></li><li><a href="#colab" data-l="colab"><span class="n">3</span><span class="t">Google Colab, Jupyter and checking the GPU</span></a></li><li><a href="#firstcv" data-l="firstcv"><span class="n">4</span><span class="t">Your first OpenCV program and the BGR gotcha</span></a></li><li><a href="#arrays" data-l="arrays"><span class="n">5</span><span class="t">Images are NumPy arrays: shape, indexing and slicing</span></a></li><li><a href="#uint8" data-l="uint8"><span class="n">6</span><span class="t">Data types and the overflow gotcha</span></a></li></ol>
+    <article class="cv-lesson" id="labwhy" data-l="labwhy" hidden><div class="cv-lno">Lesson 1 of 6</div><h2>Your lab: what you install and why</h2>
+<p>A cook needs a kitchen before the first recipe. In computer vision your kitchen is a small set of free tools on your own computer, or in a browser notebook that lends you a graphics card. This chapter builds that kitchen, step by step, and then runs your first real program that opens a photo, looks at its numbers and changes them.</p>
+<p>Every chapter on this site has small programs that run right on the page. They use plain Python so they work anywhere. But real projects use real libraries, and those you install yourself. Here is the whole kit, and the one job each tool does.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Tool</th><th>What it is</th><th>Its job in vision</th></tr></thead><tbody><tr><td>Python</td><td>The programming language</td><td>Glue that holds every step together</td></tr><tr><td>NumPy</td><td>Fast arrays of numbers</td><td>Holds the picture itself. An image is a NumPy array.</td></tr><tr><td>OpenCV (<code>opencv-python</code>)</td><td>A huge library of classic vision functions</td><td>Read and write images and video, filters, edges, geometry, camera calibration</td></tr><tr><td>Matplotlib</td><td>Plotting</td><td>Show pictures and charts inside a notebook</td></tr><tr><td>PyTorch and torchvision</td><td>Deep learning on CPU or GPU</td><td>Train and run neural networks, ready made models and datasets</td></tr><tr><td>Ultralytics</td><td>The YOLO family of detectors</td><td>Detect, segment and track objects in a few lines</td></tr><tr><td>Jupyter or Google Colab</td><td>Notebooks</td><td>Run code in small cells and see each result at once</td></tr></tbody></table></div>
+<p>You do not need a powerful computer to start. Classic OpenCV work (everything in steps 1 to 3 of this subject) runs fast on any laptop made in the last ten years. Deep learning is where a GPU, a graphics card, helps. A GPU does thousands of small sums at the same time, which is exactly what a neural network needs. If you do not own one, Google Colab lends you one in the browser.</p>
+<h3>Two ways to work</h3>
+<div class="tw"><table class="cvt "><thead><tr><th></th><th>Your own computer</th><th>Google Colab</th></tr></thead><tbody><tr><td>Cost</td><td>Free software, your own machine</td><td>Free tier with limits, paid tiers for more</td></tr><tr><td>GPU</td><td>Only if your computer has one</td><td>Choose a GPU runtime from a menu</td></tr><tr><td>Files</td><td>Stay on your disk</td><td>Vanish when the session ends unless you save them to Google Drive</td></tr><tr><td>Webcam windows</td><td>cv2.imshow opens a real window</td><td>No windows. Show pictures with Matplotlib instead.</td></tr><tr><td>Best for</td><td>Webcam projects, long term work</td><td>Training models, trying things quickly</td></tr></tbody></table></div>
+<div class="scene"><div class="scene-h">Real world scenario: it works on my laptop, but not on the server</div><p>A common first week story. A student builds a detector on a laptop and it runs perfectly. Then the same code is copied to a cloud server, or into a Docker container, and it crashes on the very first line, <code>import cv2</code>, with an error that mentions <code>libGL</code>. Nothing is wrong with the code. The server has no screen, so it has none of the window drawing libraries that the normal <code>opencv-python</code> package needs. The fix, written in both the OpenCV and the Ultralytics install guides, is to install the headless package, <code>opencv-python-headless</code>, which leaves out the window parts. The lesson is bigger than one error: the same code needs the right environment, so write down what you installed.</p></div>
+<div class="note note-warn"><b>Common mistake</b><div>OpenCV comes as four pip packages: opencv-python, opencv-contrib-python, and the two headless versions of those. The OpenCV docs say to install exactly one of them in an environment. Two at once fight over the same cv2 folder.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="install" data-l="install" hidden><div class="cv-lno">Lesson 2 of 6</div><h2>Install Python, a virtual environment and the libraries</h2>
+<p>Python projects keep their libraries in a <b>virtual environment</b>, a private folder of packages for one project. Think of it as a separate lunch box for each day. If one project needs an old version of a library and another needs the new one, each box holds its own copy and they never mix. Always make one environment per project.</p>
+<p>There are two good ways to make it. The classic way uses <code>venv</code>, which ships with Python. The newer way uses <b>uv</b>, a fast installer from Astral that can also download Python for you. Both end in the same place.</p>
+<div class="cv-setup"><b>Set it up: Python and a project environment with uv (Windows, macOS or Linux)</b><ol><li><b>Install uv.</b> On macOS or Linux run <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>. On Windows, in PowerShell, run <code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code>. Close and reopen the terminal.</li><li><b>Make a project folder.</b> <code>mkdir cvlab</code> then <code>cd cvlab</code>.</li><li><b>Make the environment.</b> <code>uv venv --python 3.12</code>. uv downloads Python 3.12 if you do not have it and makes a folder called <code>.venv</code>.</li><li><b>Turn it on.</b> macOS and Linux: <code>source .venv/bin/activate</code>. Windows: <code>.venv\Scripts\activate</code>. Your prompt now starts with (cvlab) or (.venv).</li><li><b>Install the kit.</b> <code>uv pip install numpy opencv-python matplotlib torch torchvision ultralytics jupyterlab</code>. It is a big download, mostly PyTorch.</li><li><b>Check it.</b> Run the check script below. Every line should print a version and no error.</li></ol></div>
+<div class="cv-setup"><b>Set it up: The same with plain venv and pip</b><ol><li><b>Install Python.</b> Get Python 3.12 from python.org (on Windows tick Add python.exe to PATH). On macOS you can also use Homebrew, and on Ubuntu <code>sudo apt install python3 python3-venv</code>.</li><li><b>Make and turn on the environment.</b> <code>python3 -m venv .venv</code> then activate it as above. On Windows the command is <code>py -3.12 -m venv .venv</code>.</li><li><b>Install.</b> <code>python -m pip install --upgrade pip</code> then <code>pip install numpy opencv-python matplotlib torch torchvision ultralytics jupyterlab</code>.</li></ol></div>
+<div class="cv-local"><div class="cv-local-h"><b>check_setup.py: is everything installed?</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">Save it in your project folder and run <code>python check_setup.py</code> with the environment turned on.</div><pre class="cv-local-src" data-lang="python"><code>import sys
+import numpy as np
+import cv2
+import matplotlib
+import torch
+import torchvision
+
+print(&quot;Python      &quot;, sys.version.split()[0])
+print(&quot;NumPy       &quot;, np.__version__)
+print(&quot;OpenCV      &quot;, cv2.__version__)
+print(&quot;Matplotlib  &quot;, matplotlib.__version__)
+print(&quot;PyTorch     &quot;, torch.__version__)
+print(&quot;torchvision &quot;, torchvision.__version__)
+print(&quot;CUDA GPU    &quot;, torch.cuda.is_available())
+if hasattr(torch.backends, &quot;mps&quot;):
+    print(&quot;Apple GPU   &quot;, torch.backends.mps.is_available())</code></pre></div>
+<h3>Notes for each system</h3>
+<div class="tw"><table class="cvt "><thead><tr><th>System</th><th>What to know</th></tr></thead><tbody><tr><td>Windows</td><td>Use PowerShell or Windows Terminal. If activation is blocked, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once. For an NVIDIA GPU, pick the CUDA command from the selector on pytorch.org, because the default pip wheel may be CPU only.</td></tr><tr><td>macOS</td><td>Apple silicon Macs have no CUDA. PyTorch uses the Apple GPU through a backend called MPS, checked with <code>torch.backends.mps.is_available()</code>. cv2.imshow windows work, but call <code>cv2.waitKey</code> or the window stays blank.</td></tr><tr><td>Linux</td><td>Install <code>python3-venv</code> first on Ubuntu or Debian. With an NVIDIA card, <code>nvidia-smi</code> must work before PyTorch can see the GPU. On a server with no screen, use <code>opencv-python-headless</code>.</td></tr></tbody></table></div>
+<div class="note note-tip"><b>Remember</b><div>The OpenCV install guide suggests a mainstream Python version, such as 3.10 to 3.12. PyTorch wheels follow the newest Python a little later. If pip says No matching distribution found, the usual cause is a Python that is too new for a library. Make a fresh environment with Python 3.12. (Checked December 2026.)</div></div>
+<div class="cv-code" data-k="envcheck"></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="colab" data-l="colab" hidden><div class="cv-lno">Lesson 3 of 6</div><h2>Google Colab, Jupyter and checking the GPU</h2>
+<p>A <b>notebook</b> is a page of small code cells. You run one cell, see its output right below it, then run the next. It is the normal way to explore pictures, because you can look at each step. There are two places to run one: Jupyter on your own computer, or Google Colab in the browser.</p>
+<div class="cv-setup"><b>Set it up: Jupyter on your own computer</b><ol><li><b>Install it.</b> It is in the kit above (<code>jupyterlab</code>). Otherwise run <code>uv pip install jupyterlab</code>.</li><li><b>Start it.</b> With the environment turned on, run <code>jupyter lab</code>. A browser tab opens.</li><li><b>Make a notebook.</b> Click Python 3 under Notebook. Type <code>import cv2</code> in a cell and press Shift and Enter together.</li></ol></div>
+<div class="cv-setup"><b>Set it up: Google Colab with a GPU</b><ol><li><b>Open Colab.</b> Go to colab.research.google.com and sign in with a Google account. Click New notebook.</li><li><b>Ask for a GPU.</b> Menu Runtime, then Change runtime type, then pick a GPU under Hardware accelerator, then Save. Which GPU you get on the free tier is not promised and can change.</li><li><b>Check the GPU.</b> Run <code>!nvidia-smi</code> in a cell. The ! sends the line to the shell. It prints the card name, its memory and what is using it.</li><li><b>Most libraries are already there.</b> NumPy, OpenCV, Matplotlib and PyTorch come preinstalled. Add the rest with <code>!pip install ultralytics</code>.</li><li><b>Keep your files.</b> Everything is wiped when the session ends. Save to Google Drive with <code>from google.colab import drive</code> then <code>drive.mount("/content/drive")</code>.</li></ol></div>
+<div class="cv-local"><div class="cv-local-h"><b>gpu_check.py: can PyTorch see a GPU?</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">The same three way choice (cuda, mps or cpu) appears at the top of most training scripts.</div><pre class="cv-local-src" data-lang="python"><code>import torch
+
+if torch.cuda.is_available():
+    device = &quot;cuda&quot;
+    print(&quot;GPU:&quot;, torch.cuda.get_device_name(0))
+    free, total = torch.cuda.mem_get_info()
+    print(&quot;memory free / total (GB):&quot;, round(free / 1e9, 1), &quot;/&quot;, round(total / 1e9, 1))
+elif torch.backends.mps.is_available():
+    device = &quot;mps&quot;                      # Apple silicon
+else:
+    device = &quot;cpu&quot;
+print(&quot;using&quot;, device)
+
+x = torch.rand(3, 640, 640, device=device)   # one fake colour image, channels first
+print(x.shape, x.device)</code></pre></div>
+<div class="cv-local"><div class="cv-local-h"><b>first_yolo.py: your first detector, in Colab or at home</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">The model name is the one the Ultralytics quickstart uses in December 2026. Newer names come out often, so check docs.ultralytics.com.</div><pre class="cv-local-src" data-lang="python"><code>from ultralytics import YOLO
+
+model = YOLO(&quot;yolo26n.pt&quot;)                  # small model, downloaded the first time
+results = model(&quot;https://ultralytics.com/images/bus.jpg&quot;)
+for box in results[0].boxes:
+    name = model.names[int(box.cls)]
+    print(name, round(float(box.conf), 2), box.xyxy.tolist())</code></pre></div>
+<h3>What the GPU memory number means for you</h3>
+<p>A network does not look at one picture at a time. It looks at a <b>batch</b>, a pile of pictures processed together. Each picture becomes float32 numbers, 4 bytes each, so a batch of 16 colour pictures at 640 × 640 takes 16 × 3 × 640 × 640 × 4 bytes, about 79 MB, before the network even starts. The layers inside need many times more. When a GPU runs out of memory, the first fix is a smaller batch.</p>
+<div class="fx fx-key"><div class="fx-h"><span>Memory of a batch</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">bytes = <i>B</i> × <i>C</i> × <i>H</i> × <i>W</i> × bytes per number</div><div class="fx-n"><i>B</i> pictures, <i>C</i> channels, height <i>H</i>, width <i>W</i>. uint8 is 1 byte, float16 is 2, float32 is 4.</div></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="firstcv" data-l="firstcv" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Your first OpenCV program and the BGR gotcha</h2>
+<p>Time to open a real photo. Put any JPEG next to your script and call it <code>photo.jpg</code>. The program below reads it, prints its size, turns it grey, and shows it. Read the comments line by line. Every line here is one you will type a thousand times.</p>
+<div class="cv-local"><div class="cv-local-h"><b>first_cv.py: read, inspect, convert and show a photo</b><span>Run this one on your own computer or in Colab. It needs real libraries, so it is not run on this page.</span></div><div class="cv-local-why">In Colab, delete option 1. cv2.imshow cannot open a window there. Colab offers <code>from google.colab.patches import cv2_imshow</code> as a stand in.</div><pre class="cv-local-src" data-lang="python"><code>import cv2
+import matplotlib.pyplot as plt
+
+img = cv2.imread(&quot;photo.jpg&quot;)            # a NumPy array in B, G, R order
+if img is None:                          # imread does not raise an error
+    raise SystemExit(&quot;could not read photo.jpg, check the path&quot;)
+
+print(img.shape, img.dtype)              # for example (1080, 1920, 3) uint8
+print(&quot;top left pixel B, G, R:&quot;, img[0, 0])
+
+grey = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+cv2.imwrite(&quot;photo_grey.jpg&quot;, grey)
+
+# Option 1: a real window (your own computer only)
+cv2.imshow(&quot;photo&quot;, img)                 # imshow expects BGR, so colours look right
+cv2.waitKey(0)                           # wait for a key, or the window never draws
+cv2.destroyAllWindows()
+
+# Option 2: inside a notebook or Colab
+rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+plt.imshow(rgb)
+plt.axis(&quot;off&quot;)
+plt.show()</code></pre></div>
+<h3>Gotcha 1: imread fails silently</h3>
+<p>If the file name is wrong, <code>cv2.imread</code> does not stop with an error. It quietly returns <code>None</code>, and your program crashes a few lines later with a confusing message about NoneType. Always check for None straight after reading, as the program does.</p>
+<h3>Gotcha 2: blue, green, red</h3>
+<p>OpenCV was born when many cameras and Windows bitmaps stored pixels as blue, green, red. It kept that order. So <code>img[0, 0]</code> gives three numbers in the order B, G, R. Matplotlib, PIL and every PyTorch model expect R, G, B. Show an OpenCV image with Matplotlib without converting and an orange turns blue and faces look like aliens. Step through the animation to watch one pixel make the trip.</p>
+<div class="cvz" data-viz="geo-bgr"></div>
+<div class="walk"><div class="walk-h"><span>Why a face looks blue</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>A skin pixel in the file is R 220, G 170, B 140.</li><li>cv2.imread stores it as [140, 170, 220], blue first.</li><li>plt.imshow reads index 0 as red. So it shows R 140, G 170, B 220.</li><li>Blue is now the largest number, so the skin looks blue grey. One call to cv2.cvtColor(img, cv2.COLOR_BGR2RGB) fixes it.</li></ol></div>
+<div class="note note-warn"><b>Common mistake</b><div>Grey conversion also depends on the order. COLOR_BGR2GRAY weighs the numbers as 0.114 B + 0.587 G + 0.299 R. Use COLOR_RGB2GRAY on a BGR array and red and blue get the weights of each other, so the grey picture comes out a little wrong without any warning.</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>Function</th><th>What it does</th><th>Watch out</th></tr></thead><tbody><tr><td><code>cv2.imread(path)</code></td><td>Reads a file into a uint8 array</td><td>Returns None on a bad path. Colour comes as BGR.</td></tr><tr><td><code>cv2.imread(path, cv2.IMREAD_GRAYSCALE)</code></td><td>Reads straight into one channel</td><td>Shape is (H, W), no third axis</td></tr><tr><td><code>cv2.cvtColor(img, code)</code></td><td>Converts colour spaces</td><td>Name the real source order, for example COLOR_BGR2RGB</td></tr><tr><td><code>cv2.imwrite(path, img)</code></td><td>Saves an image, format from the file ending</td><td>Expects BGR, like everything in OpenCV</td></tr><tr><td><code>cv2.imshow(name, img)</code> and <code>cv2.waitKey(ms)</code></td><td>Show a window</td><td>No windows in Colab or on a server</td></tr><tr><td><code>cv2.VideoCapture(0)</code></td><td>Opens the first webcam</td><td>Call cap.read() in a loop and cap.release() at the end</td></tr></tbody></table></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="arrays" data-l="arrays" hidden><div class="cv-lno">Lesson 5 of 6</div><h2>Images are NumPy arrays: shape, indexing and slicing</h2>
+<p>When OpenCV reads a photo, you do not get a special picture object. You get a plain NumPy array, a grid of numbers. That is wonderful news, because everything you learn about NumPy works on images straight away.</p>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Shape of a colour image</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">img.shape = (<i>H</i>, <i>W</i>, 3)</div><div class="fx-n">Height (rows) first, then width (columns), then 3 channels. A 1920 × 1080 photo has shape (1080, 1920, 3).</div></div><div class="fx fx-key"><div class="fx-h"><span>Reading one pixel</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">img[<i>y</i>, <i>x</i>] = [B, G, R]</div><div class="fx-n">Row <i>y</i> counts down from the top, column <i>x</i> counts right from the left. y comes first.</div></div><div class="fx"><div class="fx-h"><span>Number of values</span></div><div class="fx-b"><i>N</i> = <i>H</i> × <i>W</i> × <i>C</i></div><div class="fx-n">With uint8 every value is one byte, so a Full HD photo is 1080 × 1920 × 3 = 6,220,800 bytes in memory.</div></div></div>
+<div class="cvz" data-viz="geo-array"></div>
+<p>People who know school graphs expect (x, y), with x first. Images break that habit, because arrays are stored row by row. So a crop of the box with left edge 100, top edge 50, width 200 and height 80 is <code>img[50:130, 100:300]</code>. The rows (y) come first. Mixing these up is the most common bug in beginner code, and it does not crash. You just get the wrong piece of the picture.</p>
+<h3>Slices are windows, not copies</h3>
+<p>A slice such as <code>crop = img[50:130, 100:300]</code> does not copy any pixels. It is a <b>view</b>, a window into the same memory. Paint the crop black and the original photo gets a black box too. When you want a separate copy, write <code>img[50:130, 100:300].copy()</code>.</p>
+<h3>From OpenCV to PyTorch</h3>
+<p>OpenCV keeps the channel last, (H, W, C), called HWC. PyTorch models want the channel first and a batch axis in front, (B, C, H, W), and floats between 0 and 1 instead of whole numbers from 0 to 255. Four small moves get you there, and the program below shows each one.</p>
+<div class="walk"><div class="walk-h"><span>From cv2.imread to a PyTorch batch</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Start: <code>img</code> of shape (480, 640, 3), uint8, BGR.</li><li>Colour order: <code>rgb = img[:, :, ::-1]</code> (or cv2.cvtColor). Shape is unchanged.</li><li>Channels first: <code>chw = rgb.transpose(2, 0, 1)</code> gives (3, 480, 640).</li><li>Scale: divide by 255 to get floats in 0 to 1. A pixel value of 128 becomes about 0.502.</li><li>Batch: <code>torch.from_numpy(chw.copy()).unsqueeze(0)</code> gives (1, 3, 480, 640). The copy is needed because the reversed view has negative strides, which PyTorch refuses.</li></ol></div>
+<div class="cv-code" data-k="arrays"></div>
+<details class="deep"><summary>Going deeper: strides: how a view knows where pixels are</summary><div class="deep-b"><p>A NumPy array is one long strip of bytes plus a little table called strides. For a (480, 640, 3) uint8 image the strides are (1920, 3, 1): moving one row down jumps 640 × 3 = 1,920 bytes, one column jumps 3 bytes, one channel jumps 1 byte. A slice only changes the start point and the table, which is why it costs nothing. <code>img[:, :, ::-1]</code> sets the channel stride to −1. transpose just reorders the table. This is also why some functions ask for a contiguous array: call <code>np.ascontiguousarray</code> to lay the bytes out in order again.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="uint8" data-l="uint8" hidden><div class="cv-lno">Lesson 6 of 6</div><h2>Data types and the overflow gotcha</h2>
+<p>Each number in a photo is a <b>uint8</b>: an unsigned whole number stored in 8 bits, so it can only be 0 to 255. That is enough shades for the eye and saves memory. But it hides a trap that every beginner falls into once.</p>
+<p>Try to brighten a photo with <code>img + 60</code>. A pixel of 230 should become 290, but 290 does not fit in 8 bits. NumPy keeps only the remainder after dividing by 256, so it stores 290 − 256 = 34. The brightest parts of your photo, the sky and the white shirts, suddenly turn nearly black. It is exactly like a car odometer that rolls from 99999 back to 00000.</p>
+<div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>NumPy uint8 arithmetic (wraps)</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><i>c</i> = (<i>a</i> + <i>b</i>) mod 256</div><div class="fx-n">230 + 60 = 290 is stored as 34. 40 − 100 = −60 is stored as 196.</div></div><div class="fx fx-key"><div class="fx-h"><span>OpenCV arithmetic (saturates)</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><i>c</i> = min(255, max(0, <i>a</i> + <i>b</i>))</div><div class="fx-n">cv2.add and cv2.subtract stop at the ends of the range. 230 + 60 gives 255.</div></div><div class="fx"><div class="fx-h"><span>Scale to 0 to 1</span></div><div class="fx-b"><i>x</i> = <i>v</i> ÷ 255</div><div class="fx-n">Networks want float32 values. 128 becomes about 0.502.</div></div></div>
+<div class="cvz" data-viz="geo-uint8"></div>
+<h3>Three safe ways to do maths on pixels</h3>
+<div class="tw"><table class="cvt "><thead><tr><th>Way</th><th>Code</th><th>When</th></tr></thead><tbody><tr><td>OpenCV saturating maths</td><td><code>cv2.add(img, np.full_like(img, 60))</code></td><td>Quick brightness changes and blending (cv2.addWeighted)</td></tr><tr><td>Widen, clip, narrow</td><td><code>np.clip(img.astype(np.int16) + 60, 0, 255).astype(np.uint8)</code></td><td>Any NumPy formula you write yourself</td></tr><tr><td>Work in floats</td><td><code>f = img.astype(np.float32) / 255</code>, later <code>(f * 255).round().astype(np.uint8)</code></td><td>Filters, gamma, anything going into a network</td></tr></tbody></table></div>
+<div class="cv-code" data-k="overflow"></div>
+<div class="note note-warn"><b>Common mistake</b><div>Averages overflow too. (a + b) / 2 on two uint8 arrays adds first, and the sum can wrap before the division happens. Convert to a wider type before adding, or use cv2.addWeighted(a, 0.5, b, 0.5, 0).</div></div>
+<div class="tw"><table class="cvt "><thead><tr><th>dtype</th><th>Range</th><th>Bytes</th><th>Where you meet it</th></tr></thead><tbody><tr><td>uint8</td><td>0 to 255</td><td>1</td><td>Photos from imread, video frames</td></tr><tr><td>uint16</td><td>0 to 65,535</td><td>2</td><td>Depth cameras, medical and raw sensor images</td></tr><tr><td>float32</td><td>About ±3.4 × 10<sup>38</sup></td><td>4</td><td>Network inputs after scaling, most maths</td></tr><tr><td>float16</td><td>About ±65,504</td><td>2</td><td>Fast GPU inference and training</td></tr></tbody></table></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>A photo is a big table of numbers. Each number is a shade from 0 (black) to 255 (white), and colour photos have three numbers per dot. OpenCV gives the three as blue, green, red, so you swap them before showing the photo elsewhere. Adding too much makes a number roll over like an odometer, so use the safe add.</p></div><div class="ld-p" data-ld="college" hidden><p>An image is a NumPy array of shape (H, W, 3) and dtype uint8, indexed img[y, x]. Slices are views. Convert BGR to RGB with cv2.cvtColor before Matplotlib or a model. uint8 maths wraps modulo 256, cv2.add saturates. Networks want float32 in (B, C, H, W), scaled by 1 ÷ 255 and often normalised by the ImageNet mean and standard deviation.</p></div><div class="ld-p" data-ld="masters" hidden><p>Views share memory through strides, so in place edits leak into the original and negative strides block torch.from_numpy. A virtual environment pins the versions of NumPy, OpenCV and PyTorch, and pip wheels must match the Python version and, for PyTorch, the CUDA version. GPU memory is the limit on batch size, and float16 halves the cost of activations.</p></div><div class="ld-p" data-ld="research" hidden><p>Real pipelines push decoding and colour conversion onto the GPU (for example NVIDIA DALI or torchvision.io decoders) because CPU JPEG decoding becomes the bottleneck at hundreds of images per second. Reproducible research pins exact package versions in a lock file (uv lock), records the CUDA and driver versions, and fixes random seeds, since the same code can give different numbers on different GPUs.</p></div></div>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="assign" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./marr-edges-features.html" data-topic="features"><small>Previous topic</small><b>Edges and features</b></a><a class="next" href="./pixels-colour-compression.html" data-topic="pixels-colour"><small>Next topic</small><b>Pixels, colour and compression</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "computer-vision-lab", "topic": "cv-lab", "subject": "computer-vision", "title": "Set up your computer vision lab", "codes": {"envcheck": {"src": "# Check your Python and NumPy, then measure how much memory one picture takes\nimport sys\nimport platform\nimport numpy as np\n\nprint(\"Python :\", sys.version.split()[0])\nprint(\"System :\", platform.system())\nprint(\"NumPy  :\", np.__version__)\n\nh = int(input(\"Picture height in pixels: \"))\nw = int(input(\"Picture width in pixels: \"))\n\nimg = np.zeros((h, w, 3), dtype=np.uint8)     # a black colour picture\nprint(\"shape  :\", img.shape)                   # (height, width, channels)\nprint(\"dtype  :\", img.dtype)                   # one byte per number\nprint(\"bytes  :\", img.nbytes)\n\nas_float = img.astype(np.float32)              # what a network wants\nprint(\"as float32 bytes:\", as_float.nbytes, \"which is\", as_float.nbytes // img.nbytes, \"times more\")", "stdin": "1080\n1920\n", "out": "Python : 3.13.18\nSystem : Linux\nNumPy  : 2.5.3\nPicture height in pixels: Picture width in pixels: shape  : (1080, 1920, 3)\ndtype  : uint8\nbytes  : 6220800\nas float32 bytes: 24883200 which is 4 times more"}, "arrays": {"src": "# A tiny colour picture as a NumPy array, in OpenCV's B, G, R order\nimport numpy as np\n\nimg = np.zeros((4, 6, 3), dtype=np.uint8)\nimg[:, :] = (200, 120, 40)          # every pixel: blue 200, green 120, red 40 (a blue sky)\nimg[2:, :] = (40, 160, 60)          # rows 2 and 3: green grass\nimg[0, 5] = (60, 220, 255)          # one yellow sun pixel at row 0, column 5\n\ny, x = [int(v) for v in input(\"Row y and column x to read: \").split()]\nprint(\"shape:\", img.shape)\nprint(\"pixel\", (y, x), \"as B, G, R:\", img[y, x].tolist())\n\ncrop = img[1:3, 2:5]                # rows 1 and 2, columns 2, 3 and 4\nprint(\"crop shape:\", crop.shape)\n\nrgb = img[:, :, ::-1]               # reverse the channel axis: BGR becomes RGB\nprint(\"same pixel as R, G, B:\", rgb[y, x].tolist())\n\nchw = rgb.transpose(2, 0, 1)        # PyTorch wants channels first\nprint(\"PyTorch layout (C, H, W):\", chw.shape)", "stdin": "0 5\n", "out": "Row y and column x to read: shape: (4, 6, 3)\npixel (0, 5) as B, G, R: [60, 220, 255]\ncrop shape: (2, 3, 3)\nsame pixel as R, G, B: [255, 220, 60]\nPyTorch layout (C, H, W): (3, 4, 6)"}, "overflow": {"src": "# uint8 wraps round. Compare three ways to brighten a row of pixels.\nimport numpy as np\n\nrow = np.array([0, 40, 80, 120, 160, 200, 230, 250], dtype=np.uint8)\nadd = int(input(\"Brighten by: \"))\n\nwrapped = row + np.uint8(add % 256)                      # plain NumPy: keeps (a + b) mod 256\nsafe = np.clip(row.astype(np.int16) + add, 0, 255).astype(np.uint8)\n\nprint(\"before :\", row.tolist())\nprint(\"wrapped:\", wrapped.tolist())\nprint(\"clipped:\", safe.tolist())\n\n# grey value of one B, G, R pixel, the way cv2.COLOR_BGR2GRAY weighs it\nb, g, r = 30, 120, 230\nprint(\"grey   :\", round(0.299 * r + 0.587 * g + 0.114 * b))", "stdin": "60\n", "out": "Brighten by: before : [0, 40, 80, 120, 160, 200, 230, 250]\nwrapped: [60, 100, 140, 180, 220, 4, 34, 54]\nclipped: [60, 100, 140, 180, 220, 255, 255, 255]\ngrey   : 143"}}, "quiz": [{"lv": "e", "q": "cv2.imread(\"photo.jpg\") returns the pixels in which channel order?", "o": ["R, G, B", "B, G, R", "G, R, B", "Grey only"], "a": 1, "hint": "OpenCV kept an old convention.", "why": "OpenCV stores colour as blue, green, red. Convert with cv2.cvtColor(img, cv2.COLOR_BGR2RGB) before Matplotlib or a PyTorch model."}, {"lv": "e", "q": "A colour photo read by OpenCV has shape (720, 1280, 3). How wide is it?", "o": ["720 pixels", "1280 pixels", "3 pixels", "2160 pixels"], "a": 1, "hint": "Height comes first.", "why": "The shape is (height, width, channels), so the width is 1280 and the height is 720."}, {"lv": "e", "q": "What does cv2.imread return when the file name is wrong?", "o": ["An error message", "None", "A black image", "An empty list"], "a": 1, "hint": "It fails quietly.", "why": "imread returns None and raises nothing, so always check the result before using it."}, {"lv": "e", "q": "Why make a virtual environment for each project?", "o": ["It makes Python faster", "Each project keeps its own library versions, so projects cannot break each other", "It is needed for the GPU", "It saves disk space"], "a": 1, "hint": "Think of one lunch box per day.", "why": "An environment is a private folder of packages. Versions in one project never clash with another."}, {"lv": "m", "q": "In NumPy, a uint8 pixel of 250 plus a uint8 of 10 gives", "o": ["260", "255", "4", "An error"], "a": 2, "hint": "uint8 keeps the remainder after dividing by 256.", "why": "250 + 10 = 260 and 260 − 256 = 4. cv2.add would give 255."}, {"lv": "m", "q": "Which line crops a box whose top left corner is x = 100, y = 50, width 200 and height 80?", "o": ["img[100:300, 50:130]", "img[50:130, 100:300]", "img[50:80, 100:200]", "img[100:200, 50:80]"], "a": 1, "hint": "Rows (y) first, and the end is start plus size.", "why": "Rows 50 to 130 and columns 100 to 300. Swapping them gives a wrong crop without any error."}, {"lv": "m", "q": "You run cv2.imshow in Google Colab. What happens?", "o": ["A window opens", "It cannot open a window there, so you use Matplotlib or cv2_imshow", "It saves a file", "It shows the picture in grey"], "a": 1, "hint": "Colab runs on a server with no screen.", "why": "Server side code has no desktop to draw windows on. Show images with Matplotlib after BGR to RGB conversion."}, {"lv": "m", "q": "You paint a crop made with crop = img[0:50, 0:50] black. What happens to img?", "o": ["Nothing", "Its top left corner turns black too, because the slice is a view of the same memory", "It is deleted", "It turns grey"], "a": 1, "hint": "Slices do not copy.", "why": "Basic slicing returns a view. Use .copy() when you want an independent crop."}, {"lv": "h", "q": "A server crashes on import cv2 with an error about libGL. The best fix is", "o": ["Reinstall Python", "Install opencv-python-headless instead of opencv-python", "Buy a GPU", "Use float32"], "a": 1, "hint": "The server has no screen.", "why": "The headless package leaves out the window libraries. Install only one OpenCV package per environment."}, {"lv": "h", "q": "An OpenCV image of shape (480, 640, 3) must go into a PyTorch model. Which shape does the model expect?", "o": ["(480, 640, 3)", "(1, 3, 480, 640)", "(3, 640, 480)", "(640, 480, 3, 1)"], "a": 1, "hint": "Batch first, then channels.", "why": "PyTorch uses (B, C, H, W). transpose(2, 0, 1) moves the channels first and unsqueeze(0) adds the batch axis."}, {"lv": "x", "q": "Why does torch.from_numpy(img[:, :, ::-1]) fail while torch.from_numpy(img[:, :, ::-1].copy()) works?", "o": ["The reversed view has a negative stride, which PyTorch tensors do not support", "PyTorch cannot read uint8", "The copy changes the colours", "from_numpy needs float32"], "a": 0, "hint": "What does ::-1 do to the strides?", "why": "Reversing an axis sets its stride to a negative number. .copy() lays the bytes out in normal order again."}, {"lv": "x", "q": "You average two uint8 photos with (a + b) / 2 and see dark speckles in bright areas. Why?", "o": ["JPEG noise", "a + b wrapped round modulo 256 before the division", "Division by 2 is not allowed", "The photos have different shapes"], "a": 1, "hint": "Which operation happens first?", "why": "Two bright values such as 200 + 180 = 380 wrap to 124 before halving. Convert to a wider type first or use cv2.addWeighted."}], "calc": [{"lv": "e", "q": "How many bytes does a 1920 × 1080 colour photo take in memory as uint8?", "ans": "6220800", "hint": "H × W × 3 values, 1 byte each.", "steps": ["Shape is (1080, 1920, 3).", "1080 × 1920 = 2,073,600 pixels.", "<span class=\"eq\">2,073,600 × 3 = 6,220,800 bytes<\/span>", "About 6.2 MB, even if the JPEG file on disk is only a few hundred KB."]}, {"lv": "e", "q": "The same photo is converted to float32. How many bytes now?", "ans": "24883200", "hint": "float32 uses 4 bytes per value.", "steps": ["Values: 6,220,800.", "Bytes per value: 4.", "<span class=\"eq\">6,220,800 × 4 = 24,883,200 bytes<\/span>", "Four times more. This is why pipelines convert to float as late as possible."]}, {"lv": "e", "q": "In NumPy uint8, what is 200 + 100?", "ans": "44", "hint": "Keep the remainder after dividing by 256.", "steps": ["True sum: 300.", "300 is more than 255, so subtract 256.", "<span class=\"eq\">300 − 256 = 44<\/span>"]}, {"lv": "e", "q": "With cv2.add, what is 200 + 100 for uint8 pixels?", "ans": "255", "hint": "cv2.add saturates.", "steps": ["True sum: 300.", "The largest uint8 value is 255.", "<span class=\"eq\">min(255, 300) = 255<\/span>", "Bright pixels stay white instead of turning dark."]}, {"lv": "m", "q": "In NumPy uint8, what is 50 − 100?", "ans": "206", "hint": "A negative result wraps round by adding 256.", "steps": ["True result: −50.", "Wrap: add 256.", "<span class=\"eq\">−50 + 256 = 206<\/span>", "A dark pixel becomes bright. cv2.subtract would give 0."]}, {"lv": "m", "q": "A pixel read by OpenCV is [30, 120, 230]. What is its grey value with COLOR_BGR2GRAY (0.299 R + 0.587 G + 0.114 B)? Round to the nearest whole number.", "ans": "143", "hint": "The array is B, G, R, so R = 230.", "steps": ["B = 30, G = 120, R = 230.", "0.299 × 230 + 0.587 × 120 + 0.114 × 30 = 68.77 + 70.44 + 3.42.", "<span class=\"eq\">= 142.63, which rounds to 143<\/span>", "With the order mixed up (R read as 30) you would get 0.299 × 30 + 0.587 × 120 + 0.114 × 230 ≈ 105, a very different grey."]}, {"lv": "m", "q": "How many pixels are in the crop img[100:300, 50:250]?", "ans": "40000", "hint": "Rows 100 to 300 and columns 50 to 250.", "steps": ["Rows: 300 − 100 = 200.", "Columns: 250 − 50 = 200.", "<span class=\"eq\">200 × 200 = 40,000 pixels<\/span>"]}, {"lv": "m", "q": "A batch of 16 colour images at 640 × 640 is stored as float32. How many megabytes is that (1 MB = 10<sup>6<\/sup> bytes)? Give one decimal.", "ans": "78.6", "hint": "B × C × H × W × 4.", "steps": ["Values: 16 × 3 × 640 × 640 = 19,660,800.", "Bytes: × 4 = 78,643,200.", "<span class=\"eq\">78,643,200 ÷ 10<sup>6<\/sup> ≈ 78.6 MB<\/span>", "That is only the input. The activations inside the network take far more."], "tol": 0.06}, {"lv": "m", "q": "A pixel value of 128 is scaled by 1 ÷ 255. What float do you get? Give three decimals.", "ans": "0.502", "hint": "Divide by 255.", "steps": ["x = 128 ÷ 255.", "<span class=\"eq\">x ≈ 0.50196<\/span>", "Rounded: 0.502."], "tol": 0.0006}, {"lv": "h", "q": "After scaling, a red value is 0.502. torchvision models normalise red with mean 0.485 and standard deviation 0.229. What is the normalised value? Give three decimals.", "ans": "0.074", "hint": "(x − mean) ÷ std.", "steps": ["x − mean = 0.502 − 0.485 = 0.017.", "Divide by 0.229.", "<span class=\"eq\">0.017 ÷ 0.229 ≈ 0.074<\/span>", "Values near the dataset average end up near 0, which helps training."], "tol": 0.0006}, {"lv": "h", "q": "What are the strides in bytes of a contiguous uint8 image of shape (480, 640, 3)? Give the row stride.", "ans": "1920", "hint": "One row holds 640 pixels of 3 bytes.", "steps": ["Channel stride: 1 byte.", "Column stride: 3 bytes.", "<span class=\"eq\">Row stride: 640 × 3 = 1,920 bytes<\/span>", "NumPy reports the strides as (1920, 3, 1)."]}, {"lv": "x", "q": "A webcam gives 30 frames a second at 1280 × 720 in colour. How many megabytes of uint8 pixels per second must your loop handle (1 MB = 10<sup>6<\/sup> bytes)? Give one decimal.", "ans": "82.9", "hint": "Frame bytes times frames per second.", "steps": ["Frame: 720 × 1280 × 3 = 2,764,800 bytes.", "Per second: × 30 = 82,944,000 bytes.", "<span class=\"eq\">≈ 82.9 MB per second<\/span>", "Any step slower than 33 milliseconds per frame makes the video lag, which is why heavy models need a GPU."], "tol": 0.06}], "assign": [{"id": "bgr2rgb", "lv": "e", "title": "Swap BGR to RGB and make it grey", "task": "<p>A picture is a list of rows, and each pixel is a list <code>[b, g, r]<\/code> as OpenCV gives it. Write <code>to_rgb(img)<\/code> that returns the same picture with every pixel as <code>[r, g, b]<\/code>, and <code>to_grey(img)<\/code> that returns rows of grey values round(0.299 r + 0.587 g + 0.114 b).<\/p>", "starter": "def to_rgb(img):\n    # your code here\n    pass\n\n\ndef to_grey(img):\n    # your code here\n    pass\n", "tests": [{"call": "to_rgb([[[1, 2, 3], [4, 5, 6]]])", "want": [[[3, 2, 1], [6, 5, 4]]]}, {"call": "to_grey([[[0, 0, 255], [255, 0, 0]]])", "want": [[76, 29]]}, {"call": "to_grey([[[30, 120, 230]]])", "want": [[143]]}, {"call": "to_rgb([])", "want": []}], "solution": "def to_rgb(img):\n    return [[[p[2], p[1], p[0]] for p in row] for row in img]\n\n\ndef to_grey(img):\n    return [[round(0.299 * p[2] + 0.587 * p[1] + 0.114 * p[0]) for p in row] for row in img]\n", "hint": "Index 0 is blue and index 2 is red. Reverse each pixel.", "why": "<p>The second test shows the gotcha in numbers: pure red [0, 0, 255] gives 76 and pure blue gives 29. Use the wrong order and those two swap without any warning.<\/p>"}, {"id": "safeadd", "lv": "e", "title": "Wrap or saturate", "task": "<p>Write <code>add_wrap(a, b)<\/code> that adds two uint8 values the way NumPy does, and <code>add_sat(a, b)<\/code> that adds them the way cv2.add does. <code>b<\/code> may be negative.<\/p>", "starter": "def add_wrap(a, b):\n    # your code here\n    pass\n\n\ndef add_sat(a, b):\n    # your code here\n    pass\n", "tests": [{"call": "add_wrap(250, 10)", "want": 4}, {"call": "add_wrap(40, -100)", "want": 196}, {"call": "add_sat(250, 10)", "want": 255}, {"call": "add_sat(40, -100)", "want": 0}, {"call": "add_sat(100, 50)", "want": 150}], "solution": "def add_wrap(a, b):\n    return (a + b) % 256\n\n\ndef add_sat(a, b):\n    return min(255, max(0, a + b))\n", "hint": "The modulo operator % handles negative numbers the right way in Python.", "why": "<p>Python's % always returns a value from 0 to 255 here, even for −60, which matches how a uint8 wraps.<\/p>"}, {"id": "cropbox", "lv": "m", "title": "Crop with x, y, width and height", "task": "<p>Detectors give boxes as (x, y, w, h). Write <code>crop(img, x, y, w, h)<\/code> for a picture stored as a list of rows. Return the rows y to y + h and the columns x to x + w, the same as <code>img[y:y + h, x:x + w]<\/code>. Also write <code>shape(img)<\/code> that returns (height, width).<\/p>", "starter": "def crop(img, x, y, w, h):\n    # your code here\n    pass\n\n\ndef shape(img):\n    # your code here\n    pass\n", "tests": [{"call": "crop([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 1, 0, 2, 2)", "want": [[2, 3], [5, 6]]}, {"call": "shape(crop([[0] * 10 for _ in range(6)], 2, 1, 5, 3))", "want": [3, 5]}, {"call": "shape([[0, 0, 0, 0]])", "want": [1, 4]}], "solution": "def crop(img, x, y, w, h):\n    return [row[x:x + w] for row in img[y:y + h]]\n\n\ndef shape(img):\n    return (len(img), len(img[0]) if img else 0)\n", "hint": "Slice the rows with y first, then slice each row with x.", "why": "<p>The order trap again: the box is written x first, but the array is cut y first. Getting this right once in a helper saves many silent bugs.<\/p>"}, {"id": "tochw", "lv": "h", "title": "From HWC to CHW", "task": "<p>Write <code>hwc_to_chw(img)<\/code>. The input is a list of H rows, each of W pixels, each pixel a list of C numbers. Return a list of C planes, each a list of H rows of W numbers, so that <code>out[c][y][x] == img[y][x][c]<\/code>.<\/p>", "starter": "def hwc_to_chw(img):\n    # your code here\n    pass\n", "tests": [{"call": "hwc_to_chw([[[1, 2], [3, 4]]])", "want": [[[1, 3]], [[2, 4]]]}, {"call": "hwc_to_chw([[[1, 2, 3]], [[4, 5, 6]]])", "want": [[[1], [4]], [[2], [5]], [[3], [6]]]}, {"call": "len(hwc_to_chw([[[0, 0, 0]] * 4] * 2))", "want": 3}], "solution": "def hwc_to_chw(img):\n    C = len(img[0][0])\n    return [[[px[c] for px in row] for row in img] for c in range(C)]\n", "hint": "Loop over channels on the outside, then rows, then pixels.", "why": "<p>This is what <code>transpose(2, 0, 1)<\/code> does in NumPy and <code>permute(2, 0, 1)<\/code> in PyTorch, without moving any bytes until you ask for a contiguous copy.<\/p>"}], "must": [["The kit", "Python, NumPy, OpenCV (one package only, headless on servers), Matplotlib, PyTorch and torchvision, Ultralytics, Jupyter or Colab. One virtual environment per project, made with uv or venv."], ["GPU check", "nvidia-smi shows the card. torch.cuda.is_available() for NVIDIA, torch.backends.mps.is_available() on Apple silicon. In Colab pick a GPU under Runtime, Change runtime type."], ["First program", "cv2.imread returns None on a bad path, gives uint8 BGR. cvtColor(img, COLOR_BGR2RGB) before Matplotlib. imshow needs waitKey and does not work in Colab."], ["Arrays", "shape (H, W, 3), index img[y, x], crop img[y:y + h, x:x + w]. Slices are views, use .copy(). PyTorch wants (B, C, H, W) float32."], ["Overflow", "NumPy uint8 wraps modulo 256 (250 + 10 = 4). cv2.add saturates (255). Widen with astype(np.int16) or float32, clip, then convert back."], ["Memory", "bytes = B × C × H × W × bytes per value. A Full HD uint8 photo is 6,220,800 bytes, four times that as float32."]], "summary": "<p>A working lab is one environment per project with NumPy, OpenCV, Matplotlib, PyTorch and Ultralytics, plus Colab when you need a GPU. Images arrive as uint8 NumPy arrays of shape (H, W, 3) in BGR order. Index rows first, convert to RGB before other libraries, and widen the type before doing maths so values do not wrap round.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{"envcheck": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 3, "ev": "line"}, {"l": 4, "ev": "line"}, {"l": 6, "ev": "line"}, {"l": 7, "ev": "line", "o": "Python : 3.13.18\n"}, {"l": 8, "ev": "line", "o": "System : Linux\n"}, {"l": 10, "ev": "line", "o": "NumPy  : 2.5.3\n"}, {"l": 11, "ev": "line", "d": {"G.h": "1080"}, "o": "Picture height in pixels: "}, {"l": 13, "ev": "line", "d": {"G.w": "1920"}, "o": "Picture width in pixels: "}, {"l": 14, "ev": "line", "d": {"G.img": "array([[[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        ...,\n        [0, 0, 0]..."}}, {"l": 15, "ev": "line", "o": "shape  : (1080, 1920, 3)\n"}, {"l": 16, "ev": "line", "o": "dtype  : uint8\n"}, {"l": 18, "ev": "line", "o": "bytes  : 6220800\n"}, {"l": 19, "ev": "line", "d": {"G.as_float": "array([[[0., 0., 0.],\n        [0., 0., 0.],\n        [0., 0., 0.],\n        ...,\n        ..."}}, {"l": 19, "ev": "return", "o": "as float32 bytes: 24883200 which is 4 times more\n"}], "tail": "", "err": null, "cut": false}, "arrays": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.img": "array([[[0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        [0, 0, 0],\n        [0,..."}}, {"l": 6, "ev": "line", "d": {"G.img": "array([[[200, 120,  40],\n        [200, 120,  40],\n        [200, 120,  40],\n        [200..."}}, {"l": 7, "ev": "line"}, {"l": 9, "ev": "line"}, {"l": 9, "ev": "line", "o": "Row y and column x to read: "}, {"l": 9, "ev": "line"}, {"l": 10, "ev": "line", "d": {"G.y": "0", "G.x": "5"}}, {"l": 11, "ev": "line", "o": "shape: (4, 6, 3)\n"}, {"l": 13, "ev": "line", "o": "pixel (0, 5) as B, G, R: [60, 220, 255]\n"}, {"l": 14, "ev": "line", "d": {"G.crop": "array([[[200, 120,  40],\n        [200, 120,  40],\n        [200, 120,  40]],\n\n       [[ ..."}}, {"l": 16, "ev": "line", "o": "crop shape: (2, 3, 3)\n"}, {"l": 17, "ev": "line", "d": {"G.rgb": "array([[[ 40, 120, 200],\n        [ 40, 120, 200],\n        [ 40, 120, 200],\n        [ 40..."}}, {"l": 19, "ev": "line", "o": "same pixel as R, G, B: [255, 220, 60]\n"}, {"l": 20, "ev": "line", "d": {"G.chw": "array([[[ 40,  40,  40,  40,  40, 255],\n        [ 40,  40,  40,  40,  40,  40],\n       ..."}}, {"l": 20, "ev": "return", "o": "PyTorch layout (C, H, W): (3, 4, 6)\n"}], "tail": "", "err": null, "cut": false}, "overflow": {"steps": [{"l": 2, "ev": "line", "s": ["module"]}, {"l": 4, "ev": "line"}, {"l": 5, "ev": "line", "d": {"G.row": "array([  0,  40,  80, 120, 160, 200, 230, 250], dtype=uint8)"}}, {"l": 7, "ev": "line", "d": {"G.add": "60"}, "o": "Brighten by: "}, {"l": 8, "ev": "line", "d": {"G.wrapped": "array([ 60, 100, 140, 180, 220,   4,  34,  54], dtype=uint8)"}}, {"l": 10, "ev": "line", "d": {"G.safe": "array([ 60, 100, 140, 180, 220, 255, 255, 255], dtype=uint8)"}}, {"l": 11, "ev": "line", "o": "before : [0, 40, 80, 120, 160, 200, 230, 250]\n"}, {"l": 12, "ev": "line", "o": "wrapped: [60, 100, 140, 180, 220, 4, 34, 54]\n"}, {"l": 15, "ev": "line", "o": "clipped: [60, 100, 140, 180, 220, 255, 255, 255]\n"}, {"l": 16, "ev": "line", "d": {"G.b": "30", "G.g": "120", "G.r": "230"}}, {"l": 16, "ev": "return", "o": "grey   : 143\n"}], "tail": "", "err": null, "cut": false}}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/cvwidgets.js"></script>
+<script src="../../assets/cvwidgets-geo.js"></script>
+<script src="../../assets/cvwidgets-deep.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

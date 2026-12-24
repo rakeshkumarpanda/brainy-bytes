@@ -10,13 +10,18 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 1: Why GPUs</span><span>›</span><span>Speedup and Amdahl</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 1 · Topic 2 of 3 · School</div>
+    <div class="cv-kicker">Step 1 · Topic 2 of 4 · School</div>
     <h1>Speedup, the PCIe trip and Amdahl&#x27;s law</h1>
     <p class="lead">Measure speedup honestly with the copies included, then use Amdahl's law to see how much a GPU can ever help, and Gustafson's law for problems that grow.</p>
     <div class="cv-chips"><span class="cv-chip">About 45 min</span><span class="cv-chip">4 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">9 formulas</span><span class="cv-chip">12 worked problems</span><span class="cv-chip">11 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#speedup-amdahl" data-topic="cheatsheet" data-h="speedup-amdahl">This chapter on the cheatsheet</a></div>
@@ -27,6 +32,9 @@
     <article class="cv-lesson" id="speedup" data-l="speedup" hidden><div class="cv-lno">Lesson 1 of 4</div><h2>Speedup and the trip over PCIe</h2>
 <div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Speedup</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><i>S</i> = old time ÷ new time</div><div class="fx-n">S = 10 means the new version is ten times faster. With FPS, use new FPS ÷ old FPS.</div></div><div class="fx fx-key"><div class="fx-h"><span>Total GPU time</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><i>T</i><sub>GPU</sub> = <i>T</i><sub>copy in</sub> + <i>T</i><sub>kernel</sub> + <i>T</i><sub>copy out</sub></div><div class="fx-n">The GPU is worth it only if T<sub>GPU</sub> &lt; T<sub>CPU</sub>.</div></div><div class="fx"><div class="fx-h"><span>Copy time</span></div><div class="fx-b"><i>T</i><sub>copy</sub> = bytes ÷ bandwidth</div><div class="fx-n">PCIe 3.0 x16 gives about 12 to 16 GB/s in practice. 12 GB/s = 12 × 10⁹ bytes per second.</div></div></div>
 <p>The GPU has its own memory. Data lives in the CPU's memory first, so it must travel over the PCIe bus to the GPU, and results must travel back. That trip can cost more than the computing.</p>
+<p>Each new PCIe generation doubles the speed of a lane, and a GPU slot has 16 lanes (x16). Big data center GPUs also talk to each other over <b>NVLink</b>, which is much faster than PCIe, but the trip from CPU memory still usually goes over PCIe.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Link (x16 unless noted)</th><th>Peak, each direction</th><th>Where you meet it</th></tr></thead><tbody><tr><td>PCIe 3.0</td><td>about 16 GB/s</td><td>T4 (the Colab GPU), older desktops</td></tr><tr><td>PCIe 4.0</td><td>about 32 GB/s</td><td>A100, RTX 4090</td></tr><tr><td>PCIe 5.0</td><td>about 64 GB/s</td><td>H100, RTX 5090</td></tr><tr><td>NVLink 4 (H100, 18 links)</td><td>450 GB/s (900 GB/s both ways)</td><td>GPU to GPU inside a server</td></tr><tr><td>NVLink 5 (B200)</td><td>900 GB/s (1.8 TB/s both ways)</td><td>GPU to GPU inside a server</td></tr></tbody></table></div>
+<p>Real copies reach less than the peak, which is why this chapter uses 12 GB/s for a PCIe 3.0 machine. Peaks from NVIDIA's Hopper architecture blog (PCIe 5.0 x16 at 64 GB/s each way, NVLink 4 at 900 GB/s), its HGX B200 specifications (NVLink 5 at 1.8 TB/s per GPU) and the product pages of each GPU, checked December 2026.</p>
 <div class="scene"><div class="scene-h">Real world scenario: a calculator friend across town</div><p>Your friend adds numbers 100 times faster than you, but lives a 30 minute bus ride away. For one sum you do it yourself. For ten thousand sums you take the bus. The bus ride is the PCIe copy.</p></div>
 <div class="cvz" data-viz="pcie"></div>
 <div class="tw"><table class="cvt "><thead><tr><th>Grid</th><th>CPU (ms)</th><th>GPU (ms)</th><th>Shared GPU (ms)</th><th>GPU speedup</th></tr></thead><tbody><tr><td>256 × 256</td><td>51.55</td><td>0.48</td><td>0.53</td><td>107.76</td></tr><tr><td>512 × 512</td><td>236.54</td><td>1.48</td><td>1.87</td><td>160.28</td></tr><tr><td>1024 × 1024</td><td>906.35</td><td>5.34</td><td>6.13</td><td>169.79</td></tr><tr><td>2048 × 2048</td><td>3593.75</td><td>17.75</td><td>16.32</td><td>202.44</td></tr></tbody></table></div>
@@ -49,7 +57,7 @@
 <div class="walk"><div class="walk-h"><span>Example: P = 0.9 on 64 processors</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Amdahl: S = 1 ÷ (0.1 + 0.9 ÷ 64) = 1 ÷ 0.1140625 ≈ 8.77.</li><li>Gustafson: S = 64 − 0.1 × 63 = 64 − 6.3.</li><li><span class="eq">= 57.7. Both are right. They answer different questions</span></li></ol></div>
 <div class="note note-exam"><b>In the exam</b><div>In an exam, Amdahl is the default unless the question says the problem grows with the number of processors.</div></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 4 of 4</div><h2>From intuition to research</h2>
-<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Extra helpers only speed up the part of a job that can be shared. The part that must be done by one person sets the limit.</p></div><div class="ld-p" data-ld="college" hidden><p>S = 1 ÷ ((1 − P) + P ÷ N), ceiling 1 ÷ (1 − P). Count copy in plus kernel plus copy out. Use P = (1 − 1/S) ÷ (1 − 1/N) to measure how parallel a program is.</p></div><div class="ld-p" data-ld="masters" hidden><p>Amdahl applies to every part of a pipeline: a 10 times faster kernel inside an 8.66 ms frame where the kernel is 1.65 ms gives only about 1.21 times overall (workbook P1.4.7). Profile first, then speed up the biggest part.</p></div><div class="ld-p" data-ld="research" hidden><p>Hill and Marty extended Amdahl to multicore chip design (few big cores against many small ones), and asymmetric chips like CPU plus GPU systems follow from it. Overlapping copies with compute (chapter 6.2) and unified memory with prefetching attack the serial copy term directly.</p></div></div>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Extra helpers only speed up the part of a job that can be shared. The part that must be done by one person sets the limit.</p></div><div class="ld-p" data-ld="college" hidden><p>S = 1 ÷ ((1 − P) + P ÷ N), ceiling 1 ÷ (1 − P). Count copy in plus kernel plus copy out. Use P = (1 − 1/S) ÷ (1 − 1/N) to measure how parallel a program is.</p></div><div class="ld-p" data-ld="masters" hidden><p>Amdahl applies to every part of a pipeline: a 10 times faster kernel inside an 8.66 ms frame where the kernel is 1.65 ms gives only about 1.21 times overall (workbook P1.4.7). Profile first, then speed up the biggest part.</p></div><div class="ld-p" data-ld="research" hidden><p>Hill and Marty extended Amdahl to multicore chip design (few big cores against many small ones), and asymmetric chips like CPU plus GPU systems follow from it. Overlapping copies with compute (chapter 7.2) and unified memory with prefetching attack the serial copy term directly.</p></div></div>
 <div class="walk"><div class="walk-h"><span>Work it out: the frame that will not speed up (workbook P1.4.7)</span><span class="walk-ctl"><button type="button" class="wk-next">Show next step</button><button type="button" class="wk-all">Show all</button><button type="button" class="wk-reset">Reset</button></span></div><ol class="walk-l"><li>Frame 8.66 ms, kernel 1.65 ms, so p = 1.65 ÷ 8.66 ≈ 0.1905.</li><li>Kernel gets s = 10 times faster: S = 1 ÷ (0.8095 + 0.01905).</li><li><span class="eq">S ≈ 1.21. The copies are the real bottleneck</span></li></ol></div>
 <details class="deep"><summary>Going deeper: break even size for a GPU</summary><div class="deep-b"><p>If the CPU takes 2 ns per element and the GPU takes a fixed 50 µs plus 0.2 ns per element, the GPU wins when 2n &gt; 50,000 + 0.2n, so n &gt; 27,778 elements. At 10 million elements the speedup is 20 ms ÷ 2.05 ms ≈ 9.76 (workbook P1.3.6). Every GPU decision has a break even size like this.</p></div></details>
 <nav class="cv-lnav"></nav></article>
@@ -93,7 +101,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -156,7 +164,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -185,7 +200,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

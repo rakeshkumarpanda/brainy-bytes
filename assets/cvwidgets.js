@@ -3312,7 +3312,7 @@
       D.text(g, 'score drop map', HX, 14, { s: 11, b: true, c: z.col.ink2 });
       D.rect(g, HX, Y, N * cs, N * cs, { fill: z.col.bg, stroke: z.col.line });
       drops.forEach((d, k) => { if (k >= st) return; const t = Math.max(0, d.d) / mxd; D.rect(g, HX + d.px * cs, Y + d.py * cs, P * cs, P * cs, { fill: `rgba(230,80,30,${0.08 + 0.85 * t})`, stroke: z.col.line, w: 0.5 }); });
-      const tx = 440;
+      const tx = 405;
       D.text(g, `score with nothing hidden`, tx, 40, { s: 11, c: z.col.ink2 });
       D.text(g, f(base, 3), tx, 58, { s: 13, mono: true, b: true, c: z.col.ink });
       if (cur) { D.text(g, 'score with this patch', tx, 90, { s: 11, c: z.col.ink2 }); D.text(g, f(base - cur.d, 3), tx, 108, { s: 13, mono: true, b: true, c: z.col.ink }); D.text(g, `drop ${f(cur.d, 3)}`, tx, 130, { s: 12, mono: true, b: true, c: cur.d > 0.05 ? z.col.red : z.col.ink2 }); }

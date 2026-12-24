@@ -10,16 +10,21 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
 <div class="cv-wrap">
-  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 8: Tensor cores and fast matmul</span><span>›</span><span>Tensor cores</span></div>
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 9: Tensor cores and fast matmul</span><span>›</span><span>Tensor cores</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 8 · Topic 2 of 3 · Pro</div>
+    <div class="cv-kicker">Step 9 · Topic 2 of 6 · Pro</div>
     <h1>Tensor cores, GEMM and WMMA</h1>
     <p class="lead">Find out when a layer is limited by maths or by memory, turn convolutions into matrix multiplies, see where tensor core speed comes from, write a WMMA kernel and avoid half empty waves.</p>
-    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">4 animations</span><span class="cv-chip">9 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#tensor-cores" data-topic="cheatsheet" data-h="tensor-cores">This chapter on the cheatsheet</a></div>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">6 lessons</span><span class="cv-chip">5 animations</span><span class="cv-chip">9 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#tensor-cores" data-topic="cheatsheet" data-h="tensor-cores">This chapter on the cheatsheet</a></div>
   </header>
   <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
   <section class="cv-pane" data-pane="learn" role="tabpanel">
@@ -44,10 +49,12 @@
 <p>A <b>tensor core</b> computes a whole small matrix product D = A × B + C in one operation. On Volta each tensor core does a 4 × 4 × 4 product per clock: 64 fused multiply adds, where an ordinary CUDA core does 1.</p>
 <div class="fx-grid"><div class="fx fx-key"><div class="fx-h"><span>Peak of the tensor cores</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b">peak = SMs × tensor cores per SM × FMAs per clock × 2 × clock</div><div class="fx-n">An FMA counts as 2 FLOPs.</div></div></div>
 <div class="tw"><table class="cvt "><thead><tr><th>GPU</th><th>SMs × TCs</th><th>FMAs per clock</th><th>Clock</th><th>Peak</th></tr></thead><tbody><tr><td>V100 FP16</td><td>80 × 8</td><td>64</td><td>1.53 GHz</td><td>125 TFLOP/s</td></tr><tr><td>T4 FP16</td><td>40 × 8</td><td>64</td><td>1.59 GHz</td><td>65 TFLOP/s (FP32: 8.1)</td></tr><tr><td>A100 FP16 / BF16</td><td>108 × 4</td><td>256</td><td>1.41 GHz</td><td>312 TFLOP/s</td></tr><tr><td>A100 TF32</td><td>108 × 4</td><td>128</td><td>1.41 GHz</td><td>156 TFLOP/s (FP32 CUDA cores: 19.5)</td></tr><tr><td>H100 SXM BF16</td><td>132 × 4</td><td>512</td><td>1.83 GHz</td><td>989 TFLOP/s</td></tr></tbody></table></div>
+<div class="cvz" data-viz="mmastep"></div>
 <div class="cv-code" data-k="peaks"></div>
 <p>On an A100, FP16 tensor cores are 16 times the FP32 CUDA cores. About 8 times comes from the hardware (TF32 against FP32) and 2 times from the narrower numbers. Both happen together.</p>
 <div class="note note-tip"><b>Remember</b><div>Real kernels rarely see the data sheet peak. Under a heavy matmul an H100 hits its 700 W power limit and lowers its clock, so 750 TFLOP/s may be closer to what is reachable than 750 ÷ 989 = 76 percent suggests.</div></div>
 <details class="deep"><summary>Going deeper: What Ampere added</summary><div class="deep-b"><p>BF16, TF32 and FP64 on tensor cores. cp.async copies global memory straight into shared memory while the SM keeps computing, which allows deep pipelines. Structured sparsity: if 2 of every 4 weights are zero, tensor cores can skip them for up to 2 times the speed. Libraries: cuBLAS, cuDNN, CUTLASS, cuSPARSE, cuFFT.</p></div></details>
+<div class="scene"><div class="scene-h">Real world scenario: a cashier who scans the whole basket</div><p>A cashier who scans items one by one is a CUDA core. Imagine a cashier who puts the whole basket on a plate and reads every price in one beep. That is a tensor core: one instruction does a whole small matrix product. The catch is the same as at the till: you only gain if the basket is full, which is why matrix sizes should be multiples of the tile.</p></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="wmma" data-l="wmma" hidden><div class="cv-lno">Lesson 4 of 6</div><h2>Programming tensor cores with WMMA</h2>
 <p><b>WMMA</b> (warp matrix multiply accumulate) lets the 32 threads of a warp work together on one 16 × 16 × 16 product. Each thread holds a piece of each matrix in its registers, called a <b>fragment</b>. Which piece is not specified, so code must never rely on it.</p>
 <div class="cvz" data-viz="wmma"></div>
@@ -105,7 +112,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -168,7 +175,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -197,7 +211,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

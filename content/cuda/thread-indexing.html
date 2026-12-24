@@ -10,16 +10,21 @@
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/cv.css">
 <link rel="stylesheet" href="../../assets/cuda.css">
+
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
 </head>
 <body class="cvp cudap">
 <header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=cuda">GPU Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
 <div class="cv-wrap">
   <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=cuda" target="_top">GPU Programming</a><span>›</span><span>Step 2: The CUDA programming model</span><span>›</span><span>Thread indexing</span></div>
   <header class="cv-hero">
-    <div class="cv-kicker">Step 2 · Topic 2 of 4 · College</div>
+    <div class="cv-kicker">Step 2 · Topic 3 of 5 · College</div>
     <h1>Threads, blocks and grids: indexing in 1-D, 2-D and 3-D</h1>
     <p class="lead">Give every thread its own piece of data: the global index, rounding up, 2-D images, 3-D grids, going backwards from a thread number, and grid stride loops.</p>
-    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">8 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#thread-indexing" data-topic="cheatsheet" data-h="thread-indexing">This chapter on the cheatsheet</a></div>
+    <div class="cv-chips"><span class="cv-chip">About 50 min</span><span class="cv-chip">5 lessons</span><span class="cv-chip">3 animations</span><span class="cv-chip">8 formulas</span><span class="cv-chip">11 worked problems</span><span class="cv-chip">12 quiz questions</span><span class="cv-chip">2 assignments</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#thread-indexing" data-topic="cheatsheet" data-h="thread-indexing">This chapter on the cheatsheet</a></div>
   </header>
   <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="assign">Assignments</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
   <section class="cv-pane" data-pane="learn" role="tabpanel">
@@ -46,12 +51,13 @@
 <details class="deep"><summary>Going deeper: why the x dimension is special</summary><div class="deep-b"><p>Warps are cut from the linear thread number t = x + y B<sub>x</sub> + z B<sub>x</sub>B<sub>y</sub>. So a warp holds 32 consecutive x values (or several short rows if B<sub>x</sub> &lt; 32). Make x the dimension that walks along contiguous memory, and keep B<sub>x</sub> a multiple of 32 when you can.</p></div></details>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="patterns" data-l="patterns" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Grid stride loops and one thread per row</h2>
 <p>Two more patterns finish the picture. A <b>grid stride loop</b> lets a fixed size grid cover any N: each thread handles i, then i plus the total number of threads, and so on. It also reuses each thread's set up work and lets you launch just enough blocks to fill the GPU.</p>
+<div class="cvz" data-viz="gridstride"></div>
 <div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">saxpy_stride.cu</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">__global__ void saxpy(int n, float a, const float* x, float* y) {</span><span class="ln ck-has" data-n="2">    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i &lt; n;</span><span class="ln ck-has" data-n="3">         i += blockDim.x * gridDim.x) {</span><span class="ln ck-has" data-n="4">        y[i] = a * x[i] + y[i];</span><span class="ln" data-n="5">    }</span><span class="ln" data-n="6">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="2"><b>Line 2</b><code>for (int i = blockIdx.x * blockDim.x + threadIdx.x; i &lt; n;</code><span>Start at my global index.</span></li><li data-n="3"><b>Line 3</b><code>i += blockDim.x * gridDim.x) {</code><span>Jump by the total number of threads in the grid. With 2 blocks of 8, thread 3 handles 3, 19, 35 and so on.</span></li><li data-n="4"><b>Line 4</b><code>y[i] = a * x[i] + y[i];</code><span>SAXPY: y = a x + y, a classic BLAS routine.</span></li></ol></details></div>
 <p><b>One thread per output row.</b> Quiz 1 question 7 launches one thread per row of a matrix vector product: thread i computes the dot product of row i of A with x.</p>
 <div class="cv-code ck-file"><div class="cc-bar"><span class="ck-path">matvec.cu</span><span class="grow"></span><button type="button" class="ck-copy">Copy</button></div><pre class="cc-src ck-hl" data-hl="cuda"><span class="ln" data-n="1">__global__ void matVecMul(const float* A, const float* x, float* y, int N) {</span><span class="ln ck-has" data-n="2">    int i = blockIdx.x * blockDim.x + threadIdx.x;</span><span class="ln" data-n="3">    if (i &lt; N) {</span><span class="ln" data-n="4">        float sum = 0.0f;</span><span class="ln" data-n="5">        for (int j = 0; j &lt; N; j++) {</span><span class="ln ck-has" data-n="6">            sum += A[i * N + j] * x[j];</span><span class="ln" data-n="7">        }</span><span class="ln ck-has" data-n="8">        y[i] = sum;</span><span class="ln" data-n="9">    }</span><span class="ln" data-n="10">}</span></pre><details class="ck-notes" open><summary>What each marked line does and why</summary><ol><li data-n="2"><b>Line 2</b><code>int i = blockIdx.x * blockDim.x + threadIdx.x;</code><span>With one block of 4 threads, thread 2 has i = 0 × 4 + 2 = 2.</span></li><li data-n="6"><b>Line 6</b><code>sum += A[i * N + j] * x[j];</code><span>Row i starts at i × N in the flat row major array.</span></li><li data-n="8"><b>Line 8</b><code>y[i] = sum;</code><span>One store per thread.</span></li></ol></details></div>
 <div class="cv-code" data-k="matvec"></div>
 <div class="note note-warn"><b>Common mistake</b><div>In matVecMul neighbouring threads read A[i × N + j] for the same j, which are N floats apart. That is a strided, uncoalesced read (chapter 3.2). A transposed layout or one warp per row is faster for large N.</div></div>
-<div class="ck-nb"><div class="ck-nb-i">ipynb</div><div class="ck-nb-t"><b>Notebook: 2D grids, one thread per pixel</b><span>Grey scale and a 3 × 3 blur on an image with a 2D grid of 2D blocks.</span><small>Open it in Google Colab (Runtime, Change runtime type, T4 GPU) or in Jupyter on a machine with an NVIDIA GPU. Every code line is explained in the cell under it.</small></div><a class="ck-nb-a" href="./notebooks/02-thread-indexing-2d.ipynb" download>Download notebook</a></div>
+<div class="ck-nb"><div class="ck-nb-i">ipynb</div><div class="ck-nb-t"><b>Notebook: 2D grids, one thread per pixel</b><span>Grey scale and a 3 × 3 blur on an image with a 2D grid of 2D blocks.</span><small>Open it in Google Colab (Runtime, Change runtime type, T4 GPU) or in Jupyter on a machine with an NVIDIA GPU. Every code line is explained in the cell under it.</small></div><span class="ck-nb-l" style="display:flex; flex-wrap:wrap; gap:8px"><a class="ck-nb-a" href="./notebooks/02-thread-indexing-2d.ipynb" download>Download notebook</a><a class="ck-nb-a" href="https://colab.research.google.com/github/rakeshkumarpanda/brainy-bytes/blob/main/content/cuda/notebooks/02-thread-indexing-2d.ipynb" target="_blank" rel="noopener">Open in Colab</a></span></div>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 5 of 5</div><h2>From intuition to research</h2>
 <div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Every worker gets a badge with a team number and a seat number. From these two numbers each worker knows which piece of the job is theirs.</p></div><div class="ld-p" data-ld="college" hidden><p>i = blockIdx.x × blockDim.x + threadIdx.x, blocks = (N + B − 1) / B, guard i &lt; N. In 2-D, col from x, row from y, index row × width + col.</p></div><div class="ld-p" data-ld="masters" hidden><p>The thread to data mapping decides memory efficiency: let threadIdx.x walk contiguous addresses. Grid stride loops decouple the grid from N and are the default style in libraries.</p></div><div class="ld-p" data-ld="research" hidden><p>Persistent kernels launch exactly one wave of blocks that pull work from a queue. Hopper adds thread block clusters, a level between block and grid whose blocks can share memory. Index arithmetic in 64 bits matters once tensors exceed 2³¹ elements.</p></div></div>
 <nav class="cv-lnav"></nav></article>
@@ -95,7 +101,7 @@ def fmt(v, depth=0):
 def visible(name, v):
     if name.startswith('__') or name in ('_record_',):
         return False
-    return not isinstance(v, types.ModuleType)
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
 
 
 def record(src, stdin_text=''):
@@ -158,7 +164,14 @@ def record(src, stdin_text=''):
         code = compile(src, FILE, 'exec')
         sys.settrace(tracer)
         try:
-            exec(code, {'__name__': '__main__'})
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
         finally:
             sys.settrace(None)
     except KeyboardInterrupt:
@@ -187,7 +200,12 @@ if __name__ == '__main__':
 <script src="../../assets/cvviz.js"></script>
 <script src="../../assets/cudalist.js"></script>
 <script src="../../assets/cudawidgets.js"></script>
+<script src="../../assets/cudawidgets-2.js"></script>
+<script src="../../assets/cudawidgets-3.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
+
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
 </body>
 </html>

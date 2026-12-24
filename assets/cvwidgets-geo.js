@@ -83,7 +83,7 @@
         lines.push(`code: img[:, :, ${p.c}]`);
         if (step >= 1) lines.push(': means every row and column');
         if (step >= 2) lines.push(`step 2: keep only channel ${p.c} (${nm})`);
-        if (step >= 3) lines.push('step 3: shape = (6, 8), one grey map');
+        if (step >= 3) lines.push('step 3: shape (6, 8), one grey map');
         msg = ['Press Step to pull out one channel.', 'A colon keeps everything along that axis.', `Only channel ${p.c} is kept. In OpenCV that is ${nm}, shown here as grey.`, 'One channel is a 2D array of shape (6, 8), a grey picture of how much of that colour each pixel has.'][step];
       } else {
         lines.push('code: img[:, ::-1]');
@@ -1472,7 +1472,7 @@
         g.stroke(); g.restore();
         D.circle(g, sx(p.fg), sy(e), 5, { fill: z.col.red });
         if (step >= 5 && p.ans) { D.line(g, sx(Dd.best), Y, sx(Dd.best), Y + Ht, z.col.green, 1.5, [4, 3]); T(g, `best f = ${Dd.best}, ${f(Dd.bestErr, 2)} px`, X, Y + Ht + 34, { s: 12, mono: true, b: true, c: z.col.green }); }
-        else if (step >= 5) T(g, 'best f = ? (tick the answer box)', X, Y + Ht + 34, { s: 12, mono: true, c: z.col.ink2 });
+        else if (step >= 5) T(g, 'best f = ? (tick the box)', X, Y + Ht + 34, { s: 12, mono: true, c: z.col.ink2 });
       }
       const msg = ['Press Step to calibrate one number.', 'The detector finds the inner corners of the board in each photo (crosses).', 'Your guess of f projects the known 3D corners back into the photo (circles).', 'The gaps between crosses and circles are the reprojection errors. Their root mean square is the score.', 'Try every f and plot the score. It has one clear lowest point.', 'Calibration picks the f at the bottom of the curve. Real calibration searches over K, distortion and every pose at once in the same way.'][step];
       return `<b>${msg}</b><br>The true f here is 800. cv2.calibrateCamera returns the RMS reprojection error first, so you can see how well the model fits.`;
@@ -1526,7 +1526,7 @@
         D.line(g, sx(xl), 58, sx(xl), 86, z.col.cv, 1, [3, 3]);
         T(g, `d = x\u2097 − x\u1d63 = ${f(d, 1)} pixels`, SX, 124, { s: 12, mono: true, b: true, c: z.col.ink });
       }
-      if (step >= 4) T(g, p.ans ? `Z = f B ÷ d = ${p.f} × ${f(p.B, 2)} ÷ ${f(d, 1)} = ${f(Zc, 2)} m` : 'Z = f B ÷ d = ? (tick the box)', SX, 144, { s: 12, mono: true, b: true, c: z.col.red });
+      if (step >= 4) T(g, p.ans ? `Z = f B ÷ d = ${p.f} × ${f(p.B, 2)} ÷ ${f(d, 1)} = ${f(Zc, 2)} m` : 'Z = f B ÷ d = ? (tick the box)', SX, 144, { s: 11, mono: true, b: true, c: z.col.red });
       if (step >= 5) {
         const X0 = 330, Y0 = 168, Wd = 210, Ht = 96, dmax = Math.max(8, p.f * p.B / 1);
         const px = dd => X0 + dd / dmax * Wd, py = Zm => Y0 + Ht - Math.min(Zm, 12) / 12 * Ht;

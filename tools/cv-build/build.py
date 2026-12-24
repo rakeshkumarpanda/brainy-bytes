@@ -24,6 +24,7 @@ points of every chapter.
 Usage:  python3 tools/cv-build/build.py [slug ...]      (no slug builds every chapter)
 The Interview Questions page is built by:  python3 tools/interview-build/build.py --run computer-vision
 """
+import glob
 import html
 import importlib.util
 import json
@@ -425,8 +426,17 @@ def build(want):
     return chs
 
 
+def md3():
+    """Add the Material 3 layer (lesson panel, lesson tree, full screen buttons) to every page of this subject."""
+    pages = sorted(glob.glob(os.path.join(ROOT, 'content', CFG['subject'], '*.html')))
+    if pages:
+        subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'md3-build', 'inject.py'), *pages], check=True,
+                       stdout=subprocess.DEVNULL)
+
+
 def main():
     chs = build(sys.argv[1:])
+    md3()
     if CFG.get('langsheet'):
         # one cheatsheet per programming language (Selenium), see tools/sheet-build/langsheet.py
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sheet-build', 'langsheet.py'), CFG['subject']], check=True)
@@ -435,5 +445,18 @@ def main():
     cheatsheet.write(chs, CFG, ROOT)
 
 
+def md3():
+    """Add the Material 3 layer (lesson panel, lesson tree, full screen buttons) to every page of this subject."""
+    pages = sorted(glob.glob(os.path.join(ROOT, 'content', CFG['subject'], '*.html')))
+    if pages:
+        subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'md3-build', 'inject.py'), *pages], check=True,
+                       stdout=subprocess.DEVNULL)
+
+
 if __name__ == '__main__':
-    main()
+    # Computer Vision only: other builders import this file or call main() with their own settings
+    CFG['compact_max'] = 12
+    chs = build(sys.argv[1:])
+    md3()
+    import cheatsheet
+    cheatsheet.write(chs, CFG, ROOT)
