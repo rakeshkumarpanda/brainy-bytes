@@ -198,6 +198,27 @@ WHY.add({
     "Each Triton program handles a whole block, and the mask switches off lanes past the end."],
   "softmaxfuse": ["Would you carry the shopping home after every item, or once at the end?",
     "naive 8MN + 4M elements, fused 2MN",
-    "A fused softmax keeps each row on chip and moves about 4 times less data."]
+    "A fused softmax keeps each row on chip and moves about 4 times less data."],
+  "shfldown": ["Children in a row pass notes to the child 16 seats away, then 8, then 4. Who knows the total at the end?",
+    "5 steps for 32 lanes: offsets 16, 8, 4, 2, 1",
+    "Shuffles read another lane's register directly, with no shared memory and no barrier."],
+  "tilerace": ["Two cooks share one chopping board. What goes wrong if one starts before the other has put food down?",
+    "barrier after loading, barrier after using",
+    "The first barrier stops reading too early, the second stops overwriting too early."],
+  "compact": ["Pupils who passed must stand in a new line without gaps. How does each know their spot?",
+    "out[scan(flag)[i]] = in[i] when flag[i] = 1",
+    "An exclusive scan of the flags gives every kept value its own output slot."],
+  "histcont": ["A whole school votes at one ballot box. How long is the queue?",
+    "time ≈ longest queue on one bin",
+    "Atomics on one address go one by one, so private copies per block shorten the queue."],
+  "storebuf": ["You post two letters, but the second arrives first. Can your friend be misled?",
+    "write, fence, then read",
+    "Without a fence a read can overtake buffered writes, and Peterson lets both threads in."],
+  "casloop": ["Five people try to edit one shared note. Each save fails if someone saved first. How many tries?",
+    "n updates cost n(n + 1) ÷ 2 CAS calls",
+    "atomicCAS succeeds only if nobody changed the word, so losers retry and hot addresses get slow."],
+  "mmastep": ["How fast can you fill a times table if you write a whole block of answers at once?",
+    "D = A × B + C, 64 FMAs per 4 × 4 × 4 step",
+    "A tensor core adds four outer products in one instruction, with an FP32 accumulator."]
 });
 /* ---- gap round: E end ---- */

@@ -1155,3 +1155,326 @@
     }
   });
 })();
+
+/* ---------- animations added to chapters 5.1, 5.2, 5.5, 8.1, 8.2 and 9.2 in the gap round ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  /* a small fixed random generator, so the pictures are the same every time */
+  const rng = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+
+  /* 5.1 a warp reduction with __shfl_down_sync or __shfl_xor_sync */
+  def('shfldown', {
+    title: 'A warp sum with shuffles, five steps for 32 lanes', sub: 'Each step every lane reads the register of another lane and adds it. Follow one lane and its partner. Down shuffles leave the total in lane 0, butterfly (xor) shuffles leave it in every lane.',
+    W: 620, H: 280,
+    params: [
+      { k: 'how', label: 'Shuffle', type: 'select', v: 'down', opts: [['down', '__shfl_down_sync(mask, v, off)'], ['xor', '__shfl_xor_sync(mask, v, off)']] },
+      { k: 'vals', label: 'Starting values', type: 'select', v: 'one', opts: [['one', 'every lane holds 1'], ['lane', 'lane i holds i'], ['rand', 'random 0 to 9']] },
+      { k: 'f', label: 'Lane to follow', v: 0, min: 0, max: 31, step: 1 }
+    ],
+    tips: [
+      { t: 'Down shuffles with 1 in every lane: lane 0 ends with 32.', set: { how: 'down', vals: 'one', f: 0 }, play: true },
+      { t: 'Follow lane 20 with down shuffles. Its partner is past the end in later steps, so its value is not the sum. Only lane 0 is used.', set: { how: 'down', vals: 'lane', f: 20 }, play: true },
+      { t: 'Butterfly (xor): every lane ends with the full total, 496 for lanes 0 to 31.', set: { how: 'xor', vals: 'lane', f: 20 }, play: true }
+    ],
+    steps: () => 5,
+    draw(z) {
+      const g = z.g, s = z.step, xor = z.p.how === 'xor', fl = z.p.f;
+      const r = rng(7), start = Array.from({ length: 32 }, (_, i) => z.p.vals === 'one' ? 1 : z.p.vals === 'lane' ? i : Math.floor(r() * 10));
+      let v = start.slice(), part = -1;
+      for (let k = 0; k < s; k++) {
+        const off = 16 >> k, nv = v.slice();
+        for (let i = 0; i < 32; i++) { const src = xor ? i ^ off : i + off; nv[i] = v[i] + (src < 32 ? v[src] : v[i]); }
+        if (k === s - 1) part = xor ? fl ^ off : fl + off;
+        v = nv;
+      }
+      const total = start.reduce((a, b) => a + b, 0), cw = 36;
+      for (let i = 0; i < 32; i++) {
+        const x = 16 + (i % 16) * cw, y = 40 + Math.floor(i / 16) * 70;
+        const col = i === fl ? z.col.orange : i === part ? z.col.purple : (v[i] === total && (xor || i === 0) && s === 5) ? z.col.green : z.col.bg;
+        D.rect(g, x, y, cw - 3, 30, { fill: col, stroke: z.col.line });
+        W(z, String(v[i]), x + (cw - 3) / 2, y + 20, { s: 11, a: 'center', b: true, mono: true, c: col === z.col.bg ? z.col.ink : '#fff' });
+        W(z, String(i), x + (cw - 3) / 2, y + 44, { s: 8.5, a: 'center', c: z.col.ink2 });
+      }
+      W(z, 'lanes 0 to 15', 16, 30, { s: 10, c: z.col.ink2 }); W(z, 'lanes 16 to 31', 16, 100, { s: 10, c: z.col.ink2 });
+      const off = s ? 16 >> (s - 1) : 16;
+      W(z, s ? `step ${s}: v += ${xor ? '__shfl_xor_sync' : '__shfl_down_sync'}(0xffffffff, v, ${off})` : 'offsets 16, 8, 4, 2, 1', 16, 200, { s: 12, mono: true, b: true });
+      W(z, `true total ${total}`, 16, 226, { s: 11.5, c: z.col.ink2 });
+      if (!s) return `Every lane holds one value in a register. Lane ${fl} is orange. Press Step.`;
+      if (s === 5) return xor ? `All five steps are done. Every lane now holds ${v[0]}, the total, because xor pairs lanes both ways.` : `All five steps are done. Lane 0 holds ${v[0]}, the total. The other lanes hold partial sums nobody uses.`;
+      const src = xor ? fl ^ off : fl + off;
+      return src < 32 ? `Lane ${fl} reads lane ${src} (purple) and adds it, so it now holds ${v[fl]}. No shared memory and no barrier are needed.` : `Lane ${fl} asks for lane ${src}, which does not exist. The shuffle returns lane ${fl}'s own value, so its sum is no longer useful.`;
+    }
+  });
+
+  /* 5.2 the two barriers of the tiled matmul */
+  def('tilerace', {
+    title: 'Why the tiled matmul needs two barriers', sub: 'A fast thread F and a slow thread S share a tile. F needs the value S writes, and S still reads the value F will overwrite. Turn the barriers off and step through the race.',
+    W: 620, H: 280,
+    params: [
+      { k: 'b1', label: 'Barrier 1 (after loading the tile)', type: 'check', v: false },
+      { k: 'b2', label: 'Barrier 2 (after using the tile)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'No barriers: F reads before S has written, and later overwrites what S still reads.', set: { b1: false, b2: false }, play: true },
+      { t: 'Only barrier 1: the first race is gone, the second is still there.', set: { b1: true, b2: false }, play: true },
+      { t: 'Both barriers: every read sees the right phase.', set: { b1: true, b2: true }, play: true }
+    ],
+    steps: () => 5,
+    draw(z) {
+      const g = z.g, s = z.step, { b1, b2 } = z.p;
+      const ev = [
+        ['F writes tile[F] = A, phase 0', 'S is still loading (slow memory)', z.col.cv, null],
+        [b1 ? 'F waits at barrier 1' : 'F reads tile[S]: it is still old data!', 'S still loading', b1 ? z.col.yellow : z.col.red, b1 ? null : 'read before write'],
+        [b1 ? 'barrier opens, F reads tile[S] = phase 0' : 'F computes with the wrong value', 'S writes tile[S], phase 0', b1 ? z.col.green : z.col.red, null],
+        [b2 ? 'F waits at barrier 2' : 'F loads phase 1 into tile[F]', 'S reads tile[F] for phase 0', b2 ? z.col.yellow : z.col.red, b2 ? null : 'write after read'],
+        [b2 ? 'barrier opens, F loads phase 1' : 'F moves on', b2 ? 'S finished phase 0 correctly' : 'S used the phase 1 value by mistake', b2 ? z.col.green : z.col.red, null]
+      ];
+      W(z, 'fast thread F', 20, 24, { s: 12, b: true }); W(z, 'slow thread S', 320, 24, { s: 12, b: true });
+      ev.forEach(([a, b, col], i) => {
+        if (i >= s) return;
+        const y = 36 + i * 40, cur = i === s - 1;
+        D.rect(g, 16, y, 286, 32, { fill: col, stroke: cur ? z.col.ink : z.col.line, w: cur ? 2 : 1 });
+        W(z, a, 24, y + 20, { s: 10.5, c: '#fff' });
+        D.rect(g, 316, y, 288, 32, { fill: z.col.surf, stroke: z.col.line });
+        W(z, b, 324, y + 20, { s: 10.5 });
+      });
+      const bugs = (b1 ? 0 : 1) + (b2 ? 0 : 1);
+      if (s >= 5) W(z, bugs ? `${bugs} race${bugs > 1 ? 's' : ''}: ${[!b1 && 'read before write (needs barrier 1)', !b2 && 'write after read (needs barrier 2)'].filter(Boolean).join(', ')}` : 'correct: every read sees the right phase', 16, 264, { s: 11.5, b: true, c: bugs ? z.col.red : z.col.green });
+      if (!s) return 'Each phase, every thread writes one element of the shared tile, then reads a whole row of it. Press Step.';
+      const e = ev[s - 1];
+      return e[3] ? `Race: ${e[3]}. ${s === 2 ? 'Nothing makes F wait until S has written its element.' : 'F overwrites the tile while S still needs the old phase.'}` : `${e[0].charAt(0).toUpperCase() + e[0].slice(1)}. ${s === 5 && !bugs ? 'Both barriers make the phases line up.' : 'Meanwhile S: ' + e[1] + '.'}`;
+    }
+  });
+
+  /* 5.5 stream compaction with a scan */
+  const PRED = { even: ['value is even', x => x % 2 === 0], big: ['value > 5', x => x > 5], nz: ['value is not 0', x => x !== 0] };
+  def('compact', {
+    title: 'Stream compaction: flags, scan, scatter', sub: 'Keep only the values that pass a test. The exclusive scan of the 0 and 1 flags tells every kept value where to write, so all threads write at once.',
+    W: 620, H: 290,
+    params: [
+      { k: 'v', label: 'Values (up to 16)', type: 'text', v: '3 8 0 6 7 2 9 0 4 1 5 8' },
+      { k: 'p', label: 'Keep when', type: 'select', v: 'even', opts: Object.entries(PRED).map(([k, a]) => [k, a[0]]) }
+    ],
+    tips: [
+      { t: 'Keep even values. The scan of the flags gives each kept value its slot.', set: { v: '3 8 0 6 7 2 9 0 4 1 5 8', p: 'even' }, play: true },
+      { t: 'Remove zeros from a sparse list, the first step of building a sparse matrix.', set: { v: '0 0 5 0 3 0 0 7 1 0 0 2', p: 'nz' }, play: true },
+      { t: 'Keep values above 5. The output length is the last scan value plus the last flag.', set: { v: '6 1 9 2 8 3 7 4', p: 'big' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, s = z.step, f = PRED[z.p.p][1];
+      const a = String(z.p.v).split(/[\s,]+/).filter(Boolean).map(Number).filter(x => Number.isFinite(x)).slice(0, 16);
+      const n = a.length, flag = a.map(x => f(x) ? 1 : 0), scan = [];
+      let acc = 0;
+      flag.forEach(x => { scan.push(acc); acc += x; });
+      const cw = Math.min(36, 520 / Math.max(n, 1)), x0 = 80;
+      const row = (y, label, vals, on, col) => {
+        W(z, label, 12, y + 19, { s: 10.5, b: true, c: on ? z.col.ink : z.col.ink2 });
+        vals.forEach((v, i) => { D.rect(g, x0 + i * cw, y, cw - 3, 28, { fill: on ? col(i) : z.col.bg, stroke: z.col.line }); if (on) W(z, String(v), x0 + i * cw + (cw - 3) / 2, y + 19, { s: 11, a: 'center', b: true, c: '#fff' }); });
+      };
+      row(20, 'input', a, true, i => flag[i] && s >= 1 ? z.col.cv : z.col.ink2);
+      row(64, 'flag', flag, s >= 1, i => flag[i] ? z.col.green : z.col.ink2);
+      row(108, 'scan', scan, s >= 2, () => z.col.purple);
+      if (s >= 3) {
+        W(z, 'output', 12, 239, { s: 10.5, b: true });
+        for (let i = 0; i < n; i++) if (flag[i]) {
+          D.arrow(g, x0 + i * cw + cw / 2, 140, x0 + scan[i] * cw + cw / 2, 218, z.col.orange, 1.2, 5);
+        }
+        for (let k = 0; k < acc; k++) {
+          const i = flag.findIndex((x, j) => x && scan[j] === k);
+          D.rect(g, x0 + k * cw, 220, cw - 3, 28, { fill: z.col.orange, stroke: z.col.line });
+          W(z, String(a[i]), x0 + k * cw + (cw - 3) / 2, 239, { s: 11, a: 'center', b: true, c: '#fff' });
+        }
+      }
+      if (s >= 4) W(z, `kept ${acc} of ${n} = scan[last] + flag[last] = ${n ? scan[n - 1] : 0} + ${n ? flag[n - 1] : 0}`, 12, 274, { s: 11.5, b: true, c: z.col.green });
+      return [
+        `${n} values, one per thread. Each thread tests its own value: keep when ${PRED[z.p.p][0]}. Press Step.`,
+        `Each thread writes a flag: 1 to keep, 0 to drop. ${acc} values are kept.`,
+        'An exclusive scan of the flags counts the kept values before each position. That count is the output slot.',
+        'Every kept value writes to out[scan[i]] at the same time. No two threads get the same slot.',
+        `The output has ${acc} values, in their original order. This is how the GPU filters, partitions and builds sparse rows.`
+      ][s];
+    }
+  });
+
+  /* 5.5 atomic contention in a histogram */
+  def('histcont', {
+    title: 'Histogram atomics: how long is the queue?', sub: 'Atomics on the same bin are done one after another. Step through 1024 updates and see the longest queue, then how a private shared memory histogram per block shortens it.',
+    W: 620, H: 290,
+    params: [
+      { k: 'bins', label: 'Bins', type: 'select', v: '16', opts: [['4', '4'], ['16', '16'], ['64', '64']] },
+      { k: 'd', label: 'Data', type: 'select', v: 'uni', opts: [['uni', 'spread evenly (random)'], ['skew', 'skewed (most values in one bin, like a photo of the sky)']] },
+      { k: 'blocks', label: 'Blocks sharing the 1024 updates', type: 'select', v: '4', opts: [['1', '1'], ['4', '4'], ['16', '16']] }
+    ],
+    tips: [
+      { t: 'Even data in 16 bins: each queue is about 64 long.', set: { bins: '16', d: 'uni', blocks: '4' }, play: true },
+      { t: 'Skewed data: one bin gets most updates, and its queue is the whole time.', set: { bins: '16', d: 'skew', blocks: '4' }, play: true },
+      { t: 'Skewed data with 16 private histograms: each block queues only on its own copy.', set: { bins: '16', d: 'skew', blocks: '16' }, play: true }
+    ],
+    steps: () => 3,
+    draw(z) {
+      const g = z.g, s = z.step, B = +z.p.bins, nb = +z.p.blocks, r = rng(11), N = 1024;
+      const data = Array.from({ length: N }, () => z.p.d === 'skew' ? (r() < 0.8 ? 0 : Math.floor(r() * B)) : Math.floor(r() * B));
+      const cnt = Array(B).fill(0); data.forEach(b => cnt[b]++);
+      const worst = Math.max(...cnt), wb = cnt.indexOf(worst);
+      const per = Math.ceil(N / nb), priv = [];
+      for (let k = 0; k < nb; k++) { const c = Array(B).fill(0); data.slice(k * per, (k + 1) * per).forEach(b => c[b]++); priv.push(Math.max(...c)); }
+      const pw = Math.max(...priv);
+      const bx = 20, bw = 580 / B, sc = 150 / worst;
+      W(z, 'updates per bin = length of its atomic queue', 20, 22, { s: 11, b: true });
+      cnt.forEach((c, i) => {
+        const h = s >= 1 ? c * sc : 0;
+        D.rect(g, bx + i * bw, 190 - h, bw - 2, h, { fill: s >= 2 && i === wb ? z.col.red : z.col.cv });
+      });
+      D.line(g, 20, 190, 600, 190, z.col.line, 1);
+      if (s >= 2) W(z, `longest queue: ${worst} atomics on bin ${wb}`, 20, 214, { s: 12, b: true, c: z.col.red });
+      if (s >= 3) {
+        W(z, `private shared memory copies: longest queue ${pw} per block, then ${nb * B} global merges`, 20, 240, { s: 11.5, b: true, c: z.col.green });
+        W(z, `depth about ${worst} serial steps against ${pw}, and shared atomics are much faster too`, 20, 264, { s: 11, c: z.col.ink2 });
+      }
+      return [
+        `${N} threads each add 1 to one of ${B} bins with atomicAdd. Press Step.`,
+        `The bars show how many updates hit each bin. Updates to different bins run in parallel.`,
+        `Updates to the same bin cannot overlap. The longest queue, ${worst} on bin ${wb}, sets the time.`,
+        `With ${nb} private histograms in shared memory each block only waits for its own updates: a longest queue of ${pw}.`
+      ][s];
+    }
+  });
+
+  /* 8.1 Peterson's lock with store buffers */
+  def('storebuf', {
+    title: 'Peterson on real hardware: the store buffer', sub: 'Writes first go into a per thread store buffer and reach memory later. A read can run ahead of them. Step through Peterson with and without a fence between the writes and the read.',
+    W: 620, H: 300,
+    params: [{ k: 'fence', label: 'Fence (__threadfence) before the wait loop', type: 'check', v: false }],
+    tips: [
+      { t: 'No fence: both threads read the other flag as false from memory, and both enter.', set: { fence: false }, play: true },
+      { t: 'With a fence: the buffered writes reach memory first, and only one thread enters.', set: { fence: true }, play: true }
+    ],
+    steps: () => 6,
+    draw(z) {
+      const g = z.g, s = z.step, fen = z.p.fence;
+      const mem = { flag0: 0, flag1: 0, turn: 0 }, sb = [[], []], said = ['', ''], inside = [false, false];
+      const st = [
+        () => { sb[0].push(['flag0', 1]); said[0] = 'flag0 = 1 (buffered)'; },
+        () => { sb[0].push(['turn', 1]); said[0] = 'turn = 1 (buffered)'; },
+        () => { sb[1].push(['flag1', 1]); said[1] = 'flag1 = 1 (buffered)'; },
+        () => { sb[1].push(['turn', 0]); said[1] = 'turn = 0 (buffered)'; },
+        () => { if (fen) { [0, 1].forEach(t => { sb[t].forEach(([k, v]) => { mem[k] = v; }); sb[t] = []; }); said[0] = said[1] = 'fence: buffers drain to memory'; } else { said[0] = 'reads memory: flag1 = 0'; said[1] = 'reads memory: flag0 = 0'; } },
+        () => {
+          inside[0] = !(mem.flag1 && mem.turn === 1); inside[1] = !(mem.flag0 && mem.turn === 0);
+          said[0] = inside[0] ? 'enters the critical section' : 'waits'; said[1] = inside[1] ? 'enters the critical section' : 'waits';
+        }
+      ];
+      for (let i = 0; i < s; i++) st[i]();
+      [0, 1].forEach(t => {
+        const x = t ? 330 : 20;
+        W(z, `thread P${t}`, x, 24, { s: 12, b: true });
+        D.rect(g, x, 34, 270, 30, { fill: inside[t] ? z.col.orange : z.col.surf, stroke: z.col.line });
+        W(z, said[t] || 'idle', x + 8, 54, { s: 10.5, c: inside[t] ? '#fff' : z.col.ink });
+        W(z, 'store buffer', x, 86, { s: 10, c: z.col.ink2 });
+        D.rect(g, x, 92, 270, 30, { fill: z.col.bg, stroke: z.col.line });
+        W(z, sb[t].map(([k, v]) => `${k}=${v}`).join('  ') || 'empty', x + 8, 112, { s: 10.5, mono: true });
+      });
+      W(z, 'memory everyone sees', 20, 150, { s: 10, c: z.col.ink2 });
+      Object.entries(mem).forEach(([k, v], i) => {
+        D.rect(g, 20 + i * 130, 156, 120, 34, { fill: z.col.cv, stroke: z.col.line });
+        W(z, `${k} = ${v}`, 30 + i * 130, 178, { s: 12, b: true, mono: true, c: '#fff' });
+      });
+      if (s >= 6) W(z, inside[0] && inside[1] ? 'both inside: mutual exclusion is broken' : 'only one inside: correct', 20, 226, { s: 13, b: true, c: inside[0] && inside[1] ? z.col.red : z.col.green });
+      if (s >= 6) W(z, 'Peterson is correct only if each thread\'s writes are seen before its read', 20, 252, { s: 11, c: z.col.ink2 });
+      return [
+        'P0 and P1 both want the lock. Each writes its flag and turn, then reads the other flag. Press Step.',
+        'P0 sets flag0. The write sits in P0\'s store buffer, not yet in memory.',
+        'P0 gives the turn to P1. Still only in its buffer.',
+        'P1 sets flag1, also buffered.',
+        'P1 sets turn = 0, also buffered.',
+        fen ? 'The fence makes each thread wait until its buffer has reached memory. P1\'s turn = 0 arrives last.' : 'Without a fence the reads run ahead of the writes. Each thread sees the other flag as 0 in memory.',
+        inside[0] && inside[1] ? 'Both threads saw the other flag as 0, so both enter. This is why volatile alone is not enough.' : `turn is ${mem.turn}, so P${mem.turn} waits and P${1 - mem.turn} enters. The lock works again.`
+      ][s];
+    }
+  });
+
+  /* 8.2 the atomicCAS retry loop */
+  def('casloop', {
+    title: 'The atomicCAS retry loop under contention', sub: 'Each thread reads the old value and tries atomicCAS(p, old, old + v). Only one thread per round sees the value it expected, the others fail and try again. Step through the rounds.',
+    W: 620, H: 290,
+    params: [
+      { k: 'n', label: 'Threads updating the same address', v: 5, min: 2, max: 8, step: 1 },
+      { k: 'v', label: 'Each adds', v: 1, min: 1, max: 9, step: 1 }
+    ],
+    tips: [
+      { t: '5 threads: 5 rounds and 15 CAS calls in all, for 5 useful updates.', set: { n: 5, v: 1 }, play: true },
+      { t: '8 threads: 36 CAS calls. The cost grows like n², which is why hot atomics hurt.', set: { n: 8, v: 1 }, play: true }
+    ],
+    steps: z => z.p.n,
+    draw(z) {
+      const g = z.g, { n, v } = z.p, s = z.step;
+      let val = 0, calls = 0;
+      const done = Array(n).fill(-1), tries = Array(n).fill(0);
+      for (let r = 0; r < s; r++) {
+        const left = [...Array(n).keys()].filter(t => done[t] < 0);
+        left.forEach(t => { tries[t]++; calls++; });
+        done[left[0]] = r; val += v;
+      }
+      W(z, `*p = ${val}`, 20, 28, { s: 15, b: true, mono: true, c: z.col.cv });
+      W(z, `CAS calls so far: ${calls}`, 330, 28, { s: 12, b: true });
+      for (let t = 0; t < n; t++) {
+        const y = 46 + t * 27, ok = done[t] >= 0, now = ok && done[t] === s - 1;
+        W(z, `thread ${t}`, 20, y + 17, { s: 11 });
+        for (let k = 0; k < tries[t]; k++) {
+          const win = ok && k === tries[t] - 1;
+          D.rect(g, 100 + k * 58, y, 52, 21, { fill: win ? z.col.green : z.col.red, stroke: now && win ? z.col.ink : z.col.line, w: now && win ? 2 : 1 });
+          W(z, win ? 'wins' : 'fails', 126 + k * 58, y + 15, { s: 9.5, a: 'center', c: '#fff' });
+        }
+      }
+      if (s >= n) W(z, `${n} updates needed ${calls} = n(n + 1) ÷ 2 CAS calls`, 20, 278, { s: 12, b: true, c: z.col.orange });
+      if (!s) return `${n} threads want to add ${v} to the same word. Each will loop until its atomicCAS succeeds. Press Step.`;
+      const left = n - s + 1;
+      return `Round ${s}: ${left} thread${left > 1 ? 's' : ''} try atomicCAS with the value ${val - v}. One wins and writes ${val}. ${left > 1 ? `The other ${left - 1} get back a different old value and must retry.` : 'The last thread succeeds at once.'}`;
+    }
+  });
+
+  /* 9.2 one tensor core step D = A × B + C */
+  def('mmastep', {
+    title: 'Inside one tensor core operation: D = A × B + C', sub: 'A Volta tensor core does a 4 × 4 × 4 product per clock: 64 fused multiply adds. Step through k and watch each column of A meet a row of B as an outer product added into D.',
+    W: 620, H: 290,
+    params: [
+      { k: 'vals', label: 'Values in A and B', type: 'select', v: 'small', opts: [['small', 'small integers'], ['one', 'all ones'], ['eye', 'A is the identity']] },
+      { k: 'c', label: 'Starting C', type: 'select', v: 'zero', opts: [['zero', 'C = 0'], ['ten', 'C = 10 everywhere']] }
+    ],
+    tips: [
+      { t: 'All ones: each step adds 1 to every entry of D, so D ends at 4.', set: { vals: 'one', c: 'zero' }, play: true },
+      { t: 'A is the identity: D ends equal to B (plus C).', set: { vals: 'eye', c: 'ten' }, play: true },
+      { t: 'Small integers: follow the orange column of A and row of B each step.', set: { vals: 'small', c: 'zero' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, s = z.step, r = rng(5);
+      const A = [], B = [];
+      for (let i = 0; i < 4; i++) { A.push([]); B.push([]); for (let j = 0; j < 4; j++) {
+        A[i].push(z.p.vals === 'one' ? 1 : z.p.vals === 'eye' ? +(i === j) : 1 + Math.floor(r() * 3));
+        B[i].push(z.p.vals === 'one' ? 1 : 1 + Math.floor(r() * 4)); } }
+      const c0 = z.p.c === 'ten' ? 10 : 0;
+      const Dm = [0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => { let t = c0; for (let k = 0; k < s; k++) t += A[i][k] * B[k][j]; return t; }));
+      const cs = 30;
+      const mat = (x, y, M, name, hi) => {
+        W(z, name, x, y - 8, { s: 11, b: true });
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+          const h = hi(i, j);
+          D.rect(g, x + j * cs, y + i * cs, cs - 3, cs - 3, { fill: h ? z.col.orange : z.col.bg, stroke: z.col.line });
+          W(z, String(M[i][j]), x + j * cs + (cs - 3) / 2, y + i * cs + 18, { s: 11, a: 'center', b: true, c: h ? '#fff' : z.col.ink });
+        }
+      };
+      const k = s - 1;
+      mat(20, 40, A, 'A (FP16)', (i, j) => s && j === k);
+      W(z, '×', 152, 104, { s: 18, b: true });
+      mat(172, 40, B, 'B (FP16)', (i, j) => s && i === k);
+      W(z, '+ C →', 302, 104, { s: 14, b: true });
+      mat(360, 40, Dm, 'D (FP32 accumulator)', () => false);
+      W(z, `FMAs done: ${16 * s} of 64`, 20, 200, { s: 12.5, b: true, c: z.col.cv });
+      if (s >= 4) W(z, 'one tensor core instruction, one clock on Volta, against 64 clocks for one CUDA core', 20, 228, { s: 11, c: z.col.ink2 });
+      if (s >= 4) W(z, 'inputs FP16, sums FP32: the mixed precision of chapter 9.1', 20, 252, { s: 11, c: z.col.ink2 });
+      return s ? `k = ${k}: column ${k} of A times row ${k} of B is a 4 × 4 outer product, 16 multiply adds, added into D all at once.` : `D starts as C = ${c0}. A tensor core will add four outer products. Press Step.`;
+    }
+  });
+})();

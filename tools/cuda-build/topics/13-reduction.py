@@ -144,6 +144,8 @@ K.lesson('grid', 'Beyond one block: launches and atomics', f'''
 K.lesson('shfl', 'Warp shuffles: the modern way', f'''
 <p>Inside one warp, threads can read each other\'s registers directly with <code>__shfl_down_sync</code>. No shared memory and no barrier are needed, because the 32 lanes of a warp step together when the mask names them all.</p>
 {cu('warp_sum.cu', SHFL, {3: 'Offsets 16, 8, 4, 2, 1: five steps for 32 lanes.', 4: 'Lane i adds the value held by lane i + off. The mask 0xffffffff says all 32 lanes take part.', 14: 'After warpSum, lane 0 of each warp holds that warp\'s total.', 17: 'Warp 0 then reduces the (at most 32) warp totals the same way.'})}
+{viz('shfldown')}
+<p>With <code>__shfl_down_sync</code> only lane 0 ends with the total, which is all a reduction needs. With <code>__shfl_xor_sync</code> lanes swap values in pairs (a butterfly), so every lane ends with the total, which helps when every thread needs the sum, for example to normalise a softmax row.</p>
 {note('Floating point addition is not associative (chapter 4.1), so the tree order gives a slightly different float sum from a CPU loop. Compare with a tolerance.', 'tip')}
 {deep('CUB and Thrust', '<p>For production code, cub::DeviceReduce::Sum and thrust::reduce choose the block size, coarsening and shuffles for you and are tuned for each GPU. Writing your own is how you learn what they do.</p>')}
 {nb('04-parallel-reduction.ipynb', 'Notebook: parallel reduction', 'Atomic sum, interleaved tree and sequential tree, all checked against NumPy.')}

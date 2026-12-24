@@ -97,6 +97,7 @@ K.lesson('code', 'A block scan in CUDA', f'''
 K.lesson('uses', 'What scans are for: compaction', f'''
 <p>Filtering a list on the GPU is hard because each thread does not know where to write its kept value. An exclusive scan of 0/1 flags gives every kept value its output position, so all threads can write at the same time without clashing.</p>
 {code('compact')}
+{viz('compact')}
 {table(['Use', 'How the scan helps'], [
     ['Stream compaction', 'positions of kept items'], ['Radix sort', 'positions of keys with bit 0 and bit 1'],
     ['Sparse matrices (CSR)', 'row start offsets from row lengths'], ['Allocating variable output', 'each thread\'s write offset']])}
@@ -107,6 +108,7 @@ K.lesson('hist', 'Histograms and atomic contention', f'''
 {fxs(
     fx('Global atomics without privatisation', 'one atomic per element', 'n = 10⁶ bytes → 10⁶ global atomics, all on 256 addresses.'),
     fx('Privatised (shared memory) histogram', 'global atomics = blocks × bins at most', 'Each block counts in fast shared memory, then merges once.', key=True))}
+{viz('histcont')}
 {cu('histogram.cu', HIST, {5: 'A private histogram for this block in shared memory.', 6: 'Clear it with a block stride loop: 256 bins and any number of threads.', 8: 'Grid stride loop over the data (chapter 2.3).', 9: 'Shared memory atomics are much cheaper than global ones, and only threads of this block compete.', 12: 'Merge: at most 256 global atomics per block instead of one per element.'})}
 {scene('a class vote', '<p>Asking 1000 pupils to walk to one ballot box makes a long queue. Letting each class count its own votes, then sending one sheet per class to the head teacher, removes the queue.</p>')}
 {nb('06-histogram-and-scan.ipynb', 'Notebook: histograms and the Blelloch scan', 'Global against private histograms, and a full up sweep and down sweep scan.')}

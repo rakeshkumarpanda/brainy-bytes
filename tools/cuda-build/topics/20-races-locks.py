@@ -193,6 +193,7 @@ K.lesson('peterson', 'Peterson\'s algorithm and why it is correct', f'''
 <p><b>Progress.</b> If P1 does not want in, flag[1] is false and P0 walks straight in. If both want in, turn is 0 or 1, so exactly one of the two loop conditions is false. Somebody always gets in.</p>
 <p><b>Bounded waiting.</b> If P1 leaves and tries again at once, it first writes turn = 0, which makes itself wait and lets P0 go. So P0 waits for at most one turn of P1.</p>
 {note('In class the conclusion was that the deadlock danger is still looming. That is not correct. With reads and writes that happen in program order, Peterson meets all three rules. Swapping steps 1 and 2 (turn first, then flag) does break mutual exclusion, so the order matters.', 'exam')}
+{viz('storebuf')}
 {deep('Why volatile is not enough on real hardware', '<p>volatile only stops the compiler from keeping the variable in a register. Modern CPUs and GPUs may still reorder memory operations. A store can sit in a store buffer while a later load runs ahead. Then each thread reads the other flag as false before its own flag is visible, and both enter. You need a fence between the writes and the read: __threadfence() in CUDA, or std::atomic with sequential consistency in C++. In practice programmers use hardware atomic instructions, which is the next chapter.</p>')}
 ''', kw=['Peterson', 'turn', 'flag', 'proof', 'volatile', '__threadfence', 'memory reordering', 'store buffer'])
 

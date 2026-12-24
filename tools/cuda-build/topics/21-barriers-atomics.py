@@ -8,6 +8,37 @@ from cudakit import cu
 
 K = Kit()
 
+CASADD = r'''
+#include <cstdio>
+
+// atomicAdd for float built from atomicCAS: the pattern for any atomic the hardware lacks.
+__device__ float atomic_add_cas(float *addr, float v) {
+    int *p = (int *)addr;
+    int old = *p, assumed;
+    do {
+        assumed = old;                                          // the value I think is there
+        float sum = __int_as_float(assumed) + v;
+        old = atomicCAS(p, assumed, __float_as_int(sum));       // write only if nobody changed it
+    } while (assumed != old);                                   // somebody did: try again with their value
+    return __int_as_float(old);
+}
+
+__global__ void add_all(float *total, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) atomic_add_cas(total, 1.0f);
+}
+
+int main() {
+    float *t, h = 0;
+    cudaMalloc(&t, sizeof(float));
+    cudaMemset(t, 0, sizeof(float));
+    add_all<<<4, 256>>>(t, 1000);
+    cudaMemcpy(&h, t, sizeof(float), cudaMemcpyDeviceToHost);
+    printf("%.0f\n", h);
+    return 0;
+}
+'''
+
 LOCK = r'''
 __device__ int lock = 0;                       // 0 = free, 1 = taken
 __device__ volatile int total = 0;
@@ -136,6 +167,10 @@ K.lesson('atomics', 'Atomic instructions and the atomicCAS lock', f'''
 <p>All threads try to change the lock from 0 to 1. Exactly one gets back 0 and goes in. Everyone else gets back 1 and tries again.</p>
 {cu('lock.cu', LOCK, {2: 'volatile so the compiler reads total from memory each time and does not reuse a stale copy.', 5: 'Spin until this thread is the one that changed 0 into 1.', 9: 'Make the writes of the critical section visible before anyone else can get the lock.', 10: 'atomicExch writes 0 as one step and frees the lock.', 14: 'Only thread 0 of each block competes. 32 lanes of one warp spinning on the same lock could hang older GPUs.', 16: 'Inside the lock one thread reads and writes total safely.', 19: 'The other threads of the block wait here for thread 0.'})}
 {note('The slide\'s critical_kernel lets every thread call acquire_lock. Before Volta (2017) the 32 lanes of a warp move in lock step. One lane wins the lock, but the warp keeps running the spin loop for the losers and never lets the winner reach release_lock, so the kernel hangs. Newer GPUs avoid the hang, but the lock then makes every thread of the grid wait in a single line, which is very slow. Take the lock with one thread per block, and add a fence before the release.', 'exam')}
+<p><b>The CAS retry loop.</b> atomicCAS also builds atomics the hardware does not have. Read the old value, compute the new one, and try to swap it in. If another thread changed the word in between, the CAS returns that thread\'s value, and you try again with it.</p>
+{cu('cas_add.cu', CASADD, {6: 'atomicCAS works on integer words, so the float is handled through its bits.', 9: '__int_as_float reinterprets the 32 bits, it does not convert the number.', 10: 'Succeeds only if the word still holds assumed. Either way it returns what was really there.', 11: 'If the returned value differs, another thread won this round, so loop with the new value.'}, out='1000')}
+{viz('casloop')}
+<p>With n threads on one address, round 1 has n tries and 1 winner, round 2 has n − 1 tries, and so on: n(n + 1) ÷ 2 CAS calls for n updates. That is why a hot address is slow, and why privatisation (next lesson) matters.</p>
 <p>A plain CAS spin lock has no queue, so a thread can lose again and again. A <b>ticket lock</b> fixes this with two counters. It is the Bakery idea built from atomics.</p>
 {cu('ticket.cu', TICKET, {5: 'atomicAdd returns the old value, so every thread gets a different ticket.', 6: 'Adding 0 is a way to read the counter atomically.', 7: 'The fence keeps reads in the critical section from running before the lock is held.', 12: 'Moving the counter on lets the next ticket in, in arrival order.'})}
 {deep('Memory fences and their scope', '<p>A fence makes this thread\'s earlier writes visible before its later ones. __threadfence_block() covers the threads of the same block, __threadfence() the whole GPU, and __threadfence_system() the GPU and the CPU (for mapped host memory). A fence does not make anyone wait. It only fixes the order in which other threads can see the writes.</p>')}
