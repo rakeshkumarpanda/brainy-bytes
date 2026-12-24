@@ -82,15 +82,15 @@ K.lesson('signal', 'An image is a discrete signal', f'''
 <p>A digital image is a grid of samples of the light that reached the camera. Each sample is a pixel, and each pixel stores numbers. For an 8 bit grey image, 0 is black, 255 is white and everything in between is a shade of grey.</p>
 {fxs(
     fx('Image as a function', '<i>I</i> : {0, …, <i>H</i> − 1} × {0, …, <i>W</i> − 1} → {0, …, 255}<sup><i>C</i></sup>', 'Each position (row, column) maps to <i>C</i> numbers.'),
-    fx('Stored values', '<i>H</i> × <i>W</i> × <i>C</i>', 'For the lecture example 16 × 16 × 3 = 768.', key=True))}
+    fx('Stored values', '<i>H</i> × <i>W</i> × <i>C</i>', 'For the worked example 16 × 16 × 3 = 768.', key=True))}
 <h3>Low level and high level vision</h3>
-<p>The lecture separates two layers of work. <b>Low level vision</b> deals with the signal: brightness, contrast, colour, noise, edges, blur, sharpness, resolution. <b>High level vision</b> deals with meaning: classification, detection, scenes, activities, captions, answering questions. Information flows upwards: pixel changes give edges, edges give shapes, shapes give objects, and objects with their relationships give scenes. That is why low level choices such as compression and colour handling can change high level accuracy.</p>
+<p>It helps to separate two layers of work. <b>Low level vision</b> deals with the signal: brightness, contrast, colour, noise, edges, blur, sharpness, resolution. <b>High level vision</b> deals with meaning: classification, detection, scenes, activities, captions, answering questions. Information flows upwards: pixel changes give edges, edges give shapes, shapes give objects, and objects with their relationships give scenes. That is why low level choices such as compression and colour handling can change high level accuracy.</p>
 <h3>Before an image reaches a model</h3>
-<p>The lecture lists five things to check every time: channel order, pixel range, data type, normalisation and layout. A model trained on RGB values scaled to 0 to 1, laid out as channels first, will give nonsense if it receives BGR values from 0 to 255 laid out channels last.</p>
+<p>Check five things every time: channel order, pixel range, data type, normalisation and layout. A model trained on RGB values scaled to 0 to 1, laid out as channels first, will give nonsense if it receives BGR values from 0 to 255 laid out channels last.</p>
 {fxs(
     fx('Scale to 0 to 1', "<i>x</i>′ = " + frac('<i>x</i>', '255'), 'Turns 8 bit integers into floats.'),
     fx('Standardise per channel', "<i>x</i>″ = " + frac("<i>x</i>′ − μ<sub><i>c</i></sub>", 'σ<sub><i>c</i></sub>'), 'μ and σ are the mean and standard deviation of channel <i>c</i> over the training data.'))}
-{note('Compression and normalisation are different things. Compression makes files smaller for storage and transfer. Normalisation changes the scale of numbers so a model can learn. The notes list this as a common confusion.', 'warn')}
+{note('Compression and normalisation are different things. Compression makes files smaller for storage and transfer. Normalisation changes the scale of numbers so a model can learn. This is a common confusion.', 'warn')}
 ''', kw=['digital image', 'pixel', 'discrete signal', '0 to 255', 'H W C', 'low level vision', 'high level vision', 'normalisation', 'channel order'])
 
 K.lesson('colour', 'Colour models: RGB, CMYK, HSL and YCbCr', f'''
@@ -127,10 +127,14 @@ K.lesson('compression', 'Why and how images are compressed', f'''
 <li><b>Temporal redundancy</b> is between frames of a video: a still background, a slowly moving person.</li>
 </ul>
 {note('For medical, legal and industrial images, use lossless or very light compression. The fine edges that JPEG throws away can be the tumour boundary, the digit on a number plate or the crack in a weld.', 'warn')}
+<h3>Two everyday examples</h3>
+<p>Send a photo on a messaging app and look at the size of the file that arrives. It is often much smaller than the one you sent, because the app compresses it again to save data. Send it on again and it is compressed once more, and each round loses a little more fine detail. Screenshots of text, on the other hand, are often kept as PNG, because sharp letters look smudged after JPEG.</p>
+<p>JPEG also uses a trick from human eyes. We notice changes in brightness much more than changes in colour, so JPEG usually keeps brightness at full size and stores the two colour channels at half width and half height. This is called <b>4:2:0 chroma subsampling</b>, and it cuts the colour data to a quarter before any other compression starts. For a model, this means fine colour edges in a JPEG are softer than they look.</p>
+{fx('Compression ratio', 'ratio = ' + frac('original size', 'compressed size'), 'A 6 MB raw photo saved as a 600 KB JPEG has a ratio of 10 to 1.')}
 ''', kw=['compression', 'redundancy', 'lossy', 'lossless', 'PNG', 'JPEG', 'compression ratio', 'bits per pixel', 'spatial redundancy', 'temporal redundancy'])
 
 K.lesson('jpeg', 'The JPEG pipeline and the DCT', f'''
-<p>The lectures describe JPEG in five steps. Decompression runs them backwards.</p>
+<p>JPEG works in five steps. Decompression runs them backwards.</p>
 <ol>
 <li><b>Colour transform.</b> RGB becomes YCbCr, separating brightness (Y) from colour (Cb, Cr).</li>
 <li><b>Downsampling.</b> Cb and Cr are stored at lower resolution, because the eye is far more sensitive to brightness than to colour. In the common 4:2:0 scheme each colour channel keeps one value per 2 × 2 pixels.</li>
@@ -164,7 +168,7 @@ K.lesson('video', 'Video compression: I, P and B frames', f'''
 <h3>Why not use only B frames</h3>
 <p>Because a B frame needs the future, the encoder must look ahead and the decoder must buffer frames before it can show anything. That is fine for a film on a streaming service, where the whole file exists. It is not fine for a video call, a live broadcast, controlling a drone or a car's perception system, where every millisecond of delay matters. Live systems use I and P frames with few or no B frames.</p>
 {code('gop')}
-{scene('a city with a thousand surveillance cameras', '<p>Sending every frame from every camera to the cloud needs huge bandwidth and storage and raises privacy risks. The lecture suggests processing near the camera (edge processing): detect people, vehicles or unusual motion locally, send only the important frames or just the metadata, and compress empty scenes heavily. The risk is that aggressive compression can destroy evidence, such as the face of a fast moving person. So the compression level should depend on motion speed, event importance, the evidence quality the law needs, resolution, storage budget and real time limits.</p>')}
+{scene('a city with a thousand surveillance cameras', '<p>Sending every frame from every camera to the cloud needs huge bandwidth and storage and raises privacy risks. A good fix is processing near the camera (edge processing): detect people, vehicles or unusual motion locally, send only the important frames or just the metadata, and compress empty scenes heavily. The risk is that aggressive compression can destroy evidence, such as the face of a fast moving person. So the compression level should depend on motion speed, event importance, the evidence quality the law needs, resolution, storage budget and real time limits.</p>')}
 {ladder(
     '<p>A flip book where most pages are almost the same can be saved by drawing the first page fully and then only writing down what moved on each new page.</p>',
     '<p>P frames store motion vectors for blocks plus a residual image. The residual is compressed like a JPEG. B frames average a forward and a backward prediction, which handles objects that appear from behind something.</p>',
@@ -173,7 +177,7 @@ K.lesson('video', 'Video compression: I, P and B frames', f'''
 ''', kw=['video compression', 'codec', 'H.264', 'H.265', 'AV1', 'I-frame', 'P-frame', 'B-frame', 'GOP', 'motion vectors', 'latency', 'surveillance', 'edge processing'])
 
 # ---------------------------------------------------------------- quiz
-K.quiz('e', 'How many values does a 16 × 16 RGB image store?', ['256', '512', '768', '48'], 2, 'H × W × C.', '16 × 16 × 3 = 768, the example from the lecture.')
+K.quiz('e', 'How many values does a 16 × 16 RGB image store?', ['256', '512', '768', '48'], 2, 'H × W × C.', '16 × 16 × 3 = 768, the worked example.')
 K.quiz('e', 'Which colour model is subtractive and used for printing?', ['RGB', 'CMYK', 'HSL', 'YCbCr'], 1, 'Ink absorbs light.', 'CMYK adds ink to white paper, and each ink subtracts some light. RGB adds light on a black screen.')
 K.quiz('e', 'Which format is lossless?', ['JPEG', 'PNG', 'H.264 at normal settings', 'MP3'], 1, 'Every pixel comes back.', 'PNG stores the image exactly. JPEG and typical video codecs throw information away.')
 K.quiz('m', 'An image loaded with OpenCV is shown with Matplotlib and the sky looks orange. Why?', [
@@ -197,7 +201,7 @@ K.quiz('h', 'Why is the DC coefficient of a block equal to 8 times its mean (aft
     'Set u = v = 0 in the formula.', 'With u = v = 0 both cosines are 1, so F(0, 0) = ¼ × (1 ÷ √2)(1 ÷ √2) × Σ f = Σ f ÷ 8. With 64 pixels that is 64 × mean ÷ 8 = 8 × mean.')
 K.quiz('h', 'An AI system restores a blurry MRI scan. The restored image looks sharp and clean. What must happen before doctors use it?', [
     'Nothing, it looks better', 'Validation on a separate test set, against clinical benchmarks and by expert radiologists, checking that lesions and boundaries are preserved', 'Save it as JPEG', 'Convert it to colour'], 1,
-    'Looking good is not the same as being right.', 'The lecture warns that restoration can invent plausible details. In medicine a hallucinated or erased lesion is dangerous, so restoration must be validated clinically, not just visually.')
+    'Looking good is not the same as being right.', 'Be careful: restoration can invent plausible details. In medicine a hallucinated or erased lesion is dangerous, so restoration must be validated clinically, not just visually.')
 K.quiz('x', 'In a GOP of IBBBP at 25 frames per second, roughly how much extra delay do the B frames cause?', ['0 ms', '40 ms', '120 ms', '1 second'], 2,
     'Three B frames in a row, each one frame time.', 'Each frame time is 1000 ÷ 25 = 40 ms, and three B frames in a row wait for the P frame, so about 3 × 40 = 120 ms.')
 K.quiz('x', 'Which statement about the frequency domain is correct?', [
@@ -205,11 +209,11 @@ K.quiz('x', 'Which statement about the frequency domain is correct?', [
     'Compression usually keeps low frequencies and reduces high ones, but fine edges in text, medical and legal images live in high frequencies and may matter a lot',
     'Low frequencies hold the edges',
     'The frequency domain has fewer numbers than the image'], 1,
-    'The notes warn about this.', 'Low frequencies hold smooth structure. High frequencies hold edges and texture as well as noise. How much to remove depends on the application.')
+    'This is a well known trap.', 'Low frequencies hold smooth structure. High frequencies hold edges and texture as well as noise. How much to remove depends on the application.')
 
 # ---------------------------------------------------------------- worked problems
 K.calc('e', 'How many values are stored for a 16 × 16 RGB image?', '768', 'H × W × C.',
-       ['H = 16, W = 16, C = 3.', eq('16 × 16 × 3 = 768'), 'This is the example from the lecture.'], check=768)
+       ['H = 16, W = 16, C = 3.', eq('16 × 16 × 3 = 768'), 'This is the worked example from the lesson.'], check=768)
 K.calc('e', 'Convert pure red (255, 0, 0) to grey with Y = 0.299R + 0.587G + 0.114B, rounded to a whole number.', '76', 'Only the R term is non zero.',
        ['Y = 0.299 × 255 + 0.587 × 0 + 0.114 × 0.', eq('Y = 76.245'), 'Rounded: 76. Pure red looks quite dark in grey.'], check=76)
 K.calc('m', 'Convert (100, 150, 200) to grey with the BT.601 weights. Give two decimals.', '140.75', 'Multiply each channel by its weight.',

@@ -364,3 +364,37 @@ WHY.add({
     "Small weights matter little, and patterned zeros are the ones hardware can skip."]
 });
 /* ---- gap round: B end ---- */
+/* ---- gap round: C start ---- */
+WHY.add({
+  "boxfmt": ["A friend says the box is 100, 60, 300, 220. Is that two corners, or a corner and a size?",
+    "x<sub>c</sub> = (x<sub>1</sub> + x<sub>2</sub>) ÷ 2, w = x<sub>2</sub> − x<sub>1</sub>, YOLO divides by W and H",
+    "Four numbers mean nothing until you know the format, so always check it first."],
+  "tpmatch": ["Three people get a prize, and four hands go up. Who gets one?",
+    "highest score first, one true box per detection, IoU ≥ threshold",
+    "A hit takes a free true box, a second box on the same object is a false alarm."],
+  "segkinds": ["You colour a street photo. Do two cars get one colour or two?",
+    "semantic: class per pixel, instance: mask per thing, panoptic: both",
+    "Semantic tells you how much, instance tells you how many, panoptic tells you everything."],
+  "skipflow": ["You shrink a map to a stamp and blow it up again. Where did the thin roads go?",
+    "decoder level = up(deeper level) mixed with the encoder map of the same size",
+    "Skips carry the fine where across the U, so thin and small things survive."],
+  "losscomp": ["A teacher marks 98 easy sums and 2 hard ones. Which ones decide your score?",
+    "CE averages all pixels, weights and focal tilt it, Dice measures overlap",
+    "On a tiny object, plain cross entropy listens mostly to the background."],
+  "samprompt": ["You point at a cup on a plate. Did you mean the cup or the plate?",
+    "mask = decoder(image embedding, prompt)",
+    "A click can mean three things, a box means one, and words can mean many."],
+  "groupfair": ["A school test is passed by 95% of pupils. Did it treat every class the same?",
+    "TPR = TP ÷ (TP + FN), FPR = FP ÷ (FP + TN), compared group by group",
+    "An average can hide a small group that fails far more often, so report each group."],
+  "gradcam": ["A friend points at a photo and says dog. Which part of the photo made them say it?",
+    "α<sub>k</sub> = mean of the gradient over map k, heat map = ReLU(Σ α<sub>k</sub> A<sup>k</sup>)",
+    "Grad-CAM weighs each feature map by how much it pushes the class score up."],
+  "occlude": ["You cover parts of a picture with your hand. When does your friend stop guessing right?",
+    "importance(patch) = score(original) − score(patch hidden)",
+    "Where hiding a patch makes the score drop most is where the model was looking."],
+  "fgsm": ["You nudge thousands of pixels by a hair each. Can the answer really change?",
+    "x′ = x + ε · sign(∇<sub>x</sub> loss), change ≈ ε Σ |w|",
+    "Many tiny pushes in the worst direction add up to a big change in the score."]
+});
+/* ---- gap round: C end ---- */

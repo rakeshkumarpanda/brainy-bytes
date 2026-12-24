@@ -58,13 +58,13 @@ print("plain 3 x 3 layers would give", 1 + 2 * len(rates))
 ''', stdin='1 2 4 8\n')
 
 K.lesson('fcn', 'FCN: turning a classifier into a segmenter', f'''
-<p>A classifier ends with global pooling or a fully connected layer and one label. A <b>fully convolutional network</b> (FCN, Long and colleagues, 2015) keeps a spatial grid to the end, so it outputs class scores at every location. The lecturer\'s caution: the first dense map is coarse. A 256 × 256 image gives only a small score map, which must then be upsampled to 256 × 256.</p>
+<p>A classifier ends with global pooling or a fully connected layer and one label. A <b>fully convolutional network</b> (FCN, Long and colleagues, 2015) keeps a spatial grid to the end, so it outputs class scores at every location. One caution: the first dense map is coarse. A 256 × 256 image gives only a small score map, which must then be upsampled to 256 × 256.</p>
 {deep('A fully connected layer is a convolution', '<p>A fully connected layer on a 7 × 7 × 512 map flattens it to 25,088 numbers and multiplies by a 25,088 × 4,096 matrix. A 7 × 7 convolution with 512 input channels and 4,096 filters, applied at the one place where it fits, computes the same sums with the same weights: 7 · 7 · 512 · 4,096 = 102,760,448 of them.</p><p>The difference shows on a larger input. On a 14 × 14 × 512 map the convolution slides and gives (14 − 7) + 1 = 8, an 8 × 8 grid of scores, while the fully connected layer only accepts 7 × 7. So any classifier can be converted into a dense predictor.</p>')}
 {table(['Variant', 'Uses', 'Map for 256 × 256', 'Final upsampling', 'Result'], [
     ['FCN-32s', 'only the 1/32 map', '8 × 8', '×32', 'strong meaning, coarse boundaries'],
     ['FCN-16s', 'adds the 1/16 map', '16 × 16', '×16', 'better spatial detail'],
     ['FCN-8s', 'adds the 1/8 map', '32 × 32', '×8', 'even better boundaries']])}
-<p>The lecturer: deeper layers give meaning, early layers give refined location, and we need to combine them. FCN-16s and FCN-8s add earlier score maps to the upsampled deep one. That is the start of the skip connection idea.</p>
+<p>Remember: deeper layers give meaning, early layers give refined location, and we need to combine them. FCN-16s and FCN-8s add earlier score maps to the upsampled deep one. That is the start of the skip connection idea.</p>
 {note('A smaller final jump means less blur. For a 512 × 512 image FCN-8s predicts on a 64 × 64 grid, four times finer in each direction than the 16 × 16 grid of FCN-32s.', 'tip')}
 ''', kw=['FCN', 'fully convolutional network', 'convolutionalisation', 'fully connected as convolution', 'FCN-32s', 'FCN-16s', 'FCN-8s', 'coarse score map'])
 
@@ -91,7 +91,7 @@ K.lesson('upsampling', 'Three ways to make a map bigger', f'''
 {code('tconv')}
 {deep('Why it is called transposed', '<p>An ordinary convolution is a linear map y = Cx, where each row of the matrix C holds the kernel at one output place. Back-propagation sends gradients back with Cᵀ. Using Cᵀ in the forward direction, y = Cᵀx, maps the small size back to the large one with the same connection pattern. It is not an inverse: it restores the size, not the values.</p>')}
 {note('When the kernel size is not divisible by the stride, some output cells receive more overlapping contributions than others, which prints a checkerboard pattern into the mask. Fixes: kernel = 2 × stride (k = 4, s = 2), or resize with nearest or bilinear and then apply a normal convolution, or use sub-pixel convolution (PixelShuffle).', 'warn')}
-<p>A student asked whether transposed convolution causes overfitting. The lecturer: overfitting is a different matter. It happens when the data is limited and the model is big, in any architecture. Detect it by comparing training and validation scores.</p>
+<p>Does transposed convolution cause overfitting? No, overfitting is a different matter. It happens when the data is limited and the model is big, in any architecture. Detect it by comparing training and validation scores.</p>
 ''', kw=['upsampling', 'nearest neighbour', 'bilinear', 'align corners', 'half pixel', 'transposed convolution', 'deconvolution', 'checkerboard artefacts', 'PixelShuffle', 'resize convolution', 'overfitting'])
 
 K.lesson('encdec', 'Encoder, decoder and skip connections', f'''
@@ -100,25 +100,26 @@ K.lesson('encdec', 'Encoder, decoder and skip connections', f'''
     ['Receptive field', 'grows', ''],
     ['Produces', 'high level meaning', 'dense class scores'],
     ['Answers', 'What is present?', 'Where exactly?']])}
-<p>The slide: compress the scene into meaning, then expand meaning back into a pixel map. The output is not a photo. It is a class map.</p>
+<p>The idea: compress the scene into meaning, then expand meaning back into a pixel map. The output is not a photo. It is a class map.</p>
 {steps('Track the tensor shape', [
     'Input 256 × 256 × 3, encoder feature 64 × 64 × 128, bottleneck 16 × 16 × 512.',
     'A 1 × 1 classifier on the bottleneck gives 16 × 16 × C. With C = 7 that is 16 × 16 × 7.',
     'The decoder upsamples ×16 to 256 × 256, then argmax gives the mask.',
     'The 1 × 1 head alone has 512 × 7 + 7 = 3,591 parameters.'])}
 <h3>The bottleneck</h3>
-<p>Low resolution, many channels, a large receptive field. It recognises what is present and uses context to resolve ambiguity, but its spatial detail is coarse. How far to shrink, 32 × 32, 16 × 16 or 8 × 8, is a hyperparameter the lecturer said you find by experiment.</p>
+<p>Low resolution, many channels, a large receptive field. It recognises what is present and uses context to resolve ambiguity, but its spatial detail is coarse. How far to shrink, 32 × 32, 16 × 16 or 8 × 8, is a hyperparameter you find by experiment.</p>
 {deep('Side topic: autoencoders and VAEs', '<p>An <b>autoencoder</b> maps x to a code z and back to x̂, trained on the reconstruction error. A <b>variational autoencoder</b> outputs a mean μ and variance σ² for each latent feature, and samples from that distribution, which lets it generate varied new images. Its training adds a KL term that keeps each distribution close to N(0, 1):</p><p>KL = ½ (μ² + σ² − 1 − ln σ²). For μ = 0.5 and σ = 0.8 this is ½(0.25 + 0.64 − 1 − ln 0.64) ≈ 0.168. It is 0 exactly when μ = 0 and σ = 1.</p><p>Sampling is made differentiable with z = μ + σ ε, where ε is drawn from N(0, 1). An autoencoder\'s target is its own input. A segmentation network\'s target is a mask. The shape is shared, the purpose is not.</p>')}
 <h3>Why plain encoder-decoders fail, and the fix</h3>
-<p>The lecturer: if something is missing in the encoder, the decoder cannot reconstruct it. So build a bridge from each high resolution encoder level to the decoder level of the same size. These are <b>skip connections</b>, and they carry WHERE information: edges, local texture, exact position and small structures lost after pooling.</p>
+<p>Here is the problem: if something is missing in the encoder, the decoder cannot reconstruct it. So build a bridge from each high resolution encoder level to the decoder level of the same size. These are <b>skip connections</b>, and they carry WHERE information: edges, local texture, exact position and small structures lost after pooling.</p>
 {table(['Fusion', 'How', 'Cost (128 × 128 map, 64 + 64 channels, 3 × 3 conv to 64)'], [
     ['Concatenate (U-Net)', 'Stack both feature sets, the next conv learns how to mix them', '3 · 3 · 128 · 64 + 64 = 73,792'],
     ['Add (FCN, FPN, ResNet)', 'Shapes must match, both go into one shared space', '3 · 3 · 64 · 64 + 64 = 36,928']])}
-<p>The lecturer\'s view: fusion is also driven by science, so test which one your domain needs. An executive student asked for a framework that pinpoints what to change. Her answer: watch where the model fails and design for it. Neural architecture search automates part of this, but its search space still encodes human expertise.</p>
+{viz('skipflow')}
+<p>Fusion is also driven by experiment, so test which one your domain needs. Is there a framework that pinpoints what to change? The best guide is to watch where the model fails and design for it. Neural architecture search automates part of this, but its search space still encodes human expertise.</p>
 ''', kw=['encoder', 'decoder', 'bottleneck', 'tensor shape', 'autoencoder', 'variational autoencoder', 'VAE', 'KL divergence', 'reparameterisation', 'skip connection', 'concatenation', 'addition', 'neural architecture search'])
 
 K.lesson('unet', 'U-Net', f'''
-<p><b>U-Net</b> (Ronneberger and colleagues, 2015) was built for cell images in microscopy, where boundaries must be precise and labelled data is scarce. It is a symmetric encoder-decoder that copies high resolution encoder maps into the decoder at every level. The lecturer stressed that a large share of medical papers build on it. Its descendants include U-Net++, Attention U-Net, 3D U-Net and nnU-Net, which configures a U-Net for a new dataset automatically. U-Net also sits inside diffusion image generators as the denoiser.</p>
+<p><b>U-Net</b> (Ronneberger and colleagues, 2015) was built for cell images in microscopy, where boundaries must be precise and labelled data is scarce. It is a symmetric encoder-decoder that copies high resolution encoder maps into the decoder at every level. A large share of medical imaging papers build on it. Its descendants include U-Net++, Attention U-Net, 3D U-Net and nnU-Net, which configures a U-Net for a new dataset automatically. U-Net also sits inside diffusion image generators as the denoiser.</p>
 {table(['Part', 'What happens'], [
     ['Contracting path', 'Two 3 × 3 convs, then 2 × 2 max pool. Resolution halves, channels double, features become more semantic.'],
     ['Bottleneck', 'The most compressed map: strongest context, coarsest detail.'],
@@ -137,13 +138,14 @@ K.lesson('unet', 'U-Net', f'''
     'The deepest block (512 → 1024 → 1024) has 4,719,616 + 9,438,208 = 14,157,824, almost half the network.',
     'Decoder convs take twice the channels because of concatenation. The level 4 decoder conv takes 1,024 in and gives 512: 9 · 1,024 · 512 + 512 = 4,719,104.',
     'All convs, up-convs and the final 1 × 1 (1 input channel, 2 classes) add to 31,030,658, about 31.0 M.'])}
-<h3>The slide\'s activity</h3>
+<h3>Try it yourself</h3>
 {table(['Question', 'Answer', 'Reason'], [
     ['Which feature is from an early layer?', 'A: sharp edges, local texture, exact position', 'Those live at high resolution'],
     ['Which is from the bottleneck?', 'B: object meaning, scene context, coarse layout', 'Deep semantics'],
     ['Which should receive a skip?', 'C, the upsampled semantic map, receives A', 'C needs its boundaries refined'],
     ['Why does the decoder need A and B?', 'A is where, B is what', 'Masks need local edges plus global context']])}
-{note('Teaching sentence from the slide: deep features say this region is probably a car, skip features decide the car boundary is exactly here.', 'exam')}
+{note('A sentence worth keeping: deep features say this region is probably a car, skip features decide the car boundary is exactly here.', 'exam')}
+{scene('Mapping a flood from space', '<p>When a big flood hits, rescue teams need to know which streets are under water, today. Clouds often cover the area, so ordinary photos from satellites show only white. Radar satellites such as Sentinel-1 can see through cloud, and their images show calm water as dark. Public datasets such as Sen1Floods11 pair these radar images with hand drawn flood masks, so a network can learn to mark every water pixel.</p><p>U-Net style models are a common choice here, for the reason in this lesson. A flood edge runs through thin streets and around single houses. The deep layers know roughly where the water is, and the skip connections bring back the sharp detail needed to draw the edge street by street. The output map can be laid over a street map, so teams can plan which roads are still passable.</p>')}
 ''', kw=['U-Net', 'contracting path', 'expanding path', 'symmetric', 'valid convolution', '572 to 388', 'overlap tile', 'crop', 'parameters', 'nnU-Net', 'medical segmentation'])
 
 K.lesson('deeplab', 'Dilated convolution, ASPP and DeepLab', f'''
@@ -161,9 +163,9 @@ K.lesson('deeplab', 'Dilated convolution, ASPP and DeepLab', f'''
     'r = 1 + 2(1 + 2 + 4 + 8) = 31, against 9 for four plain layers.',
     'A 256 → 256 channel layer has 589,824 weights for any rate, and the same number of multiply adds.'])}
 {code('dilated')}
-<p>A student asked whether the dots in the dilated picture are pixels. Yes: the taps read ordinary neighbouring pixels r apart, and the pixels in the gaps are simply not used. Another asked whether the network could choose its own dilation. The lecturer said it is a hyperparameter in classic models. Deformable convolution (Dai and colleagues, 2017) does learn per pixel sampling offsets, which is close to that idea.</p>
+<p>Are the dots in the dilated picture pixels? Yes: the taps read ordinary neighbouring pixels r apart, and the pixels in the gaps are simply not used. Could the network choose its own dilation? In classic models it is a hyperparameter. Deformable convolution (Dai and colleagues, 2017) does learn per pixel sampling offsets, which is close to that idea.</p>
 <h3>ASPP and DeepLab</h3>
-<p><b>Atrous spatial pyramid pooling</b> runs several dilated branches in parallel on the same map: a 1 × 1 conv, three 3 × 3 convs with rates 6, 12 and 18, and an image level pooling branch. Their outputs are concatenated and mixed by a 1 × 1 conv. At output stride 16 the three dilated branches see about 13 × 16 = 208, 25 × 16 = 400 and 37 × 16 = 592 input pixels across. The slide\'s picture: several observers with different zoom levels describing the same map.</p>
+<p><b>Atrous spatial pyramid pooling</b> runs several dilated branches in parallel on the same map: a 1 × 1 conv, three 3 × 3 convs with rates 6, 12 and 18, and an image level pooling branch. Their outputs are concatenated and mixed by a 1 × 1 conv. At output stride 16 the three dilated branches see about 13 × 16 = 208, 25 × 16 = 400 and 37 × 16 = 592 input pixels across. Picture several observers with different zoom levels describing the same map.</p>
 <p><b>DeepLabv3+</b> adds a light decoder: the ASPP output (stride 16) is upsampled ×4, concatenated with a reduced low level map at stride 4, refined and upsampled ×4 again. Context for WHAT, decoder detail for WHERE.</p>
 {table(['Design', 'Key idea', 'Remember it as'], [
     ['FCN', 'dense class score maps', 'the first classifier to segmenter conversion'],
@@ -173,7 +175,7 @@ K.lesson('deeplab', 'Dilated convolution, ASPP and DeepLab', f'''
 ''', kw=['dilated convolution', 'atrous', 'effective kernel', 'gridding', 'ASPP', 'DeepLab', 'DeepLabv3+', 'output stride', 'multi-scale context', 'deformable convolution'])
 
 K.lesson('choose', 'Choosing an architecture from its failures', f'''
-<p>The slide: architecture design is not arbitrary, it is driven by segmentation failures. Ask four questions. Do we need small object accuracy? Do boundaries matter? Do we need global context? What are the latency and memory limits?</p>
+<p>Architecture design is not arbitrary, it is driven by segmentation failures. Ask four questions. Do we need small object accuracy? Do boundaries matter? Do we need global context? What are the latency and memory limits?</p>
 {table(['Application', 'Sensible start', 'Why'], [
     ['Medical tumour boundary', 'U-Net or encoder-decoder', 'Boundary accuracy with little data'],
     ['Street scenes', 'DeepLab style or a transformer', 'Many scales and much context'],
@@ -185,13 +187,13 @@ K.lesson('choose', 'Choosing an architecture from its failures', f'''
     ['Road confused with sidewalk', 'Broader context, DeepLab style modules'],
     ['Thin structure disappears', 'Less aggressive downsampling, more skips'],
     ['Object scale varies a lot', 'ASPP, feature pyramids']])}
-<h3>Three scenarios from the slides</h3>
+<h3>Three scenarios to reason about</h3>
 <ol>
 <li><b>95% pixel accuracy, but pedestrians and cyclists are missed.</b> Not a good model. Road, sky and buildings dominate the pixels. Check per class IoU, mIoU, pedestrian recall, the confusion matrix and failures at night, under occlusion and at distance.</li>
 <li><b>FCN-32s finds the person but misses arms and legs.</b> The 8 × 8 map knows person but not the outline, and one ×32 jump makes a blob. Fuse earlier features: FCN-16s or 8s, or U-Net skips.</li>
 <li><b>A tumour covers 2% of pixels, and predicting all background scores 98%.</b> Tumour recall and Dice are 0. Measure Dice or IoU on the tumour, and weight the loss: w<sub>c</sub> = N ÷ (C · n<sub>c</sub>) gives background 100 ÷ (2 × 98) = 0.510 and tumour 100 ÷ (2 × 2) = 25, so both classes now carry half the loss.</li>
 </ol>
-{note('The class answered context for road against sidewalk confusion, and both slide decks agree. The recording has the lecturer saying boundary, which is most likely a transcription slip. In exams: road and sidewalk confusion is a context problem.', 'exam')}
+{note('Road and sidewalk look alike up close, so telling them apart needs context: what surrounds the pixel. In exams, road against sidewalk confusion is a context problem.', 'exam')}
 {ladder(
     '<p>To label every pixel, a network first shrinks the image to understand what is in it, then grows it back to full size. Shortcuts carry fine detail from the early layers to the late ones so edges stay sharp.</p>',
     '<p>FCN replaces the classifier head with convolutions. Upsampling uses nearest, bilinear or learned transposed convolution. U-Net copies each encoder level into the decoder. DeepLab uses dilated convolutions, k<sub>eff</sub> = 2r + 1, and ASPP to see many scales without losing resolution.</p>',
@@ -217,7 +219,7 @@ K.quiz('m', 'A dilated 3 × 3 kernel with rate 4 has how many weights?', ['9', '
 K.quiz('h', 'Why is the original U-Net output 388 × 388 for a 572 × 572 input?', ['Pooling rounds down', 'Every unpadded 3 × 3 conv removes 2 pixels, and skips are cropped to match', 'The final layer crops', 'It uses stride 2 convs'], 1,
        'Valid convolutions.', 'Modern code pads, so output equals input.')
 K.quiz('h', 'Concatenation against addition for a skip. Which is true?', ['Addition needs more parameters', 'Concatenation keeps both feature sets and lets the next conv learn the mix, at about twice the cost', 'They are identical', 'Addition cannot be trained'], 1,
-       'Count the input channels of the next conv.', '73,792 against 36,928 in the lecture example.')
+       'Count the input channels of the next conv.', '73,792 against 36,928 in the worked example.')
 K.quiz('h', 'What does ASPP add over a single dilated conv?', ['A classifier', 'Several dilation rates in parallel, so one layer sees many scales', 'Bigger stride', 'Batch norm'], 1,
        'Several observers at different zoom levels.', 'DeepLabv3 uses rates 6, 12, 18, a 1 × 1 branch and image pooling.')
 K.quiz('x', 'A model confuses road and sidewalk. Which kind of problem is it, and the fix?', ['Boundary, add skips', 'Context or class confusion, add broader context such as ASPP or attention', 'Data leakage', 'Checkerboard'], 1,
@@ -234,7 +236,7 @@ K.calc('e', 'A 1 × 1 head maps 512 channels to 7 classes with biases. How many 
        ['Weights 512 × 7 = 3,584.', 'Biases 7.', eq('3,591')], check=3591)
 K.calc('m', 'Transposed conv with H<sub>in</sub> = 16, k = 4, s = 2, p = 1. What is H<sub>out</sub>?', '32', '(H<sub>in</sub> − 1)s − 2p + k.',
        ['(16 − 1) × 2 = 30.', '30 − 2 + 4.', eq('H<sub>out</sub> = 32')], check=32)
-K.calc('m', 'In the lecture transposed conv (input [[1, 2], [3, 4]], corner kernel, stride 2), what is the centre value?', '10', 'All four corner weights land on the centre.',
+K.calc('m', 'In the worked transposed conv (input [[1, 2], [3, 4]], corner kernel, stride 2), what is the centre value?', '10', 'All four corner weights land on the centre.',
        ['Input 1 adds k(2, 2) = 1.', 'Inputs 2, 3 and 4 add their corner weights, all 1.', eq('1 + 2 + 3 + 4 = 10')], check=10)
 K.calc('m', 'Four 3 × 3 layers with dilations 1, 2, 4 and 8 (stride 1). What is the receptive field?', '31', 'Each adds 2r.',
        ['Sum of rates 15.', '2 × 15 = 30.', eq('r = 1 + 30 = 31')], check=31)
@@ -330,7 +332,7 @@ def upsample(m, f):
          '<p>Both test maps are linear, so bilinear reproduces them exactly. A 1 × 1 map stays constant.</p>')
 
 K.must('FCN', 'An FC layer equals a conv with the map size as kernel, so classifiers become dense predictors. FCN-32s, 16s and 8s predict at 1/32, 1/16 and 1/8 and fuse earlier maps.')
-K.must('Upsampling', 'Nearest copies, bilinear blends (0, 25, 75, 100 for the lecture map), transposed conv learns. H<sub>out</sub> = (H<sub>in</sub> − 1)s − 2p + k. Use k = 2s to avoid checkerboards. Masks: nearest only.')
+K.must('Upsampling', 'Nearest copies, bilinear blends (0, 25, 75, 100 for the worked map), transposed conv learns. H<sub>out</sub> = (H<sub>in</sub> − 1)s − 2p + k. Use k = 2s to avoid checkerboards. Masks: nearest only.')
 K.must('Encoder-decoder and skips', 'Encoder: what. Decoder: where. Bottleneck: strongest context, coarsest detail. Skips carry WHERE. Concat costs about twice addition (73,792 against 36,928).')
 K.must('U-Net', 'Contracting path, bottleneck, expanding path, skip at every level. Original 572 → 388 with valid convs, 31.0 M parameters, about half in the bottleneck.')
 K.must('DeepLab', 'Dilated 3 × 3: k<sub>eff</sub> = 2r + 1, 9 weights, padding r. Rates 1, 2, 4, 8 give a field of 31. ASPP: rates 6, 12, 18 + 1 × 1 + pooling. v3+ adds a decoder at stride 4.')

@@ -68,6 +68,35 @@ print("ratio:", round(ratio, 3))
 print("accept the match" if ratio < 0.8 else "reject: the best match is not clearly better")
 ''')
 
+K.code('sobel_np', r'''
+# Sobel on the whole patch at once with NumPy: one line per kernel tap, no pixel loop
+import numpy as np
+
+img = np.array([[10, 10, 10, 50, 50],
+                [10, 10, 10, 50, 50],
+                [10, 10, 10, 50, 50],
+                [10, 10, 10, 50, 50]], dtype=float)
+bright = float(input("Brightness of the right side (try 50 or 200): "))
+img[:, 3:] = bright
+
+KX = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+KY = KX.T                                        # Sobel y is Sobel x turned on its side
+
+H, W = img.shape
+gx = np.zeros((H - 2, W - 2))
+gy = np.zeros((H - 2, W - 2))
+for i in range(3):                               # 9 shifted copies of the image, each times one weight
+    for j in range(3):
+        part = img[i:i + H - 2, j:j + W - 2]
+        gx += KX[i, j] * part
+        gy += KY[i, j] * part
+
+mag = np.hypot(gx, gy)
+print("Gx:\n", gx)
+print("magnitude:\n", mag.round(1))
+print("edge pixels (magnitude > 100):", int((mag > 100).sum()))
+''', stdin='200\n')
+
 K.lesson('marr', "Marr's stages of vision", f'''
 <p>David Marr, a British neuroscientist working at MIT, described vision as a chain of representations rather than one big jump from pixels to meaning. His book <i>Vision</i> (published in 1982) still shapes how the subject is taught. The idea is simple: each stage removes some ambiguity and hands a cleaner description to the next.</p>
 {table(['Stage', 'What it contains', 'Question it answers'], [
@@ -115,11 +144,13 @@ K.lesson('gradients', 'Image gradients', f'''
     'Multiply by <i>K<sub>y</sub></i>: the top row and bottom row are the same, so they cancel and <i>G<sub>y</sub></i> = 0.',
     'Magnitude √(160² + 0²) = 160. Direction atan2(0, 160) = 0°, so the arrow points right, from the dark side to the bright side.'])}
 {code('sobel')}
+<p>Real code never loops over pixels one by one. The NumPy version below makes nine shifted copies of the whole image, multiplies each by one kernel weight and adds them up, so every pixel gets its Sobel value in the same few lines. Change the brightness of the right side and watch the magnitude grow with the contrast of the edge.</p>
+{code('sobel_np')}
 {note('With image coordinates the y axis points down. An angle of 90° therefore means "brightness increases downwards". Many textbooks draw y upwards, so check which convention a question uses.', 'warn')}
 ''', kw=['gradient', 'derivative', 'Sobel', 'Prewitt', 'central difference', 'gradient magnitude', 'gradient direction', 'atan2', 'edge'])
 
 K.lesson('sift', 'SIFT: keypoints that survive zoom and rotation', f'''
-<p>SIFT (Scale Invariant Feature Transform, David Lowe, 2004) finds distinctive points and describes them so the same point can be matched between two photos, even if one is zoomed, rotated or lit differently. The notes stress that it is invariant, or at least robust, to scale and rotation. It does not promise that every point matches after any change.</p>
+<p>SIFT (Scale Invariant Feature Transform, David Lowe, 2004) finds distinctive points and describes them so the same point can be matched between two photos, even if one is zoomed, rotated or lit differently. It is built to be invariant, or at least robust, to scale and rotation. It does not promise that every point matches after any change.</p>
 <h3>The four steps</h3>
 <ol>
 <li><b>Scale space search.</b> Blur the image with Gaussians of growing width σ and subtract neighbouring blurs. This difference of Gaussians (DoG) responds strongly to blobs whose size matches σ. Keypoints are the maxima and minima across position and scale.</li>
@@ -164,18 +195,20 @@ K.lesson('hog', 'HOG: describing shape with edge directions', f'''
 ''', kw=['HOG', 'histogram of oriented gradients', 'Dalal Triggs', 'cells', 'blocks', 'bins', 'block normalisation', 'pedestrian detection', 'SVM', '3780'])
 
 K.lesson('today', 'Why classical features still matter', f'''
-<p>CNNs and transformers are more accurate on most benchmarks, so why learn SIFT and HOG? The notes give four reasons.</p>
+<p>CNNs and transformers are more accurate on most benchmarks, so why learn SIFT and HOG? There are four good reasons.</p>
 {table(['Reason', 'What it means', 'Example'], [
     ['Efficiency', 'Little memory, little power, no training data needed', 'A doorbell camera, a microcontroller, a drone'],
     ['Interpretability', 'You can say why the system fired', 'A HOG glyph shows the shoulder edges that made the detector fire'],
     ['Domain knowledge', 'If you know the key pattern, you can measure it directly', 'Finding a logo, a QR code, the straight edges of a document'],
     ['Working with deep models', 'They can prepare or support a learned model', 'Keypoints for camera tracking in AR, matching in 3D reconstruction']])}
-<p>Classical keypoints are still used inside modern systems. Building 3D models from internet photo collections, which the second lecture shows with the city of Rome, relies on matching keypoints across thousands of photos and then triangulating the matched points.</p>
+<p>Classical keypoints are still used inside modern systems. Building 3D models from internet photo collections, as the well known Rome photo project showed, relies on matching keypoints across thousands of photos and then triangulating the matched points.</p>
 {ladder(
     '<p>Some jobs need a big powerful machine and some need a pocket knife. Hand made features are the pocket knife: small, quick and easy to understand.</p>',
     '<p>A HOG plus SVM detector runs in real time on a CPU and needs a few thousand labelled windows. A CNN detector is more accurate but needs a GPU and tens of thousands of labelled images. Choose by accuracy needs, hardware and data.</p>',
     '<p>Learned descriptors (such as SuperPoint and the matchers built on it) now outperform SIFT in many matching benchmarks, but SIFT remains a strong baseline because it is training free and behaves predictably on new domains such as medical or aerial images.</p>',
     '<p>An open research theme is to combine the inductive biases of classical features, such as explicit scale and rotation handling, with learned representations, through equivariant networks or differentiable versions of classical pipelines.</p>')}
+<h3>The modern matching line</h3>
+<p>SIFT was patented for many years, so people built free and faster cousins. <b>ORB</b> (2011) uses binary descriptors that compare with a fast bit count, which is why it runs well on phones and in many robot and AR systems. Then learning arrived. <b>SuperPoint</b> (2018) is a small network that finds keypoints and describes them in one pass, trained on synthetic shapes and then on real photos. <b>LightGlue</b> (2023) is a learned matcher that pairs the keypoints of two images and stops early when the match is easy. The pipeline you learned here, find points, describe them, match them, check the geometry, is still the same. Only the parts got smarter. Chapter 2.4 teaches the classic edge and corner detectors, Canny and Harris, that these methods grew from.</p>
 ''', kw=['classical features', 'efficiency', 'interpretability', 'edge devices', 'domain knowledge', '3D reconstruction', 'keypoint matching'])
 
 # ---------------------------------------------------------------- quiz
@@ -214,7 +247,7 @@ K.quiz('h', 'A HOG person detector misses people who are sitting down. The best 
     'HOG captures the edge layout of the training pose, and sitting changes that layout',
     'Sitting people have no gradients',
     'The SVM is too fast'], 1,
-    'HOG is a template of edge directions.', 'HOG is tolerant to small shifts but not to big pose changes. The notes list deformable and posed objects as a HOG weakness.')
+    'HOG is a template of edge directions.', 'HOG is tolerant to small shifts but not to big pose changes. Deformable and posed objects are a known HOG weakness.')
 K.quiz('x', 'Which statement about edges is correct?', [
     'Every edge is an object boundary',
     'An edge marks a change in intensity, which can come from a boundary, a surface fold, a material change, a shadow or lighting',

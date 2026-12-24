@@ -1,6 +1,8 @@
 /* ===== Computer Vision animations, one block per chapter. The framework is assets/cvviz.js. ===== */
 (() => {
   const { def, D, f, clamp } = CVZ;
+  /* a stepped readout: the words of this step in bold, and at the last step the full readout under them */
+  const say = (z, words, full) => `<b>${words[Math.min(z.step, words.length - 1)]}</b>` + (z.step >= z.n && full ? '<br>' + full : '');
 
   /* ---------------------------------------------------------------- Chapter 1: what vision is */
   def('pixels', {
@@ -150,8 +152,11 @@
       { t: 'Pick Vertical edge. All arrows point right and none point up, because brightness only changes from left to right.', set: { pat: 'vedge', noise: 0 } },
       { t: 'Pick Corner. Arrows near the corner point two ways. Corners are good keypoints because they are unique in both directions.', set: { pat: 'corner', noise: 0 } },
       { t: 'Pick Flat region and add noise of 40. Small random arrows appear everywhere. Raise the threshold until they vanish.', set: { pat: 'flat', noise: 40, thr: 30 } },
-      { t: 'Compare Sobel with Central difference on a noisy edge. Sobel averages three rows, so it is less upset by noise.', set: { pat: 'vedge', noise: 30, op: 'central' } }
+      { t: 'Compare Sobel with Central difference on a noisy edge. Sobel averages three rows, so it is less upset by noise.', set: { pat: 'vedge', noise: 30, op: 'central' } },
+      { t: 'Press Play to work out one pixel by hand: the x sum, the y sum, the size and the direction, then every arrow at once.', set: { pat: 'corner', noise: 0 }, play: true }
     ],
+    steps: () => 4,
+    speed: () => 1200,
     init(z) { z.state.sel = [4, 4]; },
     click(z, x, y) { const c = Math.floor((x - 10) / 34), r = Math.floor((y - 10) / 34); if (r >= 0 && r < 9 && c >= 0 && c < 9) z.state.sel = [r, c]; },
     draw(z) {
@@ -164,9 +169,10 @@
       D.image(g, img, 10, 10, cell, { grid: 'rgba(0,0,0,.2)', vals: true, fs: 10 });
       let mx = 1;
       gx.forEach((row, r) => row.forEach((v, c) => { mx = Math.max(mx, Math.hypot(v, gy[r][c])); }));
+      const st = z.step;
       gx.forEach((row, r) => row.forEach((v, c) => {
         const m = Math.hypot(v, gy[r][c]);
-        if (m < p.thr || m === 0) return;
+        if (st < 4 || m < p.thr || m === 0) return;
         const L = 15 * m / mx, cx = 10 + (c + 0.5) * cell, cy = 10 + (r + 0.5) * cell;
         D.arrow(g, cx, cy, cx + v / m * L, cy + gy[r][c] / m * L, z.col.red, 2, 6);
       }));
@@ -181,10 +187,15 @@
       D.text(g, 'Gy kernel', X + 172, 50, { s: 11, c: z.col.ink2 });
       ky.forEach((row, i) => D.text(g, row.map(v => String(v).padStart(2)).join(' '), X + 172, 66 + i * 14, { mono: true, s: 11, c: z.col.ink }));
       const Gx = gx[sr][sc], Gy = gy[sr][sc], M = Math.hypot(Gx, Gy), A = Math.atan2(Gy, Gx) * 180 / Math.PI;
-      [`Gx = ${Gx}`, `Gy = ${Gy}`, `|G| = ${f(M, 1)}`, `θ = ${M ? f(A, 1) + '°' : 'undefined'}`].forEach((t, i) => D.text(g, t, X, 152 + i * 22, { mono: true, s: 13, c: z.col.ink }));
+      [`Gx = ${Gx}`, `Gy = ${Gy}`, `|G| = ${f(M, 1)}`, `θ = ${M ? f(A, 1) + '°' : 'undefined'}`].forEach((t, i) => { if (st >= Math.min(3, i + 1)) D.text(g, t, X, 152 + i * 22, { mono: true, s: 13, c: z.col.ink }); });
       D.text(g, 'θ is measured from the +x axis,', X, 250, { s: 11, c: z.col.ink2 });
       D.text(g, 'with y pointing down the image.', X, 264, { s: 11, c: z.col.ink2 });
-      return `<span class="big">|G| = √(G<sub>x</sub>² + G<sub>y</sub>²) = √(${Gx}² + ${Gy}²) = ${f(M, 2)}, θ = atan2(G<sub>y</sub>, G<sub>x</sub>) = ${M ? f(A, 1) + '°' : 'undefined (no change)'}</span><br>G<sub>x</sub> is the sum of the 3 × 3 neighbourhood times the G<sub>x</sub> kernel, value by value. A big magnitude means a strong edge. The direction is across the edge, not along it.`;
+      const words = [`Look at the orange 3 × 3 window around row ${sr}, column ${sc}. Click another pixel to move it.`,
+        `Multiply the window by the Gx kernel and add up. Gx = ${Gx}, the change from left to right.`,
+        `Do the same with the Gy kernel. Gy = ${Gy}, the change from top to bottom.`,
+        `Join the two into a size and a direction. |G| = ${f(M, 1)} and θ = ${M ? f(A, 1) + '°' : 'undefined'}.`,
+        'Do this at every pixel and draw an arrow from dark to bright. Long arrows mark strong edges.'];
+      return say(z, words, `<span class="big">|G| = √(G<sub>x</sub>² + G<sub>y</sub>²) = √(${Gx}² + ${Gy}²) = ${f(M, 2)}, θ = atan2(G<sub>y</sub>, G<sub>x</sub>) = ${M ? f(A, 1) + '°' : 'undefined (no change)'}</span><br>G<sub>x</sub> is the sum of the 3 × 3 neighbourhood times the G<sub>x</sub> kernel, value by value. A big magnitude means a strong edge. The direction is across the edge, not along it.`);
     }
   });
 
@@ -220,8 +231,11 @@
       { t: 'Keep the classic setting from the paper: 8 × 8 cells and 9 unsigned bins. The descriptor for a 64 × 128 window has 3,780 numbers.', set: { cell: 8, bins: 9, signed: false } },
       { t: 'Lower the contrast to 0.3. The glyphs get shorter but keep their shape, and block normalisation in real HOG removes this change.', set: { contrast: 0.3 } },
       { t: 'Lean the person to 1. The glyphs change. HOG is not invariant to pose, which is why it struggles with people sitting or bending.', set: { lean: 1, contrast: 1 } },
-      { t: 'Use 4 × 4 cells. You get finer detail but a much longer descriptor. Check the length in the readout.', set: { cell: 4, lean: 0 } }
+      { t: 'Use 4 × 4 cells. You get finer detail but a much longer descriptor. Check the length in the readout.', set: { cell: 4, lean: 0 } },
+      { t: 'Press Play to build HOG in order: the picture, the cells, the edge glyphs, one cell\'s histogram, then the blocks.', set: { cell: 8, bins: 9, signed: false, lean: 0, contrast: 1 }, play: true }
     ],
+    steps: () => 4,
+    speed: () => 1300,
     init(z) { z.state.sel = null; },
     click(z, x, y) { z.state.click = [x, y]; },
     draw(z) {
@@ -261,9 +275,9 @@
         let best = -1;
         H2.forEach((row, r) => row.forEach((h, c) => { const t = h.reduce((a, b) => a + b, 0); if (t > best) { best = t; z.state.sel = [r, c]; } }));
       }
-      const gx0 = 190;
+      const gx0 = 190, st = z.step;
       D.rect(g, gx0, oy, Wd * S, Ht * S, { fill: '#0b1a2e' });
-      for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
+      if (st >= 2) for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) {
         const cx = gx0 + (c + 0.5) * cs * S, cy = oy + (r + 0.5) * cs * S, L = cs * S * 0.48;
         H2[r][c].forEach((v, b) => {
           const ang = ((b + 0.5) * span / B + 90) * Math.PI / 180;
@@ -273,19 +287,27 @@
         });
       }
       const [sr, sc] = z.state.sel;
-      [ox, gx0].forEach(X => D.rect(g, X + sc * cs * S, oy + sr * cs * S, cs * S, cs * S, { stroke: z.col.orange, w: 2 }));
-      for (let c = 1; c < nx; c++) D.line(g, ox + c * cs * S, oy, ox + c * cs * S, oy + Ht * S, 'rgba(255,255,255,.25)', 0.7);
-      for (let r = 1; r < ny; r++) D.line(g, ox, oy + r * cs * S, ox + Wd * S, oy + r * cs * S, 'rgba(255,255,255,.25)', 0.7);
+      if (st >= 3) [ox, gx0].forEach(X => D.rect(g, X + sc * cs * S, oy + sr * cs * S, cs * S, cs * S, { stroke: z.col.orange, w: 2 }));
+      if (st >= 1) for (let c = 1; c < nx; c++) D.line(g, ox + c * cs * S, oy, ox + c * cs * S, oy + Ht * S, 'rgba(255,255,255,.25)', 0.7);
+      if (st >= 1) for (let r = 1; r < ny; r++) D.line(g, ox, oy + r * cs * S, ox + Wd * S, oy + r * cs * S, 'rgba(255,255,255,.25)', 0.7);
       D.text(g, 'Image and cells', ox, Ht * S + oy + 14 > z.H ? z.H - 2 : Ht * S + oy + 14, { s: 11, c: z.col.ink2 });
       const hx = 370, hy = 40;
+      const bx0 = 64 / cs - 1, by0 = 128 / cs - 1;
+      const words = ['The detection window is 64 × 128 pixels. A person stands in it.',
+        `Cut the window into cells of ${cs} × ${cs} pixels. That gives ${nx} × ${ny} = ${nx * ny} cells.`,
+        `Each pixel votes its edge direction into ${B} bins, weighted by how strong the edge is. The white glyphs show each cell's votes.`,
+        `The orange cell (${sr}, ${sc}) is shown as a bar chart. Click any cell to see its own histogram.`,
+        `Group 2 × 2 cells into overlapping blocks and normalise each block. ${bx0 * by0} blocks × ${4 * B} numbers = ${(bx0 * by0 * 4 * B).toLocaleString()} numbers.`];
+      if (st < 3) return say(z, words, '');
       D.text(g, `Histogram of cell (${sr}, ${sc})`, hx, 28, { b: true, c: z.col.ink });
       D.bars(g, z, [hx, hy, 180, 140], H2[sr][sc], { max: Math.max(...H2[sr][sc], 1e-9) });
       for (let b = 0; b < B; b += Math.ceil(B / 6)) D.text(g, Math.round(b * span / B) + '°', hx + (b + 0.5) * 180 / B, hy + 154, { a: 'center', s: 10, c: z.col.ink2 });
       const bx = 64 / cs - 1, by = 128 / cs - 1, len = bx * by * 4 * B;
+      if (st < 4) return say(z, words, '');
       D.text(g, `Blocks of 2 × 2 cells: ${bx} × ${by} = ${bx * by}`, hx, 225, { s: 12, c: z.col.ink });
       D.text(g, `Numbers per block: 4 × ${B} = ${4 * B}`, hx, 245, { s: 12, c: z.col.ink });
       D.text(g, `Descriptor length: ${len.toLocaleString()}`, hx, 265, { s: 12, b: true, c: z.col.cv });
-      return `<span class="big">length = (${64 / cs} − 1) × (${128 / cs} − 1) blocks × 4 cells × ${B} bins = ${len.toLocaleString()}</span><br>Each pixel votes into the two nearest bins, split by how close its angle is to each bin centre, with a weight equal to its gradient magnitude. ${p.signed ? 'Signed bins keep dark to bright and bright to dark apart.' : 'Unsigned bins treat an angle and the angle plus 180° as the same, so a dark coat on a light wall and a light coat on a dark wall give the same glyph.'}`;
+      return say(z, words, `<span class="big">length = (${64 / cs} − 1) × (${128 / cs} − 1) blocks × 4 cells × ${B} bins = ${len.toLocaleString()}</span><br>Each pixel votes into the two nearest bins, split by how close its angle is to each bin centre, with a weight equal to its gradient magnitude. ${p.signed ? 'Signed bins keep dark to bright and bright to dark apart.' : 'Unsigned bins treat an angle and the angle plus 180° as the same, so a dark coat on a light wall and a light coat on a dark wall give the same glyph.'}`);
     }
   });
 
@@ -545,7 +567,7 @@
       { k: 'm', label: 'Image values (0 to 255)', type: 'area', v: '80 80 80 80\n100 100 100 100\n120 120 120 120\n140 140 140 140' }
     ],
     tips: [
-      { t: 'The default is the lecture example. The four levels 80, 100, 120, 140 become 0, 85, 170, 255.', set: { m: '80 80 80 80\n100 100 100 100\n120 120 120 120\n140 140 140 140' }, play: true },
+      { t: 'The default is the worked example. The four levels 80, 100, 120, 140 become 0, 85, 170, 255.', set: { m: '80 80 80 80\n100 100 100 100\n120 120 120 120\n140 140 140 140' }, play: true },
       { t: 'Make most pixels one value: 50 50 50 50 / 50 50 50 50 / 50 50 200 200 / 200 220 220 250. Popular values take a big share of the output range.', set: { m: '50 50 50 50\n50 50 50 50\n50 50 200 200\n200 220 220 250' }, play: true },
       { t: 'Try an image with only two values, 10 and 20. Equalisation sends them to 0 and 255, the strongest possible contrast.', set: { m: '10 10 20 20\n10 10 20 20' }, play: true }
     ],
@@ -663,7 +685,7 @@
     W: 560, H: 310,
     params: [
       { k: 'inp', label: 'Input', type: 'select', v: 'edge', opts: [['edge', 'Vertical edge'], ['spike', 'One bright spike'], ['lecture', 'Noisy patch']] },
-      { k: 'ker', label: 'Kernel', type: 'select', v: 'box', opts: [['box', 'Mean (box) 1/9'], ['gauss', 'Gaussian 1/16'], ['sharpen', 'Sharpen (notebook)'], ['highpass', 'High pass 1/9 (lecture)'], ['sobelx', 'Sobel x'], ['identity', 'Identity'], ['custom', 'My own kernel']] },
+      { k: 'ker', label: 'Kernel', type: 'select', v: 'box', opts: [['box', 'Mean (box) 1/9'], ['gauss', 'Gaussian 1/16'], ['sharpen', 'Sharpen (notebook)'], ['highpass', 'High pass 1/9 (worked example)'], ['sobelx', 'Sobel x'], ['identity', 'Identity'], ['custom', 'My own kernel']] },
       { k: 'custom', label: 'My own kernel (3 rows)', type: 'area', v: '0 0 0\n0 2 0\n0 0 0', show: p => p.ker === 'custom' },
       { k: 'pad', label: 'Border', type: 'select', v: 'zero', opts: [['zero', 'Zero padding (same size)'], ['replicate', 'Replicate the edge (same size)'], ['valid', 'No padding (output shrinks)']] },
       { k: 'stride', label: 'Stride', type: 'select', v: 1, num: true, opts: [[1, '1'], [2, '2']] }
@@ -874,7 +896,7 @@
     tips: [
       { t: 'Person walking right, camera fixed. HOF has one strong → bar: the dominant direction.', set: { scene: 'walk', sp: 2, pan: 0 } },
       { t: 'Now pan the camera by 3. The background floods HOF with ← votes and the walker is lost. MBH ignores the uniform background and still outlines the person.', set: { scene: 'walk', sp: 2, pan: 3 } },
-      { t: 'Two people in opposite directions: HOF shows two peaks, → and ←. Their HOF features are different, as the lecture concluded.', set: { scene: 'two', sp: 2, pan: 0 } },
+      { t: 'Two people in opposite directions: HOF shows two peaks, → and ←. Their HOF features are different, as the chapter concluded.', set: { scene: 'two', sp: 2, pan: 0 } },
       { t: 'A ball moving up with a fixed camera. HOF alone shows the ↑ direction clearly, so MBH adds little here.', set: { scene: 'ball', sp: 3, pan: 0 } },
       { t: 'Cyclist with speed 2 and swing 3. HOF says right. MBH lights up the pedalling legs, where motion differs from the steady torso.', set: { scene: 'cycle', sp: 2, limb: 3, pan: 0 } }
     ],
@@ -1013,10 +1035,13 @@
       { t: 'Vertical edges with ReLU: only edges of one polarity survive, so the house, tree and sun show on one side only. The other sides gave negative responses, which ReLU set to 0.', set: { filt: 'vert', act: 'relu', flip: false } },
       { t: 'Now tick Flip the filter sign. The opposite edges light up. A real layer learns both versions as separate channels.', set: { filt: 'vert', act: 'relu', flip: true } },
       { t: 'Set Activation to None. Grey means 0, darker means negative, brighter means positive. ReLU throws away the negative half.', set: { act: 'none' } },
-      { t: 'Compare Max and Average pooling. Max keeps the strongest response in each 2 × 2 block, so thin edges survive. Average dilutes them.', set: { pool: 'avg', act: 'relu' } }
+      { t: 'Compare Max and Average pooling. Max keeps the strongest response in each 2 × 2 block, so thin edges survive. Average dilutes them.', set: { pool: 'avg', act: 'relu' } },
+      { t: 'Press Play to watch the layer work in order: the input, the raw filter answer, the activation, then the pooling.', play: true }
     ],
+    steps: () => 3,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const img = CVZ.sceneGray(64, 44);
       const k = FILTERS[p.filt].map(r => r.map(v => p.flip ? -v : v));
       const raw = CVZ.convolve(img, k, 'replicate', true);
@@ -1029,17 +1054,22 @@
       const blurish = p.filt === 'blur';
       const show = m => m.map(r => r.map(v => blurish ? clamp(Math.round(v)) : (p.act === 'relu' ? clamp(Math.round(v * 1.2)) : clamp(Math.round(128 + v * 0.6)))));
       const S = 2.6;
+      const rawShow = m => m.map(r => r.map(v => blurish ? clamp(Math.round(v)) : clamp(Math.round(128 + v * 0.6))));
       D.image(g, img, 10, 10, S);
-      D.image(g, show(act), 196, 10, S);
-      D.image(g, show(out), 382, 10, S * 64 / out[0].length);
+      if (st >= 1) D.image(g, st === 1 ? rawShow(raw) : show(act), 196, 10, S);
+      if (st >= 3) D.image(g, show(out), 382, 10, S * 64 / out[0].length);
       D.text(g, 'Input 64 × 44', 10, 140, { b: true, s: 12, c: z.col.ink });
-      D.text(g, `After filter${p.act === 'relu' ? ' + ReLU' : ''} 64 × 44`, 196, 140, { b: true, s: 12, c: z.col.ink });
-      D.text(g, p.pool === 'none' ? 'No pooling 64 × 44' : `After ${p.pool} pool ${out[0].length} × ${out.length}`, 382, 140, { b: true, s: 12, c: z.col.ink });
+      if (st >= 1) D.text(g, st === 1 ? 'Raw filter answer 64 × 44' : `After filter${p.act === 'relu' ? ' + ReLU' : ''} 64 × 44`, 196, 140, { b: true, s: 12, c: z.col.ink });
+      if (st >= 3) D.text(g, p.pool === 'none' ? 'No pooling 64 × 44' : `After ${p.pool} pool ${out[0].length} × ${out.length}`, 382, 140, { b: true, s: 12, c: z.col.ink });
       D.text(g, 'Filter', 10, 168, { b: true, s: 12, c: z.col.ink });
       k.forEach((r, i) => D.text(g, r.map(v => f(v, 2).padStart(5)).join(' '), 10, 186 + i * 16, { mono: true, s: 11.5, c: z.col.ink2 }));
       const flat = raw.flat(), neg = flat.filter(v => v < 0).length;
-      [`weights in this filter: 3 × 3 × 1 + 1 bias = 10`, `negative responses: ${f(100 * neg / flat.length, 0)}%${p.act === 'relu' ? ', all set to 0 by ReLU' : ''}`, `values after pooling: ${out.length * out[0].length} (was ${flat.length})`].forEach((t, i) => D.text(g, t, 196, 186 + i * 18, { s: 11.5, mono: true, c: z.col.ink }));
-      return `<span class="big">feature map = ReLU(w ∗ x + b), &nbsp; ReLU(x) = max(0, x)</span><br>A real first layer has many filters, for example 64, each producing its own map, and later layers combine those maps into textures, parts and objects.`;
+      if (st >= 3) [`weights in this filter: 3 × 3 × 1 + 1 bias = 10`, `negative responses: ${f(100 * neg / flat.length, 0)}%${p.act === 'relu' ? ', all set to 0 by ReLU' : ''}`, `values after pooling: ${out.length * out[0].length} (was ${flat.length})`].forEach((t, i) => D.text(g, t, 196, 186 + i * 18, { s: 11.5, mono: true, c: z.col.ink }));
+      const words = ['The layer starts with the input picture and one 3 × 3 filter.',
+        `The filter slides over every pixel. Grey is 0, dark is negative and bright is positive. ${f(100 * neg / flat.length, 0)}% of the answers are negative.`,
+        p.act === 'relu' ? 'ReLU sets every negative answer to 0. Only edges of one direction stay bright.' : 'No activation is used, so the negative answers stay in the map.',
+        p.pool === 'none' ? 'No pooling is used, so the map keeps its full size.' : `${p.pool === 'max' ? 'Max' : 'Average'} pooling turns each 2 × 2 block into one number. The map is now ${out[0].length} × ${out.length}.`];
+      return say(z, words, `<span class="big">feature map = ReLU(w ∗ x + b), &nbsp; ReLU(x) = max(0, x)</span><br>A real first layer has many filters, for example 64, each producing its own map, and later layers combine those maps into textures, parts and objects.`);
     }
   });
 
@@ -1055,13 +1085,16 @@
       { k: 'y', label: 'True class', type: 'select', v: 0, num: true, opts: [[0, 'Dog'], [1, 'Cat'], [2, 'Wolf']] }
     ],
     tips: [
-      { t: 'The default is the lecture example: logits 2.0, 1.0, 0.1 give probabilities 0.659, 0.242 and 0.099.', set: { z1: 2, z2: 1, z3: 0.1, T: 1 } },
+      { t: 'The default is the worked example: logits 2.0, 1.0, 0.1 give probabilities 0.659, 0.242 and 0.099.', set: { z1: 2, z2: 1, z3: 0.1, T: 1 } },
       { t: 'Add 3 to every logit (5, 4, 3.1). The SoftMax bars do not move at all, only differences matter. The sigmoids all rise.', set: { z1: 5, z2: 4, z3: 3.1, T: 1 } },
       { t: 'Raise the temperature to 4. The probabilities flatten and the model looks unsure. Lower it to 0.3 and the top class takes almost everything.', set: { z1: 2, z2: 1, z3: 0.1, T: 4 } },
-      { t: 'Set the true class to Wolf. The loss jumps, and the gradient p − y pushes the wolf logit up and the others down.', set: { z1: 2, z2: 1, z3: 0.1, T: 1, y: 2 } }
+      { t: 'Set the true class to Wolf. The loss jumps, and the gradient p − y pushes the wolf logit up and the others down.', set: { z1: 2, z2: 1, z3: 0.1, T: 1, y: 2 } },
+      { t: 'Press Play to follow SoftMax one sum at a time: divide by T, raise e to each score, add them up, divide.', set: { z1: 2, z2: 1, z3: 0.1, T: 1, y: 0 }, play: true }
     ],
+    steps: () => 4,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const L = [p.z1, p.z2, p.z3], names = ['dog', 'cat', 'wolf'];
       const s = L.map(v => v / p.T), mx = Math.max(...s), e = s.map(v => Math.exp(v - mx)), S = e.reduce((a, b) => a + b, 0);
       const P = e.map(v => v / S), sig = L.map(v => 1 / (1 + Math.exp(-v)));
@@ -1077,10 +1110,20 @@
         });
         D.text(g, note, x0, 216, { s: 11.5, mono: true, c: z.col.ink2 });
       };
-      bar(10, 'SoftMax (they compete)', P, `sum = ${f(P.reduce((a, b) => a + b, 0), 3)}`);
-      bar(300, 'Independent sigmoids', sig, `sum = ${f(sig.reduce((a, b) => a + b, 0), 3)}`);
+      if (st >= 2) bar(10, 'SoftMax (they compete)', P, `sum = ${f(P.reduce((a, b) => a + b, 0), 3)}`);
+      else {
+        D.text(g, 'class    logit z   z ÷ T' + (st >= 1 ? '    e^(z÷T − max)' : ''), 10, 30, { s: 12, mono: true, b: true, c: z.col.ink });
+        names.forEach((nm, i) => D.text(g, `${nm.padEnd(7)}  ${f(L[i], 2).padStart(6)}   ${f(s[i], 2).padStart(5)}` + (st >= 1 ? `    ${f(e[i], 4)}` : ''), 10, 56 + i * 24, { s: 12, mono: true, c: cols[i] }));
+        if (st >= 1) D.text(g, `sum of e = ${f(S, 4)}`, 10, 140, { s: 12, mono: true, b: true, c: z.col.ink });
+      }
+      if (st >= 3) bar(300, 'Independent sigmoids', sig, `sum = ${f(sig.reduce((a, b) => a + b, 0), 3)}`);
       const loss = -Math.log(P[p.y]), grad = P.map((v, i) => v - (i === p.y ? 1 : 0));
-      return `<span class="big">p<sub>i</sub> = e<sup>z<sub>i</sub>/T</sup> ÷ Σ<sub>j</sub> e<sup>z<sub>j</sub>/T</sup>, &nbsp; σ(z) = 1 ÷ (1 + e<sup>−z</sup>), &nbsp; loss = −ln p<sub>true</sub></span><br>Cross entropy loss = −ln ${f(P[p.y], 3)} = <b>${f(loss, 3)}</b>. Gradient p − y = [${grad.map(v => f(v, 3)).join(', ')}]. Use SoftMax when exactly one class is right, sigmoids when several labels can be true at once.`;
+      const words = [`The network gives one raw score per class. Each score is divided by the temperature T = ${f(p.T, 1)}.`,
+        `Raise e to each score. Subtracting the largest score first keeps the numbers small and changes nothing. The sum is ${f(S, 3)}.`,
+        `Divide each e value by the sum. The SoftMax probabilities are ${P.map(v => f(v, 3)).join(', ')} and add up to 1.`,
+        'A sigmoid looks at each score alone. These numbers need not add up to 1.',
+        `The loss looks only at the true class. Loss = −ln ${f(P[p.y], 3)} = ${f(loss, 3)}.`];
+      return say(z, words, `<span class="big">p<sub>i</sub> = e<sup>z<sub>i</sub>/T</sup> ÷ Σ<sub>j</sub> e<sup>z<sub>j</sub>/T</sup>, &nbsp; σ(z) = 1 ÷ (1 + e<sup>−z</sup>), &nbsp; loss = −ln p<sub>true</sub></span><br>Cross entropy loss = −ln ${f(P[p.y], 3)} = <b>${f(loss, 3)}</b>. Gradient p − y = [${grad.map(v => f(v, 3)).join(', ')}]. Use SoftMax when exactly one class is right, sigmoids when several labels can be true at once.`);
     }
   });
 
@@ -1096,10 +1139,13 @@
     tips: [
       { t: 'Three 3 × 3 layers with stride 1 see a 7 pixel wide region, the same as one 7 × 7 layer, with fewer weights and three ReLUs instead of one. This is the VGG idea.', set: { n: 3, k: 3, s: 1 } },
       { t: 'Switch the stride to 2. The receptive field now grows much faster, because each unit in a deeper layer sits further apart in the input.', set: { n: 3, k: 3, s: 2 } },
-      { t: 'One layer with k = 7 has the same reach as three layers with k = 3. Compare the weight counts in the readout.', set: { n: 1, k: 7, s: 1 } }
+      { t: 'One layer with k = 7 has the same reach as three layers with k = 3. Compare the weight counts in the readout.', set: { n: 1, k: 7, s: 1 } },
+      { t: 'Press Play to walk down from the red neuron, one layer at a time, and watch the blue region grow.', set: { n: 3, k: 3, s: 1 }, play: true }
     ],
+    steps: z => z.p.n,
+    speed: () => 1100,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       let r = 1, j = 1; const R = [1], J = [1];
       for (let l = 0; l < p.n; l++) { r += (p.k - 1) * j; j *= p.s; R.push(r); J.push(j); }
       const cnt = new Array(p.n + 1); cnt[p.n] = 1;
@@ -1112,13 +1158,19 @@
         for (let i = -40; i <= 40; i++) {
           const pos = mid + i * J0;
           if (pos < 0 || pos > N - 1) continue;
-          const t = (pos - first) / J0, inside = t >= -1e-9 && t <= cnt[l] - 1 + 1e-9;
+          const t = (pos - first) / J0, inside = l >= p.n - st && t >= -1e-9 && t <= cnt[l] - 1 + 1e-9;
           D.rect(g, X0 + pos * cw, y, Math.max(2, cw - 1), rowH * 0.55, { fill: inside ? (l === p.n ? z.col.red : z.col.cv) : z.col.bg, stroke: z.col.line, w: 0.6 });
         }
         D.text(g, l === 0 ? 'input' : 'layer ' + l, X0 - 8, y + rowH * 0.42, { a: 'right', s: 11, c: z.col.ink2 });
       }
       const w1 = p.n * p.k * p.k, w2 = r * r;
-      return `<span class="big">r<sub>l</sub> = r<sub>l−1</sub> + (k − 1) × j<sub>l−1</sub>, &nbsp; j<sub>l</sub> = j<sub>l−1</sub> × s, &nbsp; r<sub>0</sub> = j<sub>0</sub> = 1</span><br>Receptive field after each layer: ${R.slice(1).join(', ')} input pixels wide. The top neuron sees <b>${r} × ${r}</b> pixels. Weights per input and output channel pair: ${p.n} × ${p.k}² = ${w1}, against ${w2} for one ${r} × ${r} filter${p.s > 1 ? ' (with stride the two are not equivalent, so this is only a rough comparison)' : ' with the same reach'}.`;
+      const words = Array.from({ length: p.n + 1 }, (_, k) => {
+        const l = p.n - k;
+        if (k === 0) return `The red neuron sits in layer ${p.n}, the top of the stack. Now look down to see what it depends on.`;
+        if (l === 0) return `At the input, the red neuron depends on ${cnt[0]} pixels in a row. Its receptive field is ${r} × ${r}.`;
+        return `In layer ${l}, the red neuron depends on ${cnt[l]} neurons. Each one sees ${p.k} neurons below it.`;
+      });
+      return say(z, words, `<span class="big">r<sub>l</sub> = r<sub>l−1</sub> + (k − 1) × j<sub>l−1</sub>, &nbsp; j<sub>l</sub> = j<sub>l−1</sub> × s, &nbsp; r<sub>0</sub> = j<sub>0</sub> = 1</span><br>Receptive field after each layer: ${R.slice(1).join(', ')} input pixels wide. The top neuron sees <b>${r} × ${r}</b> pixels. Weights per input and output channel pair: ${p.n} × ${p.k}² = ${w1}, against ${w2} for one ${r} × ${r} filter${p.s > 1 ? ' (with stride the two are not equivalent, so this is only a rough comparison)' : ' with the same reach'}.`);
     }
   });
 
@@ -1189,7 +1241,7 @@
       D.text(g, 'dots: centre of every window position', X, Y + H * sc + 16, { s: 11, c: z.col.ink2 });
       const tf = N * p.gflops / 1000, secs = tf / 10;
       [`across: ⌊${640 - w} ÷ ${p.s}⌋ + 1 = ${nx}`, `down: ⌊${480 - h} ÷ ${p.s}⌋ + 1 = ${ny}`, `windows = ${nx} × ${ny} = ${N.toLocaleString('en-GB')}`, `window ${(idx + 1).toLocaleString('en-GB')} of ${N.toLocaleString('en-GB')}`, `compute ≈ ${f(tf, 2)} TFLOPs`, `≈ ${f(secs, 2)} s on a 10 TFLOP/s GPU`, `real time needs about 0.03 s`].forEach((t, i) => D.text(g, t, 312, 22 + i * 21, { s: 12, mono: true, c: i === 5 ? (secs > 0.03 ? z.col.red : z.col.green) : z.col.ink }));
-      return `<span class="big">windows = (⌊(W − w) ÷ s⌋ + 1) × (⌊(H − h) ÷ s⌋ + 1)</span><br>And this is for one window shape at one scale. Real objects come in many sizes and shapes, so the count multiplies again. Neighbouring windows also recompute almost the same pixels. These are the four problems from the lecture: location, scale, shape and computation.`;
+      return `<span class="big">windows = (⌊(W − w) ÷ s⌋ + 1) × (⌊(H − h) ÷ s⌋ + 1)</span><br>And this is for one window shape at one scale. Real objects come in many sizes and shapes, so the count multiplies again. Neighbouring windows also recompute almost the same pixels. These are the four problems from the lesson: location, scale, shape and computation.`;
     }
   });
 
@@ -1205,16 +1257,19 @@
       { k: 'ty', label: 't<sub>y</sub> (shift down, in anchor heights)', type: 'range', min: -0.6, max: 0.6, step: 0.01, v: -0.05 },
       { k: 'tw', label: 't<sub>w</sub> (log of width ratio)', type: 'range', min: -1, max: 1, step: 0.01, v: 0.2 },
       { k: 'th', label: 't<sub>h</sub> (log of height ratio)', type: 'range', min: -1, max: 1, step: 0.01, v: -0.1 },
-      { k: 'gt', label: 'True object', type: 'select', v: 'lec', opts: [['lec', 'Lecture: centre (108, 112), 75 × 110'], ['wide', 'A wide object: centre (90, 130), 130 × 70'], ['small', 'A small object: centre (120, 100), 30 × 40']] }
+      { k: 'gt', label: 'True object', type: 'select', v: 'lec', opts: [['lec', 'Worked example: centre (108, 112), 75 × 110'], ['wide', 'A wide object: centre (90, 130), 130 × 70'], ['small', 'A small object: centre (120, 100), 30 × 40']] }
     ],
     tips: [
-      { t: 'The defaults are the lecture decoding example: t = (0.10, −0.05, 0.20, −0.10) turns the anchor into a box centred at (106, 114), 73.28 × 108.58.', set: { tx: 0.1, ty: -0.05, tw: 0.2, th: -0.1, gt: 'lec' } },
-      { t: 'Set t to the encoded target of the lecture object, (0.13, −0.07, 0.22, −0.09). The blue box now sits on the green one. This target is exactly what training asks the network to output.', set: { tx: 0.13, ty: -0.07, tw: 0.22, th: -0.09, gt: 'lec' } },
+      { t: 'The defaults are the worked decoding example: t = (0.10, −0.05, 0.20, −0.10) turns the anchor into a box centred at (106, 114), 73.28 × 108.58.', set: { tx: 0.1, ty: -0.05, tw: 0.2, th: -0.1, gt: 'lec' } },
+      { t: 'Set t to the encoded target of the worked example object, (0.13, −0.07, 0.22, −0.09). The blue box now sits on the green one. This target is exactly what training asks the network to output.', set: { tx: 0.13, ty: -0.07, tw: 0.22, th: -0.09, gt: 'lec' } },
       { t: 'Pick the wide object. The anchor is tall, so the targets are large and the anchor overlaps it poorly. This is why detectors use several anchor shapes.', set: { gt: 'wide' } },
-      { t: 'Move t<sub>w</sub> to −1 and then to +1. The width is multiplied by e<sup>−1</sup> ≈ 0.37 or e ≈ 2.72. It can never become negative.', set: { tw: -1 } }
+      { t: 'Move t<sub>w</sub> to −1 and then to +1. The width is multiplied by e<sup>−1</sup> ≈ 0.37 or e ≈ 2.72. It can never become negative.', set: { tw: -1 } },
+      { t: 'Press Play to decode in order: start at the anchor, move its centre, stretch it, then compare with the true box.', set: { tx: 0.1, ty: -0.05, tw: 0.2, th: -0.1, gt: 'lec' }, play: true }
     ],
+    steps: () => 3,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const A = [100, 120, 60, 120];
       const G = { lec: [108, 112, 75, 110], wide: [90, 130, 130, 70], small: [120, 100, 30, 40] }[p.gt];
       const P = [A[0] + p.tx * A[2], A[1] + p.ty * A[3], A[2] * Math.exp(p.tw), A[3] * Math.exp(p.th)];
@@ -1223,9 +1278,10 @@
       D.rect(g, X, Y, 240 * S, 245 * S, { fill: z.col.bg, stroke: z.col.line });
       g.save(); g.beginPath(); g.rect(X, Y, 240 * S, 245 * S); g.clip();
       D.rect(g, ...bx(A), { stroke: z.col.ink2, w: 2, dash: [6, 4] });
-      D.rect(g, ...bx(G), { stroke: z.col.green, w: 2.5, dash: [2, 3] });
-      D.rect(g, ...bx(P), { stroke: z.col.cv, w: 2.5 });
-      D.arrow(g, X + A[0] * S, Y + A[1] * S, X + P[0] * S, Y + P[1] * S, z.col.red, 2, 6);
+      if (st >= 3) D.rect(g, ...bx(G), { stroke: z.col.green, w: 2.5, dash: [2, 3] });
+      if (st === 1) D.rect(g, ...bx([P[0], P[1], A[2], A[3]]), { stroke: z.col.cv, w: 2, dash: [3, 3] });
+      if (st >= 2) D.rect(g, ...bx(P), { stroke: z.col.cv, w: 2.5 });
+      if (st >= 1) D.arrow(g, X + A[0] * S, Y + A[1] * S, X + P[0] * S, Y + P[1] * S, z.col.red, 2, 6);
       g.restore();
       const c = cornersOf(...P), fr = v => f(v, 2);
       const lines = [
@@ -1234,8 +1290,13 @@
         ['corners', `(${f(c[0], 1)}, ${f(c[1], 1)}, ${f(c[2], 1)}, ${f(c[3], 1)})`],
         ['target t*', `(${T.map(v => f(v, 3)).join(', ')})`],
         ['IoU anchor, object', f(iouC(cornersOf(...A), cornersOf(...G)), 3)], ['IoU predicted, object', f(iouC(cornersOf(...P), cornersOf(...G)), 3)]];
-      lines.forEach(([a, b], i) => { D.text(g, a, 288, 22 + i * 26, { s: 11, c: z.col.ink2 }); D.text(g, b, 288, 35 + i * 26, { s: 12, mono: true, c: z.col.ink, b: i >= 7 }); });
-      return `<span class="big">t<sub>x</sub> = (x − x<sub>a</sub>) ÷ w<sub>a</sub>, &nbsp; t<sub>y</sub> = (y − y<sub>a</sub>) ÷ h<sub>a</sub>, &nbsp; t<sub>w</sub> = ln(w ÷ w<sub>a</sub>), &nbsp; t<sub>h</sub> = ln(h ÷ h<sub>a</sub>)</span><br>Training turns the true box into the target t* with these formulas (encoding). At test time the network outputs t and the formulas run backwards (decoding). Shifts are measured in anchor sizes, so the same numbers work for small and large objects.`;
+      const upto = [0, 2, 5, 8][st];
+      lines.forEach(([a, b], i) => { if (i > upto) return; D.text(g, a, 288, 22 + i * 26, { s: 11, c: z.col.ink2 }); D.text(g, b, 288, 35 + i * 26, { s: 12, mono: true, c: z.col.ink, b: i >= 7 }); });
+      const words = [`The grey dashed anchor is the starting guess, centred at (${A[0]}, ${A[1]}) and ${A[2]} × ${A[3]}.`,
+        `Move the centre by t<sub>x</sub> anchor widths and t<sub>y</sub> anchor heights. The centre lands at (${fr(P[0])}, ${fr(P[1])}).`,
+        `Stretch the width by e<sup>t<sub>w</sub></sup> and the height by e<sup>t<sub>h</sub></sup>. The box becomes ${fr(P[2])} × ${fr(P[3])}.`,
+        `Compare with the green true box. IoU went from ${f(iouC(cornersOf(...A), cornersOf(...G)), 3)} for the anchor to ${f(iouC(cornersOf(...P), cornersOf(...G)), 3)} after the correction.`];
+      return say(z, words, `<span class="big">t<sub>x</sub> = (x − x<sub>a</sub>) ÷ w<sub>a</sub>, &nbsp; t<sub>y</sub> = (y − y<sub>a</sub>) ÷ h<sub>a</sub>, &nbsp; t<sub>w</sub> = ln(w ÷ w<sub>a</sub>), &nbsp; t<sub>h</sub> = ln(h ÷ h<sub>a</sub>)</span><br>Training turns the true box into the target t* with these formulas (encoding). At test time the network outputs t and the formulas run backwards (decoding). Shifts are measured in anchor sizes, so the same numbers work for small and large objects.`);
     }
   });
 
@@ -1251,21 +1312,29 @@
     tips: [
       { t: 'RetinaNet finest level: stride 8, anchors of size 32. Even in the worst position the best anchor has IoU 0.62.', set: { w: 32, s: 8, ox: 0.5 } },
       { t: 'Raise the stride to 16 with the same 32 pixel object. The worst case drops below 0.5, so some objects get no good anchor.', set: { w: 32, s: 16, ox: 0.5 } },
-      { t: 'Keep stride 16 but make the object 48 wide. s ÷ w = 0.33 is under 0.367 again, so it works. This is why larger anchors live on coarser grids.', set: { w: 48, s: 16, ox: 0.5 } }
+      { t: 'Keep stride 16 but make the object 48 wide. s ÷ w = 0.33 is under 0.367 again, so it works. This is why larger anchors live on coarser grids.', set: { w: 48, s: 16, ox: 0.5 } },
+      { t: 'Press Play to lay the grid, drop the object, find its nearest anchor, then read the worst case curve.', set: { w: 32, s: 8, ox: 0.5 }, play: true }
     ],
+    steps: () => 3,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const X = 10, Y = 10, A = 230, sc = A / 128;
       D.rect(g, X, Y, A, A, { fill: z.col.bg, stroke: z.col.line });
       for (let gx = 0; gx <= 128; gx += p.s) for (let gy = 0; gy <= 128; gy += p.s) D.circle(g, X + gx * sc, Y + gy * sc, 1.6, { fill: z.col.ink2 });
       const g0 = Math.floor(64 / p.s) * p.s, cx = g0 + p.ox * p.s, cy = g0 + p.ox * p.s;
       const obj = cornersOf(cx, cy, p.w, p.w), anc = cornersOf(g0, g0, p.w, p.w);
       g.save(); g.beginPath(); g.rect(X, Y, A, A); g.clip();
-      D.rect(g, X + anc[0] * sc, Y + anc[1] * sc, p.w * sc, p.w * sc, { stroke: z.col.cv, w: 2, dash: [5, 3] });
-      D.rect(g, X + obj[0] * sc, Y + obj[1] * sc, p.w * sc, p.w * sc, { stroke: z.col.green, w: 2.5 });
+      if (st >= 2) D.rect(g, X + anc[0] * sc, Y + anc[1] * sc, p.w * sc, p.w * sc, { stroke: z.col.cv, w: 2, dash: [5, 3] });
+      if (st >= 1) D.rect(g, X + obj[0] * sc, Y + obj[1] * sc, p.w * sc, p.w * sc, { stroke: z.col.green, w: 2.5 });
       g.restore();
-      const iou = iouC(obj, anc);
-      D.text(g, `nearest anchor IoU = ${f(iou, 3)}`, X, Y + A + 18, { s: 12, mono: true, b: true, c: iou >= 0.5 ? z.col.green : z.col.red });
+      const iou = iouC(obj, anc), r0 = p.s / p.w, I0 = Math.max(0, 1 - r0 / 2) ** 2;
+      const words = [`Anchors sit on a grid of dots, one every ${p.s} pixels. Each dot holds an anchor of size ${p.w}.`,
+        `The green object lands ${f(p.ox, 2)} of a step away from a dot, in both x and y.`,
+        `The nearest anchor is the dashed blue box. Its IoU with the object is ${f(iou, 3)}${iou >= 0.5 ? ', good enough' : ', below 0.5'}.`,
+        `The curve shows the worst case for every stride to size ratio. Yours is ${f(r0, 3)}, giving ${f(I0 / (2 - I0), 3)}.`];
+      if (st >= 2) D.text(g, `nearest anchor IoU = ${f(iou, 3)}`, X, Y + A + 18, { s: 12, mono: true, b: true, c: iou >= 0.5 ? z.col.green : z.col.red });
+      if (st < 3) return say(z, words, '');
       const m = D.axes(g, z, [300, 14, 240, 190], [0, 0.8], [0, 1], { nx: 4, ny: 4, xl: 'stride ÷ size, s ÷ w', fx: v => f(v, 1), fy: v => f(v, 2) });
       D.curve(g, r => { const I = Math.max(0, 1 - r / 2) ** 2; return I / (2 - I); }, [0, 0.8], m, z.col.cv, 2.2);
       D.line(g, m.sx(0), m.sy(0.5), m.sx(0.8), m.sy(0.5), z.col.red, 1, [4, 3]);
@@ -1273,7 +1342,7 @@
       const r = p.s / p.w, Iw = Math.max(0, 1 - r / 2) ** 2;
       D.circle(g, m.sx(Math.min(0.8, r)), m.sy(Iw / (2 - Iw)), 5, { fill: z.col.orange });
       D.text(g, 'worst case IoU', 306, 30, { s: 11, c: z.col.ink2, b: true });
-      return `<span class="big">worst case: I = (w − s/2)², &nbsp; IoU = I ÷ (2w² − I) ≥ 0.5 &nbsp;⟺&nbsp; s ≤ 0.367 w</span><br>Here s ÷ w = ${f(r, 3)}, so the worst case IoU is ${f(Iw / (2 - Iw), 3)}${Iw / (2 - Iw) >= 0.5 ? ', which is enough' : ', which is too low'}. The orange dot marks your setting on the curve.`;
+      return say(z, words, `<span class="big">worst case: I = (w − s/2)², &nbsp; IoU = I ÷ (2w² − I) ≥ 0.5 &nbsp;⟺&nbsp; s ≤ 0.367 w</span><br>Here s ÷ w = ${f(r, 3)}, so the worst case IoU is ${f(Iw / (2 - Iw), 3)}${Iw / (2 - Iw) >= 0.5 ? ', which is enough' : ', which is too low'}. The orange dot marks your setting on the curve.`);
     }
   });
 
@@ -1329,7 +1398,7 @@
       { k: 'show', label: 'Left plot shows', type: 'select', v: 'loss', opts: [['loss', 'Loss'], ['grad', 'Gradient (slope)']] }
     ],
     tips: [
-      { t: 'Lecture example: errors 0.2, 0.3, 0.4 and 10. With squared error the bad box gives 100 against 0.29 for the other three, about 345 times more.', set: { e4: 10, d: 1, show: 'loss' } },
+      { t: 'Worked example: errors 0.2, 0.3, 0.4 and 10. With squared error the bad box gives 100 against 0.29 for the other three, about 345 times more.', set: { e4: 10, d: 1, show: 'loss' } },
       { t: 'Switch the plot to Gradient. MSE slope keeps growing with the error, Huber flattens at δ. With Huber the bad box pushes only about 1.1 times as hard as the three good boxes together.', set: { show: 'grad' } },
       { t: 'Set the bad error to 0.5. Now every box is inside the quadratic zone and Huber behaves exactly like ½e².', set: { e4: 0.5 } }
     ],
@@ -1360,17 +1429,20 @@
       { k: 'ph', label: 'p<sub>t</sub> of a hard object anchor (10 of them)', type: 'range', min: 0.05, max: 0.6, step: 0.01, v: 0.1 }
     ],
     tips: [
-      { t: 'Lecture example: 100,000 easy anchors at 0.99 and 10 hard ones at 0.10. Under cross entropy the easy ones own 97.8% of the loss. Under focal loss with γ = 2 they own about 0.5%.', set: { gam: 2, ne: 5, pe: 0.99, ph: 0.1 } },
+      { t: 'Worked example: 100,000 easy anchors at 0.99 and 10 hard ones at 0.10. Under cross entropy the easy ones own 97.8% of the loss. Under focal loss with γ = 2 they own about 0.5%.', set: { gam: 2, ne: 5, pe: 0.99, ph: 0.1 } },
       { t: 'Set γ to 0. Focal loss becomes plain cross entropy, and the background takes over again.', set: { gam: 0 } },
-      { t: 'Set γ to 5. Even moderately easy examples are almost silenced. The RetinaNet paper found γ = 2 worked best.', set: { gam: 5 } }
+      { t: 'Set γ to 5. Even moderately easy examples are almost silenced. The RetinaNet paper found γ = 2 worked best.', set: { gam: 5 } },
+      { t: 'Press Play to see the plain loss first, then the focal curve, then who owns the total loss under each.', set: { gam: 2, ne: 5, pe: 0.99, ph: 0.1 }, play: true }
     ],
+    steps: () => 3,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const ce = q => -Math.log(q), fl = (q, gm) => Math.pow(1 - q, gm) * ce(q);
       const m = D.axes(g, z, [50, 14, 230, 190], [0, 1], [0, 3], { nx: 4, ny: 3, xl: 'p of the correct class, p_t', fx: v => f(v, 2), fy: v => f(v, 0) });
-      [[0, z.col.ink2], [1, z.col.purple], [2, z.col.orange], [5, z.col.red]].forEach(([gm, c]) => D.curve(g, q => fl(q, gm), [0.02, 1], m, c, 1.4, 200, [4, 3]));
-      D.curve(g, q => fl(q, p.gam), [0.02, 1], m, z.col.cv, 2.8);
-      D.text(g, 'dashed: γ = 0, 1, 2, 5', 150, 30, { s: 11, c: z.col.ink2 }); D.text(g, `solid: γ = ${p.gam}`, 150, 46, { s: 11, b: true, c: z.col.cv });
+      (st === 0 ? [[0, z.col.ink2]] : [[0, z.col.ink2], [1, z.col.purple], [2, z.col.orange], [5, z.col.red]]).forEach(([gm, c]) => D.curve(g, q => fl(q, gm), [0.02, 1], m, c, 1.4, 200, [4, 3]));
+      if (st >= 1) { D.curve(g, q => fl(q, p.gam), [0.02, 1], m, z.col.cv, 2.8); D.text(g, 'dashed: γ = 0, 1, 2, 5', 150, 30, { s: 11, c: z.col.ink2 }); D.text(g, `solid: γ = ${p.gam}`, 150, 46, { s: 11, b: true, c: z.col.cv }); }
+      else D.text(g, 'dashed: cross entropy', 150, 30, { s: 11, c: z.col.ink2 });
       const N = Math.round(10 ** p.ne);
       const eCE = N * ce(p.pe), hCE = 10 * ce(p.ph), eFL = N * fl(p.pe, p.gam), hFL = 10 * fl(p.ph, p.gam);
       const bar = (y, lab, e, h) => {
@@ -1380,8 +1452,13 @@
         D.text(g, `background ${f(100 * se, 2)}%`, 310, y + 44, { s: 11.5, mono: true, c: z.col.ink2 });
         D.text(g, `objects ${f(100 * (1 - se), 2)}%`, 540, y + 44, { s: 11.5, mono: true, a: 'right', c: z.col.cv });
       };
-      bar(36, 'Cross entropy', eCE, hCE); bar(140, `Focal loss, γ = ${p.gam}`, eFL, hFL);
-      return `<span class="big">CE = −ln p<sub>t</sub>, &nbsp; FL = −(1 − p<sub>t</sub>)<sup>γ</sup> ln p<sub>t</sub></span><br>Easy anchor: CE ${f(ce(p.pe), 5)}, FL ${fl(p.pe, p.gam).toExponential(2)}. Hard anchor: CE ${f(ce(p.ph), 3)}, FL ${f(fl(p.ph, p.gam), 3)}. The factor (1 − p<sub>t</sub>)<sup>γ</sup> shrinks the loss of confident, correct answers and barely touches the hard ones.`;
+      if (st >= 2) bar(36, 'Cross entropy', eCE, hCE);
+      if (st >= 3) bar(140, `Focal loss, γ = ${p.gam}`, eFL, hFL);
+      const words = [`Plain cross entropy is −ln p<sub>t</sub>. An easy anchor at p<sub>t</sub> = ${f(p.pe, 3)} still costs ${f(ce(p.pe), 4)}.`,
+        `Focal loss multiplies by (1 − p<sub>t</sub>)<sup>γ</sup>. With γ = ${p.gam} the easy anchor now costs ${fl(p.pe, p.gam).toExponential(2)}.`,
+        `Add up the loss of all anchors under cross entropy. The ${N.toLocaleString('en-GB')} easy ones own ${f(100 * eCE / (eCE + hCE), 2)}% of it.`,
+        `Do the same under focal loss. The easy ones now own only ${f(100 * eFL / (eFL + hFL), 2)}%, so the hard objects drive learning.`];
+      return say(z, words, `<span class="big">CE = −ln p<sub>t</sub>, &nbsp; FL = −(1 − p<sub>t</sub>)<sup>γ</sup> ln p<sub>t</sub></span><br>Easy anchor: CE ${f(ce(p.pe), 5)}, FL ${fl(p.pe, p.gam).toExponential(2)}. Hard anchor: CE ${f(ce(p.ph), 3)}, FL ${f(fl(p.ph, p.gam), 3)}. The factor (1 − p<sub>t</sub>)<sup>γ</sup> shrinks the loss of confident, correct answers and barely touches the hard ones.`);
     }
   });
 
@@ -1398,26 +1475,35 @@
       { k: 'thr', label: 'Threshold α for a hit', type: 'range', min: 0.3, max: 0.95, step: 0.05, v: 0.5 }
     ],
     tips: [
-      { t: 'The lecture box B = (80, 70, 180, 170): intersection 70 × 80 = 5,600, union 14,400, IoU 0.389. A miss at α = 0.5.', set: { x: 80, y: 70, w: 100, h: 100 } },
-      { t: 'The second lecture prediction (60, 55, 160, 155) gives IoU 0.747, a hit.', set: { x: 60, y: 55, w: 100, h: 100 } },
+      { t: 'The worked example box B = (80, 70, 180, 170): intersection 70 × 80 = 5,600, union 14,400, IoU 0.389. A miss at α = 0.5.', set: { x: 80, y: 70, w: 100, h: 100 } },
+      { t: 'The second example prediction (60, 55, 160, 155) gives IoU 0.747, a hit.', set: { x: 60, y: 55, w: 100, h: 100 } },
       { t: 'Make B huge (x = 0, y = 0, 200 × 200). It covers A completely, yet IoU is only 0.25 because the union is large. IoU punishes boxes that are too big as well as too small.', set: { x: 0, y: 0, w: 200, h: 200 } },
-      { t: 'Raise α to 0.75, the stricter COCO style criterion. Boxes that passed at 0.5 now fail.', set: { x: 60, y: 55, w: 100, h: 100, thr: 0.75 } }
+      { t: 'Raise α to 0.75, the stricter COCO style criterion. Boxes that passed at 0.5 now fail.', set: { x: 60, y: 55, w: 100, h: 100, thr: 0.75 } },
+      { t: 'Press Play to work out IoU in order: the two boxes, the overlap, the union, then the score.', play: true }
     ],
+    steps: () => 4,
+    speed: () => 1200,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const A = [50, 50, 150, 150], B = [p.x, p.y, p.x + p.w, p.y + p.h];
       const X = 10, Y = 10, S = 0.95;
       D.rect(g, X, Y, 230 * S, 230 * S, { fill: z.col.bg, stroke: z.col.line });
       g.save(); g.beginPath(); g.rect(X, Y, 230 * S, 230 * S); g.clip();
       const ix1 = Math.max(A[0], B[0]), iy1 = Math.max(A[1], B[1]), ix2 = Math.min(A[2], B[2]), iy2 = Math.min(A[3], B[3]);
-      if (ix2 > ix1 && iy2 > iy1) D.rect(g, X + ix1 * S, Y + iy1 * S, (ix2 - ix1) * S, (iy2 - iy1) * S, { fill: z.col.dark ? 'rgba(250,204,21,.45)' : 'rgba(250,204,21,.6)' });
+      if (st >= 2 && ix2 > ix1 && iy2 > iy1) D.rect(g, X + ix1 * S, Y + iy1 * S, (ix2 - ix1) * S, (iy2 - iy1) * S, { fill: z.col.dark ? 'rgba(250,204,21,.45)' : 'rgba(250,204,21,.6)' });
       D.rect(g, X + A[0] * S, Y + A[1] * S, 100 * S, 100 * S, { stroke: z.col.green, w: 2.5 });
-      D.rect(g, X + B[0] * S, Y + B[1] * S, p.w * S, p.h * S, { stroke: z.col.cv, w: 2.5 });
+      if (st >= 1) D.rect(g, X + B[0] * S, Y + B[1] * S, p.w * S, p.h * S, { stroke: z.col.cv, w: 2.5 });
       g.restore();
       const iw = Math.max(0, ix2 - ix1), ih = Math.max(0, iy2 - iy1), I = iw * ih, U = 10000 + p.w * p.h - I, v = I / U;
       const lines = [`A = (50, 50, 150, 150), area 10,000`, `B = (${B.join(', ')}), area ${(p.w * p.h).toLocaleString('en-GB')}`, `overlap ${iw} × ${ih} = ${I.toLocaleString('en-GB')}`, `union = ${(10000).toLocaleString('en-GB')} + ${(p.w * p.h).toLocaleString('en-GB')} − ${I.toLocaleString('en-GB')} = ${U.toLocaleString('en-GB')}`, `IoU = ${f(v, 3)}`, v > p.thr ? `hit at α = ${f(p.thr, 2)} (true positive)` : `miss at α = ${f(p.thr, 2)}`];
-      lines.forEach((t, i) => D.text(g, t, 250, 30 + i * 26, { s: 12, mono: true, b: i >= 4, c: i === 5 ? (v > p.thr ? z.col.green : z.col.red) : z.col.ink }));
-      return `<span class="big">IoU(A, B) = |A ∩ B| ÷ |A ∪ B| = |A ∩ B| ÷ (|A| + |B| − |A ∩ B|)</span><br>IoU is 0 exactly when the boxes do not overlap and 1 exactly when they are identical. It does not change if you scale the whole picture, because both areas scale by the same factor.`;
+      const upto = [0, 1, 2, 3, 5][st];
+      lines.forEach((t, i) => { if (i <= upto) D.text(g, t, 250, 30 + i * 26, { s: 12, mono: true, b: i >= 4, c: i === 5 ? (v > p.thr ? z.col.green : z.col.red) : z.col.ink }); });
+      const words = ['The green box A is the true object. Its area is 100 × 100 = 10,000.',
+        `The blue box B is the guess. Its area is ${p.w} × ${p.h} = ${(p.w * p.h).toLocaleString('en-GB')}.`,
+        `The yellow part is where both boxes overlap. It is ${iw} × ${ih} = ${I.toLocaleString('en-GB')}.`,
+        `The union is both areas added, minus the overlap counted twice. It is ${U.toLocaleString('en-GB')}.`,
+        `IoU is overlap divided by union, ${I.toLocaleString('en-GB')} ÷ ${U.toLocaleString('en-GB')} = ${f(v, 3)}. ${v > p.thr ? 'That beats' : 'That misses'} the threshold ${f(p.thr, 2)}.`];
+      return say(z, words, `<span class="big">IoU(A, B) = |A ∩ B| ÷ |A ∪ B| = |A ∩ B| ÷ (|A| + |B| − |A ∩ B|)</span><br>IoU is 0 exactly when the boxes do not overlap and 1 exactly when they are identical. It does not change if you scale the whole picture, because both areas scale by the same factor.`);
     }
   });
 
@@ -1489,12 +1575,15 @@
       { k: 'v', label: 'Corner values f(2,4) f(3,4) f(2,5) f(3,5)', type: 'text', v: '10 20 30 50' }
     ],
     tips: [
-      { t: 'The lecture point (2.3, 4.6) with corners 10, 20, 30 and 50 gives 26.8. The nearest corner, (2, 5), has the largest weight, 0.42.', set: { x: 2.3, y: 4.6, v: '10 20 30 50' } },
+      { t: 'The worked example point (2.3, 4.6) with corners 10, 20, 30 and 50 gives 26.8. The nearest corner, (2, 5), has the largest weight, 0.42.', set: { x: 2.3, y: 4.6, v: '10 20 30 50' } },
       { t: 'Move the point onto a corner, for example (3, 5). That corner\'s weight becomes 1 and the answer is exactly its value.', set: { x: 3, y: 5 } },
-      { t: 'Use the values 42 43 52 53, which follow f = 10y + x. At (2.5, 4.5) you get 47.5 = 10 × 4.5 + 2.5 exactly. Bilinear interpolation reproduces such formulas exactly, which the RoIAlign example relies on.', set: { v: '42 43 52 53', x: 2.5, y: 4.5 } }
+      { t: 'Use the values 42 43 52 53, which follow f = 10y + x. At (2.5, 4.5) you get 47.5 = 10 × 4.5 + 2.5 exactly. Bilinear interpolation reproduces such formulas exactly, which the RoIAlign example relies on.', set: { v: '42 43 52 53', x: 2.5, y: 4.5 } },
+      { t: 'Press Play to blend in order: find the point, measure how far in it is, give each corner its weight, then add up.', set: { x: 2.3, y: 4.6, v: '10 20 30 50' }, play: true }
     ],
+    steps: () => 3,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       let v = String(p.v).trim().split(/[\s,]+/).map(Number);
       if (v.length < 4 || v.some(a => !isFinite(a))) v = [10, 20, 30, 50];
       const u = p.x - 2, t = p.y - 4;
@@ -1502,7 +1591,7 @@
       const X0 = 60, Y0 = 38, L = 180;
       const px = X0 + u * L, py = Y0 + t * L;
       const cols = [z.col.cv, z.col.orange, z.col.purple, z.col.green];
-      g.save(); g.globalAlpha = 0.3;
+      g.save(); g.globalAlpha = st >= 2 ? 0.3 : 0;
       D.rect(g, px, py, X0 + L - px, Y0 + L - py, { fill: cols[0] });
       D.rect(g, X0, py, px - X0, Y0 + L - py, { fill: cols[1] });
       D.rect(g, px, Y0, X0 + L - px, py - Y0, { fill: cols[2] });
@@ -1514,8 +1603,13 @@
       D.circle(g, px, py, 6, { fill: z.col.red });
       const val = w.reduce((s, a, i) => s + a * v[i], 0);
       const rows = [`u = x − 2 = ${f(u, 2)}, v = y − 4 = ${f(t, 2)}`, ...['(2, 4)', '(3, 4)', '(2, 5)', '(3, 5)'].map((lab, i) => `w${lab} = ${['(1 − u)(1 − v)', 'u(1 − v)', '(1 − u)v', 'uv'][i]} = ${f(w[i], 3)}`), `sum of weights = ${f(w.reduce((a, b) => a + b, 0), 3)}`, `f(${f(p.x, 2)}, ${f(p.y, 2)}) = ${f(val, 3)}`];
-      rows.forEach((r, i) => D.text(g, r, 300, 30 + i * 28, { s: 12, mono: true, b: i === 6, c: i >= 1 && i <= 4 ? cols[i - 1] : z.col.ink }));
-      return `<span class="big">f(x, y) = (1 − u)(1 − v) f<sub>00</sub> + u(1 − v) f<sub>10</sub> + (1 − u)v f<sub>01</sub> + uv f<sub>11</sub></span><br>The weights always add to 1, and the result changes smoothly with x and y. That smoothness is why the crop and resize step (RoIAlign) can pass gradients back, so a two stage detector trains end to end.`;
+      const upto = [-1, 0, 4, 6][st];
+      rows.forEach((r, i) => { if (i <= upto) D.text(g, r, 300, 30 + i * 28, { s: 12, mono: true, b: i === 6, c: i >= 1 && i <= 4 ? cols[i - 1] : z.col.ink }); });
+      const words = [`The red point (${f(p.x, 2)}, ${f(p.y, 2)}) falls between four pixels. Only those four have values.`,
+        `Measure how far the point is into the square. u = ${f(u, 2)} across and v = ${f(t, 2)} down.`,
+        `Each corner gets the area of the rectangle opposite it. The nearest corner gets the biggest weight, ${f(Math.max(...w), 3)}.`,
+        `Multiply each value by its weight and add. The answer is ${f(val, 3)}.`];
+      return say(z, words, `<span class="big">f(x, y) = (1 − u)(1 − v) f<sub>00</sub> + u(1 − v) f<sub>10</sub> + (1 − u)v f<sub>01</sub> + uv f<sub>11</sub></span><br>The weights always add to 1, and the result changes smoothly with x and y. That smoothness is why the crop and resize step (RoIAlign) can pass gradients back, so a two stage detector trains end to end.`);
     }
   });
 
@@ -1529,23 +1623,29 @@
       { k: 'K', label: 'Classes K', type: 'range', min: 1, max: 100, v: 80 }
     ],
     tips: [
-      { t: 'The lecture case: 640 × 640 gives levels of 80, 40, 20, 10 and 5 cells, 8,525 cells, 76,725 anchors and about 6.1 million class scores.', set: { n: 640, A: 9, K: 80 } },
+      { t: 'The worked example: 640 × 640 gives levels of 80, 40, 20, 10 and 5 cells, 8,525 cells, 76,725 anchors and about 6.1 million class scores.', set: { n: 640, A: 9, K: 80 } },
       { t: 'Set A to 1. Anchor free detectors such as FCOS predict one box per cell, nine times fewer predictions.', set: { A: 1 } },
-      { t: 'Double the input to 1280. Every level grows 4 times, and so does the work. Larger images help small objects but cost time.', set: { n: 1280, A: 9 } }
+      { t: 'Double the input to 1280. Every level grows 4 times, and so does the work. Larger images help small objects but cost time.', set: { n: 1280, A: 9 } },
+      { t: 'Press Play to add the levels one by one, from the fine P3 to the coarse P7, and then count everything.', set: { n: 640, A: 9, K: 80 }, play: true }
     ],
+    steps: () => 6,
+    speed: () => 1000,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const lv = [3, 4, 5, 6, 7].map(l => ({ l, st: 2 ** l, s: Math.ceil(p.n / 2 ** l) }));
       let cells = 0;
       lv.forEach((o, i) => {
+        if (i >= st) return;
         cells += o.s * o.s;
         const w = Math.max(12, 200 * o.s / 160), x = 120 - w / 2, y = 205 - i * 40;
         D.rect(g, x, y - 26, w, 26, { fill: z.col.cv, stroke: z.col.line });
         D.text(g, `P${o.l}: ${o.s} × ${o.s}, stride ${o.st}${i === 0 ? ', small objects' : i === 4 ? ', large objects' : ''}`, 236, y - 9, { s: 12, mono: true, c: z.col.ink });
       });
       const an = cells * p.A;
-      [`cells ${cells.toLocaleString('en-GB')}`, `anchors ${an.toLocaleString('en-GB')}`, `class scores ${(an * p.K).toLocaleString('en-GB')}`].forEach((t, i) => D.text(g, t, 20 + i * 180, 236, { s: 12, mono: true, b: true, c: z.col.ink }));
-      return `<span class="big">cells per level = (input ÷ stride)², &nbsp; anchors = cells × A, &nbsp; class scores = anchors × K</span><br>Fine levels (P3) have small strides and catch small objects. Coarse levels (P7) see the whole scene and catch large ones. The same class and box heads are shared across all levels.`;
+      if (st >= 6) [`cells ${cells.toLocaleString('en-GB')}`, `anchors ${an.toLocaleString('en-GB')}`, `class scores ${(an * p.K).toLocaleString('en-GB')}`].forEach((t, i) => D.text(g, t, 20 + i * 180, 236, { s: 12, mono: true, b: true, c: z.col.ink }));
+      const words = [`The input is ${p.n} × ${p.n}. The backbone will shrink it level by level.`].concat(lv.map(o => `Level P${o.l} has stride ${o.st}, so it is ${o.s} × ${o.s} = ${(o.s * o.s).toLocaleString('en-GB')} cells.`),
+        [`Add all levels and multiply by ${p.A} anchors per cell. That is ${an.toLocaleString('en-GB')} anchors.`]);
+      return say(z, words, `<span class="big">cells per level = (input ÷ stride)², &nbsp; anchors = cells × A, &nbsp; class scores = anchors × K</span><br>Fine levels (P3) have small strides and catch small objects. Coarse levels (P7) see the whole scene and catch large ones. The same class and box heads are shared across all levels.`);
     }
   });
 
@@ -1562,7 +1662,7 @@
 
   def('prsweep', {
     title: 'The score threshold trades precision against recall',
-    sub: 'The slide 84 detections. Cup, Cat and Dog are real objects. Keep only the boxes whose score is at least the threshold, then count.',
+    sub: 'Six detections from one photo. Cup, Cat and Dog are real objects. Keep only the boxes whose score is at least the threshold, then count.',
     W: 560, H: 270,
     params: [
       { k: 'thr', label: 'Score threshold', type: 'range', min: 0, max: 1, step: 0.01, v: 0.4 },
@@ -1574,32 +1674,42 @@
       { t: 'Threshold 0.6 drops the false Human. Precision becomes 1.00, recall stays 0.67.', set: { thr: 0.6, gt: 3 } },
       { t: 'Threshold 0 keeps all six boxes. Recall is 1.00 but precision falls to 0.50.', set: { thr: 0, gt: 3 } },
       { t: 'Compare 0.2 and 0.4. Precision goes from 0.75 down to 0.67 even though the threshold rose. This zig-zag is why AP uses the envelope.', set: { thr: 0.2, gt: 3 } },
-      { t: 'Set real objects to 5. Two objects were never detected, so no threshold can give recall above 0.6.', set: { gt: 5 } }
+      { t: 'Set real objects to 5. Two objects were never detected, so no threshold can give recall above 0.6.', set: { gt: 5 } },
+      { t: 'Press Play to lower the threshold one detection at a time. Each step adds one dot to the curve.', set: { thr: 0.4, gt: 3 }, play: true }
     ],
+    steps: z => { const n = parseDets(z.p.d).length; return (n || 2) + 1; },
+    speed: () => 1000,
     draw(z) {
       const { g, p } = z;
       let ds = parseDets(p.d); if (!ds.length) ds = parseDets('Dog 0.99 T\nCat 0.90 T');
+      const st = Math.min(z.step, ds.length + 1), last = st > ds.length;
       ds.sort((a, b) => b.s - a.s);
       const nGT = Math.max(p.gt, ds.filter(d => d.tp).length);
-      const kept = ds.filter(d => d.s >= p.thr), TP = kept.filter(d => d.tp).length, FP = kept.length - TP;
+      const thrNow = last ? p.thr : st === 0 ? 1.01 : ds[st - 1].s - 1e-9;
+      const kept = ds.filter(d => d.s >= thrNow), TP = kept.filter(d => d.tp).length, FP = kept.length - TP;
       const P = kept.length ? TP / kept.length : 1, R = TP / nGT, F1 = P + R ? 2 * P * R / (P + R) : 0;
       D.text(g, 'name        score   truth', 14, 22, { s: 11.5, mono: true, b: true, c: z.col.ink });
       const rowY = i => 44 + i * Math.min(24, 170 / Math.max(1, ds.length - 1));
       let lineDrawn = false;
       ds.forEach((d, i) => {
-        const on = d.s >= p.thr;
+        const on = d.s >= thrNow;
         if (!on && !lineDrawn) { D.line(g, 10, rowY(i) - 15, 250, rowY(i) - 15, z.col.red, 2, [6, 4]); lineDrawn = true; }
         D.text(g, `${d.n.slice(0, 10).padEnd(10)}  ${d.s.toFixed(2).padEnd(5)}   ${d.tp ? 'TP' : 'FP'}`, 14, rowY(i), { s: 11.5, mono: true, b: on, c: on ? (d.tp ? z.col.green : z.col.red) : z.col.ink2 });
       });
-      D.text(g, `threshold ${f(p.thr, 2)}: kept ${kept.length}, TP ${TP}, FP ${FP}, FN ${nGT - TP}`, 14, 250, { s: 12, b: true, c: z.col.ink });
+      D.text(g, last ? `threshold ${f(p.thr, 2)}: kept ${kept.length}, TP ${TP}, FP ${FP}, FN ${nGT - TP}` : `top ${st} kept: TP ${TP}, FP ${FP}, FN ${nGT - TP}`, 14, 250, { s: 12, b: true, c: z.col.ink });
       const m = D.axes(g, z, [340, 16, 196, 186], [0, 1], [0, 1], { xl: 'recall', yl: 'precision', nx: 2, ny: 2 });
       const ths = [...new Set(ds.map(d => d.s))].sort((a, b) => b - a);
       const pts = ths.map(t => { const k = ds.filter(d => d.s >= t), tp = k.filter(d => d.tp).length; return [tp / nGT, tp / k.length]; });
       g.save(); g.strokeStyle = z.col.ink2; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath();
-      pts.forEach(([r, pp], i) => i ? g.lineTo(m.sx(r), m.sy(pp)) : g.moveTo(m.sx(r), m.sy(pp))); g.stroke(); g.restore();
-      pts.forEach(([r, pp]) => D.circle(g, m.sx(r), m.sy(pp), 3.5, { fill: z.col.ink2 }));
+      const shown = last ? pts : pts.slice(0, ths.filter(t => t >= thrNow).length);
+      shown.forEach(([r, pp], i) => i ? g.lineTo(m.sx(r), m.sy(pp)) : g.moveTo(m.sx(r), m.sy(pp))); g.stroke(); g.restore();
+      shown.forEach(([r, pp]) => D.circle(g, m.sx(r), m.sy(pp), 3.5, { fill: z.col.ink2 }));
       if (kept.length) D.circle(g, m.sx(R), m.sy(P), 7, { stroke: z.col.cv, w: 3 });
-      return `<span class="big">P = TP ÷ (TP + FP) = ${kept.length ? f(P, 2) : 'undefined'}, &nbsp; R = TP ÷ (TP + FN) = ${f(R, 2)}, &nbsp; F1 = ${f(F1, 3)}</span><br>Raising the threshold usually raises precision and lowers recall. The grey dots are every possible threshold, the blue ring is yours. Rather than argue about one threshold, the PR curve looks at all of them.`;
+      const words = ['Sort the detections from the highest score to the lowest. Nothing is kept yet.'].concat(ds.map((d, i) => {
+        const k = ds.slice(0, i + 1), tp = k.filter(q => q.tp).length;
+        return `${d.n} at ${d.s.toFixed(2)} is ${d.tp ? 'a true hit' : 'a false alarm'}. With ${i + 1} kept, P = ${tp} ÷ ${i + 1} = ${f(tp / (i + 1), 2)} and R = ${tp} ÷ ${nGT} = ${f(tp / nGT, 2)}.`;
+      }), [`Your threshold is ${f(p.thr, 2)}. It keeps ${kept.length} boxes, so P = ${kept.length ? f(P, 2) : 'undefined'} and R = ${f(R, 2)}.`]);
+      return say(z, words, `<span class="big">P = TP ÷ (TP + FP) = ${kept.length ? f(P, 2) : 'undefined'}, &nbsp; R = TP ÷ (TP + FN) = ${f(R, 2)}, &nbsp; F1 = ${f(F1, 3)}</span><br>Raising the threshold usually raises precision and lowers recall. The grey dots are every possible threshold, the blue ring is yours. Rather than argue about one threshold, the PR curve looks at all of them.`);
     }
   });
 
@@ -1662,24 +1772,27 @@
       { k: 'hl', label: 'Highlight IoU threshold', type: 'range', min: 0.5, max: 0.95, step: 0.05, v: 0.75 }
     ],
     tips: [
-      { t: 'The lecture numbers. AP at 0.5 is 0.80 but the COCO average is only 0.559, because tight boxes are demanded.', set: { v: '0.80 0.78 0.75 0.71 0.66 0.60 0.52 0.42 0.27 0.08' } },
+      { t: 'The worked example numbers. AP at 0.5 is 0.80 but the COCO average is only 0.559, because tight boxes are demanded.', set: { v: '0.80 0.78 0.75 0.71 0.66 0.60 0.52 0.42 0.27 0.08' } },
       { t: 'A detector with sloppy boxes: same 0.80 at IoU 0.5, but the COCO AP drops to 0.289.', set: { v: '0.80 0.70 0.55 0.40 0.25 0.12 0.05 0.02 0 0' } },
-      { t: 'A detector with very tight boxes: the curve stays high and the COCO AP reaches 0.692. Both detectors look equal under the PASCAL VOC rule.', set: { v: '0.80 0.80 0.79 0.78 0.77 0.75 0.72 0.66 0.55 0.30' } }
+      { t: 'A detector with very tight boxes: the curve stays high and the COCO AP reaches 0.692. Both detectors look equal under the PASCAL VOC rule.', set: { v: '0.80 0.80 0.79 0.78 0.77 0.75 0.72 0.66 0.55 0.30' } },
+      { t: 'Press Play to score the detector at each IoU threshold in turn, from the easy 0.50 to the strict 0.95, then take the mean.', play: true }
     ],
+    steps: () => 11,
+    speed: () => 800,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       let v = String(p.v).trim().split(/[\s,]+/).map(Number).filter(isFinite).slice(0, 10);
       while (v.length < 10) v.push(0);
       v = v.map(a => clamp(a, 0, 1));
       const mean = v.reduce((a, b) => a + b, 0) / 10, hi = Math.round((p.hl - 0.5) / 0.05);
       const X = 60, Y = 30, Wd = 470, Ht = 170;
       const m = D.axes(g, z, [X, Y, Wd, Ht], [0, 10], [0, 1], { nx: 1, ny: 4, fx: () => '', yl: 'AP' });
-      D.bars(g, z, [X, Y, Wd, Ht], v, { max: 1, gap: 6, colour: i => i === hi ? z.col.orange : z.col.cv });
-      v.forEach((a, i) => { D.text(g, f(0.5 + 0.05 * i, 2), X + (i + 0.5) * Wd / 10, Y + Ht + 16, { a: 'center', s: 11, c: z.col.ink2 }); D.text(g, a.toFixed(2), X + (i + 0.5) * Wd / 10, m.sy(a) - 5, { a: 'center', s: 11, b: true, c: z.col.ink }); });
-      D.line(g, X, m.sy(mean), X + Wd, m.sy(mean), z.col.red, 2, [6, 4]);
-      D.text(g, `dashed line: COCO AP = mean = ${f(mean, 3)}`, X + Wd, 16, { a: 'right', s: 12, b: true, c: z.col.red });
+      D.bars(g, z, [X, Y, Wd, Ht], v.map((a, i) => i < st ? a : 0), { max: 1, gap: 6, colour: i => i === hi ? z.col.orange : z.col.cv });
+      v.forEach((a, i) => { D.text(g, f(0.5 + 0.05 * i, 2), X + (i + 0.5) * Wd / 10, Y + Ht + 16, { a: 'center', s: 11, c: z.col.ink2 }); if (i < st) D.text(g, a.toFixed(2), X + (i + 0.5) * Wd / 10, m.sy(a) - 5, { a: 'center', s: 11, b: true, c: z.col.ink }); });
+      if (st >= 11) { D.line(g, X, m.sy(mean), X + Wd, m.sy(mean), z.col.red, 2, [6, 4]); D.text(g, `dashed line: COCO AP = mean = ${f(mean, 3)}`, X + Wd, 16, { a: 'right', s: 12, b: true, c: z.col.red }); }
       D.text(g, 'IoU threshold', X + Wd / 2, Y + Ht + 32, { a: 'center', s: 12, b: true, c: z.col.ink2 });
-      return `<span class="big">AP<sub>COCO</sub> = (1 ÷ 10) Σ AP<sub>t</sub>, &nbsp; t = 0.50, 0.55, ..., 0.95</span><br>AP@0.5 = ${f(v[0], 2)}, AP@${f(p.hl, 2)} = ${f(v[hi], 2)}, COCO AP = ${f(mean, 3)}. This is why COCO numbers (30 to 50) look small next to PASCAL VOC AP@0.5 numbers (70 to 90).`;
+      const words = ['The same detections will be scored ten times. Only the IoU needed for a hit changes.'].concat(v.map((a, i) => `AP at IoU ${f(0.5 + 0.05 * i, 2)} is ${a.toFixed(2)}. A box needs at least that much overlap to count as a hit.`), [`Add the ten AP values and divide by 10. COCO AP = ${f(mean, 3)}.`]);
+      return say(z, words, `<span class="big">AP<sub>COCO</sub> = (1 ÷ 10) Σ AP<sub>t</sub>, &nbsp; t = 0.50, 0.55, ..., 0.95</span><br>AP@0.5 = ${f(v[0], 2)}, AP@${f(p.hl, 2)} = ${f(v[hi], 2)}, COCO AP = ${f(mean, 3)}. This is why COCO numbers (30 to 50) look small next to PASCAL VOC AP@0.5 numbers (70 to 90).`);
     }
   });
 
@@ -1692,36 +1805,48 @@
       { k: 'b', label: 'Latency budget (ms)', type: 'range', min: 20, max: 260, step: 5, v: 100 }
     ],
     tips: [
-      { t: 'The lecture example. C and G are dominated by D, which is both more accurate and faster. The frontier is A, B, D, E and F.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 28 120', b: 100 } },
+      { t: 'The worked example. C and G are dominated by D, which is both more accurate and faster. The frontier is A, B, D, E and F.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 28 120', b: 100 } },
       { t: 'A phone app with a 50 ms budget. The best choice is B with mAP 24.', set: { b: 50 } },
       { t: 'Change G to "G 33 100". No model is both at least as accurate and at least as fast, so G joins the frontier.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 33 100' } },
-      { t: 'Add a new model "H 38 120". It dominates both E and F, and the frontier gets shorter.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 28 120\nH 38 120', b: 260 } }
+      { t: 'Add a new model "H 38 120". It dominates both E and F, and the frontier gets shorter.', set: { m: 'A 21 30\nB 24 45\nC 30 90\nD 32 80\nE 34 150\nF 37 200\nG 28 120\nH 38 120', b: 260 } },
+      { t: 'Press Play to check the models one at a time: is anyone both more accurate and faster? Then the budget picks one.', play: true }
     ],
+    steps: z => Math.max(1, String(z.p.m).split('\n').map(l => l.trim().split(/\s+/)).filter(a => a.length >= 3 && isFinite(+a[1]) && isFinite(+a[2])).length) + 1,
+    speed: () => 1000,
     draw(z) {
       const { g, p } = z;
       let ms = String(p.m).split('\n').map(l => l.trim().split(/\s+/)).filter(a => a.length >= 3 && isFinite(+a[1]) && isFinite(+a[2])).map(a => ({ n: a[0].slice(0, 6), a: +a[1], t: +a[2] }));
       if (!ms.length) ms = [{ n: 'A', a: 21, t: 30 }];
       ms.forEach(x => { x.by = ms.filter(y => y !== x && y.a >= x.a && y.t <= x.t && (y.a > x.a || y.t < x.t)).sort((u, w) => w.a - u.a || u.t - w.t)[0]; });
-      const front = ms.filter(x => !x.by).sort((a, b) => a.t - b.t);
+      const front = ms.filter(x => !x.by).sort((a, b) => a.t - b.t), st = Math.min(z.step, ms.length + 1), fin = st > ms.length;
       const tMax = Math.max(p.b, ...ms.map(x => x.t)) * 1.1, aMin = Math.min(...ms.map(x => x.a)), aMax = Math.max(...ms.map(x => x.a));
       const pad = Math.max(2, (aMax - aMin) * 0.15);
       const m = D.axes(g, z, [60, 14, 300, 210], [0, tMax], [aMin - pad, aMax + pad], { xl: 'latency (ms), lower is better', yl: 'mAP', fx: v => Math.round(v), fy: v => Math.round(v) });
-      g.save(); g.fillStyle = z.col.green; g.globalAlpha = 0.08; g.fillRect(60, 14, m.sx(p.b) - 60, 210); g.restore();
-      D.line(g, m.sx(p.b), 14, m.sx(p.b), 224, z.col.green, 2, [6, 4]);
-      g.save(); g.strokeStyle = z.col.cv; g.lineWidth = 2; g.beginPath();
-      front.forEach((x, i) => i ? g.lineTo(m.sx(x.t), m.sy(x.a)) : g.moveTo(m.sx(x.t), m.sy(x.a))); g.stroke(); g.restore();
-      const ok = ms.filter(x => x.t <= p.b), best = ok.length ? ok.reduce((a, b) => b.a > a.a || (b.a === a.a && b.t < a.t) ? b : a) : null;
-      ms.forEach(x => {
-        D.circle(g, m.sx(x.t), m.sy(x.a), 6, x.by ? { stroke: z.col.ink2, w: 2, fill: z.col.bg } : { fill: z.col.cv });
+      if (fin) {
+        g.save(); g.fillStyle = z.col.green; g.globalAlpha = 0.08; g.fillRect(60, 14, m.sx(p.b) - 60, 210); g.restore();
+        D.line(g, m.sx(p.b), 14, m.sx(p.b), 224, z.col.green, 2, [6, 4]);
+        g.save(); g.strokeStyle = z.col.cv; g.lineWidth = 2; g.beginPath();
+        front.forEach((x, i) => i ? g.lineTo(m.sx(x.t), m.sy(x.a)) : g.moveTo(m.sx(x.t), m.sy(x.a))); g.stroke(); g.restore();
+      }
+      const ok = ms.filter(x => x.t <= p.b), best = fin && ok.length ? ok.reduce((a, b) => b.a > a.a || (b.a === a.a && b.t < a.t) ? b : a) : null;
+      ms.forEach((x, i) => {
+        const done = i < st;
+        D.circle(g, m.sx(x.t), m.sy(x.a), 6, !done ? { stroke: z.col.cv, w: 1.5 } : x.by ? { stroke: z.col.ink2, w: 2, fill: z.col.bg } : { fill: z.col.cv });
+        if (i === st - 1 && !fin) D.circle(g, m.sx(x.t), m.sy(x.a), 10, { stroke: z.col.red, w: 2 });
         if (x === best) D.circle(g, m.sx(x.t), m.sy(x.a), 10, { stroke: z.col.orange, w: 3 });
-        D.text(g, x.n, m.sx(x.t) + 9, m.sy(x.a) + (x.by ? 16 : -9), { s: 12, b: true, c: x.by ? z.col.ink2 : z.col.ink });
+        D.text(g, x.n, m.sx(x.t) + 9, m.sy(x.a) + (done && x.by ? 16 : -9), { s: 12, b: true, c: done && x.by ? z.col.ink2 : z.col.ink });
       });
+      const words = ['Each dot is one model. A filled dot will mean nobody beats it on both speed and accuracy.'].concat(ms.map(x => x.by
+        ? `${x.n} is dominated. ${x.by.n} has mAP ${x.by.a} at ${x.by.t} ms, at least as good on both.`
+        : `${x.n} is on the frontier. No model is both as accurate as ${x.a} and as fast as ${x.t} ms.`),
+        [best ? `Your budget is ${p.b} ms. The best model inside it is ${best.n} with mAP ${best.a}.` : `Your budget is ${p.b} ms. No model is fast enough.`]);
+      if (!fin) return say(z, words, '');
       D.text(g, 'frontier', 384, 26, { s: 12, b: true, c: z.col.cv });
       front.slice(0, 7).forEach((x, i) => D.text(g, `${x.n}  mAP ${x.a}, ${x.t} ms`, 384, 46 + i * 18, { s: 11, mono: true, c: z.col.ink }));
       const dom = ms.filter(x => x.by);
       D.text(g, 'dominated', 384, 60 + Math.min(7, front.length) * 18, { s: 12, b: true, c: z.col.ink2 });
       dom.slice(0, 4).forEach((x, i) => D.text(g, `${x.n}  by ${x.by.n}`, 384, 80 + Math.min(7, front.length) * 18 + i * 18, { s: 11, mono: true, c: z.col.ink2 }));
-      return `<b>${best ? `Best model within ${p.b} ms: ${best.n} (mAP ${best.a}, ${best.t} ms).` : `No model fits within ${p.b} ms.`}</b> Frontier: ${front.map(x => x.n).join(', ')}.<br>Moving along the frontier you cannot gain accuracy without losing speed. A dominated model is never the right pick, whatever the budget.`;
+      return say(z, words, `Frontier: ${front.map(x => x.n).join(', ')}.<br>Moving along the frontier you cannot gain accuracy without losing speed. A dominated model is never the right pick, whatever the budget.`);
     }
   });
 
@@ -1788,7 +1913,7 @@
       { k: 'rule', label: 'Block rule', type: 'select', v: 'maj', opts: [['maj', 'Strict majority (more than half)'], ['any', 'Any pixel present (like max pooling)']] }
     ],
     tips: [
-      { t: 'The lecture case, ×4. Only one block of the blob survives (IoU 0.444), and the line and the small object vanish. All foreground together scores 0.235.', set: { fac: 4, off: 0, rule: 'maj' } },
+      { t: 'The worked example, ×4. Only one block of the blob survives (IoU 0.444), and the line and the small object vanish. All foreground together scores 0.235.', set: { fac: 4, off: 0, rule: 'maj' } },
       { t: 'Try ×2. The blob lines up with the blocks and comes back perfectly, but the 2 pixel structures still never win a block.', set: { fac: 2, off: 0, rule: 'maj' } },
       { t: 'Try ×8. The blob IoU rises to 0.562, higher than at ×4. Damage depends on how a shape sits on the grid, not only on the factor.', set: { fac: 8, off: 0, rule: 'maj' } },
       { t: 'Stay at ×8 and shift the blob 2 pixels right. It now straddles two blocks, wins neither, and disappears completely (IoU 0).', set: { fac: 8, off: 2, rule: 'maj' } },
@@ -1891,13 +2016,16 @@
       { k: 'F', label: 'Factor', type: 'select', num: true, v: 2, opts: [[2, '×2'], [3, '×3'], [4, '×4']] }
     ],
     tips: [
-      { t: 'The lecture case. Bilinear gives rows 0, 25, 75, 100 then 25, 50, 100, 125 and so on: a smooth ramp.', set: { v: '0 100; 100 200', m: 'bil', F: 2 } },
+      { t: 'The worked example. Bilinear gives rows 0, 25, 75, 100 then 25, 50, 100, 125 and so on: a smooth ramp.', set: { v: '0 100; 100 200', m: 'bil', F: 2 } },
       { t: 'Switch to nearest neighbour. Each value is copied into a 2 × 2 block. Simple and exact, but blocky edges.', set: { v: '0 100; 100 200', m: 'near', F: 2 } },
       { t: 'Align corners keeps the corner values on the corners and spreads the rest evenly: 0, 33, 67, 100. Frameworks differ, so check which one yours uses.', set: { v: '0 100; 100 200', m: 'ac', F: 2 } },
-      { t: 'Use the class IDs 1 3; 1 3 (road and car). Bilinear invents 1.5 and 2.5, values that are not classes. Masks must be resized with nearest neighbour.', set: { v: '1 3; 1 3', m: 'bil', F: 2 } }
+      { t: 'Use the class IDs 1 3; 1 3 (road and car). Bilinear invents 1.5 and 2.5, values that are not classes. Masks must be resized with nearest neighbour.', set: { v: '1 3; 1 3', m: 'bil', F: 2 } },
+      { t: 'Press Play to fill the big map one row at a time and see where each value comes from.', set: { v: '0 100; 100 200', m: 'bil', F: 2 }, play: true }
     ],
+    steps: z => parseGrid(z.p.v, [[0, 100], [100, 200]]).length * z.p.F,
+    speed: () => 900,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const a = parseGrid(p.v, [[0, 100], [100, 200]]);
       const n = a.length, mcol = a[0].length, F = p.F, N = n * F, M = mcol * F;
       const at = (y, x) => {
@@ -1911,8 +2039,13 @@
       gridDraw(g, z, a, 14, 34, cs, { s: 12 });
       D.arrow(g, 30 + mcol * cs, 34 + n * cs / 2, 150 + 20, 34 + n * cs / 2, z.col.ink2, 2);
       D.text(g, `enlarged ${N} × ${M}`, 200, 22, { s: 12, b: true, c: z.col.ink });
-      gridDraw(g, z, out, 200, 34, co, { s: co < 30 ? 9 : 11, fmt: v => String(Math.round(v * 10) / 10) });
+      if (st > 0) gridDraw(g, z, out.slice(0, st), 200, 34, co, { s: co < 30 ? 9 : 11, fmt: v => String(Math.round(v * 10) / 10) });
       const ints = new Set(a.flat()), fake = p.m !== 'near' && out.flat().some(v => !ints.has(v) && Math.abs(v - Math.round(v)) > 1e-9);
+      if (st < N) {
+        if (st === 0) return `<b>The small map is ${n} × ${mcol}. It will be made ${F} times bigger, ${N} × ${M}.</b>`;
+        const r = st - 1, sy = p.m === 'near' ? Math.floor(r / F) : src(r, N, n);
+        return `<b>Row ${r} of the big map is filled. ${p.m === 'near' ? `It copies row ${sy} of the small map.` : `It reads the small map at height ${f(sy, 2)}, between its rows.`}</b> Values: ${out[r].map(v => Math.round(v * 10) / 10).join(', ')}.`;
+      }
       return `<b>${p.m === 'near' ? 'Copying keeps the original values but makes blocky boundaries.' : 'Blending makes a smooth ramp but nothing knows where a real boundary lies between two cells.'}</b>${fake && [...ints].every(Number.isInteger) && [...ints].length <= 6 ? ' If these numbers were class IDs, the in-between values would be classes that are not there.' : ''} Images and score maps may be resized bilinearly. Label masks must use nearest neighbour.`;
     }
   });
@@ -1924,12 +2057,12 @@
     W: 560, H: 290,
     params: [
       { k: 'x', label: 'Input map', type: 'text', v: '1 2; 3 4' },
-      { k: 'k', label: 'Kernel', type: 'select', v: 'corner', opts: [['corner', '3 × 3 corners and centre (lecture)'], ['ones3', '3 × 3 all ones'], ['ones4', '4 × 4 all ones'], ['ones2', '2 × 2 all ones']] },
+      { k: 'k', label: 'Kernel', type: 'select', v: 'corner', opts: [['corner', '3 × 3 corners and centre (worked example)'], ['ones3', '3 × 3 all ones'], ['ones4', '4 × 4 all ones'], ['ones2', '2 × 2 all ones']] },
       { k: 's', label: 'Stride', type: 'select', num: true, v: 2, opts: [[1, '1'], [2, '2'], [3, '3']] },
       { k: 'cnt', label: 'Show how many placements cover each cell', type: 'check', v: false }
     ],
     tips: [
-      { t: 'Press Play. The lecture case gives a 5 × 5 output. The centre receives 1 + 2 + 3 + 4 = 10 because all four corner weights land there.', set: { x: '1 2; 3 4', k: 'corner', s: 2, cnt: false }, play: true },
+      { t: 'Press Play. The worked example gives a 5 × 5 output. The centre receives 1 + 2 + 3 + 4 = 10 because all four corner weights land there.', set: { x: '1 2; 3 4', k: 'corner', s: 2, cnt: false }, play: true },
       { t: 'Use the 3 × 3 ones kernel and tick the count. Cells are covered 1, 2 or 4 times in a regular pattern. That uneven overlap causes checkerboard artefacts.', set: { k: 'ones3', s: 2, cnt: true } },
       { t: 'Use the 4 × 4 kernel with stride 2. The kernel size is divisible by the stride, so the inner cells are covered evenly. This is the usual fix.', set: { k: 'ones4', s: 2, cnt: true } },
       { t: 'The 2 × 2 kernel with stride 2 never overlaps: each value fills its own 2 × 2 block, exactly like nearest neighbour with learnable weights.', set: { k: 'ones2', s: 2, cnt: false } }
@@ -1971,14 +2104,21 @@
       { t: 'Rate 1 is an ordinary 3 × 3 kernel. Rate 2 covers 5 × 5 with the same 9 weights.', set: { r: '2', os: 1 } },
       { t: 'Rate 4 covers 9 × 9. The skipped pixels are simply not multiplied. Atrous means with holes in French.', set: { r: '4', os: 1 } },
       { t: 'ASPP with rates 1, 3 and 6 on one map: three views of the same pixel, from local to wide, then concatenated.', set: { r: '1 3 6', os: 1 } },
-      { t: 'DeepLabv3 uses rates 6, 12 and 18 at output stride 16. Each feature cell is 16 pixels, so the branches see about 208, 400 and 592 input pixels across.', set: { r: '6 12 18', os: 16 } }
+      { t: 'DeepLabv3 uses rates 6, 12 and 18 at output stride 16. Each feature cell is 16 pixels, so the branches see about 208, 400 and 592 input pixels across.', set: { r: '6 12 18', os: 16 } },
+      { t: 'Press Play with ASPP rates 1, 3 and 6 to add one branch at a time.', set: { r: '1 3 6', os: 1 }, play: true }
     ],
+    steps: z => Math.max(1, String(z.p.r).trim().split(/[\s,]+/).map(Number).filter(v => Number.isInteger(v) && v >= 1 && v <= 24).slice(0, 4).length) + 1,
+    speed: () => 1200,
     draw(z) {
       const { g, p } = z;
       let rs = String(p.r).trim().split(/[\s,]+/).map(Number).filter(v => Number.isInteger(v) && v >= 1 && v <= 24).slice(0, 4);
       if (!rs.length) rs = [1];
-      const span = 2 * Math.max(...rs) + 1, G = Math.max(span + 2, 9), cell = Math.min(24, 260 / G), X = 14, Y = 26, c0 = Math.floor(G / 2);
+      const all = rs, st = Math.min(z.step, rs.length);
+      const tableOn = z.step >= z.n;
+      rs = rs.slice(0, st);
+      const span = 2 * Math.max(...all) + 1, G = Math.max(span + 2, 9), cell = Math.min(24, 260 / G), X = 14, Y = 26, c0 = Math.floor(G / 2);
       for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) D.rect(g, X + c * cell, Y + r * cell, cell, cell, { fill: z.col.bg, stroke: z.col.line, w: 0.6 });
+      if (!st) D.rect(g, X + c0 * cell + 2, Y + c0 * cell + 2, cell - 4, cell - 4, { fill: z.col.red });
       const cols = [z.col.cv, z.col.orange, z.col.purple, z.col.green];
       rs.slice().reverse().forEach((rate, idx) => {
         const i = rs.length - 1 - idx, col = cols[i % 4], e = 2 * rate + 1;
@@ -1986,13 +2126,19 @@
         for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) D.rect(g, X + (c0 + a * rate) * cell + 2, Y + (c0 + b * rate) * cell + 2, cell - 4, cell - 4, { fill: col });
       });
       const tx = 310;
-      D.text(g, 'rate   covers     input pixels', tx, 34, { s: 12, mono: true, b: true, c: z.col.ink });
-      rs.forEach((rate, i) => { const e = 2 * rate + 1; D.text(g, `${String(rate).padStart(3)}    ${(e + ' × ' + e).padEnd(9)}  ${e * p.os}`, tx, 58 + i * 22, { s: 12, mono: true, c: cols[i % 4], b: true }); });
-      D.text(g, 'weights per kernel: 9 for every rate', tx, 70 + rs.length * 22, { s: 12, c: z.col.ink2 });
-      D.text(g, 'parameters of a 256 → 256 layer:', tx, 92 + rs.length * 22, { s: 12, c: z.col.ink2 });
-      D.text(g, '3 × 3 × 256 × 256 = 589,824', tx, 112 + rs.length * 22, { s: 12, mono: true, c: z.col.ink });
-      if (rs.length > 1) D.text(g, 'ASPP: concatenate the branches,', tx, 144 + rs.length * 22, { s: 12, b: true, c: z.col.ink }), D.text(g, 'then mix them with a 1 × 1 conv', tx, 162 + rs.length * 22, { s: 12, b: true, c: z.col.ink });
-      return `<span class="big">k<sub>eff</sub> = k + (k − 1)(r − 1) = 2r + 1 for k = 3, &nbsp; padding r keeps the size</span><br>Dilation enlarges the view without pooling, so the map keeps its resolution and no parameters are added. ${rs.length > 1 ? 'Parallel rates give several zoom levels at once, which handles a tiny pedestrian and a large building in the same image.' : 'Stacking one large rate repeatedly leaves holes (gridding), which is why DeepLab runs several rates in parallel.'}`;
+      if (tableOn) {
+        D.text(g, 'rate   covers     input pixels', tx, 34, { s: 12, mono: true, b: true, c: z.col.ink });
+        rs.forEach((rate, i) => { const e = 2 * rate + 1; D.text(g, `${String(rate).padStart(3)}    ${(e + ' × ' + e).padEnd(9)}  ${e * p.os}`, tx, 58 + i * 22, { s: 12, mono: true, c: cols[i % 4], b: true }); });
+        D.text(g, 'weights per kernel: 9 for every rate', tx, 70 + rs.length * 22, { s: 12, c: z.col.ink2 });
+        D.text(g, 'parameters of a 256 → 256 layer:', tx, 92 + rs.length * 22, { s: 12, c: z.col.ink2 });
+        D.text(g, '3 × 3 × 256 × 256 = 589,824', tx, 112 + rs.length * 22, { s: 12, mono: true, c: z.col.ink });
+        if (rs.length > 1) D.text(g, 'ASPP: concatenate the branches,', tx, 144 + rs.length * 22, { s: 12, b: true, c: z.col.ink }), D.text(g, 'then mix them with a 1 × 1 conv', tx, 162 + rs.length * 22, { s: 12, b: true, c: z.col.ink });
+      }
+      const words = all.map((r, i) => `${i === 0 ? 'Start with one 3 × 3 kernel' : 'Add a branch'} at rate ${r}. Its 9 taps sit ${r} cell${r > 1 ? 's' : ''} apart and cover ${2 * r + 1} × ${2 * r + 1}.`);
+      words.unshift('The red cell is the pixel whose output we compute. Each kernel will look around it.');
+      words.push(`The table lists what each kernel covers. Every one still has only 9 weights${all.length > 1 ? ', and ASPP joins the branches' : ''}.`);
+      if (z.step < z.n) return say(z, words, '');
+      return say(z, words, `<span class="big">k<sub>eff</sub> = k + (k − 1)(r − 1) = 2r + 1 for k = 3, &nbsp; padding r keeps the size</span><br>Dilation enlarges the view without pooling, so the map keeps its resolution and no parameters are added. ${all.length > 1 ? 'Parallel rates give several zoom levels at once, which handles a tiny pedestrian and a large building in the same image.' : 'Stacking one large rate repeatedly leaves holes (gridding), which is why DeepLab runs several rates in parallel.'}`);
     }
   });
 
@@ -2001,7 +2147,7 @@
     sub: 'The contracting path halves the size and doubles the channels. The expanding path does the reverse, and each level receives a copy of the encoder map of the same size.',
     W: 560, H: 300,
     params: [
-      { k: 'in', label: 'Input size', type: 'select', num: true, v: 572, opts: [[572, '572 (original paper)'], [256, '256 (lecture slide)'], [512, '512'], [128, '128']] },
+      { k: 'in', label: 'Input size', type: 'select', num: true, v: 572, opts: [[572, '572 (original paper)'], [256, '256 (worked example)'], [512, '512'], [128, '128']] },
       { k: 'pad', label: '3 × 3 convolutions', type: 'select', v: 'valid', opts: [['valid', 'Valid, no padding (2015 paper)'], ['same', 'Same padding (modern code)']] },
       { k: 'b', label: 'Base channels', type: 'select', num: true, v: 64, opts: [[16, '16'], [32, '32'], [64, '64']] },
       { k: 'd', label: 'Number of poolings', type: 'range', min: 2, max: 5, step: 1, v: 4 },
@@ -2009,12 +2155,15 @@
     ],
     tips: [
       { t: 'The original U-Net: 572 in, 388 out, because every unpadded 3 × 3 conv trims 2 pixels and skips must be cropped. About 31.0 million parameters.', set: { in: 572, pad: 'valid', b: 64, d: 4, fuse: 'cat' } },
-      { t: 'The lecture slide: 256 with same padding goes 256, 128, 64, 32, 16 and back. Output equals input.', set: { in: 256, pad: 'same', b: 64, d: 4, fuse: 'cat' } },
+      { t: 'The worked example: 256 with same padding goes 256, 128, 64, 32, 16 and back. Output equals input.', set: { in: 256, pad: 'same', b: 64, d: 4, fuse: 'cat' } },
       { t: 'Halve the base channels to 32. Parameters fall about 4 times, because each conv cost grows with input channels times output channels.', set: { b: 32 } },
-      { t: 'Switch the fusion to add. The first decoder conv at each level takes half the channels, so the decoder gets cheaper.', set: { fuse: 'add' } }
+      { t: 'Switch the fusion to add. The first decoder conv at each level takes half the channels, so the decoder gets cheaper.', set: { fuse: 'add' } },
+      { t: 'Press Play to build the U one level at a time: down the encoder, through the bottleneck, then up the decoder with each skip.', set: { in: 256, pad: 'same', b: 64, d: 4, fuse: 'cat' }, play: true }
     ],
+    steps: z => 2 * z.p.d + 1,
+    speed: () => 1000,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const cp = (i, o, k = 3) => k * k * i * o + o, t = p.pad === 'valid' ? 4 : 0;
       let s = p.in, ok = true; const enc = [], skips = [];
       let ch = p.b, cin = 1, params = 0;
@@ -2027,8 +2176,10 @@
       const rows = p.d + 1, dy = Math.min(46, 230 / rows), bw = 120, bh = 24;
       const Y = l => 22 + l * dy;
       enc.forEach(([sz, c], l) => {
+        if (st < l + 1) return;
         D.rect(g, 20 + l * 12, Y(l), bw, bh, { fill: 'rgba(18,110,130,0.18)', stroke: z.col.cv });
         D.text(g, `${sz}² × ${c}`, 20 + l * 12 + bw / 2, Y(l) + 16, { a: 'center', s: 11, mono: true, b: true, c: z.col.ink });
+        if (l < 2 * p.d + 1 - st) return;
         const [dsz, dc, crop] = dec[l];
         D.rect(g, 420 - l * 12, Y(l), bw, bh, { fill: 'rgba(240,140,40,0.18)', stroke: z.col.orange });
         D.text(g, `${dsz}² × ${dc}`, 420 - l * 12 + bw / 2, Y(l) + 16, { a: 'center', s: 11, mono: true, b: true, c: z.col.ink });
@@ -2037,12 +2188,19 @@
         D.text(g, lab, 280, Y(l) + bh / 2 - 4, { a: 'center', s: 10.5, c: z.col.red, b: true });
       });
       const bl = p.d;
-      D.rect(g, 220, Y(bl), bw, bh, { fill: 'rgba(130,90,220,0.2)', stroke: z.col.purple });
-      D.text(g, `${bott[0]}² × ${bott[1]}`, 280, Y(bl) + 16, { a: 'center', s: 11, mono: true, b: true, c: z.col.ink });
-      D.text(g, 'bottleneck', 280, Y(bl) - 4, { a: 'center', s: 10.5, c: z.col.ink2, b: true });
+      if (st >= p.d + 1) {
+        D.rect(g, 220, Y(bl), bw, bh, { fill: 'rgba(130,90,220,0.2)', stroke: z.col.purple });
+        D.text(g, `${bott[0]}² × ${bott[1]}`, 280, Y(bl) + 16, { a: 'center', s: 11, mono: true, b: true, c: z.col.ink });
+        D.text(g, 'bottleneck', 280, Y(bl) - 4, { a: 'center', s: 10.5, c: z.col.ink2, b: true });
+      }
       D.text(g, `in ${p.in}² × 1`, 20, 14, { s: 11, b: true, c: z.col.ink2 });
-      D.text(g, `out ${dec[0][0]}² × 2 classes`, 540, 14, { a: 'right', s: 11, b: true, c: z.col.ink2 });
-      return ok ? `<span class="big">parameters ≈ ${params.toLocaleString('en-US')} (${(params / 1e6).toFixed(1)} M), &nbsp; output ${dec[0][0]} × ${dec[0][0]}</span><br>A 3 × 3 conv from C<sub>in</sub> to C<sub>out</sub> has 9 C<sub>in</sub> C<sub>out</sub> + C<sub>out</sub> parameters. The deepest block holds the largest share. Deep features say this is probably a car, the skip says exactly where its edge is.` : '<b>This size does not work: a map becomes odd before pooling or shrinks to nothing.</b> The original paper chose 572 so that every pooling step gets an even size.';
+      if (st >= z.n) D.text(g, `out ${dec[0][0]}² × 2 classes`, 540, 14, { a: 'right', s: 11, b: true, c: z.col.ink2 });
+      const words = [`The input picture is ${p.in} × ${p.in} with one channel. The network will go down and then come back up.`];
+      enc.forEach(([sz, c], l) => words.push(`Encoder level ${l + 1} works at ${sz} × ${sz} with ${c} channels. Its map is saved for a skip, then pooling halves the size.`));
+      words.push(`The bottleneck is the deepest point, ${bott[0]} × ${bott[0]} with ${bott[1]} channels. It knows the most about what, and the least about where.`);
+      for (let l = p.d - 1; l >= 0; l--) words.push(`The decoder doubles the size to ${dec[l][2]} and ${p.fuse === 'cat' ? 'joins' : 'adds'} the saved encoder map. Level ${l + 1} ends at ${dec[l][0]} × ${dec[l][0]} with ${dec[l][1]} channels.`);
+      if (!ok) return say(z, words, '<b>This size does not work: a map becomes odd before pooling or shrinks to nothing.</b> The original paper chose 572 so that every pooling step gets an even size.');
+      return say(z, words, `<span class="big">parameters ≈ ${params.toLocaleString('en-US')} (${(params / 1e6).toFixed(1)} M), &nbsp; output ${dec[0][0]} × ${dec[0][0]}</span><br>A 3 × 3 conv from C<sub>in</sub> to C<sub>out</sub> has 9 C<sub>in</sub> C<sub>out</sub> + C<sub>out</sub> parameters. The deepest block holds the largest share. Deep features say this is probably a car, the skip says exactly where its edge is.`);
     }
   });
 
@@ -2059,10 +2217,13 @@
     ],
     tips: [
       { t: 'Plain cross-entropy. The confident road pixel adds only 0.010, the badly predicted person adds 2.303 and dominates.', set: { mode: 'ce' } },
-      { t: 'Weighted CE with the slide weights. The person pixel is multiplied by 5. The mean is divided by the total weight of the valid pixels.', set: { mode: 'wce', w: 'road 0.5 car 2 person 5' } },
+      { t: 'Weighted CE with the example weights. The person pixel is multiplied by 5. The mean is divided by the total weight of the valid pixels.', set: { mode: 'wce', w: 'road 0.5 car 2 person 5' } },
       { t: 'Focal loss with γ = 2. Easy pixels near 1 almost vanish, so the boundary pixels and the person carry nearly all of the loss.', set: { mode: 'fl', gam: 2 } },
-      { t: 'Look at the bottom line. Dividing by all pixels, including the ignored one, gives a lower and wrong mean.', set: { mode: 'ce' } }
+      { t: 'Look at the bottom line. Dividing by all pixels, including the ignored one, gives a lower and wrong mean.', set: { mode: 'ce' } },
+      { t: 'Press Play to score the pixels one by one and then take the mean.', set: { mode: 'ce' }, play: true }
     ],
+    steps: z => Math.max(1, Math.min(8, String(z.p.px).split('\n').map(l => l.trim().split(/\s+/)).filter(a => a.length >= 2 && isFinite(+a[1])).length)) + 1,
+    speed: () => 1000,
     draw(z) {
       const { g, p } = z;
       let px = String(p.px).split('\n').map(l => l.trim().split(/\s+/)).filter(a => a.length >= 2 && isFinite(+a[1])).map(a => ({ c: a[0].toLowerCase(), p: clamp(+a[1], 1e-4, 1) })).slice(0, 8);
@@ -2078,7 +2239,9 @@
       const mx = Math.max(0.5, ...L.map(q => q.l)), valid = L.filter(q => !q.ign);
       const tot = valid.reduce((s, q) => s + q.l, 0), wsum = valid.reduce((s, q) => s + q.wgt, 0);
       D.text(g, 'pixel    class    p(true)   loss', 14, 22, { s: 12, mono: true, b: true, c: z.col.ink });
+      const st = Math.min(z.step, L.length + 1);
       L.forEach((q, i) => {
+        if (i >= st) return;
         const y = 46 + i * 28;
         D.text(g, `${String(i + 1).padStart(3)}      ${q.c.slice(0, 7).padEnd(7)}  ${q.p.toFixed(2)}`, 14, y, { s: 12, mono: true, c: q.ign ? z.col.ink2 : z.col.ink });
         if (q.ign) D.text(g, 'skipped', 290, y, { s: 12, b: true, c: z.col.ink2 });
@@ -2086,10 +2249,16 @@
       });
       const y0 = 56 + L.length * 28;
       const mean = tot / (p.mode === 'wce' ? wsum : valid.length), wrong = tot / L.length;
-      D.text(g, `mean over ${valid.length} valid pixels = ${mean.toFixed(3)}`, 14, y0, { s: 12.5, b: true, c: z.col.green });
-      if (valid.length < L.length) D.text(g, `wrong: divide by all ${L.length} pixels = ${wrong.toFixed(3)}`, 14, y0 + 20, { s: 12, c: z.col.red });
+      if (st > L.length) {
+        D.text(g, `mean over ${valid.length} valid pixels = ${mean.toFixed(3)}`, 14, y0, { s: 12.5, b: true, c: z.col.green });
+        if (valid.length < L.length) D.text(g, `wrong: divide by all ${L.length} pixels = ${wrong.toFixed(3)}`, 14, y0 + 20, { s: 12, c: z.col.red });
+      }
+      const words = ['Each row is one pixel with its true class. The model gives a probability to that class.'].concat(L.map((q, i) => q.ign
+        ? `Pixel ${i + 1} is marked ignore. It adds nothing and does not count in the mean.`
+        : `Pixel ${i + 1} is ${q.c} with p = ${q.p.toFixed(2)}. Its loss is ${q.l < 0.001 ? q.l.toExponential(1) : q.l.toFixed(3)}.`),
+        [`Add the losses and divide by ${p.mode === 'wce' ? 'the total weight ' + wsum.toFixed(2) : 'the ' + valid.length + ' valid pixels'}. The mean loss is ${mean.toFixed(3)}.`]);
       const f1 = p.mode === 'wce' ? 'L = Σ w<sub>y</sub> · (−ln p<sub>y</sub>) ÷ Σ w<sub>y</sub>' : p.mode === 'fl' ? 'FL = −(1 − p<sub>t</sub>)<sup>γ</sup> ln p<sub>t</sub>' : 'L = −(1 ÷ |Ω|) Σ<sub>i ∈ Ω</sub> ln p<sub>i, y<sub>i</sub></sub>';
-      return `<span class="big">${f1}</span><br>Ω is the set of valid (not ignored) pixels. ${p.mode === 'fl' ? 'Focal loss scales by difficulty, weighted CE scales by class.' : p.mode === 'wce' ? 'Very large weights can make training unstable or add false positives.' : 'The loss is small when the model is confident and right, and grows sharply as p of the true class falls.'}`;
+      return say(z, words, `<span class="big">${f1}</span><br>Ω is the set of valid (not ignored) pixels. ${p.mode === 'fl' ? 'Focal loss scales by difficulty, weighted CE scales by class.' : p.mode === 'wce' ? 'Very large weights can make training unstable or add false positives.' : 'The loss is small when the model is confident and right, and grows sharply as p of the true class falls.'}`);
     }
   });
 
@@ -2230,10 +2399,13 @@
       { t: 'A well trained batch. Each image is closest to its own caption, so the diagonal wins every row and the loss is low.', set: { im: '20 95 210', tx: '35 80 195', tau: 0.1 } },
       { t: 'Swap the dog and cat captions (80 35 195). The diagonal now loses two rows and the loss jumps. Training would push them back.', set: { tx: '80 35 195' } },
       { t: 'Put the dog and cat close together (20 40 and 25 45). Hard negatives: the rows are no longer confident. This is what forces fine distinctions.', set: { im: '20 40 210', tx: '25 45 195', tau: 0.1 } },
-      { t: 'Raise τ to 1. All probabilities flatten towards one third and the model cannot be confident. A small temperature sharpens the SoftMax.', set: { im: '20 95 210', tx: '35 80 195', tau: 1 } }
+      { t: 'Raise τ to 1. All probabilities flatten towards one third and the model cannot be confident. A small temperature sharpens the SoftMax.', set: { im: '20 95 210', tx: '35 80 195', tau: 1 } },
+      { t: 'Press Play to follow one training batch: the arrows, the similarity table, the row SoftMax, then the loss.', set: { im: '20 95 210', tx: '35 80 195', tau: 0.1 }, play: true }
     ],
+    steps: () => 3,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       const im = parseAngles(p.im, 3, [20, 95, 210]), tx = parseAngles(p.tx, 3, [35, 80, 195]), names = ['dog', 'cat', 'car'];
       const cols = [z.col.cv, z.col.orange, z.col.purple], cx = 110, cy = 140, R = 90;
       D.circle(g, cx, cy, R, { stroke: z.col.line, w: 1 });
@@ -2245,19 +2417,24 @@
       const P = S.map(sm), Pc = [0, 1, 2].map(j => sm(S.map(r => r[j])));
       const li = -P.reduce((s, r, i) => s + Math.log(r[i]), 0) / 3, lt = -Pc.reduce((s, c, j) => s + Math.log(c[j]), 0) / 3;
       const X = 270, Y = 50, c = 72;
-      D.text(g, 'cosine similarity (row SoftMax below)', X, 22, { s: 11.5, b: true, c: z.col.ink });
-      names.forEach((n, j) => D.text(g, '"' + n + '"', X + (j + 0.5) * c, Y - 8, { a: 'center', s: 11, b: true, c: cols[j] }));
-      S.forEach((r, i) => {
+      if (st >= 1) D.text(g, 'cosine similarity (row SoftMax below)', X, 22, { s: 11.5, b: true, c: z.col.ink });
+      if (st >= 1) names.forEach((n, j) => D.text(g, '"' + n + '"', X + (j + 0.5) * c, Y - 8, { a: 'center', s: 11, b: true, c: cols[j] }));
+      if (st >= 1) S.forEach((r, i) => {
         D.text(g, 'I' + (i + 1), X - 8, Y + (i + 0.5) * c / 1.1, { a: 'right', s: 11, b: true, c: cols[i] });
         r.forEach((v, j) => {
           const y = Y + i * c / 1.1;
-          D.rect(g, X + j * c, y, c, c / 1.1, { fill: i === j ? `rgba(40,160,100,${0.1 + 0.5 * P[i][j]})` : `rgba(220,70,70,${0.05 + 0.5 * P[i][j]})`, stroke: z.col.line, w: 1 });
+          D.rect(g, X + j * c, y, c, c / 1.1, { fill: st < 2 ? (i === j ? 'rgba(40,160,100,0.12)' : 'rgba(220,70,70,0.05)') : i === j ? `rgba(40,160,100,${0.1 + 0.5 * P[i][j]})` : `rgba(220,70,70,${0.05 + 0.5 * P[i][j]})`, stroke: z.col.line, w: 1 });
           D.text(g, v.toFixed(2), X + (j + 0.5) * c, y + 26, { a: 'center', s: 12, mono: true, b: true, c: z.col.ink });
-          D.text(g, P[i][j].toFixed(2), X + (j + 0.5) * c, y + 46, { a: 'center', s: 10.5, mono: true, c: z.col.ink2 });
+          if (st >= 2) D.text(g, P[i][j].toFixed(2), X + (j + 0.5) * c, y + 46, { a: 'center', s: 10.5, mono: true, c: z.col.ink2 });
         });
       });
-      D.text(g, `image to text ${li.toFixed(3)}, text to image ${lt.toFixed(3)}`, X - 20, 262, { s: 11, c: z.col.ink2 }); D.text(g, `loss = ½(sum) = ${((li + lt) / 2).toFixed(3)}`, X - 20, 278, { s: 12, b: true, c: z.col.ink });
-      return `<span class="big">s<sub>ij</sub> = cos(I<sub>i</sub>, T<sub>j</sub>) = I<sub>i</sub> · T<sub>j</sub> ÷ (‖I<sub>i</sub>‖ ‖T<sub>j</sub>‖), &nbsp; L = −½ [ (1/N) Σ<sub>i</sub> ln softmax<sub>j</sub>(s<sub>ij</sub> ÷ τ)<sub>i</sub> + (1/N) Σ<sub>j</sub> ln softmax<sub>i</sub>(s<sub>ij</sub> ÷ τ)<sub>j</sub> ]</span><br>The correct pairs are the diagonal. Every other cell in the batch is a negative. Training pulls the diagonal up and pushes the rest down, in both directions.`;
+      if (st >= 3) { D.text(g, `image to text ${li.toFixed(3)}, text to image ${lt.toFixed(3)}`, X - 20, 262, { s: 11, c: z.col.ink2 }); D.text(g, `loss = ½(sum) = ${((li + lt) / 2).toFixed(3)}`, X - 20, 278, { s: 12, b: true, c: z.col.ink }); }
+      const wins = P.filter((r, i) => r.indexOf(Math.max(...r)) === i).length;
+      const words = ['A batch holds three images and their three captions. Each one is turned into a direction, an arrow.',
+        `Compare every image with every caption by the cosine of the angle. The diagonal holds the true pairs, for example dog and "dog" at ${S[0][0].toFixed(2)}.`,
+        `Divide by τ = ${p.tau} and run SoftMax along each row. The true caption wins in ${wins} of 3 rows.`,
+        `The loss is −ln of the diagonal probabilities, done for rows and for columns. The mean of both is ${((li + lt) / 2).toFixed(3)}.`];
+      return say(z, words, `<span class="big">s<sub>ij</sub> = cos(I<sub>i</sub>, T<sub>j</sub>) = I<sub>i</sub> · T<sub>j</sub> ÷ (‖I<sub>i</sub>‖ ‖T<sub>j</sub>‖), &nbsp; L = −½ [ (1/N) Σ<sub>i</sub> ln softmax<sub>j</sub>(s<sub>ij</sub> ÷ τ)<sub>i</sub> + (1/N) Σ<sub>j</sub> ln softmax<sub>i</sub>(s<sub>ij</sub> ÷ τ)<sub>j</sub> ]</span><br>The correct pairs are the diagonal. Every other cell in the batch is a negative. Training pulls the diagonal up and pushes the rest down, in both directions.`);
     }
   });
 
@@ -2274,10 +2451,13 @@
       { t: 'The image points at 40°, closest to the dog prompt. With CLIP\'s scale of 100, dog wins with high confidence.', set: { img: 40, scale: 100 } },
       { t: 'Turn the image to 50°, halfway between dog and cat. Small changes in wording or embedding now decide the answer. That is why prompt design matters.', set: { img: 50 } },
       { t: 'Add a class with no training at all: append the line "a photo of a zebra | 120". It immediately becomes a choice.', set: { pr: 'a photo of a dog | 30\na photo of a cat | 70\na photo of a horse | 150\na photo of a car | 250\na photo of a zebra | 120', img: 115 } },
-      { t: 'Set the scale to 1. Cosines lie between −1 and 1, so without scaling the SoftMax is nearly flat.', set: { scale: 1, img: 40 } }
+      { t: 'Set the scale to 1. Cosines lie between −1 and 1, so without scaling the SoftMax is nearly flat.', set: { scale: 1, img: 40 } },
+      { t: 'Press Play to classify in order: write the prompts, compare each with the image, turn the scores into probabilities, pick the winner.', set: { img: 40, scale: 100 }, play: true }
     ],
+    steps: () => 3,
+    speed: () => 1300,
     draw(z) {
-      const { g, p } = z;
+      const { g, p } = z, st = z.step;
       let pr = String(p.pr).split('\n').map(l => l.split('|')).filter(a => a.length === 2 && isFinite(+a[1])).map(a => ({ t: a[0].trim().slice(0, 28), a: +a[1] })).slice(0, 6);
       if (!pr.length) pr = [{ t: 'a photo of a dog', a: 30 }];
       const cols = [z.col.cv, z.col.orange, z.col.purple, z.col.green, z.col.red, z.col.pink];
@@ -2289,12 +2469,16 @@
       const best = P.indexOf(Math.max(...P));
       D.text(g, 'prompt                       cos    p', 230, 24, { s: 11.5, mono: true, b: true, c: z.col.ink });
       pr.forEach((q, i) => {
-        const y = 50 + i * 32;
-        D.text(g, q.t.padEnd(28), 230, y, { s: 11, mono: true, b: i === best, c: cols[i % 6] });
-        D.text(g, `${s[i].toFixed(2).padStart(5)}  ${P[i].toFixed(2)}`, 430, y, { s: 11, mono: true, b: i === best, c: z.col.ink });
-        D.rect(g, 230, y + 6, 300 * P[i], 6, { fill: cols[i % 6] });
+        const y = 50 + i * 32, hi = st >= 3 && i === best;
+        D.text(g, q.t.padEnd(28), 230, y, { s: 11, mono: true, b: hi, c: cols[i % 6] });
+        if (st >= 1) D.text(g, s[i].toFixed(2).padStart(5) + (st >= 2 ? '  ' + P[i].toFixed(2) : ''), 430, y, { s: 11, mono: true, b: hi, c: z.col.ink });
+        if (st >= 2) D.rect(g, 230, y + 6, 300 * P[i], 6, { fill: cols[i % 6] });
       });
-      return `<b>Prediction: ${pr[best].t}</b> (p = ${P[best].toFixed(2)}).<br>p<sub>k</sub> = softmax(scale × cos(image, prompt<sub>k</sub>)). The class list is just text, so it can change at test time. Accuracy depends on how the prompts are worded, and averaging several wordings per class (prompt ensembling) usually helps.`;
+      const words = [`Each class is written as a sentence and turned into a direction by the text encoder. There are ${pr.length} prompts.`,
+        `Compare the image direction with each prompt by the cosine. The closest prompt is "${pr[s.indexOf(Math.max(...s))].t}" at ${Math.max(...s).toFixed(2)}.`,
+        `Multiply the cosines by ${p.scale} and run SoftMax. The probabilities now add up to 1.`,
+        `The answer is the prompt with the largest probability. Prediction: ${pr[best].t}, p = ${P[best].toFixed(2)}.`];
+      return say(z, words, `p<sub>k</sub> = softmax(scale × cos(image, prompt<sub>k</sub>)). The class list is just text, so it can change at test time. Accuracy depends on how the prompts are worded, and averaging several wordings per class (prompt ensembling) usually helps.`);
     }
   });
 
@@ -2621,6 +2805,569 @@
       D.text(g, (totM / 1e6).toFixed(1) + ' M', 450, yb, { a: 'right', s: 12, mono: true, b: true, c: z.col.orange });
       if (err) D.text(g, err, 14, 258, { s: 12, b: true, c: z.col.red });
       return `<span class="big">out = ⌊(n + 2p − d(k − 1) − 1) ÷ s⌋ + 1, &nbsp; weights = k² C<sub>in</sub> C<sub>out</sub> + C<sub>out</sub>, &nbsp; mult adds = out² k² C<sub>in</sub> C<sub>out</sub>, &nbsp; r ← r + d(k − 1) j, &nbsp; j ← j s</span><br>The column header RF is the receptive field in input pixels, and j is the distance between neighbouring outputs measured in input pixels. Pooling has no weights but still grows the receptive field and the jump.`;
+    }
+  });
+
+  /* ---------------------------------------------------------------- gap round C: new animations for detection, segmentation and SAM */
+  /* Chapter 6.1: the four box formats a detector meets, and how one box looks in each */
+  def('boxfmt', {
+    title: 'One box, four ways to write it',
+    sub: 'Type a box in any format. Press Play to turn it into corners, COCO, centre and YOLO numbers. Mixing these up is one of the most common bugs in real detection code.',
+    W: 560, H: 260,
+    params: [
+      { k: 'fmt', label: 'Your numbers are in', type: 'select', v: 'xyxy', opts: [['xyxy', 'Corners x1 y1 x2 y2 (Pascal VOC, torchvision)'], ['xywh', 'Top left x y and width height (COCO)'], ['cxcywh', 'Centre x y and width height, in pixels'], ['yolo', 'YOLO: centre and size divided by the image size']] },
+      { k: 'v', label: 'Four numbers', type: 'text', v: '100 60 300 220' },
+      { k: 'W', label: 'Image width in pixels', type: 'range', min: 100, max: 1920, step: 20, v: 640 },
+      { k: 'H', label: 'Image height in pixels', type: 'range', min: 100, max: 1080, step: 20, v: 480 }
+    ],
+    tips: [
+      { t: 'The corners (100, 60, 300, 220) on a 640 × 480 image. COCO writes (100, 60, 200, 160). YOLO writes about (0.3125, 0.2917, 0.3125, 0.3333).', set: { fmt: 'xyxy', v: '100 60 300 220', W: 640, H: 480 }, play: true },
+      { t: 'Now type the same four numbers as COCO. The box changes completely, because 300 and 220 are read as a size. This is the classic format bug.', set: { fmt: 'xywh', v: '100 60 300 220' }, play: true },
+      { t: 'Type a YOLO label line: 0.5 0.5 0.25 0.5. It is a box in the middle, a quarter of the width and half of the height.', set: { fmt: 'yolo', v: '0.5 0.5 0.25 0.5' }, play: true },
+      { t: 'Keep the YOLO numbers and change the image width. The pixel box changes, because YOLO numbers are fractions of the image.', set: { fmt: 'yolo', v: '0.5 0.5 0.25 0.5', W: 1280 } }
+    ],
+    steps: () => 4,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      let v = String(p.v).trim().split(/[\s,]+/).map(Number);
+      if (v.length < 4 || v.some(a => !isFinite(a))) v = [100, 60, 300, 220];
+      const W = p.W, H = p.H;
+      let c;
+      if (p.fmt === 'xyxy') c = [v[0], v[1], v[2], v[3]];
+      else if (p.fmt === 'xywh') c = [v[0], v[1], v[0] + v[2], v[1] + v[3]];
+      else if (p.fmt === 'cxcywh') c = [v[0] - v[2] / 2, v[1] - v[3] / 2, v[0] + v[2] / 2, v[1] + v[3] / 2];
+      else c = [(v[0] - v[2] / 2) * W, (v[1] - v[3] / 2) * H, (v[0] + v[2] / 2) * W, (v[1] + v[3] / 2) * H];
+      const w = c[2] - c[0], h = c[3] - c[1], cx = (c[0] + c[2]) / 2, cy = (c[1] + c[3]) / 2;
+      const S = Math.min(240 / W, 200 / H), X = 14, Y = 30;
+      D.text(g, `image ${W} × ${H}`, X, 18, { s: 11.5, b: true, c: z.col.ink2 });
+      D.rect(g, X, Y, W * S, H * S, { fill: z.col.bg, stroke: z.col.line });
+      g.save(); g.beginPath(); g.rect(X, Y, W * S, H * S); g.clip();
+      if (st >= 1) D.rect(g, X + c[0] * S, Y + c[1] * S, w * S, h * S, { stroke: z.col.cv, w: 2.5 });
+      if (st >= 3) D.circle(g, X + cx * S, Y + cy * S, 4, { fill: z.col.orange });
+      if (st >= 2) D.circle(g, X + c[0] * S, Y + c[1] * S, 4, { fill: z.col.green });
+      g.restore();
+      const r = a => f(a, 1), q = a => f(a, 4);
+      const rows = [
+        ['you typed', `${p.fmt}: ${v.slice(0, 4).join(', ')}`, z.col.ink],
+        ['corners x1, y1, x2, y2', `${r(c[0])}, ${r(c[1])}, ${r(c[2])}, ${r(c[3])}`, z.col.cv],
+        ['COCO x, y, w, h', `${r(c[0])}, ${r(c[1])}, ${r(w)}, ${r(h)}`, z.col.green],
+        ['centre cx, cy, w, h', `${r(cx)}, ${r(cy)}, ${r(w)}, ${r(h)}`, z.col.orange],
+        ['YOLO cx/W, cy/H, w/W, h/H', `${q(cx / W)}, ${q(cy / H)}, ${q(w / W)}, ${q(h / H)}`, z.col.purple]];
+      rows.forEach(([a, b, col], i) => { if (i > st) return; D.text(g, a, 290, 30 + i * 44, { s: 11, c: z.col.ink2 }); D.text(g, b, 290, 46 + i * 44, { s: 12.5, mono: true, b: true, c: col }); });
+      const out = c[0] < 0 || c[1] < 0 || c[2] > W || c[3] > H, bad = w <= 0 || h <= 0;
+      const words = [`You typed four numbers in the ${p.fmt} format. On their own they mean nothing, the format says how to read them.`,
+        `First turn them into corners. The box runs from (${r(c[0])}, ${r(c[1])}) to (${r(c[2])}, ${r(c[3])}).`,
+        `COCO keeps the top left corner and adds the size. Width = x2 − x1 = ${r(w)}, height = ${r(h)}.`,
+        `The centre is the middle of the corners. cx = (x1 + x2) ÷ 2 = ${r(cx)}, cy = ${r(cy)}.`,
+        `YOLO divides the centre and size by the image size, so every number lies between 0 and 1. cx ÷ W = ${q(cx / W)}.`];
+      const warn = bad ? ' <b>Warning: the width or height is not positive, so these numbers cannot be a box in this format.</b>' : out ? ' <b>Warning: part of the box is outside the image.</b> Real code clips it to the image edges.' : '';
+      return say(z, words, `<span class="big">x<sub>c</sub> = (x<sub>1</sub> + x<sub>2</sub>) ÷ 2, &nbsp; w = x<sub>2</sub> − x<sub>1</sub>, &nbsp; YOLO = (x<sub>c</sub> ÷ W, y<sub>c</sub> ÷ H, w ÷ W, h ÷ H)</span><br>Always check which format a library expects before you feed it boxes. Image y grows downwards, so y1 is the top edge.${warn}`);
+    }
+  });
+
+  /* Chapter 6.4: greedy matching of detections to true boxes, the step that decides TP, FP and FN */
+  const MGT = [[30, 40, 110, 150], [140, 60, 210, 170], [222, 120, 250, 168]];
+  def('tpmatch', {
+    title: 'Matching detections to true boxes: TP, FP and FN',
+    sub: 'Green boxes are the true objects G1, G2 and G3. Detections are taken from the highest score down. Each one claims the free true box it overlaps most, if the IoU is at least the threshold.',
+    W: 560, H: 280,
+    params: [
+      { k: 'thr', label: 'IoU threshold for a hit', type: 'range', min: 0.3, max: 0.9, step: 0.05, v: 0.5 },
+      { k: 'd', label: 'Detections: name, score, x1 y1 x2 y2', type: 'area', v: 'D1 0.95 32 42 112 148\nD2 0.90 38 52 118 156\nD3 0.80 150 72 216 176\nD4 0.60 160 8 232 50' }
+    ],
+    tips: [
+      { t: 'The default: D1 hits G1, D2 is a second box on G1 so it is a duplicate FP, D3 hits G2, D4 hits nothing. G3 is never found, an FN.', set: { thr: 0.5 }, play: true },
+      { t: 'Raise the threshold to 0.75. D3 is a little off, so it no longer counts and G2 becomes a miss as well.', set: { thr: 0.75 }, play: true },
+      { t: 'Give D2 a higher score than D1 (D2 0.99). Now D2 takes G1 first and D1 becomes the duplicate. Order decides who wins.', set: { d: 'D1 0.95 32 42 112 148\nD2 0.99 38 52 118 156\nD3 0.80 150 72 216 176\nD4 0.60 160 8 232 50', thr: 0.5 }, play: true },
+      { t: 'Add a box on the small object: "D5 0.40 220 118 252 170". G3 is found and the FN count drops to 0.', set: { d: 'D1 0.95 32 42 112 148\nD2 0.90 38 52 118 156\nD3 0.80 150 72 216 176\nD4 0.60 160 8 232 50\nD5 0.40 220 118 252 170', thr: 0.5 }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => Math.max(1, parseBoxes(z.p.d).length) + 1,
+    speed: () => 1100,
+    draw(z) {
+      const { g, p } = z;
+      let ds = parseBoxes(p.d); if (!ds.length) ds = parseBoxes('D1 0.95 32 42 112 148');
+      ds.sort((a, b) => b.s - a.s);
+      const st = Math.min(z.step, ds.length + 1), X = 10, Y = 10, S = 0.95;
+      const taken = [null, null, null], res = [];
+      ds.forEach((d, i) => {
+        let best = -1, bi = 0, bfree = -1, fi = -1;
+        MGT.forEach((gb, j) => { const u = iouC(d.b, gb); if (u > best) { best = u; bi = j; } if (!taken[j] && u > bfree) { bfree = u; fi = j; } });
+        let kind;
+        if (fi >= 0 && bfree >= p.thr) { kind = 'TP'; taken[fi] = d.n; }
+        else kind = best >= p.thr ? 'dup' : 'FP';
+        res.push({ d, kind, iou: fi >= 0 && bfree >= p.thr ? bfree : best, g: fi >= 0 && bfree >= p.thr ? fi : bi });
+      });
+      D.rect(g, X, Y, 260 * S, 200 * S, { fill: z.col.bg, stroke: z.col.line });
+      const bx = b => [X + b[0] * S, Y + b[1] * S, (b[2] - b[0]) * S, (b[3] - b[1]) * S];
+      MGT.forEach((b, j) => { D.rect(g, ...bx(b), { stroke: z.col.green, w: 2.5, dash: [5, 3] }); D.text(g, 'G' + (j + 1), X + b[0] * S + 3, Y + b[3] * S - 4, { s: 11, b: true, c: z.col.green }); });
+      res.forEach((r, i) => {
+        if (i >= st) return;
+        const col = r.kind === 'TP' ? z.col.cv : z.col.red;
+        if (r.kind === 'TP') D.box(g, bx(r.d.b), col, `${r.d.n} TP`, i === st - 1 ? 3 : 2);
+        else { D.rect(g, ...bx(r.d.b), { stroke: col, w: i === st - 1 ? 3 : 2 }); D.text(g, `${r.d.n} FP`, X + r.d.b[0] * S + 4, Y + r.d.b[1] * S + 14, { s: 11.5, b: true, c: col }); }
+      });
+      D.text(g, 'det   score   best IoU   result', 290, 22, { s: 11.5, mono: true, b: true, c: z.col.ink });
+      res.forEach((r, i) => {
+        const on = i < st;
+        D.text(g, `${r.d.n.padEnd(4)}  ${r.d.s.toFixed(2)}    ${on ? f(r.iou, 2).padEnd(4) : '    '}  G${r.g + 1}  ${on ? (r.kind === 'TP' ? 'TP' : r.kind === 'dup' ? 'FP, copy' : 'FP') : ''}`, 290, 46 + i * 22, { s: 11.5, mono: true, b: i === st - 1, c: !on ? z.col.ink2 : r.kind === 'TP' ? z.col.cv : z.col.red });
+      });
+      const done = res.slice(0, st), TP = done.filter(r => r.kind === 'TP').length, FP = done.length - TP;
+      const FN = st > ds.length ? taken.filter(t => !t).length : null;
+      const y0 = 58 + res.length * 22;
+      D.text(g, `TP ${TP}   FP ${FP}${FN !== null ? `   FN ${FN}` : ''}`, 290, y0, { s: 13, mono: true, b: true, c: z.col.ink });
+      if (FN !== null) MGT.forEach((b, j) => { if (!taken[j]) D.text(g, 'missed', X + b[0] * S, Y + b[1] * S - 4, { s: 11, b: true, c: z.col.red }); });
+      const words = [`Sort the ${ds.length} detections by score, highest first. No true box is claimed yet.`].concat(res.map(r => {
+        const gname = 'G' + (r.g + 1);
+        if (r.kind === 'TP') return `${r.d.n} overlaps ${gname} with IoU ${f(r.iou, 2)}. That beats ${f(p.thr, 2)} and ${gname} is free, so it is a TP.`;
+        if (r.kind === 'dup') return `${r.d.n} overlaps ${gname} well, but ${gname} was already claimed. A second box on one object is an FP.`;
+        return `${r.d.n} has best IoU ${f(r.iou, 2)}, below ${f(p.thr, 2)}. It hits no free object, so it is an FP.`;
+      }), [`Every true box nobody claimed is a miss. FN = ${taken.filter(t => !t).length}.`]);
+      return say(z, words, `<span class="big">precision = TP ÷ (TP + FP) = ${TP}/${TP + FP}, &nbsp; recall = TP ÷ (TP + FN) = ${TP}/${TP + (FN || 0)}</span><br>Each true box can be matched once. Going from the highest score down means a confident duplicate wins and the weaker copy is punished. COCO and Pascal VOC both match this way, one class at a time.`);
+    }
+  });
+  function parseBoxes(s) {
+    return String(s).split('\n').map(l => l.trim().split(/\s+/)).filter(a => a.length >= 6 && a.slice(1, 6).every(x => isFinite(+x)))
+      .map(a => ({ n: a[0].slice(0, 4), s: +a[1], b: [+a[2], +a[3], +a[4], +a[5]] })).filter(d => d.b[2] > d.b[0] && d.b[3] > d.b[1]).slice(0, 7);
+  }
+
+  /* Chapter 7.1: semantic, instance and panoptic answers on the same street picture */
+  def('segkinds', {
+    title: 'Semantic, instance and panoptic segmentation',
+    sub: 'One street picture, three kinds of answer. Semantic gives every pixel a class. Instance separates each countable thing. Panoptic does both at once.',
+    W: 560, H: 250,
+    params: [
+      { k: 'cars', label: 'Number of cars', type: 'range', min: 1, max: 4, v: 3 },
+      { k: 'touch', label: 'Cars parked touching each other', type: 'check', v: true },
+      { k: 'ppl', label: 'Number of people', type: 'range', min: 0, max: 3, v: 2 }
+    ],
+    tips: [
+      { t: 'Three touching cars. In the semantic answer they melt into one blue blob. You cannot count them from it.', set: { cars: 3, touch: true, ppl: 2 }, play: true },
+      { t: 'Untick touching. Now the semantic blobs are apart, but they still share one colour and one label: car.', set: { touch: false } },
+      { t: 'Set people to 0 and cars to 1. Instance gives one object. Panoptic still labels every pixel, sky and road included.', set: { cars: 1, ppl: 0 } }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1500,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      const Wd = 48, Ht = 28, cell = 7, X = 10, Y = 22;
+      const sem = [], ins = [];
+      for (let y = 0; y < Ht; y++) { sem.push([]); ins.push([]); for (let x = 0; x < Wd; x++) { sem[y].push(y < 10 ? 'sky' : y < 16 ? 'grass' : 'road'); ins[y].push(0); } }
+      let id = 0;
+      for (let k = 0; k < p.cars; k++) {
+        const x0 = p.touch ? 3 + k * 7 : 2 + k * 9; id++;
+        for (let y = 17; y < 23; y++) for (let x = x0; x < x0 + 7 && x < Wd; x++) { if (y === 17 && (x === x0 || x === x0 + 6)) continue; sem[y][x] = 'car'; ins[y][x] = id; }
+      }
+      for (let k = 0; k < p.ppl; k++) {
+        const x0 = 38 + k * 3; id++;
+        for (let y = 11; y < 18; y++) for (let x = x0; x < x0 + 2; x++) { sem[y][x] = 'person'; ins[y][x] = id; }
+      }
+      const SC = { sky: [150, 200, 240], grass: [90, 170, 90], road: [110, 110, 120], car: [40, 90, 220], person: [220, 60, 60] };
+      const HUE = [[0, 0, 0], [40, 90, 220], [250, 160, 30], [150, 70, 210], [20, 180, 170], [230, 60, 120], [240, 220, 40], [120, 200, 60]];
+      const photo = sem.map((r, y) => r.map((c, x) => { const b = SC[c]; const n = ((x * 7 + y * 13) % 9) - 4; return b.map(v => clamp(v + n * 4 + (c === 'car' ? (ins[y][x] % 2) * 30 : 0))); }));
+      const semImg = sem.map(r => r.map(c => SC[c]));
+      const insImg = ins.map((r, y) => r.map(i => i ? HUE[i % 8] : [60, 60, 66]));
+      const panImg = ins.map((r, y) => r.map((i, x) => i ? HUE[i % 8] : SC[sem[y][x]]));
+      const show = [photo, semImg, insImg, panImg][st];
+      D.text(g, ['The photo', 'Semantic: one class per pixel', 'Instance: each thing on its own', 'Panoptic: every pixel, class and ID'][st], X, 15, { s: 12, b: true, c: z.col.ink });
+      D.image(g, show, X, Y, cell);
+      const things = p.cars + p.ppl, blobs = (() => { if (!p.cars) return 0; return p.touch ? 1 : p.cars; })();
+      const tx = 352;
+      const lines = st === 0 ? [`cars: ${p.cars}`, `people: ${p.ppl}`, 'background: 3 kinds', '', 'Stuff: sky, grass, road', '(no shape to count)', 'Things: cars, people', '(countable objects)']
+        : st === 1 ? ['classes used: ' + new Set(sem.flat()).size, `car blobs you see: ${blobs}`, `real cars: ${p.cars}`, '', 'Every pixel is labelled,', 'but two cars of one class', 'share one colour.']
+        : st === 2 ? [`objects found: ${things}`, 'each with its own ID', 'and its own mask', '', 'Sky, grass and road', 'are left out (dark),', 'they are not things.']
+        : [`${new Set(sem.flat().filter(c => c !== 'car' && c !== 'person')).size} stuff + ${things} things`, 'every pixel has a class', 'and things also have an ID', '', 'No pixel is left out', 'and no pixel has two', 'labels.'];
+      lines.forEach((t, i) => D.text(g, t, tx, 40 + i * 22, { s: 12, mono: i < 3, b: i < 3, c: i < 3 ? z.col.ink : z.col.ink2 }));
+      const words = [`The camera sees ${p.cars} car${p.cars > 1 ? 's' : ''}, ${p.ppl} ${p.ppl === 1 ? 'person' : 'people'} and a background of sky, grass and road.`,
+        `Semantic segmentation gives each pixel a class. ${p.touch && p.cars > 1 ? 'The touching cars merge into one car region.' : 'The cars all get the same car label.'}`,
+        `Instance segmentation finds each countable thing with its own mask. There are ${things} of them, and the background is ignored.`,
+        `Panoptic segmentation joins both answers. Stuff gets a class, things get a class and an ID, and every pixel gets exactly one.`];
+      return say(z, words, '<span class="big">semantic: pixel → class, &nbsp; instance: thing → mask + class, &nbsp; panoptic: pixel → (class, instance ID)</span><br>Pick semantic when you need area (how much road, how much tumour). Pick instance when you must count or track objects. Pick panoptic when you need the whole scene, as a self driving car does.');
+    }
+  });
+
+  /* Chapter 7.2: what a skip connection gives back to the decoder */
+  def('skipflow', {
+    title: 'Encoder, decoder and the skip connection',
+    sub: 'The encoder shrinks a true mask by average pooling, so it keeps what but loses where. The decoder makes it big again. With skips on, each decoder level is mixed with the encoder map of the same size.',
+    W: 560, H: 250,
+    params: [
+      { k: 'shape', label: 'True mask', type: 'select', v: 'bar', opts: [['bar', 'A thin pole, 2 pixels wide'], ['disc', 'A round blob'], ['ell', 'An L shaped corner']] },
+      { k: 'd', label: 'Number of poolings', type: 'range', min: 1, max: 3, v: 3 },
+      { k: 'skip', label: 'Use skip connections', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'The thin pole with 3 poolings and no skips. It shrinks to faint grey and the decoder cannot bring it back. The pole vanishes.', set: { shape: 'bar', d: 3, skip: false }, play: true },
+      { t: 'Tick the skip connections. The decoder mixes in the sharp encoder maps, and the pole comes back.', set: { shape: 'bar', d: 3, skip: true }, play: true },
+      { t: 'Try the round blob with no skips. It survives, but with blocky edges. Big objects need less help than thin ones.', set: { shape: 'disc', d: 3, skip: false }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => 2 * z.p.d,
+    speed: () => 1000,
+    draw(z) {
+      const { g, p } = z, st = z.step, N = 32;
+      const M = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => {
+        if (p.shape === 'bar') return x >= 13 && x < 15 && y >= 3 && y < 29 ? 255 : 0;
+        if (p.shape === 'disc') return Math.hypot(x - 15.5, y - 15.5) < 9 ? 255 : 0;
+        return (x >= 6 && x < 12 && y >= 6 && y < 26) || (x >= 6 && x < 26 && y >= 20 && y < 26) ? 255 : 0;
+      }));
+      const pool = m => { const n = m.length / 2; return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => (m[2 * y][2 * x] + m[2 * y][2 * x + 1] + m[2 * y + 1][2 * x] + m[2 * y + 1][2 * x + 1]) / 4)); };
+      const up = m => Array.from({ length: m.length * 2 }, (_, y) => Array.from({ length: m.length * 2 }, (_, x) => m[y >> 1][x >> 1]));
+      const enc = [M]; for (let l = 0; l < p.d; l++) enc.push(pool(enc[l]));
+      const dec = [enc[p.d]];
+      for (let l = p.d - 1; l >= 0; l--) { const u = up(dec[dec.length - 1]); dec.push(p.skip ? u.map((r, y) => r.map((v, x) => 0.5 * v + 0.5 * enc[l][y][x])) : u); }
+      const out = dec[dec.length - 1].map(r => r.map(v => v >= 128 ? 255 : 0));
+      let I = 0, U = 0; M.forEach((r, y) => r.forEach((v, x) => { const a = v > 0, b = out[y][x] > 0; if (a && b) I++; if (a || b) U++; }));
+      const iou = U ? I / U : 1;
+      const cur = st <= p.d ? enc[st] : dec[st - p.d], size = cur.length;
+      const big = 160 / size;
+      D.text(g, 'true mask 32 × 32', 10, 16, { s: 11.5, b: true, c: z.col.ink2 });
+      D.image(g, M, 10, 24, 5);
+      const lab = st === 0 ? 'input' : st <= p.d ? `encoder after ${st} pooling${st > 1 ? 's' : ''}` : st < 2 * p.d ? `decoder level ${st - p.d}${p.skip ? ' + skip' : ''}` : `decoder output${p.skip ? ' + skip' : ''}`;
+      D.text(g, `${lab}, ${size} × ${size}`, 190, 16, { s: 11.5, b: true, c: z.col.ink });
+      D.image(g, cur.map(r => r.map(v => Math.round(v))), 190, 24, big);
+      if (st === 2 * p.d) {
+        D.text(g, 'after threshold 0.5', 370, 16, { s: 11.5, b: true, c: z.col.ink });
+        D.image(g, out, 370, 24, 5);
+        D.text(g, `IoU with truth ${f(iou, 3)}`, 370, 204, { s: 12, mono: true, b: true, c: iou > 0.8 ? z.col.green : z.col.red });
+      }
+      const words = ['The input is a sharp mask of 0 and 1, shown as black and white.'];
+      for (let l = 1; l <= p.d; l++) words.push(`Pooling ${l} averages each 2 × 2 block. The map is ${32 >> l} × ${32 >> l} and its brightest value is ${f(Math.max(...enc[l].flat()) / 255, 2)}.`);
+      for (let l = 1; l <= p.d; l++) words.push(p.skip ? `Decoder level ${l} doubles the size and adds the encoder map of the same size. The fine detail comes back from the skip.` : `Decoder level ${l} copies each value into a 2 × 2 block. Nothing tells it where the real edge was.`);
+      words[words.length - 1] += ` After a 0.5 threshold, IoU with the truth is ${f(iou, 3)}.`;
+      return say(z, words, `<span class="big">without skip: out = up(up(…enc<sub>deep</sub>)), &nbsp; with skip: dec<sub>l</sub> = mix(up(dec<sub>l+1</sub>), enc<sub>l</sub>)</span><br>The deep map knows what is there but not exactly where. The skip carries the where across the U. Real U-Nets concatenate the maps and let learned convolutions do the mixing.`);
+    }
+  });
+
+  /* Chapter 7.3: how four losses treat a small object on a big background */
+  def('losscomp', {
+    title: 'Four losses, one small object',
+    sub: 'A picture of 10,000 pixels holds one small object. The model is fairly good on the background and poor on the object. See how much of each loss comes from the object pixels.',
+    W: 560, H: 270,
+    params: [
+      { k: 'fg', label: 'Object size (% of the picture)', type: 'range', min: 0.5, max: 50, step: 0.5, v: 2 },
+      { k: 'pb', label: 'p of the right class on background pixels', type: 'range', min: 0.6, max: 0.999, step: 0.001, v: 0.95 },
+      { k: 'po', label: 'p of the right class on object pixels', type: 'range', min: 0.05, max: 0.99, step: 0.01, v: 0.4 },
+      { k: 'w', label: 'Object weight in weighted CE', type: 'range', min: 1, max: 50, v: 10 },
+      { k: 'gam', label: 'Focal γ', type: 'range', min: 0, max: 5, step: 0.5, v: 2 }
+    ],
+    tips: [
+      { t: 'The default: a 2% object. Plain CE gets most of its loss from the background, even though the object is the poorly predicted part.', set: { fg: 2, pb: 0.95, po: 0.4, w: 10, gam: 2 }, play: true },
+      { t: 'Make the object 50% of the picture. The classes are balanced, and the four losses agree much more.', set: { fg: 50 }, play: true },
+      { t: 'Raise p on the object to 0.9. Dice loss drops fast because it measures the overlap of the object itself.', set: { fg: 2, po: 0.9 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p } = z, st = z.step, N = 10000;
+      const nf = Math.max(1, Math.round(N * p.fg / 100)), nb = N - nf;
+      const ce = q => -Math.log(q), fl = q => Math.pow(1 - q, p.gam) * ce(q);
+      const L = [
+        { n: 'Cross entropy', o: nf * ce(p.po), b: nb * ce(p.pb), tot: (nf * ce(p.po) + nb * ce(p.pb)) / N },
+        { n: `Weighted CE (w = ${p.w})`, o: p.w * nf * ce(p.po), b: nb * ce(p.pb), tot: (p.w * nf * ce(p.po) + nb * ce(p.pb)) / (p.w * nf + nb) },
+        { n: `Focal (γ = ${p.gam})`, o: nf * fl(p.po), b: nb * fl(p.pb), tot: (nf * fl(p.po) + nb * fl(p.pb)) / N }];
+      const inter = nf * p.po, sumP = nf * p.po + nb * (1 - p.pb), dice = 1 - 2 * inter / (sumP + nf);
+      L.push({ n: 'Dice (object class)', o: 2 * inter, b: nb * (1 - p.pb), tot: dice, dice: true });
+      const cols = Math.min(100, 100), rows = 100, cs = 1.7, X = 10, Y = 24;
+      const side = Math.round(Math.sqrt(nf));
+      const img = Array.from({ length: rows }, (_, y) => Array.from({ length: cols }, (_, x) => (x >= 40 && x < 40 + side && y >= 40 && y < 40 + Math.ceil(nf / side) && (y - 40) * side + (x - 40) < nf) ? [220, 70, 70] : [120, 140, 160]));
+      D.text(g, `${nb.toLocaleString('en-GB')} background, ${nf.toLocaleString('en-GB')} object pixels`, X, 16, { s: 11.5, b: true, c: z.col.ink });
+      D.image(g, img, X, Y, cs);
+      const bx = 200;
+      L.forEach((l, i) => {
+        if (i >= st) return;
+        const y = 34 + i * 58, share = l.dice ? null : l.o / (l.o + l.b);
+        D.text(g, l.n, bx, y, { s: 12, b: true, c: z.col.ink });
+        if (share !== null) {
+          D.rect(g, bx, y + 8, 340 * (1 - share), 18, { fill: z.col.ink2 }); D.rect(g, bx + 340 * (1 - share), y + 8, 340 * share, 18, { fill: z.col.red });
+          D.text(g, `object share ${f(100 * share, 1)}%, mean loss ${f(l.tot, 3)}`, bx, y + 42, { s: 11.5, mono: true, c: z.col.ink2 });
+        } else {
+          D.rect(g, bx, y + 8, 340, 18, { fill: z.col.bg, stroke: z.col.line }); D.rect(g, bx, y + 8, 340 * (1 - l.tot), 18, { fill: z.col.red });
+          D.text(g, `overlap 2|A∩B| ÷ (|A| + |B|) = ${f(1 - l.tot, 3)}, loss ${f(l.tot, 3)}`, bx, y + 42, { s: 11.5, mono: true, c: z.col.ink2 });
+        }
+      });
+      const words = [`The object covers ${f(p.fg, 1)}% of the picture. The model gives it p = ${f(p.po, 2)}, and the background p = ${f(p.pb, 3)}.`,
+        `Plain cross entropy averages over every pixel. The object gives ${f(100 * L[0].o / (L[0].o + L[0].b), 1)}% of the loss, so the background steers training.`,
+        `Weighted CE multiplies object pixels by ${p.w}. Their share rises to ${f(100 * L[1].o / (L[1].o + L[1].b), 1)}%.`,
+        `Focal loss shrinks the easy pixels by (1 − p)<sup>γ</sup>. The object share becomes ${f(100 * L[2].o / (L[2].o + L[2].b), 1)}%.`,
+        `Dice loss compares the predicted object region with the true one. Background counts only where it is wrongly called object, and the loss is ${f(dice, 3)}.`];
+      return say(z, words, '<span class="big">CE = −mean ln p, &nbsp; WCE = Σ w ln p ÷ Σ w, &nbsp; FL = −(1 − p)<sup>γ</sup> ln p, &nbsp; Dice loss = 1 − 2|A∩B| ÷ (|A| + |B|)</span><br>Many real projects use CE plus Dice together: CE gives smooth, stable gradients for every pixel and Dice keeps the small object in view.');
+    }
+  });
+
+  /* Chapter 8.1: three ways to prompt a promptable segmenter, and why one click can mean three things */
+  def('samprompt', {
+    title: 'Prompting a segmenter: point, box or words',
+    sub: 'A table with a plate and two cups. The image is encoded once. Each prompt is then turned into masks by a small, fast decoder. Click the picture to move the point.',
+    W: 560, H: 250,
+    params: [
+      { k: 'kind', label: 'Prompt', type: 'select', v: 'point', opts: [['point', 'One click (point)'], ['box', 'A box around one object'], ['text', 'Words (concept prompt, as in SAM 3)']] },
+      { k: 'px', label: 'Point x', type: 'range', min: 0, max: 39, v: 12, show: p => p.kind !== 'text' },
+      { k: 'py', label: 'Point y', type: 'range', min: 0, max: 27, v: 13, show: p => p.kind !== 'text' },
+      { k: 'pick', label: 'Which of the three point masks', type: 'select', v: 'small', opts: [['small', 'Smallest (the part you clicked)'], ['mid', 'Middle'], ['large', 'Largest (the whole group)']], show: p => p.kind === 'point' },
+      { k: 'txt', label: 'Words', type: 'select', v: 'cup', opts: [['cup', 'cup'], ['red cup', 'red cup'], ['plate', 'plate'], ['spoon', 'spoon']], show: p => p.kind === 'text' }
+    ],
+    tips: [
+      { t: 'Click the blue cup on the plate. One click is ambiguous: the cup, the cup with its plate, or the whole table. The model returns three masks.', set: { kind: 'point', px: 12, py: 13, pick: 'small' }, play: true },
+      { t: 'Choose the largest mask. Same click, a bigger answer. That is why the original SAM returns three masks for one point.', set: { kind: 'point', px: 12, py: 13, pick: 'large' } },
+      { t: 'Use a box prompt at the same spot. A box says how big the object is, so there is one answer.', set: { kind: 'box', px: 12, py: 13 }, play: true },
+      { t: 'Use words: cup. A concept prompt finds every cup at once, both of them. Try red cup, then spoon, which is not there.', set: { kind: 'text', txt: 'cup' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1300,
+    click(z, x, y) { const c = Math.floor((x - 10) / 6), r = Math.floor((y - 24) / 6); if (c >= 0 && c < 40 && r >= 0 && r < 28 && z.p.kind !== 'text') { z.set({ px: c, py: r }); } },
+    draw(z) {
+      const { g, p } = z, st = z.step, Wd = 40, Ht = 28, cs = 6, X = 10, Y = 24;
+      const lab = Array.from({ length: Ht }, (_, y) => Array.from({ length: Wd }, (_, x) => {
+        if (x >= 10 && x < 16 && y >= 9 && y < 16) return 'cupA';
+        if (x >= 28 && x < 34 && y >= 12 && y < 19) return 'cupB';
+        if (Math.hypot((x - 13.5) / 9, (y - 16.5) / 3) < 1) return 'plate';
+        return y >= 12 ? 'table' : 'wall';
+      }));
+      const COL = { wall: [235, 228, 210], table: [150, 100, 60], plate: [245, 245, 245], cupA: [50, 100, 220], cupB: [210, 60, 60] };
+      const img = lab.map(r => r.map(c => COL[c]));
+      const at = lab[clamp(p.py, 0, Ht - 1)][clamp(p.px, 0, Wd - 1)];
+      const sets = { cupA: [['cupA'], ['cupA', 'plate'], ['cupA', 'plate', 'cupB', 'table']], cupB: [['cupB'], ['cupB'], ['cupA', 'plate', 'cupB', 'table']],
+        plate: [['plate'], ['cupA', 'plate'], ['cupA', 'plate', 'cupB', 'table']], table: [['table'], ['cupA', 'plate', 'cupB', 'table'], ['cupA', 'plate', 'cupB', 'table']], wall: [['wall'], ['wall'], ['wall']] };
+      const NAME = { cupA: 'the blue cup', cupB: 'the red cup', plate: 'the plate', table: 'the table', wall: 'the wall' };
+      let mask = [], note = '';
+      if (p.kind === 'point') { mask = sets[at][{ small: 0, mid: 1, large: 2 }[p.pick]]; note = `three masks offered, you picked the ${p.pick === 'mid' ? 'middle' : p.pick === 'small' ? 'smallest' : 'largest'}`; }
+      else if (p.kind === 'box') { mask = [at]; note = `box drawn around ${NAME[at]}`; }
+      else { mask = { cup: ['cupA', 'cupB'], 'red cup': ['cupB'], plate: ['plate'], spoon: [] }[p.txt]; note = `${mask.length} match${mask.length === 1 ? '' : 'es'} for "${p.txt}"`; }
+      const show = st >= 3 ? lab.map((r, y) => r.map((c, x) => mask.includes(c) ? img[y][x].map((v, i) => Math.round(v * 0.45 + [40, 200, 120][i] * 0.55)) : img[y][x].map(v => Math.round(v * 0.55)))) : img;
+      D.text(g, st >= 1 ? 'image encoded once into an embedding' : 'the photo', X, 16, { s: 11.5, b: true, c: z.col.ink });
+      D.image(g, show, X, Y, cs);
+      if (st >= 1) D.rect(g, X - 2, Y - 2, Wd * cs + 4, Ht * cs + 4, { stroke: z.col.purple, w: 2, dash: [5, 3] });
+      if (st >= 2 && p.kind === 'point') { D.circle(g, X + (p.px + 0.5) * cs, Y + (p.py + 0.5) * cs, 5, { fill: z.col.green, stroke: '#fff', w: 2 }); }
+      if (st >= 2 && p.kind === 'box') {
+        const bb = { cupA: [10, 9, 16, 16], cupB: [28, 12, 34, 19], plate: [4, 13, 23, 20], table: [0, 12, 40, 28], wall: [0, 0, 40, 12] }[at];
+        D.rect(g, X + bb[0] * cs, Y + bb[1] * cs, (bb[2] - bb[0]) * cs, (bb[3] - bb[1]) * cs, { stroke: z.col.green, w: 2.5 });
+      }
+      const tx = 270;
+      const info = [`prompt: ${p.kind === 'text' ? '"' + p.txt + '"' : p.kind + ' at (' + p.px + ', ' + p.py + ')'}`];
+      if (st >= 2 && p.kind === 'point') sets[at].forEach((m, i) => info.push(`mask ${i + 1}: ${m.map(c => NAME[c].replace('the ', '')).join(' + ')}`));
+      if (st >= 3) info.push(note);
+      info.forEach((t, i) => D.text(g, t, tx, 40 + i * 24, { s: 12, mono: i === 0, b: i === info.length - 1 && st >= 3, c: z.col.ink }));
+      D.text(g, 'image encoder: big, runs once per image', tx, 200, { s: 11, c: z.col.ink2 });
+      D.text(g, 'prompt encoder + mask decoder: small, fast', tx, 218, { s: 11, c: z.col.ink2 });
+      const words = ['This is the photo. Nothing is segmented yet.',
+        'The big image encoder runs once and turns the photo into an embedding. Every prompt after this reuses it.',
+        p.kind === 'point' ? `The click lands on ${NAME[at]}. One point can mean a part, an object or a group, so three masks are proposed.` : p.kind === 'box' ? `The box surrounds ${NAME[at]}. A box also gives the size, so one mask is enough.` : `The words "${p.txt}" are encoded as text. A concept prompt asks for every object that matches, not just one.`,
+        mask.length ? `The decoder paints the mask. Result: ${note}.` : 'The decoder finds nothing that matches. An empty answer is the right answer here.'];
+      return say(z, words, '<span class="big">mask = decoder(image embedding, prompt embedding)</span><br>The original SAM (2023) takes points, boxes and masks. SAM 2 (2024) adds a memory so one click can follow an object through a video. SAM 3 (November 2025) adds short noun phrases and example images as prompts, and returns every matching object.');
+    }
+  });
+
+  /* ---------------------------------------------------------------- Chapter 9.2: fairness, explainability and robustness */
+  /* error rates for two groups from their confusion counts, and how one shared threshold treats them */
+  def('groupfair', {
+    title: 'One model, two groups: is it fair?',
+    sub: 'A face matcher gives each pair of photos a score. Pairs above the threshold are called a match. Group B gets slightly lower scores for true matches and slightly higher ones for strangers. Step through the error rates group by group.',
+    W: 560, H: 270,
+    params: [
+      { k: 'thr', label: 'Match threshold', type: 'range', min: 0.3, max: 0.9, step: 0.01, v: 0.6 },
+      { k: 'shift', label: 'How much worse the scores are for group B', type: 'range', min: 0, max: 0.2, step: 0.01, v: 0.08 },
+      { k: 'nb', label: 'Share of group B in the test set (%)', type: 'range', min: 5, max: 50, step: 5, v: 20 }
+    ],
+    tips: [
+      { t: 'The default: the overall accuracy looks fine, but group B gets many more false matches. A single average hides it.', set: { thr: 0.6, shift: 0.08, nb: 20 }, play: true },
+      { t: 'Set the shift to 0. Both groups get the same error rates, and the gaps fall to 0.', set: { shift: 0 }, play: true },
+      { t: 'Raise the threshold to 0.75. False matches drop for both groups, but true matches are missed more often. A threshold cannot remove the gap by itself.', set: { thr: 0.75, shift: 0.08 }, play: true },
+      { t: 'Make group B only 5% of the test set. The overall numbers barely notice group B at all. This is why you must report each group.', set: { nb: 5, thr: 0.6, shift: 0.08 } }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      /* scores are spread evenly between a centre minus 0.25 and plus 0.25 */
+      const above = (c, t) => clamp((c + 0.25 - t) / 0.5, 0, 1);
+      const grp = (sh) => { const tpr = above(0.75 - sh, p.thr), fpr = above(0.35 + sh, p.thr); return { tpr, fpr, fnr: 1 - tpr }; };
+      const A = grp(0), B = grp(p.shift), wB = p.nb / 100, wA = 1 - wB;
+      const acc = gr => 0.5 * gr.tpr + 0.5 * (1 - gr.fpr);
+      const all = wA * acc(A) + wB * acc(B);
+      const m = D.axes(g, z, [40, 16, 230, 170], [0, 1], [0, 3.2], { nx: 4, ny: 1, xl: 'match score', fx: v => f(v, 2), fy: () => '' });
+      const band = (c, col, y0) => { g.save(); g.globalAlpha = 0.35; g.fillStyle = col; g.fillRect(m.sx(c - 0.25), m.sy(y0 + 1.4), m.sx(c + 0.25) - m.sx(c - 0.25), m.sy(y0) - m.sy(y0 + 1.4)); g.restore(); };
+      band(0.35, z.col.red, 1.7); band(0.75, z.col.green, 1.7);
+      D.text(g, 'group A', 44, m.sy(3.05), { s: 11, b: true, c: z.col.ink });
+      if (st >= 2) { band(0.35 + p.shift, z.col.red, 0.05); band(0.75 - p.shift, z.col.green, 0.05); D.text(g, 'group B', 44, m.sy(1.55), { s: 11, b: true, c: z.col.ink }); }
+      D.line(g, m.sx(p.thr), 16, m.sx(p.thr), 186, z.col.cv, 2.5, [6, 4]);
+      D.text(g, 'red: strangers, green: same person', 40, 232, { s: 11, c: z.col.ink2 });
+      const rows = [['', 'group A', 'group B'], ['true match rate', f(A.tpr, 3), f(B.tpr, 3)], ['false match rate', f(A.fpr, 3), f(B.fpr, 3)], ['accuracy', f(acc(A), 3), f(acc(B), 3)]];
+      rows.forEach((r, i) => r.forEach((c, j) => { if (j === 2 && st < 2) return; if (i > 0 && j === 1 && st < 1) return; D.text(g, c, [300, 440, 510][j], 34 + i * 26, { s: 12, mono: i > 0 && j > 0, b: i === 0 || j === 0, a: j ? 'right' : 'left', c: z.col.ink }); }));
+      if (st >= 3) {
+        D.text(g, `overall accuracy ${f(all, 3)}`, 300, 150, { s: 12, mono: true, b: true, c: z.col.ink });
+        D.text(g, `false match gap ${f(B.fpr - A.fpr, 3)}`, 300, 174, { s: 12, mono: true, b: true, c: B.fpr - A.fpr > 0.02 ? z.col.red : z.col.green });
+        D.text(g, `false match ratio ${A.fpr > 0 ? f(B.fpr / A.fpr, 1) + ' ×' : B.fpr > 0 ? 'B only' : '0 and 0'}`, 300, 198, { s: 12, mono: true, c: z.col.ink });
+        D.text(g, `true match gap ${f(A.tpr - B.tpr, 3)}`, 300, 222, { s: 12, mono: true, c: z.col.ink });
+      }
+      const words = [`The matcher scores pairs of photos. Pairs above ${f(p.thr, 2)} are called a match. Look at group A first.`,
+        `For group A, ${f(100 * A.tpr, 1)}% of true pairs are matched and ${f(100 * A.fpr, 1)}% of strangers are wrongly matched.`,
+        `Group B's scores are shifted by ${f(p.shift, 2)}. Its false match rate is ${f(100 * B.fpr, 1)}%, against ${f(100 * A.fpr, 1)}% for A.`,
+        `The overall accuracy is ${f(100 * all, 1)}%. Group B is only ${p.nb}% of the test set, so the average hides most of its errors.`,
+        'Fairness checks compare error rates group by group. Equal false match rates is one common target, called equal error rates across groups.'];
+      return say(z, words, '<span class="big">TPR = TP ÷ (TP + FN), &nbsp; FPR = FP ÷ (FP + TN), &nbsp; gap = FPR<sub>B</sub> − FPR<sub>A</sub></span><br>A false match can send the police to the wrong door, so for face search the false match rate per group matters most. Report every group, not one average.');
+    }
+  });
+
+  /* Grad-CAM on a tiny made up network: three feature maps, their gradients, the weights, the heat map */
+  def('gradcam', {
+    title: 'Grad-CAM: where did the network look?',
+    sub: 'The last conv layer has three 6 × 6 feature maps. Grad-CAM averages each map\'s gradient to get its weight, adds the weighted maps, and keeps the positive part. The values are made up so the sums can be followed.',
+    W: 560, H: 270,
+    params: [
+      { k: 'cls', label: 'Explain the score of', type: 'select', v: 'dog', opts: [['dog', 'dog'], ['ball', 'ball']] },
+      { k: 'relu', label: 'Apply the final ReLU', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Explain dog. Map 1 fires on the dog and has a big positive gradient, so the heat map lights up the dog.', set: { cls: 'dog', relu: true }, play: true },
+      { t: 'Switch to ball. The same feature maps, but different gradients, so different weights and a different heat map. Grad-CAM is class specific.', set: { cls: 'ball', relu: true }, play: true },
+      { t: 'Untick the ReLU. Negative areas appear: places that push the score down. Grad-CAM keeps only the positive evidence.', set: { relu: false } }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1400,
+    draw(z) {
+      const { g, p } = z, st = z.step, N = 6;
+      const blob = (cx, cy, r) => Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => Math.max(0, 1 - Math.hypot(x - cx, y - cy) / r)));
+      const A = [blob(1.5, 2.5, 2.2), blob(4.5, 4, 1.6), Array.from({ length: N }, (_, y) => Array.from({ length: N }, () => y < 2 ? 0.8 : 0.1))];
+      const alpha = p.cls === 'dog' ? [0.9, -0.3, 0.1] : [-0.2, 1.0, 0.05];
+      const names = ['map 1', 'map 2', 'map 3'];
+      const sum = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => alpha.reduce((s, a, k) => s + a * A[k][y][x], 0)));
+      const cam = sum.map(r => r.map(v => p.relu ? Math.max(0, v) : v));
+      const mx = Math.max(1e-9, ...cam.flat().map(Math.abs));
+      const gray = m => m.map(r => r.map(v => Math.round(clamp(v * 255))));
+      const heat = m => m.map(r => r.map(v => { const t = v / mx; return t >= 0 ? [Math.round(255 * t), Math.round(120 * t), 30] : [30, 60, Math.round(-255 * t)]; }));
+      const cs = 15;
+      A.forEach((mp, k) => {
+        const x = 12 + k * 104;
+        D.text(g, names[k], x, 14, { s: 10.5, b: true, c: z.col.ink2 });
+        D.image(g, gray(mp), x, 20, cs);
+        if (st >= 1) D.text(g, `α${k + 1} = ${f(alpha[k], 2)}`, x, 120, { s: 12, mono: true, b: true, c: alpha[k] >= 0 ? z.col.green : z.col.red });
+      });
+      if (st >= 2) { D.text(g, 'weighted sum', 330, 14, { s: 10.5, b: true, c: z.col.ink2 }); D.image(g, heat(sum.map(r => r.map(v => v))), 330, 20, cs); }
+      if (st >= 3) { D.text(g, p.relu ? 'after ReLU' : 'no ReLU', 440, 14, { s: 10.5, b: true, c: z.col.ink2 }); D.image(g, heat(cam), 440, 20, cs); }
+      if (st >= 4) {
+        D.text(g, 'smoothly upsampled 8 ×', 330, 136, { s: 10.5, b: true, c: z.col.ink2 });
+        const at = (y, x) => cam[clamp(y, 0, N - 1)][clamp(x, 0, N - 1)];
+        const up = Array.from({ length: 48 }, (_, y) => Array.from({ length: 48 }, (_, x) => {
+          const fy = (y + 0.5) / 8 - 0.5, fx = (x + 0.5) / 8 - 0.5, y0 = Math.floor(fy), x0 = Math.floor(fx), v = fy - y0, u = fx - x0;
+          return (1 - v) * ((1 - u) * at(y0, x0) + u * at(y0, x0 + 1)) + v * ((1 - u) * at(y0 + 1, x0) + u * at(y0 + 1, x0 + 1));
+        }));
+        D.image(g, heat(up), 330, 142, 2.2);
+      }
+      const top = (() => { let b = [0, 0], bv = -1; cam.forEach((r, y) => r.forEach((v, x) => { if (v > bv) { bv = v; b = [y, x]; } })); return b; })();
+      const words = [`These are the three feature maps of the last conv layer for one photo. Bright means the feature fired there.`,
+        `Take the gradient of the ${p.cls} score with respect to each map and average it over the map. These averages are the weights α: ${alpha.map(a => f(a, 2)).join(', ')}.`,
+        'Multiply each map by its weight and add them up. Places where useful features fired get large values.',
+        `${p.relu ? 'Keep only the positive part with ReLU.' : 'Without ReLU, the negative values remain.'} The hottest cell is at row ${top[0]}, column ${top[1]}.`,
+        'Stretch the 6 × 6 map smoothly to the picture size. Laid over the photo, this is the Grad-CAM picture people show.'];
+      return say(z, words, '<span class="big">α<sub>k</sub><sup>c</sup> = (1 ÷ Z) Σ<sub>i</sub> Σ<sub>j</sub> ∂y<sup>c</sup> ÷ ∂A<sup>k</sup><sub>ij</sub>, &nbsp; L<sup>c</sup> = ReLU(Σ<sub>k</sub> α<sub>k</sub><sup>c</sup> A<sup>k</sup>)</span><br>Z is the number of cells in a map. The map is only as sharp as the last conv layer, here 6 × 6. A heat map shows where the evidence was, not why the model is right.');
+    }
+  });
+
+  /* occlusion test: cover one patch at a time and watch the class score */
+  def('occlude', {
+    title: 'Occlusion test: hide a patch, watch the score',
+    sub: 'A tiny made up classifier looks for a bright square near the middle. Cover the picture with a grey patch, one place at a time. Places where the score drops a lot are the places the model needs.',
+    W: 560, H: 260,
+    params: [
+      { k: 'ps', label: 'Patch size', type: 'select', num: true, v: 4, opts: [[2, '2 × 2'], [4, '4 × 4'], [6, '6 × 6']] },
+      { k: 'obj', label: 'Where the object is', type: 'select', v: 'mid', opts: [['mid', 'In the middle'], ['corner', 'In a corner (the model looks in the wrong place)']] }
+    ],
+    tips: [
+      { t: 'Press Play. The score falls only when the patch covers the bright square, so the heat map points at it.', set: { ps: 4, obj: 'mid' }, play: true },
+      { t: 'Move the object to a corner. The score is already low and barely changes anywhere: the model is not using the object at all.', set: { obj: 'corner' }, play: true },
+      { t: 'Try 2 × 2 patches. The map is sharper but needs about four times as many runs of the model.', set: { ps: 2, obj: 'mid' }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => (12 / z.p.ps) ** 2 + 1,
+    speed: () => 450,
+    draw(z) {
+      const { g, p } = z, N = 12, P = p.ps, n = N / P, st = z.step;
+      const img = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => {
+        const inObj = p.obj === 'mid' ? (x >= 4 && x < 8 && y >= 4 && y < 8) : (x >= 0 && x < 4 && y >= 0 && y < 4);
+        return inObj ? 230 : 60 + ((x * 7 + y * 3) % 5) * 6;
+      }));
+      const W = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => Math.exp(-((x - 5.5) ** 2 + (y - 5.5) ** 2) / 8)));
+      const score = im => { let s = 0, t = 0; im.forEach((r, y) => r.forEach((v, x) => { s += W[y][x] * (v - 128) / 128; t += W[y][x]; })); return 1 / (1 + Math.exp(-6 * s / t)); };
+      const base = score(img), drops = [];
+      for (let k = 0; k < n * n; k++) {
+        const py = Math.floor(k / n) * P, px = (k % n) * P;
+        const im = img.map((r, y) => r.map((v, x) => (x >= px && x < px + P && y >= py && y < py + P) ? 128 : v));
+        drops.push({ px, py, d: base - score(im) });
+      }
+      const cs = 16, X = 12, Y = 22;
+      const cur = st >= 1 && st <= n * n ? drops[st - 1] : null;
+      const shown = cur ? img.map((r, y) => r.map((v, x) => (x >= cur.px && x < cur.px + P && y >= cur.py && y < cur.py + P) ? 128 : v)) : img;
+      D.text(g, cur ? 'picture with the patch' : 'the picture', X, 14, { s: 11, b: true, c: z.col.ink2 });
+      D.image(g, shown, X, Y, cs);
+      if (cur) D.rect(g, X + cur.px * cs, Y + cur.py * cs, P * cs, P * cs, { stroke: z.col.orange, w: 2.5 });
+      const mxd = Math.max(1e-6, ...drops.map(d => Math.abs(d.d)));
+      const HX = 230;
+      D.text(g, 'score drop map', HX, 14, { s: 11, b: true, c: z.col.ink2 });
+      D.rect(g, HX, Y, N * cs, N * cs, { fill: z.col.bg, stroke: z.col.line });
+      drops.forEach((d, k) => { if (k >= st) return; const t = Math.max(0, d.d) / mxd; D.rect(g, HX + d.px * cs, Y + d.py * cs, P * cs, P * cs, { fill: `rgba(230,80,30,${0.08 + 0.85 * t})`, stroke: z.col.line, w: 0.5 }); });
+      const tx = 440;
+      D.text(g, `score with nothing hidden`, tx, 40, { s: 11, c: z.col.ink2 });
+      D.text(g, f(base, 3), tx, 58, { s: 13, mono: true, b: true, c: z.col.ink });
+      if (cur) { D.text(g, 'score with this patch', tx, 90, { s: 11, c: z.col.ink2 }); D.text(g, f(base - cur.d, 3), tx, 108, { s: 13, mono: true, b: true, c: z.col.ink }); D.text(g, `drop ${f(cur.d, 3)}`, tx, 130, { s: 12, mono: true, b: true, c: cur.d > 0.05 ? z.col.red : z.col.ink2 }); }
+      D.text(g, `runs of the model: ${n * n + 1}`, tx, 220, { s: 11, mono: true, c: z.col.ink2 });
+      const best = drops.reduce((a, b) => b.d > a.d ? b : a);
+      const words = [`The model gives this picture a score of ${f(base, 3)}. Now hide one patch at a time.`].concat(drops.map(d => `Patch at row ${d.py}, column ${d.px} hidden. The score ${d.d > 0.005 ? 'drops by ' + f(d.d, 3) : 'hardly changes'}.`), [`The biggest drop, ${f(best.d, 3)}, is at row ${best.py}, column ${best.px}. ${best.d > 0.05 ? 'That is the part the model relies on.' : 'No part matters much, so the model is not looking at the object.'}`]);
+      return say(z, words, '<span class="big">importance(patch) = score(original) − score(with the patch hidden)</span><br>Occlusion needs no gradients, so it works on any model, even one you can only call. The price is one model run for every patch position.');
+    }
+  });
+
+  /* FGSM on a linear classifier over 16 pixels: a tiny change in every pixel flips the answer */
+  def('fgsm', {
+    title: 'An adversarial example: tiny changes, wrong answer',
+    sub: 'A simple model scores a 4 × 4 picture with one weight per pixel. A score above 0 means cat. Nudge every pixel by ε in the direction that lowers the score the most, and see how small ε can be.',
+    W: 560, H: 250,
+    params: [
+      { k: 'eps', label: 'Step size ε (pixel values are 0 to 1)', type: 'range', min: 0, max: 0.2, step: 0.005, v: 0.06 },
+      { k: 'seed', label: 'Pick another model', type: 'range', min: 1, max: 9, v: 3 }
+    ],
+    tips: [
+      { t: 'Press Play with ε = 0.06. Each pixel changes by only 6% of its range, yet the cat becomes not a cat.', set: { eps: 0.06 }, play: true },
+      { t: 'Set ε to 0.01. The change is too small here. Find the smallest ε that flips the answer.', set: { eps: 0.01 }, play: true },
+      { t: 'In a real network the picture has hundreds of thousands of pixels, so many tiny nudges add up and an even smaller ε is enough.', set: { eps: 0.02 } }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1400,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      const r = CVZ.rng(p.seed * 31 + 7);
+      const w = Array.from({ length: 16 }, () => r() * 2 - 1);
+      const x = Array.from({ length: 16 }, (_, i) => clamp(0.5 + 0.35 * Math.sign(w[i]) * r(), 0, 1));
+      const b = -w.reduce((s, wi, i) => s + wi * x[i], 0) + 0.3;
+      const score = v => v.reduce((s, xi, i) => s + w[i] * xi, b);
+      const sgn = w.map(wi => -Math.sign(wi));
+      const x2 = x.map((xi, i) => clamp(xi + p.eps * sgn[i], 0, 1));
+      const s1 = score(x), s2 = score(x2), l1 = w.reduce((s, wi) => s + Math.abs(wi), 0);
+      const grid = v => Array.from({ length: 4 }, (_, rr) => Array.from({ length: 4 }, (_, c) => Math.round(v[rr * 4 + c] * 255)));
+      const cs = 36;
+      D.text(g, 'original', 12, 14, { s: 11, b: true, c: z.col.ink2 });
+      D.image(g, grid(x), 12, 22, cs, { grid: 'rgba(0,0,0,.2)' });
+      if (st >= 1) {
+        D.text(g, 'sign of the push', 176, 14, { s: 11, b: true, c: z.col.ink2 });
+        sgn.forEach((sv, i) => { const rr = i >> 2, c = i % 4; D.rect(g, 176 + c * 26, 22 + rr * 26, 24, 24, { fill: sv > 0 ? 'rgba(40,160,90,.5)' : 'rgba(220,70,70,.5)' }); D.text(g, sv > 0 ? '+' : '−', 176 + c * 26 + 12, 22 + rr * 26 + 17, { a: 'center', s: 14, b: true, c: z.col.ink }); });
+      }
+      if (st >= 2) { D.text(g, `after adding ε = ${f(p.eps, 3)}`, 300, 14, { s: 11, b: true, c: z.col.ink2 }); D.image(g, grid(x2), 300, 22, cs, { grid: 'rgba(0,0,0,.2)' }); }
+      D.text(g, `score ${f(s1, 3)} → ${s1 > 0 ? 'cat' : 'not cat'}`, 12, 186, { s: 12, mono: true, b: true, c: s1 > 0 ? z.col.green : z.col.red });
+      if (st >= 3) D.text(g, `score ${f(s2, 3)} → ${s2 > 0 ? 'cat' : 'not cat'}`, 300, 186, { s: 12, mono: true, b: true, c: s2 > 0 ? z.col.green : z.col.red });
+      if (st >= 3) D.text(g, `largest pixel change ${f(p.eps, 3)}, score change ${f(s2 - s1, 3)}`, 12, 214, { s: 11.5, mono: true, c: z.col.ink2 });
+      const need = s1 / l1;
+      const words = [`The model says cat with a score of ${f(s1, 3)}. The score is a weighted sum of the 16 pixel values plus a bias.`,
+        'The gradient of the score with respect to each pixel is just its weight. Push each pixel against the sign of its weight.',
+        `Change every pixel by ε = ${f(p.eps, 3)} in that direction. The new picture looks almost the same.`,
+        `The score moves by about ε times the sum of all |w|, ${f(p.eps, 3)} × ${f(l1, 2)}. The answer is now ${s2 > 0 ? 'still cat' : 'not cat'}, and ε ≥ ${f(need, 3)} is enough to flip it.`];
+      return say(z, words, '<span class="big">x′ = x + ε · sign(∇<sub>x</sub> loss), &nbsp; for a linear score: change = ε Σ |w<sub>i</sub>|</span><br>This is the fast gradient sign method (FGSM). With many pixels, a change too small to see can move the score a long way. Training on such examples (adversarial training) makes models harder to fool.');
     }
   });
 

@@ -71,16 +71,34 @@ image = ["person", "tiara"]                          # classes in one image
 print("this image is repeated", round(max(r[c] for c in image), 2), "times per epoch")
 ''', stdin='0.001\n')
 
+K.code('ap_np', r'''
+# AP with NumPy: running TP and FP counts come from one cumsum each
+import numpy as np
+
+marks = np.array([int(c) for c in input("marks, best first: ")])
+n_gt = int(input("number of ground truth objects: "))
+
+tp = np.cumsum(marks)
+fp = np.cumsum(1 - marks)
+recall = tp / n_gt
+precision = tp / (tp + fp)
+env = np.maximum.accumulate(precision[::-1])[::-1]   # best precision at this rank or later
+steps = np.diff(np.concatenate(([0.0], recall)))      # how much recall each rank adds
+print("precision:", precision.round(3))
+print("envelope: ", env.round(3))
+print("AP =", round(float((steps * env).sum()), 3))
+''', stdin='1101010100\n6\n')
+
 K.lesson('datasets', 'Datasets and the long tail', f'''
-<p>To score a detector you first need labelled images, then a metric that copes with boxes, duplicates and misses. This chapter builds both. The lecture started with the four datasets almost every paper uses.</p>
+<p>To score a detector you first need labelled images, then a metric that copes with boxes, duplicates and misses. This chapter builds both. Let us start with the four datasets almost every paper uses.</p>
 {table(['Dataset', 'Classes', 'Images (slide)', 'Notes'], [
     ['PASCAL VOC', '20', 'about 5K', 'The classic small benchmark. The 2007 train and validation split has 5,011 images.'],
-    ['MS COCO', '80', 'about 120K', 'The standard. The lecturer: any good paper will use this.'],
+    ['MS COCO', '80', 'about 120K', 'The standard. Almost every good detection paper reports it.'],
     ['Open Images', '600', '1.7M', 'Very large, many boxes per image.'],
-    ['LVIS', 'about 1,000 on the slide', '50K', 'Large vocabulary with an extreme long tail. The released version 1.0 has 1,203 categories.']])}
-<p>The lecturer asked what happens to accuracy if the dataset shrinks. Expect a learning curve: mAP falls as data shrinks, and it falls fastest for rare classes. Starting from a pre-trained backbone, covered at the end of this chapter, softens the fall.</p>
+    ['LVIS', 'about 1,000', '50K', 'Large vocabulary with an extreme long tail. The released version 1.0 has 1,203 categories.']])}
+<p>What happens to accuracy if the dataset shrinks? Expect a learning curve: mAP falls as data shrinks, and it falls fastest for rare classes. Starting from a pre-trained backbone, covered at the end of this chapter, softens the fall.</p>
 <h3>The long tail</h3>
-<p>Plot the number of boxes per class with classes sorted by frequency and you get a few classes with huge counts and many with very few. A student called it class imbalance. The lecturer gave the more exact name: a <b>long tailed</b> dataset, where the imbalance is across semantic categories.</p>
+<p>Plot the number of boxes per class with classes sorted by frequency and you get a few classes with huge counts and many with very few. You could call it class imbalance. The more exact name is a <b>long tailed</b> dataset, where the imbalance is across semantic categories.</p>
 {table(['Imbalance', 'Where', 'Typical cure'], [
     ['Foreground against background', 'Inside every image, most anchors see background', 'Focal loss, hard example mining (chapter 6.2)'],
     ['Long tail', 'Across the dataset, some classes are rare', 'Repeat factor sampling, class balanced loss weights, decoupled training']])}
@@ -88,19 +106,19 @@ K.lesson('datasets', 'Datasets and the long tail', f'''
 {steps('A rare class', [
     't = 0.001 and the class appears in f = 0.0001 of the images.',
     't ÷ f = 10, and the square root is about 3.16.',
-    'Images that contain this class are repeated about 3 times per epoch. A class in 5% of images gives √0.02 &lt; 1, so the max keeps it at 1.'])}
+    'An <b>epoch</b> is one full pass over the training set. Images that contain this class are repeated about 3 times per epoch. A class in 5% of images gives √0.02 &lt; 1, so the max keeps it at 1.'])}
 {code('repeat')}
 {note('Always look at the class histogram of a dataset before comparing mAP numbers. A model can look good on average while failing every rare class.', 'tip')}
 ''', kw=['dataset', 'PASCAL VOC', 'COCO', 'Open Images', 'LVIS', 'long tail', 'class imbalance', 'repeat factor sampling', 'learning curve', 'rare classes'])
 
 K.lesson('matching', 'Matching detections: TP, FP and FN', f'''
-<p>The lecturer showed why classification is easy to score: four images, three correct labels, accuracy 75%. Detection has two extra problems.</p>
+<p>Classification is easy to score: four images, three correct labels, accuracy 75%. Detection has two extra problems.</p>
 <ol>
 <li><b>Location errors.</b> The predicted dog box is near the true box but not on it. How close is close enough?</li>
 <li><b>Over and under prediction.</b> Three boxes on one dog and none on a second dog. One accuracy number cannot capture too many and too few.</li>
 </ol>
 <h3>Close enough means IoU above α</h3>
-<p>A detection counts as correct when its IoU with a true box exceeds a threshold α that we choose, exactly as we choose a probability threshold in classification. The lecturer showed overlaps of 0.5, 0.7 and 0.95 and asked which to accept. Her answer: it depends on you.</p>
+<p>A detection counts as correct when its IoU with a true box exceeds a threshold α that we choose, exactly as we choose a probability threshold in classification. Look at overlaps of 0.5, 0.7 and 0.95. Which would you accept? It depends on your job.</p>
 {table(['Threshold', 'Meaning', 'Suits'], [
     ['α = 0.5', 'Roughly the right place. The PASCAL VOC rule.', 'Counting people in a crowd'],
     ['α = 0.75', 'A tight box', 'A robot grasping an object, measuring size'],
@@ -120,7 +138,8 @@ K.lesson('matching', 'Matching detections: TP, FP and FN', f'''
     'd4 overlaps GT1 with IoU 0.60, but GT1 is taken, so FP (a duplicate).',
     'GT2 was never matched, so FN = 1. Totals: TP 2, FP 2, FN 1.'])}
 {code('match')}
-{note('Remember the names this way. The first word says whether the model was right, the second says what it predicted. A false positive is a box the model drew that was wrong. The lecturer added that books draw the confusion matrix in different layouts, so learn the idea and not one picture.', 'exam')}
+{viz('tpmatch')}
+{note('Remember the names this way. The first word says whether the model was right, the second says what it predicted. A false positive is a box the model drew that was wrong. Books draw the confusion matrix in different layouts, so learn the idea and not one picture.', 'exam')}
 ''', kw=['TP', 'FP', 'FN', 'true positive', 'false positive', 'false negative', 'matching', 'IoU threshold', 'alpha', 'duplicate', 'confusion matrix', 'location error'])
 
 K.lesson('pr', 'Precision, recall and the score threshold', f'''
@@ -130,9 +149,9 @@ K.lesson('pr', 'Precision, recall and the score threshold', f'''
     fx('F1 score', 'F<sub>1</sub> = ' + frac('2PR', 'P + R'), 'The harmonic mean. It is low if either one is low.'))}
 <p>For the three dogs: P = 2 ÷ 4 = 0.50, R = 2 ÷ 3 = 0.667 and F1 = 2(0.5)(0.667) ÷ 1.167 = 0.571.</p>
 <h3>Which one matters more</h3>
-<p>Students said medical cases need precision and fraud detection needs recall. The lecturer agreed for fraud: calling an honest case suspicious is acceptable, missing a fraud is not. The medical case needs care. In screening, such as finding a tumour on a scan, a miss is the worst error, so recall comes first and a second test clears the false alarms. Precision comes first when the next action is costly or cannot be undone, such as surgery or blocking an account. Ask which mistake costs more.</p>
+<p>People often say medical cases need precision and fraud detection needs recall. That is right for fraud: calling an honest case suspicious is acceptable, missing a fraud is not. The medical case needs care. In screening, such as finding a tumour on a scan, a miss is the worst error, so recall comes first and a second test clears the false alarms. Precision comes first when the next action is costly or cannot be undone, such as surgery or blocking an account. Ask which mistake costs more.</p>
 <h3>The score threshold</h3>
-<p>The last step of a detector keeps only boxes whose score is at least a threshold. The lecturer: move it one way and precision falls while recall rises, move it the other way and the reverse happens.</p>
+<p>The last step of a detector keeps only boxes whose score is at least a threshold. Move it one way and precision falls while recall rises, move it the other way and the reverse happens.</p>
 {viz('prsweep')}
 {table(['Threshold', 'Kept', 'TP', 'FP', 'Precision', 'Recall'], [
     ['≥ 0', '6', '3', '3', '0.50', '1.00'],
@@ -142,6 +161,7 @@ K.lesson('pr', 'Precision, recall and the score threshold', f'''
     ['≥ 0.6', '2', '2', '0', '1.00', '0.67'],
     ['≥ 0.95', '1', '1', '0', '1.00', '0.33']])}
 <p>Precision is not perfectly monotonic: 0.75 at 0.2, then 0.67 at 0.4. That zig-zag is the reason the next lesson smooths the curve. Instead of arguing about one threshold, look at all of them at once.</p>
+{scene('A hard hat detector on a building site', '<p>A construction company wants a camera to warn the site manager when someone walks in without a helmet. Each detection of a bare head raises an alarm. Two mistakes are possible. A missed bare head (a false negative) means a worker stays in danger. A false alarm (a false positive) means the manager walks over for nothing.</p><p>Which one hurts more? A miss can cost an injury, a false alarm costs a few minutes. So the team chooses the score threshold by <b>recall first</b>: they lower it until almost every bare head in their test videos is caught, then check that precision is still high enough that the manager does not start ignoring the alarms. If he does, the system has failed in a different way, so they track both numbers and agree the trade off in advance with the people who will use it.</p>')}
 ''', kw=['precision', 'recall', 'F1', 'harmonic mean', 'score threshold', 'trade-off', 'screening', 'fraud detection', 'false alarm', 'miss'])
 
 K.lesson('ap', 'The PR curve and average precision', f'''
@@ -158,6 +178,8 @@ K.lesson('ap', 'The PR curve and average precision', f'''
     'Area: 0.333 × 1.000 + 0.167 × 0.750 + 0.167 × 0.667 + 0.167 × 0.625 = 0.3333 + 0.1250 + 0.1111 + 0.1042 = 0.674.',
     '11 points: (4 × 1.0 + 2 × 0.75 + 0.667 + 2 × 0.625 + 0 + 0) ÷ 11 = 0.674 as well.'])}
 {code('ap')}
+<p>With NumPy the whole table comes from two running sums. <code>np.cumsum</code> counts TP and FP down the ranking, and <code>np.maximum.accumulate</code> run backwards gives the envelope. It prints the same AP of 0.674 as the loop above.</p>
+{code('ap_np')}
 {deep('Why use the envelope', '<p>A false positive at rank 3 lowers precision for a moment. A user who wants more recall would pick whichever threshold gives the best precision at that recall or higher, so the dip is never a real operating point. Taking the envelope removes the dip and makes AP less sensitive to the exact order of detections with nearly equal scores.</p>')}
 ''', kw=['PR curve', 'precision recall curve', 'average precision', 'AP', 'interpolated precision', 'envelope', '11 point', '101 point', 'area under curve', 'ranking'])
 
@@ -189,9 +211,9 @@ K.lesson('map', 'mAP and the COCO protocol', f'''
 
 K.lesson('practice', 'Choosing, speeding up and training a detector', f'''
 <h3>How to pick a model</h3>
-<p>Three choices: the meta-architecture (SSD, Faster R-CNN, R-FCN and others), the feature extractor (VGG, ResNet, Inception, MobileNet) and the image size (300 × 300 up to 800 × 1296). Then the deployment limits: the sensor, the device (laptop, data centre, phone, Raspberry Pi, TPU), the latency and the memory. The lecturer was firm that no model is guaranteed best for a domain. Try several architectures and several resolutions, measure, and choose.</p>
+<p>Three choices: the meta-architecture (SSD, Faster R-CNN, R-FCN and others), the feature extractor (VGG, ResNet, Inception, MobileNet) and the image size (300 × 300 up to 800 × 1296). Then the deployment limits: the sensor, the device (laptop, data centre, phone, Raspberry Pi, TPU), the latency and the memory. No model is guaranteed best for a domain. Try several architectures and several resolutions, measure, and choose.</p>
 <h3>The Pareto frontier</h3>
-<p>Slides from Huang and colleagues (CVPR 2017) plot mAP against GPU time for many detectors. Past a certain accuracy each extra point costs much more time. The best detectors lie on the <b>Pareto optimal</b> curve. A student offered the Pareto principle, the 80/20 rule. Same Vilfredo Pareto, different idea. A model is Pareto optimal when no other model is at least as good on both accuracy and speed and strictly better on one.</p>
+<p>Huang and colleagues (CVPR 2017) plotted mAP against GPU time for many detectors. Past a certain accuracy each extra point costs much more time. The best detectors lie on the <b>Pareto optimal</b> curve. Do not confuse this with the Pareto principle, the 80/20 rule. Same Vilfredo Pareto, different idea. A model is Pareto optimal when no other model is at least as good on both accuracy and speed and strictly better on one.</p>
 {viz('pareto')}
 {steps('Seven detectors (mAP, latency in ms)', [
     'A (21, 30), B (24, 45), C (30, 90), D (32, 80), E (34, 150), F (37, 200), G (28, 120).',
@@ -212,7 +234,7 @@ K.lesson('practice', 'Choosing, speeding up and training a detector', f'''
 <p>Bigger images need more memory each, so the batch shrinks, from 32 to 2 for example. Batch normalisation estimates a mean and variance from the batch, and the standard error of a batch mean grows like 1 ÷ √N. Going from 32 to 2 images makes the estimate √16 = 4 times noisier. The cures: freeze batch norm and reuse the pre-trained statistics, use GroupNorm which normalises within each image, or use synchronised batch norm across many GPUs.</p>
 {fx('Noise of a batch statistic', 'SE(<i>μ̂</i><sub>B</sub>) = ' + frac('σ', sqrt('<i>N</i>')), 'σ is the spread of the activation and N the batch size.')}
 <h3>Transfer learning</h3>
-<p>Start from a network pre-trained to classify a larger dataset, then fine tune it for detection. The slide (Sun and colleagues, 2017): COCO AP rises from 34.3 with ImageNet pre-training to 36.7 with JFT-300M, a set of 300 million images, and to 37.4 with both. Larger pre-training data helps, and it also softens the small data drop from the first lesson.</p>
+<p>Start from a network pre-trained to classify a larger dataset, then fine tune it for detection. Sun and colleagues (2017) found that COCO AP rises from 34.3 with ImageNet pre-training to 36.7 with JFT-300M, a set of 300 million images, and to 37.4 with both. Larger pre-training data helps, and it also softens the small data drop from the first lesson.</p>
 {ladder(
     '<p>To check a detector we count how many of its boxes were right and how many real objects it found. One number, average precision, sums up both. Picking a detector means balancing how accurate it is against how fast it runs.</p>',
     '<p>A detection is a TP when its IoU with an unmatched true box is above α. Precision is TP ÷ (TP + FP), recall is TP ÷ (TP + FN). Sweeping the score threshold gives the PR curve, AP is its area, and mAP averages AP over classes. Models on the Pareto frontier are the only sensible choices.</p>',
@@ -222,7 +244,7 @@ K.lesson('practice', 'Choosing, speeding up and training a detector', f'''
 
 # ---------------------------------------------------------------- quiz
 K.quiz('e', 'Which dataset has 80 classes and is the usual benchmark for detection papers?', ['PASCAL VOC', 'MS COCO', 'MNIST', 'Open Images'], 1,
-       'The lecturer said any good paper uses it.', 'COCO has 80 classes and about 120K images.')
+       'Almost every detection paper reports it.', 'COCO has 80 classes and about 120K images.')
 K.quiz('e', 'Precision is', ['TP ÷ (TP + FN)', 'TP ÷ (TP + FP)', 'TN ÷ (TN + FP)', 'FP ÷ TP'], 1,
        'Of the boxes drawn.', 'How many of the predicted boxes were correct.')
 K.quiz('e', 'A real object that no detection matched is a', ['True positive', 'False positive', 'False negative', 'True negative'], 2,
@@ -332,7 +354,7 @@ def pareto(models):
 
 K.must('Matching', 'Sort by score. TP if IoU above α with an unmatched true box, otherwise FP (poor box, background or duplicate). Unmatched true boxes are FN. No true negatives. Three dogs example: TP 2, FP 2, FN 1.')
 K.must('Precision and recall', 'P = TP ÷ (TP + FP), R = TP ÷ (TP + FN), F1 = 2PR ÷ (P + R). Example 0.5, 0.667, 0.571. A higher score threshold usually raises P and lowers R.')
-K.must('AP', 'Envelope p<sub>interp</sub>(r) = max precision at recall ≥ r. All point AP adds rectangles where recall grows. Lecture list gives 0.674, and the 11 point version also 0.674. COCO uses 101 points.')
+K.must('AP', 'Envelope p<sub>interp</sub>(r) = max precision at recall ≥ r. All point AP adds rectangles where recall grows. The worked list gives 0.674, and the 11 point version also 0.674. COCO uses 101 points.')
 K.must('mAP and COCO', 'mAP = mean AP over classes. COCO AP also averages IoU 0.50 to 0.95, so 0.80 at IoU 0.5 became 0.559. AP<sub>S</sub> below 32², AP<sub>L</sub> above 96².')
 K.must('Practice', 'Dominated models are never the right pick. Lower resolution and fewer proposals speed things up. Batch 32 to 2 makes BN 4 times noisier, so use frozen BN, GroupNorm or Sync-BN. Pre-training helps: 34.3 to 36.7 to 37.4. Long tail: r = max(1, √(t ÷ f)).')
 

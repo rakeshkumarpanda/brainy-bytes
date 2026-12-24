@@ -59,12 +59,39 @@ print("mIoU =", round(sum(ious) / n, 3))
 print("pixel accuracy =", round(sum(M[c][c] for c in range(n)) / total, 3))
 ''', stdin='road car person\n')
 
+K.code('miou_np', r'''
+# mIoU with NumPy: build the confusion matrix with bincount, then read IoU off it
+import numpy as np
+
+truth = np.array([[0, 0, 0, 1],
+                  [0, 0, 1, 1],
+                  [0, 2, 1, 1],
+                  [2, 2, 2, 1]])
+pred = np.array([[0, 0, 0, 0],
+                 [0, 0, 1, 1],
+                 [0, 0, 1, 1],
+                 [2, 2, 1, 1]])
+v = int(input("Class the model gives the pixel at row 2, column 1 (0, 1 or 2): "))
+pred[2, 1] = v
+n = 3
+
+M = np.bincount(n * truth.ravel() + pred.ravel(), minlength=n * n).reshape(n, n)
+print("confusion matrix (rows = truth):\n", M)
+tp = np.diag(M)
+fp = M.sum(axis=0) - tp
+fn = M.sum(axis=1) - tp
+iou = tp / (tp + fp + fn)
+print("IoU per class:", iou.round(3))
+print("mIoU =", round(float(iou.mean()), 3))
+print("pixel accuracy =", round(float(tp.sum() / M.sum()), 3))
+''', stdin='2\n')
+
 K.lesson('loss', 'Masks, logits and the pixel loss', f'''
-<p>The lecturer split machine learning design into three parts: data (what goes in and what comes out), the model (the last two chapters), and training and evaluation (this one). The slide adds: good segmentation is not only architecture, it is also data, loss, metric and understanding failures.</p>
+<p>Machine learning design has three parts: data (what goes in and what comes out), the model (the last two chapters), and training and evaluation (this one). Good segmentation is not only architecture, it is also data, loss, metric and understanding failures.</p>
 <h3>Ignore labels</h3>
 <p>Every image needs a mask of the same size. Some pixels cannot be labelled reliably: outside the annotated area, unclear boundaries, ambiguous regions. They get a reserved ID such as 255 and are skipped in the loss. In PyTorch this is <code>nn.CrossEntropyLoss(ignore_index=255)</code>, with logits of shape B × C × H × W and targets B × H × W.</p>
 <h3>Logits</h3>
-<p>The lecturer: the value before the activation function is the logit, also called the score. Strictly, a logit is the log-odds ln(p ÷ (1 − p)) of logistic regression. Deep learning stretched the word to mean any raw score before SoftMax or sigmoid. Logits can be any real number. Loss functions take logits and apply SoftMax inside, which is numerically safer.</p>
+<p>The value before the activation function is the logit, also called the score. Strictly, a logit is the log-odds ln(p ÷ (1 − p)) of logistic regression. Deep learning stretched the word to mean any raw score before SoftMax or sigmoid. Logits can be any real number. Loss functions take logits and apply SoftMax inside, which is numerically safer.</p>
 {fx('Pixel-wise cross-entropy', '<i>L</i> = −' + frac('1', '|Ω|') + ' Σ<sub><i>i</i> ∈ Ω</sub> ln <i>p</i><sub><i>i</i>, <i>y</i><sub><i>i</i></sub></sub>', 'Ω is the set of valid pixels and p<sub>i, y<sub>i</sub></sub> the probability given to the true class at pixel i. The one hot target picks out that one probability.', key=True)}
 {table(['Prediction for a car pixel', 'P(car)', 'Loss −ln P'], [
     ['Good', '0.90', '0.105'], ['Uncertain', '0.50', '0.693'], ['Bad', '0.05', '2.996']])}
@@ -74,20 +101,20 @@ K.lesson('loss', 'Masks, logits and the pixel loss', f'''
     'Now five pixels with loss 0.5 carry the ignore label. The valid 20 pixels add to 7.5 − 2.5 = 5.0.',
     'Correct loss: 5.0 ÷ 20 = 0.25. Dividing by all 25 gives 0.20, silently biased.'])}
 {code('pixce')}
-<p>Binary or categorical? A student answered correctly: binary cross-entropy for two classes with one sigmoid, categorical for many exclusive classes with SoftMax. For independent per class masks, use a sigmoid and binary CE on each channel.</p>
+<p>Binary or categorical? Use binary cross-entropy for two classes with one sigmoid, categorical for many exclusive classes with SoftMax. For independent per class masks, use a sigmoid and binary CE on each channel.</p>
 ''', kw=['ground truth mask', 'ignore label', 'ignore_index', 'logit', 'log-odds', 'pixel-wise cross-entropy', 'valid pixels', 'binary cross-entropy', 'categorical cross-entropy'])
 
 K.lesson('imbalance', 'Class imbalance: weighted CE, focal and Dice', f'''
 {table(['Class', 'Pixels', 'Share'], [
     ['road', '50,000', '50%'], ['sky', '25,000', '25%'], ['building', '20,000', '20%'], ['car', '4,000', '4%'], ['pedestrian', '1,000', '1%']])}
-<p>The lecturer: every pixel counts equally, so the model gets very good at road and very bad at pedestrians, which is why people still ask whether self driving cars are safe for pedestrians. High pixel accuracy can hide poor performance on rare but important classes.</p>
+<p>Every pixel counts equally, so the model gets very good at road and very bad at pedestrians, which is why people still ask whether self driving cars are safe for pedestrians. High pixel accuracy can hide poor performance on rare but important classes.</p>
 {fxs(
     fx('Weighted cross-entropy', '<i>L</i> = ' + frac('Σ<sub><i>i</i></sub> <i>w</i><sub><i>y</i><sub><i>i</i></sub></sub> (−ln <i>p</i><sub><i>i</i>, <i>y</i><sub><i>i</i></sub></sub>)', 'Σ<sub><i>i</i></sub> <i>w</i><sub><i>y</i><sub><i>i</i></sub></sub>'), 'Rare or important classes get larger weights.', key=True),
     fx('Inverse frequency weight', '<i>w</i><sub><i>c</i></sub> = ' + frac('<i>N</i>', '<i>C</i> · <i>n</i><sub><i>c</i></sub>'), 'N pixels, C classes, n<sub>c</sub> pixels of class c. Every class then contributes N ÷ C weighted pixels.'))}
 {steps('Weights for the street image', [
     'N = 100,000 and C = 5. Road: 100,000 ÷ (5 × 50,000) = 0.4. Sky 0.8, building 1.0, car 5.0, pedestrian 20.0.',
     'Each class now contributes 20,000 weighted pixels, for example 1,000 × 20 for pedestrians. Perfectly balanced.',
-    'The slide\'s hand picked weights: road 0.5, sky 0.7, car 2.0, pedestrian 5.0. Three pixels with CE 0.1 (road), 0.7 (car) and 2.3 (pedestrian) give 0.05 + 1.4 + 11.5 = 12.95 over a total weight of 7.5, a mean of 1.727 against the plain 1.033.'])}
+    'Hand picked weights: road 0.5, sky 0.7, car 2.0, pedestrian 5.0. Three pixels with CE 0.1 (road), 0.7 (car) and 2.3 (pedestrian) give 0.05 + 1.4 + 11.5 = 12.95 over a total weight of 7.5, a mean of 1.727 against the plain 1.033.'])}
 {code('weights')}
 {note('Very large weights can make training unstable or raise false positives. Weights can follow importance, not only frequency.', 'warn')}
 <h3>Focal loss</h3>
@@ -102,7 +129,8 @@ K.lesson('imbalance', 'Class imbalance: weighted CE, focal and Dice', f'''
     'p = [0.9, 0.8, 0.2, 0.1], g = [1, 1, 0, 0].',
     'Σpg = 1.7, Σp = 2.0, Σg = 2.',
     'Dice = 3.4 ÷ 4 = 0.85, so the loss is 0.15.'])}
-<p>A student asked why not train only on Dice, since it measures overlap directly. The lecturer: you can, if you design the loss for it. Such losses exist (V-Net, 2016). In practice Dice is usually combined with CE, because CE gives a steady gradient at every pixel while Dice is one global ratio whose gradients get noisy when the object is tiny or absent. A common recipe is L = CE + λ Dice. The lecturer\'s general form: α A + β B + γ C, with the weights chosen by what matters for your problem.</p>
+{viz('losscomp')}
+<p>Why not train only on Dice, since it measures overlap directly? You can, if you design the loss for it. Such losses exist (V-Net, 2016). In practice Dice is usually combined with CE, because CE gives a steady gradient at every pixel while Dice is one global ratio whose gradients get noisy when the object is tiny or absent. A common recipe is L = CE + λ Dice. The general form: α A + β B + γ C, with the weights chosen by what matters for your problem.</p>
 {table(['Situation', 'Loss'], [
     ['Standard many class problem', 'Cross-entropy'],
     ['Rare but important classes', 'Weighted CE'],
@@ -127,9 +155,9 @@ K.lesson('metrics', 'Metrics: accuracy, Dice, IoU and mIoU', f'''
     'Dice = 160 ÷ 220 = 0.727, about 72.7% overlap quality.',
     'Union = 100 + 120 − 80 = 140, so IoU = 80 ÷ 140 = 0.571.',
     'Check: 0.727 ÷ (2 − 0.727) = 0.571. Same prediction, two numbers. Never compare them as if they were one metric.'])}
-<p>The lecturer\'s rule of thumb: Dice is preferred in medical work and IoU in road scenes and benchmarks such as PASCAL VOC and Cityscapes. Both measure overlap.</p>
+<p>A rule of thumb: Dice is preferred in medical work and IoU in road scenes and benchmarks such as PASCAL VOC and Cityscapes. Both measure overlap.</p>
 <h3>mean IoU</h3>
-<p>Compute IoU for each class, then average. The slide: road 0.91, sky 0.88, building 0.75, car 0.62, person 0.40 gives 3.56 ÷ 5 = 0.712. The person class drags it down, exactly the information pixel accuracy hides.</p>
+<p>Compute IoU for each class, then average. Example: road 0.91, sky 0.88, building 0.75, car 0.62, person 0.40 gives 3.56 ÷ 5 = 0.712. The person class drags it down, exactly the information pixel accuracy hides.</p>
 {viz('confmat')}
 {steps('A confusion matrix by hand', [
     'Rows are truth, columns are prediction. Road row 900, 20, 5. Car row 30, 140, 10. Person row 15, 5, 30. Total 1,155.',
@@ -137,6 +165,8 @@ K.lesson('metrics', 'Metrics: accuracy, Dice, IoU and mIoU', f'''
     'Road: TP 900, FN 25, FP 45, IoU 0.928. Car: TP 140, FN 40, FP 25, IoU 0.683. Person: TP 30, FN 20, FP 15, IoU 0.462.',
     'mIoU = 0.691. Pixel accuracy = 1,070 ÷ 1,155 = 0.926, much higher. Frequency weighted IoU (about 0.87) also follows the big classes.'])}
 {code('miou')}
+<p>On a real mask with millions of pixels the confusion matrix is built in one line. Every pixel gets the number n × truth + prediction, and <code>np.bincount</code> counts how often each number appears, which is exactly the n × n table. Change the class of one pixel and see how much one wrong pixel moves the IoU of a small class.</p>
+{code('miou_np')}
 {note('Benchmarks add one confusion matrix over the whole dataset, then compute IoU per class. Averaging per image IoUs is different and noisier, since an image without a class gives 0 ÷ 0. Say which one you report.', 'warn')}
 <h3>Boundaries</h3>
 <p>Two masks can have the same IoU while one has blurry edges and the other has sharp edges and a small area error. For surgical planning, lanes and thin structures, edges matter. Boundary F-score and Boundary IoU compare only pixels near the true contour. Hausdorff distance is the worst gap between the two outlines, and HD95 uses the 95th percentile to ignore stray outliers.</p>
@@ -149,7 +179,7 @@ K.lesson('metrics', 'Metrics: accuracy, Dice, IoU and mIoU', f'''
 
 K.lesson('pipeline', 'The training pipeline and data leakage', f'''
 <h3>Augmentation</h3>
-<p>Medical datasets are small, so augmentation shows the model more variety. Spatial transforms (flip, rotate, crop, scale) must hit the image and the mask identically. The lecturer: if I flip the image I flip the mask, so X and Y stay matched. Colour changes, noise and brightness go to the image only, since class IDs are not colours. Libraries such as albumentations take <code>aug(image=img, mask=mask)</code> and handle this.</p>
+<p>Medical datasets are small, so augmentation shows the model more variety. Spatial transforms (flip, rotate, crop, scale) must hit the image and the mask identically. If you flip the image, flip the mask too, so X and Y stay matched. Colour changes, noise and brightness go to the image only, since class IDs are not colours. Libraries such as albumentations take <code>aug(image=img, mask=mask)</code> and handle this.</p>
 <h3>Resizing masks</h3>
 <p>A strip of road (1) next to a car (3), resized with bilinear interpolation, gets the values 1.5 and 2.5. Rounded, they become 2, a sidewalk that is not there. Images may use bilinear or area resizing. Masks must use nearest neighbour. Predicted logits are continuous, so they may be resized bilinearly before argmax.</p>
 <h3>The loop</h3>
@@ -166,17 +196,18 @@ K.lesson('pipeline', 'The training pipeline and data leakage', f'''
     ['Train', 'Updates the weights'],
     ['Validation', 'Tunes settings and selects models'],
     ['Test', 'Used once for the final report']])}
-<p>A student asked what avoiding self deception means. The lecturer: if you apply min-max normalisation using X<sub>min</sub> and X<sub>max</sub> of all the data, the model learns the test distribution through the scaling. It looks good on the test set but is not. That is <b>data leakage</b>.</p>
+<p>What does avoiding self deception mean? If you apply min-max normalisation using X<sub>min</sub> and X<sub>max</sub> of all the data, the model learns the test distribution through the scaling. It looks good on the test set but is not. That is <b>data leakage</b>.</p>
 {viz('leak')}
 {steps('The leak in numbers', [
     'Training values 10, 20, 30 and one test value 100, a genuinely different case.',
     'Right: fit on training only, min 10, max 30. The test value maps to (100 − 10) ÷ 20 = 4.5, outside 0 to 1, so the shift is visible.',
     'Wrong: fit on all, min 10, max 100. Training becomes 0, 0.111, 0.222 and the test point 1.0. The shift is hidden and the validation score is flattered.'])}
 {note('Leakage in segmentation also comes from slices of one patient or frames of one video landing in both train and test. Split by patient, scene or video, never by random image. A model with high training IoU and low validation IoU is probably overfitting.', 'exam')}
+{scene('The model that looked great until a new hospital tried it', '<p>A team trains a model to outline lungs on chest X-rays. They split the images at random into training and test sets and get an excellent test score. Then a second hospital tries it and the results fall sharply. What went wrong?</p><p>The same patients often have several X-rays, taken on different days. A random split by image put some of a patient\'s scans in training and others in test. The model partly learned to recognise those patients and that hospital\'s machine, not lungs in general, and the test set rewarded it. The fix is to split by patient, so no person appears on both sides, and better still to test on images from a hospital the model has never seen. Published chest X-ray datasets give their split by patient for exactly this reason.</p>')}
 ''', kw=['augmentation', 'aligned transforms', 'albumentations', 'mask resizing', 'nearest neighbour', 'training loop', 'train validation test', 'data leakage', 'min-max normalisation', 'patient level split', 'overfitting'])
 
 K.lesson('debug', 'Failure modes and debugging', f'''
-<p>The slide: a good segmentation student learns to diagnose masks visually, not only report a number.</p>
+<p>A good segmentation engineer learns to diagnose masks by looking at them, not only by reporting a number.</p>
 {table(['Failure', 'Symptom', 'Likely cause', 'Possible fix'], [
     ['Boundary errors', 'Right class, wrong shape, mask leaks out', 'Downsampling, weak decoder, rough labels', 'Skips, high resolution features, boundary loss'],
     ['Small or thin objects', 'Lane marking, vessel or tiny pedestrian vanish', 'Aggressive downsampling', 'High resolution branches, multi-scale features, class weights, crops around rare objects'],
@@ -193,7 +224,7 @@ K.lesson('debug', 'Failure modes and debugging', f'''
     ['Which classes have low IoU?', 'A good mIoU hiding one dead class'],
     ['Are errors mostly boundary, small object or domain?', 'Points to the right fix'],
     ['Did you look at the masks?', 'Checkerboards, shifts, systematic artefacts']])}
-<h3>Case questions from the slides</h3>
+<h3>Case questions to reason about</h3>
 <ol>
 <li><b>Small brain tumour, a miss is serious.</b> The class answered Dice. Measure Dice or IoU and recall on the tumour class. Train with CE plus Dice, or weighted CE or focal loss.</li>
 <li><b>Road scene where the road and sidewalk boundary matters.</b> Boundary problem. Inspect boundary F-score or Boundary IoU, and fix with skips, a high resolution decoder or a boundary loss.</li>
@@ -205,7 +236,7 @@ K.lesson('debug', 'Failure modes and debugging', f'''
     ['Driving', 'Real time, small objects, weather', 'Efficient multi-scale model, weather augmentation, pedestrian IoU'],
     ['Satellite', 'Huge images, scale, sensor shift', 'Multi-scale context, tiling, cross sensor augmentation'],
     ['Phone or drone', 'Latency and memory', 'Small encoder, light decoder, lower resolution, quantisation']])}
-<p>The last question in class: segmentation understands the scene, but how does that become the right action for a car? The recording ends before the answer. A driving system is a pipeline: perception (segmentation, detection, depth, tracking), prediction of where others will move, planning of a safe path, and control of steering and brakes. Segmentation supplies the map of drivable space. It does not decide.</p>
+<p>One big question remains: segmentation understands the scene, but how does that become the right action for a car? Here is how the answer goes. A driving system is a pipeline: perception (segmentation, detection, depth, tracking), prediction of where others will move, planning of a safe path, and control of steering and brakes. Segmentation supplies the map of drivable space. It does not decide.</p>
 {ladder(
     '<p>To train a pixel labeller you need a mask for every image, a score that punishes wrong pixels, and fair ways to measure success. Counting correct pixels can fool you when one class is tiny, so we measure overlap for each class instead.</p>',
     '<p>Pixel CE averages −ln p over valid pixels, skipping the ignore label. Imbalance is handled with class weights N ÷ (C n<sub>c</sub>), focal loss or Dice. Report per class IoU and mIoU, or Dice, never accuracy alone. Dice = 2·IoU ÷ (1 + IoU). Resize masks with nearest neighbour and fit statistics on the training split only.</p>',
@@ -237,7 +268,7 @@ K.quiz('h', 'Which split avoids leakage for CT scans?', ['Random slices', 'By pa
 K.quiz('x', 'A model works in sunny daytime but fails on rainy nights. Which failure mode is it?', ['Class confusion', 'Domain shift', 'Over-smoothing', 'Ignore label bug'], 1,
        'Training and test distributions differ.', 'Fix with augmentation, diverse data, domain adaptation or test time adaptation.')
 K.quiz('x', 'Why can frequency weighted IoU mislead like pixel accuracy?', ['It is undefined', 'It weights each class IoU by its pixel share, so big classes dominate again', 'It ignores the diagonal', 'It uses boxes'], 1,
-       'Weights by class size.', 'In the lecture matrix it is about 0.87 against an mIoU of 0.691.')
+       'Weights by class size.', 'In the worked matrix it is about 0.87 against an mIoU of 0.691.')
 
 # ---------------------------------------------------------------- worked problems
 K.calc('e', 'A car pixel gets P(car) = 0.90. What is its cross-entropy? Give three decimals.', '0.105', '−ln P.',
@@ -262,7 +293,7 @@ K.calc('h', 'Soft Dice with p = [0.9, 0.8, 0.2, 0.1] and g = [1, 1, 0, 0]. What 
        ['Σpg = 1.7, Σp = 2.0, Σg = 2.', 'Dice = 3.4 ÷ 4 = 0.85.', eq('loss = 1 − 0.85 = 0.15')], check=0.15)
 K.calc('x', 'A hard boundary pixel has p<sub>t</sub> = 0.45. What is its focal loss with γ = 2? Give three decimals.', '0.242', '(1 − p<sub>t</sub>)<sup>γ</sup> × (−ln p<sub>t</sub>).',
        ['−ln 0.45 ≈ 0.7985.', '(0.55)² = 0.3025.', eq('0.3025 × 0.7985 ≈ 0.242')], check=0.3025 * 0.798508, tol=0.0006)
-K.calc('x', 'In the lecture confusion matrix, car has TP 140, FP 25 and FN 40. What is its IoU? Give three decimals.', '0.683', 'TP ÷ (TP + FP + FN).',
+K.calc('x', 'In the worked confusion matrix, car has TP 140, FP 25 and FN 40. What is its IoU? Give three decimals.', '0.683', 'TP ÷ (TP + FP + FN).',
        ['TP + FP + FN = 205.', '140 ÷ 205.', eq('IoU ≈ 0.683')], check=140 / 205, tol=0.0006)
 
 # ---------------------------------------------------------------- assignments
@@ -301,7 +332,7 @@ def dice_iou(pred, gt):
         return [1.0, 1.0]
     return [round(2 * tp / (2 * tp + fp + fn), 3), round(tp / (tp + fp + fn), 3)]
 ''', 'Count TP, FP and FN, then use the count forms of both formulas.',
-         '<p>The last test rebuilds the lecture tumour: 120 predicted, 100 true, 80 shared.</p>')
+         '<p>The last test rebuilds the worked tumour: 120 predicted, 100 true, 80 shared.</p>')
 K.assign('miou', 'm', 'mIoU from a confusion matrix',
          '<p>Write <code>scores(M)</code> where <code>M[t][p]</code> counts pixels of true class t predicted as p. Return <code>[ious, miou, accuracy]</code>, with the list of per class IoU and the two numbers all rounded to 3 decimals (average the unrounded IoUs).</p>',
          '''
