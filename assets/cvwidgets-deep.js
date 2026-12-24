@@ -1128,4 +1128,237 @@
     }
   });
 
+  /* ================================================================ Chapter 6.6: OCR, barcodes and documents */
+  const ctcCollapse = (s, mode) => {
+    const out = [], acts = [];
+    let prev = null;
+    for (const ch of s) {
+      if (mode === 'merge' && ch === '-') { acts.push('skip'); continue; }
+      if (ch === prev) acts.push('merge');
+      else if (ch === '-') acts.push('blank');
+      else { acts.push('keep'); out.push(ch); }
+      prev = ch;
+    }
+    return { out: out.join(''), acts };
+  };
+  def('ctcgreedy', {
+    title: 'CTC decoding: merge repeats, then drop blanks',
+    sub: 'A text line is cut into thin vertical slices (frames). For each frame the network picks its best letter or the blank "-". The CTC rule turns that frame string into the final text.',
+    W: 560, H: 270,
+    params: [
+      { k: 'seq', label: 'Best symbol per frame ("-" is the blank)', type: 'text', v: 'hh-e-ll-ll-oo-' },
+      { k: 'mode', label: 'Rule', type: 'select', v: 'ctc', opts: [['ctc', 'CTC: merge repeats, then drop blanks'], ['merge', 'No blank symbol: just merge repeats']] }
+    ],
+    tips: [
+      { t: 'Press Play. The two l blocks are split by a blank, so both survive and you get "hello".', set: { seq: 'hh-e-ll-ll-oo-', mode: 'ctc' }, play: true },
+      { t: 'Choose "No blank symbol". The l blocks now touch and merge into one, so the word becomes "helo". That is why CTC needs the blank.', set: { mode: 'merge' }, play: true },
+      { t: 'Type --cc-aaa--tt- and Play. Many different frame strings give the same word "cat".', set: { seq: '--cc-aaa--tt-', mode: 'ctc' }, play: true }
+    ],
+    startAtZero: true,
+    steps(z) { return Math.min(24, String(z.p.seq).length); },
+    speed: () => 650,
+    draw(z) {
+      const { g, p, step } = z;
+      const s = String(p.seq).slice(0, 24).split('');
+      const { acts } = ctcCollapse(s, p.mode);
+      const n = s.length || 1, cw = Math.min(30, 528 / n), X = (560 - cw * n) / 2, Y = 40;
+      T(g, 'Frames from left to right across the text line', X, 26, { b: true, s: 11.5, c: z.col.ink });
+      const colOf = a => a === 'keep' ? z.col.green : a === 'merge' ? z.col.orange : z.col.ink2;
+      let out = '';
+      s.forEach((ch, i) => {
+        const on = i < step, a = acts[i];
+        D.rect(g, X + i * cw, Y, cw - 2, 34, { fill: on ? z.col.bg : z.col.surf, stroke: i === step - 1 ? z.col.cv : z.col.line, w: i === step - 1 ? 2.5 : 1 });
+        mono(g, ch, X + i * cw + cw / 2 - 1, Y + 22, ch === '-' ? z.col.ink2 : z.col.ink, { s: 13, b: true, a: 'center' });
+        if (on) {
+          D.circle(g, X + i * cw + cw / 2 - 1, Y + 48, 5, { fill: colOf(a) });
+          if (a === 'keep') out += ch;
+        }
+      });
+      const k = step ? acts[step - 1] : null, ch = step ? s[step - 1] : '';
+      D.circle(g, 30, 128, 5, { fill: z.col.green }); T(g, 'new letter, keep it', 42, 132, { s: 11, c: z.col.ink });
+      D.circle(g, 190, 128, 5, { fill: z.col.orange }); T(g, 'same as the frame before, merge', 202, 132, { s: 11, c: z.col.ink });
+      D.circle(g, 410, 128, 5, { fill: z.col.ink2 }); T(g, 'blank, drop it', 422, 132, { s: 11, c: z.col.ink });
+      T(g, 'Text so far', 30, 172, { b: true, s: 12, c: z.col.ink });
+      D.rect(g, 30, 182, 500, 40, { fill: z.col.bg, stroke: z.col.line });
+      mono(g, out || ' ', 44, 208, z.col.cv, { s: 18, b: true });
+      if (step === z.n) T(g, `Final text: "${out}" from ${n} frames`, 30, 248, { s: 12, b: true, c: z.col.ink });
+      let msg;
+      if (!step) msg = 'Each box is one frame, the best symbol the network saw in that thin slice. Press Play to read them in order.';
+      else if (k === 'skip') msg = 'Without a blank symbol the frame string has no gaps. This dash is ignored here, so neighbours of the same letter touch.';
+      else if (k === 'keep') msg = `Frame ${step} shows "${ch}", which differs from the frame before. It starts a new letter and is kept.`;
+      else if (k === 'merge') msg = `Frame ${step} repeats "${ch}". One letter usually spans several frames, so repeats are merged into one.`;
+      else msg = `Frame ${step} is the blank. It means no letter here, and it also separates two copies of the same letter.`;
+      return `<b>${msg}</b><br><span class="big">collapse: merge repeats, then remove "-"</span>. Greedy decoding takes the top symbol per frame and applies this rule once.`;
+    }
+  });
+
+  def('ctcpaths', {
+    title: 'CTC loss: add up every path that spells the word',
+    sub: 'The network never says which frame holds which letter. CTC lists every frame string that collapses to the right word, multiplies the per frame probabilities along each one, and adds them up.',
+    W: 560, H: 270,
+    params: [
+      { k: 'lab', label: 'Target word', type: 'select', v: 'ab', opts: [['a', 'a'], ['ab', 'ab'], ['aa', 'aa'], ['hi', 'hi'], ['cat', 'cat']] },
+      { k: 'T', label: 'Number of frames T', type: 'range', min: 1, max: 6, v: 4 },
+      { k: 'pb', label: 'Probability of blank in every frame', type: 'range', min: 0.1, max: 0.8, step: 0.05, v: 0.4 }
+    ],
+    tips: [
+      { t: 'Press Play with "ab" over 4 frames. Every listed path collapses to "ab", and their probabilities add up.', set: { lab: 'ab', T: 4, pb: 0.4 }, play: true },
+      { t: 'Choose "aa" and 2 frames. There are no paths at all, because two a letters need a blank between them, so at least 3 frames.', set: { lab: 'aa', T: 2 }, play: true },
+      { t: 'Choose "cat" with 6 frames. The number of paths grows fast. Real CTC uses a clever table (the forward algorithm) instead of listing them.', set: { lab: 'cat', T: 6 }, play: true }
+    ],
+    startAtZero: true,
+    work(p) {
+      const lab = String(p.lab), letters = [...new Set(lab.split(''))], A = ['-', ...letters], T0 = p.T;
+      const pl = (1 - p.pb) / letters.length, paths = [];
+      const total = Math.pow(A.length, T0);
+      for (let i = 0; i < total; i++) {
+        let x = i, s = '';
+        for (let t = 0; t < T0; t++) { s += A[x % A.length]; x = Math.floor(x / A.length); }
+        if (ctcCollapse(s.split(''), 'ctc').out === lab) {
+          let pr = 1; for (const c of s) pr *= c === '-' ? p.pb : pl;
+          paths.push([s, pr]);
+        }
+      }
+      paths.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+      return { paths, pl, sum: paths.reduce((a, b) => a + b[1], 0) };
+    },
+    steps(z) { return Math.min(30, this.work(z.p).paths.length) + 1; },
+    speed: z => z.n > 20 ? 260 : 550,
+    draw(z) {
+      const { g, p, step } = z;
+      const { paths, pl, sum } = this.work(p);
+      const shown = Math.min(step, paths.length, 30);
+      T(g, `Paths that collapse to "${p.lab}" (most likely first)`, 14, 24, { b: true, s: 11.5, c: z.col.ink });
+      let run = 0;
+      for (let i = 0; i < shown; i++) {
+        const col = Math.floor(i / 10), row = i % 10;
+        run += paths[i][1];
+        mono(g, `${paths[i][0]}  ${f(paths[i][1], 4)}`, 14 + col * 132, 50 + row * 19, i === shown - 1 ? z.col.cv : z.col.ink, { s: 11, b: i === shown - 1 });
+      }
+      if (!paths.length) T(g, 'No frame string of this length can spell the word.', 14, 60, { s: 12, b: true, c: z.col.red });
+      const RX = 410;
+      T(g, 'Per frame', RX, 50, { b: true, s: 11.5, c: z.col.ink });
+      mono(g, `p(-) = ${f(p.pb, 2)}`, RX, 70, z.col.ink, { s: 11 });
+      mono(g, `p(letter) = ${f(pl, 3)}`, RX, 88, z.col.ink, { s: 11 });
+      T(g, 'Running total', RX, 120, { b: true, s: 11.5, c: z.col.ink });
+      mono(g, `${shown} of ${paths.length} paths`, RX, 140, z.col.ink, { s: 11 });
+      mono(g, `sum = ${f(run, 4)}`, RX, 158, z.col.cv, { s: 11, b: true });
+      const done = step === z.n;
+      if (done && paths.length) { mono(g, `P(word) = ${f(sum, 4)}`, RX, 190, z.col.green, { s: 11, b: true }); mono(g, `loss = ${f(-Math.log(sum), 3)}`, RX, 210, z.col.green, { s: 11, b: true }); }
+      if (paths.length > 30 && done) T(g, `(only the first 30 are listed)`, RX, 232, { s: 10.5, c: z.col.ink2 });
+      let msg;
+      if (!paths.length) msg = 'There is no valid path, so the probability of the word is 0 and the loss would be infinite. Add frames.';
+      else if (!step) msg = `There are ${paths.length} frame strings of length ${p.T} that collapse to "${p.lab}". Press Play to add them one by one.`;
+      else if (!done) msg = `Path ${shown} multiplies one probability per frame and is added to the total.`;
+      else msg = `All paths together give P("${p.lab}") = ${f(sum, 4)}. Training lowers −log of this sum, so every good alignment gains a little.`;
+      return `<b>${msg}</b><br><span class="big">L<sub>CTC</sub> = −log Σ<sub>paths</sub> Π<sub>t</sub> p(symbol<sub>t</sub>)</span>`;
+    }
+  });
+
+  def('cerdist', {
+    title: 'Character error rate with edit distance',
+    sub: 'How wrong is an OCR result? Count the fewest single letter changes (swap, insert, delete) that turn it into the true text, then divide by the length of the true text.',
+    W: 560, H: 270,
+    params: [
+      { k: 'ref', label: 'True text', type: 'text', v: 'INVOICE 26' },
+      { k: 'hyp', label: 'What the OCR read', type: 'text', v: 'lNV0ICE26' },
+      { k: 'ans', label: 'Show the answer', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Press Play. The table fills one row at a time. Each cell is the cheapest way to match the first letters of both strings.', set: { ref: 'INVOICE 26', hyp: 'lNV0ICE26', ans: false }, play: true },
+      { t: 'Work out the bottom right cell yourself, then tick Show the answer. l for I and 0 for O are swaps, and the lost space is a delete.', set: { ans: true } },
+      { t: 'Type the same text in both boxes. Every step is free and the error rate is 0.', set: { ref: 'CHEQUE', hyp: 'CHEQUE', ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps(z) { return Math.min(12, String(z.p.ref).length) + 1; },
+    speed: () => 700,
+    draw(z) {
+      const { g, p, step } = z;
+      const a = String(p.ref).slice(0, 12), b = String(p.hyp).slice(0, 12), m = a.length, n = b.length;
+      const Dt = [];
+      for (let i = 0; i <= m; i++) { Dt.push([]); for (let j = 0; j <= n; j++) Dt[i].push(i === 0 ? j : j === 0 ? i : 0); }
+      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) Dt[i][j] = Math.min(Dt[i - 1][j] + 1, Dt[i][j - 1] + 1, Dt[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const c = Math.min(26, 220 / (m + 2), 330 / (n + 2)), X = 14 + c, Y = 18 + c;
+      for (let j = 0; j < n; j++) mono(g, b[j] === ' ' ? '_' : b[j], X + (j + 1.5) * c, Y - 6, z.col.orange, { s: Math.min(12, c * 0.6), b: true, a: 'center' });
+      for (let i = 0; i < m; i++) mono(g, a[i] === ' ' ? '_' : a[i], X - c / 2, Y + (i + 1.5) * c + 4, z.col.cv, { s: Math.min(12, c * 0.6), b: true, a: 'center' });
+      for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
+        const show = i <= step, last = i === m && j === n;
+        D.rect(g, X + j * c, Y + i * c, c - 1, c - 1, { fill: i === step && step <= m ? z.col.bg : z.col.surf, stroke: last ? z.col.green : z.col.line, w: last ? 2 : 1 });
+        if (show && !(last && !p.ans)) mono(g, String(Dt[i][j]), X + (j + 0.5) * c, Y + (i + 0.5) * c + 4, z.col.ink, { s: Math.min(11, c * 0.5), a: 'center' });
+        if (show && last && !p.ans) mono(g, '?', X + (j + 0.5) * c, Y + (i + 0.5) * c + 4, z.col.green, { s: Math.min(12, c * 0.55), b: true, a: 'center' });
+      }
+      const RX = 380, d = Dt[m][n];
+      T(g, 'Score', RX, 34, { b: true, s: 12, c: z.col.ink });
+      mono(g, `true length N = ${m}`, RX, 58, z.col.cv, { s: 11 });
+      mono(g, `OCR length    = ${n}`, RX, 78, z.col.orange, { s: 11 });
+      if (step > m) {
+        mono(g, `edits = ${p.ans ? d : '?'}`, RX, 110, z.col.ink, { s: 11.5, b: true });
+        mono(g, `CER = ${p.ans ? f(d / Math.max(1, m) * 100, 1) + '%' : '?'}`, RX, 132, z.col.green, { s: 11.5, b: true });
+      }
+      T(g, 'Each cell takes the cheapest of', RX, 168, { s: 10.5, c: z.col.ink2 });
+      T(g, 'above + 1 (a letter was lost)', RX, 186, { s: 10.5, c: z.col.ink2 });
+      T(g, 'left + 1 (an extra letter)', RX, 204, { s: 10.5, c: z.col.ink2 });
+      T(g, 'diagonal + 0 or 1 (match or swap)', RX, 222, { s: 10.5, c: z.col.ink2 });
+      let msg;
+      if (!step) msg = 'The top row and left column count how many letters you would add or delete to match an empty string.';
+      else if (step <= m) msg = `Row ${step} compares the true letter "${a[step - 1]}" with every prefix of the OCR text.`;
+      else msg = p.ans ? `The bottom right cell says ${d} edits, so CER = ${d} ÷ ${m} = ${f(d / Math.max(1, m) * 100, 1)}%.` : 'The bottom right cell holds the answer. Work it out, then tick Show the answer.';
+      return `<b>${msg}</b><br><span class="big">CER = (substitutions + deletions + insertions) ÷ N</span>. Word error rate uses the same table with words in place of letters.`;
+    }
+  });
+
+  def('qrlevel', {
+    title: 'QR codes survive damage with error correction',
+    sub: 'A QR code stores extra Reed Solomon check data. The level chosen when the code is made decides how much of it can be lost and still be read: about 7% (L), 15% (M), 25% (Q) or 30% (H).',
+    W: 560, H: 270,
+    params: [
+      { k: 'lvl', label: 'Error correction level', type: 'select', v: 'M', opts: [['L', 'L (about 7%)'], ['M', 'M (about 15%)'], ['Q', 'Q (about 25%)'], ['H', 'H (about 30%)']] },
+      { k: 'dmg', label: 'Damage: share of the data covered (%)', type: 'range', min: 0, max: 45, v: 12 },
+      { k: 'where', label: 'Where is the damage', type: 'select', v: 'mid', opts: [['mid', 'Middle of the code (a sticker or logo)'], ['corner', 'Over a corner finder square']] }
+    ],
+    tips: [
+      { t: 'Press Play. 12% damage is within level M, so the phone still reads the code.', set: { lvl: 'M', dmg: 12, where: 'mid' }, play: true },
+      { t: 'Raise the damage to 20%. Level M gives up, but switch to H and it reads again. Shops that print a logo on the code choose H.', set: { dmg: 20, lvl: 'H' }, play: true },
+      { t: 'Move the damage over a corner finder. Even small damage can stop the phone from finding the code at all, because the finders are not protected by the check data.', set: { where: 'corner', dmg: 8, lvl: 'H' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const N = 25, c = 8.4, X = 16, Y = 24, r = CVZ.rng(7);
+      const cap = { L: 7, M: 15, Q: 25, H: 30 }[p.lvl];
+      const finder = (i, j) => { const f1 = (a, b) => a >= 0 && a < 7 && b >= 0 && b < 7; return f1(i, j) || f1(i, j - 18) || f1(i - 18, j); };
+      const finderOn = (i, j) => { const q = (a, b) => { const m = Math.max(Math.abs(a - 3), Math.abs(b - 3)); return m !== 2; }; if (i < 7 && j < 7) return q(i, j); if (i < 7) return q(i, j - 18); return q(i - 18, j); };
+      D.rect(g, X - 6, Y - 6, N * c + 12, N * c + 12, { fill: '#ffffff' });
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const on = finder(i, j) ? finderOn(i, j) : r() < 0.5;
+        if (on) D.rect(g, X + j * c, Y + i * c, c, c, { fill: '#111827' });
+      }
+      const rad = Math.sqrt(p.dmg / 100 * N * N / Math.PI) * c;
+      const cx = p.where === 'mid' ? X + N * c / 2 : X + 3.5 * c, cy = p.where === 'mid' ? Y + N * c / 2 : Y + 3.5 * c;
+      if (step >= 1 && p.dmg > 0) { g.save(); g.globalAlpha = 0.85; D.circle(g, cx, cy, rad, { fill: z.col.orange }); g.restore(); }
+      const findHit = p.where === 'corner' && p.dmg >= 3;
+      const ok = !findHit && p.dmg <= cap;
+      const RX = 262;
+      T(g, 'What the reader checks', RX, 34, { b: true, s: 12, c: z.col.ink });
+      mono(g, `level ${p.lvl} can rebuild ≈ ${cap}%`, RX, 60, z.col.ink, { s: 11.5 });
+      if (step >= 1) mono(g, `damage covers      ${p.dmg}%`, RX, 82, z.col.orange, { s: 11.5 });
+      if (step >= 2) mono(g, p.where === 'corner' ? `finder square hit: ${findHit ? 'yes' : 'no'}` : 'all 3 finders visible', RX, 104, findHit ? z.col.red : z.col.ink, { s: 11.5 });
+      if (step >= 3) {
+        D.rect(g, RX, 126, 270, 40, { fill: ok ? z.col.green : z.col.red });
+        T(g, ok ? 'Read correctly' : 'Cannot be read', RX + 135, 152, { s: 15, b: true, c: '#ffffff', a: 'center' });
+      }
+      T(g, 'Higher levels store more check data,', RX, 196, { s: 10.5, c: z.col.ink2 });
+      T(g, 'so the same message needs a bigger grid.', RX, 214, { s: 10.5, c: z.col.ink2 });
+      T(g, 'The black and white ratio 1:1:3:1:1 across', RX, 236, { s: 10.5, c: z.col.ink2 });
+      T(g, 'each finder lets a phone spot it at any angle.', RX, 254, { s: 10.5, c: z.col.ink2 });
+      const msgs = ['This is a 25 × 25 grid of modules. The three big squares in the corners are the finder patterns.',
+        p.dmg ? `A stain now covers about ${p.dmg}% of the code.` : 'There is no damage yet. Move the slider to add some.',
+        findHit ? 'The stain sits on a finder square, so the phone may not even find the code.' : 'All three finders are visible, so the phone can locate the grid and read every module.',
+        ok ? `The damage fits inside what level ${p.lvl} can rebuild, so Reed Solomon fixes the missing bits.` : findHit ? 'The code was never located. Keep finders and the quiet white border clear.' : `The damage is more than level ${p.lvl} can rebuild, so decoding fails.`];
+      return `<b>${msgs[step]}</b><br>This picture is simplified. Real decoders count damaged codewords, not area, but the trade off is the same.`;
+    }
+  });
+
 })();

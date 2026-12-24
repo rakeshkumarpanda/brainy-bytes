@@ -231,6 +231,18 @@ WHY.add({
     "A higher threshold keeps strangers out but turns the owner away more often."],
   "arcmargin": ["How do you make sure every photo of a person sits close together?",
     "true class logit = s · cos(θ + m)",
-    "An extra angle during training forces tight groups, so new faces are easy to tell apart."]
+    "An extra angle during training forces tight groups, so new faces are easy to tell apart."],
+  "ctcgreedy": ["Someone says heeelloooo slowly. How do you write down what they said?",
+    "merge repeats, then drop the blank \"-\"",
+    "Repeats belong to one letter, and the blank is the only way to write a doubled letter."],
+  "ctcpaths": ["Nobody marked where each letter sits in the line. How can the network still learn?",
+    "P(word) = Σ over all paths of Π p(symbol per frame)",
+    "Add up every way of spelling the word across the frames, and train to raise that total."],
+  "cerdist": ["The scanner read 0 for O and dropped a space. How wrong is that, as a number?",
+    "CER = (S + D + I) ÷ N",
+    "Count the fewest letter fixes and divide by the length of the true text."],
+  "qrlevel": ["Why can your phone still read a QR code with a coffee stain on it?",
+    "level L, M, Q, H rebuild about 7, 15, 25, 30%",
+    "Extra check data repairs damage, but only if the corner finders can still be seen."]
 });
 /* ---- gap round: B end ---- */
