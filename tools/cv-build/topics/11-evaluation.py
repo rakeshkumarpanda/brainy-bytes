@@ -120,6 +120,7 @@ K.lesson('matching', 'Matching detections: TP, FP and FN', f'''
     'd4 overlaps GT1 with IoU 0.60, but GT1 is taken, so FP (a duplicate).',
     'GT2 was never matched, so FN = 1. Totals: TP 2, FP 2, FN 1.'])}
 {code('match')}
+{viz('tpmatch')}
 {note('Remember the names this way. The first word says whether the model was right, the second says what it predicted. A false positive is a box the model drew that was wrong. The lecturer added that books draw the confusion matrix in different layouts, so learn the idea and not one picture.', 'exam')}
 ''', kw=['TP', 'FP', 'FN', 'true positive', 'false positive', 'false negative', 'matching', 'IoU threshold', 'alpha', 'duplicate', 'confusion matrix', 'location error'])
 

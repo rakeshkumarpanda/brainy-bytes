@@ -2808,4 +2808,358 @@
     }
   });
 
+  /* ---------------------------------------------------------------- gap round C: new animations for detection, segmentation and SAM */
+  /* Chapter 6.1: the four box formats a detector meets, and how one box looks in each */
+  def('boxfmt', {
+    title: 'One box, four ways to write it',
+    sub: 'Type a box in any format. Press Play to turn it into corners, COCO, centre and YOLO numbers. Mixing these up is one of the most common bugs in real detection code.',
+    W: 560, H: 260,
+    params: [
+      { k: 'fmt', label: 'Your numbers are in', type: 'select', v: 'xyxy', opts: [['xyxy', 'Corners x1 y1 x2 y2 (Pascal VOC, torchvision)'], ['xywh', 'Top left x y and width height (COCO)'], ['cxcywh', 'Centre x y and width height, in pixels'], ['yolo', 'YOLO: centre and size divided by the image size']] },
+      { k: 'v', label: 'Four numbers', type: 'text', v: '100 60 300 220' },
+      { k: 'W', label: 'Image width in pixels', type: 'range', min: 100, max: 1920, step: 20, v: 640 },
+      { k: 'H', label: 'Image height in pixels', type: 'range', min: 100, max: 1080, step: 20, v: 480 }
+    ],
+    tips: [
+      { t: 'The corners (100, 60, 300, 220) on a 640 × 480 image. COCO writes (100, 60, 200, 160). YOLO writes about (0.3125, 0.2917, 0.3125, 0.3333).', set: { fmt: 'xyxy', v: '100 60 300 220', W: 640, H: 480 }, play: true },
+      { t: 'Now type the same four numbers as COCO. The box changes completely, because 300 and 220 are read as a size. This is the classic format bug.', set: { fmt: 'xywh', v: '100 60 300 220' }, play: true },
+      { t: 'Type a YOLO label line: 0.5 0.5 0.25 0.5. It is a box in the middle, a quarter of the width and half of the height.', set: { fmt: 'yolo', v: '0.5 0.5 0.25 0.5' }, play: true },
+      { t: 'Keep the YOLO numbers and change the image width. The pixel box changes, because YOLO numbers are fractions of the image.', set: { fmt: 'yolo', v: '0.5 0.5 0.25 0.5', W: 1280 } }
+    ],
+    steps: () => 4,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      let v = String(p.v).trim().split(/[\s,]+/).map(Number);
+      if (v.length < 4 || v.some(a => !isFinite(a))) v = [100, 60, 300, 220];
+      const W = p.W, H = p.H;
+      let c;
+      if (p.fmt === 'xyxy') c = [v[0], v[1], v[2], v[3]];
+      else if (p.fmt === 'xywh') c = [v[0], v[1], v[0] + v[2], v[1] + v[3]];
+      else if (p.fmt === 'cxcywh') c = [v[0] - v[2] / 2, v[1] - v[3] / 2, v[0] + v[2] / 2, v[1] + v[3] / 2];
+      else c = [(v[0] - v[2] / 2) * W, (v[1] - v[3] / 2) * H, (v[0] + v[2] / 2) * W, (v[1] + v[3] / 2) * H];
+      const w = c[2] - c[0], h = c[3] - c[1], cx = (c[0] + c[2]) / 2, cy = (c[1] + c[3]) / 2;
+      const S = Math.min(240 / W, 200 / H), X = 14, Y = 30;
+      D.text(g, `image ${W} × ${H}`, X, 18, { s: 11.5, b: true, c: z.col.ink2 });
+      D.rect(g, X, Y, W * S, H * S, { fill: z.col.bg, stroke: z.col.line });
+      g.save(); g.beginPath(); g.rect(X, Y, W * S, H * S); g.clip();
+      if (st >= 1) D.rect(g, X + c[0] * S, Y + c[1] * S, w * S, h * S, { stroke: z.col.cv, w: 2.5 });
+      if (st >= 3) D.circle(g, X + cx * S, Y + cy * S, 4, { fill: z.col.orange });
+      if (st >= 2) D.circle(g, X + c[0] * S, Y + c[1] * S, 4, { fill: z.col.green });
+      g.restore();
+      const r = a => f(a, 1), q = a => f(a, 4);
+      const rows = [
+        ['you typed', `${p.fmt}: ${v.slice(0, 4).join(', ')}`, z.col.ink],
+        ['corners x1, y1, x2, y2', `${r(c[0])}, ${r(c[1])}, ${r(c[2])}, ${r(c[3])}`, z.col.cv],
+        ['COCO x, y, w, h', `${r(c[0])}, ${r(c[1])}, ${r(w)}, ${r(h)}`, z.col.green],
+        ['centre cx, cy, w, h', `${r(cx)}, ${r(cy)}, ${r(w)}, ${r(h)}`, z.col.orange],
+        ['YOLO cx/W, cy/H, w/W, h/H', `${q(cx / W)}, ${q(cy / H)}, ${q(w / W)}, ${q(h / H)}`, z.col.purple]];
+      rows.forEach(([a, b, col], i) => { if (i > st) return; D.text(g, a, 290, 30 + i * 44, { s: 11, c: z.col.ink2 }); D.text(g, b, 290, 46 + i * 44, { s: 12.5, mono: true, b: true, c: col }); });
+      const out = c[0] < 0 || c[1] < 0 || c[2] > W || c[3] > H, bad = w <= 0 || h <= 0;
+      const words = [`You typed four numbers in the ${p.fmt} format. On their own they mean nothing, the format says how to read them.`,
+        `First turn them into corners. The box runs from (${r(c[0])}, ${r(c[1])}) to (${r(c[2])}, ${r(c[3])}).`,
+        `COCO keeps the top left corner and adds the size. Width = x2 − x1 = ${r(w)}, height = ${r(h)}.`,
+        `The centre is the middle of the corners. cx = (x1 + x2) ÷ 2 = ${r(cx)}, cy = ${r(cy)}.`,
+        `YOLO divides the centre and size by the image size, so every number lies between 0 and 1. cx ÷ W = ${q(cx / W)}.`];
+      const warn = bad ? ' <b>Warning: the width or height is not positive, so these numbers cannot be a box in this format.</b>' : out ? ' <b>Warning: part of the box is outside the image.</b> Real code clips it to the image edges.' : '';
+      return say(z, words, `<span class="big">x<sub>c</sub> = (x<sub>1</sub> + x<sub>2</sub>) ÷ 2, &nbsp; w = x<sub>2</sub> − x<sub>1</sub>, &nbsp; YOLO = (x<sub>c</sub> ÷ W, y<sub>c</sub> ÷ H, w ÷ W, h ÷ H)</span><br>Always check which format a library expects before you feed it boxes. Image y grows downwards, so y1 is the top edge.${warn}`);
+    }
+  });
+
+  /* Chapter 6.4: greedy matching of detections to true boxes, the step that decides TP, FP and FN */
+  const MGT = [[30, 40, 110, 150], [140, 60, 210, 170], [222, 120, 250, 168]];
+  def('tpmatch', {
+    title: 'Matching detections to true boxes: TP, FP and FN',
+    sub: 'Green boxes are the true objects G1, G2 and G3. Detections are taken from the highest score down. Each one claims the free true box it overlaps most, if the IoU is at least the threshold.',
+    W: 560, H: 280,
+    params: [
+      { k: 'thr', label: 'IoU threshold for a hit', type: 'range', min: 0.3, max: 0.9, step: 0.05, v: 0.5 },
+      { k: 'd', label: 'Detections: name, score, x1 y1 x2 y2', type: 'area', v: 'D1 0.95 32 42 112 148\nD2 0.90 38 52 118 156\nD3 0.80 150 72 216 176\nD4 0.60 160 8 232 50' }
+    ],
+    tips: [
+      { t: 'The default: D1 hits G1, D2 is a second box on G1 so it is a duplicate FP, D3 hits G2, D4 hits nothing. G3 is never found, an FN.', set: { thr: 0.5 }, play: true },
+      { t: 'Raise the threshold to 0.75. D3 is a little off, so it no longer counts and G2 becomes a miss as well.', set: { thr: 0.75 }, play: true },
+      { t: 'Give D2 a higher score than D1 (D2 0.99). Now D2 takes G1 first and D1 becomes the duplicate. Order decides who wins.', set: { d: 'D1 0.95 32 42 112 148\nD2 0.99 38 52 118 156\nD3 0.80 150 72 216 176\nD4 0.60 160 8 232 50', thr: 0.5 }, play: true },
+      { t: 'Add a box on the small object: "D5 0.40 220 118 252 170". G3 is found and the FN count drops to 0.', set: { d: 'D1 0.95 32 42 112 148\nD2 0.90 38 52 118 156\nD3 0.80 150 72 216 176\nD4 0.60 160 8 232 50\nD5 0.40 220 118 252 170', thr: 0.5 }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => Math.max(1, parseBoxes(z.p.d).length) + 1,
+    speed: () => 1100,
+    draw(z) {
+      const { g, p } = z;
+      let ds = parseBoxes(p.d); if (!ds.length) ds = parseBoxes('D1 0.95 32 42 112 148');
+      ds.sort((a, b) => b.s - a.s);
+      const st = Math.min(z.step, ds.length + 1), X = 10, Y = 10, S = 0.95;
+      const taken = [null, null, null], res = [];
+      ds.forEach((d, i) => {
+        let best = -1, bi = 0, bfree = -1, fi = -1;
+        MGT.forEach((gb, j) => { const u = iouC(d.b, gb); if (u > best) { best = u; bi = j; } if (!taken[j] && u > bfree) { bfree = u; fi = j; } });
+        let kind;
+        if (fi >= 0 && bfree >= p.thr) { kind = 'TP'; taken[fi] = d.n; }
+        else kind = best >= p.thr ? 'dup' : 'FP';
+        res.push({ d, kind, iou: fi >= 0 && bfree >= p.thr ? bfree : best, g: fi >= 0 && bfree >= p.thr ? fi : bi });
+      });
+      D.rect(g, X, Y, 260 * S, 200 * S, { fill: z.col.bg, stroke: z.col.line });
+      const bx = b => [X + b[0] * S, Y + b[1] * S, (b[2] - b[0]) * S, (b[3] - b[1]) * S];
+      MGT.forEach((b, j) => { D.rect(g, ...bx(b), { stroke: z.col.green, w: 2.5, dash: [5, 3] }); D.text(g, 'G' + (j + 1), X + b[0] * S + 3, Y + b[3] * S - 4, { s: 11, b: true, c: z.col.green }); });
+      res.forEach((r, i) => {
+        if (i >= st) return;
+        const col = r.kind === 'TP' ? z.col.cv : z.col.red;
+        if (r.kind === 'TP') D.box(g, bx(r.d.b), col, `${r.d.n} TP`, i === st - 1 ? 3 : 2);
+        else { D.rect(g, ...bx(r.d.b), { stroke: col, w: i === st - 1 ? 3 : 2 }); D.text(g, `${r.d.n} FP`, X + r.d.b[0] * S + 4, Y + r.d.b[1] * S + 14, { s: 11.5, b: true, c: col }); }
+      });
+      D.text(g, 'det   score   best IoU   result', 290, 22, { s: 11.5, mono: true, b: true, c: z.col.ink });
+      res.forEach((r, i) => {
+        const on = i < st;
+        D.text(g, `${r.d.n.padEnd(4)}  ${r.d.s.toFixed(2)}    ${on ? f(r.iou, 2).padEnd(4) : '    '}  G${r.g + 1}  ${on ? (r.kind === 'TP' ? 'TP' : r.kind === 'dup' ? 'FP, copy' : 'FP') : ''}`, 290, 46 + i * 22, { s: 11.5, mono: true, b: i === st - 1, c: !on ? z.col.ink2 : r.kind === 'TP' ? z.col.cv : z.col.red });
+      });
+      const done = res.slice(0, st), TP = done.filter(r => r.kind === 'TP').length, FP = done.length - TP;
+      const FN = st > ds.length ? taken.filter(t => !t).length : null;
+      const y0 = 58 + res.length * 22;
+      D.text(g, `TP ${TP}   FP ${FP}${FN !== null ? `   FN ${FN}` : ''}`, 290, y0, { s: 13, mono: true, b: true, c: z.col.ink });
+      if (FN !== null) MGT.forEach((b, j) => { if (!taken[j]) D.text(g, 'missed', X + b[0] * S, Y + b[1] * S - 4, { s: 11, b: true, c: z.col.red }); });
+      const words = [`Sort the ${ds.length} detections by score, highest first. No true box is claimed yet.`].concat(res.map(r => {
+        const gname = 'G' + (r.g + 1);
+        if (r.kind === 'TP') return `${r.d.n} overlaps ${gname} with IoU ${f(r.iou, 2)}. That beats ${f(p.thr, 2)} and ${gname} is free, so it is a TP.`;
+        if (r.kind === 'dup') return `${r.d.n} overlaps ${gname} well, but ${gname} was already claimed. A second box on one object is an FP.`;
+        return `${r.d.n} has best IoU ${f(r.iou, 2)}, below ${f(p.thr, 2)}. It hits no free object, so it is an FP.`;
+      }), [`Every true box nobody claimed is a miss. FN = ${taken.filter(t => !t).length}.`]);
+      return say(z, words, `<span class="big">precision = TP ÷ (TP + FP) = ${TP}/${TP + FP}, &nbsp; recall = TP ÷ (TP + FN) = ${TP}/${TP + (FN || 0)}</span><br>Each true box can be matched once. Going from the highest score down means a confident duplicate wins and the weaker copy is punished. COCO and Pascal VOC both match this way, one class at a time.`);
+    }
+  });
+  function parseBoxes(s) {
+    return String(s).split('\n').map(l => l.trim().split(/\s+/)).filter(a => a.length >= 6 && a.slice(1, 6).every(x => isFinite(+x)))
+      .map(a => ({ n: a[0].slice(0, 4), s: +a[1], b: [+a[2], +a[3], +a[4], +a[5]] })).filter(d => d.b[2] > d.b[0] && d.b[3] > d.b[1]).slice(0, 7);
+  }
+
+  /* Chapter 7.1: semantic, instance and panoptic answers on the same street picture */
+  def('segkinds', {
+    title: 'Semantic, instance and panoptic segmentation',
+    sub: 'One street picture, three kinds of answer. Semantic gives every pixel a class. Instance separates each countable thing. Panoptic does both at once.',
+    W: 560, H: 250,
+    params: [
+      { k: 'cars', label: 'Number of cars', type: 'range', min: 1, max: 4, v: 3 },
+      { k: 'touch', label: 'Cars parked touching each other', type: 'check', v: true },
+      { k: 'ppl', label: 'Number of people', type: 'range', min: 0, max: 3, v: 2 }
+    ],
+    tips: [
+      { t: 'Three touching cars. In the semantic answer they melt into one blue blob. You cannot count them from it.', set: { cars: 3, touch: true, ppl: 2 }, play: true },
+      { t: 'Untick touching. Now the semantic blobs are apart, but they still share one colour and one label: car.', set: { touch: false } },
+      { t: 'Set people to 0 and cars to 1. Instance gives one object. Panoptic still labels every pixel, sky and road included.', set: { cars: 1, ppl: 0 } }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1500,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      const Wd = 48, Ht = 28, cell = 7, X = 10, Y = 22;
+      const sem = [], ins = [];
+      for (let y = 0; y < Ht; y++) { sem.push([]); ins.push([]); for (let x = 0; x < Wd; x++) { sem[y].push(y < 10 ? 'sky' : y < 16 ? 'grass' : 'road'); ins[y].push(0); } }
+      let id = 0;
+      for (let k = 0; k < p.cars; k++) {
+        const x0 = p.touch ? 3 + k * 7 : 2 + k * 9; id++;
+        for (let y = 17; y < 23; y++) for (let x = x0; x < x0 + 7 && x < Wd; x++) { if (y === 17 && (x === x0 || x === x0 + 6)) continue; sem[y][x] = 'car'; ins[y][x] = id; }
+      }
+      for (let k = 0; k < p.ppl; k++) {
+        const x0 = 38 + k * 3; id++;
+        for (let y = 11; y < 18; y++) for (let x = x0; x < x0 + 2; x++) { sem[y][x] = 'person'; ins[y][x] = id; }
+      }
+      const SC = { sky: [150, 200, 240], grass: [90, 170, 90], road: [110, 110, 120], car: [40, 90, 220], person: [220, 60, 60] };
+      const HUE = [[0, 0, 0], [40, 90, 220], [250, 160, 30], [150, 70, 210], [20, 180, 170], [230, 60, 120], [240, 220, 40], [120, 200, 60]];
+      const photo = sem.map((r, y) => r.map((c, x) => { const b = SC[c]; const n = ((x * 7 + y * 13) % 9) - 4; return b.map(v => clamp(v + n * 4 + (c === 'car' ? (ins[y][x] % 2) * 30 : 0))); }));
+      const semImg = sem.map(r => r.map(c => SC[c]));
+      const insImg = ins.map((r, y) => r.map(i => i ? HUE[i % 8] : [60, 60, 66]));
+      const panImg = ins.map((r, y) => r.map((i, x) => i ? HUE[i % 8] : SC[sem[y][x]]));
+      const show = [photo, semImg, insImg, panImg][st];
+      D.text(g, ['The photo', 'Semantic: one class per pixel', 'Instance: each thing on its own', 'Panoptic: every pixel, class and ID'][st], X, 15, { s: 12, b: true, c: z.col.ink });
+      D.image(g, show, X, Y, cell);
+      const things = p.cars + p.ppl, blobs = (() => { if (!p.cars) return 0; return p.touch ? 1 : p.cars; })();
+      const tx = 352;
+      const lines = st === 0 ? [`cars: ${p.cars}`, `people: ${p.ppl}`, 'background: 3 kinds', '', 'Stuff: sky, grass, road', '(no shape to count)', 'Things: cars, people', '(countable objects)']
+        : st === 1 ? ['classes used: ' + new Set(sem.flat()).size, `car blobs you see: ${blobs}`, `real cars: ${p.cars}`, '', 'Every pixel is labelled,', 'but two cars of one class', 'share one colour.']
+        : st === 2 ? [`objects found: ${things}`, 'each with its own ID', 'and its own mask', '', 'Sky, grass and road', 'are left out (dark),', 'they are not things.']
+        : [`${new Set(sem.flat().filter(c => c !== 'car' && c !== 'person')).size} stuff + ${things} things`, 'every pixel has a class', 'and things also have an ID', '', 'No pixel is left out', 'and no pixel has two', 'labels.'];
+      lines.forEach((t, i) => D.text(g, t, tx, 40 + i * 22, { s: 12, mono: i < 3, b: i < 3, c: i < 3 ? z.col.ink : z.col.ink2 }));
+      const words = [`The camera sees ${p.cars} car${p.cars > 1 ? 's' : ''}, ${p.ppl} ${p.ppl === 1 ? 'person' : 'people'} and a background of sky, grass and road.`,
+        `Semantic segmentation gives each pixel a class. ${p.touch && p.cars > 1 ? 'The touching cars merge into one car region.' : 'The cars all get the same car label.'}`,
+        `Instance segmentation finds each countable thing with its own mask. There are ${things} of them, and the background is ignored.`,
+        `Panoptic segmentation joins both answers. Stuff gets a class, things get a class and an ID, and every pixel gets exactly one.`];
+      return say(z, words, '<span class="big">semantic: pixel → class, &nbsp; instance: thing → mask + class, &nbsp; panoptic: pixel → (class, instance ID)</span><br>Pick semantic when you need area (how much road, how much tumour). Pick instance when you must count or track objects. Pick panoptic when you need the whole scene, as a self driving car does.');
+    }
+  });
+
+  /* Chapter 7.2: what a skip connection gives back to the decoder */
+  def('skipflow', {
+    title: 'Encoder, decoder and the skip connection',
+    sub: 'The encoder shrinks a true mask by average pooling, so it keeps what but loses where. The decoder makes it big again. With skips on, each decoder level is mixed with the encoder map of the same size.',
+    W: 560, H: 250,
+    params: [
+      { k: 'shape', label: 'True mask', type: 'select', v: 'bar', opts: [['bar', 'A thin pole, 2 pixels wide'], ['disc', 'A round blob'], ['ell', 'An L shaped corner']] },
+      { k: 'd', label: 'Number of poolings', type: 'range', min: 1, max: 3, v: 3 },
+      { k: 'skip', label: 'Use skip connections', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'The thin pole with 3 poolings and no skips. It shrinks to faint grey and the decoder cannot bring it back. The pole vanishes.', set: { shape: 'bar', d: 3, skip: false }, play: true },
+      { t: 'Tick the skip connections. The decoder mixes in the sharp encoder maps, and the pole comes back.', set: { shape: 'bar', d: 3, skip: true }, play: true },
+      { t: 'Try the round blob with no skips. It survives, but with blocky edges. Big objects need less help than thin ones.', set: { shape: 'disc', d: 3, skip: false }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => 2 * z.p.d,
+    speed: () => 1000,
+    draw(z) {
+      const { g, p } = z, st = z.step, N = 32;
+      const M = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => {
+        if (p.shape === 'bar') return x >= 13 && x < 15 && y >= 3 && y < 29 ? 255 : 0;
+        if (p.shape === 'disc') return Math.hypot(x - 15.5, y - 15.5) < 9 ? 255 : 0;
+        return (x >= 6 && x < 12 && y >= 6 && y < 26) || (x >= 6 && x < 26 && y >= 20 && y < 26) ? 255 : 0;
+      }));
+      const pool = m => { const n = m.length / 2; return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => (m[2 * y][2 * x] + m[2 * y][2 * x + 1] + m[2 * y + 1][2 * x] + m[2 * y + 1][2 * x + 1]) / 4)); };
+      const up = m => Array.from({ length: m.length * 2 }, (_, y) => Array.from({ length: m.length * 2 }, (_, x) => m[y >> 1][x >> 1]));
+      const enc = [M]; for (let l = 0; l < p.d; l++) enc.push(pool(enc[l]));
+      const dec = [enc[p.d]];
+      for (let l = p.d - 1; l >= 0; l--) { const u = up(dec[dec.length - 1]); dec.push(p.skip ? u.map((r, y) => r.map((v, x) => 0.5 * v + 0.5 * enc[l][y][x])) : u); }
+      const out = dec[dec.length - 1].map(r => r.map(v => v >= 128 ? 255 : 0));
+      let I = 0, U = 0; M.forEach((r, y) => r.forEach((v, x) => { const a = v > 0, b = out[y][x] > 0; if (a && b) I++; if (a || b) U++; }));
+      const iou = U ? I / U : 1;
+      const cur = st <= p.d ? enc[st] : dec[st - p.d], size = cur.length;
+      const big = 160 / size;
+      D.text(g, 'true mask 32 × 32', 10, 16, { s: 11.5, b: true, c: z.col.ink2 });
+      D.image(g, M, 10, 24, 5);
+      const lab = st === 0 ? 'input' : st <= p.d ? `encoder after ${st} pooling${st > 1 ? 's' : ''}` : st < 2 * p.d ? `decoder level ${st - p.d}${p.skip ? ' + skip' : ''}` : `decoder output${p.skip ? ' + skip' : ''}`;
+      D.text(g, `${lab}, ${size} × ${size}`, 190, 16, { s: 11.5, b: true, c: z.col.ink });
+      D.image(g, cur.map(r => r.map(v => Math.round(v))), 190, 24, big);
+      if (st === 2 * p.d) {
+        D.text(g, 'after threshold 0.5', 370, 16, { s: 11.5, b: true, c: z.col.ink });
+        D.image(g, out, 370, 24, 5);
+        D.text(g, `IoU with truth ${f(iou, 3)}`, 370, 204, { s: 12, mono: true, b: true, c: iou > 0.8 ? z.col.green : z.col.red });
+      }
+      const words = ['The input is a sharp mask of 0 and 1, shown as black and white.'];
+      for (let l = 1; l <= p.d; l++) words.push(`Pooling ${l} averages each 2 × 2 block. The map is ${32 >> l} × ${32 >> l} and its brightest value is ${f(Math.max(...enc[l].flat()) / 255, 2)}.`);
+      for (let l = 1; l <= p.d; l++) words.push(p.skip ? `Decoder level ${l} doubles the size and adds the encoder map of the same size. The fine detail comes back from the skip.` : `Decoder level ${l} copies each value into a 2 × 2 block. Nothing tells it where the real edge was.`);
+      words[words.length - 1] += ` After a 0.5 threshold, IoU with the truth is ${f(iou, 3)}.`;
+      return say(z, words, `<span class="big">without skip: out = up(up(…enc<sub>deep</sub>)), &nbsp; with skip: dec<sub>l</sub> = mix(up(dec<sub>l+1</sub>), enc<sub>l</sub>)</span><br>The deep map knows what is there but not exactly where. The skip carries the where across the U. Real U-Nets concatenate the maps and let learned convolutions do the mixing.`);
+    }
+  });
+
+  /* Chapter 7.3: how four losses treat a small object on a big background */
+  def('losscomp', {
+    title: 'Four losses, one small object',
+    sub: 'A picture of 10,000 pixels holds one small object. The model is fairly good on the background and poor on the object. See how much of each loss comes from the object pixels.',
+    W: 560, H: 270,
+    params: [
+      { k: 'fg', label: 'Object size (% of the picture)', type: 'range', min: 0.5, max: 50, step: 0.5, v: 2 },
+      { k: 'pb', label: 'p of the right class on background pixels', type: 'range', min: 0.6, max: 0.999, step: 0.001, v: 0.95 },
+      { k: 'po', label: 'p of the right class on object pixels', type: 'range', min: 0.05, max: 0.99, step: 0.01, v: 0.4 },
+      { k: 'w', label: 'Object weight in weighted CE', type: 'range', min: 1, max: 50, v: 10 },
+      { k: 'gam', label: 'Focal γ', type: 'range', min: 0, max: 5, step: 0.5, v: 2 }
+    ],
+    tips: [
+      { t: 'The default: a 2% object. Plain CE gets most of its loss from the background, even though the object is the poorly predicted part.', set: { fg: 2, pb: 0.95, po: 0.4, w: 10, gam: 2 }, play: true },
+      { t: 'Make the object 50% of the picture. The classes are balanced, and the four losses agree much more.', set: { fg: 50 }, play: true },
+      { t: 'Raise p on the object to 0.9. Dice loss drops fast because it measures the overlap of the object itself.', set: { fg: 2, po: 0.9 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p } = z, st = z.step, N = 10000;
+      const nf = Math.max(1, Math.round(N * p.fg / 100)), nb = N - nf;
+      const ce = q => -Math.log(q), fl = q => Math.pow(1 - q, p.gam) * ce(q);
+      const L = [
+        { n: 'Cross entropy', o: nf * ce(p.po), b: nb * ce(p.pb), tot: (nf * ce(p.po) + nb * ce(p.pb)) / N },
+        { n: `Weighted CE (w = ${p.w})`, o: p.w * nf * ce(p.po), b: nb * ce(p.pb), tot: (p.w * nf * ce(p.po) + nb * ce(p.pb)) / (p.w * nf + nb) },
+        { n: `Focal (γ = ${p.gam})`, o: nf * fl(p.po), b: nb * fl(p.pb), tot: (nf * fl(p.po) + nb * fl(p.pb)) / N }];
+      const inter = nf * p.po, sumP = nf * p.po + nb * (1 - p.pb), dice = 1 - 2 * inter / (sumP + nf);
+      L.push({ n: 'Dice (object class)', o: 2 * inter, b: nb * (1 - p.pb), tot: dice, dice: true });
+      const cols = Math.min(100, 100), rows = 100, cs = 1.7, X = 10, Y = 24;
+      const side = Math.round(Math.sqrt(nf));
+      const img = Array.from({ length: rows }, (_, y) => Array.from({ length: cols }, (_, x) => (x >= 40 && x < 40 + side && y >= 40 && y < 40 + Math.ceil(nf / side) && (y - 40) * side + (x - 40) < nf) ? [220, 70, 70] : [120, 140, 160]));
+      D.text(g, `${nb.toLocaleString('en-GB')} background, ${nf.toLocaleString('en-GB')} object pixels`, X, 16, { s: 11.5, b: true, c: z.col.ink });
+      D.image(g, img, X, Y, cs);
+      const bx = 200;
+      L.forEach((l, i) => {
+        if (i >= st) return;
+        const y = 34 + i * 58, share = l.dice ? null : l.o / (l.o + l.b);
+        D.text(g, l.n, bx, y, { s: 12, b: true, c: z.col.ink });
+        if (share !== null) {
+          D.rect(g, bx, y + 8, 340 * (1 - share), 18, { fill: z.col.ink2 }); D.rect(g, bx + 340 * (1 - share), y + 8, 340 * share, 18, { fill: z.col.red });
+          D.text(g, `object share ${f(100 * share, 1)}%, mean loss ${f(l.tot, 3)}`, bx, y + 42, { s: 11.5, mono: true, c: z.col.ink2 });
+        } else {
+          D.rect(g, bx, y + 8, 340, 18, { fill: z.col.bg, stroke: z.col.line }); D.rect(g, bx, y + 8, 340 * (1 - l.tot), 18, { fill: z.col.red });
+          D.text(g, `overlap 2|A∩B| ÷ (|A| + |B|) = ${f(1 - l.tot, 3)}, loss ${f(l.tot, 3)}`, bx, y + 42, { s: 11.5, mono: true, c: z.col.ink2 });
+        }
+      });
+      const words = [`The object covers ${f(p.fg, 1)}% of the picture. The model gives it p = ${f(p.po, 2)}, and the background p = ${f(p.pb, 3)}.`,
+        `Plain cross entropy averages over every pixel. The object gives ${f(100 * L[0].o / (L[0].o + L[0].b), 1)}% of the loss, so the background steers training.`,
+        `Weighted CE multiplies object pixels by ${p.w}. Their share rises to ${f(100 * L[1].o / (L[1].o + L[1].b), 1)}%.`,
+        `Focal loss shrinks the easy pixels by (1 − p)<sup>γ</sup>. The object share becomes ${f(100 * L[2].o / (L[2].o + L[2].b), 1)}%.`,
+        `Dice loss compares the predicted object region with the true one. Background counts only where it is wrongly called object, and the loss is ${f(dice, 3)}.`];
+      return say(z, words, '<span class="big">CE = −mean ln p, &nbsp; WCE = Σ w ln p ÷ Σ w, &nbsp; FL = −(1 − p)<sup>γ</sup> ln p, &nbsp; Dice loss = 1 − 2|A∩B| ÷ (|A| + |B|)</span><br>Many real projects use CE plus Dice together: CE gives smooth, stable gradients for every pixel and Dice keeps the small object in view.');
+    }
+  });
+
+  /* Chapter 8.1: three ways to prompt a promptable segmenter, and why one click can mean three things */
+  def('samprompt', {
+    title: 'Prompting a segmenter: point, box or words',
+    sub: 'A table with a plate and two cups. The image is encoded once. Each prompt is then turned into masks by a small, fast decoder. Click the picture to move the point.',
+    W: 560, H: 250,
+    params: [
+      { k: 'kind', label: 'Prompt', type: 'select', v: 'point', opts: [['point', 'One click (point)'], ['box', 'A box around one object'], ['text', 'Words (concept prompt, as in SAM 3)']] },
+      { k: 'px', label: 'Point x', type: 'range', min: 0, max: 39, v: 12, show: p => p.kind !== 'text' },
+      { k: 'py', label: 'Point y', type: 'range', min: 0, max: 27, v: 13, show: p => p.kind !== 'text' },
+      { k: 'pick', label: 'Which of the three point masks', type: 'select', v: 'small', opts: [['small', 'Smallest (the part you clicked)'], ['mid', 'Middle'], ['large', 'Largest (the whole group)']], show: p => p.kind === 'point' },
+      { k: 'txt', label: 'Words', type: 'select', v: 'cup', opts: [['cup', 'cup'], ['red cup', 'red cup'], ['plate', 'plate'], ['spoon', 'spoon']], show: p => p.kind === 'text' }
+    ],
+    tips: [
+      { t: 'Click the blue cup on the plate. One click is ambiguous: the cup, the cup with its plate, or the whole table. The model returns three masks.', set: { kind: 'point', px: 12, py: 13, pick: 'small' }, play: true },
+      { t: 'Choose the largest mask. Same click, a bigger answer. That is why the original SAM returns three masks for one point.', set: { kind: 'point', px: 12, py: 13, pick: 'large' } },
+      { t: 'Use a box prompt at the same spot. A box says how big the object is, so there is one answer.', set: { kind: 'box', px: 12, py: 13 }, play: true },
+      { t: 'Use words: cup. A concept prompt finds every cup at once, both of them. Try red cup, then spoon, which is not there.', set: { kind: 'text', txt: 'cup' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1300,
+    click(z, x, y) { const c = Math.floor((x - 10) / 6), r = Math.floor((y - 24) / 6); if (c >= 0 && c < 40 && r >= 0 && r < 28 && z.p.kind !== 'text') { z.set({ px: c, py: r }); } },
+    draw(z) {
+      const { g, p } = z, st = z.step, Wd = 40, Ht = 28, cs = 6, X = 10, Y = 24;
+      const lab = Array.from({ length: Ht }, (_, y) => Array.from({ length: Wd }, (_, x) => {
+        if (x >= 10 && x < 16 && y >= 9 && y < 16) return 'cupA';
+        if (x >= 28 && x < 34 && y >= 12 && y < 19) return 'cupB';
+        if (Math.hypot((x - 13.5) / 9, (y - 16.5) / 3) < 1) return 'plate';
+        return y >= 12 ? 'table' : 'wall';
+      }));
+      const COL = { wall: [235, 228, 210], table: [150, 100, 60], plate: [245, 245, 245], cupA: [50, 100, 220], cupB: [210, 60, 60] };
+      const img = lab.map(r => r.map(c => COL[c]));
+      const at = lab[clamp(p.py, 0, Ht - 1)][clamp(p.px, 0, Wd - 1)];
+      const sets = { cupA: [['cupA'], ['cupA', 'plate'], ['cupA', 'plate', 'cupB', 'table']], cupB: [['cupB'], ['cupB'], ['cupA', 'plate', 'cupB', 'table']],
+        plate: [['plate'], ['cupA', 'plate'], ['cupA', 'plate', 'cupB', 'table']], table: [['table'], ['cupA', 'plate', 'cupB', 'table'], ['cupA', 'plate', 'cupB', 'table']], wall: [['wall'], ['wall'], ['wall']] };
+      const NAME = { cupA: 'the blue cup', cupB: 'the red cup', plate: 'the plate', table: 'the table', wall: 'the wall' };
+      let mask = [], note = '';
+      if (p.kind === 'point') { mask = sets[at][{ small: 0, mid: 1, large: 2 }[p.pick]]; note = `three masks offered, you picked the ${p.pick === 'mid' ? 'middle' : p.pick === 'small' ? 'smallest' : 'largest'}`; }
+      else if (p.kind === 'box') { mask = [at]; note = `box drawn around ${NAME[at]}`; }
+      else { mask = { cup: ['cupA', 'cupB'], 'red cup': ['cupB'], plate: ['plate'], spoon: [] }[p.txt]; note = `${mask.length} match${mask.length === 1 ? '' : 'es'} for "${p.txt}"`; }
+      const show = st >= 3 ? lab.map((r, y) => r.map((c, x) => mask.includes(c) ? img[y][x].map((v, i) => Math.round(v * 0.45 + [40, 200, 120][i] * 0.55)) : img[y][x].map(v => Math.round(v * 0.55)))) : img;
+      D.text(g, st >= 1 ? 'image encoded once into an embedding' : 'the photo', X, 16, { s: 11.5, b: true, c: z.col.ink });
+      D.image(g, show, X, Y, cs);
+      if (st >= 1) D.rect(g, X - 2, Y - 2, Wd * cs + 4, Ht * cs + 4, { stroke: z.col.purple, w: 2, dash: [5, 3] });
+      if (st >= 2 && p.kind === 'point') { D.circle(g, X + (p.px + 0.5) * cs, Y + (p.py + 0.5) * cs, 5, { fill: z.col.green, stroke: '#fff', w: 2 }); }
+      if (st >= 2 && p.kind === 'box') {
+        const bb = { cupA: [10, 9, 16, 16], cupB: [28, 12, 34, 19], plate: [4, 13, 23, 20], table: [0, 12, 40, 28], wall: [0, 0, 40, 12] }[at];
+        D.rect(g, X + bb[0] * cs, Y + bb[1] * cs, (bb[2] - bb[0]) * cs, (bb[3] - bb[1]) * cs, { stroke: z.col.green, w: 2.5 });
+      }
+      const tx = 270;
+      const info = [`prompt: ${p.kind === 'text' ? '"' + p.txt + '"' : p.kind + ' at (' + p.px + ', ' + p.py + ')'}`];
+      if (st >= 2 && p.kind === 'point') sets[at].forEach((m, i) => info.push(`mask ${i + 1}: ${m.map(c => NAME[c].replace('the ', '')).join(' + ')}`));
+      if (st >= 3) info.push(note);
+      info.forEach((t, i) => D.text(g, t, tx, 40 + i * 24, { s: 12, mono: i === 0, b: i === info.length - 1 && st >= 3, c: z.col.ink }));
+      D.text(g, 'image encoder: big, runs once per image', tx, 200, { s: 11, c: z.col.ink2 });
+      D.text(g, 'prompt encoder + mask decoder: small, fast', tx, 218, { s: 11, c: z.col.ink2 });
+      const words = ['This is the photo. Nothing is segmented yet.',
+        'The big image encoder runs once and turns the photo into an embedding. Every prompt after this reuses it.',
+        p.kind === 'point' ? `The click lands on ${NAME[at]}. One point can mean a part, an object or a group, so three masks are proposed.` : p.kind === 'box' ? `The box surrounds ${NAME[at]}. A box also gives the size, so one mask is enough.` : `The words "${p.txt}" are encoded as text. A concept prompt asks for every object that matches, not just one.`,
+        mask.length ? `The decoder paints the mask. Result: ${note}.` : 'The decoder finds nothing that matches. An empty answer is the right answer here.'];
+      return say(z, words, '<span class="big">mask = decoder(image embedding, prompt embedding)</span><br>The original SAM (2023) takes points, boxes and masks. SAM 2 (2024) adds a memory so one click can follow an object through a video. SAM 3 (November 2025) adds short noun phrases and example images as prompts, and returns every matching object.');
+    }
+  });
+
 })();

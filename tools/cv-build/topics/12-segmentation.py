@@ -91,6 +91,7 @@ K.lesson('tasks', 'From one label to a label per pixel', f'''
     ['Counting', 'Not possible from the mask', 'Yes', 'Yes, for countable things'],
     ['Typical model and metric', 'FCN, U-Net, DeepLab, mIoU', 'Mask R-CNN, mask AP', 'Panoptic FPN, Mask2Former, PQ']])}
 <p>The lecturer\'s example: two cars that touch become one green blob in a semantic mask, so it looks like one big car. Counting by connected components fails exactly there.</p>
+{viz('segkinds')}
 {code('count')}
 {fx('Panoptic quality', 'PQ = ' + frac('Σ<sub>matched</sub> IoU', '|TP| + ½|FP| + ½|FN|') + ' = SQ × RQ', 'Segmentation quality (mean IoU of matched segments) times recognition quality (an F1 style count). Three matches with IoU 0.8, 0.7, 0.9, one FP and one FN: SQ = 0.80, RQ = 3 ÷ 4 = 0.75, PQ = 0.60.')}
 ''', kw=['semantic segmentation', 'dense prediction', 'mask', 'bounding box', 'instance segmentation', 'panoptic segmentation', 'things and stuff', 'connected components', 'panoptic quality', 'annotation cost'])

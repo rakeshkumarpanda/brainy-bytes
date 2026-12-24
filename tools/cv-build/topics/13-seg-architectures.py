@@ -114,6 +114,7 @@ K.lesson('encdec', 'Encoder, decoder and skip connections', f'''
 {table(['Fusion', 'How', 'Cost (128 × 128 map, 64 + 64 channels, 3 × 3 conv to 64)'], [
     ['Concatenate (U-Net)', 'Stack both feature sets, the next conv learns how to mix them', '3 · 3 · 128 · 64 + 64 = 73,792'],
     ['Add (FCN, FPN, ResNet)', 'Shapes must match, both go into one shared space', '3 · 3 · 64 · 64 + 64 = 36,928']])}
+{viz('skipflow')}
 <p>The lecturer\'s view: fusion is also driven by science, so test which one your domain needs. An executive student asked for a framework that pinpoints what to change. Her answer: watch where the model fails and design for it. Neural architecture search automates part of this, but its search space still encodes human expertise.</p>
 ''', kw=['encoder', 'decoder', 'bottleneck', 'tensor shape', 'autoencoder', 'variational autoencoder', 'VAE', 'KL divergence', 'reparameterisation', 'skip connection', 'concatenation', 'addition', 'neural architecture search'])
 

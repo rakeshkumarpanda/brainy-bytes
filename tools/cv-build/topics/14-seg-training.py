@@ -102,6 +102,7 @@ K.lesson('imbalance', 'Class imbalance: weighted CE, focal and Dice', f'''
     'p = [0.9, 0.8, 0.2, 0.1], g = [1, 1, 0, 0].',
     'Σpg = 1.7, Σp = 2.0, Σg = 2.',
     'Dice = 3.4 ÷ 4 = 0.85, so the loss is 0.15.'])}
+{viz('losscomp')}
 <p>A student asked why not train only on Dice, since it measures overlap directly. The lecturer: you can, if you design the loss for it. Such losses exist (V-Net, 2016). In practice Dice is usually combined with CE, because CE gives a steady gradient at every pixel while Dice is one global ratio whose gradients get noisy when the object is tiny or absent. A common recipe is L = CE + λ Dice. The lecturer\'s general form: α A + β B + γ C, with the weights chosen by what matters for your problem.</p>
 {table(['Situation', 'Loss'], [
     ['Standard many class problem', 'Cross-entropy'],

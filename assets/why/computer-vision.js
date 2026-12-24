@@ -170,3 +170,25 @@ WHY.add({
     "same object, other numbers",
     "Light, angle and size change the pixels, so a plain comparison fails."]
 });
+/* ---- gap round: C start ---- */
+WHY.add({
+  "boxfmt": ["A friend says the box is 100, 60, 300, 220. Is that two corners, or a corner and a size?",
+    "x<sub>c</sub> = (x<sub>1</sub> + x<sub>2</sub>) ÷ 2, w = x<sub>2</sub> − x<sub>1</sub>, YOLO divides by W and H",
+    "Four numbers mean nothing until you know the format, so always check it first."],
+  "tpmatch": ["Three people get a prize, and four hands go up. Who gets one?",
+    "highest score first, one true box per detection, IoU ≥ threshold",
+    "A hit takes a free true box, a second box on the same object is a false alarm."],
+  "segkinds": ["You colour a street photo. Do two cars get one colour or two?",
+    "semantic: class per pixel, instance: mask per thing, panoptic: both",
+    "Semantic tells you how much, instance tells you how many, panoptic tells you everything."],
+  "skipflow": ["You shrink a map to a stamp and blow it up again. Where did the thin roads go?",
+    "decoder level = up(deeper level) mixed with the encoder map of the same size",
+    "Skips carry the fine where across the U, so thin and small things survive."],
+  "losscomp": ["A teacher marks 98 easy sums and 2 hard ones. Which ones decide your score?",
+    "CE averages all pixels, weights and focal tilt it, Dice measures overlap",
+    "On a tiny object, plain cross entropy listens mostly to the background."],
+  "samprompt": ["You point at a cup on a plate. Did you mean the cup or the plate?",
+    "mask = decoder(image embedding, prompt)",
+    "A click can mean three things, a box means one, and words can mean many."]
+});
+/* ---- gap round: C end ---- */

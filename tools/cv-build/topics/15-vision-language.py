@@ -122,6 +122,7 @@ K.lesson('sam', 'Promptable and language-guided segmentation', f'''
 <h3>Segment Anything (SAM)</h3>
 <p>Released by Meta AI in 2023. Three parts: a large ViT image encoder that runs once per image, a prompt encoder for points, boxes or rough masks, and a light mask decoder that returns several candidate masks with quality scores when a prompt is ambiguous. It was trained on SA-1B, about 11 million images and 1.1 billion masks, built with a data engine in which the model itself helped annotate. That is about 100 masks per image.</p>
 {note('SAM is class agnostic. It tells you where an object is, not what it is. Pair it with a detector or CLIP when you need names.', 'warn')}
+{viz('samprompt')}
 <p>A student asked what promptable means. The lecturer compared it with ChatGPT: whatever you write is the prompt. Here the prompt tells the model which object to segment, as a click, a box or a phrase. One frozen model serves many tasks without retraining, which is what foundation model means.</p>
 <h3>Open vocabulary and language-guided masks</h3>
 <p>Classic segmentation has a fixed class list. Language-guided segmentation takes a query such as segment the red car and returns the matching region. Labels can come from text, models move beyond fixed datasets, and masks connect to captions, grounding, question answering and agents. The slide called this the bridge from the vision half of the course to the language half.</p>

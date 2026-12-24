@@ -61,6 +61,7 @@ K.lesson('detector', 'What a detector predicts', f'''
 {fxs(
     fx('Two box formats', '(<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>y</i><sub>2</sub>) &nbsp; ⟷ &nbsp; (<i>x</i><sub>c</sub>, <i>y</i><sub>c</sub>, <i>w</i>, <i>h</i>)', '<i>x</i><sub>c</sub> = (<i>x</i><sub>1</sub> + <i>x</i><sub>2</sub>) ÷ 2, <i>w</i> = <i>x</i><sub>2</sub> − <i>x</i><sub>1</sub>, and the same for <i>y</i>. Image <i>y</i> grows downwards.', key=True),
     fx('Detection output', '{{ class, box, confidence }} × <i>N</i> objects', '<i>N</i> is not known in advance. It can be 0 or 50.'))}
+{viz('boxfmt')}
 <h3>Why detection is harder than ImageNet classification</h3>
 <ul>
 <li>The number of outputs varies from image to image.</li>
