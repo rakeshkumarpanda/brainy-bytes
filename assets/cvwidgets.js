@@ -3162,4 +3162,213 @@
     }
   });
 
+  /* ---------------------------------------------------------------- Chapter 9.2: fairness, explainability and robustness */
+  /* error rates for two groups from their confusion counts, and how one shared threshold treats them */
+  def('groupfair', {
+    title: 'One model, two groups: is it fair?',
+    sub: 'A face matcher gives each pair of photos a score. Pairs above the threshold are called a match. Group B gets slightly lower scores for true matches and slightly higher ones for strangers. Step through the error rates group by group.',
+    W: 560, H: 270,
+    params: [
+      { k: 'thr', label: 'Match threshold', type: 'range', min: 0.3, max: 0.9, step: 0.01, v: 0.6 },
+      { k: 'shift', label: 'How much worse the scores are for group B', type: 'range', min: 0, max: 0.2, step: 0.01, v: 0.08 },
+      { k: 'nb', label: 'Share of group B in the test set (%)', type: 'range', min: 5, max: 50, step: 5, v: 20 }
+    ],
+    tips: [
+      { t: 'The default: the overall accuracy looks fine, but group B gets many more false matches. A single average hides it.', set: { thr: 0.6, shift: 0.08, nb: 20 }, play: true },
+      { t: 'Set the shift to 0. Both groups get the same error rates, and the gaps fall to 0.', set: { shift: 0 }, play: true },
+      { t: 'Raise the threshold to 0.75. False matches drop for both groups, but true matches are missed more often. A threshold cannot remove the gap by itself.', set: { thr: 0.75, shift: 0.08 }, play: true },
+      { t: 'Make group B only 5% of the test set. The overall numbers barely notice group B at all. This is why you must report each group.', set: { nb: 5, thr: 0.6, shift: 0.08 } }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      /* scores are spread evenly between a centre minus 0.25 and plus 0.25 */
+      const above = (c, t) => clamp((c + 0.25 - t) / 0.5, 0, 1);
+      const grp = (sh) => { const tpr = above(0.75 - sh, p.thr), fpr = above(0.35 + sh, p.thr); return { tpr, fpr, fnr: 1 - tpr }; };
+      const A = grp(0), B = grp(p.shift), wB = p.nb / 100, wA = 1 - wB;
+      const acc = gr => 0.5 * gr.tpr + 0.5 * (1 - gr.fpr);
+      const all = wA * acc(A) + wB * acc(B);
+      const m = D.axes(g, z, [40, 16, 230, 170], [0, 1], [0, 3.2], { nx: 4, ny: 1, xl: 'match score', fx: v => f(v, 2), fy: () => '' });
+      const band = (c, col, y0) => { g.save(); g.globalAlpha = 0.35; g.fillStyle = col; g.fillRect(m.sx(c - 0.25), m.sy(y0 + 1.4), m.sx(c + 0.25) - m.sx(c - 0.25), m.sy(y0) - m.sy(y0 + 1.4)); g.restore(); };
+      band(0.35, z.col.red, 1.7); band(0.75, z.col.green, 1.7);
+      D.text(g, 'group A', 44, m.sy(3.05), { s: 11, b: true, c: z.col.ink });
+      if (st >= 2) { band(0.35 + p.shift, z.col.red, 0.05); band(0.75 - p.shift, z.col.green, 0.05); D.text(g, 'group B', 44, m.sy(1.55), { s: 11, b: true, c: z.col.ink }); }
+      D.line(g, m.sx(p.thr), 16, m.sx(p.thr), 186, z.col.cv, 2.5, [6, 4]);
+      D.text(g, 'red: strangers, green: same person', 40, 232, { s: 11, c: z.col.ink2 });
+      const rows = [['', 'group A', 'group B'], ['true match rate', f(A.tpr, 3), f(B.tpr, 3)], ['false match rate', f(A.fpr, 3), f(B.fpr, 3)], ['accuracy', f(acc(A), 3), f(acc(B), 3)]];
+      rows.forEach((r, i) => r.forEach((c, j) => { if (j === 2 && st < 2) return; if (i > 0 && j === 1 && st < 1) return; D.text(g, c, [300, 440, 510][j], 34 + i * 26, { s: 12, mono: i > 0 && j > 0, b: i === 0 || j === 0, a: j ? 'right' : 'left', c: z.col.ink }); }));
+      if (st >= 3) {
+        D.text(g, `overall accuracy ${f(all, 3)}`, 300, 150, { s: 12, mono: true, b: true, c: z.col.ink });
+        D.text(g, `false match gap ${f(B.fpr - A.fpr, 3)}`, 300, 174, { s: 12, mono: true, b: true, c: B.fpr - A.fpr > 0.02 ? z.col.red : z.col.green });
+        D.text(g, `false match ratio ${A.fpr > 0 ? f(B.fpr / A.fpr, 1) + ' ×' : B.fpr > 0 ? 'B only' : '0 and 0'}`, 300, 198, { s: 12, mono: true, c: z.col.ink });
+        D.text(g, `true match gap ${f(A.tpr - B.tpr, 3)}`, 300, 222, { s: 12, mono: true, c: z.col.ink });
+      }
+      const words = [`The matcher scores pairs of photos. Pairs above ${f(p.thr, 2)} are called a match. Look at group A first.`,
+        `For group A, ${f(100 * A.tpr, 1)}% of true pairs are matched and ${f(100 * A.fpr, 1)}% of strangers are wrongly matched.`,
+        `Group B's scores are shifted by ${f(p.shift, 2)}. Its false match rate is ${f(100 * B.fpr, 1)}%, against ${f(100 * A.fpr, 1)}% for A.`,
+        `The overall accuracy is ${f(100 * all, 1)}%. Group B is only ${p.nb}% of the test set, so the average hides most of its errors.`,
+        'Fairness checks compare error rates group by group. Equal false match rates is one common target, called equal error rates across groups.'];
+      return say(z, words, '<span class="big">TPR = TP ÷ (TP + FN), &nbsp; FPR = FP ÷ (FP + TN), &nbsp; gap = FPR<sub>B</sub> − FPR<sub>A</sub></span><br>A false match can send the police to the wrong door, so for face search the false match rate per group matters most. Report every group, not one average.');
+    }
+  });
+
+  /* Grad-CAM on a tiny made up network: three feature maps, their gradients, the weights, the heat map */
+  def('gradcam', {
+    title: 'Grad-CAM: where did the network look?',
+    sub: 'The last conv layer has three 6 × 6 feature maps. Grad-CAM averages each map\'s gradient to get its weight, adds the weighted maps, and keeps the positive part. The values are made up so the sums can be followed.',
+    W: 560, H: 270,
+    params: [
+      { k: 'cls', label: 'Explain the score of', type: 'select', v: 'dog', opts: [['dog', 'dog'], ['ball', 'ball']] },
+      { k: 'relu', label: 'Apply the final ReLU', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Explain dog. Map 1 fires on the dog and has a big positive gradient, so the heat map lights up the dog.', set: { cls: 'dog', relu: true }, play: true },
+      { t: 'Switch to ball. The same feature maps, but different gradients, so different weights and a different heat map. Grad-CAM is class specific.', set: { cls: 'ball', relu: true }, play: true },
+      { t: 'Untick the ReLU. Negative areas appear: places that push the score down. Grad-CAM keeps only the positive evidence.', set: { relu: false } }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1400,
+    draw(z) {
+      const { g, p } = z, st = z.step, N = 6;
+      const blob = (cx, cy, r) => Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => Math.max(0, 1 - Math.hypot(x - cx, y - cy) / r)));
+      const A = [blob(1.5, 2.5, 2.2), blob(4.5, 4, 1.6), Array.from({ length: N }, (_, y) => Array.from({ length: N }, () => y < 2 ? 0.8 : 0.1))];
+      const alpha = p.cls === 'dog' ? [0.9, -0.3, 0.1] : [-0.2, 1.0, 0.05];
+      const names = ['map 1', 'map 2', 'map 3'];
+      const sum = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => alpha.reduce((s, a, k) => s + a * A[k][y][x], 0)));
+      const cam = sum.map(r => r.map(v => p.relu ? Math.max(0, v) : v));
+      const mx = Math.max(1e-9, ...cam.flat().map(Math.abs));
+      const gray = m => m.map(r => r.map(v => Math.round(clamp(v * 255))));
+      const heat = m => m.map(r => r.map(v => { const t = v / mx; return t >= 0 ? [Math.round(255 * t), Math.round(120 * t), 30] : [30, 60, Math.round(-255 * t)]; }));
+      const cs = 15;
+      A.forEach((mp, k) => {
+        const x = 12 + k * 104;
+        D.text(g, names[k], x, 14, { s: 10.5, b: true, c: z.col.ink2 });
+        D.image(g, gray(mp), x, 20, cs);
+        if (st >= 1) D.text(g, `α${k + 1} = ${f(alpha[k], 2)}`, x, 120, { s: 12, mono: true, b: true, c: alpha[k] >= 0 ? z.col.green : z.col.red });
+      });
+      if (st >= 2) { D.text(g, 'weighted sum', 330, 14, { s: 10.5, b: true, c: z.col.ink2 }); D.image(g, heat(sum.map(r => r.map(v => v))), 330, 20, cs); }
+      if (st >= 3) { D.text(g, p.relu ? 'after ReLU' : 'no ReLU', 440, 14, { s: 10.5, b: true, c: z.col.ink2 }); D.image(g, heat(cam), 440, 20, cs); }
+      if (st >= 4) {
+        D.text(g, 'smoothly upsampled 8 ×', 330, 136, { s: 10.5, b: true, c: z.col.ink2 });
+        const at = (y, x) => cam[clamp(y, 0, N - 1)][clamp(x, 0, N - 1)];
+        const up = Array.from({ length: 48 }, (_, y) => Array.from({ length: 48 }, (_, x) => {
+          const fy = (y + 0.5) / 8 - 0.5, fx = (x + 0.5) / 8 - 0.5, y0 = Math.floor(fy), x0 = Math.floor(fx), v = fy - y0, u = fx - x0;
+          return (1 - v) * ((1 - u) * at(y0, x0) + u * at(y0, x0 + 1)) + v * ((1 - u) * at(y0 + 1, x0) + u * at(y0 + 1, x0 + 1));
+        }));
+        D.image(g, heat(up), 330, 142, 2.2);
+      }
+      const top = (() => { let b = [0, 0], bv = -1; cam.forEach((r, y) => r.forEach((v, x) => { if (v > bv) { bv = v; b = [y, x]; } })); return b; })();
+      const words = [`These are the three feature maps of the last conv layer for one photo. Bright means the feature fired there.`,
+        `Take the gradient of the ${p.cls} score with respect to each map and average it over the map. These averages are the weights α: ${alpha.map(a => f(a, 2)).join(', ')}.`,
+        'Multiply each map by its weight and add them up. Places where useful features fired get large values.',
+        `${p.relu ? 'Keep only the positive part with ReLU.' : 'Without ReLU, the negative values remain.'} The hottest cell is at row ${top[0]}, column ${top[1]}.`,
+        'Stretch the 6 × 6 map smoothly to the picture size. Laid over the photo, this is the Grad-CAM picture people show.'];
+      return say(z, words, '<span class="big">α<sub>k</sub><sup>c</sup> = (1 ÷ Z) Σ<sub>i</sub> Σ<sub>j</sub> ∂y<sup>c</sup> ÷ ∂A<sup>k</sup><sub>ij</sub>, &nbsp; L<sup>c</sup> = ReLU(Σ<sub>k</sub> α<sub>k</sub><sup>c</sup> A<sup>k</sup>)</span><br>Z is the number of cells in a map. The map is only as sharp as the last conv layer, here 6 × 6. A heat map shows where the evidence was, not why the model is right.');
+    }
+  });
+
+  /* occlusion test: cover one patch at a time and watch the class score */
+  def('occlude', {
+    title: 'Occlusion test: hide a patch, watch the score',
+    sub: 'A tiny made up classifier looks for a bright square near the middle. Cover the picture with a grey patch, one place at a time. Places where the score drops a lot are the places the model needs.',
+    W: 560, H: 260,
+    params: [
+      { k: 'ps', label: 'Patch size', type: 'select', num: true, v: 4, opts: [[2, '2 × 2'], [4, '4 × 4'], [6, '6 × 6']] },
+      { k: 'obj', label: 'Where the object is', type: 'select', v: 'mid', opts: [['mid', 'In the middle'], ['corner', 'In a corner (the model looks in the wrong place)']] }
+    ],
+    tips: [
+      { t: 'Press Play. The score falls only when the patch covers the bright square, so the heat map points at it.', set: { ps: 4, obj: 'mid' }, play: true },
+      { t: 'Move the object to a corner. The score is already low and barely changes anywhere: the model is not using the object at all.', set: { obj: 'corner' }, play: true },
+      { t: 'Try 2 × 2 patches. The map is sharper but needs about four times as many runs of the model.', set: { ps: 2, obj: 'mid' }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => (12 / z.p.ps) ** 2 + 1,
+    speed: () => 450,
+    draw(z) {
+      const { g, p } = z, N = 12, P = p.ps, n = N / P, st = z.step;
+      const img = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => {
+        const inObj = p.obj === 'mid' ? (x >= 4 && x < 8 && y >= 4 && y < 8) : (x >= 0 && x < 4 && y >= 0 && y < 4);
+        return inObj ? 230 : 60 + ((x * 7 + y * 3) % 5) * 6;
+      }));
+      const W = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => Math.exp(-((x - 5.5) ** 2 + (y - 5.5) ** 2) / 8)));
+      const score = im => { let s = 0, t = 0; im.forEach((r, y) => r.forEach((v, x) => { s += W[y][x] * (v - 128) / 128; t += W[y][x]; })); return 1 / (1 + Math.exp(-6 * s / t)); };
+      const base = score(img), drops = [];
+      for (let k = 0; k < n * n; k++) {
+        const py = Math.floor(k / n) * P, px = (k % n) * P;
+        const im = img.map((r, y) => r.map((v, x) => (x >= px && x < px + P && y >= py && y < py + P) ? 128 : v));
+        drops.push({ px, py, d: base - score(im) });
+      }
+      const cs = 16, X = 12, Y = 22;
+      const cur = st >= 1 && st <= n * n ? drops[st - 1] : null;
+      const shown = cur ? img.map((r, y) => r.map((v, x) => (x >= cur.px && x < cur.px + P && y >= cur.py && y < cur.py + P) ? 128 : v)) : img;
+      D.text(g, cur ? 'picture with the patch' : 'the picture', X, 14, { s: 11, b: true, c: z.col.ink2 });
+      D.image(g, shown, X, Y, cs);
+      if (cur) D.rect(g, X + cur.px * cs, Y + cur.py * cs, P * cs, P * cs, { stroke: z.col.orange, w: 2.5 });
+      const mxd = Math.max(1e-6, ...drops.map(d => Math.abs(d.d)));
+      const HX = 230;
+      D.text(g, 'score drop map', HX, 14, { s: 11, b: true, c: z.col.ink2 });
+      D.rect(g, HX, Y, N * cs, N * cs, { fill: z.col.bg, stroke: z.col.line });
+      drops.forEach((d, k) => { if (k >= st) return; const t = Math.max(0, d.d) / mxd; D.rect(g, HX + d.px * cs, Y + d.py * cs, P * cs, P * cs, { fill: `rgba(230,80,30,${0.08 + 0.85 * t})`, stroke: z.col.line, w: 0.5 }); });
+      const tx = 440;
+      D.text(g, `score with nothing hidden`, tx, 40, { s: 11, c: z.col.ink2 });
+      D.text(g, f(base, 3), tx, 58, { s: 13, mono: true, b: true, c: z.col.ink });
+      if (cur) { D.text(g, 'score with this patch', tx, 90, { s: 11, c: z.col.ink2 }); D.text(g, f(base - cur.d, 3), tx, 108, { s: 13, mono: true, b: true, c: z.col.ink }); D.text(g, `drop ${f(cur.d, 3)}`, tx, 130, { s: 12, mono: true, b: true, c: cur.d > 0.05 ? z.col.red : z.col.ink2 }); }
+      D.text(g, `runs of the model: ${n * n + 1}`, tx, 220, { s: 11, mono: true, c: z.col.ink2 });
+      const best = drops.reduce((a, b) => b.d > a.d ? b : a);
+      const words = [`The model gives this picture a score of ${f(base, 3)}. Now hide one patch at a time.`].concat(drops.map(d => `Patch at row ${d.py}, column ${d.px} hidden. The score ${d.d > 0.005 ? 'drops by ' + f(d.d, 3) : 'hardly changes'}.`), [`The biggest drop, ${f(best.d, 3)}, is at row ${best.py}, column ${best.px}. ${best.d > 0.05 ? 'That is the part the model relies on.' : 'No part matters much, so the model is not looking at the object.'}`]);
+      return say(z, words, '<span class="big">importance(patch) = score(original) − score(with the patch hidden)</span><br>Occlusion needs no gradients, so it works on any model, even one you can only call. The price is one model run for every patch position.');
+    }
+  });
+
+  /* FGSM on a linear classifier over 16 pixels: a tiny change in every pixel flips the answer */
+  def('fgsm', {
+    title: 'An adversarial example: tiny changes, wrong answer',
+    sub: 'A simple model scores a 4 × 4 picture with one weight per pixel. A score above 0 means cat. Nudge every pixel by ε in the direction that lowers the score the most, and see how small ε can be.',
+    W: 560, H: 250,
+    params: [
+      { k: 'eps', label: 'Step size ε (pixel values are 0 to 1)', type: 'range', min: 0, max: 0.2, step: 0.005, v: 0.06 },
+      { k: 'seed', label: 'Pick another model', type: 'range', min: 1, max: 9, v: 3 }
+    ],
+    tips: [
+      { t: 'Press Play with ε = 0.06. Each pixel changes by only 6% of its range, yet the cat becomes not a cat.', set: { eps: 0.06 }, play: true },
+      { t: 'Set ε to 0.01. The change is too small here. Find the smallest ε that flips the answer.', set: { eps: 0.01 }, play: true },
+      { t: 'In a real network the picture has hundreds of thousands of pixels, so many tiny nudges add up and an even smaller ε is enough.', set: { eps: 0.02 } }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1400,
+    draw(z) {
+      const { g, p } = z, st = z.step;
+      const r = CVZ.rng(p.seed * 31 + 7);
+      const w = Array.from({ length: 16 }, () => r() * 2 - 1);
+      const x = Array.from({ length: 16 }, (_, i) => clamp(0.5 + 0.35 * Math.sign(w[i]) * r(), 0, 1));
+      const b = -w.reduce((s, wi, i) => s + wi * x[i], 0) + 0.3;
+      const score = v => v.reduce((s, xi, i) => s + w[i] * xi, b);
+      const sgn = w.map(wi => -Math.sign(wi));
+      const x2 = x.map((xi, i) => clamp(xi + p.eps * sgn[i], 0, 1));
+      const s1 = score(x), s2 = score(x2), l1 = w.reduce((s, wi) => s + Math.abs(wi), 0);
+      const grid = v => Array.from({ length: 4 }, (_, rr) => Array.from({ length: 4 }, (_, c) => Math.round(v[rr * 4 + c] * 255)));
+      const cs = 36;
+      D.text(g, 'original', 12, 14, { s: 11, b: true, c: z.col.ink2 });
+      D.image(g, grid(x), 12, 22, cs, { grid: 'rgba(0,0,0,.2)' });
+      if (st >= 1) {
+        D.text(g, 'sign of the push', 176, 14, { s: 11, b: true, c: z.col.ink2 });
+        sgn.forEach((sv, i) => { const rr = i >> 2, c = i % 4; D.rect(g, 176 + c * 26, 22 + rr * 26, 24, 24, { fill: sv > 0 ? 'rgba(40,160,90,.5)' : 'rgba(220,70,70,.5)' }); D.text(g, sv > 0 ? '+' : '−', 176 + c * 26 + 12, 22 + rr * 26 + 17, { a: 'center', s: 14, b: true, c: z.col.ink }); });
+      }
+      if (st >= 2) { D.text(g, `after adding ε = ${f(p.eps, 3)}`, 300, 14, { s: 11, b: true, c: z.col.ink2 }); D.image(g, grid(x2), 300, 22, cs, { grid: 'rgba(0,0,0,.2)' }); }
+      D.text(g, `score ${f(s1, 3)} → ${s1 > 0 ? 'cat' : 'not cat'}`, 12, 186, { s: 12, mono: true, b: true, c: s1 > 0 ? z.col.green : z.col.red });
+      if (st >= 3) D.text(g, `score ${f(s2, 3)} → ${s2 > 0 ? 'cat' : 'not cat'}`, 300, 186, { s: 12, mono: true, b: true, c: s2 > 0 ? z.col.green : z.col.red });
+      if (st >= 3) D.text(g, `largest pixel change ${f(p.eps, 3)}, score change ${f(s2 - s1, 3)}`, 12, 214, { s: 11.5, mono: true, c: z.col.ink2 });
+      const need = s1 / l1;
+      const words = [`The model says cat with a score of ${f(s1, 3)}. The score is a weighted sum of the 16 pixel values plus a bias.`,
+        'The gradient of the score with respect to each pixel is just its weight. Push each pixel against the sign of its weight.',
+        `Change every pixel by ε = ${f(p.eps, 3)} in that direction. The new picture looks almost the same.`,
+        `The score moves by about ε times the sum of all |w|, ${f(p.eps, 3)} × ${f(l1, 2)}. The answer is now ${s2 > 0 ? 'still cat' : 'not cat'}, and ε ≥ ${f(need, 3)} is enough to flip it.`];
+      return say(z, words, '<span class="big">x′ = x + ε · sign(∇<sub>x</sub> loss), &nbsp; for a linear score: change = ε Σ |w<sub>i</sub>|</span><br>This is the fast gradient sign method (FGSM). With many pixels, a change too small to see can move the score a long way. Training on such examples (adversarial training) makes models harder to fool.');
+    }
+  });
+
 })();

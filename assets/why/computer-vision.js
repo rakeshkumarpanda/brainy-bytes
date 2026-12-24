@@ -189,6 +189,18 @@ WHY.add({
     "On a tiny object, plain cross entropy listens mostly to the background."],
   "samprompt": ["You point at a cup on a plate. Did you mean the cup or the plate?",
     "mask = decoder(image embedding, prompt)",
-    "A click can mean three things, a box means one, and words can mean many."]
+    "A click can mean three things, a box means one, and words can mean many."],
+  "groupfair": ["A school test is passed by 95% of pupils. Did it treat every class the same?",
+    "TPR = TP ÷ (TP + FN), FPR = FP ÷ (FP + TN), compared group by group",
+    "An average can hide a small group that fails far more often, so report each group."],
+  "gradcam": ["A friend points at a photo and says dog. Which part of the photo made them say it?",
+    "α<sub>k</sub> = mean of the gradient over map k, heat map = ReLU(Σ α<sub>k</sub> A<sup>k</sup>)",
+    "Grad-CAM weighs each feature map by how much it pushes the class score up."],
+  "occlude": ["You cover parts of a picture with your hand. When does your friend stop guessing right?",
+    "importance(patch) = score(original) − score(patch hidden)",
+    "Where hiding a patch makes the score drop most is where the model was looking."],
+  "fgsm": ["You nudge thousands of pixels by a hair each. Can the answer really change?",
+    "x′ = x + ε · sign(∇<sub>x</sub> loss), change ≈ ε Σ |w|",
+    "Many tiny pushes in the worst direction add up to a big change in the score."]
 });
 /* ---- gap round: C end ---- */
