@@ -588,3 +588,147 @@
     }
   });
 })();
+
+/* ---------- 10.1 many GPUs: collectives, ring all-reduce, pipeline bubbles ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  const COLS = z => [z.col.cv, z.col.orange, z.col.green, z.col.purple, z.col.red, z.col.teal || z.col.cv, z.col.pink || z.col.orange, z.col.yellow || z.col.green];
+  /* before and after of each NCCL collective, for N ranks, each holding a vector of N numbers */
+  const OPS = {
+    allreduce: ['AllReduce: every rank ends with the sum of all', (v, N) => v.map(() => v[0].map((_, j) => v.reduce((a, r) => a + r[j], 0)))],
+    broadcast: ['Broadcast: rank 0 sends its data to all', (v, N) => v.map(() => v[0].slice())],
+    reduce: ['Reduce: rank 0 ends with the sum, the others keep theirs', (v, N) => v.map((r, i) => i ? r.slice() : v[0].map((_, j) => v.reduce((a, q) => a + q[j], 0)))],
+    allgather: ['AllGather: every rank ends with every rank\'s piece', (v, N) => v.map(() => v.map(r => r[0]))],
+    reducescatter: ['ReduceScatter: rank i ends with the sum of piece i', (v, N) => v.map((_, i) => [v.reduce((a, r) => a + r[i], 0)])],
+    alltoall: ['AlltoAll: piece j of rank i goes to rank j', (v, N) => v.map((_, i) => v.map(r => r[i]))]
+  };
+  def('collectives', {
+    title: 'The collective operations of NCCL', sub: 'Each rank (one GPU) holds a few numbers. Pick an operation and step from before to after.',
+    W: 620, H: 280,
+    params: [
+      { k: 'op', label: 'Operation', type: 'select', v: 'allreduce', opts: Object.entries(OPS).map(([k, x]) => [k, x[0].split(':')[0]]) },
+      { k: 'n', label: 'Ranks (GPUs)', v: 4, min: 2, max: 6, step: 1 }
+    ],
+    tips: [
+      { t: 'AllReduce is the one data parallel training uses every step: every GPU ends with the summed gradients.', set: { op: 'allreduce', n: 4 }, play: true },
+      { t: 'ReduceScatter then AllGather gives the same result as AllReduce. The ring algorithm does exactly that.', set: { op: 'reducescatter', n: 4 }, play: true },
+      { t: 'AlltoAll is what mixture of experts uses to send each token to the GPU that holds its expert.', set: { op: 'alltoall', n: 4 }, play: true }
+    ],
+    steps: () => 2,
+    draw(z) {
+      const g = z.g, N = z.p.n, s = z.step, [lab, f] = OPS[z.p.op], C = COLS(z);
+      const before = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => (i + 1) * 10 + j));
+      if (z.p.op === 'allgather') before.forEach((r, i) => r.splice(1));
+      const after = f(before, N);
+      const show = s >= 1 ? after : before, cw = 34, rh = Math.min(40, 220 / N);
+      W(z, s >= 1 ? 'after' : 'before', 16, 20, { s: 12, b: true, c: s >= 1 ? z.col.green : z.col.ink2 });
+      show.forEach((r, i) => {
+        const y = 30 + i * rh;
+        W(z, `rank ${i}`, 16, y + rh / 2 + 4, { s: 11, b: true, c: C[i % C.length] });
+        r.forEach((x, j) => {
+          D.rect(g, 80 + j * (cw + 4), y + 4, cw, rh - 8, { fill: z.col.bg, stroke: C[i % C.length], w: 1 });
+          W(z, String(x), 80 + j * (cw + 4) + cw / 2, y + rh / 2 + 4, { s: 10.5, a: 'center', mono: true });
+        });
+      });
+      W(z, lab, 330, 40, { s: 11.5, b: true });
+      const bw = { allreduce: '2(N − 1) ÷ N', broadcast: '1', reduce: '1', allgather: '(N − 1) ÷ N', reducescatter: '(N − 1) ÷ N', alltoall: '(N − 1) ÷ N' }[z.p.op];
+      W(z, `bus bandwidth factor: ${bw}`, 330, 64, { s: 11, mono: true });
+      if (s >= 2) W(z, `for N = ${N}: ${z.p.op === 'allreduce' ? (2 * (N - 1) / N).toFixed(2) : bw === '1' ? '1' : ((N - 1) / N).toFixed(2)}`, 330, 86, { s: 11, mono: true, c: z.col.cv });
+      return [
+        `${N} GPUs each hold their own numbers. The value 10 × (rank + 1) + j makes it easy to see where each number goes. Press Step.`,
+        `${lab}. Every rank must call the same collective with the same count, or the result is undefined.`,
+        'The bus bandwidth factor (from nccl-tests) turns the measured data size ÷ time into a number you can compare with the link speed.'
+      ][s];
+    }
+  });
+
+  def('ringallreduce', {
+    title: 'Ring all-reduce: reduce-scatter, then all-gather', sub: 'Each GPU splits its data into N chunks and passes one chunk to its right neighbour per step. After N − 1 steps each GPU owns one fully summed chunk, after N − 1 more every GPU has them all.',
+    W: 620, H: 300,
+    params: [
+      { k: 'n', label: 'GPUs in the ring', v: 4, min: 2, max: 6, step: 1 },
+      { k: 'mb', label: 'Data per GPU (MB)', v: 400, min: 1, max: 4000, step: 1 },
+      { k: 'bw', label: 'Link speed each way (GB/s)', v: 450, min: 10, max: 900, step: 10 }
+    ],
+    tips: [
+      { t: 'Four GPUs: 3 steps of reduce-scatter, 3 of all-gather. Each GPU sends 2 × 3 ÷ 4 = 1.5 times its data in total.', set: { n: 4, mb: 400, bw: 450 }, play: true },
+      { t: 'Six GPUs: the factor 2(N − 1) ÷ N grows toward 2 but never passes it, so the ring scales well.', set: { n: 6, mb: 400, bw: 450 }, play: true },
+      { t: 'Over PCIe Gen5 (64 GB/s each way) the same all-reduce takes about 7 times longer than over NVLink.', set: { n: 4, mb: 400, bw: 64 }, play: true }
+    ],
+    steps: z => 2 * (z.p.n - 1),
+    draw(z) {
+      const g = z.g, N = z.p.n, s = z.step, C = COLS(z);
+      /* gpu i, chunk c: list of ranks whose contribution is already summed in */
+      const has = Array.from({ length: N }, (_, i) => Array.from({ length: N }, () => new Set([i])));
+      let sent = [];
+      for (let t = 0; t < Math.min(s, N - 1); t++) {
+        const snap = has.map(r => r.map(x => new Set(x)));
+        sent = [];
+        for (let i = 0; i < N; i++) { const c = ((i - t) % N + N) % N, to = (i + 1) % N; snap[i][c].forEach(r => has[to][c].add(r)); sent.push([i, to, c]); }
+      }
+      for (let t = N - 1; t < s; t++) {
+        const k = t - (N - 1), snap = has.map(r => r.map(x => new Set(x)));
+        sent = [];
+        for (let i = 0; i < N; i++) { const c = ((i + 1 - k) % N + N) % N, to = (i + 1) % N; has[to][c] = new Set(snap[i][c]); sent.push([i, to, c]); }
+      }
+      const cx = 160, cy = 150, R = 105;
+      const pos = i => [cx + R * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / N), cy + R * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / N)];
+      if (s) sent.forEach(([a, b]) => { const [x1, y1] = pos(a), [x2, y2] = pos(b); D.arrow(g, x1 + (x2 - x1) * 0.25, y1 + (y2 - y1) * 0.25, x1 + (x2 - x1) * 0.75, y1 + (y2 - y1) * 0.75, z.col.orange, 2); });
+      for (let i = 0; i < N; i++) {
+        const [x, y] = pos(i), w = 14 * N + 4;
+        D.rect(g, x - w / 2, y - 18, w, 36, { fill: z.col.bg, stroke: z.col.line });
+        W(z, `GPU ${i}`, x, y - 6, { s: 9.5, a: 'center', b: true });
+        for (let c = 0; c < N; c++) {
+          const full = has[i][c].size === N, k = has[i][c].size;
+          D.rect(g, x - w / 2 + 2 + c * 14, y, 12, 14, { fill: full ? C[c % C.length] : z.col.surf, stroke: C[c % C.length], w: 1 });
+          if (!full) W(z, String(k), x - w / 2 + 8 + c * 14, y + 11, { s: 8.5, a: 'center', mono: true });
+        }
+      }
+      const fac = 2 * (N - 1) / N, perGpu = fac * z.p.mb, t = perGpu / 1000 / z.p.bw * 1000;
+      const xr = 330;
+      W(z, s <= N - 1 ? `reduce-scatter step ${Math.min(s, N - 1)} of ${N - 1}` : `all-gather step ${s - (N - 1)} of ${N - 1}`, xr, 40, { s: 12, b: true, c: z.col.cv });
+      W(z, 'numbers in a chunk: how many GPUs', xr, 64, { s: 10.5, c: z.col.ink2 });
+      W(z, 'are summed in. Filled: all of them.', xr, 80, { s: 10.5, c: z.col.ink2 });
+      W(z, `each GPU sends ${N - 1} + ${N - 1} chunks of S ÷ ${N}`, xr, 118, { s: 11, mono: true });
+      W(z, `= 2(N − 1) ÷ N × S = ${fac.toFixed(2)} × ${fmt(z.p.mb)} MB`, xr, 138, { s: 11, mono: true });
+      W(z, `= ${fmt(Math.round(perGpu))} MB per GPU`, xr, 158, { s: 11, mono: true, b: true });
+      W(z, `time at ${fmt(z.p.bw)} GB/s: ${fmt(+t.toPrecision(3))} ms`, xr, 190, { s: 12, b: true, mono: true, c: z.col.green });
+      W(z, 'every link busy in every step', xr, 214, { s: 10.5, c: z.col.ink2 });
+      if (!s) return `Each of the ${N} GPUs holds its own gradients, split into ${N} chunks. Press Step.`;
+      if (s <= N - 1) return `Reduce-scatter step ${s}: every GPU sends one chunk to its right neighbour, which adds it to its own copy. ${s === N - 1 ? 'Now each GPU holds one chunk that contains the sum from all GPUs.' : 'The partial sums grow by one GPU each step.'}`;
+      return `All-gather step ${s - N + 1}: every GPU forwards a finished chunk, which the neighbour simply copies. ${s === 2 * (N - 1) ? `Done. Every GPU has every summed chunk after ${2 * (N - 1)} steps.` : ''}`;
+    }
+  });
+
+  def('pipebubble', {
+    title: 'Pipeline parallelism and its bubble', sub: 'The layers are split into p stages on p GPUs. A batch is cut into m micro batches that flow through the stages. Step through the forward passes and count the idle slots.',
+    W: 620, H: 260,
+    params: [
+      { k: 'p', label: 'Stages (GPUs)', v: 4, min: 2, max: 8, step: 1 },
+      { k: 'm', label: 'Micro batches', v: 4, min: 1, max: 16, step: 1 }
+    ],
+    tips: [
+      { t: 'p = 4, m = 1: one batch walks through the stages alone. Three quarters of the time each GPU waits.', set: { p: 4, m: 1 }, play: true },
+      { t: 'p = 4, m = 16: the bubble shrinks to 3 ÷ 19, about 16 percent.', set: { p: 4, m: 16 }, play: true }
+    ],
+    steps: z => z.p.m + z.p.p - 1,
+    draw(z) {
+      const g = z.g, { p, m } = z.p, s = z.step, T = m + p - 1, cw = Math.min(40, 470 / T), rh = Math.min(30, 170 / p), C = COLS(z);
+      for (let st = 0; st < p; st++) {
+        const y = 24 + st * rh;
+        W(z, `GPU ${st}`, 16, y + rh / 2 + 4, { s: 11, b: true });
+        for (let t = 0; t < T; t++) {
+          const mb = t - st, busy = mb >= 0 && mb < m, on = t < s;
+          D.rect(g, 80 + t * cw, y + 2, cw - 2, rh - 4, { fill: !on ? z.col.bg : busy ? C[mb % C.length] : z.col.surf, stroke: z.col.line, w: 0.4 });
+          if (on && busy && cw > 22) W(z, String(mb), 80 + t * cw + cw / 2 - 1, y + rh / 2 + 4, { s: 10, a: 'center', c: '#fff', mono: true });
+        }
+      }
+      const idle = p * T - p * m, frac = (p - 1) / T;
+      const y = 24 + p * rh + 24;
+      W(z, `time slots: m + p − 1 = ${T}, busy slots per GPU: ${m}`, 16, y, { s: 12, mono: true });
+      if (s >= T) W(z, `bubble = (p − 1) ÷ (m + p − 1) = ${p - 1} ÷ ${T} = ${(100 * frac).toFixed(1)}% idle (${idle} empty slots)`, 16, y + 24, { s: 12.5, b: true, c: frac > 0.3 ? z.col.red : z.col.green });
+      if (!s) return 'Stage k can only start a micro batch after stage k − 1 has finished it. Press Step.';
+      return `Time slot ${s}: ${Math.min(s, p)} stage${Math.min(s, p) > 1 ? 's are' : ' is'} filling the pipe. ${s >= T ? `The last micro batch has left GPU ${p - 1}. The grey slots at the start and end are the bubble.` : 'Grey slots are GPUs with nothing to do yet.'}`;
+    }
+  });
+})();

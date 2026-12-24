@@ -162,6 +162,15 @@ WHY.add({
     "The cache grows with every token and every user, and it often needs more memory than the model."],
   "pagedkv": ["A hotel books whole floors for guests who might bring a big family. How many rooms stand empty?",
     "blocks = ⌈tokens ÷ block size⌉, waste &lt; one block per sequence",
-    "Hand out small blocks on demand and keep a table, like pages of virtual memory."]
+    "Hand out small blocks on demand and keep a table, like pages of virtual memory."],
+  "collectives": ["Four friends each count part of the money. How does everyone learn the total?",
+    "AllReduce = ReduceScatter + AllGather",
+    "Every GPU calls the same collective, and NCCL picks the route over NVLink or the network."],
+  "ringallreduce": ["Children in a circle pass notes to the right. How long until everyone knows every sum?",
+    "each GPU sends 2(N − 1) ÷ N × S bytes",
+    "In a ring every link works all the time, so the cost per GPU hardly grows with more GPUs."],
+  "pipebubble": ["A car factory line with four stations starts empty in the morning. Who waits?",
+    "bubble = (p − 1) ÷ (m + p − 1)",
+    "Cut the batch into many micro batches so the line is full most of the time."]
 });
 /* ---- gap round: E end ---- */
