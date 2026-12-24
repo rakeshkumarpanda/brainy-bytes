@@ -168,6 +168,15 @@ WHY.add({
     "One launch per level: the frontier marks its neighbours, or the unvisited look for a parent."],
   "diropt": ["Calling every friend yourself, or asking everyone left out whether they have heard. Which is less work?",
     "pull when frontier edges > unvisited edges ÷ α",
-    "Push while the frontier is small, pull when it is huge, and the levels stay the same."]
+    "Push while the frontier is small, pull when it is huge, and the levels stay the same."],
+  "graphlaunch": ["You walk to the counter for every dish, or hand in one slip for the whole meal. Which is faster?",
+    "time per kernel = kernel + gap. A graph shrinks the gap",
+    "Record many small launches once, then replay them with one call."],
+  "umfault": ["You fetch a library book one page at a time, or ask for the whole chapter. How many trips?",
+    "faults ≈ pages first touched on the other side",
+    "Prefetch before the kernel, and keep CPU and GPU off the same pages at the same time."],
+  "mempool": ["Every evening you buy new plates and throw them away after dinner. Why not keep them in the cupboard?",
+    "cudaMallocAsync and cudaFreeAsync run in stream order, reusing a pool",
+    "A pool removes hidden waits, so the GPU never stands idle for the allocator."]
 });
 /* ---- gap round: D end ---- */

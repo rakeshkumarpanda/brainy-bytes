@@ -669,3 +669,115 @@
     return (cache[key] = out);
   }
 })();
+
+/* ---------- 7.3 launch overhead and graphs, unified memory faults, stream ordered allocation ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  def('graphlaunch', {
+    title: 'Three ways to launch the same small kernels', sub: 'Each lane is the wall clock time of one way. Green is the GPU running the kernel, grey is time between kernels. Defaults are NVIDIA\u2019s V100 blog measurements.',
+    W: 640, H: 250,
+    params: [
+      { k: 'k', label: 'Kernel run time (µs)', v: 2.9, min: 0.5, max: 50, step: 0.1 },
+      { k: 'a', label: 'Per kernel, sync after each (µs)', v: 9.6, min: 0.5, max: 60, step: 0.1 },
+      { k: 'b', label: 'Per kernel, one sync per step (µs)', v: 3.8, min: 0.5, max: 60, step: 0.1 },
+      { k: 'c', label: 'Per kernel, CUDA graph (µs)', v: 3.4, min: 0.5, max: 60, step: 0.1 },
+      { k: 'n', label: 'Kernels shown', v: 10, min: 2, max: 20, step: 1 }
+    ],
+    tips: [
+      { t: 'The blog case: a 2.9 µs kernel. The synced lane spends most of its time between kernels.', set: { k: 2.9, a: 9.6, b: 3.8, c: 3.4, n: 10 }, play: true },
+      { t: 'A big 50 µs kernel: overhead hardly matters, all three lanes look alike.', set: { k: 50, a: 56.7, b: 50.9, c: 50.5 }, play: true }
+    ],
+    steps: z => z.p.n,
+    draw(z) {
+      const { k, a, b, c, n } = z.p, g = z.g, s = z.step;
+      const T = Math.max(a, b, c, k) * n, sx = 480 / T;
+      const lanes = [['sync after each kernel', a], ['one sync per step', b], ['CUDA graph', c]];
+      lanes.forEach(([name, per], r) => {
+        const y = 30 + r * 64, t = Math.max(per, k);
+        W(z, name, 16, y - 6, { s: 12, b: true });
+        D.rect(g, 140, y, 480, 30, { fill: z.col.bg, stroke: z.col.line, w: 0.5 });
+        for (let q = 0; q < Math.min(s, n); q++) { const x0 = 140 + q * t * sx; D.rect(g, x0, y, (t - k) * sx, 30, { fill: z.col.line }); D.rect(g, x0 + (t - k) * sx, y, Math.max(1, k * sx - 1), 30, { fill: z.col.green }); }
+        W(z, `${fmt(Math.round(s * t * 10) / 10)} µs, GPU busy ${fmt(Math.round(100 * k / t))} %`, 140, y + 46, { s: 11.5, c: z.col.ink2 });
+      });
+      if (s === 0) return `Each way will launch ${n} kernels of ${k} µs. Press Step to launch them one by one.`;
+      return `After ${s} kernel${s > 1 ? 's' : ''} the synced way has used ${fmt(Math.round(s * Math.max(a, k) * 10) / 10)} µs and the graph ${fmt(Math.round(s * Math.max(c, k) * 10) / 10)} µs. The kernel work is the same ${fmt(Math.round(s * k * 10) / 10)} µs in every lane, only the gaps differ.`;
+    }
+  });
+
+  def('umfault', {
+    title: 'Unified memory: page faults against prefetch', sub: 'Top row: pages in CPU memory. Bottom row: pages in GPU memory. Each step is one access by the GPU (G) or the CPU (C).',
+    W: 640, H: 260,
+    params: [
+      { k: 'p', label: 'Pages in the array', v: 16, min: 4, max: 32, step: 1 },
+      { k: 'pat', label: 'Who touches what', type: 'select', v: 'gpu', opts: [['gpu', 'GPU kernel reads every page in order'], ['rand', 'GPU kernel reads pages in random order'], ['ping', 'CPU and GPU take turns on the same pages (thrashing)']] },
+      { k: 'pre', label: 'Prefetch to the GPU before the kernel', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'No prefetch: every first touch by the GPU is a fault, 16 faults for 16 pages.', set: { p: 16, pat: 'gpu', pre: false }, play: true },
+      { t: 'With cudaMemPrefetchAsync: one bulk move first, then no faults at all.', set: { p: 16, pat: 'gpu', pre: true }, play: true },
+      { t: 'CPU and GPU take turns: the same pages bounce back and forth. Prefetching once cannot help.', set: { p: 8, pat: 'ping', pre: true }, play: true }
+    ],
+    steps: z => plan(z.p).length,
+    draw(z) {
+      const g = z.g, P = z.p.p, acc = plan(z.p), s = Math.min(z.step, acc.length);
+      const where = Array(P).fill('cpu'); let faults = 0, moves = 0, last = null;
+      for (let q = 0; q < s; q++) {
+        const [who, pg] = acc[q];
+        if (who === 'pre') { for (let i = 0; i < P; i++) where[i] = 'gpu'; moves++; last = [who, -1, false]; continue; }
+        const want = who === 'G' ? 'gpu' : 'cpu', f = where[pg] !== want;
+        if (f) { faults++; where[pg] = want; }
+        last = [who, pg, f];
+      }
+      const cw = Math.min(36, 600 / P);
+      const row = (y, name, side) => { W(z, name, 16, y - 6, { s: 12, b: true }); for (let i = 0; i < P; i++) { const here = where[i] === side, cur = last && last[1] === i; D.rect(g, 16 + i * cw, y, cw - 3, 34, { fill: here ? (cur ? (last[2] ? z.col.red : z.col.orange) : side === 'gpu' ? z.col.green : z.col.cv) : z.col.bg, stroke: z.col.line, w: 0.5 }); if (here) W(z, String(i), 16 + i * cw + cw / 2 - 1, y + 22, { s: cw > 24 ? 12 : 9, a: 'center', mono: true, c: '#fff' }); } };
+      row(40, 'CPU memory', 'cpu');
+      row(120, 'GPU memory', 'gpu');
+      W(z, `faults so far: ${faults}   bulk prefetches: ${moves}   accesses: ${acc.slice(0, s).filter(x => x[0] !== 'pre').length}`, 16, 200, { s: 13, b: true, c: faults ? z.col.red : z.col.green });
+      W(z, 'red: this access faulted and the page moved. Orange: this access found the page already local.', 16, 228, { s: 11.5, c: z.col.ink2 });
+      if (s === 0) return `All ${P} pages start in CPU memory, because the CPU wrote them first. ${z.p.pre ? 'A prefetch will run before the kernel.' : 'There is no prefetch, so the kernel will fault.'}`;
+      if (last[0] === 'pre') return `The prefetch moved all ${P} pages to the GPU in one bulk copy, in stream order. The kernel will find every page local.`;
+      return `The ${last[0] === 'G' ? 'GPU' : 'CPU'} touched page ${last[1]}. ${last[2] ? 'It was on the other side, so a page fault stopped the threads while the driver moved it.' : 'It was already local, so there was no fault.'} ${faults} fault${faults === 1 ? '' : 's'} so far.`;
+    }
+  });
+  function plan(p) {
+    const P = p.p, out = p.pre ? [['pre', -1]] : [];
+    if (p.pat === 'gpu') for (let i = 0; i < P; i++) out.push(['G', i]);
+    if (p.pat === 'rand') { const order = [...Array(P).keys()]; let sd = 7; for (let i = P - 1; i > 0; i--) { sd = (sd * 69069 + 1) % 4294967296; const j = sd % (i + 1); [order[i], order[j]] = [order[j], order[i]]; } order.forEach(i => out.push(['G', i])); }
+    if (p.pat === 'ping') for (let r = 0; r < 2; r++) for (let i = 0; i < P; i++) { out.push(['G', i]); out.push(['C', i]); }
+    return out;
+  }
+
+  def('mempool', {
+    title: 'cudaMalloc and cudaFree against a stream ordered pool', sub: 'A loop needs a temporary buffer each time. Top: the CPU waits at every cudaFree. Bottom: cudaMallocAsync and cudaFreeAsync queue in the stream. The costs are example inputs.',
+    W: 640, H: 240,
+    params: [
+      { k: 'it', label: 'Loop iterations', v: 6, min: 2, max: 12, step: 1 },
+      { k: 'kern', label: 'Kernel time (µs)', v: 40, min: 5, max: 200, step: 5 },
+      { k: 'cpu', label: 'cudaMalloc plus cudaFree CPU cost (µs, example)', v: 30, min: 0, max: 200, step: 5 },
+      { k: 'pool', label: 'Pool allocation cost (µs, example)', v: 2, min: 0, max: 50, step: 1 }
+    ],
+    tips: [
+      { t: 'Example costs: the synced loop leaves the GPU idle while the CPU allocates and frees.', set: { it: 6, kern: 40, cpu: 30, pool: 2 }, play: true },
+      { t: 'Long kernels hide the allocation cost a little, but the CPU still waits for every free.', set: { kern: 150 }, play: true }
+    ],
+    steps: z => z.p.it,
+    draw(z) {
+      const { it, kern, cpu, pool } = z.p, g = z.g, s = z.step;
+      const tSync = it * (cpu + kern), tPool = pool + it * kern, sx = 470 / Math.max(tSync, tPool);
+      const lane = (y, lab) => { W(z, lab, 16, y + 20, { s: 12, b: true }); D.rect(g, 150, y, 470, 30, { fill: z.col.bg, stroke: z.col.line, w: 0.5 }); };
+      lane(30, 'malloc and free'); lane(110, 'async pool');
+      for (let q = 0; q < s; q++) {
+        const x = 150 + q * (cpu + kern) * sx;
+        D.rect(g, x, 30, cpu * sx, 30, { fill: z.col.orange }); D.rect(g, x + cpu * sx, 30, Math.max(1, kern * sx - 1), 30, { fill: z.col.green });
+        const x2 = 150 + (pool + q * kern) * sx;
+        if (q === 0) D.rect(g, 150, 110, pool * sx, 30, { fill: z.col.orange });
+        D.rect(g, x2, 110, Math.max(1, kern * sx - 1), 30, { fill: q % 2 ? z.col.green : z.col.teal });
+      }
+      const done1 = s * (cpu + kern), done2 = s ? pool + s * kern : 0;
+      W(z, `${fmt(done1)} µs`, 150, 80, { s: 11.5, c: z.col.ink2 }); W(z, `${fmt(done2)} µs`, 150, 160, { s: 11.5, c: z.col.ink2 });
+      W(z, 'orange: allocation work while the GPU waits. Green: kernels.', 16, 200, { s: 11.5, c: z.col.ink2 });
+      if (s === 0) return `The loop will run ${it} times, each with a fresh temporary buffer and one ${kern} µs kernel.`;
+      return `After ${s} iteration${s > 1 ? 's' : ''} the malloc and free loop has taken ${fmt(done1)} µs and the pool loop ${fmt(done2)} µs. The pool pays for memory once and reuses it in stream order.`;
+    }
+  });
+})();
