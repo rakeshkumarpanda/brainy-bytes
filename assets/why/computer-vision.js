@@ -207,6 +207,18 @@ WHY.add({
     "Windows keep attention cheap, and shifting them lets news pass between groups."],
   "dwsep": ["Can you do one big job as two small ones and save effort?",
     "saving = 1/C<sub>out</sub> + 1/k<sup>2</sup>",
-    "Filter each channel on its own, then mix channels with 1 × 1, and the work drops about 8 times."]
+    "Filter each channel on its own, then mix channels with 1 × 1, and the work drops about 8 times."],
+  "infonce": ["In a line up of photos, can you spot the other half of your own picture?",
+    "loss = −log of the positive's SoftMax share",
+    "Pull the two views of one photo together and push every other photo away."],
+  "emateach": ["Why copy a jumpy student slowly instead of all at once?",
+    "θ<sub>teacher</sub> ← m θ<sub>teacher</sub> + (1 − m) θ<sub>student</sub>",
+    "A slow moving average gives steady targets, so the student does not chase its own noise."],
+  "dinocs": ["What if every photo got the same answer? Would the game still teach anything?",
+    "centre the teacher, then sharpen it with a low temperature",
+    "Centring stops one winner for all images, sharpening stops a flat answer."],
+  "maemask": ["Can you guess a whole picture when three quarters of it is covered?",
+    "loss only on hidden patches, encoder sees only visible ones",
+    "Hiding most of the image makes the network learn what objects look like, and makes it fast."]
 });
 /* ---- gap round: B end ---- */

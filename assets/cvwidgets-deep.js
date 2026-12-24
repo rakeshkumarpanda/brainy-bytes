@@ -753,4 +753,182 @@
     }
   });
 
+  /* ================================================================ Chapter 5.4: self supervised learning */
+  def('infonce', {
+    title: 'Contrastive learning: pull the pair together, push the rest away',
+    sub: 'Every arrow is an embedding on the unit circle. The anchor and its positive come from two augmented views of the same photo. The negatives are the other photos in the batch. InfoNCE is the cross entropy of picking the positive out of the line up.',
+    W: 560, H: 270,
+    params: [
+      { k: 'ang', label: 'Angle between anchor and positive (degrees)', type: 'range', min: 0, max: 180, step: 5, v: 30 },
+      { k: 'neg', label: 'Number of negatives', type: 'range', min: 1, max: 7, v: 5 },
+      { k: 'tau', label: 'Temperature τ', type: 'range', min: 0.05, max: 1, step: 0.05, v: 0.5 }
+    ],
+    tips: [
+      { t: 'Press Play. With the positive 30° away, it already has the highest similarity, but the loss is not zero yet.', set: { ang: 30, neg: 5, tau: 0.5 }, play: true },
+      { t: 'Move the positive to 0°, the same direction as the anchor. The positive wins clearly and the loss drops.', set: { ang: 0 }, play: true },
+      { t: 'Lower τ to 0.1. Small differences in similarity become huge after dividing, so the SoftMax gets very sharp.', set: { ang: 30, tau: 0.1 }, play: true },
+      { t: 'Turn the positive to 150°. Now some negatives are closer than the positive, and the loss is large. Training pushes hard to fix this.', set: { ang: 150, tau: 0.5 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const A = 20 * Math.PI / 180;
+      const negA = [95, 140, 200, 250, 300, 330, 60].slice(0, p.neg).map(d => d * Math.PI / 180);
+      const vecs = [['anchor', A, z.col.ink], ['positive', A + p.ang * Math.PI / 180, z.col.green], ...negA.map((a, i) => ['neg ' + (i + 1), a, z.col.red])];
+      const cx = 146, cy = 140, R = 88;
+      D.circle(g, cx, cy, R, { stroke: z.col.line, w: 1.5 });
+      vecs.forEach(([n, a, c], i) => {
+        D.arrow(g, cx, cy, cx + R * Math.cos(a), cy - R * Math.sin(a), c, i < 2 ? 3 : 1.8);
+        const near = i === 1 && Math.abs(p.ang) < 30, rr = R + 16, lx = cx + rr * Math.cos(a), ly = cy - rr * Math.sin(a) + (near ? 16 : 0);
+        if (i < 2) T(g, n, lx, ly + 4, { a: Math.cos(a) > 0.2 ? 'left' : Math.cos(a) < -0.2 ? 'right' : 'center', s: 11, b: true, c });
+        else T(g, String(i - 1), lx, ly + 4, { a: 'center', s: 10.5, b: true, c });
+      });
+      const sims = vecs.slice(1).map(v => Math.cos(v[1] - A));
+      const logits = sims.map(v => v / p.tau);
+      const pr = softmax(logits);
+      const loss = -Math.log(pr[0]);
+      const RX = 300;
+      T(g, 'candidate', RX, 22, { b: true, s: 11.5, c: z.col.ink });
+      T(g, 'cos', RX + 70, 22, { b: true, s: 11.5, c: z.col.ink }); T(g, '÷ τ', RX + 115, 22, { b: true, s: 11.5, c: z.col.ink }); T(g, 'SoftMax', RX + 162, 22, { b: true, s: 11.5, c: z.col.ink });
+      vecs.slice(1).forEach((v, i) => {
+        const y = 44 + i * 22, c = i === 0 ? z.col.green : z.col.red;
+        T(g, i === 0 ? 'positive' : 'neg ' + i, RX, y, { s: 11, c, b: i === 0 });
+        if (step >= 1) mono(g, f(sims[i], 2), RX + 70, y, z.col.ink, { s: 11 });
+        if (step >= 2) mono(g, f(logits[i], 2), RX + 115, y, z.col.ink, { s: 11 });
+        if (step >= 3) { D.rect(g, RX + 162, y - 10, 50 * pr[i], 11, { fill: c }); mono(g, f(pr[i], 3), RX + 216, y, z.col.ink, { s: 10.5 }); }
+      });
+      if (step >= 4) mono(g, `loss = −ln(${f(pr[0], 3)}) = ${f(loss, 3)}`, RX, 44 + vecs.length * 22, loss < 0.5 ? z.col.green : z.col.red, { b: true, s: 12 });
+      const msgs = ['Press Play. The task is to find the positive among all the candidates.',
+        'Similarity is the cosine of the angle between two unit vectors: 1 for the same direction, 0 at 90°, −1 opposite.',
+        `Each similarity is divided by the temperature τ = ${f(p.tau, 2)}. A small τ stretches the gaps between candidates.`,
+        `SoftMax turns the scores into chances. The positive gets ${f(pr[0], 3)} of the total.`,
+        `InfoNCE is minus the log of the positive\'s chance, here ${f(loss, 3)}. It is 0 only when the positive takes all the weight.`];
+      return `<b>${msgs[step]}</b><br><span class="big">L = −log ( e<sup>sim(a, p) ÷ τ</sup> ÷ Σ<sub>k</sub> e<sup>sim(a, k) ÷ τ</sup> )</span>`;
+    }
+  });
+
+  def('emateach', {
+    title: 'A momentum teacher: the slow copy of the student',
+    sub: 'The student weight (orange) jumps around as it learns from noisy batches. The teacher weight (blue) is never trained directly. Each step it moves a small part of the way toward the student, which makes it smooth and stable. MoCo, BYOL and DINO all use this.',
+    W: 560, H: 260,
+    params: [
+      { k: 'm', label: 'Momentum m', type: 'select', v: 0.9, num: true, opts: [[0, '0 (teacher = student)'], [0.5, '0.5'], [0.9, '0.9'], [0.99, '0.99'], [0.999, '0.999 (MoCo)']] },
+      { k: 'noise', label: 'Noise in each student step', type: 'range', min: 0, max: 1, step: 0.1, v: 0.5 }
+    ],
+    tips: [
+      { t: 'Press Play with m = 0.9. The teacher follows the student but irons out the jumps.', set: { m: 0.9, noise: 0.5 }, play: true },
+      { t: 'Choose m = 0. The teacher is just a copy and jumps exactly like the student. Nothing is gained.', set: { m: 0 }, play: true },
+      { t: 'Choose 0.999. In 24 steps the teacher barely moves. In real training there are hundreds of thousands of steps, so it still catches up.', set: { m: 0.999 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 24,
+    speed: () => 400,
+    draw(z) {
+      const { g, p, step } = z;
+      const r = CVZ.rng(21), N = 24, st = [0], te = [0];
+      for (let i = 1; i <= N; i++) { const target = 2 * (1 - Math.exp(-i / 8)); st.push(target + CVZ.gauss(r) * p.noise); te.push(p.m * te[i - 1] + (1 - p.m) * st[i]); }
+      const m = D.axes(g, z, [50, 14, 330, 200], [0, N], [-1.5, 3.5], { nx: 6, ny: 2, xl: 'training step', yl: 'weight', fx: v => Math.round(v), fy: v => f(v, 1) });
+      const line = (a, c, w) => { g.save(); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= step; i++) { const y = m.sy(clamp(a[i], -1.5, 3.5)); if (i) g.lineTo(m.sx(i), y); else g.moveTo(m.sx(i), y); } g.stroke(); g.restore(); };
+      line(st, z.col.orange, 1.8); line(te, z.col.cv, 3);
+      const RX = 398;
+      T(g, 'Step ' + step, RX, 26, { b: true, s: 12, c: z.col.ink });
+      mono(g, 'student ' + f(st[step], 3), RX, 52, z.col.orange, { s: 11.5 });
+      mono(g, 'teacher ' + f(te[step], 3), RX, 72, z.col.cv, { s: 11.5, b: true });
+      if (step > 0) { mono(g, `${p.m} × ${f(te[step - 1], 2)}`, RX, 104, z.col.ink2, { s: 10.5 }); mono(g, `+ ${f(1 - p.m, 3)} × ${f(st[step], 2)}`, RX, 120, z.col.ink2, { s: 10.5 }); }
+      const msg = step === 0 ? 'Both start at the same weight. Press Play to train.' : `Step ${step}: the teacher keeps ${p.m * 100}% of its old value and takes ${f((1 - p.m) * 100, 1)}% from the student.`;
+      return `<b>${msg}</b><br><span class="big">θ<sub>teacher</sub> ← m · θ<sub>teacher</sub> + (1 − m) · θ<sub>student</sub></span>. This is an exponential moving average, the same idea as a smoothed stock price.`;
+    }
+  });
+
+  def('dinocs', {
+    title: 'DINO: centering and sharpening the teacher',
+    sub: 'The teacher and student each output a probability over K = 6 made up prototypes. The student learns to match the teacher. Centering stops one prototype from winning every image, and a low teacher temperature stops the output from going flat.',
+    W: 560, H: 260,
+    params: [
+      { k: 'tt', label: 'Teacher temperature', type: 'range', min: 0.02, max: 1, step: 0.02, v: 0.04 },
+      { k: 'ts', label: 'Student temperature', type: 'range', min: 0.05, max: 1, step: 0.05, v: 0.1 },
+      { k: 'cen', label: 'Subtract the running centre', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Press Play with the usual setting: centred, teacher 0.04, student 0.1. The teacher picks prototype 3 with confidence and the student is pulled toward it.', set: { tt: 0.04, ts: 0.1, cen: true }, play: true },
+      { t: 'Untick centering. Prototype 1, which scores high on every image, wins again. If that happens for all images, every photo gets the same answer: collapse.', set: { cen: false }, play: true },
+      { t: 'Raise the teacher temperature to 1. The teacher output is almost uniform, so it teaches nothing. That is the other kind of collapse.', set: { cen: true, tt: 1 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const tl = [2.1, 0.6, 2.4, 0.9, 0.3, 1.0], sl = [1.4, 0.8, 1.2, 1.0, 0.5, 0.7], C = [1.6, 0.5, 0.9, 0.8, 0.4, 0.9];
+      const tc = tl.map((v, i) => v - (p.cen ? C[i] : 0));
+      const pt = softmax(tc, p.tt), ps = softmax(sl, p.ts);
+      const H = -pt.reduce((a, v, i) => a + v * Math.log(ps[i] + 1e-12), 0);
+      const bars = (X, Y, vals, col, title, mx) => {
+        T(g, title, X, Y - 8, { b: true, s: 11.5, c: z.col.ink });
+        vals.forEach((v, i) => { const h = 80 * v / mx; D.rect(g, X + i * 38, Y + 84 - h, 30, h, { fill: col }); T(g, String(i + 1), X + i * 38 + 15, Y + 98, { a: 'center', s: 10.5, c: z.col.ink2 }); mono(g, f(v, 2), X + i * 38 + 15, Y + 112, z.col.ink2, { s: 9.5, a: 'center' }); });
+      };
+      if (step <= 1) bars(14, 34, step === 0 ? tl : tc.map(v => Math.max(0, v)), z.col.cv, step === 0 ? 'teacher raw scores' : (p.cen ? 'teacher scores minus centre' : 'teacher scores (no centring)'), 3);
+      else bars(14, 34, pt, z.col.cv, `teacher SoftMax, τ = ${f(p.tt, 2)}`, 1);
+      if (step >= 3) bars(290, 34, ps, z.col.orange, `student SoftMax, τ = ${f(p.ts, 2)}`, 1);
+      if (step >= 4) mono(g, `loss = −Σ P_teacher × log P_student = ${f(H, 3)}`, 14, 214, z.col.ink, { b: true, s: 12 });
+      if (step >= 2) mono(g, `teacher top prototype: ${pt.indexOf(Math.max(...pt)) + 1} with ${f(Math.max(...pt), 3)}`, 14, 236, z.col.cv, { s: 11 });
+      const msgs = ['The teacher sees a big crop of the photo and gives a score to each of 6 prototypes.',
+        p.cen ? 'The running average of teacher scores over many images is subtracted. Prototype 1 scored high on every image, so it is pulled down.' : 'Without centring, prototype 1, which is high for every image, keeps its lead.',
+        'Dividing by a small teacher temperature makes the teacher\'s choice sharp and confident.',
+        'The student sees a small crop of the same photo and makes its own, softer guess.',
+        'The loss is the cross entropy between the two. Only the student gets gradients. The teacher follows by moving average.'];
+      return `<b>${msgs[step]}</b><br>Centring pushes toward using every prototype, sharpening pushes toward picking one. Together they avoid both kinds of collapse.`;
+    }
+  });
+
+  def('maemask', {
+    title: 'Masked autoencoder: hide most of the patches, then rebuild them',
+    sub: 'MAE hides a random 75% of the patches. The encoder only sees the visible ones, which makes it fast. A small decoder then has to fill in the hidden patches, and the loss is measured only there.',
+    W: 560, H: 260,
+    params: [
+      { k: 'r', label: 'Mask ratio', type: 'range', min: 0.1, max: 0.95, step: 0.05, v: 0.75 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 9, v: 4 }
+    ],
+    tips: [
+      { t: 'Press Play with 75%. Only 16 of 64 patches reach the encoder, yet the rebuilt image keeps the house, sky and grass in the right places.', set: { r: 0.75 }, play: true },
+      { t: 'Try 25%. The puzzle becomes easy: each hidden patch can be copied from its neighbours, so the network learns little about objects.', set: { r: 0.25 }, play: true },
+      { t: 'Try 95%. Only 3 patches are left, and the rebuild turns into a guess.', set: { r: 0.95 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const img = CVZ.sceneRGB(64, 64), n = 8, ps = 8, cell = 2.6;
+      const r = CVZ.rng(p.seed), ids = Array.from({ length: n * n }, (_, i) => i);
+      for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+      const nMask = Math.round(n * n * p.r), masked = new Set(ids.slice(0, nMask));
+      const mean = (pr, pc) => { const a = [0, 0, 0]; for (let y = 0; y < ps; y++) for (let x = 0; x < ps; x++) { const c = img[pr * ps + y][pc * ps + x]; a[0] += c[0]; a[1] += c[1]; a[2] += c[2]; } return a.map(v => v / (ps * ps)); };
+      const recon = (pr, pc) => { let a = [0, 0, 0], k = 0; for (let d = 1; d <= 3 && !k; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const y = pr + dy, x = pc + dx; if (y >= 0 && y < n && x >= 0 && x < n && !masked.has(y * n + x)) { const m = mean(y, x); a = a.map((v, i) => v + m[i]); k++; } } return k ? a.map(v => v / k) : [128, 128, 128]; };
+      const panel = (X, title, mode) => {
+        T(g, title, X, 20, { b: true, s: 11.5, c: z.col.ink });
+        for (let pr = 0; pr < n; pr++) for (let pc = 0; pc < n; pc++) {
+          const id = pr * n + pc, hid = masked.has(id);
+          if (mode === 'orig' || !hid) { const sub = img.slice(pr * ps, pr * ps + ps).map(row => row.slice(pc * ps, pc * ps + ps)); D.image(g, sub, X + pc * ps * cell, 30 + pr * ps * cell, cell); }
+          else if (mode === 'mask') D.rect(g, X + pc * ps * cell, 30 + pr * ps * cell, ps * cell, ps * cell, { fill: z.col.ink2 });
+          else { const c = recon(pr, pc).map(Math.round); D.rect(g, X + pc * ps * cell, 30 + pr * ps * cell, ps * cell, ps * cell, { fill: `rgb(${c[0]},${c[1]},${c[2]})` }); }
+          if (mode !== 'orig' && hid && step >= 4) D.rect(g, X + pc * ps * cell + 1, 30 + pr * ps * cell + 1, ps * cell - 2, ps * cell - 2, { stroke: z.col.red, w: 1 });
+        }
+      };
+      panel(14, 'Original', 'orig');
+      if (step >= 1) panel(196, step >= 2 ? 'Encoder input (visible only)' : 'Random mask', 'mask');
+      if (step >= 3) panel(378, 'Decoder rebuild', 'recon');
+      const vis = n * n - nMask;
+      mono(g, `visible ${vis} of ${n * n} patches, encoder attention pairs ${vis * vis} instead of ${n * n * n * n}`, 14, 254, z.col.ink, { s: 11 });
+      const msgs = ['A photo cut into 8 × 8 = 64 patches, as a ViT would see it.',
+        `${nMask} patches (${Math.round(p.r * 100)}%) are hidden at random. A new random mask is drawn every time the photo is used.`,
+        `The encoder, the big part of the network, only processes the ${vis} visible patches. The hidden ones are not even sent in.`,
+        'A light decoder receives the encoded patches plus a placeholder for each hidden one and predicts their pixels. Here a neighbour average stands in for the learned decoder.',
+        'The loss is the mean squared error on the hidden patches only (red outlines). After pretraining the decoder is thrown away and the encoder is kept.'];
+      return `<b>${msgs[step]}</b><br>To rebuild a hidden roof the encoder must understand what a house looks like. That understanding is the representation we want.`;
+    }
+  });
+
 })();
