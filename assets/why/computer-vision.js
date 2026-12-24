@@ -180,6 +180,18 @@ WHY.add({
     "Convert with cv2.cvtColor once, where OpenCV hands the picture to another library."],
   "geo-uint8": ["A car odometer passes 99999. What does it show next?",
     "uint8: (a + b) mod 256, cv2.add: stop at 0 and 255",
-    "Widen or use saturating maths before you brighten, or bright pixels turn dark."]
+    "Widen or use saturating maths before you brighten, or bright pixels turn dark."],
+  "geo-canny": ["You trace a faint pencil outline. When do you keep a light stroke?",
+    "keep weak pixels only if they touch strong ones",
+    "Canny blurs, thins and then lets faint edges in only through a strong neighbour."],
+  "geo-harris": ["You peek through a tube at a wall. Where does sliding it change the view every way?",
+    "R = det M − k (trace M)<sup>2</sup>",
+    "Two big eigenvalues mean a corner, one means an edge, none means flat."],
+  "geo-hough": ["Many dots on a page. How do you find the straight road they lie on?",
+    "ρ = x cos θ + y sin θ, the fullest vote cell wins",
+    "Each point votes for every line through it, and the true line collects the most votes."],
+  "geo-ratio": ["Forty windows look alike. How sure is your best match?",
+    "keep if d<sub>1</sub> ÷ d<sub>2</sub> &lt; 0.8",
+    "A match counts only when it beats the runner up clearly."]
 });
 /* ---- gap round: A end ---- */

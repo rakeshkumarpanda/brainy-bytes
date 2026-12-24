@@ -202,4 +202,292 @@
       return `<b>${msg}</b><br>NumPy uint8 sums keep (a + b) mod 256. cv2.add and np.clip on a wider type keep the value inside 0 to 255 instead.`;
     }
   });
+  /* ------------------------------------------------------------------ 2.4 edges, corners and lines */
+  const PATS24 = {
+    square: (r, c) => (r >= 3 && r <= 7 && c >= 3 && c <= 7 ? 200 : 50),
+    fade: (r, c) => (r >= 2 && r <= 7 && c >= 2 && c <= 7 ? 230 - 16 * c : 60),
+    step: (r, c) => (c >= 5 ? 190 : 60),
+    disc: (r, c) => (Math.hypot(r - 4.5, c - 4.5) < 3.2 ? 210 : 40),
+    corner: (r, c) => (r >= 4 && c >= 4 ? 200 : 50),
+    flat: () => 120,
+    cross: (r, c) => ((r === 4 || c === 4) ? 210 : 50)
+  };
+  const mkImg = (pat, n, noise, seed) => { const R = CVZ.rng(seed); const out = []; for (let r = 0; r < n; r++) { const row = []; for (let c = 0; c < n; c++) row.push(clamp(Math.round(PATS24[pat](r * 10 / n, c * 10 / n) + CVZ.gauss(R) * noise))); out.push(row); } return out; };
+
+  function cannyAll(p) {
+    const N = 10;
+    const img = mkImg(p.pat, N, p.noise, p.seed);
+    const sm = p.blur ? CVZ.convolve(img, CVZ.gaussKernel(5, 1), 'replicate', true) : img.map(r => r.slice());
+    const S = CVZ.sobel(sm);
+    const mag = S.mag, ang = S.ang;
+    const nms = mag.map((row, y) => row.map((m, x) => {
+      let a = ang[y][x] * 180 / Math.PI; if (a < 0) a += 180;
+      const d = a < 22.5 || a >= 157.5 ? [0, 1] : a < 67.5 ? [1, 1] : a < 112.5 ? [1, 0] : [1, -1];
+      const get = (yy, xx) => (yy >= 0 && yy < N && xx >= 0 && xx < N ? mag[yy][xx] : 0);
+      return m >= get(y + d[0], x + d[1]) && m >= get(y - d[0], x - d[1]) ? m : 0;
+    }));
+    const cls = nms.map(row => row.map(m => (m >= p.high ? 2 : m >= p.low ? 1 : 0)));
+    const layers = [];
+    let edge = cls.map(row => row.map(v => v === 2));
+    layers.push(edge.map(r => r.slice()));
+    for (let it = 0; it < 30; it++) {
+      const nxt = edge.map(r => r.slice()); let grew = false;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        if (edge[y][x] || cls[y][x] !== 1) continue;
+        for (let dy = -1; dy <= 1 && !nxt[y][x]; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < N && xx >= 0 && xx < N && edge[yy][xx]) { nxt[y][x] = true; grew = true; break; } }
+      }
+      if (!grew) break;
+      edge = nxt; layers.push(edge.map(r => r.slice()));
+    }
+    return { N, img, sm, mag, ang, nms, cls, layers };
+  }
+  def('geo-canny', {
+    title: 'Canny edge detector, one stage at a time',
+    sub: 'Blur, measure the gradient, thin the edges to one pixel, sort them with two thresholds, then let weak edge pixels join only if they touch a strong one.',
+    W: 560, H: 300,
+    params: [
+      { k: 'pat', label: 'Picture', type: 'select', v: 'fade', opts: [['fade', 'Square that fades to the right'], ['square', 'Bright square'], ['disc', 'Bright disc'], ['step', 'Vertical step'], ['corner', 'Corner']] },
+      { k: 'noise', label: 'Noise', type: 'range', min: 0, max: 40, v: 12 },
+      { k: 'seed', label: 'Noise seed', type: 'range', min: 1, max: 20, v: 3 },
+      { k: 'blur', label: 'Gaussian blur first (5 × 5, σ = 1)', type: 'check', v: true },
+      { k: 'low', label: 'Low threshold', type: 'range', min: 10, max: 600, step: 10, v: 120 },
+      { k: 'high', label: 'High threshold', type: 'range', min: 20, max: 900, step: 10, v: 300 }
+    ],
+    tips: [
+      { t: 'Play the whole pipeline on the fading square. The right side is fainter, so its pixels are weak and join the outline only through strong neighbours.', set: { pat: 'fade', noise: 12, blur: true, low: 120, high: 300 }, play: true },
+      { t: 'Turn the blur off with noise 30. Noise makes many small gradient spikes, and some survive as fake edges.', set: { blur: false, noise: 30 }, play: true },
+      { t: 'Set the low threshold equal to the high one. There is no weak class any more, so the outline breaks into pieces.', set: { pat: 'fade', blur: true, noise: 12, low: 300, high: 300 }, play: true }
+    ],
+    startAtZero: true,
+    steps(z) { return 4 + cannyAll(z.p).layers.length; },
+    speed: () => 900,
+    draw(z) {
+      const { g, p, step } = z;
+      const C = cannyAll(p), N = C.N, cell = 25, X0 = 12, Y0 = 34;
+      const hyst = step - 5;
+      const stageName = ['input picture', '1. Gaussian blur', '2. gradient magnitude', '3. non maximum suppression', '4. double threshold', '5. hysteresis'][Math.min(step, 5)];
+      T(g, stageName, X0, 20, { b: true, s: 13, c: z.col.ink });
+      const maxM = Math.max(1, ...C.mag.flat());
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        let fill, txt = '', v;
+        if (step === 0) { v = C.img[y][x]; fill = grey(v); txt = String(v); }
+        else if (step === 1) { v = C.sm[y][x]; fill = grey(v); txt = String(Math.round(v)); }
+        else if (step === 2 || step === 3) { const m = step === 2 ? C.mag[y][x] : C.nms[y][x]; v = 255 * m / maxM; fill = grey(v); txt = m ? String(Math.round(m)) : ''; }
+        else if (step === 4) { const k = C.cls[y][x]; fill = k === 2 ? z.col.red : k === 1 ? z.col.orange : z.col.bg; v = k ? 0 : 255; }
+        else { const lay = C.layers[Math.min(hyst, C.layers.length - 1)]; const k = C.cls[y][x]; fill = lay[y][x] ? z.col.red : k === 1 ? 'rgba(240,150,40,.35)' : z.col.bg; v = lay[y][x] ? 0 : 255; }
+        D.rect(g, X0 + x * cell, Y0 + y * cell, cell, cell, { fill, stroke: 'rgba(128,128,128,.35)', w: 0.6 });
+        if (txt) T(g, txt, X0 + (x + 0.5) * cell, Y0 + (y + 0.5) * cell + 3.5, { a: 'center', s: txt.length > 2 ? 8 : 9, mono: true, c: inkOn(v) });
+      }
+      const RX = 290;
+      const st = ['1. blur: remove noise', '2. Sobel: size of change', '3. NMS: keep the ridge', '4. two thresholds', '5. hysteresis: grow'];
+      st.forEach((s2, i) => T(g, s2, RX, 50 + i * 24, { s: 12.5, b: step === i + 1 || (i === 4 && step >= 5), c: step >= i + 1 ? z.col.ink : z.col.ink2 }));
+      const strong = C.cls.flat().filter(v => v === 2).length, weak = C.cls.flat().filter(v => v === 1).length;
+      const fin = C.layers[C.layers.length - 1].flat().filter(Boolean).length;
+      T(g, `low ${p.low}, high ${p.high}`, RX, 190, { s: 12, mono: true, c: z.col.ink });
+      if (step >= 4) { D.rect(g, RX, 204, 12, 12, { fill: z.col.red }); T(g, `strong (≥ high): ${strong}`, RX + 18, 214, { s: 12, mono: true, c: z.col.ink }); D.rect(g, RX, 224, 12, 12, { fill: z.col.orange }); T(g, `weak (low to high): ${weak}`, RX + 18, 234, { s: 12, mono: true, c: z.col.ink }); }
+      if (step >= 5) T(g, `edge pixels now: ${C.layers[Math.min(hyst, C.layers.length - 1)].flat().filter(Boolean).length} of final ${fin}`, RX, 262, { s: 12, mono: true, b: true, c: z.col.red });
+      const msg = [
+        'Press Step to run Canny on this small picture.',
+        p.blur ? 'The blur averages each pixel with its neighbours, so single noisy pixels stop looking like edges.' : 'The blur is switched off, so noise goes straight into the gradient.',
+        'Sobel measures how fast brightness changes at each pixel. Edges are wide ridges a few pixels thick.',
+        'Each pixel compares itself with its two neighbours across the edge and survives only if it is the largest.',
+        'Pixels above the high threshold are strong edges, those between low and high are weak and must wait.',
+        hyst === 0 ? 'Hysteresis starts from the strong pixels only.' : hyst < C.layers.length - 1 ? `Round ${hyst}: weak pixels touching an edge pixel join the edge.` : 'No more weak pixels touch the edge, so the rest are thrown away. This is the final edge map.'][Math.min(step, 5)];
+      return `<b>${msg}</b><br>cv2.Canny(img, low, high) runs the same four stages. Canny suggested a high threshold two to three times the low one.`;
+    }
+  });
+
+  function harrisAll(p) {
+    const N = 9, img = mkImg(p.pat, N, p.noise, 5);
+    const S = CVZ.sobel(img), r = p.win >> 1;
+    const M = (y, x) => { let a = 0, b = 0, c = 0; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const yy = clamp(y + i, 0, N - 1), xx = clamp(x + j, 0, N - 1); const gx = S.gx[yy][xx] / 204, gy = S.gy[yy][xx] / 204; a += gx * gx; b += gx * gy; c += gy * gy; } return [a, b, c]; };
+    const R = [], Ms = [];
+    for (let y = 0; y < N; y++) { const row = [], mr = []; for (let x = 0; x < N; x++) { const [a, b, c] = M(y, x); mr.push([a, b, c]); row.push(a * c - b * b - p.k * (a + c) * (a + c)); } R.push(row); Ms.push(mr); }
+    return { N, img, S, R, Ms };
+  }
+  def('geo-harris', {
+    title: 'Harris corners: slide a window and see what changes',
+    sub: 'Pick a pixel. The window around it collects the gradients into a 2 × 2 matrix M. Two big eigenvalues mean a corner, one means an edge, none means a flat area.',
+    W: 560, H: 300,
+    params: [
+      { k: 'pat', label: 'Picture', type: 'select', v: 'corner', opts: [['corner', 'Corner'], ['square', 'Square'], ['step', 'Straight edge'], ['flat', 'Flat'], ['cross', 'Cross']] },
+      { k: 'y', label: 'Pixel row y', type: 'range', min: 0, max: 8, v: 4 },
+      { k: 'x', label: 'Pixel column x', type: 'range', min: 0, max: 8, v: 4 },
+      { k: 'k', label: 'Harris k', type: 'range', min: 0.02, max: 0.2, step: 0.01, v: 0.05 },
+      { k: 'win', label: 'Window size', type: 'select', v: 3, num: true, opts: [[3, '3 × 3'], [5, '5 × 5']] },
+      { k: 'noise', label: 'Noise', type: 'range', min: 0, max: 30, v: 0 }
+    ],
+    tips: [
+      { t: 'On the corner picture, sit on pixel (4, 4). Both eigenvalues are large, so R is large and positive.', set: { pat: 'corner', y: 4, x: 4 }, play: true },
+      { t: 'Move along the straight edge to (4, 2). One eigenvalue is large and the other is near 0, so R turns negative.', set: { pat: 'step', y: 4, x: 4 }, play: true },
+      { t: 'Raise k to 0.2. More pixels count as edges and fewer as corners, because the trace term weighs more.', set: { pat: 'square', k: 0.2, y: 3, x: 3 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    click(z, x, y) { const cx = Math.floor((x - 12) / 24), cy = Math.floor((y - 34) / 24); if (cx >= 0 && cx < 9 && cy >= 0 && cy < 9) z.set({ x: cx, y: cy }); },
+    draw(z) {
+      const { g, p, step } = z;
+      const H = harrisAll(p), N = H.N, cell = 24, X0 = 12, Y0 = 34;
+      const maxR = Math.max(1e-9, ...H.R.flat().map(Math.abs));
+      T(g, step >= 3 ? 'R map: red corner, blue edge' : 'picture (click a pixel)', X0, 20, { b: true, s: 12.5, c: z.col.ink });
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        let fill = grey(H.img[y][x]);
+        if (step >= 3) { const v = H.R[y][x] / maxR; fill = v > 0.02 ? `rgba(220,50,50,${0.25 + 0.75 * v})` : v < -0.02 ? `rgba(40,110,220,${0.25 + 0.75 * -v})` : z.col.bg; }
+        D.rect(g, X0 + x * cell, Y0 + y * cell, cell, cell, { fill, stroke: 'rgba(128,128,128,.35)', w: 0.6 });
+      }
+      const r = p.win >> 1;
+      if (step >= 1) D.rect(g, X0 + (p.x - r) * cell, Y0 + (p.y - r) * cell, p.win * cell, p.win * cell, { stroke: z.col.orange, w: 2.5 });
+      D.rect(g, X0 + p.x * cell, Y0 + p.y * cell, cell, cell, { stroke: z.col.red, w: 2.5 });
+      if (step >= 1 && step < 3) {
+        for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
+          const yy = clamp(p.y + i, 0, N - 1), xx = clamp(p.x + j, 0, N - 1), cx = X0 + (p.x + j + 0.5) * cell, cy = Y0 + (p.y + i + 0.5) * cell;
+          const gx = H.S.gx[yy][xx], gy = H.S.gy[yy][xx], L = Math.hypot(gx, gy);
+          if (L > 8 && p.x + j >= 0 && p.x + j < N && p.y + i >= 0 && p.y + i < N) D.arrow(g, cx, cy, cx + gx / L * 10, cy + gy / L * 10, z.col.cv, 1.6, 5);
+        }
+      }
+      const [a, b, c] = H.Ms[p.y][p.x];
+      const det = a * c - b * b, tr = a + c, Rv = det - p.k * tr * tr;
+      const disc = Math.sqrt(Math.max(0, (a - c) * (a - c) / 4 + b * b)), l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+      const RX = 250;
+      if (step >= 2) {
+        T(g, 'M = Σ window of', RX, 50, { s: 12, c: z.col.ink2 });
+        T(g, `[ Ix²  IxIy ]   [ ${a.toFixed(1).padStart(6)} ${b.toFixed(1).padStart(6)} ]`, RX, 72, { s: 11.5, mono: true, c: z.col.ink });
+        T(g, `[ IxIy  Iy² ] = [ ${b.toFixed(1).padStart(6)} ${c.toFixed(1).padStart(6)} ]`, RX, 90, { s: 11.5, mono: true, c: z.col.ink });
+        T(g, `det = ${det.toFixed(1)}   trace = ${tr.toFixed(1)}`, RX, 116, { s: 12, mono: true, c: z.col.ink });
+        T(g, `λ1 = ${l1.toFixed(1)}   λ2 = ${l2.toFixed(1)}`, RX, 136, { s: 12, mono: true, c: z.col.ink });
+        T(g, `R = det − k·trace² = ${Rv.toFixed(1)}`, RX, 158, { s: 12, mono: true, b: true, c: Rv > 0 ? z.col.red : z.col.cv });
+      }
+      if (step >= 4) {
+        const corners = [];
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = H.R[y][x]; if (v > 0.1 * maxR && [-1, 0, 1].every(i => [-1, 0, 1].every(j => { const yy = y + i, xx = x + j; return yy < 0 || yy >= N || xx < 0 || xx >= N || H.R[yy][xx] <= v; }))) corners.push([y, x]); }
+        corners.forEach(([y, x]) => D.circle(g, X0 + (x + 0.5) * cell, Y0 + (y + 0.5) * cell, 7, { stroke: z.col.green, w: 3 }));
+        T(g, `corners kept: ${corners.length}`, RX, 190, { s: 12, mono: true, b: true, c: z.col.green });
+      }
+      if (step >= 2) T(g, `this pixel looks like: ${Rv > 0.01 * maxR ? 'a corner' : Rv < -0.01 * maxR ? 'an edge' : 'a flat area'}`, RX, 214, { s: 12.5, b: true, c: z.col.ink });
+      const msg = ['Press Step to test the red pixel.', 'The orange window holds the gradient arrows near the pixel. Each arrow points from dark to bright.', 'Squaring and adding the arrows in the window gives M. Its eigenvalues say how much the window changes when it moves each way.', 'R is worked out at every pixel. Red is a corner, where moving any way changes the window, and blue is an edge.', 'Only pixels whose R is above 10% of the largest R and is the biggest in its 3 × 3 neighbourhood are kept as corners.'][step];
+      return `<b>${msg}</b><br>Harris: R = det(M) − k (trace M)², with k about 0.04 to 0.06. Shi and Tomasi keep min(λ1, λ2) instead.`;
+    }
+  });
+
+  def('geo-hough', {
+    title: 'Hough transform: every edge point votes for every line through it',
+    sub: 'A line is written ρ = x cos θ + y sin θ. One point gives a wave of possible (θ, ρ) pairs on the right. Points on the same line make their waves cross in one bright cell.',
+    W: 560, H: 280,
+    params: [
+      { k: 'th', label: 'True line angle θ (degrees)', type: 'range', min: 0, max: 175, step: 5, v: 60 },
+      { k: 'rho', label: 'True line distance ρ', type: 'range', min: 10, max: 110, v: 70 },
+      { k: 'n', label: 'Points on the line', type: 'range', min: 3, max: 12, v: 6 },
+      { k: 'out', label: 'Noise points', type: 'range', min: 0, max: 8, v: 3 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 30, v: 4 }
+    ],
+    tips: [
+      { t: 'Play it. Each point draws a wave. The waves of the line points all cross in one cell, which wins the vote.', set: { th: 60, rho: 70, n: 6, out: 3 }, play: true },
+      { t: 'Use many noise points and only 3 line points. The peak gets weak, which is why Hough needs a vote threshold.', set: { n: 3, out: 8 }, play: true },
+      { t: 'Set θ to 0. The line is vertical, the case where y = mx + b fails but ρ and θ work fine.', set: { th: 0, rho: 60, n: 6, out: 2 }, play: true }
+    ],
+    startAtZero: true,
+    steps(z) { return z.p.n + z.p.out + 1; },
+    speed: () => 650,
+    draw(z) {
+      const { g, p, step } = z;
+      const R = CVZ.rng(p.seed), S = 120, th = p.th * Math.PI / 180;
+      const pts = [];
+      const cx = p.rho * Math.cos(th), cy = p.rho * Math.sin(th), dx = -Math.sin(th), dy = Math.cos(th);
+      for (let i = 0; i < p.n; i++) { const t = -60 + 120 * (i + 0.5) / p.n + (R() - 0.5) * 6; const x = cx + t * dx, y = cy + t * dy; if (x >= 0 && x <= S && y >= 0 && y <= S) pts.push([x, y, 1]); else pts.push([clamp(x, 0, S), clamp(y, 0, S), 1]); }
+      for (let i = 0; i < p.out; i++) pts.push([R() * S, R() * S, 0]);
+      const order = pts.map((q, i) => i).sort((a, b) => ((a * 7919) % 13) - ((b * 7919) % 13));
+      const used = order.slice(0, Math.min(step, pts.length)).map(i => pts[i]);
+      const X0 = 14, Y0 = 30, sc = 1.8;
+      T(g, 'image space (x, y)', X0, 20, { b: true, s: 12, c: z.col.ink });
+      D.rect(g, X0, Y0, S * sc, S * sc, { fill: z.col.bg, stroke: z.col.line });
+      pts.forEach(q => { const on = used.includes(q); D.circle(g, X0 + q[0] * sc, Y0 + q[1] * sc, on ? 5 : 3.5, { fill: on ? (q[2] ? z.col.cv : z.col.orange) : z.col.ink2 }); });
+      const TB = 36, RB = 32, RMAX = 170;
+      const acc = Array.from({ length: RB }, () => new Array(TB).fill(0));
+      used.forEach(([x, y]) => { for (let t = 0; t < TB; t++) { const a = t * Math.PI / TB, r = x * Math.cos(a) + y * Math.sin(a); const rb = Math.floor((r + RMAX) / (2 * RMAX) * RB); if (rb >= 0 && rb < RB) acc[rb][t]++; } });
+      const AX = 262, AY = 30, AW = 288, AH = 216, cw = AW / TB, ch = AH / RB;
+      T(g, 'votes in (θ, ρ)', AX, 20, { b: true, s: 12, c: z.col.ink });
+      const mx = Math.max(1, ...acc.flat());
+      for (let rb = 0; rb < RB; rb++) for (let t = 0; t < TB; t++) { const v = acc[rb][t] / mx; D.rect(g, AX + t * cw, AY + rb * ch, cw + 0.3, ch + 0.3, { fill: v ? `rgba(220,60,40,${0.12 + 0.88 * v})` : z.col.bg }); }
+      D.rect(g, AX, AY, AW, AH, { stroke: z.col.line });
+      T(g, 'θ 0°', AX, AY + AH + 14, { s: 10.5, c: z.col.ink2 });
+      T(g, '180°', AX + AW, AY + AH + 14, { s: 10.5, a: 'right', c: z.col.ink2 });
+      T(g, 'ρ from −170 (top) to 170', AX + AW / 2, AY + AH + 14, { s: 10.5, a: 'center', c: z.col.ink2 });
+      let best = [0, 0, 0];
+      acc.forEach((row, rb) => row.forEach((v, t) => { if (v > best[0]) best = [v, rb, t]; }));
+      const done = step > pts.length;
+      if (done) {
+        const a = best[2] * Math.PI / TB + Math.PI / TB / 2, r = (best[1] + 0.5) / RB * 2 * RMAX - RMAX;
+        D.rect(g, AX + best[2] * cw - 1, AY + best[1] * ch - 1, cw + 2, ch + 2, { stroke: z.col.green, w: 2.5 });
+        g.save(); g.beginPath(); g.rect(X0, Y0, S * sc, S * sc); g.clip();
+        const px = r * Math.cos(a), py = r * Math.sin(a), ux = -Math.sin(a), uy = Math.cos(a);
+        D.line(g, X0 + (px - 300 * ux) * sc, Y0 + (py - 300 * uy) * sc, X0 + (px + 300 * ux) * sc, Y0 + (py + 300 * uy) * sc, z.col.green, 2.5);
+        g.restore();
+        T(g, `peak: θ ≈ ${Math.round(a * 180 / Math.PI)}°, ρ ≈ ${Math.round(r)}, votes ${best[0]}`, X0, Y0 + S * sc + 16, { s: 11.5, mono: true, b: true, c: z.col.green });
+      } else if (step > 0) { const q = pts[order[step - 1]]; T(g, `new point (${Math.round(q[0])}, ${Math.round(q[1])}) ${q[2] ? 'on the line' : 'noise'}`, X0, Y0 + S * sc + 16, { s: 11.5, mono: true, c: z.col.ink }); }
+      const msg = step === 0 ? 'Press Step to let the points vote one by one.' : done ? 'The fullest cell wins, and its θ and ρ give the green line.' : pts[order[step - 1]][2] ? 'This point lies on the line, so its wave passes through the same cell as the others.' : 'This is a noise point. Its wave adds one vote to many cells, but they do not pile up.';
+      return `<b>${msg}</b><br>cv2.HoughLines returns (ρ, θ) pairs with enough votes. cv2.HoughLinesP returns line segments, and cv2.HoughCircles does the same trick for circles with three numbers (a, b, r).`;
+    }
+  });
+
+  /* 32 bit binary descriptors. Each query has one true partner in image B. Repeated windows give a twin that is almost as close. */
+  const pop = v => { let c = 0; while (v) { c += v & 1; v >>>= 1; } return c; };
+  function ratioData(p) {
+    const R = CVZ.rng(p.seed), rnd32 = () => (Math.floor(R() * 65536) << 16 | Math.floor(R() * 65536)) >>> 0;
+    const flip = (d, n) => { let o = d; for (let i = 0; i < n; i++) o ^= 1 << Math.floor(R() * 32); return o >>> 0; };
+    const Q = [], B = [];
+    for (let i = 0; i < 7; i++) {
+      const d = rnd32(), rep = p.scene === 'building' ? i < 4 : i === 2;
+      Q.push({ d, x: 20 + (i % 4) * 50 + R() * 20, y: 50 + Math.floor(i / 4) * 90 + R() * 30 });
+      B.push({ d: flip(d, 3 + Math.floor(R() * 3)), true: i, x: 20 + (i % 4) * 50 + R() * 20 + 8, y: 50 + Math.floor(i / 4) * 90 + R() * 30 + 6 });
+      if (rep) B.push({ d: flip(d, 3 + Math.floor(R() * 3)), true: -1, x: 15 + R() * 200, y: 40 + R() * 170 });
+    }
+    for (let i = 0; i < 3; i++) B.push({ d: rnd32(), true: -1, x: 15 + R() * 200, y: 40 + R() * 170 });
+    const res = Q.map((q, i) => { const ds = B.map((b, j) => [pop((q.d ^ b.d) >>> 0), j]).sort((a, b) => a[0] - b[0]); return { i, d1: ds[0][0], d2: ds[1][0], j: ds[0][1], ok: B[ds[0][1]].true === i }; });
+    return { Q, B, res };
+  }
+  def('geo-ratio', {
+    title: 'Matching binary descriptors with Lowe\'s ratio test',
+    sub: 'Each keypoint on the left is a string of 32 bits. Its best and second best partners on the right are found by Hamming distance. Keep the match only if the best is clearly better than the second.',
+    W: 560, H: 290,
+    params: [
+      { k: 'ratio', label: 'Ratio threshold', type: 'range', min: 0.5, max: 1, step: 0.05, v: 0.8 },
+      { k: 'scene', label: 'Scene', type: 'select', v: 'building', opts: [['building', 'Building with repeated windows'], ['poster', 'Poster with unique details']] },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 20, v: 2 }
+    ],
+    tips: [
+      { t: 'Play the building at ratio 0.8. Windows look alike, so their best and second best are close and the test rejects them.', set: { ratio: 0.8, scene: 'building' }, play: true },
+      { t: 'Raise the ratio to 1.0. Ambiguous matches now slip through and some are wrong (red lines). Only exact ties are still dropped.', set: { ratio: 1, scene: 'building' }, play: true },
+      { t: 'Switch to the poster. Most points are unique, so nearly all pass and nearly all are right.', set: { ratio: 0.8, scene: 'poster' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 7,
+    speed: () => 900,
+    draw(z) {
+      const { g, p, step } = z;
+      const Dt = ratioData(p), LX = 10, RXo = 300, W2 = 240, Y = 28, H2 = 220;
+      D.rect(g, LX, Y, W2, H2, { fill: z.col.bg, stroke: z.col.line });
+      D.rect(g, RXo, Y, W2, H2, { fill: z.col.bg, stroke: z.col.line });
+      T(g, 'image A (query points)', LX, 20, { b: true, s: 12, c: z.col.ink });
+      T(g, 'image B', RXo, 20, { b: true, s: 12, c: z.col.ink });
+      Dt.B.forEach(b => D.circle(g, RXo + b.x, Y + b.y - 20, 4, { fill: z.col.ink2 }));
+      let kept = 0, good = 0;
+      Dt.Q.forEach((q, i) => {
+        D.circle(g, LX + q.x, Y + q.y - 20, 5, { fill: i < step ? z.col.cv : z.col.ink2 });
+        T(g, String(i + 1), LX + q.x + 7, Y + q.y - 24, { s: 10, c: z.col.ink2 });
+        if (i >= step) return;
+        const r = Dt.res[i], pass = r.d1 / Math.max(1, r.d2) < p.ratio || (r.d2 === 0 && r.d1 === 0 && p.ratio >= 1);
+        if (pass) { kept++; if (r.ok) good++; const b = Dt.B[r.j]; D.line(g, LX + q.x, Y + q.y - 20, RXo + b.x, Y + b.y - 20, r.ok ? z.col.green : z.col.red, i === step - 1 ? 2.5 : 1.5); }
+      });
+      let line = '';
+      if (step > 0) {
+        const r = Dt.res[step - 1], q = r.d1 / Math.max(1, r.d2), pass = q < p.ratio;
+        line = `point ${step}: d1 = ${r.d1} bits, d2 = ${r.d2} bits, ratio ${f(q, 2)} ${pass ? '<' : '≥'} ${p.ratio}: ${pass ? 'keep' : 'reject'}`;
+        T(g, line, LX, Y + H2 + 18, { s: 11.5, mono: true, b: true, c: pass ? (r.ok ? z.col.green : z.col.red) : z.col.ink2 });
+      }
+      T(g, `kept ${kept}, right ${good}, wrong ${kept - good}`, RXo + W2, Y + H2 + 36, { s: 11.5, mono: true, a: 'right', c: z.col.ink });
+      const r = step ? Dt.res[step - 1] : null;
+      const msg = !r ? 'Press Step to match the query points one by one.' : r.d1 / Math.max(1, r.d2) < p.ratio ? (r.ok ? 'The best partner is clearly closer than the second best, so the match is kept, and it is right.' : 'This match passed the test but is wrong. A looser ratio lets such mistakes in.') : 'The two closest partners are almost equally close, so the match is ambiguous and is thrown away.';
+      return `<b>${msg}</b><br>Hamming distance counts differing bits, which a computer does with one XOR and a bit count. Lowe used a ratio of 0.8 for SIFT, and 0.7 to 0.8 is common for ORB too.`;
+    }
+  });
 })();
