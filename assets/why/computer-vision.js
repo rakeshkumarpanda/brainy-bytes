@@ -170,3 +170,16 @@ WHY.add({
     "same object, other numbers",
     "Light, angle and size change the pixels, so a plain comparison fails."]
 });
+/* ---- gap round: A start ---- */
+WHY.add({
+  "geo-array": ["You want the sun in a photo. Do you say how far down or how far across first?",
+    "img[y, x], rows first, then columns",
+    "An image is a grid of numbers, and the row always comes before the column."],
+  "geo-bgr": ["Your orange photo turns blue on screen. Who mixed up the paints?",
+    "OpenCV gives B, G, R, most others want R, G, B",
+    "Convert with cv2.cvtColor once, where OpenCV hands the picture to another library."],
+  "geo-uint8": ["A car odometer passes 99999. What does it show next?",
+    "uint8: (a + b) mod 256, cv2.add: stop at 0 and 255",
+    "Widen or use saturating maths before you brighten, or bright pixels turn dark."]
+});
+/* ---- gap round: A end ---- */
