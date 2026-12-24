@@ -128,3 +128,16 @@ WHY.add({
     "CPU: short wait. GPU: many at once",
     "For one job take the CPU, and for thousands of equal ones the GPU."]
 });
+/* ---- gap round: D start ---- */
+WHY.add({
+  "buildpath": ["You post a letter in English to a friend who reads only French. Who translates it?",
+    "SASS sm_XY runs on the same major with minor ≥ Y. PTX compute_XY runs on any GPU ≥ XY",
+    "Build for the GPU you have, and pack PTX so newer GPUs can translate it."],
+  "smiread": ["The fuel gauge, the speed and the engine light. Which do you read first?",
+    "driver version ≥ the toolkit's minimum",
+    "nvidia-smi shows the ceiling, nvcc --version shows what you build with."],
+  "drvcheck": ["A new game needs a newer phone system. Do you update the game or the phone?",
+    "13.x needs driver ≥ 580, 12.x needs ≥ 525",
+    "Update the driver first, then pick a toolkit that still knows your GPU."]
+});
+/* ---- gap round: D end ---- */
