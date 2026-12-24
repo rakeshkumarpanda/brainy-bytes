@@ -7,6 +7,26 @@ from cudakit import cu, nb
 
 K = Kit()
 
+SCATTER = r'''
+// Step 3 of stream compaction: every kept value writes to its own slot.
+// flags[i] is 1 to keep in[i], pos is the exclusive scan of flags, made by a scan kernel.
+__global__ void scatter(const int *in, const int *flags, const int *pos, int *out, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n && flags[i]) out[pos[i]] = in[i];
+}
+
+// The output length is pos[n - 1] + flags[n - 1], read back to the host once.
+int main() {
+    const int n = 1 << 20;
+    int *in, *flags, *pos, *out;
+    cudaMalloc(&in, n * sizeof(int)); cudaMalloc(&flags, n * sizeof(int));
+    cudaMalloc(&pos, n * sizeof(int)); cudaMalloc(&out, n * sizeof(int));
+    scatter<<<(n + 255) / 256, 256>>>(in, flags, pos, out, n);
+    cudaDeviceSynchronize();
+    return 0;
+}
+'''
+
 HS = r'''
 // Inclusive Hillis and Steele scan of one block (n = blockDim.x <= 1024), double buffered
 __global__ void scanBlock(const int *in, int *out, int n) {
@@ -95,12 +115,21 @@ K.lesson('code', 'A block scan in CUDA', f'''
 ''', kw=['block scan', 'double buffering', 'race', 'multi block scan', 'CUB DeviceScan'])
 
 K.lesson('uses', 'What scans are for: compaction', f'''
-<p>Filtering a list on the GPU is hard because each thread does not know where to write its kept value. An exclusive scan of 0/1 flags gives every kept value its output position, so all threads can write at the same time without clashing.</p>
+<p>Filtering a list on the GPU is hard because each thread does not know where to write its kept value. On a CPU you keep a counter and push each kept value to the end. On a GPU a million threads would fight over that counter. An exclusive scan of 0/1 flags gives every kept value its output position, so all threads can write at the same time without clashing.</p>
+{steps('Stream compaction in three passes', [
+    '<b>Flag.</b> Each thread tests its value and writes 1 (keep) or 0 (drop). One read and one write per element.',
+    '<b>Scan.</b> An exclusive scan of the flags. pos[i] counts the kept values before i, which is exactly where value i must go.',
+    '<b>Scatter.</b> Each thread with flag 1 writes in[i] to out[pos[i]]. Kept values stay in their original order (the compaction is stable).',
+    eq('output length = pos[n − 1] + flags[n − 1]')])}
 {code('compact')}
 {viz('compact')}
 {table(['Use', 'How the scan helps'], [
     ['Stream compaction', 'positions of kept items'], ['Radix sort', 'positions of keys with bit 0 and bit 1'],
     ['Sparse matrices (CSR)', 'row start offsets from row lengths'], ['Allocating variable output', 'each thread\'s write offset']])}
+{cu('scatter.cu', SCATTER, {5: 'Only kept values write. The scan guarantees that no two threads share a slot, and neighbouring kept values land in neighbouring slots, so the writes are mostly coalesced.', 8: 'The length needs one small copy to the host, or it can stay on the GPU for the next kernel.'})}
+<p><b>Why one pass is faster.</b> The three pass version reads and writes the data several times. Fast libraries fuse the flag, the scan and the scatter into one kernel: each block scans its own tile in shared memory, learns how many values all earlier blocks kept (a <b>decoupled look back</b>, as in CUB), and writes its outputs straight away. In practice call <code>cub::DeviceSelect::If</code> or <code>thrust::copy_if</code> (chapter 11.3), which do exactly this.</p>
+<p><b>Where you meet it.</b> Removing dead particles from a simulation, keeping only the boxes above a score threshold before non maximum suppression, building the list of active pixels in a ray tracer, and the partition step of radix sort and quicksort are all compactions.</p>
+{note('Compaction with a global atomicAdd counter instead of a scan also works, but the order of the output is then random and the counter becomes a hot spot. Use it only when order does not matter and few values are kept.', 'tip')}
 ''', kw=['stream compaction', 'filter', 'radix sort', 'CSR', 'offsets'])
 
 K.lesson('hist', 'Histograms and atomic contention', f'''

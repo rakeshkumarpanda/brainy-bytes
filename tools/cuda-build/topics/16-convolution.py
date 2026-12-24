@@ -89,6 +89,7 @@ K.lesson('conv', 'Convolution: slide, multiply, add', f'''
     fx('Work', 'multiply-adds = out² × K² × C<sub>in</sub> × C<sub>out</sub>', 'AlexNet layer 1: 55² × 11² × 3 × 96 = 105,415,200.', key=True))}
 {code('sizes')}
 {note('Lecture 8 sharpens the pixel 30 at (2, 1) to 35. With neighbours 25, 35, 20 and 40 the result is 5 × 30 − 120 = 30. On a smooth slope sharpening changes nothing.', 'warn')}
+{scene('portrait mode on a phone', '<p>When a phone blurs the background in portrait mode, every output pixel is a weighted average of the pixels around it. Millions of pixels each need the same small recipe, which is exactly the job a GPU was built for. Each pixel also reads its neighbours, so neighbouring threads share most of their input, which is why halo tiles in shared memory pay off.</p>')}
 ''', kw=['convolution', 'filter', 'output size', 'padding', 'stride', 'multiply-adds', 'AlexNet'])
 
 K.lesson('sobel', 'Sobel edge detection (lecture 4)', f'''

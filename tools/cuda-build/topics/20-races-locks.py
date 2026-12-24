@@ -161,6 +161,7 @@ K.lesson('race', 'Why counter = counter + 1 goes wrong', f'''
 {code('lockstep')}
 {cu('counter.cu', COUNTER, {3: 'Every thread reads the same counter, adds 1 and writes back. Updates are lost.', 4: 'This single line becomes a load, an add and a store.', 8: 'atomicAdd does the read, the add and the write as one step that nobody can split.', 15: 'One warp of 10 threads. In lock step they all read 0.', 19: 'Same launch with the atomic version.'}, out='unsafe: 1\natomic: 10')}
 {note('The unsafe result is not guaranteed to be 1. It depends on how the hardware schedules the threads. A race means the answer is unpredictable, which is worse than always wrong.', 'warn')}
+{scene('the Therac-25 radiation machine', '<p>Between 1985 and 1987 the Therac-25 radiation therapy machine gave several patients massive overdoses. Investigators (Leveson and Turner, 1993) traced part of the cause to race conditions in its software: when an operator edited the settings quickly, a task could act on old values before the update was seen. The code had passed tests at normal typing speed. Races hide in timing, which is why they must be designed out, not tested out.</p>')}
 ''', kw=['race condition', 'counter++', 'load add store', 'interleaving', '1680 orders', 'lost update', 'atomicAdd'])
 
 K.lesson('rules', 'The critical section and Dekker\'s three attempts', f'''

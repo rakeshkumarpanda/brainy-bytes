@@ -171,6 +171,7 @@ K.lesson('routes', 'Five ways to reach the GPU from Python', f'''
 <p>The import line for Numba does not change: <code>from numba import cuda</code> still works, and the code in this chapter runs the same. <b>cuTile</b> is the newest route. Its documentation asks for a GPU of compute capability 8.x to 12.x, driver r580 or later, and either the CUDA Toolkit 13.1 or later or the <code>cuda-tile[tileiras]</code> extra. A kernel loads tiles, adds them and stores the result.</p>
 {local('cuTile Python vector add (after the cuTile quickstart)', CUTILE, 'python', 'pip install cuda-tile cupy-cuda13x, then run on a supported GPU. Compare it with the Triton add of lesson 4: ct.bid is tl.program_id, and a tile replaces the block of offsets.')}
 {note('These packages move fast. Check the CUDA Python and cuTile docs for the current names and versions before you install.', 'tip')}
+{scene('an automatic or a manual car', '<p>An automatic car is easy to drive and fine for most trips. A manual gives you more control when you need it, on a steep hill or a race track. CuPy and PyTorch are the automatic: they choose kernels for you. Numba, Triton and raw CUDA are the manual gears: more work, more control. Most people drive the automatic and switch only when they must.</p>')}
 ''', kw=['Python', 'CuPy', 'Numba', 'PyCUDA', 'Triton', 'PyTorch', 'JIT', 'cuda-python', 'cuda.core', 'numba-cuda', 'cuTile', 'cuda.compute', 'nvmath-python'])
 
 K.lesson('numba', 'Numba: CUDA kernels written in Python', f'''

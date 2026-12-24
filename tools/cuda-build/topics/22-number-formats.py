@@ -159,6 +159,7 @@ K.lesson('which', 'Which format when, and why the sum stays wide', f'''
     out='  0.30 -> FP4 0.50, FP6 E2M3 0.250\n  1.20 -> FP4 1.00, FP6 E2M3 1.250\n  2.60 -> FP4 3.00, FP6 E2M3 2.500\n  5.00 -> FP4 4.00, FP6 E2M3 5.000\n  7.00 -> FP4 6.00, FP6 E2M3 7.000\n100.00 -> FP4 6.00, FP6 E2M3 7.500')}
 <p>Without a scale, 100 can only become 6, the largest FP4 value (the conversion saturates), and 0.3 becomes 0.5. 5.0 sits exactly between 4 and 6 and rounds to the even choice, 4. With a block scale, the block is first divided by its largest value ÷ 6, so the numbers land inside the FP4 range.</p>
 {note('Slide 11\'s bars (TF32, FP16 and BF16 at 4 times, FP8 at 8, FP4 at 16) are labelled illustrative. On an A100, TF32 is 8 times and FP16 16 times the FP32 CUDA core rate. Always use the data sheet of the GPU in front of you.', 'exam')}
+{scene('the Patriot missile clock, 1991', '<p>On 25 February 1991 a Patriot missile battery in Dhahran, Saudi Arabia failed to stop an incoming Scud missile, and 28 soldiers were killed. The system counted time in tenths of a second in a 24 bit fixed point register, and 1 ÷ 10 has no exact binary form, so every tick lost a tiny bit. After about 100 hours running, the clock was off by about 0.34 seconds, in which a Scud flies more than half a kilometre. Small rounding errors that add up are the reason the running sum must stay wide.</p>')}
 ''', kw=['TF32', 'FP16', 'BF16', 'loss scaling', 'mixed precision', 'accumulator', 'FP8', 'INT8'])
 
 K.lesson('quant', 'Quantisation step by step', f'''

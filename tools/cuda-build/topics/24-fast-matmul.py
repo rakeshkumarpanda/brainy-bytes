@@ -153,6 +153,7 @@ K.lesson('hopper', 'Hopper tricks: TMA, swizzling, wgmma, pipelines', f'''
     ['Hilbert curve order of tiles', 'neighbouring SMs use the same strips of A and B, so L2 hits go up'],
     ['Thread block clusters and multicast', '2 SMs share loaded tiles through distributed shared memory'],
     ['Two consumer warp groups', 'a 128 × 256 tile without running out of registers']])}
+{scene('a Formula 1 pit stop', '<p>A Formula 1 pit stop changes four tyres in a couple of seconds because each crew member has one job: one loosens the nut, one pulls the old wheel, one fits the new one, and the next car is planned before it arrives. A Hopper matmul works the same way. Producer warps fetch the next tiles with TMA while consumer warps keep the tensor cores busy, so nobody waits for anybody.</p>')}
 ''', kw=['TMA', 'swizzle', 'XOR', 'bank conflicts', 'wgmma', 'warp group', 'producer consumer', 'mbarrier', 'persistent kernel', 'Hilbert curve', 'clusters'])
 
 K.lesson('ladder', 'The performance ladder', f'''

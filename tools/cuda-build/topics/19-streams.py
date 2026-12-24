@@ -94,6 +94,7 @@ K.lesson('overlap', 'Overlapping copies and compute', f'''
 {code('pipe')}
 {cu('streams.cu', STREAMS, {13: 'Pinned memory: cudaMemcpyAsync from pageable memory would not overlap.', 18: 'Four independent queues.', 22: 'Each chunk is copied in, scaled and copied out in its own stream, so chunks can overlap.', 23: 'The fourth launch value names the stream.', 26: 'Wait for every stream before the CPU reads h.'}, out='h[0] = 2.0, h[N-1] = 2.0')}
 {nb('07-streams-overlap.ipynb', 'Notebook: streams and overlap', 'Chunked copies and kernels on 4 streams, compared with the pipeline formula.')}
+{scene('a busy restaurant kitchen', '<p>In a good kitchen one cook washes vegetables, another fries and a third plates the dishes, all at the same time on different orders. Nobody waits for the whole meal of table 1 before starting table 2. Copy in, kernel and copy out are those three cooks, and streams let them work on different chunks at once.</p>')}
 ''', kw=['streams', 'overlap', 'pipeline', 'chunks', 'copy engines', 'speedup 3N/(N+2)'])
 
 K.lesson('events', 'Events: timing and dependencies', f'''

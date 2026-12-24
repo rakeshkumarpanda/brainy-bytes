@@ -112,6 +112,7 @@ K.lesson('tiles', 'Tiles in shared memory', f'''
     '256 × 128.',
     eq('32,768 loads per block, 16 times fewer than 524,288')])}
 {code('loads')}
+{scene('photocopying one chapter at a time', '<p>A class of 16 needs one long book. If every pupil walks to the library for every page, the corridor is jammed. Instead the teacher photocopies one chapter, puts the copies on the desks, and everyone reads from the desk. When the chapter is done, the next one is copied. The library is global memory, the desk copies are the shared memory tile, and the chapter is one phase of the loop.</p>')}
 ''', kw=['tiling', 'phases', 'shared memory tile', 'Quiz 1 question 3', 'reuse', 'AI T/4'])
 
 K.lesson('sync', 'Two barriers per phase: Quiz 1 question 4', f'''
