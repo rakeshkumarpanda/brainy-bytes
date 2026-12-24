@@ -417,3 +417,137 @@
     }
   });
 })();
+
+/* ---------- 6.2 merging and sorting: co-rank search, radix passes, bitonic network ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ, { nums } = CUDAZ2;
+  const sorted = (t, max) => nums(t, max).sort((a, b) => a - b);
+  def('corank', {
+    title: 'Co-rank: where does output k split A and B?', sub: 'Each step is one round of the binary search. The orange bars mark how many items come from A (i) and from B (j = k − i).',
+    W: 640, H: 270,
+    params: [
+      { k: 'A', label: 'Sorted A', type: 'text', v: '1 7 8 9 10' },
+      { k: 'B', label: 'Sorted B', type: 'text', v: '7 10 10 12' },
+      { k: 'k', label: 'Output position k', v: 6, min: 0, max: 24, step: 1 }
+    ],
+    tips: [
+      { t: 'k = 6: the search starts at i = 5, j = 1 and both tests pass at once.', set: { A: '1 7 8 9 10', B: '7 10 10 12', k: 6 }, play: true },
+      { t: 'k = 3: start at i = 3, too many from A, move down to i = 2.', set: { k: 3 }, play: true },
+      { t: 'Long lists: A even numbers, B odd numbers, k = 9. Watch the gap halve.', set: { A: '0 2 4 6 8 10 12 14 16 18 20 22', B: '1 3 5 7 9 11 13 15 17 19 21 23', k: 9 }, play: true },
+      { t: 'All of B is smaller than A: the answer is i = 0 for any k up to the length of B.', set: { A: '50 60 70', B: '1 2 3 4 5', k: 4 }, play: true }
+    ],
+    steps: z => { const A = sorted(z.p.A, 12), B = sorted(z.p.B, 12); return trace(A, B, Math.min(z.p.k, A.length + B.length)).length - 1; },
+    draw(z) {
+      const A = sorted(z.p.A, 12), B = sorted(z.p.B, 12), m = A.length, n = B.length, k = Math.min(z.p.k, m + n), g = z.g;
+      const tr = trace(A, B, k), st = tr[Math.min(z.step, tr.length - 1)], [i, j, why] = st;
+      const cw = Math.min(40, 560 / Math.max(m, n, 1));
+      const arr = (y, name, a, cut, col) => {
+        W(z, name, 16, y + 15, { s: 13, b: true });
+        a.forEach((v, q) => { D.rect(g, 60 + q * cw, y, cw - 2, 24, { fill: q < cut ? col : z.col.bg, stroke: z.col.line, w: 0.5 }); W(z, String(v), 60 + q * cw + cw / 2 - 1, y + 16, { s: 12, a: 'center', mono: true, c: q < cut ? '#fff' : z.col.ink }); });
+        D.line(g, 60 + cut * cw - 1, y - 6, 60 + cut * cw - 1, y + 30, z.col.orange, 3);
+      };
+      arr(30, 'A', A, i, z.col.cv);
+      W(z, `i = ${i}`, 60 + i * cw + 4, 24, { s: 11, b: true, c: z.col.orange });
+      arr(100, 'B', B, j, z.col.purple);
+      W(z, `j = ${j}`, 60 + j * cw + 4, 94, { s: 11, b: true, c: z.col.orange });
+      const C = []; let a = 0, b = 0; while (a < m || b < n) { if (b >= n || (a < m && A[a] <= B[b])) C.push([A[a++], 0]); else C.push([B[b++], 1]); }
+      const cc = Math.min(40, 560 / Math.max(1, m + n));
+      W(z, 'C', 16, 185, { s: 13, b: true });
+      C.forEach(([v, src], q) => { D.rect(g, 60 + q * cc, 170, cc - 2, 24, { fill: q < k && z.step === tr.length - 1 ? (src ? z.col.purple : z.col.cv) : z.col.bg, stroke: z.col.line, w: 0.5 }); W(z, String(v), 60 + q * cc + cc / 2 - 1, 186, { s: 11, a: 'center', mono: true, c: q < k && z.step === tr.length - 1 ? '#fff' : z.col.ink2 }); });
+      D.line(g, 60 + k * cc - 1, 164, 60 + k * cc - 1, 200, z.col.orange, 3);
+      W(z, `k = ${k}`, 60 + k * cc + 4, 214, { s: 11, b: true, c: z.col.orange });
+      const t1 = i > 0 && j < n ? `A[i − 1] = ${A[i - 1]} > B[j] = ${B[j]}?` : 'A[i − 1] > B[j]? (an edge, so no)';
+      const t2 = j > 0 && i < m ? `B[j − 1] = ${B[j - 1]} ≥ A[i] = ${A[i]}?` : 'B[j − 1] ≥ A[i]? (an edge, so no)';
+      W(z, `test 1: ${t1}    test 2: ${t2}`, 16, 252, { s: 12, mono: true, c: z.col.ink2 });
+      return why;
+    }
+  });
+  function trace(A, B, k) {
+    const m = A.length, n = B.length;
+    let i = Math.min(k, m), j = k - i, il = Math.max(0, k - n), jl = Math.max(0, k - m);
+    const out = [[i, j, `The search starts with as many from A as possible: i = ${i}, j = ${j}. i can only lie between ${il} and ${Math.min(k, m)}.`]];
+    for (let guard = 0; guard < 40; guard++) {
+      if (i > 0 && j < n && A[i - 1] > B[j]) { const d = (i - il + 1) >> 1; jl = j; i -= d; j += d; out.push([i, j, `Too many came from A, because A[${i + d - 1}] = ${A[i + d - 1]} is bigger than B[${j - d}] = ${B[j - d]}. Move ${d} back: i = ${i}, j = ${j}.`]); }
+      else if (j > 0 && i < m && B[j - 1] >= A[i]) { const d = (j - jl + 1) >> 1; il = i; i += d; j -= d; out.push([i, j, `Too many came from B, because B[${j + d - 1}] = ${B[j + d - 1]} is not smaller than A[${i - d}] = ${A[i - d]}. Move ${d} over: i = ${i}, j = ${j}.`]); }
+      else { out.push([i, j, `Both tests pass, so the first ${k} outputs are A[0..${i}) and B[0..${j}). This thread can merge from here without asking anyone.`]); break; }
+    }
+    return out;
+  }
+
+  def('radix', {
+    title: 'Radix sort, one bit per pass', sub: 'Each pass: flag the keys whose bit is 0, scan the flags, then scatter zeros first and ones after, keeping order.',
+    W: 640, H: 280,
+    params: [
+      { k: 'keys', label: 'Keys (0 to 15, up to 16 of them)', type: 'text', v: '5 2 9 1 7 12 3 8' }
+    ],
+    tips: [
+      { t: 'The lesson keys: four passes, one per bit. After bit 3 the list is sorted.', set: { keys: '5 2 9 1 7 12 3 8' }, play: true },
+      { t: 'Equal keys stay in order: watch the two 6s and the two 3s.', set: { keys: '6 3 6 1 3 0 15 9' }, play: true },
+      { t: 'Sixteen keys, a full shuffle of 0 to 15.', set: { keys: '11 4 14 0 7 2 13 9 5 15 1 8 3 12 6 10' }, play: true }
+    ],
+    steps: () => 12,
+    draw(z) {
+      const g = z.g, s = z.step;
+      let keys = nums(z.p.keys, 16).map(v => Math.max(0, Math.min(15, Math.round(v))));
+      const nK = keys.length, cw = Math.min(36, 560 / Math.max(1, nK));
+      const b = Math.min(3, Math.floor(Math.max(0, s - 1) / 3)), sub = s === 0 ? -1 : (s - 1) % 3;
+      for (let q = 0; q < b; q++) keys = splitBy(keys, q);
+      const zero = keys.map(k => (k >> b) & 1 ? 0 : 1), before = []; let acc = 0; zero.forEach(f => { before.push(acc); acc += f; });
+      const after = splitBy(keys, b);
+      const row = (y, name, vals, fill, ink) => { W(z, name, 16, y + 15, { s: 11, b: true, c: z.col.ink2 }); vals.forEach((v, q) => { D.rect(g, 110 + q * cw, y, cw - 2, 24, { fill: fill(q), stroke: z.col.line, w: 0.5 }); W(z, String(v), 110 + q * cw + cw / 2 - 1, y + 16, { s: cw > 30 ? 12 : 10, a: 'center', mono: true, c: ink(q) }); }); };
+      const bitOf = k => (k >> b) & 1;
+      row(20, 'keys', keys, q => s > 0 ? (bitOf(keys[q]) ? z.col.orange : z.col.cv) : z.col.bg, q => s > 0 ? '#fff' : z.col.ink);
+      row(52, `bit ${b} in binary`, keys.map(k => k.toString(2).padStart(4, '0')), () => z.col.bg, () => z.col.ink);
+      if (sub >= 0) row(96, 'zero flag', zero, q => zero[q] ? z.col.cv : z.col.bg, q => zero[q] ? '#fff' : z.col.ink2);
+      if (sub >= 1) row(128, 'zeros before', before, () => z.col.bg, () => z.col.ink);
+      if (sub >= 1) row(160, 'new position', keys.map((k, q) => zero[q] ? before[q] : acc + q - before[q]), q => zero[q] ? z.col.cv : z.col.orange, () => '#fff');
+      if (sub >= 2) row(212, 'after the pass', after, q => bitOf(after[q]) ? z.col.orange : z.col.cv, () => '#fff');
+      if (s === 0) return `There are ${nK} keys of 4 bits. Radix sort will look at bit 0 first and bit 3 last, never comparing two keys.`;
+      if (sub === 0) return `Pass ${b + 1} flags the keys whose bit ${b} is 0. ${acc} keys get a 1 flag, and those will go first.`;
+      if (sub === 1) return `An exclusive scan of the flags gives each zero key its place. Each one key goes to ${acc} + (index − zeros before it).`;
+      return `The scatter writes every key to its new place in one parallel step. The list is now sorted by its lowest ${b + 1} bit${b ? 's' : ''}${b === 3 ? ', so it is fully sorted' : ''}.`;
+    }
+  });
+  const splitBy = (a, b) => a.filter(k => !((k >> b) & 1)).concat(a.filter(k => (k >> b) & 1));
+
+  def('bitonic', {
+    title: 'Bitonic sorting network', sub: 'Each column is one pass. A line joins thread t and its partner t XOR j, and the arrow shows which way the pair is sorted.',
+    W: 640, H: 300,
+    params: [
+      { k: 'vals', label: 'Keys (8 or 16, padded to a power of two)', type: 'text', v: '5 2 9 1 7 12 3 8' }
+    ],
+    tips: [
+      { t: '8 keys: 6 passes of 4 comparators each. Watch runs of 2, then 4, then 8 become sorted.', set: { vals: '5 2 9 1 7 12 3 8' }, play: true },
+      { t: '16 keys: 10 passes of 8 comparators.', set: { vals: '11 4 14 0 7 2 13 9 5 15 1 8 3 12 6 10' }, play: true },
+      { t: 'Already sorted input still runs every comparator: the network never looks at the data to decide what to do.', set: { vals: '1 2 3 4 5 6 7 8' }, play: true }
+    ],
+    steps: z => { const n = sz(z.p.vals), L = Math.log2(n); return L * (L + 1) / 2; },
+    draw(z) {
+      const g = z.g, src = nums(z.p.vals, 16), n = sz(z.p.vals), L = Math.log2(n), P = L * (L + 1) / 2;
+      let a = src.concat(Array(n - src.length).fill(99)).slice(0, n);
+      const passes = []; for (let k = 2; k <= n; k *= 2) for (let j = k / 2; j >= 1; j /= 2) passes.push([k, j]);
+      const top = 14, rh = Math.min(34, 272 / n), x0 = 70, pw = 520 / P;
+      for (let t = 0; t < n; t++) D.line(g, x0, top + t * rh + rh / 2, x0 + P * pw, top + t * rh + rh / 2, z.col.line, 1);
+      const show = Math.min(z.step, P);
+      const vals = [a.slice()];
+      passes.forEach(([k, j], q) => { const b = vals[q].slice(); for (let t = 0; t < n; t++) { const p = t ^ j; if (p > t && (b[t] > b[p]) === ((t & k) === 0)) { const x = b[t]; b[t] = b[p]; b[p] = x; } } vals.push(b); });
+      passes.forEach(([k, j], q) => {
+        const x = x0 + (q + 0.5) * pw, on = q < show, cur = q === show - 1;
+        for (let t = 0; t < n; t++) { const p = t ^ j; if (p <= t) continue; const up = (t & k) === 0, y1 = top + t * rh + rh / 2, y2 = top + p * rh + rh / 2, off = ((t % j) / j) * pw * 0.5 - pw * 0.2;
+          D.line(g, x + off, y1, x + off, y2, cur ? z.col.orange : on ? z.col.cv : z.col.line, cur ? 2 : 1.2);
+          D.circle(g, x + off, up ? y1 : y2, 2.5, { fill: cur ? z.col.orange : on ? z.col.cv : z.col.line }); }
+      });
+      const now = vals[show];
+      for (let t = 0; t < n; t++) {
+        W(z, String(a[t] === 99 ? '·' : a[t]), 40, top + t * rh + rh / 2 + 4, { s: Math.min(12, rh * 0.75), a: 'right', mono: true, c: z.col.ink2 });
+        const xx = show ? x0 + show * pw - 2 : x0 + 4;
+        D.rect(g, xx - 1, top + t * rh + 1, 22, rh - 2, { fill: z.col.surf || z.col.bg });
+        W(z, String(now[t] === 99 ? '·' : now[t]), xx + 10, top + t * rh + rh / 2 + 4, { s: Math.min(12, rh * 0.75), a: 'center', mono: true, b: true, c: z.col.ink });
+      }
+      if (show === 0) return `The network has ${P} passes for ${n} keys, each with ${n / 2} comparators. A dot marks where the smaller key ends up.`;
+      const [k, j] = passes[show - 1];
+      return `Pass ${show} merges runs of ${k} with partners at distance ${j}. Each thread t compares with t XOR ${j}, ${k === n ? 'and every pair now sorts upward, so the whole list ends sorted.' : `and blocks of ${k} alternate between up and down so the next round sees bitonic runs.`}`;
+    }
+  });
+  const sz = t => { const c = Math.max(2, nums(t, 16).length); return c <= 2 ? 2 : c <= 4 ? 4 : c <= 8 ? 8 : 16; };
+})();

@@ -153,6 +153,15 @@ WHY.add({
     "Store only the non zeros, in the order a warp likes to read them."],
   "spmvrow": ["31 shoppers buy three things and one buys three hundred. Does the whole queue wait?",
     "thread per row: time = longest row. Warp per row: ⌈len ÷ 32⌉ + 5 per row",
-    "Match the kernel to the row lengths, or the longest row sets the pace."]
+    "Match the kernel to the row lengths, or the longest row sets the pace."],
+  "corank": ["Two teachers hold sorted piles. Where does the first third of the final pile end in each?",
+    "A[i − 1] ≤ B[k − i] and B[k − i − 1] &lt; A[i]",
+    "A binary search for the cut lets every thread merge its own piece."],
+  "radix": ["You sort letters by the last digit of the postcode, then the one before. Why does it end sorted?",
+    "zeros to their scan position, ones to zeros + (t − zeros before)",
+    "A stable split per digit, done with a scan, sorts without a single comparison."],
+  "bitonic": ["A tennis draw is fixed before anyone plays. Does it care who wins?",
+    "partner = t XOR j, (n ÷ 2) × L(L + 1) ÷ 2 comparisons",
+    "The same compares for any data mean no divergence, ideal inside a warp."]
 });
 /* ---- gap round: D end ---- */
