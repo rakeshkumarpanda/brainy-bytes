@@ -162,6 +162,12 @@ WHY.add({
     "A stable split per digit, done with a scan, sorts without a single comparison."],
   "bitonic": ["A tennis draw is fixed before anyone plays. Does it care who wins?",
     "partner = t XOR j, (n ÷ 2) × L(L + 1) ÷ 2 comparisons",
-    "The same compares for any data mean no divergence, ideal inside a warp."]
+    "The same compares for any data mean no divergence, ideal inside a warp."],
+  "bfs": ["A rumour spreads at each school break. In which break did you hear it?",
+    "level(u) = level(v) + 1 for the first v that reaches u",
+    "One launch per level: the frontier marks its neighbours, or the unvisited look for a parent."],
+  "diropt": ["Calling every friend yourself, or asking everyone left out whether they have heard. Which is less work?",
+    "pull when frontier edges > unvisited edges ÷ α",
+    "Push while the frontier is small, pull when it is huge, and the levels stay the same."]
 });
 /* ---- gap round: D end ---- */

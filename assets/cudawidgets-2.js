@@ -551,3 +551,121 @@
   });
   const sz = t => { const c = Math.max(2, nums(t, 16).length); return c <= 2 ? 2 : c <= 4 ? 4 : c <= 8 ? 8 : 16; };
 })();
+
+/* ---------- 6.3 graph traversal: BFS levels with push or pull, and direction optimising BFS ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  const G = {
+    small: { n: 8, e: [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [4, 5], [2, 6], [6, 7], [7, 5]], xy: [[60, 120], [160, 50], [160, 190], [270, 120], [380, 60], [490, 120], [270, 230], [400, 220]] },
+    grid: { n: 16, e: [], xy: [] },
+    star: { n: 10, e: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [7, 8], [8, 9], [1, 2]], xy: [[250, 130], [150, 50], [110, 130], [150, 210], [250, 240], [350, 210], [250, 30], [390, 90], [470, 140], [540, 200]] }
+  };
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const v = r * 4 + c; G.grid.xy.push([80 + c * 120, 30 + r * 70]); if (c < 3) G.grid.e.push([v, v + 1]); if (r < 3) G.grid.e.push([v, v + 4]); }
+  const nbrs = g => { const a = Array.from({ length: g.n }, () => []); g.e.forEach(([x, y]) => { a[x].push(y); a[y].push(x); }); a.forEach(l => l.sort((p, q) => p - q)); return a; };
+  const run = (g, s, mode) => {
+    const nb = nbrs(g), lv = Array(g.n).fill(-1); lv[s] = 0;
+    const out = [{ lv: lv.slice(), front: [s], hot: [], push: 0, pull: 0 }];
+    let front = [s], cur = 0;
+    while (front.length) {
+      const hot = [], next = [];
+      let push = 0, pull = 0;
+      front.forEach(v => nb[v].forEach(u => { push++; if (mode === 'push') hot.push([v, u]); }));
+      for (let v = 0; v < g.n; v++) if (lv[v] === -1) for (const u of nb[v]) { pull++; if (mode === 'pull') hot.push([u, v]); if (lv[u] === cur) break; }
+      front.forEach(v => nb[v].forEach(u => { if (lv[u] === -1) { lv[u] = cur + 1; next.push(u); } }));
+      out.push({ lv: lv.slice(), front: next, hot, push, pull, from: front });
+      front = next; cur++;
+    }
+    return out;
+  };
+  def('bfs', {
+    title: 'BFS one level per launch: push or pull', sub: 'Orange is the frontier. Bold edges are the ones the kernel looks at in this level. The number on a vertex is its level.',
+    W: 600, H: 300,
+    params: [
+      { k: 'g', label: 'Graph', type: 'select', v: 'small', opts: [['small', 'the lesson graph (8 vertices)'], ['grid', 'a 4 × 4 grid, like a road map'], ['star', 'a hub with many friends, then a chain']] },
+      { k: 's', label: 'Source vertex', v: 0, min: 0, max: 15, step: 1 },
+      { k: 'mode', label: 'Kernel', type: 'select', v: 'push', opts: [['push', 'push: frontier vertices mark neighbours'], ['pull', 'pull: unvisited vertices look for a parent']] }
+    ],
+    tips: [
+      { t: 'Push from vertex 0 on the lesson graph: levels 0 to 4 reach everyone, and a fifth launch finds nothing.', set: { g: 'small', s: 0, mode: 'push' }, play: true },
+      { t: 'The same search with pull: early levels look at many edges because every unvisited vertex searches.', set: { g: 'small', s: 0, mode: 'pull' }, play: true },
+      { t: 'The hub: level 1 is huge. Compare the push and pull counts at each level.', set: { g: 'star', s: 0, mode: 'push' }, play: true },
+      { t: 'A grid from a corner: the frontier is a diagonal wave, like a rumour crossing a city.', set: { g: 'grid', s: 0, mode: 'push' }, play: true }
+    ],
+    steps: z => { const g = G[z.p.g]; return run(g, Math.min(z.p.s, g.n - 1), z.p.mode).length - 1; },
+    draw(z) {
+      const g = G[z.p.g], s = Math.min(z.p.s, g.n - 1), tr = run(g, s, z.p.mode), st = tr[Math.min(z.step, tr.length - 1)], cx = z.g;
+      const hot = new Set(st.hot.map(([a, b]) => Math.min(a, b) + ',' + Math.max(a, b)));
+      g.e.forEach(([a, b]) => { const on = hot.has(Math.min(a, b) + ',' + Math.max(a, b)); D.line(cx, g.xy[a][0], g.xy[a][1], g.xy[b][0], g.xy[b][1], on ? z.col.orange : z.col.line, on ? 3 : 1.5); });
+      const fr = new Set(st.front), from = new Set(st.from || []);
+      for (let v = 0; v < g.n; v++) {
+        const [x, y] = g.xy[v], l = st.lv[v];
+        const fill = fr.has(v) ? z.col.orange : from.has(v) ? z.col.cv : l >= 0 ? z.col.green : z.col.bg;
+        D.circle(cx, x, y, 17, { fill, stroke: z.col.ink2 });
+        W(z, String(v), x, y + 5, { s: 13, b: true, a: 'center', c: l >= 0 ? '#fff' : z.col.ink });
+        W(z, l >= 0 ? 'L' + l : '', x + 20, y - 12, { s: 11, b: true, c: z.col.cv });
+      }
+      const k = Math.min(z.step, tr.length - 1);
+      W(z, k ? `level ${k - 1} → ${k}: push looks at ${st.push} edges, pull at ${st.pull}` : 'level 0: only the source', 16, 290, { s: 12, b: true, c: z.col.ink2 });
+      if (k === 0) return `The search starts at vertex ${s} with level 0. It is the whole frontier, coloured orange.`;
+      if (!st.front.length) return `Level ${k - 1} found no new vertex, so the host loop stops. Every reachable vertex now has its hop count.`;
+      return `Launch ${k} finds ${st.front.length} new ${st.front.length > 1 ? 'vertices' : 'vertex'} at level ${k}: ${st.front.join(', ')}. ${z.p.mode === 'push' ? `Push threads of the ${st.from.length} frontier vertices looked at ${st.push} edges.` : `Pull threads of the unvisited vertices looked at ${st.pull} edges, each stopping at its first parent.`}`;
+    }
+  });
+
+  /* a seeded random graph so the numbers stay the same for the same inputs */
+  const rnd = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  def('diropt', {
+    title: 'Direction optimising BFS on a random graph', sub: 'For each level, bars show how many edges push and pull would look at. The rule picks one direction per level.',
+    W: 620, H: 280,
+    params: [
+      { k: 'V', label: 'Vertices', v: 3000, min: 200, max: 6000, step: 100 },
+      { k: 'deg', label: 'Average degree', v: 10, min: 2, max: 30, step: 1 },
+      { k: 'alpha', label: 'α: switch to pull when frontier edges > unvisited edges ÷ α', v: 14, min: 1, max: 40, step: 1 },
+      { k: 'seed', label: 'Random seed', v: 7, min: 1, max: 99, step: 1 }
+    ],
+    tips: [
+      { t: 'Beamer et al.\u2019s α = 14: push for the first levels, pull for the big middle level, push again at the end.', set: { V: 3000, deg: 10, alpha: 14 }, play: true },
+      { t: 'A sparse graph of degree 3 has many levels and small frontiers: push is right almost everywhere.', set: { V: 3000, deg: 3 }, play: true },
+      { t: 'A dense graph of degree 30 is reached in very few levels, and one big level dominates.', set: { V: 3000, deg: 30 }, play: true }
+    ],
+    steps: z => sim(z.p).length,
+    draw(z) {
+      const L = sim(z.p), g = z.g, s = Math.min(z.step, L.length);
+      const mx = Math.max(1, ...L.map(l => Math.max(l.push, l.pull))), bw = Math.min(70, 540 / L.length), H = 190;
+      L.forEach((l, i) => {
+        const x = 50 + i * bw, on = i < s;
+        const hp = H * l.push / mx, hq = H * l.pull / mx;
+        D.rect(g, x, 20 + H - hp, bw * 0.4, hp, { fill: on ? (l.pick === 'push' ? z.col.cv : z.col.line) : z.col.bg, stroke: z.col.line, w: 0.5 });
+        D.rect(g, x + bw * 0.42, 20 + H - hq, bw * 0.4, hq, { fill: on ? (l.pick === 'pull' ? z.col.orange : z.col.line) : z.col.bg, stroke: z.col.line, w: 0.5 });
+        W(z, 'L' + i, x + bw * 0.41, 20 + H + 16, { s: 11, a: 'center', c: z.col.ink2 });
+      });
+      D.line(g, 46, 20 + H, 600, 20 + H, z.col.ink2, 1);
+      W(z, 'left bar: push checks, right bar (orange): pull checks. Grey means not chosen', 50, 250, { s: 11.5, c: z.col.ink2 });
+      const used = L.slice(0, s).reduce((a, l) => a + (l.pick === 'push' ? l.push : l.pull), 0), allPush = L.slice(0, s).reduce((a, l) => a + l.push, 0);
+      W(z, `edges checked so far: ${fmt(used)} with switching, ${fmt(allPush)} with push only`, 50, 270, { s: 12, b: true, c: z.col.cv });
+      if (s === 0) return `The graph has ${fmt(z.p.V)} vertices with about ${z.p.deg} edges each. Press Step to run one level at a time.`;
+      const l = L[s - 1];
+      return `Level ${s - 1} has a frontier of ${fmt(l.front)} vertices. Push would check ${fmt(l.push)} edges and pull ${fmt(l.pull)}, so the rule picks ${l.pick}.`;
+    }
+  });
+  const cache = {};
+  function sim(p) {
+    const key = [p.V, p.deg, p.alpha, p.seed].join(','); if (cache[key]) return cache[key];
+    const r = rnd(p.seed), V = p.V, nb = Array.from({ length: V }, () => []);
+    for (let k = 0; k < V * p.deg / 2; k++) { const a = Math.floor(r() * V), b = Math.floor(r() * V); if (a !== b) { nb[a].push(b); nb[b].push(a); } }
+    const lv = new Int32Array(V).fill(-1); lv[0] = 0;
+    let front = [0], cur = 0, mode = 'push';
+    const out = [];
+    while (front.length && cur < 40) {
+      let push = 0, pull = 0, mu = 0;
+      front.forEach(v => { push += nb[v].length; });
+      for (let v = 0; v < V; v++) if (lv[v] === -1) { mu += nb[v].length; for (const u of nb[v]) { pull++; if (lv[u] === cur) break; } }
+      if (mode === 'push' && push > mu / p.alpha) mode = 'pull'; else if (mode === 'pull' && front.length < V / 24) mode = 'push';
+      const next = [];
+      front.forEach(v => nb[v].forEach(u => { if (lv[u] === -1) { lv[u] = cur + 1; next.push(u); } }));
+      out.push({ front: front.length, push, pull, pick: mode });
+      front = next; cur++;
+    }
+    return (cache[key] = out);
+  }
+})();
