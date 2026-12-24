@@ -1674,4 +1674,246 @@
       return `<b>${msg}</b><br>Z = f B ÷ d turns each disparity into depth. cv2.StereoBM does exactly this, cv2.StereoSGBM adds smoothness between neighbours.`;
     }
   });
+
+  /* ------------------------------------------------------------------ 3.4 SfM, SLAM, NeRF and splatting */
+  def('geo-triangulate', {
+    title: 'Triangulation and the triangulation angle',
+    sub: 'Seen from above. Each camera measures the direction to the point with a little noise. Where the two measured rays cross is the estimate. The shaded diamond is where the point could be for errors of one noise step either way.',
+    W: 560, H: 300,
+    params: [
+      { k: 'B', label: 'Distance between cameras (m)', type: 'range', min: 0.2, max: 4, step: 0.2, v: 1 },
+      { k: 'Z', label: 'Depth of the point (m)', type: 'range', min: 2, max: 10, step: 0.5, v: 6 },
+      { k: 'sd', label: 'Pixel noise (f = 500)', type: 'range', min: 0, max: 5, step: 0.5, v: 2 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 30, v: 4 },
+      { k: 'ans', label: 'Show the depth error', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play it. Look at the shape of the diamond: it is much longer along the rays than across them.', set: { B: 1, Z: 6, sd: 2 }, play: true },
+      { t: 'Bring the cameras close together (0.2 m). The rays are almost parallel, and the diamond stretches into a long needle.', set: { B: 0.2, Z: 6, sd: 2, ans: true }, play: true },
+      { t: 'Spread the cameras to 4 m. The crossing angle is wide and the point is pinned down well.', set: { B: 4, Z: 6, sd: 2, ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const s = 24, OX = 150, OY = 282, W2 = v => [OX + v[0] * s, OY - v[1] * s];
+      const c1 = [-p.B / 2, 0], c2 = [p.B / 2, 0], X = [0, p.Z];
+      const Rn = CVZ.rng(p.seed), e = p.sd / 500, n1 = CVZ.gauss(Rn) * e, n2 = CVZ.gauss(Rn) * e;
+      const ang = c => Math.atan2(X[0] - c[0], X[1] - c[1]);
+      const meet = (a1, a2) => { const d1 = [Math.sin(a1), Math.cos(a1)], d2 = [Math.sin(a2), Math.cos(a2)], den = d1[0] * d2[1] - d1[1] * d2[0]; if (Math.abs(den) < 1e-12) return null; const w = [c2[0] - c1[0], c2[1] - c1[1]], t = (w[0] * d2[1] - w[1] * d2[0]) / den; return [c1[0] + t * d1[0], c1[1] + t * d1[1]]; };
+      const a1 = ang(c1), a2 = ang(c2), est = meet(a1 + n1, a2 + n2);
+      D.rect(g, 8, 26, 284, 266, { fill: z.col.bg, stroke: z.col.line });
+      T(g, 'top view', 8, 18, { b: true, s: 12, c: z.col.ink });
+      g.save(); g.beginPath(); g.rect(8, 26, 284, 266); g.clip();
+      const rayL = (c, a, col, w, dash) => { const q = W2(c); D.line(g, q[0], q[1], q[0] + Math.sin(a) * 600, q[1] - Math.cos(a) * 600, col, w, dash); };
+      if (step >= 4 && e > 0) {
+        const pts = [meet(a1 - e, a2 - e), meet(a1 - e, a2 + e), meet(a1 + e, a2 + e), meet(a1 + e, a2 - e)];
+        if (pts.every(Boolean)) { g.beginPath(); pts.forEach((q, i) => { const r = W2(q); if (i) g.lineTo(...r); else g.moveTo(...r); }); g.closePath(); g.fillStyle = 'rgba(234,88,12,.28)'; g.fill(); g.strokeStyle = z.col.orange; g.lineWidth = 1; g.stroke(); }
+      }
+      if (step >= 1) rayL(c1, a1 + n1, z.col.cv, 1.5);
+      if (step >= 2) rayL(c2, a2 + n2, z.col.purple, 1.5);
+      D.circle(g, ...W2(X), 5, { stroke: z.col.green, w: 2.5 });
+      if (step >= 3 && est) D.circle(g, ...W2(est), 4, { fill: z.col.red });
+      g.restore();
+      D.circle(g, ...W2(c1), 6, { fill: z.col.cv }); D.circle(g, ...W2(c2), 6, { fill: z.col.purple });
+      const tri = Math.abs(a1 - a2) * 180 / Math.PI, dz = p.Z * p.Z * e / (p.B || 1);
+      const RX = 306, L = (t, i, o = {}) => T(g, t, RX, 44 + i * 22, Object.assign({ s: 12, mono: true, c: z.col.ink }, o));
+      L(`baseline ${f(p.B, 1)} m, point at ${f(p.Z, 1)} m`, 0);
+      L('green ring: the true point', 1, { c: z.col.green });
+      if (step >= 3) L(`triangulation angle ${f(tri, 2)}°`, 2);
+      if (step >= 3 && est) L(p.ans ? `estimated depth ${f(est[1], 2)} m` : 'estimated depth ? (tick the box)', 3, { b: true, c: z.col.red });
+      if (step >= 3 && est && p.ans) L(`depth error ${f(Math.abs(est[1] - p.Z) * 100, 1)} cm`, 4, { b: true, c: z.col.red });
+      if (step >= 4) L(`diamond length about ±${f(dz, 2)} m`, 5, { c: z.col.orange });
+      if (step >= 5) { L('narrow angle: long diamond', 7, { s: 11.5, c: z.col.ink2 }); L('wide angle: small diamond', 8, { s: 11.5, c: z.col.ink2 }); }
+      const msg = ['Press Step to measure the point from both cameras.', 'The left camera measures a direction to the point. The noise turns it slightly.', 'The right camera measures its own direction, with its own small error.', 'The estimate is where the two measured rays cross (red). It misses the true point (green ring).', 'Every error up to one noise step gives a point inside the diamond. It is stretched along the rays.', 'The depth uncertainty grows with Z² ÷ B. Wide baselines and wide angles give good points.'][step];
+      return `<b>${msg}</b><br>In 3D, noisy rays usually miss each other completely, so methods take the midpoint of the closest approach or solve x × P X = 0 by SVD.`;
+    }
+  });
+
+  /* a flat world bundle adjustment: 3 cameras (x, z, heading) and 8 points, 1D images u = f xc ÷ zc */
+  const BA_CAMS = [[-1.5, 0, 0.25], [0, -0.3, 0], [1.5, 0, -0.25]];
+  const BA_PTS = [[-1, 4], [-0.4, 5], [0.3, 4.5], [0.9, 5.5], [1.4, 4.2], [0, 3.5], [-1.3, 5.2], [0.6, 3.8]];
+  const baProj = (c, q) => { const dx = q[0] - c[0], dz = q[1] - c[1], co = Math.cos(c[2]), si = Math.sin(c[2]); return 300 * (co * dx - si * dz) / (si * dx + co * dz); };
+  function baRun(p) {
+    const R = CVZ.rng(p.seed);
+    const obs = BA_CAMS.map(c => BA_PTS.map(q => baProj(c, q) + CVZ.gauss(R) * p.noise));
+    /* unknowns: points (16), camera 2 z and heading, camera 3 x, z, heading. Camera 1 and camera 2 x stay fixed */
+    const pack = (cams, pts) => [...pts.flat(), cams[1][1], cams[1][2], cams[2][0], cams[2][1], cams[2][2]];
+    const unpack = v => { const pts = BA_PTS.map((_, i) => [v[2 * i], v[2 * i + 1]]), k = 16; return { pts, cams: [BA_CAMS[0].slice(), [BA_CAMS[1][0], v[k], v[k + 1]], [v[k + 2], v[k + 3], v[k + 4]]] }; };
+    const res = v => { const { cams, pts } = unpack(v), r = []; cams.forEach((c, j) => pts.forEach((q, i) => r.push(baProj(c, q) - obs[j][i]))); return r; };
+    const pert = () => CVZ.gauss(R) * p.start;
+    let v = pack(BA_CAMS.map(c => [c[0] + pert(), c[1] + pert(), c[2] + pert() * 0.2]), BA_PTS.map(q => [q[0] + pert(), q[1] + pert()]));
+    v[16] = BA_CAMS[1][1] + pert(); v[17] = BA_CAMS[1][2] + pert() * 0.2;
+    const rms = r => Math.sqrt(r.reduce((a, b) => a + b * b, 0) / r.length);
+    const out = [{ v: v.slice(), e: rms(res(v)) }];
+    let lam = 1e-2;
+    for (let it = 0; it < 8; it++) {
+      const r0 = res(v), n = v.length, m = r0.length, J = Array.from({ length: m }, () => new Array(n).fill(0));
+      for (let k = 0; k < n; k++) { const v2 = v.slice(); v2[k] += 1e-6; const r2 = res(v2); for (let i = 0; i < m; i++) J[i][k] = (r2[i] - r0[i]) / 1e-6; }
+      const A = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_, b) => { let s = 0; for (let i = 0; i < m; i++) s += J[i][a] * J[i][b]; return s; }));
+      const bvec = Array.from({ length: n }, (_, a) => { let s = 0; for (let i = 0; i < m; i++) s -= J[i][a] * r0[i]; return s; });
+      let ok = false;
+      for (let tries = 0; tries < 8 && !ok; tries++) {
+        const Ad = A.map((row, a) => row.map((x, b) => (a === b ? x * (1 + lam) + 1e-9 : x)));
+        const dlt = solve(Ad, bvec);
+        if (dlt) { const v2 = v.map((x, k) => x + dlt[k]); if (rms(res(v2)) < rms(r0)) { v = v2; lam = Math.max(1e-6, lam / 3); ok = true; } else lam *= 4; } else lam *= 4;
+      }
+      out.push({ v: v.slice(), e: rms(res(v)) });
+    }
+    return { out, unpack };
+  }
+  def('geo-bundle', {
+    title: 'Bundle adjustment: move every camera and point until the rays fit',
+    sub: 'A flat world seen from above: 3 cameras (triangles) and 8 points. Green rings are the truth. The blue estimate starts wrong. Each step is one Levenberg-Marquardt round over all cameras and points at once.',
+    W: 560, H: 300,
+    params: [
+      { k: 'start', label: 'How wrong the start is (m)', type: 'range', min: 0, max: 0.6, step: 0.05, v: 0.3 },
+      { k: 'noise', label: 'Image noise (pixels)', type: 'range', min: 0, max: 3, step: 0.25, v: 0.5 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 30, v: 2 }
+    ],
+    tips: [
+      { t: 'Play it. The error falls fast in the first rounds, then settles near the image noise.', set: { start: 0.3, noise: 0.5 }, play: true },
+      { t: 'Set the noise to 0. Now the estimate lands exactly on the green rings.', set: { start: 0.3, noise: 0 }, play: true },
+      { t: 'Raise the noise to 3 pixels. The points end close to, but not on, the truth. No method can beat noisy data.', set: { start: 0.3, noise: 3 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 8,
+    draw(z) {
+      const { g, p, step } = z;
+      const run = baRun(p), cur = run.unpack(run.out[step].v);
+      const sx = x => 145 + x * 62, sy = zz => 282 - (zz + 0.5) * 38;
+      D.rect(g, 8, 26, 274, 266, { fill: z.col.bg, stroke: z.col.line });
+      T(g, 'top view', 8, 18, { b: true, s: 12, c: z.col.ink });
+      g.save(); g.beginPath(); g.rect(8, 26, 274, 266); g.clip();
+      cur.cams.forEach(c => cur.pts.forEach(q => D.line(g, sx(c[0]), sy(c[1]), sx(q[0]), sy(q[1]), 'rgba(14,116,144,.18)', 1)));
+      BA_PTS.forEach(q => D.circle(g, sx(q[0]), sy(q[1]), 6, { stroke: z.col.green, w: 2 }));
+      cur.pts.forEach(q => D.circle(g, sx(q[0]), sy(q[1]), 3.5, { fill: z.col.cv }));
+      const tri = (c, col, fill) => { const h = c[2], a = [Math.sin(h), Math.cos(h)], o = [Math.cos(h), -Math.sin(h)], X0 = sx(c[0]), Y0 = sy(c[1]); g.beginPath(); g.moveTo(X0 + a[0] * 12, Y0 - a[1] * 12); g.lineTo(X0 + o[0] * 7, Y0 - o[1] * 7); g.lineTo(X0 - o[0] * 7, Y0 + o[1] * 7); g.closePath(); if (fill) { g.fillStyle = col; g.fill(); } else { g.strokeStyle = col; g.lineWidth = 2; g.stroke(); } };
+      BA_CAMS.forEach(c => tri(c, z.col.green, false));
+      cur.cams.forEach(c => tri(c, z.col.cv, true));
+      g.restore();
+      const RX = 300, BX = 300, BY = 150, BW = 245, BH = 110, emax = Math.max(...run.out.map(o => o.e), 1e-6);
+      T(g, 'RMS reprojection error per round', RX, 40, { b: true, s: 12, c: z.col.ink });
+      T(g, `round ${step}: ${f(run.out[step].e, 3)} px`, RX, 64, { s: 12, mono: true, b: true, c: z.col.red });
+      T(g, `start: ${f(run.out[0].e, 2)} px, image noise: ${f(p.noise, 2)} px`, RX, 86, { s: 11.5, mono: true, c: z.col.ink2 });
+      T(g, '21 unknowns, 24 measurements', RX, 108, { s: 11.5, c: z.col.ink2 });
+      D.rect(g, BX, BY, BW, BH, { fill: z.col.bg, stroke: z.col.line });
+      const bw = BW / 9;
+      run.out.forEach((o, i) => { if (i <= step) { const h = Math.max(1.5, o.e / emax * (BH - 6)); D.rect(g, BX + i * bw + 3, BY + BH - h, bw - 6, h, { fill: i === step ? z.col.red : z.col.cv }); } T(g, String(i), BX + (i + 0.5) * bw, BY + BH + 14, { a: 'center', s: 10.5, c: z.col.ink2 }); });
+      const msg = step === 0 ? 'Press Step to run one round of bundle adjustment.' : step === 1 ? 'One round moves all 21 numbers together, guided by how each one changes every reprojection error.' : step < 5 ? `Round ${step}: cameras and points keep sliding towards positions where all rays agree.` : 'The error has settled. What is left is the noise in the images, which no adjustment can remove.';
+      return `<b>${msg}</b><br>Camera 1 and the x of camera 2 stay fixed. Without that, the whole scene could slide, turn or grow and the error would not change.`;
+    }
+  });
+
+  def('geo-loop', {
+    title: 'SLAM drift and loop closure',
+    sub: 'A robot drives a 4 m square and returns to its start. Each turn its odometry gets the heading a little wrong, so the estimated path (blue) drifts from the truth (green). When it recognises the start, the error is spread back along the path.',
+    W: 560, H: 300,
+    params: [
+      { k: 'bias', label: 'Heading error per turn (degrees)', type: 'range', min: 0, max: 12, v: 6 },
+      { k: 'nz', label: 'Step length noise (%)', type: 'range', min: 0, max: 10, v: 3 },
+      { k: 'seed', label: 'Random seed', type: 'range', min: 1, max: 30, v: 5 }
+    ],
+    tips: [
+      { t: 'Play it. The blue path drifts more with every turn, then snaps back when the loop is closed.', set: { bias: 6, nz: 3 }, play: true },
+      { t: 'Set the heading error to 12 degrees. The end misses the start by far more, yet loop closure still pulls it back.', set: { bias: 12 }, play: true },
+      { t: 'Set both errors to 0. Odometry alone is perfect, and loop closure has nothing to fix.', set: { bias: 0, nz: 0 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 18,
+    draw(z) {
+      const { g, p, step } = z;
+      const R = CVZ.rng(p.seed), truth = [[0, 0]], est = [[0, 0]], odo = [];
+      let h = 0, he = 0, x = 0, y = 0, xe = 0, ye = 0;
+      for (let i = 0; i < 16; i++) {
+        if (i > 0 && i % 4 === 0) { h += Math.PI / 2; he += Math.PI / 2 + p.bias * Math.PI / 180; }
+        const L = 1 + CVZ.gauss(R) * p.nz / 100;
+        x += Math.cos(h); y += Math.sin(h); xe += L * Math.cos(he); ye += L * Math.sin(he);
+        truth.push([x, y]); est.push([xe, ye]); odo.push([L, he]);
+      }
+      const n = 16, ex = est[n][0], ey = est[n][1];
+      /* the loop closure also says the final heading is 270 degrees: spread the heading error first, then the position error */
+      const dh = odo[n - 1][1] - 1.5 * Math.PI, rot = [[0, 0]];
+      odo.forEach(([L, hh], i) => { const hc = hh - dh * (i + 1) / n, q = rot[i]; rot.push([q[0] + L * Math.cos(hc), q[1] + L * Math.sin(hc)]); });
+      const rx = rot[n][0], ry = rot[n][1], fixed = rot.map((q, i) => [q[0] - rx * i / n, q[1] - ry * i / n]);
+      const S = 46, OX = 70, OY = 250, P = q => [OX + q[0] * S, OY - q[1] * S];
+      D.rect(g, 8, 26, 300, 266, { fill: z.col.bg, stroke: z.col.line });
+      T(g, 'map seen from above', 8, 18, { b: true, s: 12, c: z.col.ink });
+      g.save(); g.beginPath(); g.rect(8, 26, 300, 266); g.clip();
+      const path = (pts, k, col, w, dash) => { g.save(); g.strokeStyle = col; g.lineWidth = w; if (dash) g.setLineDash(dash); g.beginPath(); pts.slice(0, k + 1).forEach((q, i) => { const r = P(q); if (i) g.lineTo(...r); else g.moveTo(...r); }); g.stroke(); g.restore(); };
+      const k = Math.min(step, 16);
+      path(truth, 16, z.col.green, 2, [5, 4]);
+      if (step <= 17) path(est, k, z.col.cv, 2.5);
+      if (step <= 17) D.circle(g, ...P(est[k]), 5, { fill: z.col.cv });
+      if (step === 17) { D.line(g, ...P(est[16]), ...P([0, 0]), z.col.red, 2, [4, 3]); }
+      if (step >= 18) { path(est, 16, 'rgba(14,116,144,.3)', 1.5); path(fixed, 16, z.col.purple, 2.5); }
+      D.circle(g, ...P([0, 0]), 6, { stroke: z.col.ink, w: 2 });
+      g.restore();
+      const RX = 324, L = (t, i, o = {}) => T(g, t, RX, 44 + i * 22, Object.assign({ s: 12, mono: true, c: z.col.ink }, o));
+      const err = q => Math.hypot(q[0] - truth[Math.min(step, 16)][0], q[1] - truth[Math.min(step, 16)][1]);
+      L(`step ${Math.min(step, 16)} of 16`, 0);
+      if (step <= 16) L(`position error ${f(err(est[k]), 2)} m`, 1, { c: z.col.cv, b: true });
+      if (step >= 16) L(`end misses start by ${f(Math.hypot(ex, ey), 2)} m`, 2, { c: z.col.red });
+      if (step >= 17) L('loop detected: this view', 3, { s: 11.5, c: z.col.red });
+      if (step >= 17) L('matches the first keyframe', 4, { s: 11.5, c: z.col.red });
+      if (step >= 18) { const worst = Math.max(...fixed.map((q, i) => Math.hypot(q[0] - truth[i][0], q[1] - truth[i][1]))); L(`after: worst error ${f(worst, 2)} m`, 6, { c: z.col.purple, b: true }); L('heading error spread first,', 7, { s: 11.5, c: z.col.ink2 }); L('then the position error', 8, { s: 11.5, c: z.col.ink2 }); }
+      const msg = step === 0 ? 'Press Step to drive the robot one metre at a time.' : step < 16 ? (step % 4 === 0 ? 'A turn. Odometry gets the angle slightly wrong, and every later step inherits the error.' : 'Each step adds a little error to the estimate. Drift only grows.') : step === 16 ? 'Back at the start in reality, but the estimate ends somewhere else.' : step === 17 ? 'Place recognition finds that this view matches the first keyframe: a loop closure.' : 'The pose graph optimiser spreads the correction along the path, so the whole map snaps into shape.';
+      return `<b>${msg}</b><br>ORB-SLAM detects loops with a bag of visual words, then optimises the pose graph and the map. Here every step is trusted equally, so the correction is spread evenly.`;
+    }
+  });
+
+  def('geo-volrender', {
+    title: 'Volume rendering: how NeRF turns a ray into a pixel colour',
+    sub: 'One camera ray passes a red object and then a blue one. At each sample the density σ says how much light is stopped. The pixel blends the samples from front to back. The background is white.',
+    W: 560, H: 300,
+    params: [
+      { k: 'dA', label: 'Density of the red object', type: 'range', min: 0, max: 8, step: 0.5, v: 2 },
+      { k: 'pos', label: 'Where the red object sits along the ray', type: 'range', min: 0.15, max: 0.55, step: 0.05, v: 0.35 },
+      { k: 'N', label: 'Samples along the ray', type: 'select', v: 16, num: true, opts: [[8, '8'], [16, '16'], [32, '32']] },
+      { k: 'ans', label: 'Show the pixel colour', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play it with density 2. The red object stops part of the light, so the blue one behind it still adds some colour.', set: { dA: 2, N: 16 }, play: true },
+      { t: 'Raise the red density to 8. It becomes solid: the transmittance drops to 0 and the blue object is hidden.', set: { dA: 8, ans: true }, play: true },
+      { t: 'Set the red density to 0. The ray passes straight through to blue, like glass.', set: { dA: 0, ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const N = p.N, delta = 1 / N, X0 = 40, X1 = 540, xs = i => X0 + (i + 0.5) / N * (X1 - X0);
+      const blob = (t, c, w) => Math.exp(-(((t - c) / w) ** 2));
+      const S = [];
+      let Tr = 1, col = [0, 0, 0];
+      for (let i = 0; i < N; i++) {
+        const t = (i + 0.5) / N, sa = p.dA * 6 * blob(t, p.pos, 0.07), sb = 30 * blob(t, 0.8, 0.07), sig = sa + sb;
+        const c = sig > 0 ? [Math.round((sa * 220 + sb * 40) / sig), Math.round((sa * 40 + sb * 70) / sig), Math.round((sa * 40 + sb * 220) / sig)] : [255, 255, 255];
+        const a = 1 - Math.exp(-sig * delta), w = Tr * a;
+        S.push({ sig, a, T: Tr, w, c });
+        col = col.map((v, k) => v + w * c[k]); Tr *= 1 - a;
+      }
+      const pix = col.map(v => Math.round(v + Tr * 255));
+      T(g, 'camera', 6, 44, { s: 11, c: z.col.ink2 });
+      D.arrow(g, X0 - 4, 56, X1 + 10, 56, z.col.ink2, 1.5, 7);
+      S.forEach((o, i) => D.circle(g, xs(i), 56, step >= 1 ? 3 + Math.min(1, o.sig / 20) * 4 : 3, { fill: step >= 1 && o.sig > 0.05 ? `rgb(${o.c.join(',')})` : z.col.ink2 }));
+      const CX = X0, CY = 90, CW = X1 - X0, CH = 120;
+      D.rect(g, CX, CY, CW, CH, { fill: z.col.bg, stroke: z.col.line });
+      const rows = [null, ['density σ', o => o.sig, Math.max(1, ...S.map(o => o.sig))], ['α = 1 − e^(−σδ), the share of light stopped here', o => o.a, 1], ['T, the light still left when the ray arrives', o => o.T, 1], ['weight T α, how much this sample adds to the pixel', o => o.w, 1]];
+      const r = rows[Math.min(step, 4)];
+      if (r) {
+        T(g, r[0], CX, CY - 8, { s: 11.5, b: true, c: z.col.ink });
+        const bw = CW / N;
+        S.forEach((o, i) => { const h = r[1](o) / r[2] * (CH - 8); D.rect(g, CX + i * bw + 1, CY + CH - h, Math.max(1, bw - 2), h, { fill: step >= 4 ? `rgb(${o.c.join(',')})` : step === 3 ? z.col.orange : z.col.cv }); });
+      }
+      const sumw = S.reduce((a, o) => a + o.w, 0);
+      const LY = 236;
+      if (step >= 4) T(g, `weights add up to ${f(sumw, 3)}, the background gets the rest: ${f(Tr, 3)}`, CX, LY, { s: 12, mono: true, c: z.col.ink });
+      if (step >= 5) {
+        T(g, p.ans ? `pixel = Σ T α c + T_end × white = rgb(${pix.join(', ')})` : 'pixel = Σ T α c + T_end × white = ? (tick the box)', CX, LY + 22, { s: 12, mono: true, b: true, c: z.col.red });
+        if (p.ans) D.rect(g, X1 - 40, LY + 8, 40, 40, { fill: `rgb(${pix.join(',')})`, stroke: z.col.ink });
+      }
+      const msg = ['Press Step to render one pixel.', 'NeRF asks its network for a density and a colour at each sample along the ray.', 'Each sample stops a share α of the light that reaches it. Dense samples stop almost all of it.', 'The transmittance T falls as the ray passes stuff. Behind a solid object it is nearly zero.', 'Each sample adds T × α of its colour. Near solid things win, hidden things add almost nothing.', 'Add the coloured weights and the leftover background. Training compares this colour with the real photo and adjusts the network.'][step];
+      return `<b>${msg}</b><br>C = Σ T<sub>i</sub> α<sub>i</sub> c<sub>i</sub>. Gaussian splatting blends its projected blobs with the same front to back rule, but without asking a network at every sample.`;
+    }
+  });
 })();

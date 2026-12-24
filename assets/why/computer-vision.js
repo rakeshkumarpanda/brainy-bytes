@@ -249,6 +249,18 @@ WHY.add({
     "All depths along one ray land on a single epipolar line, so the search is one line, not a picture."],
   "geo-blockmatch": ["Which patch of the right photo looks most like this patch of the left one?",
     "d* = argmin over d of the SAD of the two windows",
-    "Slide along the row, add up the differences, and keep the shift that fits best."]
+    "Slide along the row, add up the differences, and keep the shift that fits best."],
+  "geo-triangulate": ["Two friends point at the same kite. Where is it?",
+    "the point is where the rays cross, depth error grows with Z<sup>2</sup> ÷ B",
+    "Rays that cross at a wide angle pin a point down, nearly parallel rays leave it sliding."],
+  "geo-bundle": ["Every photo disagrees a little. How do you make all of them agree at once?",
+    "minimise Σ ‖x<sub>ij</sub> − π(camera j, point i)‖<sup>2</sup> over everything",
+    "Bundle adjustment nudges all cameras and points together until every ray fits its photo."],
+  "geo-loop": ["You walk round the block with your eyes shut. How do you know how lost you got?",
+    "recognise the start, then spread the end error back along the path",
+    "Drift only grows, and closing a loop is what pulls the whole map back into shape."],
+  "geo-volrender": ["Looking through fog at a red bus, then a blue house. What colour is the pixel?",
+    "C = Σ T<sub>i</sub> α<sub>i</sub> c<sub>i</sub>, α = 1 − e<sup>−σδ</sup>",
+    "Each sample adds its colour times the light still left, so solid things in front hide what is behind."]
 });
 /* ---- gap round: A end ---- */
