@@ -6,7 +6,7 @@
 # Ultralytics val uses conf 0.001 and reports mean P and R at the confidence that maximises mean F1, COCO128 is the
 # first 128 images of COCO train2017, YOLO11n (fused) has 2,616,248 parameters and 6.5 GFLOPs (from the notebook log).
 import html as _h
-from cvkit import Kit, fx, fxs, frac, sqrt, mat, ladder, scene, note, deep, table, steps, code, viz, eq
+from cvkit import Kit, fx, fxs, frac, sqrt, mat, ladder, scene, note, deep, table, steps, code, viz, eq, setup, local, lab
 
 K = Kit()
 
@@ -104,6 +104,80 @@ def evaluate_detector(dataset_yaml, stage_name):
     ['mAP50', 'Area under the precision and recall curve per class, averaged over classes, with a match needing IoU at least 0.5'],
     ['mAP50-95', 'The same, averaged over ten IoU thresholds 0.50, 0.55 and so on up to 0.95, so loose boxes score lower']])}
 <p>Chapter 6.4 derives these in full. The point to keep here: mAP50-95 rewards tight boxes, so anything that blurs object edges should hurt it the most.</p>
+<h3>Run it yourself</h3>
+<p>Everything above can be repeated on your own computer or in a free Colab notebook. The whole run, three evaluations of 128 images, takes a few minutes on a laptop CPU and well under a minute on a Colab GPU. Your numbers should come out the same as the ones in this chapter to two or three decimals. Small differences can come from a different Ultralytics, PyTorch or OpenCV version, so write down the versions you used.</p>
+{setup('the project on your computer or in Colab', [
+    ('Colab (easiest)', 'Open colab.research.google.com, start a new notebook, and choose Runtime, Change runtime type, then a GPU. A CPU runtime also works, only slower.'),
+    ('Your own computer', 'Install Python 3.10 or newer, make a fresh environment with <code>python -m venv cvlab</code> and activate it.'),
+    ('Install', 'Run <code>pip install ultralytics opencv-python</code>. In Colab, put an exclamation mark in front: <code>!pip install ultralytics</code>.'),
+    ('Dataset', 'COCO128 is about 7 MB. The listing below downloads the zip from the Ultralytics assets page and unpacks it. Ultralytics can also fetch it by itself the first time you use <code>coco128.yaml</code>.'),
+    ('Weights', 'The first <code>YOLO("yolo11n.pt")</code> call downloads the pre-trained weights, a few megabytes.'),
+    ('Check', 'Run <code>yolo checks</code> in a terminal, or <code>import ultralytics; ultralytics.checks()</code> in Python, to print the versions and whether a GPU was found.')])}
+{local('The whole notebook in one file', """
+# Effect of blur and sharpening on a YOLO11n detector, on COCO128.
+import shutil, urllib.request, zipfile
+from pathlib import Path
+
+import cv2
+import numpy as np
+from ultralytics import YOLO
+
+ROOT = Path("work")
+ROOT.mkdir(exist_ok=True)
+URL = "https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip"
+
+# 1. Get the data: work/coco128/images/train2017 and work/coco128/labels/train2017
+zip_path = ROOT / "coco128.zip"
+if not (ROOT / "coco128").exists():
+    urllib.request.urlretrieve(URL, zip_path)
+    zipfile.ZipFile(zip_path).extractall(ROOT)
+SOURCE = ROOT / "coco128"
+IMAGE_SUBDIR, LABEL_SUBDIR = Path("images/train2017"), Path("labels/train2017")
+
+model = YOLO("yolo11n.pt")                      # pre-trained on COCO, not trained further here
+
+def write_yaml(root, name):
+    # a dataset file that points Ultralytics at one copy of the images
+    names = "\\n".join(f"  {i}: {n}" for i, n in model.names.items())
+    text = f"path: {root.resolve()}\\ntrain: {IMAGE_SUBDIR}\\nval: {IMAGE_SUBDIR}\\nnames:\\n{names}\\n"
+    path = ROOT / f"{name}.yaml"
+    path.write_text(text)
+    return path
+
+def build_processed_dataset(source_root, target_root, process_image):
+    target_images_dir = target_root / IMAGE_SUBDIR
+    target_images_dir.mkdir(parents=True, exist_ok=True)
+    for image_path in sorted((source_root / IMAGE_SUBDIR).glob("*.jpg")):
+        image = cv2.imread(str(image_path))              # BGR, uint8
+        cv2.imwrite(str(target_images_dir / image_path.name), process_image(image))
+    shutil.copytree(source_root / LABEL_SUBDIR, target_root / LABEL_SUBDIR, dirs_exist_ok=True)
+
+def evaluate_detector(dataset_yaml, stage_name):
+    r = model.val(data=str(dataset_yaml), imgsz=640, batch=16, name=stage_name, exist_ok=True)
+    return {"Precision": r.box.mp, "Recall": r.box.mr, "mAP@0.5": r.box.map50, "mAP@0.5:0.95": r.box.map}
+
+blur = lambda img: cv2.GaussianBlur(img, (9, 9), 0)
+K = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=np.float32)
+sharpen = lambda img: cv2.filter2D(img, -1, K)          # ddepth -1 keeps uint8 and clips to 0..255
+
+# 2. Stage 1: the original images
+results = {"Original": evaluate_detector(write_yaml(SOURCE, "original"), "original")}
+
+# 3. Stage 2: blurred copies, same labels
+BLUR = ROOT / "coco128_blur"
+build_processed_dataset(SOURCE, BLUR, blur)
+results["Blurred"] = evaluate_detector(write_yaml(BLUR, "blurred"), "blurred")
+
+# 4. Stage 3: sharpen the blurred copies
+SHARP = ROOT / "coco128_sharp"
+build_processed_dataset(BLUR, SHARP, sharpen)
+results["Blurred then sharpened"] = evaluate_detector(write_yaml(SHARP, "sharpened"), "sharpened")
+
+# 5. The table of twelve numbers
+print(f"{'stage':<24}" + "".join(f"{k:>14}" for k in results["Original"]))
+for stage, row in results.items():
+    print(f"{stage:<24}" + "".join(f"{v:>14.3f}" for v in row.values()))
+""", 'python', 'Save it as blur_lab.py and run python blur_lab.py, or paste it into one Colab cell. Ultralytics also saves plots of each run under runs/detect.')}
 ''', kw=['project', 'COCO128', 'YOLO11n', 'model.val', 'controlled experiment', 'dataset YAML', 'labels', 'precision', 'recall', 'mAP50', 'mAP50-95'])
 
 K.lesson('blur', 'Stage 2: the Gaussian blur', f'''
@@ -199,6 +273,16 @@ K.lesson('validity', 'How sure can we be, and what to try next', f'''
     '<p>A 9 × 9 Gaussian blur (σ = 1.7) cut recall from 0.589 to 0.536 and mAP50-95 from 0.503 to 0.443. The kernel [[0, −1, 0], [−1, 5, −1], [0, −1, 0]] won back about a fifth of each loss and lowered precision by amplifying noise.</p>',
     '<p>Blur is a low pass filter whose gain at high frequencies is near zero, and the sharpening gain 3 − 2 cos ω cannot restore what is gone. mAP50-95 falls most because strict IoU thresholds expose uncertain box edges. P and R are reported at the max F1 confidence, so they compare shifting operating points.</p>',
     '<p>Robustness to image corruptions is studied with benchmarks such as COCO-C and ImageNet-C, which apply blur, noise and weather at several strengths. The usual findings match this project: preprocessing gives small gains, while training with corruption augmentation or learned restoration jointly optimised with the detector gives larger ones. Evaluations should report confidence intervals and avoid train and test overlap.</p>')}
+{lab('Fix the blur with augmentation', """<p>Sharpening could not bring back what the blur removed. A better fix is to teach the model that blurry objects are still objects. Fine tune YOLO11n for a few epochs on a mix of sharp and blurred pictures, then evaluate on the blurred copy again. Ultralytics applies its own augmentations during training, and you can make the blurred images part of the training data with the same helper as above. Use a different set of images for training and testing, for example train on COCO128 and test on a few hundred images of COCO val2017, so the result is not inflated by testing on the training pictures.</p>""")}
+{local('A short fine tuning run', """
+from ultralytics import YOLO
+
+model = YOLO("yolo11n.pt")
+# work/blurred.yaml points at the blurred copy built by the main listing
+model.train(data="work/blurred.yaml", epochs=10, imgsz=640, batch=16, name="blur_finetune")
+metrics = model.val(data="work/blurred.yaml", imgsz=640, batch=16)
+print("recall", round(metrics.box.mr, 3), "mAP50-95", round(metrics.box.map, 3))
+""", 'python', 'This trains and tests on the same 128 images, so treat the result only as a quick sanity check. For a fair number, test on images the model never saw.')}
 ''', kw=['validity', 'train test overlap', 'COCO128', 'val2017', 'sample size', 'bootstrap', 'confidence interval', 'operating point', 'blur sweep', 'augmentation', 'variance of Laplacian', 'robustness', 'ImageNet-C'])
 
 # ---------------------------------------------------------------- quiz
