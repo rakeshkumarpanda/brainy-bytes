@@ -1478,4 +1478,200 @@
       return `<b>${msg}</b><br>The true f here is 800. cv2.calibrateCamera returns the RMS reprojection error first, so you can see how well the model fits.`;
     }
   });
+
+  /* ------------------------------------------------------------------ 3.3 stereo and depth */
+  def('geo-disparity', {
+    title: 'Two cameras, one point: disparity and depth',
+    sub: 'Seen from above. Two cameras a baseline B apart look the same way. The point lands at different places in the left and right pictures (the strips on the right, 640 pixels wide). The jump d gives the depth.',
+    W: 560, H: 300,
+    params: [
+      { k: 'Z', label: 'Depth Z of the point (m)', type: 'range', min: 1, max: 10, step: 0.5, v: 4 },
+      { k: 'X', label: 'Sideways X (m)', type: 'range', min: -0.8, max: 0.8, step: 0.1, v: 0.2 },
+      { k: 'B', label: 'Baseline B (m)', type: 'range', min: 0.05, max: 0.5, step: 0.05, v: 0.2 },
+      { k: 'f', label: 'Focal length f (pixels)', type: 'range', min: 300, max: 1200, step: 50, v: 700 },
+      { k: 'ans', label: 'Show the depth from d', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Play it. Read x<sub>L</sub> and x<sub>R</sub>, subtract, and work out Z = fB ÷ d before ticking the answer.', set: { Z: 4, X: 0.2, B: 0.2, f: 700 }, play: true },
+      { t: 'Move the point to 8 m. The disparity halves, and the red error bar on the curve grows four times.', set: { Z: 8, ans: true }, play: true },
+      { t: 'Widen the baseline to 0.5 m. Disparities grow, so the same 1 pixel mistake costs far less depth.', set: { Z: 8, B: 0.5, ans: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const wx = X => 140 + X * 110, wy = Zm => 262 - Zm * 22;
+      const xl = p.f * p.X / p.Z + 320, xr = p.f * (p.X - p.B) / p.Z + 320, d = xl - xr, Zc = p.f * p.B / d;
+      D.rect(g, 8, 30, 272, 262, { fill: z.col.bg, stroke: z.col.line });
+      T(g, 'top view', 8, 22, { b: true, s: 12, c: z.col.ink });
+      const cl = [wx(0), wy(0)], cr = [wx(p.B), wy(0)], P = [wx(p.X), wy(p.Z)];
+      D.circle(g, ...cl, 6, { fill: z.col.cv }); D.circle(g, ...cr, 6, { fill: z.col.purple });
+      T(g, 'L', cl[0] - 12, cl[1] + 4, { s: 11, b: true, c: z.col.cv }); T(g, 'R', cr[0] + 9, cr[1] + 4, { s: 11, b: true, c: z.col.purple });
+      D.line(g, cl[0], cl[1] + 14, cr[0], cr[1] + 14, z.col.ink2, 1.2);
+      T(g, `B = ${f(p.B, 2)} m`, (cl[0] + cr[0]) / 2, cl[1] + 26, { a: 'center', s: 10.5, c: z.col.ink2 });
+      D.circle(g, ...P, 6, { fill: z.col.green });
+      T(g, `Z = ${f(p.Z, 1)} m`, P[0] + 10, P[1] + 4, { s: 11, b: true, c: z.col.green });
+      if (step >= 1) D.line(g, ...cl, ...P, z.col.cv, 1.5);
+      if (step >= 2) D.line(g, ...cr, ...P, z.col.purple, 1.5);
+      const SX = 300, SW = 240, sx = u => SX + u / 640 * SW;
+      const strip = (y, lab, col, u, show) => {
+        T(g, lab, SX, y - 6, { s: 11.5, b: true, c: col });
+        D.rect(g, SX, y, SW, 14, { fill: z.col.bg, stroke: z.col.line });
+        D.line(g, sx(320), y, sx(320), y + 14, z.col.line, 1, [2, 2]);
+        if (show && u >= 0 && u <= 640) D.circle(g, sx(u), y + 7, 5, { fill: col });
+      };
+      strip(44, step >= 1 ? `left picture: x\u2097 = ${f(xl, 1)}` : 'left picture', z.col.cv, xl, step >= 1);
+      strip(86, step >= 2 ? `right picture: x\u1d63 = ${f(xr, 1)}` : 'right picture', z.col.purple, xr, step >= 2);
+      if (step >= 3) {
+        D.line(g, sx(xl), 58, sx(xl), 86, z.col.cv, 1, [3, 3]);
+        T(g, `d = x\u2097 − x\u1d63 = ${f(d, 1)} pixels`, SX, 124, { s: 12, mono: true, b: true, c: z.col.ink });
+      }
+      if (step >= 4) T(g, p.ans ? `Z = f B ÷ d = ${p.f} × ${f(p.B, 2)} ÷ ${f(d, 1)} = ${f(Zc, 2)} m` : 'Z = f B ÷ d = ? (tick the box)', SX, 144, { s: 12, mono: true, b: true, c: z.col.red });
+      if (step >= 5) {
+        const X0 = 330, Y0 = 168, Wd = 210, Ht = 96, dmax = Math.max(8, p.f * p.B / 1);
+        const px = dd => X0 + dd / dmax * Wd, py = Zm => Y0 + Ht - Math.min(Zm, 12) / 12 * Ht;
+        D.rect(g, X0, Y0, Wd, Ht, { fill: z.col.bg, stroke: z.col.line });
+        T(g, 'Z (m) against d', X0 - 30, Y0 - 6, { s: 11, c: z.col.ink2 });
+        T(g, '12', X0 - 4, Y0 + 9, { a: 'right', s: 10, c: z.col.ink2 }); T(g, '0', X0 - 4, Y0 + Ht, { a: 'right', s: 10, c: z.col.ink2 });
+        T(g, `d from 0 to ${f(dmax, 0)} px`, X0 + Wd, Y0 + Ht + 14, { a: 'right', s: 10, c: z.col.ink2 });
+        g.save(); g.beginPath(); g.rect(X0, Y0, Wd, Ht); g.clip(); g.strokeStyle = z.col.orange; g.lineWidth = 2; g.beginPath();
+        for (let i = 1; i <= 120; i++) { const dd = dmax * i / 120, yy = py(p.f * p.B / dd); if (i === 1) g.moveTo(px(dd), yy); else g.lineTo(px(dd), yy); }
+        g.stroke();
+        if (d > 1) D.line(g, px(d), py(p.f * p.B / (d - 1)), px(d), py(p.f * p.B / (d + 1)), z.col.red, 4);
+        g.restore();
+        D.circle(g, px(d), py(Zc), 4, { fill: z.col.green });
+      }
+      const dz = p.Z * p.Z / (p.f * p.B);
+      const msg = ['Press Step to look at the point with both cameras.', 'The left camera sees the point along its ray and records it at x\u2097.', 'The right camera, B metres to the side, sees it along a different ray at x\u1d63.', 'The difference is the disparity d. It shrinks as the point moves away.', 'Similar triangles give Z = f B ÷ d. Here a 1 pixel error in d moves Z by about ' + f(dz, 2) + ' m.', 'Z falls as 1 ÷ d. The red bar shows Z for d ± 1 pixel: small for near points, huge for far ones.'][step];
+      return `<b>${msg}</b><br>d = f B ÷ Z and ΔZ ≈ Z² Δd ÷ (f B). This only holds for parallel cameras, which rectification arranges.`;
+    }
+  });
+
+  def('geo-epipolar', {
+    title: 'Epipolar lines: where can the match be?',
+    sub: 'A pixel in the left picture could come from any depth along its ray. Seen from the right camera, all those candidates fall on one line. The right camera is 0.3 m to the right and may be turned inwards.',
+    W: 560, H: 300,
+    params: [
+      { k: 'u', label: 'Left pixel u', type: 'range', min: 20, max: 230, v: 90 },
+      { k: 'v', label: 'Left pixel v', type: 'range', min: 20, max: 160, v: 60 },
+      { k: 'Z', label: 'True depth of the point (m)', type: 'range', min: 1, max: 10, step: 0.5, v: 3 },
+      { k: 'a', label: 'Right camera turned in (degrees)', type: 'range', min: -20, max: 20, v: 12 }
+    ],
+    tips: [
+      { t: 'Play it. The coloured dots are the same left pixel at depths from 0.5 m (red) to 20 m (blue). They all lie on one line.', set: { a: 12, u: 90, v: 60 }, play: true },
+      { t: 'Move the pixel up and down. The epipolar line tilts, and all lines pass through one point, the epipole.', set: { a: 12, v: 150 }, play: true },
+      { t: 'Set the turn to 0. The cameras are parallel and the line becomes the same row as the left pixel. That is what rectification creates.', set: { a: 0 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 5,
+    draw(z) {
+      const { g, p, step } = z;
+      const fk = 220, cx = 125, cy = 90, B = 0.3, a = p.a * Math.PI / 180;
+      const R = yawR(a), C = [B, 0, 0];
+      const proj2 = (X, Rm) => { const Xc = mv3(Rm, [X[0] - C[0], X[1] - C[1], X[2] - C[2]]); return Xc[2] > 0.01 ? [fk * Xc[0] / Xc[2] + cx, fk * Xc[1] / Xc[2] + cy] : null; };
+      const ray = Zm => [Zm * (p.u - cx) / fk, Zm * (p.v - cy) / fk, Zm];
+      const LX = 10, RX = 300, Y = 36, W = 250, H = 180;
+      [[LX, 'left picture'], [RX, step >= 5 ? 'right picture, rectified' : 'right picture']].forEach(([x, s]) => { D.rect(g, x, Y, W, H, { fill: z.col.bg, stroke: z.col.ink2 }); T(g, s, x, Y - 8, { b: true, s: 12, c: z.col.ink }); });
+      const clipLine = (x0, pa, pb, col, w, dash) => {
+        if (!pa || !pb) return;
+        const dx = pb[0] - pa[0], dy = pb[1] - pa[1];
+        g.save(); g.beginPath(); g.rect(x0, Y, W, H); g.clip();
+        D.line(g, x0 + pa[0] - dx * 50, Y + pa[1] - dy * 50, x0 + pa[0] + dx * 50, Y + pa[1] + dy * 50, col, w, dash);
+        g.restore();
+      };
+      D.circle(g, LX + p.u, Y + p.v, 5, { fill: z.col.green });
+      const Rv = step >= 5 ? yawR(0) : R;
+      const depths = [0.5, 0.8, 1.2, 2, 3, 5, 8, 20];
+      if (step >= 2) {
+        const pa = proj2(ray(0.5), Rv), pb = proj2(ray(50), Rv);
+        clipLine(RX, pa, pb, z.col.orange, 2);
+        clipLine(LX, [p.u, p.v], [p.u + 10, p.v], z.col.orange, 1.2, [4, 3]);
+      }
+      if (step >= 1) {
+        g.save(); g.beginPath(); g.rect(RX, Y, W, H); g.clip();
+        depths.forEach((Zm, i) => { const q = proj2(ray(Zm), Rv); if (q) D.circle(g, RX + q[0], Y + q[1], 4, { fill: `hsl(${i / (depths.length - 1) * 220}, 75%, 50%)` }); });
+        g.restore();
+      }
+      const m = proj2(ray(p.Z), Rv);
+      if (step >= 3 && m) D.circle(g, RX + m[0], Y + m[1], 7, { stroke: z.col.green, w: 3 });
+      const e = proj2([0, 0, 0], Rv);
+      const inBox = q => q && q[0] >= 0 && q[0] <= W && q[1] >= 0 && q[1] <= H;
+      if (step === 4 && inBox(e)) D.circle(g, RX + e[0], Y + e[1], 5, { fill: z.col.red });
+      const tR = mv3(R, C).map(v => -v), tx = [[0, -tR[2], tR[1]], [tR[2], 0, -tR[0]], [-tR[1], tR[0], 0]], E = mm3(tx, R);
+      const xn = [(p.u - cx) / fk, (p.v - cy) / fk, 1], l = mv3(E, xn), ln = Math.hypot(l[0], l[1]) || 1;
+      const Lr = 238;
+      const sg = v => (v < 0 ? `− ${f(-v, 3)}` : `+ ${f(v, 3)}`);
+      T(g, `left pixel (${p.u}, ${p.v}), true depth ${f(p.Z, 1)} m`, LX, Lr, { s: 11.5, mono: true, c: z.col.ink });
+      if (step >= 2) T(g, `line E x\u2081 in rays: ${f(l[0] / ln, 3)} x ${sg(l[1] / ln)} y ${sg(l[2] / ln)} = 0`, LX, Lr + 18, { s: 11.5, mono: true, c: z.col.orange });
+      if (step >= 3 && m) T(g, `true match at (${f(m[0], 1)}, ${f(m[1], 1)}), on the line`, LX, Lr + 36, { s: 11.5, mono: true, c: z.col.green });
+      if (step === 4) T(g, inBox(e) ? `epipole (red) at (${f(e[0], 0)}, ${f(e[1], 0)}): the left camera seen from the right` : 'the epipole is outside this picture, but every line still meets there', LX, Lr + 54, { s: 11.5, c: z.col.red });
+      if (step >= 5) T(g, `after rectifying, the line is row v = ${p.v}, the same row as on the left`, LX, Lr + 54, { s: 11.5, c: z.col.ink });
+      const msg = ['Press Step to search for the match of the green pixel.', 'The pixel could come from any depth. Projected into the right camera, those candidates (red near, blue far) fall in a row.', 'They lie on one straight line, the epipolar line. The match must be on it, so a 2D search becomes 1D.', 'The true point, at the chosen depth, is one of the candidates on the line (green ring).', 'Every epipolar line in the right picture passes through the epipole, the image of the left camera centre.', 'Rectification turns the right camera back so both look the same way. Now the epipolar line is simply the matching row.'][step];
+      return `<b>${msg}</b><br>x\u2082ᵀ E x\u2081 = 0 with E = [t]× R for rays, and p\u2082ᵀ F p\u2081 = 0 with F = K⁻ᵀ E K⁻¹ for pixels.`;
+    }
+  });
+
+  const hash2 = (y, x, s) => { let h = (y * 374761393 + x * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function stereoPair(tex) {
+    const Hh = 8, Wd = 28, Bg = (y, x) => (tex === 'flat' ? 120 : 40 + Math.round(hash2(y, x, 1) * 170)), Ob = (y, x) => 30 + Math.round(hash2(y, x, 7) * 200);
+    const inObjL = (y, x) => y >= 2 && y <= 5 && x >= 10 && x <= 17, L = [], R = [], truth = [];
+    for (let y = 0; y < Hh; y++) {
+      const a = [], b = [], t = [];
+      for (let x = 0; x < Wd; x++) {
+        a.push(inObjL(y, x) ? Ob(y, x) : Bg(y, x)); t.push(inObjL(y, x) ? 5 : 2);
+        b.push(y >= 2 && y <= 5 && x + 5 >= 10 && x + 5 <= 17 ? Ob(y, x + 5) : Bg(y, x + 2));
+      }
+      L.push(a); R.push(b); truth.push(t);
+    }
+    return { L, R, truth, Hh, Wd };
+  }
+  const sadAt = (S, y, x, d, r) => { let s = 0; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const yy = clamp(y + i, 0, S.Hh - 1), xl = clamp(x + j, 0, S.Wd - 1), xr = clamp(x + j - d, 0, S.Wd - 1); s += Math.abs(S.L[yy][xl] - S.R[yy][xr]); } return s; };
+  def('geo-blockmatch', {
+    title: 'Block matching along a row',
+    sub: 'Top: the left picture. Below: the right one. A box near the cameras shifts 5 pixels, the wall behind it shifts 2. Slide the window from the left picture along the same row of the right picture and keep the shift with the smallest SAD.',
+    W: 560, H: 300,
+    params: [
+      { k: 'x', label: 'Pixel column x', type: 'range', min: 6, max: 26, v: 13 },
+      { k: 'y', label: 'Pixel row y', type: 'range', min: 0, max: 7, v: 3 },
+      { k: 'r', label: 'Window radius (0 = one pixel)', type: 'range', min: 0, max: 3, v: 1 },
+      { k: 'maxd', label: 'Largest disparity tried', type: 'range', min: 4, max: 8, v: 7 },
+      { k: 'tex', label: 'The wall behind', type: 'select', v: 'tex', opts: [['tex', 'has texture'], ['flat', 'is plain white (no texture)']] }
+    ],
+    tips: [
+      { t: 'Play it on the box (x = 13). The cost dips to zero at d = 5, the box\'s true shift.', set: { x: 13, y: 3, r: 1, tex: 'tex' }, play: true },
+      { t: 'Pick a wall pixel (x = 22, y = 0). Now the lowest cost is at d = 2. Watch the final map: near is bright, far is dark.', set: { x: 22, y: 0, r: 1, tex: 'tex' }, play: true },
+      { t: 'Make the wall plain and pick x = 22, y = 0 again. The cost is flat, every shift looks the same, and the map has holes and guesses there.', set: { x: 22, y: 0, r: 1, tex: 'flat' }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => z.p.maxd + 3,
+    draw(z) {
+      const { g, p, step } = z;
+      const S = stereoPair(p.tex), cell = 9, LX = 14, LY = 30, RY = 130;
+      T(g, 'left picture', LX, LY - 8, { b: true, s: 12, c: z.col.ink }); T(g, 'right picture (same row)', LX, RY - 8, { b: true, s: 12, c: z.col.ink });
+      D.image(g, S.L, LX, LY, cell); D.image(g, S.R, LX, RY, cell);
+      const box = (x0, y0, cx, col) => D.rect(g, x0 + (cx - p.r) * cell, y0 + (p.y - p.r) * cell, (2 * p.r + 1) * cell, (2 * p.r + 1) * cell, { stroke: col, w: 2.5 });
+      box(LX, LY, p.x, z.col.green);
+      const costs = []; for (let d = 0; d <= p.maxd; d++) costs.push(sadAt(S, p.y, p.x, d, p.r));
+      const best = costs.indexOf(Math.min(...costs));
+      const cur = step >= 1 && step <= p.maxd + 1 ? step - 1 : (step > p.maxd + 1 ? best : -1);
+      if (cur >= 0) box(LX, RY, p.x - cur, step > p.maxd + 1 ? z.col.green : z.col.orange);
+      const BX = 300, BY = 40, BW = 245, BH = 90, mx = Math.max(1, ...costs), bw = BW / (p.maxd + 1);
+      D.rect(g, BX, BY, BW, BH, { fill: z.col.bg, stroke: z.col.line });
+      T(g, 'SAD cost for each shift d', BX, BY - 8, { b: true, s: 12, c: z.col.ink });
+      for (let d = 0; d <= Math.min(p.maxd, step - 1); d++) {
+        const h = Math.max(2, costs[d] / mx * (BH - 6));
+        D.rect(g, BX + d * bw + 3, BY + BH - h, bw - 6, h, { fill: step > p.maxd + 1 && d === best ? z.col.green : d === cur ? z.col.orange : z.col.cv });
+      }
+      for (let d = 0; d <= p.maxd; d++) T(g, String(d), BX + (d + 0.5) * bw, BY + BH + 13, { a: 'center', s: 10.5, c: z.col.ink2 });
+      if (cur >= 0 && step <= p.maxd + 1) T(g, `d = ${cur}: SAD = ${costs[cur]}`, BX, BY + BH + 32, { s: 12, mono: true, c: z.col.orange });
+      if (step > p.maxd + 1) T(g, Math.max(...costs) === Math.min(...costs) ? `a tie, d = ${best} is a guess (true ${S.truth[p.y][p.x]})` : `best d = ${best} (true ${S.truth[p.y][p.x]})`, BX, BY + BH + 32, { s: 12, mono: true, b: true, c: z.col.green });
+      if (step > p.maxd + 2) {
+        const map = []; for (let y = 0; y < S.Hh; y++) { const row = []; for (let x = 0; x < S.Wd; x++) { let bd = 0, bc = 1e9; for (let d = 0; d <= p.maxd; d++) { const c = sadAt(S, y, x, d, p.r); if (c < bc) { bc = c; bd = d; } } row.push(Math.round(bd / p.maxd * 255)); } map.push(row); }
+        T(g, 'disparity map (bright = near)', BX, 190, { b: true, s: 12, c: z.col.ink });
+        D.image(g, map, BX, 200, 8);
+      }
+      const msg = step === 0 ? 'Press Step to try one shift at a time.' : step <= p.maxd + 1 ? `Shift ${step - 1}: compare the green window with the orange one and add up the absolute differences.` : step === p.maxd + 2 ? `The smallest cost wins: this pixel has disparity ${best}.` : 'Do the same for every pixel to get a disparity map. Look for errors at the box edges, where one camera sees wall the other cannot.';
+      return `<b>${msg}</b><br>Z = f B ÷ d turns each disparity into depth. cv2.StereoBM does exactly this, cv2.StereoSGBM adds smoothness between neighbours.`;
+    }
+  });
 })();

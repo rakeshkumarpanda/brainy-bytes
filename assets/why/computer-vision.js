@@ -240,6 +240,15 @@ WHY.add({
     "The lens bends rays more the further they are from the centre, and calibration measures how much."],
   "geo-calib": ["How do you find a camera's focal length without opening it?",
     "choose the parameters that make the reprojection error smallest",
-    "Project the known board corners with your guess, and keep the guess that lands closest to what you saw."]
+    "Project the known board corners with your guess, and keep the guess that lands closest to what you saw."],
+  "geo-disparity": ["Close one eye, then the other. Why does your thumb jump more than the wall?",
+    "Z = f B ÷ d",
+    "Near points jump more between the two cameras, and the jump turns straight into metres."],
+  "geo-epipolar": ["You know the pixel in one photo. Must you search the whole other photo?",
+    "p<sub>2</sub><sup>T</sup> F p<sub>1</sub> = 0, the match lies on one line",
+    "All depths along one ray land on a single epipolar line, so the search is one line, not a picture."],
+  "geo-blockmatch": ["Which patch of the right photo looks most like this patch of the left one?",
+    "d* = argmin over d of the SAD of the two windows",
+    "Slide along the row, add up the differences, and keep the shift that fits best."]
 });
 /* ---- gap round: A end ---- */
