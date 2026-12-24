@@ -219,6 +219,18 @@ WHY.add({
     "Centring stops one winner for all images, sharpening stops a flat answer."],
   "maemask": ["Can you guess a whole picture when three quarters of it is covered?",
     "loss only on hidden patches, encoder sees only visible ones",
-    "Hiding most of the image makes the network learn what objects look like, and makes it fast."]
+    "Hiding most of the image makes the network learn what objects look like, and makes it fast."],
+  "kpheat": ["Where exactly is the wrist, if your map only has big squares?",
+    "x = (j + δ + 0.5) × stride",
+    "Take the brightest square, nudge toward the brighter neighbour, then scale back to the photo."],
+  "oks": ["Is a 10 pixel miss bad? It depends on how big the person is.",
+    "score = exp(−d<sup>2</sup> ÷ (2 s<sup>2</sup> k<sup>2</sup>)), k = 2σ",
+    "Errors count relative to the person's size and to how hard each joint is to place."],
+  "facematch": ["Your phone must decide: is this really you, or someone who looks like you?",
+    "same person when cosine ≥ threshold",
+    "A higher threshold keeps strangers out but turns the owner away more often."],
+  "arcmargin": ["How do you make sure every photo of a person sits close together?",
+    "true class logit = s · cos(θ + m)",
+    "An extra angle during training forces tight groups, so new faces are easy to tell apart."]
 });
 /* ---- gap round: B end ---- */

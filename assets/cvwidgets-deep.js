@@ -931,4 +931,201 @@
     }
   });
 
+  /* ================================================================ Chapter 6.5: pose and faces */
+  def('kpheat', {
+    title: 'A keypoint as a heatmap',
+    sub: 'Pose networks do not output the wrist as two numbers. They output a small heatmap that should glow where the wrist is. The peak cell gives the position, a sub pixel nudge refines it, and the stride maps it back to the photo.',
+    W: 560, H: 270,
+    params: [
+      { k: 'x', label: 'True wrist x in the photo (pixels)', type: 'range', min: 8, max: 120, step: 0.5, v: 57.5 },
+      { k: 'y', label: 'True wrist y in the photo (pixels)', type: 'range', min: 8, max: 120, step: 0.5, v: 38 },
+      { k: 'sig', label: 'Heatmap spread σ (cells)', type: 'range', min: 0.6, max: 3, step: 0.1, v: 1.5 },
+      { k: 'noise', label: 'Network noise', type: 'range', min: 0, max: 0.4, step: 0.05, v: 0.1 }
+    ],
+    tips: [
+      { t: 'Press Play. The plain peak is off by up to half a cell (2 pixels at stride 4). The sub pixel nudge cuts the error.', set: { x: 57.5, y: 38, sig: 1.5, noise: 0.1 }, play: true },
+      { t: 'Put the wrist exactly on a cell centre, for example x = 58, y = 38. Now the plain peak is already right.', set: { x: 58, y: 38 }, play: true },
+      { t: 'Raise the noise to 0.4 and shrink σ to 0.6. A sharp, noisy heatmap can put its peak on the wrong cell.', set: { noise: 0.4, sig: 0.6 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const S = 4, N = 32, r = CVZ.rng(13);
+      const cx = p.x / S - 0.5, cy = p.y / S - 0.5;
+      const tgt = [], pred = [];
+      for (let i = 0; i < N; i++) { tgt.push([]); pred.push([]); for (let j = 0; j < N; j++) { const v = Math.exp(-((j - cx) ** 2 + (i - cy) ** 2) / (2 * p.sig * p.sig)); tgt[i].push(v); pred[i].push(Math.max(0, v * 0.9 + (r() - 0.5) * 2 * p.noise)); } }
+      const H = step >= 2 ? pred : tgt;
+      let bi = 0, bj = 0; H.forEach((row, i) => row.forEach((v, j) => { if (v > H[bi][bj]) { bi = i; bj = j; } }));
+      const cell = 7, X = 14, Y = 26;
+      T(g, step >= 2 ? 'Predicted heatmap (32 × 32)' : 'Target heatmap (32 × 32)', X, 16, { b: true, s: 11.5, c: z.col.ink });
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const v = clamp(H[i][j], 0, 1); D.rect(g, X + j * cell, Y + i * cell, cell, cell, { fill: `rgb(${Math.round(20 + 235 * v)},${Math.round(30 + 150 * v * v)},${Math.round(60 + 20 * v)})` }); }
+      if (step >= 1) D.circle(g, X + (cx + 0.5) * cell, Y + (cy + 0.5) * cell, 4, { stroke: '#fff', w: 2 });
+      if (step >= 3) D.rect(g, X + bj * cell, Y + bi * cell, cell, cell, { stroke: z.col.green, w: 2.5 });
+      const nb = (i, j) => (i >= 0 && i < N && j >= 0 && j < N) ? pred[i][j] : 0;
+      const dx = Math.sign(nb(bi, bj + 1) - nb(bi, bj - 1)) * 0.25, dy = Math.sign(nb(bi + 1, bj) - nb(bi - 1, bj)) * 0.25;
+      const px0 = (bj + 0.5) * S, py0 = (bi + 0.5) * S, px1 = (bj + dx + 0.5) * S, py1 = (bi + dy + 0.5) * S;
+      const e0 = Math.hypot(px0 - p.x, py0 - p.y), e1 = Math.hypot(px1 - p.x, py1 - p.y);
+      if (step >= 4) D.circle(g, X + (bj + dx + 0.5) * cell, Y + (bi + dy + 0.5) * cell, 3, { fill: z.col.green });
+      const RX = 254;
+      T(g, 'From heatmap to pixels (stride 4)', RX, 30, { b: true, s: 11.5, c: z.col.ink });
+      mono(g, `true wrist      (${f(p.x, 1)}, ${f(p.y, 1)})`, RX, 56, z.col.ink, { s: 11 });
+      if (step >= 3) { mono(g, `peak cell       (${bj}, ${bi})`, RX, 78, z.col.ink, { s: 11 }); mono(g, `× 4 + 2       = (${f(px0, 1)}, ${f(py0, 1)})`, RX, 98, z.col.ink, { s: 11 }); mono(g, `error           ${f(e0, 2)} px`, RX, 118, z.col.red, { s: 11 }); }
+      if (step >= 4) { mono(g, `nudge           (${dx > 0 ? '+' : ''}${dx}, ${dy > 0 ? '+' : ''}${dy}) cell`, RX, 146, z.col.ink, { s: 11 }); mono(g, `refined       = (${f(px1, 1)}, ${f(py1, 1)})`, RX, 166, z.col.ink, { s: 11 }); mono(g, `error           ${f(e1, 2)} px`, RX, 186, e1 <= e0 ? z.col.green : z.col.red, { s: 11, b: true }); }
+      const msgs = ['The training target is a small Gaussian blob centred on the labelled wrist. The map is 4 times smaller than the photo.',
+        'The white ring marks the true wrist. It usually falls between cell centres.',
+        'The network predicts its own heatmap. It is close to the target but a little noisy.',
+        'Taking the highest cell gives the wrist to the nearest cell, here off by a fraction of a cell.',
+        'Moving a quarter cell toward the higher neighbour is a cheap sub pixel fix used by many pose models.'];
+      return `<b>${msgs[step]}</b><br>Heatmaps let the network show doubt as a wider blob, which is easier to learn than two raw numbers.`;
+    }
+  });
+
+  const KP = [['nose', 0.026, [100, 40]], ['left shoulder', 0.079, [76, 82]], ['right shoulder', 0.079, [124, 82]], ['left wrist', 0.062, [60, 150]], ['right wrist', 0.062, [142, 150]], ['left knee', 0.087, [84, 210]]];
+  def('oks', {
+    title: 'Object Keypoint Similarity (OKS), one keypoint at a time',
+    sub: 'Each predicted keypoint (orange) is compared with the label (blue). The allowed error grows with the person\'s size and with how hard the keypoint is to place. A nose must be very precise, a hip much less.',
+    W: 560, H: 270,
+    params: [
+      { k: 'err', label: 'Prediction error for every keypoint (pixels)', type: 'range', min: 0, max: 30, v: 8 },
+      { k: 'area', label: 'Person area s² (pixels²)', type: 'select', v: 20000, num: true, opts: [[5000, '5,000 (far away)'], [20000, '20,000'], [80000, '80,000 (close up)']] },
+      { k: 'nose', label: 'Nose error only (pixels, extra)', type: 'range', min: 0, max: 30, v: 0 }
+    ],
+    tips: [
+      { t: 'Press Play with 8 pixel errors. Shoulders and knees score high, but the nose loses more because its σ is small.', set: { err: 8, area: 20000, nose: 0 }, play: true },
+      { t: 'Keep 8 pixels but choose a far away person (area 5,000). The same pixel error now counts for much more.', set: { err: 8, area: 5000 }, play: true },
+      { t: 'Set the error to 0 and add 15 pixels to the nose only. One bad keypoint lowers OKS, but the others still count.', set: { err: 0, nose: 15, area: 20000 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => KP.length + 1,
+    speed: () => 900,
+    draw(z) {
+      const { g, p, step } = z;
+      const s = Math.sqrt(p.area);
+      const res = KP.map(([n, sig, pt], i) => {
+        const e = p.err + (i === 0 ? p.nose : 0), a = (i * 1.7 + 0.6);
+        const pr = [pt[0] + e * Math.cos(a), pt[1] + e * Math.sin(a)];
+        const k = 2 * sig, oks = Math.exp(-(e * e) / (2 * p.area * k * k));
+        return { n, sig, pt, pr, e, k, oks };
+      });
+      const X = 20, Y = 10;
+      const sk = [[1, 2], [1, 3], [2, 4], [1, 5]];
+      [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [1, 5]].forEach(([a, b]) => D.line(g, X + res[a].pt[0], Y + res[a].pt[1], X + res[b].pt[0], Y + res[b].pt[1], z.col.line, 2));
+      res.forEach((o, i) => {
+        const on = i < step;
+        const rad = Math.min(60, s * o.k);
+        if (on) D.circle(g, X + o.pt[0], Y + o.pt[1], rad, { stroke: z.col.cv, w: 1 });
+        D.circle(g, X + o.pt[0], Y + o.pt[1], 4.5, { fill: z.col.cv });
+        if (on) { D.circle(g, X + o.pr[0], Y + o.pr[1], 4, { fill: z.col.orange }); D.line(g, X + o.pt[0], Y + o.pt[1], X + o.pr[0], Y + o.pr[1], z.col.orange, 1.5); }
+      });
+      const RX = 262;
+      T(g, 'keypoint', RX, 24, { b: true, s: 11.5, c: z.col.ink }); T(g, 'σ', RX + 112, 24, { b: true, s: 11.5, c: z.col.ink }); T(g, 'd (px)', RX + 150, 24, { b: true, s: 11.5, c: z.col.ink }); T(g, 'score', RX + 214, 24, { b: true, s: 11.5, c: z.col.ink });
+      res.forEach((o, i) => {
+        const y = 48 + i * 24, on = i < step;
+        T(g, o.n, RX, y, { s: 11, c: on ? z.col.ink : z.col.ink2 });
+        mono(g, o.sig.toFixed(3), RX + 112, y, z.col.ink2, { s: 10.5 });
+        if (on) { mono(g, f(o.e, 1), RX + 150, y, z.col.ink, { s: 10.5 }); mono(g, o.oks.toFixed(3), RX + 214, y, o.oks > 0.75 ? z.col.green : o.oks > 0.5 ? z.col.orange : z.col.red, { s: 10.5, b: true }); }
+      });
+      const mean = res.reduce((a, o) => a + o.oks, 0) / res.length;
+      if (step > KP.length) mono(g, `OKS = average = ${mean.toFixed(3)}`, RX, 48 + KP.length * 24 + 10, z.col.ink, { b: true, s: 12 });
+      let msg = 'Blue dots are the labels. Press Play to score each predicted keypoint.';
+      if (step > 0 && step <= KP.length) { const o = res[step - 1]; msg = `${o.n[0].toUpperCase() + o.n.slice(1)}: off by ${f(o.e, 1)} pixels. Its score is exp(−d² ÷ (2 s² k²)) = ${o.oks.toFixed(3)}, with k = 2σ = ${o.k.toFixed(3)}.`; }
+      if (step > KP.length) msg = `OKS is the average over the visible keypoints: ${mean.toFixed(3)}. At the 0.5 threshold this pose ${mean >= 0.5 ? 'counts as correct' : 'is a miss'}, at 0.75 it ${mean >= 0.75 ? 'is still correct' : 'is a miss'}.`;
+      return `<b>${msg}</b><br>The circle around each label shows the distance where its score falls to about 0.61. It is bigger for big people and for hard keypoints. This chart uses 6 of the 17 COCO keypoints.`;
+    }
+  });
+
+  def('facematch', {
+    title: 'Face verification: one threshold, two kinds of mistake',
+    sub: 'Pairs of face photos are turned into embeddings and compared with cosine similarity. Pairs of the same person (green) should score high, pairs of different people (red) low. A threshold decides yes or no.',
+    W: 560, H: 270,
+    params: [
+      { k: 'thr', label: 'Threshold (accept if similarity is at least this)', type: 'range', min: 0, max: 0.9, step: 0.02, v: 0.4 },
+      { k: 'sep', label: 'How good the model is (gap between the groups)', type: 'range', min: 0.1, max: 0.6, step: 0.05, v: 0.4 },
+      { k: 'hard', label: 'Hard test set (twins, poor light, old photos)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Press Play. With a good model and threshold 0.4, both error rates are small.', set: { thr: 0.4, sep: 0.4, hard: false }, play: true },
+      { t: 'Raise the threshold to 0.6. Strangers are almost never let in, but more real owners are turned away. A bank might choose this.', set: { thr: 0.6 }, play: true },
+      { t: 'Tick the hard test set. The groups overlap more, and no threshold avoids both mistakes. Always test on photos like the ones you will meet.', set: { hard: true, thr: 0.4 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const r = CVZ.rng(31), spread = p.hard ? 0.16 : 0.1;
+      const gen = Array.from({ length: 300 }, () => clamp(0.15 + p.sep + CVZ.gauss(r) * spread * 1.1, -1, 1));
+      const imp = Array.from({ length: 300 }, () => clamp(0.12 + CVZ.gauss(r) * spread + (p.hard && r() < 0.08 ? 0.3 : 0), -1, 1));
+      const bins = 30, lo = -0.3, hi = 1, bw = (hi - lo) / bins;
+      const hist = a => { const h = new Array(bins).fill(0); a.forEach(v => { const k = Math.floor((v - lo) / bw); if (k >= 0 && k < bins) h[k]++; }); return h; };
+      const hg = hist(gen), hi2 = hist(imp), mx = Math.max(...hg, ...hi2);
+      const m = D.axes(g, z, [46, 20, 300, 190], [lo, hi], [0, mx], { nx: 4, ny: 2, xl: 'cosine similarity of the pair', yl: 'pairs', fx: v => f(v, 2), fy: v => Math.round(v) });
+      const drawH = (h, col) => h.forEach((c, k) => { if (c) { g.save(); g.globalAlpha = 0.55; D.rect(g, m.sx(lo + k * bw), m.sy(c), 300 / bins - 1, m.sy(0) - m.sy(c), { fill: col }); g.restore(); } });
+      if (step >= 1) drawH(hg, z.col.green);
+      if (step >= 2) drawH(hi2, z.col.red);
+      if (step >= 3) { D.line(g, m.sx(p.thr), 20, m.sx(p.thr), 210, z.col.ink, 2.5, [5, 3]); T(g, 'threshold', m.sx(p.thr) + 4, 32, { s: 11, b: true, c: z.col.ink }); }
+      const far = imp.filter(v => v >= p.thr).length / imp.length, frr = gen.filter(v => v < p.thr).length / gen.length;
+      const RX = 388;
+      T(g, 'Results', RX, 30, { b: true, s: 12, c: z.col.ink });
+      if (step >= 4) {
+        mono(g, `false accept ${f(far * 100, 1)}%`, RX, 56, z.col.red, { s: 11.5, b: true });
+        T(g, 'strangers let in', RX, 74, { s: 10.5, c: z.col.ink2 });
+        mono(g, `false reject ${f(frr * 100, 1)}%`, RX, 104, z.col.green, { s: 11.5, b: true });
+        T(g, 'owners turned away', RX, 122, { s: 10.5, c: z.col.ink2 });
+      }
+      const msgs = ['Each pair of photos gives one similarity score. Press Play to see 300 pairs of each kind.',
+        'Green: two photos of the same person. A good model puts these near the top of the scale.',
+        'Red: photos of two different people. They should sit low, but some look alike.',
+        `Every pair at or right of the line is accepted as the same person, every pair left of it is rejected.`,
+        `False accepts (red right of the line) are ${f(far * 100, 1)}% and false rejects (green left of it) ${f(frr * 100, 1)}%. Moving the line trades one for the other.`];
+      return `<b>${msgs[step]}</b><br>The scores here are simulated. Real systems pick the threshold from a test set, for example for a false accept rate of 1 in 10,000.`;
+    }
+  });
+
+  def('arcmargin', {
+    title: 'ArcFace: add a margin to the angle',
+    sub: 'Face features and class centres live on a circle. Normal SoftMax only needs the feature to be a little closer to its own centre. ArcFace adds an angle m during training, so the feature must be much closer, which packs each person tightly.',
+    W: 560, H: 270,
+    params: [
+      { k: 'th', label: 'Angle θ to own centre (degrees)', type: 'range', min: 0, max: 80, v: 35 },
+      { k: 'm', label: 'Margin m (degrees)', type: 'range', min: 0, max: 40, v: 29 },
+      { k: 's', label: 'Scale s', type: 'range', min: 8, max: 64, step: 8, v: 64 }
+    ],
+    tips: [
+      { t: 'Press Play with θ = 35° and m = 29° (about 0.5 radians, the ArcFace paper setting). The loss stays high, so training keeps pulling the feature in.', set: { th: 35, m: 29, s: 64 }, play: true },
+      { t: 'Set the margin to 0. This is plain SoftMax on angles. At 35° the feature already wins clearly and the loss is tiny, so learning stops early.', set: { m: 0 }, play: true },
+      { t: 'Move θ to 5°. Even with the margin, a feature this close gets a low loss. That is the tight cluster ArcFace wants.', set: { th: 5, m: 29 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1300,
+    draw(z) {
+      const { g, p, step } = z;
+      const cx = 130, cy = 140, R = 100, d = Math.PI / 180;
+      const own = 30 * d, other = own + 100 * d, feat = own + p.th * d;
+      D.circle(g, cx, cy, R, { stroke: z.col.line, w: 1.5 });
+      D.arrow(g, cx, cy, cx + R * Math.cos(own), cy - R * Math.sin(own), z.col.cv, 3); T(g, 'W own', cx + (R + 8) * Math.cos(own), cy - (R + 8) * Math.sin(own) + 4, { s: 11, b: true, c: z.col.cv });
+      D.arrow(g, cx, cy, cx + R * Math.cos(other), cy - R * Math.sin(other), z.col.red, 3); T(g, 'W other', cx + (R + 10) * Math.cos(other), cy - (R + 10) * Math.sin(other), { s: 11, b: true, c: z.col.red, a: 'right' });
+      D.arrow(g, cx, cy, cx + R * 0.9 * Math.cos(feat), cy - R * 0.9 * Math.sin(feat), z.col.ink, 2.5); T(g, 'x', cx + R * 0.95 * Math.cos(feat) + 4, cy - R * 0.95 * Math.sin(feat) - 4, { s: 12, b: true, c: z.col.ink });
+      if (step >= 2) { g.save(); g.fillStyle = z.col.orange; g.globalAlpha = 0.3; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R * 0.6, -feat - p.m * d, -feat, false); g.closePath(); g.fill(); g.restore(); }
+      const thO = (100 - p.th) * d;
+      const plainOwn = p.s * Math.cos(p.th * d), arcOwn = p.s * Math.cos(Math.min(Math.PI, (p.th + p.m) * d)), oth = p.s * Math.cos(Math.abs(thO));
+      const pPlain = 1 / (1 + Math.exp(oth - plainOwn)), pArc = 1 / (1 + Math.exp(oth - arcOwn));
+      const RX = 270;
+      T(g, 'Logits and loss (two classes)', RX, 26, { b: true, s: 11.5, c: z.col.ink });
+      mono(g, `angle to own    θ = ${p.th}°`, RX, 52, z.col.ink, { s: 11 });
+      mono(g, `angle to other    = ${100 - p.th}°`, RX, 70, z.col.ink, { s: 11 });
+      if (step >= 1) { mono(g, `plain: s cos θ        = ${f(plainOwn, 2)}`, RX, 98, z.col.cv, { s: 11 }); mono(g, `other: s cos θ'       = ${f(oth, 2)}`, RX, 116, z.col.red, { s: 11 }); mono(g, `plain loss            = ${f(-Math.log(pPlain), 4)}`, RX, 134, z.col.cv, { s: 11, b: true }); }
+      if (step >= 2) { mono(g, `ArcFace: s cos(θ + m) = ${f(arcOwn, 2)}`, RX, 162, z.col.orange, { s: 11 }); mono(g, `ArcFace loss          = ${f(-Math.log(pArc), 4)}`, RX, 180, z.col.orange, { s: 11, b: true }); }
+      if (step >= 3) T(g, pArc < 0.99 ? 'Training still pulls x toward its centre.' : 'x is close enough even with the margin.', RX, 210, { s: 11.5, b: true, c: z.col.ink });
+      const msgs = ['The feature x of one face photo sits at angle θ from its own class centre and further from another person\'s centre.',
+        'Plain SoftMax uses s cos θ as the logit. Here the feature already wins, so the loss is small.',
+        `ArcFace adds the margin to the angle before taking the cosine. The own logit drops to ${f(arcOwn, 2)}, so the loss rises.`,
+        'To bring the loss down again, the network must make θ much smaller. Every face of a person is squeezed close to that person\'s centre.'];
+      return `<b>${msgs[step]}</b><br><span class="big">logit = s · cos(θ + m)</span> for the true class during training only. At test time faces are compared by plain cosine similarity.`;
+    }
+  });
+
 })();
