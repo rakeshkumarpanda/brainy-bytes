@@ -546,4 +546,211 @@
     }
   });
 
+  /* ================================================================ Chapter 5.3: vision transformers and efficient CNNs */
+  def('patchify', {
+    title: 'From an image to a sequence of tokens',
+    sub: 'A Vision Transformer cuts the image into square patches, flattens each patch, maps it to D numbers, adds a position and puts a class token in front. Change the sizes and count the tokens.',
+    W: 560, H: 270,
+    params: [
+      { k: 'n', label: 'Image size (pixels per side)', type: 'select', v: 224, num: true, opts: [[224, '224'], [384, '384'], [512, '512']] },
+      { k: 'p', label: 'Patch size P', type: 'select', v: 16, num: true, opts: [[8, '8'], [14, '14'], [16, '16'], [32, '32']] },
+      { k: 'd', label: 'Embedding size D', type: 'select', v: 768, num: true, opts: [[384, '384 (small)'], [768, '768 (base)'], [1024, '1024 (large)']] }
+    ],
+    tips: [
+      { t: 'Press Play with 224 and patch 16, the ViT-B/16 setting. You get 14 × 14 = 196 patches and 197 tokens with the class token.', set: { n: 224, p: 16, d: 768 }, play: true },
+      { t: 'Halve the patch to 8. The token count grows four times to 784, and attention work grows sixteen times.', set: { n: 224, p: 8 }, play: true },
+      { t: 'Keep patch 16 and raise the image to 384. Fine tuning at a higher resolution costs (24 ÷ 14)² ≈ 2.9 times more tokens.', set: { n: 384, p: 16 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const N = +p.n, P = +p.p, D2 = +p.d, side = Math.floor(N / P);
+      const img = CVZ.sceneRGB(48, 48), X = 14, Y = 30, S = 180, cell = S / 48;
+      T(g, `Image ${N} × ${N}`, X, 20, { b: true, s: 12, c: z.col.ink });
+      D.image(g, img, X, Y, cell);
+      const gs = side > 32 ? 32 : side;
+      if (step >= 1) for (let i = 0; i <= gs; i++) { D.line(g, X + i * S / gs, Y, X + i * S / gs, Y + S, 'rgba(255,255,255,.85)', 1); D.line(g, X, Y + i * S / gs, X + S, Y + i * S / gs, 'rgba(255,255,255,.85)', 1); }
+      if (step >= 1) D.rect(g, X, Y, S / gs, S / gs, { stroke: z.col.red, w: 2.5 });
+      const RX = 214;
+      const nTok = side * side, perPatch = P * P * 3;
+      if (step >= 2) {
+        T(g, 'patch 1 flattened', RX, 40, { b: true, s: 11.5, c: z.col.ink });
+        for (let i = 0; i < 24; i++) { const c = img[Math.floor(i / 8)][i % 8]; D.rect(g, RX + i * 13, 48, 12, 14, { fill: `rgb(${c[0]},${c[1]},${c[2]})`, stroke: z.col.line, w: 0.5 }); }
+        mono(g, `${P} × ${P} × 3 = ${perPatch} numbers`, RX, 80, z.col.ink2, { s: 11 });
+      }
+      if (step >= 3) {
+        D.arrow(g, RX + 150, 88, RX + 150, 108, z.col.orange, 2);
+        T(g, `× weight matrix (${perPatch} × ${D2})`, RX + 160, 102, { s: 11, c: z.col.orange });
+        for (let i = 0; i < 18; i++) D.rect(g, RX + i * 17, 114, 15, 14, { fill: z.col.orange, stroke: z.col.surf, w: 0.5 });
+        mono(g, `token: ${D2} numbers`, RX, 146, z.col.ink2, { s: 11 });
+      }
+      if (step >= 4) {
+        const row = Y + 170;
+        D.rect(g, RX, row - 14, 34, 22, { fill: z.col.green }); T(g, 'CLS', RX + 17, row + 1, { a: 'center', s: 10.5, b: true, c: '#fff' });
+        for (let i = 0; i < 7; i++) { D.rect(g, RX + 40 + i * 32, row - 14, 28, 22, { fill: z.col.cv }); T(g, String(i + 1), RX + 54 + i * 32, row + 1, { a: 'center', s: 10.5, b: true, c: '#fff' }); }
+        T(g, '...', RX + 270, row + 1, { s: 13, b: true, c: z.col.ink });
+        T(g, '+ a learned position for each', RX, row + 26, { s: 11, c: z.col.ink2 });
+      }
+      mono(g, `tokens = ⌊${N} ÷ ${P}⌋² + 1 = ${side}² + 1 = ${nTok + 1}`, RX, 258, z.col.ink, { s: 11.5, b: true });
+      const msgs = ['Press Play to turn the picture into tokens, the way ViT does.',
+        `The image is cut into a ${side} × ${side} grid of patches, each ${P} × ${P} pixels.${gs < side ? ' Only some grid lines are drawn.' : ''}`,
+        `Each patch is flattened into one long list of ${perPatch} pixel values, red, green and blue.`,
+        `One shared weight matrix maps every flattened patch to a token of ${D2} numbers. This is the patch embedding.`,
+        'A learned class token goes in front, and each token gets a position embedding so the model knows where it came from.'];
+      const pairs = (nTok + 1) ** 2;
+      return `<b>${msgs[step]}</b><br>Self attention compares every token with every other one, so ${nTok + 1} tokens give ${pairs.toLocaleString('en')} pairs per head, per layer.`;
+    }
+  });
+
+  const TOK = [['sky', [0.9, 0.1, 0.0]], ['roof', [0.1, 0.9, 0.3]], ['wall', [0.2, 0.8, 0.5]], ['grass', [0.0, 0.2, 0.9]]];
+  def('attnmap', {
+    title: 'Self attention: every patch asks every patch',
+    sub: 'Four patch tokens of a house photo. The query of one token is compared with the keys of all tokens (dot product), scaled by √d, turned into weights with SoftMax, and used to mix the values.',
+    W: 560, H: 270,
+    params: [
+      { k: 'q', label: 'Query token', type: 'select', v: 1, num: true, opts: TOK.map((t, i) => [i, t[0]]) },
+      { k: 'sharp', label: 'Sharpness (scales the keys)', type: 'range', min: 0.5, max: 6, step: 0.5, v: 3 },
+      { k: 'ans', label: 'Show the output vector', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'Press Play with the roof as query. The wall, which is similar, gets almost as much weight as the roof itself. The sky gets little.', set: { q: 1, sharp: 3 }, play: true },
+      { t: 'Lower the sharpness to 0.5. The weights become nearly equal and the output becomes a blur of all four.', set: { sharp: 0.5 }, play: true },
+      { t: 'Pick grass as the query. Its strongest partner is itself, and the sky gets the least weight.', set: { q: 3, sharp: 3 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const q = TOK[p.q][1], d = 3;
+      const sc = TOK.map(t => p.sharp * t[1].reduce((a, v, i) => a + v * q[i], 0));
+      const scaled = sc.map(v => v / Math.sqrt(d));
+      const w = softmax(scaled);
+      const out = [0, 1, 2].map(i => TOK.reduce((a, t, j) => a + w[j] * t[1][i], 0));
+      const X = 20, cols = [z.col.cv, z.col.orange, z.col.purple, z.col.green];
+      T(g, 'token', X, 22, { b: true, s: 11.5, c: z.col.ink });
+      T(g, 'q · k', 190, 22, { b: true, s: 11.5, c: z.col.ink }); T(g, '÷ √3', 260, 22, { b: true, s: 11.5, c: z.col.ink }); T(g, 'weight', 330, 22, { b: true, s: 11.5, c: z.col.ink });
+      TOK.forEach((t, i) => {
+        const y = 48 + i * 44;
+        D.rect(g, X, y - 16, 22, 22, { fill: cols[i] });
+        T(g, t[0] + (i === p.q ? ' (query)' : ''), X + 30, y, { s: 12, b: i === p.q, c: z.col.ink });
+        mono(g, '[' + t[1].map(v => v.toFixed(1)).join(', ') + ']', X + 30, y + 15, z.col.ink2, { s: 10 });
+        if (step >= 1) mono(g, f(sc[i], 2), 190, y, z.col.ink, { s: 11.5 });
+        if (step >= 2) mono(g, f(scaled[i], 2), 260, y, z.col.ink, { s: 11.5 });
+        if (step >= 3) { D.rect(g, 330, y - 12, 120 * w[i], 14, { fill: cols[i] }); mono(g, f(w[i], 3), 456, y, z.col.ink, { s: 11.5, b: true }); }
+      });
+      if (step >= 4) mono(g, p.ans ? `output = Σ weight × value = [${out.map(v => f(v, 2)).join(', ')}]` : 'output = Σ weight × value (tick the box to see it)', X, 238, z.col.ink, { s: 11.5, b: true });
+      const msgs = ['Each token has a query, a key and a value. Here the three are the same small vectors, to keep the sums easy.',
+        'The query of the chosen token is multiplied with every key. A big dot product means the two patches look alike.',
+        'The scores are divided by √d, the square root of the vector size. This keeps SoftMax from getting too extreme in big models.',
+        'SoftMax turns the scores into weights that are positive and add up to 1. This row is one row of the attention map.',
+        'The output is the weighted mix of all values. The roof token now carries information about the wall and the rest of the house.'];
+      return `<b>${msgs[step]}</b><br><span class="big">Attention(Q, K, V) = SoftMax(Q K<sup>T</sup> ÷ √d) V</span>`;
+    }
+  });
+
+  def('swinwin', {
+    title: 'Global attention, windows and shifted windows',
+    sub: 'An 8 × 8 grid of tokens. ViT lets every token attend to all 64. Swin only lets tokens attend inside small windows, then shifts the windows in the next layer so information crosses the borders.',
+    W: 560, H: 270,
+    params: [
+      { k: 'h', label: 'Feature map side h (tokens)', type: 'select', v: 56, num: true, opts: [[14, '14'], [28, '28'], [56, '56'], [112, '112']] },
+      { k: 'M', label: 'Window side M', type: 'select', v: 7, num: true, opts: [[4, '4'], [7, '7'], [14, '14']] },
+      { k: 'C', label: 'Channels C', type: 'range', min: 32, max: 256, step: 32, v: 96 }
+    ],
+    tips: [
+      { t: 'Press Play with the Swin-T first stage (56 × 56 tokens, M = 7, C = 96). Windows cut the attention cost by 64 times.', set: { h: 56, M: 7, C: 96 }, play: true },
+      { t: 'Double the map to 112. Global attention gets 16 times dearer, windows only 4 times. Window cost grows in line with the image area.', set: { h: 112 } },
+      { t: 'Use a 14 × 14 map. Now one 14 × 14 window covers everything, and the two costs are equal.', set: { h: 14, M: 14 } }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1400,
+    draw(z) {
+      const { g, p, step } = z;
+      const X = 16, Y = 26, c = 24, n = 8, wv = 4;
+      const qi = 3, qj = 3;
+      T(g, ['Global attention (ViT)', 'Windows (layer l)', 'Shifted windows (layer l + 1)', 'Patch merging (next stage)'][step], X, 16, { b: true, s: 12, c: z.col.ink });
+      if (step >= 3) {
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) D.rect(g, X + j * 48, Y + i * 48, 46, 46, { fill: z.col.cv, stroke: z.col.line, w: 0.6 });
+        T(g, '4 × 4 tokens, 2C channels each', X, Y + 4 * 48 + 16, { s: 11, c: z.col.ink2 });
+      } else {
+      const shift = step >= 2 ? wv / 2 : 0;
+      const win = (i, j) => [Math.floor(((i + shift) % n) / wv) + (i + shift >= n ? 10 : 0), Math.floor(((j + shift) % n) / wv) + (j + shift >= n ? 10 : 0)];
+      const qw = win(qi, qj);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const same = step === 0 || (step >= 1 && win(i, j)[0] === qw[0] && win(i, j)[1] === qw[1]);
+        D.rect(g, X + j * c, Y + i * c, c - 2, c - 2, { fill: i === qi && j === qj ? z.col.red : same ? z.col.cv : z.col.surf, stroke: z.col.line, w: 0.6 });
+      }
+      if (step >= 1) {
+        const off = step >= 2 ? -wv / 2 : 0;
+        for (let k = 0; k <= 3; k++) { const v = (off + k * wv) * c; if (v >= 0 && v <= n * c) { D.line(g, X + v - 1, Y, X + v - 1, Y + n * c, z.col.orange, 3); D.line(g, X, Y + v - 1, X + n * c, Y + v - 1, z.col.orange, 3); } }
+      }
+      }
+      const h = +p.h, M = +p.M, C = p.C, hw = h * h;
+      const glob = 2 * hw * hw * C, wnd = 2 * M * M * hw * C, proj = 4 * hw * C * C;
+      const RX = 232;
+      T(g, `Cost of one attention layer (${h} × ${h} tokens)`, RX, 30, { b: true, s: 11.5, c: z.col.ink });
+      mono(g, `projections 4hwC²    = ${(proj / 1e9).toFixed(3)} G`, RX, 56, z.col.ink2, { s: 11 });
+      mono(g, `global      2(hw)²C  = ${(glob / 1e9).toFixed(3)} G`, RX, 78, z.col.red, { s: 11, b: step === 0 });
+      if (step >= 1) mono(g, `windows     2M²hwC   = ${(wnd / 1e9).toFixed(3)} G`, RX, 100, z.col.cv, { s: 11, b: step >= 1 });
+      if (step >= 1) mono(g, `saving on the attention part: ${f(glob / wnd, 1)} ×`, RX, 128, z.col.ink, { s: 11, b: true });
+      const msgs = ['In ViT the red token attends to all 64 tokens. The cost grows with the square of the token count.',
+        'Swin splits the map into windows of 4 × 4 tokens here. The red token now only attends to the 16 tokens of its own window.',
+        'In the next layer the windows move by half a window. The red token now shares a window with tokens that were in other windows before, so information spreads.',
+        'Swin then merges 2 × 2 neighbouring tokens between stages, halving the map side, like the pooling stages of a CNN.'];
+      return `<b>${msgs[step]}</b><br>G means billions of multiply adds. Window attention costs M²/(hw) of global attention, so it grows linearly with the image area.`;
+    }
+  });
+
+  def('dwsep', {
+    title: 'Depthwise separable convolution: the MobileNet trick',
+    sub: 'A normal 3 × 3 convolution mixes space and channels at once. MobileNet splits it: first one small filter per channel (depthwise), then a 1 × 1 convolution that mixes channels (pointwise).',
+    W: 560, H: 250,
+    params: [
+      { k: 'k', label: 'Kernel size k', type: 'select', v: 3, num: true, opts: [[3, '3'], [5, '5'], [7, '7']] },
+      { k: 'cin', label: 'Input channels', type: 'range', min: 16, max: 512, step: 16, v: 128 },
+      { k: 'cout', label: 'Output channels', type: 'range', min: 16, max: 512, step: 16, v: 256 },
+      { k: 'hw', label: 'Feature map side', type: 'select', v: 56, num: true, opts: [[14, '14'], [28, '28'], [56, '56'], [112, '112']] }
+    ],
+    tips: [
+      { t: 'Press Play with 128 in, 256 out and k = 3. The separable version needs about 8.7 times fewer multiplications.', set: { k: 3, cin: 128, cout: 256 }, play: true },
+      { t: 'Use k = 7, as ConvNeXt does. The depthwise part stays cheap, so big kernels are affordable.', set: { k: 7 }, play: true },
+      { t: 'Set very few output channels, 16. Now the saving is smaller, because the ratio is 1/C<sub>out</sub> + 1/k².', set: { k: 3, cout: 16 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 4,
+    speed: () => 1200,
+    draw(z) {
+      const { g, p, step } = z;
+      const k = +p.k, ci = p.cin, co = p.cout, H = +p.hw, HW = H * H;
+      const std = k * k * ci * co * HW, dw = k * k * ci * HW, pw = ci * co * HW, sep = dw + pw;
+      const M = v => (v / 1e6).toFixed(1) + ' M';
+      const rows = [
+        ['normal conv', `k² × Cin × Cout × H × W = ${k}² × ${ci} × ${co} × ${H}²`, std, z.col.red],
+        ['depthwise', `k² × Cin × H × W = ${k}² × ${ci} × ${H}²`, dw, z.col.orange],
+        ['pointwise 1 × 1', `Cin × Cout × H × W = ${ci} × ${co} × ${H}²`, pw, z.col.purple],
+        ['separable total', 'depthwise + pointwise', sep, z.col.cv]];
+      const mx = std;
+      rows.forEach(([name, form, v, col], i) => {
+        if (i > step) return;
+        const y = 34 + i * 50;
+        T(g, name, 14, y, { b: true, s: 12, c: col });
+        mono(g, form, 14, y + 16, z.col.ink2, { s: 10.5 });
+        const bw = Math.max(2, 170 * v / mx);
+        D.rect(g, 300, y - 12, bw, 18, { fill: col });
+        mono(g, M(v), 300 + Math.min(bw, 170) + 6, y + 2, z.col.ink, { s: 11, b: true });
+      });
+      if (step >= 4) mono(g, `ratio = 1/${co} + 1/${k * k} = ${f(sep / std, 4)}, so ${f(std / sep, 1)} × fewer`, 14, 238, z.col.green, { s: 11.5, b: true });
+      const msgs = ['Press Play to count the multiplications of one layer.',
+        `A normal convolution has ${co} filters, each ${k} × ${k} × ${ci}, applied at every one of the ${H} × ${H} positions.`,
+        `Depthwise: each of the ${ci} channels gets its own ${k} × ${k} filter. Space is mixed, channels are not.`,
+        `Pointwise: a 1 × 1 convolution with ${co} filters of depth ${ci} mixes the channels at each position.`,
+        `Together they do the same job with ${f(std / sep, 1)} times fewer multiplications. This is the core of MobileNet.`];
+      return `<b>${msgs[step]}</b><br>M means millions of multiply adds for one ${H} × ${H} feature map.`;
+    }
+  });
+
 })();

@@ -195,6 +195,18 @@ WHY.add({
     "Flips, crops and colour changes make the network learn the object, not the exact picture."],
   "overfit": ["A student learns last year's answers by heart. What happens in this year's exam?",
     "train loss falls, val loss rises: overfitting",
-    "Keep the epoch with the best validation loss, and fight the gap with data and augmentation."]
+    "Keep the epoch with the best validation loss, and fight the gap with data and augmentation."],
+  "patchify": ["How do you read a photo like a sentence?",
+    "tokens = (H ÷ P) × (W ÷ P) + 1",
+    "Cut the image into squares, turn each square into a list of numbers, and add where it came from."],
+  "attnmap": ["The roof patch wants to know what it belongs to. Whom should it ask?",
+    "weights = SoftMax(q · k ÷ √d)",
+    "Each patch listens most to the patches that look like it, and mixes in what they say."],
+  "swinwin": ["Everyone in a stadium talking to everyone is too loud. What if people only talk in small groups?",
+    "global cost ∝ (hw)<sup>2</sup>, window cost ∝ M<sup>2</sup> × hw",
+    "Windows keep attention cheap, and shifting them lets news pass between groups."],
+  "dwsep": ["Can you do one big job as two small ones and save effort?",
+    "saving = 1/C<sub>out</sub> + 1/k<sup>2</sup>",
+    "Filter each channel on its own, then mix channels with 1 × 1, and the work drops about 8 times."]
 });
 /* ---- gap round: B end ---- */
