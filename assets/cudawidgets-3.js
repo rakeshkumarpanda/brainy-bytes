@@ -430,3 +430,161 @@
     }
   });
 })();
+
+/* ---------- 9.6 LLM inference: decode roofline, KV cache size, paged KV blocks ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ;
+  /* H100 SXM: 3.35 TB/s, 989 TFLOP/s dense BF16 (product page). B200 HGX: about 8 TB/s, 2.25 PFLOP/s dense BF16. */
+  const G = { h100: ['H100 SXM', 3350, 989], b200: ['B200 (HGX)', 8000, 2250] };
+  def('decodeai', {
+    title: 'One decode step: is it memory or maths?', sub: 'Every new token reads all the weights once. A batch of B sequences shares that read. Step through the bytes, the FLOPs and the time.',
+    W: 620, H: 280,
+    params: [
+      { k: 'p', label: 'Parameters (billions)', v: 8, min: 1, max: 405, step: 1 },
+      { k: 'bytes', label: 'Bytes per weight', type: 'select', v: '2', opts: [['2', '2 (BF16)'], ['1', '1 (FP8 or INT8)'], ['0.5', '0.5 (INT4 or FP4)']] },
+      { k: 'b', label: 'Batch (sequences decoded together)', v: 1, min: 1, max: 1024, step: 1 },
+      { k: 'gpu', label: 'GPU', type: 'select', v: 'h100', opts: Object.entries(G).map(([k, x]) => [k, x[0]]) }
+    ],
+    tips: [
+      { t: 'Llama 3 8B in BF16, batch 1 on an H100: 16 GB per token, about 4.8 ms, so at most about 209 tokens per second. The maths units are almost idle.', set: { p: 8, bytes: '2', b: 1, gpu: 'h100' }, play: true },
+      { t: 'Batch 64: the same weight read now serves 64 tokens. The step takes almost the same time, so throughput rises about 64 times.', set: { p: 8, bytes: '2', b: 64, gpu: 'h100' }, play: true },
+      { t: 'INT4 weights: a quarter of the bytes, so batch 1 decode is about 4 times faster. This is why weight only quantisation is popular.', set: { p: 8, bytes: '0.5', b: 1, gpu: 'h100' }, play: true },
+      { t: 'Batch 512: now the FLOPs take longer than the bytes. Decode has become compute bound.', set: { p: 8, bytes: '2', b: 512, gpu: 'h100' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, { p, b } = z.p, by = +z.p.bytes, [name, bw, tf] = G[z.p.gpu], s = z.step;
+      const B = p * 1e9 * by, F = 2 * p * 1e9 * b, tm = B / (bw * 1e9) * 1e3, tc = F / (tf * 1e12) * 1e3, t = Math.max(tm, tc);
+      const ai = F / B, ridge = tf * 1e12 / (bw * 1e9);
+      const rows = [
+        ['weights read per step', `${fmt(Math.round(B / 1e9 * 10) / 10)} GB`, 1],
+        ['FLOPs per step (2 per weight per token)', `${fmt(Math.round(F / 1e9))} GFLOP`, 2],
+        ['time if memory bound', `${fmt(+tm.toPrecision(3))} ms`, 3],
+        ['time if compute bound', `${fmt(+tc.toPrecision(3))} ms`, 3]
+      ];
+      rows.forEach(([a, v, k], i) => {
+        const y = 22 + i * 30;
+        W(z, a, 16, y + 14, { s: 11.5, c: s >= k ? z.col.ink : z.col.ink2 });
+        if (s >= k) W(z, v, 360, y + 14, { s: 12, mono: true, b: true });
+      });
+      if (s >= 3) {
+        const mx = Math.max(tm, tc), y = 150;
+        D.rect(g, 180, y, Math.max(2, 300 * tm / mx), 16, { fill: tm >= tc ? z.col.red : z.col.surf });
+        D.rect(g, 180, y + 22, Math.max(2, 300 * tc / mx), 16, { fill: tc > tm ? z.col.red : z.col.surf });
+        W(z, 'memory', 16, y + 13, { s: 11 }); W(z, 'maths', 16, y + 35, { s: 11 });
+      }
+      if (s >= 4) {
+        W(z, `intensity ${fmt(+ai.toPrecision(3))} FLOP per byte, ridge of ${name} ${fmt(Math.round(ridge))}`, 16, 220, { s: 12, mono: true });
+        W(z, `${tm >= tc ? 'memory bound' : 'compute bound'}: ${fmt(Math.round(b * 1000 / t))} tokens per second at most`, 16, 246, { s: 13, b: true, c: tm >= tc ? z.col.red : z.col.green });
+      }
+      return [
+        'In decode the model makes one new token per sequence per step, and every step must read every weight. Press Step.',
+        `The weights are ${fmt(p)} billion × ${by} bytes = ${fmt(Math.round(B / 1e9 * 10) / 10)} GB, read once per step whatever the batch.`,
+        `Each weight is used in one multiply and one add for each of the ${fmt(b)} tokens: ${fmt(Math.round(F / 1e9))} GFLOP.`,
+        `At ${fmt(bw)} GB/s the read takes ${fmt(+tm.toPrecision(3))} ms. At ${fmt(tf)} TFLOP/s the maths takes ${fmt(+tc.toPrecision(3))} ms. The slower one sets the step time.`,
+        `Arithmetic intensity is 2 × batch ÷ bytes per weight = ${fmt(+ai.toPrecision(3))}. Below the ridge (${fmt(Math.round(ridge))}) decode is memory bound. This ignores the KV cache, which adds even more bytes.`
+      ][s];
+    }
+  });
+
+  def('kvcache', {
+    title: 'How big is the KV cache?', sub: 'For every token, every layer keeps one key and one value vector per KV head. Step through the product and compare it with the GPU memory.',
+    W: 620, H: 280,
+    params: [
+      { k: 'm', label: 'Model', type: 'select', v: 'l8', opts: [['l8', 'Llama 3 8B: 32 layers, 8 KV heads, head size 128'], ['l70', 'Llama 3 70B: 80 layers, 8 KV heads, 128'], ['l405', 'Llama 3 405B: 126 layers, 8 KV heads, 128'], ['mha', 'Same as 8B but 32 KV heads (no GQA)']] },
+      { k: 'ctx', label: 'Tokens per sequence', v: 8192, min: 512, max: 131072, step: 512 },
+      { k: 'bs', label: 'Sequences in the batch', v: 16, min: 1, max: 256, step: 1 },
+      { k: 'by', label: 'Bytes per number', type: 'select', v: '2', opts: [['2', '2 (BF16)'], ['1', '1 (FP8 KV cache)']] }
+    ],
+    tips: [
+      { t: 'Llama 3 8B: 128 KB per token. 16 sequences of 8192 tokens need 16 GB, the same as the weights.', set: { m: 'l8', ctx: 8192, bs: 16, by: '2' }, play: true },
+      { t: 'Without grouped query attention (32 KV heads) the cache is 4 times bigger.', set: { m: 'mha', ctx: 8192, bs: 16, by: '2' }, play: true },
+      { t: 'Llama 3 70B with one 128K token sequence: 40 GB of cache for a single user.', set: { m: 'l70', ctx: 131072, bs: 1, by: '2' }, play: true },
+      { t: 'An FP8 KV cache halves every number.', set: { m: 'l70', ctx: 131072, bs: 1, by: '1' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, s = z.step, M = { l8: [32, 8, 128, 8], l70: [80, 8, 128, 70], l405: [126, 8, 128, 405], mha: [32, 32, 128, 8] }[z.p.m];
+      const [L, H, dh, P] = M, by = +z.p.by, ctx = z.p.ctx, bs = z.p.bs;
+      const per = 2 * L * H * dh * by, seq = per * ctx, tot = seq * bs, w = P * 1e9 * 2;
+      const gib = x => x >= 2 ** 30 ? fmt(Math.round(x / 2 ** 30 * 10) / 10) + ' GB' : fmt(Math.round(x / 2 ** 20 * 10) / 10) + ' MB';
+      const parts = [['2', 'a key and a value'], [String(L), 'layers'], [String(H), 'KV heads'], [String(dh), 'numbers per head'], [String(by), 'bytes each']];
+      parts.forEach(([v, lab], i) => {
+        const x = 16 + i * 118, on = s >= 1;
+        D.rect(g, x, 24, 100, 46, { fill: on ? z.col.surf : z.col.bg, stroke: z.col.line, w: 0.5 });
+        W(z, v, x + 50, 46, { s: 15, a: 'center', b: true, mono: true });
+        W(z, lab, x + 50, 62, { s: 9.5, a: 'center', c: z.col.ink2 });
+        if (i < 4) W(z, '×', x + 109, 52, { s: 13, a: 'center', b: true });
+      });
+      if (s >= 1) W(z, `per token: ${fmt(per)} bytes = ${gib(per)}`, 16, 96, { s: 13, b: true, mono: true, c: z.col.cv });
+      if (s >= 2) W(z, `per sequence of ${fmt(ctx)} tokens: ${gib(seq)}`, 16, 124, { s: 13, b: true, mono: true });
+      if (s >= 3) W(z, `batch of ${bs}: ${gib(tot)}`, 16, 152, { s: 13, b: true, mono: true, c: z.col.orange });
+      if (s >= 4) {
+        const mx = Math.max(tot, w, 80 * 2 ** 30);
+        [['weights in BF16', w, z.col.purple], ['KV cache', tot, z.col.orange], ['one H100 (80 GB)', 80 * 2 ** 30, z.col.line]].forEach(([a, v, c], i) => {
+          const y = 176 + i * 30;
+          W(z, a, 16, y + 14, { s: 11 });
+          D.rect(g, 150, y + 2, Math.max(2, 330 * v / mx), 18, { fill: c });
+          W(z, gib(v), 156 + Math.max(2, 330 * v / mx), y + 16, { s: 11, mono: true });
+        });
+      }
+      return [
+        'During decode the model keeps the keys and values of every earlier token, so it never recomputes them. That store is the KV cache. Press Step.',
+        `One token needs 2 × ${L} × ${H} × ${dh} × ${by} = ${fmt(per)} bytes.`,
+        `A sequence of ${fmt(ctx)} tokens needs ${gib(seq)}. It grows by ${gib(per)} with every new token.`,
+        `${bs} sequences at once need ${gib(tot)}. Batch size, not the model, often decides how much memory is left.`,
+        `Weights ${gib(w)} against cache ${gib(tot)}. ${tot + w > 80 * 2 ** 30 ? 'Together they do not fit in one 80 GB H100.' : 'Together they fit in one 80 GB H100.'} Every decode step also has to read this cache, which adds to the memory traffic.`
+      ][s];
+    }
+  });
+
+  def('pagedkv', {
+    title: 'Paged KV cache: blocks instead of one long strip', sub: 'Sequences grow one token per step and end at different times. Compare reserving the maximum length for each with handing out small blocks on demand.',
+    W: 620, H: 300,
+    params: [
+      { k: 'lens', label: 'Final length of each sequence (tokens)', type: 'text', v: '9, 3, 14, 6' },
+      { k: 'bsz', label: 'Tokens per block', v: 4, min: 1, max: 8, step: 1 },
+      { k: 'max', label: 'Maximum length reserved per sequence', v: 16, min: 4, max: 24, step: 1 }
+    ],
+    tips: [
+      { t: 'Contiguous: each sequence reserves 16 slots on arrival. Paged: blocks of 4 are handed out only when a sequence needs them.', set: { lens: '9, 3, 14, 6', bsz: 4, max: 16 }, play: true },
+      { t: 'Block size 1 wastes nothing but needs a huge block table. Bigger blocks waste up to one block per sequence.', set: { lens: '9, 3, 14, 6', bsz: 8, max: 16 }, play: true }
+    ],
+    steps: z => Math.max(1, ...String(z.p.lens).split(/[ ,]+/).map(Number).filter(x => x > 0).slice(0, 5)),
+    draw(z) {
+      const g = z.g, s = z.step, bsz = z.p.bsz, mx = z.p.max;
+      const L = String(z.p.lens).split(/[ ,]+/).map(Number).filter(x => x > 0).slice(0, 5).map(x => Math.min(x, mx));
+      const cols = [z.col.cv, z.col.orange, z.col.green, z.col.purple, z.col.red];
+      const cur = L.map(l => Math.min(l, s));
+      W(z, 'contiguous: reserve the maximum', 16, 18, { s: 11, b: true });
+      const cw = Math.min(16, 280 / mx);
+      L.forEach((l, i) => {
+        const y = 26 + i * 20;
+        for (let k = 0; k < mx; k++) D.rect(g, 16 + k * cw, y, cw - 1, 16, { fill: k < cur[i] ? cols[i] : z.col.bg, stroke: z.col.line, w: 0.4 });
+      });
+      const resv = L.length * mx, used = cur.reduce((a, b) => a + b, 0);
+      W(z, `reserved ${resv} slots, used ${used}`, 16, 26 + L.length * 20 + 14, { s: 11, mono: true });
+      const xp = 330;
+      W(z, `paged: blocks of ${bsz} tokens`, xp, 18, { s: 11, b: true });
+      const blocks = [];
+      let next = 0;
+      const table = L.map(() => []);
+      for (let t = 1; t <= s; t++) L.forEach((l, i) => { if (t <= l && (t - 1) % bsz === 0) { table[i].push(next); blocks.push([i, t]); next++; } });
+      const per = 8, bw = Math.min(30, 270 / per);
+      for (let b = 0; b < Math.max(next, 1); b++) {
+        const x = xp + (b % per) * (bw + 4), y = 26 + Math.floor(b / per) * 24;
+        const own = b < next ? blocks[b][0] : -1;
+        D.rect(g, x, y, bw, 18, { fill: own >= 0 ? cols[own] : z.col.bg, stroke: z.col.line, w: 0.5 });
+        if (own >= 0) W(z, String(b), x + bw / 2, y + 13, { s: 9.5, a: 'center', c: '#fff', mono: true });
+      }
+      const pagedSlots = next * bsz;
+      const yb = 26 + Math.ceil(Math.max(next, 1) / per) * 24 + 12;
+      W(z, `${next} blocks = ${pagedSlots} slots, used ${used}`, xp, yb, { s: 11, mono: true });
+      L.forEach((l, i) => W(z, `seq ${i}: blocks [${table[i].join(', ')}]`, xp, yb + 22 + i * 16, { s: 10, mono: true, c: cols[i] }));
+      const wc = resv - used, wp = pagedSlots - used;
+      W(z, `wasted: contiguous ${wc} slots (${Math.round(100 * wc / resv)}%), paged ${wp} slots (${pagedSlots ? Math.round(100 * wp / pagedSlots) : 0}%)`, 16, 286, { s: 12, b: true, c: z.col.cv });
+      if (!s) return 'Each sequence will grow one token per step. Press Step to generate tokens.';
+      return `Step ${s}: every unfinished sequence adds one token. In the paged cache a sequence gets a new block only when its last block is full, and the block table maps its logical blocks to physical ones anywhere in memory. Waste is at most one partly filled block per sequence, against the whole unused tail of the reserved strip.`;
+    }
+  });
+})();

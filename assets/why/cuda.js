@@ -153,6 +153,15 @@ WHY.add({
     "Make each score tile, use it at once, and throw it away, so the N × N matrix never reaches memory."],
   "attnmem": ["Three cooks pass a giant tray between them through a slow door. What if one cook did all three jobs?",
     "naive bytes ≈ (4Nd + 4N²) × 2",
-    "In plain attention the N × N matrix is almost all of the traffic, so fuse the steps and never store it."]
+    "In plain attention the N × N matrix is almost all of the traffic, so fuse the steps and never store it."],
+  "decodeai": ["A bus carries one passenger per trip, or fifty for the same fuel. Which trip is wasteful?",
+    "intensity = 2 × batch ÷ bytes per weight",
+    "Decode reads every weight for every step, so batch more tokens per read or store fewer bytes per weight."],
+  "kvcache": ["You keep a note of every word said in a long meeting. How thick does the notebook get?",
+    "bytes per token = 2 × layers × KV heads × head size × bytes",
+    "The cache grows with every token and every user, and it often needs more memory than the model."],
+  "pagedkv": ["A hotel books whole floors for guests who might bring a big family. How many rooms stand empty?",
+    "blocks = ⌈tokens ÷ block size⌉, waste &lt; one block per sequence",
+    "Hand out small blocks on demand and keep a table, like pages of virtual memory."]
 });
 /* ---- gap round: E end ---- */
