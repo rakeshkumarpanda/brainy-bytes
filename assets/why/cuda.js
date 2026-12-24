@@ -180,6 +180,15 @@ WHY.add({
     "Most lines only get a hip prefix, but anything that assumes 32 lanes needs a person."],
   "apipick": ["Do you buy a phone charger for one brand or one that fits every phone?",
     "where it runs + who writes it = the tool",
-    "Pick the API by the hardware you must reach, not by habit."]
+    "Pick the API by the hardware you must reach, not by habit."],
+  "colmajor": ["A class sits in rows, but the teacher calls the register column by column. Who answers first?",
+    "column major: A(i, j) = A[i + j × lda]",
+    "A row major matrix looks transposed to cuBLAS, so compute Cᵀ = BᵀAᵀ instead."],
+  "cutlasstile": ["How do you paint a huge wall with a team? Split it into panels, then each painter takes a patch.",
+    "tiles = ⌈M ÷ BM⌉ × ⌈N ÷ BN⌉",
+    "CUTLASS cuts a GEMM into block tiles, warp tiles and tensor core tiles."],
+  "fusedpass": ["Do you walk to the shop three times for three items, or once with a list?",
+    "chain of calls = many passes, fused call = one pass",
+    "Each library call reads and writes memory, so a fused call is faster for memory bound work."]
 });
 /* ---- gap round: E end ---- */

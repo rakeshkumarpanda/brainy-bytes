@@ -880,3 +880,158 @@
     }
   });
 })();
+
+/* ---------- 11.3 the library stack: column major storage, CUTLASS tiles, fused library passes ---------- */
+(() => {
+  const { def, D } = CVZ, { cdiv, fmt, W } = CUDAZ;
+  def('colmajor', {
+    title: 'Row major and column major: the same numbers, two orders', sub: 'C and C++ store a matrix row by row. cuBLAS reads it column by column. Step through the memory and see why a row major matrix looks transposed to cuBLAS.',
+    W: 620, H: 290,
+    params: [
+      { k: 'r', label: 'Rows', v: 2, min: 2, max: 5, step: 1 },
+      { k: 'c', label: 'Columns', v: 3, min: 2, max: 5, step: 1 },
+      { k: 'o', label: 'How the program wrote it', type: 'select', v: 'row', opts: [['row', 'row major (C, C++, NumPy default)'], ['col', 'column major (cuBLAS, Fortran)']] }
+    ],
+    tips: [
+      { t: 'A 2 × 3 matrix written row by row. Watch cuBLAS read the same 6 numbers as a 3 × 2 matrix, the transpose.', set: { r: 2, c: 3, o: 'row' }, play: true },
+      { t: 'Written column by column, cuBLAS reads it exactly as it was meant. The leading dimension is the number of rows.', set: { r: 2, c: 3, o: 'col' }, play: true },
+      { t: 'A 4 × 4 matrix. Square matrices are the trap: the shape looks right, but the numbers are transposed.', set: { r: 4, c: 4, o: 'row' }, play: true }
+    ],
+    steps: z => z.p.r * z.p.c + 1,
+    draw(z) {
+      const g = z.g, { r, c } = z.p, row = z.p.o === 'row', s = z.step, n = r * c;
+      const val = (i, j) => i * c + j + 1;
+      const order = [];
+      for (let k = 0; k < n; k++) order.push(row ? [Math.floor(k / c), k % c] : [k % r, Math.floor(k / r)]);
+      const cs = 30, x0 = 20, y0 = 36;
+      W(z, `the matrix A, ${r} × ${c}`, x0, 22, { s: 11, b: true });
+      for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) {
+        const k = order.findIndex(([a, b]) => a === i && b === j), on = k < s;
+        D.rect(g, x0 + j * cs, y0 + i * cs, cs - 3, cs - 3, { fill: k === s - 1 ? z.col.orange : on ? z.col.cv : z.col.bg, stroke: z.col.line });
+        W(z, String(val(i, j)), x0 + j * cs + (cs - 3) / 2, y0 + i * cs + 19, { s: 11, a: 'center', b: true, c: on ? '#fff' : z.col.ink });
+      }
+      const mx = 210, mw = Math.min(30, 400 / n);
+      W(z, 'memory, address 0 upwards', mx, 22, { s: 11, b: true });
+      for (let k = 0; k < n; k++) {
+        const on = k < s, [i, j] = order[k];
+        D.rect(g, mx + k * mw, y0, mw - 2, 26, { fill: k === s - 1 ? z.col.orange : on ? z.col.cv : z.col.bg, stroke: z.col.line });
+        if (on) W(z, String(val(i, j)), mx + k * mw + (mw - 2) / 2, y0 + 17, { s: 10, a: 'center', c: '#fff', b: true });
+        if (k % 2 === 0 || n <= 12) W(z, String(k), mx + k * mw + (mw - 2) / 2, y0 + 40, { s: 8.5, a: 'center', c: z.col.ink2 });
+      }
+      if (s > n) {
+        const mem = order.map(([i, j]) => val(i, j)), R = row ? c : r, C = row ? r : c;
+        const bx = 210, by = 112;
+        W(z, `cuBLAS reads it column major as ${R} × ${C} with lda = ${R}`, bx, by - 8, { s: 11, b: true, c: row ? z.col.red : z.col.green });
+        const cw = Math.min(30, 150 / Math.max(R, C));
+        for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+          D.rect(g, bx + j * cw, by + i * cw, cw - 3, cw - 3, { fill: row ? z.col.red : z.col.green, stroke: z.col.line });
+          W(z, String(mem[j * R + i]), bx + j * cw + (cw - 3) / 2, by + i * cw + cw / 2 + 4, { s: 10, a: 'center', c: '#fff', b: true });
+        }
+        W(z, row ? 'that is Aᵀ, so C = AB in row major is Cᵀ = BᵀAᵀ for cuBLAS' : 'the same matrix A, nothing to fix', 20, 270, { s: 11.5, mono: true, c: z.col.ink2 });
+      }
+      if (!s) return `A ${r} × ${c} matrix holds ${n} numbers. Memory is one long line, so the program must choose an order. Press Step.`;
+      if (s <= n) { const [i, j] = order[s - 1]; return `Address ${s - 1} holds A[${i}][${j}] = ${val(i, j)}. ${row ? 'Row major walks along a row first.' : 'Column major walks down a column first.'}`; }
+      return row ? 'cuBLAS sees the transpose. Either pass the operands swapped (compute Cᵀ = BᵀAᵀ) or tell cuBLAS to transpose with CUBLAS_OP_T.' : 'This is the order cuBLAS expects, so A goes in as it is with lda equal to the number of rows.';
+    }
+  });
+
+  const TILES = { a: [128, 128, 32], b: [128, 256, 64], c: [64, 64, 32] };
+  def('cutlasstile', {
+    title: 'How CUTLASS cuts a matrix multiply into tiles', sub: 'A GEMM is split into block tiles, each block tile into warp tiles, and each warp tile into tensor core instructions. Step down the levels and count the pieces.',
+    W: 620, H: 300,
+    params: [
+      { k: 'm', label: 'M (rows of C)', v: 4096, min: 256, max: 8192, step: 256 },
+      { k: 'n', label: 'N (columns of C)', v: 4096, min: 256, max: 8192, step: 256 },
+      { k: 'k', label: 'K (inner size)', v: 4096, min: 256, max: 8192, step: 256 },
+      { k: 't', label: 'Block tile BM × BN × BK', type: 'select', v: 'a', opts: [['a', '128 × 128 × 32'], ['b', '128 × 256 × 64'], ['c', '64 × 64 × 32']] }
+    ],
+    tips: [
+      { t: 'A 4096 cube with 128 × 128 block tiles: 1024 blocks, each running 128 steps along K.', set: { m: 4096, n: 4096, k: 4096, t: 'a' }, play: true },
+      { t: 'Bigger 128 × 256 tiles reuse each loaded value more, but make fewer blocks. On a small matrix the GPU may not fill up.', set: { m: 1024, n: 1024, k: 4096, t: 'b' }, play: true },
+      { t: 'Small 64 × 64 tiles make many blocks but load more bytes for each FLOP.', set: { m: 4096, n: 4096, k: 4096, t: 'c' }, play: true }
+    ],
+    steps: () => 4,
+    draw(z) {
+      const g = z.g, { m, n, k } = z.p, [bm, bn, bk] = TILES[z.p.t], s = z.step;
+      const wm = Math.min(64, bm), wn = Math.min(64, bn / 2), gm = cdiv(m, bm), gn = cdiv(n, bn);
+      const warps = (bm / wm) * (bn / wn), mmas = (wm / 16) * (wn / 8);
+      const lvl = (x, label, on) => W(z, label, x, 20, { s: 11, b: true, c: on ? z.col.ink : z.col.ink2 });
+      // level 1: the grid of block tiles
+      lvl(16, `C is ${fmt(m)} × ${fmt(n)}`, true);
+      const sx = 150 / Math.max(m, n), gw = m * sx, gh = n * sx;
+      D.rect(g, 16, 32, gh, gw, { fill: z.col.bg, stroke: z.col.line });
+      if (s >= 1) {
+        const lim = 64;
+        for (let i = 0; i < Math.min(gm, lim); i++) for (let j = 0; j < Math.min(gn, lim); j++)
+          D.rect(g, 16 + j * gh / gn, 32 + i * gw / gm, gh / gn, gw / gm, { fill: i === 0 && j === 0 ? z.col.orange : 'transparent', stroke: z.col.cv, w: 0.5 });
+      }
+      // level 2: one block tile and its warp tiles
+      if (s >= 2) {
+        lvl(210, `block tile ${bm} × ${bn}`, true);
+        const bx = 210, by = 32, sc = 150 / Math.max(bm, bn);
+        for (let i = 0; i < bm / wm; i++) for (let j = 0; j < bn / wn; j++)
+          D.rect(g, bx + j * wn * sc, by + i * wm * sc, wn * sc - 2, wm * sc - 2, { fill: i === 0 && j === 0 ? z.col.orange : z.col.purple, stroke: z.col.line });
+      }
+      // level 3: one warp tile and its MMA instructions
+      if (s >= 3) {
+        lvl(410, `warp tile ${wm} × ${wn}`, true);
+        const bx = 410, by = 32, sc = 150 / Math.max(wm, wn);
+        for (let i = 0; i < wm / 16; i++) for (let j = 0; j < wn / 8; j++)
+          D.rect(g, bx + j * 8 * sc, by + i * 16 * sc, 8 * sc - 1, 16 * sc - 1, { fill: z.col.green, stroke: z.col.line, w: 0.4 });
+      }
+      const ai = bm * bn / (bm + bn);
+      const lines = [
+        `${fmt(gm * gn)} block tiles (${gm} × ${gn}), one thread block each`,
+        `${warps} warp tiles per block, so ${warps} warps = ${warps * 32} threads`,
+        `${mmas} tensor core steps of 16 × 8 per warp, per k slice of 16`,
+        `${cdiv(k, bk)} trips along K, ${bk} at a time: ${fmt(ai)} FLOP per loaded byte in FP16`
+      ];
+      lines.forEach((t, i) => { if (s > i) W(z, t, 16, 210 + i * 22, { s: 11.5, b: i === s - 1 }); });
+      return [
+        'A GEMM computes C = A × B. CUTLASS never works on the whole of C at once. Press Step.',
+        `Level 1: C is cut into ${fmt(gm * gn)} block tiles of ${bm} × ${bn}. Each thread block computes one of them.`,
+        `Level 2: each block tile is shared by ${warps} warps, each owning a ${wm} × ${wn} warp tile.`,
+        `Level 3: a warp tile is made of ${mmas} tensor core tiles of 16 × 8. These are the mma instructions of chapter 9.2.`,
+        `Level 4: the block walks along K in ${cdiv(k, bk)} slices. Bigger tiles give more FLOP per loaded byte: ${fmt(ai)} here.`
+      ][s];
+    }
+  });
+
+  def('fusedpass', {
+    title: 'Two library calls or one fused call', sub: 'Sum of squares of n floats. Separate calls write a temporary array and read it again. A fused call such as thrust::transform_reduce reads the input once. Step through the memory traffic.',
+    W: 620, H: 260,
+    params: [
+      { k: 'n', label: 'Floats (millions)', v: 100, min: 1, max: 1000, step: 1 },
+      { k: 'bw', label: 'Memory bandwidth (GB/s)', v: 2000, min: 100, max: 8000, step: 100 },
+      { k: 'how', label: 'Way to call', type: 'select', v: 'sep', opts: [['sep', 'transform, then reduce'], ['fused', 'transform_reduce (fused)']] }
+    ],
+    tips: [
+      { t: 'Two calls on 100 million floats: 1.2 GB of traffic.', set: { n: 100, bw: 2000, how: 'sep' }, play: true },
+      { t: 'The fused call reads 400 MB and writes almost nothing, so it is about 3 times faster.', set: { n: 100, bw: 2000, how: 'fused' }, play: true },
+      { t: 'A GPU with 8000 GB/s, close to a B200: still the same 3 times, because both are memory bound.', set: { n: 100, bw: 8000, how: 'sep' }, play: true }
+    ],
+    steps: z => z.p.how === 'sep' ? 3 : 2,
+    draw(z) {
+      const g = z.g, { n, bw } = z.p, sep = z.p.how === 'sep', s = z.step, B = n * 1e6 * 4;
+      const parts = sep ? [['transform reads x', B], ['transform writes y = x²', B], ['reduce reads y', B]] : [['transform_reduce reads x', B]];
+      const scale = 560 / (3 * B);
+      let x = 20, tot = 0;
+      parts.forEach(([t, b], i) => {
+        const on = i < s;
+        D.rect(g, x, 50, b * scale - 2, 40, { fill: on ? (i === 1 ? z.col.orange : z.col.cv) : z.col.bg, stroke: z.col.line });
+        if (on) { W(z, t, x + 6, 110 + (i % 2) * 18, { s: 10.5 }); tot += b; }
+        x += b * scale;
+      });
+      W(z, 'bytes moved through memory', 20, 36, { s: 11, b: true });
+      if (s >= parts.length) {
+        const ms = tot / 1e6 / bw * 1e3;
+        W(z, `total ${fmt(tot / 1e6)} MB = ${fmt(tot / 1e9)} GB`, 20, 170, { s: 13, b: true });
+        W(z, `time at ${fmt(bw)} GB/s ≈ ${fmt(ms.toFixed(3))} ms`, 20, 196, { s: 13, b: true, c: sep ? z.col.red : z.col.green });
+        W(z, sep ? 'two kernels and a temporary array of n floats' : 'one kernel, no temporary array, one read of x', 20, 226, { s: 11.5, c: z.col.ink2 });
+      }
+      if (!s) return `Summing x² over ${fmt(n)} million floats is memory bound. Each float is 4 bytes. Press Step.`;
+      if (s <= parts.length) return `${parts[s - 1][0]}: ${fmt(B / 1e6)} MB. ${sep ? 'Each separate call goes all the way to memory and back.' : 'The square is done in registers on the way to the sum.'}`;
+      return sep ? 'Three trips of n floats each. Fusing the calls would save two thirds of the traffic.' : 'Only one trip of n floats. Libraries with fused calls beat a chain of simple calls.';
+    }
+  });
+})();
