@@ -48,11 +48,16 @@ def sh(title, src, out='', cap='What you will see'):
             f'<button type="button" class="ck-copy">Copy</button></div><pre class="cc-src">{"".join(lines)}</pre>{o}</div>')
 
 
+# Colab opens a notebook straight from the public GitHub repository (main branch)
+COLAB = 'https://colab.research.google.com/github/rakeshkumarpanda/brainy-bytes/blob/main/content/cuda/notebooks/'
+
+
 def nb(file, title, what):
     return (f'<div class="ck-nb"><div class="ck-nb-i">ipynb</div><div class="ck-nb-t"><b>{title}</b><span>{what}</span>'
             f'<small>Open it in Google Colab (Runtime, Change runtime type, T4 GPU) or in Jupyter on a machine with an NVIDIA GPU. '
             f'Every code line is explained in the cell under it.</small></div>'
-            f'<a class="ck-nb-a" href="./notebooks/{file}" download>Download notebook</a></div>')
+            f'<span class="ck-nb-l" style="display:flex; flex-wrap:wrap; gap:8px"><a class="ck-nb-a" href="./notebooks/{file}" download>Download notebook</a>'
+            f'<a class="ck-nb-a" href="{COLAB}{file}" target="_blank" rel="noopener">Open in Colab</a></span></div>')
 
 
 def flow(*items):
