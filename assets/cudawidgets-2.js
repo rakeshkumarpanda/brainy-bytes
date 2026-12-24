@@ -294,3 +294,126 @@
     }
   });
 })();
+
+/* ---------- 6.1 sparse matrices: storage formats and load imbalance ---------- */
+(() => {
+  const { def, D } = CVZ, { fmt, W } = CUDAZ, { nums } = CUDAZ2;
+  const parseM = t => String(t).split(/\n|;|\//).map(r => nums(r, 6)).filter(r => r.length).slice(0, 6);
+  def('sparsefmt', {
+    title: 'Sparse storage formats, one entry at a time', sub: 'Type a small matrix (rows on new lines or separated by /). Step to place each stored entry and watch the arrays fill.',
+    W: 640, H: 300,
+    params: [
+      { k: 'm', label: 'Matrix (up to 6 × 6)', type: 'area', v: '3 0 1 0\n0 4 0 0\n2 0 5 9\n0 0 0 6' },
+      { k: 'f', label: 'Format', type: 'select', v: 'csr', opts: [['coo', 'COO: row, column, value'], ['csr', 'CSR: row pointers'], ['ell', 'ELL: padded, column major'], ['jds', 'JDS: rows sorted by length'], ['hyb', 'HYB: ELL of width K plus COO']] },
+      { k: 'K', label: 'ELL width K for HYB', v: 1, min: 1, max: 6, step: 1, show: p => p.f === 'hyb' }
+    ],
+    tips: [
+      { t: 'CSR of the lesson matrix: rowPtr 0, 2, 3, 6, 7. Step through the 7 entries.', set: { f: 'csr' }, play: true },
+      { t: 'ELL pads every row to 3 and stores column by column. Watch the slots fill down, not across.', set: { f: 'ell' }, play: true },
+      { t: 'JDS sorts rows by length (row 2 first), then stores without padding.', set: { f: 'jds' }, play: true },
+      { t: 'HYB with K = 1: one entry per row in ELL, the 3 extra entries of rows 0 and 2 go to COO.', set: { f: 'hyb', K: 1 }, play: true },
+      { t: 'One long row: ELL pads every row to 6. Compare the storage line for ELL and CSR.', set: { m: '1 0 0 0 0 0\n0 2 0 0 0 0\n3 4 5 6 7 8\n0 0 0 9 0 0', f: 'ell' }, play: true }
+    ],
+    steps: z => {
+      const A = parseM(z.p.m), m = A.length, len = A.map(r => r.filter(v => v).length), K = Math.max(1, ...len);
+      if (z.p.f === 'ell') return m * K;
+      return len.reduce((a, b) => a + b, 0);
+    },
+    draw(z) {
+      const A = parseM(z.p.m), m = A.length, n = Math.max(...A.map(r => r.length)), g = z.g, f = z.p.f, s = z.step;
+      const ent = []; A.forEach((r, i) => r.forEach((v, j) => { if (v) ent.push([i, j, v]); }));
+      const nnz = ent.length, len = A.map(r => r.filter(v => v).length), K = Math.max(1, ...len), HK = Math.min(z.p.K, K);
+      /* the order in which this format stores entries: list of [row, col, val, array slot label] */
+      let order = [], arrays = [];
+      const rowPtr = [0]; len.forEach(l => rowPtr.push(rowPtr[rowPtr.length - 1] + l));
+      const byRow = A.map((r, i) => ent.filter(e => e[0] === i));
+      if (f === 'coo' || f === 'csr') order = ent.map(e => e.concat([0]));
+      if (f === 'ell') { for (let j = 0; j < K; j++) for (let i = 0; i < m; i++) order.push(byRow[i][j] ? byRow[i][j].concat([0]) : [i, -1, 0, 1]); }
+      const perm = [...Array(m).keys()].sort((a, b) => len[b] - len[a] || a - b);
+      if (f === 'jds') { for (let j = 0; j < K; j++) perm.forEach(i => { if (byRow[i][j]) order.push(byRow[i][j].concat([0])); }); }
+      if (f === 'hyb') { for (let j = 0; j < HK; j++) for (let i = 0; i < m; i++) order.push(byRow[i][j] ? byRow[i][j].concat([0]) : [i, -1, 0, 1]); byRow.forEach(r => r.slice(HK).forEach(e => order.push(e.concat([2])))); }
+      const shown = order.slice(0, s);
+      /* the matrix */
+      const cs = Math.min(34, 200 / Math.max(m, n));
+      for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
+        const v = A[i][j] || 0, done = shown.some(e => e[0] === i && e[1] === j), cur = s > 0 && order[s - 1][0] === i && order[s - 1][1] === j;
+        D.rect(g, 16 + j * cs, 26 + i * cs, cs - 2, cs - 2, { fill: cur ? z.col.orange : done ? z.col.green : v ? z.col.bg : 'transparent', stroke: z.col.line, w: 0.5 });
+        W(z, v ? String(v) : '·', 16 + j * cs + cs / 2 - 1, 26 + i * cs + cs / 2 + 4, { s: 12, a: 'center', mono: true, c: cur || done ? '#fff' : v ? z.col.ink : z.col.ink2 });
+      }
+      W(z, `${m} × ${n}, ${nnz} non zeros`, 16, 16, { s: 11, b: true, c: z.col.ink2 });
+      /* the arrays */
+      const ax = 250, aw = 374;
+      const arr = (y, name, items) => {
+        W(z, name, ax, y - 4, { s: 11, b: true, c: z.col.ink2 });
+        const cw = Math.min(30, aw / Math.max(1, items.length));
+        items.forEach((it, k) => { const [txt, on] = it; D.rect(g, ax + k * cw, y, cw - 1, 20, { fill: on === 2 ? z.col.orange : on ? z.col.cv : z.col.bg, stroke: z.col.line, w: 0.5 }); W(z, txt, ax + k * cw + cw / 2, y + 14, { s: cw > 22 ? 11 : 9, a: 'center', mono: true, c: on ? '#fff' : z.col.ink2 }); });
+      };
+      const cell = (k, v, list) => [k < list.length && k < s ? String(v) : '', k === s - 1 ? 2 : k < s ? 1 : 0];
+      if (f === 'coo') { arr(40, 'row', order.map((e, k) => cell(k, e[0], order))); arr(90, 'col', order.map((e, k) => cell(k, e[1], order))); arr(140, 'val', order.map((e, k) => cell(k, e[2], order))); }
+      if (f === 'csr') {
+        const rowsDone = new Set(shown.map(e => e[0]));
+        arr(40, 'rowPtr (m + 1)', rowPtr.map((v, i) => [String(v), i === 0 || rowsDone.has(i - 1) && shown.length >= v ? 1 : 0]));
+        arr(90, 'col', order.map((e, k) => cell(k, e[1], order))); arr(140, 'val', order.map((e, k) => cell(k, e[2], order)));
+      }
+      if (f === 'ell' || f === 'hyb') {
+        const ell = order.filter(e => e[3] !== 2), coo = order.filter(e => e[3] === 2), kk = f === 'ell' ? K : HK;
+        arr(40, `ELL col, column major (${m} × ${kk}, * = padding)`, ell.map((e, k) => [k < s ? (e[3] ? '*' : String(e[1])) : '', k === s - 1 ? 2 : k < s ? 1 : 0]));
+        arr(90, 'ELL val', ell.map((e, k) => [k < s ? (e[3] ? '0' : String(e[2])) : '', k === s - 1 ? 2 : k < s ? 1 : 0]));
+        if (f === 'hyb') { const off = ell.length; arr(140, 'COO row', coo.map((e, k) => cell(k + off, e[0], order))); arr(190, 'COO col, val', coo.map((e, k) => cell(k + off, `${e[1]},${e[2]}`, order))); }
+      }
+      if (f === 'jds') {
+        const jd = [0]; for (let j = 0; j < K; j++) jd.push(jd[j] + len.filter(l => l > j).length);
+        arr(40, 'perm (rows, longest first)', perm.map(i => [String(i), 1])); arr(90, 'jdPtr (K + 1)', jd.map(v => [String(v), 1]));
+        arr(140, 'col', order.map((e, k) => cell(k, e[1], order))); arr(190, 'val', order.map((e, k) => cell(k, e[2], order)));
+      }
+      const words = { COO: 3 * nnz, CSR: 2 * nnz + m + 1, ELL: 2 * m * K, JDS: 2 * nnz + m + K + 1 };
+      W(z, `words: COO ${words.COO}   CSR ${words.CSR}   ELL ${words.ELL}   JDS ${words.JDS}   dense ${m * n}`, 16, 286, { s: 12, mono: true, b: true, c: z.col.cv });
+      if (s === 0) return `Nothing is stored yet. This ${m} × ${n} matrix has ${nnz} non zeros, and the ${f.toUpperCase()} format will store ${f === 'ell' ? m * K + ' slots including padding' : nnz + ' entries'}.`;
+      const e = order[s - 1];
+      if (e[3] === 1) return `This slot is padding. Row ${e[0]} has only ${len[e[0]]} entries, but ELL gives every row ${f === 'ell' ? K : HK} slots, so slot ${s - 1} holds a dummy.`;
+      const where = f === 'ell' || (f === 'hyb' && e[3] !== 2) ? `ELL slot ${s - 1} (entry ${Math.floor((s - 1) / m)} of row ${e[0]}, column major)` : f === 'hyb' ? 'the COO overflow list' : f === 'jds' ? `position ${s - 1}, in the jagged diagonal of entry ${byRow[e[0]].findIndex(q => q[1] === e[1])} of each sorted row` : `position ${s - 1}`;
+      return `Entry (${e[0]}, ${e[1]}) = ${e[2]} is stored at ${where}. ${f === 'csr' ? `Row ${e[0]} owns positions ${rowPtr[e[0]]} to ${rowPtr[e[0] + 1] - 1}.` : f === 'coo' ? 'COO keeps the row number of every entry.' : ''}`;
+    }
+  });
+
+  def('spmvrow', {
+    title: 'One warp, 32 rows: a thread per row or a warp per row', sub: 'Top: each lane gets one row and the warp waits for the longest. Bottom: the warp takes the rows one after another, 32 entries per step plus 5 shuffles.',
+    W: 640, H: 290,
+    params: [
+      { k: 'lens', label: 'Row lengths (32 rows, missing ones copy the last)', type: 'text', v: '3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 300' },
+      { k: 'show', label: 'Show the faster choice', type: 'check', v: false, reveal: true }
+    ],
+    tips: [
+      { t: 'One celebrity row of 300 among 31 rows of 3: the thread per row warp waits 300 steps.', set: { lens: '3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 300' }, play: true },
+      { t: 'Even short rows of 5 (like a stencil or FEM mesh): a thread per row wins easily.', set: { lens: '5' }, play: true },
+      { t: 'Every row has 200 entries: a warp per row reads each row in 7 coalesced steps.', set: { lens: '200' }, play: true },
+      { t: 'A power law mix, like a social graph.', set: { lens: '1 2 1 4 1 1 3 1 2 1 1 8 1 2 1 1 40 1 1 2 1 3 1 1 1 2 1 1 120 1 2 1' }, play: true }
+    ],
+    steps: () => 10,
+    draw(z) {
+      const g = z.g, s = z.step, raw = nums(z.p.lens, 32).map(v => Math.max(0, Math.round(v)));
+      const L = Array.from({ length: 32 }, (_, i) => raw.length ? (i < raw.length ? raw[i] : raw[raw.length - 1]) : 1);
+      const work = L.reduce((a, b) => a + b, 0), Tt = Math.max(...L), segs = L.map(l => Math.ceil(l / 32) + 5), Tw = segs.reduce((a, b) => a + b, 0);
+      const T = Math.max(Tt, Tw), now = T * s / 10, sx = 520 / T, X = 100;
+      W(z, 'thread per row', 16, 24, { s: 11.5, b: true });
+      W(z, `${fmt(Tt)} steps`, 16, 40, { s: 11, c: z.col.ink2 });
+      L.forEach((l, i) => {
+        const y = 10 + i * 4.6;
+        D.rect(g, X, y, Math.max(2, l * sx), 3.6, { fill: z.col.line });
+        D.rect(g, X, y, Math.max(now > 0 ? 2 : 0, Math.min(l, now) * sx), 3.6, { fill: now >= l ? z.col.cv : z.col.green });
+      });
+      D.line(g, X + Tt * sx, 10, X + Tt * sx, 146, z.col.red, 1.5, [4, 3]);
+      W(z, 'warp per row', 16, 196, { s: 11.5, b: true });
+      W(z, `${fmt(Tw)} steps`, 16, 212, { s: 11, c: z.col.ink2 });
+      let t0 = 0;
+      segs.forEach((d, i) => { D.rect(g, X + t0 * sx, 184, Math.max(1, d * sx - 1), 26, { fill: t0 + d <= now ? (i % 2 ? z.col.cv : z.col.purple) : t0 < now ? z.col.orange : z.col.bg, stroke: z.col.line, w: 0.4 }); t0 += d; });
+      D.line(g, X + now * sx, 8, X + now * sx, 220, z.col.ink, 1);
+      W(z, `time ${fmt(Math.round(now))} of ${fmt(T)} steps`, X, 244, { s: 12, b: true, c: z.col.cv });
+      const et = 100 * work / (32 * Tt), ew = 100 * work / (32 * Tw);
+      W(z, `lane efficiency: thread per row ${fmt(Math.round(et * 10) / 10)} %, warp per row ${fmt(Math.round(ew * 10) / 10)} %`, X, 266, { s: 12, c: z.col.ink2 });
+      const win = Tt < Tw ? 'a thread per row' : Tt > Tw ? 'a warp per row' : 'neither';
+      const head = s === 0 ? `The warp starts on 32 rows holding ${fmt(work)} non zeros.` : s < 10 ? `At step ${fmt(Math.round(now))} the thread per row warp has ${L.filter(l => l > now).length} of 32 lanes still working.` : 'Both ways are finished.';
+      return `${head} A thread per row takes as long as the longest row (${fmt(Tt)} steps), and a warp per row takes ⌈len ÷ 32⌉ + 5 steps for each row in turn (${fmt(Tw)} steps).${z.p.show ? ` Here <b>${win}</b> is faster.` : ''}`;
+    }
+  });
+})();

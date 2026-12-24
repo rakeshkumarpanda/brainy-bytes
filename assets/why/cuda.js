@@ -147,6 +147,12 @@ WHY.add({
     "One vote, one atomic per warp, and every lane knows its own slot."],
   "cgtiles": ["A class of 128 splits into teams of 16. What number are you in your team?",
     "tile = t ÷ N, rank = t mod N",
-    "Name the group, and its sync and shuffles come without a mask to get wrong."]
+    "Name the group, and its sync and shuffles come without a mask to get wrong."],
+  "sparsefmt": ["A league of 1000 teams, each playing 12 matches. Do you draw a million boxes or write a list?",
+    "CSR = 2 nnz + m + 1 words, ELL = 2 m K words",
+    "Store only the non zeros, in the order a warp likes to read them."],
+  "spmvrow": ["31 shoppers buy three things and one buys three hundred. Does the whole queue wait?",
+    "thread per row: time = longest row. Warp per row: ⌈len ÷ 32⌉ + 5 per row",
+    "Match the kernel to the row lengths, or the longest row sets the pace."]
 });
 /* ---- gap round: D end ---- */
