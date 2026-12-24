@@ -3,7 +3,10 @@
 # machine, memory hierarchy, speed of light and throttling, PTX and SASS, the naive kernel and the 13 times access order
 # effect, the H100 roofline, tile intensity, warp tiling, TMA, swizzling, wgmma, pipelines and the performance ladder.
 # Workbook 9.4.4, 9.4.5 and 9.8. Correction from the notes: the ridge is about 378 with the numbers used (the blog
-# quotes about 410 with slightly different specs).
+# quotes about 410 with slightly different specs). Dec 2026 gap round: SXM, PCIe and NVL figures are now labelled.
+# Sources: NVIDIA H100 page (SXM: BF16 1,979 TFLOPS with sparsity, 3.35 TB/s, up to 700 W. NVL: BF16 1,671 with sparsity,
+# 94 GB, 3.9 TB/s, 350 to 400 W), H100 PCIe datasheet (BF16 1,513 with sparsity, 80 GB HBM2e, 2 TB/s, 300 to 350 W),
+# Hopper in-depth blog (132 SMs on SXM5, 114 on PCIe). Dense = half the sparsity figure.
 from cvkit import Kit, fx, fxs, frac, ladder, scene, note, deep, table, steps, code, viz, eq
 from cudakit import cu
 
@@ -64,7 +67,8 @@ def tile_ai(bm, bn, b):
 for bm, bn, b in ((32, 32, 4), (64, 64, 4), (128, 128, 4), (128, 256, 4), (128, 128, 2)):
     ai = tile_ai(bm, bn, b)
     print(bm, "x", bn, "bytes", b, " AI", round(ai, 1), " reach at 2 TB/s:", round(ai * 2, 1), "TFLOP/s")
-print("BF16 ridge:", 756 / 2.0, " square tile needed:", 2 * 756 / 2.0)
+print("H100 PCIe BF16 ridge:", 756 / 2.0, " square tile needed:", 2 * 756 / 2.0)
+print("H100 SXM  BF16 ridge:", round(989 / 3.35), " square tile needed:", round(2 * 989 / 3.35))
 ''')
 
 K.code('naive', r'''
@@ -89,6 +93,12 @@ K.lesson('machine', 'The H100 and its speed of light', f'''
     ['Shared memory and L1', 'up to 228 KB per SM, the same SRAM split by configuration'],
     ['L2', '50 MB, shared by all SMs'],
     ['HBM3', '80 GB at about 3.35 TB/s']])}
+<p>Careful: "H100" is three different cards. Numbers in blogs, slides and this chapter mix them, so always check which one is meant. NVIDIA quotes tensor core figures <b>with sparsity</b>, which is twice the dense rate an ordinary matmul can reach.</p>
+{table(['H100 version', 'SMs', 'BF16 dense (with sparsity)', 'Memory', 'Bandwidth', 'Power'], [
+    ['H100 SXM5 (in DGX and HGX servers)', '132', '989 (1,979) TFLOP/s', '80 GB HBM3', '3.35 TB/s', 'up to 700 W'],
+    ['H100 PCIe (a plug in card)', '114', '756 (1,513) TFLOP/s', '80 GB HBM2e', '2.0 TB/s', '300 to 350 W'],
+    ['H100 NVL (PCIe card, paired with NVLink)', 'not on the H100 page', 'about 835 (1,671) TFLOP/s', '94 GB', '3.9 TB/s', '350 to 400 W']])}
+<p>This chapter uses the SXM5 for the speed of light and the PCIe card where the lecture notes did (the naive kernel and the roofline). Sources: NVIDIA H100 page and H100 PCIe data sheet, as of December 2026.</p>
 <p>Only 4 warps per SM issue in a given clock, but 64 can wait their turn. The extra warps hide memory latency, as in the scheduling chapter. A block should have at least 4 warps so all four schedulers have work.</p>
 <p>Why the memory pyramid exists: SRAM (registers, caches) needs 6 transistors per bit, so it is fast but small. DRAM needs one transistor and one capacitor per bit, so it is dense, cheap and slow. Opening a DRAM row is the expensive part, and reading neighbouring columns of an open row is cheap. That is the physical reason for coalescing.</p>
 {viz('memhier')}
@@ -123,7 +133,7 @@ K.lesson('tiles', 'Tiles: more work per byte', f'''
 <p><b>Thread tiling.</b> The same idea one level down: each thread keeps a TM × TN block of results in registers. Per k step it loads TM + TN numbers from shared memory and does TM × TN FMAs.</p>
 {cu('thread_tile.cu', THREADTILE, {2: 'TM and TN are fixed at compile time so the arrays stay in registers.', 7: 'A is stored transposed in shared memory so these reads are contiguous and can use 128 bit loads.', 9: 'An outer product of a column of A and a row of B.', 11: 'TM × TN FMAs for TM + TN loads. 8 × 8 gives 64 FMAs for 16 loads.'})}
 <p>The blog's best kernel before tensor cores uses 128 × 128 block tiles with BK = 16, thread tiles of results in registers, 128 bit loads, and two __syncthreads() per k step. This is warp tiling. It reaches about 32 TFLOP/s on the H100, the best the plain FP32 cores manage in the blog, and far below what tensor cores offer.</p>
-{note('With the numbers used here (756 TFLOP/s BF16 on the PCIe card, 2.0 TB/s) the ridge is about 378 FLOP/byte. The blog quotes about 410 with slightly different specs. Either way a kernel needs hundreds of FLOPs per DRAM byte, so tiles must also be reused through L2 and shared memory.', 'exam')}
+{note('With the numbers used here (756 TFLOP/s BF16 on the H100 PCIe card, 2.0 TB/s) the ridge is about 378 FLOP/byte. On the H100 SXM it is 989 ÷ 3.35 ≈ 295. The blog quotes about 410 with slightly different specs. Either way a kernel needs hundreds of FLOPs per DRAM byte, so tiles must also be reused through L2 and shared memory.', 'exam')}
 ''', kw=['tiling', 'tile intensity', 'AM-GM', 'square tile', 'thread tiling', 'warp tiling', 'register blocking', 'H100 roofline'])
 
 K.lesson('hopper', 'Hopper tricks: TMA, swizzling, wgmma, pipelines', f'''
@@ -192,7 +202,7 @@ K.calc('m', '764 of 989 TFLOP/s. Percent? (nearest whole)', '77', 'Divide.',
        ['764 ÷ 989 = 0.7725.', '× 100.', eq('≈ 77 percent')], check=round(100 * 764 / 989))
 K.calc('m', '2 × 4096³ FLOPs at 3171 GFLOP/s. Time in ms? (nearest whole)', '43', 'Divide.',
        ['1.374 × 10¹¹ ÷ 3.171 × 10¹².', '= 0.0433 s.', eq('≈ 43 ms')], check=round(2 * 4096 ** 3 / 3171e9 * 1000))
-K.calc('m', 'BF16 roof 756 TFLOP/s at 2 TB/s. Ridge?', '378', 'Divide.',
+K.calc('m', 'H100 PCIe: BF16 roof 756 TFLOP/s at 2 TB/s. Ridge?', '378', 'Divide.',
        ['756 ÷ 2.', '= 378.', eq('378 FLOP/byte')], check=378)
 K.calc('h', 'Square BF16 tile needed to reach AI 378 from memory alone?', '756', 'T ÷ 2 ≥ 378.',
        ['BF16 square tile AI = T ÷ 2.', 'T ≥ 756.', eq('756 × 756, far too big for on chip memory')], check=756)
