@@ -740,4 +740,237 @@
       return `<b>${msg}</b><br>Coins score near 1, keys and screws much lower, so one number separates them in a sorting machine.`;
     }
   });
+  /* ------------------------------------------------------------------ 2.6 geometric transforms */
+  const mul3 = (A, B) => A.map((r, i) => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const app3 = (M, x, y) => { const X = M[0][0] * x + M[0][1] * y + M[0][2], Y = M[1][0] * x + M[1][1] * y + M[1][2], W = M[2][0] * x + M[2][1] * y + M[2][2]; return [X / W, Y / W, W, X, Y]; };
+  const inv3 = M => {
+    const [a, b, c] = M[0], [d, e, f2] = M[1], [g2, h, i] = M[2];
+    const A = e * i - f2 * h, B = -(d * i - f2 * g2), C = d * h - e * g2, det = a * A + b * B + c * C;
+    return [[A / det, -(b * i - c * h) / det, (b * f2 - c * e) / det], [B / det, (a * i - c * g2) / det, -(a * f2 - c * d) / det], [C / det, -(a * h - b * g2) / det, (a * e - b * d) / det]];
+  };
+  const HOUSE = [[0, 0], [2, 0], [2, 1.4], [1, 2.2], [0, 1.4]];
+  function warpMatrix(p) {
+    const a = p.ang * Math.PI / 180;
+    if (p.kind === 'trans') return [[1, 0, p.tx], [0, 1, p.ty], [0, 0, 1]];
+    if (p.kind === 'rot') return [[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]];
+    if (p.kind === 'scale') return [[p.s, 0, 0], [0, p.s2, 0], [0, 0, 1]];
+    if (p.kind === 'shear') return [[1, p.sh, 0], [0, 1, 0], [0, 0, 1]];
+    if (p.kind === 'sim') return [[p.s * Math.cos(a), -p.s * Math.sin(a), p.tx], [p.s * Math.sin(a), p.s * Math.cos(a), p.ty], [0, 0, 1]];
+    return [[1, p.sh, p.tx], [0, 1, p.ty], [p.px, p.py, 1]];
+  }
+  def('geo-warp', {
+    title: 'Transforms as 3 × 3 matrices, one corner at a time',
+    sub: 'Each corner (x, y) is written as (x, y, 1) and multiplied by the matrix. For a perspective transform the third number w is not 1, so you divide by it at the end.',
+    W: 560, H: 300,
+    params: [
+      { k: 'kind', label: 'Transform', type: 'select', v: 'rot', opts: [['trans', 'Translation (2 numbers)'], ['rot', 'Rotation about the origin'], ['scale', 'Scaling'], ['shear', 'Shear'], ['sim', 'Similarity: rotate, scale, move'], ['persp', 'Perspective (projective)']] },
+      { k: 'tx', label: 'Move x (tx)', type: 'range', min: -2, max: 2, step: 0.1, v: 0.5, show: p => ['trans', 'sim', 'persp'].includes(p.kind) },
+      { k: 'ty', label: 'Move y (ty)', type: 'range', min: -2, max: 2, step: 0.1, v: 0.3, show: p => ['trans', 'sim', 'persp'].includes(p.kind) },
+      { k: 'ang', label: 'Angle (degrees)', type: 'range', min: -180, max: 180, step: 5, v: 30, show: p => ['rot', 'sim'].includes(p.kind) },
+      { k: 's', label: 'Scale x (or s)', type: 'range', min: 0.3, max: 2, step: 0.1, v: 1.5, show: p => ['scale', 'sim'].includes(p.kind) },
+      { k: 's2', label: 'Scale y', type: 'range', min: 0.3, max: 2, step: 0.1, v: 0.7, show: p => p.kind === 'scale' },
+      { k: 'sh', label: 'Shear', type: 'range', min: -1.5, max: 1.5, step: 0.1, v: 0.5, show: p => ['shear', 'persp'].includes(p.kind) },
+      { k: 'px', label: 'Perspective g (row 3, column 1)', type: 'range', min: -0.4, max: 0.4, step: 0.02, v: 0.2, show: p => p.kind === 'persp' },
+      { k: 'py', label: 'Perspective h (row 3, column 2)', type: 'range', min: -0.4, max: 0.4, step: 0.02, v: 0, show: p => p.kind === 'persp' }
+    ],
+    tips: [
+      { t: 'Rotation by 30°. Lengths and angles stay the same, only the direction changes.', set: { kind: 'rot', ang: 30 }, play: true },
+      { t: 'Shear by 0.5. The house leans but parallel walls stay parallel. That is the mark of an affine map.', set: { kind: 'shear', sh: 0.5 }, play: true },
+      { t: 'Perspective with g = 0.2. w changes from corner to corner, so the far side shrinks and parallel walls meet. Only straight lines survive.', set: { kind: 'persp', px: 0.2, py: 0, sh: 0, tx: 0, ty: 0 }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => HOUSE.length + 2,
+    speed: () => 800,
+    draw(z) {
+      const { g, p, step } = z;
+      const M = warpMatrix(p), O = [140, 170], S = 38;
+      const P = ([x, y]) => [O[0] + x * S, O[1] - y * S];
+      g.save(); g.beginPath(); g.rect(0, 0, 290, 300); g.clip();
+      for (let i = -4; i <= 4; i++) { D.line(g, ...P([i, -4]), ...P([i, 4]), z.col.line, 0.6); D.line(g, ...P([-4, i]), ...P([4, i]), z.col.line, 0.6); }
+      D.line(g, ...P([-4, 0]), ...P([4, 0]), z.col.ink2, 1); D.line(g, ...P([0, -4]), ...P([0, 4]), z.col.ink2, 1);
+      const poly = (pts, c, fill, dash) => { g.save(); g.beginPath(); pts.forEach((q, i) => { const [a, b] = P(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } g.strokeStyle = c; g.lineWidth = 2; if (dash) g.setLineDash(dash); g.stroke(); g.restore(); };
+      poly(HOUSE, z.col.cv, 'rgba(14,116,144,.15)', [5, 3]);
+      const out = HOUSE.map(([x, y]) => app3(M, x, y));
+      const k = Math.min(step - 1, HOUSE.length);
+      if (step >= HOUSE.length + 2) poly(out.map(o => [o[0], o[1]]), z.col.orange, 'rgba(240,140,40,.25)');
+      for (let i = 0; i < Math.max(0, k); i++) { D.circle(g, ...P([out[i][0], out[i][1]]), 4.5, { fill: z.col.orange }); D.line(g, ...P(HOUSE[i]), ...P([out[i][0], out[i][1]]), z.col.orange, 1, [3, 3]); }
+      g.restore();
+      const RX = 300;
+      if (step >= 1) {
+        T(g, 'matrix M', RX, 26, { b: true, s: 12, c: z.col.ink });
+        M.forEach((r, i) => T(g, '[ ' + r.map(v => f(v, 2).padStart(6)).join(' ') + ' ]', RX, 48 + i * 18, { s: 12, mono: true, c: i === 2 && p.kind === 'persp' ? z.col.red : z.col.ink }));
+      }
+      if (step >= 2 && step <= HOUSE.length + 1) {
+        const i = step - 2, [x, y] = HOUSE[i], o = out[i];
+        T(g, `corner ${i + 1}: (x, y, 1) = (${f(x, 1)}, ${f(y, 1)}, 1)`, RX, 126, { s: 12, mono: true, c: z.col.cv });
+        T(g, `M times it = (${f(o[3], 2)}, ${f(o[4], 2)}, ${f(o[2], 2)})`, RX, 148, { s: 12, mono: true, c: z.col.ink });
+        T(g, `divide by w = ${f(o[2], 2)}:`, RX, 170, { s: 12, mono: true, c: z.col.ink2 });
+        T(g, `(x', y') = (${f(o[0], 2)}, ${f(o[1], 2)})`, RX, 192, { s: 12.5, mono: true, b: true, c: z.col.orange });
+      }
+      const dof = { trans: 2, rot: 1, scale: 2, shear: 1, sim: 4, persp: 8 }[p.kind];
+      const kinds = { trans: 'translation', rot: 'rotation', scale: 'scaling', shear: 'shear', sim: 'similarity', persp: 'perspective' };
+      if (step >= HOUSE.length + 2) {
+        T(g, `${kinds[p.kind]}: ${dof} free number${dof > 1 ? 's' : ''} used here`, RX, 130, { s: 12, b: true, c: z.col.ink });
+        T(g, p.kind === 'persp' ? 'straight lines stay straight' : 'parallel lines stay parallel', RX, 152, { s: 12, c: z.col.green, b: true });
+        T(g, p.kind === 'persp' ? 'parallel lines may meet' : (['trans', 'rot', 'sim'].includes(p.kind) ? 'angles are kept too' : 'angles can change'), RX, 174, { s: 12, c: z.col.ink2 });
+      }
+      const msg = step === 0 ? 'Press Step to build the matrix and move the corners one by one.' : step === 1 ? 'This is the 3 × 3 matrix. The last column holds the move and the last row holds the perspective part.' : step <= HOUSE.length + 1 ? (p.kind === 'persp' ? 'Multiply, then divide the first two numbers by w. That division is what makes far things smaller.' : 'Multiply the matrix by (x, y, 1). The last number stays 1, so no division is needed.') : 'All corners are moved, so the whole shape is moved. Every pixel of a picture goes through the same matrix.';
+      return `<b>${msg}</b><br>[x', y', w']<sup>T</sup> = M [x, y, 1]<sup>T</sup>, then x' ÷ w' and y' ÷ w'. OpenCV: cv2.warpAffine uses the top two rows, cv2.warpPerspective all three.`;
+    }
+  });
+
+  const SRC6 = [[30, 30, 30, 30, 30, 30], [30, 220, 220, 220, 220, 30], [30, 220, 90, 90, 220, 30], [30, 220, 90, 90, 220, 30], [30, 220, 220, 220, 220, 30], [30, 30, 30, 30, 30, 30]];
+  def('geo-inverse', {
+    title: 'Forward warping leaves holes, inverse warping does not',
+    sub: 'Forward: push every source pixel to where it lands, rounded. Inverse: for every output pixel, ask where it came from, and read the source there. The output grid is 10 × 10.',
+    W: 560, H: 280,
+    params: [
+      { k: 'mode', label: 'Method', type: 'select', v: 'fwd', opts: [['fwd', 'Forward mapping'], ['inv', 'Inverse mapping (what OpenCV does)']] },
+      { k: 'sc', label: 'Scale', type: 'range', min: 0.8, max: 1.7, step: 0.05, v: 1.6 },
+      { k: 'ang', label: 'Rotation (degrees)', type: 'range', min: -45, max: 45, step: 5, v: 15 }
+    ],
+    tips: [
+      { t: 'Forward mapping at scale 1.6. 36 source pixels cannot cover 100 output pixels, so dark holes appear.', set: { mode: 'fwd', sc: 1.6, ang: 15 }, play: true },
+      { t: 'Inverse mapping with the same values. Every output pixel looks back into the source, so there are no holes.', set: { mode: 'inv', sc: 1.6, ang: 15 }, play: true }
+    ],
+    startAtZero: true,
+    steps: z => (z.p.mode === 'fwd' ? 6 : 10),
+    speed: () => 600,
+    draw(z) {
+      const { g, p, step } = z;
+      const a = p.ang * Math.PI / 180, c = Math.cos(a) * p.sc, sn = Math.sin(a) * p.sc;
+      const ctr = 2.5, oc = 4.5;
+      const fw = (x, y) => [c * (x - ctr) - sn * (y - ctr) + oc, sn * (x - ctr) + c * (y - ctr) + oc];
+      const bw = (X, Y) => { const u = X - oc, v = Y - oc, d = p.sc * p.sc; return [(c * u + sn * v) / d + ctr, (-sn * u + c * v) / d + ctr]; };
+      const cs = 22, SX = 14, SY = 40, cd = 22, DX = 300, DY = 40;
+      T(g, 'source 6 × 6', SX, 26, { b: true, s: 12, c: z.col.ink });
+      T(g, 'output 10 × 10', DX, 26, { b: true, s: 12, c: z.col.ink });
+      for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) D.rect(g, SX + x * cs, SY + y * cs, cs, cs, { fill: grey(SRC6[y][x]), stroke: z.col.line, w: 0.5 });
+      const out = Array.from({ length: 10 }, () => new Array(10).fill(null));
+      let cur = null;
+      if (p.mode === 'fwd') {
+        for (let y = 0; y < Math.min(step, 6); y++) for (let x = 0; x < 6; x++) { const [X, Y] = fw(x, y), xi = Math.round(X), yi = Math.round(Y); if (xi >= 0 && xi < 10 && yi >= 0 && yi < 10) out[yi][xi] = SRC6[y][x]; }
+        if (step >= 1 && step <= 6) { cur = step - 1; D.rect(g, SX - 1, SY + cur * cs, 6 * cs + 2, cs, { stroke: z.col.orange, w: 2.5 }); }
+      } else {
+        for (let Y = 0; Y < Math.min(step, 10); Y++) for (let X = 0; X < 10; X++) { const [x, y] = bw(X, Y), xi = Math.round(x), yi = Math.round(y); out[Y][X] = xi >= 0 && xi < 6 && yi >= 0 && yi < 6 ? SRC6[yi][xi] : -1; }
+        if (step >= 1 && step <= 10) { cur = step - 1; D.rect(g, DX - 1, DY + cur * cd, 10 * cd + 2, cd, { stroke: z.col.orange, w: 2.5 }); for (let X = 0; X < 10; X += 3) { const [x, y] = bw(X, cur); if (x > -0.5 && x < 5.5 && y > -0.5 && y < 5.5) { D.circle(g, SX + (x + 0.5) * cs, SY + (y + 0.5) * cs, 3.5, { fill: z.col.orange }); } } }
+      }
+      let holes = 0, inside = 0;
+      for (let Y = 0; Y < 10; Y++) for (let X = 0; X < 10; X++) {
+        const v = out[Y][X];
+        const [x, y] = bw(X, Y), ins = x > -0.5 && x < 5.5 && y > -0.5 && y < 5.5;
+        if (ins) inside++;
+        const filled = v !== null && v >= 0;
+        if (ins && !filled && (p.mode === 'fwd' ? step >= 6 : false)) holes++;
+        D.rect(g, DX + X * cd, DY + Y * cd, cd, cd, { fill: filled ? grey(v) : (v === -1 ? z.col.surf : (ins && p.mode === 'fwd' && step >= 6 ? z.col.red : z.col.bg)), stroke: z.col.line, w: 0.5 });
+      }
+      D.text(g, p.mode === 'fwd' ? (step >= 6 ? `holes (red): ${holes} of ${inside} pixels inside the shape` : 'pushing source rows forward') : 'pulling each output row from the source', SX, SY + 6 * cs + 26, { s: 12, b: true, c: holes ? z.col.red : z.col.ink });
+      D.text(g, p.mode === 'fwd' ? 'x\' = round(M x)' : 'x = M⁻¹ x\', then read the source there', SX, SY + 6 * cs + 48, { s: 12, mono: true, c: z.col.ink2 });
+      const msg = step === 0 ? 'Press Step to warp the picture.' : p.mode === 'fwd' ? (step < 6 ? `Source row ${cur} is pushed to the output. Each pixel lands on one rounded spot.` : holes ? 'Some output pixels were never hit. Those are holes, because the picture got bigger.' : 'At this scale every output pixel happened to be hit, but that is luck, not a rule.') : (step < 10 ? `Output row ${cur} asks the inverse matrix where each pixel came from, shown as orange dots on the source.` : 'Every output pixel got a value, so there are no holes. The pale cells fell outside the source.');
+      return `<b>${msg}</b><br>cv2.warpAffine and cv2.warpPerspective always work backwards with the inverse matrix, and then interpolate between source pixels.`;
+    }
+  });
+
+  const cubicW = (t, A) => { const x = Math.abs(t); return x <= 1 ? (A + 2) * x ** 3 - (A + 3) * x ** 2 + 1 : x < 2 ? A * x ** 3 - 5 * A * x ** 2 + 8 * A * x - 4 * A : 0; };
+  def('geo-interp', {
+    title: 'Nearest, bilinear and bicubic: reading between samples',
+    sub: 'Six source pixels in a row are stretched four times. Each new sample sits between source pixels and is a weighted mix of its neighbours: 1 for nearest, 2 for linear, 4 for cubic.',
+    W: 560, H: 280,
+    params: [
+      { k: 'm', label: 'Method', type: 'select', v: 'lin', opts: [['near', 'Nearest (INTER_NEAREST)'], ['lin', 'Linear (INTER_LINEAR)'], ['cub', 'Cubic (INTER_CUBIC, a = −0.75)']] },
+      { k: 'v', label: 'Six pixel values', type: 'text', v: '40 40 200 200 90 60' }
+    ],
+    tips: [
+      { t: 'Nearest: the curve is a staircase. Blocky, but it never invents a value that was not there.', set: { m: 'near' }, play: true },
+      { t: 'Linear: straight ramps between pixels. Smooth enough for most work and the OpenCV default.', set: { m: 'lin' }, play: true },
+      { t: 'Cubic: smoother, and near the jump it overshoots above 200 and below 40. That ringing shows up as halos on edges.', set: { m: 'cub' }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 21,
+    speed: () => 350,
+    draw(z) {
+      const { g, p, step } = z;
+      let v = nums(p.v, [40, 40, 200, 200, 90, 60]).slice(0, 6).map(a => clamp(a));
+      while (v.length < 6) v.push(v[v.length - 1] || 0);
+      const at = i => v[clamp(i, 0, 5)];
+      const val = x => {
+        if (p.m === 'near') return at(Math.round(x));
+        const i = Math.floor(x), t = x - i;
+        if (p.m === 'lin') return at(i) * (1 - t) + at(i + 1) * t;
+        let sm = 0; for (let k = -1; k <= 2; k++) sm += at(i + k) * cubicW(t - k, -0.75); return sm;
+      };
+      const X0 = 50, Y0 = 30, PW = 470, PH = 170, sx = x => X0 + x / 5 * PW, sy = y => Y0 + PH - (y + 30) / 300 * PH;
+      D.rect(g, X0, Y0, PW, PH, { fill: z.col.bg, stroke: z.col.line });
+      [0, 100, 200].forEach(y => { D.line(g, X0, sy(y), X0 + PW, sy(y), z.col.line, 0.6, [3, 3]); T(g, String(y), X0 - 6, sy(y) + 4, { a: 'right', s: 10.5, c: z.col.ink2 }); });
+      T(g, '255', X0 - 6, sy(255) + 4, { a: 'right', s: 10.5, c: z.col.ink2 });
+      D.line(g, X0, sy(255), X0 + PW, sy(255), z.col.red, 0.8, [2, 3]);
+      v.forEach((a, i) => { D.circle(g, sx(i), sy(a), 5.5, { fill: z.col.cv }); T(g, String(a), sx(i), sy(a) - 10, { a: 'center', s: 10.5, b: true, c: z.col.cv }); });
+      const N = 21, xs = Array.from({ length: N }, (_, k) => k * 5 / 20);
+      g.save(); g.strokeStyle = z.col.orange; g.lineWidth = 2; g.beginPath();
+      for (let k = 0; k < Math.min(step, N); k++) { const X = sx(xs[k]), Y = sy(val(xs[k])); if (k === 0) g.moveTo(X, Y); else g.lineTo(X, Y); }
+      g.stroke(); g.restore();
+      for (let k = 0; k < Math.min(step, N); k++) D.circle(g, sx(xs[k]), sy(val(xs[k])), 3, { fill: z.col.orange });
+      if (step >= 1) {
+        const x = xs[step - 1], i = Math.floor(x), t = x - i;
+        let ws = [];
+        if (p.m === 'near') ws = [[Math.round(x), 1]];
+        else if (p.m === 'lin') ws = [[i, 1 - t], [i + 1, t]];
+        else ws = [-1, 0, 1, 2].map(k => [i + k, cubicW(t - k, -0.75)]);
+        ws.filter(([j]) => j >= 0 && j <= 5).forEach(([j, w]) => { if (Math.abs(w) > 1e-9) D.line(g, sx(x), sy(val(x)), sx(j), sy(at(j)), w < 0 ? z.col.red : z.col.green, 1 + 2.5 * Math.abs(w)); });
+        D.line(g, sx(x), Y0, sx(x), Y0 + PH, z.col.orange, 1, [4, 3]);
+        const wtxt = ws.map(([j, w]) => `w${clamp(j, 0, 5)} = ${f(w, 3)}`).join('   ');
+        T(g, `x = ${f(x, 2)}:  ${wtxt}`, X0, Y0 + PH + 24, { s: 11.5, mono: true, c: z.col.ink });
+        T(g, `value = ${f(val(x), 1)}`, X0, Y0 + PH + 44, { s: 12, mono: true, b: true, c: z.col.orange });
+      }
+      const all = xs.map(val), lo = Math.min(...all), hi = Math.max(...all);
+      if (step >= N) T(g, `range of new values: ${f(lo, 1)} to ${f(hi, 1)}`, X0 + PW, Y0 + PH + 44, { a: 'right', s: 11.5, mono: true, c: hi > Math.max(...v) + 0.5 || lo < Math.min(...v) - 0.5 ? z.col.red : z.col.ink2 });
+      const msg = step === 0 ? 'Press Step to make new samples between the source pixels.' : step < N ? (p.m === 'near' ? 'Nearest copies the closest source pixel, so its one weight is 1.' : p.m === 'lin' ? 'Linear mixes the two neighbours, the closer one weighing more.' : 'Cubic mixes four neighbours. The outer two can get small negative weights (red lines).') : 'The orange curve is the stretched row. Compare its shape for the three methods.';
+      return `<b>${msg}</b><br>Weights always add up to 1, so flat areas stay flat. For shrinking, use cv2.INTER_AREA, which averages the pixels that fall into each new one.`;
+    }
+  });
+
+  const PYR0 = (() => { const n = 32, o = []; for (let y = 0; y < n; y++) { const r = []; for (let x = 0; x < n; x++) { const d = Math.hypot(x - 16, y - 16); r.push(clamp(Math.round(128 + 110 * Math.cos(d * d / 24)))); } o.push(r); } return o; })();
+  const K5 = [1, 4, 6, 4, 1].map(a => a / 16);
+  const pyrDown = (img, blur) => {
+    const H = img.length, W = img[0].length;
+    let b = img;
+    if (blur) { const t = img.map((r, y) => r.map((_, x) => K5.reduce((s2, k, i) => s2 + k * r[clamp(x + i - 2, 0, W - 1)], 0))); b = t.map((r, y) => r.map((_, x) => K5.reduce((s2, k, i) => s2 + k * t[clamp(y + i - 2, 0, H - 1)][x], 0))); }
+    const o = []; for (let y = 0; y < H; y += 2) { const r = []; for (let x = 0; x < W; x += 2) r.push(b[y][x]); o.push(r); } return o;
+  };
+  def('geo-pyramid', {
+    title: 'An image pyramid: blur, then keep every second pixel',
+    sub: 'Each level is half as wide as the one before. Blurring first removes detail too fine for the smaller grid. Skip the blur and fine rings turn into false patterns (aliasing).',
+    W: 560, H: 250,
+    params: [
+      { k: 'blur', label: 'Blur with [1 4 6 4 1] ÷ 16 before dropping pixels', type: 'check', v: true },
+      { k: 'lap', label: 'Show the Laplacian pyramid (detail lost at each level)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play with the blur on. The rings fade smoothly to grey as the levels shrink, because fine rings cannot be shown on a coarse grid.', set: { blur: true, lap: false }, play: true },
+      { t: 'Turn the blur off. The outer rings come back as wrong, coarse patterns at levels 2 and 3. That is aliasing, the same moiré you see on striped shirts on TV.', set: { blur: false, lap: false }, play: true },
+      { t: 'Show the Laplacian pyramid. Each level keeps only the detail that the next smaller level lost.', set: { blur: true, lap: true }, play: true }
+    ],
+    startAtZero: true,
+    steps: () => 3,
+    speed: () => 1000,
+    draw(z) {
+      const { g, p, step } = z;
+      const G = [PYR0]; for (let i = 0; i < 3; i++) G.push(pyrDown(G[i], p.blur));
+      const up = small => { const H = small.length * 2, W = small[0].length * 2; return Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => small[Math.min(small.length - 1, y >> 1)][Math.min(small[0].length - 1, x >> 1)])); };
+      const show = i => (p.lap && i < 3 && i < step ? G[i].map((r, y) => r.map((v, x) => clamp(128 + 2 * (v - up(G[i + 1])[y][x])))) : G[i]);
+      const sizes = [160, 160, 160, 160];
+      const xs = [14, 190, 316, 412];
+      for (let i = 0; i <= Math.min(step, 3); i++) {
+        const img = show(i), n = img.length, cell = (i === 0 ? 160 : [0, 112, 80, 64][i]) / n;
+        D.image(g, img.map(r => r.map(v => Math.round(v))), xs[i], 40, cell);
+        D.rect(g, xs[i], 40, n * cell, n * cell, { stroke: z.col.line });
+        T(g, `${p.lap && i < 3 && i < step ? 'L' : 'G'}${i}: ${n} × ${n}`, xs[i], 30, { s: 12, b: true, c: z.col.ink });
+      }
+      void sizes;
+      for (let i = 1; i <= Math.min(step, 3); i++) D.arrow(g, xs[i] - 22, 90, xs[i] - 6, 90, z.col.orange, 2);
+      T(g, p.blur ? 'each arrow: blur with [1 4 6 4 1] ÷ 16, then drop every second row and column' : 'each arrow: drop every second row and column, no blur', 14, 226, { s: 11.5, c: p.blur ? z.col.ink2 : z.col.red });
+      const msg = step === 0 ? 'Press Step to build the next, smaller level.' : p.lap ? `L${step - 1} is G${step - 1} minus the enlarged G${step}, the detail that level ${step} cannot hold (grey is zero).` : p.blur ? `Level ${step} is half the size. The fine outer rings are blurred away before they can cause trouble.` : `Level ${step} is half the size, but the outer rings were too fine for it and turned into false patterns.`;
+      return `<b>${msg}</b><br>cv2.pyrDown halves an image with exactly this blur, cv2.pyrUp doubles it. Keeping the Laplacian levels lets you rebuild the original exactly.`;
+    }
+  });
 })();

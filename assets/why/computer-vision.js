@@ -204,6 +204,18 @@ WHY.add({
     "Every blob gets its own label, and 4 or 8 neighbours decides what counts as touching."],
   "geo-shape": ["Coin, key or screw. Which number tells them apart?",
     "circularity = 4πA ÷ P<sup>2</sup>",
-    "Only a circle reaches 1, so roundness separates shapes whatever their size."]
+    "Only a circle reaches 1, so roundness separates shapes whatever their size."],
+  "geo-warp": ["Move, turn, zoom and tilt a photo. Can one table of numbers do it all?",
+    "[x′, y′, w′] = M [x, y, 1], then divide by w′",
+    "A 3 × 3 matrix moves every corner, and dividing by w′ adds perspective."],
+  "geo-inverse": ["You stretch a mosaic of tiles. Why do gaps appear?",
+    "for each output pixel read src(M<sup>−1</sup> x′)",
+    "Pulling every output pixel from the source leaves no holes, pushing does."],
+  "geo-interp": ["The weather site gives 2 pm and 3 pm. What was it at 2.30?",
+    "weights of the neighbours add up to 1",
+    "Nearest copies, linear blends two, cubic blends four and can overshoot."],
+  "geo-pyramid": ["Why do striped shirts flicker on TV?",
+    "blur, then keep every second pixel",
+    "Blurring before shrinking stops fine detail from turning into false patterns."]
 });
 /* ---- gap round: A end ---- */
