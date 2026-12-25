@@ -22385,6 +22385,25 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-booking", title: "Design ticket booking and flash sales", emoji: "8.6", page: "content/system-design/sd-case-booking.html",
+        summary: "Ticket booking and flash sales: one seat for one person, holds that end by themselves, a hot counter, and a waiting room that keeps the crowd outside.",
+        keywords: ["ticket booking", "flash sale", "double booking", "locking", "seat hold", "inventory", "waiting room", "hot row"],
+        minutes: 150, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "Ten in the morning", emoji: "", group: "Lesson", keywords: ["ticket booking", "flash sale", "double booking", "requirements", "on sale", "thundering herd"] },
+        { id: "numbers", title: "Small data, huge crowd", emoji: "", group: "Lesson", keywords: ["estimation", "seat map", "hold API", "CDN", "read path", "write path", "data model"] },
+        { id: "seat", title: "One chair, fifty buyers", emoji: "", group: "Lesson", keywords: ["optimistic locking", "pessimistic locking", "FOR UPDATE", "version column", "unique constraint", "deadlock", "race condition", "double booking"] },
+        { id: "hold", title: "Ten minutes that belong to you", emoji: "", group: "Lesson", keywords: ["seat hold", "reservation", "TTL", "expiry", "payment timeout", "refund", "all or nothing", "authorization and capture"] },
+        { id: "hot", title: "When everybody wants the same row", emoji: "", group: "Lesson", keywords: ["hot row", "inventory", "oversell", "Lua script", "Redis stream", "sharded counter", "flash sale", "stock"] },
+        { id: "room", title: "The waiting room", emoji: "", group: "Lesson", keywords: ["waiting room", "admission control", "Little's law", "load shedding", "virtual queue", "fairness", "bots", "signed cookie"] },
+        { id: "fail", title: "When it goes wrong, and the next questions", emoji: "", group: "Lesson", keywords: ["failure modes", "synchronous replication", "outbox", "scanner", "interview questions", "adjacent seats", "monitoring"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

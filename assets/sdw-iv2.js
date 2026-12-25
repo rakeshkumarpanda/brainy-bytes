@@ -220,6 +220,152 @@ const YVZ = (() => {
   });
 })();
 
+/* ================================================================ 8.6 tickets and flash sales */
+(() => {
+  const { t, cell, dot, nums, pl, last } = YVZ;
+
+  CW.trace('sdyseat', {
+    title: 'Two buyers, one seat, any order',
+    sub: 'Asha (A) and Bela (B) each do two things: first look whether the seat is free, then write that it is theirs. Type the order in which the four actions happen and choose how the shop protects the seat.',
+    ask: 'Both saw a free seat. How many tickets will be printed?',
+    rule: 'BETWEEN LOOKING AND WRITING, THE WORLD MAY CHANGE',
+    take: f => { const n = last(f).sold.length; return n > 1 ? 'Two tickets for one seat. Each buyer did everything right, and the shop had no rule for the time in between.' : n === 1 ? `One ticket, for ${last(f).sold[0]}. The other one got a clear no, and that is a correct answer.` : 'Nobody has bought the seat yet. Write each letter twice.'; },
+    W: 660, H: 330,
+    params: [{ k: 'o', label: 'Order of the actions', type: 'text', v: 'A B A B' }, { k: 'm', label: 'Protection', type: 'select', v: 'hope', opts: [['hope', 'None'], ['lock', 'Lock while looking'], ['version', 'Compare the version'], ['one', 'Write with a condition']] }],
+    tips: [{ t: 'Both look before one of them writes.', set: { o: 'A B A B', m: 'hope' }, play: true }, { t: 'The same order with a lock.', set: { o: 'A B A B', m: 'lock' }, play: true }, { t: 'The same order with a version number.', set: { o: 'A B A B', m: 'version' }, play: true }, { t: 'No protection, but one after the other.', set: { o: 'A A B B', m: 'hope' }, play: true }],
+    frames(p) {
+      const O = String(p.o).toUpperCase().replace(/[^AB]/g, '').split(''); if (O.length < 2 || O.length > 4 || ['A', 'B'].some(q => O.filter(x => x === q).length > 2)) throw new Error('Write A and B at most twice each, for example A B B A.');
+      const N = { A: 'Asha', B: 'Bela' }, S = { seat: 'free', v: 1, held: '', A: null, B: null, sold: [], wait: '' }, fr = [];
+      const add = (say, calc, who, o = {}) => { Object.assign(S, o); fr.push({ m: p.m, seat: S.seat, v: S.v, held: S.held, A: S.A, B: S.B, sold: S.sold.slice(), wait: S.wait, who, say, calc }); };
+      add('One seat is left. Two people have opened the same page.', 'seat 14C: free, version 1', '');
+      const look = q => { S[q] = { saw: S.seat, v: S.v }; if (p.m === 'lock') S.held = q; add(`${N[q]} looks. The seat is ${S.seat}${p.m === 'version' ? ', version ' + S.v : ''}.${p.m === 'lock' ? ' The row is now locked for others.' : ''}`, `${q} sees: ${S.seat}`, q); };
+      const write = q => {
+        if (S[q].saw !== 'free') { if (S.held === q) S.held = ''; add(`${N[q]} saw that the seat is sold and leaves.`, `${q}: no`, q); return; }
+        const ok = p.m === 'hope' || p.m === 'lock' || (p.m === 'version' ? S[q].v === S.v : S.seat === 'free');
+        if (S.held === q) S.held = '';
+        if (ok) { S.sold.push(N[q]); S.seat = 'sold'; S.v++; add(`${N[q]} writes. The shop prints a ticket for ${N[q]}.${S.sold.length > 1 ? ' It is the second ticket for the same seat.' : ''}`, `tickets for 14C: ${S.sold.length}${S.sold.length > 1 ? ' ✗' : ''}`, q); }
+        else add(`${N[q]} writes, but the condition fails. ${p.m === 'version' ? `She saw version ${S[q].v}, and the row has version ${S.v}.` : 'The seat is not free any more.'} No row is changed.`, `${q}: 0 rows changed`, q);
+      };
+      let blocked = '';
+      const act = q => { if (!S[q]) { if (p.m === 'lock' && S.held && S.held !== q) { blocked = q; S.wait = q; add(`${N[q]} wants to look, but the row is locked. The database lets her wait.`, `${q} waits`, q); return; } look(q); } else { write(q); if (blocked && !S.held) { const b = blocked; blocked = ''; S.wait = ''; look(b); } } };
+      O.forEach(q => { if (q === blocked) { add(`${N[q]} is still waiting and can do nothing.`, `${q} waits`, q); return; } act(q); });
+      return fr;
+    },
+    paint(z, f) {
+      const P = (q, n, x, c) => { const d = f[q], w = f.wait === q; FDZ.node(z, x, 110, 180, 96, n, '', { col: f.sold.includes(n) ? 'green' : w ? 'orange' : c, on: f.who === q }); t(z, w ? 'waits at the lock' : d ? `saw: ${d.saw}${f.m === 'version' ? ', version ' + d.v : ''}` : 'has not looked yet', x + 90, 152, { a: 'center', s: 13, b: true, w: 168 }); t(z, f.sold.includes(n) ? 'holds a ticket' : '', x + 90, 180, { a: 'center', s: 12, b: true, c: 'green' }); };
+      P('A', 'Asha', 16, 'accent'); P('B', 'Bela', 464, 'accent');
+      const s = FDZ.node(z, 246, 100, 168, 116, 'Seat 14C in the database', '', { col: f.seat === 'free' ? 'green' : 'purple', on: true });
+      t(z, f.seat, 330, 154, { a: 'center', s: 22, b: true }); t(z, f.m === 'version' ? 'version ' + f.v : f.held ? 'locked by ' + (f.held === 'A' ? 'Asha' : 'Bela') : '', 330, 188, { a: 'center', s: 12.5, b: true });
+      if (f.who === 'A') MLZ.D.arrow(z.g, 198, 158, 242, 158, FDZ.col(z, 'accent'), 2.6); if (f.who === 'B') MLZ.D.arrow(z.g, 462, 158, 418, 158, FDZ.col(z, 'accent'), 2.6);
+      t(z, 'Printed tickets', 330, 40, { a: 'center', s: 12.5, b: true });
+      f.sold.forEach((n, i) => cell(z, 330 - f.sold.length * 62 + i * 124, 54, 116, 30, '14C ' + n, f.sold.length > 1 ? 'red' : 'green', { on: true }));
+      t(z, f.sold.length > 1 ? 'two people will stand at one chair' : f.sold.length ? 'one seat, one ticket' : 'no ticket yet', 330, 272, { a: 'center', s: 15, b: true, c: f.sold.length > 1 ? 'red' : 'ink' });
+    }
+  });
+
+  CW.trace('sdyhold', {
+    title: 'The hold runs out while the bank is thinking',
+    sub: 'Asha holds a seat and goes to pay. Choose how long a hold lasts, when her money arrives and when Bela asks for the same seat. Then choose what the shop does when the money arrives.',
+    ask: 'The money arrives one minute after the hold has ended. Who gets the seat?',
+    rule: 'CHECK THE HOLD AGAIN WHEN THE MONEY ARRIVES',
+    take: f => { const l = last(f); return l.end === 'two' ? 'Two people paid for one seat. The shop trusted an old promise.' : l.end === 'back' ? 'Asha loses the seat and gets her money back. That hurts, and it is still far better than two people at one chair.' : 'Asha has the seat. The hold was longer than the payment, or nobody else had asked.'; },
+    W: 660, H: 320,
+    params: [{ k: 'h', label: 'The hold lasts (minutes)', min: 2, max: 20, v: 10 }, { k: 'm', label: 'Money arrives after (minutes)', min: 1, max: 25, v: 12 }, { k: 'b', label: 'Bela asks after (minutes)', min: 1, max: 25, v: 11 }, { k: 'c', label: 'When the money arrives', type: 'select', v: 'trust', opts: [['trust', 'Sell without looking'], ['check', 'Check the hold first']] }],
+    tips: [{ t: 'The payment is too slow, and the shop does not look.', set: { h: 10, m: 12, b: 11, c: 'trust' }, play: true }, { t: 'The same minutes, and the shop checks.', set: { h: 10, m: 12, b: 11, c: 'check' }, play: true }, { t: 'A quick payment.', set: { h: 10, m: 4, b: 6, c: 'check' }, play: true }, { t: 'Late money, but nobody else wanted the seat.', set: { h: 10, m: 12, b: 20, c: 'check' }, play: true }],
+    frames(p) {
+      const S = { owner: 'Asha', until: p.h, paid: [], back: false, end: '' }, fr = [], ev = [[p.m, 1, 'money'], [p.b, 2, 'bela'], [p.h, 0, 'end']].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const add = (now, say, calc) => fr.push({ p, now, ...S, paid: S.paid.slice(), say, calc });
+      add(0, `Asha chooses seat 14C. It is held for her for ${p.h} minutes, and she goes to the page of her bank.`, `held until minute ${p.h}`);
+      let sold = false;
+      for (const [now, , e] of ev) {
+        if (e === 'end') { if (S.paid.includes('Asha')) continue; S.owner = ''; add(now, 'The hold ends. No program has to run for this. From now on everybody who looks at the time sees a free seat.', `${now} ≥ ${p.h}, so free`); }
+        else if (e === 'bela') { if (S.owner === '' && !sold) { S.owner = 'Bela'; sold = true; S.paid.push('Bela'); add(now, 'Bela asks for the seat. It is free, she gets it, and her card is quick.', 'sold to Bela'); } else add(now, `Bela asks for the seat. It is ${S.paid.includes('Asha') ? 'sold' : 'held by Asha'}, so she is offered another one.`, 'Bela: no'); }
+        else {
+          if (S.owner === 'Asha') { S.paid.push('Asha'); add(now, 'The money arrives in time, and the seat is sold to Asha.', `${now} ≤ ${p.h} ✓`); }
+          else if (p.c === 'trust') { S.paid.push('Asha'); if (S.owner === '') { S.owner = 'Asha'; sold = true; } add(now, S.paid.length > 1 ? 'The money of Asha arrives, and the shop sells the seat to her as well. Nobody looked at the time.' : 'The money arrives late. The shop does not look at the time, and this once it goes well.', `tickets: ${S.paid.length}`); }
+          else if (S.owner === '') { S.owner = 'Asha'; sold = true; S.paid.push('Asha'); add(now, 'The money arrives late. The shop checks, and the seat is still free. So it is taken again for Asha and sold.', 'free, take it again ✓'); }
+          else { S.back = true; add(now, 'The money of Asha arrives late. The shop checks and sees that Bela owns the seat. The money goes back.', 'refund Asha'); }
+        }
+      }
+      const f = last(fr); S.end = S.paid.length > 1 ? 'two' : S.back ? 'back' : 'ok'; f.end = S.end; return fr;
+    },
+    paint(z, f) {
+      const T = Math.max(f.p.h, f.p.m, f.p.b) + 2, X = m => 40 + m * 580 / T;
+      MLZ.D.line(z.g, 40, 96, 620, 96, z.col.line, 4);
+      cell(z, X(0), 60, X(f.p.h) - X(0), 28, 'hold of Asha', f.now >= f.p.h ? '' : 'accent', { on: f.now < f.p.h });
+      [[f.p.h, 'hold ends', 'orange', 40], [f.p.b, 'Bela asks', 'purple', 240], [f.p.m, 'money arrives', 'green', 440]].forEach(([m, n, c, x]) => { MLZ.D.line(z.g, X(m), 90, X(m), 112, FDZ.col(z, c), 3); dot(z, X(m), 118, 5, c); dot(z, x + 6, 152, 6, c); t(z, `${n}: minute ${m}`, x + 20, 153, { s: 12.5, b: true }); });
+      MLZ.D.line(z.g, X(f.now), 40, X(f.now), 100, FDZ.col(z, 'red'), 3); t(z, `now: minute ${f.now}`, Math.min(560, Math.max(70, X(f.now))), 28, { a: 'center', s: 12.5, b: true, c: 'red' });
+      cell(z, 40, 194, 280, 56, f.paid.length > 1 ? 'seat 14C: sold twice' : f.paid.length ? `seat 14C: sold to ${f.paid[0]}` : f.owner ? `seat 14C: held by ${f.owner}` : 'seat 14C: free', f.paid.length > 1 ? 'red' : f.paid.length ? 'green' : f.owner ? 'accent' : '', { on: true, s: 14.5 });
+      cell(z, 340, 194, 280, 56, f.back ? 'Asha gets her money back' : `paid: ${f.paid.join(' and ') || 'nobody'}`, f.back ? 'orange' : f.paid.length > 1 ? 'red' : f.paid.length ? 'green' : '', { s: 14.5 });
+      if (f.end) t(z, f.end === 'two' ? 'one chair, two people' : 'one chair, one person', 330, 286, { a: 'center', s: 15, b: true, c: f.end === 'two' ? 'red' : 'green' });
+    }
+  });
+
+  CW.trace('sdyhot', {
+    title: 'One counter or several',
+    sub: 'A shop has a pile of equal phones. Each buyer is sent to one part of the counter by the number on his ticket. In each round every part can serve one buyer. Type the numbers of the buyers and choose the parts.',
+    ask: 'Everybody must change the same number. How can they do this side by side?',
+    rule: 'ONE ROW SERVES ONE AT A TIME. MORE ROWS SERVE MORE, AND THEN THE REST IS SCATTERED',
+    take: f => { const l = last(f); return `${pl(l.r, 'round')} for ${pl(l.done, 'buyer')}. ${l.p.k === 1 ? 'With one counter they all stand in one line.' : l.moved ? `The parts worked side by side, and ${pl(l.moved, 'buyer')} had to look in another part, since the own part was empty.` : 'The parts worked side by side.'}`; },
+    W: 660, H: 350,
+    params: [{ k: 'b', label: 'Numbers of the buyers', type: 'text', v: '1 2 3 4 5 6 7 8' }, { k: 's', label: 'Phones in stock', min: 2, max: 16, v: 8 }, { k: 'k', label: 'Parts of the counter', min: 1, max: 4, v: 1 }],
+    tips: [{ t: 'One counter for eight buyers.', set: { b: '1 2 3 4 5 6 7 8', s: 8, k: 1 }, play: true }, { t: 'Four parts for the same buyers.', set: { b: '1 2 3 4 5 6 7 8', s: 8, k: 4 }, play: true }, { t: 'Four parts, and chance sends many to the same one.', set: { b: '4 8 12 16 1 2', s: 6, k: 4 }, play: true }],
+    frames(p) {
+      const B = nums(p.b, 12, 99, 'Buyers'), k = p.k, fr = [], st = Array.from({ length: k }, (_, i) => Math.floor(p.s / k) + (i < p.s % k ? 1 : 0)), q = Array.from({ length: k }, () => []);
+      B.forEach(b => q[b % k].push({ b, home: b % k, tried: 0 })); let r = 0, done = 0, moved = 0, no = 0; const sold = [];
+      const add = (say, calc, act = []) => fr.push({ p, st: st.slice(), q: q.map(x => x.map(y => y.b)), r, done, moved, no, act, say, calc });
+      add(`${pl(p.s, 'phone')} ${k === 1 ? 'lie in one part' : `are divided into ${k} parts`}. Each buyer goes to part number modulo ${k}.`, `parts: ${st.join(' + ')} = ${p.s}`);
+      while (q.some(x => x.length) && r < 20) {
+        r++; const act = [], go = [];
+        for (let i = 0; i < k; i++) { const c = q[i].shift(); if (!c) continue; if (st[i] > 0) { st[i]--; done++; act.push(`Buyer ${c.b} buys in part ${i + 1}`); } else if (c.tried < k - 1) { c.tried++; if (c.tried === 1) moved++; go.push([(i + 1) % k, c]); act.push(`Part ${i + 1} is empty, so buyer ${c.b} goes on to part ${(i + 1) % k + 1}`); } else { no++; act.push(`Buyer ${c.b} has seen all parts and goes home`); } }
+        go.forEach(([i, c]) => q[i].push(c));
+        add(`Round ${r}. ${act.join('. ')}.`, `sold ${done}, left ${st.reduce((a, b) => a + b, 0)}`, act);
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const k = f.p.k, w = 620 / 4;
+      for (let i = 0; i < k; i++) { const x = 330 - k * w / 2 + i * w; FDZ.node(z, x + 5, 60, w - 10, 84, `Part ${i + 1}`, '', { col: f.st[i] ? 'green' : 'red', on: true }); t(z, f.st[i], x + w / 2, 104, { a: 'center', s: 26, b: true }); t(z, 'phones left', x + w / 2, 130, { a: 'center', s: 11, c: 'ink2' }); f.q[i].slice(0, 12).forEach((b, j) => cell(z, x + w / 2 - 63 + (j % 3) * 43, 160 + Math.floor(j / 3) * 34, 39, 28, b, 'accent', { on: j === 0, s: 12.5 })); }
+      t(z, `round ${f.r}`, 20, 28, { s: 14, b: true }); t(z, `sold ${f.done}`, 330, 28, { a: 'center', s: 14, b: true, c: 'green' }); t(z, `went home ${f.no}`, 640, 28, { a: 'right', s: 14, b: true });
+      t(z, 'the numbers below each part are the people in its line', 330, 330, { a: 'center', s: 12, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdyroom', {
+    title: 'A door with a number machine',
+    sub: 'Many people come at once. The shop serves a limited number of people at the same time. Choose the crowd, the room in the shop, the tickets, and whether there is a waiting room.',
+    ask: 'A hundred times more people than places. What should the door do?',
+    rule: 'LET IN ONLY AS MANY AS LEAVE',
+    take: f => { const l = last(f); return l.p.w === 'no' ? `After ${pl(l.min, 'minute')} only ${Math.round(l.sold * 1000)} of ${l.p.t * 1000} tickets were sold. The shop spent its strength on people whom it could not serve.` : l.left ? `After ${pl(l.min, 'minute')} there are still ${Math.round(l.left * 1000)} tickets. The shop is calm and as fast as it can be.` : `All tickets were sold after ${pl(l.min, 'minute')}, and the shop never held more than ${l.p.c * 1000} people.`; },
+    W: 660, H: 340,
+    params: [{ k: 'n', label: 'People at the opening (thousand)', min: 10, max: 200, step: 10, v: 100 }, { k: 'c', label: 'Room in the shop (thousand)', min: 1, max: 10, v: 4 }, { k: 't', label: 'Tickets (thousand)', min: 2, max: 40, step: 2, v: 10 }, { k: 'w', label: 'Waiting room', type: 'select', v: 'no', opts: [['no', 'No, all doors open'], ['yes', 'Yes']] }],
+    tips: [{ t: 'Everybody runs in.', set: { n: 100, c: 4, t: 10, w: 'no' }, play: true }, { t: 'The same crowd with a waiting room.', set: { n: 100, c: 4, t: 10, w: 'yes' }, play: true }, { t: 'A shop with twice the room.', set: { n: 100, c: 8, t: 10, w: 'yes' }, play: true }],
+    frames(p) {
+      const fr = []; let wait = p.n, inside = 0, sold = 0, min = 0, gone = 0;
+      const add = (say, calc) => fr.push({ p, wait, inside, sold: SDZ.r(sold, 1), left: SDZ.r(p.t - sold, 1), min, gone, say, calc });
+      add(`${p.n} thousand people wait for the opening. There are ${p.t} thousand tickets. We count one ticket for each person who gets through.`, `${p.n} : ${p.t}`);
+      if (p.w === 'no') { inside = wait; wait = 0; add(`The doors open and all ${inside} thousand are inside. The shop has room for ${p.c} thousand, so every page now needs ${Math.round(inside / p.c)} times as long.`, `${inside} ÷ ${p.c} = ${Math.round(inside / p.c)} times too full`); }
+      else { inside = p.c; wait -= inside; add(`Each person gets a number. The first ${p.c} thousand may enter, and the others see their place in the line.`, `inside ${inside}, waiting ${wait}`); }
+      while (min < 12 && sold < p.t) {
+        min++;
+        const over = inside / p.c, ok = Math.min(p.t - sold, over > 1 ? p.c / 2 / over : inside / 2); sold += ok;
+        if (p.w === 'no') { add(`Minute ${min}. Most pages time out, people press reload, and the work is done for nothing. Only ${Math.round(ok * 1000)} people get a ticket.`, `sold ${SDZ.r(sold, 1)} of ${p.t}`); if (min >= 6) break; }
+        else { const out = p.c / 2, n = Math.min(out, wait); inside = p.c - out + n; wait -= n; gone += out; add(sold >= p.t ? `Minute ${min}. The last ticket is gone. The ${SDZ.r(wait, 1)} thousand in the line are told at once.` : `Minute ${min}. ${SDZ.r(ok, 1)} thousand people buy and leave, and just as many enter.`, `sold ${SDZ.r(sold, 1)} of ${p.t}`); }
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const over = f.inside > f.p.c;
+      FDZ.node(z, 16, 50, 250, 150, f.p.w === 'yes' ? 'Waiting room' : 'Before the door', '', { col: 'accent' }); t(z, `${SDZ.r(f.wait, 1)} thousand`, 141, 118, { a: 'center', s: 22, b: true }); t(z, f.wait ? (f.p.w === 'yes' && f.min ? 'each knows the own place' : 'waiting') : 'empty', 141, 154, { a: 'center', s: 12.5 });
+      MLZ.D.arrow(z.g, 270, 125, 336, 125, FDZ.col(z, over ? 'red' : 'green'), over ? 7 : 3);
+      FDZ.node(z, 340, 50, 304, 150, 'The shop', '', { col: over ? 'red' : 'green', on: true }); t(z, `${SDZ.r(f.inside, 1)} thousand inside`, 492, 104, { a: 'center', s: 20, b: true });
+      SDZ.bar(z, 360, 132, 264, 22, f.inside / f.p.c, { col: over ? 'red' : 'green' }); t(z, over ? `${Math.round(f.inside / f.p.c)} times more than it can serve` : `room for ${f.p.c} thousand`, 492, 176, { a: 'center', s: 12.5, b: true, c: over ? 'red' : 'ink' });
+      t(z, `minute ${f.min}`, 20, 26, { s: 14, b: true }); t(z, `tickets sold: ${f.sold} of ${f.p.t} thousand`, 20, 236, { s: 13.5, b: true }); SDZ.bar(z, 20, 252, 620, 26, f.sold / f.p.t, { col: 'green' });
+      t(z, over ? 'many pages, few tickets' : f.left ? 'calm and fast' : 'sold out', 330, 308, { a: 'center', s: 14.5, b: true, c: over ? 'red' : 'green' });
+    }
+  });
+})();
+
 /* ================================================================ the growing drawing, one for each case
    CW.trace(name, grow({title, sub, ask, take, nodes: {id: [title, body, x, y, w]}, stages: [[ids, links, say, calc]], out: {id: [say, calc]}})) */
 (() => {
@@ -255,5 +401,20 @@ const YVZ = (() => {
       [['match'], [['app', 'match'], ['match', 'pos'], ['match', 'pg', 'trip']], 'Two app servers promised the same car to two riders. Now one place for each city collects requests and gives out cars.', 'one matcher for each city'],
       [['log'], [['match', 'log']], 'The payment team wants to know which way a trip took. The store forgets, so a copy of each position goes into a log that is read later.', 'history: a second path']],
     out: { pos: ['The position store is gone. For some seconds the map is empty. Every phone reports again within 4 seconds, so the new store fills itself.', 'refill time ≈ 4 s'], pg: ['Postgres is gone. No new trip can begin, because a trip must be written down. Running trips go on, and the phones keep their messages until it is back.', 'new trips: 0'], match: ['The matcher is gone. Requests wait in the database until a second matcher takes over the city.', 'delay, no loss'], log: ['The log is gone. Rides go on as before. The history gets a gap, and prices for these minutes come from the plan and not from the real way.', 'riders notice nothing'] }
+  }));
+
+  CW.trace('sdygrowbook', grow({
+    title: 'The ticket shop grows box by box', sub: 'We begin with one server and one database and add a box only when something hurts. At the end you may switch one box off.',
+    ask: 'Which box is there for which pain?',
+    take: f => YVZ.last(f).off ? 'The seats and the money live in the database. All other boxes only keep the crowd away from it.' : 'Most of the boxes protect one small table with 60,000 rows from two million people.',
+    nodes: { fans: ['Fans', '2 million', 10, 130, 90], cdn: ['CDN', 'pages, pictures', 132, 24, 116], room: ['Waiting room', 'lets in 50 a second', 132, 130, 132], app: ['App servers', 'seat map, holds', 304, 130, 122], pg: ['Postgres', 'seats, orders', 480, 130, 130], map: ['Seat map copy', 'one second old', 304, 24, 130], bank: ['Payment service', 'asks the bank', 480, 240, 150], work: ['Workers', 'mails, refunds', 304, 240, 130] },
+    stages: [
+      [['fans', 'app', 'pg'], [['fans', 'app'], ['app', 'pg']], 'One server and one database sell the seats. For a theatre with 300 chairs this is right.', '300 seats, 1 evening'],
+      [['bank'], [['pg', 'bank', 'later']], 'Paying takes seconds and sometimes minutes. The seat is held in the database, and the payment happens outside of the transaction.', 'hold 10 minutes'],
+      [['work'], [['bank', 'work']], 'Tickets must be sent and late money must go back. Workers do this from a list of open tasks, so no buyer waits for it.', 'mail: later'],
+      [['cdn'], [['fans', 'cdn', 'pages']], 'Two million people load pictures and texts. These are the same for all, so a CDN hands them out near the user.', '9 of 10 requests'],
+      [['map'], [['app', 'map']], 'Everybody looks at the seat map again and again. A copy that is one second old answers them, and the truth is asked only for a hold.', 'reads: 1 for each second'],
+      [['room'], [['fans', 'room'], ['room', 'app', '50/s']], 'There are still a hundred times more people than places. The waiting room gives out numbers and lets in only as many as the shop can serve.', 'inside ≤ 9,000', ['fansapp']]],
+    out: { room: ['The waiting room is gone. If the door opens fully, the crowd falls on the app servers. So the plan is to close the door and to show a page that says when the sale goes on.', 'closed is better than open'], cdn: ['The CDN is gone, and all pictures are asked from our servers. The waiting room must let in fewer people at once.', '10 times more requests'], map: ['The copy of the map is gone. The app servers show areas and no single seats, and the database still decides about each hold.', 'less pretty, still right'], pg: ['Postgres is gone and nobody can hold a seat. A replica takes over. All holds and all sold seats must be in it, so it confirms each change before we say yes.', 'no lost seat'], bank: ['The payment service is gone. Holds are made longer, and the door is closed for new people until money flows again.', 'make holds longer'], work: ['The workers are gone. Nobody loses a seat. The mails go out later, because each open task is a row in the database.', 'later, not lost'] }
   }));
 })();
