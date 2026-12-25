@@ -8,6 +8,10 @@
    <div class="viz" data-viz="ndmig"></div>     which migration files run on a database, and what a broken one undoes
    <div class="viz" data-viz="ndtx"></div>      a transfer with and without a transaction, and a crash in the middle
    <div class="viz" data-viz="ndrace"></div>    two withdrawals at once: read and write, row lock, one statement, version column
+   <div class="viz" data-viz="ndjwt"></div>     a token with chosen claims, signature and age in front of a guard
+   <div class="viz" data-viz="ndlimit"></div>   password guesses against a limit, counted per server or in Redis
+   <div class="viz" data-viz="ndproxy"></div>   X-Forwarded-For, trust proxy and the address that Express takes from it
+   <div class="viz" data-viz="nddrain"></div>   SIGTERM during a request: no handler, close at once, or not ready first
    The words around each animation (question, rule, takeaway) are in assets/why/javascript.js.
 
    To add one: nd('ndname', { t: title, s: subtitle, ctl: [controls], view: (step, values) => html, steps: values => [step, ...] }).
@@ -331,5 +335,104 @@
       B.push([`reads again: ${b}, version ${ver}`]); add('B starts again from the beginning, with fresh numbers.');
       if (b >= v.y) { b -= v.y; paid += v.y; ver++; B.push([`writes ${b}`, '1 row', 'ok']); add('Now it is enough, and nobody is in the way.', { bc: 'on' }); } else { B.push(['refuses']); add(`${b} is less than ${v.y}, so B refuses.`); }
       return end();
+    } });
+
+  /* ---- one token in front of a guard ---- */
+  nd('ndjwt', {
+    t: 'A token knocks at the door', s: 'Write a token, choose how it was made and how old it is, and send DELETE /orders/1 with it. The route wants the role admin.',
+    ctl: [['seg', 'role', [['customer', 'role customer'], ['admin', 'role admin']], 'admin'], ['seg', 'k', [['ours', 'signed by our login'], ['edit', 'edited after signing'], ['other', 'signed with another key'], ['none', 'alg none']], 'ours'], ['seg', 'aud', [['orders-api', 'for orders-api'], ['billing-api', 'for billing-api']], 'orders-api'], ['num', 'age', 'Age in minutes', 0, 40, 3], ['seg', 'g', [['strict', 'jwtVerify'], ['lax', 'decodeJwt only']], 'strict']],
+    view: (s, v) => cols(head('The token') + list([[`alg: ${v.k === 'none' ? 'none' : 'HS256'}`, 'header'], [`role: ${v.role}, aud: ${v.aud}`, `claims, it lives 15 minutes and is ${v.age} old`], [{ ours: 'signature fits', edit: 'signature of the old text', other: 'signature of a stranger', none: 'no signature' }[v.k], 'signature']]), head('The guard') + list(s.c || [])) + (s.res ? out(s.res, s.cls) : ''),
+    steps(v) {
+      const fr = [{}], c = [], add = (m, o) => fr.push({ c: c.map(q => [...q]), m, ...o });
+      const end = (n, m, bad) => { add(m, { res: n, cls: bad ? 'no' : 'yes' }); return fr; };
+      const role = () => {
+        const forged = v.k !== 'ours' || v.aud !== 'orders-api' || v.age > 15;
+        c.push(['role', `needs admin, the token says ${v.role}`, v.role === 'admin' ? 'ok' : 'bad']);
+        if (v.role !== 'admin') return end('403 forbidden', v.g === 'lax' && forged ? 'The answer is 403, but only because the sender wrote customer. One changed word would open the door.' : 'We know who this is, and this person may not delete. That is 403, not 401.');
+        return v.g === 'lax' && forged ? end('204 deleted', 'The order is gone. The server believed a token that it should have refused. No line in the log looks unusual.', 1) : end('204 deleted', 'Every check has passed, so the order is deleted.');
+      };
+      c.push(['three parts', 'header, claims, signature', 'ok']); add('The guard cuts the token at the dots. Up to now it has only read text, and anybody can write text.');
+      if (v.g === 'lax') { c.push(['signature', 'not checked', 'dim'], ['audience and age', 'not checked', 'dim']); add('decodeJwt opens the claims and stops there. Nobody has asked who wrote them.'); return role(); }
+      if (v.k === 'none') { c.push(['algorithm', 'none is not in our list', 'bad']); add('Our list of algorithms holds only HS256. The token asks for none.'); return end('401 ERR_JOSE_ALG_NOT_ALLOWED', 'Refused. The token does not get to decide how it is checked.'); }
+      c.push(['algorithm', 'HS256 is in our list', 'ok']); add('The header names HS256, and that is the one on our list.');
+      if (v.k !== 'ours') { c.push(['signature', 'does not fit', 'bad']); add(v.k === 'edit' ? 'The guard computes the signature of the text it has received. The text was changed, so the result is another one.' : 'The guard computes the signature with our key. The stranger had another key, so the result is another one.'); return end('401 ERR_JWS_SIGNATURE_VERIFICATION_FAILED', 'Refused. Without our key nobody can make a signature that fits.'); }
+      c.push(['signature', 'fits', 'ok']); add('The guard computes the signature with our key and gets the same one. The text is ours and unchanged.');
+      if (v.aud !== 'orders-api') { c.push(['audience', 'made for billing-api', 'bad']); add('The token is real, but it was made for another service.'); return end('401 ERR_JWT_CLAIM_VALIDATION_FAILED', 'Refused. A key for the flat upstairs does not open this one.'); }
+      c.push(['issuer and audience', 'made by us, for this service', 'ok']); add('It names the right issuer and the right audience.');
+      if (v.age > 15) { c.push(['age', `${v.age} minutes, allowed are 15`, 'bad']); add('The token was good once. Its time is over.'); return end('401 ERR_JWT_EXPIRED', 'Refused. The client has to ask for a new token.'); }
+      c.push(['age', `${v.age} of 15 minutes`, 'ok']); add('It is still valid.');
+      return role();
+    } });
+
+  /* ---- a login limit on several servers ---- */
+  nd('ndlimit', {
+    t: 'How many guesses get through', s: 'Set the limit, the number of servers and where they count. A script then guesses passwords as fast as it can, within one minute.',
+    ctl: [['num', 'l', 'Limit per minute', 1, 10, 3], ['num', 'n', 'Guesses', 1, 60, 12], ['num', 'k', 'Servers', 1, 4, 2], ['seg', 's', [['mem', 'each counts alone'], ['red', 'shared count in Redis']], 'mem']],
+    view: (s, v) => { const c = s.c || Array(v.s === 'red' ? 1 : v.k).fill(0);
+      return cols(head('Counters') + list(c.map((x, i) => [`${v.s === 'red' ? 'Redis' : 'server ' + (i + 1)}: ${x}`, x > v.l ? 'over the limit' : `limit ${v.l}`, x > v.l ? 'bad' : i === s.at ? 'on' : ''])), head('Answers') + list([[`401: ${s.ok || 0}`, 'the guess was checked'], [`429: ${s.no || 0}`, 'refused at the door']])) + (s.res ? out(s.res, s.cls) : ''); },
+    steps(v) {
+      const N = v.s === 'red' ? 1 : v.k, c = Array(N).fill(0), fr = [{}]; let ok = 0, no = 0;
+      const hit = i => { const j = i % N; c[j]++; if (c[j] > v.l) no++; else ok++; return j; };
+      const add = (m, o) => fr.push({ c: [...c], ok, no, m, ...o });
+      const show = Math.min(v.n, 6);
+      for (let i = 0; i < show; i++) { const j = hit(i), who = v.k > 1 ? `The balancer sends guess ${i + 1} to server ${i % v.k + 1}.` : `Guess ${i + 1} arrives.`;
+        add(`${who} ${v.s === 'red' ? 'The count in Redis' : 'Its own count'} is now ${c[j]}. ${c[j] > v.l ? 'That is over the limit, so the answer is 429 and no password is checked.' : 'That is allowed, so the password is checked and it is wrong.'}`, { at: j }); }
+      if (v.n > show) { for (let i = show; i < v.n; i++) hit(i); add(`The other ${v.n - show} guesses follow in the same minute.`); }
+      add(`${ok} of ${v.n} guesses were checked. You wrote a limit of ${v.l}.`, { res: ok > v.l ? `${ok} guesses a minute, the limit says ${v.l}` : `${ok} checked, ${no} refused`, cls: ok > v.l ? 'no' : 'yes' });
+      c.fill(0); add('The minute is over and the counting starts again from zero. A limit slows a script down. It does not stop it for ever.');
+      return fr;
+    } });
+
+  /* ---- whose address is it ---- */
+  nd('ndproxy', {
+    t: 'Whose address does the server see', s: 'The caller really lives at 203.0.113.9. Type what the caller claims, choose how many proxies stand in between and what you told Express.',
+    ctl: [['text', 'x', 'X-Forwarded-For written by the caller', '1.2.3.4'], ['seg', 'h', [['0', 'no proxy'], ['1', '1 proxy'], ['2', '2 proxies']], '1'], ['seg', 'tr', [['0', 'trust proxy off'], ['1', '1'], ['2', '2'], ['all', 'true']], '1']],
+    view: (s, v) => head('Header on its way') + out(s.hd ? 'X-Forwarded-For: ' + esc(s.hd) : 'no X-Forwarded-For') + head('Read from the near end') + pipe((s.p || []).map(([t, c]) => [esc(t), c])) + (s.res ? out(esc(s.res), s.cls) : ''),
+    steps(v) {
+      const me = '203.0.113.9', px = ['10.0.0.1', '10.0.0.2'], h = Number(v.h), fr = [{}];
+      const parts = v.x.split(',').map(a => a.trim()).filter(Boolean); let hd = parts.join(', ');
+      const add = (m, o) => fr.push({ hd, m, ...o });
+      add(parts.length ? `The caller sends a header with the text ${esc(hd)}. Anybody can write anything there.` : 'The caller sends no such header.');
+      let peer = me; for (let i = 0; i < h; i++) { hd = hd ? hd + ', ' + peer : peer; add(`Proxy ${i + 1} adds the address that it sees on its own line, ${peer}, at the end.`); peer = px[i]; }
+      const chain = [peer, ...hd.split(',').map(a => a.trim()).filter(Boolean).reverse()], n = v.tr === 'all' ? chain.length : Number(v.tr);
+      const at = Math.min(n, chain.length - 1), paint = k => chain.map((a, i) => [a, i < k ? 'dim' : i === k ? 'on' : '']);
+      add(`Express starts with the machine that holds the line to it, ${peer}. Then it reads the header from the end.`, { p: paint(0) });
+      add(n === 0 ? 'You told it to trust nobody, so it ignores the header.' : v.tr === 'all' ? 'You told it to trust everybody, so it walks to the far end.' : `You told it to trust ${n}, so it steps over ${at} and takes the next one.`, { p: paint(at) });
+      const ip = chain[at]; add(ip === me ? 'That is the true address. Limits and logs are right.' : px.includes(ip) ? 'That is your own proxy. All visitors look like one, and they share one budget.' : 'That is what the caller typed. With another text in each request, the caller gets a new budget each time.', { p: paint(at), res: 'req.ip = ' + ip, cls: ip === me ? 'yes' : 'no' });
+      return fr;
+    } });
+
+  /* ---- SIGTERM in the middle of a request ---- */
+  nd('nddrain', {
+    t: 'The server is told to stop', s: 'A request is running when SIGTERM arrives. Choose how long it still needs, how patient the platform is and what your code does. The balancer in this picture needs 2 seconds to notice.',
+    ctl: [['num', 'r', 'The request needs, seconds', 3, 60, 8], ['num', 'g', 'Grace period, seconds', 10, 60, 30], ['seg', 'k', [['none', 'no handler'], ['close', 'close at once'], ['wait', 'not ready, wait 5 s, close']], 'none']],
+    view: (s, v) => head(`Clock: ${s.t ?? 0} s of ${v.g} s`) + cols(head('The running request') + list([[s.a || `needs ${v.r} s more`, '', s.ac]]), head('A new request after 1 s') + list([[s.b || 'not here yet', '', s.bc]]), head('The process') + list([[s.p || 'serving', '', s.pc]])) + (s.res ? out(s.res, s.cls) : ''),
+    steps(v) {
+      const fr = [{}], S = { t: 0 }, add = (m, o) => { Object.assign(S, o); fr.push({ ...S, m }); };
+      if (v.k === 'none') {
+        add('SIGTERM arrives. Nobody listens for it, so Node.js ends the process. That is the default.', { p: 'ended', pc: 'bad' });
+        add('The line of the running request breaks. The client sees a network error and cannot know if the work was done.', { a: 'cut off', ac: 'bad' });
+        add('The balancer has not noticed yet and sends one more request. Nobody is there.', { t: 1, b: 'connection refused', bc: 'bad' });
+        add('Two failed requests, and this happens at every deploy.', { res: '2 requests failed', cls: 'no' }); return fr;
+      }
+      let lost = 0;
+      if (v.k === 'close') {
+        add('SIGTERM arrives. server.close() shuts the door for new connections and waits for the running request.', { p: 'draining', pc: 'on' });
+        add('The balancer has not noticed yet and sends one more request. The door is shut.', { t: 1, b: 'connection refused', bc: 'bad' }); lost++;
+        add('After 2 seconds the balancer has taken this server off its list.', { t: 2 });
+      } else {
+        add('SIGTERM arrives. The server answers 503 on /readyz from now on, and it goes on serving.', { p: 'not ready, still serving', pc: 'on' });
+        add('The balancer has not noticed yet and sends one more request. It is served as usual.', { t: 1, b: 'answered with 200', bc: 'ok' });
+        add('After 2 seconds the balancer has noticed the 503 and sends nothing more.', { t: 2 });
+        if (v.r <= 5) add('The running request is finished.', { t: Math.max(2, v.r), a: 'answered with 200', ac: 'ok' });
+        add('After 5 seconds the server closes the door. Nobody stands in front of it any more.', { t: 5, p: 'draining' });
+      }
+      const from = v.k === 'wait' ? 5 : 0, end = Math.max(from, v.r);
+      if (end >= v.g) { lost++;
+        add(`The clock reaches ${v.g} seconds. The platform sends SIGKILL, and no program can catch that one.`, { t: v.g, p: 'killed', pc: 'bad', a: 'cut off', ac: 'bad' });
+add('The request was longer than the patience of the platform. Raise the grace period, or move such long work to a queue.', { res: `${lost} request${lost > 1 ? 's' : ''} failed`, cls: 'no' }); return fr; }
+      if (!(v.k === 'wait' && v.r <= 5)) add('The running request is finished.', { t: end, a: 'answered with 200', ac: 'ok' });
+      add('Now nobody needs the database. The pool is closed and the process ends with code 0.', { p: 'ended, code 0', pc: 'ok', res: lost ? 'the running request was saved, 1 new one failed' : 'no request failed', cls: lost ? 'no' : 'yes' });
+      return fr;
     } });
 })();

@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production Express: JWT with jose, helmet, rate limits, pino, supertest and graceful shutdown · JavaScript</title>
+<meta name="description" content="Production Express: JWT sign and verify with jose, algorithm, issuer and audience checks, expired, tampered and alg none tokens, 401 against 403, helmet security headers, express-rate-limit with draft-8 RateLimit headers and Retry-After, trust proxy, pino and pino-http with request ids and redaction, supertest with node:test, password hashing with scrypt, owner checks against broken object level authorization, AsyncLocalStorage, key rotation, a shared limit in Redis, graceful shutdown with server.close and pool.end, CVE-2022-23540 and CVE-2022-23539.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 35 of 37</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🛫</span><div><h1>Production Express: JWT with jose, helmet, rate limits, pino, supertest and graceful shutdown</h1><p class="lead">A program that works on your laptop is not ready for strangers. This chapter adds what is missing, one habit at a time: passwords stored as slow hashes, signed tokens that live for minutes, guards that also ask whose record it is, careful headers, limits against guessing, logs that a machine can search, tests of the whole app, and a clean ending when the server is told to stop. Every output is real, also the SIGTERM in the middle of a database query.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 75 min read</span><span class="chip">📚 12 parts</span><span class="chip">🎬 4 animations</span><span class="chip">🖥️ 17 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 13 quiz questions</span><span class="chip">🧮 8 calculations</span><span class="chip">🧪 9 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>Most of this chapter is a security and reliability test plan: forged and expired tokens, missing roles, missing headers, brute force limits, log redaction and zero failed requests during a deploy.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#prod"><span>🛫</span>Why a finished program is not ready yet</a><a href="#setup"><span>💻</span>Install the production packages</a><a href="#passwords" class="qa"><span>🔑</span>Passwords: keep only what you need to recognise them</a><a href="#jwt" class="qa"><span>🎫</span>Tokens: a wristband that cannot be copied</a><a href="#guards" class="qa"><span>🚪</span>Guards: who you are, what you may do, and whose it is</a><a href="#helmet" class="qa"><span>⛑️</span>Headers that make the browser careful</a><a href="#ratelimit" class="qa"><span>🚦</span>Limits: a fair share for everybody</a><a href="#logging" class="qa"><span>📝</span>Logs: a diary that a machine can search</a><a href="#testing" class="qa"><span>🧪</span>A walk through the whole house before opening</a><a href="#shutdown" class="qa"><span>🛑</span>Closing time: finish, then switch off the light</a><a href="#lab" class="qa"><span>🧪</span>Hands on lab and assignments</a><a href="#recap"><span>🧭</span>The chapter in one walk</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="prod" data-say="prod"><div class="sec-num">Part 1</div><h2><span class="sec-em">🛫</span><span>Why a finished program is not ready yet</span></h2>
+
+<p>A family cooks wonderful food at home, and one day friends say that they should open a restaurant. The recipes are ready. Then the real work begins, and none of it is about taste. Somebody must stand at the door. The kitchen needs a fire exit. There has to be a book in which the evening is written down, a rule for the guest who orders forty plates and pays for none, and a habit for closing time, so that nobody is locked in with half a dessert. The food has not changed. What changed is that strangers come in.</p>
+<p>Your notes service is in the same place. It answers correctly, it keeps its data in Postgres, and on your laptop it has exactly one visitor, who is friendly and knows how it works. <b>Production</b> is the word for the place where a program serves real people. The people are strangers, some are in a hurry, and a few are not friendly. The comparison has a limit, and it matters for this chapter. A restaurant sees a troublemaker once in a while. A machine on the internet is found by automatic scanners soon after it is switched on, and they try the same doors on every address, day and night. They do not mean you. They mean everybody.</p>
+<h3>What goes wrong without the work</h3>
+<p>Imagine the service goes online as it is. Anybody can read every note, because no route asks who is calling. You add a password, and a script tries ten thousand common passwords in an afternoon, because nothing counts the tries. A customer writes that something failed at three in the afternoon, and your log holds the line <code>error</code> four hundred times. You correct a bug and restart the server, and at that moment eleven people lose what they were saving. None of these is a bug in a route. Each is a missing habit around the routes.</p>
+<p>This chapter adds the habits one after another. They come in the order in which a request meets them.</p>
+<div class="tw"><table class="jt"><tr><th>The restaurant</th><th>The server</th><th>What we use</th></tr>
+<tr><td>who you are, checked once</td><td>passwords, stored so that a thief gains little</td><td><code>scrypt</code> from Node.js</td></tr>
+<tr><td>the wristband for the evening</td><td>a signed token with a short life</td><td><b>jose</b> 6.3.1</td></tr>
+<tr><td>staff only behind this door</td><td>roles, and whose order it is</td><td>a small middleware</td></tr>
+<tr><td>the rules on the wall</td><td>headers that make browsers careful</td><td><b>helmet</b> 9.0.0</td></tr>
+<tr><td>one plate at a time</td><td>limits on how often</td><td><b>express-rate-limit</b> 8.7.6</td></tr>
+<tr><td>the book of the evening</td><td>logs that a machine can search</td><td><b>pino</b> 10.4.0</td></tr>
+<tr><td>the walk through before opening</td><td>tests against the whole app</td><td><b>supertest</b> 7.3.2</td></tr>
+<tr><td>closing time</td><td>finish what is running, then stop</td><td>the signal <code>SIGTERM</code></td></tr></table></div>
+<h3>Three ideas that return in every lesson</h3>
+<p>The first is <b>decide on the server</b>. Whatever arrives from outside is a claim. A request says who it is, where it comes from and what it wants, and all three can be typed by hand. You met this idea with zod in chapter 33, where the body of a request was a claim about its own shape. In this chapter a token is a claim about a person, and a header is a claim about an address. Each time the question is the same. You look for something the sender cannot make up.</p>
+<p>The second is <b>more than one wall</b>. Passwords are stored in a slow form although the database should never leak. The login is limited although the passwords are slow to check. It looks like double work. It is there because each wall has a hole on some day, and the holes are seldom in the same place.</p>
+<p>The third is <b>fail loudly at the start</b>. A server without its secret should refuse to start. A server that starts and then uses an empty secret looks healthy and is open to everybody. When you have the choice between an error at eight in the morning and a silent mistake for three months, take the error.</p>
+<h3>The setting called production</h3>
+<p>Express itself has one switch for this. If the environment variable <code>NODE_ENV</code> is <code>production</code>, its built in error handler no longer sends the stack of an error to the client, and compiled templates are kept in memory. You saw the first effect in chapter 33. Many other packages read the same variable. Set it in the place where the server is started and not inside the code, so that the same code can run in both ways.</p>
+<h3>An order for the work</h3>
+<p>If you have only one afternoon before a service goes online, use it in this order. First put a guard on every route, because an open route needs no skill to abuse. Then check that each row belongs to the person who asks for it. Then add the limit on the login and set the number of proxies. These steps decide whether a stranger can take something. Headers, logs and the clean shutdown come next. They decide how well you sleep. Logs are often left for last, because on the first day nothing seems to be missing. Put them in before the first visitor all the same. The lines of a bad night cannot be written afterwards.</p>
+<p>It also helps to write down what you want to protect. For the notes service this is a list of three things, the texts of the notes, the passwords, and the time in which the service answers. Read each lesson with the list beside you, and ask which of the three it protects. A measure that protects none of them can wait.</p>
+<h3>What it costs, and what you may leave out</h3>
+<p>All packages of this chapter together are a few lines of setup. The running cost is small as well, with one exception that is slow on purpose, the check of a password. The real price is attention. Each part has one setting that must fit your own situation, and a wrong value is worse than a missing part because it feels safe. The lessons point at these settings.</p>
+<p>A tool that only you use, on your own machine, needs none of this. A service inside a company still needs nearly all of it. The network inside is not a wall you can lean on, because one infected laptop stands behind it. The subject on Zero Trust is built around this thought.</p>
+<p>A common belief is that small sites are not interesting for attackers. Think of the scanners again. They do not read your page to find out if it is worth the trouble. They try a list, and a server that gives in becomes part of somebody else's network or loses its data for a ransom. Being small protects you from a person who is angry with you. It does not protect you from a list.</p>
+</section>
+<section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 2</div><h2><span class="sec-em">💻</span><span>Install the production packages</span></h2>
+
+<p>Five packages run with the server and one is for tests. All are plain JavaScript, so the first commands are the same on every system. Only the way to set an environment variable differs.</p>
+<div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Install the production packages · Commands to type on your own computer</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">npm</span> install jose@<span class="n">6.3</span>.<span class="n">1</span> helmet@<span class="n">9.0</span>.<span class="n">0</span> express-rate-limit@<span class="n">8.7</span>.<span class="n">6</span> pino@<span class="n">10.4</span>.<span class="n">0</span> pino-http@<span class="n">11.0</span>.<span class="n">0</span>
+<span class="k">npm</span> install --save-dev supertest@<span class="n">7.3</span>.<span class="n">2</span>
+<span class="k">npm</span> install --save-dev pino-pretty             <span class="c"># optional: readable logs on your laptop only</span>
+
+<span class="c"># make a strong secret once and keep it outside git</span>
+<span class="k">node</span> -e <span class="s">"console.log(require('node:crypto').randomBytes(32).toString('base64url'))"</span>
+<span class="c"># Windows PowerShell: $env:JWT_SECRET = "..."    macOS and Linux: export JWT_SECRET=...</span>
+NODE_ENV=production <span class="k">node</span> server.mjs | <span class="k">npx</span> pino-pretty</pre><div class="note-out"><span>What happens</span><p>The same packages work on Windows, macOS and Linux, because they are plain JavaScript. The random secret is 32 bytes, which is the 256 bits HS256 needs.</p></div></div>
+<p>The secret is the most valuable line of your whole project. Whoever has it can write tokens for any user. It lives in the environment of the server and in the secret store of your platform. It never lives in the code, in git, in a chat or in a screenshot. On your laptop you can put it into a file named <code>.env</code> and start with <code>node --env-file=.env server.mjs</code>, which works on all three systems. Write <code>.env</code> into <code>.gitignore</code> before you create the file. Once a secret has been in git, treat it as known and make a new one, because the old version stays in the history.</p>
+</section>
+<section class="card reveal jsec qa-part" id="passwords" data-say="passwords"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔑</span><span>Passwords: keep only what you need to recognise them</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Two users with the same password must have different stored values, and login must answer the same way for an unknown user and for a wrong password. Both are quick checks.</span></div>
+<p>A cloakroom attendant wants to be sure that the right person collects a coat, so she could write down the house key code of every guest. It would work, and it would be a terrible idea. One lost notebook, and every house in town is open. A better attendant asks each guest to press a thumb into a piece of clay. When the guest comes back, she compares a new print with the old one. The clay is enough to recognise a guest. It is not enough to open a door.</p>
+<p>A password is the key code. People use the same one in many places, so a list of passwords from your small service opens mailboxes and shops elsewhere. The print in clay is called a <b>hash</b>. A hash function turns any text into a string of fixed length, always the same for the same text, and nobody can compute the way back. You store the hash. At login you hash what the person typed and compare the two. The comparison with clay fails at one point. A thumb cannot be guessed, but a password can. A thief with a list of hashes does not need the way back. He takes a list of common passwords, hashes each one, and looks for a match.</p>
+<h3>Slow on purpose</h3>
+<p>So the important question is how many guesses per second the thief can make. An ordinary hash like SHA-256 is built to be fast, because it is used to check large files. For passwords that is exactly wrong. A <b>password hash</b> is a function that is slow by design and also needs much memory, so that a guess costs something. Node.js has <code>scrypt</code> built in. This program stores the same password for two people and then measures.</p>
+<div class="codewrap tests boot" data-k="hash"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Store a password with scrypt, check it, and measure · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 passwords.mjs</div><pre class="src" data-file="passwords.mjs"><span class="k">import</span> { scrypt, randomBytes, timingSafeEqual } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+<span class="k">import</span> { promisify } <span class="k">from</span> <span class="s">"node:util"</span>;
+<span class="k">const</span> scryptAsync = promisify(scrypt);
+<span class="k">const</span> <span class="t">COST</span> = { <span class="t">N</span>: <span class="n">2</span> ** <span class="n">17</span>, r: <span class="n">8</span>, p: <span class="n">1</span>, maxmem: <span class="n">256</span> * <span class="n">1024</span> * <span class="n">1024</span> };      <span class="c">// about 128 MB of memory per hash</span>
+
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> hashPassword(password) {
+  <span class="k">const</span> salt = randomBytes(<span class="n">16</span>);                                        <span class="c">// a new random salt for every user</span>
+  <span class="k">const</span> key = <span class="k">await</span> scryptAsync(password, salt, <span class="n">32</span>, <span class="t">COST</span>);
+  <span class="k">return</span> <span class="s">`${salt.toString("base64url")}.${key.toString("base64url")}`</span>;
+}
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> checkPassword(password, stored) {
+  <span class="k">const</span> [salt, key] = stored.split(<span class="s">"."</span>).map(part =&gt; <span class="t">Buffer</span>.<span class="k">from</span>(part, <span class="s">"base64url"</span>));
+  <span class="k">return</span> timingSafeEqual(<span class="k">await</span> scryptAsync(password, salt, key.length, <span class="t">COST</span>), key);
+}</pre><div class="fname">📄 demo.mjs</div><pre class="src" data-file="demo.mjs"><span class="k">import</span> { hashPassword, checkPassword } <span class="k">from</span> <span class="s">"./passwords.mjs"</span>;
+<span class="k">import</span> { createHash } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+
+<span class="k">const</span> asha = <span class="k">await</span> hashPassword(<span class="s">"correct horse"</span>), ravi = <span class="k">await</span> hashPassword(<span class="s">"correct horse"</span>);
+console.log(<span class="s">"stored for Asha:"</span>, asha);
+console.log(<span class="s">"same password, same text?"</span>, asha === ravi);
+console.log(<span class="s">"right password:"</span>, <span class="k">await</span> checkPassword(<span class="s">"correct horse"</span>, asha));
+console.log(<span class="s">"wrong password:"</span>, <span class="k">await</span> checkPassword(<span class="s">"correct horsE"</span>, asha));
+
+<span class="k">let</span> t = performance.now();
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">5</span>; i++) <span class="k">await</span> checkPassword(<span class="s">"guess"</span>, asha);
+<span class="k">const</span> slow = (performance.now() - t) / <span class="n">5</span>;
+t = performance.now();
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">100000</span>; i++) createHash(<span class="s">"sha256"</span>).update(<span class="s">"guess"</span> + i).digest();
+<span class="k">const</span> fast = (performance.now() - t) / <span class="n">100000</span>;
+console.log(<span class="s">`one scrypt check: ${slow.toFixed(0)} ms, one SHA-256: ${(fast * 1000).toFixed(1)} microseconds`</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ node demo.mjs</pre></div><div class="out"><span>Terminal output</span><pre>stored for Asha: 0w5Bojc8hbfv9gzr9Q8vFA.tTq9nGPoCjO8Lg7fUhk1lqFayiu5vS79me0un2EJGsU
+same password, same text? false
+right password: true
+wrong password: false
+one scrypt check: 320 ms, one SHA-256: 1.7 microseconds</pre></div></div>
+<p>Read the first two lines of the output. Asha and Ravi have the same password, and the stored texts are different. This comes from the <b>salt</b>, sixteen random bytes that are made fresh for every person and mixed into the hash. The salt is not secret. It is stored in front of the dot, and the check needs it. What it does is to spoil bulk work. Without it, a thief hashes a word once and compares it with a million rows. With it, he has to start again for every single row.</p>
+<p>Then look at the last line. One check with scrypt takes some hundred milliseconds on this machine. One SHA-256 takes a few millionths of a second. Between them lies a factor of more than ten thousand. A person who logs in once in the morning does not notice a third of a second. For somebody who wants to try a billion guesses, it is the difference between an evening and many years. A thief will use better hardware than this machine, and the memory is there for that case, because memory is much harder to make cheap than arithmetic.</p>
+<h3>How the settings work</h3>
+<p>The object <code>COST</code> holds three numbers. <code>N</code> is the work, and it must be a power of two. <code>r</code> is the size of a block. Memory for one hash is 128 times <code>N</code> times <code>r</code> bytes, so here it is 128 × 131,072 × 8, which is 134,217,728 bytes or 128 MB. <code>p</code> is how many such runs are done. Node.js refuses to use that much memory by default, and that is why <code>maxmem</code> is raised. The values are the first choice for scrypt in the <a href="https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md" target="_blank" rel="noopener">OWASP cheat sheet on password storage</a>. The same page prefers a newer function named Argon2id where it is available, and names scrypt as the next choice.</p>
+<p>The check does not compare with <code>===</code>. It uses <code>timingSafeEqual</code>, which always looks at every byte. An ordinary comparison may stop at the first difference, so its duration tells a patient observer a little about how much was right. With a salted hash the danger is small. The safe function costs nothing, so use it for every secret and forget the question.</p>
+<p>One day these numbers will be too small, because computers become faster. You cannot compute the new hash from the old one, since you do not have the password. But once in a while you do have it for a moment, when the person logs in. So store the settings together with each hash, for example as <code>scrypt.17.8.1</code> in front of the salt. At a successful login, compare the stored settings with the current ones, and if they are older, hash the password again and save the new text. After some months, nearly all active users have been moved without noticing.</p>
+<h3>What it costs your server</h3>
+<p>The heavy work does not run on the main thread. <code>scrypt</code> without <code>Sync</code> in its name is given to a small group of helper threads, four by default, so other requests go on while it runs. But only four logins can be computed at a time. If each takes about 320 milliseconds, the whole process manages some twelve logins per second, and four at once hold 512 MB of memory. That is plenty for people. It also means that a script can keep your server busy simply by sending wrong passwords, and this is one more reason for the limit in a later lesson.</p>
+<p>Two habits belong to the login route. Give the same answer for an unknown user and for a wrong password, for example <code>wrong user or password</code>. Two different texts would tell a stranger which addresses have an account. And compute a hash in both cases. If the answer for an unknown user comes back at once and the other one after 300 milliseconds, the clock tells what the text hides.</p>
+<h3>When to leave it out</h3>
+<p>The best password table is the one you do not have. If your users already have an account with a company login or with a large provider, let that provider check the password, and receive only the result. The chapters on OAuth and OpenID Connect in the Zero Trust subject explain how. Passkeys go one step further and need no password at all. Write your own password check when you have a reason, and then write it as above.</p>
+<p>Many people say that they encrypt passwords. Listen to the word. What is encrypted can be decrypted by whoever has the key, and the key lies on the same server that was just broken into. A hash has no key. If a service can send you your old password by mail, it has stored it in a form that it can read, and you should not trust it with one that you use elsewhere.</p>
+</section>
+<section class="card reveal jsec qa-part" id="jwt" data-say="jwt"><div class="sec-num">Part 4</div><h2><span class="sec-em">🎫</span><span>Tokens: a wristband that cannot be copied</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Token tests are among the most important security tests: missing, malformed, expired, changed, wrong audience and alg none must all fail with 401.</span></div>
+<p>At a festival you show your ticket once, at the main gate. Somebody looks at it carefully, perhaps with your passport, and then you get a wristband. For the rest of the day nobody asks for the ticket. The people at the stages glance at your wrist. They do not phone the office, and they do not know your name. They know what a real wristband of today looks like, and that is enough.</p>
+<p>Checking a password is the main gate. It is slow, and we made it slower on purpose, so it must not happen at every request. After the login the server hands out a <b>token</b>, a piece of text that the client sends along with each later request. The most common form is the <b>JWT</b>, short for JSON Web Token. The comparison holds well with one exception. Everybody can see that a wristband is coloured cloth and try to paint one. A token carries a <b>signature</b>, a number that is computed from its text and from a secret key. Without the key, nobody can paint one that fits.</p>
+<h3>Look inside one</h3>
+<p>A JWT has three parts with dots between them. The first is the header, which names the way of signing. The second holds the <b>claims</b>, small facts such as who this is and until when it counts. The third is the signature. The first two are ordinary JSON, written with letters that survive in a header. This is called base64url, and it hides nothing. The program makes a token with the library jose, opens it, and then tries five ways of cheating.</p>
+<div class="codewrap tests boot" data-k="jwt"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Sign, read and verify a JWT with jose, and five tokens that must fail · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 auth.mjs</div><pre class="src" data-file="auth.mjs"><span class="k">import</span> { <span class="t">SignJWT</span>, jwtVerify } <span class="k">from</span> <span class="s">"jose"</span>;
+
+<span class="c">// HS256 needs a secret of at least 256 bits. In production it comes from a secret store, never from git.</span>
+<span class="k">const</span> secret = <span class="k">new</span> <span class="t">TextEncoder</span>().encode(process.env.<span class="t">JWT_SECRET</span> ?? <span class="s">"dev-only-secret-that-is-long-enough-32b"</span>);
+<span class="k">const</span> <span class="t">ISSUER</span> = <span class="s">"https://auth.shop.test"</span>, <span class="t">AUDIENCE</span> = <span class="s">"orders-api"</span>;
+
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> issueToken(user, { expiresIn = <span class="s">"15m"</span> } = {}) {
+  <span class="k">return</span> <span class="k">new</span> <span class="t">SignJWT</span>({ role: user.role })
+    .setProtectedHeader({ alg: <span class="s">"HS256"</span> })
+    .setSubject(<span class="t">String</span>(user.id))
+    .setIssuer(<span class="t">ISSUER</span>)
+    .setAudience(<span class="t">AUDIENCE</span>)
+    .setIssuedAt()
+    .setExpirationTime(expiresIn)
+    .sign(secret);
+}
+
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> verifyToken(token) {
+  <span class="c">// Pin the algorithm, the issuer and the audience. Never let the token choose how it is checked.</span>
+  <span class="k">const</span> { payload } = <span class="k">await</span> jwtVerify(token, secret, { algorithms: [<span class="s">"HS256"</span>], issuer: <span class="t">ISSUER</span>, audience: <span class="t">AUDIENCE</span>, clockTolerance: <span class="n">5</span> });
+  <span class="k">return</span> payload;
+}
+
+<span class="c">// Express middleware: 401 when the token is missing or bad, 403 when the role is not enough</span>
+<span class="k">export</span> <span class="k">const</span> requireAuth = (...roles) =&gt; <span class="k">async</span> (req, res, next) =&gt; {
+  <span class="k">const</span> [scheme, token] = (req.<span class="k">get</span>(<span class="s">"authorization"</span>) ?? <span class="s">""</span>).split(<span class="s">" "</span>);
+  <span class="k">if</span> (scheme !== <span class="s">"Bearer"</span> || !token) <span class="k">return</span> res.status(<span class="n">401</span>).<span class="k">set</span>(<span class="s">"WWW-Authenticate"</span>, <span class="s">"Bearer"</span>).json({ error: <span class="s">"token required"</span> });
+  <span class="k">try</span> {
+    req.user = <span class="k">await</span> verifyToken(token);
+  } <span class="k">catch</span> (e) {
+    <span class="k">return</span> res.status(<span class="n">401</span>).<span class="k">set</span>(<span class="s">"WWW-Authenticate"</span>, <span class="s">'Bearer error="invalid_token"'</span>).json({ error: e.code });
+  }
+  <span class="k">if</span> (roles.length &amp;&amp; !roles.includes(req.user.role)) <span class="k">return</span> res.status(<span class="n">403</span>).json({ error: <span class="s">"forbidden"</span> });
+  next();
+};</pre><details class="lnotes" open><summary>Line by line</summary><ol><li><b>Line 4</b><code>const secret = new TextEncoder().encode(process.env.JWT_SECRET ?? &quot;dev-only-secret-that-is-long-enough-32b&quot;);</code><span>The value after ?? is only for this demo. A real server should refuse to start without a secret.</span></li><li><b>Line 12</b><code>.setAudience(AUDIENCE)</code><span>Written into the token here, and asked for again in verifyToken.</span></li><li><b>Line 20</b><code>const { payload } = await jwtVerify(token, secret, { algorithms: [&quot;HS256&quot;], issuer: ISSUER, audience: AUDIENCE, clockTolerance: 5 });</code><span>Our list. The token cannot add to it.</span></li><li><b>Line 25</b><code>export const requireAuth = (...roles) =&gt; async (req, res, next) =&gt; {</code><span>The outer function takes the roles, the inner one runs for every request.</span></li></ol></details><div class="fname">📄 tokens.mjs</div><pre class="src" data-file="tokens.mjs"><span class="k">import</span> { issueToken, verifyToken } <span class="k">from</span> <span class="s">"./auth.mjs"</span>;
+<span class="k">import</span> { decodeJwt, decodeProtectedHeader, <span class="t">SignJWT</span>, <span class="t">UnsecuredJWT</span> } <span class="k">from</span> <span class="s">"jose"</span>;
+
+<span class="k">const</span> token = <span class="k">await</span> issueToken({ id: <span class="n">7</span>, role: <span class="s">"admin"</span> });
+console.log(<span class="s">"token parts:"</span>, token.split(<span class="s">"."</span>).length, <span class="s">"| header:"</span>, decodeProtectedHeader(token));
+<span class="k">const</span> claims = decodeJwt(token);                     <span class="c">// decoding is NOT verifying: anyone can read a JWT</span>
+console.log(<span class="s">"claims:"</span>, { ...claims, iat: <span class="s">"(now)"</span>, exp: <span class="s">`iat + ${claims.exp - claims.iat} s`</span> });
+console.log(<span class="s">"verified sub:"</span>, (<span class="k">await</span> verifyToken(token)).sub);
+
+<span class="k">const</span> attempt = <span class="k">async</span> (name, t) =&gt; {
+  <span class="k">try</span> { <span class="k">await</span> verifyToken(t); console.log(name.padEnd(<span class="n">24</span>), <span class="s">"accepted"</span>); }
+  <span class="k">catch</span> (e) { console.log(name.padEnd(<span class="n">24</span>), <span class="s">"rejected:"</span>, e.code); }
+};
+<span class="k">const</span> [h, p, s] = token.split(<span class="s">"."</span>);
+<span class="k">const</span> evil = <span class="t">Buffer</span>.<span class="k">from</span>(<span class="t">JSON</span>.stringify({ ...claims, role: <span class="s">"superadmin"</span> })).toString(<span class="s">"base64url"</span>);
+<span class="k">await</span> attempt(<span class="s">"payload changed"</span>, <span class="s">`${h}.${evil}.${s}`</span>);
+<span class="k">await</span> attempt(<span class="s">"expired"</span>, <span class="k">await</span> issueToken({ id: <span class="n">7</span>, role: <span class="s">"admin"</span> }, { expiresIn: <span class="s">"-1m"</span> }));
+<span class="k">await</span> attempt(<span class="s">"alg none"</span>, <span class="k">new</span> <span class="t">UnsecuredJWT</span>({ ...claims }).encode());
+<span class="k">await</span> attempt(<span class="s">"other secret"</span>, <span class="k">await</span> <span class="k">new</span> <span class="t">SignJWT</span>(claims).setProtectedHeader({ alg: <span class="s">"HS256"</span> }).sign(<span class="k">new</span> <span class="t">TextEncoder</span>().encode(<span class="s">"x"</span>.repeat(<span class="n">32</span>))));
+<span class="k">await</span> attempt(<span class="s">"wrong audience"</span>, <span class="k">await</span> <span class="k">new</span> <span class="t">SignJWT</span>({ ...claims, aud: <span class="s">"billing-api"</span> }).setProtectedHeader({ alg: <span class="s">"HS256"</span> })
+  .sign(<span class="k">new</span> <span class="t">TextEncoder</span>().encode(<span class="s">"dev-only-secret-that-is-long-enough-32b"</span>)));</pre><div class="cmd"><span>Terminal</span><pre>$ node tokens.mjs</pre></div><div class="out"><span>Terminal output</span><pre>token parts: 3 | header: { alg: &#x27;HS256&#x27; }
+claims: {
+  role: &#x27;admin&#x27;,
+  sub: &#x27;7&#x27;,
+  iss: &#x27;https://auth.shop.test&#x27;,
+  aud: &#x27;orders-api&#x27;,
+  iat: &#x27;(now)&#x27;,
+  exp: &#x27;iat + 900 s&#x27;
+}
+verified sub: 7
+payload changed          rejected: ERR_JWS_SIGNATURE_VERIFICATION_FAILED
+expired                  rejected: ERR_JWT_EXPIRED
+alg none                 rejected: ERR_JOSE_ALG_NOT_ALLOWED
+other secret             rejected: ERR_JWS_SIGNATURE_VERIFICATION_FAILED
+wrong audience           rejected: ERR_JWT_CLAIM_VALIDATION_FAILED</pre></div></div>
+<p>Read the claims in the output. <code>sub</code> is the subject, so the user with the number 7. <code>iss</code> is the issuer, the service that made the token. <code>aud</code> is the audience, the service it was made for. <code>iat</code> is the time of issue, and <code>exp</code> is the end, 900 seconds or 15 minutes later. The names are short because a token travels with every request. <code>role</code> is our own addition. Notice that <code>decodeJwt</code> showed all of this without any key. Whoever holds a token can read it, so nothing secret belongs inside.</p>
+<h3>Five ways to cheat</h3>
+<p>Now the five attempts. In the first one the role was changed to <code>superadmin</code> and the old signature was left in place. The server computes the signature of the new text, gets a different number, and refuses. The second token was real and its time has passed. The third says <code>alg: none</code>, a way that exists in the standard and means that there is no signature. The fourth was signed by somebody with another key. The fifth is the most interesting. It was signed with the right key, but for the billing service. Without the check of the audience, a token from one service would open all others that share the key.</p>
+<p>All of these checks happen in one call, and three of its settings are up to you. <code>algorithms</code> is the list of ways you accept. <code>issuer</code> and <code>audience</code> say who and for whom. <code>clockTolerance</code> allows five seconds of difference, because two machines never show exactly the same time. Try it yourself, and look at what happens when a server only decodes.</p>
+<div class="viz" data-viz="ndjwt"></div>
+<h3>The mistake that became famous</h3>
+<p>These settings are not decoration. In December 2022 the authors of <b>jsonwebtoken</b>, a widely used library for this on Node.js, published a <a href="https://github.com/auth0/node-jsonwebtoken/security/advisories/GHSA-qwph-4952-7xr6" target="_blank" rel="noopener">warning with the number CVE-2022-23540</a>. In version 8.5.1 and older, a call without a list of algorithms and with an empty secret could fall back to <code>none</code>. A token without a signature was then accepted. The empty secret sounds unlikely until you think of a server that starts without its environment variable. A second <a href="https://github.com/auth0/node-jsonwebtoken/security/advisories/GHSA-8cf7-32gw-wr33" target="_blank" rel="noopener">warning on the same day</a> dealt with keys of the wrong type. Version 9.0.0 closed both. In both cases the token or a missing setting had a say in how the token was checked. The server alone must decide that.</p>
+<p>How jose behaves with bad secrets can be tried.</p>
+<div class="codewrap tests boot" data-k="nosecret"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">An empty secret, a short secret, and a pair of keys · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 secrets.mjs</div><pre class="src" data-file="secrets.mjs"><span class="k">import</span> { <span class="t">SignJWT</span>, jwtVerify, generateKeyPair } <span class="k">from</span> <span class="s">"jose"</span>;
+
+<span class="k">for</span> (<span class="k">const</span> secret <span class="k">of</span> [<span class="s">""</span>, <span class="s">"short"</span>]) {
+  <span class="k">try</span> {
+    <span class="k">await</span> <span class="k">new</span> <span class="t">SignJWT</span>({}).setProtectedHeader({ alg: <span class="s">"HS256"</span> }).sign(<span class="k">new</span> <span class="t">TextEncoder</span>().encode(secret));
+    console.log(<span class="t">JSON</span>.stringify(secret), <span class="s">"was accepted as a secret"</span>);
+  } <span class="k">catch</span> (e) { console.log(<span class="t">JSON</span>.stringify(secret), <span class="s">"was refused:"</span>, e.message); }
+}
+
+<span class="c">// Two keys: the private one signs, the public one can only check</span>
+<span class="k">const</span> { publicKey, privateKey } = <span class="k">await</span> generateKeyPair(<span class="s">"EdDSA"</span>);
+<span class="k">const</span> token = <span class="k">await</span> <span class="k">new</span> <span class="t">SignJWT</span>({}).setProtectedHeader({ alg: <span class="s">"EdDSA"</span> }).setSubject(<span class="s">"7"</span>).sign(privateKey);
+console.log(<span class="s">"checked with the public key:"</span>, (<span class="k">await</span> jwtVerify(token, publicKey, { algorithms: [<span class="s">"EdDSA"</span>] })).payload);
+<span class="k">try</span> { <span class="k">await</span> <span class="k">new</span> <span class="t">SignJWT</span>({}).setProtectedHeader({ alg: <span class="s">"EdDSA"</span> }).sign(publicKey); }
+<span class="k">catch</span> (e) { console.log(<span class="s">"signing with the public key:"</span>, e.message); }</pre><div class="cmd"><span>Terminal</span><pre>$ node secrets.mjs</pre></div><div class="out"><span>Terminal output</span><pre>&quot;&quot; was refused: Zero-length key is not supported
+&quot;short&quot; was accepted as a secret
+checked with the public key: { sub: &#x27;7&#x27; }
+signing with the public key: CryptoKey instances must be of type &quot;private&quot; for the EdDSA algorithm</pre></div></div>
+<p>An empty secret is refused, and that is good. The secret <code>short</code> is accepted without a word. A thief who has one of your tokens can guess such a secret on his own computer, at full speed and without asking your server. The library cannot help you here, so check the length when the server starts, and make the secret from 32 random bytes as in the setup. The last lines show another way of signing with two keys. The private key signs and the public key can only check. It is the right choice when several services check tokens, because a service that can only check cannot make tokens when it is broken into.</p>
+<h3>Where the client keeps it</h3>
+<p>A mobile app or another server sends the token in the header <code>Authorization</code>, with the word <code>Bearer</code> in front. The word means the one who carries it, and it is meant literally. Whoever carries the token is let in. For a website the choice matters more. If JavaScript can read the token, for example from <code>localStorage</code>, then a script that somebody has smuggled into your page can read it too and send it away. A cookie with the settings <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Lax</code> is out of reach for scripts and travels only over HTTPS. The browser sends it by itself, so the server must not change data in answer to a simple link. For a website of your own, the cookie is the safer place.</p>
+<h3>What a token costs</h3>
+<p>The great advantage is that no database is asked. The great disadvantage is the same fact. If a laptop is stolen, or a person loses the role of admin, the tokens that are already out there stay valid until they expire. You cannot call a wristband back. This is why they live only for minutes. The client then uses a second, longer lived secret, the refresh token, to get a new one, and that one is kept in the database, where it can be deleted. If you need every logout to work at once, a plain <b>session</b> is simpler. It is a random number in a cookie with a row in the database or in Redis behind it, and it costs one quick question per request.</p>
+<p>For a website with one server and one database, a session is usually the better choice. Tokens are worth their trouble when many services have to recognise the same person without asking a central place. A widespread belief says that a JWT is the modern way and a session is the old one. They are two answers to the question where the knowledge is kept. The Zero Trust subject has a chapter on sessions and one on JSON Web Tokens if you want to go deeper.</p>
+</section>
+<section class="card reveal jsec qa-part" id="guards" data-say="guards"><div class="sec-num">Part 5</div><h2><span class="sec-em">🚪</span><span>Guards: who you are, what you may do, and whose it is</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Test every route with two ordinary users and swap their ids. It is the cheapest security test there is, and it finds the most common serious API bug.</span></div>
+<p>In a hospital a nurse wears a badge. The badge opens the staff entrance, so nobody has to ask who she is. It does not open the medicine store, because that needs another right. And even a doctor with every right on the ward should not read the file of a neighbour who lies in another department and is not her patient. These are three different questions. The first is who you are. The second is what a person in your job may do. The third is whether this particular thing is any of your business.</p>
+<p>The first question is called <b>authentication</b>. The other two are <b>authorization</b>. The words look alike, and they are mixed up all the time. In a service, the first question is answered once for every request, by the token. The second is often answered for a whole route, by a role. The third depends on the row in the database, so it can only be answered after the row has been read. The hospital has one advantage over you. A person who opens the wrong file might be seen by a colleague. A server has no colleague who looks up.</p>
+<h3>A guard as middleware</h3>
+<p>A guard is an ordinary middleware from chapter 33. It either answers the request itself or calls <code>next()</code>. Here is an app with a login, a route for every user, and a route only for admins. Two people log in, Ravi with the role customer and Asha as admin.</p>
+<div class="codewrap tests boot" data-k="guard"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Protecting routes: 401 without a valid token, 403 without the role · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 app.mjs</div><pre class="src" data-file="app.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> helmet <span class="k">from</span> <span class="s">"helmet"</span>;
+<span class="k">import</span> { rateLimit } <span class="k">from</span> <span class="s">"express-rate-limit"</span>;
+<span class="k">import</span> { requireAuth, issueToken } <span class="k">from</span> <span class="s">"./auth.mjs"</span>;
+
+<span class="c">// createApp builds the app without listening: the server and the tests both use it</span>
+<span class="k">export</span> <span class="k">function</span> createApp({ loginLimit = <span class="n">3</span> } = {}) {
+  <span class="k">const</span> app = express();
+  app.<span class="k">set</span>(<span class="s">"trust proxy"</span>, <span class="n">1</span>);                       <span class="c">// one proxy in front: read the client IP from X-Forwarded-For</span>
+  app.use(helmet());
+  app.use(express.json({ limit: <span class="s">"10kb"</span> }));
+
+  <span class="k">const</span> loginLimiter = rateLimit({ windowMs: <span class="n">60_000</span>, limit: loginLimit, standardHeaders: <span class="s">"draft-8"</span>, legacyHeaders: <span class="k">false</span>,
+    message: { error: <span class="s">"too many login attempts, try again later"</span> } });
+
+  app.post(<span class="s">"/login"</span>, loginLimiter, <span class="k">async</span> (req, res) =&gt; {
+    <span class="k">const</span> { user, password } = req.body ?? {};
+    <span class="k">if</span> (password !== <span class="s">"correct horse"</span>) <span class="k">return</span> res.status(<span class="n">401</span>).json({ error: <span class="s">"wrong user or password"</span> });
+    res.json({ token: <span class="k">await</span> issueToken({ id: <span class="n">7</span>, role: user === <span class="s">"asha"</span> ? <span class="s">"admin"</span> : <span class="s">"customer"</span> }) });
+  });
+  app.<span class="k">get</span>(<span class="s">"/orders"</span>, requireAuth(), (req, res) =&gt; res.json({ user: req.user.sub, orders: [<span class="s">"dosa"</span>] }));
+  app.<span class="k">delete</span>(<span class="s">"/orders/:id"</span>, requireAuth(<span class="s">"admin"</span>), (req, res) =&gt; res.sendStatus(<span class="n">204</span>));
+  <span class="k">return</span> app;
+}</pre><details class="lnotes" open><summary>Line by line</summary><ol><li><b>Line 9</b><code>app.set(&quot;trust proxy&quot;, 1);</code><span>Explained in the lesson about limits.</span></li><li><b>Line 18</b><code>if (password !== &quot;correct horse&quot;) return res.status(401).json({ error: &quot;wrong user or password&quot; });</code><span>Stands for: find the user, then checkPassword() from the lesson before.</span></li><li><b>Line 22</b><code>app.delete(&quot;/orders/:id&quot;, requireAuth(&quot;admin&quot;), (req, res) =&gt; res.sendStatus(204));</code><span>You can read in the line of the route who may use it.</span></li></ol></details><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">const</span> login = <span class="k">async</span> user =&gt; (<span class="k">await</span> (<span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/login"</span>, { method: <span class="s">"POST"</span>,
+  headers: { <span class="s">"content-type"</span>: <span class="s">"application/json"</span> }, body: <span class="t">JSON</span>.stringify({ user, password: <span class="s">"correct horse"</span> }) })).json()).token;
+<span class="k">const</span> ravi = <span class="k">await</span> login(<span class="s">"ravi"</span>), asha = <span class="k">await</span> login(<span class="s">"asha"</span>);
+
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders"</span>, { headers: { authorization: <span class="s">"Bearer not.a.token"</span> } });
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders"</span>, { headers: { authorization: <span class="s">`Bearer ${ravi}`</span> } });
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/orders/1"</span>, { headers: { authorization: <span class="s">`Bearer ${ravi}`</span> } });
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/orders/1"</span>, { headers: { authorization: <span class="s">`Bearer ${asha}`</span> } });</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /orders            401 {&quot;error&quot;:&quot;token required&quot;} 
+GET /orders            401 {&quot;error&quot;:&quot;ERR_JWS_INVALID&quot;} 
+GET /orders            200 {&quot;user&quot;:&quot;7&quot;,&quot;orders&quot;:[&quot;dosa&quot;]} 
+DELETE /orders/1       403 {&quot;error&quot;:&quot;forbidden&quot;} 
+DELETE /orders/1       204</pre></div></div>
+<p>Follow the five lines of the output. Without a token the answer is <b>401</b>, and the header <code>WWW-Authenticate</code> tells the client which kind of proof is missing. A text that is no token at all gives 401 too. With a real token Ravi reads his orders. When he tries to delete one, he gets <b>403</b>, and Asha gets 204 for the same request. The two numbers have different meanings. 401 says that the server does not know who you are, and logging in may help. 403 says that it knows you very well, and logging in again will change nothing. A good client shows a login page for the first and a sentence for the second.</p>
+<p>Look at how the guard is used. <code>requireAuth()</code> stands in the line of the route, before the handler, so you can see for every route who may use it. The function returns a function. The outer one receives the roles when the app is built, and the inner one runs for each request. The guard puts the claims into <code>req.user</code>, and later code never touches the token again.</p>
+<h3>The third question is the one that is forgotten</h3>
+<p>Now a service with two orders. Order 1 belongs to user 7 and order 2 to user 8. The first route asks only for a valid token. The second also asks whose order it is.</p>
+<div class="codewrap tests boot" data-k="owner"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A valid token is not enough: whose order is it · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { requireAuth, issueToken } <span class="k">from</span> <span class="s">"./auth.mjs"</span>;
+<span class="k">const</span> orders = <span class="k">new</span> <span class="t">Map</span>([[<span class="s">"1"</span>, { id: <span class="s">"1"</span>, owner: <span class="s">"7"</span>, dish: <span class="s">"dosa"</span> }], [<span class="s">"2"</span>, { id: <span class="s">"2"</span>, owner: <span class="s">"8"</span>, dish: <span class="s">"idli"</span> }]]);
+<span class="k">const</span> app = express();
+app.<span class="k">get</span>(<span class="s">"/token/:id/:role"</span>, <span class="k">async</span> (req, res) =&gt; res.send(<span class="k">await</span> issueToken(req.params)));     <span class="c">// only for this demo</span>
+app.<span class="k">get</span>(<span class="s">"/loose/orders/:id"</span>, requireAuth(), (req, res) =&gt; res.json(orders.<span class="k">get</span>(req.params.id)));
+app.<span class="k">get</span>(<span class="s">"/orders/:id"</span>, requireAuth(), (req, res) =&gt; {
+  <span class="k">const</span> order = orders.<span class="k">get</span>(req.params.id);
+  <span class="k">const</span> mine = order &amp;&amp; (order.owner === req.user.sub || req.user.role === <span class="s">"admin"</span>);
+  mine ? res.json(order) : res.status(<span class="n">404</span>).json({ error: <span class="s">"order not found"</span> });      <span class="c">// the same answer for not yours and not there</span>
+});
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> token = <span class="k">async</span> (id, role) =&gt; (<span class="k">await</span> fetch(<span class="s">`${process.env.BASE}/token/${id}/${role}`</span>)).text();
+<span class="k">const</span> <span class="k">get</span> = <span class="k">async</span> (who, t, path) =&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + path, { headers: { authorization: <span class="s">`Bearer ${t}`</span> } });
+  console.log(who.padEnd(<span class="n">8</span>), path.padEnd(<span class="n">18</span>), res.status, <span class="k">await</span> res.text());
+};
+<span class="k">const</span> customer7 = <span class="k">await</span> token(<span class="n">7</span>, <span class="s">"customer"</span>), admin = <span class="k">await</span> token(<span class="n">1</span>, <span class="s">"admin"</span>);
+<span class="k">await</span> <span class="k">get</span>(<span class="s">"user 7"</span>, customer7, <span class="s">"/loose/orders/2"</span>);
+<span class="k">await</span> <span class="k">get</span>(<span class="s">"user 7"</span>, customer7, <span class="s">"/orders/1"</span>);
+<span class="k">await</span> <span class="k">get</span>(<span class="s">"user 7"</span>, customer7, <span class="s">"/orders/2"</span>);
+<span class="k">await</span> <span class="k">get</span>(<span class="s">"user 7"</span>, customer7, <span class="s">"/orders/99"</span>);
+<span class="k">await</span> <span class="k">get</span>(<span class="s">"admin"</span>, admin, <span class="s">"/orders/2"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>user 7   /loose/orders/2    200 {&quot;id&quot;:&quot;2&quot;,&quot;owner&quot;:&quot;8&quot;,&quot;dish&quot;:&quot;idli&quot;}
+user 7   /orders/1          200 {&quot;id&quot;:&quot;1&quot;,&quot;owner&quot;:&quot;7&quot;,&quot;dish&quot;:&quot;dosa&quot;}
+user 7   /orders/2          404 {&quot;error&quot;:&quot;order not found&quot;}
+user 7   /orders/99         404 {&quot;error&quot;:&quot;order not found&quot;}
+admin    /orders/2          200 {&quot;id&quot;:&quot;2&quot;,&quot;owner&quot;:&quot;8&quot;,&quot;dish&quot;:&quot;idli&quot;}</pre></div></div>
+<p>The first line of the output is a data leak. User 7 is logged in, the token is perfect, and the route happily hands over the order of somebody else. All that was needed was to write a 2 instead of a 1 in the address. No tool raises an alarm, because every single request looks normal. This mistake has a name, broken object level authorization, and it leads the <a href="https://github.com/OWASP/API-Security/blob/master/editions/2023/en/0xa1-broken-object-level-authorization.md" target="_blank" rel="noopener">OWASP list of API risks from 2023</a>. It is so common because the route works in every test that a friendly developer writes. You test with your own account and see your own orders.</p>
+<p>The careful route reads the order and then compares its owner with <code>req.user.sub</code>. For an order of somebody else it answers 404, the same as for an order that does not exist. A 403 would also be correct, but it would confirm that order 2 exists. In a real service, put the owner into the question itself, as in <code>where id = $1 and owner_id = $2</code>. Then a forgotten comparison cannot happen, because a foreign row never reaches your code. You could write a <code>getOrder(id)</code> and hope that everybody compares afterwards. A <code>getOrderOf(user, id)</code> does not leave the choice.</p>
+<h3>How this works inside, and what can slip</h3>
+<p>Express runs middleware in the order in which you wrote it. A route that is registered above the guard is never guarded. For a group of routes, hang the guard on the router, so that a new route is protected without anybody thinking of it. Then list the public routes by hand. A forgotten entry on a list of public routes locks somebody out, and you hear about it in an hour. A forgotten guard lets somebody in, and you hear about it in a year or never.</p>
+<p>A second weak point is the role inside the token. It was true when the token was made. If Asha loses her job at noon, her token still says admin until it expires. For most actions fifteen minutes are fine. For the few that really hurt, such as paying out money or deleting an account, read the role from the database at that moment.</p>
+<p>A third weak point is a list. The route for one order is careful, and next to it stands <code>GET /orders</code>, which returns all orders because somebody wrote it for the admin page. Search results, exports and counters are the same kind of route. When you add the owner to your queries, start with the routes that return many rows, since one mistake there leaks everything at once. Changing data has a variant of the problem. If a body may contain <code>owner_id</code>, a user can give an order to somebody else or take one. The strict schema from chapter 33 refuses such a field, and the owner is always taken from the token.</p>
+<h3>What it costs, and when it is too little</h3>
+<p>Checking an HS256 signature takes a tiny part of a millisecond, so do it on every request without a second thought. The check of the owner needs no extra question to the database when it is part of the query. As the rules grow, with teams, shared folders and guests, roles in a token are no longer enough, and the rules deserve a place of their own. The System Design subject has a chapter on authorization in an architecture. It is an optional read.</p>
+<p>A belief that causes much damage is that a number nobody can guess protects a record. Long random ids are a fine habit, and they do make it harder to try one after another. But ids travel. They stand in links, in logs, in mails and in screenshots. An id says which record you mean. It never proves that you may see it.</p>
+</section>
+<section class="card reveal jsec qa-part" id="helmet" data-say="helmet"><div class="sec-num">Part 6</div><h2><span class="sec-em">⛑️</span><span>Headers that make the browser careful</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">A test that checks two or three of these headers keeps a later change from removing helmet without anybody noticing.</span></div>
+<p>A browser is a very obliging guest. It runs scripts from anywhere, it lets your page be shown inside another page, and if a file has an odd type, it guesses. These habits come from a time when the web was more trusting, and they cannot be changed for everybody without breaking old sites. So a server has to ask for stricter manners, with headers in its answer. <b>helmet</b> is a middleware that sends a sensible set of them. The app below has one route before helmet and one after it.</p>
+<div class="codewrap tests boot" data-k="helmet"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The headers of a route above helmet and of one below it · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> helmet <span class="k">from</span> <span class="s">"helmet"</span>;
+<span class="k">const</span> app = express();
+app.<span class="k">get</span>(<span class="s">"/plain"</span>, (req, res) =&gt; res.send(<span class="s">"hi"</span>));      <span class="c">// registered before helmet, so it gets no protection</span>
+app.use(helmet());
+app.<span class="k">get</span>(<span class="s">"/safe"</span>, (req, res) =&gt; res.send(<span class="s">"hi"</span>));
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> skip = <span class="k">new</span> <span class="t">Set</span>([<span class="s">"date"</span>, <span class="s">"connection"</span>, <span class="s">"keep-alive"</span>, <span class="s">"content-length"</span>, <span class="s">"etag"</span>, <span class="s">"content-type"</span>]);
+<span class="k">for</span> (<span class="k">const</span> path <span class="k">of</span> [<span class="s">"/plain"</span>, <span class="s">"/safe"</span>]) {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + path);
+  console.log(<span class="s">`--- ${path}`</span>);
+  <span class="k">for</span> (<span class="k">const</span> [k, v] <span class="k">of</span> res.headers) <span class="k">if</span> (!skip.has(k)) console.log(<span class="s">`${k}: ${v}`</span>);
+}</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>--- /plain
+x-powered-by: Express
+--- /safe
+content-security-policy: default-src &#x27;self&#x27;;base-uri &#x27;self&#x27;;font-src &#x27;self&#x27; https: data:;form-action &#x27;self&#x27;;frame-ancestors &#x27;self&#x27;;img-src &#x27;self&#x27; data:;object-src &#x27;none&#x27;;script-src &#x27;self&#x27;;script-src-attr &#x27;none&#x27;;style-src &#x27;self&#x27; https: &#x27;unsafe-inline&#x27;;upgrade-insecure-requests
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0</pre></div></div>
+<p>The first route has only <code>x-powered-by: Express</code>, which tells every scanner what you use. The second has lost that line and gained twelve others. You do not have to know them all. Four do most of the work.</p>
+<div class="tw"><table class="jt"><tr><th>Header</th><th>What it asks of the browser</th></tr>
+<tr><td><code>content-security-policy</code></td><td>run scripts only from this site, and none that stand inside the page. If somebody manages to put a script into a note, it does not run</td></tr>
+<tr><td><code>strict-transport-security</code></td><td>for the next year, 31,536,000 seconds, use only HTTPS here, even if a link says http. Browsers ignore it over plain http</td></tr>
+<tr><td><code>x-content-type-options</code></td><td>believe the type I send and do not guess</td></tr>
+<tr><td><code>x-frame-options</code></td><td>do not show this page inside a page of another site, where an invisible button could lie on top</td></tr></table></div>
+<p>The order counts, as with every middleware. The route <code>/plain</code> stands above <code>app.use(helmet())</code> and gets nothing. For a service that only sends JSON, the default values fit and you are finished. For real pages the content security policy needs work, because it blocks scripts from other sites, such as a map or a payment form, until you name them. Open the console of the browser. It says exactly what was blocked. Do not switch the policy off because one script fails. Add the one address that is missing.</p>
+<p>helmet is not a shield around the server. It does not stop a single request, and a script that uses <code>fetch</code> from Node.js ignores all of it. It protects the people who use your site with a browser. It also has nothing to do with CORS, which decides which other sites may read your answers. That is explained in chapter 13.</p>
+</section>
+<section class="card reveal jsec qa-part" id="ratelimit" data-say="ratelimit"><div class="sec-num">Part 7</div><h2><span class="sec-em">🚦</span><span>Limits: a fair share for everybody</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Testers check that login, signup and password reset have limits, that 429 carries Retry-After, and that a made up X-Forwarded-For does not give a new budget.</span></div>
+<p>A baker sells warm rolls on Saturday. One morning a man buys all three hundred, and the forty people behind him go home with nothing. The next week there is a sign that says ten for each customer. The sign is not an insult to anybody. Nearly every customer wants six and never notices it. It exists for the one case that ruins the morning for the rest.</p>
+<p>A <b>rate limit</b> is this sign for a server. It counts how many requests one caller has made within a period, and when the share is used up, it answers <b>429 Too Many Requests</b> and says when to come back. Two things are harder than at the bakery. The baker sees who is standing in front of him, and the server sees only an address, which can stand for a whole office or be one of a thousand used by the same person. And the baker loses rolls, while a server that checks passwords loses something else. Each try is a chance to guess right.</p>
+<h3>Five wrong passwords</h3>
+<p>The login route of our app has a limit of 3 tries per minute, small enough to watch. A script guesses five times. Then somebody else tries once.</p>
+<div class="codewrap tests boot" data-k="limit"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Five wrong passwords: the limiter answers 429 with Retry-After · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> tryLogin = <span class="k">async</span> (n, ip) =&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/login"</span>, { method: <span class="s">"POST"</span>,
+    headers: { <span class="s">"content-type"</span>: <span class="s">"application/json"</span>, <span class="s">"x-forwarded-for"</span>: ip }, body: <span class="t">JSON</span>.stringify({ user: <span class="s">"ravi"</span>, password: <span class="s">"guess"</span> + n }) });
+  console.log(<span class="s">`attempt ${n} from ${ip}:`</span>, res.status, (<span class="k">await</span> res.json()).error.padEnd(<span class="n">40</span>),
+    <span class="s">"RateLimit:"</span>, res.headers.<span class="k">get</span>(<span class="s">"ratelimit"</span>), res.status === <span class="n">429</span> ? <span class="s">"| Retry-After: "</span> + res.headers.<span class="k">get</span>(<span class="s">"retry-after"</span>) : <span class="s">""</span>);
+};
+<span class="k">for</span> (<span class="k">let</span> n = <span class="n">1</span>; n &lt;= <span class="n">5</span>; n++) <span class="k">await</span> tryLogin(n, <span class="s">"203.0.113.9"</span>);
+<span class="k">await</span> tryLogin(<span class="n">6</span>, <span class="s">"198.51.100.4"</span>);       <span class="c">// another client has its own budget</span></pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>attempt 1 from 203.0.113.9: 401 wrong user or password                   RateLimit: &quot;3-in-1min&quot;; r=2; t=60 
+attempt 2 from 203.0.113.9: 401 wrong user or password                   RateLimit: &quot;3-in-1min&quot;; r=1; t=60 
+attempt 3 from 203.0.113.9: 401 wrong user or password                   RateLimit: &quot;3-in-1min&quot;; r=0; t=60 
+attempt 4 from 203.0.113.9: 429 too many login attempts, try again later RateLimit: &quot;3-in-1min&quot;; r=0; t=60 | Retry-After: 60
+attempt 5 from 203.0.113.9: 429 too many login attempts, try again later RateLimit: &quot;3-in-1min&quot;; r=0; t=60 | Retry-After: 60
+attempt 6 from 198.51.100.4: 401 wrong user or password                   RateLimit: &quot;3-in-1min&quot;; r=2; t=60</pre></div></div>
+<p>The first three tries were checked and refused with 401. The fourth and the fifth got 429, and here is the important part. Their password was never looked at. Even the right one would have been refused. The caller also gets help. The header <code>RateLimit</code> says how many tries remain in <code>r</code> and how many seconds are left in <code>t</code>, and <code>Retry-After</code> says how long to wait. A well made client reads this and waits by itself. The last line shows that another address has its own share.</p>
+<p>Three per minute sounds strict. Compare it with what a script can do otherwise. A PIN with four digits has 10,000 values. With 5 tries a minute, trying them all takes 2,000 minutes, about 33 hours. Without a limit, it is over before your coffee is ready. A limit does not make guessing impossible. It turns minutes into days, and in that time somebody can notice.</p>
+<h3>Whose address is it</h3>
+<p>The limiter needs to know who is calling, and by default it takes <code>req.ip</code>. Now remember that a real server rarely faces the internet by itself. A <b>proxy</b> stands before it, for example a load balancer, which takes the request and passes it on. For your server every request then comes from the same machine. The proxy knows this and writes the address it has seen into a header named <code>X-Forwarded-For</code>. If something is there already, it appends its own finding at the end. And something may be there already, because the caller can write the header too. Here a caller invents <code>1.2.3.4</code>, the proxy adds the true address, and three apps with different settings read it.</p>
+<div class="codewrap tests boot" data-k="spoof"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One header, three settings of trust proxy · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">const</span> show = trust =&gt; {
+  <span class="k">const</span> app = express();
+  app.<span class="k">set</span>(<span class="s">"trust proxy"</span>, trust);
+  app.<span class="k">get</span>(<span class="s">"/"</span>, (req, res) =&gt; res.json({ <span class="s">"trust proxy"</span>: trust, ip: req.ip }));
+  <span class="k">return</span> app;
+};
+<span class="k">const</span> main = express();
+main.use(<span class="s">"/none"</span>, show(<span class="k">false</span>));
+main.use(<span class="s">"/one"</span>, show(<span class="n">1</span>));
+main.use(<span class="s">"/all"</span>, show(<span class="k">true</span>));
+main.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>), <span class="s">"127.0.0.1"</span>);</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="c">// What the server receives when a caller invents an address and one real proxy adds the true one</span>
+<span class="k">const</span> headers = { <span class="s">"x-forwarded-for"</span>: <span class="s">"1.2.3.4, 203.0.113.9"</span> };
+<span class="k">for</span> (<span class="k">const</span> path <span class="k">of</span> [<span class="s">"/none/"</span>, <span class="s">"/one/"</span>, <span class="s">"/all/"</span>]) console.log(<span class="k">await</span> (<span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + path, { headers })).text());</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>{&quot;trust proxy&quot;:false,&quot;ip&quot;:&quot;127.0.0.1&quot;}
+{&quot;trust proxy&quot;:1,&quot;ip&quot;:&quot;203.0.113.9&quot;}
+{&quot;trust proxy&quot;:true,&quot;ip&quot;:&quot;1.2.3.4&quot;}</pre></div></div>
+<p>Each line is a different world. With <code>false</code>, Express ignores the header and sees the proxy, which here is <code>127.0.0.1</code>. All your visitors share one budget, and three wrong passwords of a stranger lock out everybody. With <code>1</code>, Express believes one machine, its direct neighbour, and takes the address that this neighbour has written. That is right. With <code>true</code>, it believes everybody and takes the far end of the list, which the caller has made up. The caller writes a new number each time and has a fresh budget for ever. The setting is one word, and two of its three values are holes.</p>
+<div class="viz" data-viz="ndproxy"></div>
+<p>So count the proxies between the internet and your server, and write that number. If you are not sure, add a temporary route that returns <code>req.ip</code> and call it from your phone. You should see the address of your phone.</p>
+<h3>How the counting works, and where it breaks</h3>
+<p>The limiter keeps a small table in memory with one row for each address, a count and a time at which the count starts again. This way is called a fixed window. It is simple and has a known weakness. A caller can use the whole share at the end of one window and again at the start of the next. For logins this does not matter much. Other ways, such as the token bucket, are explained in the System Design chapter on rate limiting and load shedding. It is an optional read.</p>
+<p>The larger problem is the word memory. In chapter 34 the notes had to leave the memory of the process because there were two servers. The counts have the same problem.</p>
+<div class="viz" data-viz="ndlimit"></div>
+<p>The cure is a count that all servers share. Redis is a small, fast store in memory that is made for such things, and an assignment at the end of this chapter builds it.</p>
+<p>There is one more trap in the window. The time starts with the first request of an address, so two callers have different windows. That is what you want. If all windows started at the full minute, every waiting script would come back at the same second, and your server would feel a small wave each minute. The same thought applies to the clients you write yourself. When you get 429, wait as long as <code>Retry-After</code> says and add a small random time, so that a thousand copies of your program do not return together.</p>
+<h3>What it costs, and where to put it</h3>
+<p>Counting in memory costs next to nothing. A shared count costs a trip to Redis for each request, so many services put a generous limit on everything in the proxy and a strict one only on the routes that need it. Those are the login, the reset of a password, the sending of mails and everything that costs you money. Think also about whom you count. For a login, count the address, and count the user name as well, because a patient attacker uses many addresses for one account. Do not lock an account for ever after some wrong tries. That would give any stranger a way to lock out your customers.</p>
+<p>Some people think a rate limit protects against a flood of traffic from thousands of machines. It does not. Each refusal is still a request that your server has to receive and answer. A flood must be stopped in front of you, by the network of your provider. The limit inside the app is for the single caller who takes too much, by mistake or by intention.</p>
+</section>
+<section class="card reveal jsec qa-part" id="logging" data-say="logging"><div class="sec-num">Part 8</div><h2><span class="sec-em">📝</span><span>Logs: a diary that a machine can search</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">When a test fails in a shared environment, the request id from the answer leads to every server line of exactly that request.</span></div>
+<p>Every ship has a logbook. At fixed times somebody writes down the position, the weather and what happened, always in the same columns. Nobody reads it on a good day. But if the ship arrives with a hole in its side, the book answers questions that nobody had thought of when the lines were written. A diary that said "a rough night" would be nicer to read and worth nothing.</p>
+<p>The <b>log</b> of a server is this book. You cannot stop a program in production and look around with a debugger, because people are using it. All you will ever know about last Tuesday is what it wrote down on last Tuesday. The comparison is too comfortable in one respect. A ship has one book and one writer. Your service has several copies, each writes about hundreds of requests at the same time, and all the lines arrive in one large heap. So the writing has to be made for searching.</p>
+<h3>From sentences to facts</h3>
+<p>With <code>console.log("order 42 looked up")</code> a person can read the line and a machine cannot do much with it. To find all lines about order 42, you search for text and also find order 420. <b>Structured logging</b> means that each line is one JSON object with named fields. <b>pino</b> is a fast library that writes such lines, and <b>pino-http</b> adds one line for every request. The server below answers three requests. One works, one asks for something that does not exist, and one crashes.</p>
+<div class="codewrap tests boot" data-k="logs"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Structured JSON logs with pino and pino-http · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { pino } <span class="k">from</span> <span class="s">"pino"</span>;
+<span class="k">import</span> { pinoHttp } <span class="k">from</span> <span class="s">"pino-http"</span>;
+<span class="k">import</span> { randomUUID } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+
+<span class="c">// One JSON object per line: easy to search, filter and graph in any log tool</span>
+<span class="k">const</span> logger = pino({
+  level: process.env.<span class="t">LOG_LEVEL</span> ?? <span class="s">"info"</span>,
+  base: { service: <span class="s">"orders-api"</span> },
+  timestamp: pino.stdTimeFunctions.isoTime,
+  redact: { paths: [<span class="s">"req.headers.authorization"</span>, <span class="s">"req.headers.cookie"</span>, <span class="s">"*.password"</span>], censor: <span class="s">"[hidden]"</span> },
+});
+
+<span class="k">const</span> app = express();
+app.use(pinoHttp({
+  logger,
+  genReqId: (req, res) =&gt; { <span class="k">const</span> id = req.headers[<span class="s">"x-request-id"</span>] ?? randomUUID(); res.setHeader(<span class="s">"x-request-id"</span>, id); <span class="k">return</span> id; },
+  serializers: { req: r =&gt; ({ id: r.id, method: r.method, url: r.url, headers: { authorization: r.headers.authorization } }), res: r =&gt; ({ statusCode: r.statusCode }) },
+  customLogLevel: (req, res, err) =&gt; (err || res.statusCode &gt;= <span class="n">500</span> ? <span class="s">"error"</span> : res.statusCode &gt;= <span class="n">400</span> ? <span class="s">"warn"</span> : <span class="s">"info"</span>),
+}));
+
+app.<span class="k">get</span>(<span class="s">"/orders/:id"</span>, (req, res) =&gt; {
+  req.log.info({ orderId: req.params.id, user: { name: <span class="s">"asha"</span>, password: <span class="s">"secret"</span> } }, <span class="s">"order looked up"</span>);   <span class="c">// child logger with the request id</span>
+  res.json({ id: req.params.id });
+});
+app.<span class="k">get</span>(<span class="s">"/boom"</span>, () =&gt; { <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"payment provider timed out"</span>); });
+app.use((err, req, res, next) =&gt; { res.err = err; res.status(<span class="n">500</span>).json({ error: <span class="s">"internal error"</span> }); });
+
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>), () =&gt; logger.info({ port: <span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>) }, <span class="s">"listening"</span>));</pre><details class="lnotes" open><summary>Line by line</summary><ol><li><b>Line 11</b><code>redact: { paths: [&quot;req.headers.authorization&quot;, &quot;req.headers.cookie&quot;, &quot;*.password&quot;], censor: &quot;[hidden]&quot; },</code><span>Places that are blanked out before the line is written.</span></li><li><b>Line 17</b><code>genReqId: (req, res) =&gt; { const id = req.headers[&quot;x-request-id&quot;] ?? randomUUID(); res.setHeader(&quot;x-request-id&quot;, id); return id; },</code><span>Takes the id of the caller or makes one, and sends it back.</span></li><li><b>Line 19</b><code>customLogLevel: (req, res, err) =&gt; (err || res.statusCode &gt;= 500 ? &quot;error&quot; : res.statusCode &gt;= 400 ? &quot;warn&quot; : &quot;info&quot;),</code><span>Decides how important a request is, by its status.</span></li><li><b>Line 23</b><code>req.log.info({ orderId: req.params.id, user: { name: &quot;asha&quot;, password: &quot;secret&quot; } }, &quot;order looked up&quot;);</code><span>A logger that already knows the request.</span></li></ol></details><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/orders/42"</span>, { headers: { <span class="s">"x-request-id"</span>: <span class="s">"req-abc"</span>, authorization: <span class="s">"Bearer eyJhbGciOi.secret.token"</span> } });
+<span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/nope"</span>);
+<span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/boom"</span>);
+console.log(<span class="s">"3 requests sent, see the server log"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>3 requests sent, see the server log</pre></div><div class="out srvlog"><span>Server log</span><pre>{&quot;level&quot;:30,&quot;time&quot;:&quot;…&quot;,&quot;service&quot;:&quot;orders-api&quot;,&quot;port&quot;:3000,&quot;msg&quot;:&quot;listening&quot;}
+{&quot;level&quot;:30,&quot;time&quot;:&quot;…&quot;,&quot;service&quot;:&quot;orders-api&quot;,&quot;req&quot;:{&quot;id&quot;:&quot;req-abc&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;url&quot;:&quot;/orders/42&quot;,&quot;headers&quot;:{&quot;authorization&quot;:&quot;[hidden]&quot;}},&quot;orderId&quot;:&quot;42&quot;,&quot;user&quot;:{&quot;name&quot;:&quot;asha&quot;,&quot;password&quot;:&quot;[hidden]&quot;},&quot;msg&quot;:&quot;order looked up&quot;}
+{&quot;level&quot;:30,&quot;time&quot;:&quot;…&quot;,&quot;service&quot;:&quot;orders-api&quot;,&quot;req&quot;:{&quot;id&quot;:&quot;req-abc&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;url&quot;:&quot;/orders/42&quot;,&quot;headers&quot;:{&quot;authorization&quot;:&quot;[hidden]&quot;}},&quot;res&quot;:{&quot;statusCode&quot;:200},&quot;responseTime&quot;:…,&quot;msg&quot;:&quot;request completed&quot;}
+{&quot;level&quot;:40,&quot;time&quot;:&quot;…&quot;,&quot;service&quot;:&quot;orders-api&quot;,&quot;req&quot;:{&quot;id&quot;:&quot;(uuid)&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;url&quot;:&quot;/nope&quot;,&quot;headers&quot;:{&quot;authorization&quot;:&quot;[hidden]&quot;}},&quot;res&quot;:{&quot;statusCode&quot;:404},&quot;responseTime&quot;:…,&quot;msg&quot;:&quot;request completed&quot;}
+{&quot;level&quot;:50,&quot;time&quot;:&quot;…&quot;,&quot;service&quot;:&quot;orders-api&quot;,&quot;req&quot;:{&quot;id&quot;:&quot;(uuid)&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;url&quot;:&quot;/boom&quot;,&quot;headers&quot;:{&quot;authorization&quot;:&quot;[hidden]&quot;}},&quot;res&quot;:{&quot;statusCode&quot;:500},&quot;err&quot;:{&quot;type&quot;:&quot;Error&quot;,&quot;message&quot;:&quot;payment provider timed out&quot;,&quot;stack&quot;:&quot;Error: payment provider timed out\n    at …&quot;},&quot;responseTime&quot;:…,&quot;msg&quot;:&quot;request errored&quot;}</pre></div></div>
+<p>Take the lines one at a time. The number in <code>level</code> is the importance. 30 is info, 40 is a warning and 50 is an error. Because these are numbers, an alarm can say everything from 50 upwards. The 404 is a warning because it is the mistake of the caller. The crash is an error with its message and its stack. For the client the same crash was only <code>internal error</code>, as in chapter 33. The details are in the book and not in the answer.</p>
+<p>Now look for <code>req-abc</code>. The client sent this text in the header <code>x-request-id</code>, and it stands on both lines of its request, also on the one that was written inside the handler with <code>req.log</code>. This is the <b>request id</b>, and it is the most useful field of all. The server also sends it back, so a customer who saw an error can tell you the id, and you find the whole story of this one request among millions. If the caller sends no id, the server makes one. The other two requests show this.</p>
+<h3>What must never be in the book</h3>
+<p>The first request carried a token in its header, and the handler carelessly logged a user object with a password in it. Both appear as <code>[hidden]</code>. This is the setting <code>redact</code>, a list of places that pino blanks out before it writes. Logs are copied to other systems, kept for months and read by many people, so they are a favourite place for secrets to leak. The list is a safety net and no plan. It knows only the places you named, and a password in another field passes through. The plan is to log the few fields you need, <code>orderId</code> for example, and never a whole object because it is convenient.</p>
+<h3>The id without passing it around</h3>
+<p><code>req.log</code> knows the request because it hangs on <code>req</code>. A function deep inside, such as the repository, has no <code>req</code>, and you do not want to hand it through ten functions. Node.js has a tool for this, <code>AsyncLocalStorage</code>. It is like an invisible pocket. Everything that runs because of one request, also after an <code>await</code>, finds the same pocket.</p>
+<div class="codewrap tests boot" data-k="als"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The request id in every line, without passing it on · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 context.mjs</div><pre class="src" data-file="context.mjs"><span class="k">import</span> { <span class="t">AsyncLocalStorage</span> } <span class="k">from</span> <span class="s">"node:async_hooks"</span>;
+<span class="k">import</span> { pino } <span class="k">from</span> <span class="s">"pino"</span>;
+<span class="k">export</span> <span class="k">const</span> context = <span class="k">new</span> <span class="t">AsyncLocalStorage</span>();
+<span class="c">// mixin runs for every line and adds what the current request put into the context</span>
+<span class="k">export</span> <span class="k">const</span> logger = pino({ base: <span class="k">null</span>, timestamp: <span class="k">false</span>, mixin: () =&gt; context.getStore() ?? {} });</pre><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { randomUUID } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+<span class="k">import</span> { context, logger } <span class="k">from</span> <span class="s">"./context.mjs"</span>;
+
+<span class="k">const</span> app = express();
+app.use((req, res, next) =&gt; context.run({ requestId: req.<span class="k">get</span>(<span class="s">"x-request-id"</span>) ?? randomUUID() }, next));
+
+<span class="k">async</span> <span class="k">function</span> loadOrder(id) {                 <span class="c">// deep inside the app, no req in sight</span>
+  <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, id === <span class="s">"1"</span> ? <span class="n">40</span> : <span class="n">10</span>));
+  logger.info({ order: id }, <span class="s">"order loaded"</span>);
+}
+app.<span class="k">get</span>(<span class="s">"/orders/:id"</span>, <span class="k">async</span> (req, res) =&gt; { logger.info(<span class="s">"start"</span>); <span class="k">await</span> loadOrder(req.params.id); res.sendStatus(<span class="n">204</span>); });
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> <span class="k">get</span> = (id, requestId) =&gt; fetch(<span class="s">`${process.env.BASE}/orders/${id}`</span>, { headers: { <span class="s">"x-request-id"</span>: requestId } });
+<span class="k">await</span> <span class="t">Promise</span>.all([<span class="k">get</span>(<span class="n">1</span>, <span class="s">"req-A"</span>), <span class="k">get</span>(<span class="n">2</span>, <span class="s">"req-B"</span>)]);
+console.log(<span class="s">"two requests at the same time are done"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>two requests at the same time are done</pre></div><div class="out srvlog"><span>Server log</span><pre>{&quot;level&quot;:30,&quot;requestId&quot;:&quot;req-A&quot;,&quot;msg&quot;:&quot;start&quot;}
+{&quot;level&quot;:30,&quot;requestId&quot;:&quot;req-B&quot;,&quot;msg&quot;:&quot;start&quot;}
+{&quot;level&quot;:30,&quot;requestId&quot;:&quot;req-B&quot;,&quot;order&quot;:&quot;2&quot;,&quot;msg&quot;:&quot;order loaded&quot;}
+{&quot;level&quot;:30,&quot;requestId&quot;:&quot;req-A&quot;,&quot;order&quot;:&quot;1&quot;,&quot;msg&quot;:&quot;order loaded&quot;}</pre></div></div>
+<p>Two requests run at the same time, and their lines are mixed. The order of the second is even loaded first. Still each line has the right id, although <code>loadOrder</code> never received one. The <code>mixin</code> function runs for every line and takes the id out of the pocket. Inside, Node.js notes for each promise which pocket was active when it was created, and restores it when the code after the <code>await</code> goes on. A plain global variable could not do this. The second request would overwrite the id while the first is waiting.</p>
+<p>The id becomes even more useful when it travels. If your service calls another one, send the same id along in the header <code>x-request-id</code>. The other service writes it into its own lines, and one search then shows the way of a request through the whole house. Treat an id from outside like every other input. Accept it only if it is short and has plain letters, digits and dashes, and otherwise make your own. Our example takes whatever arrives, to keep the program short.</p>
+<h3>What it costs</h3>
+<p>Writing a line with pino costs the server very little. The expensive part comes later, because somebody stores all these lines, and the bill grows with every byte. A good start is one line per request and one for each decision that you would want to know about afterwards. Write to the standard output and let the platform collect it. A program that manages its own log files needs code for full disks and for old files, and the platform has that already. On your laptop, <code>pino-pretty</code> turns the JSON into coloured lines. In production, keep the JSON.</p>
+<p>For a script that you run by hand, <code>console.log</code> is the right tool. There is nobody else to search the lines. For a server, change early, because the lines you need are always the ones from before.</p>
+<p>It is easy to think that more logging gives more knowledge. After some time the important line is buried under a thousand that say that everything is fine, and nobody looks any more. Before you add a line, imagine the evening on which you would search for it. If you cannot imagine that evening, leave the line out. The System Design subject has a chapter on observability that puts logs next to metrics and traces. You can read it later.</p>
+</section>
+<section class="card reveal jsec qa-part" id="testing" data-say="testing"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧪</span><span>A walk through the whole house before opening</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-tool">supertest</span><span class="qa-tool">node:test</span><span class="qa-why">No deployed server, real HTTP, and the whole chain of middleware is under test. This runs on every commit.</span></div>
+<p>Each part above works. What remains is the question if they work together, in the right order, on every route. A test of a single function cannot tell you. The guard may be perfect and stand below the route it should protect. So these tests knock at the door like a real client, with real HTTP.</p>
+<p>The app was built for this from the start. <code>createApp()</code> returns the app and does not call <code>listen</code>. <b>supertest</b> takes such an app, opens a free port by itself for each request, sends it, and lets you write down what you expect.</p>
+<div class="codewrap tests boot" data-k="supertest"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">API tests with supertest and node:test, no server to start · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 api.test.mjs</div><pre class="src" data-file="api.test.mjs"><span class="k">import</span> { test, describe } <span class="k">from</span> <span class="s">"node:test"</span>;
+<span class="k">import</span> assert <span class="k">from</span> <span class="s">"node:assert/strict"</span>;
+<span class="k">import</span> request <span class="k">from</span> <span class="s">"supertest"</span>;
+<span class="k">import</span> { createApp } <span class="k">from</span> <span class="s">"./app.mjs"</span>;
+
+<span class="c">// supertest starts the app on a random port for each request and closes it again. No listen() needed.</span>
+<span class="k">const</span> app = createApp({ loginLimit: <span class="n">2</span> });
+<span class="k">const</span> token = <span class="k">async</span> user =&gt; (<span class="k">await</span> request(app).post(<span class="s">"/login"</span>).send({ user, password: <span class="s">"correct horse"</span> }).expect(<span class="n">200</span>)).body.token;
+
+describe(<span class="s">"orders API"</span>, () =&gt; {
+  test(<span class="s">"rejects a request without a token"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> res = <span class="k">await</span> request(app).<span class="k">get</span>(<span class="s">"/orders"</span>).expect(<span class="n">401</span>).expect(<span class="s">"www-authenticate"</span>, <span class="s">"Bearer"</span>);
+    assert.equal(res.body.error, <span class="s">"token required"</span>);
+  });
+
+  test(<span class="s">"a customer can read orders but not delete them"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> t = <span class="k">await</span> token(<span class="s">"ravi"</span>);
+    <span class="k">await</span> request(app).<span class="k">get</span>(<span class="s">"/orders"</span>).auth(t, { type: <span class="s">"bearer"</span> }).expect(<span class="n">200</span>, { user: <span class="s">"7"</span>, orders: [<span class="s">"dosa"</span>] });
+    <span class="k">await</span> request(app).<span class="k">delete</span>(<span class="s">"/orders/1"</span>).auth(t, { type: <span class="s">"bearer"</span> }).expect(<span class="n">403</span>);
+  });
+
+  test(<span class="s">"an admin can delete"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> request(app).<span class="k">delete</span>(<span class="s">"/orders/1"</span>).auth(<span class="k">await</span> token(<span class="s">"asha"</span>), { type: <span class="s">"bearer"</span> }).expect(<span class="n">204</span>);
+  });
+
+  test(<span class="s">"helmet headers are on every response"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> res = <span class="k">await</span> request(app).<span class="k">get</span>(<span class="s">"/orders"</span>);
+    assert.equal(res.headers[<span class="s">"x-content-type-options"</span>], <span class="s">"nosniff"</span>);
+    assert.equal(res.headers[<span class="s">"x-powered-by"</span>], <span class="k">undefined</span>);
+  });
+
+  test(<span class="s">"the login limiter answers 429 after the limit"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> fresh = createApp({ loginLimit: <span class="n">2</span> });
+    <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">2</span>; i++) <span class="k">await</span> request(fresh).post(<span class="s">"/login"</span>).send({ password: <span class="s">"no"</span> }).expect(<span class="n">401</span>);
+    <span class="k">const</span> res = <span class="k">await</span> request(fresh).post(<span class="s">"/login"</span>).send({ password: <span class="s">"no"</span> }).expect(<span class="n">429</span>);
+    assert.ok(<span class="t">Number</span>(res.headers[<span class="s">"retry-after"</span>]) &gt; <span class="n">0</span>);
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ node --test --test-reporter=spec api.test.mjs</pre></div><div class="out"><span>Terminal output</span><pre>▶ orders API
+  ✔ rejects a request without a token (… ms)
+  ✔ a customer can read orders but not delete them (… ms)
+  ✔ an admin can delete (… ms)
+  ✔ helmet headers are on every response (… ms)
+  ✔ the login limiter answers 429 after the limit (… ms)
+✔ orders API (… ms)
+ℹ tests 5
+ℹ suites 1
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms …</pre></div></div>
+<p>Five tests, and each guards something that a small change could break. The first makes sure that the door is closed. The second and the third use the same route with two people, because a guard that refuses everybody would pass a test with only one. The fourth looks at two headers of helmet. The last one builds its own app with a fresh limiter. If it used the shared one, the tries of the other tests would already be counted, and the result would depend on the order of the tests. A function that builds the app makes this easy. An app that is created once in a file and shared by everybody makes it painful.</p>
+<p>Notice what is tested. Nobody asks if <code>jwtVerify</code> was called. The tests ask what a stranger, a customer and an admin get. You could replace jose with another library tomorrow, and they would still be right.</p>
+<p>These tests are fast enough for every commit, because nothing is deployed. They do not replace a look at the real environment. The number of proxies, the HTTPS of your platform and the real secret exist only there. Tests of other services and of agreements between teams are the topic of chapter 24.</p>
+</section>
+<section class="card reveal jsec qa-part" id="shutdown" data-say="shutdown"><div class="sec-num">Part 10</div><h2><span class="sec-em">🛑</span><span>Closing time: finish, then switch off the light</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Keep a small load test running while a new version is deployed. The number of failed requests should be zero, and this test finds a missing shutdown at once.</span></div>
+<p>A small restaurant closes at ten. At ten sharp the owner could switch off the light and lock the door, and the couple at table four would sit in the dark with half a dessert. No restaurant does this. At a quarter to ten the sign at the door is turned to closed. Whoever is inside finishes the meal and pays. Then the kitchen is cleaned, and only at the very end does somebody turn off the gas.</p>
+<p>A server is stopped far more often than you may think. Every new version means that the old process ends. A platform that needs fewer copies at night stops some of them. A machine gets an update. In each case the operating system sends a <b>signal</b>, a tiny message to a process. The polite one is <b>SIGTERM</b>, please finish. After some time follows <b>SIGKILL</b>, which no program can catch. The time between them is the <b>grace period</b>. In Kubernetes it is <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination" target="_blank" rel="noopener">30 seconds unless you change it</a>. The restaurant differs in one point. Its guests see the sign. The clients of a server do not, so somebody has to tell the balancer that sends them.</p>
+<h3>What happens if you do nothing</h3>
+<p>A Node.js program without a listener for SIGTERM ends at once. This server has a report that takes 800 milliseconds. After 200 of them the signal arrives.</p>
+<div class="codewrap tests boot" data-k="nodrain"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">SIGTERM without a listener: the running request is cut off · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">const</span> app = express();
+app.<span class="k">get</span>(<span class="s">"/report"</span>, (req, res) =&gt; setTimeout(() =&gt; res.json({ rows: <span class="n">1000</span> }), <span class="n">800</span>));
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> report = fetch(process.env.<span class="t">BASE</span> + <span class="s">"/report"</span>).then(r =&gt; r.text(), e =&gt; <span class="s">"no answer, "</span> + e.cause.code);
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">200</span>));
+process.kill(<span class="t">Number</span>(process.env.<span class="t">SERVER_PID</span>), <span class="s">"SIGTERM"</span>);
+console.log(<span class="s">"report request:"</span>, <span class="k">await</span> report);</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>report request: no answer, UND_ERR_SOCKET</pre></div></div>
+<p>The client got no status at all. The line was simply cut, and <code>UND_ERR_SOCKET</code> is what <code>fetch</code> says about it. The bad part is the doubt. Was the payment made or not. The client cannot know, and if it tries again, it may pay twice. Multiply this by the number of requests that are running and by the number of deploys in a week, and you have a small, steady stream of errors that nobody can explain, because each time they are gone after a second.</p>
+<h3>The four steps</h3>
+<p>A <b>graceful shutdown</b> does the same as the restaurant. The server says that it is not ready, so the balancer sends no new guests. It waits a moment, because the news needs time to arrive. It closes the door and lets the running requests finish. At the end it closes the database and leaves. Here it is with a real SIGTERM during a real query.</p>
+<div class="codewrap tests boot" data-k="drain"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Graceful shutdown: SIGTERM in the middle of a slow request · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span>, max: <span class="n">5</span> });
+<span class="k">const</span> t0 = performance.now();
+<span class="k">const</span> log = msg =&gt; console.log(<span class="s">`${String(Math.round((performance.now() - t0) / 100) * 100).padStart(5)} ms  ${msg}`</span>);
+
+<span class="k">const</span> pause = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, ms));
+
+<span class="k">let</span> ready = <span class="k">true</span>;
+<span class="k">const</span> app = express();
+app.<span class="k">get</span>(<span class="s">"/readyz"</span>, (req, res) =&gt; res.status(ready ? <span class="n">200</span> : <span class="n">503</span>).json({ ready }));
+app.<span class="k">get</span>(<span class="s">"/report"</span>, <span class="k">async</span> (req, res) =&gt; {
+  log(<span class="s">"report started"</span>);
+  <span class="k">const</span> { rows } = <span class="k">await</span> pool.query(<span class="s">"select count(*)::int as n from generate_series(1, 1000), pg_sleep(0.8)"</span>);
+  log(<span class="s">"report finished"</span>);
+  res.json({ rows: rows[<span class="n">0</span>].n });
+});
+
+<span class="k">const</span> server = app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>), () =&gt; log(<span class="s">"listening"</span>));
+
+<span class="k">let</span> stopping = <span class="k">false</span>;
+<span class="k">async</span> <span class="k">function</span> shutdown(signal) {
+  <span class="k">if</span> (stopping) <span class="k">return</span>;                            <span class="c">// a second signal changes nothing</span>
+  stopping = <span class="k">true</span>;
+  ready = <span class="k">false</span>;                                   <span class="c">// 1. the sign at the door: /readyz answers 503</span>
+  log(<span class="s">`${signal} received, not ready any more`</span>);
+  setTimeout(() =&gt; { log(<span class="s">"grace period over"</span>); process.exit(<span class="n">1</span>); }, <span class="n">10_000</span>).unref();
+  <span class="k">await</span> pause(<span class="n">300</span>);                                <span class="c">// 2. give the balancer time to notice</span>
+  log(<span class="s">"closing the door"</span>);
+  server.close(<span class="k">async</span> () =&gt; {                       <span class="c">// 3. no new connections, wait for the running requests</span>
+    log(<span class="s">"all requests finished"</span>);
+    <span class="k">await</span> pool.end();                              <span class="c">// 4. the database goes last</span>
+    log(<span class="s">"pool closed, exit code 0"</span>);
+    process.exit(<span class="n">0</span>);
+  });
+  setInterval(() =&gt; server.closeIdleConnections(), <span class="n">50</span>).unref();
+}
+process.on(<span class="s">"SIGTERM"</span>, () =&gt; shutdown(<span class="s">"SIGTERM"</span>));
+process.on(<span class="s">"SIGINT"</span>, () =&gt; shutdown(<span class="s">"SIGINT"</span>));</pre><details class="lnotes" open><summary>Line by line</summary><ol><li><b>Line 26</b><code>ready = false;</code><span>From now on /readyz answers 503. The server itself still works.</span></li><li><b>Line 29</b><code>await pause(300);</code><span>In production about 5 to 10 seconds.</span></li><li><b>Line 31</b><code>server.close(async () =&gt; {</code><span>Runs its function when the last connection is gone.</span></li><li><b>Line 37</b><code>setInterval(() =&gt; server.closeIdleConnections(), 50).unref();</code><span>Repeated, because a connection can become idle after close().</span></li><li><b>Line 40</b><code>process.on(&quot;SIGINT&quot;, () =&gt; shutdown(&quot;SIGINT&quot;));</code><span>Ctrl+C on your laptop takes the same way.</span></li></ol></details><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> pause = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, ms));
+
+<span class="k">const</span> report = fetch(process.env.<span class="t">BASE</span> + <span class="s">"/report"</span>).then(<span class="k">async</span> r =&gt; console.log(<span class="s">"the report:"</span>, r.status, <span class="k">await</span> r.text()));
+<span class="k">await</span> pause(<span class="n">200</span>);
+process.kill(<span class="t">Number</span>(process.env.<span class="t">SERVER_PID</span>), <span class="s">"SIGTERM"</span>);       <span class="c">// what Kubernetes or systemd sends</span>
+<span class="k">await</span> pause(<span class="n">100</span>);
+console.log(<span class="s">"/readyz after the signal:"</span>, (<span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/readyz"</span>)).status);
+<span class="k">await</span> pause(<span class="n">300</span>);
+<span class="k">try</span> { <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/readyz"</span>); }
+<span class="k">catch</span> (e) { console.log(<span class="s">"a new request after closing:"</span>, e.cause.code); }
+<span class="k">await</span> report;</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>/readyz after the signal: 503
+a new request after closing: ECONNREFUSED
+the report: 200 {&quot;rows&quot;:1000}</pre></div><div class="out srvlog"><span>Server log</span><pre>    0 ms  listening
+  100 ms  report started
+  300 ms  SIGTERM received, not ready any more
+  600 ms  closing the door
+  900 ms  report finished
+  900 ms  all requests finished
+  900 ms  pool closed, exit code 0</pre></div></div>
+<p>Put the two outputs next to each other. The report started at 100 milliseconds and the signal came at 300. Shortly after, <code>/readyz</code> answers 503. That is the sign on the door, and it is for the balancer. The server itself still works. After a pause the door closes, and a new request gets <code>ECONNREFUSED</code>. The report is untouched by all this. It ends with 200, and only then the pool is closed. If the pool were closed first, the running query would lose its connection, and all the politeness would have been for nothing. The exit code is 0, which tells the platform that everything is in order.</p>
+<p>The pause is 300 milliseconds here so that you do not have to wait. In real life take several seconds, longer than the time your balancer needs to notice. Play with the numbers.</p>
+<div class="viz" data-viz="nddrain"></div>
+<h3>The guest who has paid and does not leave</h3>
+<p>There is a line in the program that looks unnecessary, the one with <code>setInterval</code>. HTTP connections are kept open after an answer, because the next request can use them again. You know this from chapter 13 as keep-alive. <code>server.close()</code> closes the connections that are idle at this moment. A connection that is busy at this moment becomes idle a little later, and then nobody closes it. The next program shows it with a client that stays, as a balancer does.</p>
+<div class="codewrap tests boot" data-k="idle"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A connection that stays open after the answer · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">const</span> app = express();
+app.<span class="k">get</span>(<span class="s">"/slow"</span>, (req, res) =&gt; setTimeout(() =&gt; res.json({ ok: <span class="k">true</span> }), <span class="n">300</span>));
+<span class="k">const</span> server = app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span>));
+
+process.once(<span class="s">"SIGTERM"</span>, () =&gt; {
+  <span class="k">const</span> t = performance.now();
+  server.close(() =&gt; {
+    <span class="k">const</span> ms = performance.now() - t;
+    console.log(process.env.<span class="t">SWEEP</span> === <span class="s">"yes"</span> ? <span class="s">"with sweeping:   "</span> : <span class="s">"without sweeping:"</span>, <span class="s">"closed after"</span>, ms &lt; <span class="n">1000</span> ? <span class="s">"less than 1 second"</span> : <span class="s">`about ${Math.round(ms / 1000)} seconds`</span>);
+    process.exit(<span class="n">0</span>);
+  });
+  <span class="k">if</span> (process.env.<span class="t">SWEEP</span> === <span class="s">"yes"</span>) setInterval(() =&gt; server.closeIdleConnections(), <span class="n">50</span>);
+});</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { spawn } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+<span class="k">const</span> wait = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, ms));
+<span class="k">const</span> base = <span class="s">`http://localhost:${process.env.PORT}`</span>;
+
+<span class="k">for</span> (<span class="k">const</span> <span class="t">SWEEP</span> <span class="k">of</span> [<span class="s">"no"</span>, <span class="s">"yes"</span>]) {
+  <span class="k">const</span> server = spawn(<span class="s">"node"</span>, [<span class="s">"server.mjs"</span>], { env: { ...process.env, <span class="t">SWEEP</span> }, stdio: <span class="s">"inherit"</span> });
+  <span class="k">while</span> (!(<span class="k">await</span> fetch(base).then(() =&gt; <span class="k">true</span>, () =&gt; <span class="k">false</span>))) <span class="k">await</span> wait(<span class="n">20</span>);       <span class="c">// wait until it is up</span>
+  <span class="k">const</span> answer = fetch(base + <span class="s">"/slow"</span>).then(<span class="k">async</span> r =&gt; r.status + <span class="s">" "</span> + <span class="k">await</span> r.text());
+  <span class="k">await</span> wait(<span class="n">100</span>);
+  server.kill(<span class="s">"SIGTERM"</span>);                                                         <span class="c">// in the middle of the request</span>
+  <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(done =&gt; server.once(<span class="s">"exit"</span>, done));                           <span class="c">// this client stays, like a load balancer</span>
+  console.log(<span class="s">"the client got:"</span>, <span class="k">await</span> answer);
+}</pre><div class="cmd"><span>Terminal</span><pre>$ node client.mjs</pre></div><div class="out"><span>Terminal output</span><pre>without sweeping: closed after about 3 seconds
+the client got: 200 {&quot;ok&quot;:true}
+with sweeping:    closed after less than 1 second
+the client got: 200 {&quot;ok&quot;:true}</pre></div></div>
+<p>Both times the client had its answer after a third of a second. The first server went on waiting for seconds, for a connection on which nothing happened any more. With many connections and an impatient platform, that can end in a SIGKILL after perfectly finished work. The sweeping closes such connections as soon as they are idle. The authors of Node.js have changed <code>server.close()</code> so that a future version does this by itself, but the version 26.15.1 that is used here does not.</p>
+<h3>A limit for patience</h3>
+<p>Some requests never end. A handler has forgotten to answer, or another service hangs. The program therefore sets a timer and ends with code 1 when it runs out. Choose a time shorter than the grace period of the platform, so that you can still write a line into the log. After a SIGKILL there is no last line. An assignment below tests this case.</p>
+<p>The same care is needed at the other end. When a program throws an error that nobody catches, its state is unknown. Do not catch <code>uncaughtException</code> and carry on. Log it, end the process, and let the platform start a fresh one.</p>
+<p>A word about two addresses that platforms ask for. <code>/livez</code> answers the question whether the process is alive. If it fails, the platform starts the process again. <code>/readyz</code> answers whether it can take work now. If it fails, the platform only sends the work elsewhere. Do not mix them. If <code>/livez</code> asks the database, then a short trouble in the database makes the platform restart all your healthy servers at the same time, and a small problem becomes a big one. The database belongs into <code>/readyz</code> at most.</p>
+<h3>What it costs, and a wrong belief</h3>
+<p>The code is some thirty lines, once per service. Each deploy takes some seconds longer. For a script or a job that can simply run again, you do not need it. For work that takes longer than the grace period, such as a report of ten minutes, no shutdown code can help. Such work belongs into a queue, where another worker can pick it up again.</p>
+<p>Many believe that this is the task of the platform, since it can start the new version before it stops the old one. That is necessary, and it is only half. The platform can send new guests elsewhere. It cannot finish the dessert of those who are already sitting at your table.</p>
+</section>
+<section class="card reveal jsec qa-part" id="lab" data-say="lab"><div class="sec-num">Part 11</div><h2><span class="sec-em">🧪</span><span>Hands on lab and assignments</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Exit codes, two users with swapped ids and a deploy under load are three tests that most teams do not have and every team needs.</span></div>
+<p>Take your notes service from the last two chapters and make it ready for strangers. Plan about two hours, and write the tests as you go.</p>
+<div class="lab"><p><b>Lab: the notes API meets the public.</b></p>
+<ol><li>Create a table <code>users</code> with a name, a role and the stored password hash. Add one user with a small script that calls <code>hashPassword</code>.</li>
+<li>Add <code>POST /login</code>. It checks the password and returns a token that lives 15 minutes. Refuse to start when <code>JWT_SECRET</code> is missing or shorter than 32 characters.</li>
+<li>Give the notes an owner. Put <code>requireAuth()</code> on the router, and add the owner to every query of the repository.</li>
+<li>Add <code>helmet()</code> at the top and a limit of 5 tries per minute on the login.</li>
+<li>Replace every <code>console.log</code> with pino. Hide the authorization header and return <code>x-request-id</code>.</li>
+<li>Add <code>/livez</code>, which always answers 200, and <code>/readyz</code>, which asks the database <code>select 1</code> and answers 503 during shutdown.</li>
+<li>Add the shutdown from the last lesson. Start a slow request, press <code>Ctrl+C</code>, and check that it still gets its answer. On all three systems <code>Ctrl+C</code> sends <code>SIGINT</code>, which our function handles as well. On macOS and Linux you can also send <code>kill -TERM</code> with the process id. Windows has no such signal between processes, so use <code>Ctrl+C</code> there.</li>
+<li>Write tests for 401, 403 or 404 with two users, and 429.</li></ol></div>
+<h3>Assignments</h3>
+<p>Each solution was run for this page.</p>
+<div class="assign">
+<div><b class="lv">Medium</b>A request never answers. Prove that your server still stops in time and tells the platform that something was wrong. Write a program that starts the server, sends SIGTERM during a slow request and then during a stuck one, and reads the exit codes.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="hang"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A slow request and a stuck one during shutdown · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">const</span> app = express();
+app.<span class="k">get</span>(<span class="s">"/stuck"</span>, () =&gt; {});                                   <span class="c">// never answers, a bug that happens</span>
+app.<span class="k">get</span>(<span class="s">"/slow"</span>, (req, res) =&gt; setTimeout(() =&gt; res.json({ ok: <span class="k">true</span> }), <span class="n">300</span>));
+<span class="k">const</span> server = app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));
+
+process.once(<span class="s">"SIGTERM"</span>, () =&gt; {
+  setInterval(() =&gt; server.closeIdleConnections(), <span class="n">50</span>).unref();
+  setTimeout(() =&gt; {
+    console.log(<span class="s">"grace period over, a request never finished"</span>);
+    process.exit(<span class="n">1</span>);
+  }, <span class="t">Number</span>(process.env.<span class="t">GRACE_MS</span>)).unref();
+  server.close(() =&gt; { console.log(<span class="s">"all requests finished"</span>); process.exit(<span class="n">0</span>); });
+});</pre><div class="fname">📄 shutdown.mjs</div><pre class="src" data-file="shutdown.mjs"><span class="k">import</span> { spawn } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+<span class="k">const</span> wait = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, ms));
+<span class="k">const</span> base = <span class="s">`http://localhost:${process.env.PORT}`</span>;
+
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> stopDuring(path) {
+  <span class="k">const</span> child = spawn(<span class="s">"node"</span>, [<span class="s">"server.mjs"</span>], { env: { ...process.env, <span class="t">GRACE_MS</span>: <span class="s">"800"</span> }, stdio: <span class="s">"inherit"</span> });
+  <span class="k">while</span> (!(<span class="k">await</span> fetch(base).then(() =&gt; <span class="k">true</span>, () =&gt; <span class="k">false</span>))) <span class="k">await</span> wait(<span class="n">20</span>);
+  <span class="k">const</span> answer = fetch(base + path).then(r =&gt; r.status, e =&gt; e.cause.code);
+  <span class="k">await</span> wait(<span class="n">50</span>);
+  child.kill(<span class="s">"SIGTERM"</span>);
+  <span class="k">const</span> code = <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(done =&gt; child.once(<span class="s">"exit"</span>, done));
+  <span class="k">return</span> { path, client: <span class="k">await</span> answer, code };
+}
+console.log(<span class="k">await</span> stopDuring(<span class="s">"/slow"</span>));
+console.log(<span class="k">await</span> stopDuring(<span class="s">"/stuck"</span>));</pre><div class="cmd"><span>Terminal</span><pre>$ node shutdown.mjs</pre></div><div class="out"><span>Terminal output</span><pre>all requests finished
+{ path: &#x27;/slow&#x27;, client: 200, code: 0 }
+grace period over, a request never finished
+{ path: &#x27;/stuck&#x27;, client: &#x27;UND_ERR_SOCKET&#x27;, code: 1 }</pre></div></div><p>The slow request is finished and the code is 0. The stuck one is cut after the time that you allow, and the code is 1. The timers are marked with <code>unref()</code>, which means that a waiting timer alone does not keep the process alive. Signals between processes work this way on macOS and Linux. On Windows run it in WSL or in a container.</p></details></div>
+<div><b class="lv">Hard</b>The secret for the tokens must be changed, perhaps because a colleague leaves. If you simply replace it, every logged in user is thrown out. Change it so that nobody notices.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="rotate"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Changing the secret while people are logged in · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 rotate.mjs</div><pre class="src" data-file="rotate.mjs"><span class="k">import</span> { <span class="t">SignJWT</span>, jwtVerify } <span class="k">from</span> <span class="s">"jose"</span>;
+<span class="k">import</span> { randomBytes } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+
+<span class="k">const</span> keys = <span class="k">new</span> <span class="t">Map</span>([[<span class="s">"2026-11"</span>, randomBytes(<span class="n">32</span>)]]);          <span class="c">// key name -&gt; secret</span>
+<span class="k">let</span> current = <span class="s">"2026-11"</span>;                                       <span class="c">// the key that signs new tokens</span>
+
+<span class="k">const</span> issue = sub =&gt; <span class="k">new</span> <span class="t">SignJWT</span>({}).setProtectedHeader({ alg: <span class="s">"HS256"</span>, kid: current })
+  .setSubject(sub).setIssuedAt().setExpirationTime(<span class="s">"15m"</span>).sign(keys.<span class="k">get</span>(current));
+
+<span class="k">async</span> <span class="k">function</span> verify(token) {
+  <span class="k">const</span> pick = header =&gt; {
+    <span class="k">const</span> key = keys.<span class="k">get</span>(header.kid);                          <span class="c">// look the name up in OUR list, nothing else</span>
+    <span class="k">if</span> (!key) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"unknown key "</span> + header.kid);
+    <span class="k">return</span> key;
+  };
+  <span class="k">return</span> (<span class="k">await</span> jwtVerify(token, pick, { algorithms: [<span class="s">"HS256"</span>] })).payload.sub;
+}
+<span class="k">const</span> attempt = (name, token) =&gt; verify(token).then(sub =&gt; console.log(name, <span class="s">"accepted, user"</span>, sub), e =&gt; console.log(name, <span class="s">"refused,"</span>, e.message));
+
+<span class="k">const</span> old = <span class="k">await</span> issue(<span class="s">"7"</span>);
+<span class="k">await</span> attempt(<span class="s">"before the change:      old token"</span>, old);
+
+keys.<span class="k">set</span>(<span class="s">"2026-12"</span>, randomBytes(<span class="n">32</span>));                          <span class="c">// 1. add the new key next to the old one</span>
+current = <span class="s">"2026-12"</span>;                                           <span class="c">// 2. sign with the new one from now on</span>
+<span class="k">const</span> fresh = <span class="k">await</span> issue(<span class="s">"8"</span>);
+<span class="k">await</span> attempt(<span class="s">"both keys are known:    old token"</span>, old);
+<span class="k">await</span> attempt(<span class="s">"both keys are known:    new token"</span>, fresh);
+
+keys.<span class="k">delete</span>(<span class="s">"2026-11"</span>);                                        <span class="c">// 3. after 15 minutes no old token is alive</span>
+<span class="k">await</span> attempt(<span class="s">"old key is taken away:  old token"</span>, old);
+<span class="k">await</span> attempt(<span class="s">"old key is taken away:  new token"</span>, fresh);</pre><div class="cmd"><span>Terminal</span><pre>$ node rotate.mjs</pre></div><div class="out"><span>Terminal output</span><pre>before the change:      old token accepted, user 7
+both keys are known:    old token accepted, user 7
+both keys are known:    new token accepted, user 8
+old key is taken away:  old token refused, unknown key 2026-11
+old key is taken away:  new token accepted, user 8</pre></div></div><p>Each key has a name, and the token carries it in the header as <code>kid</code>, short for key id. For a while the server knows two keys, signs with the new one and still accepts the old one. After 15 minutes no token of the old key is alive, and it can go. The name comes from outside, so it is used only to look into our own list. Never use it as a file name or put it into SQL. If the key was stolen, there is no gentle way. Remove it at once and let everybody log in again.</p></details></div>
+<div><b class="lv">Hard</b>Two copies of your server run behind a balancer. Show that a limit of 3 lets 6 requests through, and then make both copies share one count.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="shared"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A limit of 3 on two servers, counted apart and counted together · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 servers.mjs</div><pre class="src" data-file="servers.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { rateLimit } <span class="k">from</span> <span class="s">"express-rate-limit"</span>;
+<span class="k">import</span> { <span class="t">Redis</span> } <span class="k">from</span> <span class="s">"ioredis"</span>;
+
+<span class="k">const</span> redis = <span class="k">new</span> <span class="t">Redis</span>(process.env.<span class="t">REDIS_URL</span>);
+
+<span class="c">// The smallest shared store: Redis counts, and forgets the key when the window is over</span>
+<span class="k">class</span> <span class="t">RedisStore</span> {
+  init(options) { <span class="k">this</span>.windowMs = options.windowMs; }
+  <span class="k">async</span> increment(ip) {
+    <span class="k">const</span> key = <span class="s">"login:"</span> + ip;
+    <span class="k">const</span> [[, totalHits], , [, left]] = <span class="k">await</span> redis.multi().incr(key).pexpire(key, <span class="k">this</span>.windowMs, <span class="s">"NX"</span>).pttl(key).exec();
+    <span class="k">return</span> { totalHits, resetTime: <span class="k">new</span> <span class="t">Date</span>(<span class="t">Date</span>.now() + left) };
+  }
+  <span class="k">async</span> decrement(ip) { <span class="k">await</span> redis.decr(<span class="s">"login:"</span> + ip); }
+  <span class="k">async</span> resetKey(ip) { <span class="k">await</span> redis.del(<span class="s">"login:"</span> + ip); }
+}
+
+<span class="k">const</span> makeServer = store =&gt; {
+  <span class="k">const</span> app = express();
+  app.use(rateLimit({ windowMs: <span class="n">60_000</span>, limit: <span class="n">3</span>, store }));
+  app.<span class="k">get</span>(<span class="s">"/"</span>, (req, res) =&gt; res.sendStatus(<span class="n">204</span>));
+  <span class="k">return</span> <span class="k">new</span> <span class="t">Promise</span>(done =&gt; { <span class="k">const</span> s = app.listen(<span class="n">0</span>, <span class="s">"127.0.0.1"</span>, () =&gt; done(s)); });
+};
+
+<span class="k">for</span> (<span class="k">const</span> [name, store] <span class="k">of</span> [[<span class="s">"own memory"</span>, () =&gt; <span class="k">undefined</span>], [<span class="s">"shared in Redis"</span>, () =&gt; <span class="k">new</span> <span class="t">RedisStore</span>()]]) {
+  <span class="k">const</span> servers = [<span class="k">await</span> makeServer(store()), <span class="k">await</span> makeServer(store())];
+  <span class="k">const</span> seen = [];
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">8</span>; i++) {                                 <span class="c">// a balancer that takes turns</span>
+    <span class="k">const</span> { port } = servers[i % <span class="n">2</span>].address();
+    seen.push((<span class="k">await</span> fetch(<span class="s">`http://127.0.0.1:${port}/`</span>)).status);
+  }
+  console.log(name.padEnd(<span class="n">16</span>), seen.join(<span class="s">" "</span>), <span class="s">"| let through:"</span>, seen.filter(s =&gt; s === <span class="n">204</span>).length);
+  servers.forEach(s =&gt; s.close());
+}
+<span class="k">await</span> redis.quit();</pre><div class="cmd"><span>Terminal</span><pre>$ node servers.mjs</pre></div><div class="out"><span>Terminal output</span><pre>own memory       204 204 204 204 204 204 429 429 | let through: 6
+shared in Redis  204 204 204 429 429 429 429 429 | let through: 3</pre></div></div><p>With their own memory, each server allowed three, so six got through. With Redis it was three. The store is a small class with the methods that the limiter calls. <code>INCR</code> adds one and returns the new number in a single step, so two servers can never read the same count. This is the lesson about races from chapter 34 in another place. <code>PEXPIRE</code> with <code>NX</code> sets the end of the window only on the first request. For real use there is a ready made package from the authors of the limiter, <code>rate-limit-redis</code>. Decide also what should happen when Redis is down, whether everybody passes or nobody does.</p></details></div>
+</div>
+</section>
+<section class="card reveal jsec" id="recap" data-say="recap"><div class="sec-num">Part 12</div><h2><span class="sec-em">🧭</span><span>The chapter in one walk</span></h2>
+
+<p>A stranger knocks. The proxy passes the request on and writes down the address it saw, and Express believes exactly as many proxies as there are. helmet adds its polite requests for the browser. If the stranger wants to log in, the limiter counts the tries before anybody looks at the password. The password is compared with a slow, salted hash, and the answer is a token that lives for fifteen minutes.</p>
+<p>The next request brings the token along. The guard checks the algorithm, the signature, the issuer, the audience and the age, and only then believes the name in it. The route checks the role, and the query asks for a row that belongs to this person. All the while the log receives one line for each request, with an id that connects them and without a single secret. When SIGTERM arrives, the server turns its sign, waits, closes the door, finishes, closes the pool and ends.</p>
+<div class="tw"><table class="jt"><tr><th>Before you go online</th><th>How you can see it</th></tr>
+<tr><td><code>NODE_ENV</code> is <code>production</code></td><td>an error page shows no stack</td></tr>
+<tr><td>the secret has 32 random bytes and is not in git</td><td>the server refuses to start without it</td></tr>
+<tr><td>every route has a guard or stands on the public list</td><td>a test calls each one without a token</td></tr>
+<tr><td>rows belong to somebody</td><td>a test with two users and swapped ids gives 404</td></tr>
+<tr><td><code>trust proxy</code> is the number of your proxies</td><td><code>req.ip</code> shows the address of your phone</td></tr>
+<tr><td>bodies have a size limit</td><td>a large body gives 413</td></tr>
+<tr><td>unused packages are gone and known holes are closed</td><td><code>npm ci</code> in the build, and <code>npm audit</code> once a week</td></tr>
+<tr><td>a deploy loses no request</td><td>a small load runs during the deploy, with zero errors</td></tr></table></div>
+<p>You have now built the guard, the order of the middleware, the way of handing the pool to the repository and the tests by hand. In a team of twenty people, everybody would do it a little differently. The next chapter shows a framework that has an opinion about all of this.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./js-express-data.html" data-topic="js-express-data"><small>← Previous chapter</small><b>🐘 Express with Postgres</b></a><a class="next" href="./js-modern.html" data-topic="js-modern"><small>Next chapter →</small><b>🆕 Modern JavaScript</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/nodeviz.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "Before strangers come in", "panels": [{"s": [["e", "🎫"], ["t", "jwtVerify(token, key)", {"b": 1, "size": 11}]], "h": "Passport", "t": "Verify, never just decode.", "more": "Pin alg, iss and aud."}, {"s": [["e", "⛑️"], ["t", "app.use(helmet())", {"b": 1, "size": 11}]], "h": "Scanner", "t": "Safe headers by default.", "more": "No X-Powered-By."}, {"s": [["e", "🚦"], ["t", "429 Retry-After: 60", {"b": 1, "size": 11}]], "h": "Queue", "t": "Limit logins per client.", "more": "Trust the right proxy."}, {"s": [["e", "🛑"], ["t", "server.close()", {"b": 1, "size": 11}]], "h": "Closing time", "t": "Drain, then close the pool.", "more": "Exit 0 before SIGKILL."}], "remember": "Verify JWTs with a pinned algorithm, issuer and audience, add helmet and a login limiter, log JSON with a request id and redaction, test over HTTP with supertest, and drain requests on SIGTERM before closing the pool."}, "real": [["🎫", "jsonwebtoken, 22 December 2022", "Without a list of algorithms and with an empty secret, a token without a signature could pass. The <a href=\"https://github.com/auth0/node-jsonwebtoken/security/advisories/GHSA-qwph-4952-7xr6\" target=\"_blank\" rel=\"noopener\">advisory CVE-2022-23540<\/a> is the reason to name your algorithms in every call."], ["🚪", "OWASP API Security, 2023", "The <a href=\"https://github.com/OWASP/API-Security/blob/master/editions/2023/en/0xa1-broken-object-level-authorization.md\" target=\"_blank\" rel=\"noopener\">first entry of the list<\/a> is a route that checks who you are and forgets to check whose record it is."], ["🛑", "Kubernetes, at every deploy", "A pod gets SIGTERM and then has <a href=\"https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination\" target=\"_blank\" rel=\"noopener\">30 seconds by default<\/a> before SIGKILL. A server that ignores the first signal loses its running requests."]], "quiz": [{"lv": "e", "q": "What does <code>helmet()<\/code> do?", "o": ["It checks passwords", "It adds headers that ask the browser to be careful", "It stops requests from attackers", "It limits the number of requests"], "a": 1, "hint": "It is about the answer, not the request.", "why": "helmet writes headers into the answer and removes X-Powered-By. It never refuses a request, so it is neither a login nor a limiter nor a wall."}, {"lv": "e", "q": "Which status tells a caller that it has made too many requests?", "o": ["403", "503", "401", "429"], "a": 3, "hint": "It comes with Retry-After.", "why": "403 means that this person may not do it, even with a single request. 503 says that the server cannot serve now, and 401 that it does not know the caller."}, {"lv": "e", "q": "Which signal does a platform send first when it wants to stop a server?", "o": ["SIGTERM", "SIGKILL", "SIGINT", "SIGSTOP"], "a": 0, "hint": "The polite one.", "why": "SIGKILL comes after the grace period and cannot be caught. SIGINT is what Ctrl+C sends."}, {"lv": "m", "q": "Two users choose the same password. Why are the stored texts different?", "o": ["scrypt gives a random result each time", "The user name is encrypted with it", "A random salt is mixed into each hash", "They are not, equal passwords give equal hashes"], "a": 2, "hint": "Sixteen bytes in front of the dot.", "why": "The salt is random, the function is not. With the same salt, scrypt always gives the same result, and that is how the check works."}, {"lv": "m", "q": "What does <code>decodeJwt(token)<\/code> prove?", "o": ["That the signature is right", "That the token has not expired", "Nothing, it only reads the text", "That the user exists"], "a": 2, "hint": "It works without any key.", "why": "Decoding turns base64url into JSON. Signature, age and audience are checked only by jwtVerify."}, {"lv": "m", "q": "A customer with a valid token calls a route that needs the role admin. Which status fits?", "o": ["403", "401", "429", "400"], "a": 0, "hint": "The server knows who it is.", "why": "401 would mean that logging in could help. Here it cannot, because the person is known and has no right to do this."}, {"lv": "m", "q": "User 7 is logged in, changes the number in the address and reads the order of user 8. What is missing?", "o": ["A longer token", "A rate limit", "The header WWW-Authenticate", "A check of the owner of the row"], "a": 3, "hint": "The third question.", "why": "The token is fine and says truthfully that this is user 7. Only a comparison with the owner of the row can refuse. Longer ids or limits make it slower, not impossible."}, {"lv": "m", "q": "Your server stands behind one load balancer and <code>trust proxy<\/code> is not set. What happens to the login limit?", "o": ["Every visitor gets a double budget", "All visitors share one budget", "The limiter is switched off", "Nothing, addresses are always right"], "a": 1, "hint": "Whose line ends at your server?", "why": "Without the setting Express sees only the balancer, so everybody seems to have the same address. A stranger with wrong passwords then locks out all others."}, {"lv": "h", "q": "In which order does a clean shutdown go?", "o": ["Close the pool, close the server, end", "Not ready, short pause, close the server, finish, close the pool, end", "Close the server, end, close the pool", "End at once, the platform repeats the requests"], "a": 1, "hint": "The gas is turned off last.", "why": "Running requests still need the database, so the pool comes after them. Nothing can run after the end of the process, and no platform repeats a request for you by itself."}, {"lv": "h", "q": "A token is stolen. It has 9 minutes left. The server checks only the signature and the claims. What can the thief do?", "o": ["Nothing, tokens are bound to a computer", "Use it for ever", "Change the role in it to admin", "Use it for 9 minutes"], "a": 3, "hint": "Nobody can call a wristband back.", "why": "An ordinary token works for whoever holds it, until it expires. Changing a claim breaks the signature. To end it earlier, the server would have to ask a database."}, {"lv": "h", "q": "Three servers each keep their own counts with a limit of 5. A balancer takes turns. How many tries can one caller make in a minute?", "o": ["15", "5", "3", "8"], "a": 0, "hint": "Each server counts alone.", "why": "Three times five. With a shared count in Redis it would be 5, whatever the number of servers."}, {"lv": "x", "q": "After SIGTERM every request got its answer, but the process stays for some more seconds and is then killed. What is the likely reason?", "o": ["The database is too slow", "The exit code is wrong", "Connections kept open by the client after the answer", "SIGTERM arrived twice"], "a": 2, "hint": "The guest who has paid.", "why": "In Node.js 26.15.1 server.close() closes the idle connections of that moment. One that was busy then becomes idle later and stays open. Closing idle connections again and again cures it."}, {"lv": "x", "q": "You must replace the secret for tokens without throwing anybody out. What do you do?", "o": ["Replace it at night", "Sign with both keys in one token", "Accept the old and the new key for the life of a token, and sign only with the new one", "Accept tokens without a signature for 15 minutes"], "a": 2, "hint": "Each key has a name.", "why": "After the longest life of a token no old one is left, and the old key can go. At night people are thrown out as well, only fewer. Tokens without a signature could be written by anybody."}], "calc": [{"lv": "e", "q": "A login allows 5 tries per minute. How many passwords can a script try in one hour from one address?", "ans": "300", "hint": "Tries per minute times minutes.", "steps": ["<span class=\"eq\">5 × 60 = 300<\/span>"]}, {"lv": "e", "q": "A token lives for 15 minutes. What is the difference between <code>exp<\/code> and <code>iat<\/code>, which are counted in seconds?", "ans": "900", "hint": "Minutes times 60.", "steps": ["<span class=\"eq\">15 × 60 = 900<\/span>"]}, {"lv": "m", "q": "A PIN has 4 digits, so 10,000 values. With 5 tries per minute, how many hours does it take to try all of them? Round to whole hours.", "ans": "33", "hint": "First the minutes, then the hours.", "steps": ["<span class=\"eq\"><span class=\"fr\"><i>10000<\/i><i>5<\/i><\/span> = 2000<\/span> minutes", "<span class=\"eq\"><span class=\"fr\"><i>2000<\/i><i>60<\/i><\/span> ≈ 33<\/span> hours"]}, {"lv": "m", "q": "scrypt needs 128 × N × r bytes. How many MB (1 MB is 1,048,576 bytes) does one hash need with N = 65,536 and r = 8?", "ans": "64", "hint": "Half of the N in the chapter.", "steps": ["<span class=\"eq\">128 × 65536 × 8 = 67108864<\/span> bytes", "<span class=\"eq\"><span class=\"fr\"><i>67108864<\/i><i>1048576<\/i><\/span> = 64<\/span> MB"]}, {"lv": "m", "q": "One password check takes 250 ms on one helper thread, and there are 4 threads. How many logins per second can the process check?", "ans": "16", "hint": "One thread first.", "steps": ["<span class=\"eq\"><span class=\"fr\"><i>1000<\/i><i>250<\/i><\/span> = 4<\/span> per second on one thread", "<span class=\"eq\">4 × 4 = 16<\/span>"]}, {"lv": "h", "q": "A server answers 200 requests per second, and each takes 150 ms. How many requests are running on average when SIGTERM arrives?", "ans": "30", "hint": "Arrivals per second times the time in seconds.", "steps": ["<span class=\"eq\">200 × 0.15 = 30<\/span>"]}, {"lv": "h", "q": "You deploy 8 times a day, and each deploy without a clean shutdown breaks 30 requests. How many are broken in 30 days?", "ans": "7200", "hint": "Per day first.", "steps": ["<span class=\"eq\">8 × 30 = 240<\/span> per day", "<span class=\"eq\">240 × 30 = 7200<\/span>"]}, {"lv": "x", "q": "A secret has 32 random bytes. How many characters has it in base64url without filling signs, if each character holds 6 bits?", "ans": "43", "hint": "Count the bits, divide, round up.", "steps": ["<span class=\"eq\">32 × 8 = 256<\/span> bits", "<span class=\"eq\"><span class=\"fr\"><i>256<\/i><i>6<\/i><\/span> ≈ 42.7<\/span>, so 43 characters"]}], "say": [{"id": "top", "h": "Welcome", "en": "This chapter makes Express ready for production: JWTs with jose, helmet, rate limits, pino logs, supertest and graceful shutdown.", "hi": "यह अध्याय Express को production के लिए तैयार करता है: jose से JWT, helmet, rate limits, pino logs, supertest और graceful shutdown।", "kn": "ಈ ಅಧ್ಯಾಯ Express ಅನ್ನು production ಗೆ ಸಿದ್ಧಗೊಳಿಸುತ್ತದೆ: JWT, helmet, rate limit, logs, shutdown.", "or": "ଏହି ଅଧ୍ୟାୟ Express କୁ production ପାଇଁ ପ୍ରସ୍ତୁତ କରେ: JWT, helmet, rate limit, logs, shutdown।", "ar": "يجهّز هذا الفصل Express للإنتاج: رموز JWT مع jose وhelmet وتحديد المعدل وسجلات pino وsupertest والإيقاف اللطيف.", "de": "Dieses Kapitel macht Express produktionsreif: JWTs mit jose, helmet, Rate Limits, pino-Logs, supertest und sauberes Herunterfahren."}, {"id": "prod", "h": "Production", "en": "Like an airport, a production server needs a passport desk, a scanner, queue control, cameras and a closing routine.", "hi": "हवाई अड्डे की तरह production server को passport desk, scanner, queue control, cameras और closing routine चाहिए।", "kn": "ವಿಮಾನ ನಿಲ್ದಾಣದಂತೆ server ಗೆ ಐದು ವಿಷಯ ಬೇಕು.", "or": "ବିମାନବନ୍ଦର ପରି server କୁ ପାଞ୍ଚଟି ଜିନିଷ ଦରକାର।", "ar": "مثل المطار يحتاج خادم الإنتاج مكتب جوازات وجهاز فحص وتنظيم طوابير وكاميرات وروتين إغلاق.", "de": "Wie ein Flughafen braucht ein Produktionsserver Passkontrolle, Scanner, Warteschlangen, Kameras und eine Schließroutine."}, {"id": "setup", "h": "Setup", "en": "Install jose, helmet, express-rate-limit, pino and pino-http, plus supertest for tests, and keep the JWT secret outside git.", "hi": "jose, helmet, express-rate-limit, pino और pino-http, और tests के लिए supertest install करें, और JWT secret git से बाहर रखें।", "kn": "jose, helmet, rate limit, pino, supertest install ಮಾಡಿ.", "or": "jose, helmet, rate limit, pino, supertest install କରନ୍ତୁ।", "ar": "ثبّت jose وhelmet وexpress-rate-limit وpino وpino-http وsupertest للاختبارات، واحفظ سر JWT خارج git.", "de": "Installiere jose, helmet, express-rate-limit, pino, pino-http und supertest, und halte das JWT-Geheimnis aus git heraus."}, {"id": "passwords", "h": "Passwords", "en": "Store a slow, salted hash and never the password. The same password gives a different text for every user.", "hi": "Password नहीं, उसका धीमा और salt वाला hash रखें। एक ही password का हर user के लिए अलग text बनता है।", "kn": "Password ಅಲ್ಲ, salt ಇರುವ ನಿಧಾನ hash ಇಡಿ. ಒಂದೇ password ಗೆ ಪ್ರತಿ user ಗೆ ಬೇರೆ text.", "or": "Password ନୁହେଁ, salt ଥିବା ଧୀର hash ରଖନ୍ତୁ। ସମାନ password ର ପ୍ରତି user ପାଇଁ ଅଲଗା text।", "ar": "خزّن تجزئة بطيئة مع ملح ولا تخزّن كلمة المرور أبداً. الكلمة نفسها تعطي نصاً مختلفاً لكل مستخدم.", "de": "Speichere einen langsamen Hash mit Salt und nie das Passwort. Dasselbe Passwort ergibt für jeden einen anderen Text."}, {"id": "jwt", "h": "JWT", "en": "A JWT is a signed wristband. Verify it with a pinned algorithm, issuer and audience, and answer 401 without a valid token and 403 without the role.", "hi": "JWT एक signed wristband है। उसे तय algorithm, issuer और audience से verify करें, valid token के बिना 401 और role के बिना 403 दें।", "kn": "JWT signed wristband. Algorithm, issuer, audience ಪರಿಶೀಲಿಸಿ.", "or": "JWT signed wristband। Algorithm, issuer, audience ଯାଞ୍ଚ କରନ୍ତୁ।", "ar": "رمز JWT سوار موقّع، فتحقق منه بخوارزمية ومُصدر وجمهور محددين، وأجب بـ 401 دون رمز صالح و403 دون الدور.", "de": "Ein JWT ist ein signiertes Armband. Prüfe es mit festem Algorithmus, Aussteller und Zielgruppe, 401 ohne gültiges Token, 403 ohne Rolle."}, {"id": "guards", "h": "Guards", "en": "Three questions: who you are, what your role may do, and whether this record is yours. The last one is forgotten most often.", "hi": "तीन सवाल: आप कौन हैं, आपका role क्या कर सकता है, और क्या यह record आपका है। आखिरी अक्सर छूट जाता है।", "kn": "ಮೂರು ಪ್ರಶ್ನೆ: ನೀವು ಯಾರು, ನಿಮ್ಮ role ಏನು ಮಾಡಬಹುದು, ಈ record ನಿಮ್ಮದೇ. ಕೊನೆಯದು ಹೆಚ್ಚು ಮರೆಯುತ್ತದೆ.", "or": "ତିନି ପ୍ରଶ୍ନ: ଆପଣ କିଏ, ଆପଣଙ୍କ role କଣ କରିପାରେ, ଏହି record ଆପଣଙ୍କର କି। ଶେଷଟି ବେଶି ଭୁଲିଯାଏ।", "ar": "ثلاثة أسئلة: من أنت، وماذا يسمح لك دورك، وهل هذا السجل لك. الأخير هو الأكثر نسياناً.", "de": "Drei Fragen: wer du bist, was deine Rolle darf und ob dieser Datensatz dir gehört. Die letzte wird am häufigsten vergessen."}, {"id": "helmet", "h": "helmet", "en": "helmet adds safe security headers and removes X-Powered-By with one line.", "hi": "helmet एक line में सुरक्षित security headers जोड़ता है और X-Powered-By हटाता है।", "kn": "helmet ಒಂದು ಸಾಲಿನಲ್ಲಿ security headers ಸೇರಿಸುತ್ತದೆ.", "or": "helmet ଗୋଟିଏ ଧାଡ଼ିରେ security headers ଯୋଡ଼େ।", "ar": "يضيف helmet ترويسات أمان آمنة ويزيل X-Powered-By بسطر واحد.", "de": "helmet setzt mit einer Zeile sichere Security-Header und entfernt X-Powered-By."}, {"id": "ratelimit", "h": "Rate limits", "en": "A limiter answers 429 with Retry-After when a client spends its budget. Set trust proxy exactly and share counts in Redis across servers.", "hi": "Client का budget खत्म होने पर limiter Retry-After के साथ 429 देता है। trust proxy सही रखें और servers के बीच counts Redis में रखें।", "kn": "Limiter 429 ಮತ್ತು Retry-After ಕೊಡುತ್ತದೆ.", "or": "Limiter 429 ଓ Retry-After ଦିଏ।", "ar": "يجيب المحدد بـ 429 مع Retry-After عند نفاد الميزانية، فاضبط trust proxy بدقة وشارك العدادات في Redis.", "de": "Ein Limiter antwortet mit 429 und Retry-After. Setze trust proxy genau und teile die Zähler über Redis."}, {"id": "logging", "h": "Logging", "en": "pino writes one JSON line per event with the request id, redacts secrets, and pino-http logs every request with its status and time.", "hi": "pino हर event के लिए request id के साथ एक JSON line लिखता है, secrets छुपाता है, और pino-http हर request status और समय के साथ log करता है।", "kn": "pino JSON lines ಬರೆಯುತ್ತದೆ, secrets ಮರೆಮಾಡುತ್ತದೆ.", "or": "pino JSON lines ଲେଖେ, secrets ଲୁଚାଏ।", "ar": "يكتب pino سطر JSON لكل حدث مع معرّف الطلب ويخفي الأسرار، ويسجل pino-http كل طلب بحالته وزمنه.", "de": "pino schreibt eine JSON-Zeile pro Ereignis mit Request-ID und schwärzt Geheimnisse, pino-http loggt jede Anfrage mit Status und Zeit."}, {"id": "testing", "h": "Testing", "en": "supertest runs the app on a free port per request, so tests check status, headers and body over real HTTP without a deployed server.", "hi": "supertest हर request के लिए app को free port पर चलाता है, ताकि tests बिना deployed server असली HTTP पर status, headers और body जांचें।", "kn": "supertest ನಿಜವಾದ HTTP ಮೂಲಕ ಪರೀಕ್ಷಿಸುತ್ತದೆ.", "or": "supertest ପ୍ରକୃତ HTTP ରେ ପରୀକ୍ଷା କରେ।", "ar": "يشغّل supertest التطبيق على منفذ حر لكل طلب، فتفحص الاختبارات الحالة والترويسات والجسم عبر HTTP حقيقي.", "de": "supertest startet die App pro Anfrage auf einem freien Port, so prüfen Tests Status, Header und Body über echtes HTTP."}, {"id": "shutdown", "h": "Shutdown", "en": "On SIGTERM, fail readiness, stop accepting, let requests in flight finish, close the pool and exit before the grace period ends.", "hi": "SIGTERM पर readiness fail करें, नए connections रोकें, चल रहे requests पूरे होने दें, pool बंद करें और grace period से पहले exit करें।", "kn": "SIGTERM ನಲ್ಲಿ requests ಮುಗಿಸಿ, pool ಮುಚ್ಚಿ.", "or": "SIGTERM ରେ requests ଶେଷ କରି pool ବନ୍ଦ କରନ୍ତୁ।", "ar": "عند SIGTERM أفشل الجاهزية وأوقف القبول ودع الطلبات الجارية تنتهي ثم أغلق المجمع واخرج قبل انتهاء المهلة.", "de": "Bei SIGTERM Readiness abschalten, keine neuen Verbindungen, laufende Anfragen beenden, Pool schließen und vor Ablauf der Frist beenden."}, {"id": "lab", "h": "Lab", "en": "Ship the notes API with login tokens, helmet, a login limiter, pino logs, health endpoints, graceful shutdown and supertest tests.", "hi": "Notes API को login tokens, helmet, login limiter, pino logs, health endpoints, graceful shutdown और supertest tests के साथ ship करें।", "kn": "Notes API ಅನ್ನು ship ಮಾಡಿ.", "or": "Notes API କୁ ship କରନ୍ତୁ।", "ar": "اشحن واجهة الملاحظات مع رموز الدخول وhelmet ومحدد الدخول وسجلات pino ونقاط الصحة والإيقاف اللطيف واختبارات supertest.", "de": "Liefere die Notiz-API mit Login-Tokens, helmet, Login-Limiter, pino-Logs, Health-Endpunkten, sauberem Herunterfahren und supertest-Tests aus."}, {"id": "recap", "h": "Recap", "en": "Count the tries, check the token, check the owner, write one line with an id, and finish the running requests before you stop.", "hi": "कोशिशें गिनें, token जाँचें, owner जाँचें, id के साथ एक line लिखें, और रुकने से पहले चल रहे requests पूरे करें।", "kn": "ಪ್ರಯತ್ನ ಎಣಿಸಿ, token ಮತ್ತು owner ಪರೀಕ್ಷಿಸಿ, id ಜೊತೆ ಒಂದು line ಬರೆಯಿರಿ, ನಿಲ್ಲುವ ಮೊದಲು requests ಮುಗಿಸಿ.", "or": "ଚେଷ୍ଟା ଗଣନ୍ତୁ, token ଓ owner ଯାଞ୍ଚ କରନ୍ତୁ, id ସହ ଗୋଟିଏ line ଲେଖନ୍ତୁ, ବନ୍ଦ ପୂର୍ବରୁ requests ଶେଷ କରନ୍ତୁ।", "ar": "عُدّ المحاولات، وافحص الرمز والمالك، واكتب سطراً بمعرّف، وأنهِ الطلبات الجارية قبل التوقف.", "de": "Versuche zählen, Token prüfen, Besitzer prüfen, eine Zeile mit Kennung schreiben und laufende Anfragen beenden, bevor du stoppst."}, {"id": "practice", "h": "Hands-on", "en": "Practise reading a bearer header, a fixed window limiter, a log redactor and a shutdown planner.", "hi": "Bearer header पढ़ना, fixed window limiter, log redactor और shutdown planner का अभ्यास करें।", "kn": "Bearer, limiter, redactor, shutdown ಅಭ್ಯಾಸ.", "or": "Bearer, limiter, redactor, shutdown ଅଭ୍ୟାସ।", "ar": "تدرّب على قراءة ترويسة Bearer ومحدد نافذة ثابتة ومخفي سجلات ومخطط إيقاف.", "de": "Übe das Lesen eines Bearer-Headers, einen Fixed-Window-Limiter, einen Log-Redaktor und einen Shutdown-Planer."}], "ex": [{"id": "bearer", "lv": "e", "title": "Read a Bearer header", "task": "<p>Write <code>bearer(header)<\/code> that returns the token from a header such as <code>\"Bearer abc.def.ghi\"<\/code>. Return <code>null<\/code> when the header is missing, the scheme is not <code>Bearer<\/code> (any case), or the token is empty.<\/p>", "starter": "function bearer(header) {\n  \n}", "tests": [{"call": "bearer(\"Bearer abc.def.ghi\")", "want": "abc.def.ghi"}, {"call": "bearer(\"bearer x.y.z\")", "want": "x.y.z"}, {"call": "bearer(\"Basic dXNlcg==\")", "want": null}, {"call": "bearer(undefined)", "want": null}, {"call": "bearer(\"Bearer \")", "want": null}], "solution": "function bearer(header) {\n  const [scheme, token] = String(header ?? \"\").split(\" \");\n  return scheme.toLowerCase() === \"bearer\" && token ? token : null;\n}", "hint": "Split on one space and compare the scheme in lower case.", "why": "Every auth middleware starts with this, and edge cases such as an empty token must give 401, not a crash."}, {"id": "window", "lv": "m", "title": "A fixed window limiter", "task": "<p>Write <code>makeLimiter(limit, windowMs)<\/code> that returns <code>hit(key, now)<\/code>. It returns <code>{ ok, remaining }<\/code>. Each key gets <code>limit<\/code> hits per window. A window starts at the first hit and lasts <code>windowMs<\/code>. After it ends, the count starts again.<\/p>", "starter": "function makeLimiter(limit, windowMs) {\n  \n}", "tests": [{"call": "(() => { const hit = makeLimiter(2, 1000); return [hit(\"a\", 0), hit(\"a\", 10), hit(\"a\", 20)]; })()", "want": [{"ok": true, "remaining": 1}, {"ok": true, "remaining": 0}, {"ok": false, "remaining": 0}]}, {"call": "(() => { const hit = makeLimiter(1, 1000); hit(\"a\", 0); return [hit(\"b\", 5).ok, hit(\"a\", 1000).ok]; })()", "want": [true, true]}, {"call": "(() => { const hit = makeLimiter(1, 1000); hit(\"a\", 0); return hit(\"a\", 999).ok; })()", "want": false}], "solution": "function makeLimiter(limit, windowMs) {\n  const seen = new Map();\n  return function hit(key, now) {\n    let w = seen.get(key);\n    if (!w || now - w.start >= windowMs) { w = { start: now, count: 0 }; seen.set(key, w); }\n    if (w.count >= limit) return { ok: false, remaining: 0 };\n    w.count++;\n    return { ok: true, remaining: limit - w.count };\n  };\n}", "hint": "Keep <code>{ start, count }<\/code> per key in a Map, and reset when <code>now - start &gt;= windowMs<\/code>.", "why": "This is the memory store of express-rate-limit in a few lines, and it shows why each process has its own counts."}, {"id": "redact", "lv": "h", "title": "Redact a log object", "task": "<p>Write <code>redact(obj, keys)<\/code> that returns a deep copy of <code>obj<\/code> where every property whose name is in <code>keys<\/code>, at any depth, has the value <code>\"[hidden]\"<\/code>. Arrays and nested objects are copied too.<\/p>", "starter": "function redact(obj, keys) {\n  \n}", "tests": [{"call": "redact({ user: { name: \"asha\", password: \"x\" } }, [\"password\"])", "want": {"user": {"name": "asha", "password": "[hidden]"}}}, {"call": "redact({ headers: { authorization: \"Bearer t\" }, list: [{ token: 1 }] }, [\"authorization\", \"token\"])", "want": {"headers": {"authorization": "[hidden]"}, "list": [{"token": "[hidden]"}]}}, {"call": "redact({ a: 1 }, [])", "want": {"a": 1}}], "solution": "function redact(obj, keys) {\n  if (Array.isArray(obj)) return obj.map(x => redact(x, keys));\n  if (obj && typeof obj === \"object\") {\n    return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, keys.includes(k) ? \"[hidden]\" : redact(v, keys)]));\n  }\n  return obj;\n}", "hint": "Recurse: arrays map, objects rebuild with <code>Object.fromEntries<\/code>, everything else is returned as it is.", "why": "pino redacts by path for speed, but the idea is the same: secrets never reach the log store."}, {"id": "drainplan", "lv": "x", "title": "Plan a shutdown", "task": "<p>Write <code>shutdownLog(inFlight, graceMs)<\/code>. <code>inFlight<\/code> is a list of remaining durations in milliseconds of the requests running when SIGTERM arrives. Return a list of strings: <code>\"not ready\"<\/code>, <code>\"closed\"<\/code>, then <code>\"finished N\"<\/code> for each request that ends within the grace period in order of time (N is the duration), then <code>\"pool closed\"<\/code> and <code>\"exit 0\"<\/code> if all finished, or <code>\"forced exit 1\"<\/code> if any would run past <code>graceMs<\/code>.<\/p>", "starter": "function shutdownLog(inFlight, graceMs) {\n  \n}", "tests": [{"call": "shutdownLog([300, 100], 1000)", "want": ["not ready", "closed", "finished 100", "finished 300", "pool closed", "exit 0"]}, {"call": "shutdownLog([200, 5000], 1000)", "want": ["not ready", "closed", "finished 200", "forced exit 1"]}, {"call": "shutdownLog([], 1000)", "want": ["not ready", "closed", "pool closed", "exit 0"]}], "solution": "function shutdownLog(inFlight, graceMs) {\n  const log = [\"not ready\", \"closed\"];\n  const sorted = [...inFlight].sort((a, b) => a - b);\n  for (const ms of sorted) if (ms <= graceMs) log.push(`finished ${ms}`);\n  if (sorted.some(ms => ms > graceMs)) log.push(\"forced exit 1\");\n  else log.push(\"pool closed\", \"exit 0\");\n  return log;\n}", "hint": "Sort a copy, push the ones that fit, then decide between the clean and the forced ending.", "why": "Writing the order down makes the rule clear: the database closes only after the last request that can finish has finished."}], "dg": {}, "lanes": {}, "play": {}};
+JSPLAY.page({ title: "Production Express: JWT with jose, helmet, rate limits, pino, supertest and graceful shutdown", subject: "javascript" });
+</script>
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 3 of 3 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
