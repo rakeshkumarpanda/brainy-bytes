@@ -22540,6 +22540,26 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-analytics", title: "Design ad click counting, top lists, metrics and leaderboards", emoji: "8.10", page: "content/system-design/sd-case-analytics.html",
+        summary: "Counting at scale: a log as the truth, sums by minute without double counting, top lists, curves that keep what can be joined, and places on a leaderboard.",
+        keywords: ["ad click aggregation", "top k", "metrics", "leaderboard", "exactly once", "watermark", "HyperLogLog", "downsampling"],
+        minutes: 160, counts: {"lessons": 9, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "Three screens that only show numbers", emoji: "", group: "Lesson", keywords: ["ad click aggregation", "metrics", "leaderboard", "requirements", "hot row", "Photon", "event log"] },
+        { id: "numbers", title: "From a billion clicks to one screen", emoji: "", group: "Lesson", keywords: ["estimation", "pre aggregation", "minute rollup", "raw events", "columnar", "202", "collector"] },
+        { id: "window", title: "The minute that is not over yet", emoji: "", group: "Lesson", keywords: ["event time", "processing time", "watermark", "allowed lateness", "tumbling window", "late events", "idle partition", "clock skew"] },
+        { id: "bill", title: "A number that somebody pays for", emoji: "", group: "Lesson", keywords: ["exactly once", "offset", "transaction", "deduplication", "reconciliation", "click fraud", "lambda architecture", "billing", "checkpoint"] },
+        { id: "top", title: "The ten best, without counting everybody", emoji: "", group: "Lesson", keywords: ["top k", "heavy hitters", "count-min sketch", "partition by key", "two stage aggregation", "sliding window", "trending"] },
+        { id: "series", title: "Curves, and what is lost when they shrink", emoji: "", group: "Lesson", keywords: ["time series", "downsampling", "rollup", "histogram", "percentile", "HyperLogLog", "unique users", "cardinality", "retention", "mergeable"] },
+        { id: "board", title: "Number 160,868 in the world", emoji: "", group: "Lesson", keywords: ["leaderboard", "sorted set", "ZADD", "ZREVRANK", "rank", "tie break", "idempotent score", "shard by score", "skip list"] },
+        { id: "fail", title: "When numbers are wrong, and what you will be asked", emoji: "", group: "Lesson", keywords: ["consumer lag", "catch up time", "hot key", "shadow run", "data quality", "interview questions", "lambda and kappa", "monitoring"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

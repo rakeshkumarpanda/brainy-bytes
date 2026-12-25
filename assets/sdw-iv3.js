@@ -226,3 +226,123 @@ const SDI3 = (() => {
     }
   });
 })();
+
+/* ================================================================ 8.10 ad clicks, top lists, metrics, leaderboards */
+(() => {
+  const { t, cell, pl, last, n, grow } = SDI3;
+
+  CW.trace('sdi3growcount', grow({
+    title: 'The click counter grows box by box', sub: 'We begin with one table with a number for each advertisement and add a box only when something hurts. At the end you may switch one box off.',
+    ask: 'Which box is there for which pain?',
+    take: f => last(f).off ? 'As long as the log has every click, each number behind it can be calculated again.' : 'The raw clicks are the truth. Every other number is a summary, and a summary may be thrown away and made anew.',
+    nodes: { phone: ['Phones', '50,000 clicks a second', 10, 130, 134], col: ['Collectors', 'check, answer, write', 180, 130, 130], log: ['Log', 'every click, in order', 346, 130, 130], sum: ['Summing jobs', 'minutes in memory', 346, 20, 130], sums: ['Table of sums', 'ad and minute', 516, 130, 134], dash: ['Dashboard', 'one minute old', 516, 20, 134], raw: ['Raw files', 'kept for a year', 346, 246, 130], night: ['Nightly count', 'counts all again', 516, 246, 134] },
+    stages: [
+      [['phone', 'col', 'sums'], [['phone', 'col'], ['col', 'sums', '+1']], 'A server adds one to a row for each click. For a shop with a hundred clicks an hour this is enough.', '1 click = 1 change'],
+      [['log'], [['col', 'log']], 'A popular advertisement gets 2,000 clicks a second, and one row takes about 200 changes. The servers now only write each click to the end of a log and say thank you.', '200 changes < 2,000 clicks', ['colsums']],
+      [['sum'], [['log', 'sum'], ['sum', 'sums']], 'Jobs read the log, add up a minute in memory and write one sum for each advertisement. A thousand clicks became one change.', '1 change for each ad and minute'],
+      [['dash'], [['sums', 'dash']], 'Advertisers look at the last hour or at the last year. They read ready sums, and never the clicks.', '60 rows for an hour'],
+      [['raw'], [['log', 'raw']], 'The log keeps a week. All raw clicks also go into cheap files, because one day somebody will ask why.', '200 GB each day'],
+      [['night'], [['raw', 'night'], ['night', 'sums']], 'The quick sums miss clicks that came very late. Every night a second program counts all raw clicks again, and its number goes on the bill.', 'quick number, then right number', []]],
+    out: { sum: ['The summing jobs stand still. No click is lost, because the log goes on growing. The dashboard shows an old minute, and afterwards the jobs catch up.', 'late, not lost'], sums: ['The table of sums is gone. We build it again from the raw files. Until then nobody sees numbers, and no money is lost.', 'raw → sums, again'], log: ['The log does not take clicks. The collectors keep them on their own disks for some minutes and send them later. If that is full too, clicks are really lost.', 'the only dangerous gap'], night: ['The nightly count does not run. The screen still works. No bill is sent until it has run, and that is the right order.', 'no recount, no bill'], raw: ['The files cannot be written. The log still has the last seven days, so we have a week to repair it.', '7 days of patience'], dash: ['The dashboard is gone. Advertisers are nervous, and the counting does not notice.', 'reading apart from counting'] }
+  }));
+
+  CW.trace('sdi3window', {
+    title: 'When is a minute over',
+    sub: 'Each click is written as a letter, the second in which it happened, and the second in which it reached us, for example b50>66. The same letter twice is the same click, sent again. Choose how long to wait after the end of a minute.',
+    ask: 'The minute ended five seconds ago. May we print the number?',
+    rule: 'COUNT BY THE TIME ON THE PHONE. CLOSE THE MINUTE ONLY AFTER A WAIT',
+    take: f => { const l = last(f), a = l.late.length; return `${a ? `${pl(a, 'click')} came after the minute was closed, and the nightly count must add ${a === 1 ? 'it' : 'them'}.` : 'No click came too late.'} ${l.dup ? 'A click that came twice was counted twice, and the advertiser would pay for it.' : `Each number was ready ${l.p.w} seconds after its minute.`}`; },
+    W: 660, H: 340,
+    params: [{ k: 'e', label: 'Clicks: name, happened > arrived', type: 'text', v: 'a5>7 b50>66 b50>68 c62>63 d58>95 e110>112 f130>131' }, { k: 'w', label: 'Wait after the end, seconds', min: 0, max: 60, step: 5, v: 10 }, { k: 'd', label: 'Same click again', type: 'select', v: 'yes', opts: [['yes', 'Count it once'], ['no', 'Count every line']] }],
+    tips: [{ t: 'Wait 10 seconds. One click is too late.', set: { e: 'a5>7 b50>66 b50>68 c62>63 d58>95 e110>112 f130>131', w: 10, d: 'yes' }, play: true }, { t: 'Do not wait at all.', set: { e: 'a5>7 b50>66 b50>68 c62>63 d58>95 e110>112 f130>131', w: 0, d: 'yes' }, play: true }, { t: 'Wait 40 seconds, but count every line.', set: { e: 'a5>7 b50>66 b50>68 c62>63 d58>95 e110>112 f130>131', w: 40, d: 'no' }, play: true }],
+    frames(p) {
+      const E = String(p.e).trim().split(/\s+/).map(s => { const m = /^([a-z])(\d+)>(\d+)$/i.exec(s); if (!m) throw new Error(`I cannot read ${s}. Write a letter, a second, the sign > and a second, for example b50>66.`); const q = { id: m[1], h: +m[2], a: +m[3] }; if (q.a < q.h) throw new Error(`Click ${q.id} arrives before it happens.`); if (q.h >= 180 || q.a > 260) throw new Error('Clicks must happen before second 180 and arrive before second 260.'); return q; });
+      if (E.length > 10) throw new Error('At most 10 clicks, so that the picture stays readable.');
+      E.sort((x, y) => x.a - y.a);
+      const S = { cnt: [0, 0, 0], closed: [0, 0, 0], late: [], seen: [], dup: 0, now: 0, all: [] }, fr = [];
+      const push = (say, calc, o = {}) => fr.push({ p, ...S, cnt: S.cnt.slice(), closed: S.closed.slice(), late: S.late.slice(), all: S.all.slice(), say, calc, ...o });
+      push(`Three minutes are open. Each one closes ${pl(p.w, 'second')} after its end.`, `close at ${60 + p.w}, ${120 + p.w}, ${180 + p.w}`);
+      const close = until => { for (let m = 0; m < 3; m++) if (!S.closed[m] && (m + 1) * 60 + p.w < until) { S.closed[m] = 1; S.now = (m + 1) * 60 + p.w; push(`Second ${S.now}. Minute ${m + 1} is closed, and its number is written: ${S.cnt[m]}.`, `minute ${m + 1} = ${S.cnt[m]}`, { m }); } };
+      E.forEach(q => {
+        close(q.a); S.now = q.a; const m = Math.floor(q.h / 60), again = S.seen.includes(q.id);
+        if (again && p.d === 'yes') { S.all.push({ ...q, v: 'again' }); push(`Click ${q.id} comes a second time. Its name is known, so nothing changes.`, `${q.id}: seen before`, { m }); return; }
+        if (S.closed[m]) { S.late.push(q.id); S.all.push({ ...q, v: 'late' }); push(`Click ${q.id} happened at second ${q.h} and arrives at ${q.a}. Minute ${m + 1} is closed already, so it goes aside for the night.`, `${q.id}: ${q.a} > ${(m + 1) * 60 + p.w} ✗`, { m }); }
+        else { S.cnt[m]++; if (again) S.dup++; S.all.push({ ...q, v: 'in' }); push(`Click ${q.id} arrives at second ${q.a}. It happened at ${q.h}, so it belongs to minute ${m + 1}${m !== Math.floor(q.a / 60) ? `, although it came in minute ${Math.floor(q.a / 60) + 1}` : ''}.${again ? ' It is the same click as before, and it is counted again.' : ''}`, `minute ${m + 1}: ${S.cnt[m]}`, { m }); }
+        S.seen.push(q.id);
+      });
+      close(1e9);
+      return fr;
+    },
+    paint(z, f) {
+      for (let m = 0; m < 3; m++) {
+        const x = 12 + m * 216, c = f.closed[m] ? 'green' : 'accent';
+        FDZ.node(z, x, 14, 204, 138, `Minute ${m + 1}: second ${m * 60} to ${m * 60 + 59}`, '', { col: c, on: f.m === m });
+        t(z, f.cnt[m], x + 102, 76, { a: 'center', s: 34, b: true }); t(z, f.closed[m] ? 'closed, number written' : `open until second ${(m + 1) * 60 + f.p.w}`, x + 102, 128, { a: 'center', s: 12.5, b: true, c });
+      }
+      t(z, 'clicks in the order of arrival', 14, 176, { s: 12.5, b: true });
+      f.all.forEach((q, i) => cell(z, 12 + (i % 5) * 129, 190 + Math.floor(i / 5) * 40, 122, 32, `${q.id}  ${q.h} > ${q.a}`, q.v === 'in' ? 'green' : q.v === 'late' ? 'orange' : 'purple', { on: i === f.all.length - 1, s: 12.5 }));
+      t(z, 'green counted, orange too late, purple a repeat', 14, 286, { s: 12, c: 'ink2' });
+      t(z, `second ${f.now}`, 14, 318, { s: 15, b: true, c: 'accent' }); t(z, `kept for the night: ${f.late.length ? f.late.join(' ') : 'none'}`, 646, 318, { a: 'right', s: 14, b: true, c: f.late.length ? 'orange' : 'ink2' });
+    }
+  });
+
+  CW.trace('sdi3topk', {
+    title: 'The winner that nobody sent',
+    sub: 'Three servers count songs. At the end each sends its own best ones, and we add up what arrives. Change the counts, how many each one sends, and how the listens are divided.',
+    ask: 'A song is only third on every server. Can it be number one of all?',
+    rule: 'A TOP LIST CAN BE JOINED ONLY IF ALL COUNTS OF ONE THING ARE IN ONE PLACE',
+    take: f => { const l = last(f); return l.got === l.truth ? `The joined list names ${l.got}, and that is right. ${l.p.m === 'home' ? 'Each song lives on one server, so nobody can miss a part of it.' : `This time ${pl(l.p.k, 'song')} from each server ${l.p.k === 1 ? 'was' : 'were'} enough. Nothing guarantees it.`}` : `We announced ${l.got}, but the true winner is ${l.truth}. ${l.miss ? `${pl(l.miss, 'server')} had counted it and did not send it.` : ''}`; },
+    W: 660, H: 350,
+    params: [{ k: 'a', label: 'Server 1', type: 'text', v: 'ant9 bee8 owl7' }, { k: 'b', label: 'Server 2', type: 'text', v: 'dog9 elk8 owl7' }, { k: 'c', label: 'Server 3', type: 'text', v: 'gnu9 hen8 owl7' }, { k: 'k', label: 'Each one sends its best', min: 1, max: 4, v: 2 }, { k: 'm', label: 'Listens are divided', type: 'select', v: 'any', opts: [['any', 'By chance'], ['home', 'By the name of the song']] }],
+    tips: [{ t: 'Each server sends its best two.', set: { a: 'ant9 bee8 owl7', b: 'dog9 elk8 owl7', c: 'gnu9 hen8 owl7', k: 2, m: 'any' }, play: true }, { t: 'The same listens, but each song has a home.', set: { a: 'ant9 bee8 owl7', b: 'dog9 elk8 owl7', c: 'gnu9 hen8 owl7', k: 2, m: 'home' }, play: true }, { t: 'Send three instead of two.', set: { a: 'ant9 bee8 owl7', b: 'dog9 elk8 owl7', c: 'gnu9 hen8 owl7', k: 3, m: 'any' }, play: true }],
+    frames(p) {
+      const read = (s, i) => { const o = {}; String(s).toLowerCase().trim().split(/\s+/).filter(Boolean).forEach(w => { const m = /^([a-z]{1,6})(\d{1,3})$/.exec(w); if (!m) throw new Error(`Server ${i}: write a short name and a number, for example owl7.`); o[m[1]] = (o[m[1]] || 0) + +m[2]; }); if (Object.keys(o).length > 5) throw new Error('At most 5 songs on one server, please.'); return o; };
+      let S = [p.a, p.b, p.c].map((s, i) => read(s, i + 1)); const all = {}; S.forEach(o => Object.entries(o).forEach(([a, v]) => { all[a] = (all[a] || 0) + v; }));
+      const sort = o => Object.entries(o).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)); if (!sort(all).length) throw new Error('Give at least one song.');
+      const truth = sort(all)[0][0], fr = [], sent = [null, null, null], sum = {};
+      const push = (say, calc, o = {}) => fr.push({ p, S: S.map(sort), sent: sent.slice(), sum: sort(sum), truth, got: '', miss: 0, say, calc, ...o });
+      push('Each server has counted the listens that came to it.', `${Object.keys(all).length} songs on 3 servers`);
+      if (p.m === 'home') { const H = [{}, {}, {}]; Object.keys(all).sort().forEach((a, i) => { H[i % 3][a] = all[a]; }); S = H; push('Now every listen goes to the home of its song. All counts of one song are in one place.', `${truth}: ${all[truth]} in one place`); }
+      S.forEach((o, i) => { sent[i] = sort(o).slice(0, p.k); sent[i].forEach(([a, v]) => { sum[a] = (sum[a] || 0) + v; }); push(`Server ${i + 1} sends ${sent[i].length ? sent[i].map(x => x.join(' ')).join(' and ') : 'nothing'}.${sort(o).length > p.k ? ' The rest stays at home.' : ''}`, `received: ${sent[i].map(x => x.join(' ')).join(', ')}`); });
+      const got = sort(sum)[0][0], miss = S.filter((o, i) => o[truth] && !sent[i].some(x => x[0] === truth)).length;
+      push(`We add up what came and announce ${got} with ${sort(sum)[0][1]}.`, `winner: ${got}`, { got });
+      push(got === truth ? `With all counts the winner is ${truth} with ${all[truth]}. The announcement was right.` : `With all counts the winner is ${truth} with ${all[truth]}. It did not make it into the best ${p.k} on enough servers.`, `truth: ${truth} ${all[truth]} ${got === truth ? '✓' : '✗'}`, { got, miss, fin: true });
+      return fr;
+    },
+    paint(z, f) {
+      f.S.forEach((o, i) => {
+        const x = 12 + i * 216; FDZ.node(z, x, 12, 204, 170, `Server ${i + 1}`, '', { col: f.sent[i] ? 'green' : 'accent', on: !!f.sent[i] && !f.sent[i + 1] && !f.got });
+        o.forEach(([a, v], j) => { const s = f.sent[i] && f.sent[i].some(q => q[0] === a); cell(z, x + 10, 38 + j * 28, 184, 24, `${a}  ${v}`, a === f.truth && f.fin ? 'purple' : s ? 'green' : f.sent[i] ? '' : 'accent', { s: 12.5, on: s }); });
+      });
+      t(z, 'joined list', 12, 204, { s: 13, b: true });
+      f.sum.slice(0, 5).forEach(([a, v], i) => cell(z, 12 + i * 129, 218, 122, 38, `${i + 1}. ${a}  ${v}`, i === 0 && f.got ? (f.got === f.truth ? 'green' : 'red') : 'accent', { s: 13, on: i === 0 && !!f.got }));
+      if (f.fin) cell(z, 12, 284, 636, 44, f.got === f.truth ? `true winner: ${f.truth}, and we said so` : `true winner: ${f.truth}, but we said ${f.got}`, f.got === f.truth ? 'green' : 'red', { s: 14.5, on: true });
+    }
+  });
+
+  CW.trace('sdi3squeeze', {
+    title: 'Many numbers become few, and something disappears',
+    sub: 'Old measurements are kept in a coarser form. Type the measurements, choose how many become one, and choose what is written down. Then answer the question of the engineer.',
+    ask: 'Last Tuesday the service was terrible for five seconds. Can we still see it?',
+    rule: 'KEEP WHAT CAN BE ADDED: COUNT, SUM, SMALLEST, LARGEST',
+    take: f => { const l = last(f), m = Math.max(...l.V); return l.p.k === 'avg' ? `The highest value was ${m}, and the largest number that is left says ${Math.max(...l.out.map(o => o.avg))}. The bad moment was averaged away.` : l.p.k === 'max' ? `The bad moment is still there as ${m}. But nobody can calculate the average any more.` : `With count, sum and largest, both questions have an answer: the average is ${SDZ.r(l.V.reduce((a, b) => a + b, 0) / l.V.length)} and the worst was ${m}.`; },
+    W: 660, H: 340,
+    params: [{ k: 'v', label: 'Measurements in ms', type: 'text', v: '20 22 21 20 24 900 23 21 20 22 25 21' }, { k: 'g', label: 'How many become one', type: 'select', num: true, v: 3, opts: [[2, '2'], [3, '3'], [4, '4'], [6, '6']] }, { k: 'k', label: 'We write down', type: 'select', v: 'avg', opts: [['avg', 'The average'], ['max', 'The largest'], ['all', 'Count, sum and largest']] }],
+    tips: [{ t: 'Only the average is kept.', set: { v: '20 22 21 20 24 900 23 21 20 22 25 21', g: 6, k: 'avg' }, play: true }, { t: 'Only the largest is kept.', set: { v: '20 22 21 20 24 900 23 21 20 22 25 21', g: 6, k: 'max' }, play: true }, { t: 'Three numbers that can be added.', set: { v: '20 22 21 20 24 900 23 21 20 22 25 21', g: 6, k: 'all' }, play: true }],
+    frames(p) {
+      const V = String(p.v).trim().split(/[\s,]+/).map(Number); if (V.length < 2 || V.length > 18 || V.some(x => !(x >= 0 && x <= 5000))) throw new Error('Write 2 to 18 numbers from 0 to 5000 with spaces between them.');
+      const out = [], fr = [], push = (say, calc) => fr.push({ p, V, out: out.slice(), say, calc });
+      push(`${V.length} measurements, one for each second. This is the fine form, and we can keep it for some days only.`, `${V.length} numbers`);
+      for (let i = 0; i < V.length; i += p.g) { const s = V.slice(i, i + p.g), sum = s.reduce((a, b) => a + b, 0), o = { i, n: s.length, sum: SDZ.r(sum), max: Math.max(...s), avg: SDZ.r(sum / s.length) }; out.push(o); push(p.k === 'avg' ? `Seconds ${i + 1} to ${i + s.length} become their average, ${o.avg}.` : p.k === 'max' ? `Of seconds ${i + 1} to ${i + s.length} we keep the largest, ${o.max}.` : `Seconds ${i + 1} to ${i + s.length} become count ${o.n}, sum ${o.sum} and largest ${o.max}.`, p.k === 'avg' ? `(${s.join(' + ')}) ÷ ${s.length} = ${o.avg}` : p.k === 'max' ? `largest = ${o.max}` : `${o.n}, ${o.sum}, ${o.max}`); }
+      push('After a week the fine numbers are thrown away. Only the lower row is left.', `${V.length} numbers → ${out.length * (p.k === 'all' ? 3 : 1)}`);
+      return fr;
+    },
+    paint(z, f) {
+      const w = 620 / f.V.length, m = Math.max(...f.V, 1), gone = f.out.length * f.p.g >= f.V.length && f.say.startsWith('After');
+      t(z, gone ? 'fine numbers, thrown away' : 'fine numbers', 20, 16, { s: 12.5, b: true, c: gone ? 'ink2' : 'ink' });
+      f.V.forEach((v, i) => { const h = Math.max(3, v / m * 110), c = gone ? 'ink2' : v === m && m > 100 ? 'red' : 'accent'; MLZ.rr(z.g, 22 + i * w, 146 - h, w - 5, h, 3, { fill: FDZ.tint(z, c, gone ? 0.08 : 0.6), stroke: gone ? z.col.line : FDZ.col(z, c), w: 1 }); t(z, v, 22 + i * w + (w - 5) / 2, 160, { a: 'center', s: 11, w: w - 4, c: gone ? 'ink2' : 'ink' }); });
+      t(z, 'what we keep', 20, 194, { s: 12.5, b: true });
+      f.out.forEach((o, k) => { const x = 22 + o.i * w, W = o.n * w - 5; cell(z, x, 208, W, 100, '', 'green', { on: k === f.out.length - 1 && !gone }); (f.p.k === 'avg' ? [['average', o.avg]] : f.p.k === 'max' ? [['largest', o.max]] : [['count', o.n], ['sum', o.sum], ['largest', o.max]]).forEach(([a, v], j, A) => { const y = A.length === 1 ? 258 : 228 + j * 30; t(z, W > 96 ? `${a} ${v}` : v, x + W / 2, y, { a: 'center', s: A.length === 1 ? 15 : 13, b: true, w: W - 8 }); }); });
+    }
+  });
+})();
