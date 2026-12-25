@@ -21,6 +21,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import signal
 import socket
 import subprocess
@@ -38,6 +39,8 @@ SHOW_PORT = 8080
 PG_PORT = os.environ.get('SPRING_PG_PORT', '5432')  # examples with pg='name' run on the PostgreSQL server at this port
 _port_lock = threading.Lock()
 _ports_used = set()
+REDIS_PORT = os.environ.get('SPRING_REDIS_PORT', '')  # examples with redis=True empty and use the Redis at this port. No default, because they delete everything in it
+REDIS_LOCK = threading.Lock()  # one such example at a time, since they share the server
 SLOTS = threading.Semaphore(int(os.environ.get('SPRING_JOBS', '2')))  # Spring apps at once (each wants about 1 core)
 
 
@@ -188,8 +191,31 @@ def pick(text, keep, most, head=None, para=None):
     return '\n'.join(lines)
 
 
+def redis_cli(d, env):
+    """Empty the Redis of the examples, and put a redis-cli on the PATH that finds its port. The page shows the usual port 6379."""
+    if not REDIS_PORT:
+        raise SystemExit('This example needs a Redis of its own. Start one and set SPRING_REDIS_PORT, see SPRING.md')
+    p = subprocess.run(['redis-cli', '-p', REDIS_PORT, 'flushall'], capture_output=True, text=True)
+    if p.stdout.strip() != 'OK':
+        raise SystemExit(f'Redis on port {REDIS_PORT} said: {(p.stdout + p.stderr).strip()}')
+    b = os.path.join(d, '.bin')
+    os.makedirs(b, exist_ok=True)
+    w = os.path.join(b, 'redis-cli')
+    with open(w, 'w') as f:
+        f.write(f'#!/bin/sh\nexec {shutil.which("redis-cli")} -p {REDIS_PORT} "$@"\n')
+    os.chmod(w, 0o755)
+    env.update({'SPRING_DATA_REDIS_PORT': REDIS_PORT, 'PATH': b + os.pathsep + env['PATH']})
+
+
 def run_boot(spec, d, java_home, write):
     """Run one boot example in folder d and return {'steps': [...], 'code': 0} with the real output of each step."""
+    if spec.get('redis'):
+        with REDIS_LOCK:
+            return run_boot_steps(spec, d, java_home, write)
+    return run_boot_steps(spec, d, java_home, write)
+
+
+def run_boot_steps(spec, d, java_home, write):
     pg, db = spec.get('pg'), ''
     files = spec['files']
     if pg:  # a fresh database for this example alone. The page shows the usual port 5432 and the plain name
@@ -206,6 +232,8 @@ def run_boot(spec, d, java_home, write):
     env['SERVER_PORT'] = str(port)
     if pg:
         env.update({'PGHOST': 'localhost', 'PGPORT': PG_PORT, 'PGDATABASE': db, 'PGUSER': 'app', 'PGPASSWORD': 'secret'})
+    if spec.get('redis'):
+        redis_cli(d, env)
     artifact = re.search(r'<artifactId>([^<]+)</artifactId>\s*<version>1\.0\.0</version>', spec['files'].get('pom.xml', '')) or None
     jar = f'target/{artifact.group(1)}-1.0.0.jar' if artifact else ''
 
@@ -303,6 +331,8 @@ def run_boot(spec, d, java_home, write):
                     raise ValueError('unknown boot step ' + k)
                 if pg:
                     out = out.replace(db, pg).replace(f'localhost:{PG_PORT}', 'localhost:5432').replace(f'port {PG_PORT}', 'port 5432')
+                if spec.get('redis'):
+                    out = re.sub(rf'(?<=[:/ ]){REDIS_PORT}\b', '6379', out)
                 out = pick(out, st.get('keep'), st.get('max'), st.get('head'), st.get('para'))
                 steps.append({'k': k, 'shown': shown, 'out': out, 'code': code, 'note': st.get('note', '')})
     finally:
@@ -327,7 +357,7 @@ def pretty_json(out):
 
 
 def key(spec, java_version):
-    return hashlib.sha256(json.dumps([spec['files'], spec['script'], STAMP, BOOT, java_version] + ([spec['pg']] if spec.get('pg') else []), sort_keys=True).encode()).hexdigest()[:24]
+    return hashlib.sha256(json.dumps([spec['files'], spec['script'], STAMP, BOOT, java_version] + ([spec['pg']] if spec.get('pg') else []) + (['redis'] if spec.get('redis') else []), sort_keys=True).encode()).hexdigest()[:24]
 
 
 def prime(java_home):

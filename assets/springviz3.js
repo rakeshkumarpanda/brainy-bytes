@@ -18,6 +18,12 @@
    <div class="viz" data-viz="jkidem"></div>     a payment, a lost answer, and the key that prevents a second booking
    <div class="viz" data-viz="jklimit"></div>    a limit for calls at the same time: wait or be refused
    <div class="viz" data-viz="jkbreak"></div>    circuit breaker: closed, open, half open
+   <div class="viz" data-viz="jlhit"></div>      a cache with few places and a lifetime: hits and misses one by one
+   <div class="viz" data-viz="jlkey"></div>      what belongs in the key, and who gets the answer of somebody else
+   <div class="viz" data-viz="jlrace"></div>     a change, the commit, the eviction and a guest in between
+   <div class="viz" data-viz="jlttl"></div>      lifetime against load: the hit rate and the age of the answers
+   <div class="viz" data-viz="jlcrowd"></div>    many guests miss the same key at once, with and without sync
+   <div class="viz" data-viz="jldown"></div>     the cache is away: timeout, error handler and the load on the table
    The words around each animation (question, rule, takeaway) are in assets/why/java.js.
    Most widgets use stage(): inputs at the top, a build function that returns the steps, a list as the picture. */
 (() => {
@@ -395,6 +401,104 @@
         rows.push(li(cls, `call ${i + 1}`, txt)); out.push({ rows: rows.slice(-8).join(''), m, res: st, bad: st === 'open' });
       });
       out.push({ rows: rows.slice(-8).join(''), m: `Of ${s.length} calls ${asked} reached the supplier and ${s.length - asked} were answered by the substitute.${rows.length > 8 ? ' The list shows the last eight.' : ''}`, res: `${st}, ${s.length - asked} calls saved`, bad: st === 'open' });
+      return out;
+    } });
+
+  /* ---------- jlhit: which question is answered from memory ---------- */
+  W.jlhit = el => stage(el, {
+    title: 'Which guests get a quick answer', sub: 'Write what the guests ask for, one a second, and set the size and the lifetime of the cache. Then press Play.',
+    top: `${row('Questions', inp('q', 'Idli Idli Vada Idli Dosa Vada Idli', 'Questions, with blanks', 310))} ${row('Places', inp('n', 2, 'Places', 50))} ${row('Lifetime, seconds', inp('t', 5, 'Lifetime in seconds', 50))} ${row('Working it out takes, ms', inp('w', 500, 'Work in milliseconds', 60))}`,
+    empty: 'the cache is empty', res: 'no question yet', speed: 1300,
+    build: b => {
+      const q = (val(b, 'q').match(/[A-Za-z]+/g) || ['Idli']).slice(0, 20), n = int(b, 'n', 1, 20, 2), t = int(b, 't', 1, 3600, 5), w = int(b, 'w', 1, 60000, 500), out = []; let c = [], hits = 0;
+      q.forEach((d, i) => {
+        const gone = c.filter(e => i - e.at >= t).map(e => e.d); c = c.filter(e => i - e.at < t);
+        const e = c.find(x => x.d === d); let m = gone.length ? `The entry for ${gone.join(' and ')} has reached its lifetime and is gone. ` : '';
+        if (e) { hits++; e.used = i; m += `<mark>${esc(d)}</mark> is in the cache. The method does not run, and the guest gets the answer at once.`; }
+        else { m += `${esc(d)} is not in the cache. The method runs for ${secs(w)}, and the result is stored.`; if (c.length >= n) { const o = c.reduce((x, y) => y.used < x.used ? y : x); c = c.filter(x => x !== o); m += ` There is no place left, so ${esc(o.d)}, which nobody has asked for the longest time, has to go.`; } c.push({ d, at: i, used: i }); }
+        out.push({ rows: c.map(x => li(x.d === d ? 'on' : 'ok', esc(x.d), `stored at second ${x.at + 1}, gone at second ${x.at + t + 1}`)).join(''), m: `Second ${i + 1}. ${m}`, res: `${hits} of ${i + 1} from the cache` });
+      });
+      const miss = q.length - hits; out.push({ rows: out[out.length - 1].rows, m: `${hits} hits and ${miss} misses. The method worked for ${secs(miss * w)} instead of ${secs(q.length * w)}. ${hits === 0 ? '<mark>This cache only costs memory.</mark> Give it more places or a longer lifetime.' : ''} Caffeine chooses more cleverly whom to throw out, but the idea is this one.`, res: `hit rate ${Math.round(hits / q.length * 100)} percent`, bad: !hits });
+      return out;
+    } });
+
+  /* ---------- jlkey: what is in the key and what is not ---------- */
+  W.jlkey = el => stage(el, {
+    title: 'Whose answer do you get', sub: 'The answer depends on the dish, on the guest and on the language. Choose what goes into the key. Then press Play.',
+    top: row('In the key', chips('k', [['d', 'dish', 1], ['g', 'guest', 0], ['l', 'language', 0]])),
+    empty: 'nothing stored', res: 'nobody has asked yet', speed: 1500,
+    build: b => {
+      const on = k => isOn(b, 'k', k), Q = [['Asha', 'Idli', 'en'], ['Ravi', 'Idli', 'en'], ['Asha', 'Vada', 'en'], ['Asha', 'Idli', 'de'], ['Asha', 'Idli', 'en']], c = new Map(), rows = [], out = []; let bad = 0, hits = 0;
+      Q.forEach(([g, d, l]) => {
+        const key = [on('d') && d, on('g') && g, on('l') && l].filter(Boolean).join(', ') || 'the same for all', truth = `${d} for ${g}, ${l}`, had = c.get(key), ans = had || truth, ok = ans === truth; if (had) hits++; else c.set(key, truth); if (!ok) bad++;
+        rows.push(li(ok ? 'ok' : 'bad', `${g} asks for ${d}, ${l}`, `key (${key}), gets: ${ans}`));
+        out.push({ rows: rows.join(''), m: !had ? `The key (${key}) is new. The method runs, and the answer <i>${truth}</i> is stored under it.` : ok ? `The key (${key}) is known, and the stored answer is right.` : `The key (${key}) is known. The guest gets <mark>${ans}</mark>, and that belongs to somebody else.`, res: `${bad} wrong answers`, bad: bad > 0 });
+      });
+      out.push({ rows: rows.join(''), m: bad ? `${bad} of 5 answers were wrong. No exception was thrown, and no log line was written. Whatever changes the answer has to be in the key.` : `All answers are right. ${hits} of 5 came from the cache. ${on('g') && on('l') ? 'The more there is in the key, the fewer guests can share an answer. If each guest asks only once, such a cache is of no use.' : ''}`, res: bad ? `${bad} wrong answers` : 'all answers right', bad: bad > 0 });
+      return out;
+    } });
+
+  /* ---------- jlrace: a change and a reader at the same time ---------- */
+  W.jlrace = el => stage(el, {
+    title: 'A change and a guest at the same moment', sub: 'The price goes from 80 to 90. Choose when the entry is thrown away, and when a guest looks. Then press Play.',
+    top: `${row('The entry is thrown away', sel('e', 'When the entry is thrown away', [['pre', 'before the commit'], ['post', 'after the commit'], ['no', 'never']], 'pre'))} ${row('A guest', sel('g', 'When a guest looks', [['mid', 'looks between the two'], ['late', 'read the table before, stores it afterwards'], ['aft', 'looks when all is over']], 'mid'))} ${row('Lifetime, minutes', inp('t', 10, 'Lifetime in minutes', 50))}`,
+    empty: 'cache 80, table 80', res: 'the guest has not looked yet',
+    build: b => {
+      const e = val(b, 'e'), g = val(b, 'g'), t = int(b, 't', 1, 100000, 10), out = []; let cache = 80, table = 80, note = 80;
+      const push = m => out.push({ rows: li(cache === null ? 'dim' : cache === table ? 'ok' : 'bad', 'cache', cache === null ? 'no entry' : `Idli ${cache}`) + li('', 'table', `Idli ${table}, as others see it`), m });
+      const look = () => { if (cache === null) { cache = table; push(`A guest looks. There is no entry, so he reads the table, gets ${table}, and <mark>${table} is stored</mark>.`); } else push(`A guest looks and gets ${cache} from the cache.`); };
+      push('Cache and table agree. The owner opens a transaction and writes 90. Nobody else can see it yet.');
+      if (g === 'late') { cache = null; push('The entry had just reached its lifetime. A guest finds nothing and reads the table. He gets 80 and is held up for a moment before he can store it.'); }
+      const evict = () => { cache = null; push('The entry for idli is thrown away.'); }, commit = () => { table = 90; push('The transaction is committed. From now on everybody sees 90 in the table.'); };
+      if (e === 'pre') { evict(); if (g === 'mid') look(); commit(); } else { commit(); if (g === 'mid') look(); if (e === 'post') evict(); }
+      if (g === 'late') { cache = note; push('Now the slow guest stores what he had read: <mark>80</mark>.'); }
+      if (g === 'aft' || e === 'post' && g === 'mid') look();
+      const ok = cache === null || cache === table;
+      out.push({ rows: out[out.length - 1].rows, m: ok ? 'Cache and table agree again. In this order nothing can go wrong. Try the other ones.' : `The table says ${table}, and the cache says ${cache}. Nobody will notice, and nothing will repair it, until the lifetime of ${t} minutes is over. <mark>That is why every entry needs a lifetime</mark>, also if you throw it away at each change.`, res: ok ? 'both say the same' : `wrong for up to ${t} minutes`, bad: !ok });
+      return out;
+    } });
+
+  /* ---------- jlttl: load against age ---------- */
+  W.jlttl = el => stage(el, {
+    title: 'How long may an answer live', sub: 'Set how often one price is asked for and how long it is kept. Press Play, and then try other lifetimes.',
+    top: `${row('Questions a minute for one key', inp('r', 120, 'Questions a minute', 70))} ${row('Lifetime, seconds', inp('t', 60, 'Lifetime in seconds', 70))} ${row('Different keys', inp('k', 500, 'Different keys', 70))}`,
+    empty: 'no cache yet', res: 'every question goes to the table',
+    build: b => {
+      const r = int(b, 'r', 1, 1e7, 120), t = int(b, 't', 0, 1e7, 60), k = int(b, 'k', 1, 1e8, 500), per = r * t / 60, inside = 1 + per, rate = per / inside, all = r * k, left = all / inside, f = x => x < 10 ? +x.toFixed(1) : num(Math.round(x)), out = [];
+      const A = bar('without a cache', [[100, NO]], `${num(all)} questions a minute to the table`), B = bar('with the cache', [[Math.max(0.5, left / all * 100), OK]], `about ${f(left)} questions a minute to the table`), C = li(t > 3600 ? 'bad' : 'on', 'oldest answer', `up to ${secs(t * 1000)} old`);
+      out.push({ rows: A, m: `${num(k)} keys, each asked for ${num(r)} times a minute, make ${num(all)} questions a minute.` });
+      out.push({ rows: A + bar('one key', [[rate * 100, OK], [100 - rate * 100, NO]], `1 miss, then about ${f(per)} hits`), m: `An entry lives for ${secs(t * 1000)}. In this time about ${f(per)} more guests ask for the same key. So one miss is followed by about ${f(per)} hits.` });
+      out.push({ rows: A + B, m: `The share of hits is ${f(per)} / ${f(inside)} = <mark>${(rate * 100).toFixed(1)} percent</mark>. ${rate < 0.5 ? 'More than half of the questions still go to the table. This key is asked for too rarely.' : 'Only the rest reaches the table.'}`, res: `${(rate * 100).toFixed(1)} percent hits`, bad: rate < 0.5 });
+      const h = per * 2 / (1 + per * 2); out.push({ rows: A + B + C, m: `The price: a guest may see an answer that is up to ${secs(t * 1000)} old. Twice the lifetime would bring ${(h * 100).toFixed(1)} percent. ${h - rate < 0.02 ? '<mark>You would hardly gain anything</mark>, but the answers could be twice as old.' : 'That would still be a real gain, if the guests can live with older answers.'}`, res: `${(rate * 100).toFixed(1)} percent hits, up to ${secs(t * 1000)} old`, bad: rate < 0.5 });
+      return out;
+    } });
+
+  /* ---------- jlcrowd: everybody misses at once ---------- */
+  W.jlcrowd = el => stage(el, {
+    title: 'The entry has just expired', sub: 'Many guests ask for the same key while it is being worked out. Set the numbers, and decide whether they wait for the first one.',
+    top: `${row('Guests a second', inp('r', 200, 'Guests a second', 70))} ${row('Working it out takes, ms', inp('w', 500, 'Work in milliseconds', 70))} ${row('Copies of the service', inp('c', 3, 'Copies', 50))} ${row('In the annotation', chips('s', [['sync', 'sync = true', 0]]))}`,
+    empty: 'the entry is still there', res: 'the table rests',
+    build: b => {
+      const r = int(b, 'r', 1, 1e6, 200), w = int(b, 'w', 1, 60000, 500), c = int(b, 'c', 1, 1000, 3), s = isOn(b, 's', 'sync'), g = Math.max(1, Math.round(r * w / 1000)), work = s ? Math.min(c, g) : g, rows = [], out = [];
+      rows.push(li('dim', 'cache', 'the entry has expired')); out.push({ rows: rows.join(''), m: 'One moment ago all guests were served from the cache. Now the entry is gone.' });
+      rows.push(li('on', 'the first guest', `finds nothing and starts to work, ${secs(w)}`)); out.push({ rows: rows.join(''), m: `The first guest finds nothing. For the next ${secs(w)} there will be no entry, because he is still working.` });
+      rows.push(li('on', 'the others', `${num(g - 1)} more arrive in this time`)); out.push({ rows: rows.join(''), m: `${num(r)} guests a second × ${w / 1000} s = <mark>${num(g)} guests</mark> meet the empty place.` });
+      rows.push(bar('questions to the table', [[Math.max(1, work / g * 100), work > 10 ? NO : OK]], `${num(work)} for one and the same answer`)); out.push({ rows: rows.join(''), m: s ? `In each copy the first one works and the others wait for him. ${c > 1 ? `The copies do not know about each other, so the work is done ${num(work)} times.` : 'The work is done once.'} Everybody has his answer after at most ${secs(w)}.` : `None of them knows about the others. <mark>All ${num(g)} do the same work.</mark> The table becomes slower, so the work takes longer, so even more guests arrive.`, res: `worked out ${many(work, 'time')}`, bad: work > 10 });
+      return out;
+    } });
+
+  /* ---------- jldown: the cache itself is away ---------- */
+  W.jldown = el => stage(el, {
+    title: 'Redis does not answer', sub: 'Choose how long you wait for it, and whether an error of the cache may be ignored. Then press Play.',
+    top: `${row('Questions a second', inp('r', 1000, 'Questions a second', 70))} ${row('Hit rate, percent', inp('h', 95, 'Hit rate', 50))} ${row('Timeout for Redis, ms', inp('t', 60000, 'Timeout for Redis', 70))} ${row('The table can do, a second', inp('d', 300, 'Capacity of the table', 60))} ${row('Errors of the cache', chips('e', [['ig', 'log and go on', 0]]))}`,
+    empty: 'everything works', res: 'guests are served',
+    build: b => {
+      const r = int(b, 'r', 1, 1e7, 1000), h = int(b, 'h', 0, 100, 95), t = int(b, 't', 1, 600000, 60000), d = int(b, 'd', 1, 1e7, 300), ig = isOn(b, 'e', 'ig'), norm = r * (100 - h) / 100, out = [], rows = [], top = Math.max(r, d);
+      rows.push(bar('to the table on a normal day', [[norm / top * 100, OK]], `${num(Math.round(norm))} questions a second, it can do ${num(d)}`)); out.push({ rows: rows.join(''), m: `${h} percent of the questions are answered by Redis. The table gets the rest, ${num(Math.round(norm))} a second.` });
+      rows.push(li('bad', 'Redis', 'does not answer any more')); out.push({ rows: rows.join(''), m: 'Redis is away. The prices are all still in the table, so nothing is lost.' });
+      const wait = r * t / 1000; rows.push(li(t > 1000 ? 'bad' : 'on', 'each request', `waits ${secs(t)} for Redis first`)); out.push({ rows: rows.join(''), m: `Each request waits for ${secs(t)}. At ${num(r)} a second, up to <mark>${num(Math.round(wait))} requests</mark> stand and wait at the same time. ${wait > 200 ? 'Tomcat has 200 threads, so the whole shop stands still.' : 'The threads are sufficient.'}`, res: wait > 200 ? 'the shop stands still' : '', bad: wait > 200 });
+      if (!ig) { rows.push(li('bad', 'the guest', '500')); out.push({ rows: rows.join(''), m: 'After the wait the error of the cache goes to the guest. <mark>He gets a 500 for a price that lies in the table.</mark>', res: 'all prices fail', bad: true }); return out; }
+      const over = r > d; rows.push(bar('to the table now', [[r / top * 100, over ? NO : OK]], `${num(r)} questions a second, it can do ${num(d)}`)); out.push({ rows: rows.join(''), m: `The error is written into the log, and the method runs. Now the table gets everything, ${num(r)} a second instead of ${num(Math.round(norm))}. ${over ? `<mark>It can do ${num(d)}.</mark> The cache was no luxury, the shop cannot live without it. A small cache in the process or a limit in front of the table would help.` : 'It can bear that. The shop is slower and open.'}`, res: over || wait > 200 ? 'the table is overrun' : 'slower, but open', bad: over || wait > 200 });
       return out;
     } });
 })();

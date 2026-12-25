@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 41 of 41</span></div>
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 41 of 42</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">📞</span><div><h1>Calling other services and surviving their bad days</h1><p class="lead">Until now your service only answered. In this chapter it picks up the phone itself. It asks a supplier and a bank, and it learns what to do when they say no, when they are slow and when nobody answers at all. The calls take a few lines. The rest of the chapter is about keeping your own house open while the neighbour has trouble.</p></div></div>
     <div class="chips"><span class="chip">⏱️ About 110 min read</span><span class="chip">📚 8 parts</span><span class="chip">🎬 8 animations</span><span class="chip">🍃 17 Spring Boot apps really started</span><span class="chip">▶ 0 examples run on a real JDK</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 7 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
@@ -315,7 +315,7 @@ INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.721
 <p>Without a timeout the fifth guest waited almost three seconds for two words that were ready in the memory. All four threads were standing at the phone. With the timeout of half a second he waited only about a third of a second, until the first four had given up. In the real world the supplier does not need three seconds but a minute, and there are 200 threads and many more guests. Press Play and see how long the house stays open.</p>
 <div class="viz" data-viz="jktime"></div>
 <p>With 40 requests a second and no timeout all 200 threads were taken after 5 seconds. Now write 2 for the timeout. The number stays at 80, and 120 threads remain for the others. The rule in the last step is worth learning by heart: <i>threads in use = requests a second × seconds each one waits</i>. It tells you what your service can survive before you try it.</p>
-<p>Virtual threads, which chapter 3 switched on with one setting, move this limit away. A waiting virtual thread costs little, so thousands may wait. They do not remove the problem. Each waiting request still holds memory, perhaps a connection to the database, and always a guest. Which leads to a rule that has saved many services. Never call another service inside a <code>@Transactional</code> method. The connection from the pool of ten would wait together with you, as chapter 6 showed.</p>
+<p>Virtual threads, which chapter 3 switched on with one setting, move this limit away. A waiting virtual thread costs little, so thousands may wait. They do not remove the problem. Each waiting request still holds memory, perhaps a connection to the database, and always a guest. Which leads to a rule that has saved many services. Never call another service inside a <code>@Transactional</code> method. The connection from the pool of ten would wait together with you, as chapter 5 showed.</p>
 <h3>Which number is right</h3>
 <p>Do not guess it. Look at the times of the partner from the last weeks. The engineers of Amazon describe their way in the <a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter">Builders' Library</a>. They decide how many good answers they are willing to lose, for example 0.1 percent, and take the time that 99.9 percent of all answers stay below. Say the p99.9 of your supplier is 420 ms. Then 500 ms is a sensible timeout. With 100 ms you would throw away good answers, and with 30 seconds you would have no protection.</p>
 <p>Then look from the other side. A guest waits perhaps two seconds before he leaves. If your page asks three partners one after the other, each with a timeout of a second, the worst case is three seconds, and the guest has gone. This sum is your <b>time budget</b>. Either the timeouts become shorter, or the questions are asked at the same time, which is one of the assignments.</p>
@@ -547,11 +547,11 @@ refuse  12 at once, most inside 3, refused 9 InvocationRejectedException, all do
 <p>Between the two there is a third way. The attribute <code>accessTimeout</code> gives the waiting an end. Whoever has not got a place after this time is refused. If you leave it out, people wait without an end. With 300 ms for our printer six of the twelve are served and six are refused.</p>
 <h3>A room of its own for each partner</h3>
 <p>A ship is divided into chambers by walls. If one gets a hole, it fills with water, and the ship swims on the others. A limit for each partner does the same to your threads. Say you have 200 threads and four partners. If each partner may use at most 40 of them, a slow supplier can take 40 and never more, and 160 stay free. The name for this is <b>bulkhead</b>, the word for such a wall. A timeout limits how long a call waits, and a bulkhead limits how many do it. You need both. In the animation of the last part but one, a timeout of 2 seconds still let 80 threads wait.</p>
-<p>How high should the limit be? Take the rule from the part on timeouts. In a busy minute 25 requests a second need the supplier, and an answer takes 0.2 seconds. So 25 × 0.2 = 5 calls are usually on their way. A limit of 10 leaves room for a rush. With 100 the wall would be so far away that the water has filled the ship before it reaches it.</p>
+<p>For the height of the limit take the rule from the part on timeouts. In a busy minute 25 requests a second need the supplier, and an answer takes 0.2 seconds. So 25 × 0.2 = 5 calls are usually on their way. A limit of 10 leaves room for a rush. With 100 the wall would be so far away that the water has filled the ship before it reaches it.</p>
 <h3>What this limit does not see</h3>
 <p>The limit counts within one process. If you run six copies of your service, each lets three in, so eighteen people stand in the bakery. If the partner allows ten in all, give each copy one. When the number of copies changes by itself, a fixed share no longer fits. Then the counting must happen in one shared place, for example in Redis. The System Design chapter <i>Rate limiting and load shedding</i> shows how.</p>
 <p>It is also a limit for <i>how many at once</i> and not for <i>how many in a minute</i>. Many partners sell a number of calls in a minute, and that is a <b>rate limit</b>. With quick answers three threads can make a thousand calls in a minute. The annotation does not help there, and a library such as Resilience4j or Bucket4j does.</p>
-<p>And it is a guard at one door only. The proxy counts the calls that come through the bean. A call from another method of the same class walks around it, the trap that you know from chapter 2 and chapter 6. If the annotation stands on the class, all its methods share the limit. A frequent mistake is to put it on a controller. There it would limit your own guests and not the calls to the partner. The place is the client class, as close to the partner as possible.</p>
+<p>And it is a guard at one door only. The proxy counts the calls that come through the bean. A call from another method of the same class walks around it, the trap that you know from chapter 2 and chapter 5. If the annotation stands on the class, all its methods share the limit. A frequent mistake is to put it on a controller. There it would limit your own guests and not the calls to the partner. The place is the client class, as close to the partner as possible.</p>
 <h3>The database has its door already</h3>
 <p>For one partner you got a limit without asking. The connection pool from chapter 5 lets ten statements run at the same time, and an eleventh waits for up to 30 seconds and is then refused. This is a bulkhead with an access timeout. You can read its state in the metrics of chapter 9. If you put a limit in front of a method that uses the database, choose a number that is not larger than the pool. And if you are tempted to raise the pool to 200 because people wait, remember the bakery. The baker does not become faster when more people are inside.</p>
 </section>
@@ -850,7 +850,7 @@ about unknown (NotFound)</pre></div><div class="cmd"><span>Terminal</span><pre>$
   <section class="card reveal" id="real-life"></section>
   <section class="card reveal" id="quiz"></section>
   <section class="card reveal" id="numbers"></section>
-  <nav class="pager"><a class="prev" href="./java-spring-config-observe.html" data-topic="java-spring-config-observe"><small>← Previous chapter</small><b>🩺 Config and telemetry</b></a><span></span></nav>
+  <nav class="pager"><a class="prev" href="./java-spring-config-observe.html" data-topic="java-spring-config-observe"><small>← Previous chapter</small><b>🩺 Config and telemetry</b></a><a class="next" href="./java-spring-cache.html" data-topic="java-spring-cache"><small>Next chapter →</small><b>🗒️ Caching</b></a></nav>
 </div>
 <script type="application/json" id="traces">{}</script>
 <script src="../../assets/fun.js"></script>
@@ -870,7 +870,7 @@ JAVAPAGE.start({ title: "Calling other services and surviving their bad days" })
 </script>
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
-<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 10 of 10 · Professional"></script>
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 10 of 11 · Professional"></script>
 <!-- pathskin --><script src="../../assets/voiceteach.js"></script>
 </body>
 </html>
