@@ -11,6 +11,9 @@
    nest-ship:             ndprobe (a database is away, what live and ready do), ndstop (the clock of a clean stop),
                           ndlag (one long calculation and the guests behind it), ndtrace (what a trace can show),
                           ndroll (a new version is rolled out, good or broken)
+   js-node-alt:           ndstencil (a schema for the answer holds columns back), ndwalls (which plugin sees a decorator),
+                          ndplace (one fetch function in a test, on servers and at the edge), ndshare (the weight of a framework),
+                          ndpick (three answers lead to a framework)
    The words around each animation (question, rule, takeaway) are in assets/why/javascript.js. */
 (() => {
   const { nd, list, pipe, head, out, cols } = VIZ.nd, esc = VIZ.kit.esc;
@@ -404,6 +407,113 @@
       }
       for (let k = 1; k <= n; k++) b.add(k === 1 ? 'A new copy starts, and an old one is stopped at once. Nobody has asked if the new one works.' : k < n ? `Number ${k} follows.` : 'The last old copy is stopped.', { c: C(k, 1), e: k < n ? `${k} of ${n}` : 'all of them', ec: 'no', r: 'runs' });
       b.add('The platform reports success. Every copy is new, every process runs, and no guest gets anything.', { r: 'finished, and broken', cls: 'no' });
+      return b.fr;
+    } });
+
+  /* ---------- ndstencil ---------- */
+  nd('ndstencil', {
+    t: 'What gets through the stencil', s: 'The handler returns a row from the database. The guest should see id, name and points. Choose what the row looks like, and which answers have a stencil.',
+    ctl: [['num', 'x', 'More columns in the row', 0, 12, 3], ['seg', 'r', [['ok', 'the row is complete'], ['miss', 'the name is missing']], 'ok'], ['seg', 's', [['none', 'no stencil'], ['200', 'a stencil for 200 only'], ['all', 'a stencil for every status']], '200'], ['seg', 'c', [['200', 'status 200'], ['202', 'status 202']], '200']],
+    view: s => head('What the handler returns') + pipe(s.a || []) + head('What the guest receives') + (s.b ? pipe(s.b) : out('nothing yet')) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const x = +v.x, b = builder(), miss = v.r === 'miss', cut = v.s === 'all' || (v.s === '200' && v.c === '200');
+      const more = ['passwordHash', 'phone', 'notes', 'cost', 'supplier', 'taxNumber', 'deletedAt', 'updatedBy', 'version', 'oldPrice', 'importId', 'margin'].slice(0, x), good = miss ? ['id', 'points'] : ['id', 'name', 'points'];
+      const row = [...good.map(n => [n, 'on']), ...more.map(n => [n, 'dim'])];
+      b.add(`The handler returns a row with ${row.length} columns. ${x ? `Only ${good.length} of them are for the guest.` : 'All of them are for the guest.'}`, { a: row });
+      b.add(cut ? `Fastify looks for a stencil for the status ${v.c} and finds one.` : v.s === 'none' ? 'This route has no stencil. The whole object is turned into text.' : 'Fastify looks for a stencil for the status 202. There is one for 200 only, so nothing is held back.');
+      if (cut && miss) {
+        b.add('The stencil says that a name is required, and there is none. Fastify refuses to send half a picture.', { b: [['500 Internal Server Error', 'bad']] });
+        b.add('The guest gets an error, and the mistake is found on the first day and not by an angry phone call.', { r: 'loud, and that is good', cls: '' }); return b.fr;
+      }
+      if (cut) b.add(`Id, name and points have a hole in the stencil. ${x ? `The other ${x === 1 ? 'one stays' : x + ' stay'} behind.` : 'Today nothing is held back, but tomorrow somebody adds a column.'}`, { b: good.map(n => [n, 'ok']), r: `${good.length} fields sent, ${x} held back`, cls: 'yes' });
+      else b.add(`Everything goes out${x ? `, and ${more[0]} is among it` : ''}.${miss ? ' The missing name is not noticed either.' : ''}`, { b: [...good.map(n => [n, 'ok']), ...more.map(n => [n, 'bad'])], r: x ? `${x} ${x === 1 ? 'column' : 'columns'} too many, and no error anywhere` : miss ? 'an answer without a name, and no error' : 'right today, by luck', cls: x || miss ? 'no' : '' });
+      if (x > 0 && !cut) b.add('No test fails, because all fields that the page needs are there. Only somebody who looks at the raw text will see it.');
+      return b.fr;
+    } });
+
+  /* ---------- ndwalls ---------- */
+  nd('ndwalls', {
+    t: 'Who can see the decorator', s: 'A plugin adds something with decorate. Somebody in one of the rooms asks for it. Choose where it was added, and who asks.',
+    ctl: [['seg', 'p', [['db', 'db, from a plugin of its own'], ['fp', 'db, the plugin is wrapped in fp()'], ['till', 'till, added in the office']], 'db'], ['seg', 'w', [['kitchen', 'the kitchen asks'], ['office', 'the office asks'], ['hall', 'the main hall asks']], 'kitchen']],
+    view: s => list(s.n || [['main hall', '', ''], ['kitchen', 'inside the hall', ''], ['office', 'inside the hall', '']]) + head('The search') + pipe(s.q || [['not started', 'dim']]) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const b = builder(), what = v.p === 'till' ? 'till' : 'db', home = v.p === 'fp' ? 'hall' : v.p === 'till' ? 'office' : 'db room', NM = { hall: 'main hall', kitchen: 'kitchen', office: 'office', 'db room': 'db room' };
+      const rooms = (at, mark) => [['hall', 'the outer room'], ...(v.p === 'db' ? [['db room', 'inside the hall']] : []), ['kitchen', 'inside the hall'], ['office', 'inside the hall']].map(([k, t]) => [NM[k], k === home ? `has ${what}` : t, k === at ? mark : k === home ? 'ok' : '']);
+      b.add(v.p === 'db' ? 'The plugin gets a room of its own, like every plugin. It puts db on the wall of this room.' : v.p === 'fp' ? 'The plugin is wrapped in fp(), so it gets no room. It puts db on the wall of the main hall.' : 'The office puts till on its own wall.', { n: rooms() });
+      const path = v.w === 'hall' ? ['hall'] : [v.w, 'hall'], q = [];
+      for (const [i, room] of path.entries()) {
+        const hit = room === home; q.push([NM[room], hit ? 'ok' : 'bad']);
+        b.add(`${i === 0 ? `${NM[room][0].toUpperCase()}${NM[room].slice(1)} looks at its own wall` : 'It goes out into the main hall and looks there'}. ${hit ? `There it is.` : `There is no ${what}.`}`, { n: rooms(room, hit ? 'ok' : 'bad'), q: [...q] });
+        if (hit) { b.add(i ? 'What hangs in the hall can be seen from every room inside it.' : 'A room always sees its own things.', { r: `${what} is found`, cls: 'yes' }); return b.fr; }
+      }
+      const good = v.p === 'till';
+      b.add(good ? 'The search goes only outwards and never into another room. Nobody outside the office can read the till, not even by mistake.' : 'The search goes only outwards and never into another room. The db hangs next door, and nobody can reach it.', { r: good ? 'undefined, as it should be' : `undefined, and the first request fails with 500`, cls: good ? 'yes' : 'no' });
+      return b.fr;
+    } });
+
+  /* ---------- ndplace ---------- */
+  nd('ndplace', {
+    t: 'The same function in three places', s: 'The function takes a Request and gives a Response. Choose where it runs and what it needs besides.',
+    ctl: [['seg', 'p', [['test', 'in a test'], ['node', 'three copies with Node.js'], ['edge', 'at the edge']], 'edge'], ['seg', 'w', [['pure', 'only the request'], ['count', 'counts visits in a variable'], ['after', 'writes a line after the answer']], 'count']],
+    view: s => pipe(s.f || [['Request', ''], ['app.fetch', ''], ['Response', '']]) + list(s.n || []) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const b = builder(), P = { test: 'The test makes a Request object and calls the function. There is no port and no network.', node: 'A small adapter takes the request from the socket of Node.js and makes a Request object of it.', edge: 'The provider has machines in many towns. The one nearest to the guest calls the function.' };
+      b.add(P[v.p], { f: [['Request', 'on'], ['app.fetch', ''], ['Response', '']] });
+      b.add('The function runs. For it, all three places look the same.', { f: [['Request', 'ok'], ['app.fetch', 'on'], ['Response', '']] });
+      const done = { f: [['Request', 'ok'], ['app.fetch', 'ok'], ['Response', 'ok']] };
+      if (v.w === 'pure') { b.add('A Response comes back. It depends only on the request and on the database.', { ...done, r: 'works in all three places', cls: 'yes' }); return b.fr; }
+      if (v.w === 'count') {
+        if (v.p === 'test') { b.add('The variable goes from 0 to 1, 2 and 3. In a test there is one process, and it lives as long as the test.', { ...done, n: [['this process', 'visits: 3', 'ok']], r: 'right, and it proves little', cls: '' }); return b.fr; }
+        b.add(v.p === 'node' ? 'Three visits come in, and each lands at another copy. Each copy has a variable of its own.' : 'Three visits come from three towns. In each town another copy answers.', { ...done, n: [1, 2, 3].map(i => [v.p === 'node' ? `copy ${i}` : `town ${i}`, 'visits: 1', 'bad']) });
+        if (v.p === 'edge') b.add('Some time later the provider needs the space and throws the copies away. The numbers go with them.', { n: [1, 2, 3].map(i => [`town ${i}`, 'gone', 'dim']) });
+        b.add('Keep such a number in a store that all copies share, such as Redis or a database.', { r: v.p === 'edge' ? 'wrong, and then lost' : 'wrong, 1 in place of 3', cls: 'no' }); return b.fr;
+      }
+      b.add('The answer is sent. The line for the log is not written yet.', { ...done, n: [['the line', 'waiting', 'on']] });
+      if (v.p === 'edge') { b.add('Once the answer is out, the provider may stop the function. The line can be lost, without an error.', { n: [['the line', 'cut off', 'bad']], r: 'give the promise to waitUntil, then the place waits for it', cls: 'no' }); return b.fr; }
+      b.add(v.p === 'node' ? 'The process lives on, so the line is written. Only a deploy at this moment could stop it.' : 'The test may end before the line is written. Wait for it, or the test is flaky.', { n: [['the line', v.p === 'node' ? 'written' : 'perhaps', v.p === 'node' ? 'ok' : 'on']], r: v.p === 'node' ? 'works, with a clean stop' : 'works, if the test waits', cls: v.p === 'node' ? 'yes' : '' });
+      return b.fr;
+    } });
+
+  /* ---------- ndshare ---------- */
+  nd('ndshare', {
+    t: 'How much does the framework weigh', s: 'A slow framework works 30 µs for each request and a quick one 10 µs. Choose how much your own code calculates, how long the database takes, and how many requests come.',
+    ctl: [['num', 'o', 'Your own code, in µs', 0, 1000, 200], ['num', 'd', 'Waiting for the database, in ms', 0, 50, 5], ['num', 'r', 'Requests per second', 100, 40000, 1000]],
+    view: s => cols(head('Slow framework') + list(s.a || []), head('Quick framework') + list(s.b || [])) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const o = +v.o, d = +v.d, r = +v.r, b = builder(), ms = f => ((f + o) / 1000 + d).toFixed(2), load = f => (f + o) * r / 10000;
+      const pct = x => `${x < 10 ? x.toFixed(1) : Math.round(x)} %`;
+      b.add(`One request needs the framework, your code and the database. That is 30 + ${o} µs and ${d} ms on the left, 10 + ${o} µs and ${d} ms on the right.`, { a: [['work', `${30 + o} µs`, '']], b: [['work', `${10 + o} µs`, '']] });
+      const g = (1 - ms(10) / ms(30)) * 100;
+      b.add(`A guest waits ${ms(30)} ms or ${ms(10)} ms. The difference is ${pct(g)}, and always 0.02 ms.`, { a: [['work', `${30 + o} µs`, ''], ['the guest waits', `${ms(30)} ms`, 'on']], b: [['work', `${10 + o} µs`, ''], ['the guest waits', `${ms(10)} ms`, 'on']] });
+      const A = load(30), B = load(10), c = x => x > 100 ? 'bad' : x > 70 ? 'on' : 'ok';
+      b.add(`Now ${r} of them come in each second. The one main thread is busy for ${pct(A)} or ${pct(B)} of the time.`, { a: [['the guest waits', `${ms(30)} ms`, ''], ['the main thread is busy', pct(A), c(A)]], b: [['the guest waits', `${ms(10)} ms`, ''], ['the main thread is busy', pct(B), c(B)]] });
+      const both = A > 100 && B > 100, one = A > 100 && B <= 100;
+      b.add(both ? 'Both are overloaded. Another framework does not save you, less work or a second copy does.' : one ? 'This is the rare case in which the framework decides. The left one is overloaded and the right one just manages.' : A > 70 ? 'Both manage, and the left one has little room for a busy evening.' : 'Both have a lot of room. Choose by something else than speed.', { r: both ? 'look at your own code first' : one ? 'here the framework matters' : A > 70 ? 'measure it with your real routes' : 'no guest will notice', cls: both ? 'no' : one ? 'yes' : '' });
+      return b.fr;
+    } });
+
+  /* ---------- ndpick ---------- */
+  nd('ndpick', {
+    t: 'Which one for your service', s: 'Answer three questions. Each answer takes something away, and the reason is shown.',
+    ctl: [['seg', 'n', [['new', 'a new service'], ['old', 'an Express service that works']], 'new'], ['seg', 'w', [['own', 'own servers or containers'], ['edge', 'at the edge or in functions']], 'own'], ['seg', 't', [['few', 'one small team'], ['many', 'several teams, many parts']], 'few']],
+    view: s => list(s.n || ['Express', 'Fastify', 'Hono', 'NestJS'].map(n => [n, '', ''])) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const b = builder(), st = { Express: ['', ''], Fastify: ['', ''], Hono: ['', ''], NestJS: ['', ''] }, set = (n, t, c) => { st[n] = [t, c]; }, L = () => ({ n: Object.entries(st).map(([n, [t, c]]) => [n, t, c]) });
+      b.add('At the start all four are possible. All of them can do the job.', L());
+      if (v.n === 'old' && v.w === 'own') {
+        set('Express', 'works today', 'ok'); b.add('The service works. A change must earn more than it costs, and speed alone seldom does.', L());
+        if (v.t === 'few') b.add('A small team knows the code. Bring it to Express 5, add tests, and spend the weeks on something the guests can see.', { ...L(), r: 'stay with Express, version 5', cls: 'yes' });
+        else { set('NestJS', 'for the parts that grow', 'on'); b.add('Several teams get in each other\'s way in one large Express app. Then the order that Nest brings is worth a move, one part after the other.', { ...L(), r: 'keep it, and move part by part behind a door', cls: 'yes' }); }
+        return b.fr;
+      }
+      if (v.w === 'edge') {
+        set('Express', 'made for the server of Node.js', 'dim'); set('Fastify', 'made for the server of Node.js', 'dim'); set('NestJS', 'large at the start, made for Node.js', 'dim'); set('Hono', 'needs only Request and Response', 'ok');
+        b.add('At the edge a program starts often and should be small. Hono was made for this place.', L());
+        b.add(v.n === 'old' ? 'Do not carry the whole old service there. Take one route that profits from being near, and let the rest stand.' : v.t === 'many' ? 'Agree on folders, names and one error shape yourselves, since Hono does not do it for you.' : 'A small team gets one file that runs in a test, at home and at the edge.', { ...L(), r: v.n === 'old' ? 'Hono for one route, the rest stays' : 'Hono', cls: 'yes' }); return b.fr;
+      }
+      set('Express', 'no schema, no types of its own', 'dim'); b.add('For a new service, checking and types should be there from the first day. Express leaves both to you.', L());
+      if (v.t === 'many') { set('NestJS', 'one order for all teams', 'ok'); set('Fastify', 'possible, with your own rules', 'dim'); set('Hono', 'possible, with your own rules', 'dim'); b.add('Several teams need the same order everywhere. Somebody has to decide where things go, and Nest has already done it.', { ...L(), r: 'NestJS', cls: 'yes' }); }
+      else { set('Fastify', 'schemas, plugins, log', 'ok'); set('Hono', 'small, and can move later', 'ok'); set('NestJS', 'much order for few people', 'dim'); b.add('A small team can go with either of the two. Fastify brings more for a server that runs for years. Hono is smaller and can move to another place.', { ...L(), r: 'Fastify, or Hono if you may move', cls: 'yes' }); }
       return b.fr;
     } });
 })();
