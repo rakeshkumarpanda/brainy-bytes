@@ -212,6 +212,10 @@ def cfg(title, src, notes=None, lang='yaml'):
 
 
 # ------------------------------------------------------------------------------------------------ real servers
+# initdb and postgres refuse to run as root (a cloud container often is root), so root hands them to the postgres user
+AS_PG = ['runuser', '-u', 'postgres', '--'] if hasattr(os, 'geteuid') and os.geteuid() == 0 else []
+
+
 class _Services:
     """Postgres, Redis and a spare port, started the first time a program needs them and stopped at exit."""
 
@@ -232,12 +236,12 @@ class _Services:
             return
         d = f'/tmp/sd-build-pg-{self.pg_port}'
         if os.path.exists(os.path.join(d, 'postmaster.pid')):
-            subprocess.run([f'{PGBIN}/pg_ctl', '-D', d, '-m', 'fast', 'stop'], capture_output=True)
+            subprocess.run([*AS_PG, f'{PGBIN}/pg_ctl', '-D', d, '-m', 'fast', 'stop'], capture_output=True)
         shutil.rmtree(d, ignore_errors=True)
-        r = subprocess.run([f'{PGBIN}/initdb', '-D', d, '-U', 'postgres', '-A', 'trust', '--no-sync'], capture_output=True, text=True)
+        r = subprocess.run([*AS_PG, f'{PGBIN}/initdb', '-D', d, '-U', 'postgres', '-A', 'trust', '--no-sync'], capture_output=True, text=True, cwd='/tmp')
         if r.returncode:
             raise SystemExit('initdb failed:\n' + r.stderr[-1500:])
-        r = subprocess.run([f'{PGBIN}/pg_ctl', '-D', d, '-w', '-l', d + '.log', '-o',
+        r = subprocess.run([*AS_PG, f'{PGBIN}/pg_ctl', '-D', d, '-w', '-l', d + '.log', '-o',
                             f'-p {self.pg_port} -k /tmp -c listen_addresses=127.0.0.1 -c fsync=off', 'start'], capture_output=True, text=True)
         if r.returncode:
             raise SystemExit(f'Postgres did not start on port {self.pg_port} (set SD_PG_PORT to a free port):\n' + r.stderr[-1500:])
@@ -272,7 +276,7 @@ class _Services:
 
     def stop(self):
         if self.pg_dir:
-            subprocess.run([f'{PGBIN}/pg_ctl', '-D', self.pg_dir, '-m', 'fast', 'stop'], capture_output=True)
+            subprocess.run([*AS_PG, f'{PGBIN}/pg_ctl', '-D', self.pg_dir, '-m', 'fast', 'stop'], capture_output=True)
             shutil.rmtree(self.pg_dir, ignore_errors=True)
             try:
                 os.remove(self.pg_dir + '.log')
