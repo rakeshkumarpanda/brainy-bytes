@@ -4,11 +4,11 @@ The browser Go runner (yaegi in assets/playground/gorun.wasm) cannot run Gin, pg
 party module, a network port or a database. These helpers run such programs with the real Go toolchain on the machine
 that builds the page, record what really happened, and show it with a clear "Run on the build machine" label.
 
-    svcmod(key, files, cmds, notes, title, pg=False, show=(), want_error=False, env=None)
+    svcmod(key, files, cmds, notes, title, pg=False, show=(), want_error=False, env=None, pre=())
         A module of several files. It is written to a temp folder, `go mod tidy` fills go.sum (quietly), then each
         command in cmds runs and its real output is shown (default: go run .). pg=True gives the program a fresh,
         empty Postgres database in DATABASE_URL. show=['db/query.sql.go'] also shows files that a command made
-        (sqlc generate). The command 'sqlc' is the sqlc binary that this kit installs once with go install.
+        (sqlc generate). pre=[cmd, ...] runs before go mod tidy, for code generators. The command 'sqlc' is the sqlc binary that this kit installs once with go install.
     goserve(key, files, calls, notes, title, pg=False, env=None, setup=(), log=True, before=None)
         A server. `go run .` starts it with PORT set to a free port in the task's range, the kit waits until the port
         answers, sends every call as a real HTTP request (calls are dicts: m, path, body, h, show, note, save,
@@ -217,11 +217,12 @@ def _files_html(key, files, notes):
     return ''.join(parts)
 
 
-def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=False, show=(), want_error=False, env=None):
+def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=False, show=(), want_error=False, env=None, pre=()):
     files = {k: v.strip('\n') + '\n' for k, v in files.items()}
     _check(files, key)
     cmds = [list(c) for c in cmds]
-    path = _cached('mod', [files, cmds, pg, list(show), env or {}])
+    pre = [list(c) for c in pre]
+    path = _cached('mod', [files, cmds, pg, list(show), env or {}, pre])
     if os.path.exists(path):
         res = json.load(open(path))
     else:
@@ -230,9 +231,15 @@ def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=Fals
             e = _env(env)
             if pg:
                 e['DATABASE_URL'] = pg_url(f'{STATE["slug"]}_{key}')
-            _tidy(d, e)
             out, code = '', 0
-            for c in cmds:
+            for c in pre:  # before go mod tidy (sqlc generate), shown like the other commands
+                o, code = _cmd(c, d, e)
+                out += '$ ' + ' '.join(c) + '\n' + o
+                if code:
+                    break
+            if not code:
+                _tidy(d, e)
+            for c in (cmds if not code else []):
                 o, code = _cmd(c, d, e)
                 out += '$ ' + ' '.join(c) + '\n' + o
                 if code:
@@ -351,13 +358,13 @@ def _serve(key, files, calls, pg, env, setup):
         e = _env(dict(env or {}, PORT=str(port)))
         if pg:
             e['DATABASE_URL'] = pg_url(f'{STATE["slug"]}_{key}')
-        _tidy(d, e)
         done = []
-        for c in setup:
+        for c in setup:  # before go mod tidy, so that code made by sqlc generate is there for tidy to see
             o, code = _cmd(c, d, e)
             done.append([c, _scrub(o, d)])
             if code:
                 return {'fail': 'setup ' + ' '.join(c), 'log': o}
+        _tidy(d, e)
         # build first, so the wait below is only the start of the server
         o, code = _cmd(['go', 'build', '-o', os.devnull, '.'], d, e)
         if code:

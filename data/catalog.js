@@ -15580,6 +15580,25 @@ function goSvcModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "go-s2", title: "Data and tests", emoji: "2", step: 2, part: "svc", level: "Advanced", blurb: "A real Postgres data layer, then tests you can trust.", topics: [
+      { id: "go-svc-data", title: "The data layer: pgx pool, sqlc, goose migrations and transactions", emoji: "2.1", page: "content/golang/go-svc-data.html",
+        summary: "pgx pool, goose migrations, sqlc and transactions on real PostgreSQL, wired into a Gin service.",
+        keywords: ["pgx", "pgxpool", "sqlc", "goose", "PostgreSQL", "transactions", "migrations"],
+        minutes: 80, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-25",
+        sections: [
+        { id: "why", title: "The data layer of a Go service", emoji: "", group: "Lesson", keywords: ["data layer", "pgx", "pgxpool", "goose", "sqlc", "PostgreSQL", "install PostgreSQL"] },
+        { id: "pool", title: "pgxpool: a pool of connections", emoji: "", group: "Lesson", keywords: ["pgxpool", "connection pool", "MaxConns", "MinConns", "MaxConnLifetime", "Acquire", "Pool.Stat", "PgBouncer"] },
+        { id: "migrate", title: "goose: migrations that run once, in order", emoji: "", group: "Lesson", keywords: ["goose", "migrations", "goose_db_version", "Up and Down", "embed", "expand and contract", "NO TRANSACTION"] },
+        { id: "sqlc", title: "sqlc: write SQL, get typed Go", emoji: "", group: "Lesson", keywords: ["sqlc", "sqlc.yaml", "sqlc generate", ":one", ":many", "typed queries", "pgx.ErrNoRows", "code generation"] },
+        { id: "tx", title: "Transactions: all or nothing", emoji: "", group: "Lesson", keywords: ["transactions", "pool.Begin", "defer tx.Rollback", "Commit", "WithTx", "pgconn.PgError", "SQLSTATE", "deadlock 40P01", "lock order", "isolation"] },
+        { id: "levels", title: "From beginner to expert", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "rollback task", "lock order task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
