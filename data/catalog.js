@@ -22089,6 +22089,24 @@ function sdBackendModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-testing-systems", title: "Testing distributed systems", emoji: "6.9", page: "content/system-design/sd-testing-systems.html",
+        summary: "Test levels, contract tests, fault injection, property tests with shrinking, deterministic simulation and the Jepsen method, each built in small and tried on real processes.",
+        keywords: ["testing", "contract test", "chaos engineering", "property test", "deterministic simulation", "Jepsen", "fault injection"],
+        minutes: 140, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "levels", title: "Which test sees which fault", emoji: "", group: "Lesson", keywords: ["unit test", "integration test", "end to end test", "test pyramid", "fake", "mock", "flaky test", "coverage", "test sizes", "test double"] },
+        { id: "contract", title: "Contract tests: two services and one list", emoji: "", group: "Lesson", keywords: ["contract test", "consumer driven contract", "Pact", "provider state", "provider verification", "mock provider", "compatibility matrix"] },
+        { id: "faults", title: "Fault injection and chaos: breaking things on purpose", emoji: "", group: "Lesson", keywords: ["fault injection", "chaos engineering", "Chaos Monkey", "Toxiproxy", "error handling", "steady state", "blast radius", "hypothesis", "game day", "Ding Yuan"] },
+        { id: "property", title: "Property tests: let the machine invent the cases", emoji: "", group: "Lesson", keywords: ["property based testing", "invariant", "shrinking", "QuickCheck", "Hypothesis", "stateful testing", "model based testing", "fuzzing", "seed", "generator"] },
+        { id: "simulation", title: "Deterministic simulation: a whole world from one number", emoji: "", group: "Lesson", keywords: ["deterministic simulation", "seed", "FoundationDB", "simulated clock", "discrete event simulation", "buggify", "reproducible", "interleaving", "pure function"] },
+        { id: "jepsen", title: "The Jepsen method: a diary, a saboteur, an examiner", emoji: "", group: "Lesson", keywords: ["Jepsen", "nemesis", "history", "checker", "unknown result", "kill -9", "durability", "Redis-Raft", "indeterminate", "fsync"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
