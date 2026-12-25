@@ -21869,6 +21869,24 @@ function sdMotionModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-delivery", title: "Idempotency, the outbox, CDC and exactly once", emoji: "5.2", page: "content/system-design/sd-delivery.html",
+        summary: "Idempotency keys, outbox and inbox, CDC through Postgres logical decoding, Kafka transactions, and an honest meaning of exactly once.",
+        keywords: ["idempotency", "outbox", "inbox", "CDC", "Debezium", "exactly once", "Kafka transactions", "deduplication", "replication slot"],
+        minutes: 140, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "keys", title: "A key for each intention", emoji: "", group: "Lesson", keywords: ["idempotency", "idempotency key", "retry", "Stripe", "fingerprint", "422", "409", "ON CONFLICT", "double payment", "lost answer", "race"] },
+        { id: "outbox", title: "Two systems and one crash: the outbox", emoji: "", group: "Lesson", keywords: ["outbox", "dual write", "relay", "transaction", "aggregate", "lost event", "Debezium", "polling publisher", "at least once"] },
+        { id: "inbox", title: "Twice and in the wrong order: the inbox", emoji: "", group: "Lesson", keywords: ["inbox", "deduplication", "dedupe", "idempotent consumer", "version", "out of order", "event id", "ON CONFLICT", "upsert", "replay"] },
+        { id: "cdc", title: "Reading the diary of the database: CDC", emoji: "", group: "Lesson", keywords: ["CDC", "change data capture", "logical decoding", "replication slot", "WAL", "Debezium", "snapshot", "max_slot_wal_keep_size", "wal_level", "test_decoding", "updated_at", "Hex"] },
+        { id: "kafka-once", title: "Numbers and transactions inside Kafka", emoji: "", group: "Lesson", keywords: ["idempotent producer", "producer id", "sequence number", "Kafka transactions", "transactional.id", "read_committed", "fencing", "zombie", "exactly_once_v2", "enable.idempotence", "send_offsets_to_transaction", "marker", "epoch"] },
+        { id: "exactly", title: "What exactly once really means", emoji: "", group: "Lesson", keywords: ["exactly once", "effectively once", "at least once", "at most once", "end-to-end argument", "Santander", "reconciliation", "dedupe window", "duplicate payment"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

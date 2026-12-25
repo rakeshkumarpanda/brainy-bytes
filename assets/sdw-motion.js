@@ -359,3 +359,290 @@ for offset, key, value in log:         # second walk
     }
   });
 })();
+
+/* =====================================================================================================
+   5.2  The lost answer and the idempotency key, as a sequence of messages
+   ===================================================================================================== */
+(() => {
+  const SC = { lost: 'the answer gets lost', dbl: 'two clicks in the same moment', reuse: 'the key is used for another amount' };
+  const PR = { none: 'no key', check: 'look for the key first, write it down at the end', tx: 'claim the key first, all in one transaction' };
+  CW.trace('sdmidem', {
+    title: 'A payment that is asked for twice',
+    sub: 'The phone wants to pay 500 rupees. Choose what goes wrong and how the server protects itself. The boxes on the right show what is in the database.',
+    ask: 'You press Pay, the wheel turns, and then there is no answer. Were you charged? If you press again, will you be charged twice?',
+    rule: 'ONE KEY PER INTENTION.  THE SAME KEY GETS THE SAME ANSWER',
+    take: f => { const l = f[f.length - 1]; const want = 1; return l.pays.length > want ? `The customer paid ${l.pays.length} times. ${l.p.pr === 'check' ? 'Both requests looked for the key before either had written it. Looking first is not enough.' : 'The server had no way to see that the second request meant the same payment.'}` : l.p.sc === 'reuse' ? 'The key belongs to the first amount. The server refuses, because a key that is used for two different things is a mistake in the client.' : 'The customer paid once and got an answer. The second request found the key and received the old answer.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'sc', label: 'What goes wrong', type: 'select', v: 'lost', opts: Object.entries(SC) },
+      { k: 'pr', label: 'Protection', type: 'select', v: 'none', opts: Object.entries(PR) }
+    ],
+    tips: [
+      { t: 'The answer is lost and there is no key. The second try pays again.', set: { sc: 'lost', pr: 'none' }, play: true },
+      { t: 'The same bad line, now with a key.', set: { sc: 'lost', pr: 'tx' }, play: true },
+      { t: 'Two clicks at once, and a server that only looks first. The gap is small, and it is enough.', set: { sc: 'dbl', pr: 'check' }, play: true },
+      { t: 'Two clicks at once, and the key is claimed first. The second one has to wait.', set: { sc: 'dbl', pr: 'tx' }, play: true },
+      { t: 'The same key with 900 in place of 500.', set: { sc: 'reuse', pr: 'tx' }, play: true }
+    ],
+    code: { python: `@look if keys.contains(key):                 # only look
+@old     return keys.answer(key)
+
+with database.transaction():
+@claim     new = insert_key(key, fingerprint)  # waits for a twin
+    if not new:
+@cmp         if other_fingerprint: refuse(422)
+@same         return saved_answer(key)
+@pay     answer = pay(amount)
+@note     save_answer(key, answer)
+@ans return answer` },
+    frames(p) {
+      const msgs = [], pays = [], fr = []; let key = '', ans = ''; const P = 'phone', S = 'server', B = 'db';
+      const push = (say, calc, line, m) => { if (m) msgs.push(m); fr.push({ msgs: msgs.slice(), pays: pays.slice(), key, ans, say, calc, line }); };
+      const k = p.pr !== 'none', rq = k ? 'pay 500, key K' : 'pay 500';
+      if (p.sc !== 'dbl') {
+        push(`The phone asks the server to take 500 rupees.${k ? ' It has made the key K before the first try, and sends it along.' : ''}`, 'request 1', '', { a: P, b: S, t: rq });
+        if (k) { if (p.pr === 'tx') key = 'K, for 500, in work'; push(p.pr === 'tx' ? 'The server writes the key K down first. It is new.' : 'The server looks for the key K and does not find it.', 'K is new', p.pr === 'tx' ? 'claim' : 'look', { a: S, b: B, t: p.pr === 'tx' ? 'claim K' : 'is K there?' }); }
+        pays.push(500); if (k) { key = 'K, for 500, done'; ans = 'paid, number 1'; }
+        push(`The payment is saved.${k ? ' The answer is saved next to the key.' : ''}`, 'payments: 1', k ? ['pay', 'note'] : 'pay', { a: S, b: B, t: 'save payment 1' });
+        if (p.sc === 'lost') push('The server answers, and the line breaks. The phone sees nothing. For the phone it looks the same as if nothing had happened.', 'answer 1 lost', 'ans', { a: S, b: P, t: 'paid, number 1', lost: true });
+        else push('The answer arrives. All is well so far.', 'answer 1', 'ans', { a: S, b: P, t: 'paid, number 1' });
+        const amount = p.sc === 'reuse' ? 900 : 500;
+        push(p.sc === 'reuse' ? `Later a mistake in the app sends another payment of 900${k ? ' with the old key K' : ''}.` : `The phone waits, gives up and asks again.${k ? ' It is the same wish, so it uses the same key.' : ''}`, 'request 2', '', { a: P, b: S, t: k ? `pay ${amount}, key K` : `pay ${amount}` });
+        if (k) {
+          if (p.sc === 'reuse') { push('The key is there, but it belongs to a request for 500. The server refuses.', '500 ≠ 900, status 422', p.pr === 'tx' ? ['claim', 'cmp'] : 'look', { a: S, b: B, t: 'K was for 500' }); push('The phone gets an error at once, and the programmer finds the mistake.', 'answer 422', 'cmp', { a: S, b: P, t: '422, wrong use', col: 'red' }); }
+          else { push('The key is there, and the amount is the same. The payment is not made again.', 'K is known', p.pr === 'tx' ? ['claim', 'same'] : ['look', 'old'], { a: S, b: B, t: 'K is known' }); push('The phone gets the old answer. It cannot even see that it was the second try.', 'the same answer', p.pr === 'tx' ? 'same' : 'old', { a: S, b: P, t: 'paid, number 1' }); }
+        } else { pays.push(amount); push(p.sc === 'reuse' ? 'Without a key the server sees two different payments, and that is what they are.' : 'The server cannot know that it is the same wish. It takes the money a second time.', 'payments: 2', 'pay', { a: S, b: B, t: 'save payment 2', col: p.sc === 'reuse' ? 'accent' : 'red' }); push('The answer arrives.', 'answer 2', 'ans', { a: S, b: P, t: 'paid, number 2' }); }
+      } else {
+        push('The finger is quick. Two equal requests leave the phone in the same moment.', 'requests 1 and 2', '', { a: P, b: S, t: rq + ' (1)' }); msgs.push({ a: P, b: S, t: rq + ' (2)' });
+        push('Two threads of the server take them at the same time.', 'two threads', '');
+        if (p.pr === 'tx') {
+          key = 'K, for 500, in work'; push('Thread 1 claims the key K inside its transaction.', 'thread 1 has K', 'claim', { a: S, b: B, t: 'claim K (1)' });
+          push('Thread 2 wants to claim K as well. The database makes it wait, because the first transaction is still open.', 'thread 2 waits', 'claim', { a: S, b: B, t: 'claim K (2), waits', col: 'orange', dash: [5, 4] });
+          pays.push(500); key = 'K, for 500, done'; ans = 'paid, number 1'; push('Thread 1 saves the payment and the answer and commits.', 'payments: 1', ['pay', 'note'], { a: S, b: B, t: 'save payment 1' });
+          push('Now thread 2 may go on. It sees that K is taken and reads the saved answer.', 'K is known', 'same', { a: S, b: B, t: 'read the answer (2)' });
+          push('Both requests get the same answer.', 'one payment, two equal answers', ['ans', 'same'], { a: S, b: P, t: 'paid, number 1, twice' });
+        } else {
+          if (k) { push('Thread 1 looks for K. It is not there.', 'thread 1: no K', 'look', { a: S, b: B, t: 'is K there? (1)' }); push('Thread 2 looks for K a thousandth of a second later. It is still not there.', 'thread 2: no K', 'look', { a: S, b: B, t: 'is K there? (2)' }); }
+          pays.push(500); push('Thread 1 saves its payment.', 'payments: 1', 'pay', { a: S, b: B, t: 'save payment 1' }); if (k) { key = 'K, for 500, done'; ans = 'paid, number 1'; }
+          pays.push(500); push(k ? 'Thread 2 has already looked, so it saves a payment, too.' : 'Thread 2 does the same.', 'payments: 2', 'pay', { a: S, b: B, t: 'save payment 2', col: 'red' });
+          push('Both answers arrive. The customer has paid twice.', 'two payments', 'ans', { a: S, b: P, t: 'paid, number 1 and 2' });
+        }
+      }
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const n = Math.max(8, f.msgs.length), step = 330 / (n + 0.5), xs = SDZ.lanes(z, ['Phone', 'Server', 'Database'], 50, 400, 8, z.H - 8, { max: 90 });
+      const L = { phone: xs[0], server: xs[1], db: xs[2] };
+      f.msgs.forEach((m, i) => { const y = 52 + i * step; SDZ.msg(z, L[m.a], L[m.b], y, y + 10, m.t, { col: m.col || (i === f.msgs.length - 1 ? 'accent' : 'ink2'), lost: m.lost, dash: m.dash }); });
+      const x = 468, w = z.W - x - 14;
+      FDZ.node(z, x, 30, w, 104, 'Payments', '', { col: f.pays.length > 1 && f.p.sc !== 'reuse' ? 'red' : 'green', on: f.pays.length > 0 });
+      f.pays.forEach((v, i) => SMZ.label(z, `number ${i + 1}: ${v} rupees`, x + 10, 76 + i * 22, { s: 12.5 })); if (!f.pays.length) SMZ.label(z, 'none', x + 10, 76, { b: false, c: z.col.ink2 });
+      FDZ.node(z, x, 150, w, 74, 'Keys', f.p.pr === 'none' ? 'not used' : f.key || 'none', { col: f.key ? 'orange' : undefined, dim: f.p.pr === 'none' });
+      FDZ.node(z, x, 240, w, 74, 'Saved answer', f.p.pr === 'none' ? 'not used' : f.ans || 'none', { col: f.ans ? 'orange' : undefined, dim: f.p.pr === 'none' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   5.2  Two systems, one crash, and the outbox
+   ===================================================================================================== */
+(() => {
+  const WAY = { db: 'save the order, then send the event', log: 'send the event, then save the order', out: 'save order and note together, a relay sends' };
+  CW.trace('sdmoutbox', {
+    title: 'An order in the database and an event in the log',
+    sub: 'Both must happen or none of them. Choose the way and the moment of the crash. The relay is a small program that starts again after a crash.',
+    ask: 'The shop saves the order and tells everybody about it. Between the two the power fails. Who notices that something is missing?',
+    rule: 'TWO SYSTEMS CANNOT CHANGE IN ONE STEP.  ONE TABLE CAN HOLD BOTH',
+    take: f => { const l = f[f.length - 1]; return l.ord && !l.ev.length ? 'The order exists and nobody was told. No program will ever repair this by itself, because nothing says that something is missing.' : !l.ord && l.ev.length ? 'Everybody was told about an order that does not exist. The mail is sent, the parcel is packed, and nobody has bought anything.' : l.ev.length > 1 ? 'The event came twice, and it carries the same id. That is the price of the outbox, and the reader can repair it. A missing event could not be repaired.' : l.ord ? 'The order and the event agree.' : 'Nothing happened at all. The customer sees an error and tries again, and the two systems agree.'; },
+    W: 660, H: 340,
+    params: [
+      { k: 'way', label: 'The way', type: 'select', v: 'db', opts: Object.entries(WAY) },
+      { k: 'cr', label: 'The crash comes after step (0 = never)', min: 0, max: 5, v: 1 }
+    ],
+    tips: [
+      { t: 'Database first, crash after step 1. The order is saved and nobody hears of it.', set: { way: 'db', cr: 1 }, play: true },
+      { t: 'Event first, the same crash. An event about nothing.', set: { way: 'log', cr: 1 }, play: true },
+      { t: 'With the outbox, crash before the commit. Both are gone, and that is fine.', set: { way: 'out', cr: 2 }, play: true },
+      { t: 'With the outbox, the relay crashes after sending and before it has crossed out the note.', set: { way: 'out', cr: 4 }, play: true }
+    ],
+    code: { python: `@o1 database.save(order)                 # two systems
+@o2 log.send(event)
+
+with database.transaction():         # outbox
+@t1     database.save(order)
+@t2     database.save_note(event)
+@t3     # commit: both or none
+
+while True:                          # the relay
+@r1     for note in oldest_notes():
+@r2         log.send(note.event)
+@r3         delete(note)` },
+    frames(p) {
+      let ord = false, note = false, open = false, st = 0; const ev = [], fr = [];
+      const push = (say, calc, line, o = {}) => fr.push({ ord, note, open, ev: ev.slice(), say, calc, line, ...o });
+      const crash = who => p.cr && st === p.cr ? who : '';
+      push('A customer orders. Nothing is saved yet.', 'order 12', '');
+      if (p.way !== 'out') {
+        const a = () => { ord = true; push(`Step ${st}. The shop saves the order in the database.`, 'database: order 12', 'o1', { hot: 'db' }); }, b = () => { ev.push('e12'); push(`Step ${st}. The shop sends the event to the log.`, 'log: e12', 'o2', { hot: 'log' }); };
+        const l = p.way === 'db' ? [a, b] : [b, a];
+        for (const g of l) { st++; g(); if (crash('shop')) { push(`The shop crashes. ${st === 1 ? 'The second step never happens. After the restart nobody remembers it.' : 'Both steps were done, so nothing is missing.'}`, 'crash', '', { dead: 'shop' }); break; } }
+      } else {
+        open = true; st = 1; ord = true; push('Step 1. The shop opens a transaction and writes the order. Nobody else can see it yet.', 'order 12, not committed', 't1', { hot: 'db' });
+        const die = () => { open = false; ord = false; note = false; push('The shop crashes before the commit. The database takes everything back.', 'rolled back', '', { dead: 'shop' }); };
+        if (crash(1)) { die(); return SMZ.done(fr, p); }
+        st = 2; note = true; push('Step 2. In the same transaction it writes a note about the event into the table outbox.', 'note e12, not committed', 't2', { hot: 'note' });
+        if (crash(1)) { die(); return SMZ.done(fr, p); }
+        st = 3; open = false; push('Step 3. Commit. The order and the note become visible in one moment. The customer gets the answer now.', 'committed together', 't3', { hot: 'db' });
+        if (crash(1)) push('The shop crashes. That does not matter any more. The note is safe in the database.', 'crash, nothing lost', '', { dead: 'shop' });
+        st = 4; ev.push('e12'); push('Step 4. The relay finds the note and sends the event to the log.', 'log: e12', ['r1', 'r2'], { hot: 'log' });
+        if (crash(1)) { push('The relay crashes before it could delete the note.', 'crash, the note is still there', '', { dead: 'relay' }); ev.push('e12'); push('The relay starts again, finds the note and sends the event a second time. It has the same id.', 'log: e12, e12', ['r1', 'r2'], { hot: 'log' }); }
+        st = 5; note = false; push(`Step ${st}. The relay deletes the note. The work is done.`, 'outbox empty', 'r3', { hot: 'note' });
+        if (p.cr === 5) push('The relay crashes. Nothing is open, so nothing happens.', 'crash, nothing lost', '', { dead: 'relay' });
+      }
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const out = f.p.way === 'out', dead = f.dead;
+      const s = FDZ.node(z, 14, 40, 130, 110, 'Shop', dead === 'shop' ? 'crashed' : 'takes order 12', { col: dead === 'shop' ? 'red' : 'accent', on: dead === 'shop' });
+      const d = FDZ.node(z, 206, 20, 230, 190, 'Database', '', { col: 'cv', on: f.hot === 'db' || f.hot === 'note', dash: f.open ? [6, 4] : undefined });
+      SMZ.label(z, 'table orders', 218, 62, { s: 11, b: false, c: z.col.ink2 }); SMZ.chip(z, 218, 70, 206, 34, f.ord ? 'order 12' : 'empty', { col: f.ord ? (f.open ? 'orange' : 'green') : undefined, on: f.hot === 'db', dim: !f.ord, dash: f.open ? [5, 4] : undefined });
+      SMZ.label(z, 'table outbox', 218, 130, { s: 11, b: false, c: z.col.ink2 }); SMZ.chip(z, 218, 138, 206, 34, !out ? 'not used' : f.note ? 'note e12' : 'empty', { col: f.note ? (f.open ? 'orange' : 'green') : undefined, on: f.hot === 'note', dim: !f.note, dash: f.open ? [5, 4] : undefined });
+      if (f.open) SMZ.label(z, 'transaction is open', 218, 196, { s: 11.5, c: z.col.ink2 });
+      const r = FDZ.node(z, 500, 20, 146, 72, 'Relay', !out ? 'not used' : dead === 'relay' ? 'crashed' : 'looks for notes', { col: dead === 'relay' ? 'red' : out ? 'accent' : undefined, on: dead === 'relay', dim: !out });
+      const g = FDZ.node(z, 500, 138, 146, 72, 'Log', '', { col: 'teal', on: f.hot === 'log' }); f.ev.forEach((e, i) => SMZ.chip(z, 510 + i * 46, 168, 42, 30, e, { col: f.ev.length > 1 ? 'orange' : 'green', on: i === f.ev.length - 1 && f.hot === 'log' }));
+      if (f.hot === 'db' || (f.hot === 'note' && f.open)) FDZ.link(z, s, d, '', { col: 'accent' });
+      if (f.hot === 'log') { if (out) FDZ.link(z, r, g, 'send', { col: 'green' }); else FDZ.link(z, d, g, '', { col: 'green' }); }
+      if (f.hot === 'note' && !f.open && out) FDZ.link(z, r, d, '', { col: 'accent' });
+      const ok = f.ord === (f.ev.length > 0) || (out && f.note);
+      FDZ.node(z, 14, 232, z.W - 28, 88, f.open ? 'In the middle of a transaction' : ok ? 'The two agree' : 'The two do not agree', f.open ? 'Nobody outside can see anything yet.' : !f.ord && !f.ev.length ? 'No order and no event.' : f.ord && f.ev.length ? `The order exists, and the log has ${f.ev.length === 1 ? 'one event' : 'the event twice'}.` : f.ord ? (f.note ? 'The order exists, and a note promises the event.' : 'The order exists, and there is no event.') : 'There is an event and no order.', { col: f.open ? 'orange' : ok ? 'green' : 'red', on: true, s: 13 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   5.2  Change data capture: reading the log of the database with a slot
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdmcdc', {
+    title: 'Reading the diary of the database',
+    sub: 'Each word is one entry in the write ahead log. A1 is the first change of transaction A, A+ its commit and A- its rollback. The slot remembers how far the reader has confirmed.',
+    ask: 'The database writes every change into its own log anyway. Can another program read along, without the shop knowing?',
+    rule: 'CHANGES COME OUT AT THE COMMIT, IN THE ORDER OF THE COMMITS',
+    take: f => { const l = f[f.length - 1]; return `${l.out.length} changes came out, in the order of the commits.${l.gone ? ' What was rolled back never appeared.' : ''}${l.twice ? ` ${SMZ.s(l.twice, 'change')} came twice, because the reader crashed before it had confirmed.` : ''}${l.sleep ? ' While the reader was away, the database had to keep its log.' : ''}`; },
+    W: 660, H: 340,
+    params: [
+      { k: 'wal', label: 'The log, one word for each entry', type: 'text', v: 'A1 B1 A2 B+ C1 A+ C- D1 D+' },
+      { k: 'away', label: 'The reader is away for ... entries', min: 0, max: 8, v: 0 },
+      { k: 'cr', label: 'It crashes before confirming commit number', min: 0, max: 4, v: 0 }
+    ],
+    tips: [
+      { t: 'Four transactions, mixed. A begins first and commits after B. C is rolled back.', set: { wal: 'A1 B1 A2 B+ C1 A+ C- D1 D+', away: 0, cr: 0 }, play: true },
+      { t: 'The reader sleeps for seven entries. Watch the log that must be kept.', set: { wal: 'A1 B1 A2 B+ C1 A+ C- D1 D+', away: 7, cr: 0 }, play: true },
+      { t: 'It crashes after handling the second commit, before it could say so.', set: { wal: 'A1 B1 A2 B+ C1 A+ C- D1 D+', away: 0, cr: 2 }, play: true }
+    ],
+    code: { python: `for entry in write_ahead_log.from_(slot.place):
+@buf     if entry.is_change:
+@buf2         waiting[entry.tx].append(entry)
+@rb     elif entry.is_rollback:
+@rb2         del waiting[entry.tx]
+@com     elif entry.is_commit:
+@out         reader.handle(waiting.pop(entry.tx))
+@conf         slot.confirm(entry.place)      # older log may go` },
+    frames(p) {
+      const w = SMZ.words(p.wal.toUpperCase(), 'The log', 12, 3).map(t => { const m = /^([A-Z])(\d|\+|-)$/.exec(t); if (!m) throw new Error('The log: write a letter and a number for a change, A+ for a commit and A- for a rollback.'); return { x: m[1], k: m[2], t }; });
+      const wait = {}, out = [], fr = []; let conf = 0, commits = 0, gone = false, twice = 0, crashed = false;
+      const push = (i, len, say, calc, line, o = {}) => fr.push({ w, i, len, wait: JSON.parse(JSON.stringify(wait)), out: out.slice(), conf, gone, twice, sleep: p.away > 1, kept: len - conf, say, calc, line, ...o });
+      const away = Math.min(p.away, w.length);
+      for (let j = 1; j <= away; j++) push(-1, j, `The shop goes on and writes ${w[j - 1].t}. The reader is away. The database keeps the log from place ${conf} on.`, `kept: ${j} ${j === 1 ? 'entry' : 'entries'}`, '', { zz: true });
+      for (let i = 0; i < w.length; i++) {
+        const e = w[i], len = Math.max(away, i + 1);
+        if (/\d/.test(e.k)) { (wait[e.x] = wait[e.x] || []).push(e.t); push(i, len, `${e.t} is a change of transaction ${e.x}. It is not known yet whether ${e.x} will be committed, so the change is put aside.`, `${e.x} waits: ${wait[e.x].join(', ')}`, ['buf', 'buf2']); }
+        else if (e.k === '-') { const n = (wait[e.x] || []).length; delete wait[e.x]; gone = true; push(i, len, `${e.x} was rolled back. ${n ? 'Its changes are thrown away, and the reader never hears of them.' : 'There was nothing to throw away.'}`, `${e.x} rolled back`, ['rb', 'rb2']); if (!Object.keys(wait).length) conf = i + 1; }
+        else {
+          const ch = wait[e.x] || []; delete wait[e.x]; commits++; ch.forEach(t => out.push({ t, now: true }));
+          const bad = commits === p.cr && !crashed;
+          push(i, len, `${e.x} commits. Now its ${ch.length === 1 ? 'change goes' : 'changes go'} to the reader${ch.length > 1 ? ', together' : ''}.`, `out: ${ch.join(', ') || 'nothing'}`, ['com', 'out']);
+          if (bad) {
+            crashed = true; push(i, len, 'The reader handled this and crashes before it has confirmed. The slot does not know about it.', 'crash, not confirmed', '', { dead: true });
+            ch.forEach(t => { out.push({ t, now: true, again: true }); twice++; });
+            push(i, len, `The reader starts again. The slot offers everything after the last confirmed place, so ${e.x} comes a second time.`, `again: ${ch.join(', ')}`, ['com', 'out']);
+          }
+          const open = w.findIndex((q, j) => j <= i && wait[q.x]); conf = open >= 0 ? open : i + 1;
+          push(i, len, `The reader confirms. ${open >= 0 ? `Transaction ${w[open].x} is still open, so the log is kept from ${w[open].t} on.` : 'Everything up to here may be deleted.'}`, `confirmed ${commits}, kept from ${conf}`, 'conf');
+        }
+        out.forEach(o => { o.now = false; });
+      }
+      return SMZ.done(fr.map(f => ({ ...f, out: f.out.map(o => ({ ...o })) })), p);
+    },
+    paint(z, f) {
+      const x = 14, w = z.W - 28, n = Math.max(9, f.w.length);
+      SMZ.label(z, 'Write ahead log of the database', x, 20);
+      const cw = SMZ.log(z, x, 30, w, 42, f.w.slice(0, f.len).map((e, i) => ({ t: e.t, col: i < f.conf ? undefined : e.k === '+' ? 'green' : e.k === '-' ? 'red' : 'teal', on: i === f.i, dim: i < f.conf })), { slots: n, offs: true });
+      if (f.i >= 0) SMZ.mark(z, x + f.i * cw + cw / 2 - 2, 92, f.dead ? 'reader crashed' : 'reader', f.dead ? 'red' : 'accent'); else SMZ.label(z, 'The reader is away', x, 112, { c: z.col.ink2 });
+      SMZ.label(z, 'Put aside until the commit', x, 146);
+      const ks = Object.keys(f.wait); if (!ks.length) SMZ.label(z, 'nothing', x, 172, { b: false, c: z.col.ink2 });
+      ks.forEach((k, i) => SMZ.chip(z, x + i * 150, 154, 142, 32, `${k}: ${f.wait[k].join(', ')}`, { col: 'orange' }));
+      SMZ.label(z, 'What the reader has received', x, 216);
+      const m = Math.max(8, f.out.length), ow = w / m; for (let i = 0; i < m; i++) { const o = f.out[i]; SMZ.chip(z, x + i * ow, 226, ow - 4, 34, o ? o.t : '', { col: o ? (o.again ? 'red' : 'green') : undefined, dash: o ? undefined : [3, 4], on: o && o.now }); }
+      FDZ.meter(z, 14, 284, w, 'entries the database keeps', f.kept, n, { lw: 180, col: f.kept > 5 ? 'red' : 'orange' });
+      FDZ.meter(z, 14, 308, w, 'changes received twice', f.twice, 6, { lw: 180, col: 'red' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   5.2  A Kafka transaction around output and place
+   ===================================================================================================== */
+(() => {
+  const M = { plain: 'write the invoice, then save the place', tx: 'both in one transaction' };
+  CW.trace('sdmtxn', {
+    title: 'Invoice and place, saved together',
+    sub: 'The program reads orders, writes an invoice for each and saves its place in the orders. It crashes once, after an invoice was written and before the place was saved.',
+    ask: 'A program makes an invoice for each order. It crashes at the worst moment and starts again. How many invoices does the customer get?',
+    rule: 'OUTPUT AND PLACE IN ONE TRANSACTION.  READERS SKIP WHAT WAS NOT COMMITTED',
+    take: f => { const l = f[f.length - 1]; const c = l.out.filter(o => o.s === 'ok').length; return l.p.mode === 'plain' ? (c > l.n ? `${l.n} orders and ${c} invoices. The place was saved separately, so the crash repeated one.` : 'No crash, no repetition. This tells you nothing about the bad day.') : `The log holds ${l.out.length} invoices, and a careful reader sees ${c}, one for each order. The aborted one lies there and is skipped.`; },
+    W: 660, H: 330,
+    params: [
+      { k: 'mode', label: 'How the program saves', type: 'select', v: 'plain', opts: Object.entries(M) },
+      { k: 'cr', label: 'Crash at order (0 = never)', min: 0, max: 4, v: 2 }
+    ],
+    tips: [
+      { t: 'Two separate steps. The crash at order 2 makes a second invoice.', set: { mode: 'plain', cr: 2 }, play: true },
+      { t: 'One transaction. The first invoice 2 is marked as aborted.', set: { mode: 'tx', cr: 2 }, play: true },
+      { t: 'No crash at all. Both ways look the same, and that is why the mistake is found so late.', set: { mode: 'plain', cr: 0 }, play: true }
+    ],
+    code: { python: `@init producer.init_transactions()        # stop my old self
+for order in consumer:
+@beg     producer.begin_transaction()
+@pro     producer.produce("invoices", invoice(order))
+@off     producer.send_offsets_to_transaction(place)
+@com     producer.commit_transaction()` },
+    frames(p) {
+      const n = 4, tx = p.mode === 'tx', out = [], fr = []; let place = 0, crashed = false;
+      const push = (say, calc, line, o = {}) => fr.push({ n, out: out.map(x => ({ ...x })), place, say, calc, line, ...o });
+      push(`Four orders wait. The saved place is 0.${tx ? ' The program registers under its name, invoice-maker.' : ''}`, 'place 0', tx ? 'init' : '');
+      for (let i = 0; i < n; i++) {
+        const o = { t: 'i' + (i + 1), s: tx ? 'open' : 'ok' }; out.push(o);
+        push(`It reads order ${i + 1} and writes invoice ${i + 1}.${tx ? ' The transaction is still open, so a careful reader does not see it.' : ' Everybody can see it at once.'}`, `invoice ${i + 1} written`, tx ? ['beg', 'pro'] : 'pro', { cur: i });
+        if (i + 1 === p.cr && !crashed) {
+          crashed = true; push(`The program crashes. The saved place is still ${place}.`, `crash, place ${place}`, '', { cur: i, dead: true });
+          if (tx) { o.s = 'abort'; push('A new copy starts under the same name. Kafka ends the open transaction of the old one and marks it as aborted.', 'old transaction aborted', 'init', { cur: i }); } else push('A new copy starts at the saved place. It cannot see that the invoice was already written.', `start at ${place}`, '', { cur: i });
+          i--; continue;
+        }
+        o.s = 'ok'; place = i + 1; push(tx ? `The place goes into the same transaction, and the commit makes the invoice and the place ${place} valid in one moment.` : `Then it saves the place ${place}.`, `place ${place}`, tx ? ['off', 'com'] : 'off', { cur: i });
+      }
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const x = 14, w = z.W - 28;
+      SMZ.label(z, 'Topic orders', x, 20); const cw = SMZ.log(z, x, 30, w, 40, [1, 2, 3, 4].map((v, i) => ({ t: 'order ' + v, col: i < f.place ? 'green' : 'teal', on: i === f.cur })), { slots: 6, offs: true });
+      SMZ.mark(z, x + f.place * cw + cw / 2 - 2, 88, 'saved place', 'orange'); if (f.dead) SMZ.label(z, 'crashed', z.W - 70, 104, { c: z.col.red });
+      SMZ.label(z, 'Topic invoices, everything that lies in the log', x, 142);
+      const C = { ok: 'green', open: 'orange', abort: undefined }; SMZ.log(z, x, 152, w, 40, f.out.map((o, i) => ({ t: o.t, col: C[o.s], cut: o.s === 'abort', on: i === f.out.length - 1 && f.cur !== undefined })), { slots: 6, offs: true });
+      const seen = f.out.filter(o => o.s === 'ok');
+      FDZ.node(z, x, 226, (w - 12) / 2, 84, 'read_uncommitted sees', f.out.map(o => o.t).join('  ') || 'nothing', { s: 14 });
+      const dup = new Set(seen.map(o => o.t)).size < seen.length;
+      FDZ.node(z, x + (w + 12) / 2, 226, (w - 12) / 2, 84, 'read_committed sees', seen.map(o => o.t).join('  ') || 'nothing', { s: 14, col: dup ? 'red' : 'green', on: true });
+    }
+  });
+})();
