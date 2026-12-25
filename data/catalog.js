@@ -22385,6 +22385,24 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-feed", title: "News feed and notifications", emoji: "8.2", page: "content/system-design/sd-case-feed.html",
+        summary: "A complete design of a news feed and its notifications: push against pull by arithmetic, the celebrity problem, building and ranking a page, and one gate for notifications.",
+        keywords: ["news feed", "fan-out", "celebrity", "notifications", "push", "case study", "interview"],
+        minutes: 125, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "feel", title: "What is new among your friends", emoji: "", group: "Lesson", keywords: ["news feed", "timeline", "requirements", "followers", "case study", "home feed"] },
+        { id: "numbers", title: "Deliver or collect: the arithmetic decides", emoji: "", group: "Lesson", keywords: ["fan-out on write", "fan-out on read", "push", "pull", "estimate", "feed storage", "bookmark", "pagination", "data model"] },
+        { id: "star", title: "Thirty million letters from one author", emoji: "", group: "Lesson", keywords: ["celebrity", "hybrid fan-out", "queue", "head of line", "Redis sorted set", "Twitter", "LinkedIn", "FollowFeed", "limit"] },
+        { id: "page", title: "From numbers to a page that Ben enjoys", emoji: "", group: "Lesson", keywords: ["k-way merge", "cursor", "hydration", "ranking", "candidates", "privacy check", "latency budget", "Multifeed", "diversity"] },
+        { id: "notify", title: "The right to make a sound", emoji: "", group: "Lesson", keywords: ["push notification", "APNs", "FCM", "collapse id", "digest", "quiet hours", "deduplication", "preferences", "Air Traffic Controller", "rate limit"] },
+        { id: "defend", title: "When it breaks, and what you will be asked", emoji: "", group: "Lesson", keywords: ["failure modes", "read your own writes", "rebuild", "interview questions", "fallback", "shadow comparison", "rollout"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

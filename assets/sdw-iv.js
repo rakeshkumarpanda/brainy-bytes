@@ -300,3 +300,269 @@ const SDIA = (() => {
   });
   const { D } = MLZ;
 })();
+
+/* =====================================================================================================
+   8.2  Write it into every inbox, or collect it when somebody looks
+   ===================================================================================================== */
+(() => {
+  const R = ['ben', 'carl', 'dev', 'eva', 'fay', 'gus'], F = { asha: ['ben', 'carl'], star: R };
+  CW.trace('sdiafan', {
+    title: 'Deliver the news, or let people collect it',
+    sub: 'Asha has 2 followers and Star has 6. Type what happens, in order: asha and star write a post, read means that Ben opens his feed. Choose who does the work.',
+    ask: 'Is it better to carry a letter to every house, or to hang one letter on the board and let people come?',
+    rule: 'WORK WHEN WRITING, OR WORK WHEN READING',
+    take: f => { const l = f[f.length - 1]; return `Writes: ${l.w}, looks: ${l.r}, for ${l.posts} posts and ${l.reads} time${l.reads === 1 ? '' : 's'} reading. ${l.m === 'push' ? 'Delivering makes reading cheap and a famous author expensive.' : l.m === 'pull' ? 'Collecting makes writing cheap and every reading expensive.' : 'The mix delivers for normal people and collects only from the few famous ones.'}`; },
+    W: 660, H: 356,
+    params: [
+      { k: 'm', label: 'Who does the work', type: 'select', v: 'push', opts: [['push', 'Deliver when somebody writes'], ['pull', 'Collect when somebody reads'], ['mix', 'Deliver, but collect from Star']] },
+      { k: 'e', label: 'What happens', type: 'text', v: 'asha star read asha read read' }
+    ],
+    tips: [
+      { t: 'Deliver. The post of Star costs six writes, and each reading is one look.', set: { m: 'push', e: 'asha star read asha read read' }, play: true },
+      { t: 'Collect. A post costs one write, and Ben pays at every reading.', set: { m: 'pull', e: 'asha star read asha read read' }, play: true },
+      { t: 'The mix of both.', set: { m: 'mix', e: 'asha star read asha read read' }, play: true },
+      { t: 'Star writes a lot and nobody looks. Delivering was for nothing.', set: { m: 'push', e: 'star star star star asha read' }, play: true }
+    ],
+    code: {
+      python: `def write(author, post):
+@own     posts_of[author].append(post)
+@push     if deliver_for(author):
+@push         for f in followers[author]:
+@push             feed_of[f].append(post)
+
+def read(user):
+@look     news = list(feed_of[user])
+@pull     for a in following[user]:
+@pull         if not deliver_for(a):
+@pull             news += posts_of[a][-20:]
+@sort     return newest_first(news)[:20]`
+    },
+    frames(p) {
+      const ev = SDIA.words(p.e, 9, 'what happens').map(x => x.toLowerCase());
+      if (ev.some(x => !['asha', 'star', 'read'].includes(x))) throw new Error('Use only the words asha, star and read.');
+      const own = { asha: [], star: [] }, box = Object.fromEntries(R.map(r => [r, []])), fr = []; let w = 0, r = 0, n = 0, reads = 0;
+      const push = a => p.m === 'push' || (p.m === 'mix' && a === 'asha');
+      const add = o => fr.push({ m: p.m, w, r, posts: n, reads, own: { asha: own.asha.slice(), star: own.star.slice() }, box: Object.fromEntries(R.map(q => [q, box[q].slice()])), ...o });
+      add({ say: 'Ben and Carl follow Asha. All six readers follow Star. Nobody has written anything yet.', calc: 'writes 0, looks 0', line: [] });
+      ev.forEach(x => {
+        if (x !== 'read') {
+          n++; const id = (x === 'asha' ? 'A' : 'S') + n; own[x].push(id); w++;
+          const d = push(x);
+          if (d) { F[x].forEach(q => box[q].push(id)); w += F[x].length; }
+          add({ lit: d ? F[x] : [], who: x, id, say: d ? `${x === 'asha' ? 'Asha' : 'Star'} writes post ${id}. We save it once and put it into the ${F[x].length} feeds of the followers.` : `${x === 'asha' ? 'Asha' : 'Star'} writes post ${id}. We save it in one place only. The followers will have to come and look.`, calc: d ? `1 + ${F[x].length} writes, sum ${w}` : `1 write, sum ${w}`, line: d ? ['own', 'push'] : ['own'] });
+        } else {
+          reads++; const pulled = ['asha', 'star'].filter(a => !push(a)); let l = 0; if (p.m !== 'pull') l++; l += pulled.length; r += l;
+          const got = box.ben.concat(...pulled.map(a => own[a])).sort((a, b) => +b.slice(1) - +a.slice(1));
+          add({ rd: true, pulled, got, say: `Ben opens his feed. ${p.m === 'push' ? 'Everything lies in his own feed already, so one look is enough.' : p.m === 'pull' ? 'We look at the posts of both people he follows and sort them.' : 'We look into his feed, and also at the posts of Star.'} He sees ${got.length ? got.join(', ') : 'nothing'}.`, calc: `${l} look${l > 1 ? 's' : ''}, sum ${r}`, line: p.m === 'push' ? ['look', 'sort'] : ['look', 'pull', 'sort'] });
+        }
+      });
+      add({ fin: true, say: `${n} post${n === 1 ? '' : 's'} and ${reads} reading${reads === 1 ? '' : 's'} are done.`, calc: [`writes ${w}`, `looks ${r}`], line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const pos = { asha: 20, star: 108 };
+      ['asha', 'star'].forEach(a => SDIA.list(z, 14, pos[a], 150, `Posts of ${a === 'asha' ? 'Asha' : 'Star'}`, [[f.own[a].slice(-5).join('  ') || 'none', f.who === a || (f.pulled || []).includes(a) ? 'accent' : null, true]], { rows: 1, h: 30, on: f.who === a || (f.pulled || []).includes(a) }));
+      R.forEach((q, i) => {
+        const x = 236 + (i % 3) * 140, y = 20 + Math.floor(i / 3) * 88, lit = (f.lit || []).includes(q) || (f.rd && q === 'ben' && f.m !== 'pull');
+        SDIA.list(z, x, y, 130, `Feed of ${q[0].toUpperCase() + q.slice(1)}`, [[f.box[q].slice(-5).join('  ') || (f.m === 'pull' ? 'not stored' : 'empty'), lit ? 'green' : null, true]], { rows: 1, h: 30, on: lit, col: 'green' });
+      });
+      if (f.lit && f.lit.length) FDZ.link(z, { x: 14, y: pos[f.who], w: 150, h: 58 }, { x: 236, y: pos[f.who], w: 130, h: 58 }, `${f.lit.length} writes`, { col: 'green', w: 2.4 });
+      SDIA.list(z, 236, 206, 410, 'What Ben sees, newest first', [[f.rd ? f.got.join('  ') || 'nothing' : 'he is not looking now', f.rd ? 'accent' : null, true]], { rows: 1, h: 30, on: f.rd });
+      SDIA.list(z, 14, 206, 206, 'Work so far', [`writes: ${f.w}`, `looks: ${f.r}`], { rows: 2, h: 20 });
+      if (f.fin) FDZ.banner(z, `${f.w} writes, ${f.r} looks`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.2  Three famous posts and a queue of deliveries
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdiaburst', {
+    title: 'How late is the post, and who waits behind it',
+    sub: 'Several people write at the same moment. Type how many followers each has. The delivery workers put a fixed number of entries per second into the feeds, one post after the other. Authors above the limit are not delivered but collected.',
+    ask: 'One person sends a million letters. When does your birthday card get out of the post office?',
+    rule: 'WAITING TIME = ENTRIES IN FRONT OF YOU ÷ ENTRIES PER SECOND',
+    take: f => { const l = f[f.length - 1]; return l.max > 5 ? `The slowest post reached its last follower after ${SDZ.dur(l.max)}. Set the limit below the largest author and look again.` : 'Every post arrives within five seconds. The famous authors cost a little more at each reading instead.'; },
+    W: 660, H: 340,
+    params: [
+      { k: 'a', label: 'Followers of the authors, in order', type: 'text', v: '300 30000000 150 2000 90000' },
+      { k: 'w', label: 'Entries per second, in thousands', min: 50, max: 2000, step: 50, v: 300 },
+      { k: 'l', label: 'Collect above (thousand followers, 0 = always deliver)', min: 0, max: 1000, step: 10, v: 0 }
+    ],
+    tips: [
+      { t: 'Everything is delivered. A person with 150 followers waits behind a star.', set: { a: '300 30000000 150 2000 90000', w: 300, l: 0 }, play: true },
+      { t: 'More workers. It gets better, and it stays bad.', set: { a: '300 30000000 150 2000 90000', w: 2000, l: 0 }, play: true },
+      { t: 'Above 100,000 followers we collect. Everybody else is served at once.', set: { a: '300 30000000 150 2000 90000', w: 300, l: 100 }, play: true }
+    ],
+    code: {
+      python: `def after_post(author, post):
+@check     if followers(author) > LIMIT:
+@pull         return              # readers will collect it
+@push     for part in chunks(followers(author), 1000):
+@push         queue.put(part, post)
+
+def worker():
+@work     part, post = queue.get()
+@work     add_to_feeds(part, post)`
+    },
+    frames(p) {
+      const v = String(p.a).split(/[\s,]+/).filter(Boolean).map(Number);
+      if (!v.length || v.length > 6 || v.some(n => !Number.isInteger(n) || n < 1 || n > 2e8)) throw new Error('Type 1 to 6 whole numbers from 1 to 200000000.');
+      const rate = p.w * 1000, lim = p.l * 1000, fr = [], done = []; let t = 0, max = 0;
+      const add = o => fr.push({ v, done: done.slice(), t, max, rate, ...o });
+      add({ say: `${v.length} people write at the same moment. The workers can put ${SDIA.n(rate)} entries per second into the feeds.`, calc: `${SDIA.n(rate)} entries/s`, line: [] });
+      v.forEach((n, i) => {
+        if (lim && n > lim) { done.push({ n, pull: true }); add({ i, say: `Author ${i + 1} has ${SDIA.n(n)} followers, more than our limit. We deliver nothing. Readers find the post when they open their feed.`, calc: `${SDZ.num(n)} > ${SDZ.num(lim)}, collect`, line: ['check', 'pull'] }); return; }
+        const a = t, d = n / rate; t += d; max = Math.max(max, t); done.push({ n, a, b: t });
+        add({ i, say: `Author ${i + 1} has ${SDIA.n(n)} followers. ${a >= 0.05 ? `The post waits ${SDZ.dur(a)} for those in front of it.` : 'Nobody is in front.'} Its last follower gets it after ${t < 0.05 ? 'less than 0.1 s' : SDZ.dur(t)}.`, calc: `${SDZ.num(n)} ÷ ${SDZ.num(rate)} = ${d < 0.05 ? 'under 0.1 s' : SDZ.dur(d)}`, line: ['check', 'push', 'work'] });
+      });
+      add({ fin: true, say: max > 5 ? `The last delivery ends after ${SDZ.dur(max)}. We wanted 5 seconds.` : 'All deliveries end within 5 seconds.', calc: `slowest: ${max < 0.05 ? 'under 0.1 s' : SDZ.dur(max)}${max > 5 ? ' ✗' : ' ✓'}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, T = Math.max(5, f.max) * 1.02, x0 = 170, x1 = 560, X = t => x0 + (x1 - x0) * t / T;
+      D.text(z.g, 'followers', 14, 26, { s: 11.5, b: true, c: c.ink2 }); D.text(z.g, 'seconds after the post, waiting and delivering', x0, 26, { s: 11.5, b: true, c: c.ink2 });
+      const x5 = X(5); D.line(z.g, x5, 34, x5, 40 + f.v.length * 36, FDZ.col(z, 'accent'), 1.6, [5, 4]);
+      D.text(z.g, 'our wish: 5 s', Math.min(x5 + 4, 570), 40 + f.v.length * 36 + 12, { s: 11, b: true, c: FDZ.col(z, 'accent') });
+      f.v.forEach((n, i) => {
+        const y = 40 + i * 36, d = f.done[i], on = f.i === i;
+        MLZ.rr(z.g, 10, y, 146, 28, 7, { fill: on ? FDZ.tint(z, 'accent', 0.25) : c.surf, stroke: on ? FDZ.col(z, 'accent') : c.line, w: on ? 2.2 : 1 });
+        D.text(z.g, `${i + 1}:  ${SDIA.n(n)}`, 20, y + 15, { bl: 'middle', s: 12.5, b: on, c: c.ink });
+        if (!d) return;
+        if (d.pull) { FDZ.pill(z, x0, y + 4, 'collected when somebody reads', 'purple'); return; }
+        MLZ.rr(z.g, x0, y + 4, Math.max(0.5, X(d.a) - x0), 20, 3, { fill: FDZ.tint(z, 'orange', 0.25), stroke: 'transparent', w: 0 });
+        MLZ.rr(z.g, X(d.a), y + 4, Math.max(4, X(d.b) - X(d.a)), 20, 3, { fill: FDZ.col(z, d.b > 5 ? 'red' : 'green') });
+        if (d.b < 0.5) MLZ.rr(z.g, X(d.b) + 6, y + 5, 46, 18, 4, { fill: c.surf });
+        D.text(z.g, d.b < 0.05 ? '< 0.1 s' : SDZ.dur(d.b), Math.min(X(d.b) + 8, 580), y + 15, { bl: 'middle', s: 12, b: true, c: c.ink });
+      });
+      if (f.fin) FDZ.banner(z, f.max > 5 ? `Too late: ${SDZ.dur(f.max)}` : 'Everybody is served in time', f.max <= 5);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.2  Merge three sorted lists into one page
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdiamerge', {
+    title: 'One page out of three sorted lists',
+    sub: 'Each list holds the times of posts, the newest first: the stored feed of Ben and the posts of two stars. Choose how many posts fit on a page. The page ends with a bookmark for the next one.',
+    ask: 'Three piles of letters, each sorted by date. How do you find the five newest without opening everything?',
+    rule: 'COMPARE ONLY THE TOP OF EACH PILE',
+    take: f => { const l = f[f.length - 1]; return `We touched ${l.seen} of ${l.all} posts for this page. The bookmark ${l.cur} lets the next page go on exactly there, even if new posts have come in at the top.`; },
+    W: 660, H: 330,
+    params: [
+      { k: 'a', label: 'Feed of Ben', type: 'text', v: '98 91 80 62 40' },
+      { k: 'b', label: 'Posts of star 1', type: 'text', v: '95 90 30' },
+      { k: 'c', label: 'Posts of star 2', type: 'text', v: '99 70 65 20' },
+      { k: 'n', label: 'Posts on a page', min: 1, max: 6, v: 5 }
+    ],
+    tips: [
+      { t: 'Five posts out of three lists.', set: { a: '98 91 80 62 40', b: '95 90 30', c: '99 70 65 20', n: 5 }, play: true },
+      { t: 'One star has written everything that is new. The others are hardly touched.', set: { a: '50 40 30', b: '99 98 97 96 95', c: '20 10', n: 5 }, play: true }
+    ],
+    code: {
+      python: `def page(lists, size, before):
+@skip     heads = [first_older_than(l, before) for l in lists]
+@heap     heap = make_heap(heads)            # the newest on top
+    out = []
+    while heap and len(out) < size:
+@pop         post, which = heap.pop()
+@pop         out.append(post)
+@next         heap.push(next_of(lists[which]))
+@cur     return out, bookmark(out[-1])`
+    },
+    frames(p) {
+      const parse = (s, nm) => { const v = String(s).split(/[\s,]+/).filter(Boolean).map(Number); if (v.some(n => !Number.isInteger(n) || n < 1 || n > 999)) throw new Error('Use whole numbers from 1 to 999.'); if (v.length > 7) throw new Error('At most 7 posts in a list.'); if (v.some((n, i) => i && n >= v[i - 1])) throw new Error(`${nm} must be sorted, the newest (largest) first.`); return v; };
+      const L = [parse(p.a, 'The feed of Ben'), parse(p.b, 'The list of star 1'), parse(p.c, 'The list of star 2')], at = [0, 0, 0], out = [], fr = [];
+      if (L.every(l => !l.length)) throw new Error('Type at least one post.');
+      const all = L.reduce((s, l) => s + l.length, 0), seen = () => L.reduce((s, l, i) => s + Math.min(l.length, at[i] + 1), 0);
+      const add = o => fr.push({ L, at: at.slice(), out: out.slice(), n: p.n, all, seen: seen(), cur: out[out.length - 1], ...o });
+      add({ say: 'Each list is sorted already. So the newest of all posts must be one of the three on top.', calc: `tops: ${L.map(l => l[0] ?? 'none').join(', ')}`, line: ['skip', 'heap'] });
+      while (out.length < p.n) {
+        let w = -1; L.forEach((l, i) => { if (at[i] < l.length && (w < 0 || l[at[i]] > L[w][at[w]])) w = i; });
+        if (w < 0) break;
+        const tops = L.map((l, i) => l[at[i]]).filter(x => x !== undefined), v = L[w][at[w]]; out.push(v); at[w]++;
+        add({ w, v, say: `The largest of ${tops.join(', ')} is ${v}. It goes on the page, and the list ${['of Ben', 'of star 1', 'of star 2'][w]} moves up by one.`, calc: `max(${tops.join(', ')}) = ${v}`, line: ['pop', 'next'] });
+      }
+      add({ fin: true, say: `The page is ready. We give the reader the bookmark ${out[out.length - 1]}. The next request asks for everything older than that.`, calc: `bookmark = ${out[out.length - 1]}`, line: 'cur' });
+      return fr;
+    },
+    paint(z, f) {
+      ['Feed of Ben', 'Star 1', 'Star 2'].forEach((t, i) => {
+        SDIA.list(z, 14 + i * 132, 16, 122, t, f.L[i].map((v, j) => [String(v), j < f.at[i] ? 'green' : j === f.at[i] ? 'accent' : null, j === f.at[i]]), { rows: 7, h: 27, on: f.w === i });
+      });
+      SDIA.list(z, 440, 16, 206, `The page (${f.out.length} of ${f.n})`, f.out.map((v, j) => [`${j + 1}.   post ${v}`, 'green', j === f.out.length - 1 && !f.fin]), { rows: 7, h: 27, on: true, col: 'green' });
+      const { D } = MLZ;
+      D.text(z.g, `posts touched: ${f.seen} of ${f.all}`, 16, 262, { s: 13, b: true, c: z.col.ink });
+      if (f.fin) FDZ.banner(z, `Bookmark: older than ${f.cur}`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.2  From an event to a ringing telephone
+   ===================================================================================================== */
+(() => {
+  const nodes = { ev: [10, 20, 112, 58, 'Event'], dup: [146, 20, 112, 58, '1 Known?'], pref: [282, 20, 112, 58, '2 Wanted?'], quiet: [418, 20, 112, 58, '3 Awake?'], cap: [548, 20, 104, 58, '4 Too many?'] };
+  CW.trace('sdianotif', {
+    title: 'Four questions before a telephone rings',
+    sub: 'Type events for Ben: like, comment, reply, ad or order, with a number for the thing they belong to. The same word and number twice is the same event sent twice. Ben has switched off ads.',
+    ask: 'Your telephone buzzes forty times during dinner. How many of these did you really want?',
+    rule: 'EVERY EVENT MUST EARN ITS SOUND',
+    take: f => { const l = f[f.length - 1]; return `${l.total} events became ${l.ring} sound${l.ring === 1 ? '' : 's'}, ${l.sum.length} line${l.sum.length === 1 ? '' : 's'} in the morning summary and ${l.gone.length} that nobody will miss.`; },
+    W: 660, H: 372,
+    params: [
+      { k: 'e', label: 'Events for Ben', type: 'text', v: 'like7 like7 comment7 ad1 order5 reply9 comment8' },
+      { k: 'q', label: 'It is night for Ben', type: 'check', v: false },
+      { k: 'c', label: 'Sounds allowed per hour', min: 1, max: 6, v: 2 }
+    ],
+    tips: [
+      { t: 'By day, with two sounds allowed per hour.', set: { e: 'like7 like7 comment7 ad1 order5 reply9 comment8', q: false, c: 2 }, play: true },
+      { t: 'The same events at night. Only the order rings.', set: { e: 'like7 like7 comment7 ad1 order5 reply9 comment8', q: true, c: 2 }, play: true }
+    ],
+    code: {
+      python: `def notify(user, event):
+@dup     if not first_time(user, event.id): return
+@pref     if event.kind in user.switched_off: return
+@urgent     if event.kind in MUST_ARRIVE:
+@urgent         return push_now(user, event)
+@like     if event.kind == "like" or user.is_asleep():
+@like         return add_to_summary(user, event)
+@cap     if sounds_this_hour(user) >= LIMIT:
+@cap         return add_to_summary(user, event)
+@push     push_now(user, event)`
+    },
+    frames(p) {
+      const ev = SDIA.words(p.e, 9, 'the events').map(x => x.toLowerCase());
+      if (ev.some(x => !/^(like|comment|reply|ad|order)\d{1,2}$/.test(x))) throw new Error('Write events like comment7: one of like, comment, reply, ad, order, and a number.');
+      const fr = [], seen = new Set(), push = [], sum = [], gone = []; let ring = 0, used = 0;
+      const add = o => fr.push({ total: ev.length, ring, push: push.slice(), sum: sum.slice(), gone: gone.slice(), used, cap: p.c, ...o });
+      add({ say: `${ev.length} events are on their way to Ben. ${p.q ? 'It is two in the morning where he lives.' : 'It is afternoon where he lives.'} Each one must answer the same questions.`, calc: `${ev.length} events, limit ${p.c}`, line: [] });
+      ev.forEach(e => {
+        const k = e.replace(/\d+/, '');
+        if (seen.has(e)) { gone.push(e + ': sent twice'); add({ e, stop: 'dup', say: `${e} has been here before. A queue may deliver a message twice, so we remember the ids and stop here.`, calc: `${e}: known, drop`, line: 'dup' }); return; }
+        seen.add(e);
+        if (k === 'ad') { gone.push(e + ': switched off'); add({ e, stop: 'pref', say: `${e} is an advertisement, and Ben has switched these off. We ask his settings before anything is sent.`, calc: `${e}: not wanted, drop`, line: ['dup', 'pref'] }); return; }
+        if (k === 'order') { ring++; push.push([e, 'green']); add({ e, stop: 'go', say: `${e} is about something that Ben has bought. This kind always goes through, by day and by night.`, calc: `${e}: must arrive, ring`, line: ['dup', 'pref', 'urgent'] }); return; }
+        if (k === 'like' || p.q) { sum.push([e, 'purple']); add({ e, stop: 'quiet', say: k === 'like' ? `${e} is nice to know and not worth a sound. It goes into the summary.` : `${e} would be worth a sound, but Ben is asleep. It waits for the morning summary.`, calc: `${e}: ${k === 'like' ? 'quiet kind' : 'asleep'}, later`, line: ['dup', 'pref', 'like'] }); return; }
+        if (used >= p.c) { sum.push([e, 'purple']); add({ e, stop: 'cap', say: `${e} is wanted, but Ben has heard ${p.c} sound${p.c > 1 ? 's' : ''} in this hour already. It goes into the summary.`, calc: `${used} ≥ ${p.c}, later`, line: ['dup', 'pref', 'like', 'cap'] }); return; }
+        used++; ring++; push.push([e, 'green']);
+        add({ e, stop: 'go', say: `${e} passes every question. The telephone of Ben makes a sound.`, calc: `sound ${used} of ${p.c}`, line: ['dup', 'pref', 'like', 'cap', 'push'] });
+      });
+      add({ fin: true, say: `Ben heard ${ring} sound${ring === 1 ? '' : 's'}. ${sum.length} other thing${sum.length === 1 ? '' : 's'} will reach him together, in one quiet message.`, calc: `${ring} + ${sum.length} + ${gone.length} = ${ev.length}`, line: [] });
+      return fr;
+    },
+    paint(z, f, fr, k) {
+      const order = ['dup', 'pref', 'quiet', 'cap'], i = f.stop === 'go' ? 4 : order.indexOf(f.stop), on = f.e ? ['ev', ...order.slice(0, i)] : [], col = {};
+      on.forEach(o => { col[o] = 'green'; }); if (f.stop && f.stop !== 'go') col[f.stop] = f.stop === 'dup' || f.stop === 'pref' ? 'red' : 'purple';
+      SDIA.flow(z, nodes, { on, col, body: { ev: f.e || '', dup: 'seen this id', pref: 'his settings', quiet: 'and loud enough', cap: `${f.used} of ${f.cap} used` }, go: f.e ? ['ev', ...order].slice(0, i + 1).map((a, j, l) => [a, order[j], '', 'accent']).filter(x => x[1]) : [] }, k, [['ev', 'dup'], ['dup', 'pref'], ['pref', 'quiet'], ['quiet', 'cap']]);
+      SDIA.list(z, 10, 104, 204, 'Sound, right now', f.push, { rows: 7, h: 24, on: f.stop === 'go', col: 'green' });
+      SDIA.list(z, 228, 104, 204, 'Later, in one summary', f.sum, { rows: 7, h: 24, on: f.stop === 'quiet' || f.stop === 'cap', col: 'purple' });
+      SDIA.list(z, 446, 104, 204, 'Not sent', f.gone, { rows: 7, h: 24, on: f.stop === 'dup' || f.stop === 'pref', col: 'red' });
+      if (f.fin) FDZ.banner(z, `${f.total} events, ${f.ring} sounds`, true);
+    }
+  });
+})();
