@@ -1017,3 +1017,234 @@ def handle(request, context):
     }
   });
 })();
+
+/* =====================================================================================================
+   6.5  Silo, pool and bridge: where the customers live
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdtmodels', {
+    title: 'House, flat or shared flat',
+    sub: 'Each number is a customer and its size in GB. Customers from the limit on get a database of their own in the bridge model. Then one database fails.',
+    ask: 'Six companies use your product. How many databases do you run, and who suffers when one of them stops?',
+    rule: 'SHARING MAKES IT CHEAP.  SEPARATION MAKES ACCIDENTS SMALL',
+    take: f => { const l = f[f.length - 1]; return `${SBZ.plural(l.dbs.length, 'database')} to pay, to watch and to migrate. When the ${l.p.fail === 'big' ? 'fullest' : 'smallest'} one failed, ${l.hit} of ${l.n} customers were affected.`; },
+    W: 660, H: 330,
+    params: [
+      { k: 'model', label: 'Model', type: 'select', v: 'bridge', opts: [['silo', 'silo: one database for each'], ['pool', 'pool: all in one'], ['bridge', 'bridge: only the large ones apart']] },
+      { k: 'sizes', label: 'Customers (GB)', type: 'text', v: '400 90 20 6 3 1' },
+      { k: 'lim', label: 'Own database from (GB)', min: 10, max: 500, step: 10, v: 50 },
+      { k: 'fail', label: 'What fails', type: 'select', v: 'big', opts: [['big', 'the database with the most customers'], ['small', 'the one with the fewest']] }
+    ],
+    tips: [
+      { t: 'One database for each. Safe, and mostly empty machines.', set: { model: 'silo', sizes: '400 90 20 6 3 1', lim: 50, fail: 'big' }, play: true },
+      { t: 'All together. Cheap, and an accident hits everybody.', set: { model: 'pool', sizes: '400 90 20 6 3 1', lim: 50, fail: 'big' }, play: true },
+      { t: 'The large ones apart, the small ones together.', set: { model: 'bridge', sizes: '400 90 20 6 3 1', lim: 50, fail: 'big' }, play: true }
+    ],
+    code: { python: `def home(customer):
+@silo     # silo
+@silo2     return database_of(customer)
+@pool     # pool
+@pool2     return shared, "tenant_id = " + customer
+@bridge     # bridge
+@big     if customer.size >= LIMIT:
+@big2         return database_of(customer)
+@small     return shared` },
+    frames(p) {
+      const s = SBZ.ints(p.sizes, 'Customers', 1, 900, 8), dbs = [], fr = [], n = s.length; let shared = null, hit = 0;
+      const push = (say, calc, line, o = {}) => fr.push({ dbs: dbs.map(d => ({ own: d.own, c: d.c.slice() })), n, hit, say, calc, line, p: { ...p }, ...o });
+      s.forEach((g, i) => {
+        const own = p.model === 'silo' || (p.model === 'bridge' && g >= p.lim); let d;
+        if (own) { d = { own: true, c: [] }; dbs.push(d); } else { if (!shared) { shared = { own: false, c: [] }; dbs.push(shared); } d = shared; }
+        d.c.push({ i: i + 1, g });
+        push(own ? `Customer ${i + 1} with ${g} GB gets a database of its own.` : `Customer ${i + 1} with ${g} GB moves in with the others. Its rows carry its number.`, `${SBZ.plural(dbs.length, 'database')}`, p.model === 'silo' ? ['silo', 'silo2'] : p.model === 'pool' ? ['pool', 'pool2'] : own ? ['bridge', 'big', 'big2'] : ['bridge', 'small'], { at: i + 1 });
+      });
+      const k = dbs.map((d, i) => [d.c.length, i]).sort((a, b) => p.fail === 'big' ? b[0] - a[0] || a[1] - b[1] : a[0] - b[0] || a[1] - b[1])[0][1]; hit = dbs[k].c.length;
+      push(`One database fails. ${hit === n ? 'All customers stand still.' : `${SBZ.plural(hit, 'customer stands', 'customers stand')} still, and the others notice nothing.`}`, `${hit} of ${n} affected`, '', { fail: k }); return fr;
+    },
+    paint(z, f) {
+      const cols = Math.min(4, Math.max(2, f.dbs.length)), w = (z.W - 28) / cols;
+      f.dbs.forEach((d, i) => {
+        const x = 14 + (i % cols) * w, y = 12 + Math.floor(i / cols) * 112, bad = f.fail === i;
+        FDZ.node(z, x, y, w - 10, 102, d.own ? 'own database' : 'shared database', '', { col: bad ? 'red' : d.own ? 'teal' : 'purple', on: bad });
+        const cw = (w - 26) / Math.max(d.c.length > 4 ? Math.ceil(d.c.length / 2) : d.c.length, 1), per = d.c.length > 4 ? Math.ceil(d.c.length / 2) : 9;
+        d.c.forEach((c, k) => SBZ.chip(z, x + 8 + (k % per) * cw, y + 30 + Math.floor(k / per) * 34, Math.min(cw - 4, 120), 29, `${c.i}: ${c.g} GB`, { col: bad ? 'red' : 'accent', on: c.i === f.at, s: 11.5 }));
+      });
+      FDZ.meter(z, 14, 248, z.W - 28, 'databases to run', f.dbs.length, 8, { lw: 150, col: 'orange' });
+      FDZ.meter(z, 14, 274, z.W - 28, 'most customers in one', Math.max(...f.dbs.map(d => d.c.length)), 8, { lw: 150, col: 'purple' });
+      FDZ.meter(z, 14, 300, z.W - 28, 'hit by the failure', f.hit, 8, { lw: 150, col: 'red' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.5  Row level security: the condition nobody can forget
+   ===================================================================================================== */
+(() => {
+  const ROWS = [[1, 1, 40], [1, 2, 70], [2, 1, 900], [2, 2, 15], [3, 1, 60], [1, 3, 25]];
+  CW.trace('sdtrls', {
+    title: 'The table looks different for each customer',
+    sub: 'The program always sends the same short query, without any condition. Postgres tests each row against the policy before it shows it.',
+    ask: 'A programmer forgets WHERE tenant_id = 1. What stops the rows of the others?',
+    rule: 'THE POLICY IS PART OF THE TABLE.  NO TENANT SET MEANS NO ROWS',
+    take: f => { const l = f[f.length - 1]; return l.foreign ? `${SBZ.plural(l.foreign, 'foreign row')} got out. ${l.p.role === 'owner' ? 'Owners and superusers pass the policy by, unless the table is set to FORCE.' : 'Without a policy the query does exactly what it says.'}` : l.out ? 'Only its own rows came out, although the query did not ask for that.' : 'Nothing came out. An empty page is a mistake that you notice, and foreign rows are one that you read about in the paper.'; },
+    W: 660, H: 320,
+    params: [
+      { k: 't', label: 'app.tenant', type: 'select', v: '1', opts: [['1', '1'], ['2', '2'], ['3', '3'], ['0', 'was not set']] },
+      { k: 'pol', label: 'Policy', type: 'select', v: 'on', opts: [['on', 'on'], ['off', 'off']] },
+      { k: 'role', label: 'Connected as', type: 'select', v: 'app', opts: [['app', 'the role of the application'], ['owner', 'the owner of the table']] }
+    ],
+    tips: [
+      { t: 'Policy off, and the condition was forgotten.', set: { t: '1', pol: 'off', role: 'app' }, play: true },
+      { t: 'The same query with the policy.', set: { t: '1', pol: 'on', role: 'app' }, play: true },
+      { t: 'Nobody has set the tenant.', set: { t: '0', pol: 'on', role: 'app' }, play: true },
+      { t: 'The program connects as the owner of the table.', set: { t: '1', pol: 'on', role: 'owner' }, play: true }
+    ],
+    code: { sql: `-- once, when the table is made
+ALTER TABLE invoice ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own ON invoice
+@pol   USING (tenant_id = current_tenant());
+
+-- at the start of each transaction
+@set SELECT set_config('app.tenant', '1', true);
+
+-- the query of the program
+@q SELECT * FROM invoice;` },
+    frames(p) {
+      const t = +p.t, by = p.pol === 'off' || p.role === 'owner', st = ROWS.map(() => ''), fr = []; let out = 0, foreign = 0;
+      const push = (say, calc, line, o = {}) => fr.push({ st: st.slice(), out, foreign, by, t, say, calc, line, p: { ...p }, ...o });
+      push(t ? `The request belongs to customer ${t}. The program tells this to the database for this one transaction.` : 'The program has forgotten to say for whom the request is.', t ? `app.tenant = ${t}` : 'app.tenant is empty', 'set');
+      push(by ? (p.pol === 'off' ? 'The query arrives. There is no policy on this table.' : 'The query arrives. The owner of the table is asking, and for him the policy does not count.') : 'The query arrives. Postgres adds the condition of the policy to it.', by ? 'no condition' : `WHERE tenant_id = ${t || 'NULL'}`, by ? 'q' : ['q', 'pol']);
+      ROWS.forEach((r, i) => { const ok = by || r[0] === t; st[i] = ok ? 'out' : 'no'; if (ok) out++; if (ok && r[0] !== t) foreign++; push(ok ? (r[0] !== t ? `Row ${i + 1} belongs to customer ${r[0]} and goes out all the same.` : `Row ${i + 1} belongs to customer ${r[0]}. It goes out.`) : t ? `Row ${i + 1} belongs to customer ${r[0]}. For this query it does not exist.` : `Row ${i + 1} is compared with nothing, and nothing is never equal.`, by ? 'no test' : `${r[0]} = ${t || 'NULL'}: ${ok ? 'yes' : 'no'}`, by ? 'q' : 'pol', { at: i }); });
+      return fr;
+    },
+    paint(z, f) {
+      SBZ.label(z, 'Table invoice', 14, 22); SBZ.label(z, 'What the program gets', 420, 22);
+      const X = [14, 100, 170], w = [80, 64, 80]; ['tenant_id', 'id', 'sum'].forEach((h, i) => SBZ.label(z, h, X[i] + w[i] / 2, 42, { a: 'center', s: 11, b: false, c: z.col.ink2 }));
+      ROWS.forEach((r, i) => {
+        const y = 50 + i * 32, on = f.at === i, s = f.st[i], bad = s === 'out' && r[0] !== f.t;
+        r.forEach((v, k) => SBZ.chip(z, X[k], y, w[k], 27, v, { col: k === 0 ? ['', 'teal', 'orange', 'purple'][r[0]] : undefined, on, s: 13, dim: s === 'no' }));
+        if (!f.by) SBZ.chip(z, 262, y, 72, 27, s ? (s === 'out' ? 'fits' : 'hidden') : '', { col: s === 'out' ? 'green' : s ? 'red' : undefined, on });
+        if (s === 'out') { MLZ.D.arrow(z.g, f.by ? 254 : 338, y + 13, 414, y + 13, FDZ.col(z, bad ? 'red' : 'green'), on ? 2.6 : 1.4); SBZ.chip(z, 420, y, 226, 27, `customer ${r[0]}, invoice ${r[1]}, sum ${r[2]}`, { col: bad ? 'red' : 'green', on, s: 12 }); }
+      });
+      SBZ.label(z, f.by ? 'no test' : 'policy', 298, 42, { a: 'center', s: 11, b: false, c: z.col.ink2 });
+      FDZ.meter(z, 14, 256, z.W - 28, 'rows that came out', f.out, 6, { lw: 150, col: 'green' });
+      FDZ.meter(z, 14, 284, z.W - 28, 'foreign rows', f.foreign, 6, { lw: 150, col: 'red' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.5  Noisy neighbours: one line for all, or one for each
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdtfair', {
+    title: 'The big order at the copy shop',
+    sub: 'One machine does one job in a second. The customer W brings many jobs at once, and the small ones a and b come a moment later with one or two.',
+    ask: 'A large customer sends a hundred jobs, and a small one sends a single job. Who should wait?',
+    rule: 'ONE WAITING LINE FOR EACH CUSTOMER, AND TAKE FROM EACH IN TURN',
+    take: f => { const l = f[f.length - 1]; return `The small customers waited ${l.small} s on average, the large one ${l.big} s. All jobs were finished at the same second in both ways.`; },
+    W: 660, H: 292,
+    params: [
+      { k: 'way', label: 'Waiting', type: 'select', v: 'one', opts: [['one', 'one line for all'], ['each', 'one line for each']] },
+      { k: 'big', label: 'Jobs of W', min: 2, max: 12, v: 8 },
+      { k: 'cap', label: 'At most in a row for one', min: 1, max: 4, v: 1 }
+    ],
+    tips: [
+      { t: 'One line. The small ones stand behind the whole order.', set: { way: 'one', big: 8, cap: 1 }, play: true },
+      { t: 'One line for each, one job in turn.', set: { way: 'each', big: 8, cap: 1 }, play: true },
+      { t: 'The large one may have three jobs in its turn.', set: { way: 'each', big: 8, cap: 3 }, play: true }
+    ],
+    code: { python: `# one line for all
+@one job = line.pop_first()
+
+# one line for each customer
+@turn customer = round.next()
+@each job = line_of[customer].pop_first()
+@cap # a customer with a larger plan
+@cap2 # may take more jobs in one turn` },
+    frames(p) {
+      const jobs = []; for (let i = 0; i < p.big; i++) jobs.push(['W', 0]); jobs.push(['a', 1], ['b', 1], ['a', 2]);
+      const fr = [], done = [], wait = { W: [], a: [], b: [] }, T = jobs.length; let left = jobs.map((j, i) => ({ c: j[0], t: j[1], i })), turn = null, used = 0; const ring = ['W', 'a', 'b'];
+      const avg = x => x.length ? +(x.reduce((q, v) => q + v, 0) / x.length).toFixed(1) : 0;
+      for (let t = 0; t < T; t++) {
+        const here = left.filter(j => j.t <= t); let j;
+        if (p.way === 'one') j = here[0];
+        else {
+          const has = c => here.some(x => x.c === c); if (turn === null || !has(turn) || used >= (turn === 'W' ? p.cap : 1)) { let k = turn === null ? -1 : ring.indexOf(turn); for (let s = 0; s < 3; s++) { k = (k + 1) % 3; if (has(ring[k])) break; } turn = ring[k]; used = 0; }
+          used++; j = here.find(x => x.c === turn);
+        }
+        left = left.filter(x => x !== j); wait[j.c].push(t - j.t); done.push(j.c);
+        fr.push({ t, now: j.c, line: p.way === 'one' ? 'one' : p.cap > 1 && j.c === 'W' ? ['turn', 'each', 'cap', 'cap2'] : ['turn', 'each'], left: left.filter(x => x.t <= t).map(x => x.c), done: done.slice(), T, small: avg([...wait.a, ...wait.b]), big: avg(wait.W), say: `Second ${t}. ${j.c === 'W' ? 'The large customer W' : 'The small customer ' + j.c} is served${t - j.t ? ` after waiting ${t - j.t} s` : ' at once'}.`, calc: `${j.c}: ${t} − ${j.t} = ${t - j.t} s`, p: { ...p } });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const col = { W: 'orange', a: 'teal', b: 'purple' }, cw = 38;
+      SBZ.label(z, 'Waiting', 14, 24); const row = (l, x, y) => l.forEach((c, i) => SBZ.chip(z, x + i * cw, y, cw - 5, 28, c, { col: col[c], s: 14 }));
+      if (f.p.way === 'one') { MLZ.rr(z.g, 14, 34, 520, 44, 8, { stroke: z.col.line, w: 1.4 }); row(f.left, 22, 42); }
+      else ['W', 'a', 'b'].forEach((c, k) => { const y = 34 + k * 36; MLZ.rr(z.g, 14, y, 520, 33, 8, { stroke: f.now === c ? FDZ.col(z, col[c]) : z.col.line, w: f.now === c ? 2.2 : 1.2 }); row(f.left.filter(x => x === c), 22, y + 2.5); });
+      FDZ.node(z, 552, 48, 94, 66, 'Machine', '', { col: 'accent', on: true }); SBZ.chip(z, 580, 74, 38, 30, f.now, { col: col[f.now], on: true, s: 15 });
+      SBZ.label(z, 'Served, in this order', 14, 164); const dw = Math.min(42, (z.W - 28) / f.T); f.done.forEach((c, i) => SBZ.chip(z, 14 + i * dw, 174, dw - 4, 28, c, { col: col[c], on: i === f.done.length - 1, s: 13 }));
+      FDZ.meter(z, 14, 222, z.W - 28, 'small ones wait (s)', f.small, 14, { lw: 140, col: 'teal' });
+      FDZ.meter(z, 14, 250, z.W - 28, 'W waits (s)', f.big, 14, { lw: 140, col: 'orange' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.5  Moving a customer while the shop is open
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdtmove', {
+    title: 'Moving house while people are at work',
+    sub: 'The large customer moves from the shared database to its own. Rows are copied step by step, and meanwhile some of them change. Type which rows change during the copying and which during the catching up.',
+    ask: 'Copying takes two days, and the customer writes every second. How do you end up with nothing missing and only a short pause?',
+    rule: 'COPY, CATCH UP, PAUSE FOR A MOMENT, COMPARE, SWITCH THE ADDRESS',
+    take: f => { const l = f[f.length - 1]; return l.bad ? `${SBZ.plural(l.bad, 'row was', 'rows were')} old in the new house, and nobody got an error. This is why both sides are compared before the switch.` : 'Both sides were equal when the address changed. The pause was only as long as the last few rows.'; },
+    W: 660, H: 330,
+    params: [
+      { k: 'c1', label: 'Rows that change while copying', type: 'text', v: '2 5' },
+      { k: 'c2', label: 'Rows that change later', type: 'text', v: '7' },
+      { k: 'way', label: 'The way', type: 'select', v: 'log', opts: [['log', 'note changes and catch up'], ['copy', 'only copy, then switch']] }
+    ],
+    tips: [
+      { t: 'The whole way, with three changes in between.', set: { c1: '2 5', c2: '7', way: 'log' }, play: true },
+      { t: 'Only copy and switch. Look at the rows that changed.', set: { c1: '2 5', c2: '7', way: 'copy' }, play: true }
+    ],
+    code: { python: `@note start_noting_changes(customer)
+@copy for part in parts(old, customer):
+@copy2     new.insert(part)
+@catch while changes_waiting() > a_few:
+@catch2     new.apply(next_changes())
+@lock with old.lock(customer):          # a short pause
+@last     new.apply(next_changes())
+@cmp     if checksum(old) == checksum(new):
+@flip         address[customer] = new` },
+    frames(p) {
+      const N = 8, A = Array(N).fill(1), B = Array(N).fill(0), log = [], fr = [], c1 = String(p.c1).trim() ? SBZ.ints(p.c1, 'Rows while copying', 1, N, 4) : [], c2 = String(p.c2).trim() ? SBZ.ints(p.c2, 'Rows later', 1, N, 4) : [], L = p.way === 'log'; let home = 'old', lock = false, bad = 0;
+      const push = (say, calc, line, o = {}) => fr.push({ A: A.slice(), B: B.slice(), log: log.slice(), home, lock, bad, say, calc, line, p: { ...p }, ...o });
+      const change = r => { A[r - 1]++; if (L) log.push(r); };
+      push(L ? 'From now on the old database notes the number of each row that changes. The customer goes on working.' : 'We begin to copy. Nobody notes what changes in the meantime.', `${N} rows`, L ? 'note' : '');
+      for (let i = 0; i < N; i += 2) {
+        B[i] = A[i]; B[i + 1] = A[i + 1]; const ch = c1.filter((x, k) => Math.floor(k * 4 / Math.max(1, c1.length)) === i / 2); ch.forEach(change);
+        push(`Rows ${i + 1} and ${i + 2} are copied.${ch.length ? ` Meanwhile the customer changes ${ch.length === 1 ? 'row' : 'rows'} ${ch.join(' and ')}.` : ''}`, `${i + 2} of ${N} copied`, ['copy', 'copy2'], { at: [i, i + 1], ch });
+      }
+      if (L) { const n = log.splice(0); n.forEach(r => { B[r - 1] = A[r - 1]; }); c2.forEach(change); push(`${n.length ? `The noted ${n.length === 1 ? 'row' : 'rows'} ${n.join(' and ')} ${n.length === 1 ? 'is' : 'are'} copied again.` : 'Nothing was noted.'}${c2.length ? ` In this time ${c2.length === 1 ? 'row' : 'rows'} ${c2.join(' and ')} changed, so there is a little more to do.` : ''}`, `${log.length} left`, ['catch', 'catch2'], { at: n.map(r => r - 1), ch: c2 });
+        lock = true; const m = log.splice(0); m.forEach(r => { B[r - 1] = A[r - 1]; }); push(`Now writing stops for a moment. ${m.length ? `The last ${m.length === 1 ? 'row' : 'rows'} ${m.join(' and ')} ${m.length === 1 ? 'follows' : 'follow'}.` : 'Nothing is left to copy.'}`, 'pause', ['lock', 'last'], { at: m.map(r => r - 1) });
+      } else c2.forEach(change);
+      const diff = A.map((v, i) => v !== B[i] ? i : -1).filter(i => i >= 0);
+      if (L) push('Both sides are compared, row by row. They are equal.', 'checksum equal', 'cmp', { cmp: true });
+      bad = diff.length; home = 'new'; lock = false; push(L ? 'The address of this customer now points to the new house, and writing goes on there.' : `The address is switched${bad ? `, and in the new house ${bad === 1 ? 'row' : 'rows'} ${diff.map(i => i + 1).join(', ')} ${bad === 1 ? 'is' : 'are'} old.` : '. By luck nothing had changed.'}`, 'address = new', L ? 'flip' : '', { cmp: true }); return fr;
+    },
+    paint(z, f) {
+      const cw = (z.W - 28) / 8; SBZ.label(z, `Shared database${f.home === 'old' ? ', the customer works here' : ''}`, 14, 24, { c: f.home === 'old' ? z.col.ink : z.col.ink2 }); SBZ.label(z, `Own database${f.home === 'new' ? ', the customer works here' : ''}`, 14, 130, { c: f.home === 'new' ? z.col.ink : z.col.ink2 });
+      for (let i = 0; i < 8; i++) { const x = 14 + i * cw, on = f.at && f.at.includes(i), ch = f.ch && f.ch.includes(i + 1), d = f.B[i] && f.A[i] !== f.B[i];
+        SBZ.chip(z, x, 36, cw - 6, 40, `row ${i + 1}, v${f.A[i]}`, { col: ch ? 'orange' : 'teal', on: ch, dim: f.home === 'new' }); if (on) MLZ.D.arrow(z.g, x + cw / 2, 80, x + cw / 2, 138, FDZ.col(z, 'accent'), 2.4);
+        SBZ.chip(z, x, 142, cw - 6, 40, f.B[i] ? `row ${i + 1}, v${f.B[i]}` : '', { col: f.B[i] ? (d ? 'red' : 'green') : undefined, on: on || (f.cmp && d), dash: f.B[i] ? undefined : [3, 4] }); }
+      SBZ.label(z, 'Noted changes', 14, 214); if (f.p.way === 'copy') SBZ.label(z, 'nobody takes notes', 130, 214, { b: false, c: z.col.ink2 }); f.log.forEach((r, i) => SBZ.chip(z, 130 + i * 56, 198, 50, 26, 'row ' + r, { col: 'orange' }));
+      SBZ.chip(z, 430, 198, 216, 28, f.lock ? 'writing is paused' : 'writing is allowed', { col: f.lock ? 'red' : 'green', on: f.lock });
+      FDZ.meter(z, 14, 246, z.W - 28, 'rows copied', f.B.filter(Boolean).length, 8, { lw: 180, col: 'accent' });
+      FDZ.meter(z, 14, 274, z.W - 28, 'rows that are old there', f.A.filter((v, i) => f.B[i] && v !== f.B[i]).length, 8, { lw: 180, col: 'red' });
+    }
+  });
+})();

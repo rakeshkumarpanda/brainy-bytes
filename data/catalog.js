@@ -22106,6 +22106,24 @@ function sdBackendModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-multi-tenancy", title: "Multi-tenancy: many customers on one system", emoji: "6.5", page: "content/system-design/sd-multi-tenancy.html",
+        summary: "Silo, pool and bridge, the tenant in every key, row level security on real Postgres, quotas and fair queues, and moving a large tenant online.",
+        keywords: ["multi-tenancy", "tenant isolation", "row level security", "RLS", "noisy neighbour", "quota", "fair queue", "silo", "pool", "tenant migration", "SaaS"],
+        minutes: 150, counts: {"lessons": 7, "problems": 8, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "models", title: "House, flat or shared flat: silo, pool and bridge", emoji: "", group: "Lesson", keywords: ["tenant", "multi-tenancy", "SaaS", "silo", "pool", "bridge", "isolation", "blast radius", "per tenant restore", "tenant catalog"] },
+        { id: "context", title: "The name on every box: carrying the tenant along", emoji: "", group: "Lesson", keywords: ["tenant context", "cache key", "composite key", "foreign key", "data leak", "queue", "worker", "context variable", "tenant_id"] },
+        { id: "rls", title: "A wall inside the table: row level security", emoji: "", group: "Lesson", keywords: ["row level security", "RLS", "policy", "USING", "WITH CHECK", "FORCE", "BYPASSRLS", "security_invoker", "covert channel", "default deny", "Postgres"] },
+        { id: "pool", title: "The coat left on the chair: RLS in daily work", emoji: "", group: "Lesson", keywords: ["connection pool", "SET LOCAL", "set_config", "PgBouncer", "transaction pooling", "index", "query plan", "pages", "STABLE", "catalog test"] },
+        { id: "quota", title: "The neighbour with the drums: quotas and fairness", emoji: "", group: "Lesson", keywords: ["noisy neighbour", "quota", "fairness", "concurrency limit", "rate limit", "round robin", "weighted", "lease", "429", "Retry-After", "overcommitment", "shuffle sharding"] },
+        { id: "move", title: "Moving a large customer while the shop is open", emoji: "", group: "Lesson", keywords: ["tenant migration", "cutover", "change data capture", "catch up", "checksum", "routing table", "FOR SHARE", "FOR UPDATE", "backfill", "rebalancing", "Ghostferry"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
