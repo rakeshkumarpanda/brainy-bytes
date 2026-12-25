@@ -4,3 +4,4 @@ box/runs/
 __pycache__/
 backend/node_modules/
 backend/runs/
+backend/nest11/node_modules/

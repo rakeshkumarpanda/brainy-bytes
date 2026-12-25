@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queues, events, planned jobs and the outbox in NestJS · JavaScript</title>
+<meta name="description" content="Background work in NestJS 12: BullMQ 6 with @nestjs/bullmq, retries with exponential backoff, stalled jobs and idempotent workers, concurrency and rate limits, events with @nestjs/event-emitter, the transactional outbox by hand and with @nestjs/outbox, @Cron and job schedulers on several servers, failed jobs, flows and a clean stop.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 42 of 44</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🧾</span><div><h1>Queues, events, planned jobs and the outbox in NestJS</h1><p class="lead">A guest waits a second and a half because a mail server is slow, although his order was safe long ago. In this chapter the slow work moves behind the counter. You will see a mail that arrives at the third try, a worker that dies between the work and the report, a guest with double points, an order without a mail and a mail without an order, and a morning report that disappears during a deploy.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 80 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 5 animations</span><span class="chip">🖥️ 13 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 6 calculations</span><span class="chip">🧪 8 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>Work behind the counter fails in silence, so it needs testers most of all. Read the parts on doing a job twice and on the outbox first. Both can be tested by killing a process at the right moment.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#setup"><span>💻</span>What you need</a><a href="#rail" class="qa"><span>🧾</span>The rail over the stove</a><a href="#retry" class="qa"><span>🔂</span>Trying again, and when to stop</a><a href="#twice" class="qa"><span>2️⃣</span>Every job may happen twice</a><a href="#hands" class="qa"><span>👐</span>How many hands help</a><a href="#events" class="qa"><span>📣</span>A bell for everybody in the house</a><a href="#outbox" class="qa"><span>📤</span>The outbox: one promise for two places</a><a href="#cron" class="qa"><span>🕕</span>Every morning at six</a><a href="#lab" class="qa"><span>🧰</span>Hands on lab and assignments</a><a href="#recap"><span>📌</span>The chapter in one walk</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 1</div><h2><span class="sec-em">💻</span><span>What you need</span></h2>
+
+<p>You need a Redis and the PostgreSQL from the last chapters. <b>Redis</b> is a server that keeps data in memory and answers in a fraction of a millisecond. You met it in chapter 35 and chapter 40, where it counted requests. Here it holds a list of work. The package that does the difficult parts is <b>BullMQ</b>, and <code>@nestjs/bullmq</code> connects it to modules and constructors.</p>
+<div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The packages, and a Redis · Commands to type on your own computer</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">npm</span> install @nestjs/bullmq@<span class="n">12.1</span>.<span class="n">0</span> bullmq@<span class="n">6.9</span>.<span class="n">1</span> ioredis@<span class="n">6.2</span>.<span class="n">0</span>
+<span class="k">npm</span> install @nestjs/event-emitter@<span class="n">12.0</span>.<span class="n">4</span> @nestjs/schedule@<span class="n">12.0</span>.<span class="n">5</span> @nestjs/outbox@<span class="n">1.0</span>.<span class="n">1</span>
+
+<span class="c"># Redis on macOS</span>
+brew install redis &amp;&amp; brew services start redis
+<span class="c"># Redis on Ubuntu, Debian, and on Windows inside WSL</span>
+sudo apt install redis-server &amp;&amp; sudo service redis-server start
+<span class="c"># Redis anywhere with Docker</span>
+docker run --name redis -p <span class="n">6379</span>:<span class="n">6379</span> -d redis:<span class="n">7</span>
+
+redis-cli ping                                       <span class="c"># answers PONG</span>
+<span class="k">export</span> REDIS_URL=<span class="s">"redis://localhost:6379/0"</span>          <span class="c"># macOS and Linux</span>
+$env:REDIS_URL = <span class="s">"redis://localhost:6379/0"</span>          <span class="c"># PowerShell on Windows</span></pre><div class="note-out"><span>What happens</span><p>Redis itself has no Windows version that its makers support for servers, so on Windows it runs inside WSL or Docker. The programs on this page ran against a real Redis on Linux.</p></div></div>
+<p>If you want to see the idea of a queue without any framework first, with its mathematics and the big systems that are built on it, read the chapter on message queues in the subject System Design. It is not needed for this page.</p>
+</section>
+<section class="card reveal jsec qa-part" id="rail" data-say="rail"><div class="sec-num">Part 2</div><h2><span class="sec-em">🧾</span><span>The rail over the stove</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Stop the worker, place an order, and start the worker again. The mail has to come. This one test shows that the slip hangs outside of the process.</span></div>
+<p>In a good restaurant the waiter does not walk to the stove and wait there until the food is ready. He writes a slip, clips it to a rail above the stove, and goes back to his guests. The cook takes the slips from the rail one after another. If twenty people order at the same moment, the rail gets long. The waiter is as quick as always. If the cook goes to the door for a minute, the slips are still hanging there when he comes back.</p>
+<p>The rail is a <b>queue</b>. The waiter is called the <b>producer</b>, since he puts something in. The cook is the <b>worker</b> or consumer. A slip is a <b>job</b>, a small piece of data that says what has to be done. In our service the slow work is not cooking. It is the receipt by mail, the picture of the dish in three sizes, the report for the tax office. One difference is important, and half of this chapter is about it. A cook who has served a dish throws the slip away himself. In a computer, the cook can fall down exactly between the two.</p>
+<h3>The guest who waits for a mail server</h3>
+<p>Suppose the order is saved in 5 milliseconds, and sending the receipt takes a second and a half, because the mail server of somebody else is slow. The guest sees a spinning wheel for one and a half seconds, although his order was safe almost at once. On a bad day the mail server takes thirty seconds. Then the guest presses the button again. On a worse day it is down, the request fails, and the guest thinks that he has no food. A thing that he does not even look at has broken the thing that he wants.</p>
+<p>You could start the mail and not wait for it, without <code>await</code>. The guest would be happy. But the mail is then only a promise in the memory of one process. If the process ends, it is gone, and nobody knows. If it fails, there is no second try. So we need a place outside of the process where the slip hangs until the work is really done. That place is Redis.</p>
+<div class="codewrap tests boot" data-k="first"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same mail, in front of the guest and behind the counter · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/mail.service.ts</div><pre class="src" data-file="src/mail.service.ts"><span class="k">import</span> { <span class="t">Injectable</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { sleep } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">MailService</span> {
+  <span class="k">readonly</span> sent: <span class="k">string</span>[] = [];
+  <span class="k">async</span> send(to: <span class="k">string</span>) { <span class="k">await</span> sleep(<span class="n">1500</span>); <span class="k">this</span>.sent.push(to); }      <span class="c">// a mail server that takes its time</span>
+}</pre><div class="fname">📄 src/mail.processor.ts</div><pre class="src" data-file="src/mail.processor.ts"><span class="k">import</span> { <span class="t">Processor</span>, <span class="t">WorkerHost</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Job</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { <span class="t">MailService</span> } <span class="k">from</span> <span class="s">"./mail.service.js"</span>;
+
+<span class="a">@Processor</span>(<span class="s">"mail"</span>)                                                       <span class="c">// the cook at the rail</span>
+<span class="k">export</span> <span class="k">class</span> <span class="t">MailProcessor</span> <span class="k">extends</span> <span class="t">WorkerHost</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> mail: <span class="t">MailService</span>) { <span class="k">super</span>(); }
+
+  <span class="k">async</span> process(job: <span class="t">Job</span>&lt;{ to: <span class="k">string</span> }&gt;) {
+    <span class="k">await</span> <span class="k">this</span>.mail.send(job.data.to);
+    <span class="k">return</span> <span class="s">"sent"</span>;                                                       <span class="c">// kept in Redis with the job</span>
+  }
+}</pre><div class="fname">📄 src/orders.controller.ts</div><pre class="src" data-file="src/orders.controller.ts"><span class="k">import</span> { <span class="t">InjectQueue</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Controller</span>, <span class="t">Get</span>, <span class="t">HttpCode</span>, <span class="t">Param</span>, <span class="t">Post</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { <span class="t">MailService</span> } <span class="k">from</span> <span class="s">"./mail.service.js"</span>;
+
+<span class="a">@Controller</span>(<span class="s">"orders"</span>)
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersController</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> mail: <span class="t">MailService</span>, <span class="a">@InjectQueue</span>(<span class="s">"mail"</span>) <span class="k">private</span> <span class="k">readonly</span> queue: <span class="t">Queue</span>) {}
+
+  <span class="a">@Post</span>(<span class="s">"slow"</span>) <span class="k">async</span> slow() { <span class="k">await</span> <span class="k">this</span>.mail.send(<span class="s">"ravi@menu.test"</span>); <span class="k">return</span> { ordered: <span class="k">true</span> }; }
+
+  <span class="a">@HttpCode</span>(<span class="n">202</span>) <span class="a">@Post</span>() <span class="k">async</span> quick() {
+    <span class="k">const</span> job = <span class="k">await</span> <span class="k">this</span>.queue.add(<span class="s">"receipt"</span>, { to: <span class="s">"ravi@menu.test"</span> });
+    <span class="k">return</span> { ordered: <span class="k">true</span>, job: job.id };
+  }
+  <span class="a">@Get</span>(<span class="s">"mail/:id"</span>) <span class="k">async</span> state(<span class="a">@Param</span>(<span class="s">"id"</span>) id: <span class="k">string</span>) {
+    <span class="k">const</span> job = <span class="k">await</span> <span class="k">this</span>.queue.getJob(id);
+    <span class="k">return</span> { state: <span class="k">await</span> job?.getState(), result: job?.returnvalue ?? <span class="k">null</span> };
+  }
+}</pre><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">BullModule</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { connection } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+<span class="k">import</span> { <span class="t">MailProcessor</span> } <span class="k">from</span> <span class="s">"./mail.processor.js"</span>;
+<span class="k">import</span> { <span class="t">MailService</span> } <span class="k">from</span> <span class="s">"./mail.service.js"</span>;
+<span class="k">import</span> { <span class="t">OrdersController</span> } <span class="k">from</span> <span class="s">"./orders.controller.js"</span>;
+
+<span class="a">@Module</span>({
+  imports: [<span class="t">BullModule</span>.forRoot({ connection }), <span class="t">BullModule</span>.registerQueue({ name: <span class="s">"mail"</span> })],
+  controllers: [<span class="t">OrdersController</span>],
+  providers: [<span class="t">MailService</span>, <span class="t">MailProcessor</span>],                               <span class="c">// the worker lives in the same process for now</span>
+})
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> call = <span class="k">async</span> (method, path) =&gt; {
+  <span class="k">const</span> start = performance.now(), res = <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + path, { method }), body = <span class="k">await</span> res.text();
+  <span class="k">const</span> ms = <span class="t">Math</span>.round((performance.now() - start) / <span class="n">500</span>) * <span class="n">500</span>;
+  console.log(<span class="s">`${method} ${path}`</span>.padEnd(<span class="n">20</span>), res.status, body.padEnd(<span class="n">36</span>), ms ? <span class="s">`about ${ms} ms`</span> : <span class="s">"at once"</span>);
+};
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders/slow"</span>);
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders/mail/1"</span>);
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(done =&gt; setTimeout(done, <span class="n">1700</span>));
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders/mail/1"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>POST /orders/slow    201 {&quot;ordered&quot;:true}                     about 1500 ms
+POST /orders         202 {&quot;ordered&quot;:true,&quot;job&quot;:&quot;1&quot;}           at once
+GET /orders/mail/1   200 {&quot;state&quot;:&quot;active&quot;,&quot;result&quot;:null}     at once
+GET /orders/mail/1   200 {&quot;state&quot;:&quot;completed&quot;,&quot;result&quot;:&quot;sent&quot;} at once</pre></div></div>
+<h3>Reading the numbers</h3>
+<p>The first request sends the mail in front of the guest and takes about one and a half seconds. The second one writes a slip and answers at once. Its status is 202, which means accepted. The work is planned and not done yet. The answer has the number of the job, 1. Right after that, the third request asks for this job, and the state is <code>active</code>. A worker has it in his hands. After a short time it is <code>completed</code>, and the result <code>sent</code> stands beside it.</p>
+<h3>Three pieces of code</h3>
+<p><code>BullModule.registerQueue({ name: "mail" })</code> gives the rail a name. Everybody who uses this name with the same Redis uses the same rail, also from other processes. <code>@InjectQueue("mail")</code> brings it into the constructor, and <code>queue.add("receipt", { to })</code> clips a slip to it. The first word is the kind of the job, the second the data.</p>
+<p><code>MailProcessor</code> is the cook. <code>@Processor("mail")</code> says which rail he watches, and <code>process</code> is called for each job. If the method returns, the job is done, and the value is stored. If it throws, the job has failed. There is no route to it, and nobody calls it. It has to stand in the <code>providers</code>, otherwise nobody cooks, and the rail gets longer without any message. This is the most frequent mistake at the beginning. The state then stays <code>waiting</code> for ever.</p>
+<p>The data of the job is turned into JSON and travels through Redis. So put small, plain things into it. An id is best. If you put the whole order with its address into the job, the worker sends a letter to the old address when the guest has changed it in the meantime. With the id, it reads the newest state. A date becomes a text on the way, and a class loses its methods.</p>
+<h3>A rush, worked out by hand</h3>
+<p>One worker sends a mail in two seconds, so 30 in a minute. In the evening rush, 90 orders come in a minute, for three minutes. With two mails side by side, 60 are done in each minute, and 30 stay on the rail. After three minutes, 90 are waiting. Then it gets quiet, and after one and a half minutes the rail is empty. No guest has noticed anything. The last mail came a minute and a half late.</p>
+<div class="viz" data-viz="ndqueue"></div>
+<p>Set the number of mails side by side to one, and look at the last step. When more comes in than goes out, the rail grows as long as the rush lasts. This is the honest limit of a queue. It moves work to a later time. It does not make it less. If the rush lasts all day, you need more hands and not a longer rail.</p>
+<h3>Inside Redis</h3>
+<p>A job is a small record with a number, its data and its state. The numbers of the waiting jobs are in a list, the active ones in another. A worker takes a number from one list and puts it into the other in one step, with a script that runs inside Redis. No two workers can get the same job. When the list is empty, the worker does not ask again and again. It sends one command that waits inside Redis until something comes.</p>
+<p>Because all of this lives in Redis, Redis must not lose it. Often Redis is used as a cache, and then it may throw things out when memory is short. For a queue this would be a disaster. The BullMQ guide for production asks for two settings, writing to the disk (<code>appendonly yes</code>) and <code>maxmemory-policy noeviction</code>. Use a separate Redis for caches.</p>
+<h3>What it costs, and when to leave it out</h3>
+<p>You now run a second kind of server, and you need to watch it. The answer to the guest becomes weaker, too. It says that you will do it, and not that it is done. A page that needs the result has to ask later. So do not put work into a queue if the guest cannot go on without it. Whether the card was accepted belongs into the request.</p>
+<p>In 2017 Slack described its own queue, which handled over 1.4 billion jobs on its busiest days. During one outage, the database became slow, jobs took longer, and the rail in Redis grew until the memory was full. Then no new jobs could be added. And taking one out needed a little free memory as well, so the queue <a href="https://slack.engineering/scaling-slacks-job-queue/" target="_blank" rel="noopener">stayed stuck after the database was well again</a>. People had to free it by hand. The wrong belief that this story corrects is that a queue has no end. It has the size of its memory, and you want an alarm long before that.</p>
+</section>
+<section class="card reveal jsec qa-part" id="retry" data-say="retry"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔂</span><span>Trying again, and when to stop</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Let the outside service fail for a while, come back, and fail for good. Check all three endings, and check that somebody is told about the third.</span></div>
+<p>You ring at a friend's door and nobody opens. You do not turn around and go home at once. You wait a moment and ring again. You also do not press the bell forty times in a minute. After a while you leave a note. And if you see that the house was torn down, you do not ring at all. This is a complete plan for failures, and most people follow it without thinking. A program has to be told.</p>
+<p>In the kitchen the bell is the mail server. It says that it is busy, and ten seconds later it works. Such a failure is called <b>temporary</b>. The torn down house is an address without a dot in it. It will be wrong in an hour as well. That is a <b>permanent</b> failure. The comparison stops at the friend. He notices that you were there. A mail server that is overloaded gets worse when everybody rings again at the same moment.</p>
+<h3>Three guests and three endings</h3>
+<p>The queue gets default options now. <code>attempts: 4</code> allows four tries in all. <code>backoff</code> says how long to wait between them. With <code>exponential</code> and 500 milliseconds, the pauses are about 0.5, 1 and 2 seconds. Asha's mail server is busy twice. Ravi has given an address that cannot work. And one old mailbox is full and stays full.</p>
+<div class="codewrap tests boot" data-k="retry"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three mails, and three ways to fail · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">BullModule</span>, getQueueToken, <span class="t">OnWorkerEvent</span>, <span class="t">Processor</span>, <span class="t">WorkerHost</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="k">type</span> <span class="t">Job</span>, <span class="k">type</span> <span class="t">Queue</span>, <span class="t">UnrecoverableError</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection, sleep } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">let</span> start = performance.now();
+<span class="k">const</span> say = (...words: <span class="k">unknown</span>[]) =&gt; console.log(<span class="s">`${((performance.now() - start) / 1000).toFixed(1)} s`</span>, ...words);
+
+<span class="a">@Processor</span>(<span class="s">"mail"</span>)
+<span class="k">class</span> <span class="t">MailProcessor</span> <span class="k">extends</span> <span class="t">WorkerHost</span> {
+  <span class="k">async</span> process(job: <span class="t">Job</span>&lt;{ to: <span class="k">string</span> }&gt;) {
+    <span class="k">const</span> attempt = job.attemptsMade + <span class="n">1</span>;                                <span class="c">// counted by BullMQ, not by us</span>
+    <span class="k">if</span> (job.data.to === <span class="s">"ravi@menu"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">UnrecoverableError</span>(<span class="s">"this is not an address"</span>);
+    <span class="k">if</span> (job.data.to === <span class="s">"asha@menu.test"</span> &amp;&amp; attempt &lt; <span class="n">3</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"mail server is busy"</span>);
+    <span class="k">if</span> (job.data.to === <span class="s">"old@menu.test"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"mailbox is full"</span>);
+    <span class="k">return</span> attempt;
+  }
+  <span class="a">@OnWorkerEvent</span>(<span class="s">"completed"</span>) done(job: <span class="t">Job</span>) { say(job.data.to, <span class="s">"sent, attempt"</span>, job.returnvalue); }
+  <span class="a">@OnWorkerEvent</span>(<span class="s">"failed"</span>) failed(job: <span class="t">Job</span>, error: <span class="t">Error</span>) {
+    <span class="k">const</span> over = job.finishedOn !== <span class="k">undefined</span>;                           <span class="c">// set when BullMQ will not try again</span>
+    say(job.data.to, <span class="s">"failed,"</span>, error.message, over ? <span class="s">"| given up after attempt "</span> + job.attemptsMade : <span class="s">""</span>);
+  }
+}
+<span class="a">@Module</span>({
+  imports: [<span class="t">BullModule</span>.forRoot({ connection }), <span class="t">BullModule</span>.registerQueue({
+    name: <span class="s">"mail"</span>,
+    defaultJobOptions: { attempts: <span class="n">4</span>, backoff: { <span class="k">type</span>: <span class="s">"exponential"</span>, delay: <span class="n">500</span> }, removeOnComplete: <span class="n">1000</span>, removeOnFail: <span class="k">false</span> },
+  })],
+  providers: [<span class="t">MailProcessor</span>],
+})
+<span class="k">class</span> <span class="t">AppModule</span> {}
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">const</span> queue = app.<span class="k">get</span>&lt;<span class="t">Queue</span>&gt;(getQueueToken(<span class="s">"mail"</span>));
+start = performance.now();
+<span class="k">for</span> (<span class="k">const</span> to <span class="k">of</span> [<span class="s">"asha@menu.test"</span>, <span class="s">"ravi@menu"</span>, <span class="s">"old@menu.test"</span>]) { <span class="k">await</span> queue.add(<span class="s">"receipt"</span>, { to }); }
+<span class="k">await</span> sleep(<span class="n">4500</span>);
+console.log(<span class="k">await</span> queue.getJobCounts(<span class="s">"completed"</span>, <span class="s">"failed"</span>, <span class="s">"delayed"</span>));
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>0.0 s asha@menu.test failed, mail server is busy 
+0.0 s ravi@menu failed, this is not an address | given up after attempt 1
+0.0 s old@menu.test failed, mailbox is full 
+0.6 s asha@menu.test failed, mail server is busy 
+0.6 s old@menu.test failed, mailbox is full 
+1.6 s asha@menu.test sent, attempt 3
+1.6 s old@menu.test failed, mailbox is full 
+3.6 s old@menu.test failed, mailbox is full | given up after attempt 4
+{ completed: 1, failed: 2, delayed: 0 }</pre></div></div>
+<h3>Follow the clock</h3>
+<p>All three fail at the start. For Ravi, the line says <i>given up after attempt 1</i>. The processor threw an <code>UnrecoverableError</code>, and this tells BullMQ that no further try makes sense. The other two come again after half a second. Asha fails once more. A second later her third attempt works, and the mail is sent. The old mailbox fails at 0, at about 0.5, at 1.5 and at 3.5 seconds, and then its four attempts are used up.</p>
+<p>The last line counts. One job is completed, and two are failed. The failed ones are not gone. They hang on a second rail and wait for a person, with their data and the text of the error. This place is often called a <b>dead letter queue</b>. An assignment at the end shows how to look into it and send the jobs again.</p>
+<h3>Why the pauses grow</h3>
+<p>Calculate how far four attempts reach. With a fixed pause of 2 seconds, the last one comes at second 6. With a pause that doubles, 2, 4 and 8, it comes at second 14. With eight attempts it is second 14 for the fixed pause and second 254 for the one that doubles. The number of requests is the same. The time that you can survive is eighteen times as long.</p>
+<div class="viz" data-viz="ndretry"></div>
+<p>Set the outage to 40 seconds. Four attempts with a fixed pause of two seconds give up after six. Now choose the pause that doubles and find the smallest number of attempts that is enough. It is six, with the last one at second 62. This is how to choose the numbers. Think of the longest failure that you want to survive without a person. For mail this may be an hour, so ten attempts and a first pause of ten seconds would be fine. They reach to 10 times 511, which is about 85 minutes.</p>
+<h3>A little disorder</h3>
+<p>When the mail server fails at eight in the evening, five hundred jobs fail within the same second. With equal rules they all come back in the same second, fail together, and come back together again. The server sees waves. The option <code>jitter</code> in <code>backoff</code> makes each pause a bit shorter by chance, so the jobs spread out. A value of 0.5 lets a pause be anything from half to full length. If you call one outside service with many jobs, switch it on.</p>
+<h3>Which errors deserve a second try</h3>
+<p>You have to decide this, and the decision is worth ten minutes. A timeout, a broken connection, a 429 and a 503 deserve one. A 400 or a 404 from the other side does not, and neither does data that your own schema refuses. If you do not know the error, let it try again. An attempt too much costs a second, and an attempt too few costs a mail.</p>
+<p>A mistake in your own code also looks like a failure. Then every job fails, four times each, and the log is full. This is loud, and that is good. After the repair you can send the failed jobs again. That is why <code>removeOnFail</code> is off here, while finished jobs are kept only up to the last thousand. Without a limit, finished jobs stay in Redis for ever, and one day the memory is full.</p>
+<h3>Under the surface</h3>
+<p>A job that waits for its next attempt is not in the memory of a worker. It lies in a third list in Redis, sorted by the time at which it is due. If all workers stop and start again, the plan is still there. <code>attemptsMade</code> counts in Redis as well, so a job can fail in one process and succeed in another.</p>
+<p>The timer is not exact. The output shows 0.6 where you would expect 0.5. A job is due at a certain moment, and after that it has to wait until a worker is free. The time says not before this, and never exactly at this.</p>
+<h3>The price, and a wrong belief</h3>
+<p>Retries multiply. If a job calls a library that itself tries three times, and the job has four attempts, the poor server gets twelve requests. Let one place decide about trying again, and switch the others off. Also set a time limit for each attempt, because a request that hangs for ever never fails, and so it never gets a second chance.</p>
+<p>The wrong belief is that retries are a free gift. A second try is only allowed if it does no harm when the first one had worked after all. Your mail program hears nothing for ten seconds and gives up. But the mail server had already sent the mail, and only the answer was lost. With the second try, the guest gets two. For a mail this is a small shame. For a payment it is not. The next part is about exactly this.</p>
+</section>
+<section class="card reveal jsec qa-part" id="twice" data-say="twice"><div class="sec-num">Part 4</div><h2><span class="sec-em">2️⃣</span><span>Every job may happen twice</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Run each job twice in a test, with the same number, and compare the database after the first and after the second time. Nothing may have changed.</span></div>
+<p>A nurse gives a patient a pill at night. Then she goes to the desk to write it down. On the way there is an alarm in another room, and she runs. At midnight her colleague comes, looks at the sheet, and finds no entry for this pill. She has two choices. She can give it, and maybe the patient gets it twice. Or she can leave it out, and maybe he gets none. She cannot find out what happened by thinking harder. The information is missing.</p>
+<p>A queue has the same problem, and it cannot be programmed away. The work and the note that it was done are two steps, and a power cut fits between any two steps. So a queue has to choose. It can forget the job when it gives it out. Then work is lost sometimes. That is called <b>at most once</b>. Or it keeps the job until somebody reports the end, and gives it out again if no report comes. That is <b>at least once</b>. BullMQ, like nearly all of them, does the second. A job is never lost, and it may happen twice. A nurse would solve it with a sheet that hangs on the bed. We will do something very similar.</p>
+<h3>Points for Ravi</h3>
+<p>For each order Ravi gets 10 points. The next program starts a real worker as its own process. It adds the points in PostgreSQL, and right after the commit the process kills itself, before BullMQ hears that the job is done. Then a second worker starts. This is done twice, once without care and once with it.</p>
+<div class="codewrap tests boot" data-k="kill"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A worker dies in the middle of its work · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/worker.ts</div><pre class="src" data-file="src/worker.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">BullModule</span>, <span class="t">Processor</span>, <span class="t">WorkerHost</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Job</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { connection, sleep } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">const</span> name = process.argv[<span class="n">2</span>]!, careful = process.argv[<span class="n">3</span>] === <span class="s">"careful"</span>;
+<span class="k">const</span> db = <span class="k">new</span> <span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> });
+<span class="c">// One second, so that this page does not take long. The defaults are 30 seconds for both.</span>
+<span class="a">@Processor</span>(<span class="s">"points"</span>, { lockDuration: <span class="n">1000</span>, stalledInterval: <span class="n">1000</span> })
+<span class="k">class</span> <span class="t">PointsProcessor</span> <span class="k">extends</span> <span class="t">WorkerHost</span> {
+  <span class="k">async</span> process(job: <span class="t">Job</span>&lt;{ guest: <span class="k">string</span>; points: <span class="k">number</span> }&gt;) {
+    <span class="k">const</span> { guest, points } = job.data;
+    console.log(<span class="s">`${name}: starts job ${job.id}`</span>);
+    <span class="k">const</span> tx = <span class="k">await</span> db.connect();
+    <span class="k">try</span> {
+      <span class="k">await</span> tx.query(<span class="s">"begin"</span>);
+      <span class="k">const</span> { rowCount } = careful
+        ? <span class="k">await</span> tx.query(<span class="s">"insert into done_jobs (id) values ($1) on conflict do nothing"</span>, [job.id])      <span class="c">// the note</span>
+        : { rowCount: <span class="n">1</span> };
+      <span class="k">if</span> (rowCount) <span class="k">await</span> tx.query(<span class="s">"update guests set points = points + $2 where name = $1"</span>, [guest, points]);
+      <span class="k">await</span> tx.query(<span class="s">"commit"</span>);
+      console.log(<span class="s">`${name}: ${rowCount ? `</span>${guest} gets ${points} points<span class="s">` : "was done before, nothing to do"}`</span>);
+    } <span class="k">finally</span> { tx.release(); }
+    <span class="k">if</span> (name === <span class="s">"worker 1"</span>) { console.log(<span class="s">"worker 1: power cut"</span>); process.kill(process.pid, <span class="s">"SIGKILL"</span>); <span class="k">await</span> sleep(<span class="n">100</span>); }
+  }
+}
+<span class="a">@Module</span>({ imports: [<span class="t">BullModule</span>.forRoot({ connection }), <span class="t">BullModule</span>.registerQueue({ name: <span class="s">"points"</span> })], providers: [<span class="t">PointsProcessor</span>] })
+<span class="k">class</span> <span class="t">WorkerModule</span> {}
+<span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">WorkerModule</span>, { logger: <span class="k">false</span> });</pre><div class="fname">📄 run.mjs</div><pre class="src" data-file="run.mjs"><span class="k">import</span> { spawn } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+<span class="k">import</span> { once } <span class="k">from</span> <span class="s">"node:events"</span>;
+<span class="k">import</span> { <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { connection, sleep } <span class="k">from</span> <span class="s">"./dist/connection.js"</span>;
+
+<span class="k">const</span> db = <span class="k">new</span> pg.<span class="t">Client</span>(process.env.<span class="t">DATABASE_URL</span>); <span class="k">await</span> db.connect();
+<span class="k">await</span> db.query(<span class="s">"create table guests (name text primary key, points integer not null); create table done_jobs (id text primary key)"</span>);
+<span class="k">const</span> queue = <span class="k">new</span> <span class="t">Queue</span>(<span class="s">"points"</span>, { connection });
+<span class="k">const</span> worker = (...args) =&gt; spawn(<span class="s">"node"</span>, [<span class="s">"dist/worker.js"</span>, ...args], { stdio: <span class="s">"inherit"</span> });
+
+<span class="k">for</span> (<span class="k">const</span> mode <span class="k">of</span> [<span class="s">"careless"</span>, <span class="s">"careful"</span>]) {
+  console.log(<span class="s">`--- ${mode}`</span>);
+  <span class="k">await</span> db.query(<span class="s">"delete from guests; insert into guests values ('Ravi', 0)"</span>);
+  <span class="k">await</span> queue.add(<span class="s">"order"</span>, { guest: <span class="s">"Ravi"</span>, points: <span class="n">10</span> });
+  <span class="k">await</span> once(worker(<span class="s">"worker 1"</span>, mode), <span class="s">"exit"</span>);                          <span class="c">// dies after the commit, before BullMQ hears of it</span>
+  <span class="k">const</span> second = worker(<span class="s">"worker 2"</span>, mode);
+  <span class="k">while</span> ((<span class="k">await</span> queue.getJobCounts(<span class="s">"active"</span>, <span class="s">"waiting"</span>, <span class="s">"completed"</span>)).completed &lt; <span class="n">1</span>) <span class="k">await</span> sleep(<span class="n">100</span>);
+  console.log(<span class="s">"Ravi has"</span>, (<span class="k">await</span> db.query(<span class="s">"select points from guests"</span>)).rows[<span class="n">0</span>].points, <span class="s">"points"</span>);
+  second.kill(<span class="s">"SIGKILL"</span>); <span class="k">await</span> once(second, <span class="s">"exit"</span>);
+  <span class="k">await</span> queue.obliterate({ force: <span class="k">true</span> });
+}
+<span class="k">await</span> queue.close(); <span class="k">await</span> db.end();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node run.mjs</pre></div><div class="out"><span>Terminal output</span><pre>--- careless
+worker 1: starts job 1
+worker 1: Ravi gets 10 points
+worker 1: power cut
+worker 2: starts job 1
+worker 2: Ravi gets 10 points
+Ravi has 20 points
+--- careful
+worker 1: starts job 1
+worker 1: Ravi gets 10 points
+worker 1: power cut
+worker 2: starts job 1
+worker 2: was done before, nothing to do
+Ravi has 10 points</pre></div></div>
+<h3>What the output says</h3>
+<p>In the careless run, worker 1 starts job 1, stores the points, and dies. After about a second, worker 2 starts <i>the same</i> job 1. It does its work perfectly. Ravi has 20 points for one order. Look for the mistake in the output, and you will not find a line that is wrong. No error was reported, and none will ever be.</p>
+<p>In the careful run, worker 1 does one thing more. In the same transaction as the points, it writes the number of the job into the table <code>done_jobs</code>. Worker 2 tries to write the same number, and the primary key refuses it. <code>on conflict do nothing</code> turns this into a count of zero rows, and the program knows that somebody was here before. It touches nothing and reports that the job is done. Ravi has 10 points.</p>
+<div class="viz" data-viz="ndkill"></div>
+<p>Let the worker die before the commit, too. In this case the note and the points vanish together, and the second worker does both. This is why they belong into one transaction. If the note were written first, in its own transaction, a crash in between would leave a note without points. If it came last, you would have the careless version again.</p>
+<h3>The word for it</h3>
+<p>Work that can be repeated without changing the result is called <b>idempotent</b>. Some work is like this from the start. Setting the price to 120 can be done five times. Deleting row 7 as well. Adding 10 cannot. So the first question for each job is whether you can write it as setting instead of adding. A report that is written to the file <code>2026-12-24.pdf</code> replaces itself. One that is written to <code>report-(3).pdf</code> does not.</p>
+<p>If this is not possible, use a note with a number. In our example the number is the id of the job. In a real service I would take something from the business, such as <code>points-for-order-17</code>. The ids of BullMQ start again at 1 when somebody empties Redis, and then the note of an old job would block a new one.</p>
+<p>What about the mail, which is not in our database. You cannot put a mail server into your transaction. Many services for mail and payments accept a number for each request, often in a header called <code>Idempotency-Key</code>. Send the same number again, and they give you the old answer and do nothing. For payments, choose only a provider that has this. For a mail without it, you have to live with a rare double.</p>
+<h3>How BullMQ notices a death</h3>
+<p>When a worker takes a job, it also puts a <b>lock</b> on it, with an end in 30 seconds. While it works, it renews the lock every 15 seconds. If the process dies, nobody renews. Another worker looks from time to time for active jobs without a lock. Such a job is called <b>stalled</b>, and it goes back to the waiting ones. In our program both times are set to one second, so that you do not have to wait.</p>
+<p>From this follows a trap that has nothing to do with power cuts. The renewal is done by a timer in the same process. If your job calculates for a minute without a break, the timer cannot run. The lock ends while the job is still alive. A second worker begins the same job, and now two do it at the same time. By default, a job may stall once, and at the second time it is counted as failed. If you see the message <i>job stalled more than allowable limit</i>, look for code that never lets go of the processor.</p>
+<h3>By hand</h3>
+<p>How often will this happen. Suppose you have 50,000 jobs a day, and each keeps its worker for 200 milliseconds. You deploy three times a day, and 5 jobs are running at that moment. Without a clean stop, up to 15 jobs a day are cut off, and each of them runs twice. In a month that is 450, and a few of them were past the commit. That is not rare. With a clean stop, as in the third assignment, only real crashes remain.</p>
+<h3>What it costs, and a wrong belief</h3>
+<p>The table of notes gets a row per job. Delete rows that are older than your oldest possible retry, for example after 30 days. The insert costs less than a millisecond, since it travels with the transaction that you have anyway.</p>
+<p>You will read about systems that promise <b>exactly once</b>. Read the small letters. Inside of one system, with one kind of storage, this can be kept, and our note does it for PostgreSQL. As soon as the effect is outside, such as a mail, a phone call or a pill, there is always a moment between doing and writing down. Plan for at least once, and make the second time harmless.</p>
+</section>
+<section class="card reveal jsec qa-part" id="hands" data-say="hands"><div class="sec-num">Part 5</div><h2><span class="sec-em">👐</span><span>How many hands help</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Measure with real jobs before you choose a number. Double it, measure again, and stop when the total time does not fall any more.</span></div>
+<p>A man bakes bread in a large oven. While the bread is inside, he has nothing to do. So he can look after five ovens at the same time and gets five times as much bread. His brother grinds flour by hand. If you give him five bowls, he grinds a little in each, runs from one to the other, and at the end of the day there is not one gram more. The two jobs look alike from the outside. Both take an hour. The difference is where the time goes.</p>
+<p>Waiting for an oven is what a program does when it asks a mail server, a database or a disk. Grinding is calculating, such as making a picture smaller or adding up a million rows. You know from the chapters on Node.js that JavaScript runs on one thread. While one job waits, others can go on. While one job calculates, nobody else can move. In the kitchen a second person would help the brother, and it is the same here. The second person is another process.</p>
+<h3>The option concurrency</h3>
+<p>By default a worker takes one job after the other. With <code>concurrency: 5</code> in <code>@Processor</code>, it takes up to five at once. The next program has twenty jobs of a tenth of a second and measures how long all of them take.</p>
+<div class="codewrap tests boot" data-k="speed"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">How many hands help · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> { <span class="t">Queue</span>, <span class="t">QueueEvents</span>, <span class="t">Worker</span>, <span class="k">type</span> <span class="t">WorkerOptions</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection, sleep } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">const</span> ask = () =&gt; sleep(<span class="n">100</span>);                                            <span class="c">// waits for somebody else, like a mail server</span>
+<span class="k">const</span> compute = <span class="k">async</span> () =&gt; { <span class="k">const</span> end = performance.now() + <span class="n">100</span>; <span class="k">while</span> (performance.now() &lt; end); };      <span class="c">// keeps the only thread busy</span>
+
+<span class="k">async</span> <span class="k">function</span> measure(what: <span class="k">string</span>, jobs: <span class="k">number</span>, work: () =&gt; <span class="t">Promise</span>&lt;<span class="k">void</span>&gt;, options: <span class="t">Omit</span>&lt;<span class="t">WorkerOptions</span>, <span class="s">"connection"</span>&gt;) {
+  <span class="k">const</span> name = <span class="s">`q${Math.random()}`</span>.replace(<span class="s">"."</span>, <span class="s">""</span>);
+  <span class="k">const</span> queue = <span class="k">new</span> <span class="t">Queue</span>(name, { connection }), events = <span class="k">new</span> <span class="t">QueueEvents</span>(name, { connection });
+  <span class="k">await</span> events.waitUntilReady();
+  <span class="k">await</span> queue.addBulk(<span class="t">Array</span>.<span class="k">from</span>({ length: jobs }, (_, i) =&gt; ({ name: <span class="s">"job"</span>, data: i })));
+  <span class="k">let</span> left = jobs;
+  <span class="k">const</span> finished = <span class="k">new</span> <span class="t">Promise</span>&lt;<span class="k">void</span>&gt;(done =&gt; events.on(<span class="s">"completed"</span>, () =&gt; { <span class="k">if</span> (--left === <span class="n">0</span>) done(); }));
+  <span class="k">const</span> start = performance.now(), worker = <span class="k">new</span> <span class="t">Worker</span>(name, work, { connection, ...options });
+  <span class="k">await</span> finished;
+  console.log(what.padEnd(<span class="n">46</span>), ((performance.now() - start) / <span class="n">1000</span>).toFixed(<span class="n">1</span>), <span class="s">"s"</span>);
+  <span class="k">await</span> worker.close(); <span class="k">await</span> events.close(); <span class="k">await</span> queue.obliterate({ force: <span class="k">true</span> }); <span class="k">await</span> queue.close();
+}
+<span class="k">await</span> measure(<span class="s">"20 jobs that wait, one at a time"</span>, <span class="n">20</span>, ask, { concurrency: <span class="n">1</span> });
+<span class="k">await</span> measure(<span class="s">"20 jobs that wait, 5 at a time"</span>, <span class="n">20</span>, ask, { concurrency: <span class="n">5</span> });
+<span class="k">await</span> measure(<span class="s">"20 jobs that wait, 20 at a time"</span>, <span class="n">20</span>, ask, { concurrency: <span class="n">20</span> });
+<span class="k">await</span> measure(<span class="s">"20 jobs that calculate, one at a time"</span>, <span class="n">20</span>, compute, { concurrency: <span class="n">1</span> });
+<span class="k">await</span> measure(<span class="s">"20 jobs that calculate, 5 at a time"</span>, <span class="n">20</span>, compute, { concurrency: <span class="n">5</span> });
+<span class="k">await</span> measure(<span class="s">"20 jobs, at most 5 in each second"</span>, <span class="n">20</span>, ask, { concurrency: <span class="n">20</span>, limiter: { max: <span class="n">5</span>, duration: <span class="n">1000</span> } });</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>20 jobs that wait, one at a time               2.1 s
+20 jobs that wait, 5 at a time                 0.4 s
+20 jobs that wait, 20 at a time                0.1 s
+20 jobs that calculate, one at a time          2.0 s
+20 jobs that calculate, 5 at a time            2.0 s
+20 jobs, at most 5 in each second              3.1 s</pre></div></div>
+<h3>Two kinds of work, two results</h3>
+<p>Twenty jobs that wait need about two seconds one after another, which is 20 times 0.1. Five at a time bring it to about 0.4, and twenty at a time to about 0.1. This is as good as it can get, and it costs one word. Then come the jobs that calculate. One at a time they need two seconds. Five at a time, they need two seconds as well. Five bowls and one pair of arms.</p>
+<p>It is even worse than no gain. While one of them calculates, the lock of the other four cannot be renewed, as you saw in the last part. So for heavy calculation set the concurrency to 1, and start more processes, as many as there are processor cores. BullMQ can also run the function of a job in a process or thread of its own, if you give it the name of a file instead of a function. Then the main thread stays free for the locks.</p>
+<h3>How to find the number</h3>
+<p>There is a simple law behind it, called Little's law. The number of jobs that are being worked on is the number that come in per second times the seconds that each one takes. If 12 mails come per second and each takes 2 seconds, then 24 are on their way at any time. You need at least 24 places, for example three processes with a concurrency of 8 each. With 20 places, the rail would grow by 2 mails every second. Take a third more than the calculation says, so that a rush can be worked off.</p>
+<p>The number has a limit on the other side as well. If each job takes a connection to PostgreSQL and the pool has ten, then a concurrency of 50 lets 40 jobs stand in front of the pool. They hold a lock in Redis and do nothing. Concurrency, pool and the limits of the other service belong together. Write them down side by side.</p>
+<h3>When you must be slower</h3>
+<p>Often the problem is the other way round. The mail service allows five mails per second, and for the sixth it answers 429. The last line of the output shows the option <code>limiter: { max: 5, duration: 1000 }</code>. Twenty jobs need four portions of five. The first portion starts at once, and the others at second 1, 2 and 3. So the total is a little over three seconds, although twenty hands were ready. The limit is counted in Redis, and it holds for all workers of this queue together. Compare this with the limit for logins in chapter 40, which was wrong as long as each server counted alone.</p>
+<h3>Not all slips are equal</h3>
+<p>One rail for everything has a weakness. On the first of the month, 10,000 reports are clipped to it, and behind them hangs the mail for a forgotten password. The user waits an hour. BullMQ knows a <code>priority</code> for jobs, and it helps a little. I prefer separate queues, one for quick things that somebody waits for and one for large things. Each has workers of its own, so the reports can never use up the hands for the mails. It is like the lane for people with three things in the supermarket.</p>
+<p>Be careful with the wish that jobs are done in their order. With a concurrency of 5, job 2 can be finished before job 1. With retries, job 1 may come much later. If the message that an order was cancelled overtakes the message that it was placed, strange things happen. Write each job so that it reads the current state from the database and does what is right now. Then the order does not matter.</p>
+<h3>Where the workers live</h3>
+<p>In the first program, server and worker shared a process. For a small app this is fine. But a job that calculates also blocks the web requests in the same process. The next step is a second entry point, <code>worker.ts</code>, which starts <code>NestFactory.createApplicationContext(WorkerModule)</code>. It is a Nest app without HTTP. It shares the services and repositories with the web app, and only the processors stand in its module. The program in the last part was built like this. You can then start two web servers and six workers, and restart them on their own.</p>
+<h3>What to watch</h3>
+<p>The price of a queue is that failures become quiet. An error in a request is seen by a guest within a second. An error in a job is seen by nobody. So watch two numbers. The first is the age of the oldest waiting job. The second is how many jobs have failed. The number of waiting jobs says less than people think. Ten thousand that are done in a minute are fine, and three that have been waiting since yesterday are not.</p>
+<p>The wrong belief is that a higher concurrency always makes things faster. It moves the crowd from your rail to somebody else's door. If the database is the slow part, fifty jobs at once make it slower for all, also for the guests who are looking at the menu.</p>
+</section>
+<section class="card reveal jsec qa-part" id="events" data-say="events"><div class="sec-num">Part 6</div><h2><span class="sec-em">📣</span><span>A bell for everybody in the house</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Let one listener fail and check that the order still works and that the failure is visible somewhere. A listener that fails in silence is worse than none.</span></div>
+<p>In a school a bell rings at eight. The person who presses the button does not know who hears it. The teacher begins, the cook puts the milk on, the caretaker locks the gate. If a new teacher comes next year, the button stays as it is. The bell has a weakness as well. It rings once, into the air. Who was out in the yard with music in his ears has not heard it, and the bell does not know.</p>
+<p>When an order is placed in our restaurant, the kitchen needs a slip, the guest gets points, and a mail goes out. You could write three calls into <code>OrdersService</code>. Next month the statistics need a fourth. The service grows, it knows everybody, and its constructor needs nine parts. An <b>event</b> turns this around. The service says what has happened, <code>order.placed</code>, in the past tense. Who is interested listens. With <code>@nestjs/event-emitter</code> the bell is an object in memory, and the listeners are methods with <code>@OnEvent</code>. In contrast to a queue there is no Redis, no list and no second process.</p>
+<div class="codewrap tests boot" data-k="events"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three listeners, one of them broken · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">Injectable</span>, <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">EventEmitter2</span>, <span class="t">EventEmitterModule</span>, <span class="t">OnEvent</span> } <span class="k">from</span> <span class="s">"@nestjs/event-emitter"</span>;
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrderPlaced</span> { <span class="k">static</span> <span class="k">readonly</span> key = <span class="s">"order.placed"</span>; constructor(<span class="k">readonly</span> id: <span class="k">number</span>, <span class="k">readonly</span> guest: <span class="k">string</span>) {} }
+<span class="k">const</span> sleep = (ms: <span class="k">number</span>) =&gt; <span class="k">new</span> <span class="t">Promise</span>&lt;<span class="k">void</span>&gt;(done =&gt; setTimeout(done, ms));
+
+<span class="a">@Injectable</span>() <span class="k">class</span> <span class="t">Kitchen</span> { <span class="a">@OnEvent</span>(<span class="t">OrderPlaced</span>.key) cook(e: <span class="t">OrderPlaced</span>) { console.log(<span class="s">"  kitchen: slip for order"</span>, e.id); } }
+<span class="a">@Injectable</span>() <span class="k">class</span> <span class="t">Points</span> { <span class="a">@OnEvent</span>(<span class="t">OrderPlaced</span>.key) add() { <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"points table is locked"</span>); } }
+<span class="a">@Injectable</span>() <span class="k">class</span> <span class="t">Mail</span> { <span class="a">@OnEvent</span>(<span class="t">OrderPlaced</span>.key) <span class="k">async</span> send(e: <span class="t">OrderPlaced</span>) { <span class="k">await</span> sleep(<span class="n">200</span>); console.log(<span class="s">"  mail: thank you,"</span>, e.guest); } }
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">Orders</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> events: <span class="t">EventEmitter2</span>) {}
+  place(id: <span class="k">number</span>) {
+    <span class="k">this</span>.events.emit(<span class="t">OrderPlaced</span>.key, <span class="k">new</span> <span class="t">OrderPlaced</span>(id, <span class="s">"Ravi"</span>));      <span class="c">// Orders knows nobody of those who listen</span>
+    console.log(<span class="s">"  order"</span>, id, <span class="s">"answered"</span>);
+  }
+  <span class="k">async</span> placeAndWait(id: <span class="k">number</span>) {
+    <span class="k">await</span> <span class="k">this</span>.events.emitAsync(<span class="t">OrderPlaced</span>.key, <span class="k">new</span> <span class="t">OrderPlaced</span>(id, <span class="s">"Asha"</span>));
+    console.log(<span class="s">"  order"</span>, id, <span class="s">"answered"</span>);
+  }
+}
+<span class="a">@Module</span>({ imports: [<span class="t">EventEmitterModule</span>.forRoot()], providers: [<span class="t">Kitchen</span>, <span class="t">Points</span>, <span class="t">Mail</span>, <span class="t">Orders</span>] }) <span class="k">class</span> <span class="t">AppModule</span> {}
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">AppModule</span>, { logger: [<span class="s">"error"</span>] }), orders = app.<span class="k">get</span>(<span class="t">Orders</span>);
+console.log(<span class="s">"emit"</span>); orders.place(<span class="n">1</span>); <span class="k">await</span> sleep(<span class="n">300</span>);
+console.log(<span class="s">"emitAsync"</span>); <span class="k">await</span> orders.placeAndWait(<span class="n">2</span>);
+console.log(<span class="s">"emit, and the process ends"</span>); orders.place(<span class="n">3</span>);
+process.exit(<span class="n">0</span>);                                                         <span class="c">// a deploy, a crash, a power cut</span></pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>emit
+  kitchen: slip for order 1
+ERROR [Event] points table is locked
+Error: points table is locked
+  order 1 answered
+  mail: thank you, Ravi
+emitAsync
+  kitchen: slip for order 2
+ERROR [Event] points table is locked
+Error: points table is locked
+  mail: thank you, Asha
+  order 2 answered
+emit, and the process ends
+  kitchen: slip for order 3
+ERROR [Event] points table is locked
+Error: points table is locked
+  order 3 answered</pre></div></div>
+<h3>Four things to see in the output</h3>
+<p>First, look at the order of the lines after <code>emit</code>. The slip for the kitchen comes before <i>order 1 answered</i>. A listener without <code>async</code> runs at once, inside of the call. The bell does not make anything faster. If this listener calculates for a second, the guest waits for a second.</p>
+<p>Second, the mail comes after the answer. The listener is asynchronous, and <code>emit</code> does not wait for its promise. With <code>emitAsync</code> it is different. There, <i>order 2 answered</i> stands last, because the service has waited for all listeners.</p>
+<p>Third, the listener for the points is broken in all three cases. Nest catches the error and writes it to the log. The order goes on, and the caller does not learn about it. That is mostly what you want, since a problem with points must not stop an order. It also means that a missing <code>try</code> in a listener does not make anything red. If nobody reads the log, Ravi never gets points, and nobody knows. You can change this for a single listener with the option <code>{ suppressErrors: false }</code>.</p>
+<p>And fourth, look at the last block. Order 3 is answered, and then the process ends. <i>mail: thank you, Ravi</i> is missing. The listener had begun and was waiting. The memory went away with the process. This is the pupil with music in his ears. No one will ever send this mail, because no one knows that it is missing.</p>
+<h3>Which of the two do you need</h3>
+<p>So event and queue answer different questions. An event separates parts of the code from each other, inside of one process. A queue separates in time and brings safety against a crash. You often want both. The listener of an event then does only one thing, it puts a job into a queue. The order service does not know about mails, and the mail survives a restart.</p>
+<p>Take a simple event when it does not matter if it is lost. Clearing a cache, counting a number for a screen, writing something into the log are good examples. As soon as a person would complain, it has to be a job. And if the order and the job must never come apart, not even this is enough. That is the subject of the next part.</p>
+<h3>Reading a program without calls</h3>
+<p>Events have a price that you pay when you read code. With a call, you press a key in your editor and see where it goes. With an event, you see that a bell is rung. To find out what happens, you have to search for the name in the whole project. With three listeners this is fine. With thirty events that ring other events, nobody can say any more what an order causes. I have two rules. A listener rings no further bells. And each event has its own class, like <code>OrderPlaced</code> here, with its name as a constant. Then a typing mistake in the name does not compile, and the search finds all places.</p>
+<p>By default the names can also contain patterns if you switch on <code>wildcard</code>, so that <code>order.*</code> hears everything about orders. For a log this is practical. For business rules it makes the search even harder.</p>
+<h3>Under the surface</h3>
+<p>There is no magic here. The object is a map from a name to a list of functions, as in the exercise at the end. At the start, Nest looks through all providers for methods with the label <code>@OnEvent</code> and enters them. This has an effect that surprises people. An event that is rung in the constructor of a service, before the app has started completely, meets an empty list. Use <code>onApplicationBootstrap</code> for the first event.</p>
+<p>And since it is only a map in memory, it ends at the wall of the process. If two servers run, an event in server 1 is not heard in server 2. People who clear a cache with an event learn this on the day when they start the second server. For news to all servers, Redis has a function called publish and subscribe. You will use it in the next chapter for the screens in the kitchen.</p>
+<h3>By hand: what is lost in a day</h3>
+<p>A mail takes 200 milliseconds after the answer. The service gets 10 orders per second at noon. At any moment, 10 times 0.2, so 2 mails, are on their way in memory. Each hard restart loses about two. With three restarts a day this is six guests without a mail, and in a year more than 2,000. The number looks small as long as you are not one of them.</p>
+<p>The wrong belief is that events make a program asynchronous and therefore quick and robust. They make it loosely coupled, and this is already a lot. Quick and robust are two other things, and each has its own tool.</p>
+</section>
+<section class="card reveal jsec qa-part" id="outbox" data-say="outbox"><div class="sec-num">Part 7</div><h2><span class="sec-em">📤</span><span>The outbox: one promise for two places</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Kill the process between the commit and the queue in a test, start it again, and count. There has to be exactly one message for each order, and none for a refused one.</span></div>
+<p>An old office had a tray on each desk with the word <i>out</i> on it. When a clerk made a decision, he wrote it into the book, and in the same minute he wrote the letter and laid it into the tray. He did not go to the post office himself. Twice a day a messenger came, took everything from the trays and carried it away. If the messenger was ill, the letters lay there until tomorrow. No decision was without its letter, since both were written with the same pen, on the same desk.</p>
+<p>We need this tray. In chapter 39 you saw that a mail cannot be rolled back, and the solution was promised for this chapter. The order goes into PostgreSQL. The job goes into Redis. These are two systems, and there is no <code>commit</code> that covers both. Whatever comes first, the power can go off before the second. The messenger of the old office had one weakness that ours will share. Once in a while he dropped his list and brought the same letter twice.</p>
+<h3>Both orders are wrong</h3>
+<p>Let us not believe this but try it. The program places orders in both ways, each in a process of its own, and one of these processes is killed at the worst moment.</p>
+<div class="codewrap tests boot" data-k="gap"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Two places to write to, and a gap between them · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 schema.sql</div><pre class="src" data-file="schema.sql">create table stock (dish text primary key, portions integer not <span class="k">null</span> check (portions &gt;= <span class="n">0</span>));
+create table orders (id integer generated always <span class="k">as</span> identity primary key, guest text not <span class="k">null</span>, dish text not <span class="k">null</span>, count integer not <span class="k">null</span>);
+create table outbox (
+  id uuid primary key <span class="k">default</span> gen_random_uuid(),
+  position bigint generated always <span class="k">as</span> identity,                          -- the order <span class="k">in</span> which the notes were written
+  topic text not <span class="k">null</span>, payload jsonb not <span class="k">null</span>,
+  sent_at timestamptz                                                    -- empty until the note is <span class="k">in</span> the queue
+);
+create index on outbox (position) where sent_at is <span class="k">null</span>;
+insert into stock values (<span class="s">'Vada'</span>, <span class="n">5</span>);</pre><div class="fname">📄 src/order.ts</div><pre class="src" data-file="src/order.ts"><span class="k">import</span> { <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { <span class="t">Client</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { connection } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">const</span> [way, count] = [process.argv[<span class="n">2</span>]!, <span class="t">Number</span>(process.argv[<span class="n">3</span>])];
+<span class="k">const</span> db = <span class="k">new</span> <span class="t">Client</span>(process.env.<span class="t">DATABASE_URL</span>), queue = <span class="k">new</span> <span class="t">Queue</span>(<span class="s">"mail"</span>, { connection });
+<span class="k">await</span> db.connect();
+<span class="k">try</span> {
+  <span class="k">await</span> db.query(<span class="s">"begin"</span>);
+  <span class="k">const</span> { rows: [{ id }] } = <span class="k">await</span> db.query(<span class="s">"insert into orders (guest, dish, count) values ('Ravi', 'Vada', $1) returning id"</span>, [count]);
+  <span class="k">if</span> (way === <span class="s">"queue-first"</span>) <span class="k">await</span> queue.add(<span class="s">"receipt"</span>, { id });         <span class="c">// inside the transaction</span>
+  <span class="k">await</span> db.query(<span class="s">"update stock set portions = portions - $1 where dish = 'Vada'"</span>, [count]);
+  <span class="k">await</span> db.query(<span class="s">"commit"</span>);
+  <span class="k">if</span> (way === <span class="s">"commit-first"</span>) {
+    <span class="k">if</span> (count === <span class="n">2</span>) process.kill(process.pid, <span class="s">"SIGKILL"</span>);               <span class="c">// the power goes off right here</span>
+    <span class="k">await</span> queue.add(<span class="s">"receipt"</span>, { id });
+  }
+} <span class="k">catch</span> (e) { <span class="k">await</span> db.query(<span class="s">"rollback"</span>); console.log(<span class="s">"refused:"</span>, (e <span class="k">as</span> <span class="t">Error</span>).message); }
+<span class="k">await</span> queue.close(); <span class="k">await</span> db.end();</pre><div class="fname">📄 run.mjs</div><pre class="src" data-file="run.mjs"><span class="k">import</span> { spawnSync } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+<span class="k">import</span> { <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { connection } <span class="k">from</span> <span class="s">"./dist/connection.js"</span>;
+
+<span class="k">const</span> db = <span class="k">new</span> pg.<span class="t">Client</span>(process.env.<span class="t">DATABASE_URL</span>); <span class="k">await</span> db.connect();
+<span class="k">const</span> queue = <span class="k">new</span> <span class="t">Queue</span>(<span class="s">"mail"</span>, { connection });
+<span class="k">async</span> <span class="k">function</span> show(what) {
+  <span class="k">const</span> { rows } = <span class="k">await</span> db.query(<span class="s">"select id from orders order by id"</span>);
+  <span class="k">const</span> jobs = (<span class="k">await</span> queue.getJobs([<span class="s">"waiting"</span>])).map(j =&gt; j.data.id).sort();
+  console.log(what.padEnd(<span class="n">46</span>), <span class="s">"orders:"</span>, rows.map(r =&gt; r.id).join(<span class="s">" "</span>) || <span class="s">"none"</span>, <span class="s">"| mails for:"</span>, jobs.join(<span class="s">" "</span>) || <span class="s">"none"</span>);
+  <span class="k">await</span> db.query(<span class="s">"delete from orders"</span>); <span class="k">await</span> queue.obliterate({ force: <span class="k">true</span> });
+}
+<span class="k">const</span> order = (...args) =&gt; spawnSync(<span class="s">"node"</span>, [<span class="s">"dist/order.js"</span>, ...args], { stdio: <span class="s">"inherit"</span> });
+order(<span class="s">"commit-first"</span>, <span class="s">"1"</span>); <span class="k">await</span> show(<span class="s">"commit, then the queue"</span>);
+order(<span class="s">"commit-first"</span>, <span class="s">"2"</span>); <span class="k">await</span> show(<span class="s">"commit, power cut, no queue"</span>);
+order(<span class="s">"queue-first"</span>, <span class="s">"9"</span>);  <span class="k">await</span> show(<span class="s">"the queue, then the stock says no"</span>);
+<span class="k">await</span> queue.close(); <span class="k">await</span> db.end();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ psql &quot;$DATABASE_URL&quot; -f schema.sql
+$ node run.mjs</pre></div><div class="out"><span>Terminal output</span><pre>commit, then the queue                         orders: 1 | mails for: 1
+commit, power cut, no queue                    orders: 2 | mails for: none
+refused: new row for relation &quot;stock&quot; violates check constraint &quot;stock_portions_check&quot;
+the queue, then the stock says no              orders: none | mails for: 3</pre></div></div>
+<p>In the first line everything goes well, and there is a mail for order 1. In the second line the process dies between the commit and the queue. Order 2 is in the table, and there is no mail. Nothing in the database says that something is missing, so no repair is possible. In the third line the job goes first, from inside of the transaction. Then the stock refuses nine portions, and the order is rolled back. The mail for order 3 stays in the queue. Someone gets a thank you for food that he will never see.</p>
+<p>These two mistakes have different faces. The first is quiet, and the second is embarrassing. You cannot choose an order of steps that avoids both.</p>
+<h3>The note on the same desk</h3>
+<p>What we do have is one transaction in PostgreSQL. So the message has to go into PostgreSQL as well. We make a table <code>outbox</code>, and the message is a row in it. It is written with the order, in the same transaction. Either both are there or neither. This is the letter in the tray. Afterwards a messenger, the <b>relay</b>, reads open notes, puts them into the queue, and marks them as sent.</p>
+<div class="viz" data-viz="ndoutbox"></div>
+<div class="codewrap tests boot" data-k="outbox"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One transaction for the order and the note · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/orders.service.ts</div><pre class="src" data-file="src/orders.service.ts"><span class="k">import</span> { <span class="t">ConflictException</span>, <span class="t">Inject</span>, <span class="t">Injectable</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersService</span> {
+  constructor(<span class="a">@Inject</span>(<span class="t">Pool</span>) <span class="k">private</span> <span class="k">readonly</span> db: <span class="t">Pool</span>) {}
+
+  <span class="k">async</span> place(guest: <span class="k">string</span>, dish: <span class="k">string</span>, count: <span class="k">number</span>) {
+    <span class="k">const</span> tx = <span class="k">await</span> <span class="k">this</span>.db.connect();
+    <span class="k">try</span> {
+      <span class="k">await</span> tx.query(<span class="s">"begin"</span>);
+      <span class="k">const</span> { rows: [order] } = <span class="k">await</span> tx.query(<span class="s">"insert into orders (guest, dish, count) values ($1, $2, $3) returning id, guest"</span>, [guest, dish, count]);
+      <span class="k">await</span> tx.query(<span class="s">"insert into outbox (topic, payload) values ('order.placed', $1)"</span>, [order]);      <span class="c">// the note, on the same line</span>
+      <span class="k">await</span> tx.query(<span class="s">"update stock set portions = portions - $2 where dish = $1"</span>, [dish, count]);
+      <span class="k">await</span> tx.query(<span class="s">"commit"</span>);
+      <span class="k">return</span> order <span class="k">as</span> { id: <span class="k">number</span> };
+    } <span class="k">catch</span> (e) { <span class="k">await</span> tx.query(<span class="s">"rollback"</span>); <span class="k">throw</span> <span class="k">new</span> <span class="t">ConflictException</span>(<span class="s">"not enough left"</span>, { cause: e }); }
+    <span class="k">finally</span> { tx.release(); }
+  }
+}</pre><div class="fname">📄 src/outbox.relay.ts</div><pre class="src" data-file="src/outbox.relay.ts"><span class="k">import</span> { <span class="t">InjectQueue</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Inject</span>, <span class="t">Injectable</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">OutboxRelay</span> {                                               <span class="c">// carries notes from the table to the queue</span>
+  constructor(<span class="a">@Inject</span>(<span class="t">Pool</span>) <span class="k">private</span> <span class="k">readonly</span> db: <span class="t">Pool</span>, <span class="a">@InjectQueue</span>(<span class="s">"mail"</span>) <span class="k">private</span> <span class="k">readonly</span> queue: <span class="t">Queue</span>) {}
+
+  <span class="c">/** Moves up to 10 notes and returns how many there were. */</span>
+  <span class="k">async</span> run(name: <span class="k">string</span>, crashBeforeCommit = <span class="k">false</span>): <span class="t">Promise</span>&lt;<span class="k">number</span>&gt; {
+    <span class="k">const</span> tx = <span class="k">await</span> <span class="k">this</span>.db.connect();
+    <span class="k">try</span> {
+      <span class="k">await</span> tx.query(<span class="s">"begin"</span>);
+      <span class="k">const</span> { rows } = <span class="k">await</span> tx.query(<span class="s">`select id, topic, payload from outbox where sent_at is null
+        order by position limit 10 for update skip locked`</span>);             <span class="c">// notes in the hands of another relay are skipped</span>
+      <span class="k">for</span> (<span class="k">const</span> note <span class="k">of</span> rows) <span class="k">await</span> <span class="k">this</span>.queue.add(note.topic, note.payload, { jobId: note.id });
+      <span class="k">if</span> (crashBeforeCommit) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"power cut"</span>);
+      <span class="k">await</span> tx.query(<span class="s">"update outbox set sent_at = now() where id = any($1)"</span>, [rows.map(r =&gt; r.id)]);
+      <span class="k">await</span> tx.query(<span class="s">"commit"</span>);
+      <span class="k">if</span> (rows.length) console.log(<span class="s">`${name} carried the notes of order`</span>, rows.map(r =&gt; r.payload.id).join(<span class="s">", "</span>));
+      <span class="k">return</span> rows.length;
+    } <span class="k">catch</span> (e) { <span class="k">await</span> tx.query(<span class="s">"rollback"</span>); console.log(<span class="s">`${name}:`</span>, (e <span class="k">as</span> <span class="t">Error</span>).message); <span class="k">return</span> <span class="n">0</span>; }
+    <span class="k">finally</span> { tx.release(); }
+  }
+}</pre><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">BullModule</span>, getQueueToken } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { connection } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+<span class="k">import</span> { <span class="t">OrdersService</span> } <span class="k">from</span> <span class="s">"./orders.service.js"</span>;
+<span class="k">import</span> { <span class="t">OutboxRelay</span> } <span class="k">from</span> <span class="s">"./outbox.relay.js"</span>;
+
+<span class="a">@Module</span>({
+  imports: [<span class="t">BullModule</span>.forRoot({ connection }), <span class="t">BullModule</span>.registerQueue({ name: <span class="s">"mail"</span> })],
+  providers: [<span class="t">OrdersService</span>, <span class="t">OutboxRelay</span>, { provide: <span class="t">Pool</span>, useFactory: () =&gt; <span class="k">new</span> <span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> }) }],
+})
+<span class="k">class</span> <span class="t">AppModule</span> {}
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">const</span> orders = app.<span class="k">get</span>(<span class="t">OrdersService</span>), relay = app.<span class="k">get</span>(<span class="t">OutboxRelay</span>), db = app.<span class="k">get</span>(<span class="t">Pool</span>), queue = app.<span class="k">get</span>&lt;<span class="t">Queue</span>&gt;(getQueueToken(<span class="s">"mail"</span>));
+<span class="k">const</span> waiting = <span class="k">async</span> () =&gt; console.log(<span class="s">"  open notes:"</span>, (<span class="k">await</span> db.query(<span class="s">"select count(*)::int as n from outbox where sent_at is null"</span>)).rows[<span class="n">0</span>].n, <span class="s">"| jobs in the queue:"</span>, <span class="k">await</span> queue.getWaitingCount());
+
+<span class="k">await</span> orders.place(<span class="s">"Ravi"</span>, <span class="s">"Vada"</span>, <span class="n">2</span>);
+<span class="k">await</span> orders.place(<span class="s">"Asha"</span>, <span class="s">"Vada"</span>, <span class="n">9</span>).<span class="k">catch</span>(e =&gt; console.log(<span class="s">"Asha:"</span>, e.message));
+<span class="k">await</span> orders.place(<span class="s">"Meena"</span>, <span class="s">"Vada"</span>, <span class="n">1</span>);
+<span class="k">await</span> waiting();
+<span class="k">await</span> relay.run(<span class="s">"relay 1"</span>, <span class="k">true</span>);                                        <span class="c">// both jobs are in Redis, and the table does not know it</span>
+<span class="k">await</span> waiting();
+<span class="k">await</span> relay.run(<span class="s">"relay 1"</span>);
+<span class="k">await</span> waiting();
+
+<span class="k">await</span> db.query(<span class="s">"update stock set portions = 100"</span>);
+<span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">20</span>; i++) <span class="k">await</span> orders.place(<span class="s">`guest ${i}`</span>, <span class="s">"Vada"</span>, <span class="n">1</span>);
+<span class="k">const</span> [a, b] = <span class="k">await</span> <span class="t">Promise</span>.all([relay.run(<span class="s">"relay 1"</span>), relay.run(<span class="s">"relay 2"</span>)]);
+console.log(<span class="s">"two relays at once carried"</span>, a + b, <span class="s">"notes, together"</span>);
+<span class="k">await</span> waiting();
+<span class="k">await</span> db.end(); <span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ psql &quot;$DATABASE_URL&quot; -f schema.sql      # the tables from above
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>Asha: not enough left
+  open notes: 2 | jobs in the queue: 0
+relay 1: power cut
+  open notes: 2 | jobs in the queue: 2
+relay 1 carried the notes of order 1, 3
+  open notes: 0 | jobs in the queue: 2
+relay 1 carried the notes of order 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+relay 2 carried the notes of order 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+two relays at once carried 20 notes, together
+  open notes: 0 | jobs in the queue: 22</pre></div></div>
+<h3>Walk through the output</h3>
+<p>Ravi orders two, Asha wants nine and is refused, and Meena orders one. There are two open notes, not three. The note for Asha was rolled back together with her order. Nothing is in the queue yet.</p>
+<p>Now relay 1 runs, and we let the power fail at its worst moment. Both jobs are in Redis already. The mark in the table is not. After the restart there are two open notes and two jobs. So relay 1 carries both notes again. And the queue still has two jobs and not four. The reason is the option <code>{ jobId: note.id }</code>. BullMQ ignores a job with a number that it already has. This is the third time in this chapter that a number saves us.</p>
+<p>This trick has a limit that you need to know. BullMQ only knows the number while it still has the job. When the finished job has been deleted, for example with <code>removeOnComplete</code>, the same number counts as new. So keep finished jobs for longer than the relay could be late, or put the check into the worker as well, as with the points. I do both.</p>
+<h3>Two messengers at once</h3>
+<p>If the service runs on two servers, there are two relays. In the second half of the output both run at the same time over twenty notes. Each one takes ten, and none is taken twice. The words that do this are <code>for update skip locked</code>. The first relay locks the ten rows that it reads. The second one does not wait for these rows. It skips them and takes the next ten. Without <code>skip locked</code>, the second would stand still until the first is finished. Without <code>for update</code>, both would carry the same notes.</p>
+<p>One thing is lost with two relays, and that is the order. Notes 14 to 23 may arrive before notes 4 to 13. For mails nobody cares. If you need the order, let only one relay run, or let one at a time work on all notes of the same guest.</p>
+<h3>Who wakes the messenger</h3>
+<p>The relay in our program is called by hand. In a real service it runs in a loop, for example every second with <code>@Interval(1000)</code> from the next part, and once right after each commit, so that the mail usually leaves at once. The query is cheap, because the index contains only open notes. Old notes are deleted after a few days.</p>
+<p>Calculate the delay. With a loop of one second, a note waits half a second on average. If 100 notes come per second and the relay takes 10 at a time, it needs ten rounds per second. So let it go on without a pause as long as it finds a full portion.</p>
+<h3>Build it or take it</h3>
+<p>Since autumn 2026 there is an official package, <code>@nestjs/outbox</code>. After writing the table yourself you will recognise all of it.</p>
+<div class="codewrap tests boot" data-k="official"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same idea with @nestjs/outbox · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">Injectable</span>, <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">OnOutboxMessage</span>, <span class="t">Outbox</span>, <span class="t">OutboxModule</span>, <span class="t">OutboxStorage</span> } <span class="k">from</span> <span class="s">"@nestjs/outbox"</span>;
+<span class="k">import</span> { fromPg, <span class="t">PostgresOutboxStore</span> } <span class="k">from</span> <span class="s">"@nestjs/outbox/postgres"</span>;
+<span class="k">import</span> { <span class="t">Pool</span>, <span class="k">type</span> <span class="t">PoolClient</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="k">const</span> pool = <span class="k">new</span> <span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> });
+<span class="k">let</span> tries = <span class="n">0</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">ReceiptHandler</span> {
+  <span class="a">@OnOutboxMessage</span>(<span class="s">"order.placed"</span>, { consumer: <span class="s">"receipt-mail"</span> })
+  <span class="k">async</span> send(order: { id: <span class="k">number</span>; guest: <span class="k">string</span> }) {
+    <span class="k">if</span> (++tries === <span class="n">1</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"mail server is busy"</span>);
+    console.log(<span class="s">`receipt for order ${order.id} sent to ${order.guest}, try ${tries}`</span>);
+  }
+}
+<span class="a">@Module</span>({
+  imports: [<span class="t">OutboxModule</span>.forRoot({ relay: { pollInterval: <span class="n">100</span> }, retry: { attempts: <span class="n">5</span>, backoff: { delay: <span class="n">200</span> } } })],
+  providers: [<span class="t">ReceiptHandler</span>, {
+    provide: <span class="t">PostgresOutboxStore</span>, inject: [<span class="t">OutboxStorage</span>],
+    useFactory: (storage: <span class="t">OutboxStorage</span>) =&gt; <span class="k">new</span> <span class="t">PostgresOutboxStore</span>({ executor: fromPg(pool), migrate: <span class="k">true</span> }, storage),
+  }],
+})
+<span class="k">class</span> <span class="t">AppModule</span> {}
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">AppModule</span>, { logger: [<span class="s">"error"</span>] }), outbox = app.<span class="k">get</span>&lt;<span class="t">Outbox</span>&lt;<span class="t">PoolClient</span>&gt;&gt;(<span class="t">Outbox</span>);
+<span class="k">await</span> pool.query(<span class="s">"create table orders (id integer primary key, guest text not null)"</span>);
+
+<span class="k">async</span> <span class="k">function</span> place(id: <span class="k">number</span>, guest: <span class="k">string</span>, fail = <span class="k">false</span>) {
+  <span class="k">const</span> tx = <span class="k">await</span> pool.connect();
+  <span class="k">try</span> {
+    <span class="k">await</span> tx.query(<span class="s">"begin"</span>);
+    <span class="k">await</span> tx.query(<span class="s">"insert into orders values ($1, $2)"</span>, [id, guest]);
+    <span class="k">await</span> outbox.add(tx, { topic: <span class="s">"order.placed"</span>, payload: { id, guest } });
+    <span class="k">if</span> (fail) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"not enough left"</span>);
+    <span class="k">await</span> tx.query(<span class="s">"commit"</span>);
+  } <span class="k">catch</span> (e) { <span class="k">await</span> tx.query(<span class="s">"rollback"</span>); console.log(<span class="s">`order ${id}:`</span>, (e <span class="k">as</span> <span class="t">Error</span>).message); }
+  <span class="k">finally</span> { tx.release(); }
+}
+<span class="k">await</span> place(<span class="n">1</span>, <span class="s">"Ravi"</span>);
+<span class="k">await</span> place(<span class="n">2</span>, <span class="s">"Asha"</span>, <span class="k">true</span>);
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(done =&gt; setTimeout(done, <span class="n">1500</span>));
+console.log(<span class="s">"orders:"</span>, (<span class="k">await</span> pool.query(<span class="s">"select id from orders"</span>)).rows.map(r =&gt; r.id), <span class="s">"| notes left:"</span>, (<span class="k">await</span> pool.query(<span class="s">"select count(*)::int as n from nest_outbox.messages"</span>)).rows[<span class="n">0</span>].n);
+<span class="k">await</span> app.close(); <span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>order 2: not enough left
+receipt for order 1 sent to Ravi, try 2
+orders: [ 1 ] | notes left: 0</pre></div></div>
+<p><code>outbox.add(tx, message)</code> wants the transaction as its first argument, so the pool cannot be used by mistake. The store makes its own tables in the schema <code>nest_outbox</code>. The method with <code>@OnOutboxMessage</code> gets the message, and the name of the <code>consumer</code> stands for a table of notes about what this consumer has done already. The mail server fails at the first try, and at the second the receipt goes out. Order 2 was rolled back, and nobody received anything. The package needs no Redis for this, since the relay calls the method itself. According to its <a href="https://docs.nestjs.com/reliability/outbox" target="_blank" rel="noopener">documentation</a>, a message that never succeeds moves to a table for dead letters.</p>
+<p>For a new service I would take the package, and I would keep BullMQ for work that is heavy or has to be spread over many workers. You could write your own if you already have a different database library, or if you want to carry the notes to a system that the package does not know. It is about 40 lines, as you have seen.</p>
+<h3>What it costs</h3>
+<p>Each message is written twice and read once, and the table needs somebody who tidies up. The message comes a little later. And the worker must be ready for a message that comes twice, but this was true before. If your message can be lost without harm, leave the outbox out. A mail with news does not need it. An order for the kitchen does.</p>
+<p>A wrong belief says that a <code>try</code> around <code>queue.add</code> is enough. If Redis is down, you catch the error and write it down somewhere. But a process that has lost its power catches nothing. The gap is not an error in the code. It is the moment between two lines.</p>
+</section>
+<section class="card reveal jsec qa-part" id="cron" data-say="cron"><div class="sec-num">Part 8</div><h2><span class="sec-em">🕕</span><span>Every morning at six</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Start two copies of the app before you trust a planned job. Then stop both over the planned minute, start them again, and see what happened to the run in between.</span></div>
+<p>A father says that somebody must wake the baby's grandmother at six, because she has to take a pill. Three grown children live in the house. All are good people, and all three set an alarm. At six the grandmother is woken three times. The next evening they talk about it, and each one relies on the others. Nobody sets an alarm. What this family needs is one alarm clock in the hall, and a rule that whoever hears it first goes.</p>
+<p>Our restaurant wants a report every morning, with the sales of the day before. Work that starts by the clock and not by a request is called a <b>scheduled job</b>. The old tool on Unix for it is named <b>cron</b>, and its way of writing times has survived. Five fields stand for minute, hour, day of the month, month and day of the week. <code>0 6 * * *</code> means minute 0, hour 6, on every day. <code>*/15 9-17 * * 1-5</code> means every 15 minutes from nine to a quarter to six, Monday to Friday. The library in Nest accepts a sixth field in front, for seconds.</p>
+<h3>The simple way, and two servers</h3>
+<p><code>@nestjs/schedule</code> gives you <code>@Cron</code> for a method. When the time comes, Nest calls it. It is one line and works at once. The clock lives in the memory of the process. If there are two servers, there are two clocks. BullMQ has another way. A <b>job scheduler</b> is an entry in Redis that makes jobs by a plan. The program starts two real servers. Both use both ways, with one second instead of one day.</p>
+<div class="codewrap tests boot" data-k="cron"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Two servers and one report · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/server.ts</div><pre class="src" data-file="src/server.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">BullModule</span>, <span class="t">InjectQueue</span>, <span class="t">Processor</span>, <span class="t">WorkerHost</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Injectable</span>, <span class="t">Module</span>, <span class="t">OnApplicationBootstrap</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">Cron</span>, <span class="t">ScheduleModule</span> } <span class="k">from</span> <span class="s">"@nestjs/schedule"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Job</span>, <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">const</span> name = process.argv[<span class="n">2</span>]!;
+<span class="k">const</span> tell = (what: <span class="k">string</span>, at: <span class="k">number</span>) =&gt; process.send!({ name, what, second: <span class="t">Math</span>.round(at / <span class="n">1000</span>) });
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">Reports</span> <span class="k">implements</span> <span class="t">OnApplicationBootstrap</span> {
+  constructor(<span class="a">@InjectQueue</span>(<span class="s">"report"</span>) <span class="k">private</span> <span class="k">readonly</span> queue: <span class="t">Queue</span>) {}
+
+  <span class="a">@Cron</span>(<span class="s">"* * * * * *"</span>, { name: <span class="s">"report"</span>, timeZone: <span class="s">"Asia/Kolkata"</span> })     <span class="c">// every second, a real one says 0 6 * * *</span>
+  byClock() { tell(<span class="s">"@Cron"</span>, <span class="t">Date</span>.now()); }
+
+  <span class="k">async</span> onApplicationBootstrap() {                                       <span class="c">// every server says it, and Redis keeps one plan</span>
+    <span class="k">await</span> <span class="k">this</span>.queue.upsertJobScheduler(<span class="s">"every-second"</span>, { every: <span class="n">1000</span> }, { name: <span class="s">"report"</span> });
+  }
+}
+<span class="a">@Processor</span>(<span class="s">"report"</span>)
+<span class="k">class</span> <span class="t">ReportProcessor</span> <span class="k">extends</span> <span class="t">WorkerHost</span> {
+  <span class="k">async</span> process(job: <span class="t">Job</span>) { tell(<span class="s">"job scheduler"</span>, <span class="t">Number</span>(job.id!.split(<span class="s">":"</span>).at(-<span class="n">1</span>))); }
+}
+<span class="a">@Module</span>({
+  imports: [<span class="t">ScheduleModule</span>.forRoot(), <span class="t">BullModule</span>.forRoot({ connection }), <span class="t">BullModule</span>.registerQueue({ name: <span class="s">"report"</span> })],
+  providers: [<span class="t">Reports</span>, <span class="t">ReportProcessor</span>],
+})
+<span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+process.send!({ name, what: <span class="s">"ready"</span> });</pre><div class="fname">📄 run.mjs</div><pre class="src" data-file="run.mjs"><span class="k">import</span> { fork } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+
+<span class="k">const</span> seen = { <span class="s">"@Cron"</span>: {}, <span class="s">"job scheduler"</span>: {} };
+<span class="k">let</span> ready = <span class="n">0</span>, <span class="k">from</span> = <span class="t">Infinity</span>;
+<span class="k">const</span> servers = [<span class="s">"server 1"</span>, <span class="s">"server 2"</span>].map(name =&gt; fork(<span class="s">"dist/server.js"</span>, [name]).on(<span class="s">"message"</span>, m =&gt; {
+  <span class="k">if</span> (m.what === <span class="s">"ready"</span>) { <span class="k">if</span> (++ready === <span class="n">2</span>) <span class="k">from</span> = <span class="t">Math</span>.floor(<span class="t">Date</span>.now() / <span class="n">1000</span>) + <span class="n">2</span>; }
+  <span class="k">else</span> (seen[m.what][m.second] ??= []).push(m.name);
+}));
+<span class="k">while</span> (<span class="t">Date</span>.now() / <span class="n">1000</span> &lt; <span class="k">from</span> + <span class="n">3.5</span>) <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(done =&gt; setTimeout(done, <span class="n">100</span>));
+servers.forEach(s =&gt; s.kill(<span class="s">"SIGKILL"</span>));
+<span class="k">for</span> (<span class="k">const</span> [what, seconds] <span class="k">of</span> <span class="t">Object</span>.entries(seen)) {
+  <span class="k">for</span> (<span class="k">let</span> s = <span class="k">from</span>; s &lt; <span class="k">from</span> + <span class="n">3</span>; s++) console.log(what.padEnd(<span class="n">14</span>), <span class="s">"second"</span>, s - <span class="k">from</span> + <span class="n">1</span>, <span class="s">"ran"</span>, (seconds[s] ?? []).length, <span class="s">"times"</span>);
+}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node run.mjs</pre></div><div class="out"><span>Terminal output</span><pre>@Cron          second 1 ran 2 times
+@Cron          second 2 ran 2 times
+@Cron          second 3 ran 2 times
+job scheduler  second 1 ran 1 times
+job scheduler  second 2 ran 1 times
+job scheduler  second 3 ran 1 times</pre></div></div>
+<p>With <code>@Cron</code>, each second had two runs. With the scheduler it had one, although both servers told Redis about the plan at their start. The word <code>upsert</code> explains it. It means insert or update. The name <code>every-second</code> exists once, no matter how many servers write it. When the time comes, one job is made, and like every other job it is given to one worker.</p>
+<p>If you see double mails in the morning and only since last week, ask what changed last week. Very often the answer is that a second server was started. The code did not change at all.</p>
+<h3>The deploy at one minute to six</h3>
+<p>The other mistake is quieter. A clock in memory is gone when the process is gone. If the new version is started at 5:59 and is ready at 6:01, no clock was running at 6:00. The new process sets its clock for the next 6:00, and that is tomorrow. No error, no log, no report. In Redis the plan should survive this. I believed that this was so for every scheduler, until I tried it.</p>
+<div class="codewrap tests boot" data-k="missed"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A deploy at the minute of the report · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> { <span class="k">type</span> <span class="t">Job</span>, <span class="t">Queue</span>, <span class="t">Worker</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection, sleep } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">const</span> timeOf = (job: <span class="t">Job</span>) =&gt; <span class="t">Number</span>(job.id!.split(<span class="s">":"</span>).at(-<span class="n">1</span>));             <span class="c">// the job number ends with the planned time</span>
+<span class="k">const</span> <span class="t">PATTERN</span> = <span class="s">"*/4 * * * * *"</span>;                                         <span class="c">// every 4 seconds, a real one says 0 6 * * *</span>
+
+<span class="k">async</span> <span class="k">function</span> planAlways(queue: <span class="t">Queue</span>) {
+  <span class="k">await</span> queue.upsertJobScheduler(<span class="s">"report"</span>, { pattern: <span class="t">PATTERN</span> }, { name: <span class="s">"report"</span> });
+}
+<span class="k">async</span> <span class="k">function</span> planIfNew(queue: <span class="t">Queue</span>) {
+  <span class="k">const</span> old = <span class="k">await</span> queue.getJobScheduler(<span class="s">"report"</span>);
+  <span class="k">if</span> (old?.pattern !== <span class="t">PATTERN</span>) <span class="k">await</span> planAlways(queue);
+}
+<span class="k">for</span> (<span class="k">const</span> plan <span class="k">of</span> [planAlways, planIfNew]) {
+  <span class="k">const</span> queue = <span class="k">new</span> <span class="t">Queue</span>(plan.name, { connection });
+  <span class="k">await</span> sleep(<span class="n">4000</span> - <span class="t">Date</span>.now() % <span class="n">4000</span> + <span class="n">200</span>);                           <span class="c">// begin right after a full 4 seconds</span>
+  <span class="k">await</span> plan(queue);                                                     <span class="c">// version 1 starts, and then it is switched off</span>
+  <span class="k">const</span> [next] = <span class="k">await</span> queue.getDelayed();
+  <span class="k">const</span> planned = timeOf(next!);
+  <span class="k">await</span> sleep(planned + <span class="n">1000</span> - <span class="t">Date</span>.now());                              <span class="c">// the time of the report goes by, nobody is there</span>
+  <span class="k">await</span> plan(queue);                                                     <span class="c">// version 2 starts and plans again</span>
+  <span class="k">let</span> first = <span class="n">0</span>;
+  <span class="k">const</span> worker = <span class="k">new</span> <span class="t">Worker</span>(plan.name, <span class="k">async</span> job =&gt; { first ||= timeOf(job); }, { connection });
+  <span class="k">while</span> (!first) <span class="k">await</span> sleep(<span class="n">50</span>);
+  console.log(plan.name.padEnd(<span class="n">12</span>), first === planned ? <span class="s">"the missed report is sent, a little late"</span> : <span class="s">`the missed report is gone, the next one comes ${(first - planned) / 1000} seconds after it`</span>);
+  <span class="k">await</span> worker.close(); <span class="k">await</span> queue.obliterate({ force: <span class="k">true</span> }); <span class="k">await</span> queue.close();
+}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>planAlways   the missed report is gone, the next one comes 4 seconds after it
+planIfNew    the missed report is sent, a little late</pre></div></div>
+<p>The program plans a job, lets the time go by while no worker is running, then starts again and plans a second time, as an app does in <code>onApplicationBootstrap</code>. With <code>planAlways</code> the missed report is gone. The job was waiting in Redis and was due. Then the new start wrote the plan again, BullMQ calculated the next time from now on, and threw the old job away. With <code>planIfNew</code> the app looks first. The plan is there and has the same times, so it leaves it alone. The job that was due is found by the worker, and the report goes out a little late.</p>
+<div class="viz" data-viz="ndcron"></div>
+<p>Compare the three ways in the animation, with and without the deploy. In the way in the middle, the plan was in a safe place, and we destroyed it ourselves with good intentions. So write a plan only when it changes. Or do it in the deploy, as a step like a migration, and not at each start.</p>
+<h3>Times are harder than they look</h3>
+<p>Whose six o'clock. A server mostly runs on world time, and six in Bengaluru is half past midnight there. Give the zone, with <code>timeZone: "Asia/Kolkata"</code> for <code>@Cron</code> or <code>tz</code> for BullMQ. India has no summer time. In Berlin, on one night in spring there is no half past two at all, and in autumn there are two. Never plan something important between two and three in the morning in such a country.</p>
+<p>Do not let a job calculate its period from the clock. The report that says <i>yesterday</i> and runs three hours late may be right by luck. If it runs after midnight, it takes the wrong day. Put the day into the job. Better still, let the job ask which days have no report yet, and make all of them. Then a missed morning repairs itself at the next run, and a second run on the same day does nothing. This is the same idea as setting instead of adding.</p>
+<h3>By hand: when the work is longer than the pause</h3>
+<p>A task runs every minute and usually needs 20 seconds. As the table grows, it needs 70. With <code>@Cron</code>, the second run starts while the first is working. After an hour there have been 60 starts, and each run is slowed by the others. The option <code>waitForCompletion: true</code> skips a start while one is running, in this one process. With the scheduler of BullMQ, the next job is made when the last one begins, and with a concurrency of 1 the runs come one after the other. In both cases the task now runs every 70 or 120 seconds and not every 60. That is honest. You see it in the numbers and can repair it.</p>
+<h3>Which way for what</h3>
+<p>I use <code>@Cron</code> and <code>@Interval</code> for housekeeping that each server has to do for itself, such as writing its own numbers into the log or clearing its own memory. There, a run per server is right. It is also fine for work that does no harm when done twice, such as the relay of the outbox with its <code>skip locked</code>. Everything that a person notices gets a scheduler, or the clock of the platform, for example a CronJob in Kubernetes.</p>
+<p>Whatever you choose, watch for the thing that does <i>not</i> happen. An error is written down. A report that nobody has started leaves no trace. Let the job write the time of its last success into a table, and let an alarm ring when this time is older than a day and an hour. A wrong belief says that a planned job runs because it is in the code. It runs because somebody checks that it has run.</p>
+</section>
+<section class="card reveal jsec qa-part" id="lab" data-say="lab"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧰</span><span>Hands on lab and assignments</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">The three things to kill in a test are the worker, Redis and the process between commit and message. Each of them shows a different weakness.</span></div>
+<p>Your notes service learns to work behind the counter. Plan three to four hours. Kill things on purpose, that is where you learn most.</p>
+<div class="lab"><p><b>Lab: the notes that write a letter.</b></p>
+<ol><li>When a note is shared, send a mail. Do it inside of the request first, with a pause of two seconds, and measure.</li>
+<li>Move it into a queue. Stop the worker, share three notes, start the worker, and see all three mails go out.</li>
+<li>Let the mail fail for ten seconds. Choose attempts and pauses so that it goes out in the end.</li>
+<li>Throw an <code>UnrecoverableError</code> for an address without an @ and find the job among the failed ones.</li>
+<li>Kill the worker with <code>kill -9</code> in the middle of a job. Watch the job come back after 30 seconds, and make the second run harmless.</li>
+<li>Add an outbox table with a migration and write the note there in the same transaction. Kill the process right after the commit.</li>
+<li>Plan a summary for every morning. Start the app twice and count the mails.</li></ol></div>
+<h3>Assignments</h3>
+<p>Each solution was compiled and run for this page.</p>
+<div class="assign">
+<div><b class="lv">Medium</b>The printer had no paper for an hour, and all receipts failed for good. Show what lies in the box for failed jobs, sorted by reason, and send again only what can work now.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="dead"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Look into the box, repair, and send again · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> { <span class="t">Queue</span>, <span class="t">QueueEvents</span>, <span class="t">Worker</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">const</span> queue = <span class="k">new</span> <span class="t">Queue</span>(<span class="s">"receipts"</span>, { connection }), events = <span class="k">new</span> <span class="t">QueueEvents</span>(<span class="s">"receipts"</span>, { connection });
+<span class="k">await</span> events.waitUntilReady();
+<span class="k">let</span> printerWorks = <span class="k">false</span>;
+<span class="k">const</span> sent: <span class="k">string</span>[] = [];
+<span class="k">const</span> worker = <span class="k">new</span> <span class="t">Worker</span>(<span class="s">"receipts"</span>, <span class="k">async</span> job =&gt; {
+  <span class="k">if</span> (job.data.guest === <span class="s">""</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"a receipt needs a name"</span>);
+  <span class="k">if</span> (!printerWorks) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"out of paper"</span>);
+  sent.push(job.data.guest);
+}, { connection });
+
+<span class="k">const</span> jobs = <span class="k">await</span> queue.addBulk([<span class="s">"Ravi"</span>, <span class="s">""</span>, <span class="s">"Asha"</span>].map(guest =&gt; ({ name: <span class="s">"print"</span>, data: { guest }, opts: { attempts: <span class="n">2</span> } })));
+<span class="k">await</span> <span class="t">Promise</span>.allSettled(jobs.map(job =&gt; job.waitUntilFinished(events)));
+<span class="k">const</span> table = <span class="k">async</span> () =&gt; {
+  <span class="k">const</span> groups = <span class="t">Object</span>.groupBy(<span class="k">await</span> queue.getFailed(), job =&gt; job.failedReason);
+  <span class="k">for</span> (<span class="k">const</span> [reason, list] <span class="k">of</span> <span class="t">Object</span>.entries(groups)) console.log(<span class="s">`  ${reason}: job ${list!.map(j =&gt; j.id).sort().join(", ")}`</span>);
+};
+console.log(<span class="s">"in the box for failed jobs"</span>); <span class="k">await</span> table();
+
+printerWorks = <span class="k">true</span>;                                                     <span class="c">// somebody has brought paper</span>
+<span class="k">for</span> (<span class="k">const</span> job <span class="k">of</span> <span class="k">await</span> queue.getFailed()) {
+  <span class="k">if</span> (job.failedReason !== <span class="s">"out of paper"</span>) <span class="k">continue</span>;                     <span class="c">// the empty name will not get better</span>
+  <span class="k">await</span> job.retry(<span class="s">"failed"</span>, { resetAttemptsMade: <span class="k">true</span> });
+  <span class="k">await</span> job.waitUntilFinished(events);
+}
+console.log(<span class="s">"printed:"</span>, sent.sort().join(<span class="s">", "</span>));
+console.log(<span class="s">"still in the box"</span>); <span class="k">await</span> table();
+<span class="k">await</span> worker.close(); <span class="k">await</span> events.close(); <span class="k">await</span> queue.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>in the box for failed jobs
+  out of paper: job 1, 3
+  a receipt needs a name: job 2
+printed: Asha, Ravi
+still in the box
+  a receipt needs a name: job 2</pre></div></div><p><code>getFailed()</code> returns the jobs with their data and <code>failedReason</code>. Grouped by the reason, the list is short and says what happened, two without paper and one without a name. After the repair, only the first group is sent again with <code>retry</code>. The option <code>resetAttemptsMade</code> gives the job its full number of attempts back. The receipt without a name stays in the box, because trying again cannot give it a name. Somebody has to look at the order. The tempting solution is to send everything again. Then the one that cannot work fails again, and after a few rounds nobody reads the box any more.</p></details></div>
+<div><b class="lv">Medium</b>Table 4 has ordered three dishes, and three cooks work at the same time. The waiter goes only when everything is ready.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="flow"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One table, three cooks · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">BullModule</span>, getFlowProducerToken, <span class="t">Processor</span>, <span class="t">WorkerHost</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">FlowProducer</span>, <span class="t">Job</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection, sleep } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="k">let</span> finish!: () =&gt; <span class="k">void</span>;
+<span class="k">const</span> finished = <span class="k">new</span> <span class="t">Promise</span>&lt;<span class="k">void</span>&gt;(done =&gt; { finish = done; });
+<span class="k">const</span> <span class="t">TIMES</span>: <span class="t">Record</span>&lt;<span class="k">string</span>, <span class="k">number</span>&gt; = { <span class="t">Idli</span>: <span class="n">100</span>, <span class="s">"Masala dosa"</span>: <span class="n">400</span>, <span class="t">Vada</span>: <span class="n">250</span> };
+
+<span class="a">@Processor</span>(<span class="s">"cook"</span>, { concurrency: <span class="n">3</span> })
+<span class="k">class</span> <span class="t">Cook</span> <span class="k">extends</span> <span class="t">WorkerHost</span> {
+  <span class="k">async</span> process(job: <span class="t">Job</span>&lt;{ dish: <span class="k">string</span> }&gt;) {
+    <span class="k">await</span> sleep(<span class="t">TIMES</span>[job.data.dish]!);
+    console.log(<span class="s">"cooked:"</span>, job.data.dish);
+    <span class="k">return</span> job.data.dish;
+  }
+}
+<span class="a">@Processor</span>(<span class="s">"serve"</span>)
+<span class="k">class</span> <span class="t">Waiter</span> <span class="k">extends</span> <span class="t">WorkerHost</span> {
+  <span class="k">async</span> process(job: <span class="t">Job</span>&lt;{ table: <span class="k">number</span> }&gt;) {
+    <span class="k">const</span> dishes = <span class="t">Object</span>.values(<span class="k">await</span> job.getChildrenValues&lt;<span class="k">string</span>&gt;());
+    console.log(<span class="s">`table ${job.data.table} gets everything at once:`</span>, dishes.sort().join(<span class="s">", "</span>));
+    finish();
+  }
+}
+<span class="a">@Module</span>({
+  imports: [<span class="t">BullModule</span>.forRoot({ connection }), <span class="t">BullModule</span>.registerQueue({ name: <span class="s">"cook"</span> }, { name: <span class="s">"serve"</span> }), <span class="t">BullModule</span>.registerFlowProducer({ name: <span class="s">"tables"</span> })],
+  providers: [<span class="t">Cook</span>, <span class="t">Waiter</span>],
+})
+<span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">await</span> app.<span class="k">get</span>&lt;<span class="t">FlowProducer</span>&gt;(getFlowProducerToken(<span class="s">"tables"</span>)).add({
+  name: <span class="s">"serve"</span>, queueName: <span class="s">"serve"</span>, data: { table: <span class="n">4</span> },                 <span class="c">// waits until all children are done</span>
+  children: <span class="t">Object</span>.keys(<span class="t">TIMES</span>).map(dish =&gt; ({ name: <span class="s">"cook"</span>, queueName: <span class="s">"cook"</span>, data: { dish } })),
+});
+<span class="k">await</span> finished;
+<span class="k">await</span> sleep(<span class="n">50</span>);
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>cooked: Idli
+cooked: Vada
+cooked: Masala dosa
+table 4 gets everything at once: Idli, Masala dosa, Vada</pre></div></div><p>BullMQ calls this a <b>flow</b>. A parent job waits until all its children are done. The three dishes were finished in the order of their cooking times, 100, 250 and 400 milliseconds, and the waiter went once. <code>getChildrenValues()</code> brings the results of the children. You could also count in the program. Then you need a counter that three workers change at the same time, and a rule for the case that a cook dies. Here Redis does both. If a child fails for good, the parent waits for ever by default. The option <code>failParentOnFailure</code> on the child changes this, and you should decide it for each flow.</p></details></div>
+<div><b class="lv">Hard</b>A deploy sends SIGTERM to the worker while it is in the middle of a job. Show what happens with and without a clean stop.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="drain"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A deploy in the middle of a job · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/worker.ts</div><pre class="src" data-file="src/worker.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">BullModule</span>, <span class="t">Processor</span>, <span class="t">WorkerHost</span> } <span class="k">from</span> <span class="s">"@nestjs/bullmq"</span>;
+<span class="k">import</span> { <span class="t">Injectable</span>, <span class="t">Module</span>, <span class="t">OnApplicationShutdown</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Job</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection, sleep } <span class="k">from</span> <span class="s">"./connection.js"</span>;
+
+<span class="a">@Processor</span>(<span class="s">"slow"</span>)
+<span class="k">class</span> <span class="t">SlowProcessor</span> <span class="k">extends</span> <span class="t">WorkerHost</span> {
+  <span class="k">async</span> process(job: <span class="t">Job</span>) {
+    console.log(<span class="s">"starts job"</span>, job.id); process.send!(<span class="s">"started"</span>);
+    <span class="k">await</span> sleep(<span class="n">800</span>);
+    console.log(<span class="s">"finishes job"</span>, job.id);
+  }
+}
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">Last</span> <span class="k">implements</span> <span class="t">OnApplicationShutdown</span> { onApplicationShutdown(signal: <span class="k">string</span>) { console.log(<span class="s">"closed after"</span>, signal); } }
+
+<span class="a">@Module</span>({ imports: [<span class="t">BullModule</span>.forRoot({ connection }), <span class="t">BullModule</span>.registerQueue({ name: <span class="s">"slow"</span> })], providers: [<span class="t">SlowProcessor</span>, <span class="t">Last</span>] })
+<span class="k">class</span> <span class="t">WorkerModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.createApplicationContext(<span class="t">WorkerModule</span>, { logger: <span class="k">false</span> });
+<span class="k">if</span> (process.argv[<span class="n">2</span>] === <span class="s">"hooks"</span>) app.enableShutdownHooks();</pre><div class="fname">📄 run.mjs</div><pre class="src" data-file="run.mjs"><span class="k">import</span> { fork } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+<span class="k">import</span> { once } <span class="k">from</span> <span class="s">"node:events"</span>;
+<span class="k">import</span> { <span class="t">Queue</span> } <span class="k">from</span> <span class="s">"bullmq"</span>;
+<span class="k">import</span> { connection } <span class="k">from</span> <span class="s">"./dist/connection.js"</span>;
+
+<span class="k">const</span> queue = <span class="k">new</span> <span class="t">Queue</span>(<span class="s">"slow"</span>, { connection });
+<span class="k">for</span> (<span class="k">const</span> mode <span class="k">of</span> [<span class="s">"no-hooks"</span>, <span class="s">"hooks"</span>]) {
+  console.log(<span class="s">`--- ${mode}`</span>);
+  <span class="k">await</span> queue.addBulk([{ name: <span class="s">"a"</span>, data: {} }, { name: <span class="s">"b"</span>, data: {} }]);
+  <span class="k">const</span> worker = fork(<span class="s">"dist/worker.js"</span>, [mode]);
+  <span class="k">await</span> once(worker, <span class="s">"message"</span>);
+  worker.kill(<span class="s">"SIGTERM"</span>);                                                <span class="c">// a deploy, in the middle of the first job</span>
+  <span class="k">await</span> once(worker, <span class="s">"exit"</span>);
+  <span class="k">const</span> { completed, active, waiting } = <span class="k">await</span> queue.getJobCounts(<span class="s">"completed"</span>, <span class="s">"active"</span>, <span class="s">"waiting"</span>);
+  console.log({ completed, active, waiting });
+  <span class="k">await</span> queue.obliterate({ force: <span class="k">true</span> });
+}
+<span class="k">await</span> queue.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node run.mjs</pre></div><div class="out"><span>Terminal output</span><pre>--- no-hooks
+starts job 1
+{ completed: 0, active: 1, waiting: 1 }
+--- hooks
+starts job 1
+finishes job 1
+closed after SIGTERM
+{ completed: 1, active: 0, waiting: 1 }</pre></div></div><p>Without the hooks, the process dies at once. Job 1 is still marked as active, although nobody works on it. After 30 seconds it counts as stalled and starts again from the beginning. With <code>enableShutdownHooks()</code>, Nest closes the worker before it leaves. The worker takes no new job, finishes job 1, and then the process ends. Job 2 stays in the queue for the next version. A single line decides between the two. The platform must give the process enough time, though. Kubernetes waits for 30 seconds by default and then kills. If your jobs take longer than this, make them smaller or raise the number.</p></details></div>
+</div>
+</section>
+<section class="card reveal jsec" id="recap" data-say="recap"><div class="sec-num">Part 10</div><h2><span class="sec-em">📌</span><span>The chapter in one walk</span></h2>
+
+<p>The waiter clips a slip to the rail and goes back to his guests. The slip hangs in Redis and survives a restart. A job that fails comes back after pauses that grow, and a job that can never work goes to a person at once. Because a worker can die between the work and the report, each job may happen twice, and a note in the same transaction makes the second time harmless. More hands help when a job waits, and more processes when it calculates. An event in memory is a bell, and a job is a letter. The order and its message are written with the same pen into one database, and a relay carries the message. Planned work has one clock for all servers, and somebody watches that it has run.</p>
+<div class="tw"><table class="jt"><tr><th>When you see this</th><th>Look here first</th></tr>
+<tr><td>jobs stay in the state waiting</td><td>the processor is missing in the providers, or no worker runs</td></tr>
+<tr><td>something is counted twice</td><td>a worker died after the commit, or a retry came after a lost answer</td></tr>
+<tr><td>job stalled more than allowable limit</td><td>a calculation that never lets go of the thread</td></tr>
+<tr><td>a mail about an order that does not exist</td><td><code>queue.add</code> inside of the transaction</td></tr>
+<tr><td>an order without a mail</td><td>a crash between commit and queue. Use an outbox</td></tr>
+<tr><td>two reports in the morning</td><td><code>@Cron</code> on two servers</td></tr>
+<tr><td>no report after a deploy</td><td>the plan was only in memory, or was written again at the start</td></tr>
+<tr><td>Redis is full</td><td>finished jobs without a limit, or a rail that grows all day</td></tr></table></div>
+<p>Work now goes on behind the counter, and the guest would like to know when his food is ready. Until now he has to ask. In the next chapter the server speaks first, over connections that stay open.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./nest-test.html" data-topic="nest-test"><small>← Previous chapter</small><b>🧪 NestJS testing</b></a><a class="next" href="./js-modern.html" data-topic="js-modern"><small>Next chapter →</small><b>🆕 Modern JavaScript</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/nodeviz.js"></script>
+<script src="../../assets/nodeviz3.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "From the counter to the stove", "panels": [{"s": [["e", "🧾"], ["t", "queue.add(\"receipt\")", {"b": 1, "size": 11}]], "h": "The slip", "t": "The guest gets an answer at once.", "more": "The work hangs in Redis."}, {"s": [["e", "🔂"], ["t", "0.5 s, 1 s, 2 s", {"b": 1, "size": 11}]], "h": "The bell", "t": "Pauses that grow, and an end.", "more": "Then a person looks."}, {"s": [["e", "2️⃣"], ["t", "on conflict do nothing", {"b": 1, "size": 11}]], "h": "The sheet on the bed", "t": "A job may come twice.", "more": "A note makes it harmless."}, {"s": [["e", "📤"], ["t", "order + note, one commit", {"b": 1, "size": 11}]], "h": "The outbox", "t": "One pen for both.", "more": "A relay carries the note."}], "remember": "Move work behind the counter, and plan for its failures. Try again with growing pauses, make the second run harmless, write the message with the data into one transaction, and let one clock plan for all servers."}, "real": [["🧱", "The rail that was full", "In December 2017 Slack described <a href=\"https://slack.engineering/scaling-slacks-job-queue/\" target=\"_blank\" rel=\"noopener\">an outage of its job queue<\/a>. Slow jobs filled the memory of Redis, and then nothing could be added or taken out, even after the cause was gone."], ["⚙️", "Advice from the makers", "The <a href=\"https://docs.bullmq.io/guide/going-to-production\" target=\"_blank\" rel=\"noopener\">BullMQ guide for production<\/a> asks for Redis with a file on the disk and with a policy that throws nothing away."], ["📤", "An official outbox", "Nest has <a href=\"https://docs.nestjs.com/reliability/outbox\" target=\"_blank\" rel=\"noopener\">a package for the outbox<\/a>, which writes messages in the transaction of the order and delivers them afterwards."]], "quiz": [{"lv": "e", "q": "Why does the order answer with 202 and not with 201 when the receipt goes into a queue?", "o": ["Redis allows only 202", "The mail is accepted and not sent yet", "The order failed", "201 is only for lists"], "a": 1, "hint": "What can the server honestly say at this moment?", "why": "202 means accepted. The work is planned. A guest who needs to know when it is done can ask with the number of the job."}, {"lv": "e", "q": "Jobs are added, and all of them stay in the state waiting. What do you check first?", "o": ["Whether PostgreSQL is running", "Whether the jobs have a priority", "Whether the lock is too short", "Whether the processor is in the providers and a worker runs"], "a": 3, "hint": "Who takes the slips from the rail?", "why": "Without a running worker nobody takes a job. A class with @Processor that stands in no module is never created, and nobody complains."}, {"lv": "e", "q": "An address has no dot in it, and the mail server says that it cannot exist. What should the job do?", "o": ["Throw an UnrecoverableError", "Try again four times", "Wait an hour", "Return without an error"], "a": 0, "hint": "Will it be different in an hour?", "why": "The failure is permanent, so more attempts are wasted. Returning without an error would mark the job as done, and nobody would ever see the wrong address."}, {"lv": "m", "q": "A job has attempts 5 and an exponential backoff of 1 second. How long after the first try does the last one start, if the tries themselves take no time?", "o": ["5 seconds", "31 seconds", "15 seconds", "16 seconds"], "a": 2, "hint": "How many pauses are there between five tries?", "why": "There are four pauses, 1, 2, 4 and 8 seconds, and together they make 15."}, {"lv": "m", "q": "A worker commits the points and dies before BullMQ hears about it. What happens with a note in the same transaction?", "o": ["The job is lost", "The points are rolled back", "The job runs again and finds the note", "The job runs again and adds the points"], "a": 2, "hint": "What is already on the disk?", "why": "The commit is done, so points and note stay. The lock runs out, another worker gets the job, and the primary key of the note stops the second booking."}, {"lv": "m", "q": "Twenty jobs each calculate for 0.1 seconds. What does concurrency 5 change about the total time?", "o": ["Almost nothing, it stays about 2 seconds", "It falls to 0.4 seconds", "It falls to 0.1 seconds", "It rises to 10 seconds"], "a": 0, "hint": "How many threads calculate?", "why": "JavaScript runs on one thread, so the calculations follow one another. More processes on more cores would help."}, {"lv": "m", "q": "The listener for the points throws an error after <code>emit<\/code>. What does the guest see?", "o": ["A 500", "A 409", "Nothing, the process ends", "His normal answer"], "a": 3, "hint": "Who catches the error?", "why": "Nest catches it and writes it to the log. So somebody has to read the log, otherwise the points are missing in silence."}, {"lv": "m", "q": "<code>queue.add<\/code> stands inside of the transaction, before the commit. Which mistake can happen?", "o": ["An order is stored twice", "A mail for an order that was rolled back", "The queue waits for the commit", "PostgreSQL refuses the job"], "a": 1, "hint": "Does Redis know about the rollback?", "why": "The job is in Redis at once. If the transaction fails afterwards, the order disappears and the job stays."}, {"lv": "h", "q": "Two relays read the outbox at the same time with <code>for update<\/code>, but without <code>skip locked<\/code>. What happens?", "o": ["Both carry the same notes at the same time", "The second waits until the first has finished", "The second gets an error", "The first is interrupted"], "a": 1, "hint": "What does a locked row do to somebody who wants it?", "why": "The second one stands still at the locked rows. It is correct, but two relays are then as slow as one. skip locked lets it take the next rows."}, {"lv": "h", "q": "The relay uses the note id as jobId, and finished jobs are removed at once. The relay crashes after adding and before marking. What may happen?", "o": ["The mail is lost", "The note is lost", "Nothing, the jobId always protects", "The mail is sent twice"], "a": 3, "hint": "How long does BullMQ know a number?", "why": "The job may be finished and removed when the relay comes back. Then the number counts as new, and the job is added again. Keep finished jobs for a while, or check in the worker."}, {"lv": "h", "q": "A shop starts a second server. Since then the morning mail comes twice. Which change repairs it?", "o": ["One job scheduler in Redis in place of @Cron", "A longer pause in @Cron", "A bigger server", "Another time zone"], "a": 0, "hint": "How many clocks are there?", "why": "Each process has its own clock with @Cron. A scheduler with one name exists once in Redis, and each job goes to one worker."}, {"lv": "x", "q": "A job calculates for 70 seconds without a break, with the default settings. Another worker is running. What do you see?", "o": ["The job is stopped after 30 seconds", "The first worker gives the job back", "The same job starts in the second worker while the first is still busy", "Nothing special"], "a": 2, "hint": "Who renews the lock?", "why": "The timer that renews the lock cannot run during the calculation. After 30 seconds the lock is gone, the job counts as stalled, and the second worker takes it. Nobody stops the first one."}], "calc": [{"lv": "e", "q": "A mail takes 2 seconds. One worker sends 4 at a time. How many mails does it send in a minute?", "ans": "120", "hint": "How many rounds fit into a minute?", "steps": ["<span class=\"eq\">60 / 2 = 30<\/span> rounds", "<span class=\"eq\">30 × 4 = 120<\/span>"]}, {"lv": "e", "q": "Jobs come in at 90 a minute for 3 minutes, and 60 a minute are done. How many wait at the end?", "ans": "90", "hint": "How many stay each minute?", "steps": ["<span class=\"eq\">90 − 60 = 30<\/span>", "<span class=\"eq\">30 × 3 = 90<\/span>"]}, {"lv": "m", "q": "Backoff starts at 10 seconds and doubles. There are 7 attempts. After how many seconds does the last attempt start?", "ans": "630", "hint": "Seven attempts have six pauses.", "steps": ["<span class=\"eq\">10 + 20 + 40 + 80 + 160 + 320 = 630<\/span>", "Shorter, <span class=\"eq\">10 × (2⁶ − 1) = 630<\/span>."]}, {"lv": "m", "q": "12 jobs come per second, and each takes 2 seconds of waiting. Each process has a concurrency of 5. How many processes do you need at least?", "ans": "5", "hint": "First find how many jobs are being worked on at the same time.", "steps": ["<span class=\"eq\">12 × 2 = 24<\/span> places", "<span class=\"eq\">24 / 5 = 4.8<\/span>, so 5 processes"]}, {"lv": "m", "q": "A limiter allows 5 jobs per second, in portions at the start of each second. 23 jobs wait. In which second after the start, counted from 0, is the last job started?", "ans": "4", "hint": "How many portions are there?", "steps": ["23 jobs need 5 portions, 5, 5, 5, 5 and 3.", "They start at second 0, 1, 2, 3 and 4."]}, {"lv": "h", "q": "An outbox gets 200 notes per second. The relay takes 50 at a time, and a round takes 20 ms. How many percent of the time is it busy?", "ans": "8", "hint": "How many rounds per second are needed?", "steps": ["<span class=\"eq\">200 / 50 = 4<\/span> rounds", "<span class=\"eq\">4 × 20 = 80<\/span> ms of 1000 ms, that is 8 percent"]}], "say": [{"id": "top", "h": "Welcome", "en": "The guest does not have to wait until the mail is sent. In this chapter the slow work moves behind the counter, and nothing gets lost there.", "hi": "Mail जाने तक guest को रुकना ज़रूरी नहीं। इस chapter में धीमा काम counter के पीछे जाता है, और वहाँ कुछ खोता नहीं।", "kn": "Mail ಹೋಗುವವರೆಗೆ guest ಕಾಯಬೇಕಿಲ್ಲ. ಈ chapter ನಲ್ಲಿ ನಿಧಾನ ಕೆಲಸ counter ಹಿಂದೆ ಹೋಗುತ್ತದೆ, ಅಲ್ಲಿ ಏನೂ ಕಳೆಯುವುದಿಲ್ಲ.", "or": "Mail ଯିବା ପର୍ଯ୍ୟନ୍ତ guest ଅପେକ୍ଷା କରିବା ଦରକାର ନାହିଁ। ଏହି chapter ରେ ଧୀର କାମ counter ପଛକୁ ଯାଏ, ଏବଂ ସେଠାରେ କିଛି ହଜେ ନାହିଁ।", "ar": "لا يحتاج الضيف إلى الانتظار حتى يُرسل البريد. في هذا الفصل ينتقل العمل البطيء إلى خلف المنضدة ولا يضيع منه شيء.", "de": "Der Gast muss nicht warten, bis die Mail verschickt ist. In diesem Kapitel zieht die langsame Arbeit hinter die Theke, und dort geht nichts verloren."}, {"id": "setup", "h": "Setup", "en": "You need Redis, BullMQ and the PostgreSQL from before. On Windows, Redis runs inside WSL or Docker.", "hi": "आपको Redis, BullMQ और पहले वाला PostgreSQL चाहिए। Windows पर Redis WSL या Docker में चलता है।", "kn": "Redis, BullMQ ಮತ್ತು ಹಿಂದಿನ PostgreSQL ಬೇಕು. Windows ನಲ್ಲಿ Redis, WSL ಅಥವಾ Docker ಒಳಗೆ ನಡೆಯುತ್ತದೆ.", "or": "Redis, BullMQ ଓ ଆଗର PostgreSQL ଦରକାର। Windows ରେ Redis, WSL କିମ୍ବା Docker ଭିତରେ ଚାଲେ।", "ar": "تحتاج إلى Redis و BullMQ وقاعدة PostgreSQL السابقة. على Windows يعمل Redis داخل WSL أو Docker.", "de": "Du brauchst Redis, BullMQ und das PostgreSQL von vorher. Unter Windows läuft Redis in WSL oder Docker."}, {"id": "rail", "h": "The rail", "en": "The waiter clips a slip to the rail and goes back to his guests. A queue does not make work less. It moves it to a later time.", "hi": "Waiter पर्ची rail पर लगाता है और guests के पास लौटता है। Queue काम कम नहीं करती, उसे बाद के लिए रखती है।", "kn": "Waiter ಚೀಟಿಯನ್ನು rail ಗೆ ಸಿಕ್ಕಿಸಿ guests ಬಳಿ ಹಿಂತಿರುಗುತ್ತಾನೆ. Queue ಕೆಲಸ ಕಡಿಮೆ ಮಾಡುವುದಿಲ್ಲ, ನಂತರಕ್ಕೆ ಇಡುತ್ತದೆ.", "or": "Waiter ଚିଠା rail ରେ ଲଗାଇ guests ପାଖକୁ ଫେରେ। Queue କାମ କମାଏ ନାହିଁ, ପରକୁ ରଖେ।", "ar": "يعلق النادل الورقة على السكة ويعود إلى ضيوفه. الطابور لا يقلل العمل، بل يؤجله.", "de": "Der Kellner klemmt einen Zettel an die Schiene und geht zurück zu seinen Gästen. Eine Queue macht die Arbeit nicht kleiner, sie verschiebt sie."}, {"id": "retry", "h": "Trying again", "en": "Ring again after a pause, and let the pause grow. If the house is gone, do not ring at all.", "hi": "थोड़ा रुककर फिर घंटी बजाएँ, और रुकना बढ़ाते जाएँ। घर ही न रहा हो तो घंटी न बजाएँ।", "kn": "ಸ್ವಲ್ಪ ಕಾದು ಮತ್ತೆ ಗಂಟೆ ಬಾರಿಸಿ, ಕಾಯುವ ಸಮಯ ಹೆಚ್ಚಿಸಿ. ಮನೆಯೇ ಇಲ್ಲದಿದ್ದರೆ ಬಾರಿಸಬೇಡಿ.", "or": "ଟିକେ ଅପେକ୍ଷା କରି ପୁଣି ଘଣ୍ଟି ବଜାନ୍ତୁ, ଅପେକ୍ଷା ବଢ଼ାନ୍ତୁ। ଘର ନଥିଲେ ଘଣ୍ଟି ବଜାନ୍ତୁ ନାହିଁ।", "ar": "اقرع الجرس ثانية بعد توقف، ودع التوقف يطول. وإذا لم يعد البيت موجوداً فلا تقرع.", "de": "Klingle nach einer Pause noch einmal, und lass die Pause wachsen. Steht das Haus nicht mehr, klingle gar nicht."}, {"id": "twice", "h": "Every job twice", "en": "The work and the note about it are two steps, and the power can fail between them. Write both in one transaction.", "hi": "काम और उसका note दो कदम हैं, और बीच में बिजली जा सकती है। दोनों एक transaction में लिखें।", "kn": "ಕೆಲಸ ಮತ್ತು ಅದರ note ಎರಡು ಹೆಜ್ಜೆ, ನಡುವೆ ವಿದ್ಯುತ್ ಹೋಗಬಹುದು. ಎರಡನ್ನೂ ಒಂದೇ transaction ನಲ್ಲಿ ಬರೆಯಿರಿ.", "or": "କାମ ଓ ତାର note ଦୁଇଟି ପାହାଚ, ମଝିରେ ବିଜୁଳି ଯାଇପାରେ। ଦୁଇଟିକୁ ଗୋଟିଏ transaction ରେ ଲେଖନ୍ତୁ।", "ar": "العمل والملاحظة عنه خطوتان، وقد تنقطع الكهرباء بينهما. اكتبهما في معاملة واحدة.", "de": "Die Arbeit und die Notiz darüber sind zwei Schritte, und dazwischen kann der Strom ausfallen. Schreib beides in einer Transaktion."}, {"id": "hands", "h": "How many hands", "en": "Five ovens help the baker, because he only waits. Five bowls do not help the man who grinds by hand.", "hi": "पाँच oven baker की मदद करते हैं, क्योंकि वह बस इंतज़ार करता है। हाथ से पीसने वाले को पाँच कटोरे मदद नहीं करते।", "kn": "ಐದು oven ಗಳು baker ಗೆ ಸಹಾಯ, ಅವನು ಕಾಯುತ್ತಾನೆ ಅಷ್ಟೇ. ಕೈಯಿಂದ ಬೀಸುವವನಿಗೆ ಐದು ಬಟ್ಟಲು ಸಹಾಯ ಮಾಡುವುದಿಲ್ಲ.", "or": "ପାଞ୍ଚଟି oven baker କୁ ସାହାଯ୍ୟ କରେ, କାରଣ ସେ କେବଳ ଅପେକ୍ଷା କରେ। ହାତରେ ପେଷୁଥିବା ଲୋକକୁ ପାଞ୍ଚ ପାତ୍ର ସାହାଯ୍ୟ କରେ ନାହିଁ।", "ar": "خمسة أفران تفيد الخباز لأنه ينتظر فقط. وخمسة أوعية لا تفيد من يطحن بيده.", "de": "Fünf Öfen helfen dem Bäcker, weil er nur wartet. Fünf Schüsseln helfen dem nicht, der von Hand mahlt."}, {"id": "events", "h": "Events", "en": "A bell rings once, into the air. It keeps parts of the code apart, but it forgets everything when the process ends.", "hi": "घंटी एक बार हवा में बजती है। वह code के हिस्सों को अलग रखती है, पर process खत्म होते ही सब भूल जाती है।", "kn": "ಗಂಟೆ ಒಮ್ಮೆ ಗಾಳಿಯಲ್ಲಿ ಬಾರಿಸುತ್ತದೆ. Code ಭಾಗಗಳನ್ನು ಬೇರೆ ಇಡುತ್ತದೆ, ಆದರೆ process ಮುಗಿದರೆ ಎಲ್ಲ ಮರೆಯುತ್ತದೆ.", "or": "ଘଣ୍ଟି ଥରେ ପବନରେ ବାଜେ। ଏହା code ର ଅଂଶକୁ ଅଲଗା ରଖେ, କିନ୍ତୁ process ସରିଲେ ସବୁ ଭୁଲିଯାଏ।", "ar": "يرن الجرس مرة واحدة في الهواء. يفصل أجزاء الشيفرة، لكنه ينسى كل شيء عندما تنتهي العملية.", "de": "Eine Glocke läutet einmal in die Luft. Sie hält Teile des Codes auseinander, vergisst aber alles, wenn der Prozess endet."}, {"id": "outbox", "h": "The outbox", "en": "Write the order and the letter with the same pen, on the same desk. A messenger carries the letter later.", "hi": "Order और चिट्ठी एक ही कलम से, एक ही मेज़ पर लिखें। संदेशवाहक चिट्ठी बाद में ले जाता है।", "kn": "Order ಮತ್ತು ಪತ್ರವನ್ನು ಒಂದೇ ಪೆನ್ನಿಂದ, ಒಂದೇ ಮೇಜಿನ ಮೇಲೆ ಬರೆಯಿರಿ. ದೂತ ನಂತರ ಪತ್ರ ಒಯ್ಯುತ್ತಾನೆ.", "or": "Order ଓ ଚିଠି ଗୋଟିଏ କଲମରେ, ଗୋଟିଏ ଟେବୁଲରେ ଲେଖନ୍ତୁ। ଦୂତ ପରେ ଚିଠି ନେଇଯାଏ।", "ar": "اكتب الطلب والرسالة بالقلم نفسه وعلى المكتب نفسه. يحمل الرسول الرسالة لاحقاً.", "de": "Schreib die Bestellung und den Brief mit demselben Stift am selben Tisch. Ein Bote trägt den Brief später weg."}, {"id": "cron", "h": "The clock", "en": "Three alarm clocks wake the grandmother three times. Hang one clock in the hall, and check that somebody really went.", "hi": "तीन alarm दादी को तीन बार जगाते हैं। Hall में एक घड़ी लगाएँ, और देखें कि कोई सच में गया या नहीं।", "kn": "ಮೂರು alarm ಗಳು ಅಜ್ಜಿಯನ್ನು ಮೂರು ಬಾರಿ ಎಬ್ಬಿಸುತ್ತವೆ. Hall ನಲ್ಲಿ ಒಂದು ಗಡಿಯಾರ ಇಡಿ, ಯಾರಾದರೂ ನಿಜವಾಗಿ ಹೋದರೇ ನೋಡಿ.", "or": "ତିନୋଟି alarm ଜେଜେମାଙ୍କୁ ତିନି ଥର ଉଠାଏ। Hall ରେ ଗୋଟିଏ ଘଣ୍ଟା ରଖନ୍ତୁ, ଏବଂ କେହି ସତରେ ଗଲେ କି ଦେଖନ୍ତୁ।", "ar": "ثلاثة منبهات توقظ الجدة ثلاث مرات. علق ساعة واحدة في الممر، وتأكد أن أحداً ذهب فعلاً.", "de": "Drei Wecker wecken die Großmutter dreimal. Häng eine Uhr in den Flur, und prüfe, ob wirklich jemand gegangen ist."}, {"id": "lab", "h": "Lab", "en": "Give your notes a mail, and then kill the worker, the process and Redis on purpose.", "hi": "अपने notes को mail दें, फिर worker, process और Redis को जानबूझकर बंद करें।", "kn": "Notes ಗೆ mail ಕೊಡಿ, ನಂತರ worker, process ಮತ್ತು Redis ಅನ್ನು ಬೇಕೆಂದೇ ನಿಲ್ಲಿಸಿ.", "or": "Notes କୁ mail ଦିଅନ୍ତୁ, ତାପରେ worker, process ଓ Redis କୁ ଜାଣିଶୁଣି ବନ୍ଦ କରନ୍ତୁ।", "ar": "أضف بريداً إلى ملاحظاتك، ثم أوقف العامل والعملية و Redis عمداً.", "de": "Gib deinen Notizen eine Mail, und töte dann absichtlich den Worker, den Prozess und Redis."}, {"id": "recap", "h": "Recap", "en": "A slip, a growing pause, a note, an outbox and one clock. Together they let work happen later without getting lost.", "hi": "पर्ची, बढ़ता pause, note, outbox और एक घड़ी। इनसे काम बाद में होता है और खोता नहीं।", "kn": "ಚೀಟಿ, ಹೆಚ್ಚುವ pause, note, outbox ಮತ್ತು ಒಂದು ಗಡಿಯಾರ. ಇವುಗಳಿಂದ ಕೆಲಸ ನಂತರ ಆಗುತ್ತದೆ, ಕಳೆಯುವುದಿಲ್ಲ.", "or": "ଚିଠା, ବଢ଼ୁଥିବା pause, note, outbox ଓ ଗୋଟିଏ ଘଣ୍ଟା। ଏଥିରେ କାମ ପରେ ହୁଏ, ହଜେ ନାହିଁ।", "ar": "ورقة وتوقف يطول وملاحظة وصندوق صادر وساعة واحدة. بها يتم العمل لاحقاً من غير أن يضيع.", "de": "Ein Zettel, eine wachsende Pause, eine Notiz, ein Postausgang und eine Uhr. Zusammen lassen sie Arbeit später geschehen, ohne dass sie verloren geht."}, {"id": "practice", "h": "Practice", "en": "Calculate pauses, make a second run harmless, build a small bell and a relay that takes a portion.", "hi": "Pauses गिनें, दूसरी बार को बेअसर बनाएँ, एक छोटी घंटी और हिस्सा उठाने वाला relay बनाएँ।", "kn": "Pauses ಲೆಕ್ಕಿಸಿ, ಎರಡನೇ ಓಟ ಹಾನಿರಹಿತ ಮಾಡಿ, ಚಿಕ್ಕ ಗಂಟೆ ಮತ್ತು relay ಕಟ್ಟಿರಿ.", "or": "Pauses ଗଣନ୍ତୁ, ଦ୍ୱିତୀୟ ଥରକୁ କ୍ଷତିହୀନ କରନ୍ତୁ, ଛୋଟ ଘଣ୍ଟି ଓ relay ତିଆରି କରନ୍ତୁ।", "ar": "احسب التوقفات، واجعل التشغيل الثاني بلا ضرر، وابن جرساً صغيراً وناقلاً يأخذ دفعة.", "de": "Berechne Pausen, mach den zweiten Lauf harmlos, bau eine kleine Glocke und ein Relay, das eine Portion nimmt."}], "ex": [{"id": "pauses", "lv": "e", "title": "When does it ring", "task": "<p>Write <code>tries(attempts, first)<\/code>. It returns the times at which the attempts start, in milliseconds after the first one, when each pause is double the one before and each attempt takes no time.<\/p>", "starter": "function tries(attempts, first) {\n  \n}", "tests": [{"call": "tries(4, 500)", "want": [0, 500, 1500, 3500]}, {"call": "tries(1, 500)", "want": [0]}, {"call": "tries(6, 2000)", "want": [0, 2000, 6000, 14000, 30000, 62000]}], "solution": "function tries(attempts, first) {\n  const times = [0];\n  for (let i = 1; i < attempts; i++) times.push(times[i - 1] + first * 2 ** (i - 1));\n  return times;\n}", "hint": "Each time is the one before plus the pause.", "why": "With four attempts and 500 milliseconds you get the plan of the old mailbox in this chapter."}, {"id": "once", "lv": "m", "title": "Harmless the second time", "task": "<p>Write <code>makePoints()<\/code>. It returns a function <code>give(key, name, points)<\/code> that adds points for a name and returns the new total. If the same <code>key<\/code> comes again, nothing is added, and the current total is returned.<\/p>", "starter": "function makePoints() {\n  \n}", "tests": [{"call": "(() => { const g = makePoints(); return [g(\"order-1\", \"Ravi\", 10), g(\"order-1\", \"Ravi\", 10), g(\"order-2\", \"Ravi\", 5)]; })()", "want": [10, 10, 15]}, {"call": "(() => { const g = makePoints(); g(\"order-1\", \"Ravi\", 10); return [g(\"order-2\", \"Asha\", 3), g(\"order-1\", \"Ravi\", 10)]; })()", "want": [3, 10]}], "solution": "function makePoints() {\n  const seen = new Set();\n  const totals = {};\n  return function give(key, name, points) {\n    if (!seen.has(key)) {\n      seen.add(key);\n      totals[name] = (totals[name] ?? 0) + points;\n    }\n    return totals[name] ?? 0;\n  };\n}", "hint": "Remember the keys in a Set.", "why": "In a real service the Set is a table with a primary key, written in the same transaction as the points."}, {"id": "bell", "lv": "m", "title": "A bell that nobody can break", "task": "<p>Write <code>makeBell()<\/code> with <code>on(name, fn)<\/code> and <code>emit(name, data)<\/code>. <code>emit<\/code> calls all listeners of this name in their order. If one throws, the others are called all the same. It returns the list of the error messages.<\/p>", "starter": "function makeBell() {\n  \n}", "tests": [{"call": "(() => { const b = makeBell(), log = []; b.on(\"placed\", o => log.push(\"kitchen \" + o)); b.on(\"placed\", () => { throw new Error(\"no points\"); }); b.on(\"placed\", o => log.push(\"mail \" + o)); const e = b.emit(\"placed\", 7); return [log, e]; })()", "want": [["kitchen 7", "mail 7"], ["no points"]]}, {"call": "makeBell().emit(\"nobody\", 1)", "want": []}], "solution": "function makeBell() {\n  const listeners = new Map();\n  return {\n    on(name, fn) {\n      listeners.set(name, [...(listeners.get(name) ?? []), fn]);\n    },\n    emit(name, data) {\n      const errors = [];\n      for (const fn of listeners.get(name) ?? []) {\n        try { fn(data); } catch (e) { errors.push(e.message); }\n      }\n      return errors;\n    },\n  };\n}", "hint": "Put try and catch inside of the loop.", "why": "This is the core of an event emitter. Nest writes the errors to the log in place of returning them."}, {"id": "carry", "lv": "h", "title": "A relay that can crash", "task": "<p>Write <code>relay(notes, queue, limit, crash)<\/code>. <code>notes<\/code> is a list of <code>{ id, sent }<\/code>, <code>queue<\/code> is a <code>Map<\/code> from id to job. Take the first <code>limit<\/code> notes that are not sent and put each into the queue under its id, but only if this id is not there yet. If <code>crash<\/code> is true, return <code>-1<\/code> now. Otherwise mark the notes as sent and return how many you carried.<\/p>", "starter": "function relay(notes, queue, limit, crash) {\n  \n}", "tests": [{"call": "(() => { const n = [1, 2, 3].map(id => ({ id, sent: false })), q = new Map(); const r = [relay(n, q, 2, true), relay(n, q, 2, false), relay(n, q, 2, false), relay(n, q, 2, false)]; return [r, [...q.keys()], n.every(x => x.sent)]; })()", "want": [[-1, 2, 1, 0], [1, 2, 3], true]}, {"call": "(() => { const n = [{ id: 5, sent: false }], q = new Map([[5, \"first\"]]); relay(n, q, 10, false); return q.get(5); })()", "want": "first"}], "solution": "function relay(notes, queue, limit, crash) {\n  const open = notes.filter(n => !n.sent).slice(0, limit);\n  for (const note of open) {\n    if (!queue.has(note.id)) queue.set(note.id, { id: note.id });\n  }\n  if (crash) return -1;\n  for (const note of open) note.sent = true;\n  return open.length;\n}", "hint": "First the queue, then the crash, then the mark.", "why": "Carrying comes before marking, so a crash leads to a second delivery and never to a lost one. The id makes the second one harmless."}], "dg": {}, "lanes": {}, "play": {}};
+JSPLAY.page({ title: "Queues, events, planned jobs and the outbox in NestJS", subject: "javascript" });
+</script>
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 10 of 10 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
