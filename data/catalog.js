@@ -21572,6 +21572,25 @@ function sdDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-data-models", title: "Choosing a data model", emoji: "3.2", page: "content/system-design/sd-data-models.html",
+        summary: "Six shapes for the same facts, chosen by the questions that are asked, with real page counts from Postgres and Redis and the story of Discord.",
+        keywords: ["data model", "document", "key value", "wide column", "graph", "time series", "access pattern"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "questions", title: "Begin with the questions, not with the data", emoji: "", group: "Lesson", keywords: ["data model", "access pattern", "schema on read", "schema on write", "relational", "document", "key value", "wide column", "graph", "time series"] },
+        { id: "document", title: "Tables or documents", emoji: "", group: "Lesson", keywords: ["document", "JSON", "jsonb", "MongoDB", "locality", "impedance mismatch", "embedding", "GIN index", "schema on read"] },
+        { id: "kv", title: "Key and value: the cloakroom", emoji: "", group: "Lesson", keywords: ["key value store", "Redis", "TTL", "hash", "sorted set", "hot key", "key design", "DynamoDB", "scan"] },
+        { id: "wide", title: "Wide column: one long sorted list for each key", emoji: "", group: "Lesson", keywords: ["wide column", "partition key", "clustering key", "Cassandra", "ScyllaDB", "bucket", "hot partition", "tombstone", "Discord", "query driven modelling"] },
+        { id: "graph", title: "Graphs: when the connections are the data", emoji: "", group: "Lesson", keywords: ["graph", "node", "edge", "recursive query", "WITH RECURSIVE", "Neo4j", "Cypher", "supernode", "friends of friends", "breadth first"] },
+        { id: "time", title: "Time series: points that never stop", emoji: "", group: "Lesson", keywords: ["time series", "partitioning", "rollup", "downsampling", "retention", "cardinality", "Gorilla", "delta of delta", "Prometheus", "chunk"] },
+        { id: "choose", title: "Choosing, and living with the choice", emoji: "", group: "Lesson", keywords: ["source of truth", "derived data", "polyglot persistence", "decision", "ticket shop", "migration", "Postgres first"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

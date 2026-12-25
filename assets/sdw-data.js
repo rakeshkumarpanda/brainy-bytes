@@ -438,3 +438,293 @@ def index_lookup(node, key):
     }
   });
 })();
+
+/* =====================================================================================================
+   3.2  The same people as rows in three tables or as documents: how many places one question touches
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const P = [['Asha', ['Lotus', 'Orbit']], ['Bilal', ['Orbit']], ['Chen', ['Lotus']], ['Dina', ['Lotus', 'Tern']]];
+  const CO = ['Lotus', 'Orbit', 'Tern'];
+  const JOBS = P.flatMap((p, i) => p[1].map(c => [i, CO.indexOf(c)]));
+  CW.trace('sddocrel', {
+    title: 'Rows in tables or one document',
+    sub: 'Four people and the companies they worked for, stored in two ways. Choose a question. Each Step touches one row or one document.',
+    ask: 'A profile page needs everything about one person. A company changes its name. Which way of storing makes which of the two easy?',
+    rule: 'KEEP TOGETHER WHAT IS READ TOGETHER.  KEEP ONCE WHAT CHANGES ALONE',
+    take: f => { const l = f[f.length - 1]; return `${l.p.shape === 'doc' ? 'As documents' : 'As tables'}, this question touched ${l.n} place${l.n === 1 ? '' : 's'}. ${l.p.q === 'profile' ? 'One document holds the whole page. The tables need one stop for each piece.' : l.p.q === 'rename' ? 'A name that is stored once changes once. A name copied into documents must be changed in each of them.' : 'The tables can answer from the side of the company. The documents have to be opened one by one, unless an index helps.'}`; },
+    W: 660, H: 400,
+    params: [
+      { k: 'shape', label: 'Stored as', type: 'select', v: 'rel', opts: [['rel', 'Rows in tables'], ['doc', 'One document for each person']] },
+      { k: 'q', label: 'Question', type: 'select', v: 'profile', opts: [['profile', 'Show the profile of Asha'], ['rename', 'Rename the company Lotus'], ['who', 'Who worked at Orbit']] }
+    ],
+    tips: [
+      { t: 'Show one profile from tables. The person, her jobs and each company are separate stops.', set: { shape: 'rel', q: 'profile' }, play: true },
+      { t: 'Show the same profile as a document. One stop is enough.', set: { shape: 'doc', q: 'profile' }, play: true },
+      { t: 'Now rename Lotus with documents. Every copy must be found and changed.', set: { shape: 'doc', q: 'rename' }, play: true },
+      { t: 'Ask for all people of Orbit with documents. All four must be opened.', set: { shape: 'doc', q: 'who' }, play: true }
+    ],
+    code: {
+      python: `# rows in tables
+@rp person  = {"id": 0, "name": "Asha"}
+@rj job     = {"person_id": 0, "company_id": 0}
+@rc company = {"id": 0, "name": "Lotus"}
+
+# one document
+@doc doc = {"name": "Asha",
+@dj        "jobs": [{"company": "Lotus"}, {"company": "Orbit"}]}`
+    },
+    frames(p) {
+      const T = [], go = (kind, i, say, calc, line, o = {}) => T.push({ kind, i, say, calc, line, ...o });
+      if (p.shape === 'rel') {
+        if (p.q === 'profile') {
+          go('person', 0, 'The first stop is the row of Asha in the table person.', 'person 0', 'rp');
+          JOBS.forEach((j, k) => { if (j[0] === 0) { go('job', k, `A row in job says that Asha worked at company ${j[1]}.`, `job ${k}`, 'rj'); go('company', j[1], `The row of company ${j[1]} gives the name, ${CO[j[1]]}.`, `company ${j[1]} = ${CO[j[1]]}`, 'rc'); } });
+        } else if (p.q === 'rename') go('company', 0, 'The name Lotus is stored in one row, so one change is enough.', 'company 0 changed', 'rc', { w: true });
+        else {
+          go('company', 1, 'The row of Orbit has the number 1.', 'company 1', 'rc');
+          JOBS.forEach((j, k) => { if (j[1] === 1) { go('job', k, `A row in job points to company 1 and to person ${j[0]}.`, `job ${k} → person ${j[0]}`, 'rj'); go('person', j[0], `Person ${j[0]} is ${P[j[0]][0]}.`, P[j[0]][0] + ' ✓', 'rp', { hit: true }); } });
+        }
+      } else if (p.q === 'profile') go('doc', 0, 'The document of Asha holds her name, her jobs and the names of the companies.', 'document 0', ['doc', 'dj']);
+      else P.forEach((x, i) => {
+        const has = x[1].includes(p.q === 'rename' ? 'Lotus' : 'Orbit');
+        go('doc', i, p.q === 'rename' ? (has ? `The document of ${x[0]} contains the name Lotus, so it is rewritten.` : `The document of ${x[0]} does not contain it, but it had to be opened to know that.`) : (has ? `The document of ${x[0]} mentions Orbit, so ${x[0]} belongs to the answer.` : `The document of ${x[0]} was opened for nothing.`), `document ${i}: ${has ? '✓' : 'no'}`, 'dj', { w: p.q === 'rename' && has, hit: has });
+      });
+      const fr = [{ n: 0, say: p.shape === 'rel' ? 'Three tables hold the facts. Each name is stored once, and numbers connect the rows.' : 'Four documents hold the same facts. Each one contains everything about one person.', calc: p.shape === 'rel' ? '3 tables' : '4 documents', line: p.shape === 'rel' ? ['rp', 'rj', 'rc'] : ['doc', 'dj'] }];
+      T.forEach((t, i) => fr.push({ n: i + 1, ...t }));
+      const ws = T.filter(t => t.w).length;
+      fr.push({ n: T.length, fin: true, say: `The question touched ${T.length} place${T.length === 1 ? '' : 's'}${ws ? ` and changed ${ws}` : ''}.`, calc: `touched ${T.length}`, line: [] });
+      return fr.map(f => Object.assign(f, { T, p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, done = f.T.slice(0, f.n);
+      const on = k => done.filter(t => t.kind === k).map(t => t.i);
+      const wr = done.some(t => t.w);
+      if (f.p.shape === 'rel') {
+        SDT.table(z, 20, 46, 'person', [['id', 40], ['name', 90]], P.map((p, i) => [i, p[0]]), { on: on('person') });
+        SDT.table(z, 210, 46, 'job', [['person_id', 85], ['company_id', 95]], JOBS, { on: on('job'), onCol: 'accent' });
+        SDT.table(z, 450, 46, 'company', [['id', 40], ['name', 110]], CO.map((n, i) => [i, wr && i === 0 ? 'Lotus Labs' : n]), { on: on('company'), onCol: wr ? 'orange' : 'green' });
+        MLZ.wrap(z.g, 'Lines between the tables are only numbers. To show a page the database follows them from row to row.', 20, 254, 600, { s: 12, c: c.ink2, lh: 17 });
+      } else P.forEach((p, i) => {
+        const t = done.find(x => x.i === i), nm = n => n === 'Lotus' && t && t.w ? 'Lotus Labs' : n;
+        const x = 20 + (i % 2) * 318, y = 26 + Math.floor(i / 2) * 124;
+        MLZ.rr(z.g, x, y, 302, 110, 9, { fill: t ? FDZ.tint(z, t.w ? 'orange' : t.hit || f.p.q === 'profile' ? 'green' : 'red', 0.22) : c.surf, stroke: t ? FDZ.col(z, t.w ? 'orange' : t.hit || f.p.q === 'profile' ? 'green' : 'red') : c.line, w: t ? 2 : 1.2 });
+        ['{ "name": "' + p[0] + '",', '  "jobs": ['].concat(p[1].map(n => `    { "company": "${nm(n)}" }`), ['  ] }']).forEach((s, k) => D.text(z.g, s, x + 12, y + 22 + k * 18, { s: 12, mono: true, c: c.ink }));
+      });
+      D.text(z.g, `places touched: ${f.n}`, 20, 318, { s: 14, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, `${f.n} place${f.n === 1 ? '' : 's'} touched for this question`, f.n <= 2);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.2  A wide column table: the partition key picks the machine, the clustering key sorts inside
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const node = k => { let h = 7; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h % 3; };
+  CW.trace('sdwide', {
+    title: 'Partition key and clustering key',
+    sub: 'Chat messages arrive as channel and day-time, for example a1-09 is channel a, day 1, 09 o\u2019clock. The partition key decides on which machine a message lives, the clustering key keeps the messages of a partition in order. The last Step reads the newest messages of channel a.',
+    ask: 'A chat holds a billion messages. How can it show the last three of one channel without searching?',
+    rule: 'PARTITION KEY → WHICH MACHINE.  CLUSTERING KEY → WHICH ORDER INSIDE',
+    take: f => { const l = f[f.length - 1]; return `The newest messages of channel a came from ${l.parts} partition${l.parts === 1 ? '' : 's'}. ${l.p.key === 'ch' ? `But the partition of the busiest channel holds ${l.big} of ${l.total} messages and grows for ever.` : 'With the day in the key no partition grows for ever, and a read of old messages has to visit several.'}`; },
+    W: 660, H: 346,
+    params: [
+      { k: 'key', label: 'Partition key', type: 'select', v: 'ch', opts: [['ch', 'channel'], ['day', 'channel and day']] },
+      { k: 'msgs', label: 'Messages in order of arrival', type: 'text', v: 'a1-09 b1-10 a1-12 a1-11 c1-08 a2-07 b2-09 a2-10' },
+      { k: 'last', label: 'Newest messages to read', min: 1, max: 5, v: 3 }
+    ],
+    tips: [
+      { t: 'Play with the channel as the key. Look at message a1-11, which arrives late and is still put into the right place.', set: { key: 'ch', msgs: 'a1-09 b1-10 a1-12 a1-11 c1-08 a2-07 b2-09 a2-10', last: 3 }, play: true },
+      { t: 'Add the day to the key. The partitions stay small, and reading three messages needs two of them.', set: { key: 'day', msgs: 'a1-09 b1-10 a1-12 a1-11 c1-08 a2-07 b2-09 a2-10', last: 3 }, play: true },
+      { t: 'One loud channel. All of its messages land on the same machine.', set: { key: 'ch', msgs: 'a1-01 a1-02 a1-03 a1-04 a1-05 a1-06 a1-07 b1-01', last: 3 }, play: true }
+    ],
+    code: {
+      sql: `@t CREATE TABLE message (
+@t     channel text, day int, hour int, body text,
+@ch     PRIMARY KEY ((channel), day, hour)       -- or
+@day     PRIMARY KEY ((channel, day), hour)
+@t );
+@w INSERT INTO message (channel, day, hour, body) VALUES (...);
+@r SELECT * FROM message WHERE channel = 'a'
+@r  ORDER BY day DESC, hour DESC LIMIT 3;`
+    },
+    frames(p) {
+      const M = String(p.msgs).toLowerCase().split(/[\s,]+/).filter(Boolean).map(t => { const m = /^([a-f])(\d)-(\d\d)$/.exec(t); if (!m) throw new Error('Write each message like a1-09: a channel from a to f, a day from 0 to 9, a dash and two digits for the hour.'); return { t, ch: m[1], day: +m[2], h: +m[3] }; });
+      if (!M.length || M.length > 14) throw new Error('Type 1 to 14 messages.');
+      const parts = {}, snap = () => Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.slice()]));
+      const kl = p.key === 'ch' ? 'ch' : 'day';
+      const fr = [{ parts: {}, say: `Three machines share the table. The partition key is ${p.key === 'ch' ? 'the channel' : 'the channel together with the day'}.`, calc: `key = ${p.key === 'ch' ? '(channel)' : '(channel, day)'}`, line: ['t', kl] }];
+      M.forEach(m => {
+        const k = p.key === 'ch' ? m.ch : m.ch + m.day;
+        const isNew = !parts[k]; const L = parts[k] = parts[k] || [];
+        L.push(m); L.sort((a, b) => a.day - b.day || a.h - b.h); const at = L.indexOf(m), late = at < L.length - 1;
+        fr.push({ parts: snap(), now: m.t, k, say: `Message ${m.t} goes to partition ${k} on machine ${node(k) + 1}. ${isNew ? 'The hash of the key chose the machine, and the partition is new.' : late ? 'It arrived late, and it is still put between the others, because the partition is kept in order of time.' : 'It is the newest one there, so it stands at the end.'}`, calc: `hash(${k}) → machine ${node(k) + 1}, place ${at + 1}`, line: ['w', kl] });
+      });
+      const mine = M.filter(m => m.ch === 'a').sort((a, b) => b.day - a.day || b.h - a.h).slice(0, p.last);
+      const pk = [...new Set(mine.map(m => p.key === 'ch' ? m.ch : m.ch + m.day))];
+      fr.push({ parts: snap(), read: mine.map(m => m.t), fin: true, say: mine.length ? `The newest ${mine.length} messages of channel a stand next to each other. The read goes to ${pk.length} partition${pk.length === 1 ? '' : 's'} (${pk.join(', ')}) and takes them from the end.` : 'Channel a has no messages, so the read finds an empty partition.', calc: `read ${mine.map(m => m.t).join(', ') || 'nothing'}`, line: 'r' });
+      const big = Math.max(...Object.values(parts).map(v => v.length));
+      return fr.map(f => Object.assign(f, { p: { ...p }, npk: pk.length, partsN: pk.length, big, total: M.length })).map(f => Object.assign(f, f.fin ? { all: f.parts, parts: pk.length, shown: f.parts } : { shown: f.parts }));
+    },
+    paint(z, f) {
+      const c = z.col, w = 206, S = f.shown;
+      for (let i = 0; i < 3; i++) {
+        const x = 14 + i * (w + 8);
+        MLZ.rr(z.g, x, 10, w, 280, 11, { fill: c.surf, stroke: c.line, w: 1.2 });
+        D.text(z.g, 'machine ' + (i + 1), x + 10, 30, { s: 12.5, b: true, c: c.ink });
+        let y = 42, hidden = 0;
+        Object.keys(S).filter(k => node(k) === i).sort().forEach(k => {
+          const L = S[k], rows = Math.ceil(L.length / 3), h = 24 + rows * 24;
+          if (y + h > 274) { hidden++; return; }
+          const on = f.k === k;
+          MLZ.rr(z.g, x + 8, y, w - 16, h, 7, { fill: on ? FDZ.tint(z, 'accent', 0.2) : c.bg, stroke: on ? FDZ.col(z, 'accent') : c.line, w: on ? 2 : 1 });
+          D.text(z.g, 'partition ' + k, x + 15, y + 15, { s: 11, b: true, c: c.ink });
+          L.forEach((m, j) => {
+            const bx = x + 13 + (j % 3) * 60, by = y + 21 + Math.floor(j / 3) * 24, rd = f.read && f.read.includes(m.t), nw = f.now === m.t && on;
+            MLZ.rr(z.g, bx, by, 57, 20, 5, { fill: rd ? FDZ.tint(z, 'green', 0.4) : nw ? FDZ.tint(z, 'orange', 0.35) : c.surf, stroke: rd ? FDZ.col(z, 'green') : nw ? FDZ.col(z, 'orange') : c.line, w: rd || nw ? 2 : 1 });
+            D.text(z.g, m.t, bx + 28.5, by + 11, { a: 'center', bl: 'middle', s: 11, b: rd || nw, c: c.ink });
+          });
+          y += h + 8;
+        });
+        if (hidden) D.text(z.g, `and ${hidden} more`, x + w - 10, 30, { a: 'right', s: 11, c: c.ink2 });
+      }
+      if (f.fin) FDZ.banner(z, f.read.length ? `Newest ${f.read.length} of channel a from ${f.npk} partition${f.npk === 1 ? '' : 's'}` : 'Nothing to read', f.read.length > 0);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.2  Friends of friends: how the number of people grows with each hop
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const N = [['Asha', 60, 190], ['Bilal', 190, 90], ['Chen', 190, 190], ['Dina', 190, 290], ['Emil', 330, 50], ['Farah', 330, 130], ['Gita', 330, 210], ['Hugo', 330, 300], ['Ines', 470, 80], ['Jaya', 470, 170], ['Kofi', 470, 260], ['Lena', 600, 120], ['Musa', 600, 230]];
+  const E = [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 5], [2, 6], [3, 6], [3, 7], [4, 8], [5, 8], [5, 9], [6, 9], [6, 10], [7, 10], [8, 11], [9, 11], [9, 12], [10, 12], [1, 2]];
+  CW.trace('sdgraph', {
+    title: 'Hop by hop through a network',
+    sub: 'People are nodes and friendships are edges. Choose where to start and how far to go. Each Step follows all edges of one more hop.',
+    ask: 'A network shows you the friends of your friends. Why is that easy for two steps and hard for five?',
+    rule: 'EACH HOP LOOKS AT ALL EDGES OF THE PEOPLE FOUND IN THE HOP BEFORE',
+    take: f => { const l = f[f.length - 1]; return `${l.p.hops} hop${l.p.hops > 1 ? 's' : ''} from ${N[l.p.start][0]} reached ${l.seen.length - 1} of ${N.length - 1} people and looked at ${l.edges} edge ends. In a real network each person has hundreds of friends, so every further hop costs hundreds of times more.`; },
+    W: 660, H: 400,
+    params: [
+      { k: 'start', label: 'Start with', type: 'select', v: '0', opts: N.map((n, i) => [String(i), n[0]]) },
+      { k: 'hops', label: 'Number of hops', min: 1, max: 5, v: 3 }
+    ],
+    tips: [
+      { t: 'Start with Asha and go three hops. People that were found before are not visited again.', set: { start: '0', hops: 3 }, play: true },
+      { t: 'Start in the middle with Farah. Two hops reach nearly everybody.', set: { start: '5', hops: 2 }, play: true }
+    ],
+    code: {
+      python: `def reach(start, hops):
+@init     seen, border = {start}, [start]
+@hop     for _ in range(hops):
+@next         found = []
+@edge         for person in border:
+@look             for friend in friends_of(person):
+@new                 if friend not in seen:
+@add                     seen.add(friend); found.append(friend)
+@move         border = found
+    return seen`,
+      sql: `WITH RECURSIVE reach (person, hops) AS (
+@init     SELECT 1, 0
+@hop   UNION
+@edge     SELECT k.b, r.hops + 1
+@look     FROM reach r JOIN knows k ON k.a = r.person
+@next     WHERE r.hops < 3
+)
+SELECT DISTINCT person FROM reach;`
+    },
+    frames(p) {
+      const s = +p.start; let seen = [s], border = [s], edges = 0; const level = { [s]: 0 };
+      const fr = [{ h: 0, say: `We begin with ${N[s][0]}. Only this one person is known so far.`, calc: 'found: 1', line: 'init' }];
+      const used = [];
+      for (let h = 1; h <= p.hops; h++) {
+        const found = [], from = border.slice(); let looked = 0;
+        border.forEach(a => E.forEach((e, i) => { const b = e[0] === a ? e[1] : e[1] === a ? e[0] : -1; if (b < 0) return; looked++; if (!used.includes(i)) used.push(i); if (!(b in level)) { level[b] = h; found.push(b); seen = seen.concat(b); } }));
+        edges += looked;
+        fr.push({ h, from, used: used.slice(), say: found.length ? `Hop ${h} finds ${found.length} new ${found.length === 1 ? 'person' : 'people'}: ${found.map(b => N[b][0]).join(', ')}. For this it looked at ${looked} edges from ${from.length} ${from.length === 1 ? 'person' : 'people'}.` : `Hop ${h} finds nobody new. ${from.length ? 'All friends were known already.' : 'There is no border left to start from.'}`, calc: `hop ${h}: ${looked} edges, ${found.length} new`, line: found.length ? ['hop', 'edge', 'look', 'new', 'add'] : ['hop', 'edge', 'look'] });
+        border = found;
+        fr[fr.length - 1].lv = { ...level }; fr[fr.length - 1].seen = seen.slice();
+      }
+      fr[0].lv = { [s]: 0 }; fr[0].seen = [s]; fr[0].used = [];
+      fr.push({ h: p.hops, fin: true, lv: { ...level }, seen, used, say: `After ${p.hops} hop${p.hops > 1 ? 's' : ''} we know ${seen.length - 1} people besides ${N[s][0]}.`, calc: `reached ${seen.length - 1}, looked at ${edges} edges`, line: 'move' });
+      return fr.map(f => Object.assign(f, { edges, p: { ...p, start: s } }));
+    },
+    paint(z, f) {
+      const c = z.col, COL = ['purple', 'green', 'accent', 'orange', 'red', 'cv'];
+      E.forEach((e, i) => { const a = N[e[0]], b = N[e[1]], u = f.used.includes(i); D.line(z.g, a[1], a[2], b[1], b[2], u ? c.ink2 : c.line, u ? 2.2 : 1); });
+      N.forEach((n, i) => {
+        const l = f.lv[i], on = l !== undefined;
+        D.circle(z.g, n[1], n[2], 25, { fill: on ? FDZ.col(z, COL[l]) : c.surf });
+        MLZ.rr(z.g, n[1] - 25, n[2] - 25, 50, 50, 25, { stroke: on ? FDZ.col(z, COL[l]) : c.line, w: 1.6 });
+        D.text(z.g, n[0], n[1], n[2] + 1, { a: 'center', bl: 'middle', s: 11.5, b: true, c: on ? '#fff' : c.ink2 });
+      });
+      for (let h = 0; h <= f.p.hops; h++) { MLZ.rr(z.g, 14 + h * 92, 342, 12, 12, 3, { fill: FDZ.col(z, COL[h]) }); D.text(z.g, h ? `hop ${h}` : 'start', 30 + h * 92, 352, { s: 11, c: c.ink2 }); }
+      if (f.fin) FDZ.banner(z, `${f.seen.length - 1} people reached`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.2  Time stamps shrink to one bit: the delta of deltas of Facebook's Gorilla paper
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const size = d => d === 0 ? [1, "'0'"] : d >= -63 && d <= 64 ? [9, "'10' + 7 bits"] : d >= -255 && d <= 256 ? [12, "'110' + 9 bits"] : d >= -2047 && d <= 2048 ? [16, "'1110' + 12 bits"] : [36, "'1111' + 32 bits"];
+  CW.trace('sdtsdelta', {
+    title: 'A time stamp in one bit',
+    sub: 'A sensor reports at nearly regular times. In place of the full time, 64 bits, the database stores how much the step differs from the step before. Type the seconds at which points arrive.',
+    ask: 'A thermometer reports every 60 seconds. Why write down the whole date each time, if you can write as usual?',
+    rule: 'STEP = TIME − TIME BEFORE.  STORE ONLY STEP − STEP BEFORE',
+    take: f => { const l = f[f.length - 1]; return `${l.rows.length} time stamps took ${l.bits} bits in place of ${l.rows.length * 64}. Regular data is nearly free, and every irregular point costs a few bits more.`; },
+    W: 660, H: 400,
+    params: [{ k: 'ts', label: 'Arrival in seconds', type: 'text', v: '0 60 120 180 241 300 360 420' }],
+    tips: [
+      { t: 'Play the default. One point comes a second late, and three steps notice it.', set: { ts: '0 60 120 180 241 300 360 420' }, play: true },
+      { t: 'A perfectly regular sensor. From the third point on, each time costs one bit.', set: { ts: '0 10 20 30 40 50 60 70' }, play: true },
+      { t: 'Events that come at random times. The trick saves much less.', set: { ts: '0 7 400 405 1900 5000 5003 9000' }, play: true }
+    ],
+    code: {
+      python: `def encode(times):
+@first     put(times[0], bits=64)
+@step     previous = times[1] - times[0]
+@fd     put(previous, bits=14)
+@loop     for a, b in zip(times[1:], times[2:]):
+@delta         step = b - a
+@dod         change = step - previous
+@put         put_short(change)          # 0 takes a single bit
+@prev         previous = step`
+    },
+    frames(p) {
+      const T = SDT.ints(p.ts, 0, 100000, 'Arrival times', 10);
+      T.forEach((t, i) => { if (i && t <= T[i - 1]) throw new Error('Every time must be later than the one before.'); });
+      if (T.length < 3) throw new Error('Type at least three times.');
+      if (T[1] - T[0] > 16383) throw new Error('The first step must be smaller than 16,384 seconds, because it gets 14 bits.');
+      let bits = 0; const rows = [], fr = [];
+      T.forEach((t, i) => {
+        if (i === 0) { bits += 64; rows.push([t, '', '', 64]); fr.push({ say: `The first time is stored in full with 64 bits. Everything later refers to it.`, calc: `${t}: 64 bits`, line: 'first' }); }
+        else if (i === 1) { bits += 14; rows.push([t, t - T[0], '', 14]); fr.push({ say: `The second time is stored as a step of ${t - T[0]} seconds. The paper gives this first step 14 bits.`, calc: `step ${t - T[0]}: 14 bits`, line: ['step', 'fd'] }); }
+        else {
+          const st = t - T[i - 1], dd = st - (T[i - 1] - T[i - 2]), [b, how] = size(dd); bits += b; rows.push([t, st, dd > 0 ? '+' + dd : String(dd).replace('-', '−'), b]);
+          fr.push({ say: dd === 0 ? `The step is ${st} again, so nothing has changed. That costs one bit.` : `The step is ${st} and the one before was ${T[i - 1] - T[i - 2]}. The change of ${dd > 0 ? '+' : '−'}${Math.abs(dd)} costs ${b} bits, written as ${how}.`, calc: `${st} − ${T[i - 1] - T[i - 2]} = ${dd > 0 ? '+' + dd : String(dd).replace('-', '−')}: ${b} bit${b > 1 ? 's' : ''}`, line: ['loop', 'delta', 'dod', 'put'] });
+        }
+        fr[fr.length - 1].n = i + 1; fr[fr.length - 1].b = bits;
+      });
+      fr.push({ n: T.length, b: bits, fin: true, say: `All ${T.length} times together take ${bits} bits. Written in full they would take ${T.length * 64}.`, calc: `${T.length * 64} ÷ ${bits} = ${SDZ.r(T.length * 64 / bits, 1)} times smaller`, line: [] });
+      return fr.map(f => Object.assign(f, { rows, bits }));
+    },
+    paint(z, f) {
+      const c = z.col;
+      SDT.table(z, 20, 34, 'one row for each point', [['time', 80], ['step', 80], ['change', 80], ['bits', 60]], f.rows.slice(0, f.n), { on: f.fin ? [] : [f.n - 1], rh: 24 });
+      const full = f.n * 64, top = f.rows.length * 64;
+      D.text(z.g, 'bits used so far', 360, 60, { s: 12.5, b: true, c: c.ink });
+      SDZ.bar(z, 360, 70, 280, 26, f.b / top, { col: 'green', label: `${f.b} with changes of the step` });
+      SDZ.bar(z, 360, 104, 280, 26, full / top, { col: 'orange', label: `${full} written in full` });
+      MLZ.wrap(z.g, 'The sizes are those of the Gorilla paper: no change 1 bit, up to about 60 seconds 9 bits, up to about 250 seconds 12, up to about 2,000 seconds 16, anything else 36.', 360, 164, 280, { s: 12, c: c.ink2, lh: 17 });
+      if (f.fin) FDZ.banner(z, `${SDZ.r(top / f.bits, 1)} times smaller`, top / f.bits > 2);
+    }
+  });
+})();
