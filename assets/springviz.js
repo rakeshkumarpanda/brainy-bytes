@@ -416,13 +416,15 @@
   W.jvalid = el => {
     const b = K.shell(el, 'Validation, field by field', 'Fill in your own booking, then press Play. Each constraint on the record is checked, every failure is collected, and the client gets one ProblemDetail with all of them.');
     b.innerHTML = `${row('name', '<input class="jv-in" data-in="name" value="" style="width:180px">')}
-      ${row('email', '<input class="jv-in" data-in="email" value="asha@example" style="width:180px">')}
+      ${row('email', '<input class="jv-in" data-in="email" value="asha.example.com" style="width:180px">')}
       ${row('guests', '<input class="jv-in" data-in="guests" value="20" style="width:80px">')}
+      ${row('day', '<input class="jv-in" data-in="day" type="date" value="2027-08-15" style="width:160px">')}
       <div class="jv-grid2"><div><b>Constraints on BookingRequest</b><ul class="sv-list" data-list></ul></div><div><b>Answer</b><pre class="jv-code sv-out" data-out></pre></div></div>
       <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
     const C = [['name', '@NotBlank', v => v.trim().length > 0, 'must not be blank'], ['name', '@Size(max = 40)', v => v.length <= 40, 'size must be between 0 and 40'],
-      ['email', '@NotBlank', v => v.trim().length > 0, 'must not be blank'], ['email', '@Email', v => !v || /^[^@\s]+@[^@\s]+$/.test(v), 'must be a well-formed email address'],
-      ['guests', '@Min(1)', v => v === '' || +v >= 1, 'must be greater than or equal to 1'], ['guests', '@Max(12)', v => v === '' || +v <= 12, 'must be less than or equal to 12']];
+      ['email', '@Email', v => !v || /^[^@\s]+@[^@\s]+$/.test(v), 'must be a well-formed email address'],
+      ['guests', '@Min(1)', v => v === '' || +v >= 1, 'must be greater than or equal to 1'], ['guests', '@Max(12)', v => v === '' || +v <= 12, 'must be less than or equal to 12'],
+      ['day', '@NotNull', v => v !== '', 'must not be null'], ['day', '@FutureOrPresent', v => !v || v >= new Date().toLocaleDateString('en-CA'), 'must be a date in the present or in the future']];
     let steps = [];
     const P = K.Player($('.vz-p', b), f => {
       const st = f ? steps[f - 1] : { res: {}, on: -1, out: '', m: 'Press ▶ Play.' };
@@ -431,12 +433,12 @@
       msg(b, f, steps.length, st.m);
     }, 1100);
     function build() {
-      const val = { name: $('[data-in="name"]', b).value, email: $('[data-in="email"]', b).value, guests: $('[data-in="guests"]', b).value.trim() };
+      const val = { name: $('[data-in="name"]', b).value, email: $('[data-in="email"]', b).value, guests: $('[data-in="guests"]', b).value.trim(), day: $('[data-in="day"]', b).value };
       const res = {}, errs = [];
       steps = [];
-      if (val.guests !== '' && !/^-?\d+$/.test(val.guests)) {
-        steps.push({ res: {}, on: -1, out: '', m: `Jackson reads the JSON first. The text "${esc(val.guests)}" cannot become an int, so binding fails before any constraint is checked.` });
-        steps.push({ res: {}, on: -1, out: 'HTTP/1.1 400\nContent-Type: application/problem+json\n\n{"type":"about:blank","title":"Bad Request","status":400,"detail":"Failed to read request","instance":"/bookings"}', m: 'The answer is <mark>400 Bad Request</mark> with detail "Failed to read request". Validation never ran.' });
+      if (!/^-?\d+$/.test(val.guests)) {
+        steps.push({ res: {}, on: -1, out: '', m: `Jackson reads the JSON first. ${val.guests ? `The text "${esc(val.guests)}" cannot` : 'An empty box cannot'} become an int, so binding fails before any constraint is checked.` });
+        steps.push({ res: {}, on: -1, out: 'HTTP/1.1 400\nContent-Type: application/problem+json\n\n{"detail":"Failed to read request","status":400,"title":"Bad Request"}', m: 'The answer is <mark>400 Bad Request</mark> with detail "Failed to read request". Validation never ran.' });
         P.load(steps.length + 1); return;
       }
       steps.push({ res: {}, on: -1, out: '', m: 'Jackson reads the JSON into a BookingRequest record. Because the parameter has @Valid, Spring hands the record to Hibernate Validator before your method runs.' });
@@ -444,15 +446,15 @@
         steps.push({ res: { ...res }, on: i, out: '', m: `The validator checks ${a} on ${fl}. The value is "${esc(val[fl])}".` });
         res[i] = ok(val[fl]);
         if (!res[i]) errs.push([fl, text]);
-        steps.push({ res: { ...res }, on: -1, out: '', m: res[i] ? `It passes. ${fl} ${a} is happy.` : `It fails, and the validator writes down "${fl}: ${text}". It does not stop, it checks the next constraint too.` });
+        steps.push({ res: { ...res }, on: -1, out: '', m: res[i] ? `It passes.` : `It fails, and the validator writes down "${fl}: ${text}". It does not stop, it checks the next constraint too.` });
       });
       if (!errs.length) {
-        const out = 'HTTP/1.1 201\nContent-Type: application/json\n\n{"id":1,"name":"' + val.name + '","guests":' + (val.guests || 0) + '}';
+        const out = 'HTTP/1.1 201\nContent-Type: application/json\n\n{"id":1,"name":"' + val.name + '","guests":' + val.guests + ',"day":"' + val.day + '","deposit":' + val.guests * 200 + '}';
         steps.push({ res: { ...res }, on: -1, out, m: 'Every constraint passed. Now your controller method runs and saves the booking. <mark>201 Created</mark>.' });
       } else {
         steps.push({ res: { ...res }, on: -1, out: '', m: `There ${errs.length === 1 ? 'is 1 violation' : `are ${errs.length} violations`}. Spring throws MethodArgumentNotValidException, so your method never runs.` });
-        const out = 'HTTP/1.1 400\nContent-Type: application/problem+json\n\n' + JSON.stringify({ type: 'about:blank', title: 'Bad Request', status: 400, detail: 'Invalid request content.', instance: '/bookings', errors: errs.map(([fl, t]) => ({ field: fl, message: t })) }, null, 1);
-        steps.push({ res: { ...res }, on: -1, out, m: 'The exception becomes a ProblemDetail (RFC 9457). The advice in this chapter adds an errors list, so the client can show a message beside each field. <mark>400 Bad Request</mark>.' });
+        const out = 'HTTP/1.1 400\nContent-Type: application/problem+json\n\n' + JSON.stringify({ detail: errs.length + (errs.length === 1 ? ' field needs' : ' fields need') + ' a change.', status: 400, title: 'Bad Request', errors: errs.map(([fl, t]) => ({ field: fl, message: t })) }, null, 1);
+        steps.push({ res: { ...res }, on: -1, out, m: 'The exception becomes a ProblemDetail (RFC 9457). This is the form that our own advice gives it later in this chapter. It has a list of errors, so the client can show a message beside each field. <mark>400 Bad Request</mark>.' });
       }
       P.load(steps.length + 1);
     }

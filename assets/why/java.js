@@ -288,5 +288,17 @@ WHY.add({
     "Write a plus sign on a mapping that should go on answering later versions, and give a default to clients that send nothing."],
   "jvalid": ["A hotel desk checks every box on a booking form before it accepts it. Does it stop at the first empty box?",
     "@Valid checks every constraint, collects every violation, then answers 400 once",
-    "Put the rules on the record, and the client gets one ProblemDetail that names every field to fix."]
+    "Put the rules on the record, and the client gets one ProblemDetail that names every field to fix."],
+  "flow:java-spring-validation/layers": ["You book a table by phone. The voice is clear, the date exists, and still the answer is no. Who said no?",
+    "form: 400, world: 409, two at the same moment: the database decides",
+    "Check the form at the border, the rules in the service, and let the database decide between two who come at once."],
+  "jcascade": ["The officer reads the label on the crate and waves it through. What about the ten boxes inside?",
+    "@Valid opens one level. Each level below needs its own @Valid",
+    "A record inside a record is checked only if the word @Valid stands at that field or inside the angle brackets of the list."],
+  "jgroups": ["At the first visit the file number stays empty, at the second it is required. Which rule holds today?",
+    "a rule is checked only if its group was asked for, and no group means Default",
+    "A rule that names no group is skipped when you ask for a group, so ask for Default as well or use two records."],
+  "jadvice": ["A letter fits three departments. Which one opens it?",
+    "count the steps from the exception up to the handler type, the smallest number wins",
+    "The closest type answers, and a handler for Exception takes the errors of Spring too, unless the advice extends ResponseEntityExceptionHandler."]
 });
