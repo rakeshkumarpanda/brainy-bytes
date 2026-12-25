@@ -366,3 +366,285 @@
     }
   });
 })();
+
+/* =====================================================================================================
+   2.6  Counting requests in a window: fixed, a log of times, and two counters
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const WIN = 60, NAMES = { fixed: 'fixed window', log: 'log of times', two: 'two counters' };
+  CW.trace('sdrlwin', {
+    title: 'Three ways to count the last minute',
+    sub: 'Each number is the second in which a request arrives. The dashed lines are the starts of the minutes. Green requests are let through and red ones are refused.',
+    ask: 'The limit is five requests per minute. A customer sends ten within twenty seconds and all ten are let through. Nobody broke the rule. How is that possible?',
+    rule: 'A LIMIT PER MINUTE DEPENDS ON WHERE THE MINUTE BEGINS',
+    take: f => { const l = f[f.length - 1]; return `With the ${NAMES[l.p.rule]} the busiest 60 seconds had ${l.worst} allowed requests, and the limit is ${l.p.lim}. ${l.p.rule === 'fixed' ? (l.worst > l.p.lim ? 'The counter jumps back to zero at the start of a minute, and a crowd around that moment is counted in two halves.' : 'This time no crowd stood around the start of a minute.') : l.p.rule === 'log' ? 'It is exact, and it must remember one time for each request.' : 'It guesses how the last minute was spread, needs two numbers, and is nearly exact.'}`; },
+    W: 660, H: 356,
+    params: [
+      { k: 'rule', label: 'Rule', type: 'select', v: 'fixed', opts: Object.entries(NAMES) },
+      { k: 'arr', label: 'Seconds of the requests (0 to 179)', type: 'text', v: '50 52 54 56 58 61 63 65 67 69 112 118' },
+      { k: 'lim', label: 'Limit per 60 seconds', min: 1, max: 9, v: 5 }
+    ],
+    tips: [
+      { t: 'A crowd around second 60 with the fixed window. All ten get through.', set: { rule: 'fixed', arr: '50 52 54 56 58 61 63 65 67 69 112 118', lim: 5 }, play: true },
+      { t: 'The same crowd with a log of times.', set: { rule: 'log', arr: '50 52 54 56 58 61 63 65 67 69 112 118', lim: 5 }, play: true },
+      { t: 'The same with two counters. Read the estimate on the notepad.', set: { rule: 'two', arr: '50 52 54 56 58 61 63 65 67 69 112 118', lim: 5 }, play: true }
+    ],
+    code: {
+      python: `@f1 count[now // 60] += 1                     # fixed window
+@f2 allowed = count[now // 60] <= LIMIT
+
+@l1 times = [t for t in times if t > now - 60]    # log of times
+@l2 allowed = len(times) < LIMIT
+
+@t1 share = (60 - now % 60) / 60              # two counters
+@t2 estimate = last_minute * share + this_minute
+@t3 allowed = estimate < LIMIT`
+    },
+    frames(p) {
+      const arr = SBZ.ints(p.arr, 'Seconds', 0, 179, 18).sort((a, b) => a - b);
+      const cnt = {}, ok = []; let times = [];
+      const worst = () => { const g = arr.filter((_, i) => ok[i]); return Math.max(0, ...g.map(t => g.filter(x => x >= t && x < t + WIN).length)); };
+      const fr = [{ i: -1, ok: [], worst: 0, say: `At most ${p.lim} requests may pass in 60 seconds. The rule is the ${NAMES[p.rule]}.`, calc: `limit ${p.lim} per 60 s`, line: { fixed: 'f1', log: 'l1', two: 't1' }[p.rule] }];
+      arr.forEach((t, i) => {
+        const w = Math.floor(t / WIN); let y, say, calc, line, from = w * WIN;
+        if (p.rule === 'fixed') { cnt[w] = (cnt[w] || 0) + 1; y = cnt[w] <= p.lim; say = `Second ${t} belongs to minute ${w + 1}. It is request number ${cnt[w]} there, so it is ${y ? 'let through' : 'refused'}.${cnt[w] === 1 && w ? ' The counter has just started again at zero.' : ''}`; calc = `${t}: count ${cnt[w]} ${y ? '≤' : '>'} ${p.lim}`; line = ['f1', 'f2']; }
+        else if (p.rule === 'log') { times = times.filter(x => x > t - WIN); const n = times.length; y = n < p.lim; if (y) times.push(t); from = t - WIN; say = `We look back from second ${t} to second ${Math.max(0, t - WIN)}. ${n} request${n === 1 ? ' was' : 's were'} let through in that time, so this one is ${y ? 'let through' : 'refused'}.`; calc = `${t}: ${n} ${y ? '<' : '≥'} ${p.lim}`; line = ['l1', 'l2']; }
+        else { const s = (WIN - t % WIN) / WIN, a = cnt[w - 1] || 0, b = cnt[w] || 0, e = a * s + b; y = e < p.lim; if (y) cnt[w] = b + 1; from = t - WIN; say = `Second ${t % WIN} of minute ${w + 1}. ${Math.round(s * 100)} percent of the last minute still count, so the estimate is ${SDZ.r(e, 2)} and the request is ${y ? 'let through' : 'refused'}.`; calc = `${t}: ${a} × ${SDZ.r(s, 2)} + ${b} = ${SDZ.r(e, 2)} ${y ? '<' : '≥'} ${p.lim}`; line = ['t1', 't2', 't3']; }
+        ok.push(y);
+        fr.push({ i, ok: ok.slice(), worst: worst(), say, calc, line, from, to: p.rule === 'fixed' ? from + WIN : t, y });
+      });
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { arr, p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, X = t => 24 + t / 180 * (z.W - 48), Y = 176;
+      D.text(z.g, 'the window that is counted now', 24, 20, { s: 12, b: true, c: c.ink2 });
+      if (f.i >= 0) { const a = X(Math.max(0, f.from)), b = X(Math.min(180, f.to)); MLZ.rr(z.g, a, 30, Math.max(4, b - a), Y - 30, 8, { fill: FDZ.tint(z, 'accent', 0.16), stroke: FDZ.col(z, 'accent'), w: 1.4 }); }
+      [0, 60, 120, 180].forEach((t, i) => { D.line(z.g, X(t), 30, X(t), Y + 8, c.ink2, 1.2, [5, 5]); D.text(z.g, String(t), X(t), Y + 22, { a: 'center', s: 11, c: c.ink2 }); if (i < 3) D.text(z.g, `minute ${i + 1}`, X(t + 30), Y + 40, { a: 'center', s: 11.5, b: true, c: c.ink2 }); });
+      D.line(z.g, 24, Y, z.W - 24, Y, c.ink, 1.6);
+      let last = [-99, -99, -99, -99, -99];
+      f.arr.forEach((t, i) => {
+        let r = last.findIndex(x => X(t) - x > 28); if (r < 0) r = i % 5; last[r] = X(t);
+        const y = Y - 26 - r * 24, on = i === f.i, col = i > f.i ? undefined : f.ok[i] ? 'green' : 'red';
+        D.line(z.g, X(t), y + 10, X(t), Y, on ? c.ink : c.line, 1);
+        SBZ.chip(z, X(t) - 13, y - 10, 26, 20, t, { col, on, dim: i > f.i, s: 11 });
+      });
+      const n = f.ok.filter(Boolean).length, w = (z.W - 64) / 3;
+      FDZ.node(z, 14, 236, w, 52, 'Let through', String(n), { col: 'green', s: 13 });
+      FDZ.node(z, 32 + w, 236, w, 52, 'Refused', String(f.ok.length - n), { col: 'red', s: 13 });
+      FDZ.node(z, 50 + 2 * w, 236, w, 52, 'Busiest 60 seconds', `${f.worst} allowed`, { col: f.worst > f.p.lim ? 'red' : 'green', on: f.worst > f.p.lim, s: 13 });
+      if (f.fin) FDZ.banner(z, f.worst > f.p.lim ? `${f.worst} in 60 seconds, and ${f.p.lim} were allowed` : `Never more than ${f.p.lim} in 60 seconds`, f.worst <= f.p.lim);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.6  Token bucket and leaky bucket, second by second
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdrlbucket', {
+    title: 'A bucket of tokens, or a bucket with a hole',
+    sub: 'The numbers are the requests that arrive in each second. A token bucket lets a request pass if a token is there. A leaky bucket lets requests wait inside and drips them out at an even pace.',
+    ask: 'A user opens a page, and the page sends eight requests at once. Then nothing for ten seconds. Should a limit of one per second refuse seven of them?',
+    rule: 'THE SIZE ALLOWS THE BURST, THE RATE LIMITS THE LONG RUN',
+    take: f => { const l = f[f.length - 1]; return l.p.kind === 'tok' ? `${l.yes} requests passed at once and ${l.no} were refused. In the long run nobody gets more than ${l.p.rate} per second, and a quiet customer saves up for a burst of ${l.p.size}.` : `${l.yes} requests went through at an even pace of at most ${l.p.rate} per second, and ${l.no} found the bucket full. The service behind it never sees a burst, and the requests pay with waiting.`; },
+    W: 660, H: 380,
+    params: [
+      { k: 'kind', label: 'Kind', type: 'select', v: 'tok', opts: [['tok', 'token bucket'], ['leak', 'leaky bucket, requests wait']] },
+      { k: 'size', label: 'Size of the bucket', min: 1, max: 10, v: 5 },
+      { k: 'rate', label: 'Rate per second', min: 1, max: 4, v: 1 },
+      { k: 'arr', label: 'Requests in each second', type: 'text', v: '5 3 0 0 0 0 4 1 1 1 1 1' }
+    ],
+    tips: [
+      { t: 'The token bucket. A burst of five passes, and later a quiet time fills the bucket again.', set: { kind: 'tok', size: 5, rate: 1, arr: '5 3 0 0 0 0 4 1 1 1 1 1' }, play: true },
+      { t: 'The same requests with a leaky bucket. Look at what leaves in each second.', set: { kind: 'leak', size: 5, rate: 1, arr: '5 3 0 0 0 0 4 1 1 1 1 1' }, play: true },
+      { t: 'A bucket of size one. There is no burst at all.', set: { kind: 'tok', size: 1, rate: 1, arr: '5 3 0 0 0 0 4 1 1 1 1 1' }, play: true }
+    ],
+    code: {
+      python: `@fill tokens = min(SIZE, tokens + RATE)       # each second, token bucket
+@if1 if tokens >= 1:
+@ok1     tokens -= 1; allow()
+@no1 else: refuse()
+
+@if2 if waiting < SIZE:                        # leaky bucket
+@ok2     waiting += 1
+@no2 else: refuse()
+@drip serve(min(waiting, RATE))                # each second`
+    },
+    frames(p) {
+      const arr = SBZ.ints(p.arr, 'Requests', 0, 9, 16), tok = p.kind === 'tok';
+      let lv = tok ? p.size : 0, yes = 0, no = 0; const out = [];
+      const fr = [{ i: -1, lv, yes, no, out: [], say: tok ? `The bucket starts full with ${p.size} token${p.size > 1 ? 's' : ''}. ${p.rate} new one${p.rate > 1 ? 's' : ''} fall${p.rate > 1 ? '' : 's'} in each second.` : `The bucket is empty and has room for ${p.size} waiting request${p.size > 1 ? 's' : ''}. ${p.rate} can leave in each second.`, calc: `size ${p.size}, rate ${p.rate}/s`, line: tok ? 'fill' : 'if2' }];
+      arr.forEach((n, i) => {
+        let say, calc, line, a, r, went;
+        if (tok) { const b = i ? Math.min(p.size, lv + p.rate) : lv; a = Math.min(n, b); r = n - a; lv = b - a; went = a;
+          say = `${i ? (b === p.size ? 'The bucket is full. ' : `Now ${b} token${b === 1 ? ' is' : 's are'} in the bucket. `) : ''}${n ? `${n} request${n > 1 ? 's' : ''} arrive${n > 1 ? '' : 's'}, and ${r ? `${a} find${a === 1 ? 's' : ''} a token. ${r} ${r === 1 ? 'is' : 'are'} refused.` : (n > 1 ? 'every one finds a token.' : 'it finds a token.')}` : 'Nobody comes, and the tokens are saved.'}`;
+          calc = `second ${i + 1}: ${b} − ${a} = ${lv} left, refused ${r}`; line = ['fill', ...(a ? ['if1', 'ok1'] : []), ...(r ? ['no1'] : [])]; }
+        else { a = Math.min(n, p.size - lv); r = n - a; const b = lv + a; went = Math.min(b, p.rate); lv = b - went;
+          say = `${n ? `${n} request${n > 1 ? 's' : ''} arrive${n > 1 ? '' : 's'}. ${r ? `${a} fit${a === 1 ? 's' : ''} into the bucket and ${r} ${r === 1 ? 'is' : 'are'} refused.` : `There is room for ${n > 1 ? 'all of them' : 'it'}.`}` : 'Nobody comes.'} ${went ? `${went} leave${went === 1 ? 's' : ''} through the hole, and ${lv} still wait${lv === 1 ? 's' : ''}.` : 'Nothing is waiting.'}`;
+          calc = `second ${i + 1}: ${b} − ${went} = ${lv} waiting, refused ${r}`; line = [...(a ? ['if2', 'ok2'] : []), ...(r ? ['no2'] : []), 'drip']; }
+        yes += went; no += r; out.push([went, r]);
+        fr.push({ i, lv, yes, no, out: out.slice(), say, calc, line, went, r });
+      });
+      return fr.map(f => Object.assign(f, { arr, p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, tok = f.p.kind === 'tok', n = f.arr.length;
+      // the bucket
+      const bx = 44, by = 40, bw = 170, bh = 150;
+      z.g.beginPath(); z.g.moveTo(bx, by); z.g.lineTo(bx + 20, by + bh); z.g.lineTo(bx + bw - 20, by + bh); z.g.lineTo(bx + bw, by);
+      z.g.strokeStyle = c.ink; z.g.lineWidth = 3; z.g.stroke();
+      for (let k = 0; k < f.p.size; k++) { const col = k % 5, row = Math.floor(k / 5), x = bx + 37 + col * 24, y = by + bh - 20 - row * 34; if (k < f.lv) D.circle(z.g, x, y, 10, { fill: FDZ.col(z, tok ? 'orange' : 'accent') }); else D.circle(z.g, x, y, 10, { stroke: c.line, w: 1.6 }); }
+      D.text(z.g, tok ? `${f.lv} of ${f.p.size} tokens` : `${f.lv} of ${f.p.size} waiting`, bx + bw / 2, by - 14, { a: 'center', s: 13, b: true, c: c.ink });
+      D.text(z.g, tok ? `+ ${f.p.rate} token${f.p.rate > 1 ? 's' : ''} per second` : `${f.p.rate} per second leave${f.p.rate > 1 ? '' : 's'}`, bx + bw / 2, by + bh + 20, { a: 'center', s: 12, c: c.ink2 });
+      FDZ.node(z, 290, 30, 170, 74, tok ? 'Passed now' : 'Left the bucket now', f.i < 0 ? '0' : String(f.went), { col: 'green', on: f.went > 0, s: 16 });
+      FDZ.node(z, 476, 30, 170, 74, 'Refused now', f.i < 0 ? '0' : String(f.r), { col: 'red', on: f.r > 0, s: 16 });
+      FDZ.node(z, 290, 118, 170, 74, tok ? 'Passed so far' : 'Served so far', String(f.yes), { col: 'green', s: 16 });
+      FDZ.node(z, 476, 118, 170, 74, 'Refused so far', String(f.no), { col: 'red', s: 16 });
+      const X0 = 92, cw = (z.W - X0 - 14) / n;
+      [['arrive', 228], [tok ? 'pass' : 'leave', 268], ['refused', 308]].forEach(([t, y]) => D.text(z.g, t, 14, y + 18, { s: 12, b: true, c: c.ink }));
+      f.arr.forEach((v, i) => {
+        SBZ.chip(z, X0 + i * cw, 228, cw - 4, 28, v, { col: i === f.i ? 'accent' : undefined, on: i === f.i, dim: i > f.i });
+        const o = f.out[i]; SBZ.chip(z, X0 + i * cw, 268, cw - 4, 28, o ? o[0] : '', { col: o && o[0] ? 'green' : undefined }); SBZ.chip(z, X0 + i * cw, 308, cw - 4, 28, o ? o[1] : '', { col: o && o[1] ? 'red' : undefined });
+        D.text(z.g, String(i + 1), X0 + i * cw + (cw - 4) / 2, 354, { a: 'center', s: 10.5, c: c.ink2 });
+      });
+      D.text(z.g, 'second', 14, 354, { s: 11, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.6  Two app servers and one counter: the race and its cure
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const HOW = { get: 'GET, compare, SET', incr: 'INCR, then compare', lua: 'the whole decision as a script in Redis' };
+  CW.trace('sdrlrace', {
+    title: 'Two servers ask one counter',
+    sub: 'The limit is 5 and the counter stands at 4, so exactly one more request may pass. Two requests of the same customer arrive at the same moment on two servers.',
+    ask: 'One place is left. Two servers look at the counter at the same moment, and both see that one place is left. Who gets it?',
+    rule: 'LOOKING AND WRITING MUST BE ONE STEP',
+    take: f => { const l = f[f.length - 1]; return l.pass > 1 ? 'Both requests passed, and the counter says 5 although 6 were let through. Between looking and writing there was room for the other server.' : l.p.how === 'get' ? 'It worked this time, because the servers came one after another. The bug waits for a busier day.' : 'Exactly one request passed. Redis did each decision in one piece, so the order no longer matters.'; },
+    W: 660, H: 420,
+    params: [
+      { k: 'how', label: 'How the servers count', type: 'select', v: 'get', opts: Object.entries(HOW) },
+      { k: 'mix', label: 'Order of events', type: 'select', v: 'yes', opts: [['yes', 'mixed, the unlucky one'], ['no', 'one after the other']] }
+    ],
+    tips: [
+      { t: 'GET and SET, in the unlucky order.', set: { how: 'get', mix: 'yes' }, play: true },
+      { t: 'The same code on a quiet day. The test is green.', set: { how: 'get', mix: 'no' }, play: true },
+      { t: 'INCR in the unlucky order.', set: { how: 'incr', mix: 'yes' }, play: true },
+      { t: 'A script. Both servers send one message and get one answer.', set: { how: 'lua', mix: 'yes' }, play: true }
+    ],
+    code: {
+      python: `@g1 count = redis.get(key)               # three steps
+@g2 if count < LIMIT:
+@g3     redis.set(key, count + 1)
+
+@i1 count = redis.incr(key)              # one step, then compare
+@i2 allowed = count <= LIMIT
+
+@l1 allowed = take_token(keys=[key])     # the script decides`
+    },
+    frames(p) {
+      let v = 4, pass = 0; const ev = [], fr = [{ ev: [], v, pass, say: 'The counter stands at 4 and the limit is 5. One place is left.', calc: 'counter 4, limit 5', line: '' }];
+      const seen = {}, res = {};
+      const step = { get: ['look', 'write'], incr: ['incr', 'cmp'], lua: ['lua'] }[p.how];
+      const order = p.mix === 'yes' ? step.flatMap(s => [['A', s], ['B', s]]) : ['A', 'B'].flatMap(w => step.map(s => [w, s]));
+      order.forEach(([w, s]) => {
+        let say, calc, line;
+        if (s === 'look') { seen[w] = v; ev.push([w, 'GET', String(v)]); say = `Server ${w} asks for the counter and gets ${v}.`; calc = `${w} sees ${v}`; line = 'g1'; }
+        else if (s === 'write') { if (seen[w] < 5) { v = seen[w] + 1; pass++; res[w] = true; ev.push([w, `SET ${v}`, 'ok']); say = `Server ${w} remembers ${seen[w]}, which is below 5. It writes ${v} and lets the request pass.${pass > 1 ? ' That is one too many.' : ''}`; calc = `${w}: ${seen[w]} < 5, set ${v}, pass`; line = ['g2', 'g3']; } else { res[w] = false; ev.push([w, '', '']); say = `Server ${w} remembers ${seen[w]}, which is not below 5. It refuses the request.`; calc = `${w}: ${seen[w]} ≥ 5, refuse`; line = 'g2'; } }
+        else if (s === 'incr') { v++; seen[w] = v; ev.push([w, 'INCR', String(v)]); say = `Redis adds one for server ${w} and answers ${v}. Nobody can come in between.`; calc = `${w} gets ${v}`; line = 'i1'; }
+        else if (s === 'cmp') { res[w] = seen[w] <= 5; pass += res[w]; ev.push([w, '', '']); say = `Server ${w} got the number ${seen[w]}. ${res[w] ? 'It is not above 5, so the request passes.' : 'It is above 5, so the request is refused.'}`; calc = `${w}: ${seen[w]} ${res[w] ? '≤' : '>'} 5, ${res[w] ? 'pass' : 'refuse'}`; line = 'i2'; }
+        else { res[w] = v < 5; if (res[w]) { v++; pass++; } ev.push([w, 'script', res[w] ? 'yes' : 'no']); say = `Redis runs the whole script for server ${w}. It ${res[w] ? 'finds one place, takes it and answers yes' : 'finds no place and answers no'}.`; calc = `${w}: ${res[w] ? 'yes' : 'no'}, counter ${v}`; line = 'l1'; }
+        fr.push({ ev: ev.slice(), v, pass, res: { ...res }, say, calc, line });
+      });
+      fr.push({ ev: ev.slice(), v, pass, res: { ...res }, fin: true, say: `The end. ${pass} of the two requests passed, and one was allowed.`, calc: `passed ${pass}, allowed 1`, line: '' });
+      return fr.map(f => Object.assign(f, { p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, xs = SDZ.lanes(z, ['Server A', 'Redis', 'Server B'], 90, z.W - 90, 12, 292);
+      f.ev.forEach(([w, q, a], i) => {
+        const x = w === 'A' ? xs[0] : xs[2], y = 58 + i * 58, me = i === f.ev.length - 1 && !f.fin;
+        if (q) { SDZ.msg(z, x, xs[1], y, y, q, { col: me ? 'accent' : 'ink2' }); SDZ.msg(z, xs[1], x, y + 24, y + 24, a, { col: me ? 'green' : 'ink2' }); }
+        else D.text(z.g, 'decides', x + (w === 'A' ? 12 : -12), y + 12, { a: w === 'A' ? 'left' : 'right', s: 11.5, b: true, c: c.ink2 });
+      });
+      const w = (z.W - 64) / 3, r = f.res || {}, st = k => r[k] === undefined ? 'waits' : r[k] ? 'passes' : 'refused';
+      FDZ.node(z, 14, 306, w, 54, 'Request at A', st('A'), { col: r.A === undefined ? undefined : r.A ? 'green' : 'red', on: r.A !== undefined, s: 13 });
+      FDZ.node(z, 32 + w, 306, w, 54, 'Counter in Redis', `${f.v}, the limit is 5`, { col: 'accent', on: true, s: 13 });
+      FDZ.node(z, 50 + 2 * w, 306, w, 54, 'Request at B', st('B'), { col: r.B === undefined ? undefined : r.B ? 'green' : 'red', on: r.B !== undefined, s: 13 });
+      if (f.fin) FDZ.banner(z, f.pass > 1 ? 'Six passed, and five were allowed' : 'Exactly five passed', f.pass <= 1);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.6  Load shedding: who is refused when the whole house is full
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const K = ['pay', 'browse', 'report'], SHARE = [2, 5, 3], COL = ['green', 'accent', 'orange'];
+  CW.trace('sdshed', {
+    title: 'The house is full. Who has to wait outside?',
+    sub: 'The server can do a fixed number of requests per second. Three kinds arrive in the ratio 2 to 5 to 3: payments, visitors who browse, and reports. The list says how strong the load is, 10 is a normal day.',
+    ask: 'Every single customer keeps to the limit, and together they are still too many. Somebody must be refused. Whom would you choose?',
+    rule: 'REFUSE THE LEAST IMPORTANT FIRST, AND REFUSE EARLY',
+    take: f => { const l = f[f.length - 1]; return `${l.lost[0]} payments were lost, ${l.lost[1]} page views and ${l.lost[2]} reports. ${l.p.pol === 'blind' ? 'A blind rule hits the most important requests as hard as the least important ones.' : l.lost[0] ? 'Even payments alone were more than the server can do.' : 'The same amount of work was refused, but the shop went on earning money.'}`; },
+    W: 660, H: 376,
+    params: [
+      { k: 'pol', label: 'Who is refused', type: 'select', v: 'blind', opts: [['blind', 'anyone, by chance'], ['prio', 'the least important first']] },
+      { k: 'load', label: 'Load in each second, 10 is normal', type: 'text', v: '10 12 20 30 30 20 12 10' },
+      { k: 'cap', label: 'The server can do per second', min: 5, max: 40, v: 14 }
+    ],
+    tips: [
+      { t: 'Refuse by chance. Look at the lost payments.', set: { pol: 'blind', load: '10 12 20 30 30 20 12 10', cap: 14 }, play: true },
+      { t: 'The least important first.', set: { pol: 'prio', load: '10 12 20 30 30 20 12 10', cap: 14 }, play: true },
+      { t: 'A terrible day. Now even browsing is switched off.', set: { pol: 'prio', load: '10 40 60 60 40 10', cap: 14 }, play: true }
+    ],
+    code: {
+      python: `free = CAPACITY
+@blind for request in shuffled(requests):        # blind
+@prio for request in by_importance(requests):   # pay, browse, report
+@if     if free > 0:
+@do         free -= 1; answer(request)
+@no     else: refuse(request)                 # 503, in microseconds`
+    },
+    frames(p) {
+      const load = SBZ.ints(p.load, 'Load', 0, 90, 14), lost = [0, 0, 0];
+      const fr = [{ i: -1, want: [0, 0, 0], got: [0, 0, 0], lost: [0, 0, 0], say: `The server can do ${p.cap} requests per second. A normal day brings 10.`, calc: `capacity ${p.cap}`, line: p.pol }];
+      load.forEach((n, i) => {
+        const want = [Math.round(n * 0.2), Math.round(n * 0.5), 0]; want[2] = n - want[0] - want[1];
+        let got;
+        if (n <= p.cap) got = want.slice();
+        else if (p.pol === 'prio') { let left = p.cap; got = want.map(w => { const g = Math.min(w, left); left -= g; return g; }); }
+        else { const e = want.map(w => w * p.cap / n); got = e.map(Math.floor); let rest = p.cap - got.reduce((a, b) => a + b, 0); e.map((x, k) => [x - Math.floor(x), k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (rest > 0) { got[k]++; rest--; } }); }
+        const d = want.map((w, k) => w - got[k]); d.forEach((x, k) => { lost[k] += x; });
+        const all = d.reduce((a, b) => a + b, 0), parts = K.map((t, k) => d[k] ? `${d[k]} ${t}` : '').filter(Boolean);
+        fr.push({ i, want, got, lost: lost.slice(), n, say: all ? `${n} requests arrive and ${p.cap} can be done. Refused: ${parts.join(', ')}.` : `${n} requests arrive. All of them fit, and nobody is refused.`, calc: `second ${i + 1}: ${n} arrive, ${n - all} done, ${all} refused`, line: [p.pol, 'if', 'do', ...(all ? ['no'] : [])] });
+      });
+      return fr.map(f => Object.assign(f, { load, p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, n = f.load.length, cw = (z.W - 28) / n;
+      D.text(z.g, 'load in each second', 14, 16, { s: 11.5, b: true, c: c.ink2 });
+      f.load.forEach((v, i) => SBZ.chip(z, 14 + i * cw, 24, cw - 4, 26, v, { col: i === f.i ? 'accent' : v > f.p.cap ? 'orange' : undefined, on: i === f.i, dim: i < f.i }));
+      const mx = Math.max(f.p.cap, ...f.load) * 0.5;
+      K.forEach((k, j) => {
+        const y = 70 + j * 74, W = z.W - 260;
+        D.text(z.g, k, 14, y + 22, { s: 14, b: true, c: c.ink });
+        D.text(z.g, ['earns the money', 'the normal visit', 'can wait for the night'][j], 14, y + 42, { s: 11, c: c.ink2 });
+        MLZ.rr(z.g, 170, y, W, 46, 8, { fill: c.surf, stroke: c.line, w: 1 });
+        const a = f.want[j] / mx * W, b = f.got[j] / mx * W;
+        if (a) MLZ.rr(z.g, 170, y, Math.max(6, a), 46, 8, { fill: FDZ.tint(z, 'red', 0.4) });
+        if (b) MLZ.rr(z.g, 170, y, Math.max(6, b), 46, 8, { fill: FDZ.col(z, COL[j]) });
+        D.text(z.g, `${f.got[j]} of ${f.want[j]}`, 170 + W + 10, y + 28, { s: 13.5, b: true, c: c.ink });
+      });
+      D.text(z.g, 'full colour is answered, light red is refused', 170, 302, { s: 11, c: c.ink2 });
+      const w = (z.W - 64) / 3;
+      K.forEach((k, j) => FDZ.node(z, 14 + j * (w + 18), 314, w, 50, `Lost so far: ${k}`, String(f.lost[j]), { col: f.lost[j] ? 'red' : 'green', on: j === 0, s: 13 }));
+    }
+  });
+})();

@@ -21647,6 +21647,25 @@ function sdBlocksModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-rate-limiting", title: "Rate limiting and load shedding", emoji: "2.6", page: "content/system-design/sd-rate-limiting.html",
+        summary: "From one counter to a distributed rate limiter: the algorithms traced by hand, the race and its cure on a real Redis, polite refusals, and a full interview drill.",
+        keywords: ["rate limiting", "token bucket", "GCRA", "sliding window", "Lua", "429", "load shedding", "fail open"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "why", title: "Why a good service sometimes says no", emoji: "", group: "Lesson", keywords: ["rate limiting", "quota", "API key", "IP address", "IPv6", "concurrency limit", "gateway", "dark launch", "login protection", "cost based limit"] },
+        { id: "window", title: "Counting in a window, and the trick with midnight", emoji: "", group: "Lesson", keywords: ["fixed window", "sliding window log", "sliding window counter", "boundary burst", "counter", "Cloudflare", "quota"] },
+        { id: "bucket", title: "The token bucket, and its twin with one number", emoji: "", group: "Lesson", keywords: ["token bucket", "leaky bucket", "GCRA", "burst", "refill", "lazy refill", "theoretical arrival time", "nginx limit_req", "nodelay"] },
+        { id: "redis", title: "Twenty servers, one count: the race and the script in Redis", emoji: "", group: "Lesson", keywords: ["race condition", "atomic", "INCR", "EXPIRE", "Lua", "EVAL", "EVALSHA", "Redis cluster", "hash tag", "clock", "shared counter"] },
+        { id: "answer", title: "Saying no politely: 429, Retry-After and good clients", emoji: "", group: "Lesson", keywords: ["429 Too Many Requests", "Retry-After", "503", "RateLimit headers", "RFC 6585", "client side throttling", "backoff", "jitter"] },
+        { id: "shed", title: "When everybody is polite and it is still too much", emoji: "", group: "Lesson", keywords: ["load shedding", "triage", "priority", "criticality", "goodput", "concurrency limit", "additive increase multiplicative decrease", "fail open", "fail closed", "Google Cloud 2025", "health check"] },
+        { id: "drill", title: "The interview drill: design a distributed rate limiter", emoji: "", group: "Lesson", keywords: ["system design interview", "distributed rate limiter", "token packets", "hot key", "fail open", "circuit breaker", "multi region", "dry run"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
