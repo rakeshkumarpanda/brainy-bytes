@@ -63,11 +63,12 @@ def panel(scene, h, t, more):
 
 
 # ---------- Spring Boot apps (see spring.py and SPRING.md) ----------
-def boot(files, script, label, keep=None, notes=None, note=None):
+def boot(files, script, label, keep=None, notes=None, note=None, pg=None):
     """A real Spring Boot project built with Maven and run at build time. files: {path: text}, with pom.xml.
     script: steps made with mvn(), start(), curl(), log(), stop() and shell(). keep: the files to print (all by default).
-    notes: {file: [(text on the line, note), ...]}, shown as line notes under that file, in order."""
-    return {'t': 'boot', 'files': files, 'script': script, 'label': label, 'keep': keep, 'notes': notes or {}, 'note': note}
+    notes: {file: [(text on the line, note), ...]}, shown as line notes under that file, in order.
+    pg: the name of a fresh PostgreSQL database for this example. Write jdbc:postgresql://localhost:5432/<name> in the settings."""
+    return {'t': 'boot', 'files': files, 'script': script, 'label': label, 'keep': keep, 'notes': notes or {}, 'note': note, **({'pg': pg} if pg else {})}
 
 
 def _step(k, a='', **kw):

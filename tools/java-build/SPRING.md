@@ -1,6 +1,6 @@
 # Spring Boot chapters: how to write and build one
 
-The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Chapters 32, 33 and 34 are the models to copy.
+The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Chapters 32 to 38 are the models to copy.
 
 ## Build one chapter
 
@@ -46,11 +46,13 @@ Both checks must report 0 without words and no layout problems. Look at a few sc
 
 ## The run harness
 
-An example is a call of `boot(files, steps, label, keep, notes)` in the CODES dict of the topic.
+An example is a call of `boot(files, steps, label, keep, notes, pg)` in the CODES dict of the topic.
 
 * `files` is a dict of path and text, with a `pom.xml`. Use `pom('menu', ['spring-boot-starter-webmvc'])` and `app_main(package, class)` from `springkit.py`.
 * `keep` lists the files to print. An empty list prints none, which is right when the reader has seen them already.
 * `notes` holds line notes: `{file: [(text on the line, note), ...]}`. They must stand in the order of the lines, because each search begins after the last hit.
+
+* `pg='shop'` gives the example a fresh PostgreSQL database with this name. See the part about databases below.
 
 The steps run from top to bottom, and each one shows its command and its real output:
 
@@ -62,7 +64,8 @@ The steps run from top to bottom, and each one shows its command and its real ou
 | `curl('-i localhost:8080/x', keep=...)` | A real request. Always write port 8080, the harness swaps in the real port and swaps it back in the output. |
 | `log(keep=...)` | The lines the application has logged since the last `start` or `log`. |
 | `stop(keep=...)` | SIGTERM, as with Ctrl+C. `stop(keep=r'^(?!.*)')` shows no log lines. |
-| `shell('...', shown=...)` | Any command in the project folder. `$JAR` is the path of the jar. |
+| `mvn('test', fail=True, keep=...)` | A build that is meant to fail, for example to show that a test finds a mistake. |
+| `shell('...', shown=...)` | Any command in the project folder. `$JAR` is the path of the jar. It runs in `/bin/sh`, so put anything that needs Bash into a file and call `bash file.sh`. |
 
 `keep` is a regular expression for the lines to show. It never changes a line, it only leaves lines out. When you leave out something that the text talks around, say so in the text. `env={...}` and `jvm=[...]` of `start` set environment variables and JVM options. An application can be stopped and started again in one script, for example to show the same jar with another setting.
 
@@ -88,7 +91,7 @@ Results are kept in `tools/java-build/.cache`, under a hash of the files, the st
 * `SAY` needs all six languages for `top` and for every part.
 * Solutions go into the assignment box: `<details class="sol"><summary>Solution</summary>[[sol-x]]<p>why it works, and why the tempting way does not</p></details>`. The solution programs are run like all others.
 * A flow diagram should have `'mw': 540`. That is the space on a desktop page, and a larger value cuts the picture off at the right.
-* Widgets for these chapters are in `assets/springviz.js`, and its header lists them. `jvalid` is ready for the validation chapter and not yet used. The question, rule and takeaway around each animation are in `assets/why/java.js`, under the widget name or under `flow:slug/key`. An animation without words fails the check.
+* Widgets for these chapters are in `assets/springviz.js` (chapters 32 to 35) and `assets/springviz2.js` (chapters 35 to 38). The header of each file lists its widgets, and the small helpers at the top of springviz2.js (row, sel, inp, chips, list) save most of the work. Add new widgets at the end of springviz2.js. The question, rule and takeaway around each animation are in `assets/why/java.js`, under the widget name or under `flow:slug/key`. An animation without words fails the check.
 * A widget is a model. Try the same cases against a running application, and change the widget where it differs.
 
 ## Facts that surprised us in Boot 4.2.1
@@ -102,6 +105,18 @@ Results are kept in `tools/java-build/.cache`, under a hash of the files, the st
 * Settings for error bodies are under `spring.web.error`.
 * `spring.threads.virtual.enabled=true` makes Tomcat ignore `server.tomcat.threads.max`.
 
-## Servers for later chapters
+* Without `spring-boot-starter-flyway` Flyway does not run, even when its jar is there.
+* `create index concurrently` hangs for ever under Flyway unless `spring.flyway.postgresql.transactional-lock=false` is set. End such an experiment with `kill -9`, because SIGTERM hangs too.
+* Hibernate 7.4 puts the limit into a subquery when a page also fetches a collection. The old warning about paging in memory no longer applies.
+* `spring.jpa.open-in-view` is still on by default and hides lazy loading in controllers.
+* The resource server accepts a token for 60 seconds after `exp`. It checks `aud` only with `audiences`, and `iss` only with `issuer-uri`.
+* With Spring Security, `@CrossOrigin` alone is not enough. The preflight gets 401 until `cors(...)` is part of the filter chain.
+* BCrypt in Spring refuses passwords over 72 bytes when it encodes.
 
-For Postgres and Redis, use the ports given to your worktree and start them yourself, outside the harness. Pass the address with `start(env={...}, shown=...)` or a setting. The cache does not know what is in the database, so begin each example with a known state, for example by creating the tables in a `shell` step. Stop the servers when you finish, and stop only those that you started.
+## A database for an example
+
+Start a PostgreSQL of your own and put its port into `SPRING_PG_PORT`. The harness logs in as `postgres` on localhost without a password to create the databases, and the examples use a role `app` with the password `secret`, which you create once. With `pg='shop'` the harness makes the database new before the example runs. Write `jdbc:postgresql://localhost:5432/shop` with the user `app` in the settings, and the harness puts in the real port. In `shell` steps `psql` finds the database by itself.
+
+## Other servers
+
+For Redis and others, use the ports given to your worktree and start them yourself, outside the harness. Pass the address with `start(env={...}, shown=...)` or a setting. The cache does not know what is in such a server, so begin each example with a known state. Stop the servers when you finish, and stop only those that you started.

@@ -35,6 +35,7 @@ MVN = os.environ.get('MVN', '/opt/maven/bin/mvn' if os.path.exists('/opt/maven/b
 LOCK = '/tmp/java-build-maven-online.lock'   # shared on purpose: one online Maven at a time on this machine
 PORTS = range(18000, 18100)
 SHOW_PORT = 8080
+PG_PORT = os.environ.get('SPRING_PG_PORT', '5432')  # examples with pg='name' run on the PostgreSQL server at this port
 _port_lock = threading.Lock()
 _ports_used = set()
 SLOTS = threading.Semaphore(int(os.environ.get('SPRING_JOBS', '2')))  # Spring apps at once (each wants about 1 core)
@@ -165,6 +166,12 @@ def clean_text(s, d, port):
     return NOISE.sub('', s).rstrip()
 
 
+def pg_admin(sql):
+    p = subprocess.run(['psql', '-h', 'localhost', '-p', PG_PORT, '-U', 'postgres', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', sql], capture_output=True, text=True)
+    if p.returncode:
+        raise SystemExit(f'PostgreSQL on port {PG_PORT} said: {p.stderr.strip()}\nStart one and set SPRING_PG_PORT, see SPRING.md')
+
+
 def pick(text, keep, most, head=None, para=None):
     if para:  # keep whole paragraphs (blocks between blank lines) that match, for reports such as the conditions report
         rx = re.compile(para)
@@ -182,13 +189,22 @@ def pick(text, keep, most, head=None, para=None):
 
 def run_boot(spec, d, java_home, write):
     """Run one boot example in folder d and return {'steps': [...], 'code': 0} with the real output of each step."""
-    write(d, spec['files'])
+    pg, db = spec.get('pg'), ''
+    files = spec['files']
+    if pg:  # a fresh database for this example alone. The page shows the usual port 5432 and the plain name
+        db = f'{pg}_{key(spec, "")[:8]}'
+        pg_admin(f'drop database if exists {db} with (force)')
+        pg_admin(f'create database {db} owner app')
+        files = {n: t.replace(f'localhost:5432/{pg}', f'localhost:{PG_PORT}/{db}') for n, t in files.items()}
+    write(d, files)
     port = free_port()
     proc, logf, logpos = None, None, 0
     steps = []
     jhome_bin = os.path.join(java_home, 'bin')
     env = mvn_env(java_home, False)
     env['SERVER_PORT'] = str(port)
+    if pg:
+        env.update({'PGHOST': 'localhost', 'PGPORT': PG_PORT, 'PGDATABASE': db, 'PGUSER': 'app', 'PGPASSWORD': 'secret'})
     artifact = re.search(r'<artifactId>([^<]+)</artifactId>\s*<version>1\.0\.0</version>', spec['files'].get('pom.xml', '')) or None
     jar = f'target/{artifact.group(1)}-1.0.0.jar' if artifact else ''
 
@@ -284,6 +300,8 @@ def run_boot(spec, d, java_home, write):
                     shown = shown or a
                 else:
                     raise ValueError('unknown boot step ' + k)
+                if pg:
+                    out = out.replace(db, pg).replace(f'localhost:{PG_PORT}', 'localhost:5432').replace(f'port {PG_PORT}', 'port 5432')
                 out = pick(out, st.get('keep'), st.get('max'), st.get('head'), st.get('para'))
                 steps.append({'k': k, 'shown': shown, 'out': out, 'code': code, 'note': st.get('note', '')})
     finally:
@@ -293,6 +311,8 @@ def run_boot(spec, d, java_home, write):
         if logf and not logf.closed:
             logf.close()
         release_port(port)
+        if pg:
+            pg_admin(f'drop database if exists {db} with (force)')
     return {'steps': steps, 'code': 0}
 
 
@@ -306,7 +326,7 @@ def pretty_json(out):
 
 
 def key(spec, java_version):
-    return hashlib.sha256(json.dumps([spec['files'], spec['script'], STAMP, BOOT, java_version], sort_keys=True).encode()).hexdigest()[:24]
+    return hashlib.sha256(json.dumps([spec['files'], spec['script'], STAMP, BOOT, java_version] + ([spec['pg']] if spec.get('pg') else []), sort_keys=True).encode()).hexdigest()[:24]
 
 
 def prime(java_home):
