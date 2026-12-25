@@ -38,7 +38,8 @@ OUT = os.path.join(ROOT, 'content', 'java')
 CACHE = os.path.join(HERE, '.cache')
 WORK = os.path.join(HERE, '.work')
 LIB = os.path.join(HERE, '.lib')
-JDKS = {25: os.environ.get('JDK25_HOME', ''), 27: os.environ.get('JDK27_HOME', '')}
+APT25 = '/usr/lib/jvm/java-25-openjdk-amd64'  # apt install openjdk-25-jdk-headless
+JDKS = {25: os.environ.get('JDK25_HOME') or (APT25 if os.path.exists(APT25) else ''), 27: os.environ.get('JDK27_HOME', '')}
 RUN_STAMP = 3  # bump to rerun every example after changing how examples are run
 LANGS = ['en', 'hi', 'kn', 'or', 'ar', 'de']
 OLD_CHAPTERS = ['language-fundamentals', 'operators', 'flow-control', 'declarations-access-modifiers', 'oops-concepts', 'inner-classes',
@@ -95,6 +96,8 @@ def load_jsb():
 
 
 JSB = load_jsb()
+sys.path.insert(0, HERE)
+import spring as SPRING  # noqa: E402
 
 
 # ---------- running the examples ----------
@@ -211,6 +214,8 @@ def tracer(v):
 def run_spec(spec):
     """Run one example and return {'out', 'err', 'code', 'trace'}. Results are cached by content."""
     v = spec.get('jdk', 25)
+    if spec['t'] == 'boot':
+        return run_boot_cached(spec)
     key = hashlib.sha256(json.dumps([spec, source(spec['code']) if 'code' in spec else '', jdk_version(v), RUN_STAMP, open(os.path.join(HERE, 'tracer', 'Tracer.java')).read()], sort_keys=True).encode()).hexdigest()[:24]
     cpath = os.path.join(CACHE, key + '.json')
     if os.path.exists(cpath):
@@ -229,6 +234,21 @@ def run_spec(spec):
             res = {'out': clean(p.stdout, d), 'code': p.returncode}
         else:
             raise ValueError('unknown example type ' + spec['t'])
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(CACHE, exist_ok=True)
+    json.dump(res, open(cpath, 'w', encoding='utf-8'), ensure_ascii=False)
+    return res
+
+
+def run_boot_cached(spec):
+    cpath = os.path.join(CACHE, 'boot-' + SPRING.key(spec, jdk_version(25)) + '.json')
+    if os.path.exists(cpath):
+        return json.load(open(cpath, encoding='utf-8'))
+    os.makedirs(WORK, exist_ok=True)
+    d = tempfile.mkdtemp(prefix='b', dir=WORK)
+    try:
+        res = SPRING.run_boot(spec, d, JDKS[25], write)
     finally:
         shutil.rmtree(d, ignore_errors=True)
     os.makedirs(CACHE, exist_ok=True)
@@ -297,6 +317,8 @@ def block(key, spec, res, traces):
         if spec.get('result'):
             body += f'<div class="note-out"><span>What happens</span><p>{spec["result"]}</p></div>'
         return f'<div class="codewrap" data-k="{key}">{bar}{body}</div>'
+    if spec['t'] == 'boot':
+        return boot_block(key, spec, res)
     if spec['t'] == 'sh':
         ok = (res['code'] == 0) == (spec.get('expect', 'ok') == 'ok')
         if not ok:
@@ -342,6 +364,48 @@ def block(key, spec, res, traces):
     if spec.get('note'):
         body += f'<div class="note-out"><span>Why</span><p>{spec["note"]}</p></div>'
     return f'<div class="codewrap" data-k="{key}"{" data-trace=\"" + key + "\"" if trace_btn else ""}>{bar}{body}</div>'
+
+
+def line_notes(key, name, text, notes):
+    """Line notes under a file: each note names a piece of text, found on the next line that holds it."""
+    lines = text.strip('\n').split('\n')
+    at, items = 0, []
+    for find, say in notes:
+        i = next((n for n in range(at, len(lines)) if find in lines[n]), None)
+        if i is None:
+            raise SystemExit(f'{key}: line note "{find}" not found in {name} (after line {at})')
+        items.append(f'<li><b>Line {i + 1}</b> <code>{esc(lines[i].strip())}</code><span>{say}</span></li>')
+        at = i + 1
+    return f'<details class="lnotes" open><summary>Line notes for {esc(name)}</summary><ol>{"".join(items)}</ol></details>'
+
+
+STEP_LABEL = {'mvn': 'Maven output', 'start': 'App log', 'curl': 'Response', 'log': 'App log', 'stop': 'App log after Ctrl+C', 'sh': 'Terminal output'}
+
+
+def boot_block(key, spec, res):
+    label = esc(spec.get('label', 'Spring Boot app'))
+    bar = (f'<div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">{label} · 🍃 Spring Boot {SPRING.BOOT} · ☕ JDK 25</span>'
+           '<button type="button" class="copy">Copy</button></div>')
+    body = ''
+    for n in (spec.get('keep') if spec.get('keep') is not None else list(spec['files'])):
+        body += f'<div class="fname">📄 {esc(n)}</div><pre class="src" data-file="{esc(n)}">{hl(spec["files"][n].strip(chr(10)), lang_of(n))}</pre>'
+        if spec['notes'].get(n):
+            body += line_notes(key, n, spec['files'][n], spec['notes'][n])
+    for st in res['steps']:
+        if st['k'] == 'log' and not st['out']:
+            continue
+        if st['k'] == 'stop':
+            body += '<div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div>'
+        elif st['k'] != 'log':
+            body += f'<div class="cmd"><span>Terminal</span><pre>$ {esc(st["shown"])}</pre></div>'
+        if st['out'] or st['k'] in ('curl', 'sh'):
+            bad = st['code'] not in (0, None, 143, 130) or re.search(r'APPLICATION FAILED TO START|BUILD FAILURE', st['out'])
+            body += f'<div class="{"err" if bad else "out"}"><span>{STEP_LABEL[st["k"]]}</span><pre>{esc(st["out"]) or "(prints nothing)"}</pre></div>'
+        if st.get('note'):
+            body += f'<div class="note-out"><span>What you see</span><p>{st["note"]}</p></div>'
+    if spec.get('note'):
+        body += f'<div class="note-out"><span>Why</span><p>{spec["note"]}</p></div>'
+    return f'<div class="codewrap tests boot" data-k="{key}">{bar}{body}</div>'
 
 
 def lang_of(name):
@@ -417,6 +481,14 @@ def prose_pieces(T):
         for k in ('result', 'note'):
             if spec.get(k):
                 yield 'note', spec[k]
+        for n, items in spec.get('notes', {}).items() if isinstance(spec.get('notes'), dict) else []:
+            for _, say_ in items:
+                yield 'line note ' + n, say_
+        for st in spec.get('script', []):
+            if st.get('note'):
+                yield 'step note', st['note']
+    for a in T.get('extra_prose', []):
+        yield 'extra', a
 
 
 def check_questions(T):
@@ -476,7 +548,8 @@ def build(T, chapters):
     parts = T['parts']
     n_viz = sum(len(re.findall(r'data-viz="', p['html'])) for p in parts)
     n_run = sum(1 for s in T['codes'].values() if s['t'] in ('java', 'sh'))
-    chips = [f'⏱️ About {T["minutes"]} min read', f'📚 {len(parts)} parts', f'🎬 {n_viz} animations', f'▶ {n_run} examples run on a real JDK',
+    n_boot = sum(1 for s in T['codes'].values() if s['t'] == 'boot')
+    chips = [f'⏱️ About {T["minutes"]} min read', f'📚 {len(parts)} parts', f'🎬 {n_viz} animations'] + ([f'🍃 {n_boot} Spring Boot apps really started'] if n_boot else []) + [f'▶ {n_run} examples run on a real JDK',
              f'👣 {len(traces)} line by line replays', f'🎯 {len(T["quiz"])} quiz questions', f'🧮 {len(T["calc"])} calculations']
     chip_html = ''.join(f'<span class="chip">{c}</span>' for c in chips)
     toc = ''.join(f'<a href="#{p["id"]}"><span>{p["emoji"]}</span>{esc(p["title"])}</a>' for p in parts)
@@ -488,12 +561,17 @@ def build(T, chapters):
         secs.append(f'<section class="card reveal jsec" id="{p["id"]}" data-say="{p["id"]}"><div class="sec-num">Part {i}</div>'
                     f'<h2><span class="sec-em">{p["emoji"]}</span><span>{esc(p["title"])}</span></h2>\n{body}\n</section>\n')
 
-    order = [{'slug': s, 'emoji': e, 'short': t} for s, e, t in old_meta()] + chapters
+    order = chapter_order(chapters)
     idx = [c['slug'] for c in order].index(T['slug'])
-    pv = order[idx - 1] if idx else None
-    nx = order[idx + 1] if idx + 1 < len(order) else None
-    a = (f'<a class="prev" href="./{pv["slug"]}.html" data-topic="{pv["slug"]}"><small>← Previous chapter</small><b>{pv["emoji"]} {esc(pv["short"])}</b></a>' if pv else '<span></span>')
-    b = (f'<a class="next" href="./{nx["slug"]}.html" data-topic="{nx["slug"]}"><small>Next chapter →</small><b>{nx["emoji"]} {esc(nx["short"])}</b></a>' if nx else '<span></span>')
+    a, b = pager(order, idx)
+    spring = n_boot > 0 or T.get('spring')
+    if spring:
+        note = (f'Every Spring Boot app below was built with Maven from the files shown (Spring Boot {SPRING.BOOT}) and started on {esc(jdk_version(25))} '
+                'when this page was built. The requests were sent with curl to the running app, so every response and log line is real. '
+                'The build ran each app on a free port and the page shows 8080, the port your own app uses. Log lines are shown without their date and process id.')
+    else:
+        note = (f'Every example below was compiled and run on {esc(jdk_version(25))}{" and " + esc(jdk_version(27)) if any(s.get("jdk") == 27 for s in T["codes"].values()) else ""} '
+                'when this page was built, so each output is real. Press <b>👣 Run line by line</b> on an example to replay that run one line at a time.')
 
     page = {k: T[k] for k in ['info', 'real', 'quiz', 'calc', 'say']}
     page['quiz'] = [{**q, 'q': JSB.inline(q['q']), 'o': [JSB.inline(o) for o in q['o']], 'hint': JSB.inline(q['hint']), 'why': JSB.inline(q['why'])} for q in T['quiz']]
@@ -516,7 +594,7 @@ def build(T, chapters):
 <link rel="stylesheet" href="../../assets/lesson.css">
 <link rel="stylesheet" href="../../assets/viz.css">
 <link rel="stylesheet" href="../../assets/jsplay.css">
-<link rel="stylesheet" href="../../assets/xv.css">
+<link rel="stylesheet" href="../../assets/xv.css">{chr(10) + '<link rel="stylesheet" href="../../assets/spring.css">' if spring else ''}
 </head>
 <body>
 <div class="wrap">
@@ -524,7 +602,7 @@ def build(T, chapters):
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">{T["emoji"]}</span><div><h1>{esc(T["title"])}</h1><p class="lead">{T["lead"]}</p></div></div>
     <div class="chips">{chip_html}<button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
-    <div class="jdk-note">Every example below was compiled and run on {esc(jdk_version(25))}{" and " + esc(jdk_version(27)) if any(s.get("jdk") == 27 for s in T["codes"].values()) else ""} when this page was built, so each output is real. Press <b>👣 Run line by line</b> on an example to replay that run one line at a time.</div>
+    <div class="jdk-note">{note}</div>
   </header>
   <nav class="toc" aria-label="Parts of this chapter">{toc}</nav>
   <section class="card reveal" id="comic"></section>
@@ -542,7 +620,7 @@ def build(T, chapters):
 <script src="../../assets/voice.js"></script>
 <script src="../../assets/viz.js"></script>
 <script src="../../assets/jsviz.js"></script>
-<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/javaviz.js"></script>{chr(10) + '<script src="../../assets/springviz.js"></script>' if spring else ''}
 <script src="../../assets/xv.js"></script>
 <script>
 const PAGE = {js(page)};
@@ -554,6 +632,35 @@ JAVAPAGE.start({{ title: {js(T["title"])} }});
     dest = os.path.join(OUT, T['slug'] + '.html')
     open(dest, 'w', encoding='utf-8').write(out)
     print(f'{T["slug"]}: {len(parts)} parts, {n_viz} animations, {n_run} run, {len(traces)} traced, {len(out) // 1024} KB -> {os.path.relpath(dest, ROOT)}')
+
+
+def chapter_order(chapters):
+    return [{'slug': s, 'emoji': e, 'short': t} for s, e, t in old_meta()] + chapters
+
+
+def pager(order, idx):
+    pv = order[idx - 1] if idx else None
+    nx = order[idx + 1] if idx + 1 < len(order) else None
+    a = (f'<a class="prev" href="./{pv["slug"]}.html" data-topic="{pv["slug"]}"><small>← Previous chapter</small><b>{pv["emoji"]} {esc(pv["short"])}</b></a>' if pv else '<span></span>')
+    b = (f'<a class="next" href="./{nx["slug"]}.html" data-topic="{nx["slug"]}"><small>Next chapter →</small><b>{nx["emoji"]} {esc(nx["short"])}</b></a>' if nx else '<span></span>')
+    return a, b
+
+
+def patch_new(chapters, built):
+    """Pages of newer chapters that were not rebuilt in this run: keep their chapter count and pager links right."""
+    order = chapter_order(chapters)
+    for idx, c in enumerate(order):
+        if idx < len(OLD_CHAPTERS) or c['slug'] in built:
+            continue
+        p = os.path.join(OUT, c['slug'] + '.html')
+        if not os.path.exists(p):
+            continue
+        src = open(p, encoding='utf-8').read()
+        new = re.sub(r'<span>Chapter \d+ of \d+</span>', f'<span>Chapter {idx + 1} of {len(order)}</span>', src, count=1)
+        a, b = pager(order, idx)
+        new = re.sub(r'<nav class="pager">[\s\S]*?</nav>', lambda _: f'<nav class="pager">{a}{b}</nav>', new, count=1)
+        if new != src:
+            open(p, 'w', encoding='utf-8').write(new)
 
 
 def old_meta():
@@ -628,13 +735,16 @@ def catalog(chapters):
 
 
 def main():
-    print(jdk_version(25), '|', jdk_version(27))
+    print(jdk_version(25), '|', jdk_version(27) if JDKS[27] else 'no JDK 27 (only needed by chapters that use jdk=27)')
     chapters = all_topics()
     want = sys.argv[1:]
+    built = set()
     for T in chapters:
         if not want or T['slug'] in want:
             build(T, chapters)
+            built.add(T['slug'])
     patch_old(chapters)
+    patch_new(chapters, built)
     catalog(chapters)
 
 

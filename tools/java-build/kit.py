@@ -60,3 +60,48 @@ def calc(lv, q, ans, hint, steps, code=None, run=False, alt=None):
 
 def panel(scene, h, t, more):
     return {'s': scene, 'h': h, 't': t, 'more': more}
+
+
+# ---------- Spring Boot apps (see spring.py and SPRING.md) ----------
+def boot(files, script, label, keep=None, notes=None, note=None):
+    """A real Spring Boot project built with Maven and run at build time. files: {path: text}, with pom.xml.
+    script: steps made with mvn(), start(), curl(), log(), stop() and shell(). keep: the files to print (all by default).
+    notes: {file: [(text on the line, note), ...]}, shown as line notes under that file, in order."""
+    return {'t': 'boot', 'files': files, 'script': script, 'label': label, 'keep': keep, 'notes': notes or {}, 'note': note}
+
+
+def _step(k, a='', **kw):
+    d = {'k': k, 'a': a}
+    d.update({x: v for x, v in kw.items() if v not in (None, False, '', [])})
+    return d
+
+
+def mvn(a='-q package', keep=None, max=None, fail=False, shown=None, note=None):
+    """Maven in the project folder (offline from ~/.m2). The default builds the executable jar quietly."""
+    return _step('mvn', a, keep=keep, max=max, fail=fail, shown=shown, note=note)
+
+
+def start(a='', keep=None, max=None, until=None, wait_exit=False, fail=False, shown=None, jvm=None, note=None, head=None, env=None, para=None):
+    """java -jar target/<artifact>-1.0.0.jar [a]. Waits for 'Started ...', or with wait_exit for the program to end.
+    keep: a regex of the log lines to show. fail=True when the app is meant to fail."""
+    return _step('start', a, keep=keep, max=max, until=until, wait_exit=wait_exit, fail=fail, shown=shown, jvm=jvm, note=note, head=head, env=env, para=para)
+
+
+def curl(a, json=False, keep=None, max=None, shown=None, note=None):
+    """A real curl request. Write localhost:8080 in a: the build swaps in the real port. json=True pretty prints the body."""
+    return _step('curl', a, json=json, keep=keep, max=max, shown=shown, note=note)
+
+
+def log(keep=None, max=None, note=None):
+    """The app's new log lines since the last start or log step."""
+    return _step('log', '', keep=keep, max=max, note=note)
+
+
+def stop(keep=None, max=None, note=None):
+    """Stop the app with SIGTERM (what Ctrl+C or docker stop send) and show its shutdown log lines."""
+    return _step('stop', '', keep=keep, max=max, note=note)
+
+
+def shell(a, keep=None, max=None, shown=None, note=None, head=None):
+    """Any shell command in the project folder. $JAR is the path of the built jar."""
+    return _step('sh', a, keep=keep, max=max, shown=shown, note=note, head=head)
