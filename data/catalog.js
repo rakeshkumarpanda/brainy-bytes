@@ -22088,6 +22088,24 @@ function sdBackendModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-auth-architecture", title: "Authorization in an architecture: gateways, mTLS, roles and relations", emoji: "6.4", page: "content/system-design/sd-auth-architecture.html",
+        summary: "Where checks belong between services, passing identity along, mutual TLS, roles, conditions and relations, and taking rights back.",
+        keywords: ["authorization", "mTLS", "RBAC", "ABAC", "ReBAC", "Zanzibar", "BOLA", "zero trust", "SPIFFE", "revocation", "workload identity"],
+        minutes: 150, counts: {"lessons": 7, "problems": 8, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "places", title: "Three doors: where a check belongs", emoji: "", group: "Lesson", keywords: ["authorization", "authentication", "401", "403", "404", "BOLA", "IDOR", "gateway", "zero trust", "object level", "owner check"] },
+        { id: "passport", title: "Who asks, for whom, and to whom: passing identity along", emoji: "", group: "Lesson", keywords: ["identity propagation", "confused deputy", "token exchange", "audience", "internal token", "Passport", "least privilege", "Storm-0558", "X-User header"] },
+        { id: "mtls", title: "Machines with papers: mutual TLS and workload identity", emoji: "", group: "Lesson", keywords: ["mTLS", "mutual TLS", "certificate", "certificate authority", "workload identity", "SPIFFE", "SVID", "service mesh", "rotation", "private key"] },
+        { id: "roles", title: "Roles and conditions: RBAC and ABAC", emoji: "", group: "Lesson", keywords: ["RBAC", "ABAC", "role", "permission", "role explosion", "default deny", "policy engine", "separation of duties", "least privilege", "attribute"] },
+        { id: "relations", title: "Rights as relationships: ReBAC and Zanzibar", emoji: "", group: "Lesson", keywords: ["ReBAC", "Zanzibar", "relation tuple", "graph", "group", "folder", "new enemy problem", "zookie", "check", "consistency"] },
+        { id: "revoke", title: "Taking a right back", emoji: "", group: "Lesson", keywords: ["revocation", "introspection", "RFC 7662", "deny list", "token version", "window", "TTL", "certificate bound token", "RFC 8705", "fail closed"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

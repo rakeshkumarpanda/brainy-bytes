@@ -789,3 +789,231 @@ def handle(request, context):
     paint(z, f) { SBZ.seq(z, f, [['b', 'Browser'], ['s', 'Print shop'], ['l', 'Login'], ['p', 'Photos']], { x0: 48, x1: 420, sx: 480, max: 88 }); }
   });
 })();
+
+/* =====================================================================================================
+   6.4  Where a check stands and which mistake it catches
+   ===================================================================================================== */
+(() => {
+  const REQ = { own: ['Asha reads her order 1', 1, 0], foreign: ['Asha reads order 2 of Ben', 1, 2], anon: ['somebody without a login', 0, 1], inside: ['a machine inside calls directly', 0, 3] };
+  CW.trace('sdhwhere', {
+    title: 'Three doors in a row',
+    sub: 'A request goes through the gateway to the service and to the data. Each place can ask its own question. Switch questions off and see who gets through.',
+    ask: 'The gateway checks every login. Why is this not enough?',
+    rule: 'THE GATEWAY KNOWS WHO YOU ARE.  ONLY THE SERVICE KNOWS WHAT IS YOURS',
+    take: f => { const l = f[f.length - 1]; return l.leak ? 'Data went to somebody who should not see it, and every log says 200.' : l.p.req === 'own' ? 'The honest request passed every question.' : `It was stopped at ${l.stopAt}.`; },
+    W: 660, H: 300,
+    params: [
+      { k: 'req', label: 'The request', type: 'select', v: 'foreign', opts: Object.entries(REQ).map(e => [e[0], e[1][0]]) },
+      { k: 'g', label: 'Gateway asks: who are you', type: 'select', v: 'on', opts: [['on', 'yes'], ['off', 'no']] },
+      { k: 'c', label: 'Service asks: who calls me', type: 'select', v: 'off', opts: [['on', 'yes'], ['off', 'no']] },
+      { k: 'o', label: 'Service asks: is it yours', type: 'select', v: 'off', opts: [['on', 'yes'], ['off', 'no']] }
+    ],
+    tips: [
+      { t: 'Only the gateway checks. Asha reads the order of Ben.', set: { req: 'foreign', g: 'on', c: 'off', o: 'off' }, play: true },
+      { t: 'The service also asks whose order it is.', set: { req: 'foreign', g: 'on', c: 'off', o: 'on' }, play: true },
+      { t: 'A machine inside goes around the gateway.', set: { req: 'inside', g: 'on', c: 'off', o: 'off' }, play: true },
+      { t: 'The service wants to know who is calling.', set: { req: 'inside', g: 'on', c: 'on', o: 'on' }, play: true }
+    ],
+    code: { python: `# gateway
+@g user = sessions.get(cookie)
+@g2 if user is None: return 401
+
+# service
+@c if caller_certificate != "gateway": return 403
+@o order = db.one("... WHERE id = %s AND owner = %s",
+@o2                number, user)
+@o3 if order is None: return 404
+@ok return order` },
+    frames(p) {
+      const kind = p.req, fr = [], st = { g: '', c: '', o: '' };
+      const push = (say, calc, line, at, o = {}) => fr.push({ st: { ...st }, at, say, calc, line, leak: false, p: { ...p }, ...o });
+      const inside = kind === 'inside'; push(inside ? 'A program on some machine in your own network sends a request. It does not take the way through the gateway.' : `${REQ[kind][0][0].toUpperCase() + REQ[kind][0].slice(1)}. The request arrives at the gateway.`, inside ? 'no login, no gateway' : kind === 'anon' ? 'no cookie' : 'cookie of Asha', '', inside ? 'c' : 'g');
+      if (!inside) {
+        if (p.g === 'on') { if (kind === 'anon') { st.g = 'no'; push('The gateway finds no session and answers 401. No other machine has any work with it.', '401', ['g', 'g2'], 'g', { stopAt: 'the gateway' }); return fr; } st.g = 'ok'; push('The gateway finds the session. This is Asha. It does not know anything about orders.', 'user = asha', 'g', 'g'); }
+        else { st.g = 'skip'; push('The gateway does not ask. It passes everything on.', 'not asked', '', 'g'); }
+      }
+      if (p.c === 'on') { if (inside) { st.c = 'no'; push('The service looks at the certificate of the caller. This machine is not on its list.', '403', 'c', 'c', { stopAt: 'the first question of the service' }); return fr; } st.c = 'ok'; push('The service looks at the certificate of the caller. It is the gateway, as expected.', 'caller = gateway', 'c', 'c'); }
+      else { st.c = 'skip'; push(`The service does not ask who is calling.${inside ? ' It believes that everybody inside is a friend.' : ''}`, 'not asked', '', 'c'); }
+      if (p.o === 'on') { if (kind === 'own') { st.o = 'ok'; push('The query asks for order 1 and for Asha as its owner. There is such a row.', '1 row', ['o', 'o2'], 'o'); } else { st.o = 'no'; push(kind === 'foreign' ? 'The query asks for order 2 with Asha as its owner. No row has both, so the answer is 404.' : 'The query needs an owner, and there is no user in the request. No row fits.', '0 rows, 404', ['o', 'o3'], 'o', { stopAt: 'the last question of the service' }); return fr; } }
+      else { st.o = 'skip'; push('The service fetches the order by its number and does not compare the owner.', 'WHERE id = ...', '', 'o'); }
+      push(kind === 'own' ? 'Asha gets her own order. That is what the system is for.' : 'The data leaves the building. The status is 200, and no alarm rings.', '200', 'ok', 'end', { leak: kind !== 'own', done: true });
+      return fr;
+    },
+    paint(z, f) {
+      const inside = f.p.req === 'inside', X = [116, 306, 484], c = s => ({ ok: 'green', no: 'red', skip: 'orange' })[s];
+      SBZ.chip(z, 8, 96, 84, 48, inside ? 'outside' : 'browser', { col: 'accent', on: !inside && f.at === 'g', dim: inside, s: 12 });
+      FDZ.node(z, X[0], 70, 164, 100, 'Gateway', '', { col: 'teal', on: f.at === 'g' }); FDZ.node(z, X[1], 34, 346, 172, 'Orders service', '', { col: 'purple', on: f.at === 'c' || f.at === 'o' });
+      SBZ.chip(z, X[0] + 10, 112, 144, 38, '');
+      SBZ.chip(z, X[0] + 10, 112, 144, 38, 'Who are you?', { col: c(f.st.g), on: f.at === 'g', s: 13 });
+      SBZ.chip(z, X[1] + 10, 92, 150, 38, '');
+      SBZ.chip(z, X[1] + 10, 92, 150, 38, 'Who is calling?', { col: c(f.st.c), on: f.at === 'c', s: 13 });
+      SBZ.chip(z, X[2] - 2, 92, 158, 38, '');
+      SBZ.chip(z, X[2] - 2, 92, 158, 38, 'Is it yours?', { col: c(f.st.o), on: f.at === 'o', s: 13 });
+      MLZ.D.arrow(z.g, 93, 120, 115, 120, FDZ.col(z, inside ? 'ink2' : 'accent'), 2.2);
+      if (!inside && f.at !== 'g') MLZ.D.arrow(z.g, 281, 120, 305, 112, FDZ.col(z, 'accent'), 2.2);
+      if (inside) { SBZ.chip(z, X[0], 210, 164, 40, 'machine inside', { col: 'red', on: f.at === 'c', s: 13 }); MLZ.D.arrow(z.g, 281, 226, 330, 134, FDZ.col(z, 'red'), 2.4); }
+      if (f.at === 'o' || f.at === 'end') MLZ.D.arrow(z.g, 467, 111, 481, 111, FDZ.col(z, 'accent'), 2.2);
+      SBZ.label(z, 'green: answered, orange: not asked, red: stopped', X[1], 228, { s: 11, b: false, c: z.col.ink2 });
+      const t = f.done ? (f.leak ? '200, and the data is in the wrong hands' : '200, her own order') : f.stopAt ? 'stopped' : '';
+      SBZ.chip(z, X[1], 244, 346, 40, t, { col: f.done ? (f.leak ? 'red' : 'green') : f.stopAt ? 'teal' : undefined, on: !!t, s: 14 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.4  Mutual TLS as a conversation
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdhmtls', {
+    title: 'Two machines show their papers',
+    sub: 'The orders service calls the payments service. In ordinary TLS only the server shows a certificate. In mutual TLS both do.',
+    ask: 'A call arrives at the payments service. How does it know which program is speaking?',
+    rule: 'THE CERTIFICATE SAYS WHO.  THE LIST SAYS WHETHER',
+    take: f => { const l = f[f.length - 1]; return l.p.mode === 'one' ? 'The caller could be sure about the server, but the server learned nothing about the caller.' : l.p.who === 'orders' ? 'Both sides know each other, and no password was stored anywhere.' : l.p.who === 'news' ? 'The papers were real, so the line was opened. The list of allowed callers said no.' : 'Without valid papers there was not even a line, and the program behind it never saw the request.'; },
+    W: 660, H: 320,
+    params: [
+      { k: 'mode', label: 'Way', type: 'select', v: 'both', opts: [['one', 'only the server shows papers'], ['both', 'both show papers']] },
+      { k: 'who', label: 'The caller is', type: 'select', v: 'orders', opts: [['orders', 'the orders service'], ['news', 'the newsletter service'], ['old', 'orders with an old certificate'], ['none', 'a program without papers']] }
+    ],
+    tips: [
+      { t: 'Both sides show their papers, and the caller is on the list.', set: { mode: 'both', who: 'orders' }, play: true },
+      { t: 'Real papers, but not on the list.', set: { mode: 'both', who: 'news' }, play: true },
+      { t: 'Only the server shows papers, and a stranger calls.', set: { mode: 'one', who: 'none' }, play: true }
+    ],
+    code: { python: `# payments service
+@need tls.require_client_certificate(ca="shop-ca")
+@name who = connection.peer_name
+@list if who not in {"orders"}:
+@no     return 403
+@ok return pay()` },
+    frames(p) {
+      const s = SBZ.story(), both = p.mode === 'both', nm = { orders: 'orders', news: 'newsletter', old: 'orders', none: '' }[p.who];
+      const side = (a, b, c) => [{ t: 'Caller believes', b: a, col: 'accent', on: c === 'a' }, { t: 'Payments believes', b, col: 'purple', on: c === 'b' }, { t: 'The list', b: both ? 'orders may call' : 'nobody to look up', col: 'teal', on: c === 'l' }];
+      s.m('a', 's', 'hello, a random number').f('The caller opens a line and sends a random number.', 'TLS begins', '', side('nothing yet', 'nothing yet', ''));
+      s.m('s', 'a', 'papers of payments').m('a', 'a', 'issuer known, name fits').f('The server shows its certificate and signs the whole conversation so far with its private key. The caller checks the name and the authority that issued it.', 'server = payments', '', side('this is payments', 'nothing yet', 'a'));
+      if (!both) { s.m('a', 's', 'pay order 12').f('The line is encrypted, and the server does not know who is speaking.', 'caller = ?', '', side('this is payments', 'somebody', 'b')); s.m('s', 'a', '200 paid', { col: p.who === 'orders' ? 'green' : 'red' }).f(p.who === 'orders' ? 'It pays. This time it was the right one, by luck.' : 'It pays, although this caller should never have been served.', '200', 'ok'); return s.end(p); }
+      s.m('s', 'a', 'your papers, please').f('The payments service also wants to see a certificate.', 'required', 'need', side('this is payments', 'who are you?', 'b'));
+      if (p.who === 'none') { s.m('a', 's', 'I have none', { col: 'red' }).m('s', 'a', 'line closed', { col: 'red' }).f('The caller has nothing to show. The line is closed before any request was sent.', 'no line', 'need', side('refused', 'nobody', 'b')); return s.end(p); }
+      s.m('a', 's', p.who === 'old' ? 'papers, ended yesterday' : `papers of ${nm}`, p.who === 'old' ? { col: 'red' } : {}).f(p.who === 'old' ? 'The caller shows a certificate whose time is over.' : `The caller shows its certificate and proves with a signature that it owns the key.`, p.who === 'old' ? 'valid until yesterday' : `caller = ${nm}`, 'name', side('this is payments', p.who === 'old' ? 'too old' : `this is ${nm}`, 'b'));
+      if (p.who === 'old') { s.m('s', 'a', 'line closed', { col: 'red' }).f('The line is closed. Short lived papers limit how long a stolen key is of use.', 'expired', 'need', side('refused', 'nobody', 'b')); return s.end(p); }
+      s.m('a', 's', 'pay order 12').m('s', 's', p.who === 'orders' ? 'on the list' : 'not on the list', { col: p.who === 'orders' ? 'green' : 'red' }).f(`Now the request comes. The service looks for ${nm} on its list.`, `${nm} in {orders}: ${p.who === 'orders' ? 'yes' : 'no'}`, 'list', side('this is payments', `this is ${nm}`, 'l'));
+      s.m('s', 'a', p.who === 'orders' ? '200 paid' : '403', { col: p.who === 'orders' ? 'green' : 'red' }).f(p.who === 'orders' ? 'It pays.' : 'The papers are real, and still this service has no business here.', p.who === 'orders' ? '200' : '403', p.who === 'orders' ? 'ok' : 'no');
+      return s.end(p);
+    },
+    paint(z, f) { SBZ.seq(z, f, [['a', 'Caller'], ['s', 'Payments']], { x0: 80, x1: 360, sx: 480, max: 120, note: 170 }); }
+  });
+})();
+
+/* =====================================================================================================
+   6.4  Relations as a graph: is there a path?
+   ===================================================================================================== */
+(() => {
+  const N = { asha: [70, 60], ben: [70, 140], carl: [70, 220], team: [250, 60], leads: [250, 220], folder: [430, 60], plan: [590, 140], diary: [590, 240] };
+  const T = { asha: 'Asha', ben: 'Ben', carl: 'Carl', team: 'group team', leads: 'group leads', folder: 'folder tea', plan: 'plan', diary: 'diary' };
+  const E = [['asha', 'team', 'member', ''], ['leads', 'team', 'members', 'l'], ['carl', 'leads', 'member', 'c'], ['team', 'folder', 'may read', 'f'], ['folder', 'plan', 'contains', ''], ['ben', 'plan', 'owner', ''], ['asha', 'diary', 'owner', '']];
+  CW.trace('sdhgraph', {
+    title: 'May Carl read the plan?',
+    sub: 'Every arrow is one stored fact. A right is a path from the person to the document. Remove a fact and ask again.',
+    ask: 'Rights come from groups inside groups and from folders. How do you answer one question without storing a list for every document?',
+    rule: 'YES MEANS: THERE IS A PATH.  REMOVE ONE FACT, AND EVERY PATH OVER IT IS GONE',
+    take: f => { const l = f[f.length - 1]; return l.found ? `A path of ${SBZ.plural(l.path.length, 'fact')} gives the right, and the path is also the explanation.` : 'No path leads there. Nobody had to write down a no.'; },
+    W: 660, H: 330,
+    params: [
+      { k: 'who', label: 'Person', type: 'select', v: 'carl', opts: [['asha', 'Asha'], ['ben', 'Ben'], ['carl', 'Carl']] },
+      { k: 'doc', label: 'Document', type: 'select', v: 'plan', opts: [['plan', 'plan'], ['diary', 'diary']] },
+      { k: 'cut', label: 'Remove a fact', type: 'select', v: 'none', opts: [['none', 'none'], ['c', 'Carl is in leads'], ['l', 'leads are in team'], ['f', 'team may read the folder']] }
+    ],
+    tips: [
+      { t: 'Carl reaches the plan over two groups and a folder.', set: { who: 'carl', doc: 'plan', cut: 'none' }, play: true },
+      { t: 'The leads are no longer in the team.', set: { who: 'carl', doc: 'plan', cut: 'l' }, play: true },
+      { t: 'Ben owns the plan and needs no group.', set: { who: 'ben', doc: 'plan', cut: 'f' }, play: true }
+    ],
+    code: { python: `@ask def check(thing, person):
+@fact     for fact in facts_about(thing):
+@hit         if fact.who == person: return True
+@group         if fact.who is a group or folder:
+@rec             if check(fact.who, person): return True
+@no     return False` },
+    frames(p) {
+      const es = E.filter(e => e[3] !== p.cut || p.cut === 'none'), fr = [], seen = [], from = {}; let asked = 0;
+      const push = (say, calc, line, o = {}) => fr.push({ es, seen: seen.slice(), path: [], asked, found: false, say, calc, line, p: { ...p }, ...o });
+      push(`We begin at the document ${p.doc} and walk backwards along the facts.`, `check(${p.doc}, ${p.who})`, 'ask', { at: p.doc });
+      const q = [p.doc]; seen.push(p.doc);
+      while (q.length) {
+        const n = q.shift(), inc = es.filter(e => e[1] === n); if (!inc.length) continue; asked++;
+        inc.forEach(e => { if (!seen.includes(e[0])) { from[e[0]] = e; } });
+        const hit = inc.some(e => e[0] === p.who); const nx = inc.map(e => e[0]).filter(x => !seen.includes(x)); nx.forEach(x => seen.push(x));
+        if (hit) { const path = []; let c = p.who; while (c !== p.doc) { const e = from[c]; path.push(e); c = e[1]; } push(`${T[p.who]} stands directly in a fact about ${T[n]}. The path is complete, so the answer is yes.`, `path of ${path.length}`, 'hit', { path, found: true, at: n }); return fr; }
+        const gr = nx.filter(x => !['asha', 'ben', 'carl'].includes(x)); q.push(...gr);
+        push(`Facts about ${T[n]} name ${nx.map(x => T[x]).join(' and ') || 'nobody new'}. ${gr.length ? `${T[p.who]} is not among them, but ${gr.map(x => T[x]).join(' and ')} may lead further.` : `${T[p.who]} is not among them.`}`, `${SBZ.plural(asked, 'lookup')}`, gr.length ? ['fact', 'group', 'rec'] : 'fact', { at: n });
+      }
+      push(`Nothing is left to look at. There is no path from ${T[p.who]} to ${T[p.doc]}, so the answer is no.`, 'no path', 'no'); return fr;
+    },
+    paint(z, f) {
+      const w = 96, h = 36;
+      E.forEach(e => { const on = f.path.includes(e), gone = !f.es.includes(e), a = N[e[0]], b = N[e[1]]; const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min(dx ? (w / 2 + 4) / Math.abs(dx) : 9, dy ? (h / 2 + 4) / Math.abs(dy) : 9), c = gone ? z.col.line : on ? FDZ.col(z, 'green') : z.col.ink2; const x1 = a[0] + dx * k, y1 = a[1] + dy * k, x2 = b[0] - dx * k, y2 = b[1] - dy * k; if (gone) MLZ.D.line(z.g, x1, y1, x2, y2, c, 1.4, [4, 5]); else MLZ.D.arrow(z.g, x1, y1, x2, y2, c, on ? 3 : 1.6); const t = e[0] === 'asha' && e[1] === 'diary' ? 0.62 : 0.5; SBZ.label(z, gone ? 'removed' : e[2], x1 + (x2 - x1) * t + (dx ? 0 : 6), y1 + (y2 - y1) * t - 5, { a: dx ? 'center' : 'left', s: 11, b: on, c: gone ? z.col.red : z.col.ink2 }); });
+      Object.entries(N).forEach(([k, a]) => { const per = ['asha', 'ben', 'carl'].includes(k), doc = ['plan', 'diary'].includes(k), s = f.seen.includes(k), on = f.at === k || f.path.some(e => e[0] === k || e[1] === k); SBZ.chip(z, a[0] - w / 2, a[1] - h / 2, w, h, T[k], { col: on && f.found ? 'green' : s ? 'accent' : k === f.p.who || k === f.p.doc ? 'orange' : per ? 'teal' : doc ? 'purple' : undefined, on, s: 12.5 }); });
+      SBZ.chip(z, 200, 256, 330, 26, f.found ? 'yes, and the green path says why' : f.line === 'no' ? 'no' : 'searching', { col: f.found ? 'green' : f.line === 'no' ? 'red' : undefined, on: f.found || f.line === 'no', s: 13 });
+      FDZ.meter(z, 14, 296, z.W - 28, 'lookups', f.asked, 8, { lw: 90, col: 'accent' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.4  Taking a right back: four ways and their window
+   ===================================================================================================== */
+(() => {
+  const W = { ttl: 'wait for the end', ask: 'ask on every request', cache: 'ask, and remember the answer', push: 'tell every service' };
+  CW.trace('sdhrevoke', {
+    title: 'How long does a dismissed person stay inside?',
+    sub: 'Asha is dismissed at one moment. Her tokens have a fixed end. The services handle 100 requests a second. Compare the window with the number of questions to the login server.',
+    ask: 'A right is taken back now. When does the last service know it?',
+    rule: 'NO QUESTIONS AND NO WINDOW DO NOT EXIST TOGETHER.  CHOOSE THE WINDOW FOR EACH ACTION',
+    take: f => { const l = f[f.length - 1]; return `The window was ${l.win < 60 ? l.win + ' s' : +(l.win / 60).toFixed(1) + ' min'}, at a price of ${l.qps} questions in a second.${l.p.way === 'push' && l.p.fail === 'yes' ? ' When a message gets lost, the end of the token is the safety net.' : ''}`; },
+    W: 660, H: 300,
+    params: [
+      { k: 'way', label: 'The way', type: 'select', v: 'ttl', opts: Object.entries(W) },
+      { k: 'ttl', label: 'Life of the token (min)', min: 5, max: 60, step: 5, v: 30 },
+      { k: 'rem', label: 'Remember for (s)', min: 10, max: 300, step: 10, v: 60 },
+      { k: 'fail', label: 'The message gets lost', type: 'select', v: 'no', opts: [['no', 'no'], ['yes', 'yes']] }
+    ],
+    tips: [
+      { t: 'Nobody is asked. The token runs to its end.', set: { way: 'ttl', ttl: 30, rem: 60, fail: 'no' }, play: true },
+      { t: 'Every request asks the login server.', set: { way: 'ask', ttl: 30, rem: 60, fail: 'no' }, play: true },
+      { t: 'Ask, and remember the answer for a minute.', set: { way: 'cache', ttl: 30, rem: 60, fail: 'no' }, play: true },
+      { t: 'Every service is told, and one message gets lost.', set: { way: 'push', ttl: 10, rem: 60, fail: 'yes' }, play: true }
+    ],
+    code: { python: `@ttl ok = seal_fits(token) and now < token.exp
+
+@ask ok = login_server.is_active(token)
+
+@cache ok = remembered.get(token) or ask_and_remember(token)
+
+# the login server tells everybody
+@push bus.publish("revoked", user, version)
+@mem ok = token.version >= least_version[user]` },
+    frames(p) {
+      const fr = [], ttl = p.ttl * 60, raw = { ttl: ttl, ask: 0, cache: Math.min(p.rem, ttl), push: p.fail === 'yes' ? ttl : 1 }[p.way], users = 1000;
+      const qps = p.way === 'ask' ? 100 : p.way === 'cache' ? Math.min(100, Math.round(users / p.rem)) : 0;
+      const push = (t, say, calc, line) => fr.push({ t, win: raw, qps, ttl, say, calc, line, p: { ...p } });
+      const L = { ttl: 'ttl', ask: 'ask', cache: 'cache', push: 'push' }[p.way];
+      push(0, 'Asha has just received a token. All services let her in.', `ends in ${p.ttl} min`, L);
+      push(1, 'Now she is dismissed. The login server crosses her out.', 'at this moment', p.way === 'push' ? 'push' : '');
+      push(2, p.way === 'ttl' ? 'No service hears about it. The seal is right and the time is not over.' : p.way === 'ask' ? 'The next request asks the login server, and the answer is no.' : p.way === 'cache' ? `A service that asked a moment ago still remembers a yes for ${p.rem} s.` : p.fail === 'yes' ? 'The message to one service gets lost. This service still believes the token.' : 'The message reaches every service within about a second. Each one notes the new version in its own memory.', `window: ${raw < 60 ? raw + ' s' : raw / 60 + ' min'}`, p.way === 'push' ? 'mem' : L);
+      push(3, raw ? `${p.way === 'ttl' || (p.way === 'push' && p.fail === 'yes') ? 'The token ends, and only now every door is closed.' : 'Every door is closed.'}` : 'No door opened after the dismissal.', `${qps} questions in a second`, L); return fr;
+    },
+    paint(z, f) {
+      const x = 118, w = z.W - x - 30, X = s => x + w * Math.min(1, s / 3600), a = 0;
+      SBZ.label(z, 'Token', 14, 54); SBZ.label(z, 'Doors open', 14, 104);
+      SBZ.chip(z, x, 38, Math.max(6, X(f.ttl) - x), 26, 'seal is right', { col: 'purple' });
+      if (f.t >= 1) { MLZ.D.line(z.g, X(a), 18, X(a), 132, FDZ.col(z, 'orange'), 2.4, [5, 4]); SBZ.label(z, 'dismissed', X(a) + 5, 26, { s: 11 }); }
+      if (f.t >= 2 && f.win) SBZ.chip(z, x, 88, Math.max(5, X(f.win) - x), 26, X(f.win) - x > 90 ? 'she still gets in' : '', { col: 'red', on: true });
+      if (f.t >= 2) SBZ.label(z, f.win < 60 ? f.win + ' s' : +(f.win / 60).toFixed(1) + ' min', Math.min(X(f.win) + 8, z.W - 46), 106, { s: 12 });
+      for (let m = 0; m <= 60; m += 10) SBZ.label(z, m + ' min', X(m * 60), 150, { a: 'center', s: 10.5, b: false, c: z.col.ink2 });
+      Object.entries(W).forEach(([k, t], i) => SBZ.chip(z, 14 + i * 159, 168, 153, 30, t, { col: k === f.p.way ? 'accent' : undefined, on: k === f.p.way, s: 11.5 }));
+      FDZ.meter(z, 14, 214, z.W - 28, 'window (min)', +(f.win / 60).toFixed(1), 60, { lw: 180, col: 'red' });
+      FDZ.meter(z, 14, 242, z.W - 28, 'questions in a second', f.qps, 100, { lw: 180, col: 'accent' });
+      SBZ.label(z, 'For the third way we assume 1,000 active users.', 14, 284, { s: 11, b: false, c: z.col.ink2 });
+    }
+  });
+})();
