@@ -22424,6 +22424,26 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-media", title: "Design video streaming and file sync", emoji: "8.8", page: "content/system-design/sd-case-media.html",
+        summary: "Video streaming and file sync: pieces that never change and a small list, encoding in parallel, a player that adapts, and a folder that is equal on every device.",
+        keywords: ["video streaming", "transcoding", "adaptive bitrate", "HLS", "CDN", "file sync", "chunking", "deduplication", "conflict"],
+        minutes: 160, counts: {"lessons": 9, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "One film, a thousand kinds of screens", emoji: "", group: "Lesson", keywords: ["video streaming", "file sync", "requirements", "bitrate", "segments", "playlist"] },
+        { id: "numbers", title: "Tiny lists and rivers of bytes", emoji: "", group: "Lesson", keywords: ["estimation", "bandwidth", "signed URL", "multipart upload", "object store", "metadata", "view counter"] },
+        { id: "encode", title: "Cutting the film for many hands", emoji: "", group: "Lesson", keywords: ["transcoding", "key frame", "GOP", "DAG", "workers", "queue", "encoding ladder", "per title encoding", "SVE"] },
+        { id: "play", title: "The clever part sits in the phone", emoji: "", group: "Lesson", keywords: ["HLS", "adaptive bitrate", "buffer", "player", "m3u8", "rebuffering", "startup time", "segment length", "ffmpeg"] },
+        { id: "edge", title: "A bakery in every street", emoji: "", group: "Lesson", keywords: ["CDN", "Open Connect", "cache hit rate", "popularity", "request collapsing", "live streaming", "latency", "signed URL", "DRM", "WebRTC"] },
+        { id: "chunk", title: "A folder on two laptops: sending only the difference", emoji: "", group: "Lesson", keywords: ["file sync", "chunking", "SHA-256", "content addressed storage", "deduplication", "content defined chunking", "rolling hash", "blocklist", "FastCDC"] },
+        { id: "sync", title: "Who has changed what", emoji: "", group: "Lesson", keywords: ["three way merge", "conflict", "base state", "journal", "cursor", "compare and set", "notification", "rename", "file id", "long polling"] },
+        { id: "fail", title: "What breaks, and the next questions", emoji: "", group: "Lesson", keywords: ["failure modes", "multi CDN", "garbage collection", "deduplication attack", "rebuffer ratio", "interview questions", "storage tiering"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

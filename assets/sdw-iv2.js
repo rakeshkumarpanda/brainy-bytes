@@ -514,6 +514,146 @@ const YVZ = (() => {
     }
   });
 })();
+/* ================================================================ 8.8 video streaming and file sync */
+(() => {
+  const { t, cell, nums, pl, last } = YVZ;
+
+  CW.trace('sdydag', {
+    title: 'A film on many workers',
+    sub: 'A film of 12 minutes must be made in three sizes, and one worker needs one minute for each minute of film and size. Choose how long the pieces are, how many workers there are, and when worker 1 dies.',
+    ask: 'With six workers and whole films, how many of them have something to do?',
+    rule: 'MANY SMALL TASKS FILL ALL WORKERS, AND ONE LOST TASK COSTS LITTLE',
+    take: f => { const l = last(f); return `Ready after ${pl(l.end, 'minute')} with ${pl(l.p.w, 'worker')}. ${l.lost ? `${pl(l.lost, 'minute')} of work had to be done again.` : ''} ${l.idle ? `${l.idle} of the workers never got a task.` : 'Every worker had something to do.'}`; },
+    W: 660, H: 350,
+    params: [{ k: 's', label: 'Length of a piece', type: 'select', num: true, v: 12, opts: [[12, 'the whole film'], [4, '4 minutes'], [2, '2 minutes']] }, { k: 'w', label: 'Workers', min: 1, max: 8, v: 6 }, { k: 'd', label: 'Worker 1 dies at minute (0 = never)', min: 0, max: 11, v: 0 }],
+    tips: [{ t: 'The whole film in one task.', set: { s: 12, w: 6, d: 0 }, play: true }, { t: 'Pieces of two minutes.', set: { s: 2, w: 6, d: 0 }, play: true }, { t: 'A worker dies shortly before the end of a long task.', set: { s: 12, w: 3, d: 11 }, play: true }, { t: 'The same accident with short pieces.', set: { s: 2, w: 3, d: 11 }, play: true }],
+    frames(p) {
+      const Q = [], fr = [], done = []; for (let i = 0; i < 12 / p.s; i++) for (const q of ['high', 'mid', 'low']) Q.push([q, i + 1]);
+      const N = Q.length, W = Array.from({ length: p.w }, () => ({ at: 0, job: null, dead: false, used: false })); let lost = 0, T = 0;
+      const add = (say, calc, o = {}) => fr.push({ p, T, done: done.slice(), run: W.map((w, i) => w.job && { w: i, q: w.job, from: w.at }).filter(Boolean), left: Q.length, N, lost, dead: W.map(w => w.dead), end: T, idle: W.filter(w => !w.used).length, say, calc, ...o });
+      add(p.s === 12 ? 'The film stays whole. There are three tasks, one for each size, and each lasts 12 minutes.' : `The film is cut into ${12 / p.s} pieces. Each piece in each size is one task of ${p.s} minutes.`, `${12 / p.s} × 3 = ${N} tasks`);
+      const give = () => { let n = 0; W.forEach(w => { if (!w.dead && !w.job && Q.length) { w.job = Q.shift(); w.at = T; w.used = true; n++; } }); return n; };
+      let g = give(); add(`${g === 1 ? 'One worker takes a task' : `${g} workers take a task each`}.${g < p.w ? ` The other ${p.w - g === 1 ? 'one has' : `${p.w - g} have`} nothing to do.` : ''}`, `${Q.length} tasks wait`);
+      for (let k = 0; k < 40 && W.some(w => w.job); k++) {
+        let nx = Math.min(...W.filter(w => w.job).map(w => w.at + p.s)); const die = p.d && !W[0].dead && p.d <= nx && p.d > T - 0.5 && p.d >= T;
+        if (die) {
+          T = p.d; W[0].dead = true; const j = W[0].job;
+          if (j) { lost = T - W[0].at; done.push({ w: 0, q: j, from: W[0].at, to: T, bad: true }); Q.unshift(j); W[0].job = null; }
+          W.forEach((w, i) => { if (w.job && w.at + p.s <= T) { done.push({ w: i, q: w.job, from: w.at, to: T }); w.job = null; } });
+          give(); add(j ? `Minute ${T}. Worker 1 dies. Its task goes back into the line, and ${pl(lost, 'minute')} of work ${lost === 1 ? 'is' : 'are'} lost.` : `Minute ${T}. Worker 1 dies. It had no task, so nothing is lost.`, `lost: ${lost} min`); continue;
+        }
+        T = nx; let c = 0; W.forEach((w, i) => { if (w.job && w.at + p.s <= T) { done.push({ w: i, q: w.job, from: w.at, to: T }); w.job = null; c++; } }); give();
+        const ok = done.filter(x => !x.bad).length; add(ok === N ? `Minute ${T}. The last task is finished. All pieces are joined by a list, and the film can be watched in every size.` : `Minute ${T}. ${c === 1 ? 'One task is' : `${c} tasks are`} finished${Q.length ? ', and the free workers take the next ones' : '. Nothing is left in the line'}.`, `${ok} of ${N} ready`);
+      }
+      if (done.filter(x => !x.bad).length < N) add('The only worker is dead, and the tasks wait in the line. They are not lost, but nobody does them.', `${Q.length} tasks wait`, { end: T });
+      return fr;
+    },
+    paint(z, f) {
+      const n = f.p.w, x0 = 86, w = 556, mx = Math.max(12, ...f.done.map(d => d.to), ...f.run.map(r => r.from + f.p.s)), sc = w / mx, h = Math.min(30, 250 / n), C = { high: 'accent', mid: 'purple', low: 'green' };
+      for (let i = 0; i < n; i++) { const y = 44 + i * h; t(z, `worker ${i + 1}`, 14, y + h / 2, { s: 11.5, b: true, c: f.dead[i] ? 'red' : 'ink' }); z.g.save(); z.g.globalAlpha = 0.4; MLZ.D.line(z.g, x0, y + h - 1, x0 + w, y + h - 1, z.col.line, 1); z.g.restore(); }
+      const box = (r, a, b, o) => cell(z, x0 + a * sc + 1, 44 + r.w * h + 2, Math.max(4, (b - a) * sc - 2), h - 5, r.bad ? 'lost' : (b - a) * sc > 44 ? `${r.q[0]}${f.p.s === 12 ? '' : ' ' + r.q[1]}` : `${r.q[1]}`, r.bad ? 'red' : C[r.q[0]], { s: 11, ...o });
+      f.done.forEach(d => box(d, d.from, d.to)); f.run.forEach(r => box(r, r.from, Math.min(mx, r.from + f.p.s), { dash: [4, 3] }));
+      MLZ.D.line(z.g, x0 + f.T * sc, 36, x0 + f.T * sc, 44 + n * h, z.col.red, 2); t(z, `minute ${f.T}`, Math.min(600, x0 + f.T * sc), 26, { a: 'center', s: 12, b: true, c: 'red' });
+      t(z, `waiting in the line: ${f.left} of ${f.N} tasks`, 14, 328, { s: 12.5, b: true }); [['high', 'accent'], ['mid', 'purple'], ['low', 'green']].forEach(([q, c], i) => cell(z, 420 + i * 76, 314, 70, 26, q, c, { s: 11.5 }));
+    }
+  });
+
+  CW.trace('sdyabr', {
+    title: 'A film over a bad line',
+    sub: 'Type how many megabit per second the line gives while each piece is loading. Each piece holds 4 seconds of film and exists in three sizes: 1, 2.5 and 5 megabit for each second of film.',
+    ask: 'The train drives into a tunnel. What should the player ask for next?',
+    rule: 'TIME TO LOAD = 4 × SIZE ÷ SPEED. LONGER THAN THE BUFFER MEANS A TURNING WHEEL',
+    take: f => { const l = last(f), a = l.R.reduce((s, r) => s + r.q, 0) / l.R.length; return `${l.stop < 0.05 ? 'The film never stood still' : `The film stood still for ${SDZ.r(l.stop)} seconds`}, with an average of ${SDZ.r(a)} megabit per second of film.`; },
+    W: 660, H: 350,
+    params: [{ k: 'n', label: 'Speed of the line for each piece', type: 'text', v: '7 7 7 5 2 1 1 1 2 7 7 7' }, { k: 'm', label: 'How the player chooses', type: 'select', v: 'high', opts: [['high', 'Always the best size'], ['speed', 'By the last measured speed'], ['buf', 'By the buffer']] }],
+    tips: [{ t: 'Always the best picture.', set: { n: '7 7 7 5 2 1 1 1 2 7 7 7', m: 'high' }, play: true }, { t: 'Look at the speed of the last piece.', set: { n: '7 7 7 5 2 1 1 1 2 7 7 7', m: 'speed' }, play: true }, { t: 'Look at the buffer.', set: { n: '7 7 7 5 2 1 1 1 2 7 7 7', m: 'buf' }, play: true }, { t: 'A line that jumps up and down.', set: { n: '7 1 7 1 7 1 7 1 7 1', m: 'speed' }, play: true }],
+    frames(p) {
+      const L = String(p.n).split(/[\s,]+/).filter(Boolean).map(Number); if (L.length < 3 || L.length > 14 || L.some(v => !(v >= 0.2 && v <= 20))) throw new Error('Write 3 to 14 numbers between 0.2 and 20, for example 7 7 5 1 1 7.');
+      const Z = [1, 2.5, 5], R = [], fr = []; let buf = 0, stop = 0, sp = 0; const r = SDZ.r;
+      const add = (say, calc) => fr.push({ p, L, R: R.map(x => ({ ...x })), buf, stop, say, calc });
+      add('The film has not begun. The buffer, the stock of film that is already loaded, is empty.', 'buffer 0 s');
+      L.forEach((v, i) => {
+        const q = p.m === 'high' ? 5 : p.m === 'speed' ? Math.max(1, ...Z.filter(s => s <= 0.8 * sp)) : buf < 8 ? 1 : buf < 14 ? 2.5 : 5, d = 4 * q / v, b0 = buf, s0 = i ? Math.max(0, d - buf) : 0;
+        stop += s0; if (i) buf = Math.max(0, buf - d); buf = Math.min(20, buf + 4); R.push({ q, s: s0, b: buf });
+        const why = p.m === 'high' ? 'The player asks for the best size.' : p.m === 'speed' ? (i ? `The last piece came at ${r(sp)}, so the player asks for ${q}.` : 'Nothing is measured yet, so the player begins small.') : `The buffer holds ${r(b0)} seconds, so the player asks for ${q}.`;
+        add(`Piece ${i + 1}. ${why} It takes ${r(d)} seconds. ${!i ? 'Then the film begins.' : s0 > 0.05 ? `The buffer held only ${r(b0)}, so the picture stands still for ${r(s0)} seconds.` : 'The buffer was long enough.'}`, `4 × ${q} ÷ ${v} = ${r(d)} s`); sp = v;
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const n = f.L.length, x0 = 60, w = 584 / n, y0 = 210, H = 150, mx = Math.max(7, ...f.L), C = { 1: 'green', 2.5: 'purple', 5: 'accent' };
+      t(z, 'megabit', 10, 40, { s: 11, c: 'ink2' }); [1, 2.5, 5].forEach(v => { const y = y0 - v / mx * H; MLZ.D.line(z.g, x0, y, 644, y, z.col.line, 1, [3, 4]); t(z, v, 50, y, { a: 'right', s: 11 }); });
+      f.R.forEach((r, i) => { const h = r.q / mx * H; cell(z, x0 + i * w + 3, y0 - h, w - 6, h, '', C[r.q]); t(z, r.q, x0 + i * w + w / 2, y0 - 10, { a: 'center', s: 11, b: true }); });
+      f.L.forEach((v, i) => { const y = y0 - v / mx * H, x = x0 + i * w; MLZ.D.line(z.g, x, y, x + w, y, z.col.red, 3); if (i) MLZ.D.line(z.g, x, y0 - f.L[i - 1] / mx * H, x, y, z.col.red, 1.5); });
+      t(z, 'red line: what the line gives.  Bars: the size that was asked for', 352, 30, { a: 'center', s: 12, b: true });
+      t(z, 'waited', 10, 230, { s: 11, c: 'ink2' }); f.R.forEach((r, i) => cell(z, x0 + i * w + 3, 219, w - 6, 22, r.s > 0.05 ? `${SDZ.r(r.s)} s` : 'ok', r.s > 0.05 ? 'red' : 'green', { s: 10 }));
+      t(z, 'buffer', 10, 272, { s: 12, b: true }); SDZ.bar(z, x0, 259, 584, 26, f.buf / 20, { col: f.buf < 5 ? 'orange' : 'green', label: `${SDZ.r(f.buf)} of 20 seconds` });
+      t(z, f.stop > 0.05 ? `the film stood still for ${SDZ.r(f.stop)} seconds so far` : 'the film has not stopped so far', 330, 318, { a: 'center', s: 14, b: true, c: f.stop > 0.05 ? 'red' : 'green' });
+    }
+  });
+
+  CW.trace('sdychunk', {
+    title: 'Where to cut a file',
+    sub: 'Type the old and the new version of a small file. It is cut into pieces, and only pieces that the server does not know are sent. Cut after every six letters, or after every letter e.',
+    ask: 'You put one word in at the front. How much of the file must be sent again?',
+    rule: 'CUT WHERE THE CONTENT SAYS SO, AND THE CUTS MOVE WITH THE CONTENT',
+    take: f => { const l = last(f); return `${l.sent} of ${l.b.length} letters are sent. ${l.p.m === 'fixed' ? (l.a.length === l.b.length ? 'The length is the same, so the cuts behind the change did not move.' : 'Fixed cuts are counted from the front, so everything behind the change moved into other pieces.') : 'The cuts hang on the content, so the pieces behind the change are the same as before.'}`; },
+    W: 660, H: 330,
+    params: [{ k: 'a', label: 'Old version', type: 'text', v: 'the sea was green and the evening came' }, { k: 'b', label: 'New version', type: 'text', v: 'so the sea was green and the evening came' }, { k: 'm', label: 'Where it cuts', type: 'select', v: 'fixed', opts: [['fixed', 'After every six letters'], ['content', 'After every letter e']] }],
+    tips: [{ t: 'A word at the front, fixed cuts.', set: { a: 'the sea was green and the evening came', b: 'so the sea was green and the evening came', m: 'fixed' }, play: true }, { t: 'The same change, cuts by content.', set: { a: 'the sea was green and the evening came', b: 'so the sea was green and the evening came', m: 'content' }, play: true }, { t: 'One letter fewer in the middle, fixed cuts.', set: { a: 'the sea was green and the evening came', b: 'the sea was grey and the evening came', m: 'fixed' }, play: true }, { t: 'A word of the same length, fixed cuts.', set: { a: 'the sea was green and the evening came', b: 'the sea was black and the evening came', m: 'fixed' }, play: true }],
+    frames(p) {
+      const a = String(p.a), b = String(p.b); if (!a.length || !b.length || a.length > 44 || b.length > 44) throw new Error('Each version needs 1 to 44 letters.');
+      const cut = s => p.m === 'fixed' ? s.match(/.{1,6}/g) : s.match(/[^e]*e|[^e]+$/g), A = cut(a), B = cut(b), K = new Set(A), fr = [], st = []; let sent = 0;
+      const add = (say, calc, o = {}) => fr.push({ p, a, b, A, B, st: st.slice(), sent, say, calc, ...o });
+      add('The server knows the pieces of the old version. For each one it keeps the fingerprint, a short number made from the content.', `${A.length} pieces known`);
+      add(p.m === 'fixed' ? 'The new version is cut in the same way, after every six letters, counted from the front.' : 'The new version is cut in the same way, after every letter e.', `${B.length} pieces`, { cut: true });
+      B.forEach((x, i) => { const known = K.has(x); st.push(known); if (!known) { sent += x.length; K.add(x); } add(known ? `The piece "${x}" is known. Only its fingerprint goes over the line.` : `The piece "${x}" is new. It must be sent.`, known ? '0 letters' : `+${x.length}, together ${sent}`, { cut: true, at: i }); });
+      return fr;
+    },
+    paint(z, f) {
+      const u = Math.min(14.5, 628 / Math.max(f.a.length, f.b.length)), row = (P, y, col) => { let x = 16; P.forEach((s, i) => { const w = s.length * u, c = col(i); cell(z, x + 1, y, w - 2, 44, '', c[0], { on: c[1] }); [...s].forEach((ch, j) => t(z, ch === ' ' ? '·' : ch, x + (j + 0.5) * u, y + 23, { a: 'center', s: 14, b: true, m: true, c: ch === ' ' ? 'ink2' : 'ink' })); x += w; }); };
+      t(z, 'Old version, known to the server', 16, 34, { s: 13, b: true }); row(f.A, 48, () => ['', false]);
+      t(z, 'New version', 16, 134, { s: 13, b: true }); if (f.cut) row(f.B, 148, i => i < f.st.length ? [f.st[i] ? 'green' : 'red', f.at === i] : ['', false]); else row([f.b], 148, () => ['', false]);
+      cell(z, 16, 226, 150, 26, 'known already', 'green', { s: 12 }); cell(z, 176, 226, 150, 26, 'must be sent', 'red', { s: 12 });
+      t(z, `sent: ${f.sent} of ${f.b.length} letters`, 330, 296, { a: 'center', s: 17, b: true, c: f.sent > f.b.length / 2 ? 'red' : 'green' });
+    }
+  });
+
+  CW.trace('sdysync', {
+    title: 'Who has changed the file',
+    sub: 'A file lies on a laptop and on the server. Type what is in it now on each side, and leave a field empty if it was deleted there. The third field is what both had when they last agreed.',
+    ask: 'The laptop has the file, the server does not. Was it made here or deleted there?',
+    rule: 'CHANGED = DIFFERENT FROM THE LAST COMMON STATE',
+    take: f => last(f).end,
+    W: 660, H: 340,
+    params: [{ k: 'l', label: 'On the laptop now', type: 'text', v: 'milk' }, { k: 'b', label: 'When both last agreed', type: 'text', v: 'milk' }, { k: 's', label: 'On the server now', type: 'text', v: '' }, { k: 'm', label: 'What the program remembers', type: 'select', v: 'two', opts: [['two', 'Only the two sides'], ['three', 'Also the last common state']] }],
+    tips: [{ t: 'Deleted on the server, and we remember nothing.', set: { l: 'milk', b: 'milk', s: '', m: 'two' }, play: true }, { t: 'The same, with the last common state.', set: { l: 'milk', b: 'milk', s: '', m: 'three' }, play: true }, { t: 'A new file on the laptop.', set: { l: 'milk', b: '', s: '', m: 'three' }, play: true }, { t: 'Both have changed it.', set: { l: 'milk, eggs', b: 'milk', s: 'milk, bread', m: 'three' }, play: true }],
+    frames(p) {
+      const L = String(p.l).trim(), S = String(p.s).trim(), B = String(p.b).trim(), n = s => s ? `"${s}"` : 'nothing', fr = [], three = p.m === 'three'; let nl = L, ns = S, end = '';
+      const add = (say, calc, o = {}) => fr.push({ p, L, S, B, nl: '', ns: '', three, end, say, calc, ...o });
+      add(`The laptop holds ${n(L)}, the server holds ${n(S)}.`, L === S ? 'equal' : 'different');
+      if (L === S) { end = 'Both sides are equal. There is nothing to do.'; add(end, 'nothing to do', { fin: true, nl: L, ns: S, end }); return fr; }
+      if (!three) {
+        if (L && S) { end = 'With two states one of the versions is thrown away. Nobody can say whether it was the one with the work of today.'; add('Both have the file with different content. Without a memory the program can only take the one with the later time and drop the other.', 'later clock wins?'); nl = ns = L; }
+        else { end = B ? 'A deleted file has come back. To the program it looked exactly like a new one.' : 'This time the guess was right, because the file really was new. The program could not know it.'; add(`Only ${L ? 'the laptop' : 'the server'} has the file. It may be new here, or deleted there. Both look the same.`, 'new or deleted?'); nl = ns = L || S; add('The program is careful and copies the file, because losing one would be worse.', 'copy', { fin: true, nl, ns, end }); return fr; }
+        add('The version of the laptop wins, because its clock is ahead.', `${n(S)} is gone`, { fin: true, nl, ns, end }); return fr;
+      }
+      const cl = L !== B, cs = S !== B;
+      add(`The program compares each side with the last common state, ${n(B)}. The laptop has ${cl ? 'changed' : 'not changed'}, the server has ${cs ? 'changed' : 'not changed'}.`, `laptop ${cl ? '≠' : '='} base, server ${cs ? '≠' : '='} base`, { mark: true });
+      if (cl && cs) { if (L && S) { end = 'Both changes survive, each in its own file. A person joins them.'; add('Both sides have changed it. No program can know what the people meant, so the version of the laptop becomes a second file.', 'conflict → keep both', { mark: true, fin: true, nl: `${S}  +  copy: ${L}`, ns: `${S}  +  copy: ${L}`, end }); } else { nl = ns = L || S; end = 'One side deleted the file, the other one worked on it. The work wins, since a file is easier to delete again than to write again.'; add(end, 'change beats delete', { mark: true, fin: true, nl, ns, end }); } return fr; }
+      nl = ns = cl ? L : S; const from = cl ? 'laptop' : 'server', del = !nl; end = `Only the ${from} had changed, so its state is right for both. ${del ? 'The file is deleted on both sides.' : 'It is copied to the other side.'}`;
+      add(end, `${from} → ${cl ? 'server' : 'laptop'}`, { mark: true, fin: true, nl, ns, end }); return fr;
+    },
+    paint(z, f) {
+      const B = (x, n, v, col, on) => { FDZ.node(z, x, 44, 196, 92, n, '', { col, on }); t(z, v || '(no file)', x + 98, 98, { a: 'center', s: v ? Math.min(16, 230 / Math.max(8, v.length) * 1.5) : 13, b: !!v, c: v ? 'ink' : 'ink2' }); };
+      B(12, 'Laptop now', f.L, f.mark && f.L !== f.B ? 'orange' : 'accent', f.mark && f.L !== f.B); B(452, 'Server now', f.S, f.mark && f.S !== f.B ? 'orange' : 'accent', f.mark && f.S !== f.B);
+      if (f.three) { B(232, 'Last common state', f.B, 'purple'); MLZ.D.line(z.g, 208, 90, 232, 90, FDZ.col(z, 'ink2'), 2); MLZ.D.line(z.g, 428, 90, 452, 90, FDZ.col(z, 'ink2'), 2); } else { cell(z, 232, 44, 196, 92, 'nobody remembers', '', { dash: [5, 5], s: 13 }); }
+      if (f.mark) { t(z, f.L !== f.B ? 'changed' : 'as before', 110, 156, { a: 'center', s: 13, b: true, c: f.L !== f.B ? 'orange' : 'ink2' }); t(z, f.S !== f.B ? 'changed' : 'as before', 550, 156, { a: 'center', s: 13, b: true, c: f.S !== f.B ? 'orange' : 'ink2' }); }
+      t(z, 'After the comparison', 330, 196, { a: 'center', s: 13, b: true });
+      [[12, f.nl], [342, f.ns]].forEach(([x, v], i) => cell(z, x, 212, 306, 56, f.fin ? `${i ? 'server' : 'laptop'}: ${v || '(no file)'}` : '...', f.fin ? 'green' : '', { s: 13 }));
+    }
+  });
+})();
 
 /* ================================================================ the growing drawing, one for each case
    CW.trace(name, grow({title, sub, ask, take, nodes: {id: [title, body, x, y, w]}, stages: [[ids, links, say, calc]], out: {id: [say, calc]}})) */
@@ -579,5 +719,18 @@ const YVZ = (() => {
       [['risk'], [['api', 'risk']], 'Stolen cards are used for payments. A check looks at each payment before any money moves, and it must answer quickly.', 'limit 100 ms'],
       [['rec'], [['bank', 'rec', 'file'], ['led', 'rec']], 'In spite of all care both books differ sometimes. Every night a program compares them line by line, and people look at what is left.', 'ours = theirs, or a question']],
     out: { gate: ['The gateway is gone. Payments between wallets go on. Payments by card wait in the state started, and nobody is told that they have failed.', 'unknown is not failed'], work: ['The workers are gone. New payments go through, and those that hang stay open longer. Nothing is lost, because each one is a row.', 'open payments grow'], led: ['The ledger is gone. We stop taking payments at once. A payment that we cannot write down must not happen.', 'closed, on purpose'], risk: ['The risk check does not answer. For small amounts we go on without it, large ones must wait. The business has decided this limit in advance.', 'below 2,000: yes'], rec: ['The comparison does not run tonight. No customer notices. Errors stay hidden for one more day, so somebody must be told.', 'alarm, not outage'] }
+  }));
+
+  CW.trace('sdygrowmedia', grow({
+    title: 'The video service grows box by box', sub: 'We begin with one server that keeps the films on its own disk. Each new box takes away one pain. At the end you may switch one box off.',
+    ask: 'Which box is there for which pain?',
+    take: f => YVZ.last(f).off ? 'Watching and uploading share almost nothing, so an accident on one side leaves the other one alone.' : 'The large bytes go past our own servers on both ways. Our servers only handle small lists.',
+    nodes: { up: ['Uploader', 'phone or camera', 10, 24, 108], app: ['App servers', 'small answers', 160, 130, 124], disk: ['Object store', 'originals, pieces', 330, 24, 130], db: ['Database', 'names, states', 330, 130, 130], q: ['Queue', 'pieces to encode', 516, 24, 128], work: ['Encoders', 'many sizes', 516, 130, 128], cdn: ['CDN', 'copies near you', 160, 240, 124], view: ['Viewer', 'the player', 10, 240, 108] },
+    stages: [
+      [['up', 'app', 'view'], [['up', 'app'], ['app', 'view']], 'One server takes the film, keeps it on its disk and sends it to everybody. For a school this is enough.', '10 Gbit/s ÷ 4 = 2,500 viewers'],
+      [['disk', 'db'], [['up', 'disk', 'bytes'], ['app', 'db']], 'The films fill the disk, and a dead server takes them along. The uploader now sends the bytes straight to an object store. The database knows only the name and the state.', '400 TB each day'],
+      [['q', 'work'], [['disk', 'q'], ['q', 'work'], ['work', 'disk']], 'A phone cannot play every original, and a slow line cannot carry it. Encoders cut each film into pieces and make each piece in several sizes.', 'pieces × sizes = tasks'],
+      [['cdn'], [['disk', 'cdn'], ['cdn', 'view', 'pieces']], 'Millions want to watch in the evening. Copies of the pieces lie in many cities, and the player gets them there.', '33 Tbit/s from the edge']],
+    out: { cdn: ['The CDN does not answer. The object store and our lines cannot carry the evening. Players change to a second CDN, whose address is in the list too.', 'two CDNs, one list'], work: ['The encoders stand still. All ready films play as before. New ones wait in the queue and appear later.', 'late, not lost'], db: ['The database is gone. People who watch go on watching, because the player has its list. Nobody can search or start a new film.', 'running films play on'], disk: ['The object store does not answer. Popular films play on from the CDN, rare ones do not start, and uploads must wait.', 'the edge holds the popular ones'], q: ['The queue is gone. The database knows which films are not ready, so a job can write the tasks again.', 'the state is in the database'] }
   }));
 })();
