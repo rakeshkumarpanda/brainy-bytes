@@ -22560,6 +22560,26 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-kv", title: "Design a distributed key value store", emoji: "8.11", page: "content/system-design/sd-case-kv.html",
+        summary: "A store without a leader: fixed pieces of a ring, writes that go on when homes are down, versions with a past, Merkle trees, tombstones and gossip.",
+        keywords: ["key value store", "Dynamo", "sloppy quorum", "hinted handoff", "Merkle tree", "gossip", "tombstone", "siblings"],
+        minutes: 170, counts: {"lessons": 9, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "A cloakroom for a whole city", emoji: "", group: "Lesson", keywords: ["key value store", "requirements", "availability", "durability", "DynamoDB", "Prime Day", "put get"] },
+        { id: "numbers", title: "Sixty equal machines", emoji: "", group: "Lesson", keywords: ["estimation", "coordinator", "context", "LSM tree", "tail latency", "client side routing", "capacity"] },
+        { id: "ring", title: "Who keeps what", emoji: "", group: "Lesson", keywords: ["consistent hashing", "virtual nodes", "tokens", "preference list", "rebalancing", "availability zone", "copysets", "hot key"] },
+        { id: "write", title: "Writing when homes are down", emoji: "", group: "Lesson", keywords: ["sloppy quorum", "hinted handoff", "N W R", "coordinator", "durability", "fsync", "unknown outcome", "stale read"] },
+        { id: "versions", title: "Two baskets for one customer", emoji: "", group: "Lesson", keywords: ["siblings", "version vector", "dotted version vector", "last write wins", "conflict resolution", "context", "concurrent writes"] },
+        { id: "repair", title: "Finding what was forgotten", emoji: "", group: "Lesson", keywords: ["Merkle tree", "anti entropy", "read repair", "tombstone", "gc grace", "resurrection", "hash tree", "eventual consistency"] },
+        { id: "gossip", title: "Who is here, and who only sleeps", emoji: "", group: "Lesson", keywords: ["gossip", "membership", "failure detector", "seed node", "epidemic protocol", "routing table", "decommission", "mass failure"] },
+        { id: "fail", title: "What breaks, and what you will be asked", emoji: "", group: "Lesson", keywords: ["re-replication", "zone failure", "grey failure", "leader per partition", "compare and set", "interview questions", "build or buy", "DynamoDB"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

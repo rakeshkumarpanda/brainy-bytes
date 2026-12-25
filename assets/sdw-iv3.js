@@ -346,3 +346,220 @@ const SDI3 = (() => {
     }
   });
 })();
+
+/* ================================================================ 8.11 distributed key value store */
+(() => {
+  const { t, cell, pl, last, n, grow } = SDI3, COL = ['accent', 'orange', 'green', 'purple'], shade = (z, m) => FDZ.tint(z, COL[m % 4], m > 3 ? 0.38 : 0.85);
+  const rnd = seed => { let x = seed >>> 0; return () => { x = (Math.imul(x ^ x >>> 15, 0x2c1b3c6d) + 0x9e3779b9) >>> 0; let y = Math.imul(x ^ x >>> 12, 0x297a2d39); y ^= y >>> 15; return (y >>> 0) / 4294967296; }; };
+
+  CW.trace('sdi3growkv', grow({
+    title: 'The store grows box by box', sub: 'We begin with one machine that keeps a table in memory and add a box only when something hurts. At the end you may switch one box off.',
+    ask: 'Which box is there for which pain?',
+    take: f => last(f).off ? 'There is no box whose loss stops everybody. This is what was bought with all the trouble about versions.' : 'All storage machines are equal. The helpers below only bring copies together that have drifted apart.',
+    nodes: { app: ['Programs', 'the shop, the login', 10, 130, 130], coord: ['Front machine', 'asks three, waits for two', 180, 130, 140], a: ['Machine A', 'pieces 0, 6, 12', 420, 8, 230], b: ['Machine B', 'pieces 1, 7, 13', 420, 88, 230], c: ['Machine C', 'pieces 2, 8, 14', 420, 168, 230], d: ['Machine D', 'keeps notes for others', 420, 248, 230], goss: ['Address book', 'who has which piece', 180, 20, 140], repair: ['Comparer', 'finds differences', 180, 246, 140] },
+    stages: [
+      [['app', 'a'], [['app', 'a']], 'One machine with a table in memory and a diary on its disk. For ten million small values this is a good store.', '1 machine: 10 GB, 100,000 requests/s'],
+      [['b', 'c', 'coord'], [['app', 'coord'], ['coord', 'a'], ['coord', 'b'], ['coord', 'c']], 'The data no longer fits, and a dead disk would take everything along. Each key now lives on three machines, and a front machine finds them and waits for two answers.', 'N = 3, W = 2, R = 2', ['appa']],
+      [['goss'], [['goss', 'coord']], 'With 60 machines somebody must know who has which piece. Every machine keeps the same address book and passes news on to the others.', '1,024 pieces, one small list'],
+      [['d'], [['coord', 'd', '']], 'Two of the three homes are down, and writing would stop. The next healthy machine keeps the value together with a note for its real owner.', 'write now, deliver later'],
+      [['repair'], [['repair', 'coord']], 'Notes get lost when a machine dies with them. A comparer looks through all pieces once a week and sends only what differs.', '39 numbers instead of 4,096 keys']],
+    out: { a: ['Machine A is gone. Its keys have two more homes, so reading and writing go on. Notes for A pile up on the others.', '2 of 3 is enough'], coord: ['A front machine is gone. Any other machine can do this work, and the programs ask the next one.', 'every machine can be the front'], d: ['Machine D is gone together with its notes. The values are still on at least one other home, and the comparer will bring them to the rest.', 'this is why the comparer exists'], goss: ['No news is passed on. Everybody works with the last address book. Nothing breaks until a machine joins or leaves.', 'old book, still right'], repair: ['The comparer does not run. For days nobody notices. Then a machine that was away for a long time brings back what was deleted.', 'a slow danger'] }
+  }));
+
+  CW.trace('sdi3ring', {
+    title: 'When one machine dies, who gets its work',
+    sub: 'Every machine has one or more places on the ring and answers for the piece in front of each place. Choose how many machines there are, how many places each one has, and which one dies.',
+    ask: 'Machine A dies. Do all the others work a little more, or does one work twice as much?',
+    rule: 'MANY PLACES FOR EACH MACHINE, AND THE WORK OF A DEAD ONE IS SHARED',
+    take: f => { const l = last(f), g = l.after.map((v, i) => v - l.share[i]).filter((v, i) => i !== l.p.d), m = Math.max(...g), k = g.filter(v => v > 0.0005).length; return `The work of ${'ABCDEFGH'[l.p.d]} went to ${pl(k, 'machine')}. The largest gift was ${(m * 100).toFixed(1)} percent of all keys, for a machine that is now at ${(Math.max(...l.after) * 100).toFixed(1)} percent at the most.`; },
+    W: 660, H: 330,
+    params: [{ k: 'n', label: 'Machines', min: 4, max: 8, v: 6 }, { k: 't', label: 'Places for each machine', type: 'select', num: true, v: 1, opts: [[1, '1'], [4, '4'], [16, '16'], [64, '64']] }, { k: 'd', label: 'Which one dies', type: 'select', num: true, v: 0, opts: [[0, 'A'], [1, 'B'], [2, 'C'], [3, 'D']] }],
+    tips: [{ t: 'One place for each machine.', set: { n: 6, t: 1, d: 0 }, play: true }, { t: 'Sixteen places for each.', set: { n: 6, t: 16, d: 0 }, play: true }, { t: 'Eight machines with 64 places.', set: { n: 8, t: 64, d: 1 }, play: true }],
+    frames(p) {
+      const pts = []; for (let m = 0; m < p.n; m++) { const r = rnd(1158 + m * 7919); r(); r(); for (let i = 0; i < p.t; i++) pts.push([r(), m]); } pts.sort((a, b) => a[0] - b[0]);
+      const part = L => { const s = Array(p.n).fill(0); L.forEach((q, i) => { s[q[1]] += i ? q[0] - L[i - 1][0] : q[0] + 1 - L[L.length - 1][0]; }); return s; };
+      const share = part(pts), left = pts.filter(q => q[1] !== p.d), after = part(left), N = 'ABCDEFGH', pc = v => (v * 100).toFixed(1) + ' %', big = share.indexOf(Math.max(...share)), small = share.indexOf(Math.min(...share));
+      return [
+        { p, pts, share, after, st: 0, say: `${pl(p.n, 'machine')} with ${pl(p.t, 'place')} each. The colour of a piece shows who answers for it.`, calc: `${p.n} × ${p.t} = ${p.n * p.t} places` },
+        { p, pts, share, after, st: 1, say: `The pieces are not equal, because the places come from a hash. ${N[big]} has ${pc(share[big])} of all keys and ${N[small]} has ${pc(share[small])}.`, calc: `fair would be ${pc(1 / p.n)}` },
+        { p, pts: left, share, after, st: 2, say: `Machine ${N[p.d]} dies. Each of its pieces is taken by the next place on the ring.`, calc: `${pl(p.t, 'piece')} find${p.t === 1 ? 's' : ''} a new home` },
+        { p, pts: left, share, after, st: 3, say: `The red end of each bar is new work. ${after.filter((v, i) => i !== p.d && v - share[i] > 0.0005).length === 1 ? 'A single neighbour carries everything.' : 'Several machines share it.'}`, calc: `most: ${pc(Math.max(...after))}` }];
+    },
+    paint(z, f) {
+      const g = z.g, cx = 160, cy = 165, r = 116, A = v => v * Math.PI * 2 - Math.PI / 2;
+      f.pts.forEach((q, i) => { const from = i ? f.pts[i - 1][0] : f.pts[f.pts.length - 1][0] - 1; g.beginPath(); g.arc(cx, cy, r, A(from), A(q[0])); g.strokeStyle = shade(z, q[1]); g.lineWidth = 34; g.stroke(); });
+      if (f.p.t <= 4) f.pts.forEach(q => { const x = cx + Math.cos(A(q[0])) * (r + 29), y = cy + Math.sin(A(q[0])) * (r + 29); t(z, 'ABCDEFGH'[q[1]], x, y, { a: 'center', s: 13, b: true }); });
+      t(z, 'the ring', cx, cy - 8, { a: 'center', s: 14, b: true }); t(z, pl(f.p.n * f.p.t, 'place'), cx, cy + 12, { a: 'center', s: 12, c: 'ink2' });
+      const top = Math.max(0.3, ...f.after, ...f.share), h = 290 / f.p.n;
+      t(z, f.st ? 'share of all keys' : 'machines', 330, 14, { s: 12, c: 'ink2' });
+      for (let m = 0; m < f.p.n; m++) {
+        const y = 28 + m * h, dead = f.st >= 2 && m === f.p.d, a = f.share[m], b = f.after[m], W = 250;
+        t(z, 'ABCDEFGH'[m], 330, y + h / 2 - 3, { s: 14, b: true, c: dead ? 'red' : undefined });
+        if (!f.st || dead) { if (dead) cell(z, 352, y, 74, h - 8, 'dead', 'red'); else MLZ.rr(g, 352, y, 74, h - 8, 6, { fill: shade(z, m) }); continue; }
+        MLZ.rr(g, 352, y, Math.max(3, a / top * W), h - 8, 4, { fill: shade(z, m) });
+        if (f.st === 3 && b - a > 0.0005) cell(z, 352 + a / top * W, y, Math.max(3, (b - a) / top * W), h - 8, '', 'red', { on: true });
+        t(z, ((f.st === 3 ? b : a) * 100).toFixed(1) + ' %', 610, y + h / 2 - 3, { s: 12, b: f.st === 3 && b > a });
+      }
+    }
+  });
+
+  CW.trace('sdi3dynamo', {
+    title: 'Break the store with your own commands',
+    sub: 'The key lives on A, B and C. D and E stand next on the ring. Type commands with commas between them: put milk, get, down A, up A, deliver.',
+    ask: 'Two homes were down when you wrote. They come back, and somebody reads. What do they read?',
+    rule: 'WRITTEN SOMEWHERE SAFE IS NOT YET WRITTEN WHERE READERS LOOK',
+    take: f => { const l = last(f); return `${pl(l.no, 'write')} refused, ${pl(l.old, 'old answer')} given, ${pl(l.D.reduce((s, x) => s + x.hint.length, 0), 'note')} still waiting for ${l.D.reduce((s, x) => s + x.hint.length, 0) === 1 ? 'its' : 'their'} owner.`; },
+    W: 660, H: 340,
+    params: [{ k: 'c', label: 'Commands', type: 'text', v: 'put tea, down A, down B, put milk, up A, up B, get' }, { k: 'w', label: 'W, answers needed to write', min: 1, max: 3, v: 2 }, { k: 'r', label: 'R, machines asked to read', min: 1, max: 3, v: 2 }, { k: 's', label: 'If a home is down', type: 'select', v: 'yes', opts: [['yes', 'The next machine keeps it'], ['no', 'Nobody replaces it']] }],
+    tips: [{ t: 'Two homes are away while you write. Then they return.', set: { c: 'put tea, down A, down B, put milk, up A, up B, get', w: 2, r: 2, s: 'yes' }, play: true }, { t: 'The same, but the notes are delivered first.', set: { c: 'put tea, down A, down B, put milk, up A, up B, deliver, get', w: 2, r: 2, s: 'yes' }, play: true }, { t: 'Nobody replaces a home. The shop says no.', set: { c: 'put tea, down A, down B, put milk, up A, up B, get', w: 2, r: 2, s: 'no' }, play: true }, { t: 'One home down, one answer each. Fast and forgetful.', set: { c: 'put tea, down A, put milk, up A, get, get', w: 1, r: 1, s: 'no' }, play: true }],
+    frames(p) {
+      const Q = String(p.c).split(',').map(s => s.trim()).filter(Boolean), N = 'ABCDE';
+      if (!Q.length) throw new Error('Write at least one command, for example put tea.');
+      if (Q.length > 12) throw new Error('At most 12 commands, so that the picture stays readable.');
+      const D = [0, 1, 2, 3, 4].map(() => ({ up: true, v: '', k: 0, hint: [] })), fr = []; let ver = 0, good = 0, no = 0, old = 0;
+      const push = (i, say, calc, hot = [], ok) => { if (i >= 0) Q[i] = { s: Q[i].s || Q[i], ok }; fr.push({ p, i, Q: Q.map(q => q.s || q), R: Q.map(q => q.ok), D: D.map(d => ({ ...d, hint: d.hint.map(h => ({ ...h })) })), hot, no, old, say, calc }); };
+      push(-1, 'Five machines are up and empty. A, B and C are the homes of our key.', `W = ${p.w}, R = ${p.r}`);
+      Q.slice().forEach((q, i) => {
+        const m = /^(put|down|up|get|deliver)\s*(\S*)$/i.exec(q); if (!m) throw new Error(`I do not know the command ${q}. Use put milk, get, down A, up A or deliver.`);
+        const c = m[1].toLowerCase(), a = m[2];
+        if (c === 'put') {
+          if (!a || a.length > 9) throw new Error('Write put and one word of at most 9 letters.');
+          ver++; const said = [], free = [3, 4].filter(j => D[j].up); let txt = [];
+          [0, 1, 2].forEach(j => { if (D[j].up) { D[j].v = a; D[j].k = ver; said.push(j); } else if (p.s === 'yes' && free.length) { const h = free.shift(); D[h].hint.push({ to: j, v: a, k: ver }); said.push(h); txt.push(`${N[h]} keeps a note for ${N[j]}`); } });
+          const ok = said.length >= p.w; if (ok) good = ver; else no++;
+          push(i, `${said.length ? `${said.map(j => N[j]).join(', ')} said yes` : 'Nobody answered'}.${txt.length ? ' ' + txt.join(', and ') + '.' : ''} ${ok ? 'The write counts.' : `The write needs ${p.w} answers and is refused.${said.length ? ' The value stays where it arrived.' : ''}`}`, `${pl(said.length, 'answer')}, ${p.w} needed ${ok ? '✓' : '✗'}`, said, ok);
+        } else if (c === 'get') {
+          const who = (p.s === 'yes' ? [0, 1, 2, 3, 4] : [0, 1, 2]).filter(j => D[j].up).slice(0, p.r);
+          if (who.length < p.r) { push(i, `Only ${pl(who.length, 'machine')} can answer, and we want ${p.r}. The reader gets an error.`, `${who.length} < ${p.r} ✗`, who, false); return; }
+          let k = 0, v = 'nothing'; who.forEach(j => { if (D[j].k > k) { k = D[j].k; v = D[j].v; } D[j].hint.forEach(h => { if (h.k > k) { k = h.k; v = h.v; } }); });
+          const bad = k < good; if (bad) old++;
+          const fixed = who.filter(j => j < 3 && D[j].k < k); fixed.forEach(j => { D[j].k = k; D[j].v = v; });
+          push(i, `${who.map(j => N[j]).join(' and ')} answer${who.length === 1 ? 's' : ''}, and the newest version is ${v}.${bad ? ' It is an old value. The newer one was accepted before and is on machines that were not asked.' : k > good ? ' It comes from a write that was refused.' : ''}${fixed.length ? ` ${fixed.map(j => N[j]).join(' and ')} had an older one and ${fixed.length === 1 ? 'is' : 'are'} corrected on the way.` : ''}`, bad ? `read: ${v}, old ✗` : `read: ${v} ✓`, who, !bad);
+        } else if (c === 'deliver') {
+          const out = []; D.forEach((d, j) => { if (!d.up) return; d.hint = d.hint.filter(h => { if (!D[h.to].up) return true; if (h.k > D[h.to].k) { D[h.to].k = h.k; D[h.to].v = h.v; } out.push([j, h.to]); return false; }); });
+          push(i, out.length ? `${out.map(([j, h]) => `${N[j]} gives its note to ${N[h]}`).join(', ')}. The homes are complete again.` : 'There is no note that can be delivered now.', `${pl(out.length, 'note')} delivered`, out.map(o => o[1]), true);
+        } else {
+          const j = N.indexOf(a.toUpperCase()); if (!a || j < 0) throw new Error(`Write ${c} and one of the machines A, B, C, D, E.`);
+          D[j].up = c === 'up';
+          push(i, c === 'up' ? `Machine ${N[j]} is back. ${D[j].k ? `It still knows ${D[j].v} from its own disk` : 'Its disk is empty'}, and it does not know what it has missed.` : `Machine ${N[j]} does not answer any more.`, `${N[j]}: ${c}`, [j], true);
+        }
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const k = Math.max(f.Q.length, 7), w = 640 / k;
+      f.Q.forEach((q, i) => cell(z, 10 + i * w, 12, w - 5, 34, q, i > f.i ? '' : f.R[i] === false ? 'red' : 'green', { on: i === f.i, s: 12 }));
+      t(z, 'homes of the key', 12, 74, { s: 12.5, b: true }); t(z, 'next on the ring', 402, 74, { s: 12.5, b: true });
+      f.D.forEach((d, j) => {
+        const x = 10 + j * 130, on = f.hot.includes(j);
+        FDZ.node(z, x, 90, 120, 128, 'Machine ' + 'ABCDE'[j], '', { col: d.up ? (on ? 'accent' : 'green') : 'red', on });
+        if (!d.up) t(z, 'down', x + 60, 128, { a: 'center', s: 12.5, b: true, c: 'red' });
+        cell(z, x + 9, 146, 102, 32, d.k ? d.v : 'empty', d.k ? 'accent' : '', { s: 13 }); t(z, d.k ? 'version ' + d.k : '', x + 60, 200, { a: 'center', s: 11.5, c: 'ink2' });
+        d.hint.slice(-3).forEach((h, i) => cell(z, x, 230 + i * 32, 120, 27, `for ${'ABC'[h.to]}: ${h.v}`, 'orange', { s: 11.5 }));
+      });
+      if (!f.D.some(d => d.hint.length)) t(z, 'notes for machines that are away appear here', 330, 262, { a: 'center', s: 12, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdi3merkle', {
+    title: 'Find the difference without sending everything',
+    sub: 'Two machines hold the same million keys in 16 boxes and have calculated a tree of check numbers. Type the numbers of the boxes that differ, from 1 to 16.',
+    ask: 'Sixteen boxes, and one of them is different. How many numbers must be compared?',
+    rule: 'EQUAL AT THE TOP MEANS EQUAL BELOW',
+    take: f => { const l = last(f), b = l.bad.length; return `${pl(l.cmp, 'number')} compared, and ${b ? `${pl(b, 'box', 'boxes')} sent, ${n(b * 62500)} of 1,000,000 keys` : 'nothing had to be sent'}.${b > 8 ? ' When nearly everything differs, the tree saves nothing.' : ''}`; },
+    W: 660, H: 330,
+    params: [{ k: 'q', label: 'Boxes that differ', type: 'text', v: '11' }],
+    tips: [{ t: 'One box differs.', set: { q: '11' }, play: true }, { t: 'Nothing differs.', set: { q: '' }, play: true }, { t: 'Two boxes far apart.', set: { q: '3 14' }, play: true }, { t: 'Everything differs.', set: { q: '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16' }, play: true }],
+    frames(p) {
+      const B = [...new Set(String(p.q).split(/[\s,]+/).filter(Boolean).map(Number))]; if (B.some(b => !(b >= 1 && b <= 16 && b % 1 === 0))) throw new Error('Write whole numbers from 1 to 16 with spaces between them.');
+      const L = [B.map(b => b - 1)]; for (let i = 0; i < 4; i++) L.unshift([...new Set(L[0].map(b => b >> 1))]);
+      const fr = [{ L, bad: B, seen: [], cmp: 0, say: 'Each machine has a check number for every box, one for every pair of boxes, and so on up to one number for everything.', calc: '16 + 8 + 4 + 2 + 1 = 31 numbers' }]; let look = [0], cmp = 0; const seen = [];
+      for (let d = 0; d < 5 && look.length; d++) {
+        cmp += look.length; seen.push(look); const x = look.filter(i => L[d].includes(i));
+        fr.push({ L, bad: B, seen: seen.slice(), cmp, say: d === 0 ? (x.length ? 'The two numbers at the top are different, so somewhere below something is not equal.' : 'The two numbers at the top are equal. The whole million keys are the same, and we are done after one comparison.') : d < 4 ? `Level ${d + 1}. ${pl(look.length, 'number')} compared, ${x.length} different. Below an equal number nobody has to look.` : `The last level. ${pl(x.length, 'box differs', 'boxes differ')}, and only ${x.length === 1 ? 'its' : 'their'} keys are sent.`, calc: `${cmp} compared so far` });
+        look = x.flatMap(i => [2 * i, 2 * i + 1]);
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const X = (d, i) => 14 + (i + 0.5) * 632 / (1 << d), Y = d => 26 + d * 56, state = (d, i) => !f.seen[d] || !f.seen[d].includes(i) ? 0 : f.L[d].includes(i) ? 2 : 1;
+      for (let d = 1; d < 5; d++) for (let i = 0; i < 1 << d; i++) MLZ.D.line(z.g, X(d, i), Y(d), X(d - 1, i >> 1), Y(d - 1) + 26, state(d, i) ? z.col.ink2 : z.col.line, state(d, i) ? 1.8 : 1);
+      for (let d = 0; d < 5; d++) for (let i = 0; i < 1 << d; i++) { const s = state(d, i), w = d === 4 ? 34 : d === 3 ? 58 : 84; cell(z, X(d, i) - w / 2, Y(d), w, 28, d === 4 ? i + 1 : s === 2 ? 'differs' : s === 1 ? 'equal' : '', s === 2 ? 'red' : s === 1 ? 'green' : '', { on: d === f.seen.length - 1 && s > 0 }); }
+      t(z, 'box', 14, Y(4) + 44, { s: 12, c: 'ink2' }); t(z, `numbers compared: ${f.cmp}`, 330, 312, { a: 'center', s: 14.5, b: true });
+      t(z, 'red differs, green is equal, white was never compared', 646, Y(4) + 44, { a: 'right', s: 12, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdi3gossip', {
+    title: 'News without a messenger',
+    sub: 'Machine 1 learns something new, for example that a machine has joined. Each second every machine that knows it tells one other machine, chosen by chance. Some messages may get lost.',
+    ask: 'Nobody sends the news to all. How long does it take until all know it?',
+    rule: 'WHO KNOWS DOUBLES, UNTIL MOST PEOPLE KNOW IT ALREADY',
+    take: f => { const l = last(f); return `${l.know.length === l.p.n ? `All ${l.p.n} machines knew it after ${l.r} seconds` : `After ${l.r} seconds ${l.know.length} of ${l.p.n} machines knew it`}, and no machine had to send more than one message in a second. ${l.p.x ? `${pl(l.lost, 'message')} got lost on the way.` : `${pl(l.waste, 'message')} told somebody what they knew already.`}`; },
+    W: 660, H: 330,
+    params: [{ k: 'n', label: 'Machines', type: 'select', num: true, v: 32, opts: [[8, '8'], [16, '16'], [32, '32'], [64, '64']] }, { k: 'x', label: 'Messages that get lost', type: 'select', num: true, v: 0, opts: [[0, 'none'], [25, '25 percent'], [50, '50 percent']] }, { k: 's', label: 'Another chance', min: 1, max: 20, v: 1 }],
+    tips: [{ t: '32 machines.', set: { n: 32, x: 0, s: 1 }, play: true }, { t: 'Twice as many machines.', set: { n: 64, x: 0, s: 1 }, play: true }, { t: 'Half of all messages get lost.', set: { n: 32, x: 50, s: 1 }, play: true }],
+    frames(p) {
+      const r = rnd(p.s * 1301 + p.n), know = [0], fr = []; let lost = 0, waste = 0;
+      fr.push({ p, r: 0, know: [0], fresh: [0], msg: [], lost, waste, say: 'One machine knows the news.', calc: `1 of ${p.n}` });
+      for (let s = 1; s <= 30 && know.length < p.n; s++) {
+        const msg = [], fresh = [];
+        know.slice().forEach(a => { let b = Math.floor(r() * (p.n - 1)); if (b >= a) b++; const gone = r() * 100 < p.x; msg.push([a, b, gone]); if (gone) lost++; else if (know.includes(b) || fresh.includes(b)) waste++; else fresh.push(b); });
+        const old = know.length; know.push(...fresh);
+        fr.push({ p, r: s, know: know.slice(), fresh, msg, lost, waste, say: `Second ${s}. ${pl(old, 'machine tells', 'machines tell')} somebody, and ${pl(fresh.length, 'machine hears', 'machines hear')} it for the first time.${fresh.length < old / 2 && !p.x ? ' Most of those who are told know it already.' : ''}`, calc: `${know.length} of ${p.n}` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const N = f.p.n, cx = 330, cy = 156, E = a => [cx + Math.cos(a) * 304, cy + Math.sin(a) * 136], run = [0], w = N > 32 ? 24 : N > 16 ? 28 : 38, h = N > 32 ? 17 : 22;
+      for (let k = 1; k <= 720; k++) { const A = E((k - 1) * Math.PI / 360 - Math.PI / 2), B = E(k * Math.PI / 360 - Math.PI / 2); run.push(run[k - 1] + Math.hypot(B[0] - A[0], (B[1] - A[1]) * 1.25)); }
+      const at = [...Array(N).keys()].map(i => E(run.findIndex(v => v >= i / N * run[720]) * Math.PI / 360 - Math.PI / 2)), P = i => at[i];
+      f.msg.forEach(([a, b, gone]) => { const A = P(a), B = P(b); z.g.save(); if (gone) z.g.setLineDash([4, 4]); MLZ.D.line(z.g, A[0], A[1], B[0], B[1], gone ? FDZ.col(z, 'red') : f.fresh.includes(b) ? FDZ.col(z, 'accent') : z.col.line, f.fresh.includes(b) && !gone ? 1.8 : 1); z.g.restore(); });
+      for (let i = 0; i < N; i++) { const [x, y] = P(i), k = f.know.includes(i); cell(z, x - w / 2, y - h / 2, w, h, i + 1, f.fresh.includes(i) ? 'accent' : k ? 'green' : '', { on: f.fresh.includes(i), s: 10.5 }); }
+      cell(z, 220, 132, 220, 50, `${f.know.length} of ${N} know it`, f.know.length === N ? 'green' : 'accent', { s: 15 });
+      t(z, 'blue hears it now, green knew it already', 330, 316, { a: 'center', s: 12, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdi3ghost', {
+    title: 'The dead come back',
+    sub: 'Three machines hold the word salt. On day 2 a customer deletes it, and a mark is written in its place. Machine B was away since day 1. Choose how long B is away, how long the marks are kept, and how often the copies are compared.',
+    ask: 'B still has the salt, and the others have nothing. Who is right?',
+    rule: 'KEEP THE MARK LONGER THAN ANYBODY CAN MISS IT',
+    take: f => { const l = last(f); return l.v.every(x => x === 'salt') ? 'The salt is back on all machines, and no program contains a mistake. A missing value and a deleted value look the same as soon as the mark is gone.' : l.v.includes('salt') ? 'B still has the salt, and nobody has compared the copies yet. The danger is still there.' : 'The salt is gone for good, because the mark reached B before it was thrown away.'; },
+    W: 660, H: 320,
+    params: [{ k: 'b', label: 'B comes back on day', min: 3, max: 25, v: 15 }, { k: 'g', label: 'Marks are kept, days', min: 1, max: 20, v: 10 }, { k: 'c', label: 'Copies are compared every', type: 'select', num: true, v: 7, opts: [[3, '3 days'], [7, '7 days'], [14, '14 days']] }],
+    tips: [{ t: 'B is away for longer than the marks are kept.', set: { b: 15, g: 10, c: 7 }, play: true }, { t: 'B is back early.', set: { b: 5, g: 10, c: 7 }, play: true }, { t: 'B is back in time, but nobody compares in time.', set: { b: 8, g: 10, c: 14 }, play: true }],
+    frames(p) {
+      const v = ['salt', 'salt', 'salt'], fr = []; let up = true, day = 0;
+      const push = (say, calc, cmp) => fr.push({ p, day, v: v.slice(), up, cmp, say, calc });
+      push('Day 0. All three machines hold the salt.', 'A, B, C: salt');
+      for (day = 1; day <= 40; day++) {
+        if (day === 1) { up = false; push('Day 1. Machine B goes away for repair. Its disk still holds the salt.', 'B: away'); }
+        if (day === 2) { v[0] = v[2] = 'mark'; push('Day 2. The customer takes the salt out of the basket. A and C write a mark that says deleted. Two of three are enough.', 'A, C: mark'); }
+        if (day === 2 + p.g && v.includes('mark')) { v.forEach((x, i) => { if (x === 'mark') v[i] = ''; }); push(`Day ${day}. The marks are ${pl(p.g, 'day')} old. The machines tidy up and throw them away, to get the room back.`, `2 + ${p.g} = ${day}`); }
+        if (day === p.b) { up = true; push(`Day ${day}. Machine B is back, with the salt on its disk. The notes for it were kept for a few hours only.`, 'B: back'); }
+        if (day % p.c === 0 && day > 2) {
+          if (up) {
+            const any = v.includes('mark') ? 'mark' : v.includes('salt') ? 'salt' : '', same = v.every(x => x === v[0]);
+            if (!same) { v.fill(any); push(any === 'mark' ? `Day ${day}. The copies are compared. The mark is newer than the salt, so B deletes its salt.` : `Day ${day}. The copies are compared. B has a value, and A and C have nothing. So A and C take what they seem to have missed.`, any === 'mark' ? 'mark beats salt' : 'salt beats nothing', true); }
+          } else if (day > 2) push(`Day ${day}. The copies are compared, but B is not there.`, 'A and C only', true);
+          if (up && day >= 2 + p.g) break;
+        }
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const T = 42, X = d => 20 + d * 620 / T;
+      cell(z, X(2), 24, X(2 + f.p.g) - X(2), 26, 'marks are kept', 'purple'); cell(z, X(1), 56, X(f.p.b) - X(1), 26, 'B is away', 'orange');
+      for (let d = 0; d <= T; d += 7) { MLZ.D.line(z.g, X(d), 90, X(d), 98, z.col.ink2, 1); t(z, 'day ' + d, X(d), 110, { a: d ? d === T ? 'right' : 'center' : 'left', s: 11, c: 'ink2' }); }
+      MLZ.D.line(z.g, X(0), 90, X(T), 90, z.col.ink2, 1.4); MLZ.D.line(z.g, X(f.day), 14, X(f.day), 98, FDZ.col(z, 'red'), 2);
+      f.v.forEach((v, i) => {
+        const x = 20 + i * 210, off = i === 1 && !f.up; FDZ.node(z, x, 132, 200, 120, 'Machine ' + 'ABC'[i], '', { col: off ? 'orange' : f.cmp ? 'accent' : 'green', on: f.cmp && !off });
+        if (off) t(z, 'away', x + 186, 150, { a: 'right', s: 12.5, b: true, c: 'orange' });
+        cell(z, x + 20, 176, 160, 52, v === 'mark' ? 'mark: deleted' : v || 'nothing', v === 'salt' ? 'red' : v ? 'purple' : '', { s: 15, on: v === 'salt' && f.day > 2 });
+      });
+      t(z, f.cmp ? 'the copies are being compared' : '', 330, 284, { a: 'center', s: 13.5, b: true, c: 'accent' });
+    }
+  });
+})();
