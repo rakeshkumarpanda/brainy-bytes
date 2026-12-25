@@ -22404,6 +22404,26 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-money", title: "Design payments, a wallet and a stock exchange", emoji: "8.7", page: "content/system-design/sd-case-money.html",
+        summary: "Payments, wallet and exchange: a ledger that adds up, one charge for one wish, the evening comparison with the bank, and an order book fed by a numbered log.",
+        keywords: ["payment system", "digital wallet", "ledger", "idempotency", "reconciliation", "stock exchange", "order book", "matching engine"],
+        minutes: 160, counts: {"lessons": 9, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "The turning wheel at the till", emoji: "", group: "Lesson", keywords: ["payment system", "wallet", "requirements", "double charge", "correctness", "open payment"] },
+        { id: "numbers", title: "A modest load and a strict table", emoji: "", group: "Lesson", keywords: ["estimation", "payment API", "minor units", "integer money", "states of a payment", "data model", "risk check"] },
+        { id: "ledger", title: "Every movement is written twice", emoji: "", group: "Lesson", keywords: ["double entry", "ledger", "journal entry", "immutable", "transaction", "constraint trigger", "balance", "correcting entry"] },
+        { id: "idem", title: "Pressing twice, paying once", emoji: "", group: "Lesson", keywords: ["idempotency key", "retry", "double charge", "payment intent", "timeout", "exponential backoff", "exactly once"] },
+        { id: "recon", title: "Two books that must agree", emoji: "", group: "Lesson", keywords: ["reconciliation", "clearing account", "settlement", "authorization", "capture", "hot account", "outbox", "refund", "sharding"] },
+        { id: "book", title: "The stock exchange: a book of orders", emoji: "", group: "Lesson", keywords: ["order book", "matching engine", "price time priority", "limit order", "heap", "spread", "slippage", "cancel"] },
+        { id: "seq", title: "One line, two copies, no surprises", emoji: "", group: "Lesson", keywords: ["sequencer", "determinism", "event sourcing", "state machine replication", "snapshot", "replay", "LMAX", "single thread", "journal"] },
+        { id: "fail", title: "When money gets stuck, and the next questions", emoji: "", group: "Lesson", keywords: ["failure modes", "circuit breaker", "bulkhead", "stuck payments", "interview questions", "two phase commit", "saga", "correcting entry"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

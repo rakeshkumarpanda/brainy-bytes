@@ -366,6 +366,155 @@ const YVZ = (() => {
   });
 })();
 
+/* ================================================================ 8.7 payments, wallet and exchange */
+(() => {
+  const { t, cell, dot, nums, pl, last } = YVZ;
+
+  CW.trace('sdyledger', {
+    title: 'Money that moves in pairs',
+    sub: 'Type transfers such as asha>bela 30, with commas between them. Then choose after which step the server dies, and how the wallet writes. The sum of all accounts should always stay the same.',
+    ask: 'The server dies in the middle of a transfer. Where is the money?',
+    rule: 'WHAT ONE ACCOUNT GIVES, ANOTHER ONE GETS. THE SUM NEVER CHANGES',
+    take: f => { const l = last(f); return l.sum === l.all ? 'The sum is the same as at the start. Each transfer happened completely or not at all.' : `${Math.abs(l.all - l.sum)} rupees ${l.sum < l.all ? 'vanished' : 'appeared'}. The first half was written, the second was not, and no error message told anybody.`; },
+    W: 660, H: 340,
+    params: [{ k: 'o', label: 'Transfers', type: 'text', v: 'asha>bela 30, bela>shop 50, shop>asha 10' }, { k: 'd', label: 'The server dies after write number (0 = never)', min: 0, max: 8, v: 3 }, { k: 'm', label: 'How it writes', type: 'select', v: 'two', opts: [['two', 'Two separate writes'], ['tx', 'Both in one transaction']] }],
+    tips: [{ t: 'It dies between two halves.', set: { d: 3, m: 'two' }, play: true }, { t: 'The same moment, but both halves belong together.', set: { d: 3, m: 'tx' }, play: true }, { t: 'Nothing breaks.', set: { d: 0, m: 'two' }, play: true }],
+    frames(p) {
+      const names = ['asha', 'bela', 'shop'], bal = { asha: 100, bela: 100, shop: 100 }, T = String(p.o).split(',').map(s => s.trim()).filter(Boolean).map(s => { const m = /^(asha|bela|shop)\s*>\s*(asha|bela|shop)\s+(\d{1,3})$/i.exec(s); if (!m || m[1].toLowerCase() === m[2].toLowerCase()) throw new Error(`I cannot read "${s}". Write for example asha>bela 30. The accounts are asha, bela and shop.`); return [m[1].toLowerCase(), m[2].toLowerCase(), +m[3]]; });
+      if (T.length > 5) throw new Error('At most five transfers, please.');
+      const fr = [], led = [], C = n => n[0].toUpperCase() + n.slice(1); let w = 0, dead = false;
+      const add = (say, calc, o = {}) => fr.push({ names, bal: { ...bal }, led: led.map(x => x.slice()), sum: names.reduce((a, n) => a + bal[n], 0), all: 300, say, calc, dead, ...o });
+      add('Three accounts with 100 rupees each. The sum is 300, and no transfer may ever change it.', '100 + 100 + 100 = 300');
+      for (let i = 0; i < T.length && !dead; i++) {
+        const [a, b, n] = T[i];
+        if (bal[a] < n) { add(`${C(a)} wants to give ${n} and has only ${bal[a]}. The rule of the table says no.`, `${bal[a]} − ${n} < 0 ✗`); continue; }
+        const back = { ...bal }, len = led.length;
+        for (const [who, amt] of [[a, -n], [b, n]]) {
+          w++; bal[who] += amt; led.push([i + 1, who, amt, p.m === 'tx' ? 'open' : 'done']);
+          if (p.m === 'tx' && amt > 0) led.forEach(x => { x[3] = 'done'; });
+          add(amt < 0 ? `Transfer ${i + 1}, first half. ${C(who)} gives ${n}.${p.m === 'tx' ? ' Others cannot see this yet.' : ''}` : `Transfer ${i + 1}, second half. ${C(who)} gets ${n}.${p.m === 'tx' ? ' Now both halves become valid together.' : ''}`, `write ${w}: ${who} ${amt > 0 ? '+' : '−'}${n}`, { at: who });
+          if (w === p.d) {
+            dead = true;
+            if (p.m === 'tx' && amt < 0) { Object.assign(bal, back); led.length = len; add('The server dies. When the database starts again, it finds an open transaction and undoes its first half. The transfer has never happened.', 'undo, sum = 300 ✓'); }
+            else add(amt < 0 ? `The server dies. ${C(a)} has given ${n}, and nobody has got it. The database is happy with this, since nobody told it that the two writes belong together.` : 'The server dies after both halves were written. The transfer is complete.', `sum = ${names.reduce((s, x) => s + bal[x], 0)}`);
+            break;
+          }
+        }
+      }
+      if (!dead) add('All transfers are done. We add up the accounts, as an accountant does in the evening.', `${names.map(n => bal[n]).join(' + ')} = ${names.reduce((s, x) => s + bal[x], 0)}`);
+      return fr;
+    },
+    paint(z, f) {
+      f.names.forEach((n, i) => { const x = 16 + i * 142; FDZ.node(z, x, 40, 132, 90, n, '', { col: f.at === n ? 'accent' : 'green', on: f.at === n }); t(z, f.bal[n], x + 66, 96, { a: 'center', s: 26, b: true }); });
+      const ok = f.sum === f.all; cell(z, 456, 40, 188, 90, `sum ${f.sum}`, ok ? 'green' : 'red', { on: true, s: 20 });
+      t(z, 'The ledger', 16, 160, { s: 13, b: true });
+      f.led.slice(-10).forEach(([k, who, a, s], i) => { const x = 16 + (i % 2) * 318, y = 174 + Math.floor(i / 2) * 28; cell(z, x, y, 308, 24, `transfer ${k}   ${who}   ${a > 0 ? '+' : '−'}${Math.abs(a)}${s === 'open' ? '   (not valid yet)' : ''}`, s === 'open' ? 'orange' : a > 0 ? 'green' : 'accent', { s: 12 }); });
+      t(z, f.dead ? 'the server has died' : ok ? 'nothing is missing' : 'one half is still on its way', 330, 326, { a: 'center', s: 13, b: true, c: f.dead ? 'red' : 'ink' });
+    }
+  });
+
+  CW.trace('sdyidem', {
+    title: 'The answer that never came',
+    sub: 'A phone asks our server to pay 450 rupees, and our server asks the bank. Choose where the line breaks, how often the customer presses, and whether each message carries the same key.',
+    ask: 'You pressed Pay and saw an error. Do you press again?',
+    rule: 'SAME WISH, SAME KEY. SAME KEY, SAME ANSWER',
+    take: f => { const l = last(f); return l.took === 1 ? `Pressed ${pl(l.p.n, 'time')}, paid once. ${l.p.k === 'yes' ? 'The key turned every repeat into a question about the first attempt.' : 'This time it was luck, since nothing had been paid before the line broke.'}` : l.took ? `The bank took the money ${l.took} times for one wish. Nobody lied, the server only could not know that the messages belong together.` : 'Nothing was paid.'; },
+    W: 660, H: 340,
+    params: [{ k: 'b', label: 'The line breaks', type: 'select', v: 'bank', opts: [['before', 'before our server gets the message'], ['bank', 'after the bank has paid'], ['answer', 'when our answer goes back'], ['none', 'nowhere']] }, { k: 'n', label: 'The customer presses', type: 'select', num: true, v: 2, opts: [[1, 'once'], [2, 'twice'], [3, 'three times']] }, { k: 'k', label: 'The same key in all attempts', type: 'select', v: 'no', opts: [['no', 'No'], ['yes', 'Yes']] }],
+    tips: [{ t: 'The bank has paid, we have not heard it, and there is no key.', set: { b: 'bank', n: 2, k: 'no' }, play: true }, { t: 'The same accident with a key.', set: { b: 'bank', n: 2, k: 'yes' }, play: true }, { t: 'Three presses, and only the last answer is lost.', set: { b: 'answer', n: 3, k: 'yes' }, play: true }],
+    frames(p) {
+      const fr = [], S = { row: '', took: 0, msgs: [], see: '' }, key = p.k === 'yes';
+      const add = (say, calc, m, o = {}) => { Object.assign(S, o); if (m) S.msgs.push(m); fr.push({ p, ...S, msgs: S.msgs.slice(), say, calc }); };
+      for (let i = 1; i <= p.n; i++) {
+        const br = i === 1 ? p.b : 'none'; S.msgs = [];
+        if (br === 'before') { add(`Press ${i}. The message gets lost on the way. Nothing has happened, but the phone cannot know this.`, 'phone → ✗', [0, 1, key ? 'pay, key k7' : 'pay', 'lost'], { see: 'error' }); continue; }
+        add(`Press ${i}. The message reaches our server.`, `request ${i}${key ? ', key k7' : ''}`, [0, 1, key ? 'pay, key k7' : 'pay']);
+        if (key && S.row === 'done') { add('The server finds the key with a finished payment. It asks nobody and sends the stored answer.', 'k7: done → stored answer', [1, 0, 'paid'], { see: 'paid' }); continue; }
+        if (key && !S.row) add('Before doing anything else, the server writes down the key and the intention.', 'k7: started', null, { row: 'started' }); else if (key) add('The server finds the key. The payment was started, and its end is unknown. So it asks the bank again, with the same key.', 'k7: started, ask again');
+        const again = key && S.took > 0;
+        add(again ? 'The bank knows this key too. It takes no money and repeats its first answer.' : 'The bank takes 450 rupees.', again ? `bank took ${S.took} × 450` : `bank took ${S.took + 1} × 450`, [1, 2, key ? '450, key k7' : '450'], { took: again ? S.took : S.took + 1 });
+        if (br === 'bank') { add('The answer of the bank gets lost, because our server dies in this second. The customer sees an error.', 'bank → ✗', [2, 1, 'yes', 'lost'], { see: 'error' }); continue; }
+        add(key ? 'The bank says yes. The server stores the result under the key.' : 'The bank says yes.', key ? 'k7: done' : 'yes', [2, 1, 'yes'], { row: key ? 'done' : '' });
+        if (br === 'answer') { add('Our answer to the phone gets lost. The payment is done, and the customer sees an error.', 'server → ✗', [1, 0, 'paid', 'lost'], { see: 'error' }); continue; }
+        add('The phone shows a green tick.', 'paid ✓', [1, 0, 'paid'], { see: 'paid' });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const xs = SDZ.lanes(z, ['Phone', 'Our server', 'Bank'], 90, 440, 14, 268);
+      f.msgs.forEach(([a, b, s, o], i) => SDZ.msg(z, xs[a], xs[b], 64 + i * 38, 76 + i * 38, s, { lost: o === 'lost', col: o === 'lost' ? 'red' : i === f.msgs.length - 1 ? 'accent' : 'ink2' }));
+      cell(z, 490, 50, 156, 62, f.row ? `k7: ${f.row}` : f.p.k === 'yes' ? 'no key stored' : 'no list of keys', f.row === 'done' ? 'green' : f.row ? 'orange' : '', { s: 13 }); t(z, 'our table of keys', 568, 36, { a: 'center', s: 11.5, b: true });
+      cell(z, 490, 156, 156, 62, `${f.took} × 450`, f.took > 1 ? 'red' : f.took ? 'green' : '', { s: 18, on: f.took > 1 }); t(z, 'taken by the bank', 568, 142, { a: 'center', s: 11.5, b: true });
+      t(z, `the customer sees: ${f.see || 'a turning wheel'}`, 330, 304, { a: 'center', s: 14, b: true, c: f.see === 'error' ? 'red' : f.see ? 'green' : 'ink' });
+    }
+  });
+
+  CW.trace('sdybook', {
+    title: 'The order book',
+    sub: 'Type orders with commas between them: S 101 5 means sell 5 shares for at least 101, B 99 4 means buy 4 for at most 99. Each order gets the next number.',
+    ask: 'Three people sell at different prices. With whom does the buyer trade first?',
+    rule: 'BEST PRICE FIRST. AT THE SAME PRICE, THE SMALLER NUMBER FIRST',
+    take: f => { const l = last(f), n = l.tr.reduce((a, x) => a + x[2], 0); return n ? `${n} shares changed hands in ${pl(l.tr.length, 'trade')}. What did not find a partner waits in the book.` : 'No trade. The buyers want to pay less than the sellers ask, so everybody waits.'; },
+    W: 660, H: 350,
+    params: [{ k: 'o', label: 'Orders', type: 'text', v: 'S 102 5, S 101 3, S 101 4, B 99 6, B 101 5' }],
+    tips: [{ t: 'Two sellers at the same price.', set: { o: 'S 102 5, S 101 3, S 101 4, B 99 6, B 101 5' }, play: true }, { t: 'A large buyer eats through three prices.', set: { o: 'S 103 4, S 101 3, S 102 5, B 103 10' }, play: true }, { t: 'Nobody agrees.', set: { o: 'S 105 5, B 99 6, S 104 2, B 100 1' }, play: true }],
+    frames(p) {
+      const O = String(p.o).split(',').map(s => s.trim()).filter(Boolean).map(s => { const m = /^([bs])\s+(\d{1,3})\s+(\d{1,2})$/i.exec(s); if (!m || !+m[3]) throw new Error(`I cannot read "${s}". Write for example S 101 5 or B 99 4.`); return { side: m[1].toUpperCase(), price: +m[2], n: +m[3] }; });
+      if (O.length > 9) throw new Error('At most nine orders, please.');
+      const S = [], B = [], tr = [], fr = [];
+      const cp = a => a.map(x => ({ ...x })), add = (say, calc, cur) => fr.push({ S: cp(S), B: cp(B), tr: tr.slice(), cur: cur && { ...cur }, say, calc });
+      add('The book is empty. On the left wait the buyers, on the right the sellers, always with the best price on top.', 'buyers 0, sellers 0');
+      O.forEach((o, i) => {
+        const c = { ...o, id: i + 1 }, mine = o.side === 'B' ? B : S, oth = o.side === 'B' ? S : B;
+        add(`Order ${c.id} arrives: ${o.side === 'B' ? 'buy' : 'sell'} ${o.n} at ${o.price} or better.`, `${c.id}: ${o.side} ${o.price} × ${o.n}`, c);
+        while (c.n && oth.length && (o.side === 'B' ? c.price >= oth[0].price : c.price <= oth[0].price)) { const q = oth[0], n = Math.min(c.n, q.n); c.n -= n; q.n -= n; tr.push([c.id, q.id, n, q.price]); if (!q.n) oth.shift(); add(`Order ${c.id} meets order ${q.id}, which has the best price. ${n} shares are traded at ${q.price}, the price of the one who was waiting.`, `${n} × ${q.price} = ${n * q.price}`, c); }
+        if (c.n) { mine.push(c); mine.sort((a, b) => (o.side === 'B' ? b.price - a.price : a.price - b.price) || a.id - b.id); add(`${c.n} ${c.n === 1 ? 'share has' : 'shares have'} found no partner. Order ${c.id} takes its place in the book.`, `waits: ${o.side} ${c.price} × ${c.n}`); }
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const col = (a, x, n, c) => { t(z, n, x + 95, 78, { a: 'center', s: 13, b: true, c }); if (!a.length) cell(z, x, 92, 190, 30, 'nobody', '', { dash: [4, 4] }); a.slice(0, 7).forEach((o, i) => cell(z, x, 92 + i * 34, 190, 30, `${o.price}   ×   ${o.n}      order ${o.id}`, c, { on: i === 0, s: 12.5 })); };
+      col(f.B, 16, 'Buyers', 'green'); col(f.S, 222, 'Sellers', 'orange');
+      if (f.cur) cell(z, 66, 16, 296, 36, `order ${f.cur.id}: ${f.cur.side === 'B' ? 'buy' : 'sell'} at ${f.cur.price}, open ${f.cur.n}`, 'accent', { on: true, s: 13.5 });
+      t(z, 'Trades', 540, 34, { a: 'center', s: 13, b: true });
+      f.tr.slice(-8).forEach(([a, b, n, pr], i) => cell(z, 440, 48 + i * 34, 204, 30, `${n} at ${pr}   (${a} with ${b})`, 'purple', { s: 12.5 }));
+    }
+  });
+
+  CW.trace('sdyseq', {
+    title: 'Two copies of one exchange',
+    sub: 'Ten shares are for sale at a fixed price. Two machines run the same exchange, so that one can take over if the other dies. Type in which order the buyers A, B and C reach each machine. A and B want 6 shares, C wants 2.',
+    ask: 'Both machines run the same program. Why do they disagree?',
+    rule: 'ONE LINE FOR ALL. NUMBER FIRST, THEN CALCULATE',
+    take: f => last(f).same ? 'Both copies hold exactly the same state. If one dies, the other goes on in the middle of the day.' : 'The two copies disagree about who owns what. If the first one dies now, some people lose shares that they had already bought.',
+    W: 660, H: 340,
+    params: [{ k: 'a', label: 'Arrival at machine 1', type: 'text', v: 'A B C' }, { k: 'b', label: 'Arrival at machine 2', type: 'text', v: 'B A C' }, { k: 's', label: 'Who decides the order', type: 'select', v: 'no', opts: [['no', 'Each machine for itself'], ['yes', 'A sequencer']] }],
+    tips: [{ t: 'The network delivers in two different orders.', set: { a: 'A B C', b: 'B A C', s: 'no' }, play: true }, { t: 'The same network, with a sequencer in front.', set: { a: 'A B C', b: 'B A C', s: 'yes' }, play: true }, { t: 'By luck both get the same order.', set: { a: 'C B A', b: 'C B A', s: 'no' }, play: true }],
+    frames(p) {
+      const rd = s => { const v = String(s).toUpperCase().replace(/[^ABC]/g, '').split(''); if (v.length !== 3 || new Set(v).size !== 3) throw new Error('Write each of A, B and C once, for example B A C.'); return v; };
+      const want = { A: 6, B: 6, C: 2 }, o1 = rd(p.a), o2 = p.s === 'yes' ? o1 : rd(p.b); rd(p.b); const m = [{ left: 10, got: {} }, { left: 10, got: {} }], fr = [], log = [];
+      const add = (say, calc, at) => fr.push({ p, o1, o2, log: log.slice(), m: m.map(x => ({ left: x.left, got: { ...x.got } })), at, same: JSON.stringify(m[0]) === JSON.stringify(m[1]), say, calc });
+      add('Both machines start with 10 shares for sale.', '10 = 10');
+      if (p.s === 'yes') o1.forEach((q, i) => { log.push(q); add(`The sequencer gives ${q} the number ${i + 1} and writes it into the log. It calculates nothing else.`, `${i + 1}: ${q}`); });
+      for (let i = 0; i < 3; i++) {
+        [[0, o1[i]], [1, o2[i]]].forEach(([k, q]) => { const n = Math.min(want[q], m[k].left); m[k].left -= n; m[k].got[q] = n; add(`Machine ${k + 1} takes ${p.s === 'yes' ? `number ${i + 1}, which is ${q}` : q}. ${q} wants ${want[q]} and gets ${n}.`, `machine ${k + 1}: ${q} +${n}, left ${m[k].left}`, k); });
+      }
+      const s1 = o1.map(q => q).sort().map(q => `${q} ${m[0].got[q]}`).join(', '), s2 = ['A', 'B', 'C'].map(q => `${q} ${m[1].got[q]}`).join(', '); [0, 1].forEach(k => { m[k].got = { A: m[k].got.A, B: m[k].got.B, C: m[k].got.C }; });
+      add(s1 === s2 ? 'We compare the two machines. They agree in everything.' : 'We compare the two machines. They have told people different things.', s1 === s2 ? 'machine 1 = machine 2 ✓' : `${s1}  ≠  ${s2} ✗`);
+      return fr;
+    },
+    paint(z, f) {
+      const seq = f.p.s === 'yes';
+      if (seq) { FDZ.node(z, 200, 12, 260, 76, 'Sequencer and its log', '', { col: 'purple', on: f.log.length < 3 }); f.log.forEach((q, i) => cell(z, 216 + i * 78, 42, 70, 34, `${i + 1}: ${q}`, 'purple', { s: 14 })); }
+      [0, 1].forEach(k => { const x = 20 + k * 330, M = f.m[k]; if (seq) MLZ.D.arrow(z.g, 330 + (k ? 60 : -60), 90, x + 145, 116, FDZ.col(z, 'ink2'), 2);
+        FDZ.node(z, x, 118, 290, 160, `Machine ${k + 1}`, '', { col: f.at === k ? 'accent' : '', on: f.at === k }); t(z, `left for sale: ${M.left}`, x + 276, 136, { a: 'right', s: 12.5, b: true });
+        t(z, `order: ${(k ? f.o2 : f.o1).join(' ')}`, x + 12, 162, { s: 12, c: 'ink2' });
+        ['A', 'B', 'C'].forEach((q, i) => { t(z, q, x + 16, 188 + i * 28, { s: 14, b: true }); SDZ.bar(z, x + 36, 178 + i * 28, 236, 20, (M.got[q] || 0) / 6, { col: 'green', label: M.got[q] === undefined ? '' : `${M.got[q]} shares` }); }); });
+      t(z, f.at === undefined && f.m[0].left < 10 ? (f.same ? 'both copies are equal' : 'the copies disagree') : 'working', 330, 310, { a: 'center', s: 15, b: true, c: f.at === undefined && f.m[0].left < 10 ? (f.same ? 'green' : 'red') : 'ink' });
+    }
+  });
+})();
+
 /* ================================================================ the growing drawing, one for each case
    CW.trace(name, grow({title, sub, ask, take, nodes: {id: [title, body, x, y, w]}, stages: [[ids, links, say, calc]], out: {id: [say, calc]}})) */
 (() => {
@@ -416,5 +565,19 @@ const YVZ = (() => {
       [['map'], [['app', 'map']], 'Everybody looks at the seat map again and again. A copy that is one second old answers them, and the truth is asked only for a hold.', 'reads: 1 for each second'],
       [['room'], [['fans', 'room'], ['room', 'app', '50/s']], 'There are still a hundred times more people than places. The waiting room gives out numbers and lets in only as many as the shop can serve.', 'inside ≤ 9,000', ['fansapp']]],
     out: { room: ['The waiting room is gone. If the door opens fully, the crowd falls on the app servers. So the plan is to close the door and to show a page that says when the sale goes on.', 'closed is better than open'], cdn: ['The CDN is gone, and all pictures are asked from our servers. The waiting room must let in fewer people at once.', '10 times more requests'], map: ['The copy of the map is gone. The app servers show areas and no single seats, and the database still decides about each hold.', 'less pretty, still right'], pg: ['Postgres is gone and nobody can hold a seat. A replica takes over. All holds and all sold seats must be in it, so it confirms each change before we say yes.', 'no lost seat'], bank: ['The payment service is gone. Holds are made longer, and the door is closed for new people until money flows again.', 'make holds longer'], work: ['The workers are gone. Nobody loses a seat. The mails go out later, because each open task is a row in the database.', 'later, not lost'] }
+  }));
+
+  CW.trace('sdygrowmoney', grow({
+    title: 'The payment system grows box by box', sub: 'We begin with one server and one table and add a box only when something hurts. At the end you may switch one box off.',
+    ask: 'Which box is there for which pain?',
+    take: f => YVZ.last(f).off ? 'As long as the ledger stands and every open payment is written down, the rest can be made up for later.' : 'Little of this is about load. Most of the boxes exist because two companies must agree about the same rupee.',
+    nodes: { app: ['Shop or app', 'the customer', 10, 130, 100], api: ['Payment service', 'keys, states', 148, 130, 136], led: ['Ledger', 'entries, balances', 330, 130, 130], gate: ['Bank gateway', 'one for each bank', 330, 24, 130], bank: ['Bank', 'another company', 520, 24, 124], work: ['Workers', 'open tasks', 520, 130, 124], rec: ['Reconciliation', 'compares each night', 520, 240, 130], risk: ['Risk check', 'yes, no, ask more', 148, 24, 130] },
+    stages: [
+      [['app', 'api', 'led'], [['app', 'api'], ['api', 'led']], 'One service and one database move money between wallets. Everything happens in one transaction, so this version is correct from the first day.', 'inside one database'],
+      [['gate', 'bank'], [['api', 'gate'], ['gate', 'bank', 'key']], 'Now money comes from a bank. It cannot take part in our transaction. The gateway speaks its language and sends the same key with every attempt.', 'two companies, no common transaction'],
+      [['work'], [['led', 'work']], 'A payment may hang because an answer was lost. Each open payment is a row, and workers ask the bank until its end is known.', 'started > 2 min → ask'],
+      [['risk'], [['api', 'risk']], 'Stolen cards are used for payments. A check looks at each payment before any money moves, and it must answer quickly.', 'limit 100 ms'],
+      [['rec'], [['bank', 'rec', 'file'], ['led', 'rec']], 'In spite of all care both books differ sometimes. Every night a program compares them line by line, and people look at what is left.', 'ours = theirs, or a question']],
+    out: { gate: ['The gateway is gone. Payments between wallets go on. Payments by card wait in the state started, and nobody is told that they have failed.', 'unknown is not failed'], work: ['The workers are gone. New payments go through, and those that hang stay open longer. Nothing is lost, because each one is a row.', 'open payments grow'], led: ['The ledger is gone. We stop taking payments at once. A payment that we cannot write down must not happen.', 'closed, on purpose'], risk: ['The risk check does not answer. For small amounts we go on without it, large ones must wait. The business has decided this limit in advance.', 'below 2,000: yes'], rec: ['The comparison does not run tonight. No customer notices. Errors stay hidden for one more day, so somebody must be told.', 'alarm, not outage'] }
   }));
 })();
