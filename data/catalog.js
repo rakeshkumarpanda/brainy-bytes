@@ -22403,6 +22403,25 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-chat", title: "Chat and presence", emoji: "8.3", page: "content/system-design/sd-case-chat.html",
+        summary: "A complete design of a chat: gateways and sessions, one sequence for each conversation, sending without loss and doubles, receipts, groups, history and sealed messages.",
+        keywords: ["chat", "messaging", "ordering", "receipts", "groups", "WebSocket", "case study", "interview"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "feel", title: "A conversation that never loses a word", emoji: "", group: "Lesson", keywords: ["chat", "messenger", "polling", "WebSocket", "requirements", "promises", "presence"] },
+        { id: "lines", title: "The telephone exchange and the way of one message", emoji: "", group: "Lesson", keywords: ["gateway", "session", "WebSocket", "heartbeat", "chat server", "message schema", "partition key", "walkthrough"] },
+        { id: "order", title: "Who said what first", emoji: "", group: "Lesson", keywords: ["ordering", "sequence number", "clock skew", "gap detection", "bigserial", "row lock", "Messenger", "Iris"] },
+        { id: "once", title: "Nothing lost and nothing twice", emoji: "", group: "Lesson", keywords: ["idempotency", "client message id", "acknowledgement", "retry", "delivery receipt", "read receipt", "unread count", "multi-device"] },
+        { id: "groups", title: "One message for a thousand people", emoji: "", group: "Lesson", keywords: ["group chat", "fan-out", "Redis pub/sub", "session table", "read receipts", "typing indicator", "presence", "Slack", "large channels"] },
+        { id: "history", title: "Years of history, sealed letters and the phone after a holiday", emoji: "", group: "Lesson", keywords: ["message storage", "bucket", "hot partition", "Discord", "Cassandra", "sync", "gap", "media", "end-to-end encryption", "sender keys", "WhatsApp"] },
+        { id: "defend", title: "When it breaks, and what you will be asked", emoji: "", group: "Lesson", keywords: ["failure modes", "reconnect storm", "fencing", "delete for everyone", "multi-region", "synthetic monitoring", "interview questions"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

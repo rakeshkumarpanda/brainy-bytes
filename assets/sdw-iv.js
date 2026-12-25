@@ -566,3 +566,253 @@ def worker():
     }
   });
 })();
+
+/* =====================================================================================================
+   8.3  Three ways to put a conversation in order
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdiachatorder', {
+    title: 'Who said what first',
+    sub: 'Asha and Ben write one message per minute. Type them as asha:Word or ben:Word. Choose how long a message travels, how wrong the clock of Ben is, and by what each phone sorts.',
+    ask: 'An answer stands above its question. Which of the two phones is to blame?',
+    rule: 'ONE CHAT, ONE PLACE THAT GIVES THE NUMBERS',
+    take: f => { const l = f[f.length - 1]; return `${l.same ? 'Both phones show the same conversation' : 'The two phones show different conversations'}, ${l.right ? 'and it is in the order in which it was written.' : l.same ? 'but it is not in the order in which it was written.' : 'and at least one of them is not in the order in which it was written.'}`; },
+    W: 660, H: 340,
+    params: [
+      { k: 'm', label: 'Messages', type: 'text', v: 'asha:Pizza? ben:Yes asha:Beer? ben:No' },
+      { k: 's', label: 'Sort by', type: 'select', v: 'arrive', opts: [['arrive', 'As it comes to each phone'], ['clock', 'Clock of the sender'], ['num', 'Number from the server']] },
+      { k: 'd', label: 'Minutes on the way', min: 0, max: 3, v: 1.5, step: 0.5 },
+      { k: 'c', label: 'Clock of Ben is wrong by (minutes)', min: -5, max: 5, v: -4 }
+    ],
+    tips: [
+      { t: 'Each phone shows what it gets. The two screens differ.', set: { m: 'asha:Pizza? ben:Yes asha:Beer? ben:No', s: 'arrive', d: 1.5, c: 0 }, play: true },
+      { t: 'Sorted by the clock of the sender, and the clock of Ben is 4 minutes slow.', set: { m: 'asha:Pizza? ben:Yes asha:Beer? ben:No', s: 'clock', d: 1.5, c: -4 }, play: true },
+      { t: 'The server gives each message a number.', set: { m: 'asha:Pizza? ben:Yes asha:Beer? ben:No', s: 'num', d: 1.5, c: -4 }, play: true }
+    ],
+    code: {
+      python: `def show(phone, message):
+@put     phone.messages.append(message)
+@arrive     # 1: leave it where it is
+@clock     phone.messages.sort(key=sender_clock)      # 2
+@num     phone.messages.sort(key=server_number)     # 3
+    phone.draw()`
+    },
+    frames(p) {
+      const v = String(p.m).trim().split(/\s+/).filter(Boolean);
+      if (!v.length || v.length > 7) throw new Error('Type 1 to 7 messages.');
+      const M = v.map((x, i) => { const q = /^(asha|ben):(.{1,9})$/i.exec(x); if (!q) throw new Error('Write each message as asha:Word or ben:Word, with at most 9 letters after the colon.'); const who = q[1].toLowerCase(); return { i: i + 1, who, w: q[2], t: i + 1, ck: i + 1 + (who === 'ben' ? p.c : 0) }; });
+      const key = (m, me) => p.s === 'arrive' ? (m.who === me ? m.t : m.t + p.d) : p.s === 'clock' ? m.ck + (m.who === 'ben' ? 0.01 : 0) : m.i;
+      const at = (me, T) => M.filter(m => (m.who === me ? m.t : m.t + p.d) <= T).sort((a, b) => key(a, me) - key(b, me));
+      const fr = [], add = (T, o) => fr.push({ T, s: p.s, a: at('asha', T), b: at('ben', T), srv: M.filter(m => m.t + p.d / 2 <= T), d: p.d, ...o });
+      add(0, { say: 'Two people talk. Watch both screens, because each of them believes that its own is the right one.', calc: `on the way: ${p.d} min`, line: [] });
+      M.forEach(m => {
+        const pos = l => l.map(x => x.i).join(' '), A = at('asha', m.t), B = at('ben', m.t);
+        add(m.t, { now: m.i, say: `Minute ${m.t}: ${m.who === 'asha' ? 'Asha' : 'Ben'} writes "${m.w}".${p.s === 'clock' && m.who === 'ben' && p.c ? ` The clock of the phone says minute ${m.ck}.` : ''}${p.d ? ' The own screen shows it at once, the other one later.' : ''}`, calc: `asha: ${pos(A) || 'empty'} · ben: ${pos(B) || 'empty'}`, line: ['put', p.s] });
+      });
+      const T = M.length + p.d + 1, a = at('asha', T), b = at('ben', T), same = a.every((m, i) => m === b[i]), right = same ? a.every((m, i) => m.i === i + 1) : false;
+      add(T, { fin: true, same, right, say: !same ? 'Everything has arrived, and the two screens tell different stories. Each phone kept its own order.' : right ? 'Everything has arrived. Both screens show the same, in the right order.' : 'Everything has arrived. Both screens agree, and both are wrong, because one clock was wrong.', calc: `asha: ${a.map(m => m.i).join(' ')} · ben: ${b.map(m => m.i).join(' ')}`, line: [p.s] });
+      return fr;
+    },
+    paint(z, f) {
+      const it = (l, me) => l.map(m => [`${m.who === 'asha' ? 'Asha' : 'Ben'}: ${m.w}${f.s === 'clock' ? '   (' + m.ck + ' min)' : f.s === 'num' ? (f.srv.includes(m) ? '   (no. ' + m.i + ')' : '   (sending)') : ''}`, m.who === 'asha' ? 'accent' : 'green', m.i === f.now]);
+      SDIA.list(z, 12, 22, 210, 'Screen of Asha', it(f.a), { rows: 7, h: 29 });
+      SDIA.list(z, 438, 22, 210, 'Screen of Ben', it(f.b), { rows: 7, h: 29 });
+      SDIA.list(z, 252, 22, 156, f.s === 'num' ? 'Server gives numbers' : 'Server passes on', f.srv.map(m => [`${f.s === 'num' ? 'no. ' + m.i + '  ' : ''}${m.w}`, f.s === 'num' ? 'gold' : null, false]), { rows: 7, h: 29, on: f.s === 'num', col: 'gold' });
+      D.text(z.g, f.fin ? 'some minutes later' : `minute ${f.T}`, 330, 276, { a: 'center', s: 13, b: true, c: z.col.ink });
+      if (f.fin) FDZ.banner(z, f.same && f.right ? 'Same on both, and right' : f.same ? 'Same on both, and wrong' : 'Two different conversations', f.same && f.right);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.3  Break the way of one message
+   ===================================================================================================== */
+(() => {
+  const nodes = { a: [10, 24, 118, 92, 'Phone of Asha'], ga: [172, 24, 100, 62, 'Gateway 1'], s: [316, 24, 130, 62, 'Chat server'], gb: [490, 24, 100, 62, 'Gateway 2'], b: [490, 156, 160, 116, 'Phone of Ben'], log: [286, 156, 174, 116, 'Log of the chat'] };
+  CW.trace('sdiachatbreak', {
+    title: 'Break the way of one message',
+    sub: 'Asha writes one message to Ben. Choose what breaks on the way, and switch the two protections on or off. At the end count how often Ben sees the message.',
+    ask: 'You hear no answer. Was your message lost, or only the answer to it?',
+    rule: 'REPEAT UNTIL CONFIRMED, AND RECOGNISE WHAT IS REPEATED',
+    take: f => { const l = f[f.length - 1]; return l.seen === 1 ? 'Ben sees the message exactly once.' : l.seen ? 'Ben sees the message twice. Without its own id, a repeated message looks like a new one.' : 'Ben never sees the message, and nobody knows it. Sending is not the same as arriving.'; },
+    W: 660, H: 350,
+    params: [
+      { k: 'x', label: 'What breaks', type: 'select', v: 'ack', opts: [['none', 'Nothing'], ['ack', 'The answer to Asha is lost'], ['ga', 'Gateway 1 dies too early'], ['gb', 'Gateway 2 dies with the message']] },
+      { k: 'id', label: 'Messages carry an id of the phone', type: 'check', v: true },
+      { k: 'pt', label: 'Ben confirms what he has', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'The answer is lost and messages have no id.', set: { x: 'ack', id: false, pt: true }, play: true },
+      { t: 'The same accident, with an id.', set: { x: 'ack', id: true, pt: true }, play: true },
+      { t: 'Gateway 2 dies, and the server believes that sent means arrived.', set: { x: 'gb', id: true, pt: false }, play: true },
+      { t: 'The same accident, and Ben confirms by number.', set: { x: 'gb', id: true, pt: true }, play: true }
+    ],
+    code: {
+      python: `# phone of Asha
+@send while not confirmed(message):
+@send     send(message); wait(5)
+# chat server
+@dup if message.id in log: return number_of(message.id)
+@store n = append_to_log(message)
+@ack answer_sender(n)
+@out send_to(ben, message, n)
+# phone of Ben
+@save save(message, n); confirm(n)
+@again after_a_break: ask_for_everything_after(last_saved)`
+    },
+    frames(p) {
+      const fr = [], log = [], ben = []; let tick = '', dead = [], conf = 50, out = 'k1: Dinner?';
+      const add = o => fr.push({ log: log.slice(), ben: ben.slice(), tick, dead: dead.slice(), conf, out, id: p.id, pt: p.pt, ...o });
+      const store = () => { const n = 51 + log.length; log.push(n); return n; };
+      add({ on: ['a'], say: `Asha presses send. Her phone first writes the message into its own list of things to send${p.id ? ', with an id that it makes up itself: k1.' : '. It has no id.'}`, calc: 'waiting: 1 message', line: 'send' });
+      if (p.x === 'ga') {
+        dead = ['ga'];
+        add({ go: [['a', 'ga', 'send', 'red']], say: 'Gateway 1 takes the message and dies before it can pass it on. Nobody else has seen it.', calc: 'log: nothing new', line: 'send' });
+        dead = [];
+        add({ on: ['a'], say: 'No answer for 5 seconds. The phone connects to another gateway and sends again from its list.', calc: 'try 2', line: 'send' });
+      }
+      add({ go: [['a', 'ga', 'send'], ['ga', 's', '']], on: ['s'], say: 'The message reaches the chat server.', calc: p.id ? 'known id? no' : 'new message', line: p.id ? 'dup' : 'send' });
+      store();
+      add({ go: [['s', 'log', 'no. 51', 'green']], on: ['log'], say: 'The server writes it into the log of this chat and gives it number 51. From now on it cannot be lost.', calc: 'log: 51', line: 'store' });
+      if (p.x === 'ack') {
+        add({ go: [['s', 'ga', ''], ['ga', 'a', 'lost', 'red', true]], say: 'The server answers "saved as 51", and Asha walks into a lift. The answer never arrives. For her phone nothing has happened.', calc: 'waiting: still 1', line: 'ack' });
+        add({ go: [['a', 'ga', 'again'], ['ga', 's', '']], on: ['s'], say: 'After 5 seconds her phone sends the message again. That is right, because it cannot know better.', calc: 'try 2', line: 'send' });
+        if (p.id) add({ on: ['s', 'log'], go: [['s', 'log', 'k1?', 'gold']], say: 'The server looks for k1 and finds it at number 51. It writes nothing and repeats its old answer.', calc: 'k1 known: 51', line: 'dup' });
+        else { store(); add({ on: ['log'], go: [['s', 'log', 'no. 52', 'red']], say: 'Without an id the server sees a new message with the same text. People do write the same word twice, so it stores it as 52.', calc: 'log: 51, 52', line: 'store' }); }
+      }
+      tick = 'sent'; out = '';
+      add({ go: [['s', 'ga', ''], ['ga', 'a', 'saved', 'green']], on: ['a'], say: 'Asha gets the answer. Her phone shows one tick and removes the message from the list.', calc: 'waiting: 0', line: 'ack' });
+      if (p.x === 'gb') {
+        dead = ['gb']; if (!p.pt) conf = log[log.length - 1];
+        add({ go: [['s', 'gb', 'no. 51', 'red']], say: `Gateway 2 takes the message for Ben and dies with it.${p.pt ? ' The server has no confirmation from Ben, so his mark stays at 50.' : ' The server has sent it and sets the mark of Ben to 51.'}`, calc: `mark of Ben: ${conf}`, line: 'out' });
+        dead = [];
+        if (p.pt) { ben.push(...log); add({ go: [['s', 'gb', 'from 51'], ['gb', 'b', '', 'green']], on: ['b'], say: 'The phone of Ben connects again and says: I have everything up to 50. The server reads the log from 51 and sends it.', calc: 'after 50: 51', line: 'again' }); }
+        else add({ go: [['s', 'gb', 'nothing', 'red', true]], on: ['b'], say: 'The phone of Ben connects again. The server looks at its mark, 51, and finds nothing newer. The message lies in the log and nobody will ever send it.', calc: 'after 51: nothing', line: 'out' });
+      } else {
+        ben.push(...log);
+        add({ go: [['s', 'gb', log.length > 1 ? '51, 52' : 'no. 51'], ['gb', 'b', '', 'green']], on: ['b'], say: `The server passes ${log.length > 1 ? 'both entries' : 'it'} to the gateway that holds the line to Ben.`, calc: `to Ben: ${log.join(', ')}`, line: 'out' });
+      }
+      if (ben.length) { if (p.pt) conf = log[log.length - 1]; tick = 'delivered'; add({ go: p.pt ? [['b', 'gb', 'have ' + conf, 'green'], ['gb', 's', '']] : [], on: ['a', 'b'], say: p.pt ? `The phone of Ben saves first and then confirms ${conf}. Asha sees two ticks.` : 'The phone of Ben shows it. The server had counted it as delivered at the moment of sending.', calc: `mark of Ben: ${conf}`, line: 'save' }); }
+      add({ fin: true, seen: ben.length, say: ben.length === 1 ? 'Count the lines on the phone of Ben. There is one.' : ben.length ? 'Ben reads the same question twice.' : 'Asha sees one tick for ever and thinks that Ben does not answer.', calc: `Ben sees it ${ben.length} time${ben.length === 1 ? '' : 's'}`, line: [] });
+      return fr;
+    },
+    paint(z, f, fr, k) {
+      SDIA.flow(z, nodes, { on: f.on || [], dead: f.dead, go: f.go, col: f.fin && f.seen !== 1 ? { b: 'red' } : {}, body: {
+        a: `${f.out ? (f.id ? f.out : 'Dinner?') : 'nothing to send'}|${f.tick || 'waiting'}`, ga: 'holds the line', gb: 'holds the line', s: `Ben has up to ${f.conf}`,
+        log: ['50  (older)', ...f.log.map(n => `${n}  Dinner?${f.id ? '  k1' : ''}`)].join('|'), b: ['50  (older)', ...f.ben.map(n => `${n}  Dinner?`)].join('|') } }, k, [['a', 'ga'], ['ga', 's'], ['s', 'gb'], ['s', 'log'], ['gb', 'b']]);
+      if (f.fin) FDZ.banner(z, f.seen === 1 ? 'Seen exactly once' : f.seen ? 'Seen twice' : 'Lost without a sound', f.seen === 1);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.3  Ticks out of two numbers
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdiachatrcpt', {
+    title: 'All ticks from two numbers',
+    sub: 'Asha writes to Ben. Type what happens: send, off (the phone of Ben has no network), on, and read (Ben opens the chat). The server keeps only two numbers for Ben.',
+    ask: 'A chat has ten thousand messages. How many ticks must be stored?',
+    rule: 'HAS UP TO n, HAS READ UP TO n',
+    take: f => { const l = f[f.length - 1]; return `${l.n} message${l.n === 1 ? '' : 's'}, and still only two stored numbers: delivered up to ${l.got}, read up to ${l.red}. All ticks follow from them.`; },
+    W: 660, H: 330,
+    params: [{ k: 'e', label: 'What happens', type: 'text', v: 'send send read off send send on send read' }],
+    tips: [
+      { t: 'A normal evening with a tunnel in the middle.', set: { e: 'send send read off send send on send read' }, play: true },
+      { t: 'Ben is offline all the time and comes back once.', set: { e: 'off send send send send on read' }, play: true }
+    ],
+    code: {
+      python: `def confirm(ben, chat, n):          # the phone has saved up to n
+@got     delivered[ben, chat] = max(delivered[ben, chat], n)
+def open_chat(ben, chat, n):        # he has seen up to n
+@red     read[ben, chat] = max(read[ben, chat], n)
+def ticks(n):
+@tick     if n <= read[ben, chat]: return "read"
+@tick     if n <= delivered[ben, chat]: return "delivered"
+@tick     return "sent"`
+    },
+    frames(p) {
+      const ev = SDIA.words(p.e, 14, 'the events').map(x => x.toLowerCase());
+      if (ev.some(x => !['send', 'off', 'on', 'read'].includes(x))) throw new Error('Use only the words send, off, on and read.');
+      if (ev.filter(x => x === 'send').length > 8) throw new Error('At most 8 messages, so that the picture stays readable.');
+      const fr = []; let n = 0, got = 0, red = 0, on = true;
+      const add = o => fr.push({ n, got, red, on, ...o });
+      add({ say: 'The chat is empty. Ben is online.', calc: 'delivered 0, read 0', line: [] });
+      ev.forEach(e => {
+        if (e === 'send') { n++; if (on) got = n; add({ e, say: on ? `Message ${n} is saved and reaches the phone of Ben, which confirms ${n}.` : `Message ${n} is saved. Ben has no network, so the number for delivered stays at ${got}.`, calc: on ? `delivered = ${n}` : `delivered = ${got}, waiting: ${n - got}`, line: on ? ['got', 'tick'] : 'tick' }); } else if (e === 'off') { on = false; add({ e, say: 'The phone of Ben loses its network. Nothing is written anywhere.', calc: `delivered = ${got}`, line: [] }); } else if (e === 'on') { const was = got; on = true; got = n; add({ e, say: was < n ? `Ben is back. His phone asks for everything after ${was}, gets ${n - was} message${n - was === 1 ? '' : 's'} and confirms once: ${n}.` : 'Ben is back and nothing has been missed.', calc: `after ${was}: ${n - was} · delivered = ${n}`, line: ['got', 'tick'] }); } else { red = got; add({ e, say: on ? `Ben opens the chat. One number changes, and all messages up to ${red} count as read.` : `Ben reads without network. He can only read what his phone already has, up to ${red}. The news travels when he is back.`, calc: `read = ${red}`, line: ['red', 'tick'] }); }
+      });
+      add({ fin: true, say: `The server has stored ${n} message${n === 1 ? '' : 's'} and two numbers.`, calc: `delivered ${got}, read ${red}`, line: 'tick' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col; D.text(z.g, 'What Asha sees', 14, 24, { s: 13, b: true, c: c.ink }); D.text(z.g, 'Two numbers for Ben', 420, 24, { s: 13, b: true, c: c.ink });
+      for (let i = 1; i <= 8; i++) {
+        const y = 34 + (i - 1) * 27, there = i <= f.n; if (!there) continue;
+        const st = i <= f.red ? 'read' : i <= f.got ? 'delivered' : 'sent', col = st === 'read' ? 'accent' : st === 'delivered' ? 'green' : null;
+        MLZ.rr(z.g, 14, y, 340, 23, 6, { fill: col ? FDZ.tint(z, col, 0.2) : c.surf, stroke: c.line, w: 1 });
+        D.text(z.g, `Message ${i}`, 26, y + 16, { s: 12.5, c: c.ink }); D.text(z.g, st === 'sent' ? '1 tick, saved' : st === 'delivered' ? '2 ticks, on his phone' : '2 blue ticks, read', 340, y + 16, { s: 12, a: 'right', c: c.ink, b: st === 'read' });
+      }
+      SDIA.list(z, 420, 34, 226, 'Kept by the server', [[`delivered up to   ${f.got}`, 'green', f.e === 'on' || (f.e === 'send' && f.on)], [`read up to   ${f.red}`, 'accent', f.e === 'read']], { rows: 2, h: 32 });
+      FDZ.node(z, 420, 150, 226, 54, 'Phone of Ben', f.on ? 'online' : 'no network', { on: true, col: f.on ? 'green' : 'red' });
+      if (f.fin) FDZ.banner(z, `${f.n} messages, 2 numbers`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.3  A message to a group
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdiachatfan', {
+    title: 'One message, many phones',
+    sub: 'Type the members of a group. The number behind a name is the gateway that holds the line, and a 0 means that the phone is not connected. Choose how the chat server sends.',
+    ask: 'Forty people live in the same house. Would you send forty postmen?',
+    rule: 'WRITE ONCE, SEND ONCE TO EACH GATEWAY',
+    take: f => { const l = f[f.length - 1]; return `1 write into the log, ${l.calls} call${l.calls === 1 ? '' : 's'} between our machines and ${l.push} push message${l.push === 1 ? '' : 's'} for ${l.all} members.`; },
+    W: 660, H: 350,
+    params: [
+      { k: 'm', label: 'Members and their gateways', type: 'text', v: 'ann1 bob1 cat2 dan0 eve2 fay1 gus3 hal0' },
+      { k: 'g', label: 'One call for each gateway', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'One call for each member.', set: { m: 'ann1 bob1 cat2 dan0 eve2 fay1 gus3 hal0', g: false }, play: true },
+      { t: 'One call for each gateway.', set: { m: 'ann1 bob1 cat2 dan0 eve2 fay1 gus3 hal0', g: true }, play: true },
+      { t: 'Nobody is connected. Only the log and the push services have work.', set: { m: 'ann0 bob0 cat0 dan0', g: true }, play: true }
+    ],
+    code: {
+      python: `def send(group, message):
+@log     n = log.append(group, message)             # once
+@where     where = sessions.of(members(group))
+@each     for m in where: call(m.gateway, m, n)      # one by one
+@gate     for g, names in by_gateway(where): call(g, names, n)
+@push     for m in without_line(where): push(m)`
+    },
+    frames(p) {
+      const v = SDIA.words(p.m, 12, 'the members').map(x => x.toLowerCase()), M = v.map(x => { const q = /^([a-z]{2,5})([0-3])$/.exec(x); if (!q) throw new Error('Write a name of 2 to 5 letters and a gateway from 0 to 3, like ann1.'); return { w: q[1], g: +q[2] }; });
+      const fr = [], done = []; let calls = 0, push = 0;
+      const add = o => fr.push({ M, done: done.slice(), calls, push, all: M.length, ...o });
+      add({ say: 'A message for the group arrives. It is written into the log of the chat once, however many members there are.', calc: '1 write', log: true, line: 'log' });
+      const on = M.filter(m => m.g), off = M.filter(m => !m.g);
+      add({ say: `We ask the table of sessions where everybody is. ${on.length} of ${M.length} have an open line.`, calc: `${on.length} online, ${off.length} not`, ask: true, line: 'where' });
+      if (p.g) [1, 2, 3].forEach(g => { const l = on.filter(m => m.g === g); if (!l.length) return; calls++; l.forEach(m => done.push(m.w)); add({ g, now: l.map(m => m.w), say: `One call to gateway ${g} with ${l.length === 1 ? 'one name' : l.length + ' names'}. The gateway writes to ${l.length === 1 ? 'that line' : 'these lines'} itself.`, calc: `call ${calls}: ${l.map(m => m.w).join(', ')}`, line: 'gate' }); });
+      else on.forEach(m => { calls++; done.push(m.w); add({ g: m.g, now: [m.w], say: `A call to gateway ${m.g}, for ${m.w} alone.`, calc: `call ${calls}: ${m.w}`, line: 'each' }); });
+      if (off.length) { push = off.length; add({ now: off.map(m => m.w), g: 0, say: `${off.map(m => m.w).join(' and ')} ${off.length === 1 ? 'has' : 'have'} no line. A push message rings the doorbell, and the log keeps the text until the phone asks for it.`, calc: `${push} push`, line: 'push' }); }
+      add({ fin: true, say: `Every member is served. The text was stored once.`, calc: `1 write, ${calls} call${calls === 1 ? '' : 's'}, ${push} push`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col; FDZ.node(z, 10, 60, 118, 64, 'Chat server', f.ask ? 'asks for sessions' : 'one message', { on: true, col: 'accent' }); FDZ.node(z, 10, 176, 118, 60, 'Log', '1 entry', { on: !!f.log, col: 'green' });
+      if (f.log) FDZ.link(z, { x: 10, y: 60, w: 118, h: 64 }, { x: 10, y: 176, w: 118, h: 60 }, '', { col: 'green', w: 2.4 });
+      [1, 2, 3, 0].forEach((g, i) => {
+        const y = 12 + i * 70, l = f.M.filter(m => m.g === g), lit = f.g === g; FDZ.node(z, 220, y, 116, 56, g ? `Gateway ${g}` : 'Push services', g ? `${l.length} line${l.length === 1 ? '' : 's'}` : 'not connected', { on: lit, col: g ? 'accent' : 'gold' });
+        if (lit) FDZ.link(z, { x: 10, y: 60, w: 118, h: 64 }, { x: 220, y, w: 116, h: 56 }, '', { col: g ? 'accent' : 'gold', w: 2.4 });
+        l.forEach((m, j) => { const x = 356 + (j % 6) * 50, yy = y + 4 + Math.floor(j / 6) * 26, has = f.done.includes(m.w), now = f.now && f.now.includes(m.w); MLZ.rr(z.g, x, yy, 46, 22, 5, { fill: now ? FDZ.tint(z, g ? 'accent' : 'gold', 0.4) : has ? FDZ.tint(z, 'green', 0.25) : c.surf, stroke: c.line, w: 1.2 }); D.text(z.g, m.w, x + 23, yy + 15, { a: 'center', s: 11.5, c: c.ink }); });
+      });
+      D.text(z.g, `calls: ${f.calls}`, 14, 262, { s: 13, b: true, c: c.ink }); D.text(z.g, `push: ${f.push}`, 14, 282, { s: 13, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, `1 write, ${f.calls} calls, ${f.push} push messages`, true);
+    }
+  });
+})();
