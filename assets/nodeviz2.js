@@ -4,6 +4,8 @@
                           ndonion (two interceptors around a handler), ndfilter (which filter gets the error)
    nest-validate-config:  ndquery (address text turned by a schema), ndenv (which source of settings wins),
                           ndpatch (a change sent through three schemas), ndbreak (is this change to a contract safe)
+   nest-data:             ndsave (what save() does, question by question), ndnplus (queries and rows for a list),
+                          ndtxrepo (a repository inside and outside of a transaction), ndseek (offset and keyset)
    The words around each animation are in assets/why/javascript.js. */
 (() => {
   const { nd, list, pipe, head, out, cols } = VIZ.nd, esc = VIZ.kit.esc;
@@ -159,7 +161,7 @@
 
   /* ---------- ndenv: which source of a setting wins ---------- */
   nd('ndenv', {
-    t: 'Where does OPEN_HOUR come from', s: 'Write the value in each place, or a minus when the name is missing there. The rule is z.coerce.number().int().min(0).max(23).default(8).',
+    t: 'Where does OPEN_HOUR come from', s: 'Write the value in each place, or a minus when the name is missing there. The rule is a whole number from 0 to 23 with the default 8, and z.coerce turns the text first.',
     ctl: [['text', 'env', 'environment', '-'], ['text', 'dot', 'file .env', '9'], ['seg', 's', [['loose', 'rule as above'], ['tight', 'refuse an empty text first']], 'loose']],
     view: s => list(s.q || [['environment of the process', ''], ['file .env', ''], ['default in the schema', '']]) + cols(head('Raw text') + out(s.raw === undefined ? 'not known yet' : esc(s.raw)), head('settings.get("OPEN_HOUR")') + out(s.r || 'not known yet', s.cls)),
     steps(v) {
@@ -221,6 +223,97 @@
       add(v.d === 'in' ? 'The old app sends a request as it always did. The new schema looks at it.' : 'The new server answers in the new form. The old app reads it as it always did.', { oc: 'on' });
       add(why, { oc: ok ? 'ok' : 'bad', o: ok ? 'works as before' : 'broken', r: ok ? 'safe, one version is enough' : 'breaks old clients', cls: ok ? 'yes' : 'no' });
       add(ok ? 'You can deploy it today without asking anybody.' : 'Add the new form beside the old one, wait until nobody uses the old one, and then remove it. If that is impossible, open a second version.');
+      return fr;
+    } });
+
+  /* ---------- ndsave: what save() really does ---------- */
+  nd('ndsave', {
+    t: 'What save() does behind your back', s: 'Dish 1 is in the table with the price 120. Choose the object that you hand to save() and press Play.',
+    ctl: [['seg', 'k', [['new', 'no id'], ['loaded', 'loaded before, new price'], ['same', 'loaded before, same price'], ['plain', '{ id: 9, ... } typed by hand']], 'loaded'], ['num', 'p', 'Price in the object', 50, 300, 130]],
+    view: s => cols(head('Your object') + out(s.o || 'not handed over yet'), head('Sent to Postgres') + list((s.q || []).map(([t, c]) => [t, '', c]))) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const p = v.k === 'same' ? 120 : v.p, fr = [{}], q = [], o = v.k === 'new' ? `{ name: "Vada", price: ${p} }` : v.k === 'plain' ? `{ id: 9, name: "Vada", price: ${p} }` : `Dish { id: 1, price: ${p} }`;
+      const add = (m, x) => fr.push({ o, q: q.map(y => [...y]), m, ...x });
+      add(v.k === 'new' ? 'You hand over an object without an id. So it must be new.' : 'You hand over an object with an id. TypeORM cannot know if such a row exists, or what it looks like now.');
+      if (v.k !== 'new') {
+        q.push(['SELECT ... WHERE id = ' + (v.k === 'plain' ? 9 : 1), 'on']); add('So it asks the table first. This question is easy to miss, because you never wrote it.');
+        q[0][1] = '';
+        if (v.k === 'plain') add('No row comes back. TypeORM decides that you want to insert.');
+        else if (p === 120) { add('The row looks exactly like your object. There is nothing to do, and no UPDATE is sent.', { r: '1 query, nothing written', cls: 'yes' }); return fr; }
+        else add(`It compares the row with your object, field by field. Only the price is different, 120 and ${p}.`);
+      }
+      q.push(['START TRANSACTION', 'on']); add('Every save runs in a transaction. For one row this is two extra trips.');
+      q[q.length - 1][1] = '';
+      q.push([v.k === 'loaded' ? `UPDATE SET price = ${p}` : `INSERT Vada, ${p}`, 'on']); add(v.k === 'loaded' ? 'Only the changed column is written. The new value comes from your object, so a change by somebody else in the meantime is lost.' : v.k === 'plain' ? 'The insert carries your own id. A column that is generated always refuses it, and a plain one accepts it and you have a dish 9 that nobody planned.' : 'The insert returns the id that Postgres has given.');
+      if (v.k === 'plain') { q[q.length - 1][1] = 'bad'; q.push(['ROLLBACK', '']); add('A wrong id from an address became an attempt to create something. Read first with findOneBy, and answer 404 when nothing is there.', { r: 'an error, or a dish that nobody wanted', cls: 'no' }); return fr; }
+      q[q.length - 1][1] = 'ok'; q.push(['COMMIT', '']); add(`Finished. One call of yours was ${q.length} messages to the database.`, { r: `${q.length} messages for one save()`, cls: 'yes' });
+      return fr;
+    } });
+
+  /* ---------- ndnplus: queries and rows for a list ---------- */
+  nd('ndnplus', {
+    t: 'A list of orders with their dishes', s: 'Choose how many orders the page shows, how many items each one has, and how you load them. One trip to the database takes 1 ms in this picture.',
+    ctl: [['num', 'n', 'Orders on the page', 1, 100, 50], ['num', 'k', 'Items in each order', 1, 10, 3], ['seg', 'w', [['loop', 'a loop with await'], ['join', 'one join'], ['two', 'two queries with IN']], 'loop']],
+    view: s => head('Sent to Postgres') + list(s.q || []) + cols(head('Queries') + out(String(s.c ?? 0), s.cc), head('Rows that travel') + out(String(s.r ?? 0), s.rc), head('Time for the trips') + out((s.c ?? 0) + ' ms', s.cc)),
+    steps(v) {
+      const n = +v.n, k = +v.k, fr = [{}], q = []; let c = 0, r = 0;
+      const add = (m, x) => fr.push({ q: q.map(y => [...y]), c, r, m, ...x });
+      if (v.w === 'join') {
+        q.push(['orders join items join dishes', `${n} × ${k} rows come back`, 'on']); c = 1; r = n * k; add(`One question asks for everything. Postgres returns one row for each item, so ${n} × ${k} = ${r} rows.`);
+        add(`Each order stands in ${k} of these rows, with its whole text each time. TypeORM puts them together again into ${n} objects.`);
+        add(k >= 5 ? 'One trip, but wide and long. With a second list for each order, for example payments, the numbers would be multiplied again.' : 'One trip, and the repeated text is small. This is a good choice here.', { cc: 'yes', rc: k >= 5 ? 'no' : 'yes' }); return fr;
+      }
+      q.push(['select from orders', `${n} rows`, 'on']); c = 1; r = n; add(`The first question gets the ${n} orders.`); q[0][2] = '';
+      if (v.w === 'two') {
+        q.push([`select from items where order_id in (${n} ids)`, `${n * k} rows`, 'on']); c = 2; r += n * k; add(`The second question asks for the items of all ${n} orders at once and brings ${n * k} rows.`);
+        add('The program sorts the items to their orders with a Map. That happens in memory and takes no trip.');
+        add('The number of queries does not depend on the number of orders, and nothing is sent twice.', { cc: 'yes', rc: 'yes' }); return fr;
+      }
+      for (let i = 1; i <= Math.min(n, 3); i++) { q.push([`select from items where order_id = ${i}`, `${k} rows`, 'on']); c++; r += k; add(`Order ${i} asks for its own items. The loop waits for the answer before it goes on.`); q[q.length - 1][2] = ''; }
+      if (n > 3) { q.push([`and ${n - 3} more of the same`, `${(n - 3) * k} rows`, 'bad']); c = n + 1; r = n + n * k; add(`The other ${n - 3} orders do the same, one after another.`); }
+      add(`${n} orders took ${n} + 1 = ${c} queries. On your laptop with 3 orders nobody notices. The number grows with the data and not with the code.`, { cc: n > 5 ? 'no' : '' });
+      return fr;
+    } });
+
+  /* ---------- ndtxrepo: the repository inside and outside of a transaction ---------- */
+  nd('ndtxrepo', {
+    t: 'Two connections, one mistake', s: 'There are 5 portions left. Choose how many are ordered and which repository writes the order.',
+    ctl: [['num', 'c', 'Portions ordered', 1, 9, 9], ['seg', 'w', [['this', 'this.orders.save'], ['tx', 'tx.getRepository(Order).save']], 'this'], ['num', 'pool', 'Connections in the pool', 1, 5, 5]],
+    view: s => cols(head('Connection A, the transaction') + list(s.a || []), head('Connection B') + list(s.b || []), head('What the table holds in the end') + list([['orders', s.o || '0', s.oc], ['portions', s.p || '5', s.pc]])) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const n = +v.c, own = v.w === 'tx', a = [], b = [], fr = [{}]; let e = {};
+      const add = (m, x) => { e = { ...e, ...x }; fr.push({ a: a.map(y => [...y]), b: b.map(y => [...y]), m, ...e }); };
+      a.push(['BEGIN', '', 'on']); add('db.transaction takes one connection from the pool and begins a transaction on it.');
+      if (own) { a.push(['insert the order', 'not visible for others yet', 'on']); add('The order is written on the same connection. It belongs to the transaction.'); }
+      else if (+v.pool === 1) {
+        b.push(['no connection free', 'waits', 'bad']); add('this.orders wants a connection of its own, but the pool has only one, and the transaction holds it.');
+        add('The transaction waits for the order, and the order waits for the transaction. Nothing moves until a time limit ends it. With a pool of 5, the same happens when 5 requests come at once.', { r: 'stuck', cls: 'no' }); return fr;
+      } else { b.push(['insert the order', 'final at once', 'bad']); add('this.orders takes another connection from the pool. There it is a single statement, so it is final at once.', { o: '1', oc: 'on' }); }
+      a.push([`take ${n} portions`, n > 5 ? 'refused, the rest would be below 0' : `5 − ${n} = ${5 - n}`, n > 5 ? 'bad' : 'on']); add(n > 5 ? `Now the stock. 5 − ${n} is below zero, and the rule of the table refuses it.` : `Now the stock. 5 − ${n} = ${5 - n} is allowed.`);
+      if (n <= 5) { a.push(['COMMIT', '', 'ok']); add(own ? 'Both changes become visible at the same moment.' : 'Everything went well, so nobody notices that there were two connections. This is why the mistake survives the tests.', { o: '1', p: String(5 - n), oc: 'ok', pc: 'ok', r: own ? 'one order, and the stock fits' : 'right, but only by luck', cls: own ? 'yes' : '' }); return fr; }
+      a.push(['ROLLBACK', own ? 'the order is undone too' : 'undoes only connection A', 'ok']);
+      add(own ? 'ROLLBACK undoes everything on this connection. The table looks as if nothing had happened.' : 'ROLLBACK undoes what happened on connection A. The order was written on B, and it stays.', { o: own ? '0' : '1', oc: own ? 'ok' : 'bad', p: '5', pc: 'ok', r: own ? 'no order, no change' : 'an order for food that does not exist', cls: own ? 'yes' : 'no' });
+      return fr;
+    } });
+
+  /* ---------- ndseek: offset and keyset ---------- */
+  nd('ndseek', {
+    t: 'How do you get to page 5', s: 'Each page has 4 orders, the newest first. Choose the page and the way. You can also let a new order arrive while somebody reads.',
+    ctl: [['num', 'p', 'Page', 1, 6, 5], ['seg', 'w', [['off', 'by page number'], ['key', 'after the last row']], 'off'], ['seg', 'x', [['0', 'nothing new'], ['1', 'one new order arrives']], '0']],
+    view: (s, v) => head('The index, newest first') + pipe((s.i || Array.from({ length: 24 }, (_, i) => 24 - i)).map(n => [String(n), (s.c || {})[n] || ''])) + cols(head('Rows that Postgres walks over') + out(String(s.r ?? 0), s.rc), head('What the reader gets') + out(s.g || 'nothing yet', s.gc)),
+    steps(v) {
+      const p = +v.p, base = Array.from({ length: 24 }, (_, i) => 24 - i), late = v.x === '1', i = late ? [25, ...base] : base, c = {}, fr = [{}], prev = base.slice((p - 2) * 4, (p - 1) * 4);
+      const add = (m, x) => fr.push({ i: fr.length > 1 || !late ? i : base, c: { ...c }, m, ...x });
+      if (p > 1) { prev.forEach(n => { c[n] = 'on'; }); add(`The reader has page ${p - 1} on the screen, the orders ${prev[0]} to ${prev.at(-1)}.`); } else add('The reader opens the list for the first time.');
+      if (late) add('Now order 25 arrives. It stands at the front, and everything moves back by one place.');
+      const start = v.w === 'off' ? (p - 1) * 4 : p > 1 ? i.indexOf(prev.at(-1)) + 1 : 0, got = i.slice(start, start + 4), skip = v.w === 'off' ? start : 0;
+      if (v.w === 'off') { for (let k = 0; k < start; k++) c[i[k]] = 'dim'; add(start ? `OFFSET ${start} means read ${start} rows and throw them away. An index does not help, because nobody knows where place ${start} is without counting.` : 'OFFSET 0 throws nothing away. The first page is fast in both ways.', { r: skip }); }
+      else { if (p > 1) add(`The reader sends the last row that it has seen, ${prev.at(-1)}. The index jumps to this place at once, as you find a word in a dictionary.`, { r: 0 }); else add('Without a last row, the reading begins at the front.', { r: 0 }); }
+      got.forEach(n => { c[n] = 'ok'; });
+      const dup = got.filter(n => prev.includes(n) && p > 1);
+      dup.forEach(n => { c[n] = 'bad'; });
+      add(`Then 4 rows are read, ${got.join(', ')}.${dup.length ? ` Order ${dup[0]} was on the last page already, and the reader sees it twice.` : ''}`, { r: skip + 4, rc: skip > 8 ? 'no' : 'yes', g: got.join(', '), gc: dup.length ? 'no' : 'yes' });
+      add(v.w === 'off' ? `For 4 orders, ${skip + 4} were read. On page 5,000 it is 5,000 times as much as on page 1.` : 'The cost is the same for each page. The price is that you can only go to the next page and not jump to page 17.', { r: skip + 4, rc: skip > 8 ? 'no' : 'yes', g: got.join(', '), gc: dup.length ? 'no' : 'yes' });
       return fr;
     } });
 })();
