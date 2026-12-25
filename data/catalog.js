@@ -22576,6 +22576,25 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-mock", title: "Mock interviews and the final exam", emoji: "8.16", page: "content/system-design/sd-mock.html",
+        summary: "Six full mock rounds with spoken answers at several levels, a score card with reasons, a practice plan and a final exam of twenty questions.",
+        keywords: ["mock interview", "system design interview", "rubric", "billing", "integration round", "debugging", "final exam", "practice plan"],
+        minutes: 240, counts: {"lessons": 8, "problems": 7, "quiz": 20, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "how", title: "What a mock is for", emoji: "", group: "Lesson", keywords: ["mock interview", "score card", "rubric", "practice", "interview stress", "Amazon SDE", "structured interview"] },
+        { id: "first", title: "Round one: handing in exams", emoji: "", group: "Lesson", keywords: ["deadline burst", "upload", "receipt", "hash", "queue", "junior", "mid level", "presigned upload"] },
+        { id: "senior", title: "Round two: a bill for every call", emoji: "", group: "Lesson", keywords: ["usage metering", "billing", "late events", "aggregation", "idempotency", "watermark", "senior", "API billing"] },
+        { id: "staff", title: "Round three: two companies, one login", emoji: "", group: "Lesson", keywords: ["account merge", "acquisition", "identity", "staff", "long tail", "password hash migration", "linking accounts"] },
+        { id: "small", title: "Round four: a library in code", emoji: "", group: "Lesson", keywords: ["library management", "low level design mock", "waiting list", "invariant", "reservation", "machine coding"] },
+        { id: "practical", title: "Rounds five and six: a real API and a real bug", emoji: "", group: "Lesson", keywords: ["integration round", "debugging interview", "pagination", "429", "Retry-After", "bisect", "cursor", "bug hunt", "API client"] },
+        { id: "exam", title: "Looking back, and the final exam", emoji: "", group: "Lesson", keywords: ["final exam", "review", "practice plan", "self assessment", "interview day", "exercise tasks"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

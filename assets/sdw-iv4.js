@@ -416,3 +416,109 @@ const PZ4 = (() => {
     }
   });
 })();
+
+/* ================================================================ 8.16 mock interviews */
+(() => {
+  const { t, cell, words, last } = PZ4;
+  const N0 = n => n.toLocaleString('en-US');
+
+  CW.trace('sdmckburst', {
+    title: 'The last minute before the deadline',
+    sub: '200,000 students hand in a file. In each of the five minutes before, 4,000 files arrive, and in the last minute the share that you set. Every file must be checked, which takes one worker 2 seconds.',
+    ask: 'The files were there in time. Why do thousands of students have no receipt?',
+    rule: 'PROMISE ONLY WHAT MUST BE SURE NOW, AND LET THE REST WAIT IN A LINE',
+    take: f => { const l = last(f); return l.p.m === 'wait' ? (l.late ? `${N0(l.late)} students stood in line when the clock struck, and their receipt came too late. More workers would have to stand ready for one minute of the year.` : 'Everybody had a receipt in time, with workers who have nothing to do for the rest of the year.') : `Everybody had a receipt at once, because the receipt needs only a stored file and one row. The checks ended ${l.done} ${l.done === 1 ? 'minute' : 'minutes'} after the deadline, and nobody was hurt by that.`; },
+    W: 660, H: 320,
+    params: [{ k: 's', label: 'Share in the last minute, %', min: 2, max: 20, v: 10 }, { k: 'w', label: 'Workers', min: 100, max: 700, step: 50, v: 100 }, { k: 'm', label: 'The receipt comes', type: 'select', v: 'wait', opts: [['wait', 'after the check'], ['now', 'as soon as the file is stored']] }],
+    tips: [{ t: 'First the check, then the receipt.', set: { s: 10, w: 100, m: 'wait' }, play: true }, { t: 'The receipt at once, the check later.', set: { s: 10, w: 100, m: 'now' }, play: true }, { t: 'Seven hundred workers for one minute.', set: { s: 10, w: 700, m: 'wait' }, play: true }],
+    frames(p) {
+      const cap = p.w * 30, A = [4000, 4000, 4000, 4000, 4000, 2000 * p.s], Q = []; let q = 0, late = 0; const fr = [];
+      fr.push({ p, Q: [], top: 1, q: 0, late: 0, done: 0, say: `${p.w} workers check ${N0(cap)} files a minute.`, calc: `${p.w} × 60 / 2 = ${N0(cap)}` });
+      for (let i = 0; i < 24; i++) { const a = A[i] || 0, was = q; q = Math.max(0, q + a - cap); Q.push(q); if (i === 5) late = q; const m = i - 5; fr.push({ p, Q: Q.slice(), q, late: i >= 5 && p.m === 'wait' ? late : 0, done: Math.max(0, m), say: `${m < 0 ? `${-m} ${m === -1 ? 'minute' : 'minutes'} before the last one` : m ? `${m} ${m === 1 ? 'minute' : 'minutes'} after the deadline` : 'The last minute'}. ${a ? `${N0(a)} files arrive.` : 'No file arrives any more.'} ${q ? `${N0(q)} wait for their check.` : 'The line is empty.'}`, calc: `${N0(was)} + ${N0(a)} − ${N0(cap)} → ${N0(q)}` }); if (i >= 5 && !q) break; }
+      const top = Math.max(1, ...Q); fr.forEach(f => { f.top = top; }); return fr;
+    },
+    paint(z, f) {
+      const X = i => 50 + i * 24.5; MLZ.D.line(z.g, 40, 236, 640, 236, z.col.line, 1.6); MLZ.D.line(z.g, X(6) - 2, 40, X(6) - 2, 250, FDZ.col(z, 'red'), 2); t(z, 'deadline', X(6) + 4, 48, { s: 12, b: true, c: 'red' });
+      f.Q.forEach((q, i) => { const h = q / f.top * 170; if (h) MLZ.rr(z.g, X(i), 236 - h, 20, h, 3, { fill: FDZ.tint(z, i > 5 ? 'orange' : 'accent', 0.45), stroke: FDZ.col(z, i > 5 ? 'orange' : 'accent'), w: i === f.Q.length - 1 ? 2.4 : 1 }); });
+      t(z, 'files that wait for their check, minute by minute', 40, 18, { s: 12.5, c: 'ink2' }); t(z, `waiting: ${N0(f.q)}`, 40, 276, { s: 15, b: true });
+      const n = f.p.m === 'now' ? 0 : f.Q.length > 5 ? f.late : f.q; t(z, f.Q.length > 5 ? `no receipt at the deadline: ${N0(n)}` : `without a receipt now: ${N0(n)}`, 260, 276, { s: 15, b: true, c: n ? 'red' : 'green' });
+    }
+  });
+
+  CW.trace('sdmcklate', {
+    title: 'When is the month over',
+    sub: 'Reports about use arrive at the billing system, 1,000 calls each. Type them: ok comes in time, dup is a report that comes twice, late comes 2 days after the end of March, very comes 10 days after it. Then choose the rules.',
+    ask: 'The bill was sent on the first of April. Whose calls are missing on it?',
+    rule: 'COUNT EACH REPORT ONCE, WAIT A LITTLE, AND PUT THE REST ON THE NEXT BILL',
+    take: f => { const l = last(f), d = l.march + l.next - l.real; return d > 0 ? `The customer pays for ${N0(d)} calls that never happened. He will find it, and then he will check every bill.` : d < 0 ? `${N0(-d)} calls are never paid. Nobody complains, so nobody notices.` : l.next ? `Every call is paid once. ${N0(l.next)} of them stand on the next bill, with a line that says why.` : 'Every call is paid once, and all of them on the March bill.'; },
+    W: 660, H: 310,
+    params: [{ k: 'e', label: 'Reports', type: 'text', v: 'ok dup late ok very' }, { k: 'i', label: 'Reports with the same id', type: 'select', v: 'all', opts: [['all', 'are all counted'], ['once', 'are counted once']] }, { k: 'c', label: 'The bill is closed', type: 'select', v: '0', opts: [['0', 'at once'], ['3', 'after 3 days']] }, { k: 'l', label: 'Later reports', type: 'select', v: 'drop', opts: [['drop', 'are thrown away'], ['next', 'go on the next bill']] }],
+    tips: [{ t: 'The first idea.', set: { e: 'ok dup late ok very', i: 'all', c: '0', l: 'drop' }, play: true }, { t: 'Ids and three days of patience.', set: { e: 'ok dup late ok very', i: 'once', c: '3', l: 'drop' }, play: true }, { t: 'And a next bill for the rest.', set: { e: 'ok dup late ok very', i: 'once', c: '3', l: 'next' }, play: true }],
+    frames(p) {
+      const E = words(p.e, ['ok', 'dup', 'late', 'very'], 7, 'Reports'), out = []; let march = 0, next = 0, real = 0; const fr = [], add = (k, say, calc) => fr.push({ E, out: out.slice(), k, march, next, real, wait: +p.c, say, calc });
+      add(-1, p.c === '0' ? 'The March bill is closed at the end of March.' : 'The March bill is closed on the 3rd of April.', 'March 0');
+      E.forEach((e, k) => {
+        real += 1000; const day = e === 'late' ? 2 : e === 'very' ? 10 : 0;
+        if (day <= +p.c) { const n = e === 'dup' && p.i === 'all' ? 2000 : 1000; march += n; out.push(n > 1000 ? 'red' : 'green'); add(k, `Report ${k + 1} ${e === 'dup' ? (n > 1000 ? 'arrives twice and is counted twice.' : 'arrives twice. The second one has an id that we know, so it is left out.') : day ? 'comes 2 days late, and the bill is still open.' : 'arrives in time.'}`, `March + ${N0(n)} = ${N0(march)}`); } else if (p.l === 'next') { next += 1000; out.push('purple'); add(k, `Report ${k + 1} comes ${day} days after the end of the month. The bill is closed, so it goes on the next one.`, `next bill + 1,000 = ${N0(next)}`); } else { out.push('red'); add(k, `Report ${k + 1} comes ${day} days after the end of the month. The bill is closed, and it is thrown away.`, 'lost ✗'); }
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const X = { ok: 40, dup: 40, late: 350, very: 510 }, seen = { ok: 0, late: 0, very: 0 }; const cx = f.wait ? 470 : 330;
+      t(z, 'March', 160, 18, { a: 'center', s: 13, b: true }); t(z, 'April', 490, 18, { a: 'center', s: 13, b: true }); MLZ.D.line(z.g, 330, 30, 330, 190, z.col.line, 1.4); MLZ.D.line(z.g, cx, 30, cx, 200, FDZ.col(z, 'red'), 2.6); t(z, 'bill closed', cx, 212, { a: 'center', s: 12, b: true, c: 'red' });
+      f.E.forEach((e, k) => { const g = e === 'dup' ? 'ok' : e, i = seen[g]++, x = X[e] + (g === 'ok' ? (i % 2) * 140 : 0), y = 40 + (g === 'ok' ? Math.floor(i / 2) : i) * (g === 'ok' ? 38 : 21); if (k > f.k) return; cell(z, x, y, g === 'ok' ? 130 : 110, g === 'ok' ? 32 : 19, `${k + 1} ${e === 'dup' ? 'twice' : e === 'very' ? 'very late' : e}`, f.out[k], { on: k === f.k, s: 12 }); });
+      t(z, `March bill: ${N0(f.march)}`, 30, 250, { s: 15, b: true }); t(z, `next bill: ${N0(f.next)}`, 250, 250, { s: 15, b: true, c: f.next ? 'purple' : 'ink2' }); t(z, `really used: ${N0(f.real)}`, 440, 250, { s: 15, b: true, c: 'ink2' });
+      const d = f.march + f.next - f.real; t(z, d ? `${d > 0 ? 'too much' : 'missing'}: ${N0(Math.abs(d))}` : 'every call once', 30, 284, { s: 15, b: true, c: d ? 'red' : 'green' });
+    }
+  });
+
+  CW.trace('sdmckpage', {
+    title: 'Fetching orders from a partner',
+    sub: 'A partner gives his orders in pages of three. Type how each request goes: ok, 429 (slow down), 500 (his fault), dup (one order on this page came before), crash (our own program stops and is started again). Choose who has written the client.',
+    ask: 'The import ran through without an error. Why does the sum not fit?',
+    rule: 'LOOK AT THE STATUS, KNOW EACH ORDER BY ITS ID, AND REMEMBER THE LAST PAGE YOU STORED',
+    take: f => { const l = last(f); return l.miss || l.dbl ? `${l.miss} ${l.miss === 1 ? 'order is' : 'orders are'} missing and ${l.dbl} ${l.dbl === 1 ? 'is' : 'are'} stored twice, without a single error message.` : `All ${l.want} orders are there, each once, after ${l.req} requests.`; },
+    W: 660, H: 300,
+    params: [{ k: 'a', label: 'How the requests go', type: 'text', v: 'ok 429 ok crash dup' }, { k: 'c', label: 'The client', type: 'select', v: 'hasty', opts: [['hasty', 'written in a hurry'], ['good', 'written with care']] }],
+    tips: [{ t: 'In a hurry.', set: { a: 'ok 429 ok crash dup', c: 'hasty' }, play: true }, { t: 'The same day, with care.', set: { a: 'ok 429 ok crash dup', c: 'good' }, play: true }, { t: 'A day without trouble. Both look the same.', set: { a: 'ok ok ok', c: 'hasty' }, play: true }],
+    frames(p) {
+      const A = words(p.a, ['ok', '429', '500', 'dup', 'crash'], 7, 'Requests'), g = p.c === 'good', P = []; let req = 0, miss = 0, dbl = 0, want = 0; const fr = [], add = (say, calc, col) => fr.push({ A, P: P.map(x => x.slice()), req, miss, dbl, want, say, calc, col });
+      add('We ask for page after page, and each answer names the next one.', 'orders 0');
+      A.forEach(a => {
+        if (a === 'crash') { if (g) add('Our program stops. After the start it reads the last stored page number and goes on there.', 'go on after the last page ✓', 'green'); else { dbl = 2 * dbl + want - miss; P.forEach(x => { if (x[1] !== 'red') { x[0] = '6 rows'; x[1] = 'orange'; } }); add('Our program stops, starts again from page 1 and stores everything a second time.', `twice: ${dbl} ✗`, 'red'); } return; }
+        req++; want += 3;
+        if (a === 'ok') { P.push(['3 rows', 'green']); add(`Page ${P.length} arrives and is stored.`, `request ${req}: 200`, 'green'); return; }
+        if (a === 'dup') { if (g) P.push(['3 rows', 'green']); else { P.push(['4 rows', 'orange']); dbl++; } add(`Page ${P.length} contains an order that we have already. ${g ? 'It has a known id, so only the newer version stays.' : 'It is stored a second time.'}`, g ? 'known id: replace ✓' : `twice: ${dbl} ✗`, g ? 'green' : 'red'); return; }
+        const why = a === '429' ? 'The partner says that we are too quick.' : 'The partner has a fault of his own.';
+        if (g) { add(`${why} We wait and ask for the same page again.`, `request ${req}: ${a}, wait`, 'orange'); req++; P.push(['3 rows', 'green']); add(`Now page ${P.length} arrives.`, `request ${req}: 200`, 'green'); } else { miss += 3; P.push(['0 rows', 'red']); add(`${why} The client finds no orders in the answer and goes on to the next page.`, `request ${req}: ${a}, missing ${miss} ✗`, 'red'); }
+      });
+      add('The import says: finished.', `stored ${want - miss + dbl}, right would be ${want}`); return fr;
+    },
+    paint(z, f) {
+      cell(z, 24, 40, 130, 60, 'our import', f.col || 'accent', { on: true, s: 14 }); cell(z, 506, 40, 130, 60, 'partner', 'purple', { on: true, s: 14 }); FDZ.link(z, { x: 24, y: 40, w: 130, h: 60 }, { x: 506, y: 40, w: 130, h: 60 }, `requests: ${f.req}`, { col: f.col || 'ink2' });
+      t(z, 'our table, one box for each page', 24, 136, { s: 12.5, c: 'ink2' }); f.P.forEach((x, i) => cell(z, 24 + i * 88, 154, 80, 54, x[0], x[1], { on: i === f.P.length - 1, s: 13 }));
+      t(z, `missing: ${f.miss}`, 24, 250, { s: 16, b: true, c: f.miss ? 'red' : 'green' }); t(z, `stored twice: ${f.dbl}`, 200, 250, { s: 16, b: true, c: f.dbl ? 'red' : 'green' }); t(z, `should be: ${f.want}`, 440, 250, { s: 16, b: true, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdmckhalve', {
+    title: 'Finding the one row that breaks the report',
+    sub: 'A report is wrong, and exactly one of 64 rows causes it. We can test any group of rows and see whether the fault is in it. Choose where the row is hidden and how to search.',
+    ask: 'There are 64 suspects. How many questions do you need?',
+    rule: 'ASK THE QUESTION THAT THROWS AWAY HALF OF THE SUSPECTS',
+    take: f => { const l = last(f); return `Found after ${l.n} ${l.n === 1 ? 'question' : 'questions'}. ${l.p.m === 'half' ? 'With a million rows it would be 20 questions.' : 'With a million rows it could be a million questions.'}`; },
+    W: 660, H: 320,
+    params: [{ k: 'b', label: 'The row is number', min: 1, max: 64, v: 38 }, { k: 'm', label: 'Search', type: 'select', v: 'half', opts: [['half', 'halve the group'], ['line', 'one row after the other']] }],
+    tips: [{ t: 'Halving.', set: { b: 38, m: 'half' }, play: true }, { t: 'Row by row.', set: { b: 38, m: 'line' }, play: true }, { t: 'Row by row, with luck.', set: { b: 2, m: 'line' }, play: true }],
+    frames(p) {
+      const fr = [{ p, lo: 1, hi: 64, n: 0, say: 'All 64 rows are suspects.', calc: '64 suspects' }]; let lo = 1, hi = 64, n = 0;
+      if (p.m === 'half') while (lo < hi) { const mid = (lo + hi - 1) / 2, a = lo; n++; const yes = p.b <= mid; if (yes) hi = mid; else lo = mid + 1; fr.push({ p, lo, hi, n, say: `We test ${a === mid ? `row ${a}` : `rows ${a} to ${mid}`}. ${yes ? 'The fault shows, so it is one of these.' : 'All is well, so it is in the other half.'}`, calc: `${hi - lo + 1} ${hi === lo ? 'suspect' : 'suspects'} left` }); }
+      else while (n < p.b) { n++; const yes = n === p.b; lo = yes ? n : n + 1; if (yes) hi = n; fr.push({ p, lo, hi, n, say: `We test row ${n} alone. ${yes ? 'This is the one.' : 'It is fine.'}`, calc: yes ? `row ${n} ✓` : `${64 - n} suspects left` }); }
+      return fr;
+    },
+    paint(z, f) {
+      for (let i = 1; i <= 64; i++) { const x = 24 + ((i - 1) % 16) * 38.5, y = 24 + Math.floor((i - 1) / 16) * 52, in_ = i >= f.lo && i <= f.hi; cell(z, x, y, 34, 42, i, in_ ? (f.lo === f.hi ? 'red' : 'orange') : '', { on: in_ && f.lo === f.hi, s: 12 }); }
+      t(z, `questions: ${f.n}`, 24, 262, { s: 17, b: true }); t(z, `suspects: ${f.hi - f.lo + 1}`, 240, 262, { s: 17, b: true, c: f.lo === f.hi ? 'red' : 'orange' });
+    }
+  });
+})();
