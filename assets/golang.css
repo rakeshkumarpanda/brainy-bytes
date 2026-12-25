@@ -53,3 +53,17 @@
 .gop .go-task .go-want{border:1px dashed var(--line); border-radius:10px; margin:6px 0}
 .gop .go-sol summary{cursor:pointer; font-weight:800; color:var(--gog); margin:6px 0}
 .gop .go-hint{font-size:14.5px; margin:6px 0}
+/* Go services part (svc-topics, tools/go-build/svckit.py): real server runs, stories, assignments */
+.gop .go-svc .go-bm{border-left-color:#00add8}
+.gop .go-calls .go-call{border:1px solid var(--line); border-radius:10px; margin:8px 0; overflow:hidden; background:var(--surface)}
+.gop .go-calls .go-call pre{margin:0; padding:6px 10px; font:500 12.5px/1.5 "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-word}
+.gop .go-calls .go-req{background:var(--surface2); color:var(--ink)}
+.gop .go-calls .go-ok .go-resp{border-left:4px solid #16a34a}
+.gop .go-calls .go-bad .go-resp{border-left:4px solid #dc2626}
+.gop .go-calls .go-cn{margin:0; padding:4px 10px 6px; font-size:14px; color:var(--ink2); border-top:1px dashed var(--line)}
+.gop .go-calls .go-wait{padding:6px 10px; font-size:14px; color:var(--ink2); font-style:italic}
+.gop .go-story{border:1px solid var(--line); border-left:5px solid #ea580c; border-radius:14px; margin:16px 0; padding:12px 16px; background:var(--surface2)}
+.gop .go-story .go-sh{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-bottom:6px}
+.gop .go-story .go-sh small{color:var(--ink2)}
+.gop .go-story > div:not(.go-sh){line-height:1.6}
+.gop .go-assign li{margin:6px 0; line-height:1.55}

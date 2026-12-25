@@ -1,6 +1,6 @@
 """Build the Go Programming subject (content/golang/) from the topic files in this folder.
 
-Six sections, each a tab on the learning path (see 'parts' of the subject in data/catalog.js):
+Seven sections, each a tab on the learning path (see 'parts' of the subject in data/catalog.js):
   Foundations                 found-topics/  what Go is, installing Go on Windows, macOS and Linux, variables and types,
                                              control flow, functions, packages and modules
   Data, types and errors      data-topics/   arrays and slices, maps, strings and runes, structs and methods, interfaces,
@@ -20,8 +20,8 @@ with tools/md3-build/inject.py.
 Every Go program runs with the real Go toolchain (Go 1.27, downloaded by GOTOOLCHAIN) and with the browser Go runner
 of the Code Playground (tools/go-runner) that records it line by line. See gokit.py. Results are cached in .cache/.
 
-  python3 tools/go-build/build.py [--part found|data|conc|std|web|pro] [--fast] [slug ...]
---fast skips the cheatsheet PDFs. The search index:  node tools/search-build/build.js golang
+  python3 tools/go-build/build.py [--part found|data|conc|std|web|svc|pro] [--fast] [slug ...]
+--fast skips the cheatsheet PDFs. --fast with --part loads only that part, so the other parts' programs are not run. The search index:  node tools/search-build/build.js golang
 """
 import glob
 import os
@@ -48,6 +48,7 @@ PARTS = [
     {'part': 'conc', 'part_name': 'Concurrency', 'topics': 'conc-topics', 'func': 'goConcModules'},
     {'part': 'std', 'part_name': 'Standard library and tools', 'topics': 'std-topics', 'func': 'goStdModules'},
     {'part': 'web', 'part_name': 'Building real systems', 'topics': 'web-topics', 'func': 'goWebModules'},
+    {'part': 'svc', 'part_name': 'Go services', 'topics': 'svc-topics', 'func': 'goSvcModules'},
     {'part': 'pro', 'part_name': 'Under the hood and career', 'topics': 'pro-topics', 'func': 'goProModules'},
 ]
 COMPACT_MAX = 14
@@ -78,6 +79,8 @@ def main():
         B.CFG.clear()
         B.CFG.update(BASE)
         B.CFG.update(P, topics=folder, marker='go-' + P['part'] + '-build')
+        if fast and only and P['part'] != only:
+            continue  # the cheatsheet is skipped with --fast, so the other parts are not needed
         if (only and P['part'] != only) or (args and not any(a in ' '.join(os.listdir(folder)) for a in args)):
             chs = B.chapters()
             for T in chs:
