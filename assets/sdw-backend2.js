@@ -453,7 +453,7 @@ else:
       const Y = v => 250 - v * 200 / 600; MLZ.D.line(z.g, 46, 250, 650, 250, z.col.line, 1.2);
       [0, 300, 600].forEach(v => t(z, String(v), 38, Y(v), { a: 'right', s: 10.5, c: 'ink2' }));
       f.h.forEach((q, i) => { const x = 54 + i * 46, on = i === f.h.length - 1; MLZ.rr(z.g, x, Y(q.nw), 36, 250 - Y(q.nw), 3, { fill: FDZ.col(z, q.net ? 'ink2' : q.ok ? 'green' : 'red'), stroke: on ? z.col.ink : undefined, w: on ? 2 : 0 }); if (q.rep) MLZ.rr(z.g, x, Y(q.nw + q.rep), 36, Y(q.nw) - Y(q.nw + q.rep), 3, { fill: FDZ.col(z, 'orange'), stroke: on ? z.col.ink : undefined, w: on ? 2 : 0 }); t(z, String(i + 1), x + 18, 262, { a: 'center', s: 10.5, c: 'ink2' }); });
-      MLZ.D.line(z.g, 46, Y(300), 650, Y(300), FDZ.col(z, 'purple'), 2, [6, 4]); t(z, 'limit 300', 646, Y(300) - 9, { a: 'right', s: 11, b: true, c: 'purple' });
+      MLZ.D.line(z.g, 46, Y(300), 650, Y(300), FDZ.col(z, 'purple'), 2, [6, 4]); t(z, 'limit 300', 52, Y(300) - 9, { a: 'left', s: 11, b: true, c: 'purple' });
       [['no network', 'ink2'], ['answered', 'green'], ['too late', 'red'], ['repeated', 'orange']].forEach(([s, c], i) => { MLZ.rr(z.g, 60 + i * 150, 14, 14, 14, 3, { fill: FDZ.col(z, c) }); t(z, s, 80 + i * 150, 22, { s: 12 }); });
       if (f.h.length === 13) FDZ.banner(z, f.ok ? 'The system recovered' : 'Still down, long after the cause is gone', f.ok);
     }

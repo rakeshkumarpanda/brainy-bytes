@@ -22051,6 +22051,25 @@ function sdBackendModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-resilience", title: "Resilience: when the neighbours are in trouble", emoji: "6.7", page: "content/system-design/sd-resilience.html",
+        summary: "Timeout and retry budgets, jitter, circuit breakers, bulkheads, metastable failure, static stability and shuffle sharding with its maths, tried on real servers and told with real outages.",
+        keywords: ["resilience", "circuit breaker", "retry budget", "bulkhead", "metastable failure", "static stability", "shuffle sharding"],
+        minutes: 150, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "budget", title: "One slow neighbour, and a budget of time", emoji: "", group: "Lesson", keywords: ["resilience", "cascading failure", "deadline", "deadline propagation", "time budget", "cancellation", "Little’s law", "slow dependency"] },
+        { id: "retries", title: "Trying again without doing harm", emoji: "", group: "Lesson", keywords: ["retry", "retry amplification", "exponential backoff", "full jitter", "retry budget", "token bucket", "retry throttling", "idempotent", "Retry-After", "7 December 2021"] },
+        { id: "breaker", title: "The circuit breaker, and what to show in the meantime", emoji: "", group: "Lesson", keywords: ["circuit breaker", "closed", "open", "half open", "fallback", "graceful degradation", "Michael Nygard", "failure rate", "sliding window", "modal behaviour"] },
+        { id: "bulkheads", title: "Bulkheads: a leak in one room only", emoji: "", group: "Lesson", keywords: ["bulkhead", "thread pool", "semaphore", "concurrency limit", "cell", "isolation", "blast radius", "Little’s law"] },
+        { id: "meta", title: "Metastable failures: down, although nothing is broken", emoji: "", group: "Lesson", keywords: ["metastable failure", "trigger", "sustaining effect", "vulnerable state", "goodput", "retry storm", "load shedding", "DynamoDB 2015", "cold cache", "feedback loop"] },
+        { id: "static", title: "Static stability: ready before it happens", emoji: "", group: "Lesson", keywords: ["static stability", "control plane", "data plane", "availability zone", "over-provisioning", "constant work", "last known good", "autoscaling", "failover"] },
+        { id: "shuffle", title: "Shuffle sharding: dealing servers like cards", emoji: "", group: "Lesson", keywords: ["shuffle sharding", "blast radius", "binomial coefficient", "Route 53", "sharding", "noisy neighbour", "poison request", "isolation", "virtual shards"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
