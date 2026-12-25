@@ -49,7 +49,7 @@ Copy the skeleton from chapter 04, which uses nearly every helper.
 
     uv venv /tmp/sd-env --python 3.14
     VIRTUAL_ENV=/tmp/sd-env uv pip install numpy bs4 pyyaml "psycopg[binary]" redis confluent-kafka \
-      graphql-core grpcio grpcio-tools cryptography argon2-cffi
+      graphql-core grpcio grpcio-tools cryptography argon2-cffi opentelemetry-sdk
 
     SD_PG_PORT=5501 SD_REDIS_PORT=6501 SD_HTTP_PORT=8501 \
       /tmp/sd-env/bin/python tools/sd-build/build.py --part found --fast [full-slug ...]
