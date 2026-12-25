@@ -21,7 +21,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>⏳ Async and the platform</span><span>›</span><span>Chapter 12 of 34</span></div>
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>⏳ Async and the platform</span><span>›</span><span>Chapter 12 of 35</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🌐</span><div><h1>The DOM and the Browser</h1><p class="lead">How the page becomes a tree of objects, finding elements with CSS selectors and XPath, choosing stable locators, changing the page safely, events and delegation, forms and validation, shadow DOM, iframes, observers, the rendering pipeline with requestAnimationFrame, storage and cookies.</p></div></div>
     <div class="chips"><span class="chip">⏱️ About 23 min read</span><span class="chip">📚 9 parts</span><span class="chip">🎬 2 animations</span><span class="chip">▶ 11 runnable examples</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 14 quiz questions</span><span class="chip">🧮 8 calculations</span><span class="chip">🧪 8 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
@@ -474,7 +474,7 @@ console.log(document.cookie.includes(<span class="s">"lang"</span>));</pre><div 
 pen, mug
 false</pre></div></div>
 <div class="warn">Cookies marked <code>HttpOnly</code> cannot be read from JavaScript at all, which protects session tokens from XSS. Test tools read them through the browser instead, for example <code>context.cookies()</code> in Playwright.</div>
-<div class="codewrap" data-k="pw-state"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Browser state in Playwright · Runs for real in chapter 22</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Log in once, save cookies and localStorage, reuse them in every test</span>
+<div class="codewrap" data-k="pw-state"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Browser state in Playwright · Runs for real in chapter 25</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Log in once, save cookies and localStorage, reuse them in every test</span>
 <span class="c">// auth.setup.js</span>
 <span class="k">import</span> { test <span class="k">as</span> setup } <span class="k">from</span> <span class="s">"@playwright/test"</span>;
 setup(<span class="s">"log in"</span>, <span class="k">async</span> ({ page }) =&gt; {

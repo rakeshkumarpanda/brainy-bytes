@@ -1,0 +1,35 @@
+{
+  "name": "brainy-bytes-js-backend",
+  "private": true,
+  "description": "Server libraries the JavaScript chapter builder runs the Node backend examples with (Express, Postgres, NestJS). Not part of the website. Install with npm ci, node_modules is not committed.",
+  "type": "module",
+  "dependencies": {
+    "@nestjs/common": "12.7.6",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-express": "12.7.6",
+    "@nestjs/testing": "12.7.6",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/supertest": "7.2.1",
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.4",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "jose": "6.3.1",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "supertest": "7.3.2",
+    "typescript": "7.1.2",
+    "zod": "4.6.7"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
+  }
+}

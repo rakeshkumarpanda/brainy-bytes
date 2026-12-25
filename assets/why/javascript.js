@@ -180,5 +180,14 @@ WHY.add({
     "The language stays the same and the native compiler is much faster."],
   "lanes:ts-whats-new/dispose": ["The test falls over in the middle. Who closes the browser and the file?",
     "leaving the block disposes everything, last one first",
-    "With using, the clean up cannot be forgotten."]
+    "With using, the clean up cannot be forgotten."],
+  "jsmw": ["An order ticket passes the door, the cooks and the head chef. Which stations does your request meet, and where can it stop?",
+    "registered order, next() passes on, an answer stops, an error jumps to the four argument handler",
+    "Put middleware in the order a request should meet it, and keep one error handler at the very end."],
+  "lanes:js-express/async": ["A cook drops a plate in the back room. Does anyone tell the customer, or do they wait for ever?",
+    "Express 5 catches a rejected promise and calls next(err)",
+    "Async handlers in Express 5 need no wrapper, but timers and fire and forget promises still need their own catch."],
+  "flow:js-express/tree": ["A big restaurant has a front door, sections and one head chef. How is one Express app laid out?",
+    "app middleware, then routers, then 404, then the error handler",
+    "Mount routers under paths and keep the 404 and error handlers last."]
 });

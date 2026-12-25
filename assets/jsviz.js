@@ -950,3 +950,81 @@
     build();
   };
 })();
+
+/* ===== Node backends: Express and NestJS (chapters js-express, js-express-data, js-express-ship, nest-start) =====
+   <div class="viz" data-viz="jsmw"></div>     one request down an Express middleware chain, next() and the jump to the error handler
+   <div class="viz" data-viz="jspool"></div>   a pg connection pool lending connections to requests and taking them back
+   <div class="viz" data-viz="jsdrain"></div>  graceful shutdown: SIGTERM, stop accepting, drain the requests in flight, close the pool
+   <div class="viz" data-viz="nestdi"></div>   the NestJS container reading constructor types and building providers in order */
+(() => {
+  const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
+  const rowOf = (items, cls) => `<div class="jv-row" style="flex-wrap:wrap;justify-content:flex-start;margin:8px 0">${items.map(([id, label]) => `<span class="jv-node" data-st="${id}">${esc(label)}</span>`).join('')}</div>`;
+
+  W.jsmw = el => {
+    const b = K.shell(el, 'Follow one request down the middleware chain', 'Pick a request, say whether it carries the API key and whether the handler fails, then press Play. Express walks the list in the order it was registered.');
+    const ST = [['log', '1 logger'], ['menu', '2 GET /menu'], ['key', '3 requireKey on /orders'], ['json', '4 express.json() on /orders'], ['order', '5 POST /orders'], ['nf', '6 404 middleware'], ['err', '7 error handler']];
+    b.innerHTML = `${K.seg('rq', [['order', 'POST /orders'], ['menu', 'GET /menu'], ['nope', 'GET /nope']], 'order')}
+      ${K.seg('key', [['1', 'Key sent'], ['0', 'No key']], '1')}
+      ${K.seg('fail', [['0', 'Handler works'], ['1', 'Handler throws']], '0')}
+      ${rowOf(ST)}
+      <p style="margin:6px 0"><b>Response:</b> <span class="jv-res" data-res>?</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let rq = 'order', key = true, fail = false, steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { at: null, done: [], skip: [], res: '?', m: 'Press ▶ Play.' };
+      b.querySelectorAll('[data-st]').forEach(n => {
+        const id = n.dataset.st;
+        n.classList.toggle('on', id === s.at);
+        n.classList.toggle('ok', s.done.includes(id) && id !== s.at);
+        n.style.opacity = s.skip.includes(id) ? '0.4' : '';
+        n.style.textDecoration = s.skip.includes(id) ? 'line-through' : '';
+      });
+      const r = $('[data-res]', b); r.textContent = s.res; r.className = 'jv-res ' + (s.cls || '');
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1200);
+    function build() {
+      steps = [];
+      const done = [], skip = [];
+      const push = (at, m, res = '?', cls = '') => steps.push({ at, done: [...done], skip: [...skip], res, cls, m });
+      const path = { order: 'POST /orders', menu: 'GET /menu', nope: 'GET /nope' }[rq];
+      push('log', `The logger runs first for ${esc(path)}. It writes one line and calls next().`); done.push('log');
+      if (rq === 'menu') {
+        push('menu', 'The GET /menu route matches. It sits before requireKey, so the key is never checked.', '200 menu', 'yes'); done.push('menu');
+        skip.push('key', 'json', 'order', 'nf', 'err');
+        push(null, 'The handler answered and did not call next(). Nothing after it runs for this request.', '200 menu', 'yes');
+        return P.load(steps.length + 1);
+      }
+      skip.push('menu');
+      push('menu', 'GET /menu does not match this request. Express skips it and moves on.');
+      if (rq === 'nope') {
+        skip.push('key', 'json', 'order');
+        push('nf', 'Nothing on the list matched GET /nope. The 404 middleware calls next(err) with a Not Found error.'); done.push('nf');
+        push('err', 'The error handler has four arguments, so Express hands it the error. It sends problem details with status 404.', '404 problem', 'no'); done.push('err');
+        return P.load(steps.length + 1);
+      }
+      if (!key) {
+        push('key', 'requireKey finds no x-api-key header. It answers 401 and does not call next().', '401 no key', 'no'); done.push('key');
+        skip.push('json', 'order', 'nf', 'err');
+        push(null, 'The chain stopped at the key check. The body was never parsed and the handler never ran.', '401 no key', 'no');
+        return P.load(steps.length + 1);
+      }
+      push('key', 'requireKey finds the right key and calls next().'); done.push('key');
+      push('json', 'express.json() reads the body and puts the parsed object on req.body, then calls next().'); done.push('json');
+      if (fail) {
+        push('order', 'The async handler throws. Express 5 catches the rejected promise and calls next(err) for you.');
+        skip.push('nf');
+        push('nf', 'An error skips every normal middleware. The 404 middleware has three arguments, so it is jumped over.');
+        push('err', 'The error handler runs and sends a 500 with a request id. The server keeps serving.', '500 problem', 'no'); done.push('err');
+      } else {
+        push('order', 'The POST /orders handler saves the order and sends 201. It does not call next().', '201 created', 'yes'); done.push('order');
+        skip.push('nf', 'err');
+        push(null, 'The response is sent, so the 404 middleware and the error handler never run.', '201 created', 'yes');
+      }
+      P.load(steps.length + 1);
+    }
+    K.wireSeg(b, 'rq', v => { rq = v; build(); });
+    K.wireSeg(b, 'key', v => { key = v === '1'; build(); });
+    K.wireSeg(b, 'fail', v => { fail = v === '1'; build(); });
+    build();
+  };
+})();
