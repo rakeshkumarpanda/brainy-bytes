@@ -3,6 +3,11 @@
    <div class="viz" data-viz="jcascade"></div>   an order with an address and lines: which boxes does the validator open
    <div class="viz" data-viz="jgroups"></div>    validation groups: a rule counts only if its group was asked for
    <div class="viz" data-viz="jadvice"></div>    which @ExceptionHandler answers an exception: the closest type
+   <div class="viz" data-viz="jctx"></div>       the persistence context: one entity, its snapshot, and the update at the commit
+   <div class="viz" data-viz="jnplus"></div>     N+1: how many statements four ways of loading need, and what the network makes of it
+   <div class="viz" data-viz="jtx"></div>        @Transactional: which rows stay after a failure, for each kind of exception and call
+   <div class="viz" data-viz="jrace"></div>      two writers and one row: lost update, version, one atomic update
+   <div class="viz" data-viz="jpool"></div>      guests and a small connection pool, with the slow call inside or outside the transaction
    The words around each animation (question, rule, takeaway) are in assets/why/java.js. */
 (() => {
   const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
@@ -144,5 +149,193 @@
       P.load(steps.length + 1);
     }
     wireChips(b, 'h', build); watch(b, build); build();
+  };
+
+  /* ---------- jctx: the working table with its snapshot ---------- */
+  W.jctx = el => {
+    const b = K.shell(el, 'One dish on the working table', 'Choose a new price and switch the transaction on or off, then press Play. Watch the object in memory, its copy, and the row in the database.');
+    b.innerHTML = `${row('New price', inp('p', 75, 'New price', 80))}
+      ${row('Around the method', chips('o', [['tx', '@Transactional', 1], ['again', 'ask for the dish a second time', 1]]))}
+      <div class="jv-grid2"><div><b>In memory</b><ul class="sv-list" data-mem></ul></div><div><b>In the table dish</b><ul class="sv-list" data-db></ul></div></div>
+      <b>SQL so far</b><pre class="jv-code sv-out" data-sql></pre>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { mem: [], db: 60, sql: [], m: 'Press ▶ Play.' };
+      list(b, 'mem', st.mem.map(x => li(x[2], x[0], x[1])).join(''), 'nothing loaded');
+      list(b, 'db', li(st.hot ? 'on' : '', 'Idli ' + st.db, 'id 2'), ''); $('[data-sql]', b).textContent = st.sql.join('\n') || '(none)';
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const p = int(b, 'p', 0, 999, 75), tx = isOn(b, 'o', 'tx'), again = isOn(b, 'o', 'again'), sql = []; let mem = [], db = 60;
+      const snap = (m, hot) => steps.push({ mem: mem.map(x => x.slice()), db, sql: sql.slice(), m, hot });
+      steps = [];
+      snap(tx ? 'The proxy opens a transaction, and with it an empty persistence context.' : 'No transaction is open. The repository opens one of its own for each call and closes it again.');
+      sql.push('select ... from dish where name = ?');
+      mem = tx ? [['dish: Idli 60', 'managed, a normal object', 'on'], ['copy: Idli 60', 'the values as they were loaded', '']] : [['dish: Idli 60', 'detached, nobody watches it', 'on']];
+      snap(tx ? 'The row becomes an object. The context keeps the object and a copy of its values.' : 'The row becomes an object. The short transaction of the repository is over, so the context is closed and the copy is gone.');
+      mem[0] = [`dish: Idli ${p}`, tx ? 'managed, changed in memory only' : 'detached, changed in memory only', 'on'];
+      snap(`changePrice(${p}) sets a field. This is plain Java. No SQL has been sent.`);
+      if (again) {
+        if (tx) snap('The same id is asked for again. The context has it, so the same object comes back and <mark>no SQL is sent</mark>.');
+        else { sql.push('select ... from dish where id = ?'); mem.push(['another dish: Idli 60', 'a second object for the same row', 'on']); snap('The dish is asked for again. Nobody remembers the first one, so there is a second select and a second object with the old price.'); }
+      }
+      if (tx) {
+        const dirty = p !== 60; mem[0][2] = mem[1][2] = dirty ? 'bad' : 'ok';
+        snap(`The method ends. Before the commit Hibernate compares the object with its copy: ${p} and 60. ${dirty ? 'They differ.' : 'They are equal.'}`);
+        if (dirty) { sql.push('update dish set name = ?, price = ?, veg = ? where id = ?'); db = p; snap('The difference becomes an update. Nobody called save.', true); }
+        sql.push('commit'); mem = [];
+        snap(dirty ? `The commit makes it final. <mark>The table holds ${p}.</mark>` : 'Nothing to write. The transaction ends without an update.', dirty);
+      } else { mem = []; snap(`The method ends and the object is thrown away. <mark>The table still holds 60</mark>, and there was no error.`); }
+      P.load(steps.length + 1);
+    }
+    wireChips(b, 'o', build); watch(b, build); build();
+  };
+
+  /* ---------- jnplus: count the trips ---------- */
+  W.jnplus = el => {
+    const b = K.shell(el, 'How many trips to the database', 'Choose how the lines are loaded, how many orders there are and how long one trip takes. Then press Play and count the statements.');
+    const N = { lazy: 'lazy, one by one', batch: 'lazy, in batches of 50', graph: 'entity graph, one join', sum: 'summary in SQL' };
+    b.innerHTML = `${row('Loading', sel('s', 'Way of loading', Object.entries(N), 'lazy'))}
+      ${row('Orders', inp('n', 200, 'Orders', 80))} ${row('Lines for each', inp('l', 3, 'Lines for each order', 80))} ${row('One trip in ms', inp('ms', 1, 'Milliseconds for one trip', 80))}
+      <pre class="jv-code sv-out" data-sql></pre>
+      <p style="margin:6px 0"><span class="jv-res" data-c>0 statements</span> <span class="jv-res" data-t>0 ms on the road</span></p>
+      <ul class="sv-list" data-list></ul>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { sql: [], c: 0, t: 0, m: 'Press ▶ Play.' };
+      $('[data-sql]', b).textContent = st.sql.join('\n') || '(nothing sent yet)';
+      $('[data-c]', b).textContent = many(st.c, 'statement'); $('[data-t]', b).textContent = +st.t.toFixed(1) + ' ms on the road';
+      list(b, 'list', (st.all || []).map(x => li(x[2], x[0], x[1])).join(''), 'the comparison comes at the end');
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const n = int(b, 'n', 1, 5000, 200), l = int(b, 'l', 1, 50, 3), ms = Math.max(0, Math.min(200, +val(b, 'ms') || 0)), s = val(b, 's');
+      const cnt = { lazy: 1 + n, batch: 1 + Math.ceil(n / 50), graph: 1, sum: 1 }, rows = { lazy: n + n * l, batch: n + n * l, graph: n * l, sum: n };
+      const sql = []; let c = 0;
+      const snap = (m, all) => steps.push({ sql: sql.slice(), c, t: c * ms, m, all });
+      steps = [];
+      snap(`We want the number of items for each of ${many(n, 'order')}. The way of loading is: ${N[s]}.`);
+      if (s === 'lazy' || s === 'batch') {
+        sql.push('select id, guest from orders'); c = 1; snap(`The first statement brings ${many(n, 'order')}. The lines are not in it. Each list is an empty promise.`);
+        if (s === 'lazy') {
+          for (let i = 1; i <= Math.min(n, 3); i++) { sql.push(`select ... from line where order_id = ${i}`); c++; snap(`The loop adds up the lines of order ${i}. The promise has to be kept now, so one more statement goes out.`); }
+          if (n > 3) { sql.push(`... and ${n - 3} more of the same`); c = 1 + n; snap(`This goes on to the last order. 1 + ${n} = <mark>${1 + n} statements</mark>.`); }
+        } else { const k = Math.ceil(n / 50); sql.push(`select ... from line where order_id in (up to 50 ids)`); c = 2; snap('The first promise is due. Hibernate uses the trip for more, and asks for the lines of up to 50 orders at once.'); if (k > 1) { sql.push(`... and ${k - 1} more of these`); c = 1 + k; snap(`${n} orders in packets of 50 make ${many(k, 'packet')}. 1 + ${k} = <mark>${1 + k} statements</mark>.`); } }
+      } else if (s === 'graph') { sql.push('select ... from orders left join line on ...'); c = 1; snap(`One statement brings everything. The answer has ${n} × ${l} = ${n * l} rows, and the name of each guest stands in ${many(l, 'row')}.`); } else { sql.push('select guest, sum(quantity) from orders join line ... group by ...'); c = 1; snap(`The database adds up by itself. Only ${many(n, 'finished row')} come back, and no entity is created.`); }
+      const best = Math.min(...Object.values(cnt));
+      snap(`With ${ms} ms for a trip, this way spends <mark>${+(c * ms).toFixed(1)} ms on the road</mark>. Compare it with the others below.`,
+        Object.entries(N).map(([k, t]) => [t, `${many(cnt[k], 'statement')}, ${+(cnt[k] * ms).toFixed(1)} ms on the road, ${many(rows[k], 'row')}`, k === s ? 'on' : cnt[k] === best ? 'ok' : '']));
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jtx: what stays after a failure ---------- */
+  W.jtx = el => {
+    const b = K.shell(el, 'What is left after a failure', 'The method writes a sale, then lowers the stock, then something may go wrong. Choose the case and press Play.');
+    b.innerHTML = `${row('Called', sel('via', 'How the method is called', [['proxy', 'from another bean, orders.sell()'], ['self', 'from the same class, this.sell()']], 'proxy'))}
+      ${row('At the end', sel('end', 'What happens at the end', [['ok', 'all goes well'], ['rt', 'a RuntimeException'], ['ck', 'a checked IOException'], ['eat', 'a RuntimeException, caught inside']], 'ck'))}
+      ${row('Annotation', chips('o', [['rf', 'rollbackFor = Exception.class', 0]]))}
+      <ul class="sv-list" data-list></ul>
+      <p style="margin:6px 0"><span class="jv-res" data-res>not finished</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: [], res: '', m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows.map(r => li(...r)).join(''), 'nothing written');
+      const o = $('[data-res]', b); o.textContent = st.res || 'not finished'; o.className = 'jv-res' + (st.res ? (st.bad ? ' no' : ' yes') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const self = val(b, 'via') === 'self', end = val(b, 'end'), rf = isOn(b, 'o', 'rf'); let rows = [];
+      const snap = (m, res, bad) => steps.push({ rows: rows.map(r => r.slice()), m, res, bad });
+      const w = self ? ['ok', 'committed at once'] : ['on', 'written, not final'];
+      steps = [];
+      snap(self ? 'The call goes from the object to itself. The proxy is not on the way, so <mark>no transaction is opened</mark>. Every statement will commit alone.' : 'The call arrives at the proxy. It takes a connection and begins a transaction.');
+      rows.push([w[0], 'sale: 2 laddus', w[1]]); snap('The first statement inserts the sale.');
+      rows.push([w[0], 'stock: 10 becomes 8', w[1]]); snap('The second statement lowers the stock.');
+      const T = { ok: 'The method returns normally.', rt: 'A RuntimeException leaves the method.', ck: 'An IOException leaves the method. It is a checked exception, one that the compiler makes you declare.', eat: 'A RuntimeException is thrown and caught in the same method. Outside nobody hears of it.' };
+      snap(T[end]);
+      if (self) { snap(end === 'ok' ? 'Both rows are there, but only because nothing went wrong.' : 'Nobody is there who could take the rows back. They were final before the exception came.', end === 'ok' ? 'both stay' : 'both stay, nothing was undone', end !== 'ok'); } else {
+        const back = end === 'rt' || (end === 'ck' && rf);
+        snap(end === 'ok' || end === 'eat' ? 'The proxy sees a normal return.' : `The proxy looks at the exception. ${end === 'rt' ? 'Runtime exceptions mean rollback.' : rf ? 'rollbackFor includes it, so this means rollback.' : 'By default a checked exception does not mean rollback.'}`);
+        rows = rows.map(r => back ? ['dim', r[1], 'taken back'] : ['ok', r[1], 'final']);
+        snap(back ? 'Rollback. The database forgets both changes, and the exception goes on to the caller.' : end === 'ck' ? 'Commit. <mark>Both rows stay although the method failed</mark>, and the caller still gets the exception.' : end === 'eat' ? 'Commit. If the caught problem mattered, half a job is now final.' : 'Commit. Both changes become final together.', back ? 'both are gone' : 'both stay', end === 'ck' || end === 'eat');
+      }
+      P.load(steps.length + 1);
+    }
+    wireChips(b, 'o', build); watch(b, build); build();
+  };
+
+  /* ---------- jrace: two writers, one row ---------- */
+  W.jrace = el => {
+    const b = K.shell(el, 'Two guests and one row', 'Choose how the seats are written and how many each guest wants. Then press Play and compare the seats sold with the seats left.');
+    b.innerHTML = `${row('Way of writing', sel('w', 'Way of writing', [['plain', 'read, then write'], ['ver', 'read, then write, with @Version'], ['one', 'one update with a condition']], 'plain'))}
+      ${row('Seats', inp('s', 10, 'Seats', 70))} ${row('Asha wants', inp('a', 3, 'Seats for Asha', 70))} ${row('Ravi wants', inp('r', 3, 'Seats for Ravi', 70))}
+      <div class="jv-grid2"><div><b>Asha</b><ul class="sv-list" data-a></ul></div><div><b>Ravi</b><ul class="sv-list" data-r></ul></div></div>
+      <p style="margin:6px 0"><span class="jv-res" data-row></span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { a: [], r: [], row: 'press Play', m: 'Press ▶ Play.' };
+      ['a', 'r'].forEach(k => list(b, k, st[k].map(x => li(...x)).join(''), 'waits'));
+      const o = $('[data-row]', b); o.textContent = st.row; o.className = 'jv-res' + (st.bad === undefined ? '' : st.bad ? ' no' : ' yes');
+      msg(b, f, steps.length, st.m);
+    }, 1500);
+    function build() {
+      const w = val(b, 'w'), s = int(b, 's', 0, 99, 10), A = int(b, 'a', 1, 99, 3), R = int(b, 'r', 1, 99, 3), a = [], r = []; let seats = s, v = 0, sold = 0;
+      const cell = () => `row: ${many(seats, 'seat')}${w === 'ver' ? ', version ' + v : ''}`;
+      const snap = (m, bad) => steps.push({ a: a.map(x => x.slice()), r: r.map(x => x.slice()), row: cell(), m, bad });
+      steps = [];
+      snap(`The row says ${many(s, 'seat')}. Asha wants ${A}, Ravi wants ${R}, and both press the button at the same moment.`);
+      if (w === 'one') {
+        a.push(['on', `update ... seats - ${A} where seats >= ${A}`, 'locks the row']); snap('The update of Asha arrives first. The database locks the row for it.');
+        r.push(['on', `update ... seats - ${R} where seats >= ${R}`, 'has to wait']); snap('The update of Ravi wants the same row. It waits until Asha is finished.');
+        const okA = seats >= A; if (okA) { seats -= A; sold += A; } a.push([okA ? 'ok' : 'bad', okA ? 'commit' : '0 rows changed', okA ? 'booked' : 'not enough seats']); snap(okA ? 'Asha commits. The lock is gone.' : 'The condition does not hold for Asha. No row is changed.');
+        const okR = seats >= R; r.push(['on', 'looks at the row again', `it says ${seats} now`]); snap('Now the update of Ravi goes on. The database checks its condition against the new value and not against the old one.');
+        if (okR) { seats -= R; sold += R; } r.push([okR ? 'ok' : 'bad', okR ? 'commit' : '0 rows changed', okR ? 'booked' : 'not enough seats']);
+      } else {
+        a.push(['on', `reads ${s}`, w === 'ver' ? 'version 0' : '']); snap('Asha reads the row.');
+        r.push(['on', `reads ${s}`, w === 'ver' ? 'version 0' : '']); snap('Ravi reads the row too. Nobody has written yet, so he sees the same number.');
+        const okA = s >= A, okR = s >= R;
+        if (okA) { seats = s - A; v++; sold += A; } a.push([okA ? 'ok' : 'bad', okA ? `writes ${s} - ${A} = ${s - A}` : 'not enough seats', okA ? 'booked' : '']); snap(okA ? `Asha calculates ${s} - ${A} and writes the result. She commits.` : 'Asha sees that the seats are not enough and stops.');
+        if (!okR) r.push(['bad', 'not enough seats', '']);
+        else if (w === 'plain') { r.push(['ok', `writes ${s} - ${R} = ${s - R}`, 'booked']); seats = s - R; sold += R; } else if (okA) r.push(['bad', 'update ... where version = 0', 'no such row any more']); else { r.push(['ok', `writes ${s - R}`, 'booked']); seats = s - R; v++; sold += R; }
+        snap(!okR ? 'Ravi sees that the seats are not enough and stops.' : w === 'plain' ? `Ravi calculates with the number that he read, ${s} - ${R}. His write replaces the one of Asha.` : okA ? 'Ravi writes only if the version is still 0. It is 1 by now, so no row is changed and he gets an exception.' : 'The version is still 0, so Ravi may write.');
+      }
+      const right = s - sold; snap(`Sold: ${sold}. Left: ${seats}. ${s} - ${sold} = ${right}. ${right === seats ? '<mark>The numbers fit.</mark>' : `<mark>The row should say ${right}.</mark> The booking of Asha was overwritten.`}`, right !== seats);
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jpool: a small pool and a slow call ---------- */
+  W.jpool = el => {
+    const b = K.shell(el, 'Five guests, two connections', 'Change the pool, the guests and the place of the slow call. Yellow is waiting for a connection, green is holding one, red gave up.');
+    b.innerHTML = `${row('Bank call', sel('w', 'Place of the bank call', [['in', 'inside the transaction'], ['out', 'before the transaction']], 'in'))}
+      ${row('Connections', inp('c', 2, 'Connections', 70))} ${row('Guests', inp('g', 5, 'Guests', 70))} ${row('Bank call in ms', inp('k', 1500, 'Bank call in milliseconds', 80))} ${row('Waiting limit in ms', inp('t', 1000, 'Waiting limit in milliseconds', 80))}
+      <ul class="sv-list" data-list></ul>
+      <p style="margin:6px 0"><span class="jv-res yes" data-ok>0 paid</span> <span class="jv-res no" data-no>0 gave up</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: [], m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows.map(r => `<li><b>Guest ${r.i}</b><span style="display:flex;height:12px;margin:5px 0;border-radius:6px;overflow:hidden;background:var(--line)">${r.bar.map(([w, c]) => `<i style="width:${w.toFixed(2)}%;background:${c}"></i>`).join('')}</span><small>${r.s}</small></li>`).join(''), 'no guests yet');
+      const ok = st.rows.filter(r => r.ok).length; $('[data-ok]', b).textContent = ok + ' paid'; $('[data-no]', b).textContent = (st.rows.length - ok) + ' gave up';
+      msg(b, f, steps.length, st.m);
+    }, 1300);
+    function build() {
+      const inside = val(b, 'w') === 'in', C = int(b, 'c', 1, 20, 2), G = int(b, 'g', 1, 12, 5), bank = int(b, 'k', 0, 20000, 1500), lim = int(b, 't', 100, 60000, 1000), DB = 10;
+      const free = Array(C).fill(0), ask = inside ? 0 : bank, hold = inside ? DB + bank : DB, R = [];
+      for (let i = 1; i <= G; i++) {
+        const k = free.indexOf(Math.min(...free)), at = Math.max(free[k], ask), wait = at - ask;
+        if (wait > lim) R.push({ i, wait: lim, hold: 0 }); else { free[k] = at + hold; R.push({ i, wait, hold, ok: true, end: at + hold }); }
+      }
+      const max = Math.max(...R.map(r => ask + r.wait + r.hold)) || 1;
+      const rows = R.map(r => ({ i: r.i, ok: r.ok, bar: [[ask / max * 100, 'transparent'], [r.wait / max * 100, 'var(--hl-line)'], [(r.ok ? r.hold : 0) / max * 100, 'var(--ok-line)'], [r.ok ? 0 : 2, 'var(--bad-line)']], s: r.ok ? `waited ${r.wait} ms, held a connection for ${r.hold} ms, finished at ${r.end} ms` : `waited ${lim} ms and got an exception` }));
+      steps = [{ rows: [], m: `${many(G, 'guest')} pay at the same moment. The pool has ${many(C, 'connection')}, the SQL takes ${DB} ms and the bank ${bank} ms. ${inside ? 'Everyone takes a connection first and then calls the bank.' : 'Everyone calls the bank first, without a connection.'}` }];
+      R.forEach((r, i) => steps.push({ rows: rows.slice(0, i + 1), m: r.ok ? (r.wait ? `Guest ${r.i} finds no free connection and waits ${r.wait} ms.` : `Guest ${r.i} gets a connection at once.`) + ` It is held for ${r.hold} ms.` : `Guest ${r.i} waits ${lim} ms. No connection comes back in that time, so the pool throws an exception.` }));
+      const ok = R.filter(r => r.ok).length, busy = R.reduce((x, r) => x + r.hold, 0);
+      steps.push({ rows, m: `<mark>${ok} of ${G} paid.</mark> The connections were held for ${busy} ms in all, and ${ok * DB} ms of that was work for the database.` });
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
   };
 })();

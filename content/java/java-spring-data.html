@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data with JdbcClient and JPA in Spring Boot · Java</title>
+<meta name="description" content="Spring Boot 4.2 with PostgreSQL: JdbcClient and SQL injection, JPA entities, Spring Data repositories and derived queries, the persistence context and dirty checking, N+1 with entity graphs, batch fetching and projections, LazyInitializationException and open-in-view, pagination in Hibernate 7.4, @Transactional rollback rules, self calls and propagation, lost updates, @Version, atomic updates and HikariCP pool exhaustion. Every output comes from a real run.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 36 of 36</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🗄️</span><div><h1>Data with JdbcClient and JPA in Spring Boot</h1><p class="lead">A map in memory forgets everything at night. This chapter gives your service a real PostgreSQL, first with SQL that you write and then with SQL that Hibernate writes for you. You will see why a change is stored without a save, how one page sends two hundred questions, how a failed sale leaves half a sale behind, and how two guests can both get the last seat.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 95 min read</span><span class="chip">📚 9 parts</span><span class="chip">🎬 6 animations</span><span class="chip">🍃 15 Spring Boot apps really started</span><span class="chip">▶ 0 examples run on a real JDK</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 7 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every Spring Boot app below was built with Maven from the files shown (Spring Boot 4.2.1) and started on openjdk version &quot;25.0.5.1&quot; 2026-11-17 when this page was built. The requests were sent with curl to the running app, so every response and log line is real. The build ran each app on a free port and the page shows 8080, the port your own app uses. Log lines are shown without their date and process id.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#store"><span>🗄️</span>Where the data stays when the program stops</a><a href="#entities"><span>🧬</span>Entities and repositories: SQL that somebody else writes</a><a href="#context"><span>🪞</span>The working table: why a change is stored without a save</a><a href="#nplus"><span>🛒</span>One question that becomes two hundred</a><a href="#shape"><span>📬</span>Too late to ask: lazy errors, open in view and pages</a><a href="#together"><span>🤝</span>All or nothing: what @Transactional promises, and what it does not</a><a href="#race"><span>🏁</span>Two people, one row: the update that disappears</a><a href="#pool"><span>☂️</span>Ten umbrellas: the connection pool on a bad day</a><a href="#lab"><span>🧪</span>Hands on lab, assignments and solutions</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="store" data-say="store"><div class="sec-num">Part 1</div><h2><span class="sec-em">🗄️</span><span>Where the data stays when the program stops</span></h2>
+<p>A small restaurant keeps its bookings on a slate behind the bar. It is quick, everybody can see it, and at night somebody wipes it clean. For the wish of a guest at table 4 this is perfect. For a wedding in three months it is a disaster. So there is also a thick book in the office. Writing in it takes longer, only one person at a time can hold the pen, and in return the entry is still there after a power cut, a change of staff and a new coat of paint.</p>
+<p>The bookings of the last chapter were on the slate. They lived in a map in memory, and with Ctrl+C they were gone. A <b>database</b> is the book. It is a separate program that keeps data on disk, answers questions about it and lets many others write at the same time without mixing up their lines. We use <b>PostgreSQL</b>. The picture of the book is good except in one point. A book does not mind what you write. A database can refuse, and we will be glad about it several times in this chapter.</p>
+<h3>Get PostgreSQL and make an empty database</h3>
+<p>On Windows, use the installer from <a href="https://www.postgresql.org/download/">postgresql.org</a> and remember the password it asks for. On macOS, run <code>brew install postgresql@18</code> and then <code>brew services start postgresql@18</code>. On Ubuntu or Debian, run <code>sudo apt install postgresql</code>. Then open <code>psql</code>, the command line of PostgreSQL. On Windows it is in the start menu, on macOS type <code>psql postgres</code>, on Linux <code>sudo -u postgres psql</code>. Two lines are enough.</p>
+<div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Once, in psql · Not run on this page</span><button type="button" class="copy">Copy</button></div><pre class="src">create role app login password <span class="s">'secret'</span>;
+create database shop owner app;</pre></div>
+<p>The first makes a user for our application, the second a database that belongs to it. An application should never use the user <code>postgres</code>, who may do everything. If somebody finds a hole in your program, he gets the rights of the user it works with.</p>
+<h3>The line to the database costs time, so keep it open</h3>
+<p>Java talks to databases through <b>JDBC</b>, a part of the JDK. Each database maker supplies a <b>driver</b> for it, a jar that knows the language of this one product. Before the first question, a connection has to be made. A network line is opened, the name and the password are checked, and PostgreSQL starts a process of its own for you. This takes some milliseconds, often longer than the question itself. If each request did it anew, most of the work would be greeting.</p>
+<p>So the connections are made once and lent out. This is a <b>connection pool</b>, and Boot brings one named HikariCP. Your code borrows a connection, asks, and gives it back, like a shop that owns ten umbrellas for guests in the rain. You will hardly ever see it, until the day all ten are out. The last part before the lab is about that day.</p>
+<p>The bean that hands out connections is called a <code>DataSource</code>. Boot creates it from three settings, address, user and password. Watch the two ways from your code down to the table before we take the first.</p>
+<div class="viz" data-viz="flow" data-k="floors"></div>
+<p>The short way needs SQL from you and little else. The long way writes most of the SQL itself and asks you to learn its habits. They meet at the same connection, so choosing one today does not shut out the other tomorrow.</p>
+<h3>The short way: JdbcClient</h3>
+<p>Older Java code for a single question had fifteen lines, and most of them opened and closed things. <code>JdbcClient</code> leaves only what matters: the SQL, the values and the shape of the answer. The next program reads cheap dishes, looks for one that exists and one that does not, adds a dish, raises all prices by 10 rupees and then tries to add a name twice. At the end we look into the table from outside with <code>psql</code>.</p>
+<div class="codewrap tests boot" data-k="jdbc"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Plain SQL with JdbcClient, on a real PostgreSQL · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 pom.xml</div><pre class="src" data-file="pom.xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;<span class="k">project</span> <span class="a">xmlns</span>=<span class="s">"http://maven.apache.org/POM/4.0.0"</span>&gt;
+  &lt;<span class="k">modelVersion</span>&gt;4.0.0&lt;/<span class="k">modelVersion</span>&gt;
+  &lt;<span class="k">parent</span>&gt;
+    &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+    &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-parent&lt;/<span class="k">artifactId</span>&gt;
+    &lt;<span class="k">version</span>&gt;4.2.1&lt;/<span class="k">version</span>&gt;
+  &lt;/<span class="k">parent</span>&gt;
+  &lt;<span class="k">groupId</span>&gt;com.example&lt;/<span class="k">groupId</span>&gt;
+  &lt;<span class="k">artifactId</span>&gt;shop&lt;/<span class="k">artifactId</span>&gt;
+  &lt;<span class="k">version</span>&gt;1.0.0&lt;/<span class="k">version</span>&gt;
+  &lt;<span class="k">name</span>&gt;shop&lt;/<span class="k">name</span>&gt;
+  &lt;<span class="k">properties</span>&gt;
+    &lt;<span class="k">java</span><span class="a">.version</span>&gt;25&lt;/<span class="k">java</span><span class="a">.version</span>&gt;
+  &lt;/<span class="k">properties</span>&gt;
+  &lt;<span class="k">dependencies</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-jdbc&lt;/<span class="k">artifactId</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.postgresql&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;postgresql&lt;/<span class="k">artifactId</span>&gt;
+      &lt;<span class="k">scope</span>&gt;runtime&lt;/<span class="k">scope</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+  &lt;/<span class="k">dependencies</span>&gt;
+  &lt;<span class="k">build</span>&gt;
+    &lt;<span class="k">plugins</span>&gt;
+      &lt;<span class="k">plugin</span>&gt;
+        &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+        &lt;<span class="k">artifactId</span>&gt;spring-boot-maven-plugin&lt;/<span class="k">artifactId</span>&gt;
+      &lt;/<span class="k">plugin</span>&gt;
+    &lt;/<span class="k">plugins</span>&gt;
+  &lt;/<span class="k">build</span>&gt;
+&lt;/<span class="k">project</span>&gt;</pre><details class="lnotes" open><summary>Line notes for pom.xml</summary><ol><li><b>Line 19</b> <code>&lt;artifactId&gt;spring-boot-starter-jdbc&lt;/artifactId&gt;</code><span>Brings Spring JDBC and the connection pool HikariCP.</span></li><li><b>Line 22</b> <code>&lt;groupId&gt;org.postgresql&lt;/groupId&gt;</code><span>The driver, the part that speaks the language of PostgreSQL. It is needed only when the program runs.</span></li></ol></details><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">spring:
+  datasource:
+    url: jdbc:postgresql://localhost:<span class="n">5432</span>/shop
+    username: app
+    password: ${DB_PASSWORD:secret}
+  sql:
+    init:
+      mode: always</pre><details class="lnotes" open><summary>Line notes for src/main/resources/application.yaml</summary><ol><li><b>Line 3</b> <code>url: jdbc:postgresql://localhost:5432/shop</code><span>Which database, on which machine.</span></li><li><b>Line 5</b> <code>password: ${DB_PASSWORD:secret}</code><span>From the environment, with a value for your own computer after the colon.</span></li><li><b>Line 8</b> <code>mode: always</code><span>Run schema.sql at each start. Good for learning only, the next chapter does it properly.</span></li></ol></details><div class="fname">📄 src/main/resources/schema.sql</div><pre class="src" data-file="src/main/resources/schema.sql">drop table if exists dish cascade;
+
+create table dish (
+    id    bigint generated always as identity primary key,
+    name  text    not null unique,
+    price integer not null check (price &gt;= <span class="n">0</span>),
+    veg   boolean not null
+);
+
+insert into dish (name, price, veg) values
+    (<span class="s">'Masala dosa'</span>, <span class="n">120</span>, true),
+    (<span class="s">'Idli'</span>, <span class="n">60</span>, true),
+    (<span class="s">'Chicken biryani'</span>, <span class="n">260</span>, false),
+    (<span class="s">'Paneer tikka'</span>, <span class="n">210</span>, true);</pre><details class="lnotes" open><summary>Line notes for src/main/resources/schema.sql</summary><ol><li><b>Line 4</b> <code>id    bigint generated always as identity primary key,</code><span>The database hands out the numbers.</span></li><li><b>Line 5</b> <code>name  text    not null unique,</code><span>The last word on equal names.</span></li><li><b>Line 6</b> <code>price integer not null check (price &gt;= 0),</code><span>No price below zero, whoever writes.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Dish.java</div><pre class="src" data-file="src/main/java/com/example/shop/Dish.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">public</span> <span class="k">record</span> <span class="t">Dish</span>(<span class="k">long</span> id, <span class="t">String</span> name, <span class="k">int</span> price, <span class="k">boolean</span> veg) {}</pre><div class="fname">📄 src/main/java/com/example/shop/Dishes.java</div><pre class="src" data-file="src/main/java/com/example/shop/Dishes.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">List</span>;
+<span class="k">import</span> java.util.<span class="t">Optional</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.jdbc.support.<span class="t">GeneratedKeyHolder</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Repository</span>;
+
+<span class="a">@Repository</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Dishes</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Dishes</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="k">public</span> <span class="t">List</span>&lt;<span class="t">Dish</span>&gt; cheaperThan(<span class="k">int</span> limit) {
+        <span class="k">return</span> db.sql(<span class="s">"select id, name, price, veg from dish where price &lt; :limit order by price"</span>)
+                .param(<span class="s">"limit"</span>, limit)
+                .query(<span class="t">Dish</span>.<span class="k">class</span>)
+                .list();
+    }
+
+    <span class="k">public</span> <span class="t">Optional</span>&lt;<span class="t">Dish</span>&gt; named(<span class="t">String</span> name) {
+        <span class="k">return</span> db.sql(<span class="s">"select id, name, price, veg from dish where name = :name"</span>)
+                .param(<span class="s">"name"</span>, name)
+                .query(<span class="t">Dish</span>.<span class="k">class</span>)
+                .optional();
+    }
+
+    <span class="k">public</span> <span class="k">long</span> add(<span class="t">String</span> name, <span class="k">int</span> price, <span class="k">boolean</span> veg) {
+        <span class="k">var</span> key = <span class="k">new</span> <span class="t">GeneratedKeyHolder</span>();
+        db.sql(<span class="s">"insert into dish (name, price, veg) values (:name, :price, :veg)"</span>)
+                .param(<span class="s">"name"</span>, name).param(<span class="s">"price"</span>, price).param(<span class="s">"veg"</span>, veg)
+                .update(key, <span class="s">"id"</span>);
+        <span class="k">return</span> key.getKeyAs(<span class="t">Long</span>.<span class="k">class</span>);
+    }
+
+    <span class="k">public</span> <span class="k">int</span> raisePrices(<span class="k">int</span> rupees) {
+        <span class="k">return</span> db.sql(<span class="s">"update dish set price = price + :rupees"</span>).param(<span class="s">"rupees"</span>, rupees).update();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Dishes.java</summary><ol><li><b>Line 12</b> <code>private final JdbcClient db;</code><span>Boot makes this bean as soon as there is a data source.</span></li><li><b>Line 19</b> <code>return db.sql(&quot;select id, name, price, veg from dish where price &lt; :limit order by price&quot;)</code><span>A named place. The value travels separately.</span></li><li><b>Line 21</b> <code>.query(Dish.class)</code><span>Each row becomes a Dish, by the names of the columns.</span></li><li><b>Line 29</b> <code>.optional();</code><span>For at most one row.</span></li><li><b>Line 36</b> <code>.update(key, &quot;id&quot;);</code><span>Changes rows and brings back the new id.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.dao.<span class="t">DuplicateKeyException</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Dishes</span> dishes;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">Dishes</span> dishes) {
+        <span class="k">this</span>.dishes = dishes;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        <span class="t">System</span>.out.println(<span class="s">"1. "</span> + dishes.cheaperThan(<span class="n">200</span>));
+        <span class="t">System</span>.out.println(<span class="s">"2. "</span> + dishes.named(<span class="s">"Idli"</span>));
+        <span class="t">System</span>.out.println(<span class="s">"3. "</span> + dishes.named(<span class="s">"Pizza"</span>));
+        <span class="t">System</span>.out.println(<span class="s">"4. new id "</span> + dishes.add(<span class="s">"Vada"</span>, <span class="n">40</span>, <span class="k">true</span>));
+        <span class="t">System</span>.out.println(<span class="s">"5. rows changed: "</span> + dishes.raisePrices(<span class="n">10</span>));
+        <span class="k">try</span> {
+            dishes.add(<span class="s">"Idli"</span>, <span class="n">65</span>, <span class="k">true</span>);
+        } <span class="k">catch</span> (<span class="t">DuplicateKeyException</span> e) {
+            <span class="t">System</span>.out.println(<span class="s">"6. "</span> + e.getClass().getSimpleName() + <span class="s">", caused by "</span> + e.getCause().getMessage().lines().findFirst().orElse(<span class="s">""</span>));
+        }
+        <span class="t">System</span>.out.println(<span class="s">"7. "</span> + dishes.named(<span class="s">"x' or '1'='1"</span>));
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Demo.java</summary><ol><li><b>Line 25</b> <code>} catch (DuplicateKeyException e) {</code><span>Spring turns the error code of the database into an exception with a name.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. [Dish[id=2, name=Idli, price=60, veg=true], Dish[id=1, name=Masala dosa, price=120, veg=true]]
+2. Optional[Dish[id=2, name=Idli, price=60, veg=true]]
+3. Optional.empty
+4. new id 5
+5. rows changed: 5
+6. DuplicateKeyException, caused by ERROR: duplicate key value violates unique constraint &quot;dish_name_key&quot;
+7. Optional.empty</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;table dish&quot;</pre></div><div class="out"><span>Terminal output</span><pre> id |      name       | price | veg 
+----+-----------------+-------+-----
+  1 | Masala dosa     |   130 | t
+  2 | Idli            |    70 | t
+  3 | Chicken biryani |   270 | f
+  4 | Paneer tikka    |   220 | t
+  5 | Vada            |    50 | t
+(5 rows)</pre></div></div>
+<p>Line 1 shows two records under 200 rupees, in the order of the price. Each row became a <code>Dish</code>, because the names of the columns match the names of the components. In lines 2 and 3 the answer is an <code>Optional</code>. Pizza does not exist, and this is no error, only an empty answer. Line 4 brings back the number 5, which the database chose. Line 5 says that 5 rows were changed, the four old ones and Vada. Such a number is worth a look. If you expected one row and get 5, there is a mistake in the condition.</p>
+<p>Line 6 is the book that refuses. The table says that names are unique, and PostgreSQL said no. Spring recognised the error code and threw a <code>DuplicateKeyException</code>. With another database the code would be different and the exception the same, so your code can react to it. The table at the end shows every price raised by 10. Vada was added for 40 and stands at 50.</p>
+<h3>A value is never a piece of the command</h3>
+<p>In line 7 somebody looked for a strange name, <code>x' or '1'='1</code>, and got nothing. That was right. To see why it is worth a line, here is the same search written the way many beginners write it, by gluing texts together.</p>
+<div class="codewrap tests boot" data-k="unsafe"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same text, glued in and passed as a value · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        <span class="t">String</span> typed = <span class="s">"x' or '1'='1"</span>;
+        <span class="t">String</span> glued = <span class="s">"select name from dish where name = '"</span> + typed + <span class="s">"'"</span>;
+        <span class="t">System</span>.out.println(<span class="s">"1. the text that reaches the database: "</span> + glued);
+        <span class="t">System</span>.out.println(<span class="s">"2. glued: "</span> + db.sql(glued).query(<span class="t">String</span>.<span class="k">class</span>).list());
+        <span class="t">System</span>.out.println(<span class="s">"3. as a parameter: "</span> + db.sql(<span class="s">"select name from dish where name = :name"</span>).param(<span class="s">"name"</span>, typed).query(<span class="t">String</span>.<span class="k">class</span>).list());
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Demo.java</summary><ol><li><b>Line 18</b> <code>String typed = &quot;x&#x27; or &#x27;1&#x27;=&#x27;1&quot;;</code><span>What a stranger wrote into the search box.</span></li><li><b>Line 19</b> <code>String glued = &quot;select name from dish where name = &#x27;&quot; + typed + &quot;&#x27;&quot;;</code><span>The mistake. The text becomes part of the command.</span></li><li><b>Line 22</b> <code>System.out.println(&quot;3. as a parameter: &quot; + db.sql(&quot;select name from dish where name = :name&quot;).param(&quot;name&quot;, typed).query(String.class).list());</code><span>The repair. The command is fixed before the value arrives.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. the text that reaches the database: select name from dish where name = &#x27;x&#x27; or &#x27;1&#x27;=&#x27;1&#x27;
+2. glued: [Masala dosa, Idli, Chicken biryani, Paneer tikka]
+3. as a parameter: []</pre></div></div>
+<p>Read the text in line 1. The quote after the x closes the name. What follows is no longer a name but part of the command, and it says or one equals one. This is true for each row, so the search for one dish returned the whole menu. The name for this is <b>SQL injection</b>. With another ending the stranger could have read other tables. In line 3 the command went to the database first, with an empty place in it. The value came afterwards and was only compared. It can contain any character and never becomes a command.</p>
+<div class="scenario"><b>A real event</b><p>In October 2015 the British provider TalkTalk was attacked in this way through three old web pages. The data of 156,959 customers was read, and for 15,656 of them the bank details too. The data protection office wrote that known defences exist, and set a fine of 400,000 pounds. Two earlier attacks of the same kind that year had not been noticed. <a href="https://ico.org.uk/about-the-ico/media-centre/talktalk-cyber-attack-how-the-ico-investigation-unfolded">The report of the ICO</a></p></div>
+<p>The rule has no exception. Values go into parameters. Only names of columns and tables cannot be parameters, and if a client may choose a column for sorting, compare the wish with a fixed list of your own names.</p>
+<h3>When this is all you need</h3>
+<p>SQL that you wrote yourself holds no surprises. You see each statement in the code, and a report with four joined tables is one text. The price is the handwork. A table with twenty columns needs them named in the insert, in the update and in the select, and when a column is added, you have to find all three. If your service has five tables and simple questions, stay with <code>JdbcClient</code> and be happy. If it has many objects that are loaded, changed and stored again, the other way begins to pay. It is a common belief that a serious project needs the long way. What it needs is to know which way it took and why.</p>
+</section>
+<section class="card reveal jsec" id="entities" data-say="entities"><div class="sec-num">Part 2</div><h2><span class="sec-em">🧬</span><span>Entities and repositories: SQL that somebody else writes</span></h2>
+<p>In a hotel the guests do not make their own beds. You tell the housekeeper once how you like the room, and from then on you find it that way. You do not see each step, and most days you do not want to. But when a pillow is missing, it helps to know how the housekeeper works, at what hour she comes and what she takes for granted.</p>
+<p><b>Hibernate</b> is such a housekeeper for rows. You describe once which class belongs to which table, and it writes the insert, the update and the select. The standard behind it is called <b>Jakarta Persistence</b>, and everybody still says JPA. A class that is tied to a table is an <b>entity</b>. In the picture you could go and make the bed yourself at any time. Here you can too, but the housekeeper keeps notes about the state of the room, and if you change something behind her back, her notes are wrong. The next part is about these notes.</p>
+<h3>What has to be said, and what is guessed</h3>
+<p>Between an object and a row there is a gap. An object has a type and methods and points to other objects. A row has columns and an id. To close the gap, somebody has to know that the class <code>Dish</code> means the table <code>dish</code>, which field is the key, and who hands out new keys. The rest can be guessed from the names. That is why the entity below has only a few annotations.</p>
+<p>Look also at what is not there. There is no setter for each field. The price can be changed by <code>changePrice</code>, which refuses numbers below zero. An entity is still a class of yours, and it may protect itself. A record cannot be an entity, because Hibernate has to fill and change the fields of an object that already exists, and a record never changes.</p>
+<h3>A repository without a body</h3>
+<p>The second file is an interface with three methods and no code. At the start Spring Data finds it, creates an object that implements it and puts it into the container as a bean. For methods with a name such as <code>findByName</code> it takes the name apart into words and builds the query out of them. The program lets Hibernate print each statement, so you can compare the method with what was sent.</p>
+<div class="codewrap tests boot" data-k="jpa"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">An entity and a repository without a body · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">spring:
+  datasource:
+    url: jdbc:postgresql://localhost:<span class="n">5432</span>/shop
+    username: app
+    password: ${DB_PASSWORD:secret}
+  sql:
+    init:
+      mode: always
+  jpa:
+    open-in-view: <span class="k">false</span>
+    hibernate:
+      ddl-auto: validate
+logging:
+  level:
+    org.hibernate.SQL: debug</pre><details class="lnotes" open><summary>Line notes for src/main/resources/application.yaml</summary><ol><li><b>Line 10</b> <code>open-in-view: false</code><span>Explained in the part on lists.</span></li><li><b>Line 12</b> <code>ddl-auto: validate</code><span>Compare the classes with the tables at the start, and change nothing.</span></li><li><b>Line 15</b> <code>org.hibernate.SQL: debug</code><span>Print every statement that is sent.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Dish.java</div><pre class="src" data-file="src/main/java/com/example/shop/Dish.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.persistence.<span class="t">Entity</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">GeneratedValue</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">GenerationType</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">Id</span>;
+
+<span class="a">@Entity</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Dish</span> {
+
+    <span class="a">@Id</span>
+    <span class="a">@GeneratedValue</span>(strategy = <span class="t">GenerationType</span>.<span class="t">IDENTITY</span>)
+    <span class="k">private</span> <span class="t">Long</span> id;
+    <span class="k">private</span> <span class="t">String</span> name;
+    <span class="k">private</span> <span class="k">int</span> price;
+    <span class="k">private</span> <span class="k">boolean</span> veg;
+
+    <span class="k">protected</span> <span class="t">Dish</span>() {}
+
+    <span class="k">public</span> <span class="t">Dish</span>(<span class="t">String</span> name, <span class="k">int</span> price, <span class="k">boolean</span> veg) {
+        <span class="k">this</span>.name = name;
+        <span class="k">this</span>.price = price;
+        <span class="k">this</span>.veg = veg;
+    }
+
+    <span class="k">public</span> <span class="t">Long</span> id() { <span class="k">return</span> id; }
+    <span class="k">public</span> <span class="t">String</span> name() { <span class="k">return</span> name; }
+    <span class="k">public</span> <span class="k">int</span> price() { <span class="k">return</span> price; }
+
+    <span class="k">public</span> <span class="k">void</span> changePrice(<span class="k">int</span> price) {
+        <span class="k">if</span> (price &lt; <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"a price below zero"</span>);
+        <span class="k">this</span>.price = price;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="t">String</span> toString() { <span class="k">return</span> name + <span class="s">" "</span> + price; }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Dish.java</summary><ol><li><b>Line 8</b> <code>@Entity</code><span>This class belongs to a table of the same name.</span></li><li><b>Line 11</b> <code>@Id</code><span>The primary key.</span></li><li><b>Line 18</b> <code>protected Dish() {}</code><span>Hibernate needs a constructor without parameters to build the object.</span></li><li><b>Line 30</b> <code>public void changePrice(int price) {</code><span>A method with a meaning and a check, instead of a setter for everything.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/DishRepository.java</div><pre class="src" data-file="src/main/java/com/example/shop/DishRepository.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">List</span>;
+<span class="k">import</span> java.util.<span class="t">Optional</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">JpaRepository</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">Query</span>;
+
+<span class="k">public</span> <span class="k">interface</span> <span class="t">DishRepository</span> <span class="k">extends</span> <span class="t">JpaRepository</span>&lt;<span class="t">Dish</span>, <span class="t">Long</span>&gt; {
+
+    <span class="t">List</span>&lt;<span class="t">Dish</span>&gt; findByVegTrueAndPriceLessThanOrderByPrice(<span class="k">int</span> limit);
+
+    <span class="t">Optional</span>&lt;<span class="t">Dish</span>&gt; findByName(<span class="t">String</span> name);
+
+    <span class="a">@Query</span>(<span class="s">"select avg(d.price) from Dish d where d.veg = :veg"</span>)
+    <span class="k">double</span> averagePrice(<span class="k">boolean</span> veg);
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/DishRepository.java</summary><ol><li><b>Line 8</b> <code>public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {</code><span>Type of the entity and type of its key. save, findById, count and more come from here.</span></li><li><b>Line 10</b> <code>List&lt;Dish&gt; findByVegTrueAndPriceLessThanOrderByPrice(int limit);</code><span>The name is the query.</span></li><li><b>Line 14</b> <code>@Query(&quot;select avg(d.price) from Dish d where d.veg = :veg&quot;)</code><span>For everything that would make a silly name.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">DishRepository</span> dishes;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">DishRepository</span> dishes) {
+        <span class="k">this</span>.dishes = dishes;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        <span class="t">System</span>.out.println(<span class="s">"1. cheap and vegetarian"</span>);
+        <span class="t">System</span>.out.println(<span class="s">"   "</span> + dishes.findByVegTrueAndPriceLessThanOrderByPrice(<span class="n">200</span>));
+        <span class="t">System</span>.out.println(<span class="s">"2. average price of the vegetarian dishes"</span>);
+        <span class="t">System</span>.out.println(<span class="s">"   "</span> + dishes.averagePrice(<span class="k">true</span>));
+        <span class="t">System</span>.out.println(<span class="s">"3. a new dish"</span>);
+        <span class="t">Dish</span> vada = <span class="k">new</span> <span class="t">Dish</span>(<span class="s">"Vada"</span>, <span class="n">40</span>, <span class="k">true</span>);
+        <span class="t">System</span>.out.println(<span class="s">"   id before save: "</span> + vada.id());
+        dishes.save(vada);
+        <span class="t">System</span>.out.println(<span class="s">"   id after save: "</span> + vada.id());
+        <span class="t">System</span>.out.println(<span class="s">"4. delete it again"</span>);
+        dishes.deleteById(vada.id());
+        <span class="t">System</span>.out.println(<span class="s">"   dishes left: "</span> + dishes.count());
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. cheap and vegetarian
+DEBUG [main] org.hibernate.SQL : select d1_0.id,d1_0.name,d1_0.price,d1_0.veg from dish d1_0 where d1_0.veg=true and d1_0.price&lt;? order by d1_0.price
+   [Idli 60, Masala dosa 120]
+2. average price of the vegetarian dishes
+DEBUG [main] org.hibernate.SQL : select avg(d1_0.price) from dish d1_0 where d1_0.veg=?
+   130.0
+3. a new dish
+   id before save: null
+DEBUG [main] org.hibernate.SQL : insert into dish (name,price,veg) values (?,?,?)
+   id after save: 5
+4. delete it again
+DEBUG [main] org.hibernate.SQL : select d1_0.id,d1_0.name,d1_0.price,d1_0.veg from dish d1_0 where d1_0.id=?
+DEBUG [main] org.hibernate.SQL : delete from dish where id=?
+DEBUG [main] org.hibernate.SQL : select count(*) from dish d1_0
+   dishes left: 4</pre></div></div>
+<p>Under <b>1</b> you see the long method name again as SQL. <code>VegTrue</code> became <code>veg = true</code>, <code>PriceLessThan</code> became <code>price &lt; ?</code>, and <code>OrderByPrice</code> the end of the sentence. The question mark is a parameter, so injection is not possible here. If you misspell a field in the name, the application does not start and names the word it did not understand. That is much better than an error on Friday evening.</p>
+<p>Under <b>2</b> the query is written by hand, but not in SQL. The language is JPQL. It speaks of the class <code>Dish</code> and its field <code>price</code>, not of tables. The average of 120, 60 and 210 is 390 divided by 3, which is 130. Under <b>3</b> the new dish has no id before <code>save</code> and the id 5 afterwards. The insert was sent at once, since the database hands out the number and Hibernate needs it to know the object from now on.</p>
+<p>Under <b>4</b> there is a small surprise. We called <code>deleteById</code> and two statements were sent, a select and then the delete. Spring Data loads the entity first, because it may have rules or other objects that depend on it. For one dish this does not matter. For ten thousand dishes in a loop it means twenty thousand statements, and then a single <code>delete</code> with a condition is the right tool.</p>
+<h3>Reading a method name, step by step</h3>
+<p>Take <code>findByVegTrueAndPriceLessThanOrderByPrice(200)</code> and do the work of Spring Data by hand.</p>
+<ol>
+<li>Everything up to <code>By</code> says what kind of question it is. <code>find</code> means a select that returns entities.</li>
+<li><code>And</code> separates the conditions. The first is <code>VegTrue</code>, a field and a fixed value, so it takes no argument.</li>
+<li>The second is <code>PriceLessThan</code>, a field and a comparison. It takes the first argument, 200.</li>
+<li><code>OrderByPrice</code> is the order. The table has three vegetarian dishes, for 120, 60 and 210. Two are under 200, and sorted they are Idli and Masala dosa.</li>
+</ol>
+<p>Two conditions are easy to read in this way. At three the names become hard to say aloud, and then <code>@Query</code> with a short method name is kinder to the next reader.</p>
+<h3>Who owns the table</h3>
+<p>Hibernate can create tables from your classes, with <code>ddl-auto: update</code>. It looks like magic in a demonstration and causes trouble later. It adds columns, but it does not know that a renamed field is the old column with a new name, so you get a second, empty column. Nobody reviews what it does, and it does it at the start of the program in production. We use <code>validate</code>. Hibernate compares, and if a column is missing, the application refuses to start. How tables really change is the whole next chapter.</p>
+<h3>How the empty interface comes to life</h3>
+<p>There is no trick in the compiler. When the container starts, Spring Data looks for interfaces that extend <code>JpaRepository</code>. For each it creates a proxy, an object that is made while the program runs and that answers for all methods of the interface. For <code>save</code> or <code>count</code> it passes the call to a ready made class with the name <code>SimpleJpaRepository</code>. For your own methods it has worked out the query during the start and only fills in the values. You have met the same technique in chapter 2, where a proxy measured the time. There it stood in front of an object, and here there is nothing behind it but a general helper.</p>
+<p>This also explains when mistakes are found. A wrong field in a method name or in a JPQL query stops the start, because everything is worked out then. A wrong table in a query that you marked as native SQL is found only when it is sent.</p>
+<h3>What you pay for the housekeeper</h3>
+<p>The start takes longer, because all classes are read and compared. In memory each loaded row is an object, plus a copy. And the statements are no longer in front of your eyes. That last point is the real price, and the cure is cheap. Keep <code>org.hibernate.SQL</code> on debug on your own machine and read the output of each new method once. A method that looks like one question and sends two hundred is found in a minute on your screen, and in a month in production.</p>
+<p>JPA is a poor fit for reports, for changes to many rows at once and for anything that is naturally one big SQL statement. A widespread belief says that JPA frees you from learning SQL. It frees you from typing it. You will understand its log, its speed and its mistakes only if you can read SQL.</p>
+</section>
+<section class="card reveal jsec" id="context" data-say="context"><div class="sec-num">Part 3</div><h2><span class="sec-em">🪞</span><span>The working table: why a change is stored without a save</span></h2>
+<p>A restorer in a museum takes a painting out of the store. Before she begins, she makes a photo and pins it to the wall. Then she works for an hour. In the evening nobody asks her for a list of what she did. The curator holds the painting beside the photo, notes the differences in the catalogue and carries the painting back. If they look the same, nothing is noted.</p>
+<p>Hibernate works like this curator, and most of what people find strange about JPA becomes simple once you see the photo. The room is called the <b>persistence context</b>. An object in it is <b>managed</b>. The photo is a copy of its values at the time of loading, and the comparison in the evening is called <b>dirty checking</b>. The picture is wrong in one respect. A museum photographs only the painting that is worked on. Hibernate copies everything it loads for changing, needed or not, and that costs memory.</p>
+<h3>How long the room stays open</h3>
+<p>A photo is of use only if somebody comes back in the evening. So we need a clear beginning and end. In Spring the persistence context lives as long as the <b>transaction</b>, and that is the time from entering a method with <code>@Transactional</code> until leaving it. For now, take a transaction as one closed piece of work on the database. A later part looks into it. If your method has no such annotation, each call of a repository opens a room of its own and closes it at once. The object that you get is then <b>detached</b>. It is a normal object that nobody watches.</p>
+<h3>The same change twice</h3>
+<p>The next program changes the price of Idli from 60 to 75 in two methods with the same two lines. Only the second has <code>@Transactional</code>. Then a third method asks for the dish with id 1 twice. Before you look at the output, decide which of the changes reaches the table. There is no call of <code>save</code> anywhere.</p>
+<div class="codewrap tests boot" data-k="ctx"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A change without a save, twice · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/Prices.java</div><pre class="src" data-file="src/main/java/com/example/shop/Prices.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Prices</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">DishRepository</span> dishes;
+
+    <span class="k">public</span> <span class="t">Prices</span>(<span class="t">DishRepository</span> dishes) {
+        <span class="k">this</span>.dishes = dishes;
+    }
+
+    <span class="k">public</span> <span class="k">void</span> changeWithout(<span class="t">String</span> name, <span class="k">int</span> price) {
+        <span class="t">Dish</span> dish = dishes.findByName(name).orElseThrow();
+        dish.changePrice(price);
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> changeInside(<span class="t">String</span> name, <span class="k">int</span> price) {
+        <span class="t">Dish</span> dish = dishes.findByName(name).orElseThrow();
+        dish.changePrice(price);
+        <span class="t">System</span>.out.println(<span class="s">"   the method ends here"</span>);
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> askTwice(<span class="k">long</span> id) {
+        <span class="t">Dish</span> first = dishes.findById(id).orElseThrow();
+        <span class="t">Dish</span> second = dishes.findById(id).orElseThrow();
+        <span class="t">System</span>.out.println(<span class="s">"   the same object? "</span> + (first == second));
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Prices.java</summary><ol><li><b>Line 15</b> <code>public void changeWithout(String name, int price) {</code><span>No transaction around it.</span></li><li><b>Line 20</b> <code>@Transactional</code><span>The proxy from chapter 2 opens a transaction before the method and commits after it.</span></li><li><b>Line 23</b> <code>dish.changePrice(price);</code><span>Nothing here mentions the database.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Prices</span> prices;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">Prices</span> prices, <span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.prices = prices;
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        <span class="t">System</span>.out.println(<span class="s">"1. change the price without a transaction"</span>);
+        prices.changeWithout(<span class="s">"Idli"</span>, <span class="n">75</span>);
+        <span class="t">System</span>.out.println(<span class="s">"   in the table: "</span> + idli());
+        <span class="t">System</span>.out.println(<span class="s">"2. the same change inside a transaction"</span>);
+        prices.changeInside(<span class="s">"Idli"</span>, <span class="n">75</span>);
+        <span class="t">System</span>.out.println(<span class="s">"   in the table: "</span> + idli());
+        <span class="t">System</span>.out.println(<span class="s">"3. ask twice in one transaction"</span>);
+        prices.askTwice(<span class="n">1</span>);
+    }
+
+    <span class="k">private</span> <span class="k">int</span> idli() {
+        <span class="k">return</span> db.sql(<span class="s">"select price from dish where name = 'Idli'"</span>).query(<span class="t">Integer</span>.<span class="k">class</span>).single();
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. change the price without a transaction
+DEBUG [main] org.hibernate.SQL : select d1_0.id,d1_0.name,d1_0.price,d1_0.veg from dish d1_0 where d1_0.name=?
+   in the table: 60
+2. the same change inside a transaction
+DEBUG [main] org.hibernate.SQL : select d1_0.id,d1_0.name,d1_0.price,d1_0.veg from dish d1_0 where d1_0.name=?
+   the method ends here
+DEBUG [main] org.hibernate.SQL : update dish set name=?,price=?,veg=? where id=?
+   in the table: 75
+3. ask twice in one transaction
+DEBUG [main] org.hibernate.SQL : select d1_0.id,d1_0.name,d1_0.price,d1_0.veg from dish d1_0 where d1_0.id=?
+   the same object? true</pre></div></div>
+<p>Under <b>1</b> there is a select and then nothing. The table still says 60. The price was changed in an object that nobody was watching, and at the end of the method it was thrown away. There was no error and no warning. This is one of the most confusing mistakes with JPA, because the code looks finished.</p>
+<p>Under <b>2</b> the same two lines were enough. Look at the order. First the select, then our line that the method ends here, and only then the update. The curator came after the last line of the method. She found 75 beside 60 in the photo and wrote the update. All columns are in it, the name and veg too, because Hibernate prepares one sentence for each entity and uses it for every change.</p>
+<p>Under <b>3</b> there is one select, although we asked twice. The second time the dish with id 1 was already in the room, and you got the same object. That is why the comparison with <code>==</code> says true. The room is also a small memory, called the <b>first level cache</b>. It protects you from having two versions of one dish in one piece of work.</p>
+<h3>Go through it with your own price</h3>
+<p>The animation shows the object, its copy and the row side by side. Play it once as it is. Then set the price to 60, the old value, and see what is written. At last switch the transaction off.</p>
+<div class="viz" data-viz="jctx"></div>
+<p>With 75 the comparison found a difference and an update followed. With 60 the object was touched but equal to its copy, so nothing was sent. And without a transaction there was no copy left to compare with. The rule fits into one sentence. Changes of managed objects are written, and changes of detached objects are lost.</p>
+<h3>When the statements are sent</h3>
+<p>Sending the collected changes is called a <b>flush</b>. It happens before the commit. It also happens before a query, if the query could be affected. Imagine you change a price and then ask for all dishes under 100. The answer would be wrong if the database did not know the new price yet. So Hibernate sends the update first. This has a consequence for debugging. A rule of the database that is broken by a change is reported where the flush happens, not where you made the change. If an exception appears at a harmless looking <code>find</code>, look at the lines above it.</p>
+<h3>So what is save for</h3>
+<p><code>save</code> has two jobs. A new object without an id is made managed, and it will be inserted. An object that has an id is brought back into the room. For this, Hibernate loads the row again, copies the values of your object onto it and returns the managed one. If the object is already managed, the call does nothing useful. You will see <code>save</code> at the end of many methods for this reason. It does no harm, but it suggests that a change without it would not count, and this belief leads to bugs in the other direction. Somebody changes a loaded entity only to calculate something, thinks that nothing is stored without <code>save</code>, and wonders about new values in the table. If you want to calculate, copy the numbers into variables or a record.</p>
+<p>There is a second reason to be careful with <code>save</code> on an object that came from outside, for example built from the JSON of a request. If the client left out the field <code>veg</code>, your object has the default value false. <code>save</code> copies all fields onto the loaded row, the false too, and the dish loses its mark. Load the entity first and change only what the client was allowed to change.</p>
+<h3>What it costs, and how to notice</h3>
+<p>The copies double the memory for loaded objects, and the comparison goes through everything that is managed. For ten objects you will never notice. If a nightly job loads 500,000 rows in one transaction, the room holds a million things, and each flush looks at all of them. Such a job becomes slower from minute to minute. Work in packets of a few hundred rows with a transaction for each, or do the work with one SQL update. For methods that only read, write <code>@Transactional(readOnly = true)</code>. Spring then tells Hibernate that no evening comparison is needed, and also tells the driver that nothing will be written.</p>
+</section>
+<section class="card reveal jsec" id="nplus" data-say="nplus"><div class="sec-num">Part 4</div><h2><span class="sec-em">🛒</span><span>One question that becomes two hundred</span></h2>
+<p>You cook for friends and need salt, rice and onions. You drive to the shop, buy the salt and drive home. Then you drive to the shop and buy the rice. Then the onions. Everything you bought was right, and each trip was quick. The evening is ruined all the same, because the time was spent on the road and not in the shop.</p>
+<p>Nobody does this with a car. Programs do it all the time, because the trips are hidden behind a harmless method call. The shop is the database, the road is the network, and each statement is a trip. The place where the picture fails makes things worse. You would be tired after the third trip and stop. A program goes two hundred times without a complaint, and on your own computer, where the road is a few centimetres long, you do not notice either.</p>
+<h3>A promise in the list</h3>
+<p>Our orders have lines. If Hibernate always loaded the lines with an order, then the lines would bring the dishes, the dishes their suppliers, and one order would pull half the database into memory. So a list like <code>lines</code> is <b>lazy</b>. After loading an order, the list contains no lines. It contains the ability to fetch them when somebody looks. For one order this is ideal. In a loop over 200 orders it means that each round of the loop has to keep one promise.</p>
+<p>That gives one statement for the orders and one more for each of the N orders. The name is <b>the N+1 problem</b>. In our case it is 1 + 200 = 201. The program below does the same sum in three ways and lets Hibernate count.</p>
+<div class="codewrap tests boot" data-k="n1"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three ways to add up 200 orders · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/resources/schema.sql</div><pre class="src" data-file="src/main/resources/schema.sql">drop table if exists orders, line;
+
+create table orders (
+    id    bigint generated always as identity primary key,
+    guest text not null
+);
+
+create table line (
+    id       bigint generated always as identity primary key,
+    order_id bigint  not null references orders (id),
+    dish     text    not null,
+    quantity integer not null
+);
+create index line_order on line (order_id);
+
+insert into orders (guest) select <span class="s">'Guest '</span> || n from generate_series(<span class="n">1</span>, <span class="n">200</span>) n;
+insert into line (order_id, dish, quantity)
+    select o.id, d.name, <span class="n">1</span> + (o.id % <span class="n">3</span>) from orders o cross join (values (<span class="s">'Idli'</span>), (<span class="s">'Vada'</span>), (<span class="s">'Tea'</span>)) d (name);</pre><details class="lnotes" open><summary>Line notes for src/main/resources/schema.sql</summary><ol><li><b>Line 14</b> <code>create index line_order on line (order_id);</code><span>PostgreSQL makes no index for a foreign key by itself.</span></li><li><b>Line 16</b> <code>insert into orders (guest) select &#x27;Guest &#x27; || n from generate_series(1, 200) n;</code><span>200 orders, and 3 lines for each.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Order.java</div><pre class="src" data-file="src/main/java/com/example/shop/Order.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.persistence.<span class="t">Entity</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">GeneratedValue</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">GenerationType</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">Id</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">OneToMany</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">Table</span>;
+<span class="k">import</span> java.util.<span class="t">ArrayList</span>;
+<span class="k">import</span> java.util.<span class="t">List</span>;
+
+<span class="a">@Entity</span>
+<span class="a">@Table</span>(name = <span class="s">"orders"</span>)
+<span class="k">public</span> <span class="k">class</span> <span class="t">Order</span> {
+
+    <span class="a">@Id</span>
+    <span class="a">@GeneratedValue</span>(strategy = <span class="t">GenerationType</span>.<span class="t">IDENTITY</span>)
+    <span class="k">private</span> <span class="t">Long</span> id;
+    <span class="k">private</span> <span class="t">String</span> guest;
+
+    <span class="a">@OneToMany</span>(mappedBy = <span class="s">"order"</span>)
+    <span class="k">private</span> <span class="t">List</span>&lt;<span class="t">Line</span>&gt; lines = <span class="k">new</span> <span class="t">ArrayList</span>&lt;&gt;();
+
+    <span class="k">protected</span> <span class="t">Order</span>() {}
+
+    <span class="k">public</span> <span class="t">Long</span> id() { <span class="k">return</span> id; }
+    <span class="k">public</span> <span class="t">String</span> guest() { <span class="k">return</span> guest; }
+    <span class="k">public</span> <span class="t">List</span>&lt;<span class="t">Line</span>&gt; lines() { <span class="k">return</span> lines; }
+
+    <span class="k">public</span> <span class="k">int</span> items() {
+        <span class="k">return</span> lines.stream().mapToInt(<span class="t">Line</span>::quantity).sum();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Order.java</summary><ol><li><b>Line 13</b> <code>@Table(name = &quot;orders&quot;)</code><span>order is a reserved word in SQL.</span></li><li><b>Line 21</b> <code>@OneToMany(mappedBy = &quot;order&quot;)</code><span>The other side holds the column. This side is a view of it, and it is lazy by default.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Line.java</div><pre class="src" data-file="src/main/java/com/example/shop/Line.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.persistence.<span class="t">Entity</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">FetchType</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">GeneratedValue</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">GenerationType</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">Id</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">ManyToOne</span>;
+
+<span class="a">@Entity</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Line</span> {
+
+    <span class="a">@Id</span>
+    <span class="a">@GeneratedValue</span>(strategy = <span class="t">GenerationType</span>.<span class="t">IDENTITY</span>)
+    <span class="k">private</span> <span class="t">Long</span> id;
+
+    <span class="a">@ManyToOne</span>(fetch = <span class="t">FetchType</span>.<span class="t">LAZY</span>)
+    <span class="k">private</span> <span class="t">Order</span> order;
+
+    <span class="k">private</span> <span class="t">String</span> dish;
+    <span class="k">private</span> <span class="k">int</span> quantity;
+
+    <span class="k">protected</span> <span class="t">Line</span>() {}
+
+    <span class="k">public</span> <span class="k">int</span> quantity() { <span class="k">return</span> quantity; }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Line.java</summary><ol><li><b>Line 17</b> <code>@ManyToOne(fetch = FetchType.LAZY)</code><span>Without this word the order would be loaded with every line.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/OrderRepository.java</div><pre class="src" data-file="src/main/java/com/example/shop/OrderRepository.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">List</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">EntityGraph</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">JpaRepository</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">Query</span>;
+
+<span class="k">public</span> <span class="k">interface</span> <span class="t">OrderRepository</span> <span class="k">extends</span> <span class="t">JpaRepository</span>&lt;<span class="t">Order</span>, <span class="t">Long</span>&gt; {
+
+    <span class="k">record</span> <span class="t">Row</span>(<span class="t">String</span> guest, <span class="k">long</span> items) {}
+
+    <span class="a">@EntityGraph</span>(attributePaths = <span class="s">"lines"</span>)
+    <span class="a">@Query</span>(<span class="s">"select o from Order o"</span>)
+    <span class="t">List</span>&lt;<span class="t">Order</span>&gt; findAllWithLines();
+
+    <span class="a">@Query</span>(<span class="s">"select o.guest, sum(l.quantity) from Order o join o.lines l group by o.id, o.guest"</span>)
+    <span class="t">List</span>&lt;<span class="t">Row</span>&gt; summary();
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/OrderRepository.java</summary><ol><li><b>Line 12</b> <code>@EntityGraph(attributePaths = &quot;lines&quot;)</code><span>For this query, bring the lines along.</span></li><li><b>Line 16</b> <code>@Query(&quot;select o.guest, sum(l.quantity) from Order o join o.lines l group by o.id, o.guest&quot;)</code><span>Let the database add.</span></li><li><b>Line 17</b> <code>List&lt;Row&gt; summary();</code><span>Rows for reading, no entities.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Report.java</div><pre class="src" data-file="src/main/java/com/example/shop/Report.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Report</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">OrderRepository</span> orders;
+
+    <span class="k">public</span> <span class="t">Report</span>(<span class="t">OrderRepository</span> orders) {
+        <span class="k">this</span>.orders = orders;
+    }
+
+    <span class="a">@Transactional</span>(readOnly = <span class="k">true</span>)
+    <span class="k">public</span> <span class="k">int</span> lazy() {
+        <span class="k">return</span> orders.findAll().stream().mapToInt(<span class="t">Order</span>::items).sum();
+    }
+
+    <span class="a">@Transactional</span>(readOnly = <span class="k">true</span>)
+    <span class="k">public</span> <span class="k">int</span> together() {
+        <span class="k">return</span> orders.findAllWithLines().stream().mapToInt(<span class="t">Order</span>::items).sum();
+    }
+
+    <span class="a">@Transactional</span>(readOnly = <span class="k">true</span>)
+    <span class="k">public</span> <span class="k">int</span> summary() {
+        <span class="k">return</span> (<span class="k">int</span>) orders.summary().stream().mapToLong(<span class="t">OrderRepository</span>.<span class="t">Row</span>::items).sum();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Report.java</summary><ol><li><b>Line 15</b> <code>@Transactional(readOnly = true)</code><span>We only read. Hibernate can skip the comparison at the end.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.persistence.<span class="t">EntityManagerFactory</span>;
+<span class="k">import</span> java.util.function.<span class="t">IntSupplier</span>;
+<span class="k">import</span> org.hibernate.<span class="t">SessionFactory</span>;
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Report</span> report;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">SessionFactory</span> sessions;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">Report</span> report, <span class="t">EntityManagerFactory</span> factory) {
+        <span class="k">this</span>.report = report;
+        <span class="k">this</span>.sessions = factory.unwrap(<span class="t">SessionFactory</span>.<span class="k">class</span>);
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">20</span>; i++) {
+            report.lazy();
+            report.together();
+            report.summary();
+        }
+        measure(<span class="s">"lazy lines"</span>, report::lazy);
+        measure(<span class="s">"entity graph"</span>, report::together);
+        measure(<span class="s">"summary query"</span>, report::summary);
+    }
+
+    <span class="k">private</span> <span class="k">void</span> measure(<span class="t">String</span> name, <span class="t">IntSupplier</span> work) {
+        <span class="k">var</span> stats = sessions.getStatistics();
+        stats.clear();
+        <span class="k">long</span> begin = <span class="t">System</span>.nanoTime();
+        <span class="k">int</span> items = work.getAsInt();
+        <span class="k">double</span> ms = (<span class="t">System</span>.nanoTime() - begin) / <span class="n">1e6</span>;
+        <span class="t">System</span>.out.printf(<span class="s">"%-14s %d items, %3d statements, %3d objects, %5.1f ms%n"</span>,
+                name, items, stats.getPrepareStatementCount(), stats.getEntityLoadCount(), ms);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Demo.java</summary><ol><li><b>Line 22</b> <code>for (int i = 0; i &lt; 20; i++) {</code><span>A warm up, so that the measurement does not count the start of the JVM.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>lazy lines     1203 items, 201 statements, 800 objects,  13.5 ms
+entity graph   1203 items,   1 statements, 800 objects,   6.0 ms
+summary query  1203 items,   1 statements,   0 objects,   2.0 ms</pre></div></div>
+<p>All three found 1,203 items, so all three are correct. A test that checks only the result is green for each of them. The first line needed 201 statements. It loaded 800 objects, which are 200 orders and 600 lines. The second loaded the same 800 objects with one statement, and it was clearly faster. The third loaded no entity at all, let the database add, and was the fastest.</p>
+<p>These times come from a database on the same machine, where a trip takes less than a tenth of a millisecond. That is the friendliest case. Work out what a normal data centre makes of it, where a trip takes about one millisecond. 201 trips are 201 milliseconds on the road, for one page and one user. If the database is in another city, 20 milliseconds away, it is 201 × 20 = 4,020 milliseconds. Four seconds, although no statement is slow. That is why it does not show up in a list of slow queries.</p>
+<h3>Four ways to shop</h3>
+<p>Try the numbers of your own system. Begin with the lazy way, then change the way of loading and compare the list at the end. Set the orders to 1 as well, and see that the problem disappears.</p>
+<div class="viz" data-viz="jnplus"></div>
+<p>With one order all four are nearly equal. The lazy way grows with the number of orders, and the others do not, or hardly. This is what makes N+1 so sly. In the test there are three orders, in the first month forty, and after a year the page that was always fast needs a second.</p>
+<h3>The first repair: say what you need</h3>
+<p>The method <code>findAllWithLines</code> carries <code>@EntityGraph(attributePaths = "lines")</code>. The word means a plan of what to bring along. Hibernate turns it into a join, and one statement brings orders and lines together. You could also write <code>left join fetch o.lines</code> in the query itself, which says the same. The plan belongs to this one method. Other callers who do not need the lines go on without them. That is better than changing the entity to eager loading, which would bring the lines along everywhere and for ever.</p>
+<p>A join has a price too. An order with three lines comes back as three rows, and the name of the guest is in each of them. With two lists of 20 entries each in one plan, an order becomes 20 × 20 = 400 rows. So fetch one list by join, and not several.</p>
+<h3>The second repair: one trip for many promises</h3>
+<p>The setting <code>hibernate.default_batch_fetch_size: 50</code> leaves everything lazy, but when one promise is due, Hibernate keeps up to 50 of the same kind in one trip. Nothing in the code changes. This is the same program with that line added to the settings.</p>
+<div class="codewrap tests boot" data-k="n1b"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same program with one more setting: default_batch_fetch_size: 50 · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>lazy lines     1203 items,   5 statements, 800 objects,   7.5 ms
+entity graph   1203 items,   1 statements, 800 objects,   4.9 ms
+summary query  1203 items,   1 statements,   0 objects,   1.7 ms</pre></div></div>
+<p>The first line went from 201 statements to 5. One for the orders, and 200 divided by 50 makes 4 more. This setting is a good safety net for a whole application, because it also catches the loops that nobody has found yet.</p>
+<p>It is no free ticket, though. If you need the lines of only one order out of the 200, Hibernate still fetches the lines of up to 50, because it cannot know that you will stop. And the trips do not vanish, they become fewer. For a list with 5,000 orders there are still 1 + 100 of them.</p>
+<h3>The third repair: do not load objects at all</h3>
+<p>A page that shows a guest and a number does not need orders with a life of their own. It needs two columns. The query <code>summary</code> returns small records, called a <b>projection</b>. There is nothing to watch, to copy or to compare. For lists, tables and reports this is usually the best answer, and it is the least used, because people think that a repository must return entities.</p>
+<p>To choose, ask what happens next. If you will change the objects, load entities with a plan. If you only show them, use a projection. And put the batch size into the settings either way.</p>
+<h3>How you notice it before your users do</h3>
+<p>Read the log of each new page once. The same statement again and again with another id is the signature. Better still, let a test count. The class <code>Statistics</code> from the program works in tests as well, and a line that expects at most 2 statements fails on the day somebody adds a harmless loop. In production, look for pages with many quick statements, not for slow statements. Chapter 9 shows how traces make that visible.</p>
+</section>
+<section class="card reveal jsec" id="shape" data-say="shape"><div class="sec-num">Part 5</div><h2><span class="sec-em">📬</span><span>Too late to ask: lazy errors, open in view and pages</span></h2>
+<p>A friend is moving house and asks you to help. You say yes, and he gives you a voucher for a pizza afterwards. In the evening you go to the pizzeria with it and find the door closed. The voucher is real, the pizza was promised, but the kitchen is dark. The mistake was not the promise. The mistake was coming after closing time.</p>
+<p>A lazy list is such a voucher, and the kitchen is the persistence context. As long as it is open, the list can be filled. After the transaction has ended, it cannot. The exception for this has a long name, <code>LazyInitializationException</code>, and it is probably the best known message of Hibernate. In one way the picture is too kind. The pizzeria opens again tomorrow. A closed context never opens again, and your object keeps its empty voucher for ever.</p>
+<h3>The mistake as everybody makes it once</h3>
+<p>The controller below loads an order by its id and returns the guest and the number of items. It has no transaction of its own. The first start uses the setting that we have had all along, <code>open-in-view: false</code>. Then the same jar is started with <code>true</code>.</p>
+<div class="codewrap tests boot" data-k="lazy"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Lines that are asked for too late · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/OrderController.java</div><pre class="src" data-file="src/main/java/com/example/shop/OrderController.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">List</span>;
+<span class="k">import</span> org.springframework.data.domain.<span class="t">PageRequest</span>;
+<span class="k">import</span> org.springframework.data.domain.<span class="t">Sort</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">GetMapping</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">PathVariable</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">RestController</span>;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">OrderController</span> {
+
+    <span class="k">record</span> <span class="t">Answer</span>(<span class="k">long</span> id, <span class="t">String</span> guest, <span class="k">int</span> items) {}
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">OrderRepository</span> orders;
+
+    <span class="k">public</span> <span class="t">OrderController</span>(<span class="t">OrderRepository</span> orders) {
+        <span class="k">this</span>.orders = orders;
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/orders/{id}"</span>)
+    <span class="k">public</span> <span class="t">Answer</span> one(<span class="a">@PathVariable</span> <span class="k">long</span> id) {
+        <span class="t">Order</span> order = orders.findById(id).orElseThrow();
+        <span class="k">return</span> <span class="k">new</span> <span class="t">Answer</span>(order.id(), order.guest(), order.items());
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/OrderController.java</summary><ol><li><b>Line 23</b> <code>Order order = orders.findById(id).orElseThrow();</code><span>The repository opens a transaction and closes it again right here.</span></li><li><b>Line 24</b> <code>return new Answer(order.id(), order.guest(), order.items());</code><span>This walks over the lines, and they were never loaded.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 6.096 seconds (process running for 6.831)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/orders/7</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 500 
+{&quot;timestamp&quot;:&quot;2026-12-25T16:58:44.144Z&quot;,&quot;status&quot;:500,&quot;error&quot;:&quot;Internal Server Error&quot;,&quot;path&quot;:&quot;/orders/7&quot;}</pre></div><div class="out"><span>App log</span><pre>DEBUG [nio-8080-exec-1] org.hibernate.SQL : select o1_0.id,o1_0.guest from orders o1_0 where o1_0.id=?
+org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role &#x27;com.example.shop.Order.lines&#x27; with key &#x27;7&#x27; (no session)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --spring.jpa.open-in-view=true</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 6.676 seconds (process running for 7.271)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/orders/7</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 200 
+{&quot;id&quot;:7,&quot;guest&quot;:&quot;Guest 7&quot;,&quot;items&quot;:6}</pre></div><div class="out"><span>App log</span><pre>DEBUG [nio-8080-exec-1] org.hibernate.SQL : select o1_0.id,o1_0.guest from orders o1_0 where o1_0.id=?
+DEBUG [nio-8080-exec-1] org.hibernate.SQL : select l1_0.order_id,l1_0.id,l1_0.dish,l1_0.quantity from line l1_0 where l1_0.order_id=?</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>In the first run the client got a 500. The log shows one select for the order, and then the exception with an exact address: the list <code>Order.lines</code> of the order with key 7, no session. The word <b>session</b> is the old name of Hibernate for the persistence context. The repository had opened a transaction for <code>findById</code> and had closed it before the controller asked for the lines.</p>
+<p>In the second run the client got the answer, 6 items for Guest 7. The log has two statements, and the second one was sent while the controller was already calculating. Nothing in the code is different. The setting made the difference.</p>
+<h3>Open in view: a kitchen that never closes</h3>
+<p>The setting tells Spring to open the persistence context when the request arrives and to close it when the answer has been sent. It is on by default, and Boot writes a warning about it at the start if you have not chosen. It saves beginners from the exception. The price is hidden in three places.</p>
+<p>First, every line of code can now talk to the database, even the one that writes the JSON. The N+1 of the last part can happen in a place where nobody looks for it. Second, the connection. Once the request has used one, it may stay borrowed until the answer is written. If you call another service in between, a connection waits with you. With ten connections, ten slow requests stop everybody. Third, you never learn what a page needs. The code works by accident.</p>
+<p>So switch it off in new projects, on the first day. Then you see the exception early, on your own screen, and each one is a useful question: what does this page really need?</p>
+<h3>Decide inside, carry the result out</h3>
+<p>The repair is not to add <code>@Transactional</code> to the controller. That would only be open in view by hand. Put a service between the two. Its method is transactional, loads what is needed with an entity graph or a projection, and returns a record. Behind this line there are no entities and so no vouchers.</p>
+<ol>
+<li>The controller calls <code>orders.summaryOf(7)</code>.</li>
+<li>The proxy opens the transaction and the context.</li>
+<li>The method loads order 7 with its lines in one statement. The quantities are added up, 2 + 2 + 2 = 6.</li>
+<li>It returns <code>new Answer(7, "Guest 7", 6)</code>, a record with three finished values.</li>
+<li>The proxy commits, the context closes, the connection goes back to the pool.</li>
+<li>The controller writes the JSON from the record. The database is no longer involved.</li>
+</ol>
+<p>There is one more reason for the record. If you return an entity from a controller, Jackson walks through all its getters and turns your table into the public promise of your service. An order that knows its lines, which know their order, even sends it round in a circle. Chapter 3 separated the inner type from the outer one for safety. Here you get the second benefit.</p>
+<p>The record has a cost, and it is honest to name it. You write one more class for each kind of answer, and somebody has to copy the values. For a service with thirty answers this is an afternoon of dull work. In return each answer is a file that you can read, and a change of a table no longer changes what your clients see. Most teams find this a good trade after the first renamed column.</p>
+<h3>Never bring everything: pages</h3>
+<p><code>findAll()</code> is fine for a menu. For orders it is a time bomb that ticks slowly. Give the method a parameter of type <code>Pageable</code> and pass <code>PageRequest.of(2, 5)</code>, which means the third page with five entries, because pages are counted from zero. Always give an order as well. Without <code>order by</code>, a database may return rows in any sequence, and then an entry can appear on two pages or on none.</p>
+<p>In old articles you will read that a page and a join of a list must never be combined. Hibernate then loaded the entire table and cut out the page in memory. Up to version 7.3 this was true. Since Hibernate 7.4, which Boot 4.2 uses, the limit is applied to the orders inside a subquery, as its <a href="https://docs.hibernate.org/orm/7.4/whats-new/">release notes</a> say. One of the assignments shows the statement. It is a good example of why you should run a claim before you repeat it.</p>
+<p>Pages with a number have their own limit. To show page 10,000 the database must count off all the entries before it. If your clients scroll for a long time, let them ask for the entries after the last id they have seen, <code>where id &gt; :last order by id limit 50</code>. That takes the same time at each point of the list, as long as there is an index on the id.</p>
+<h3>How you can tell that a service has the disease</h3>
+<p>Look for entities as the return type of controller methods, for the warning about open in view in the start log, and for <code>FetchType.EAGER</code> on lists. The last is often the scar of somebody who met the exception and wanted it to go away. It went away, and each query has been bringing too much since then.</p>
+</section>
+<section class="card reveal jsec" id="together" data-say="together"><div class="sec-num">Part 6</div><h2><span class="sec-em">🤝</span><span>All or nothing: what @Transactional promises, and what it does not</span></h2>
+<p>Two children swap marbles. Each holds out one hand and takes with the other, at the same moment. If one lets go first and the other runs away, there will be tears. Adults have the same problem with houses and money, and so they pay a notary. The notary makes sure that both things happen or neither. Nobody ever leaves his office with the house and the money.</p>
+<p>In a database this office is a <b>transaction</b>. You open it, write several rows and then say <b>commit</b>, which makes all of them final, or <b>rollback</b>, which takes all of them back. Between opening and commit nobody else sees the half finished state. The notary has one weakness. He can undo only what is in his own files. If your method sent an email or charged a credit card, a rollback does not bring it back.</p>
+<h3>Why half a job is worse than none</h3>
+<p>Our shop has 10 laddus. A sale consists of two statements. One writes the sale into the list, the other lowers the stock. The table forbids a stock below zero. Somebody orders 20. The first statement works. The second is refused. Now there is a sale of 20 laddus that never existed, and the monthly report will count it. Nobody gets an error message in the evening. The numbers simply do not fit any more, and finding out why takes a day.</p>
+<p>In Spring you write <code>@Transactional</code> on the method, and the proxy from chapter 2 does the rest. It takes a connection, begins, calls your method, and commits or rolls back when the method is finished. The connection is tied to the current thread, so each repository and each <code>JdbcClient</code> that you use in between works on the same one. Here are five attempts. Each begins with 10 laddus and an empty list.</p>
+<div class="codewrap tests boot" data-k="tx"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Five sales that go wrong · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/resources/schema.sql</div><pre class="src" data-file="src/main/resources/schema.sql">drop table if exists stock, sale, note;
+
+create table stock (item text primary key, left_over integer not null check (left_over &gt;= <span class="n">0</span>));
+create table sale (id bigint generated always as identity primary key, item text not null, quantity integer not null);
+create table note (id bigint generated always as identity primary key, message text not null);
+
+insert into stock values (<span class="s">'laddu'</span>, <span class="n">10</span>);</pre><details class="lnotes" open><summary>Line notes for src/main/resources/schema.sql</summary><ol><li><b>Line 3</b> <code>create table stock (item text primary key, left_over integer not null check (left_over &gt;= 0));</code><span>The database refuses to sell what is not there.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Sales.java</div><pre class="src" data-file="src/main/java/com/example/shop/Sales.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.io.<span class="t">IOException</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Sales</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Sales</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="k">private</span> <span class="k">void</span> write(<span class="k">int</span> quantity) {
+        db.sql(<span class="s">"insert into sale (item, quantity) values ('laddu', ?)"</span>).param(quantity).update();
+        db.sql(<span class="s">"update stock set left_over = left_over - ? where item = 'laddu'"</span>).param(quantity).update();
+    }
+
+    <span class="k">public</span> <span class="k">void</span> noTransaction(<span class="k">int</span> quantity) {
+        write(quantity);
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> together(<span class="k">int</span> quantity) {
+        write(quantity);
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> withReceipt(<span class="k">int</span> quantity) <span class="k">throws</span> <span class="t">IOException</span> {
+        write(quantity);
+        <span class="k">throw</span> <span class="k">new</span> <span class="t">IOException</span>(<span class="s">"the printer has no paper"</span>);
+    }
+
+    <span class="a">@Transactional</span>(rollbackFor = <span class="t">Exception</span>.<span class="k">class</span>)
+    <span class="k">public</span> <span class="k">void</span> withReceiptOrNothing(<span class="k">int</span> quantity) <span class="k">throws</span> <span class="t">IOException</span> {
+        write(quantity);
+        <span class="k">throw</span> <span class="k">new</span> <span class="t">IOException</span>(<span class="s">"the printer has no paper"</span>);
+    }
+
+    <span class="k">public</span> <span class="k">void</span> throughThis(<span class="k">int</span> quantity) {
+        <span class="k">this</span>.together(quantity);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Sales.java</summary><ol><li><b>Line 17</b> <code>private void write(int quantity) {</code><span>Two statements that belong together.</span></li><li><b>Line 34</b> <code>throw new IOException(&quot;the printer has no paper&quot;);</code><span>A checked exception, after the work is done.</span></li><li><b>Line 37</b> <code>@Transactional(rollbackFor = Exception.class)</code><span>Every exception means rollback.</span></li><li><b>Line 44</b> <code>this.together(quantity);</code><span>The self call from chapter 2.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">interface</span> <span class="t">Work</span> {
+        <span class="k">void</span> run() <span class="k">throws</span> <span class="t">Exception</span>;
+    }
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Sales</span> sales;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">Sales</span> sales, <span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.sales = sales;
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        attempt(<span class="s">"1. sell 20 without a transaction"</span>, () -&gt; sales.noTransaction(<span class="n">20</span>));
+        attempt(<span class="s">"2. sell 20 in a transaction"</span>, () -&gt; sales.together(<span class="n">20</span>));
+        attempt(<span class="s">"3. sell 2, then an IOException"</span>, () -&gt; sales.withReceipt(<span class="n">2</span>));
+        attempt(<span class="s">"4. the same with rollbackFor"</span>, () -&gt; sales.withReceiptOrNothing(<span class="n">2</span>));
+        attempt(<span class="s">"5. sell 20 through this.together"</span>, () -&gt; sales.throughThis(<span class="n">20</span>));
+    }
+
+    <span class="k">private</span> <span class="k">void</span> attempt(<span class="t">String</span> name, <span class="t">Work</span> work) {
+        db.sql(<span class="s">"truncate sale"</span>).update();
+        db.sql(<span class="s">"update stock set left_over = 10"</span>).update();
+        <span class="t">String</span> result = <span class="s">"no exception"</span>;
+        <span class="k">try</span> {
+            work.run();
+        } <span class="k">catch</span> (<span class="t">Exception</span> e) {
+            result = e.getClass().getSimpleName();
+        }
+        <span class="k">int</span> sales = db.sql(<span class="s">"select count(*) from sale"</span>).query(<span class="t">Integer</span>.<span class="k">class</span>).single();
+        <span class="k">int</span> left = db.sql(<span class="s">"select left_over from stock"</span>).query(<span class="t">Integer</span>.<span class="k">class</span>).single();
+        <span class="t">System</span>.out.println(name + <span class="s">": "</span> + result);
+        <span class="t">System</span>.out.println(<span class="s">"   sales written: "</span> + sales + <span class="s">", laddus left: "</span> + left);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Demo.java</summary><ol><li><b>Line 32</b> <code>db.sql(&quot;truncate sale&quot;).update();</code><span>Each attempt begins with an empty list of sales and 10 laddus.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. sell 20 without a transaction: DataIntegrityViolationException
+   sales written: 1, laddus left: 10
+2. sell 20 in a transaction: DataIntegrityViolationException
+   sales written: 0, laddus left: 10
+3. sell 2, then an IOException: IOException
+   sales written: 1, laddus left: 8
+4. the same with rollbackFor: IOException
+   sales written: 0, laddus left: 10
+5. sell 20 through this.together: DataIntegrityViolationException
+   sales written: 1, laddus left: 10</pre></div></div>
+<p>Attempt <b>1</b> is the accident from above. One sale was written and 10 laddus are left. Attempt <b>2</b> is the same with the annotation, and the sale is gone. Both callers got the same exception. The difference is only in the table.</p>
+<p>Attempt <b>3</b> surprises nearly everybody. Both statements were fine, then an <code>IOException</code> was thrown because the printer had no paper. The method failed, and the changes were kept: one sale, 8 laddus left. Spring rolls back for a <code>RuntimeException</code> and for an <code>Error</code>. For a <b>checked exception</b>, one that Java forces you to declare with <code>throws</code>, it commits. The <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html">documentation</a> says so plainly. The idea behind it is old. A checked exception was meant as a second kind of result, which the caller expects and handles. Most programmers do not expect it. Attempt <b>4</b> has <code>rollbackFor = Exception.class</code>, and nothing was kept.</p>
+<p>Attempt <b>5</b> called <code>this.together(20)</code>, the method from attempt 2 with its annotation. The result is that of attempt 1. The call did not pass the proxy, so there was no transaction. You have now met this trap with validation and with timing. Here it costs money.</p>
+<h3>Play the notary</h3>
+<p>In the animation you choose how the method is called and how it ends. Try to find the two cases in which the caller sees an exception and the rows stay. Then look at the last kind of ending, an exception that is caught inside.</p>
+<div class="viz" data-viz="jtx"></div>
+<p>The two cases are the checked exception without <code>rollbackFor</code>, and any exception with a call from the same class. When the exception is caught inside the method, the proxy sees a normal return and commits. That may be what you want. It is wrong if the catch block was only written to keep the log quiet.</p>
+<h3>A method that joins, and a method that wants its own</h3>
+<p>What if a transactional method calls another one in a different bean? By default the second joins the first. There is one office and one commit. This is called propagation <code>REQUIRED</code>. It is what you want nearly always, but it has an odd consequence. In the next program a sale also writes a note. The note fails, and the sale catches the exception and goes on.</p>
+<div class="codewrap tests boot" data-k="prop"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A failed note inside a good sale · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/Journal.java</div><pre class="src" data-file="src/main/java/com/example/shop/Journal.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Propagation</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Journal</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Journal</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> joined(<span class="t">String</span> message) {
+        write(message);
+    }
+
+    <span class="a">@Transactional</span>(propagation = <span class="t">Propagation</span>.<span class="t">REQUIRES_NEW</span>)
+    <span class="k">public</span> <span class="k">void</span> separate(<span class="t">String</span> message) {
+        write(message);
+    }
+
+    <span class="k">private</span> <span class="k">void</span> write(<span class="t">String</span> message) {
+        db.sql(<span class="s">"insert into note (message) values (?)"</span>).param(message).update();
+        <span class="k">if</span> (message.isBlank()) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"an empty note"</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Journal.java</summary><ol><li><b>Line 18</b> <code>public void joined(String message) {</code><span>The default. If a transaction is open, take part in it.</span></li><li><b>Line 22</b> <code>@Transactional(propagation = Propagation.REQUIRES_NEW)</code><span>Put the open one aside and begin another, on a second connection.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Checkout.java</div><pre class="src" data-file="src/main/java/com/example/shop/Checkout.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Checkout</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Journal</span> journal;
+
+    <span class="k">public</span> <span class="t">Checkout</span>(<span class="t">JdbcClient</span> db, <span class="t">Journal</span> journal) {
+        <span class="k">this</span>.db = db;
+        <span class="k">this</span>.journal = journal;
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> sell(<span class="k">boolean</span> separate, <span class="t">String</span> message) {
+        db.sql(<span class="s">"insert into sale (item, quantity) values ('laddu', 1)"</span>).update();
+        <span class="k">try</span> {
+            <span class="k">if</span> (separate) journal.separate(message); <span class="k">else</span> journal.joined(message);
+        } <span class="k">catch</span> (<span class="t">IllegalArgumentException</span> e) {
+            <span class="t">System</span>.out.println(<span class="s">"   caught: "</span> + e.getMessage() + <span class="s">", the sale goes on"</span>);
+        }
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Checkout.java</summary><ol><li><b>Line 23</b> <code>} catch (IllegalArgumentException e) {</code><span>The sale should go on without the note.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>   caught: an empty note, the sale goes on
+1. the journal joins, and fails: UnexpectedRollbackException
+   sales written: 0
+   caught: an empty note, the sale goes on
+2. the journal has its own transaction, and fails: no exception
+   sales written: 1</pre></div></div>
+<p>In case <b>1</b> the exception was caught, the method returned normally, and at the end there was an <code>UnexpectedRollbackException</code> and no sale. The inner method had failed inside the common transaction, and its proxy marked it as spoiled. The outer method cannot save it any more. When it asks for the commit, Spring refuses and says so loudly, instead of pretending that all is well.</p>
+<p>In case <b>2</b> the note had a transaction of its own, <code>REQUIRES_NEW</code>. It failed alone, and the sale stayed. That needs a second connection while the first is waiting. If ten requests hold one each and all want a second from a pool of ten, they wait for each other for ever, or until the time limit. So use it rarely, and never in a loop.</p>
+<p>The common belief behind case 1 is that a caught exception never happened. For Java that is true. For the transaction it is not, because the proxy of the inner method saw the exception on its way out, before your catch block did. If the note may fail, let the journal catch its own mistakes inside, where no proxy is passed, or check the message before you start.</p>
+<h3>What does not belong inside</h3>
+<p>Keep a transaction short. It holds a connection and often locks on rows, and others wait for both. Calls to other services, emails and long calculations belong before or after it. How to send a message reliably together with a change is a topic of its own, the outbox. The chapter on idempotency and the outbox in System Design explains the idea, and chapter 12 of this module builds it with Spring.</p>
+<p>And put the annotation on the service, where a whole piece of work is described. On a repository each statement would get its own office, and on a controller the office would stay open while the answer is written. If someone says that <code>@Transactional</code> makes code safe, ask against what. It makes several writes one. It does not stop two people from working on the same row at once, and that comes next.</p>
+</section>
+<section class="card reveal jsec" id="race" data-say="race"><div class="sec-num">Part 7</div><h2><span class="sec-em">🏁</span><span>Two people, one row: the update that disappears</span></h2>
+<p>Two colleagues share a shopping list on the fridge. It says 10 eggs. Both take a photo of it in the morning. At noon the first uses 3 eggs, looks at her photo, and writes 7 on the list. An hour later the second uses 3 eggs, looks at his photo, and also writes 7. The list says 7. In the fridge there are 4. Both did their sums correctly, and neither made a mistake that he could see.</p>
+<p>In a program this is called a <b>lost update</b>. The photo is the object in memory, the list is the row. A transaction for each of them does not help. Both read, both write, both commit, and nothing is half done. The fridge tells the truth sooner or later, when somebody wants an egg. In a database nobody opens the fridge. The wrong number is the only number there is.</p>
+<h3>See it happen</h3>
+<p>A tour has 10 seats. Two guests take 3 each at the same moment. The service reads the tour, waits for a fifth of a second as if it had something to do, and lowers the number. For comparison a second method does the same in a single statement on another tour.</p>
+<div class="codewrap tests boot" data-k="race0"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Two guests take three seats each, ten seats are free · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/Tour.java</div><pre class="src" data-file="src/main/java/com/example/shop/Tour.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.persistence.<span class="t">Entity</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">Id</span>;
+
+<span class="a">@Entity</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Tour</span> {
+
+    <span class="a">@Id</span>
+    <span class="k">private</span> <span class="t">Long</span> id;
+    <span class="k">private</span> <span class="k">int</span> seats;
+
+    <span class="k">protected</span> <span class="t">Tour</span>() {}
+
+    <span class="k">public</span> <span class="k">int</span> seats() { <span class="k">return</span> seats; }
+
+    <span class="k">public</span> <span class="k">void</span> take(<span class="k">int</span> count) {
+        <span class="k">if</span> (count &gt; seats) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(<span class="s">"only "</span> + seats + <span class="s">" seats left"</span>);
+        seats -= count;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Tour.java</summary><ol><li><b>Line 19</b> <code>seats -= count;</code><span>Java calculates with the number it read.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/TourRepository.java</div><pre class="src" data-file="src/main/java/com/example/shop/TourRepository.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">JpaRepository</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">Modifying</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">Query</span>;
+
+<span class="k">public</span> <span class="k">interface</span> <span class="t">TourRepository</span> <span class="k">extends</span> <span class="t">JpaRepository</span>&lt;<span class="t">Tour</span>, <span class="t">Long</span>&gt; {
+
+    <span class="a">@Modifying</span>
+    <span class="a">@Query</span>(<span class="s">"update Tour t set t.seats = t.seats - :count where t.id = :id and t.seats &gt;= :count"</span>)
+    <span class="k">int</span> take(<span class="k">long</span> id, <span class="k">int</span> count);
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/TourRepository.java</summary><ol><li><b>Line 9</b> <code>@Modifying</code><span>This query changes rows. The result is how many.</span></li><li><b>Line 10</b> <code>@Query(&quot;update Tour t set t.seats = t.seats - :count where t.id = :id and t.seats &gt;= :count&quot;)</code><span>The database calculates with the number it has now.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Booking.java</div><pre class="src" data-file="src/main/java/com/example/shop/Booking.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Booking</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">TourRepository</span> tours;
+
+    <span class="k">public</span> <span class="t">Booking</span>(<span class="t">TourRepository</span> tours) {
+        <span class="k">this</span>.tours = tours;
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> readThenWrite(<span class="k">long</span> id, <span class="k">int</span> count) {
+        <span class="t">Tour</span> tour = tours.findById(id).orElseThrow();
+        pause();
+        tour.take(count);
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> inOneStep(<span class="k">long</span> id, <span class="k">int</span> count) {
+        <span class="k">if</span> (tours.take(id, count) == <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(<span class="s">"not enough seats"</span>);
+    }
+
+    <span class="k">static</span> <span class="k">void</span> pause() {
+        <span class="k">try</span> {
+            <span class="t">Thread</span>.sleep(<span class="n">200</span>);
+        } <span class="k">catch</span> (<span class="t">InterruptedException</span> e) {
+            <span class="t">Thread</span>.currentThread().interrupt();
+        }
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Booking.java</summary><ol><li><b>Line 18</b> <code>pause();</code><span>A fifth of a second, so that the two guests surely overlap.</span></li><li><b>Line 24</b> <code>if (tours.take(id, count) == 0) throw new IllegalStateException(&quot;not enough seats&quot;);</code><span>No row fitted the condition, so there were not enough seats.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">List</span>;
+<span class="k">import</span> java.util.concurrent.<span class="t">Callable</span>;
+<span class="k">import</span> java.util.concurrent.<span class="t">Executors</span>;
+<span class="k">import</span> java.util.stream.<span class="t">Stream</span>;
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Booking</span> booking;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">Booking</span> booking, <span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.booking = booking;
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) <span class="k">throws</span> <span class="t">Exception</span> {
+        bothAtOnce(<span class="s">"1. read, then write"</span>, <span class="n">1</span>, () -&gt; booking.readThenWrite(<span class="n">1</span>, <span class="n">3</span>));
+        bothAtOnce(<span class="s">"2. in one step"</span>, <span class="n">2</span>, () -&gt; booking.inOneStep(<span class="n">2</span>, <span class="n">3</span>));
+    }
+
+    <span class="k">private</span> <span class="k">void</span> bothAtOnce(<span class="t">String</span> name, <span class="k">long</span> id, <span class="t">Runnable</span> work) <span class="k">throws</span> <span class="t">Exception</span> {
+        <span class="t">Callable</span>&lt;<span class="t">String</span>&gt; guest = () -&gt; {
+            <span class="k">try</span> {
+                work.run();
+                <span class="k">return</span> <span class="s">"booked"</span>;
+            } <span class="k">catch</span> (<span class="t">RuntimeException</span> e) {
+                <span class="k">return</span> e.getClass().getSimpleName();
+            }
+        };
+        <span class="k">try</span> (<span class="k">var</span> pool = <span class="t">Executors</span>.newFixedThreadPool(<span class="n">2</span>)) {
+            <span class="t">List</span>&lt;<span class="t">String</span>&gt; results = <span class="t">Stream</span>.of(pool.submit(guest), pool.submit(guest)).map(f -&gt; {
+                <span class="k">try</span> {
+                    <span class="k">return</span> f.get();
+                } <span class="k">catch</span> (<span class="t">Exception</span> e) {
+                    <span class="k">return</span> e.toString();
+                }
+            }).sorted().toList();
+            <span class="k">int</span> seats = db.sql(<span class="s">"select seats from tour where id = ?"</span>).param(id).query(<span class="t">Integer</span>.<span class="k">class</span>).single();
+            <span class="t">System</span>.out.println(name + <span class="s">": "</span> + results + <span class="s">", seats left "</span> + seats);
+        }
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. read, then write: [booked, booked], seats left 7
+2. in one step: [booked, booked], seats left 4</pre></div></div>
+<p>In line 1 both guests got their booking, and 7 seats are left. Six seats were sold, so it should be 4. If this goes on, the bus will be too small. In line 2 the same two guests booked in the same way, and 4 are left. That is correct.</p>
+<p>The pause makes the overlap certain, and that is its only purpose. Without it the gap would be perhaps two milliseconds. With one booking a minute you might never see the mistake. On the morning when a popular tour opens and fifty people press the button in one second, you will see it many times.</p>
+<h3>The first cure: let the database calculate</h3>
+<p>The good method sends <code>update tour set seats = seats - 3 where id = 2 and seats &gt;= 3</code>. The sum is done by the database, with the number that is in the row now, and the condition is part of the same sentence. The first update locks the row. The second has to wait, and when it may go on, PostgreSQL looks at the row again. It finds 7 and not 10. The method returns how many rows were changed. If it is 0, there were not enough seats, and you know it without having asked beforehand.</p>
+<p>This is the best choice for counters, stock and money, because there is no moment between looking and writing. Its limit is that the whole rule has to fit into one sentence of SQL.</p>
+<h3>The second cure: notice that somebody was faster</h3>
+<p>Often there is a person in between. Somebody opens a form, thinks for three minutes and presses save. You cannot lock a row for three minutes. Instead you add a number to each row, a <b>version</b>. Whoever reads the row reads the version too. Whoever writes says: only if the version is still the one I saw. In JPA it is one field with <code>@Version</code>. The program is the same as before, with this field added.</p>
+<div class="codewrap tests boot" data-k="race"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same program with a @Version field in Tour · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/Tour.java</div><pre class="src" data-file="src/main/java/com/example/shop/Tour.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.persistence.<span class="t">Entity</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">Id</span>;
+<span class="k">import</span> jakarta.persistence.<span class="t">Version</span>;
+
+<span class="a">@Entity</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Tour</span> {
+
+    <span class="a">@Id</span>
+    <span class="k">private</span> <span class="t">Long</span> id;
+    <span class="k">private</span> <span class="k">int</span> seats;
+
+    <span class="a">@Version</span>
+    <span class="k">private</span> <span class="k">int</span> version;
+
+    <span class="k">protected</span> <span class="t">Tour</span>() {}
+
+    <span class="k">public</span> <span class="k">int</span> seats() { <span class="k">return</span> seats; }
+
+    <span class="k">public</span> <span class="k">void</span> take(<span class="k">int</span> count) {
+        <span class="k">if</span> (count &gt; seats) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(<span class="s">"only "</span> + seats + <span class="s">" seats left"</span>);
+        seats -= count;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Tour.java</summary><ol><li><b>Line 14</b> <code>@Version</code><span>Hibernate raises this number with every change and checks it with every write.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. read, then write: [ObjectOptimisticLockingFailureException, booked], seats left 7
+2. in one step: [booked, booked], seats left 4</pre></div></div>
+<p>Now only one of the two was booked in line 1. The other got an <code>ObjectOptimisticLockingFailureException</code>, and 7 seats are left, which is correct for 3 seats sold. Go through the moment of writing by hand.</p>
+<ol>
+<li>Both read: 10 seats, version 0.</li>
+<li>The first writes <code>update tour set seats = 7, version = 1 where id = 1 and version = 0</code>. One row is changed.</li>
+<li>The second writes the same sentence with <code>version = 0</code>. The row has version 1 by now. No row fits, and the database reports 0.</li>
+<li>Hibernate expected 1 and got 0. It throws the exception, and the transaction is rolled back.</li>
+</ol>
+<p>The word <b>optimistic</b> means that nobody is locked out in advance. We hope that no one comes in between, and check at the end. The exception is not a defect. It is the news that the photo was old. For a machine the answer is to read again and try once more, which an assignment does in one line. For a person, answer with 409 and show the new state, because only he can decide what to do now.</p>
+<h3>Change the numbers</h3>
+<p>Play all three ways with the same wishes. Then let Asha want 6 and Ravi 6, so that only one of them can be served, and look at which way still tells the truth.</p>
+<div class="viz" data-viz="jrace"></div>
+<p>With 6 and 6 the simple way sold 12 seats out of 10, and the row says 4. With the version, one of them got an exception. With the single update, the second found 4 seats and was told that this is not enough. The last two are both correct. They differ in what the loser learns. Choose one of the two for each table, because an update query of your own does not raise the version by itself, and a form that waits for a new version would not notice it.</p>
+<h3>A third way, and its price</h3>
+<p>You can also lock the row when reading it, with <code>@Lock(LockModeType.PESSIMISTIC_WRITE)</code> on the repository method. PostgreSQL then gets <code>select ... for no key update</code> or a similar clause, and everybody else who wants this row has to wait. It is right when a conflict is likely and the work is short. It is expensive when the transaction does anything slow, since the waiting people hold connections too. And if two transactions take two rows in opposite order, each waits for the other. The database notices such a <b>deadlock</b> after a moment and stops one of them. Always lock in the same order, for example by id.</p>
+<h3>How you would notice it in production</h3>
+<p>A lost update leaves no trace in any log, so you have to look for its shadow. Compare two sources that must agree. The seats sold according to the bookings plus the seats left must give the size of the bus. A small query that runs every night and reports the tours where the sum is wrong finds the mistake on the first day. With versions there is something better to watch, the number of conflicts. A few in an hour are normal. If one of ten writes fails, too many people work on the same row, and one update or a different table design will serve them better.</p>
+<h3>How to choose</h3>
+<p>If the change is a sum with a condition, use one update. If a person or a longer calculation stands between reading and writing, use a version. If many want the same row and the work is quick but too complicated for one sentence, use a lock. A frequent belief is that a word like <code>synchronized</code> would do. It works in one running program. As soon as a second copy of your service runs, which is normal in production, each copy has its own lock and the database has none.</p>
+</section>
+<section class="card reveal jsec" id="pool" data-say="pool"><div class="sec-num">Part 8</div><h2><span class="sec-em">☂️</span><span>Ten umbrellas: the connection pool on a bad day</span></h2>
+<p>A café lends umbrellas to its guests. It has ten, and it is always enough, because people bring them back after five minutes. One day a guest takes an umbrella, meets a friend and talks to him for two hours, dry and happy, with the umbrella in his hand. Nine more do the same. At the door a queue forms. The café has not become smaller and there are not more guests. The umbrellas are just out for longer.</p>
+<p>The umbrellas are database connections, and the friend is any slow thing that happens while a connection is borrowed. When a service stands still although the database has nothing to do, this is the first place to look. The picture fails at the end of the queue. A guest at the door would go home. Your requests stay, each with a thread and some memory, until a time limit ends it.</p>
+<h3>Why the number of guests is not the point</h3>
+<p>What counts is how many connections are out at the same time. There is a simple law for it, called <b>Little's law</b>. Multiply how many arrive in a second with how long each stays. If 50 requests a second need a connection for 10 milliseconds each, then 50 × 0.01 = 0.5 connections are out on average. A pool of ten is bored. Now each of these requests also waits for a bank, which takes 1.5 seconds, and keeps the connection in its hand. 50 × 1.5 = 75. No pool that you would want has 75. The arrival did not change. The holding time did. System Design explains this law in the chapter on numbers, and you will use it often.</p>
+<h3>Five guests and two connections</h3>
+<p>To see it with small numbers, we give the pool 2 connections and let each request wait at most one second for one. Five guests pay at the same moment, and the bank needs 1.5 seconds. First the call to the bank is inside the transaction, then it comes before.</p>
+<div class="codewrap tests boot" data-k="pool"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Five guests, two connections and a slow bank · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">spring:
+  datasource:
+    url: jdbc:postgresql://localhost:<span class="n">5432</span>/shop
+    username: app
+    password: ${DB_PASSWORD:secret}
+    hikari:
+      maximum-pool-size: <span class="n">2</span>
+      connection-timeout: <span class="n">1000</span>
+  sql:
+    init:
+      mode: always</pre><details class="lnotes" open><summary>Line notes for src/main/resources/application.yaml</summary><ol><li><b>Line 7</b> <code>maximum-pool-size: 2</code><span>Very small, so that five guests are enough to see it. The default is 10.</span></li><li><b>Line 8</b> <code>connection-timeout: 1000</code><span>How long a thread waits for a connection, in milliseconds. The default is 30 seconds.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Payment.java</div><pre class="src" data-file="src/main/java/com/example/shop/Payment.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Payment</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Payment</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> payInside(<span class="k">int</span> guest) {
+        db.sql(<span class="s">"insert into sale (item, quantity) values ('laddu', ?)"</span>).param(guest).update();
+        callTheBank();
+    }
+
+    <span class="k">public</span> <span class="k">void</span> payOutside(<span class="k">int</span> guest) {
+        callTheBank();
+        db.sql(<span class="s">"insert into sale (item, quantity) values ('laddu', ?)"</span>).param(guest).update();
+    }
+
+    <span class="k">private</span> <span class="k">void</span> callTheBank() {
+        <span class="k">try</span> {
+            <span class="t">Thread</span>.sleep(<span class="n">1500</span>);
+        } <span class="k">catch</span> (<span class="t">InterruptedException</span> e) {
+            <span class="t">Thread</span>.currentThread().interrupt();
+        }
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Payment.java</summary><ol><li><b>Line 19</b> <code>callTheBank();</code><span>Inside the transaction. The connection is ours and does nothing.</span></li><li><b>Line 29</b> <code>Thread.sleep(1500);</code><span>Stands in for a slow answer from another company.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.concurrent.<span class="t">ConcurrentSkipListSet</span>;
+<span class="k">import</span> java.util.concurrent.<span class="t">Executors</span>;
+<span class="k">import</span> java.util.function.<span class="t">IntConsumer</span>;
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Payment</span> payment;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">Payment</span> payment) {
+        <span class="k">this</span>.payment = payment;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        fiveGuests(<span class="s">"1. bank call inside the transaction"</span>, payment::payInside);
+        fiveGuests(<span class="s">"2. bank call before the transaction"</span>, payment::payOutside);
+    }
+
+    <span class="k">private</span> <span class="k">void</span> fiveGuests(<span class="t">String</span> name, <span class="t">IntConsumer</span> pay) {
+        <span class="k">var</span> failures = <span class="k">new</span> <span class="t">ConcurrentSkipListSet</span>&lt;<span class="t">String</span>&gt;();
+        <span class="k">var</span> paid = <span class="k">new</span> java.util.concurrent.atomic.<span class="t">AtomicInteger</span>();
+        <span class="k">long</span> begin = <span class="t">System</span>.nanoTime();
+        <span class="k">try</span> (<span class="k">var</span> pool = <span class="t">Executors</span>.newFixedThreadPool(<span class="n">5</span>)) {
+            <span class="k">for</span> (<span class="k">int</span> i = <span class="n">1</span>; i &lt;= <span class="n">5</span>; i++) {
+                <span class="k">int</span> guest = i;
+                pool.submit(() -&gt; {
+                    <span class="k">try</span> {
+                        pay.accept(guest);
+                        paid.incrementAndGet();
+                    } <span class="k">catch</span> (<span class="t">RuntimeException</span> e) {
+                        failures.add(e.getCause().getMessage().replaceAll(<span class="s">"waiting=\\d+"</span>, <span class="s">"waiting=..."</span>));
+                    }
+                });
+            }
+        }
+        <span class="t">System</span>.out.printf(<span class="s">"%s: %d paid after %.1f s%n"</span>, name, paid.get(), (<span class="t">System</span>.nanoTime() - begin) / <span class="n">1e9</span>);
+        failures.forEach(f -&gt; <span class="t">System</span>.out.println(<span class="s">"   "</span> + f));
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. bank call inside the transaction: 2 paid after 1.5 s
+   HikariPool-1 - Connection is not available, request timed out after 1000ms (total=2, active=2, idle=0, waiting=...)
+   HikariPool-1 - Connection is not available, request timed out after 1001ms (total=2, active=2, idle=0, waiting=...)
+2. bank call before the transaction: 5 paid after 1.5 s</pre></div></div>
+<p>In case <b>1</b> two guests paid. The other three waited for a second and got an exception. A message that came twice is printed only once. Read it, because you will meet it in real life. The pool has a total of 2, both are active, none is idle. The database was asleep during all this time. Both connections were held by threads that were waiting for the bank.</p>
+<p>In case <b>2</b> all five paid, and it took the same 1.5 seconds. The same pool, the same bank, the same database. Only the order of two lines is different. Each thread called the bank with empty hands and borrowed a connection for a few milliseconds at the end.</p>
+<h3>Turn the screws yourself</h3>
+<p>The animation calculates such a morning for your numbers. Give the pool 5 connections and see that case 1 works. Then take 10 guests. After that put the bank call before the transaction and find out how small the pool may get.</p>
+<div class="viz" data-viz="jpool"></div>
+<p>A larger pool moved the wall, and a few more guests found it again. Moving the slow call removed the wall. With the call outside, one single connection was enough for everybody, because each held it for only 10 milliseconds.</p>
+<h3>Why not simply take a hundred</h3>
+<p>It is the first idea of everybody, and it mostly makes things worse. A database has a few processor cores and a disk. If 100 connections work at the same time on 4 cores, 96 of them are waiting inside the database, and the switching between them costs time as well. The authors of HikariCP show on their <a href="https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing">page about pool sizes</a> a test by the Oracle performance group, in which a much smaller pool brought the response time from about 100 to about 2 milliseconds. They quote a rule of thumb from the PostgreSQL project: cores times two, plus the number of disks. For 4 cores and one disk that is 4 × 2 + 1 = 9.</p>
+<p>Count all copies of your service together. PostgreSQL allows 100 connections if nobody changed it. Twelve copies with a pool of 10 want 120, and the last ones to start get an error. This is found out during a rollout, when old and new copies run side by side for a few minutes. A pool in front of the database, such as PgBouncer, helps when there are many copies.</p>
+<p>Work out the café once more with numbers. The pool has 10 connections, and each request holds one for 20 milliseconds. One connection can then serve 1,000 / 20 = 50 requests a second, and ten can serve 500. If your service gets 200 a second, the pool is busy for 40 percent of the time. If the holding time grows to 60 milliseconds, because somebody added a loop with lazy lists, the limit falls to 166 requests a second. The same traffic no longer fits, the queue grows without end, and from outside it looks as if the database had suddenly become slow.</p>
+<h3>Settings worth knowing</h3>
+<p>There are three. <code>maximum-pool-size</code> is 10 by default, and that is fine to begin with. <code>connection-timeout</code> is 30 seconds, and this is too long for most services. A client that has waited for five seconds has usually left, and you go on working for nobody. Two or three seconds give a clear error and free the thread. <code>leak-detection-threshold</code> writes a warning with a stack trace if a connection is out for longer than the time you give. Switch it on when you look for the friend in the rain, for example with 5 seconds.</p>
+<h3>Virtual threads do not help here</h3>
+<p>In chapter 3 virtual threads took away the limit on waiting requests. That makes the pool more important. Before, 200 worker threads were the limit, and at most 200 could stand in the queue for a connection. Now ten thousand can. The pool is then the one narrow place, and you should decide how many may wait for it. Chapter 10 has a tool for that.</p>
+<p>What you should watch in production are two numbers, how many connections are active and how many threads are waiting. The first may touch the limit for a moment. The second should be zero nearly always. If it is not, do not begin with the size of the pool. Begin with the longest time that somebody holds an umbrella.</p>
+</section>
+<section class="card reveal jsec" id="lab" data-say="lab"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧪</span><span>Hands on lab, assignments and solutions</span></h2>
+<p>In this lab the bookings of the last chapter move from the slate into the book. Plan about 60 minutes. You need JDK 25, curl and PostgreSQL. The first part of this chapter shows how to get PostgreSQL on Windows, macOS and Linux and how to create the user and the database.</p>
+<div class="lab"><p><b>Lab: a shop that remembers.</b></p>
+<ol>
+<li>Generate a project at start.spring.io with Spring Web, Spring Data JPA and PostgreSQL Driver, artifact <code>shop</code>, Java 25. Copy the settings and <code>schema.sql</code> from the part on entities.</li>
+<li>Start it with a wrong password in <code>DB_PASSWORD</code> and read the last lines of the error. Then use the right one.</li>
+<li>Add <code>Dish</code> and <code>DishRepository</code>. Rename a field in the class to <code>cost</code> and start again. Read what <code>validate</code> tells you, then undo it.</li>
+<li>Write a controller that lists dishes under a price, and one that changes a price. Let the service method be transactional and leave out <code>save</code>.</li>
+<li>Remove the word <code>@Transactional</code> and look at the table with <code>psql</code>. Put it back.</li>
+<li>Switch to the tables with orders and lines. Write a page with the guest and the number of items, and count the statements in the log.</li>
+<li>Bring the number down to one, first with an entity graph and then with a projection.</li>
+<li>Set the pool to 1 connection, add a sleep of 3 seconds to a transactional method, and call it from three terminals.</li>
+</ol></div>
+<h3>Assignments</h3>
+<p>Try each one before you open its solution. The programs in the solutions were run for this page.</p>
+<div class="assign">
+<div><b class="lv">Easy</b>Write the names of repository methods for these questions: all dishes that are not vegetarian, the three cheapest dishes, whether a dish with a certain name exists, how many dishes cost more than a certain price.
+<details class="sol"><summary>Solution</summary><p><code>findByVegFalse()</code>, <code>findTop3ByOrderByPrice()</code>, <code>existsByName(String name)</code> and <code>countByPriceGreaterThan(int price)</code>. In the second the word <code>By</code> has no condition after it, but it must still be there. For the third it is tempting to load the dish and compare it with null. <code>exists</code> does not build an object and stops at the first row.</p></details></div>
+<div><b class="lv">Medium</b>Your team wants every exception to mean rollback, in the whole application and without a word on each method. Repeat attempt 3 from the part on transactions with this setting.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-all"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One setting for the whole application · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/ShopApplication.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopApplication.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">SpringApplication</span>;
+<span class="k">import</span> org.springframework.boot.autoconfigure.<span class="t">SpringBootApplication</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">EnableTransactionManagement</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">RollbackOn</span>;
+
+<span class="a">@SpringBootApplication</span>
+<span class="a">@EnableTransactionManagement</span>(rollbackOn = <span class="t">RollbackOn</span>.<span class="t">ALL_EXCEPTIONS</span>)
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopApplication</span> {
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(<span class="t">String</span>[] args) {
+        <span class="t">SpringApplication</span>.run(<span class="t">ShopApplication</span>.<span class="k">class</span>, args);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. sell 20 without a transaction: DataIntegrityViolationException
+   sales written: 1, laddus left: 10
+2. sell 20 in a transaction: DataIntegrityViolationException
+   sales written: 0, laddus left: 10
+3. sell 2, then an IOException: IOException
+   sales written: 0, laddus left: 10
+4. the same with rollbackFor: IOException
+   sales written: 0, laddus left: 10
+5. sell 20 through this.together: DataIntegrityViolationException
+   sales written: 1, laddus left: 10</pre></div></div><p>Attempt 3 now leaves no sale and all 10 laddus, just like attempt 4. The annotation on the main class changes the default for all transactional methods. Attempt 5 would still go wrong, because it never reaches the proxy. It is tempting to define an annotation of your own with <code>rollbackFor</code> instead. This works too, but sooner or later somebody writes the normal one out of habit.</p></details></div>
+<div><b class="lv">Medium</b>Show the third page of five orders with the sum of their items. Do it once with an entity graph and a <code>Pageable</code> together, and once with two queries, first the ids and then the orders.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-page"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The third page of five orders, with their lines · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/OrderRepository.java</div><pre class="src" data-file="src/main/java/com/example/shop/OrderRepository.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">List</span>;
+<span class="k">import</span> org.springframework.data.domain.<span class="t">Pageable</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">EntityGraph</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">JpaRepository</span>;
+<span class="k">import</span> org.springframework.data.jpa.repository.<span class="t">Query</span>;
+
+<span class="k">public</span> <span class="k">interface</span> <span class="t">OrderRepository</span> <span class="k">extends</span> <span class="t">JpaRepository</span>&lt;<span class="t">Order</span>, <span class="t">Long</span>&gt; {
+
+    <span class="a">@EntityGraph</span>(attributePaths = <span class="s">"lines"</span>)
+    <span class="a">@Query</span>(<span class="s">"select o from Order o order by o.id"</span>)
+    <span class="t">List</span>&lt;<span class="t">Order</span>&gt; pageWithLines(<span class="t">Pageable</span> page);
+
+    <span class="a">@Query</span>(<span class="s">"select o.id from Order o order by o.id"</span>)
+    <span class="t">List</span>&lt;<span class="t">Long</span>&gt; pageOfIds(<span class="t">Pageable</span> page);
+
+    <span class="a">@EntityGraph</span>(attributePaths = <span class="s">"lines"</span>)
+    <span class="a">@Query</span>(<span class="s">"select o from Order o where o.id in :ids order by o.id"</span>)
+    <span class="t">List</span>&lt;<span class="t">Order</span>&gt; withLines(<span class="t">List</span>&lt;<span class="t">Long</span>&gt; ids);
+}</pre><div class="fname">📄 src/main/java/com/example/shop/Demo.java</div><pre class="src" data-file="src/main/java/com/example/shop/Demo.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.data.domain.<span class="t">PageRequest</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Demo</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">OrderRepository</span> orders;
+
+    <span class="k">public</span> <span class="t">Demo</span>(<span class="t">OrderRepository</span> orders) {
+        <span class="k">this</span>.orders = orders;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) {
+        <span class="k">var</span> page = <span class="t">PageRequest</span>.of(<span class="n">2</span>, <span class="n">5</span>);
+        <span class="t">System</span>.out.println(<span class="s">"1. page and lines in one query"</span>);
+        <span class="t">System</span>.out.println(<span class="s">"   "</span> + orders.pageWithLines(page).stream().map(<span class="t">Order</span>::guest).toList());
+        <span class="t">System</span>.out.println(<span class="s">"2. first the ids, then the lines"</span>);
+        <span class="k">var</span> ids = orders.pageOfIds(page);
+        <span class="t">System</span>.out.println(<span class="s">"   "</span> + orders.withLines(ids).stream().map(o -&gt; o.guest() + <span class="s">": "</span> + o.items()).toList());
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>1. page and lines in one query
+DEBUG [main] org.hibernate.SQL : select o1_0.id,o1_0.guest,l1_0.order_id,l1_0.id,l1_0.dish,l1_0.quantity from (select o1_0.id,o1_0.guest from orders o1_0 order by o1_0.id offset ? rows fetch first ? rows only) o1_0(id,guest) left join line l1_0 on o1_0.id=l1_0.order_id order by o1_0.id
+   [Guest 11, Guest 12, Guest 13, Guest 14, Guest 15]
+2. first the ids, then the lines
+DEBUG [main] org.hibernate.SQL : select o1_0.id from orders o1_0 order by o1_0.id offset ? rows fetch first ? rows only
+DEBUG [main] org.hibernate.SQL : select o1_0.id,o1_0.guest,l1_0.order_id,l1_0.id,l1_0.dish,l1_0.quantity from orders o1_0 left join line l1_0 on o1_0.id=l1_0.order_id where o1_0.id in (?,?,?,?,?) order by o1_0.id
+   [Guest 11: 9, Guest 12: 3, Guest 13: 6, Guest 14: 9, Guest 15: 3]</pre></div></div><p>In the first statement you see the subquery. The limit is applied to the orders inside it, and the lines are joined afterwards, so five orders come back with all their lines. With a Hibernate older than 7.4 the limit would be missing in the SQL and the page would be cut out in memory. The second way was the usual cure for this and still works everywhere. It would be wrong to put a limit on the joined rows by hand. Five rows are not five orders, they are one order and two thirds of the next.</p></details></div>
+<div><b class="lv">Hard</b>Two guests book at the same moment, and with <code>@Version</code> one of them gets an exception. Let the program try again by itself. Explain why the retry must not be on the transactional method in the same class.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-retry"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Try again when somebody was faster · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/ShopApplication.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopApplication.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">SpringApplication</span>;
+<span class="k">import</span> org.springframework.boot.autoconfigure.<span class="t">SpringBootApplication</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">EnableResilientMethods</span>;
+
+<span class="a">@SpringBootApplication</span>
+<span class="a">@EnableResilientMethods</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopApplication</span> {
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(<span class="t">String</span>[] args) {
+        <span class="t">SpringApplication</span>.run(<span class="t">ShopApplication</span>.<span class="k">class</span>, args);
+    }
+}</pre><div class="fname">📄 src/main/java/com/example/shop/PatientBooking.java</div><pre class="src" data-file="src/main/java/com/example/shop/PatientBooking.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.dao.<span class="t">OptimisticLockingFailureException</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">Retryable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">PatientBooking</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Booking</span> booking;
+
+    <span class="k">public</span> <span class="t">PatientBooking</span>(<span class="t">Booking</span> booking) {
+        <span class="k">this</span>.booking = booking;
+    }
+
+    <span class="a">@Retryable</span>(includes = <span class="t">OptimisticLockingFailureException</span>.<span class="k">class</span>, maxRetries = <span class="n">3</span>, delay = <span class="n">50</span>, jitter = <span class="n">25</span>)
+    <span class="k">public</span> <span class="k">void</span> book(<span class="k">long</span> id, <span class="k">int</span> count) {
+        <span class="t">System</span>.out.println(<span class="s">"   an attempt to book "</span> + count);
+        booking.readThenWrite(id, count);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/PatientBooking.java</summary><ol><li><b>Line 16</b> <code>@Retryable(includes = OptimisticLockingFailureException.class, maxRetries = 3, delay = 50, jitter = 25)</code><span>Part of Spring Framework 7. Up to 3 more attempts, with a pause of 50 milliseconds that varies by 25.</span></li><li><b>Line 19</b> <code>booking.readThenWrite(id, count);</code><span>A call to another bean, so every attempt gets a new transaction.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>   an attempt to book 3
+   an attempt to book 3
+   an attempt to book 3
+both guests want 3 seats: [booked, booked], seats left 4</pre></div></div><p>Three attempts were made for two guests. The loser of the first round read the tour again, saw 7 seats and version 1, and succeeded. Both are booked and 4 seats are left. The retry has to surround the transaction. Each attempt needs a fresh transaction, because the old one is spoiled and its context still holds the old photo. With both in different beans, the order is clear to every reader. A loop with <code>this.readThenWrite</code> in the same class would be tempting, and there would be no transaction at all. Retry only what is safe to repeat. If the method also sends an email, the guest gets two.</p></details></div>
+<div><b class="lv">Hard</b>A page takes 900 milliseconds. The log shows 301 statements, none of which takes more than one millisecond. The database is in another building, 2 milliseconds away. Explain the 900 milliseconds, name the cause and say what you would do first.
+<details class="sol"><summary>Solution</summary><p>Each statement is a trip of 2 milliseconds plus up to 1 millisecond of work, and 301 × 3 = 903. The number 301 is 1 + 300, so a list of 300 entries is loaded and a lazy relation is opened for each. The first step is to read the statement that repeats, because its table tells you which relation it is. Then give the query an entity graph, or a projection if the page only shows values. A faster disk or an index would be tempting. They could save at most the 301 milliseconds of work and leave the 602 on the road.</p></details></div>
+</div>
+<h3>What you take with you</h3>
+<p>A value is never glued into a command. A managed object is written at the end of the transaction, and a detached one never. Count the statements of each new page. A transaction makes several writes one, but it does not protect you from a colleague with an old photo. And while you hold a connection, do nothing except talk to the database. In the next chapter the tables themselves change, while the program is running.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-spring-validation.html" data-topic="java-spring-validation"><small>← Previous chapter</small><b>📋 Validation and errors</b></a><span></span></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/springviz.js"></script>
+<script src="../../assets/springviz2.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "The book in the office", "panels": [{"s": [["e", "🔎"], ["t", "where name = :name", {"b": 1, "size": 11}]], "h": "Values stay values", "t": "A parameter is never code.", "more": "Glued text is a hole."}, {"s": [["e", "🪞"], ["t", "object = photo ?", {"b": 1, "size": 12}]], "h": "The photo", "t": "Managed changes are written.", "more": "Detached ones are lost."}, {"s": [["e", "🛒"], ["t", "1 + 200 = 201 trips", {"b": 1, "size": 10}]], "h": "Count the trips", "t": "Say what you need.", "more": "Plan, batch or projection."}, {"s": [["e", "🏁"], ["t", "where version = 0", {"b": 1, "size": 11}]], "h": "Two at once", "t": "One update, or a version.", "more": "A transaction is not enough."}], "remember": "Values go into parameters. Changes of managed objects are stored at the commit without save, and changes of detached objects are lost. A lazy list in a loop costs one trip for each round. @Transactional commits after a checked exception unless you say otherwise, and a self call has no transaction. Hold a connection only while you talk to the database."}, "real": [["🔓", "TalkTalk, October 2015", "Three old web pages glued text into SQL. The data of 156,959 customers was read, and the fine was 400,000 pounds. Two earlier attacks had gone unnoticed. <a href=\"https://ico.org.uk/about-the-ico/media-centre/talktalk-cyber-attack-how-the-ico-investigation-unfolded\">ICO, how the investigation unfolded<\/a>"], ["☂️", "A smaller pool, a faster answer", "In a test by the Oracle performance group, shown by the authors of HikariCP, a much smaller pool brought the response time from about 100 to about 2 milliseconds. <a href=\"https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing\">About Pool Sizing<\/a>"], ["📄", "Hibernate 7.4, 2026", "A page together with a joined list was slow for many years, because the page was cut out in memory. Hibernate 7.4 puts the limit into a subquery. <a href=\"https://docs.hibernate.org/orm/7.4/whats-new/\">What is new in 7.4<\/a>"]], "quiz": [{"lv": "e", "q": "Why does an application keep a pool of open connections?", "o": ["A database allows only one connection", "Making a connection takes longer than many questions", "It keeps the data in memory", "Java cannot open connections by itself"], "a": 1, "hint": "Think of the greeting at the door.", "why": "A line has to be opened, the password checked and a process started. The pool does it once and lends the result. It stores no data, and a database accepts many connections."}, {"lv": "e", "q": "How do you search safely for a name that a stranger typed?", "o": ["Put it between quotes in the SQL text", "Remove all quotes from it first", "Allow only short names", "Pass it as a parameter"], "a": 3, "hint": "The command must be finished before the value arrives.", "why": "With a parameter the value is only compared and can never become a command. Quotes around it are exactly what the attack closes. Removing characters breaks names such as O'Brien and still misses other tricks."}, {"lv": "e", "q": "What does Spring Data do with findByName in an interface?", "o": ["It writes the query and the implementation at the start", "It looks for a method with this name in the entity", "It loads all rows and compares them in Java", "Nothing, you have to implement it"], "a": 0, "hint": "The name is the query.", "why": "The name is taken apart and becomes a select with a condition. If a word is unknown, the application does not start. No row is compared in Java."}, {"lv": "e", "q": "A repository returns 100 orders. For each order the code reads its lazy lines. How many statements are sent?", "o": ["1", "100", "101", "2"], "a": 2, "hint": "One for the list, and then?", "why": "One statement brings the orders, and each list costs one more. That is 1 + 100. With an entity graph it would be 1, and that is what many people expect without asking for it."}, {"lv": "m", "q": "A method without @Transactional loads a dish and changes its price. There is no error, but the table shows the old price. Why?", "o": ["The price has no setter", "PostgreSQL is slow in writing", "The object is detached, so nobody compares it with its copy", "The row is locked"], "a": 2, "hint": "Who comes back in the evening?", "why": "The context was closed after the find. The change happened in a normal object that was thrown away. A locked row would make the program wait or fail, and a committed value is visible at once."}, {"lv": "m", "q": "A transactional method writes a row and then throws an IOException. What happens with the row by default?", "o": ["It stays, because a checked exception commits", "It is taken back, because every exception rolls back", "It stays until the next restart", "The caller decides"], "a": 0, "hint": "The printer had no paper.", "why": "Only a RuntimeException or an Error leads to a rollback unless you add rollbackFor or change the default. Most people expect the second answer, and that is what makes this so dangerous."}, {"lv": "m", "q": "What is the best cure for a LazyInitializationException in a controller?", "o": ["Switch on open-in-view", "Make every relation eager", "Catch the exception", "Load what is needed in a transactional service and return a record"], "a": 3, "hint": "Decide inside, carry the result out.", "why": "A record has no empty promises. Open in view hides the question and holds connections longer. Eager relations load too much in every other place."}, {"lv": "m", "q": "You only want to show 500 names with a sum. What fits best?", "o": ["Entities with all lines, summed in Java", "A projection, with the sum in SQL", "findAll in a loop", "Entities with open-in-view"], "a": 1, "hint": "Will the objects be changed?", "why": "Nothing is changed, so nothing has to be watched or copied. Entities would work and would load every line only to throw it away after the sum."}, {"lv": "h", "q": "Two requests read seats = 10 and each writes 10 - 3. Both are transactional. What is in the row?", "o": ["4, the transaction protects it", "7, one booking is lost", "10, both are rolled back", "It depends on the pool"], "a": 1, "hint": "Two photos of the same list.", "why": "Each transaction is complete in itself, and the second write replaces the first. The usual isolation level read committed does not prevent this. A version or one update with a calculation does."}, {"lv": "h", "q": "What does @Version add to the update statement?", "o": ["A lock on the row while the form is open", "A copy of the old row", "A retry", "A condition that the version is still the one that was read"], "a": 3, "hint": "Only if nobody was faster.", "why": "The condition fits no row if somebody wrote in between, and Hibernate throws an exception. Nobody is locked out in advance, and the retry is your decision."}, {"lv": "h", "q": "The inner method joins the transaction and throws. The outer one catches the exception and returns normally. What follows?", "o": ["An UnexpectedRollbackException at the commit", "A commit of the outer work", "Only the inner work is taken back", "A deadlock"], "a": 0, "hint": "One office, one commit.", "why": "The shared transaction was marked as spoiled when the exception passed the inner proxy. To take back only the inner part, it would need REQUIRES_NEW, and a second connection."}, {"lv": "h", "q": "The log says: Connection is not available, request timed out. The database is nearly idle. What do you check first?", "o": ["Whether the pool can be set to 500", "Whether the disk is full", "What slow things happen while a connection is held", "Whether the tables need an index"], "a": 2, "hint": "Who stands in the rain talking to a friend?", "why": "An idle database with an empty pool means that the holders are waiting for something else, often another service. A larger pool only moves the wall. A missing index would keep the database busy."}], "calc": [{"lv": "e", "q": "A list has 40 orders, and the lazy lines of each are read. How many statements are sent?", "ans": "41", "hint": "One more than the orders.", "steps": ["<span class=\"eq\">1 + 40 = 41<\/span>"]}, {"lv": "e", "q": "The database is 5 ms away. How many ms do these 41 statements spend on the road?", "ans": "205", "hint": "Each statement is one trip.", "steps": ["<span class=\"eq\">41 × 5 = 205 ms<\/span>", "With one statement it would be 5 ms."]}, {"lv": "m", "q": "You set the batch size to 50 and load 420 orders. How many statements are sent in all?", "ans": "10", "hint": "Round up to whole packets.", "steps": ["<span class=\"eq\">420 / 50 = 8.4<\/span>, so 9 packets", "<span class=\"eq\">1 + 9 = 10<\/span>"]}, {"lv": "m", "q": "An order has 12 lines and 5 payments. Both lists are joined in one statement. How many rows come back for this order?", "ans": "60", "hint": "Every line with every payment.", "steps": ["<span class=\"eq\">12 × 5 = 60<\/span>", "Loaded one after the other it would be 12 + 5 = 17 rows."]}, {"lv": "m", "q": "80 requests arrive each second and each holds a connection for 25 ms. How many connections are in use on average?", "ans": "2", "hint": "Little's law, with seconds.", "steps": ["<span class=\"eq\">25 ms = 0.025 s<\/span>", "<span class=\"eq\">80 × 0.025 = 2<\/span>"]}, {"lv": "h", "q": "The same 80 requests a second now call another service inside the transaction, and hold the connection for 425 ms. How many connections are in use on average?", "ans": "34", "hint": "Only the time has changed.", "steps": ["<span class=\"eq\">80 × 0.425 = 34<\/span>", "A pool of 10 is far too small, although the database has the same work as before."]}, {"lv": "h", "q": "PostgreSQL allows 100 connections and keeps 3 of them for administrators. Each copy of your service has a pool of 8. During a rollout old and new copies run at the same time, so twice as many as usual. How many copies may the service have normally?", "ans": "6", "hint": "First how many pools fit, then half of it.", "steps": ["<span class=\"eq\">100 − 3 = 97<\/span>", "<span class=\"eq\">97 / 8 = 12.1<\/span>, so 12 pools fit", "<span class=\"eq\">12 / 2 = 6<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome to data. Your service gets a memory that survives the night.", "hi": "Data के अध्याय में स्वागत है। अब आपकी service की याददाश्त रात के बाद भी बनी रहेगी।", "kn": "Data ಅಧ್ಯಾಯಕ್ಕೆ ಸ್ವಾಗತ. ಈಗ ನಿಮ್ಮ service ಮಾಹಿತಿಯನ್ನು ನೆನಪಿಡುತ್ತದೆ.", "or": "Data ଅଧ୍ୟାୟକୁ ସ୍ୱାଗତ। ଏବେ ଆପଣଙ୍କ service ତଥ୍ୟ ମନେ ରଖିବ।", "ar": "مرحبًا بك في فصل البيانات. ستحصل خدمتك على ذاكرة تبقى بعد إيقاف البرنامج.", "de": "Willkommen bei den Daten. Dein Dienst bekommt ein Gedächtnis, das die Nacht übersteht."}, {"id": "store", "h": "The book", "en": "A pool keeps connections open. JdbcClient sends your SQL, and values travel separately from the command.", "hi": "Pool connections को खुला रखता है। JdbcClient आपका SQL भेजता है, और values command से अलग जाती हैं।", "kn": "Pool connections ಅನ್ನು ತೆರೆದಿಡುತ್ತದೆ. Values ಬೇರೆಯಾಗಿ ಹೋಗುತ್ತವೆ.", "or": "Pool connections କୁ ଖୋଲା ରଖେ। Values ଅଲଗା ଯାଏ।", "ar": "يبقي التجمع الاتصالات مفتوحة، ويرسل JdbcClient جملة SQL، وتسافر القيم منفصلة عن الأمر.", "de": "Ein Pool hält Verbindungen offen. JdbcClient schickt dein SQL, und Werte reisen getrennt vom Befehl."}, {"id": "entities", "h": "Entities", "en": "An entity is a class tied to a table. Spring Data writes the repository, and you should still read the SQL.", "hi": "Entity वह class है जो table से जुड़ी है। Repository Spring Data लिखता है, पर SQL ज़रूर पढ़िए।", "kn": "Entity ಒಂದು table ಗೆ ಸೇರಿದ class. SQL ಅನ್ನು ಓದಿ.", "or": "Entity ଗୋଟିଏ table ସହ ଯୋଡ଼ା class। SQL ପଢ଼ନ୍ତୁ।", "ar": "الكيان صنف مرتبط بجدول. يكتب Spring Data المستودع، لكن اقرأ جمل SQL دائمًا.", "de": "Eine Entity ist eine Klasse, die zu einer Tabelle gehört. Spring Data schreibt das Repository, lies trotzdem das SQL."}, {"id": "context", "h": "The photo", "en": "Hibernate keeps a copy of each loaded object. At the end of the transaction it compares and writes the difference.", "hi": "Hibernate हर loaded object की एक copy रखता है। Transaction के अंत में वह तुलना करके फ़र्क लिखता है।", "kn": "Hibernate ಪ್ರತಿ object ನ copy ಇಡುತ್ತದೆ, ಕೊನೆಯಲ್ಲಿ ಹೋಲಿಸುತ್ತದೆ.", "or": "Hibernate ପ୍ରତି object ର copy ରଖେ ଏବଂ ଶେଷରେ ତୁଳନା କରେ।", "ar": "يحتفظ Hibernate بنسخة من كل كائن محمّل، وفي نهاية المعاملة يقارن ويكتب الفرق.", "de": "Hibernate behält eine Kopie jedes geladenen Objekts. Am Ende der Transaktion vergleicht es und schreibt den Unterschied."}, {"id": "nplus", "h": "Too many trips", "en": "A lazy list in a loop costs one trip for each round. Say in the query what you need.", "hi": "Loop में lazy list हर बार एक चक्कर लगवाती है। Query में बताइए कि क्या चाहिए।", "kn": "Loop ನಲ್ಲಿ lazy list ಪ್ರತಿ ಬಾರಿ ಒಂದು query ಕಳುಹಿಸುತ್ತದೆ.", "or": "Loop ରେ lazy list ପ୍ରତି ଥର ଗୋଟିଏ query ପଠାଏ।", "ar": "القائمة الكسولة داخل حلقة تكلف رحلة في كل دورة، فاذكر في الاستعلام ما تحتاجه.", "de": "Eine lazy Liste in einer Schleife kostet eine Fahrt pro Runde. Sage in der Abfrage, was du brauchst."}, {"id": "shape", "h": "Too late", "en": "A lazy list can be filled only while the transaction is open. Load inside, and carry a record out.", "hi": "Lazy list तभी भरती है जब transaction खुला हो। अंदर load कीजिए और record बाहर ले जाइए।", "kn": "Transaction ತೆರೆದಿರುವಾಗ load ಮಾಡಿ, record ಹೊರಗೆ ತನ್ನಿ.", "or": "Transaction ଖୋଲା ଥିବାବେଳେ load କରନ୍ତୁ, record ବାହାରକୁ ନିଅନ୍ତୁ।", "ar": "لا يمكن ملء القائمة الكسولة إلا والمعاملة مفتوحة. حمّل في الداخل وأخرج سجلًا جاهزًا.", "de": "Eine lazy Liste lässt sich nur bei offener Transaktion füllen. Lade innen und trage einen Record hinaus."}, {"id": "together", "h": "All or nothing", "en": "A transaction makes several writes one. Watch out for checked exceptions and for calls to this.", "hi": "Transaction कई writes को एक बना देता है। Checked exceptions और this वाली calls से सावधान रहिए।", "kn": "Transaction ಹಲವು writes ಅನ್ನು ಒಂದಾಗಿಸುತ್ತದೆ. Checked exceptions ಬಗ್ಗೆ ಎಚ್ಚರ.", "or": "Transaction ଅନେକ writes କୁ ଗୋଟିଏ କରେ। Checked exceptions ପ୍ରତି ସାବଧାନ।", "ar": "تجعل المعاملة عدة كتابات عملية واحدة. انتبه إلى الاستثناءات المفحوصة وإلى الاستدعاء عبر this.", "de": "Eine Transaktion macht aus mehreren Schreibvorgängen einen. Achte auf geprüfte Exceptions und auf Aufrufe über this."}, {"id": "race", "h": "Two at once", "en": "Two people with an old photo overwrite each other. Use one update with a condition, or a version.", "hi": "पुरानी photo वाले दो लोग एक दूसरे का लिखा मिटा देते हैं। एक शर्त वाला update या version लगाइए।", "kn": "ಒಂದು ಷರತ್ತಿನ update ಅಥವಾ version ಬಳಸಿ.", "or": "ସର୍ତ୍ତ ଥିବା ଗୋଟିଏ update କିମ୍ବା version ବ୍ୟବହାର କରନ୍ତୁ।", "ar": "شخصان يحملان صورة قديمة يمحو أحدهما عمل الآخر. استخدم تحديثًا واحدًا بشرط أو رقم إصدار.", "de": "Zwei Leute mit einem alten Foto überschreiben sich. Nimm ein Update mit Bedingung oder eine Version."}, {"id": "pool", "h": "Umbrellas", "en": "Hold a connection only while you talk to the database. A slow call belongs outside the transaction.", "hi": "Connection तभी पकड़िए जब database से बात हो रही हो। धीमी call transaction के बाहर रखिए।", "kn": "ನಿಧಾನ call ಅನ್ನು transaction ಹೊರಗೆ ಇಡಿ.", "or": "ଧୀର call କୁ transaction ବାହାରେ ରଖନ୍ତୁ।", "ar": "احتفظ بالاتصال فقط أثناء التحدث مع قاعدة البيانات، والاستدعاء البطيء مكانه خارج المعاملة.", "de": "Halte eine Verbindung nur, solange du mit der Datenbank sprichst. Ein langsamer Aufruf gehört nach draußen."}, {"id": "lab", "h": "Lab", "en": "Move the bookings into PostgreSQL, count the statements and empty the pool on purpose.", "hi": "Bookings को PostgreSQL में ले जाइए, statements गिनिए और pool को जान बूझकर खाली कीजिए।", "kn": "Bookings ಅನ್ನು PostgreSQL ಗೆ ತನ್ನಿ, statements ಎಣಿಸಿ.", "or": "Bookings କୁ PostgreSQL କୁ ନିଅନ୍ତୁ, statements ଗଣନ୍ତୁ।", "ar": "انقل الحجوزات إلى PostgreSQL، وعدّ الجمل، وأفرغ التجمع عمدًا.", "de": "Ziehe mit den Buchungen nach PostgreSQL um, zähle die Anweisungen und leere den Pool mit Absicht."}], "dg": {"floors": {"t": "From a method call to the table and back", "w": 900, "h": 330, "mw": 540, "n": [["you", 20, 30, 190, 60, "your service", {"c": 1, "sub": "dishes.findById(2)"}], ["repo", 250, 30, 190, 60, "Spring Data", {"c": 2, "sub": "writes the repository"}], ["hib", 480, 30, 190, 60, "Hibernate", {"c": 3, "sub": "objects to SQL"}], ["jdbc", 480, 230, 190, 60, "JDBC", {"c": 4, "sub": "the plug of Java"}], ["client", 250, 230, 190, 60, "JdbcClient", {"c": 2, "sub": "you write the SQL"}], ["pool", 700, 130, 180, 60, "HikariCP", {"c": 5, "sub": "open connections"}], ["pg", 700, 230, 180, 70, "PostgreSQL", {"c": 0, "sh": "db", "sub": "the table dish"}]], "e": [["you", "repo", {"id": "a"}], ["repo", "hib", {"id": "b"}], ["hib", "jdbc", {"id": "c"}], ["you", "client", {"id": "d"}], ["client", "jdbc", {"id": "e"}], ["jdbc", "pool", {"id": "f", "bi": 1}], ["jdbc", "pg", {"id": "g", "bi": 1}]], "st": [[["you"], "Your service wants the dish with id 2. There are two ways down to the table."], [["client", "d"], "The short way. You write the SQL, and JdbcClient fills in the values and turns rows into records."], [["jdbc", "e"], "JdbcClient stands on JDBC, the part of Java that every database driver plugs into."], [["repo", "a"], "The long way. You call a method of an interface, and Spring Data has written the body at the start."], [["hib", "b"], "Hibernate knows which class belongs to which table and writes the SQL for you."], [["jdbc", "c"], "It ends at the same JDBC. Below this point the two ways are one."], [["pool", "f"], "JDBC needs an open connection. The pool lends one and takes it back afterwards."], [["pg", "g"], "The database answers with rows. Whichever way you took, the table is the same, so both may be used in one application."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "Data with JdbcClient and JPA in Spring Boot" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 5 of 5 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+</body>
+</html>
