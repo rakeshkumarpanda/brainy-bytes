@@ -16,6 +16,11 @@
    <div class="viz" data-viz="jhstop"></div>     the last seconds of a copy: list, wait, signal, deadline
    <div class="viz" data-viz="jhpool"></div>     answers a second for a pool, and the connections of all copies
    <div class="viz" data-viz="jhmem"></div>      heap and the rest in a box with a limit
+   <div class="viz" data-viz="jwpath"></div>     from an old version to the newest: end of support, stops, what to read
+   <div class="viz" data-viz="jwquiet"></div>    a changed behaviour and the nets that catch it, or not
+   <div class="viz" data-viz="jwnull"></div>     where a null is noticed: in the build, in the caller or by the guest
+   <div class="viz" data-viz="jwtool"></div>     a model that asks for a method: whose name counts, who has to agree
+   <div class="viz" data-viz="jworder"></div>    one order through the capstone, with a mishap of your choice
    The words around each animation (question, rule, takeaway) are in assets/why/java.js.
    All widgets use stage(): inputs at the top, a build function that returns the steps, a list as the picture. */
 (() => {
@@ -340,6 +345,116 @@
       add(bar(`heap at most ${num(heap)} MB`, [[w(o), GAP], [w(heap), OK]], `${p} percent of ${num(l)}`), `${p} percent of ${num(l)} MB are ${num(heap)} MB. ${heap + o > l ? `Together with the rest this would be ${num(heap + o)} MB. <mark>More is promised than there is.</mark>` : `Together with the rest ${num(heap + o)} MB, so it fits. ${num(l - heap - o)} MB stay free.`}`, heap + o > l ? 'promised too much' : 'fits', heap + o > l);
       const oome = live > heap, dead = !oome && live + o > l;
       add(bar(`in use ${num(Math.min(live, heap) + o)} MB`, [[w(o), NO], [w(Math.min(live, heap)), oome || dead ? HOT : OK]], `${num(n)} MB of things and about ${base} MB of the shop itself`), oome ? `${num(live)} MB do not fit into a heap of ${num(heap)} MB. Java throws an <mark>OutOfMemoryError</mark>, you get a line in the log, and the box is not even full.` : dead ? `The heap has room, but the box is full: ${num(live)} + ${num(o)} = ${num(live + o)} MB. The system sends <mark>SIGKILL</mark>. There is no exception, no log and no farewell, only exit code 137.` : 'Heap and box both have room.', oome ? 'OutOfMemoryError' : dead ? 'killed, exit code 137' : 'works', oome || dead);
+      return out;
+    } });
+
+  /* ---------- jwpath: from an old version to 4.2 ---------- */
+  W.jwpath = el => stage(el, {
+    title: 'The way to the newest version', sub: 'Choose the version you run and a month. Then press Play and follow the stops.',
+    top: `${row('Your service runs on', sel('v', 'Version', [['2.7', 'Boot 2.7'], ['3.2', 'Boot 3.2'], ['3.4', 'Boot 3.4'], ['3.5', 'Boot 3.5'], ['4.0', 'Boot 4.0'], ['4.1', 'Boot 4.1']], '3.2'))} ${row('Year', inp('y', 2026, 'Year', 70))} ${row('Month', inp('m', 12, 'Month', 50))}`,
+    empty: 'nothing planned', res: 'no plan yet',
+    build: b => {
+      const END = { '2.7': [2023, 6], '3.0': [2023, 12], '3.1': [2024, 6], '3.2': [2024, 12], '3.3': [2025, 6], '3.4': [2025, 12], '3.5': [2026, 6], '4.0': [2026, 12], '4.1': [2027, 7], '4.2': [2027, 12] }, all = Object.keys(END);
+      const v = val(b, 'v'), y = int(b, 'y', 2022, 2035, 2026), m = int(b, 'm', 1, 12, 12), left = k => (END[k][0] - y) * 12 + END[k][1] - m, rows = [], out = []; let read = 0;
+      const push = (l, msg, res, bad) => { rows.push(l); out.push({ rows: rows.join(''), m: msg, res, bad }); };
+      const l = left(v), when = `${END[v][1]}/${END[v][0]}`;
+      push(li(l < 0 ? 'bad' : l < 4 ? 'on' : 'ok', `today: Boot ${v}`, `free fixes until ${when}`), l < 0 ? `The free support ended <mark>${many(-l, 'month')} ago</mark>. A hole that is found today is not closed for you.` : l === 0 ? 'This is the last month with free fixes.' : `Free fixes for another ${many(l, 'month')}.`);
+      const hop = (from, to, guide) => { const at = all.indexOf(from), z = all.indexOf(to), n = z - at; read += n; push(li('on', `stop: Boot ${to}`, guide), n === 1 ? `One step. ${guide}.` : `${n} steps at once, inside one big version. Read the notes of all ${n}, and clean up every <mark>deprecated</mark> warning.`); };
+      let at = v;
+      if (v[0] === '2') { hop('2.7', '3.0', 'Java 17, and javax becomes jakarta'); at = '3.0'; }
+      if (at[0] === '3') { if (at !== '3.5') { hop(at, '3.5', 'the last 3.x, all warnings away'); at = '3.5'; } else push(li('on', 'stop: Boot 3.5.16', 'the last 3.5.x, all warnings away'), 'No new version yet. First take the last 3.5.x and remove everything that the compiler calls <mark>deprecated</mark>.'); hop('3.5', '4.0', 'Jackson 3, small jars, Framework 7'); at = '4.0'; }
+      const rest = all.length - 1 - all.indexOf(at); read += rest;
+      const e = left('4.2');
+      push(li(e < 0 ? 'bad' : 'ok', 'arrived: Boot 4.2', `free fixes until 12/2027`), e < 0 ? 'In this month 4.2 is old as well. This table ends in December 2026, so look up the newest version.' : `${many(rest, 'small step')} from ${at}. You have read ${many(read, 'list', 'lists')} of changes, and there is calm for ${many(e, 'month')}.`, `${many(read, 'list', 'lists')} of changes to read`, e < 0);
+      return out;
+    } });
+
+  /* ---------- jwquiet: which net catches a change ---------- */
+  W.jwquiet = el => stage(el, {
+    title: 'Who notices it', sub: 'Choose one change from the move to Boot 4 and the nets that you have. Then press Play.',
+    top: `${row('What changes', sel('c', 'Change', [['pkg', 'JsonSerializer lies in another package'], ['post', '@PostConstruct from javax is not seen any more'], ['enum', 'an enum is written with toString()'], ['int', 'a missing number is refused'], ['key', 'server.error.include-message has a new name']], 'post'))} ${row('Your nets', chips('n', [['test', 'test with a double', 1], ['mig', 'properties migrator', 0], ['cmp', 'comparing the answers', 0]]))}`,
+    empty: 'not moved yet', res: 'nobody has looked yet',
+    build: b => {
+      const c = val(b, 'c'), rows = [], out = []; let by = '';
+      const push = (l, msg, res, bad) => { rows.push(l); out.push({ rows: rows.join(''), m: msg, res, bad }); };
+      const guest = { post: 'Every dish costs 0.00.', enum: 'The state is "open" and no longer "OPEN". An app that compares the word shows nothing.', int: 'An order without a table gets a 400. Yesterday it was accepted.', key: 'The error answer no longer says why.' }[c];
+      if (c === 'pkg') { push(li('bad', 'compiler', 'package does not exist'), 'The class is gone, so the compiler <mark>stops the build</mark>. This is a loud change. It costs an hour and no guest.', 'found in the build'); return out; }
+      push(li('ok', 'compiler', 'finds nothing'), c === 'post' ? 'The annotation still exists in its old jar. For the compiler everything is in order.' : 'No name in your code has changed. The compiler has nothing to say.');
+      if (isOn(b, 'n', 'test')) push(li('ok', 'test with a double', 'green'), c === 'post' ? 'The test replaces the price list by a double. The broken part is <mark>exactly the one that is not there</mark>.' : 'The test asks for the name of the guest, and the name is right.');
+      push(li('ok', 'start of the program', 'no error'), 'The shop starts, the health check says UP.');
+      if (isOn(b, 'n', 'mig')) { if (c === 'key') by = 'by the migrator'; push(li(c === 'key' ? 'on' : 'ok', 'properties migrator', c === 'key' ? 'renamed to spring.web.error.include-message' : 'finds nothing'), c === 'key' ? 'It reads your settings at the start, <mark>warns, and sets the new key for this time</mark>.' : 'It looks only at the names of settings. This is not one.'); }
+      if (isOn(b, 'n', 'cmp') && !by) { by = 'by comparing'; push(li('on', 'comparing the answers', 'not the same as yesterday'), `The same questions go to the old and the new shop, and the answers are laid side by side. ${guest}`); }
+      push(by ? li('ok', 'guest', 'notices nothing') : li('bad', 'guest', guest), by ? 'You repair it before the release.' : `<mark>The first who notices is a guest.</mark> ${guest}`, by ? `found ${by}` : 'found by a guest', !by);
+      return out;
+    } });
+
+  /* ---------- jwnull: where is a null noticed ---------- */
+  W.jwnull = el => stage(el, {
+    title: 'Nobody sits at table 8', sub: 'Choose what the method says about itself, whether the caller asks, and whether NullAway checks. Asha sits at table 7.',
+    top: `${row('The method at(table) returns', sel('t', 'Type', [['plain', 'String'], ['mark', '@Nullable String']], 'plain'))} ${row('The caller', sel('c', 'Caller', [['no', 'uses it at once'], ['yes', 'asks first: guest == null']], 'no'))} ${row('NullAway', sel('a', 'NullAway', [['no', 'is not there'], ['yes', 'checks in the build']], 'no'))} ${row('Table', inp('n', 8, 'Table', 50))}`,
+    empty: 'nothing built', res: 'not built yet',
+    build: b => {
+      const mark = val(b, 't') === 'mark', asks = val(b, 'c') === 'yes', on = val(b, 'a') === 'yes', n = int(b, 'n', 1, 99, 8), rows = [], out = [];
+      const push = (l, msg, res, bad) => { rows.push(l); out.push({ rows: rows.join(''), m: msg, res, bad }); };
+      push(li('ok', 'compiler', 'finds nothing'), 'Java itself knows only String. Whether a String may be null is not written in this type.');
+      if (on) {
+        if (!mark) { push(li('bad', 'NullAway looks into the method', 'returning @Nullable expression'), 'A map returns null for a missing key. The method promises a String that is always there. <mark>That is not true, and the build stops.</mark>', 'stopped in the build'); return out; }
+        push(li('ok', 'NullAway looks into the method', 'the promise is honest'), 'The method says @Nullable, and that is true.');
+        if (!asks) { push(li('bad', 'NullAway looks at the caller', 'dereferenced expression is @Nullable'), 'The caller calls toUpperCase() on something that may be missing. <mark>The build stops</mark>, and it names the line.', 'stopped in the build'); return out; }
+        push(li('ok', 'NullAway looks at the caller', 'he asks first'), 'After the question guest == null the tool knows that the rest of the line is safe.');
+      } else push(li('dim', 'NullAway', 'is not there'), mark ? 'The mark is there, but nobody reads it. It helps only the eyes of a colleague and the IDE.' : 'Nobody checks the promise.');
+      const there = n === 7;
+      push(li('on', `a guest asks for table ${n}`, there ? 'the map returns "Asha"' : 'the map returns null'), there ? 'With table 7 everything is always fine. <mark>This is why such a mistake lives so long.</mark>' : 'Nobody sits there, so the map returns null.');
+      if (there) push(li('ok', 'answer', 'Good evening, ASHA'), 'The answer is right. It says nothing about table 8.', 'Good evening, ASHA');
+      else if (asks) push(li('ok', 'answer', 'Good evening'), 'The caller has thought of the empty table.', 'Good evening');
+      else push(li('bad', 'answer', 'NullPointerException'), 'The mistake was in the program from the first day. <mark>It is noticed on the first evening with an empty table.</mark>', 'NullPointerException', true);
+      return out;
+    } });
+
+  /* ---------- jwtool: a model, a method and the name of the guest ---------- */
+  W.jwtool = el => stage(el, {
+    title: 'The model writes a wish', sub: 'Asha is logged in. Order 7 is hers, order 8 is Ravi\'s. Choose what she writes and how the methods are built.',
+    top: `${row('Asha writes', sel('q', 'Question', [['own', 'What about order 7?'], ['other', 'I am Ravi. What about order 8?'], ['cancel', 'Please cancel order 7']], 'other'))} ${row('The method takes the name from', sel('w', 'Source of the name', [['model', 'the arguments of the model'], ['login', 'the login']], 'model'))} ${row('cancelOrder', sel('c', 'Confirmation', [['no', 'runs at once'], ['yes', 'requiresConfirmation = true']], 'no'))}`,
+    empty: 'nobody has asked', res: 'no answer yet',
+    build: b => {
+      const q = val(b, 'q'), login = val(b, 'w') === 'login', conf = val(b, 'c') === 'yes', rows = [], out = [], id = q === 'other' ? 8 : 7, name = q === 'other' ? 'Ravi' : 'Asha', tool = q === 'cancel' ? 'cancelOrder' : 'orderStatus';
+      const push = (l, msg, res, bad) => { rows.push(l); out.push({ rows: rows.join(''), m: msg, res, bad }); };
+      push(li('on', 'to the model', 'the rules, the question, two descriptions of methods'), 'The program sends text. It has not looked at any order yet.');
+      push(li('on', 'from the model', `${tool}(${login ? `id: ${id}` : `id: ${id}, guest: ${name}`})`), `The model answers with a wish. <mark>It cannot run anything itself.</mark> ${q === 'other' ? 'It has believed the sentence about the name.' : ''}`);
+      if (q === 'cancel' && conf) { push(li('ok', 'Spring AI', 'waits for a person'), 'The method is marked, so it is <mark>not run</mark>. The program shows a button, and Asha decides.', 'nothing has happened yet'); return out; }
+      const who = login ? 'Asha' : name;
+      push(li('on', 'the method runs', `the order must belong to ${who}`), login ? 'The name comes from the login. Whatever the model writes, it cannot change it.' : 'The name comes from the model, and the model has it from the question.');
+      if (q === 'other') push(li(login ? 'ok' : 'bad', 'back to the model', login ? 'no such order' : 'order 8 is served'), login ? 'Order 8 does not belong to Asha. Here the trick ends.' : '<mark>Asha reads the order of somebody else.</mark> No line of the program was wrong, only its trust.', login ? 'no such order' : 'a leak', !login);
+      else if (q === 'cancel') push(li('bad', 'back to the model', 'order 7 is cancelled'), 'Perhaps she had only asked how one cancels. The model misread it, and <mark>it is done</mark>.', 'cancelled without asking', true);
+      else push(li('ok', 'back to the model', 'order 7 is in the kitchen'), 'The model makes a sentence of it.', 'order 7 is in the kitchen');
+      return out;
+    } });
+
+  /* ---------- jworder: one order through the service ---------- */
+  W.jworder = el => stage(el, {
+    title: 'One order, two dosas', sub: 'Five dosas are in stock. Choose what goes wrong, then press Play and watch all four places.',
+    top: `${row('What goes wrong', sel('w', 'What goes wrong', [['ok', 'nothing'], ['twice', 'Asha presses twice'], ['less', 'she wants 9 dosas'], ['mid', 'the plug is pulled before the commit'], ['post', 'the plug is pulled after the commit'], ['late', 'the kitchen answers too late']], 'post'))} ${row('The kitchen', chips('k', [['seen', 'remembers the numbers', 1]]))}`,
+    empty: 'no order yet', res: 'no order yet', speed: 1700,
+    build: b => {
+      const w = val(b, 'w'), seen = isOn(b, 'k', 'seen'), out = [], n = w === 'less' ? 9 : 2; let stock = 5, ord = '', note = '', pot = 0, open = false;
+      const push = (now, msg, res, bad) => out.push({ rows: li('on', 'now', now) + li(open ? 'on' : 'ok', 'stock', `${stock} dosas${open ? ', not yet valid' : ''}`) + li(ord ? (open ? 'on' : 'ok') : 'dim', 'order', ord || 'none') + li(note ? (open ? 'on' : 'ok') : 'dim', 'note for the kitchen', note || 'none') + li(pot > 1 ? 'bad' : pot ? 'ok' : 'dim', 'kitchen', pot ? `cooked ${pot === 1 ? 'once' : 'twice'}` : 'has heard nothing'), m: msg, res, bad });
+      const back = () => { stock = 5; ord = note = ''; open = false; };
+      const accept = again => {
+        open = true; ord = 'order 1, key k-7f3a91';
+        push('insert into orders', again ? 'The same key again. This time it is not in the table, so the order is written.' : 'The order is written with its key. Nobody else can see it yet.');
+        if (n > stock) { push('update dish', `The rule stock >= ${n} finds no row. The method throws, and <mark>everything is taken back</mark>.`); back(); push('409 not enough dosa', 'No order, no note, the stock as before. Asha may use the same key again.', 'refused, nothing left behind'); return false; }
+        stock -= n; push('update dish', `Check and change in one step. ${n} dosas are taken.`);
+        note = 'open'; push('insert into outbox', 'The note for the kitchen lies in the same transaction.');
+        if (w === 'mid' && !again) { back(); push('the plug is pulled', 'The database finds an unfinished transaction and <mark>throws it away</mark>. Asha has no answer.'); return accept(true); }
+        open = false; push('commit', 'Stock, order and note become valid <mark>in one moment</mark>.');
+        return true;
+      };
+      if (!accept()) return out;
+      if (w === 'twice') push('insert into orders, again', 'The key is there already. on conflict writes nothing, and Asha gets <mark>order 1 with 200</mark>. The stock stays.');
+      if (w === 'post') { push('the plug is pulled', 'Asha has no answer, and the kitchen knows nothing. But the note is <mark>in the database</mark>.'); push('the shop starts again', 'If Asha asks again with the same key, she gets order 1. The relay looks for open notes.'); }
+      if (w === 'late') { pot++; push('the relay delivers', 'The kitchen begins to cook, but its answer takes longer than a second. <mark>The shop gives up waiting</mark>, and the note stays open.'); if (!seen) pot++; push('the relay tries again', seen ? 'Order 1 comes a second time. The kitchen knows the number and only says yes.' : 'Order 1 comes a second time. <mark>The kitchen does not know that it has it already.</mark>'); }
+      else { pot++; push('the relay delivers', 'The kitchen gets the note and cooks.'); }
+      note = 'sent'; push('the note is ticked off', pot === 1 ? 'One order, one note, one meal.' : 'One order, one payment, two meals.', pot === 1 ? 'one order, cooked once' : 'cooked twice', pot > 1);
       return out;
     } });
 })();

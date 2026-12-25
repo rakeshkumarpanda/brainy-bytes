@@ -1,6 +1,6 @@
 # Spring Boot chapters: how to write and build one
 
-The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Topics 32 to 42 are the models to copy.
+The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Topics 32 to 46 are the models to copy.
 
 ## Build one chapter
 
@@ -146,3 +146,17 @@ What surprised us:
 * `process-aot` decides conditions and profiles at build time. A property set at the start cannot add a bean any more.
 * At SIGTERM Spring stops Kafka listeners before the web server, then the executors, and the database pool last.
 * A start script without `exec` keeps the SIGTERM for itself, and the application never says goodbye.
+
+## Notes for the last chapter (46)
+
+* Build it with `SPRING_JOBS=1`. The kitchen of the order service listens on the fixed port 8644, so two examples at once get in each other's way. If an example breaks off, a `java Kitchen.java 8644` may be left over. Stop it before the next try.
+* It uses jars that are not in `spring/pom.xml`: Boot 3.5.16, OpenRewrite, Error Prone, NullAway and Spring AI. The harness fetches them on the first run. Maven Central may answer 429 for a while, and the harness waits.
+* Files for a change in the middle of an example lie under `new/` and are copied over the project with `cp -r new/. .`.
+
+What surprised us:
+
+* `javax.annotation.PostConstruct` compiles in Boot 4 and is ignored without a word. Jackson 3 writes enums with `toString()`.
+* A `{noop}` password in memory is turned into BCrypt at the first login. With HTTP Basic each request then costs a full password check, about 58 requests a second on four cores.
+* A `ChatModel` of your own needs `getOptions()` with `ToolCallingChatOptions`, otherwise Spring AI does not run tools and returns an empty answer. It also needs `spring-ai-autoconfigure-model-tool`.
+* The recipe `UpgradeSpringBoot_4_0` goes to 4.0.x and leaves `@JsonComponent` alone. When Maven Central refuses the list of versions, it writes `4.0.x` into the pom. Throw the result away and run it again.
+* `truncate ... restart identity` while a relay is running makes orders look as if they were delivered twice.
