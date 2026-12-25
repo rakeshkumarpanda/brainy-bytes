@@ -115,7 +115,7 @@ Results are kept in `tools/java-build/.cache`, under a hash of the files, the st
 
 ## A database for an example
 
-Start a PostgreSQL of your own and put its port into `SPRING_PG_PORT`. It needs a role `app` with the password `secret` that may create databases. With `pg='shop'` the harness makes the database new before the example runs. Write `jdbc:postgresql://localhost:5432/shop` with the user `app` in the settings, and the harness puts in the real port. In `shell` steps `psql` finds the database by itself.
+Start a PostgreSQL of your own and put its port into `SPRING_PG_PORT`. The harness logs in as `postgres` on localhost without a password to create the databases, and the examples use a role `app` with the password `secret`, which you create once. With `pg='shop'` the harness makes the database new before the example runs. Write `jdbc:postgresql://localhost:5432/shop` with the user `app` in the settings, and the harness puts in the real port. In `shell` steps `psql` finds the database by itself.
 
 ## Other servers
 
