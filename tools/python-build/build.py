@@ -10,6 +10,11 @@ The subject has three sections, each with its own learning path (see 'parts' of 
                                   sits in this section as its step 7
   Web and APIs     web-topics/    HTTP and REST, sockets, the requests library, API data, Flask, Django, Django REST
                                   framework, FastAPI and API security
+  Production web backends
+                   prod-topics/   a real FastAPI project, SQLAlchemy 2.1 and Alembic on PostgreSQL, tests on a real
+                                  database, background jobs with Celery and Django Tasks, and more (see PROD.md).
+                                  Programs marked with pykit.server() run against a real PostgreSQL 16 and redis-server
+                                  on the build machine, and their output is cached in prod-cache/ (services.py)
 
 The pages use the same layout, checks and tabs as the Artificial Intelligence subject, so this file only changes the
 settings in tools/cv-build/build.py and runs it once per section. Topic files use the same kit
@@ -28,8 +33,8 @@ The build runs solutions.py and leetcode.py and stops if any test fails.
 Every example runs with the Python that runs this script, so use Python 3.14 with Flask, Django, Django REST
 framework, requests, FastAPI, httpx and pytest installed:
   uv venv .venv --python 3.14 && VIRTUAL_ENV=.venv uv pip install -r tools/python-build/requirements.txt
-  .venv/bin/python tools/python-build/build.py [--part core|advanced|web] [--fast] [slug ...]
---fast skips the cheatsheet PDFs. The Interview Questions page:  python3 tools/interview-build/build.py --run python
+  .venv/bin/python tools/python-build/build.py [--part core|advanced|web|prod] [--fast] [--refresh] [slug ...]
+--fast skips the cheatsheet PDFs. --refresh runs the server programs again instead of using prod-cache/. The Interview Questions page:  python3 tools/interview-build/build.py --run python
 """
 import os
 import sys
@@ -50,6 +55,8 @@ PARTS = [
     {'part': 'core', 'part_name': 'Core Python', 'topics': os.path.join(HERE, 'core-topics'), 'func': 'pyCoreModules', 'marker': 'python-core-build'},
     {'part': 'advanced', 'part_name': 'Advanced Python', 'topics': os.path.join(HERE, 'adv-topics'), 'func': 'pyAdvModules', 'marker': 'python-adv-build'},
     {'part': 'web', 'part_name': 'Web and APIs', 'topics': os.path.join(HERE, 'web-topics'), 'func': 'pyWebModules', 'marker': 'python-web-build'},
+    {'part': 'prod', 'part_name': 'Production web backends', 'topics': os.path.join(HERE, 'prod-topics'), 'func': 'pyProdModules',
+     'marker': 'python-prod-build', 'widgets': WIDGETS + ['pywidgets4.js']},
 ]
 # one compact sheet covers all three sections
 SHEET = dict(BASE, compact_max=16)
@@ -61,6 +68,11 @@ def main():
     if '--fast' in args:
         fast = True
         args.remove('--fast')
+    import services
+    services.install(B)
+    if '--refresh' in args:
+        services.REFRESH = True
+        args.remove('--refresh')
     if args[:1] == ['--part']:
         only, args = args[1], args[2:]
     every = []
