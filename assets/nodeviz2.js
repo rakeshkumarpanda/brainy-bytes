@@ -2,6 +2,8 @@
    Load it after assets/nodeviz.js, it uses the helper nd() and the small picture parts from there (VIZ.nd).
    nest-pipeline:         ndpipe (one request through all stations), ndlevel (global, controller, route),
                           ndonion (two interceptors around a handler), ndfilter (which filter gets the error)
+   nest-validate-config:  ndquery (address text turned by a schema), ndenv (which source of settings wins),
+                          ndpatch (a change sent through three schemas), ndbreak (is this change to a contract safe)
    The words around each animation are in assets/why/javascript.js. */
 (() => {
   const { nd, list, pipe, head, out, cols } = VIZ.nd, esc = VIZ.kit.esc;
@@ -120,6 +122,105 @@
         add('This is a real surprise. The address of the database belongs into the log and to nobody else.', { l: `ERROR ${msg}` });
         add('The client gets a general sentence. With LastFilter there is also a number that connects the answer with the log.', { c: n === 'Last' ? '500 Something went wrong. Quote E1.' : '500 Internal server error', cc: 'no' }); return fr;
       }
+      return fr;
+    } });
+
+  /* ---------- ndquery: what a schema makes of the text in an address ---------- */
+  nd('ndquery', {
+    t: 'Text in an address meets a schema', s: 'The rules are max: z.coerce.number().int().positive(), and veg in two forms. Write what stands behind max= and veg=. Leave a box empty to send an empty text, or write a minus to leave the name out.',
+    ctl: [['text', 'max', 'max=', '100'], ['text', 'veg', 'veg=', 'false'], ['seg', 'b', [['string', 'veg: z.stringbool()'], ['coerce', 'veg: z.coerce.boolean()']], 'string']],
+    view: s => head('What arrives') + out(s.a ? esc(s.a) : 'nothing yet') + cols(head('Fields') + list(s.f || []), head('What the method gets') + out(s.r || 'not called yet', s.cls)),
+    steps(v) {
+      const fr = [{}], got = {}, f = []; let bad = 0;
+      for (const k of ['max', 'veg']) if (v[k].trim() !== '-') got[k] = v[k];
+      const a = JSON.stringify(got), add = (m, o) => fr.push({ a, f: f.map(x => [...x]), m, ...o });
+      add('Express cuts the address at the question mark, at each & and at each =. Everything is text, even what looks like a number.');
+      const data = {};
+      if (!('max' in got)) { f.push(['max', 'not sent, allowed to be missing', 'dim']); add('max was not sent. It is optional, so nothing is checked.'); }
+      else {
+        const n = Number(got.max);
+        f.push(['max', `Number(${JSON.stringify(got.max)}) gives ${n}`, 'on']); add(`Coercion comes first. JavaScript turns the text ${esc(JSON.stringify(got.max))} into ${n}.${got.max.trim() === '' ? ' An empty text becomes 0, and that surprises many people.' : ''}`);
+        const why = Number.isNaN(n) ? 'expected number, received NaN' : !Number.isInteger(n) ? 'expected int' : n <= 0 ? 'expected number to be >0' : '';
+        f[0] = ['max', esc(why || `${n} is a whole number above 0`), why ? 'bad' : 'ok']; if (why) bad++; else data.max = n;
+        add(why ? `Then the rules look at ${n}. They refuse it.` : 'Then the rules look at the number. It passes.');
+      }
+      if (!('veg' in got)) { f.push(['veg', 'not sent, the default is false', 'dim']); data.veg = false; add('veg was not sent. The default steps in, and the method gets false.'); }
+      else if (v.b === 'coerce') {
+        const b = Boolean(got.veg), odd = b && /^(false|no|0|off)$/i.test(got.veg.trim()); data.veg = b; f.push(['veg', `Boolean(${esc(JSON.stringify(got.veg))}) gives ${b}`, odd ? 'bad' : 'ok']);
+        add(`z.coerce.boolean() asks only if the text is empty. ${b ? 'This one is not, so it counts as true.' : 'It is, so it counts as false.'}${odd ? ' The caller said no, and we understood yes. No error appears.' : ''}`);
+      } else {
+        const t = got.veg.toLowerCase(), y = ['true', '1', 'yes', 'on', 'y', 'enabled'].includes(t), n = ['false', '0', 'no', 'off', 'n', 'disabled'].includes(t);
+        f.push(['veg', y || n ? `the word ${esc(t)} means ${y}` : 'not a word that means yes or no', y || n ? 'ok' : 'bad']); if (y || n) data.veg = y; else bad++;
+        add(y || n ? 'z.stringbool() knows a short list of words for yes and no. This one is on it.' : 'z.stringbool() has a short list of words for yes and no. This text is not on it, so it is refused.');
+      }
+      add(bad ? `${bad} field${bad > 1 ? 's' : ''} refused. The method is never called.` : 'All fields are clean. The method gets real numbers and real yes or no values.', { r: bad ? '400 Bad Request' : esc(JSON.stringify(data)), cls: bad ? 'no' : 'yes' });
+      return fr;
+    } });
+
+  /* ---------- ndenv: which source of a setting wins ---------- */
+  nd('ndenv', {
+    t: 'Where does OPEN_HOUR come from', s: 'Write the value in each place, or a minus when the name is missing there. The rule is z.coerce.number().int().min(0).max(23).default(8).',
+    ctl: [['text', 'env', 'environment', '-'], ['text', 'dot', 'file .env', '9'], ['seg', 's', [['loose', 'rule as above'], ['tight', 'refuse an empty text first']], 'loose']],
+    view: s => list(s.q || [['environment of the process', ''], ['file .env', ''], ['default in the schema', '']]) + cols(head('Raw text') + out(s.raw === undefined ? 'not known yet' : esc(s.raw)), head('settings.get("OPEN_HOUR")') + out(s.r || 'not known yet', s.cls)),
+    steps(v) {
+      const fr = [{}], q = [['environment of the process', '', ''], ['file .env', '', ''], ['default in the schema', '8', '']]; let raw;
+      const e = v.env.trim(), d = v.dot.trim(), add = (m, o) => fr.push({ q: q.map(x => [...x]), raw, m, ...o });
+      const lit = t => t === '' ? 'an empty text' : esc(t);
+      if (e !== '-') {
+        q[0] = [q[0][0], lit(e), 'ok']; raw = JSON.stringify(e); add('The environment is asked first. The name is there, so this value wins.');
+        if (d !== '-') { q[1] = [q[1][0], lit(d) + ', ignored', 'dim']; add('The file has a value too, and it is ignored. A server in the cloud can overrule a file that somebody left in the folder.'); }
+      } else {
+        q[0] = [q[0][0], 'not there', 'dim']; add('The environment is asked first. The name is not there.');
+        if (d !== '-') { q[1] = [q[1][0], lit(d), 'ok']; raw = JSON.stringify(d); add('Then the file .env. The name is there.'); }
+        else { q[1] = [q[1][0], 'not there', 'dim']; q[2][2] = 'ok'; raw = 'undefined'; add('The file does not have it either. The value is undefined, so the default of the schema steps in.', {}); add('The service starts with 8.', { r: '8', cls: 'yes' }); return fr; }
+      }
+      const t = JSON.parse(raw);
+      if (t === '' && v.s === 'tight') { add('The first rule refuses an empty text. The start stops with a clear message, and the old version keeps running.', { r: 'start refused', cls: 'no' }); return fr; }
+      const n = Number(t);
+      add(`The schema turns the text into a number. Number(${esc(raw)}) gives ${n}.`);
+      if (!Number.isInteger(n) || n < 0 || n > 23) add('The number does not pass the rules. The start stops, and the message names the setting.', { r: 'start refused', cls: 'no' });
+      else if (t === '') add('0 is a whole number from 0 to 23, so it passes. The kitchen opens at midnight, and nobody wrote a zero anywhere.', { r: '0', cls: 'no' });
+      else add('It passes. From now on every part of the app reads a number, not a text.', { r: String(n), cls: 'yes' });
+      return fr;
+    } });
+
+  /* ---------- ndpatch: one change through three schemas ---------- */
+  nd('ndpatch', {
+    t: 'A caller changes only the price', s: 'The stored dish has the tags veg and spicy. Choose the schema for changes and what the caller sends.',
+    ctl: [['num', 'p', 'New price', 50, 200, 130], ['seg', 's', [['lazy', 'NewDish.partial()'], ['right', 'tags without a default'], ['full', 'NewDish, not partial']], 'lazy'], ['seg', 'w', [['price', 'only price'], ['tags', 'price and tags: []'], ['none', 'an empty object']], 'price']],
+    view: s => cols(head('Sent') + out(s.a || 'nothing yet'), head('After the schema') + out(s.b || 'nothing yet', s.bc)) + head('The dish in the table') + out(s.d || '{"name":"Masala dosa","price":120,"tags":["veg","spicy"]}', s.dc),
+    steps(v) {
+      const sent = v.w === 'none' ? {} : v.w === 'tags' ? { price: v.p, tags: [] } : { price: v.p }, fr = [{}]; let st = { a: JSON.stringify(sent) };
+      const add = (m, o) => { st = { ...st, ...o }; fr.push({ ...st, m }); };
+      add('The caller sends only what should change. That is what PATCH means.');
+      if (v.s === 'full') { add('This schema wants a name every time, because it was made for new dishes. The change is refused.', { b: '400, name is missing', bc: 'no' }); add('The caller now has to send the whole dish. That is PUT and not PATCH.'); return fr; }
+      const out1 = { ...sent };
+      if (v.s === 'lazy' && !('tags' in sent)) { out1.tags = []; add('partial() allows every field to be missing. But the default of tags is still there, and a default fills in what is missing.', { b: JSON.stringify(out1), bc: 'no' }); }
+      else if (v.s === 'right' && v.w === 'none') { add('Nothing was sent. The extra rule at the end wants at least one field.', { b: '400, send at least one field', bc: 'no' }); return fr; }
+      else add('Missing fields stay missing. Only what was sent comes out.', { b: JSON.stringify(out1), bc: 'yes' });
+      const d = { name: 'Masala dosa', price: 120, tags: ['veg', 'spicy'], ...out1 }, lost = v.w !== 'tags' && !d.tags.length;
+      add(lost ? 'The change is laid over the stored dish. The empty list replaces the two tags. The caller never spoke about tags, and they are gone.' : v.w === 'tags' ? 'The change is laid over the stored dish. This caller asked for an empty list, so it is right that the tags are gone.' : 'The change is laid over the stored dish. The price is new and the tags are untouched.', { d: JSON.stringify(d), dc: lost ? 'no' : 'yes' });
+      return fr;
+    } });
+
+  /* ---------- ndbreak: is this change to a contract safe ---------- */
+  const BR = {
+    addopt: ['a new field, not required', { in: [1, 'Old callers do not send it, and nothing asks for it.'], out: [1, 'Old readers see one field more and ignore it, if they were written with care.'] }],
+    addreq: ['a new field that is always there', { in: [0, 'Old callers do not send it. Every one of their requests now gets 400.'], out: [1, 'Old readers see one field more and ignore it. A promise was added and none was taken away.'] }],
+    drop: ['a field is removed', { in: [1, 'Old callers may still send it. A plain object ignores it, but a strict object refuses it, so check which one you have.'], out: [0, 'Old readers look for it and find undefined.'] }],
+    type: ['a number becomes a text', { in: [0, 'Old callers still send a number. They get 400.'], out: [0, 'Old readers calculate with it. 120 plus "120" gives nonsense and no error.'] }],
+    wider: ['a list of words gets one more', { in: [1, 'Old callers send the old words, and these are still allowed.'], out: [0, 'Old readers meet a word that they have never heard of. A switch without a default does nothing or crashes.'] }] };
+  nd('ndbreak', {
+    t: 'Will an old client survive this change', s: 'The app of a customer was built a year ago and will not be updated tonight. Choose the change, and choose whether it is in what the client sends or in what it reads.',
+    ctl: [['seg', 'd', [['in', 'in what it sends'], ['out', 'in what it reads']], 'in'], ['seg', 'c', Object.entries(BR).map(([k, x]) => [k, x[0]]), 'addreq']],
+    view: (s, v) => cols(head('The old client') + list([[v.d === 'in' ? 'sends the old form' : 'expects the old form', s.o || '', s.oc]]), head('The new server') + list([[BR[v.c][0], s.n || '', s.nc]])) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const [name, x] = BR[v.c], [ok, why] = x[v.d], fr = [{}]; let s = {};
+      const add = (m, o) => { s = { ...s, ...o }; fr.push({ ...s, m }); };
+      add(`The change is deployed: ${name}, ${v.d === 'in' ? 'in the body of a request' : 'in the answer'}. The old app in the pocket of the customer knows nothing about it.`, { nc: 'on' });
+      add(v.d === 'in' ? 'The old app sends a request as it always did. The new schema looks at it.' : 'The new server answers in the new form. The old app reads it as it always did.', { oc: 'on' });
+      add(why, { oc: ok ? 'ok' : 'bad', o: ok ? 'works as before' : 'broken', r: ok ? 'safe, one version is enough' : 'breaks old clients', cls: ok ? 'yes' : 'no' });
+      add(ok ? 'You can deploy it today without asking anybody.' : 'Add the new form beside the old one, wait until nobody uses the old one, and then remove it. If that is impossible, open a second version.');
       return fr;
     } });
 })();
