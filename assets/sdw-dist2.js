@@ -456,3 +456,325 @@ def replicate():                      # leader
     }
   });
 })();
+
+/* =====================================================================================================
+   4.5  Two doctors, one rule, and nobody on call
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdskew', {
+    title: 'Both looked, both were right, both went home',
+    sub: 'The rule of the hospital: at least one doctor must be on call. Asha and Bilal both want to go home. Each transaction counts first and then changes its own row. Choose how the database protects them.',
+    ask: 'Two people check the same rule and each of them keeps it. How can it be broken afterwards?',
+    rule: 'WRITE SKEW: READ THE SAME THINGS, WRITE DIFFERENT THINGS',
+    take: f => { const l = f[f.length - 1]; return l.left ? { snap: 'With more doctors, or one after the other, the rule survives. That is luck and not protection.', ser: 'The database noticed that Bilal had decided on something that was no longer true, and refused. His second try saw the new state.', lock: 'The lock on the rows that were counted forced Bilal to wait. When he counted, he saw the truth.' }[l.m] : 'No row was changed by both, so the database saw no conflict. The rule lives between the rows, and nobody looked there.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'n', label: 'Doctors on call', min: 2, max: 4, v: 2 },
+      { k: 'm', label: 'Protection', type: 'select', v: 'snap', opts: [['snap', 'Snapshot (REPEATABLE READ)'], ['ser', 'SERIALIZABLE'], ['lock', 'SELECT with FOR UPDATE']] },
+      { k: 'o', label: 'Both at the same time', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Both at once, each with a snapshot.', set: { n: 2, m: 'snap', o: true }, play: true },
+      { t: 'The same with SERIALIZABLE.', set: { n: 2, m: 'ser', o: true }, play: true },
+      { t: 'Lock what you count.', set: { n: 2, m: 'lock', o: true }, play: true },
+      { t: 'One after the other. No protection needed.', set: { n: 2, m: 'snap', o: false }, play: true }
+    ],
+    code: {
+      python: `def go_home(me):
+@begin     begin()
+@count     n = count(on_call)            # for update?
+@rule     if n >= 2:
+@write         set_on_call(me, False)
+@commit     commit()`
+    },
+    frames(p) {
+      const N = ['Asha', 'Bilal', 'Chen', 'Dana'].slice(0, p.n), on = N.map(() => true), fr = [], T = [{ s: 'waiting', n: null }, { s: 'waiting', n: null }];
+      const push = (say, calc, line = [], ex = {}) => fr.push({ N, on: on.slice(), T: T.map(t => ({ ...t })), m: p.m, say, calc, line, ...ex }), left = () => on.filter(Boolean).length;
+      push(`${p.n} doctors are on call. The rule: at least one.`, `on call: ${p.n}`);
+      const count = (i, n) => { T[i] = { s: 'has counted', n }; push(`${N[i]}'s transaction counts ${n} doctor${n > 1 ? 's' : ''} on call${p.m === 'lock' ? ' and locks these rows' : ''}. ${n >= 2 ? 'If it goes, ' + (n - 1) + ' will be left. Fine.' : 'It is the last one.'}`, `${N[i]}: ${n} ${n >= 2 ? '≥ 2 ✓' : '< 2 ✗'}`, ['begin', 'count', 'rule'], { who: i }); return n >= 2; };
+      const write = i => { on[i] = false; T[i].s = 'committed'; push(`${N[i]} is set to off call, and the transaction commits.`, `on call: ${left()}`, ['write', 'commit'], { who: i }); };
+      const stay = i => { T[i].s = 'stays'; push(`${N[i]} stays, because the rule would be broken.`, 'no change', 'rule', { who: i }); };
+      if (!p.o) { count(0, left()); write(0); count(1, left()) ? write(1) : stay(1); }
+      else if (p.m === 'lock') { count(0, left()); T[1] = { s: 'waits for the lock', n: null }; push('Bilal wants to count and lock the same rows. They are locked, so he waits.', 'Bilal waits', 'count', { who: 1 }); write(0); push('The lock is free. Now Bilal reads the rows as they are at this moment.', 'lock free', 'count', { who: 1 }); count(1, left()) ? write(1) : stay(1); }
+      else {
+        const s = left(), a = count(0, s), b = count(1, s); if (a) write(0);
+        if (b) {
+          if (p.m === 'ser') { T[1].s = 'refused'; push('Bilal wants to commit. The database sees: Bilal has read a row that Asha changed, and Asha has read a row that Bilal is changing. No order one after the other can explain both. It refuses.', 'ERROR 40001', 'commit', { who: 1 }); push('Bilal’s program starts again from the beginning, with a new picture of the table.', 'try again', 'begin', { who: 1 }); count(1, left()) ? write(1) : stay(1); }
+          else { push('Bilal still works with his own picture from the beginning. In it, Asha is on call. His row was changed by nobody else, so there is no conflict to report.', `Bilal's picture: ${s} on call`, 'write', { who: 1 }); write(1); }
+        }
+      }
+      push(left() ? `On call tonight: ${N.filter((_, i) => on[i]).join(', ')}.` : 'Nobody is on call tonight.', `on call: ${left()}`, [], { fin: true, left: left() });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      f.T.forEach((t, i) => SDD.box(z, 14 + i * 420, 20, 212, 108, `Transaction of ${f.N[i]}`, [t.n === null ? 'has not counted' : `counted ${t.n} on call`, t.s], { col: t.s === 'refused' ? 'red' : t.s === 'committed' ? 'green' : i ? 'purple' : 'accent', on: f.who === i }));
+      D.text(z.g, 'The table', 330, 160, { a: 'center', s: 13, b: true, c: c.ink });
+      f.N.forEach((n, i) => { const w = 140, x = 330 - f.N.length * (w + 10) / 2 + i * (w + 10); MLZ.rr(z.g, x, 172, w, 74, 9, { fill: FDZ.tint(z, f.on[i] ? 'green' : 'red', 0.28), stroke: FDZ.col(z, f.on[i] ? 'green' : 'red'), w: 1.8 }); D.text(z.g, n, x + w / 2, 200, { a: 'center', s: 15, b: true, c: c.ink }); D.text(z.g, f.on[i] ? 'on call' : 'at home', x + w / 2, 226, { a: 'center', s: 12.5, c: c.ink }); });
+      D.text(z.g, `On call now: ${f.on.filter(Boolean).length}`, 330, 290, { a: 'center', s: 15, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, f.left ? 'The rule holds' : 'Nobody is on call: the rule is broken', !!f.left);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.5  Arrows between transactions: who must have come first
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdssi', {
+    title: 'Draw an arrow for: must have come before',
+    sub: 'Each transaction works on its own picture from its first step. r1x: transaction 1 reads x. w1x: it writes x. c1: it commits. Write your own sequence for up to three transactions.',
+    ask: 'Asha must have come before Bilal, and Bilal must have come before Asha. What does this tell you?',
+    rule: 'A CIRCLE = NO ORDER ONE AFTER THE OTHER.  TWO DASHED ARROWS IN A ROW = DANGER',
+    take: f => { const l = f[f.length - 1]; return l.ref ? l.circle ? 'There would have been a circle. The database refused one transaction before it could close, without making anybody wait.' : 'There was no circle, and still the database refused. It looks for a dangerous pattern that is cheap to find, and accepts a false alarm now and then.' : 'The arrows give an order, so these transactions could have run one after the other.'; },
+    W: 660, H: 380,
+    params: [{ k: 's', label: 'Steps', type: 'text', v: 'r1x r1y r2x r2y w1x c1 w2y c2' }],
+    tips: [
+      { t: 'The two doctors. x and y are their rows.', set: { s: 'r1x r1y r2x r2y w1x c1 w2y c2' }, play: true },
+      { t: 'One after the other. Only one arrow.', set: { s: 'r1x r1y w1x c1 r2x r2y w2y c2' }, play: true },
+      { t: 'Two dashed arrows without a circle. A false alarm.', set: { s: 'r1y r2z w3z c3 w2y c2 w1a c1' }, play: true }
+    ],
+    code: {
+      python: `def commit(me):
+@rw     # a --> b: a read what b changed, and did not see it
+@pat     for a, p, b in chains_of_two_dashed_arrows():
+@first         if b committed first:
+@ref             raise SerializationFailure(me)
+@ok     make_visible(me)`
+    },
+    frames(p) {
+      const L = String(p.s).toLowerCase().split(/[\s,]+/).filter(Boolean).map(t => { const m = /^(?:([rw])([123])([a-z])|c([123]))$/.exec(t); if (!m) throw new Error(`"${t}" is not clear. Use r1x, w1x or c1.`); return m[4] ? { c: 'c', t: +m[4] } : { c: m[1], t: +m[2], k: m[3] }; });
+      if (!L.length || L.length > 16) throw new Error('Type one to 16 steps.');
+      const X = {}, fr = [], E = [], seq = [];
+      const tx = t => X[t] || (X[t] = { t, start: null, end: null, r: [], w: [], st: 'not begun' });
+      [...new Set(L.map(o => o.t))].sort().forEach(tx);
+      const snap = () => Object.values(X).map(q => ({ ...q, r: q.r.slice(), w: q.w.slice() }));
+      const push = (say, calc, line = [], ex = {}) => fr.push({ L, seq: seq.length, X: snap(), E: E.map(e => ({ ...e })), say, calc, line, ...ex });
+      const edge = (a, b, ty, k) => { if (a === b || E.some(e => e.a === a && e.b === b && e.ty === ty)) return false; E.push({ a, b, ty, k }); return true; };
+      const live = q => q.st !== 'refused';
+      function circle(set) { const g = {}; E.forEach(e => { if (set.has(e.a) && set.has(e.b)) (g[e.a] = g[e.a] || []).push(e.b); }); const dfs = (n, path) => (g[n] || []).some(m => m === path[0] || (!path.includes(m) && dfs(m, path.concat(m)))); return [...set].some(n => dfs(n, [n])); }
+      push('Each transaction will see the state from the moment of its first step.', L.map(o => o.c + o.t + (o.k || '')).join(' '));
+      let order = 0;
+      L.forEach((o, i) => {
+        const q = tx(o.t); seq.push(o); const now = [];
+        if (q.st === 'refused' || q.st === 'committed') { push(`Transaction ${o.t} is already over.`, 'nothing'); return; }
+        if (q.start === null) { q.start = i; q.st = 'running'; }
+        if (o.c !== 'c') {
+          const A = o.c === 'r' ? q.r : q.w; if (!A.includes(o.k)) A.push(o.k);
+          Object.values(X).forEach(z2 => { if (z2 === q || !live(z2)) return;
+            if (o.c === 'r' && z2.w.includes(o.k)) { if (z2.end !== null && z2.end < q.start) { if (edge(z2.t, q.t, 'wr', o.k)) now.push(`T${q.t} saw what T${z2.t} wrote`); } else if (edge(q.t, z2.t, 'rw', o.k)) now.push(`T${q.t} did not see the new ${o.k} of T${z2.t}, so it must have come before T${z2.t}`); }
+            if (o.c === 'w') { if (z2.r.includes(o.k) && (z2.end === null || z2.end > q.start)) { if (edge(z2.t, q.t, 'rw', o.k)) now.push(`T${z2.t} has read ${o.k} without this change, so T${z2.t} must have come before T${q.t}`); } if (z2.end !== null && z2.end < q.start && (z2.w.includes(o.k) || z2.r.includes(o.k)) && edge(z2.t, q.t, 'ww', o.k)) now.push(`T${z2.t} was finished before`); } });
+          push(`T${o.t} ${o.c === 'r' ? 'reads' : 'writes'} ${o.k}.${now.length ? ' ' + now.join('. ') + '.' : ''}`, `T${o.t}: ${o.c === 'r' ? 'read' : 'write'} ${o.k}`, 'rw', { who: o.t }); return;
+        }
+        const rw = E.filter(e => e.ty === 'rw' && live(X[e.a]) && live(X[e.b])), done = t => X[t].st === 'committed', set = new Set(Object.values(X).filter(x => done(x.t) || x === q).map(x => x.t));
+        const clash = Object.values(X).find(x => x !== q && done(x.t) && x.end > q.start && x.w.some(k => q.w.includes(k)));
+        if (clash) { q.st = 'refused'; push(`T${o.t} wants to commit, but T${clash.t} has changed the same row in the meantime. It is refused, as at the level below.`, 'same row', 'ref', { who: o.t, ref: true }); return; }
+        let bad = null; rw.forEach(e => rw.forEach(g => { if (e.b === g.a && [e.a, e.b, g.b].includes(o.t) && done(g.b) && g.b !== o.t && (e.a === g.b || !done(e.a) || X[g.b].ord <= X[e.a].ord) && (!done(e.b) || X[g.b].ord < X[e.b].ord || g.b === e.a)) bad = bad || [e.a, e.b, g.b]; }));
+        const cir = circle(new Set(Object.keys(X).map(Number).filter(t => live(X[t]))));
+        if (bad) { q.st = 'refused'; push(`T${o.t} wants to commit. There are two dashed arrows in a row, T${bad[0]} to T${bad[1]} to T${bad[2]}, and T${bad[2]} was the first to commit. The database refuses T${o.t}. The program must try again.`, `T${bad[0]} ⇢ T${bad[1]} ⇢ T${bad[2]}`, ['pat', 'first', 'ref'], { who: o.t, ref: true, circle: cir }); return; }
+        q.st = 'committed'; q.end = i; q.ord = ++order; push(`T${o.t} commits. No dangerous pattern was found.`, `T${o.t} ✓`, ['pat', 'ok'], { who: o.t });
+      });
+      const ref = Object.values(X).filter(q => q.st === 'refused').map(q => q.t), hit = fr.filter(q => q.ref), cir = hit.some(q => q.circle);
+      push(ref.length ? `T${ref.join(' and T')} ${ref.length > 1 ? 'were' : 'was'} refused. ${cir ? 'All the arrows together would have formed a circle.' : 'All the arrows together form no circle, so it was a false alarm. That costs a second try and no wrong data.'}` : 'All are committed, and there is an order that explains the result.', ref.length ? 'refused: T' + ref.join(', T') : 'fine', [], { fin: true, ref: ref.length > 0, circle: cir });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, P = f.X.length === 3 ? [[130, 250], [330, 120], [530, 250]] : [[170, 180], [490, 180], [330, 180]], at = {}; f.X.forEach((q, i) => { at[q.t] = P[i]; });
+      f.L.forEach((o, i) => { const w = Math.min(46, 632 / f.L.length), x = 14 + i * w, on = i === f.seq - 1; MLZ.rr(z.g, x, 12, w - 4, 26, 6, { fill: i < f.seq ? FDZ.tint(z, ['', 'blue', 'purple', 'green'][o.t], on ? 0.5 : 0.25) : c.surf, stroke: on ? c.ink : c.line, w: on ? 2 : 1 }); D.text(z.g, o.c + o.t + (o.k || ''), x + (w - 4) / 2, 26, { a: 'center', bl: 'middle', s: 11.5, b: true, c: c.ink }); });
+      f.E.forEach(e => { const [x, y] = at[e.a], [u, v] = at[e.b], L = Math.hypot(u - x, v - y), dx = (u - x) / L, dy = (v - y) / L, off = 17, ox = -dy * off, oy = dx * off, r = 66; const xa = x + dx * r + ox, ya = y + dy * (Math.abs(dx) > 0.9 ? r : 48) + oy, xb = u - dx * r + ox, yb = v - dy * (Math.abs(dx) > 0.9 ? r : 48) + oy; const col = e.ty === 'rw' ? c.red : FDZ.col(z, 'cv'); D.line(z.g, xa, ya, xb, yb, col, 2.4, e.ty === 'rw' ? [7, 5] : undefined); D.arrow(z.g, xa + (xb - xa) * 0.93, ya + (yb - ya) * 0.93, xb, yb, col, 2.4); SDD.chip(z, `${e.ty === 'rw' ? 'did not see' : 'saw'} ${e.k}`, (xa + xb) / 2, (ya + yb) / 2, { s: 11, stroke: col }); });
+      f.X.forEach(q => { const [x, y] = at[q.t]; SDD.box(z, x - 62, y - 40, 124, 80, `T${q.t}`, [`r ${q.r.join(' ') || '-'}  w ${q.w.join(' ') || '-'}`, q.st], { col: q.st === 'refused' ? 'red' : q.st === 'committed' ? 'green' : ['', 'accent', 'purple', 'accent'][q.t], on: f.who === q.t }); });
+      if (f.fin) FDZ.banner(z, f.ref ? f.circle ? 'Refused: it would have been a circle' : 'Refused, although there was no circle' : 'There is an order one after the other', f.ref ? f.circle : true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.5  Two phase commit, and the moment at which nobody may decide
+   ===================================================================================================== */
+(() => {
+  CW.trace('sd2pc', {
+    title: 'Ask all, then tell all',
+    sub: 'A transfer takes 30 in Delhi and adds 30 in London. A coordinator leads. Choose what goes wrong, and whether the coordinator comes back.',
+    ask: 'Two people have promised to do something as soon as a third one says so. The third one falls silent. What may they do?',
+    rule: 'PHASE 1: CAN YOU?  PHASE 2: ALL SAID YES, SO DO IT',
+    take: f => { const l = f[f.length - 1]; return l.none ? 'No decision in the log means no commit. So the new start could settle it, but until then both sides had to wait with locked rows.' : l.stuck ? 'The rows stay locked, and no clever rule in London helps. It has promised, and only the log of the coordinator knows the end.' : l.no ? 'One no is enough. Before the decision, everybody can still go back.' : l.late ? 'The decision was in the log of the coordinator, so it survived the crash. The price was the time in which London could only wait.' : 'Both or none. The line in the log of the coordinator was the moment at which it became certain.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'm', label: 'What goes wrong', type: 'select', v: 'ok', opts: [['ok', 'Nothing'], ['no', 'Delhi says no'], ['before', 'Coordinator dies before the decision'], ['after', 'Coordinator dies after telling Delhi']] },
+      { k: 'back', label: 'The coordinator comes back', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'A normal day.', set: { m: 'ok', back: true }, play: true },
+      { t: 'Delhi has not enough money.', set: { m: 'no', back: true }, play: true },
+      { t: 'The coordinator dies for ever, after one of two messages.', set: { m: 'after', back: false }, play: true },
+      { t: 'The same, and it comes back.', set: { m: 'after', back: true }, play: true }
+    ],
+    code: {
+      python: `def transfer():
+@ask     votes = [p.prepare() for p in (delhi, london)]
+@log     log.write_to_disk("commit" if all(votes) else "abort")
+@tell     for p in (delhi, london): p.finish(decision)
+
+# after a crash
+@rec     for t in open_transactions(): repeat(log.get(t, "abort"))`
+    },
+    frames(p) {
+      const S = SDD.story(), T = 20, st = { D: 'free', L: 'free', C: 'log empty' }; const add = o => S.add({ T, st: { ...st }, ...o });
+      add({ say: 'The coordinator wants to take 30 in Delhi and to add 30 in London.', calc: 'both or none', line: [] });
+      add({ say: 'Phase 1. It asks both: can you do your part?', calc: 'can you?', msg: [{ a: 0, ta: 1, b: 1, tb: 2.4, s: 'can you?', at: 0.6 }, { a: 0, ta: 1, b: 2, tb: 3, col: 'accent' }], line: 'ask' });
+      const no = p.m === 'no'; st.D = no ? 'said no' : 'promised, locked'; st.L = 'promised, locked';
+      add({ say: no ? 'Delhi has not enough money and says no. London does the work, keeps the row locked, writes its promise to the disk and says yes.' : 'Both do the work, but do not show it. They keep the rows locked, write the promise to their disks and say yes. From now on they may not change their minds, even after a crash.', calc: no ? 'no, yes' : 'yes, yes', span: [no ? { r: 1, a: 2.4, b: 3, col: 'red' } : { r: 1, a: 2.4, b: 3.4, s: '', col: 'orange' }, { r: 2, a: 3, b: 4, s: '', col: 'orange' }], msg: [{ a: 1, ta: 3.2, b: 0, tb: 4.6, s: no ? 'no' : 'yes', col: no ? 'red' : 'green' }, { a: 2, ta: 4, b: 0, tb: 6, s: 'yes', col: 'green', at: 0.35 }], line: 'ask' });
+      const fin = (o) => { add(o); return S.fr; };
+      if (p.m === 'before') {
+        add({ say: 'Before the coordinator writes a decision, it dies. Delhi and London hear nothing.', calc: 'no decision', ev: { r: 0, t: 6.6, s: 'dies', up: true, col: 'red' }, line: 'log' });
+        add({ say: 'Both have promised, so neither may go back alone. Perhaps the other one has already been told to commit. They wait, and their rows stay locked.', calc: 'waiting', span: [{ r: 1, a: 3.4, b: p.back ? 13.5 : 19.5, s: 'row locked', col: 'orange' }, { r: 2, a: 4, b: p.back ? 14 : 19.5, s: 'row locked', col: 'orange' }], line: [] });
+        if (!p.back) return fin({ fin: true, stuck: true, say: 'The coordinator does not come back. Somebody has to open both databases and decide by hand.', calc: 'in doubt', line: [] });
+        st.C = 'log: nothing'; add({ say: 'The coordinator starts again and looks into its log. It finds no decision for this transfer. That means abort.', calc: 'nothing in the log → abort', ev: { r: 0, t: 12, s: 'back', up: true, col: 'green' }, line: 'rec' });
+        st.D = st.L = 'free'; add({ say: 'It tells both to take everything back. The locks are free.', calc: 'abort', msg: [{ a: 0, ta: 12, b: 1, tb: 13.5, s: 'abort', col: 'red' }, { a: 0, ta: 12, b: 2, tb: 14, col: 'red' }], line: 'tell' });
+        return fin({ fin: true, no: true, none: true, say: 'No money has moved, on either side.', calc: '100 and 100', line: [] });
+      }
+      st.C = no ? 'log: abort' : 'log: commit';
+      add({ say: no ? 'One no is enough. The coordinator writes abort into its log.' : 'All have said yes. The coordinator writes commit into its log and brings the line to the disk. This is the moment of the decision. Everything after it is only telling.', calc: no ? 'abort' : 'commit ← the decision', ev: { r: 0, t: 6.8, s: no ? 'abort' : 'commit', up: true, col: no ? 'red' : 'green' }, line: 'log' });
+      if (p.m !== 'after') { st.D = no ? 'unchanged' : 'free, −30'; st.L = no ? 'taken back' : 'free, +30'; add({ say: no ? 'Phase 2. London is told to take its work back.' : 'Phase 2. Both are told to do it. They show the change and free the rows.', calc: no ? 'take back' : 'do it', span: [...(no ? [] : [{ r: 1, a: 3.4, b: 8.2, s: 'row locked', col: 'orange' }]), { r: 2, a: 4, b: 9, s: 'row locked', col: 'orange' }], msg: [...(no ? [] : [{ a: 0, ta: 6.8, b: 1, tb: 8.2, s: 'do it', col: 'green' }]), { a: 0, ta: 6.8, b: 2, tb: 9, col: no ? 'red' : 'green', s: no ? 'take back' : undefined }], line: 'tell' }); return fin({ fin: true, no, say: no ? 'Nothing has changed anywhere.' : 'Delhi has 70 and London has 130.', calc: no ? '100 and 100' : '70 and 130', line: [] }); }
+      st.D = 'free, −30'; add({ say: 'It tells Delhi, and then it dies. The message to London was never sent.', calc: 'Delhi: do it', span: { r: 1, a: 3.4, b: 8.2, s: 'row locked', col: 'orange' }, msg: { a: 0, ta: 6.8, b: 1, tb: 8.2, s: 'do it', col: 'green' }, ev: { r: 0, t: 8, s: 'dies', up: true, dx: 10, col: 'red' }, line: 'tell' });
+      add({ say: 'London has promised and hears nothing. The 30 have left Delhi and are not visible in London. Every other customer who needs this row in London waits too.', calc: '70 and 100, sum 170', span: { r: 2, a: 4, b: p.back ? 15 : 19.5, s: 'row locked, London may not decide', col: 'orange' }, line: [] });
+      if (!p.back) return fin({ fin: true, stuck: true, say: 'The coordinator does not come back. If London guesses wrong, money is lost or created.', calc: 'in doubt', line: [] });
+      st.L = 'free, +30'; add({ say: 'The coordinator starts again, finds commit in its log and tells London.', calc: 'log: commit → repeat', ev: { r: 0, t: 13, s: 'back', up: true, col: 'green' }, msg: { a: 0, ta: 13, b: 2, tb: 15, s: 'do it', col: 'green' }, line: ['rec', 'tell'] });
+      return fin({ fin: true, late: true, say: 'Delhi has 70 and London has 130, a little late.', calc: '70 and 130', line: [] });
+    },
+    paint(z, f, fr, k) {
+      SDD.paint(z, f, k, { rows: ['Coordinator', 'Delhi', 'London'], T: f.T, y0: 48, gap: 92 });
+      ['C', 'D', 'L'].forEach((q, i) => MLZ.D.text(z.g, `${['Coordinator', 'Delhi', 'London'][i]}: ${f.st[q]}`, 14 + i * 215, 312, { s: 12.5, b: true, c: z.col.ink }));
+      if (f.fin) FDZ.banner(z, f.stuck ? 'In doubt: nobody may decide alone' : f.no ? 'Nothing happened, on both sides' : f.late ? 'Both have done it, after a long wait' : 'Both have done it', !f.stuck);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.5  Percolator: the first lock decides
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdpercolator', {
+    title: 'A transaction that lives in the cells',
+    sub: 'Two accounts with 100 each in a plain store. Each key has three columns: data with a start number, a lock, and write, which says which data counts. Choose the amount and where the client dies.',
+    ask: 'The program that led the transaction is dead and left no log. How can a stranger know if it was finished?',
+    rule: 'THE LOCK ON THE FIRST KEY BECOMES A WRITE ENTRY = COMMITTED',
+    take: f => { const l = f[f.length - 1]; return l.d === 'none' ? 'Nobody led this from a central place. One single change of one row, the first key, was the commit.' : l.d === 'pre' ? 'The first key had no write entry, so the transaction never happened. The next reader cleaned up, and nobody had to wake the client.' : 'The first key had its write entry, so it was committed. The next reader finished the second key for the dead client.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'x', label: 'Amount', min: 1, max: 100, v: 30 },
+      { k: 'd', label: 'The client', type: 'select', v: 'none', opts: [['none', 'lives'], ['pre', 'dies after writing the locks'], ['mid', 'dies after committing the first key']] }
+    ],
+    tips: [
+      { t: 'Everything goes well.', set: { x: 30, d: 'none' }, play: true },
+      { t: 'Dead before the commit point.', set: { x: 30, d: 'pre' }, play: true },
+      { t: 'Dead right after it.', set: { x: 30, d: 'mid' }, play: true }
+    ],
+    code: {
+      python: `start = oracle.next()
+@pre for key in keys:              # phase 1
+@pre     check_no_newer_write_and_no_lock(key)
+@pre     data[key, start] = value; lock[key] = first_key
+@num commit = oracle.next()
+@com write[first_key, commit] = start; unlock(first_key)
+@rest for key in others: write[key, commit] = start; unlock(key)`
+    },
+    frames(p) {
+      const s = { asha: { data: [[1, 100]], lock: '', write: [[2, 1]] }, bilal: { data: [[1, 100]], lock: '', write: [[2, 1]] } }, fr = [], cp = () => JSON.parse(JSON.stringify(s));
+      const push = (say, calc, line = [], ex = {}) => fr.push({ s: cp(), d: p.d, hot: [], say, calc, line, ...ex }), a = 100 - p.x, b = 100 + p.x;
+      push('Both accounts have 100. The write entry at 2 points to the data at 1. So a reader at 3 or later sees 100.', 'write 2 → data 1');
+      push('A client wants to move ' + p.x + ' from Asha to Bilal. It asks the oracle for a start number and gets 3. It reads both accounts as of 3.', 'start = 3', 'pre');
+      s.asha.data.push([3, a]); s.asha.lock = 'first'; push(`Phase 1. Asha is the first key. The client writes the new data ${a} at 3 and a lock. Readers still see 100, because no write entry points to the 3.`, `asha: data 3 = ${a}, lock`, 'pre', { hot: ['asha'] });
+      s.bilal.data.push([3, b]); s.bilal.lock = 'see asha'; push(`Bilal gets ${b} at 3 and a lock that says: look at Asha to know how this ended.`, `bilal: data 3 = ${b}, lock`, 'pre', { hot: ['bilal'] });
+      if (p.d === 'pre') {
+        push('The client dies here. Two locks are left, and there is no log anywhere.', 'client dead', [], { dead: true });
+        push('Later a reader wants Bilal. It finds the lock, follows it to Asha, and sees that Asha has a lock but no write entry for 3. After some time without a sign of life it decides: this never happened.', 'asha: no write for 3 → take back', [], { dead: true, hot: ['asha'] });
+        s.asha.lock = ''; s.asha.data.pop(); push('The reader removes the first lock. After this, the dead client could not commit any more, even if it woke up.', 'first lock gone', [], { dead: true, hot: ['asha'] });
+        s.bilal.lock = ''; s.bilal.data.pop(); push('Then it cleans up Bilal and reads 100.', 'bilal = 100', [], { dead: true, hot: ['bilal'] });
+        push('Asha 100, Bilal 100. Nothing has happened, and nothing is locked.', '100 + 100 = 200', [], { fin: true, end: 'Never happened: 100 and 100' }); return fr;
+      }
+      push('The client asks for a commit number and gets 4.', 'commit = 4', 'num');
+      s.asha.write.push([4, 3]); s.asha.lock = ''; push('In one step on one row, the client replaces the lock on Asha by a write entry: at 4, the data of 3 counts. This is the commit point. From now on it is certain.', 'asha: write 4 → 3 ← commit', 'com', { hot: ['asha'] });
+      if (p.d === 'mid') {
+        push('The client dies. Bilal still has a lock and no write entry.', 'client dead', [], { dead: true });
+        push('A reader wants Bilal, finds the lock and follows it to Asha. There it finds the write entry at 4 for the start 3. So the transaction was committed.', 'asha: write 4 → 3 ✓', [], { dead: true, hot: ['asha'] });
+        s.bilal.write.push([4, 3]); s.bilal.lock = ''; push(`The reader finishes the work: it writes the entry for Bilal, removes the lock and reads ${b}.`, 'bilal: write 4 → 3', 'rest', { dead: true, hot: ['bilal'] });
+      } else { s.bilal.write.push([4, 3]); s.bilal.lock = ''; push('The client does the same for Bilal. If it had died just before, somebody else could have done this step.', 'bilal: write 4 → 3', 'rest', { hot: ['bilal'] }); }
+      push(`A reader at 5 sees Asha ${a} and Bilal ${b}. A reader who began at 3 still sees 100 and 100.`, `${a} + ${b} = 200`, [], { fin: true, end: `Committed: ${a} and ${b}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, X = [14, 110, 320, 450], W = [90, 204, 124, 196];
+      ['key', 'data', 'lock', 'write'].forEach((h, i) => D.text(z.g, h, X[i] + 8, 26, { s: 12, b: true, c: c.ink2 }));
+      Object.entries(f.s).forEach(([k, q], r) => {
+        const y = 36 + r * 134, H = 122, hot = f.hot.includes(k);
+        [k, '', '', ''].forEach((t, i) => MLZ.rr(z.g, X[i], y, W[i], H, 8, { fill: i === 2 && q.lock ? FDZ.tint(z, 'orange', 0.35) : hot ? FDZ.tint(z, 'accent', 0.16) : c.surf, stroke: hot ? FDZ.col(z, 'accent') : c.line, w: hot ? 2 : 1.2 }));
+        D.text(z.g, k, X[0] + 45, y + H / 2, { a: 'center', bl: 'middle', s: 15, b: true, c: c.ink });
+        const vis = q.write[q.write.length - 1][1];
+        q.data.slice().reverse().forEach(([t, v], i) => D.text(z.g, `at ${t}:  ${v}${t === vis ? '   ← counts' : ''}`, X[1] + 12, y + 32 + i * 30, { s: 14, b: t === vis, c: c.ink }));
+        if (q.lock) D.text(z.g, q.lock, X[2] + 62, y + H / 2, { a: 'center', bl: 'middle', s: 14, b: true, c: c.ink });
+        q.write.slice().reverse().forEach(([t, v], i) => D.text(z.g, `at ${t}:  data of ${v}`, X[3] + 12, y + 32 + i * 30, { s: 14, b: i === 0, c: c.ink }));
+      });
+      if (f.dead && !f.fin) SDD.chip(z, 'The client is dead', 330, 322, { s: 13, stroke: c.red });
+      if (f.fin) FDZ.banner(z, f.end, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.5  One moment on all machines
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdmvread', {
+    title: 'A photograph of two banks',
+    sub: 'Money moves from Delhi to London. Each transfer has one stamp, the same on both sides. An auditor adds up both accounts, which always hold 200 together. Type transfers as stamp:amount, and choose how the auditor reads.',
+    ask: 'You count the people in two rooms, one room after the other, while they walk through the door. Is your sum right?',
+    rule: 'READ THE NEWEST VERSION THAT IS NOT LATER THAN MY STAMP, ON EVERY MACHINE',
+    take: f => f[f.length - 1].ok ? 'Old versions make it possible to look at one moment on all machines, without a lock and without stopping anybody.' : 'Each answer was right for its own machine and its own moment. Together they show a state that never existed.',
+    W: 660, H: 370,
+    params: [
+      { k: 't', label: 'Transfers, stamp:amount', type: 'text', v: '4:30 9:20 15:10' },
+      { k: 'at', label: 'The auditor reads Delhi at', min: 0, max: 18, v: 7 },
+      { k: 'gap', label: 'and London later by', min: 0, max: 12, v: 4 },
+      { k: 's', label: 'One stamp for both', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'The newest value of each machine, one after the other.', set: { t: '4:30 9:20 15:10', at: 7, gap: 4, s: false }, play: true },
+      { t: 'The same two questions with one stamp.', set: { t: '4:30 9:20 15:10', at: 7, gap: 4, s: true }, play: true },
+      { t: 'No transfer in between. Right by luck.', set: { t: '4:30 9:20 15:10', at: 10, gap: 3, s: false }, play: true }
+    ],
+    code: {
+      python: `def read(key, stamp):
+@pick     for t, value in reversed(versions[key]):
+@cmp         if t <= stamp:
+@ret             return value`
+    },
+    frames(p) {
+      const L = String(p.t).split(/[\s,]+/).filter(Boolean).map(q => { const m = /^(\d{1,2}):(\d{1,3})$/.exec(q); if (!m || +m[1] < 1 || +m[1] > 28) throw new Error(`"${q}" is not clear. Type a stamp from 1 to 28 and an amount, like 4:30.`); return [+m[1], +m[2]]; }).sort((a, b) => a[0] - b[0]);
+      if (!L.length || L.length > 5 || new Set(L.map(q => q[0])).size < L.length) throw new Error('Type one to five transfers with different stamps.');
+      const V = [[[0, 100]], [[0, 100]]]; L.forEach(([t, a]) => { V[0].push([t, V[0][V[0].length - 1][1] - a]); V[1].push([t, V[1][V[1].length - 1][1] + a]); });
+      if (V[0].some(q => q[1] < 0)) throw new Error('Delhi has only 100 to give.');
+      const fr = [], pick = (i, t) => V[i].filter(q => q[0] <= t).pop(), T = Math.max(30, p.at + p.gap + 1), base = { V, T };
+      fr.push({ ...base, r: [], say: `Both machines keep old versions. Every transfer has written one version on each side, with the same stamp.`, calc: `${L.length} transfers`, line: [] });
+      const t2 = p.at + p.gap, a = pick(0, p.at), b = pick(1, p.s ? p.at : t2);
+      fr.push({ ...base, r: [[0, p.at, p.at, a]], say: `At time ${p.at} the auditor asks Delhi${p.s ? ` for the state at the stamp ${p.at}` : ' for the newest value'}. The version from ${a[0]} says ${a[1]}.`, calc: `Delhi: ${a[1]}`, line: ['pick', 'cmp', 'ret'] });
+      fr.push({ ...base, r: [[0, p.at, p.at, a], [1, t2, p.s ? p.at : t2, b]], say: `At time ${t2} it asks London${p.s ? ` for the state at the same stamp ${p.at}, although time has gone on` : ' for the newest value'}. The version from ${b[0]} says ${b[1]}.`, calc: `London: ${b[1]}`, line: ['pick', 'cmp', 'ret'] });
+      const sum = a[1] + b[1], ok = sum === 200;
+      fr.push({ ...base, r: [[0, p.at, p.at, a], [1, t2, p.s ? p.at : t2, b]], fin: true, ok, sum, say: ok ? `${a[1]} and ${b[1]} make 200.` : `${a[1]} and ${b[1]} make ${sum}. The transfer in between was counted ${sum > 200 ? 'twice' : 'not at all'}.`, calc: `${a[1]} + ${b[1]} = ${sum}`, line: [] });
+      return fr;
+    },
+    paint(z, f, fr, k) {
+      const c = z.col, o = { T: f.T, x0: 86, x1: 646 }, X = t => SDD.X(o, t);
+      [0, 5, 10, 15, 20, 25, 30].filter(t => t <= f.T).forEach(t => D.text(z.g, t, X(t), 24, { a: 'center', s: 10.5, c: c.ink2 }));
+      f.V.forEach((v, i) => { const y = 44 + i * 120; D.text(z.g, ['Delhi', 'London'][i], 14, y + 30, { s: 14, b: true, c: c.ink });
+        v.forEach(([t, m], j) => { const x = X(t), w = X(j + 1 < v.length ? v[j + 1][0] : f.T) - x - 3, on = f.r.some(q => q[0] === i && q[3][0] === t); MLZ.rr(z.g, x, y, Math.max(w, 4), 50, 6, { fill: FDZ.tint(z, on ? 'green' : 'accent', on ? 0.5 : 0.16 + 0.05 * j), stroke: on ? FDZ.col(z, 'green') : c.line, w: on ? 2.6 : 1.2 }); if (w > 22) D.text(z.g, m, x + w / 2, y + 26, { a: 'center', bl: 'middle', s: 14, b: true, c: c.ink }); }); });
+      f.r.forEach(([i, t, s]) => { const y = 44 + i * 120; D.line(z.g, X(s), y - 6, X(s), y + 58, c.red, 2.6); SDD.chip(z, s === t ? `asks at ${t}` : `asks at ${t} for ${s}`, X(s), y + 68, { s: 11.5, stroke: c.red }); });
+      if (f.r.length === 2) D.text(z.g, `Sum: ${f.r[0][3][1]} + ${f.r[1][3][1]} = ${f.r[0][3][1] + f.r[1][3][1]}`, 14, 304, { s: 16, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, f.ok ? 'The sum is right' : `The auditor finds ${f.sum}, and nothing was stolen or given`, f.ok);
+    }
+  });
+})();

@@ -21928,6 +21928,24 @@ function sdDistModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-transactions", title: "Isolation anomalies and distributed transactions", emoji: "4.5", page: "content/system-design/sd-transactions.html",
+        summary: "The five anomalies on a real Postgres, write skew, SSI, two phase commit with a dead coordinator, Percolator and Spanner.",
+        keywords: ["write skew", "serializable", "SSI", "two phase commit", "Percolator", "Spanner"],
+        minutes: 140, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "levels", title: "Five accidents and four levels", emoji: "", group: "Lesson", keywords: ["isolation level", "dirty read", "non-repeatable read", "phantom", "lost update", "write skew", "snapshot isolation", "READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE", "MVCC"] },
+        { id: "skew", title: "Write skew: when everybody was right", emoji: "", group: "Lesson", keywords: ["write skew", "on call doctors", "snapshot isolation", "serialization failure", "40001", "FOR UPDATE", "materialising conflicts", "exclusion constraint", "unique index"] },
+        { id: "ssi", title: "Serializable without waiting", emoji: "", group: "Lesson", keywords: ["serializable snapshot isolation", "SSI", "antidependency", "dependency cycle", "SIREAD", "two phase locking", "retry loop", "false positive", "PostgreSQL 9.1"] },
+        { id: "twopc", title: "Two databases, one decision", emoji: "", group: "Lesson", keywords: ["two phase commit", "2PC", "coordinator", "participant", "in doubt", "PREPARE TRANSACTION", "COMMIT PREPARED", "pg_prepared_xacts", "atomic commit", "blocking"] },
+        { id: "percolator", title: "A transaction without a coordinator", emoji: "", group: "Lesson", keywords: ["Percolator", "primary lock", "commit point", "timestamp oracle", "lazy cleanup", "snapshot isolation", "Bigtable", "TiKV", "TiDB", "roll forward"] },
+        { id: "spanner", title: "Spanner, and what to use yourself", emoji: "", group: "Lesson", keywords: ["Spanner", "external consistency", "commit wait", "read at a timestamp", "2PC over Paxos", "distributed transaction", "outbox", "saga", "partition key"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
