@@ -21609,6 +21609,24 @@ function sdDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-encoding", title: "Encoding and schema evolution", emoji: "3.4", page: "content/system-design/sd-encoding.html",
+        summary: "JSON, Protocol Buffers and Avro down to the single byte, and the rules that let old and new versions run side by side.",
+        keywords: ["encoding", "Protocol Buffers", "Avro", "JSON", "schema registry", "compatibility", "schema evolution"],
+        minutes: 125, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "json", title: "From objects to bytes, and what JSON forgets", emoji: "", group: "Lesson", keywords: ["encoding", "serialization", "JSON", "pickle", "Base64", "2^53", "id_str", "schema", "binary", "text format"] },
+        { id: "protobuf", title: "Protocol Buffers: numbers in place of names", emoji: "", group: "Lesson", keywords: ["Protocol Buffers", "protobuf", "varint", "field number", "tag", "wire type", "zigzag", "unknown fields", "reserved", "protoc", "gRPC"] },
+        { id: "avro", title: "Avro: the writer's schema and the reader's schema", emoji: "", group: "Lesson", keywords: ["Avro", "writer's schema", "reader's schema", "schema resolution", "default", "alias", "union", "fingerprint", "Kafka", "Hadoop"] },
+        { id: "compatibility", title: "Backward, forward and the order of updates", emoji: "", group: "Lesson", keywords: ["backward compatibility", "forward compatibility", "full compatibility", "rolling update", "version skew", "rollback", "default", "schema evolution"] },
+        { id: "registry", title: "A registry for schemas", emoji: "", group: "Lesson", keywords: ["schema registry", "schema id", "magic byte", "BACKWARD", "FORWARD", "FULL", "TRANSITIVE", "Confluent", "Kafka", "data contract"] },
+        { id: "skew", title: "Living with two versions", emoji: "", group: "Lesson", keywords: ["version skew", "expand and contract", "migration", "rolling update", "dual write", "backfill", "feature flag", "Knight Capital", "trigger", "rename column"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

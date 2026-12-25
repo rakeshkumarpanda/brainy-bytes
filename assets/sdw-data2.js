@@ -418,3 +418,266 @@ def recover():
     }
   });
 })();
+
+/* =====================================================================================================
+   3.4  A number on its way into bytes: groups of seven bits, and a tag in front
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdvarint', {
+    title: 'A number becomes a few bytes',
+    sub: 'Protocol Buffers write a small number in one byte and a large one in more. Type a number and the number of its field. Each Step does one part of the work.',
+    ask: 'Most numbers in real messages are small. Why should the number 5 take as much room as a number with eighteen digits?',
+    rule: 'SEVEN BITS IN EACH BYTE. THE TOP BIT SAYS WHETHER MORE FOLLOWS',
+    take: f => { const l = f[f.length - 1]; return `The value takes ${l.by.length} byte${l.by.length === 1 ? '' : 's'} and the tag ${l.tag.length}. The tag holds the number of the field and never its name, so the names cost nothing and the numbers must never change.`; },
+    W: 660, H: 380,
+    params: [
+      { k: 'n', label: 'Value', min: 0, max: 2000000, v: 150 },
+      { k: 'f', label: 'Number of the field', min: 1, max: 30, v: 1 }
+    ],
+    tips: [
+      { t: 'The example from the documentation: 150 in field 1.', set: { n: 150, f: 1 }, play: true },
+      { t: 'A small value needs one byte for itself and one for the tag.', set: { n: 5, f: 1 }, play: true },
+      { t: 'Field number 16 makes the tag one byte longer, in every message.', set: { n: 5, f: 16 }, play: true }
+    ],
+    code: {
+      python: `def varint(n):
+    out = bytearray()
+@more     while n > 127:
+@seven         out.append(n & 127 | 128)   # seven bits, more follows
+@shift         n >>= 7
+@last     out.append(n)                   # the last group, top bit 0
+    return bytes(out)
+
+@tag tag = varint(field_number << 3 | 0)   # 0 stands for varint
+@msg message = tag + varint(value)`
+    },
+    frames(p) {
+      const enc = n => { const o = []; while (n > 127) { o.push((n & 127) | 128); n = Math.floor(n / 128); } o.push(n); return o; };
+      const by = enc(p.n), tag = enc(p.f * 8), bits = p.n.toString(2), g = by.map(b => (b & 127).toString(2).padStart(7, '0'));
+      const B = { by, tag, bits, g, p: { ...p } }, fr = [], hx = a => a.map(b => b.toString(16).padStart(2, '0')).join(' ');
+      const add = o => fr.push({ ...B, ...o });
+      add({ st: 0, say: `The value ${p.n} is ${bits} in binary. These are ${bits.length} bit${bits.length === 1 ? '' : 's'}.`, calc: `${p.n} = ${bits}`, line: [] });
+      add({ st: 1, say: `We cut the bits into groups of seven, beginning on the right. ${g.length === 1 ? 'One group is enough.' : `There are ${g.length} groups.`} Empty places on the left are filled with 0.`, calc: g.slice().reverse().join(' | '), line: 'seven' });
+      by.forEach((b, i) => add({ st: 2, i, say: i < by.length - 1 ? `Byte ${i + 1} takes the group ${g[i]}, the lowest one that is left. Its top bit is 1, which says that more bytes follow.` : `Byte ${i + 1} takes the group ${g[i]}. Its top bit is 0, so the reader knows that the number ends here.`, calc: `${b.toString(2).padStart(8, '0')} = ${b.toString(16).padStart(2, '0')} in hex`, line: i < by.length - 1 ? ['more', 'seven', 'shift'] : 'last' }));
+      add({ st: 3, say: `A tag goes in front. It is the number of the field, ${p.f}, shifted by three bits, and the three bits hold the kind of the value. ${tag.length > 1 ? 'From field number 16 on the tag needs two bytes.' : 'Up to field number 15 it fits into one byte.'}`, calc: `${p.f} × 8 + 0 = ${p.f * 8} → ${hx(tag)}`, line: 'tag' });
+      add({ st: 4, fin: true, say: `The message is ${hx(tag.concat(by))}, ${tag.length + by.length} bytes. As JSON with the name amount it would be ${('{"amount":' + p.n + '}').length} bytes.`, calc: hx(tag.concat(by)), line: 'msg' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, G = f.g.slice().reverse(), hx = b => b.toString(16).padStart(2, '0');
+      D.text(z.g, `the value ${f.p.n} in binary${f.st ? ', cut into groups of seven' : ''}`, 14, 24, { s: 12.5, b: true, c: c.ink });
+      const cur = f.st === 2 ? G.length - 1 - f.i : -1;
+      if (!f.st) f.bits.split('').forEach((b, i) => { MLZ.rr(z.g, 14 + i * 27, 36, 24, 34, 5, { fill: FDZ.tint(z, 'accent', b === '1' ? 0.34 : 0.1), stroke: c.line }); D.text(z.g, b, 26 + i * 27, 54, { a: 'center', bl: 'middle', s: 14, b: true, c: c.ink }); });
+      else G.forEach((g, k) => { const x = 14 + k * 206; MLZ.rr(z.g, x, 34, 196, 38, 7, { fill: cur === k ? FDZ.tint(z, 'orange', 0.26) : c.bg, stroke: cur === k ? FDZ.col(z, 'orange') : c.line, w: cur === k ? 2.4 : 1.2 }); g.split('').forEach((b, i) => D.text(z.g, b, x + 20 + i * 26, 54, { a: 'center', bl: 'middle', s: 15, b: b === '1', c: c.ink })); });
+      D.text(z.g, 'bytes of the value, lowest group first', 14, 112, { s: 12.5, b: true, c: c.ink });
+      f.by.forEach((b, k) => {
+        if (f.st < 2 || (f.st === 2 && k > f.i)) return; const x = 14 + k * 206, s = b.toString(2).padStart(8, '0'), on = f.st === 2 && k === f.i;
+        MLZ.rr(z.g, x, 122, 196, 58, 7, { fill: c.surf, stroke: on ? FDZ.col(z, 'orange') : c.line, w: on ? 2.4 : 1.2 });
+        s.split('').forEach((q, i) => { MLZ.rr(z.g, x + 6 + i * 23, 128, 21, 26, 4, { fill: FDZ.tint(z, i ? 'accent' : 'purple', i ? 0.14 : 0.4) }); D.text(z.g, q, x + 16.5 + i * 23, 142, { a: 'center', bl: 'middle', s: 13, b: true, c: c.ink }); });
+        D.text(z.g, `${hx(b)} in hex, ${b > 127 ? 'more follows' : 'the end'}`, x + 98, 168, { a: 'center', bl: 'middle', s: 11, c: c.ink2 });
+      });
+      D.text(z.g, 'the message', 14, 222, { s: 12.5, b: true, c: c.ink });
+      if (f.st >= 3) f.tag.concat(f.st === 4 ? f.by : []).forEach((b, i) => { const t = i < f.tag.length; MLZ.rr(z.g, 14 + i * 70, 232, 62, 44, 7, { fill: FDZ.tint(z, t ? 'green' : 'accent', 0.26), stroke: FDZ.col(z, t ? 'green' : 'accent'), w: 1.6 }); D.text(z.g, hx(b), 45 + i * 70, 250, { a: 'center', bl: 'middle', s: 16, b: true, c: c.ink }); D.text(z.g, t ? 'tag' : 'value', 45 + i * 70, 267, { a: 'center', bl: 'middle', s: 10, c: c.ink2 }); });
+      else D.text(z.g, 'not ready yet', 14, 250, { s: 12, c: c.ink2 });
+      if (f.fin) FDZ.banner(z, `${f.tag.length + f.by.length} bytes`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.4  Avro: walk through the bytes with the writer's schema, answer in the reader's shape
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const S = {
+    v1: [['id', 'int'], ['name', 'string']],
+    city: [['id', 'int'], ['name', 'string'], ['city', 'string', 'unknown']],
+    short: [['name', 'string']],
+    swap: [['name', 'string'], ['id', 'int']],
+    age: [['id', 'int'], ['name', 'string'], ['age', 'int']]
+  };
+  CW.trace('sdavro', {
+    title: 'Two schemas read one message',
+    sub: 'The writer used the schema on the left. The bytes carry no names at all. The reader walks through them with the schema of the writer and then fills in its own schema on the right.',
+    ask: 'The bytes contain neither names nor numbers of fields. How can a program with a newer schema still read them?',
+    rule: "READ WITH THE WRITER'S SCHEMA. ANSWER IN THE READER'S SCHEMA. MATCH BY NAME",
+    take: f => { const l = f[f.length - 1]; return l.bad ? 'The reader wants a field that the writer never wrote, and it has no default. Reading fails, and this is why new fields need defaults.' : 'Fields are matched by their names. A field that only the writer has is skipped, and a field that only the reader has gets its default.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'id', label: 'id', min: 0, max: 63, v: 27 },
+      { k: 'name', label: 'name (up to 6 letters)', type: 'text', v: 'Asha' },
+      { k: 'r', label: 'Schema of the reader', type: 'select', v: 'city', opts: [['v1', 'The same'], ['city', 'A new field city with a default'], ['age', 'A new field age without a default'], ['short', 'Only the name'], ['swap', 'Another order']] }
+    ],
+    tips: [
+      { t: 'The reader is newer and knows a city. The default fills the gap.', set: { id: 27, name: 'Asha', r: 'city' }, play: true },
+      { t: 'The new field has no default, and reading fails.', set: { id: 27, name: 'Asha', r: 'age' }, play: true },
+      { t: 'The reader wants the fields in another order. It does not matter, because names are compared.', set: { id: 27, name: 'Asha', r: 'swap' }, play: true }
+    ],
+    code: {
+      python: `def read(data, writer, reader):
+@walk     for name, kind in writer:            # the order of the bytes
+@take         found[name] = next_value(data, kind)
+@each     for name, kind, default in reader:
+@has         if name in found:   result[name] = found[name]
+@def         elif default given: result[name] = default
+@err         else:               raise SchemaError(name)`
+    },
+    frames(p) {
+      const nm = String(p.name); if (!/^[A-Za-z]{1,6}$/.test(nm)) throw new Error('Type a name of 1 to 6 letters without accents.');
+      const R = S[p.r], W = S.v1, bytes = [[p.id * 2, 'id'], [nm.length * 2, 'len']].concat(nm.split('').map(ch => [ch.charCodeAt(0), 'name', ch]));
+      const vals = { id: p.id, name: nm }, fr = [], h = b => b.toString(16).padStart(2, '0'); let found = {}, res = {}, bad = false;
+      const add = o => fr.push({ found: { ...found }, res: { ...res }, ...o });
+      add({ say: `The message has ${bytes.length} bytes. There is no name of a field in it, only values one after another.`, calc: bytes.map(b => h(b[0])).join(' '), line: [] });
+      found.id = p.id; add({ w: 0, b: [0, 0], say: `The writer's schema says that an int comes first. The byte ${h(p.id * 2)} is ${p.id * 2}. Avro doubles numbers that are not negative, so the value is ${p.id}.`, calc: `${p.id * 2} ÷ 2 = ${p.id}`, line: ['walk', 'take'] });
+      found.name = nm; add({ w: 1, b: [1, bytes.length - 1], say: `Next comes a string. The byte ${h(nm.length * 2)} gives its length, ${nm.length}, and then the letters follow.`, calc: `length ${nm.length} → ${nm}`, line: ['walk', 'take'] });
+      R.forEach((q, i) => {
+        if (bad) return;
+        if (q[0] in found) { res[q[0]] = vals[q[0]]; add({ r: i, say: `The reader wants ${q[0]}. The writer had a field with this name, so the value is taken over.`, calc: `${q[0]} = ${vals[q[0]]}`, line: ['each', 'has'] }); }
+        else if (q.length > 2) { res[q[0]] = q[2]; add({ r: i, d: true, say: `The reader wants ${q[0]}, which the writer did not know. The default ${q[2]} steps in.`, calc: `${q[0]} = ${q[2]} (default)`, line: ['each', 'def'] }); }
+        else { bad = true; add({ r: i, x: true, say: `The reader wants ${q[0]}, the writer did not know it, and there is no default. The reader has to give up.`, calc: `${q[0]}: no value ✗`, line: ['each', 'err'] }); }
+      });
+      const skipped = W.filter(w => !R.some(q => q[0] === w[0])).map(w => w[0]);
+      add({ fin: true, say: bad ? 'Reading failed. The message is fine, but these two schemas do not fit together.' : `The record is complete in the shape of the reader.${skipped.length ? ` The field ${skipped.join(', ')} was read and dropped.` : ''}`, calc: bad ? 'error' : JSON.stringify(res), line: [] });
+      return fr.map(f => Object.assign(f, { bytes, R, W, bad }));
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'the bytes of the message', 14, 24, { s: 12.5, b: true, c: c.ink });
+      f.bytes.forEach((b, i) => { const on = f.b && i >= f.b[0] && i <= f.b[1]; MLZ.rr(z.g, 14 + i * 58, 34, 52, 42, 7, { fill: on ? FDZ.tint(z, 'orange', 0.32) : c.surf, stroke: on ? FDZ.col(z, 'orange') : c.line, w: on ? 2.2 : 1.2 }); D.text(z.g, b[0].toString(16).padStart(2, '0'), 40 + i * 58, 50, { a: 'center', bl: 'middle', s: 15, b: true, c: c.ink }); D.text(z.g, b[1] === 'name' ? b[2] : b[1] === 'len' ? 'length' : 'number', 40 + i * 58, 67, { a: 'center', bl: 'middle', s: 10, c: c.ink2 }); });
+      const side = (x, t, L, hot, V, col) => {
+        D.text(z.g, t, x, 112, { s: 12.5, b: true, c: c.ink });
+        L.forEach((q, i) => { const y = 122 + i * 58, on = hot === i, bad = on && f.x; MLZ.rr(z.g, x, y, 300, 50, 8, { fill: on ? FDZ.tint(z, bad ? 'red' : f.d ? 'purple' : col, 0.26) : c.surf, stroke: on ? FDZ.col(z, bad ? 'red' : f.d ? 'purple' : col) : c.line, w: on ? 2.4 : 1.2 });
+          D.text(z.g, `${q[0]}: ${q[1]}${q.length > 2 ? ', default ' + q[2] : ''}`, x + 12, y + 18, { bl: 'middle', s: 12, c: c.ink2 });
+          D.text(z.g, bad ? 'no value' : q[0] in V ? String(V[q[0]]) : 'waiting', x + 12, y + 37, { bl: 'middle', s: 14, b: q[0] in V, c: q[0] in V || bad ? c.ink : c.ink2 }); });
+      };
+      side(14, "the writer's schema", f.W, f.w, f.found, 'orange');
+      side(346, "the reader's schema", f.R, f.r, f.res, 'green');
+      if (f.fin) FDZ.banner(z, f.bad ? 'These schemas do not fit' : 'Read without loss for the reader', !f.bad);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.4  A rolling update: writers and readers of two versions at the same time
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const CH = { def: ['Add a field with a default', 1, 1], req: ['Add a field without a default', 0, 1], del: ['Remove a field without a default', 1, 0], ren: ['Rename a field', 0, 0] };
+  CW.trace('sdrollout', {
+    title: 'Old and new at the same time',
+    sub: 'Three programs write messages into a queue, and three others read them. They are updated one at a time. A red line is a pair in which the reader cannot understand what the writer sends.',
+    ask: 'You have tested the new version, and it works perfectly. Why do errors appear only while you are rolling it out?',
+    rule: 'DURING AN UPDATE, EVERY WRITER MUST FIT EVERY READER THAT IS RUNNING',
+    take: f => { const l = f[f.length - 1]; return l.worst ? `At the worst moment ${l.worst} of 9 pairs did not fit. A change of this kind needs another order, or several smaller steps.` : 'No pair broke at any moment. This change may be rolled out in this order.'; },
+    W: 660, H: 400,
+    params: [
+      { k: 'ch', label: 'Change of the schema', type: 'select', v: 'def', opts: Object.entries(CH).map(([k, v]) => [k, v[0]]) },
+      { k: 'or', label: 'Order of the update', type: 'select', v: 'r', opts: [['r', 'All readers first'], ['w', 'All writers first'], ['m', 'Mixed']] }
+    ],
+    tips: [
+      { t: 'A field with a default is safe in any order.', set: { ch: 'def', or: 'm' }, play: true },
+      { t: 'A field without a default, readers first. The new readers cannot live with old messages.', set: { ch: 'req', or: 'r' }, play: true },
+      { t: 'The same change with the writers first goes well.', set: { ch: 'req', or: 'w' }, play: true },
+      { t: 'Renaming breaks in every order.', set: { ch: 'ren', or: 'w' }, play: true }
+    ],
+    code: {
+      python: `def update(order):
+@next     for program in order:
+@inst         program.version = "new"
+@pairs         for writer in writers:
+@fit             for reader in readers:
+@bad                 assert reader.can_read(writer.version)
+
+@back # backward compatible: a new reader reads old data
+@forw # forward compatible:  an old reader reads new data`
+    },
+    frames(p) {
+      const [nm, back, forw] = CH[p.ch], w = [0, 0, 0], r = [0, 0, 0], O = { r: ['r0', 'r1', 'r2', 'w0', 'w1', 'w2'], w: ['w0', 'w1', 'w2', 'r0', 'r1', 'r2'], m: ['r0', 'w0', 'r1', 'w1', 'r2', 'w2'] }[p.or];
+      const ok = (a, b) => a === b || (b ? !!back : !!forw), fr = []; let worst = 0;
+      const add = o => { const bad = []; w.forEach((a, i) => r.forEach((b, j) => { if (!ok(a, b)) bad.push([i, j]); })); worst = Math.max(worst, bad.length); fr.push({ w: w.slice(), r: r.slice(), bad, ...o }); return bad.length; };
+      add({ say: 'All six programs run the old version and understand each other.', calc: '9 of 9 pairs fit', line: 'pairs' });
+      O.forEach(q => {
+        const L = q[0] === 'w' ? w : r, i = +q[1]; L[i] = 1; let n = 0; w.forEach(a => r.forEach(b => { if (!ok(a, b)) n++; }));
+        const nr = w.includes(0) && r.includes(1), or = w.includes(1) && r.includes(0), all = w.concat(r).every(Boolean);
+        const why = n ? (nr && !back && or && !forw ? 'New readers fail on old messages, and old readers fail on new ones.' : nr && !back ? 'New readers fail on the messages of old writers.' : 'Old readers fail on the messages of new writers.') : all ? 'All programs are new now.' : nr && or ? 'Every mixture works.' : nr ? 'New readers understand the old messages.' : or ? 'Old readers understand the new messages.' : '';
+        add({ hot: q, say: `${q[0] === 'w' ? 'Writer' : 'Reader'} ${i + 1} gets the new version. ${why}`, calc: `${9 - n} of 9 pairs fit${n ? ' ✗' : ' ✓'}`, line: n ? ['next', 'inst', 'bad', nr && !back ? 'back' : 'forw'] : ['next', 'inst', 'pairs', 'fit'] });
+      });
+      add({ fin: true, say: worst ? `The update is over. On the way, up to ${worst} pairs did not fit, and their messages failed.${p.or === 'r' && !back ? ' Old messages that still wait in the queue would fail even now.' : ''}` : 'The update is over, and nobody noticed anything.', calc: `worst moment: ${9 - worst} of 9`, line: [] });
+      return fr.map(f => Object.assign(f, { worst, nm }));
+    },
+    paint(z, f) {
+      const c = z.col, y = i => 58 + i * 92;
+      D.text(z.g, f.nm, 330, 24, { a: 'center', s: 13, b: true, c: c.ink });
+      f.w.forEach((_, i) => f.r.forEach((__, j) => { const b = f.bad.some(q => q[0] === i && q[1] === j); D.line(z.g, 174, y(i) + 32, 486, y(j) + 32, b ? FDZ.col(z, 'red') : FDZ.col(z, 'green'), b ? 2.6 : 1.3); }));
+      const box = (x, t, L, k) => L.forEach((v, i) => { const on = f.hot === k + i; MLZ.rr(z.g, x, y(i), 160, 64, 10, { fill: FDZ.tint(z, v ? 'purple' : 'accent', on ? 0.42 : 0.18), stroke: FDZ.col(z, v ? 'purple' : 'accent'), w: on ? 3 : 1.6 }); D.text(z.g, `${t} ${i + 1}`, x + 80, y(i) + 26, { a: 'center', bl: 'middle', s: 14, b: true, c: c.ink }); D.text(z.g, v ? 'new version' : 'old version', x + 80, y(i) + 46, { a: 'center', bl: 'middle', s: 11.5, c: c.ink2 }); });
+      box(14, 'writer', f.w, 'w'); box(486, 'reader', f.r, 'r');
+      if (f.fin) FDZ.banner(z, f.worst ? `Up to ${f.worst} of 9 pairs failed` : 'No failure at any moment', !f.worst);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.4  Expand, copy, contract: renaming a column under a running system
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdexpand', {
+    title: 'Rename a column in small steps',
+    sub: 'The column name shall become full_name, while an old and a new version of the program are running. The old one knows only name, the new one only full_name. Leave out a step and see who suffers.',
+    ask: 'Renaming a column takes a millisecond. Why do careful teams spend two weeks on it?',
+    rule: 'EXPAND, WRITE BOTH, COPY, SWITCH, AND ONLY THEN CONTRACT',
+    take: f => { const l = f[f.length - 1]; return l.err ? `There ${l.err === 1 ? 'was 1 problem' : 'were ' + l.err + ' problems'} on the way. Each step of the pattern protects one program that is still running.` : 'At no moment did a program ask for something that was not there. Each step could be stopped or taken back until the last one.'; },
+    W: 660, H: 390,
+    params: [{ k: 'sk', label: 'What the team does', type: 'select', v: 'no', opts: [['no', 'All steps in order'], ['one', 'Rename in one step'], ['both', 'Forget to write both columns'], ['copy', 'Forget to copy the old rows']] }],
+    tips: [
+      { t: 'All steps. Watch both columns fill up before the old one goes.', set: { sk: 'no' }, play: true },
+      { t: 'Rename in one step. The old program breaks at once.', set: { sk: 'one' }, play: true },
+      { t: 'Forget the copy. Nothing fails with an error, but an old name is missing.', set: { sk: 'copy' }, play: true }
+    ],
+    code: {
+      sql: `@one ALTER TABLE person RENAME COLUMN name TO full_name;   -- in one step
+
+@exp ALTER TABLE person ADD COLUMN full_name text;          -- expand
+@both CREATE TRIGGER keep_both BEFORE INSERT ON person ...;  -- write both
+@copy UPDATE person SET full_name = name WHERE full_name IS NULL;
+@sw -- roll out the new program, server by server
+@con ALTER TABLE person DROP COLUMN name;                   -- contract`
+    },
+    frames(p) {
+      let R = [[1, 'Asha', undefined], [2, 'Bilal', undefined]], cols = 'n', id = 3, both = false, err = 0; const fr = [];
+      const add = o => fr.push({ R: R.map(r => r.slice()), cols, err, ...o });
+      const old = nm => {
+        if (cols === 'f') { err++; return add({ who: 'old', bad: true, say: `The old program wants to store ${nm} in the column name. This column does not exist any more, and the request fails.`, calc: 'column name does not exist ✗', line: [] }); }
+        R.push([id++, nm, both ? nm : undefined]); add({ who: 'old', on: R.length - 1, say: `The old program stores ${nm} in the column name.${both ? ' The trigger fills full_name as well.' : cols === 'b' ? ' Nobody fills full_name.' : ''}`, calc: `name = ${nm}`, line: both ? 'both' : [] });
+      };
+      const nu = nm => {
+        R.push([id++, both ? nm : undefined, nm]); const miss = R.filter(r => r[2] === undefined).length;
+        if (miss) err++;
+        add({ who: 'new', on: R.length - 1, bad: !!miss, say: `The new program stores ${nm} and shows the list from full_name.${miss ? ` ${miss} name${miss === 1 ? ' is' : 's are'} missing in it, and no error says so.` : ' All names are there.'}`, calc: `${R.length - miss} of ${R.length} names shown${miss ? ' ✗' : ' ✓'}`, line: 'sw' });
+      };
+      add({ say: 'The table has two rows, and only the old program is running.', calc: 'column: name', line: [] });
+      if (p.sk === 'one') {
+        R = R.map(r => [r[0], undefined, r[1]]); cols = 'f'; add({ say: 'The column is renamed in one step. It took a millisecond.', calc: 'name → full_name', line: 'one' });
+        old('Chen'); nu('Dina');
+      } else {
+        cols = 'b'; add({ say: 'Expand: a second, empty column is added. The old program does not notice it.', calc: 'columns: name, full_name', line: 'exp' });
+        if (p.sk !== 'both') { both = true; add({ say: 'A trigger copies every new value into the other column, whoever writes it.', calc: 'write both', line: 'both' }); }
+        old('Chen');
+        if (p.sk !== 'copy') { R.forEach(r => { if (r[2] === undefined) r[2] = r[1]; }); add({ copy: true, say: 'The rows from before are copied, in small portions in a real system.', calc: 'full_name = name', line: 'copy' }); }
+        old('Dina');
+        nu('Emil');
+        if (p.sk === 'both') { const m = R.filter(r => r[1] === undefined).length; err++; add({ who: 'old', bad: true, say: `The old program shows its list from name. ${m} name is missing there, because the new program does not fill it.`, calc: `${R.length - m} of ${R.length} names shown ✗`, line: [] }); }
+        cols = 'f'; const lost = R.filter(r => r[2] === undefined).length; add({ say: `No old program is left, so the old column is removed.${lost ? ` For ${lost} row${lost === 1 ? '' : 's'} the name is lost for ever.` : ''}`, calc: lost ? `${lost} names lost ✗` : 'contract', line: 'con' });
+      }
+      add({ fin: true, say: err ? 'The rename is done, and somebody was hurt on the way.' : 'The rename is done, and nobody noticed it.', calc: `${err} problem${err === 1 ? '' : 's'}`, line: [] });
+      return fr.map(f => Object.assign(f, { p: { ...p }, err: f.fin ? err : f.err }));
+    },
+    paint(z, f) {
+      const c = z.col, C = [['id', 60]].concat(f.cols !== 'f' ? [['name', 130]] : [], f.cols !== 'n' ? [['full_name', 130]] : []);
+      const V = f.R.map(r => [r[0]].concat(f.cols !== 'f' ? [r[1] === undefined ? 'null' : r[1]] : [], f.cols !== 'n' ? [r[2] === undefined ? 'null' : r[2]] : []));
+      SDT.table(z, 300, 60, 'the table person', C, V, { rh: 34, on: f.on === undefined ? [] : [f.on], onCol: f.bad ? 'red' : 'green' });
+      [['old', 'old program', 'knows only the column name'], ['new', 'new program', 'knows only the column full_name']].forEach(([k, t, q], i) => { const on = f.who === k, B = { x: 14, y: 70 + i * 110, w: 210, h: 66 }; FDZ.node(z, B.x, B.y, B.w, B.h, t, q, { col: on ? (f.bad ? 'red' : 'green') : k === 'old' ? 'accent' : 'purple', on }); if (on) FDZ.link(z, B, { x: 300, y: B.y, w: 10, h: B.h }, '', { col: f.bad ? 'red' : 'green' }); });
+      if (f.fin) FDZ.banner(z, f.err ? `${f.err} problem${f.err === 1 ? '' : 's'} on the way` : 'Nobody noticed', !f.err);
+    }
+  });
+})();
