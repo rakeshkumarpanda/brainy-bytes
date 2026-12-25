@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live updates and GraphQL in NestJS: SSE, WebSockets, DataLoader and a budget · JavaScript</title>
+<meta name="description" content="Real time and GraphQL in NestJS 12: server-sent events with @Sse and Last-Event-ID, WebSocket gateways with the ws adapter, tickets and origin checks, rooms, Redis pub/sub for several servers, ping and slow clients, code first GraphQL with Apollo, DataLoader against N+1, query cost limits, field permissions, error masking and subscriptions.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 43 of 45</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">📡</span><div><h1>Live updates and GraphQL in NestJS: SSE, WebSockets, DataLoader and a budget</h1><p class="lead">Until now the server only answered. In this chapter it calls out when the food is ready, and later the guest writes on a sheet what he wants to know. You will see a dosa that is missing on the kitchen screen without any error, a stranger who reads the takings before he is thrown out, four screens of which two stay dark, 51 queries that become 2, and a question of 70 letters that asks for 65,640 things.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 80 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 5 animations</span><span class="chip">🖥️ 13 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 6 calculations</span><span class="chip">🧪 8 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>Live features fail in ways that a normal test does not see. Read the parts on the broken line and on several servers first, and keep a phone with a switched off network on your desk.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#setup"><span>💻</span>What you need</a><a href="#speak" class="qa"><span>📻</span>The server speaks first</a><a href="#resume" class="qa"><span>🔖</span>When the line breaks</a><a href="#room" class="qa"><span>🚪</span>A line in both directions</a><a href="#servers" class="qa"><span>📡</span>Several servers, and lines that are dead</a><a href="#graphql" class="qa"><span>🍽️</span>The guest writes the plate</a><a href="#loader" class="qa"><span>🧺</span>One walk for all</a><a href="#limits" class="qa"><span>⚖️</span>A price for every question</a><a href="#lab" class="qa"><span>🧰</span>Hands on lab and assignments</a><a href="#recap"><span>📌</span>The chapter in one walk</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 1</div><h2><span class="sec-em">💻</span><span>What you need</span></h2>
+
+<p>This chapter has two halves. In the first one, the server speaks without being asked. In the second one, the guest decides what is in the answer. The first half needs the package <code>ws</code> and the Redis from chapter 42. The second half needs GraphQL and the PostgreSQL from before.</p>
+<div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The packages for this chapter · The same commands work on Windows, macOS and Linux</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">npm</span> install @nestjs/websockets@<span class="n">12.7</span>.<span class="n">6</span> @nestjs/platform-ws@<span class="n">12.7</span>.<span class="n">6</span> ws@<span class="n">8.23</span>.<span class="n">4</span> ioredis@<span class="n">6.2</span>.<span class="n">0</span>
+<span class="k">npm</span> install @nestjs/graphql@<span class="n">14.3</span>.<span class="n">0</span> @nestjs/apollo@<span class="n">14.3</span>.<span class="n">0</span> @apollo/server@<span class="n">5.5</span>.<span class="n">5</span> @as-integrations/express5@<span class="n">1.1</span>.<span class="n">2</span>
+<span class="k">npm</span> install graphql@<span class="n">16.15</span>.<span class="n">0</span> dataloader@<span class="n">2.2</span>.<span class="n">3</span> graphql-ws@<span class="n">6.4</span>.<span class="n">3</span>
+<span class="k">npm</span> install --save-dev @types/ws@<span class="n">8.18</span>.<span class="n">2</span>
+
+<span class="c"># try a stream by hand, -N shows every line at once (in PowerShell write curl.exe)</span>
+curl -N http://localhost:<span class="n">3000</span>/orders/<span class="n">7</span>/stream</pre><div class="note-out"><span>What happens</span><p>The PostgreSQL and the Redis are the ones from the last chapters. Nothing else has to be installed.</p></div></div>
+<p>You have built a small WebSocket server without a framework in chapter 21. If you have not read it, you can still follow this page. Every word is explained again where it is needed.</p>
+</section>
+<section class="card reveal jsec qa-part" id="speak" data-say="speak"><div class="sec-num">Part 2</div><h2><span class="sec-em">📻</span><span>The server speaks first</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Open the page after the change has happened, not before. Then you find out whether the first event tells the present state.</span></div>
+<p>A family drives to the sea. The child in the back asks if they are there yet. A minute later it asks again. After two hours the parents have answered 120 times, and 119 times the answer was no. The next year the father says at the start that he will call out as soon as he can see the water. The child looks out of the window, and he calls once. Nothing about the journey has changed. Only the side that speaks has changed.</p>
+<p>With HTTP, the guest is always the child. He asks, the server answers, and that is the end of it. If Ravi wants to know whether his dosa is ready, his page has to ask again and again. This is called <b>polling</b>. In our picture the car is the open connection, and the father is the kitchen. There is one thing that the picture hides. The father has one child. A server has ten thousand, and it must keep a place in its memory for each of them.</p>
+<h3>One answer that does not end</h3>
+<p>The simplest way to turn this around needs no new protocol. The guest sends a normal GET. The server answers with status 200 and the first line, and then it does not finish. The connection stays open, and whenever something happens, the server writes a few more lines of text. This is named <b>server-sent events</b>, short SSE. Each event is a block of lines with a name in front, and an empty line ends it. Every browser has a class for it, called <code>EventSource</code>.</p>
+<p>In Nest, a route becomes such a stream with <code>@Sse</code>. It does not return a value. It returns an <b>Observable</b>, an object from the library RxJS that can give out many values over time. You met it with interceptors in chapter 37. A <b>Subject</b> is an Observable into which you can put values yourself. It works like the bell from the last chapter.</p>
+<div class="codewrap tests boot" data-k="poll"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Asking every second, and listening · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/orders.controller.ts</div><pre class="src" data-file="src/orders.controller.ts"><span class="k">import</span> { <span class="t">Controller</span>, <span class="t">Get</span>, <span class="k">type</span> <span class="t">MessageEvent</span>, <span class="t">Param</span>, <span class="t">Post</span>, <span class="t">Sse</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { concat, filter, map, <span class="k">type</span> <span class="t">Observable</span>, <span class="k">of</span>, <span class="t">Subject</span> } <span class="k">from</span> <span class="s">"rxjs"</span>;
+
+<span class="a">@Controller</span>(<span class="s">"orders"</span>)
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersController</span> {
+  <span class="k">private</span> <span class="k">readonly</span> states = <span class="k">new</span> <span class="t">Map</span>([[<span class="s">"7"</span>, <span class="s">"cooking"</span>]]);
+  <span class="k">private</span> <span class="k">readonly</span> changes = <span class="k">new</span> <span class="t">Subject</span>&lt;{ id: <span class="k">string</span>; state: <span class="k">string</span> }&gt;();   <span class="c">// a bell inside of this process</span>
+  asked = <span class="n">0</span>;
+
+  <span class="a">@Get</span>(<span class="s">":id"</span>) state(<span class="a">@Param</span>(<span class="s">"id"</span>) id: <span class="k">string</span>) { <span class="k">this</span>.asked++; <span class="k">return</span> { state: <span class="k">this</span>.states.<span class="k">get</span>(id) }; }
+
+  <span class="a">@Sse</span>(<span class="s">":id/stream"</span>) stream(<span class="a">@Param</span>(<span class="s">"id"</span>) id: <span class="k">string</span>): <span class="t">Observable</span>&lt;<span class="t">MessageEvent</span>&gt; {
+    <span class="k">const</span> now = <span class="k">of</span>(<span class="k">this</span>.states.<span class="k">get</span>(id)!);                                    <span class="c">// first how it is now</span>
+    <span class="k">const</span> later = <span class="k">this</span>.changes.pipe(filter(c =&gt; c.id === id), map(c =&gt; c.state));   <span class="c">// then every change</span>
+    <span class="k">return</span> concat(now, later).pipe(map(state =&gt; ({ <span class="k">type</span>: <span class="s">"state"</span>, data: { state } })));
+  }
+
+  <span class="a">@Post</span>(<span class="s">":id/ready"</span>) ready(<span class="a">@Param</span>(<span class="s">"id"</span>) id: <span class="k">string</span>) {
+    <span class="k">this</span>.states.<span class="k">set</span>(id, <span class="s">"ready"</span>);
+    <span class="k">this</span>.changes.next({ id, state: <span class="s">"ready"</span> });
+    <span class="k">return</span> { asked: <span class="k">this</span>.asked };
+  }
+}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> base = process.env.<span class="t">BASE</span> + <span class="s">"/orders/7"</span>, sleep = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(done =&gt; setTimeout(done, ms));
+<span class="k">let</span> readyAt;
+<span class="k">const</span> late = () =&gt; <span class="s">`${Math.round((Date.now() - readyAt) / 100) / 10} s late`</span>;
+
+<span class="k">const</span> poller = (<span class="k">async</span> () =&gt; {
+  <span class="k">for</span> (<span class="k">let</span> n = <span class="n">1</span>; ; n++) {
+    <span class="k">const</span> { state } = <span class="k">await</span> (<span class="k">await</span> fetch(base)).json();
+    <span class="k">if</span> (state === <span class="s">"ready"</span>) <span class="k">return</span> console.log(<span class="s">`asking every second: ${n} questions, ${n - 1} for nothing, ${late()}`</span>);
+    <span class="k">await</span> sleep(<span class="n">1000</span>);
+  }
+})();
+<span class="k">const</span> listener = (<span class="k">async</span> () =&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(base + <span class="s">"/stream"</span>);
+  console.log(<span class="s">"the stream is open:"</span>, res.status, res.headers.<span class="k">get</span>(<span class="s">"content-type"</span>));
+  <span class="k">let</span> text = <span class="s">""</span>;
+  <span class="k">for</span> <span class="k">await</span> (<span class="k">const</span> piece <span class="k">of</span> res.body.pipeThrough(<span class="k">new</span> <span class="t">TextDecoderStream</span>())) {
+    text += piece;
+    <span class="k">if</span> (text.includes(<span class="s">"ready"</span>)) <span class="k">break</span>;                                       <span class="c">// leaving the loop closes the line</span>
+  }
+  console.log(<span class="s">`listening: 1 question, 0 for nothing, ${late()}`</span>);
+  console.log(text.trim().replace(/^/gm, <span class="s">"  | "</span>));
+})();
+<span class="k">await</span> sleep(<span class="n">3400</span>);
+readyAt = <span class="t">Date</span>.now();
+<span class="k">await</span> fetch(base + <span class="s">"/ready"</span>, { method: <span class="s">"POST"</span> });
+<span class="k">await</span> listener; <span class="k">await</span> poller;</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>the stream is open: 200 text/event-stream
+listening: 1 question, 0 for nothing, 0 s late
+  | event: state
+  | id: 1
+  | data: {&quot;state&quot;:&quot;cooking&quot;}
+  | 
+  | event: state
+  | id: 2
+  | data: {&quot;state&quot;:&quot;ready&quot;}
+asking every second: 5 questions, 4 for nothing, 0.6 s late</pre></div></div>
+<h3>What the two guests have seen</h3>
+<p>Both begin at the same time, and the food is ready after about three and a half seconds. The one who asks every second needs five questions. Four of them were for nothing. And since his next question came at the full second, he heard the news about half a second late. The other one asked once and knew it at once.</p>
+<p>Below you see the text as it came over the wire. <code>event</code> is the name, <code>data</code> the content as JSON, and <code>id</code> a number. The first event says <i>cooking</i>. It was sent right at the start by <code>of(...)</code>, and only then come the changes. Do not forget this first event. A page that opens the stream after the food is ready would otherwise wait for a change that has already happened. This mistake is easy to make and hard to see, because on your own computer you always open the page first.</p>
+<h3>Count it for a full evening</h3>
+<p>Take 100 guests who each wait for 304 seconds. If they ask every 2 seconds, each one sends 153 questions, and together they are 15,300. The server answers no 15,200 times. With a pause of 30 seconds there are only 1,200 questions, but the guest hears the news 26 seconds late. This is the choice with polling. You can be late, or you can be a nuisance. With an open line there are 100 requests in all.</p>
+<div class="viz" data-viz="ndpoll"></div>
+<p>Set the guests to 1 and look at the numbers again. For one person, polling is harmless. It becomes heavy through the number of people, and through the time during which nothing happens. If the news come every second anyway, each question brings something, and the open line saves much less.</p>
+<h3>What stays open, and where it can break</h3>
+<p>While the line is open and nothing happens, Node.js does no work. It holds a socket and a few kilobytes of memory. That is why one process can hold thousands of them. When the guest closes the page, Nest notices it and ends the subscription of the Observable. If you have opened something yourself, such as a cursor in the database, close it in <code>finalize</code>.</p>
+<p>Between you and the guest there are other machines, and some of them do not like silence. Many proxies close a connection after 60 seconds without a byte. So send something every 20 or 30 seconds. SSE has comments for this, lines that begin with a colon. Nest sends one if you give it <code>{ comment: "still here" }</code>. Another habit of proxies is to collect the answer until it is complete. For this stream that would be never. Nest sends the header <code>X-Accel-Buffering: no</code> by itself, and nginx respects it.</p>
+<p>A browser opens at most six connections to one address with HTTP/1.1. If somebody has the page open in seven tabs, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events" target="_blank" rel="noopener">the seventh waits for ever</a>, and normal requests wait as well. With HTTP/2 this limit is about a hundred. In production there should be a proxy that speaks HTTP/2 with the browser.</p>
+<h3>When you should not use it</h3>
+<p>If the news may be a minute late, ask once a minute and keep your server simple. A report that is made at night does not need an open line. SSE goes in one direction only. The guest can still send normal POST requests beside it, and for most pages this is all that is needed. A wrong belief is that everything live needs a WebSocket. A status, a price, a progress bar or the text of a language model go in one direction, and for these SSE is easier to build, to test with curl and to repair.</p>
+</section>
+<section class="card reveal jsec qa-part" id="resume" data-say="resume"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔖</span><span>When the line breaks</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Cut the network for ten seconds while something happens, and compare the page with the database afterwards. Do it in the middle of a deploy as well.</span></div>
+<p>You talk to a friend on the phone, and he tells you about his holiday. The train goes into a tunnel. After a minute you hear him again, and he is in the middle of a sentence about a doctor. Something happened in between, but he does not know that you were gone. If you say nothing, you will never understand the story. So you say that the last thing you heard was the bit with the boat. And he starts again from there.</p>
+<p>An open line will break. The phone moves from the house network to the mobile one. The laptop sleeps. You deploy a new version, and all lines end at the same moment. So the question is not whether, but what happens to the news in between. In our picture the friend knows the whole story and can go back. A server can do this only if it has kept the events. That is the part of the work that people forget.</p>
+<h3>The browser does half of it</h3>
+<p><code>EventSource</code> comes back by itself. When the connection ends, it waits a few seconds and opens a new one. You can choose the pause with the field <code>retry</code>. And it remembers the <code>id</code> of the last event. With the new request it sends this number in the header <code>Last-Event-ID</code>. This is the sentence about the boat. All that is left for us is to listen to it.</p>
+<p>The next program has two routes. Both cut the line after two events, to play the tunnel. The dish that is ready during the gap is Dosa. One route is forgetful, and the other one reads the header.</p>
+<div class="codewrap tests boot" data-k="resume"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A screen that loses its line · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/orders.controller.ts</div><pre class="src" data-file="src/orders.controller.ts"><span class="k">import</span> { <span class="t">Controller</span>, <span class="t">Headers</span>, <span class="k">type</span> <span class="t">MessageEvent</span>, <span class="t">Param</span>, <span class="t">Post</span>, <span class="t">Sse</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { concat, <span class="k">from</span>, map, <span class="k">type</span> <span class="t">Observable</span>, <span class="t">Subject</span>, take } <span class="k">from</span> <span class="s">"rxjs"</span>;
+
+<span class="k">interface</span> <span class="t">Change</span> { id: <span class="k">number</span>; dish: <span class="k">string</span> }
+
+<span class="a">@Controller</span>(<span class="s">"kitchen"</span>)
+<span class="k">export</span> <span class="k">class</span> <span class="t">KitchenController</span> {
+  <span class="k">private</span> <span class="k">readonly</span> log: <span class="t">Change</span>[] = [];                                       <span class="c">// in a real service this is a table</span>
+  <span class="k">private</span> <span class="k">readonly</span> changes = <span class="k">new</span> <span class="t">Subject</span>&lt;<span class="t">Change</span>&gt;();
+
+  <span class="a">@Post</span>(<span class="s">"done/:dish"</span>) done(<span class="a">@Param</span>(<span class="s">"dish"</span>) dish: <span class="k">string</span>) {
+    <span class="k">const</span> change = { id: <span class="k">this</span>.log.length + <span class="n">1</span>, dish };
+    <span class="k">this</span>.log.push(change);
+    <span class="k">this</span>.changes.next(change);
+    <span class="k">return</span> change;
+  }
+  <span class="a">@Sse</span>(<span class="s">"forgetful"</span>) forgetful() { <span class="k">return</span> <span class="k">this</span>.send(<span class="k">this</span>.changes); }
+
+  <span class="a">@Sse</span>(<span class="s">"careful"</span>) careful(<span class="a">@Headers</span>(<span class="s">"last-event-id"</span>) last?: <span class="k">string</span>) {
+    <span class="k">const</span> missed = last ? <span class="k">this</span>.log.filter(c =&gt; c.id &gt; <span class="t">Number</span>(last)) : [];    <span class="c">// everything after the last one he has seen</span>
+    <span class="k">return</span> <span class="k">this</span>.send(concat(<span class="k">from</span>(missed), <span class="k">this</span>.changes));
+  }
+  <span class="k">private</span> send(changes: <span class="t">Observable</span>&lt;<span class="t">Change</span>&gt;): <span class="t">Observable</span>&lt;<span class="t">MessageEvent</span>&gt; {
+    <span class="k">return</span> changes.pipe(
+      take(<span class="n">2</span>),                                                               <span class="c">// the line breaks after two events</span>
+      map(c =&gt; ({ id: <span class="t">String</span>(c.id), data: c.dish, retry: <span class="n">500</span> })),            <span class="c">// come back after half a second</span>
+    );
+  }
+}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">const</span> sleep = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(done =&gt; setTimeout(done, ms));
+<span class="k">const</span> done = dish =&gt; fetch(<span class="s">`${process.env.BASE}/kitchen/done/${dish}`</span>, { method: <span class="s">"POST"</span> });
+
+<span class="k">for</span> (<span class="k">const</span> way <span class="k">of</span> [<span class="s">"forgetful"</span>, <span class="s">"careful"</span>]) {
+  console.log(<span class="s">"---"</span>, way);
+  <span class="k">const</span> screen = <span class="k">new</span> <span class="t">EventSource</span>(<span class="s">`${process.env.BASE}/kitchen/${way}`</span>);      <span class="c">// the class that every browser has</span>
+  screen.onmessage = e =&gt; console.log(<span class="s">`event ${e.lastEventId}: ${e.data}`</span>);
+  screen.onerror = () =&gt; console.log(<span class="s">"line broken, the screen tries again by itself"</span>);
+  <span class="k">await</span> sleep(<span class="n">300</span>);
+  <span class="k">await</span> done(<span class="s">"Idli"</span>); <span class="k">await</span> done(<span class="s">"Vada"</span>);
+  <span class="k">await</span> sleep(<span class="n">100</span>);
+  <span class="k">await</span> done(<span class="s">"Dosa"</span>);                                                        <span class="c">// nobody is listening at this moment</span>
+  <span class="k">await</span> sleep(<span class="n">900</span>);
+  <span class="k">await</span> done(<span class="s">"Tea"</span>);
+  <span class="k">await</span> sleep(<span class="n">200</span>);
+  screen.close();
+}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node --experimental-eventsource --no-warnings client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>--- forgetful
+event 1: Idli
+event 2: Vada
+line broken, the screen tries again by itself
+event 4: Tea
+--- careful
+event 5: Idli
+event 6: Vada
+line broken, the screen tries again by itself
+event 7: Dosa
+event 8: Tea
+line broken, the screen tries again by itself</pre></div></div>
+<h3>Find the missing number</h3>
+<p>In the forgetful run, the events are 1, 2 and 4. Event 3 is missing. Look for an error message about it, and there is none. The screen in the kitchen shows Idli, Vada and Tea, and somebody at table 4 waits for his dosa. In the careful run, the numbers are 5, 6, 7 and 8. The third dish was cooked while the line was down in the same way. After the reconnection the server found one event with a number above 6 and sent it first.</p>
+<p>The careful version differs by two lines of code. But look at what they need. There must be a list of the past events, and each event must have a number that only grows. In our program this is an array. In a real service it is a table, and the number is the id of the row. The outbox from the last chapter is such a table, and it can serve for this as well.</p>
+<h3>A trap with the numbers from Nest</h3>
+<p>If you do not give an <code>id</code>, Nest counts for you. You saw 1 and 2 in the first program. This looks helpful and is dangerous. The counter belongs to the connection. After a reconnection it starts at 1 again. The browser would send back number 2, and for your table this number means something else. So if you want to resume, set the <code>id</code> yourself, from the database.</p>
+<h3>Trace it by hand</h3>
+<p>The screen has seen the events 1 to 4. During the break three more happen, 5, 6 and 7. If the server keeps everything, it looks for numbers above 4 and sends all three. If it keeps only the last five, it has 3 to 7, and this is enough. Now let eight events happen, 5 to 12. The server still has 8 to 12. It sends these, and 5, 6 and 7 are lost. The screen has a gap, although both sides did everything right.</p>
+<div class="viz" data-viz="ndresume"></div>
+<p>Try these two cases in the animation. In the second one, the server could have noticed it. The oldest number that it has is 8, and the screen asked for everything after 4. There is a gap between 4 and 8. A good server then sends an event of its own, for example <code>reload</code>, and the page fetches the whole state once with a normal request. This is the emergency exit, and every page with live data should have it.</p>
+<h3>The gap between looking and listening</h3>
+<p>There is a second, smaller hole. Suppose you read the past events from the database first, and then you start to listen. An event that happens between these two steps is in neither. In our program nothing can come between them, because the list is in memory and JavaScript does not stop in the middle. With <code>await</code> it can. The cure is to do it the other way round. Start to listen and collect. Then read the past. Then send the past, and after it the collected ones with a higher number. Some events are now seen twice, and the number makes this harmless, as in the last chapter.</p>
+<h3>All come back at once</h3>
+<p>Imagine 20,000 guests with open lines, and you restart the server. All of them come back after the same three seconds. Each opens a connection, shows its token and asks for what it missed. That is far more work than on a quiet evening, and it all falls into one second. A server that was just about to get up is pushed down again. So let the pause differ. The server can send another <code>retry</code> to each guest, for example <code>3000 + Math.random() * 7000</code>. Then they are spread over seven seconds, about 2,900 in each. It is the same idea as the jitter for jobs.</p>
+<h3>State or story</h3>
+<p>Before you build all this, ask what the page really needs. If it shows only the present state of one order, it does not need the story. When the line is back, send the state as it is now. All that was between is out of date anyway. This was the first program, with its first event. Only if each event counts by itself, such as a chat message or a slip for the kitchen, do you need numbers and a list.</p>
+<p>The wrong belief is that a green light for <i>connected</i> means that nothing was lost. It only says how it is at this moment. Another one is that TCP takes care of it, since TCP repeats lost packets. It does so within one connection. A new connection knows nothing about the old one.</p>
+</section>
+<section class="card reveal jsec qa-part" id="room" data-say="room"><div class="sec-num">Part 4</div><h2><span class="sec-em">🚪</span><span>A line in both directions</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Try to join a room that belongs to another user, and open the line from another origin. These two tests find most of the serious mistakes in live features.</span></div>
+<p>Letters go back and forth between two offices. Each one has an envelope with the sender, the address and a stamp. One day the offices are connected with a pipe through the wall. Now a slip of paper is enough. It needs no envelope, since the pipe has only two ends. Both sides can put something in at any time. This is quick and pleasant. But somebody has to be careful when the pipe is built, because after that nobody looks at an envelope any more.</p>
+<p>The letters are HTTP requests, each with its headers and its token. The pipe is a <b>WebSocket</b>. It begins as a normal GET with the header <code>Upgrade</code>. The server answers with 101, and from then on the connection is no longer HTTP. Both sides send <b>messages</b>. There are no status codes, no headers and no paths. Unlike a pipe in a wall, thousands of them end in the same room, and we have to keep them apart ourselves.</p>
+<h3>Check the guest at the door</h3>
+<p>In Nest the class for this is a <b>gateway</b>. It is a provider with <code>@WebSocketGateway</code>, and <code>@SubscribeMessage("join")</code> marks the method for messages with this name. Between Nest and the library there is an adapter. With <code>WsAdapter</code> it is <code>ws</code>, and messages are JSON with <code>event</code> and <code>data</code>. There is another adapter for socket.io, a larger library with rooms and reconnection of its own. It needs its own client in the browser.</p>
+<p>How does the guest show his token. In a browser, <code>new WebSocket(url)</code> cannot set a header. Some people put the token into the address. But addresses are written into logs, and this token would be good for ten minutes. A cleaner way is a <b>ticket</b>. The page asks for one over HTTP, with its normal token. The ticket is random, good for thirty seconds, and good for one line. If somebody finds it in a log, it is worthless.</p>
+<div class="codewrap tests boot" data-k="room"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A door with a lock, and two rooms · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/tickets.ts</div><pre class="src" data-file="src/tickets.ts"><span class="k">import</span> { randomUUID } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">IncomingMessage</span> } <span class="k">from</span> <span class="s">"node:http"</span>;
+
+<span class="k">export</span> <span class="k">interface</span> <span class="t">User</span> { id: <span class="k">number</span>; name: <span class="k">string</span>; role: <span class="s">"guest"</span> | <span class="s">"kitchen"</span> }
+<span class="k">const</span> open = <span class="k">new</span> <span class="t">Map</span>&lt;<span class="k">string</span>, { user: <span class="t">User</span>; until: <span class="k">number</span> }&gt;();
+<span class="k">export</span> <span class="k">const</span> <span class="t">ORIGINS</span> = [<span class="s">"https://menu.test"</span>];                                <span class="c">// the pages that may open a line</span>
+
+<span class="k">export</span> <span class="k">function</span> newTicket(user: <span class="t">User</span>) {                                      <span class="c">// asked for with the normal token over HTTP</span>
+  <span class="k">const</span> ticket = randomUUID();
+  open.<span class="k">set</span>(ticket, { user, until: <span class="t">Date</span>.now() + <span class="n">30_000</span> });
+  <span class="k">return</span> ticket;
+}
+<span class="k">export</span> <span class="k">function</span> verifyClient({ req, origin }: { req: <span class="t">IncomingMessage</span> &amp; { user?: <span class="t">User</span> }; origin: <span class="k">string</span> }) {
+  <span class="k">const</span> ticket = <span class="k">new</span> <span class="t">URL</span>(req.url!, <span class="s">"http://x"</span>).searchParams.<span class="k">get</span>(<span class="s">"ticket"</span>) ?? <span class="s">""</span>;
+  <span class="k">const</span> found = open.<span class="k">get</span>(ticket);
+  open.<span class="k">delete</span>(ticket);                                                       <span class="c">// good for one line only</span>
+  <span class="k">if</span> (!<span class="t">ORIGINS</span>.includes(origin) || !found || found.until &lt; <span class="t">Date</span>.now()) <span class="k">return</span> <span class="k">false</span>;
+  req.user = found.user;
+  <span class="k">return</span> <span class="k">true</span>;                                                               <span class="c">// false answers 401, and no line is opened</span>
+}</pre><div class="fname">📄 src/live.gateway.ts</div><pre class="src" data-file="src/live.gateway.ts"><span class="k">import</span> { <span class="k">type</span> <span class="t">OnGatewayConnection</span>, <span class="k">type</span> <span class="t">OnGatewayDisconnect</span>, <span class="t">ConnectedSocket</span>, <span class="t">MessageBody</span>, <span class="t">SubscribeMessage</span>, <span class="t">WebSocketGateway</span>, <span class="t">WsException</span> } <span class="k">from</span> <span class="s">"@nestjs/websockets"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">IncomingMessage</span> } <span class="k">from</span> <span class="s">"node:http"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">WebSocket</span> } <span class="k">from</span> <span class="s">"ws"</span>;
+<span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
+<span class="k">import</span> { <span class="k">type</span> <span class="t">User</span>, verifyClient } <span class="k">from</span> <span class="s">"./tickets.js"</span>;
+
+<span class="k">const</span> <span class="t">Join</span> = z.object({ order: z.int().positive() });
+<span class="k">const</span> <span class="t">OWNER</span>: <span class="t">Record</span>&lt;<span class="k">number</span>, <span class="k">number</span>&gt; = { <span class="n">1</span>: <span class="n">7</span>, <span class="n">2</span>: <span class="n">12</span> };                       <span class="c">// order 1 belongs to Ravi</span>
+
+<span class="a">@WebSocketGateway</span>({ path: <span class="s">"/live"</span>, verifyClient })
+<span class="k">export</span> <span class="k">class</span> <span class="t">LiveGateway</span> <span class="k">implements</span> <span class="t">OnGatewayConnection</span>, <span class="t">OnGatewayDisconnect</span> {
+  <span class="k">private</span> <span class="k">readonly</span> users = <span class="k">new</span> <span class="t">Map</span>&lt;<span class="t">WebSocket</span>, <span class="t">User</span>&gt;();
+  <span class="k">private</span> <span class="k">readonly</span> rooms = <span class="k">new</span> <span class="t">Map</span>&lt;<span class="k">string</span>, <span class="t">Set</span>&lt;<span class="t">WebSocket</span>&gt;&gt;();
+
+  handleConnection(client: <span class="t">WebSocket</span>, req: <span class="t">IncomingMessage</span> &amp; { user: <span class="t">User</span> }) { <span class="k">this</span>.users.<span class="k">set</span>(client, req.user); }
+
+  handleDisconnect(client: <span class="t">WebSocket</span>) {                                      <span class="c">// without this, the rooms fill up with the dead</span>
+    <span class="k">this</span>.users.<span class="k">delete</span>(client);
+    <span class="k">for</span> (<span class="k">const</span> [name, room] <span class="k">of</span> <span class="k">this</span>.rooms) <span class="k">if</span> (room.<span class="k">delete</span>(client) &amp;&amp; room.size === <span class="n">0</span>) <span class="k">this</span>.rooms.<span class="k">delete</span>(name);
+  }
+
+  <span class="a">@SubscribeMessage</span>(<span class="s">"join"</span>) join(<span class="a">@ConnectedSocket</span>() client: <span class="t">WebSocket</span>, <span class="a">@MessageBody</span>() body: <span class="k">unknown</span>) {
+    <span class="k">const</span> parsed = <span class="t">Join</span>.safeParse(body);
+    <span class="k">if</span> (!parsed.success) <span class="k">throw</span> <span class="k">new</span> <span class="t">WsException</span>(<span class="s">"order must be a positive number"</span>);
+    <span class="k">const</span> user = <span class="k">this</span>.users.<span class="k">get</span>(client)!, { order } = parsed.data;
+    <span class="k">if</span> (user.role !== <span class="s">"kitchen"</span> &amp;&amp; <span class="t">OWNER</span>[order] !== user.id) <span class="k">throw</span> <span class="k">new</span> <span class="t">WsException</span>(<span class="s">"this is not your order"</span>);
+    <span class="k">const</span> name = <span class="s">`order:${order}`</span>;
+    <span class="k">this</span>.rooms.<span class="k">set</span>(name, (<span class="k">this</span>.rooms.<span class="k">get</span>(name) ?? <span class="k">new</span> <span class="t">Set</span>()).add(client));
+    <span class="k">return</span> { event: <span class="s">"joined"</span>, data: name };
+  }
+
+  tell(room: <span class="k">string</span>, event: <span class="k">string</span>, data: <span class="k">unknown</span>) {
+    <span class="k">const</span> text = <span class="t">JSON</span>.stringify({ event, data });                            <span class="c">// made once, sent many times</span>
+    <span class="k">for</span> (<span class="k">const</span> client <span class="k">of</span> <span class="k">this</span>.rooms.<span class="k">get</span>(room) ?? []) <span class="k">if</span> (client.readyState === client.<span class="t">OPEN</span>) client.send(text);
+  }
+}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { <span class="t">WebSocket</span> } <span class="k">from</span> <span class="s">"ws"</span>;                                              <span class="c">// like the one in the browser, but it can set the origin</span>
+
+<span class="k">const</span> base = process.env.<span class="t">BASE</span>, sleep = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(done =&gt; setTimeout(done, ms));
+<span class="k">const</span> post = <span class="k">async</span> path =&gt; (<span class="k">await</span> fetch(base + path, { method: <span class="s">"POST"</span> })).text();
+<span class="k">const</span> ticket = <span class="k">async</span> who =&gt; <span class="t">JSON</span>.parse(<span class="k">await</span> post(<span class="s">"/ticket/"</span> + who)).ticket;
+
+<span class="k">async</span> <span class="k">function</span> line(name, ticket, origin = <span class="s">"https://menu.test"</span>) {
+  <span class="k">const</span> ws = <span class="k">new</span> <span class="t">WebSocket</span>(<span class="s">`${base.replace("http", "ws")}/live?ticket=${ticket}`</span>, { origin });
+  ws.on(<span class="s">"message"</span>, text =&gt; console.log(<span class="s">`  ${name} hears`</span>, <span class="t">String</span>(text)));
+  <span class="k">const</span> how = <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(done =&gt; ws.on(<span class="s">"open"</span>, () =&gt; done(<span class="s">"open"</span>)).on(<span class="s">"error"</span>, e =&gt; done(e.message)));
+  console.log(<span class="s">`${name}: ${how}`</span>);
+  <span class="k">return</span> (event, data) =&gt; { ws.send(<span class="t">JSON</span>.stringify({ event, data })); <span class="k">return</span> sleep(<span class="n">50</span>); };
+}
+<span class="k">await</span> line(<span class="s">"a stranger"</span>, <span class="s">"guessed"</span>);
+<span class="k">await</span> line(<span class="s">"Ravi on a strange page"</span>, <span class="k">await</span> ticket(<span class="s">"ravi"</span>), <span class="s">"https://free-prizes.test"</span>);
+<span class="k">const</span> used = <span class="k">await</span> ticket(<span class="s">"ravi"</span>);
+<span class="k">const</span> ravi = <span class="k">await</span> line(<span class="s">"Ravi"</span>, used);
+<span class="k">await</span> line(<span class="s">"the same ticket again"</span>, used);
+<span class="k">const</span> meena = <span class="k">await</span> line(<span class="s">"Meena"</span>, <span class="k">await</span> ticket(<span class="s">"meena"</span>));
+
+<span class="k">await</span> ravi(<span class="s">"join"</span>, { order: <span class="n">1</span> });
+<span class="k">await</span> ravi(<span class="s">"join"</span>, { order: <span class="n">2</span> });
+<span class="k">await</span> ravi(<span class="s">"join"</span>, { order: <span class="s">"all"</span> });
+<span class="k">await</span> meena(<span class="s">"join"</span>, { order: <span class="n">2</span> });
+console.log(<span class="s">"order 1 is ready"</span>); <span class="k">await</span> post(<span class="s">"/orders/1/ready"</span>); <span class="k">await</span> sleep(<span class="n">50</span>);
+console.log(<span class="s">"order 2 is ready"</span>); <span class="k">await</span> post(<span class="s">"/orders/2/ready"</span>); <span class="k">await</span> sleep(<span class="n">50</span>);
+process.exit(<span class="n">0</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>a stranger: Unexpected server response: 401
+Ravi on a strange page: Unexpected server response: 401
+Ravi: open
+the same ticket again: Unexpected server response: 401
+Meena: open
+  Ravi hears {&quot;event&quot;:&quot;joined&quot;,&quot;data&quot;:&quot;order:1&quot;}
+  Ravi hears {&quot;event&quot;:&quot;exception&quot;,&quot;data&quot;:{&quot;status&quot;:&quot;error&quot;,&quot;message&quot;:&quot;this is not your order&quot;,&quot;cause&quot;:{&quot;pattern&quot;:&quot;join&quot;,&quot;data&quot;:{&quot;order&quot;:2}}}}
+  Ravi hears {&quot;event&quot;:&quot;exception&quot;,&quot;data&quot;:{&quot;status&quot;:&quot;error&quot;,&quot;message&quot;:&quot;order must be a positive number&quot;,&quot;cause&quot;:{&quot;pattern&quot;:&quot;join&quot;,&quot;data&quot;:{&quot;order&quot;:&quot;all&quot;}}}}
+  Meena hears {&quot;event&quot;:&quot;joined&quot;,&quot;data&quot;:&quot;order:2&quot;}
+order 1 is ready
+  Ravi hears {&quot;event&quot;:&quot;state&quot;,&quot;data&quot;:{&quot;order&quot;:1,&quot;state&quot;:&quot;ready&quot;}}
+order 2 is ready
+  Meena hears {&quot;event&quot;:&quot;state&quot;,&quot;data&quot;:{&quot;order&quot;:2,&quot;state&quot;:&quot;ready&quot;}}</pre></div></div>
+<h3>Read the output from the top</h3>
+<p>A stranger guesses a ticket and gets a 401. The check is in <code>verifyClient</code>, and it runs before the upgrade. No line is opened, and no gateway hears of it. The second line is more interesting. Ravi's ticket is good, but the page that opens the line comes from <code>free-prizes.test</code>. The browser writes this into the header <code>Origin</code>, and a page cannot change it. We only accept our own page.</p>
+<p>This check is not decoration. The rules that protect <code>fetch</code> between two sites, CORS, do not apply to WebSockets. If the login is a cookie, a strange page can open a line to your server, and the browser may add the cookie. In February 2023, researchers of Snyk showed this with Gitpod, a service for programming in the browser. The server did not check the origin. <a href="https://labs.snyk.io/resources/gitpod-remote-code-execution-vulnerability-websockets/" target="_blank" rel="noopener">A single visit to a prepared page</a> could give away the account. The report says that it was repaired within one working day.</p>
+<p>Then Ravi comes in with a fresh ticket, and the same ticket fails at the second use. Meena from the kitchen comes in as well. Now there are two open lines, and the server knows who sits at the other end of each.</p>
+<h3>Rooms, and a check for each message</h3>
+<p>A <b>room</b> is nothing but a list of lines with a name. <code>order:1</code> is a <code>Map</code> entry with a <code>Set</code> of sockets. Ravi joins the room of his order, and the answer is <code>joined</code>. Then he tries order 2 and is refused. He is logged in, but this order is not his. It is the same mistake as with the addresses in chapter 40, and it is made more often here, because people think that everything is safe behind the door.</p>
+<p>The third message has the word <i>all</i> where a number should be. A schema catches it. A <code>WsException</code> does not become a status code, since there are none. Nest sends an event named <code>exception</code>. In <code>cause</code> you find the message that was to blame, so the page can match them. At the end, the news about order 1 reaches only Ravi, and the news about order 2 only Meena.</p>
+<h3>A lock that comes too late</h3>
+<p>You will find many examples that check the token in <code>handleConnection</code>. It looks natural. The method is called when somebody comes, and you can ask the database there. The <a href="https://docs.nestjs.com/websockets/gateways" target="_blank" rel="noopener">documentation</a> has a warning about it, and here is what it means.</p>
+<div class="codewrap tests boot" data-k="gate"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A lock that comes too late · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">WsAdapter</span> } <span class="k">from</span> <span class="s">"@nestjs/platform-ws"</span>;
+<span class="k">import</span> { <span class="k">type</span> <span class="t">OnGatewayConnection</span>, <span class="t">SubscribeMessage</span>, <span class="t">WebSocketGateway</span> } <span class="k">from</span> <span class="s">"@nestjs/websockets"</span>;
+<span class="k">import</span> { once } <span class="k">from</span> <span class="s">"node:events"</span>;
+<span class="k">import</span> { setTimeout <span class="k">as</span> sleep } <span class="k">from</span> <span class="s">"node:timers/promises"</span>;
+<span class="k">import</span> { <span class="t">WebSocket</span> } <span class="k">from</span> <span class="s">"ws"</span>;
+
+<span class="a">@WebSocketGateway</span>({ path: <span class="s">"/live"</span> })
+<span class="k">class</span> <span class="t">LateLock</span> <span class="k">implements</span> <span class="t">OnGatewayConnection</span> {
+  <span class="k">async</span> handleConnection(client: <span class="t">WebSocket</span>) {
+    <span class="k">await</span> sleep(<span class="n">100</span>);                                                        <span class="c">// asks the database who this is</span>
+    console.log(<span class="s">"server: this is a stranger, close the line"</span>);
+    client.close(<span class="n">4401</span>, <span class="s">"please log in"</span>);
+  }
+  <span class="a">@SubscribeMessage</span>(<span class="s">"takings"</span>) takings() {
+    console.log(<span class="s">"server: somebody asks for the takings, here they are"</span>);
+    <span class="k">return</span> { event: <span class="s">"takings"</span>, data: <span class="n">48200</span> };
+  }
+}
+<span class="a">@Module</span>({ providers: [<span class="t">LateLock</span>] })
+<span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+app.useWebSocketAdapter(<span class="k">new</span> <span class="t">WsAdapter</span>(app));
+<span class="k">await</span> app.listen(<span class="n">0</span>);
+
+<span class="k">const</span> stranger = <span class="k">new</span> <span class="t">WebSocket</span>((<span class="k">await</span> app.getUrl()).replace(<span class="s">"http"</span>, <span class="s">"ws"</span>).replace(<span class="s">"[::1]"</span>, <span class="s">"localhost"</span>) + <span class="s">"/live"</span>);
+stranger.on(<span class="s">"message"</span>, text =&gt; console.log(<span class="s">"stranger:"</span>, <span class="t">String</span>(text)));
+<span class="k">await</span> once(stranger, <span class="s">"open"</span>);
+stranger.send(<span class="t">JSON</span>.stringify({ event: <span class="s">"takings"</span> }));
+<span class="k">const</span> [code, reason] = <span class="k">await</span> once(stranger, <span class="s">"close"</span>);
+console.log(<span class="s">"stranger: the line was closed,"</span>, code, <span class="t">String</span>(reason));
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>server: somebody asks for the takings, here they are
+stranger: {&quot;event&quot;:&quot;takings&quot;,&quot;data&quot;:48200}
+server: this is a stranger, close the line
+stranger: the line was closed, 4401 please log in</pre></div></div>
+<p>The stranger does not wait. He sends his question right after the opening. Nest does not wait either. While <code>handleConnection</code> is asking the database for 100 milliseconds, the message is handled as usual, and the takings are on their way. After that the stranger is thrown out, politely and with a reason. The order of the lines tells the whole story. So check in the handshake, as above, or let a guard check each message.</p>
+<h3>Under the surface</h3>
+<p>The messages travel in <b>frames</b>. A small one costs two to six bytes more than its content. A request with cookies and headers often costs more than 500. For a game with twenty messages per second this matters. For an order that changes three times it does not. Nest limits what a client may do. A message may have 1 MiB, and a client can have 1,000 messages in work at a time. Both limits are options of the <code>WsAdapter</code>.</p>
+<h3>By hand, what an evening costs</h3>
+<p>A message with the state has about 50 bytes. For one order there are 4 of them, so 200 bytes. With 3,000 orders this is 600 kilobytes in an evening, less than one photo. The memory for the lines is larger. If each needs 20 kilobytes with all that belongs to it, 2,000 open lines take 40 megabytes. Measure this for your own service, since the rooms and users that you store count as well.</p>
+<h3>When not to use it</h3>
+<p>A WebSocket needs everything twice. You write the check of the user, the validation and the error messages once for HTTP and once more for the line. Load balancers, logs and tools for testing understand it less well. Take it when both sides talk often, as in a chat, a game or a shared document. The wrong belief is that it is always the modern choice. For a page that only listens, SSE does the same with less.</p>
+</section>
+<section class="card reveal jsec qa-part" id="servers" data-say="servers"><div class="sec-num">Part 5</div><h2><span class="sec-em">📡</span><span>Several servers, and lines that are dead</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Always test live features with two servers, two users on different servers, and one device whose network you switch off without closing the page.</span></div>
+<p>A hotel has two reception desks, one in each wing. A guest in the east wing asks to be called when his taxi comes. The taxi driver walks into the west wing. The man at the west desk looks at his list. There is no such guest, so he shrugs. Nobody has made a mistake. The two desks just never talk to each other. The hotel then puts a loudspeaker into both wings. Whatever is announced at one desk is heard at the other, and each looks at its own list.</p>
+<p>The desks are our server processes, and each list is the <code>Map</code> with the rooms. A line is tied to the process that accepted it. It cannot be put into a database, because it is an open socket. In contrast to the hotel, we often do not even know in which wing we are. The load balancer sends each guest somewhere, and tomorrow it will be somewhere else.</p>
+<h3>Four screens and one order</h3>
+<p>The program starts two real servers and puts four kitchen screens on them in turn. Then an order arrives at server 1. First the news stay in its memory. After that they go through Redis.</p>
+<div class="codewrap tests boot" data-k="many"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Four screens on two servers · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/news.ts</div><pre class="src" data-file="src/news.ts"><span class="k">import</span> { <span class="k">type</span> <span class="t">OnApplicationShutdown</span>, <span class="t">Injectable</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">Redis</span> } <span class="k">from</span> <span class="s">"ioredis"</span>;
+
+<span class="k">type</span> <span class="t">Listener</span> = (news: { room: <span class="k">string</span>; text: <span class="k">string</span> }) =&gt; <span class="k">void</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">News</span> <span class="k">implements</span> <span class="t">OnApplicationShutdown</span> {
+  <span class="k">private</span> <span class="k">readonly</span> out = <span class="k">new</span> <span class="t">Redis</span>(process.env.<span class="t">REDIS_URL</span>!);
+  <span class="k">private</span> <span class="k">readonly</span> <span class="k">in</span> = <span class="k">new</span> <span class="t">Redis</span>(process.env.<span class="t">REDIS_URL</span>!);                   <span class="c">// a connection that listens can do nothing else</span>
+  <span class="k">private</span> <span class="k">readonly</span> listeners: <span class="t">Listener</span>[] = [];
+
+  <span class="k">async</span> listen(fn: <span class="t">Listener</span>) {
+    <span class="k">this</span>.listeners.push(fn);
+    <span class="k">this</span>.<span class="k">in</span>.on(<span class="s">"message"</span>, (_channel, json) =&gt; fn(<span class="t">JSON</span>.parse(json)));
+    <span class="k">await</span> <span class="k">this</span>.<span class="k">in</span>.subscribe(<span class="s">"news"</span>);
+  }
+  onlyHere(room: <span class="k">string</span>, text: <span class="k">string</span>) { <span class="k">this</span>.listeners.forEach(fn =&gt; fn({ room, text })); }
+  everywhere(room: <span class="k">string</span>, text: <span class="k">string</span>) { <span class="k">return</span> <span class="k">this</span>.out.publish(<span class="s">"news"</span>, <span class="t">JSON</span>.stringify({ room, text })); }
+
+  onApplicationShutdown() { <span class="k">this</span>.out.disconnect(); <span class="k">this</span>.<span class="k">in</span>.disconnect(); }
+}</pre><div class="fname">📄 run.mjs</div><pre class="src" data-file="run.mjs"><span class="k">import</span> { fork } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+<span class="k">import</span> { once } <span class="k">from</span> <span class="s">"node:events"</span>;
+<span class="k">import</span> { setTimeout <span class="k">as</span> sleep } <span class="k">from</span> <span class="s">"node:timers/promises"</span>;
+
+<span class="k">const</span> servers = [fork(<span class="s">"dist/server.js"</span>), fork(<span class="s">"dist/server.js"</span>)];
+<span class="k">const</span> ports = <span class="k">await</span> <span class="t">Promise</span>.all(servers.map(<span class="k">async</span> s =&gt; (<span class="k">await</span> once(s, <span class="s">"message"</span>))[<span class="n">0</span>]));
+<span class="k">const</span> heard = [];
+<span class="k">for</span> (<span class="k">const</span> [i, name] <span class="k">of</span> [<span class="s">"screen A"</span>, <span class="s">"screen B"</span>, <span class="s">"screen C"</span>, <span class="s">"screen D"</span>].entries()) {
+  <span class="k">const</span> ws = <span class="k">new</span> <span class="t">WebSocket</span>(<span class="s">`ws://localhost:${ports[i % 2]}/live`</span>);           <span class="c">// the load balancer deals them out in turn</span>
+  <span class="k">await</span> once(ws, <span class="s">"open"</span>);
+  ws.send(<span class="t">JSON</span>.stringify({ event: <span class="s">"join"</span>, data: <span class="s">"kitchen"</span> }));
+  <span class="k">await</span> once(ws, <span class="s">"message"</span>);
+  ws.onmessage = () =&gt; heard.push(name);
+  console.log(name, <span class="s">"is on server"</span>, i % <span class="n">2</span> + <span class="n">1</span>);
+}
+<span class="k">for</span> (<span class="k">const</span> way <span class="k">of</span> [<span class="s">"onlyHere"</span>, <span class="s">"everywhere"</span>]) {
+  heard.length = <span class="n">0</span>;
+  servers[<span class="n">0</span>].send({ way, text: <span class="s">"new order for table 4"</span> });                   <span class="c">// the order came in on server 1</span>
+  <span class="k">await</span> sleep(<span class="n">200</span>);
+  console.log(way.padEnd(<span class="n">10</span>), <span class="s">"heard by"</span>, heard.sort().join(<span class="s">", "</span>));
+}
+servers.forEach(s =&gt; s.kill(<span class="s">"SIGKILL"</span>));
+process.exit(<span class="n">0</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node run.mjs</pre></div><div class="out"><span>Terminal output</span><pre>screen A is on server 1
+screen B is on server 2
+screen C is on server 1
+screen D is on server 2
+onlyHere   heard by screen A, screen C
+everywhere heard by screen A, screen B, screen C, screen D</pre></div></div>
+<h3>Half of the kitchen</h3>
+<p>In the first run, only the screens A and C hear the news. B and D are on server 2 and stay dark. The code is the same that worked in the last part. With one server, everything was right. So this mistake appears on the day when you start a second one, and it looks like chance. One cook says that it works, and the other says that it does not. After a reload it may be the other way round.</p>
+<p>In the second run, server 1 does not write to its lines at all. It publishes the text on a channel in Redis. Both servers have subscribed to this channel, also server 1. Each gets the text and gives it to its own lines. All four screens hear it, and each only once. This function of Redis is called <b>pub/sub</b>, from publish and subscribe. Note that the class has two connections. A connection that has subscribed cannot send other commands.</p>
+<div class="viz" data-viz="ndrooms"></div>
+<p>Set the servers to three and choose the memory of one server. Two of the four kitchen screens hear it. Then look at the news for table 4. With three servers, nobody hears it at all, and this is the more dangerous case, since nobody complains about news that he does not know of.</p>
+<h3>Redis forgets at once</h3>
+<p>Pub/sub is a loudspeaker and not a letterbox. If server 2 is just restarting, the news are gone for it. Nothing is kept. So pub/sub is good for telling the servers that something has changed, and the truth stays in PostgreSQL. A line that comes back asks for what it has missed, as in the part before. The two belong together. The loudspeaker is for speed, and the table is for safety.</p>
+<p>You can also save Redis, if you have only a few servers. PostgreSQL has the same function under the names <code>LISTEN</code> and <code>NOTIFY</code>. A message there may have up to 8,000 bytes, so send only the id. I would start with this if there is no Redis in the project yet.</p>
+<h3>The phone in the tunnel</h3>
+<p>Now to the other problem. If a guest closes the page, his computer says goodbye, and the server hears it. If his phone drives into a tunnel or its battery dies, nobody says goodbye. For the server the line looks open. It can stay like this for a very long time, because TCP only notices a dead partner when it wants to send something. Until then this guest is in all rooms, and the page of the staff says that he is online.</p>
+<div class="codewrap tests boot" data-k="dead"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Knock, and close the lines that stay silent · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">WsAdapter</span> } <span class="k">from</span> <span class="s">"@nestjs/platform-ws"</span>;
+<span class="k">import</span> { <span class="k">type</span> <span class="t">OnGatewayConnection</span>, <span class="k">type</span> <span class="t">OnGatewayDisconnect</span>, <span class="t">WebSocketGateway</span>, <span class="t">WebSocketServer</span> } <span class="k">from</span> <span class="s">"@nestjs/websockets"</span>;
+<span class="k">import</span> { once } <span class="k">from</span> <span class="s">"node:events"</span>;
+<span class="k">import</span> { setTimeout <span class="k">as</span> sleep } <span class="k">from</span> <span class="s">"node:timers/promises"</span>;
+<span class="k">import</span> { <span class="t">WebSocket</span>, <span class="k">type</span> <span class="t">WebSocketServer</span> <span class="k">as</span> <span class="t">Server</span> } <span class="k">from</span> <span class="s">"ws"</span>;
+
+<span class="a">@WebSocketGateway</span>({ path: <span class="s">"/live"</span> })
+<span class="k">class</span> <span class="t">LiveGateway</span> <span class="k">implements</span> <span class="t">OnGatewayConnection</span>, <span class="t">OnGatewayDisconnect</span> {
+  <span class="a">@WebSocketServer</span>() <span class="k">readonly</span> server!: <span class="t">Server</span>;
+  <span class="k">private</span> <span class="k">readonly</span> answered = <span class="k">new</span> <span class="t">WeakSet</span>&lt;<span class="t">WebSocket</span>&gt;();
+
+  handleConnection(client: <span class="t">WebSocket</span>) {
+    <span class="k">this</span>.answered.add(client);
+    client.on(<span class="s">"pong"</span>, () =&gt; <span class="k">this</span>.answered.add(client));                      <span class="c">// a browser answers a ping by itself</span>
+  }
+  handleDisconnect() { console.log(<span class="s">"  server: one line closed"</span>); }
+
+  knock() {                                                                  <span class="c">// every 30 seconds in a real service</span>
+    <span class="k">for</span> (<span class="k">const</span> client <span class="k">of</span> <span class="k">this</span>.server.clients) {
+      <span class="k">if</span> (!<span class="k">this</span>.answered.<span class="k">delete</span>(client)) client.terminate();                 <span class="c">// silent since the last round</span>
+      <span class="k">else</span> client.ping();
+    }
+  }
+}
+<span class="a">@Module</span>({ providers: [<span class="t">LiveGateway</span>] })
+<span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+app.useWebSocketAdapter(<span class="k">new</span> <span class="t">WsAdapter</span>(app));
+<span class="k">await</span> app.listen(<span class="n">0</span>);
+<span class="k">const</span> live = app.<span class="k">get</span>(<span class="t">LiveGateway</span>), url = (<span class="k">await</span> app.getUrl()).replace(<span class="s">"http"</span>, <span class="s">"ws"</span>).replace(<span class="s">"[::1]"</span>, <span class="s">"localhost"</span>) + <span class="s">"/live"</span>;
+
+<span class="k">const</span> alive = <span class="k">new</span> <span class="t">WebSocket</span>(url), lost = <span class="k">new</span> <span class="t">WebSocket</span>(url, { autoPong: <span class="k">false</span> });   <span class="c">// like a phone that drove into a tunnel</span>
+<span class="k">await</span> <span class="t">Promise</span>.all([once(alive, <span class="s">"open"</span>), once(lost, <span class="s">"open"</span>)]);
+<span class="k">await</span> sleep(<span class="n">50</span>);
+console.log(<span class="s">"lines that the server believes in:"</span>, live.server.clients.size);
+<span class="k">for</span> (<span class="k">const</span> round <span class="k">of</span> [<span class="n">1</span>, <span class="n">2</span>]) {
+  live.knock(); <span class="k">await</span> sleep(<span class="n">100</span>);
+  console.log(<span class="s">`after round ${round}:`</span>, live.server.clients.size);
+}
+alive.terminate();
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>lines that the server believes in: 2
+after round 1: 2
+  server: one line closed
+after round 2: 1
+  server: one line closed</pre></div></div>
+<h3>Knock and wait for an answer</h3>
+<p>WebSocket has two tiny messages for this, <b>ping</b> and <b>pong</b>. A browser answers a ping by itself, without any code on the page. In the program there are two lines. One of them does not answer, and it plays the phone in the tunnel. In round 1, the server sends a ping to both and takes away their mark. Both lines are still there. The good one answers and gets its mark back. In round 2, one line has no mark. The server ends it with <code>terminate</code>, which does not wait for a goodbye. One line is left.</p>
+<p>In a real service there are about 30 seconds between two rounds. A dead line is then found after 60 seconds at the latest, and after a bit more than 30 at best. The ping also keeps proxies from closing a quiet line. The page itself cannot see the pings. If it wants to know whether the server is alive, let the server send a small normal message as well, and reconnect if it does not come for a minute.</p>
+<h3>The slow listener</h3>
+<p>Between alive and dead there is a third kind. A guest with a bad connection reads slower than you write. What he has not read is collected in the memory of your server. Suppose you send 50 kilobytes per second, and he takes 10. After an hour, 144 megabytes are waiting for one person. A hundred such guests are the end of the process. The property <code>bufferedAmount</code> of a socket shows how much is waiting. The <code>WsAdapter</code> ends a line with more than 128 MiB, and an <code>@Sse</code> route drops one with more than 4 million characters. Better is to send less. Of ten positions of a courier, only the newest is interesting. An assignment at the end does this.</p>
+<h3>A deploy with open lines</h3>
+<p>When a server stops, its lines must go somewhere. Let new ones go to the other server first. Then close the old ones with the code 1001, which means that the server is going away. The option <code>gracefulShutdown</code> of the adapter does this, and it lets messages in work finish. The pages come back after pauses of different length. If you deploy five times a day, each guest loses his line five times a day. So this case is no exception. It is a normal part of the day, and the page should show nothing alarming.</p>
+<p>The wrong belief here is that a load balancer with <b>sticky sessions</b> solves the problem. It sends the same guest to the same server each time. This helps the first version of socket.io, which needs several requests for one line. It does not help a cook on server 2 to hear about an order on server 1.</p>
+</section>
+<section class="card reveal jsec qa-part" id="graphql" data-say="graphql"><div class="sec-num">Part 6</div><h2><span class="sec-em">🍽️</span><span>The guest writes the plate</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Test a mutation that must fail, and look at the errors and not at the status. Test tools that only check for 200 will be green for every error.</span></div>
+<p>In one restaurant there are fixed menus. Number 4 is rice, two curries, a salad and a dessert. Whoever wants only the rice gets everything and leaves the rest. Whoever wants a second curry has to order number 4 and number 7. In the restaurant next door there is a sheet of paper on the table. You write down what you want, and exactly that comes on one plate. This is pleasant for the guest. In the kitchen, nobody knows any more what will be asked for tonight.</p>
+<p>The fixed menus are the routes of a REST API. <code>GET /orders/1</code> always brings the same fields. The page of the phone needs three of them, and the page of the office needs thirty and the dishes as well. The sheet of paper is <b>GraphQL</b>. It is a language for questions about data, and it has one address and one strict rule. Nobody can write something on the sheet that is not on the list. The list is the <b>schema</b>. It names all types and all fields. Here the comparison is even too weak, because the schema is checked by a program and can never be out of date.</p>
+<h3>The words</h3>
+<p>A <b>query</b> is a question, and a <b>mutation</b> changes something. For each field there can be a <b>resolver</b>, a function that brings its value. In Nest you write classes with <code>@ObjectType</code> and <code>@Field</code>, and Nest makes the schema from them. This way is named <i>code first</i>. The other way starts with a file in the language of GraphQL and is named <i>schema first</i>. I use the first one, since types and schema then cannot drift apart.</p>
+<div class="codewrap tests boot" data-k="gql"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One address, and the guest chooses the fields · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/models.ts</div><pre class="src" data-file="src/models.ts"><span class="k">import</span> { <span class="t">Field</span>, <span class="t">Int</span>, <span class="t">ObjectType</span> } <span class="k">from</span> <span class="s">"@nestjs/graphql"</span>;
+
+<span class="a">@ObjectType</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">Dish</span> {
+  <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>) id!: <span class="k">number</span>;
+  <span class="a">@Field</span>() name!: <span class="k">string</span>;
+  <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>, { description: <span class="s">"in whole rupees"</span> }) price!: <span class="k">number</span>;
+  cost!: <span class="k">number</span>;                                                             <span class="c">// no @Field, so nobody outside can ask for it</span>
+}
+<span class="a">@ObjectType</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">Order</span> {
+  <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>) id!: <span class="k">number</span>;
+  <span class="a">@Field</span>() guest!: <span class="k">string</span>;
+  <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>) count!: <span class="k">number</span>;
+  dishId!: <span class="k">number</span>;
+}</pre><div class="fname">📄 src/orders.resolver.ts</div><pre class="src" data-file="src/orders.resolver.ts"><span class="k">import</span> { <span class="t">Args</span>, <span class="t">Int</span>, <span class="t">Mutation</span>, <span class="t">Parent</span>, <span class="t">Query</span>, <span class="t">ResolveField</span>, <span class="t">Resolver</span> } <span class="k">from</span> <span class="s">"@nestjs/graphql"</span>;
+<span class="k">import</span> { <span class="t">GraphQLError</span> } <span class="k">from</span> <span class="s">"graphql"</span>;
+<span class="k">import</span> { <span class="t">Dish</span>, <span class="t">Order</span> } <span class="k">from</span> <span class="s">"./models.js"</span>;
+
+<span class="k">const</span> dishes: <span class="t">Dish</span>[] = [{ id: <span class="n">1</span>, name: <span class="s">"Idli"</span>, price: <span class="n">60</span>, cost: <span class="n">18</span> }, { id: <span class="n">2</span>, name: <span class="s">"Masala dosa"</span>, price: <span class="n">120</span>, cost: <span class="n">41</span> }];
+<span class="k">const</span> orders: <span class="t">Order</span>[] = [{ id: <span class="n">1</span>, guest: <span class="s">"Ravi"</span>, count: <span class="n">2</span>, dishId: <span class="n">2</span> }];
+
+<span class="a">@Resolver</span>(() =&gt; <span class="t">Order</span>)
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersResolver</span> {
+  <span class="a">@Query</span>(() =&gt; [<span class="t">Dish</span>]) menu() { console.log(<span class="s">"  menu() runs"</span>); <span class="k">return</span> dishes; }
+
+  <span class="a">@Query</span>(() =&gt; <span class="t">Order</span>, { nullable: <span class="k">true</span> }) order(<span class="a">@Args</span>(<span class="s">"id"</span>, { <span class="k">type</span>: () =&gt; <span class="t">Int</span> }) id: <span class="k">number</span>) {
+    console.log(<span class="s">"  order() runs"</span>);
+    <span class="k">return</span> orders.find(o =&gt; o.id === id) ?? <span class="k">null</span>;
+  }
+  <span class="a">@ResolveField</span>(() =&gt; <span class="t">Dish</span>) dish(<span class="a">@Parent</span>() order: <span class="t">Order</span>) {                   <span class="c">// called only if somebody asks for the dish</span>
+    console.log(<span class="s">"  dish() runs"</span>);
+    <span class="k">return</span> dishes.find(d =&gt; d.id === order.dishId);
+  }
+  <span class="a">@Mutation</span>(() =&gt; <span class="t">Order</span>) placeOrder(<span class="a">@Args</span>(<span class="s">"guest"</span>) guest: <span class="k">string</span>, <span class="a">@Args</span>(<span class="s">"dishId"</span>, { <span class="k">type</span>: () =&gt; <span class="t">Int</span> }) dishId: <span class="k">number</span>,
+    <span class="a">@Args</span>(<span class="s">"count"</span>, { <span class="k">type</span>: () =&gt; <span class="t">Int</span>, defaultValue: <span class="n">1</span> }) count: <span class="k">number</span>) {
+    <span class="k">if</span> (!dishes.some(d =&gt; d.id === dishId)) <span class="k">throw</span> <span class="k">new</span> <span class="t">GraphQLError</span>(<span class="s">`there is no dish ${dishId}`</span>, { extensions: { code: <span class="s">"NOT_FOUND"</span> } });
+    <span class="k">const</span> order = { id: orders.length + <span class="n">1</span>, guest, count, dishId };
+    orders.push(order);
+    <span class="k">return</span> order;
+  }
+}</pre><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">ApolloDriver</span>, <span class="k">type</span> <span class="t">ApolloDriverConfig</span> } <span class="k">from</span> <span class="s">"@nestjs/apollo"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">GraphQLModule</span> } <span class="k">from</span> <span class="s">"@nestjs/graphql"</span>;
+<span class="k">import</span> { <span class="t">OrdersResolver</span> } <span class="k">from</span> <span class="s">"./orders.resolver.js"</span>;
+
+<span class="a">@Module</span>({
+  imports: [<span class="t">GraphQLModule</span>.forRoot&lt;<span class="t">ApolloDriverConfig</span>&gt;({ driver: <span class="t">ApolloDriver</span>, autoSchemaFile: <span class="s">"schema.gql"</span>, sortSchema: <span class="k">true</span> })],
+  providers: [<span class="t">OrdersResolver</span>],
+})
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { readFileSync } <span class="k">from</span> <span class="s">"node:fs"</span>;
+
+<span class="k">const</span> ask = <span class="k">async</span> query =&gt; {
+  console.log(<span class="s">"\n"</span> + query);
+  <span class="k">const</span> res = <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + <span class="s">"/graphql"</span>, {
+    method: <span class="s">"POST"</span>, headers: { <span class="s">"content-type"</span>: <span class="s">"application/json"</span> }, body: <span class="t">JSON</span>.stringify({ query }),
+  });
+  <span class="k">const</span> { data, errors } = <span class="k">await</span> res.json();
+  console.log(res.status, <span class="t">JSON</span>.stringify(data), errors ? <span class="s">"| "</span> + errors.map(e =&gt; <span class="s">`${e.extensions.code}: ${e.message}`</span>).join() : <span class="s">""</span>);
+};
+console.log(readFileSync(<span class="s">"schema.gql"</span>, <span class="s">"utf8"</span>).split(<span class="s">"\n"</span>).slice(<span class="n">4</span>).join(<span class="s">"\n"</span>).trim());   <span class="c">// Nest wrote this file at the start</span>
+<span class="k">await</span> ask(<span class="s">"{ menu { name } }"</span>);
+<span class="k">await</span> ask(<span class="s">"{ order(id: 1) { guest } }"</span>);
+<span class="k">await</span> ask(<span class="s">"{ order(id: 1) { guest count dish { name price } } menu { name } }"</span>);
+<span class="k">await</span> ask(<span class="s">"{ menu { name cost } }"</span>);
+<span class="k">await</span> ask(<span class="s">'mutation { placeOrder(guest: "Asha", dishId: 1) { id dish { name } } }'</span>);
+<span class="k">await</span> ask(<span class="s">'mutation { placeOrder(guest: "Asha", dishId: 9) { id } }'</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>type Dish {
+  id: Int!
+  name: String!
+
+  &quot;&quot;&quot;in whole rupees&quot;&quot;&quot;
+  price: Int!
+}
+
+type Mutation {
+  placeOrder(count: Int! = 1, dishId: Int!, guest: String!): Order!
+}
+
+type Order {
+  count: Int!
+  dish: Dish!
+  guest: String!
+  id: Int!
+}
+
+type Query {
+  menu: [Dish!]!
+  order(id: Int!): Order
+}
+
+{ menu { name } }
+200 {&quot;menu&quot;:[{&quot;name&quot;:&quot;Idli&quot;},{&quot;name&quot;:&quot;Masala dosa&quot;}]} 
+
+{ order(id: 1) { guest } }
+200 {&quot;order&quot;:{&quot;guest&quot;:&quot;Ravi&quot;}} 
+
+{ order(id: 1) { guest count dish { name price } } menu { name } }
+200 {&quot;order&quot;:{&quot;guest&quot;:&quot;Ravi&quot;,&quot;count&quot;:2,&quot;dish&quot;:{&quot;name&quot;:&quot;Masala dosa&quot;,&quot;price&quot;:120}},&quot;menu&quot;:[{&quot;name&quot;:&quot;Idli&quot;},{&quot;name&quot;:&quot;Masala dosa&quot;}]} 
+
+{ menu { name cost } }
+400 undefined | GRAPHQL_VALIDATION_FAILED: Cannot query field &quot;cost&quot; on type &quot;Dish&quot;.
+
+mutation { placeOrder(guest: &quot;Asha&quot;, dishId: 1) { id dish { name } } }
+200 {&quot;placeOrder&quot;:{&quot;id&quot;:2,&quot;dish&quot;:{&quot;name&quot;:&quot;Idli&quot;}}} 
+
+mutation { placeOrder(guest: &quot;Asha&quot;, dishId: 9) { id } }
+200 null | NOT_FOUND: there is no dish 9</pre></div><div class="out srvlog"><span>Server log</span><pre>  menu() runs
+  order() runs
+  order() runs
+  menu() runs
+  dish() runs
+  dish() runs
+ERROR [ExceptionsHandler] GraphQLError: there is no dish 9</pre></div></div>
+<h3>Start with the schema</h3>
+<p>The first block of the output was written by Nest. An exclamation mark says that a value is always there. <code>[Dish!]!</code> means that there is always a list, and no hole in it. <code>order</code> has no exclamation mark, because an order that does not exist gives <code>null</code>. This is what we said with <code>nullable: true</code>. The words <i>in whole rupees</i> come from our code as well. Tools show them while somebody types a question.</p>
+<p>Look for <code>cost</code>, the price that the restaurant pays itself. It is in the class but has no <code>@Field</code>. So it is not in the schema. In chapter 38 a field slipped out because nobody had removed it. Here a field stays inside until somebody lets it out.</p>
+<h3>Follow the questions</h3>
+<p>The first question wants the names on the menu, and gets only names. The second asks for the guest of order 1. In the log of the server you see <code>order() runs</code> and nothing else. The third question wants the order with its dish, and the menu too. One request brings two things that would have needed three routes. Now <code>dish()</code> runs as well. It is called only when somebody asks for the dish. The answer has the same shape as the question, and this is what makes it comfortable for the page.</p>
+<p>The fourth question wants <code>cost</code>. The answer is a 400, and it says that the type <code>Dish</code> has no such field. No resolver ran. A typing mistake is found before anything happens. The mutation then places an order for Asha and asks for the number and the name of the dish in the same breath.</p>
+<h3>An error with a 200</h3>
+<p>The last mutation orders dish 9. There is no dish 9. Look at the status. It is 200, <code>data</code> is <code>null</code>, and a list named <code>errors</code> says what happened. The HTTP request was fine, and only a part of the answer failed. With two questions in one request, one can succeed and the other one fail, and a single status could not say this. So a page must look into <code>errors</code>, and so must your monitoring. A chart of status codes will be green while nobody can order anything. The word for the program is <code>extensions.code</code>. We set <code>NOT_FOUND</code> ourselves. If you throw a normal error, the code is <code>INTERNAL_SERVER_ERROR</code>.</p>
+<h3>How a question is worked off</h3>
+<p>The text is turned into a tree. The tree is checked against the schema. Then the program walks from the top to the leaves. For each field it calls the resolver with the object above it, <code>@Parent()</code>. If there is no resolver, it takes the property with the same name. Fields beside each other run at the same time. Only the top fields of a mutation run one after the other.</p>
+<p>A small calculation shows where this is going. Fifty orders, each with its dish. The resolver <code>orders</code> runs once and <code>dish</code> runs fifty times. If each run asks the database, that is 51 questions. You know this number from chapter 39. The next part is about it.</p>
+<h3>What you gain, and what you pay</h3>
+<p>You gain when many different pages need different parts of the same data, and when the people who build the pages do not want to wait for a new route. Phones on slow networks gain, since there is one request in place of four. You pay with caches. A GET with an address can be kept by the browser and by every proxy. A POST with a text cannot. Files, streams and downloads fit badly. And the limits and locks need new thinking, as you will see.</p>
+<p>For a service with one page and one team I would stay with REST. A wrong belief is that GraphQL replaces the database, or makes it possible to ask for anything. It is only a door. Behind it you still write every query yourself, and it can bring only what you have built a resolver for.</p>
+</section>
+<section class="card reveal jsec qa-part" id="loader" data-say="loader"><div class="sec-num">Part 7</div><h2><span class="sec-em">🧺</span><span>One walk for all</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Ask for 5 rows and for 50, and compare the number of queries. If it grows, somebody has forgotten a loader. This belongs into the automatic tests.</span></div>
+<p>In a shared flat live five people. In the evening each one needs something from the shop. The first goes and brings milk. The second goes and brings bread. The third goes for milk again, since he has not seen the first bottle. All of them are friendly and quick. But the way takes ten minutes. If one of them had waited at the door for a moment and asked around, he would have gone once, with one list, and milk would have been on it one time.</p>
+<p>This is what the resolvers do. Each of the fifty orders asks for its dish and knows nothing about the others. The way to the shop is the way to the database. The helper at the door is the <b>DataLoader</b>, a small library that first came from Facebook. It collects wishes, strikes out the doubles and goes once. One detail is different in a program. The waiting at the door takes no time that you could measure. It is only a moment between two steps of the event loop.</p>
+<h3>Count before you believe it</h3>
+<p>The class <code>Db</code> counts all queries. There are two resolvers for the same thing. <code>slowDish</code> asks for itself, and <code>dish</code> gives its wish to a loader. For each run you see the first four queries in the log.</p>
+<div class="codewrap tests boot" data-k="loader"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Fifty orders and their dishes · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/orders.resolver.ts</div><pre class="src" data-file="src/orders.resolver.ts"><span class="k">import</span> { <span class="t">Args</span>, <span class="t">Context</span>, <span class="t">Field</span>, <span class="t">Int</span>, <span class="t">ObjectType</span>, <span class="t">Parent</span>, <span class="t">Query</span>, <span class="t">ResolveField</span>, <span class="t">Resolver</span> } <span class="k">from</span> <span class="s">"@nestjs/graphql"</span>;
+<span class="k">import</span> <span class="k">type</span> <span class="t">DataLoader</span> <span class="k">from</span> <span class="s">"dataloader"</span>;
+<span class="k">import</span> { <span class="t">Db</span> } <span class="k">from</span> <span class="s">"./db.js"</span>;
+
+<span class="a">@ObjectType</span>() <span class="k">export</span> <span class="k">class</span> <span class="t">Dish</span> { <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>) id!: <span class="k">number</span>; <span class="a">@Field</span>() name!: <span class="k">string</span>; <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>) price!: <span class="k">number</span> }
+<span class="a">@ObjectType</span>() <span class="k">export</span> <span class="k">class</span> <span class="t">Order</span> { <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>) id!: <span class="k">number</span>; <span class="a">@Field</span>() guest!: <span class="k">string</span>; dish_id!: <span class="k">number</span> }
+
+<span class="a">@Resolver</span>(() =&gt; <span class="t">Order</span>)
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersResolver</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> db: <span class="t">Db</span>) {}
+
+  <span class="a">@Query</span>(() =&gt; [<span class="t">Order</span>]) orders(<span class="a">@Args</span>(<span class="s">"first"</span>, { <span class="k">type</span>: () =&gt; <span class="t">Int</span> }) first: <span class="k">number</span>) {
+    <span class="k">return</span> <span class="k">this</span>.db.query&lt;<span class="t">Order</span>&gt;(<span class="s">"select * from orders order by id limit $1"</span>, [first]);
+  }
+  <span class="a">@ResolveField</span>(() =&gt; <span class="t">Dish</span>) <span class="k">async</span> slowDish(<span class="a">@Parent</span>() order: <span class="t">Order</span>) {
+    <span class="k">return</span> (<span class="k">await</span> <span class="k">this</span>.db.query&lt;<span class="t">Dish</span>&gt;(<span class="s">"select * from dishes where id = $1"</span>, [order.dish_id]))[<span class="n">0</span>];
+  }
+  <span class="a">@ResolveField</span>(() =&gt; <span class="t">Dish</span>) dish(<span class="a">@Parent</span>() order: <span class="t">Order</span>, <span class="a">@Context</span>(<span class="s">"dishes"</span>) dishes: <span class="t">DataLoader</span>&lt;<span class="k">number</span>, <span class="t">Dish</span>&gt;) {
+    <span class="k">return</span> dishes.load(order.dish_id);                                       <span class="c">// a wish, answered together with the others</span>
+  }
+  <span class="a">@Query</span>(() =&gt; <span class="t">Int</span>) queriesSoFar() { <span class="k">const</span> n = <span class="k">this</span>.db.count; <span class="k">this</span>.db.count = <span class="n">0</span>; <span class="k">return</span> n; }
+}</pre><div class="fname">📄 src/dish.loader.ts</div><pre class="src" data-file="src/dish.loader.ts"><span class="k">import</span> <span class="t">DataLoader</span> <span class="k">from</span> <span class="s">"dataloader"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Db</span> } <span class="k">from</span> <span class="s">"./db.js"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Dish</span> } <span class="k">from</span> <span class="s">"./orders.resolver.js"</span>;
+
+<span class="k">export</span> <span class="k">const</span> dishLoader = (db: <span class="t">Db</span>) =&gt; <span class="k">new</span> <span class="t">DataLoader</span>&lt;<span class="k">number</span>, <span class="t">Dish</span> | <span class="k">null</span>&gt;(<span class="k">async</span> ids =&gt; {
+  <span class="k">const</span> rows = <span class="k">await</span> db.query&lt;<span class="t">Dish</span>&gt;(<span class="s">"select * from dishes where id = any($1)"</span>, [ids]);
+  <span class="k">const</span> byId = <span class="k">new</span> <span class="t">Map</span>(rows.map(dish =&gt; [dish.id, dish]));
+  <span class="k">return</span> ids.map(id =&gt; byId.<span class="k">get</span>(id) ?? <span class="k">null</span>);                                <span class="c">// same length and same order as the ids</span>
+});</pre><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">ApolloDriver</span>, <span class="k">type</span> <span class="t">ApolloDriverConfig</span> } <span class="k">from</span> <span class="s">"@nestjs/apollo"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">GraphQLModule</span> } <span class="k">from</span> <span class="s">"@nestjs/graphql"</span>;
+<span class="k">import</span> { <span class="t">Db</span> } <span class="k">from</span> <span class="s">"./db.js"</span>;
+<span class="k">import</span> { dishLoader } <span class="k">from</span> <span class="s">"./dish.loader.js"</span>;
+<span class="k">import</span> { <span class="t">OrdersResolver</span> } <span class="k">from</span> <span class="s">"./orders.resolver.js"</span>;
+
+<span class="a">@Module</span>({ providers: [<span class="t">Db</span>], exports: [<span class="t">Db</span>] })
+<span class="k">class</span> <span class="t">DbModule</span> {}
+
+<span class="a">@Module</span>({
+  imports: [<span class="t">DbModule</span>, <span class="t">GraphQLModule</span>.forRootAsync&lt;<span class="t">ApolloDriverConfig</span>&gt;({
+    driver: <span class="t">ApolloDriver</span>, imports: [<span class="t">DbModule</span>], inject: [<span class="t">Db</span>],
+    useFactory: (db: <span class="t">Db</span>) =&gt; ({
+      autoSchemaFile: <span class="k">true</span>,
+      context: () =&gt; ({ dishes: dishLoader(db) }),                           <span class="c">// a new loader for every request</span>
+    }),
+  })],
+  providers: [<span class="t">OrdersResolver</span>],
+})
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>slowDish: 50 orders, first guest 1 with Vada, 51 queries
+dish: 50 orders, first guest 1 with Vada, 2 queries</pre></div><div class="out srvlog"><span>Server log</span><pre>  select * from orders order by id limit $1 [50]
+  select * from dishes where id = $1 [2]
+  select * from dishes where id = $1 [3]
+  select * from dishes where id = $1 [1]
+  select * from orders order by id limit $1 [50]
+  select * from dishes where id = any($1) [[2,3,1]]</pre></div></div>
+<h3>51 and 2</h3>
+<p>The slow way needs 51 queries. One is for the orders and fifty are for the dishes. In the log they all look the same, only the number changes, and it repeats. There are just three dishes in the whole restaurant. The other way needs 2. The second query has <code>= any($1)</code> and a list, <code>[2,3,1]</code>. These are the three different numbers in the order in which they were first wanted.</p>
+<p>Both answers are the same, letter for letter. No test that looks at the result can see a difference. On your laptop a query takes half a millisecond, so you do not feel it either. In production the database is on another machine. With 2 milliseconds for the way, 51 queries that run one after the other take 102 milliseconds. With a pool of ten connections, some run side by side, but this one guest then holds all ten.</p>
+<div class="viz" data-viz="ndloader"></div>
+<p>In the animation, take the middle way, which only remembers dishes. With three dishes it looks good, 4 queries. Now set the different dishes to 20. It is 21 again. Remembering helps when things repeat. Collecting helps always.</p>
+<h3>The three rules of the function</h3>
+<p>You write one function, and it gets a list of ids. It has to give back a list with the same length, in the same order. If id 2 is missing in the database, there must be a <code>null</code> at its place. PostgreSQL gives the rows in any order it likes. So the rows go into a <code>Map</code> first, and then we walk along the ids. If you forget this and return the rows as they come, the program runs without an error, and Ravi gets the dish of somebody else. In our example the ids were 2, 3, 1 and the rows would probably come as 1, 2, 3. All three would be wrong.</p>
+<h3>Why a new loader for each request</h3>
+<p>A loader remembers what it has fetched. Within one question this is right. If it lived longer, two bad things would happen. A dish that was changed would show its old price until the next restart. And worse, if the loader fetches things that depend on the user, the next user would get them from its memory. So it is made in <code>context</code>, a function that runs once for each request. All resolvers of this request share it, and then it is thrown away.</p>
+<p>In chapter 36 you saw providers with <code>Scope.REQUEST</code>. This would work too, but then Nest makes every resolver that uses it anew for each request. The way with the context is cheaper and is the usual one.</p>
+<h3>How it knows when to go</h3>
+<p>The first call of <code>load</code> does not start a query. It returns a promise and plans one step for the end of this moment. GraphQL calls the other 49 resolvers right after it, without a break. When all have made their wish, the event loop comes to the planned step. This is also the weak point. If one resolver waits for something before it calls <code>load</code>, it misses the walk, and there is a second one. This is not wrong, only slower. If you see three queries where you expect two, look for an <code>await</code> in front of <code>load</code>.</p>
+<h3>One question deeper</h3>
+<p>Orders with their dish, and each dish with its cook. With loaders these are three queries, one for each level, no matter how many orders there are. Without them it would be 1 + 50 + 50. For a list inside a list, such as the last three orders of each guest, the function needs a query that brings the top three for many guests at once. This is possible with a window function or <code>lateral</code>, and it is honest work. The loader collects for you, but it does not write your SQL.</p>
+<h3>When you do not need it</h3>
+<p>If a question always needs the dish, join it in the first query and leave the loader out. This is one query and not two. With GraphQL you often do not know it in advance, and that is why loaders and GraphQL are always named together. But the library has nothing to do with GraphQL. It helps in a REST route just as well, as soon as many places want one thing each.</p>
+<p>The wrong belief is that a slow GraphQL server needs a faster database. First count the queries of one question. Very often there are hundreds of tiny ones, and each of them is very fast.</p>
+</section>
+<section class="card reveal jsec qa-part" id="limits" data-say="limits"><div class="sec-num">Part 8</div><h2><span class="sec-em">⚖️</span><span>A price for every question</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Write the most expensive question that the schema allows and send it to a test system. Then ask for each secret field over every way that leads to it.</span></div>
+<p>A photo shop has an offer. You pay ten rupees and get as many prints as you like. For years people bring twenty pictures. Then somebody comes with a small note. He wants one print of each picture, for each of his friends, and for each friend of those friends. It fits on a postcard. The man behind the counter reads it, nods and starts to work. Three days later he is still standing at the machine, and the queue goes around the house. The offer was not wrong. It just had no line that said how much is too much.</p>
+<p>With REST, you know each question in advance. You have written the route yourself. With GraphQL, the question comes from outside, and the types often lead in a circle. A dish has orders, an order has dishes, and those have orders again. Nobody has to be evil for this. A tired colleague who puts one more level into his question is enough. The difference to the photo shop is that our counter can read the note completely before the first print is made.</p>
+<h3>Seventy letters</h3>
+<p>The next program has a menu, orders and dishes that lead to each other. There is no database, and it only counts how many objects are made. The limit can be switched off for the experiment.</p>
+<div class="codewrap tests boot" data-k="budget"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A short question with a long answer · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/budget.ts</div><pre class="src" data-file="src/budget.ts"><span class="k">import</span> { <span class="k">type</span> <span class="t">FieldNode</span>, <span class="k">type</span> <span class="t">GraphQLSchema</span>, getArgumentValues, getNamedType, <span class="t">GraphQLError</span>, isObjectType, <span class="k">type</span> <span class="t">OperationDefinitionNode</span>, <span class="k">type</span> <span class="t">FragmentDefinitionNode</span>, <span class="k">type</span> <span class="t">SelectionSetNode</span>, <span class="k">type</span> <span class="t">GraphQLObjectType</span>, <span class="k">type</span> <span class="t">DocumentNode</span> } <span class="k">from</span> <span class="s">"graphql"</span>;
+
+<span class="c">/** One point for each object that may be fetched. A list with first: 50 counts its inside 50 times. */</span>
+<span class="k">export</span> <span class="k">function</span> price(schema: <span class="t">GraphQLSchema</span>, document: <span class="t">DocumentNode</span>, operation: <span class="t">OperationDefinitionNode</span>, variables: <span class="t">Record</span>&lt;<span class="k">string</span>, <span class="k">unknown</span>&gt;) {
+  <span class="k">const</span> parts = <span class="k">new</span> <span class="t">Map</span>(document.definitions.filter((d): d is <span class="t">FragmentDefinitionNode</span> =&gt; d.kind === <span class="s">"FragmentDefinition"</span>).map(d =&gt; [d.name.value, d]));
+
+  <span class="k">const</span> inside = (<span class="k">set</span>: <span class="t">SelectionSetNode</span>, <span class="k">type</span>: <span class="t">GraphQLObjectType</span>): <span class="k">number</span> =&gt; <span class="k">set</span>.selections.reduce((sum, node) =&gt; {
+    <span class="k">if</span> (node.kind === <span class="s">"InlineFragment"</span>) <span class="k">return</span> sum + inside(node.selectionSet, <span class="k">type</span>);
+    <span class="k">if</span> (node.kind === <span class="s">"FragmentSpread"</span>) <span class="k">return</span> sum + inside(parts.<span class="k">get</span>(node.name.value)!.selectionSet, <span class="k">type</span>);
+    <span class="k">return</span> sum + field(node, <span class="k">type</span>);
+  }, <span class="n">0</span>);
+  <span class="k">const</span> field = (node: <span class="t">FieldNode</span>, <span class="k">type</span>: <span class="t">GraphQLObjectType</span>): <span class="k">number</span> =&gt; {
+    <span class="k">const</span> def = <span class="k">type</span>.getFields()[node.name.value];
+    <span class="k">if</span> (!def || !node.selectionSet) <span class="k">return</span> <span class="n">0</span>;                                <span class="c">// a plain value such as a name is free</span>
+    <span class="k">const</span> target = getNamedType(def.<span class="k">type</span>), times = <span class="t">Number</span>(getArgumentValues(def, node, variables).first ?? <span class="n">1</span>);
+    <span class="k">return</span> isObjectType(target) ? times * (<span class="n">1</span> + inside(node.selectionSet, target)) : <span class="n">1</span>;
+  };
+  <span class="k">return</span> inside(operation.selectionSet, schema.getRootType(operation.operation)!);
+}
+<span class="k">export</span> <span class="k">function</span> check(points: <span class="k">number</span>, limit: <span class="k">number</span>) {
+  <span class="k">if</span> (points &gt; limit) <span class="k">throw</span> <span class="k">new</span> <span class="t">GraphQLError</span>(<span class="s">`this question costs ${points} points, ${limit} are allowed`</span>, { extensions: { code: <span class="s">"TOO_EXPENSIVE"</span> } });
+}</pre><div class="fname">📄 src/budget.plugin.ts</div><pre class="src" data-file="src/budget.plugin.ts"><span class="k">import</span> <span class="k">type</span> { <span class="t">ApolloServerPlugin</span>, <span class="t">BaseContext</span>, <span class="t">GraphQLRequestListener</span> } <span class="k">from</span> <span class="s">"@apollo/server"</span>;
+<span class="k">import</span> { <span class="t">Plugin</span> } <span class="k">from</span> <span class="s">"@nestjs/apollo"</span>;
+<span class="k">import</span> { check, price } <span class="k">from</span> <span class="s">"./budget.js"</span>;
+
+<span class="a">@Plugin</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">BudgetPlugin</span> <span class="k">implements</span> <span class="t">ApolloServerPlugin</span> {
+  <span class="k">async</span> requestDidStart(): <span class="t">Promise</span>&lt;<span class="t">GraphQLRequestListener</span>&lt;<span class="t">BaseContext</span>&gt;&gt; {
+    <span class="k">return</span> {
+      <span class="k">async</span> didResolveOperation({ schema, document, operation, request, contextValue }) {   <span class="c">// after the check, before any resolver</span>
+        <span class="k">const</span> points = price(schema, document, operation!, request.variables ?? {});
+        <span class="k">if</span> ((contextValue <span class="k">as</span> { limited: <span class="k">boolean</span> }).limited) check(points, <span class="n">1000</span>);
+      },
+    };
+  }
+}</pre><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">AppModule</span>, made } <span class="k">from</span> <span class="s">"./app.module.js"</span>;
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">await</span> app.listen(<span class="n">0</span>);
+<span class="k">const</span> url = (<span class="k">await</span> app.getUrl()).replace(<span class="s">"[::1]"</span>, <span class="s">"localhost"</span>) + <span class="s">"/graphql"</span>;
+
+<span class="k">async</span> <span class="k">function</span> ask(name: <span class="k">string</span>, query: <span class="k">string</span>, limit: <span class="s">"on"</span> | <span class="s">"off"</span>) {
+  made.objects = <span class="n">0</span>;
+  <span class="k">const</span> res = <span class="k">await</span> fetch(url, { method: <span class="s">"POST"</span>, headers: { <span class="s">"content-type"</span>: <span class="s">"application/json"</span>, <span class="s">"x-limit"</span>: limit }, body: <span class="t">JSON</span>.stringify({ query }) });
+  <span class="k">const</span> text = <span class="k">await</span> res.text(), { errors } = <span class="t">JSON</span>.parse(text);
+  console.log(<span class="s">`${name.padEnd(9)} limit ${limit.padEnd(4)} question ${String(query.length).padStart(3)} letters, objects ${String(made.objects).padStart(6)}, answer ${Math.round(text.length / 1000)} kB`</span>, errors ? <span class="s">"| "</span> + errors[<span class="n">0</span>].message : <span class="s">""</span>);
+}
+<span class="k">const</span> honest = <span class="s">"{ menu(first: 20) { id orders(first: 5) { id } } }"</span>;
+<span class="k">const</span> deep = <span class="s">"{ menu(first: 40) { orders(first: 40) { dishes(first: 40) { id } } } }"</span>;
+<span class="k">const</span> twins = <span class="s">`{ ${Array.from({ length: 30 }, (_, i) =&gt; `</span>a${i}: menu(first: <span class="n">40</span>) { id }<span class="s">`).join(" ")} }`</span>;
+<span class="k">await</span> ask(<span class="s">"honest"</span>, honest, <span class="s">"on"</span>);
+<span class="k">await</span> ask(<span class="s">"deep"</span>, deep, <span class="s">"off"</span>);
+<span class="k">await</span> ask(<span class="s">"deep"</span>, deep, <span class="s">"on"</span>);
+<span class="k">await</span> ask(<span class="s">"30 twins"</span>, twins, <span class="s">"on"</span>);
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>honest    limit on   question  50 letters, objects    120, answer 1 kB 
+deep      limit off  question  70 letters, objects  65640, answer 647 kB 
+deep      limit on   question  70 letters, objects      0, answer 0 kB | this question costs 65640 points, 1000 are allowed
+30 twins  limit on   question 833 letters, objects      0, answer 0 kB | this question costs 1200 points, 1000 are allowed</pre></div></div>
+<h3>The multiplication</h3>
+<p>The honest question asks for 20 dishes with 5 orders each. That is 20 and 20 times 5, so 120 objects. The second one has 70 letters and asks for 40, then 40, then 40. The sum is 40 + 1,600 + 64,000 = 65,640 objects. The answer has about 650 kilobytes. With one more level it would be 2.6 million objects. A loader does not help here. There would be only four queries, but they would bring everything that you have.</p>
+<p>With the limit, the same question is refused, and the number of objects is 0. The function <code>price</code> has looked at the text only. For each list it multiplies <code>first</code> with one plus the price of what is inside. In this program it finds exactly 65,640. In real life there may be fewer rows than asked for, so the price is the worst case. That is what you want to know before you begin.</p>
+<p>The last question is flat. It asks thirty times for the menu, each time under another name. Such a name is an <b>alias</b>. A limit for the depth alone would let it pass, since it is only one level deep. A price sees 30 times 40, so 1,200 points. If you allow login over GraphQL, the same trick would let somebody try thirty passwords in one request, and a limit per request would count one.</p>
+<div class="viz" data-viz="ndbudget"></div>
+<p>Find the largest <code>first</code> that three levels can have with a budget of 1,000 points. It is 9, with 9 + 81 + 729 = 819. With 10, it is 1,110. So a budget of 1,000 is generous for normal pages and hard for nested ones. Look at the questions of your own pages, take the most expensive one, and allow about twice as much.</p>
+<h3>What the big ones do</h3>
+<p>GitHub has a public GraphQL API. Every list needs <code>first</code> or <code>last</code>, with at most 100. One question may touch at most <a href="https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api" target="_blank" rel="noopener">500,000 objects</a>. In addition each question has a price in points, and a user has 5,000 points per hour. A question that takes more than 10 seconds is stopped. You see three limits there, for one list, for one question and for one hour. I would copy this pattern. In Nest you can write the plugin as here, or use the package <code>graphql-query-complexity</code>, for which the <a href="https://docs.nestjs.com/graphql/complexity" target="_blank" rel="noopener">documentation</a> has a guide.</p>
+<p>If only your own pages use the API, there is something stricter. You collect all questions when you build the pages and give each one a number. The server then accepts only these numbers. This is called <b>persisted queries</b> with an allow list. Nobody can ask anything new, and most of this part is no longer needed.</p>
+<h3>Who may see a field</h3>
+<p>The second question about safety is who may see what. With REST you put a guard on a route. With GraphQL there are many ways to the same field. The cost of a dish can be reached over the menu, over an order or over a guest. If the lock is on one of these ways, the others are open. So the lock belongs to the field itself.</p>
+<div class="codewrap tests boot" data-k="mask"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Who may see a field, and what an error tells · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { unwrapResolverError } <span class="k">from</span> <span class="s">"@apollo/server/errors"</span>;
+<span class="k">import</span> { <span class="t">ApolloDriver</span>, <span class="k">type</span> <span class="t">ApolloDriverConfig</span> } <span class="k">from</span> <span class="s">"@nestjs/apollo"</span>;
+<span class="k">import</span> { <span class="t">HttpException</span>, <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="k">type</span> <span class="t">FieldMiddleware</span>, <span class="t">Field</span>, <span class="t">GraphQLModule</span>, <span class="t">Int</span>, <span class="t">ObjectType</span>, <span class="t">Query</span>, <span class="t">Resolver</span> } <span class="k">from</span> <span class="s">"@nestjs/graphql"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Request</span> } <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { <span class="t">GraphQLError</span>, <span class="k">type</span> <span class="t">GraphQLFormattedError</span> } <span class="k">from</span> <span class="s">"graphql"</span>;
+
+<span class="k">const</span> kitchenOnly: <span class="t">FieldMiddleware</span> = <span class="k">async</span> ({ context, info }, next) =&gt; {
+  <span class="k">if</span> (context.role !== <span class="s">"kitchen"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">GraphQLError</span>(<span class="s">`${info!.fieldName} is not for guests`</span>, { extensions: { code: <span class="s">"FORBIDDEN"</span> } });
+  <span class="k">return</span> next();
+};
+<span class="a">@ObjectType</span>() <span class="k">class</span> <span class="t">Dish</span> {
+  <span class="a">@Field</span>() name!: <span class="k">string</span>;
+  <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>, { nullable: <span class="k">true</span>, middleware: [kitchenOnly] }) cost?: <span class="k">number</span>;
+}
+<span class="a">@Resolver</span>()
+<span class="k">class</span> <span class="t">MenuResolver</span> {
+  <span class="a">@Query</span>(() =&gt; [<span class="t">Dish</span>]) menu() { <span class="k">return</span> [{ name: <span class="s">"Idli"</span>, cost: <span class="n">18</span> }, { name: <span class="s">"Vada"</span>, cost: <span class="n">11</span> }]; }
+  <span class="a">@Query</span>(() =&gt; <span class="t">Int</span>, { nullable: <span class="k">true</span> }) takings(): <span class="k">number</span> { <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"connect ECONNREFUSED 10.0.3.17:5432, user menu_admin"</span>); }
+}
+<span class="k">function</span> hide(shown: <span class="t">GraphQLFormattedError</span>, error: <span class="k">unknown</span>): <span class="t">GraphQLFormattedError</span> {
+  <span class="k">const</span> cause = unwrapResolverError(error);
+  <span class="k">const</span> wanted = cause <span class="k">instanceof</span> <span class="t">HttpException</span> || shown.extensions?.code !== <span class="s">"INTERNAL_SERVER_ERROR"</span>;
+  <span class="k">if</span> (wanted) <span class="k">return</span> shown;
+  console.log(<span class="s">"  for our own log:"</span>, (cause <span class="k">as</span> <span class="t">Error</span>).message);
+  <span class="k">return</span> { message: <span class="s">"something went wrong on our side"</span>, path: shown.path, extensions: { code: <span class="s">"INTERNAL_SERVER_ERROR"</span> } };
+}
+<span class="k">const</span> graphql = (careful: <span class="k">boolean</span>) =&gt; <span class="t">GraphQLModule</span>.forRoot&lt;<span class="t">ApolloDriverConfig</span>&gt;({
+  driver: <span class="t">ApolloDriver</span>, autoSchemaFile: <span class="k">true</span>, includeStacktraceInErrorResponses: <span class="k">false</span>,
+  context: ({ req }: { req: <span class="t">Request</span> }) =&gt; ({ role: req.headers[<span class="s">"x-role"</span>] }),   <span class="c">// stands for the user of a checked token</span>
+  introspection: !careful, ...(careful &amp;&amp; { formatError: hide }),
+});
+<span class="a">@Module</span>({ imports: [graphql(<span class="k">false</span>)], providers: [<span class="t">MenuResolver</span>] }) <span class="k">export</span> <span class="k">class</span> <span class="t">OpenModule</span> {}
+<span class="a">@Module</span>({ imports: [graphql(<span class="k">true</span>)], providers: [<span class="t">MenuResolver</span>] }) <span class="k">export</span> <span class="k">class</span> <span class="t">CarefulModule</span> {}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>--- OpenModule
+guest   200 {&quot;menu&quot;:[{&quot;name&quot;:&quot;Idli&quot;,&quot;cost&quot;:null},{&quot;name&quot;:&quot;Vada&quot;,&quot;cost&quot;:null}]} | 2 error, FORBIDDEN: cost is not for guests
+kitchen 200 {&quot;menu&quot;:[{&quot;name&quot;:&quot;Idli&quot;,&quot;cost&quot;:18},{&quot;name&quot;:&quot;Vada&quot;,&quot;cost&quot;:11}]} 
+guest   200 {&quot;takings&quot;:null} | 1 error, INTERNAL_SERVER_ERROR: connect ECONNREFUSED 10.0.3.17:5432, user menu_admin
+guest   200 {&quot;__schema&quot;:{&quot;queryType&quot;:{&quot;name&quot;:&quot;Query&quot;}}} 
+--- CarefulModule
+guest   200 {&quot;menu&quot;:[{&quot;name&quot;:&quot;Idli&quot;,&quot;cost&quot;:null},{&quot;name&quot;:&quot;Vada&quot;,&quot;cost&quot;:null}]} | 2 error, FORBIDDEN: cost is not for guests
+kitchen 200 {&quot;menu&quot;:[{&quot;name&quot;:&quot;Idli&quot;,&quot;cost&quot;:18},{&quot;name&quot;:&quot;Vada&quot;,&quot;cost&quot;:11}]} 
+  for our own log: connect ECONNREFUSED 10.0.3.17:5432, user menu_admin
+guest   200 {&quot;takings&quot;:null} | 1 error, INTERNAL_SERVER_ERROR: something went wrong on our side
+guest   400 null | 1 error, GRAPHQL_VALIDATION_FAILED: GraphQL introspection is not allowed by Apollo Server, but the query contained __schema or __type. To enable introspection, pass introspection: true to ApolloServer in production</pre></div></div>
+<p>A guest asks for name and cost. He gets the names, <code>null</code> for the cost, and two errors, one for each dish. The kitchen gets all of it. The function <code>kitchenOnly</code> is a <b>field middleware</b>. It stands at the field, so it holds for every way. The field has to be <code>nullable</code>. Otherwise the <code>null</code> would not be allowed there, and GraphQL would remove the whole dish, then the list, and at the end the whole answer.</p>
+<p>Global guards from chapter 40 work here too, but not without a change. For GraphQL there is no <code>switchToHttp().getRequest()</code>. You take the request from <code>GqlExecutionContext.create(context).getContext().req</code>. A guard that was made for HTTP only finds <code>undefined</code>, and depending on its code it lets everybody in or nobody.</p>
+<h3>What an error gives away</h3>
+<p>The third question in the output asks for the takings while the database is away. In the open module, the guest reads an address inside of our network and the name of a database user. GraphQL gives the text of every error to the outside. In HTTP routes Nest hides unknown errors. Here you have to do it, with <code>formatError</code>. The careful module writes the true text into its own log and sends a sentence without details.</p>
+<p>The last line of each block asks for the schema itself. This is called <b>introspection</b>, and tools need it. Apollo switches it off when <code>NODE_ENV</code> is <code>production</code>. For a public API, leave it on. For a private one, switch it off, but do not count on it. It hides the list and does not lock the door. Whoever knows the name of a field can still ask for it.</p>
+<h3>Which way for which work</h3>
+<p>You now know four ways to bring data to a page. Take REST when there are few pages and the answers can be cached. Take GraphQL when many different pages want many different parts, and when you have time to build budgets and loaders. Take SSE when the server has news. Take a WebSocket when both sides talk often. You can mix them in one Nest app, and all four call the same services. The rule from the beginning of this module holds. A controller, a resolver and a gateway are thin, and the work is done behind them.</p>
+<p>The wrong belief is that a limit for requests per minute protects a GraphQL server. The one request with 70 letters was within every such limit. Count the work and not the envelopes.</p>
+</section>
+<section class="card reveal jsec qa-part" id="lab" data-say="lab"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧰</span><span>Hands on lab and assignments</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">The lab step with the phone is worth doing by hand once. No simulated break behaves quite like a real tunnel.</span></div>
+<p>Your notes service becomes alive, and it gets a second door. Plan about four hours.</p>
+<div class="lab"><p><b>Lab: notes that appear by themselves.</b></p>
+<ol><li>Write a page that asks for the list of notes every 5 seconds. Count the requests in a minute in the network tab of the browser.</li>
+<li>Replace it with <code>@Sse</code> and <code>EventSource</code>. Send the present state as the first event.</li>
+<li>Give each event the id of a row. Stop the server for ten seconds, add two notes with <code>psql</code>, start it, and see whether the page gets them.</li>
+<li>Build a gateway with a ticket and a check of the origin. Let two users edit one note, and show who is there.</li>
+<li>Start the service on two ports, open a page on each, and repair what no longer works.</li>
+<li>Switch off the network of your phone while it shows the page. Find out after how many seconds the server knows it.</li>
+<li>Add GraphQL for notes and their authors. Count the queries for 50 notes, then add a loader and a budget.</li></ol></div>
+<h3>Assignments</h3>
+<p>Each solution was compiled and run for this page.</p>
+<div class="assign">
+<div><b class="lv">Medium</b>A courier sends his position fifty times a second. The guest needs a new point on the map only a few times a second, but the last one has to be right.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="courier"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Fifty positions in a second · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">Controller</span>, <span class="k">type</span> <span class="t">MessageEvent</span>, <span class="t">Module</span>, <span class="t">Param</span>, <span class="t">Sse</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { map, <span class="k">type</span> <span class="t">Observable</span>, <span class="t">Subject</span>, throttleTime } <span class="k">from</span> <span class="s">"rxjs"</span>;
+<span class="k">import</span> { setTimeout <span class="k">as</span> sleep } <span class="k">from</span> <span class="s">"node:timers/promises"</span>;
+
+<span class="k">const</span> positions = <span class="k">new</span> <span class="t">Subject</span>&lt;{ metre: <span class="k">number</span> }&gt;();
+
+<span class="a">@Controller</span>(<span class="s">"courier"</span>)
+<span class="k">class</span> <span class="t">CourierController</span> {
+  <span class="a">@Sse</span>(<span class="s">":way"</span>) where(<span class="a">@Param</span>(<span class="s">"way"</span>) way: <span class="k">string</span>): <span class="t">Observable</span>&lt;<span class="t">MessageEvent</span>&gt; {
+    <span class="k">const</span> calm = way === <span class="s">"calm"</span> ? positions.pipe(throttleTime(<span class="n">250</span>, <span class="k">undefined</span>, { leading: <span class="k">true</span>, trailing: <span class="k">true</span> })) : positions;
+    <span class="k">return</span> calm.pipe(map(data =&gt; ({ data })));
+  }
+}
+<span class="a">@Module</span>({ controllers: [<span class="t">CourierController</span>] })
+<span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">await</span> app.listen(<span class="n">0</span>);
+<span class="k">const</span> url = (<span class="k">await</span> app.getUrl()).replace(<span class="s">"[::1]"</span>, <span class="s">"localhost"</span>);
+
+<span class="k">const</span> stop = <span class="k">new</span> <span class="t">AbortController</span>();
+<span class="k">const</span> watch = <span class="k">async</span> (way: <span class="k">string</span>) =&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">`${url}/courier/${way}`</span>, { signal: stop.signal }), got: <span class="k">number</span>[] = [];
+  <span class="k">const</span> done = (<span class="k">async</span> () =&gt; {
+    <span class="k">try</span> { <span class="k">for</span> <span class="k">await</span> (<span class="k">const</span> text <span class="k">of</span> res.body!.pipeThrough(<span class="k">new</span> <span class="t">TextDecoderStream</span>())) <span class="k">for</span> (<span class="k">const</span> m <span class="k">of</span> text.matchAll(/<span class="s">"metre"</span>:(\d+)/g)) got.push(<span class="t">Number</span>(m[<span class="n">1</span>])); } <span class="k">catch</span> {}
+  })();
+  <span class="k">return</span> <span class="k">async</span> () =&gt; { <span class="k">await</span> done; console.log(<span class="s">`${way}: ${got.length &lt; 10 ? "fewer than 10" : got.length} messages, the last one says metre ${got.at(-1)}`</span>); };
+};
+<span class="k">const</span> ends = [<span class="k">await</span> watch(<span class="s">"all"</span>), <span class="k">await</span> watch(<span class="s">"calm"</span>)];
+<span class="k">for</span> (<span class="k">let</span> metre = <span class="n">1</span>; metre &lt;= <span class="n">50</span>; metre++) { positions.next({ metre }); <span class="k">await</span> sleep(<span class="n">20</span>); }   <span class="c">// one second of driving</span>
+<span class="k">await</span> sleep(<span class="n">400</span>);
+stop.abort();
+<span class="k">for</span> (<span class="k">const</span> end <span class="k">of</span> ends) <span class="k">await</span> end();
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>all: 50 messages, the last one says metre 50
+calm: fewer than 10 messages, the last one says metre 50</pre></div></div><p>The route <i>all</i> passes on every position. The route <i>calm</i> uses <code>throttleTime</code> with 250 milliseconds. The first position goes out at once, then one at the end of each quarter of a second. The option <code>trailing: true</code> is the important one. Without it, the last position could be swallowed, and the courier on the map would stop a few metres before the house. Both guests see metre 50 at the end. One needed 50 messages for it and the other fewer than 10. If you send only the newest state, a slow guest can also not fall behind by hours.</p></details></div>
+<div><b class="lv">Hard</b>A line is opened with a token that is good for ten minutes, and then it stays open for three days. Let the line live only as long as its token, and let the page send a fresh one.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="expire"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A line that lives as long as its token · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">JwtModule</span>, <span class="t">JwtService</span> } <span class="k">from</span> <span class="s">"@nestjs/jwt"</span>;
+<span class="k">import</span> { <span class="t">WsAdapter</span> } <span class="k">from</span> <span class="s">"@nestjs/platform-ws"</span>;
+<span class="k">import</span> { <span class="k">type</span> <span class="t">OnGatewayConnection</span>, <span class="t">MessageBody</span>, <span class="t">ConnectedSocket</span>, <span class="t">SubscribeMessage</span>, <span class="t">WebSocketGateway</span>, <span class="t">WsException</span> } <span class="k">from</span> <span class="s">"@nestjs/websockets"</span>;
+<span class="k">import</span> { once } <span class="k">from</span> <span class="s">"node:events"</span>;
+<span class="k">import</span> { setTimeout <span class="k">as</span> sleep } <span class="k">from</span> <span class="s">"node:timers/promises"</span>;
+<span class="k">import</span> { <span class="t">WebSocket</span> } <span class="k">from</span> <span class="s">"ws"</span>;
+
+<span class="a">@WebSocketGateway</span>({ path: <span class="s">"/live"</span> })
+<span class="k">class</span> <span class="t">LiveGateway</span> <span class="k">implements</span> <span class="t">OnGatewayConnection</span> {
+  <span class="k">private</span> <span class="k">readonly</span> ends = <span class="k">new</span> <span class="t">Map</span>&lt;<span class="t">WebSocket</span>, <span class="t">NodeJS</span>.<span class="t">Timeout</span>&gt;();
+  constructor(<span class="k">private</span> <span class="k">readonly</span> jwt: <span class="t">JwtService</span>) {}
+
+  handleConnection(client: <span class="t">WebSocket</span>) {
+    <span class="k">this</span>.allowUntil(client, <span class="t">Date</span>.now() + <span class="n">500</span>);                               <span class="c">// half a second to show a token</span>
+    client.on(<span class="s">"close"</span>, () =&gt; { clearTimeout(<span class="k">this</span>.ends.<span class="k">get</span>(client)); <span class="k">this</span>.ends.<span class="k">delete</span>(client); });
+  }
+  <span class="a">@SubscribeMessage</span>(<span class="s">"token"</span>) <span class="k">async</span> token(<span class="a">@ConnectedSocket</span>() client: <span class="t">WebSocket</span>, <span class="a">@MessageBody</span>() token: <span class="k">string</span>) {
+    <span class="k">const</span> { sub, exp } = <span class="k">await</span> <span class="k">this</span>.jwt.verifyAsync&lt;{ sub: <span class="k">string</span>; exp: <span class="k">number</span> }&gt;(token).<span class="k">catch</span>(() =&gt; { <span class="k">throw</span> <span class="k">new</span> <span class="t">WsException</span>(<span class="s">"bad token"</span>); });
+    <span class="k">this</span>.allowUntil(client, exp * <span class="n">1000</span>);
+    <span class="k">return</span> { event: <span class="s">"welcome"</span>, data: sub };
+  }
+  <span class="k">private</span> allowUntil(client: <span class="t">WebSocket</span>, end: <span class="k">number</span>) {
+    clearTimeout(<span class="k">this</span>.ends.<span class="k">get</span>(client));                                     <span class="c">// the newest token counts</span>
+    <span class="k">this</span>.ends.<span class="k">set</span>(client, setTimeout(() =&gt; client.close(<span class="n">4401</span>, <span class="s">"token has run out"</span>), end - <span class="t">Date</span>.now()));
+  }
+}
+<span class="a">@Module</span>({ imports: [<span class="t">JwtModule</span>.register({ secret: <span class="s">"only-for-this-example-0123456789ab"</span> })], providers: [<span class="t">LiveGateway</span>] })
+<span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+app.useWebSocketAdapter(<span class="k">new</span> <span class="t">WsAdapter</span>(app));
+<span class="k">await</span> app.listen(<span class="n">0</span>);
+<span class="k">const</span> url = (<span class="k">await</span> app.getUrl()).replace(<span class="s">"http"</span>, <span class="s">"ws"</span>).replace(<span class="s">"[::1]"</span>, <span class="s">"localhost"</span>) + <span class="s">"/live"</span>, jwt = app.<span class="k">get</span>(<span class="t">JwtService</span>);
+
+<span class="k">async</span> <span class="k">function</span> guest(name: <span class="k">string</span>, tokens: <span class="k">number</span>) {
+  <span class="k">const</span> ws = <span class="k">new</span> <span class="t">WebSocket</span>(url), send = () =&gt; ws.send(<span class="t">JSON</span>.stringify({ event: <span class="s">"token"</span>, data: jwt.sign({ sub: name }, { expiresIn: <span class="n">2</span> }) }));
+  <span class="k">await</span> once(ws, <span class="s">"open"</span>);
+  <span class="k">const</span> <span class="k">from</span> = <span class="t">Date</span>.now(), closed = once(ws, <span class="s">"close"</span>);
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; tokens; i++) { send(); <span class="k">await</span> sleep(<span class="n">1500</span>); }
+  <span class="k">const</span> [code, reason] = <span class="k">await</span> closed;
+  <span class="k">const</span> seconds = (<span class="t">Date</span>.now() - <span class="k">from</span>) / <span class="n">1000</span>;
+  console.log(<span class="s">`${name}: ${tokens} token, closed with ${code} "${reason}" after ${seconds &lt; 1 ? "less than 1" : seconds &lt; 2.5 ? "about 2" : "more than 2.5"} s`</span>);
+}
+<span class="k">await</span> <span class="t">Promise</span>.all([guest(<span class="s">"nobody"</span>, <span class="n">0</span>), guest(<span class="s">"Ravi"</span>, <span class="n">1</span>), guest(<span class="s">"Meena"</span>, <span class="n">2</span>)]);
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>nobody: 0 token, closed with 4401 &quot;token has run out&quot; after less than 1 s
+Ravi: 1 token, closed with 4401 &quot;token has run out&quot; after about 2 s
+Meena: 2 token, closed with 4401 &quot;token has run out&quot; after more than 2.5 s</pre></div></div><p>Each line has one timer. At the start it is short, and whoever shows no token is out after half a second. A good token sets the timer to the second in <code>exp</code>. A newer token moves it. The token lives for 2 seconds here. Meena sends her second one after a second and a half, so her line lives until about three and a half seconds. The code 4401 is our own choice, since the numbers from 4000 to 4999 are free for programs. The page sees this code and knows that it needs a new login and not just a new line. Remember that a dismissed cook keeps his line until the token ends. If this is too long, close his lines when you lock his account.</p></details></div>
+<div><b class="lv">Hard</b>A page already speaks GraphQL. Give it the news about one order with a subscription, and refuse lines without a token.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sub"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A question that stays open · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">ApolloDriver</span>, <span class="k">type</span> <span class="t">ApolloDriverConfig</span> } <span class="k">from</span> <span class="s">"@nestjs/apollo"</span>;
+<span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">Args</span>, <span class="t">Field</span>, <span class="t">GraphQLModule</span>, <span class="t">Int</span>, <span class="t">Mutation</span>, <span class="t">ObjectType</span>, <span class="t">Query</span>, <span class="t">Resolver</span>, <span class="t">Subscription</span> } <span class="k">from</span> <span class="s">"@nestjs/graphql"</span>;
+<span class="k">import</span> { <span class="t">EventEmitter</span>, on } <span class="k">from</span> <span class="s">"node:events"</span>;
+
+<span class="a">@ObjectType</span>() <span class="k">class</span> <span class="t">Change</span> { <span class="a">@Field</span>(() =&gt; <span class="t">Int</span>) order!: <span class="k">number</span>; <span class="a">@Field</span>() state!: <span class="k">string</span> }
+<span class="k">const</span> bell = <span class="k">new</span> <span class="t">EventEmitter</span>();                                             <span class="c">// for several servers this has to be Redis</span>
+
+<span class="a">@Resolver</span>(() =&gt; <span class="t">Change</span>)
+<span class="k">class</span> <span class="t">OrdersResolver</span> {
+  <span class="a">@Query</span>(() =&gt; <span class="t">String</span>) hello() { <span class="k">return</span> <span class="s">"a schema needs at least one query"</span>; }
+
+  <span class="a">@Mutation</span>(() =&gt; <span class="t">Change</span>) setState(<span class="a">@Args</span>(<span class="s">"order"</span>, { <span class="k">type</span>: () =&gt; <span class="t">Int</span> }) order: <span class="k">number</span>, <span class="a">@Args</span>(<span class="s">"state"</span>) state: <span class="k">string</span>) {
+    <span class="k">const</span> change = { order, state };
+    bell.emit(<span class="s">"change"</span>, change);
+    <span class="k">return</span> change;
+  }
+  <span class="a">@Subscription</span>(() =&gt; <span class="t">Change</span>, { filter: (p: { changed: <span class="t">Change</span> }, args: { order: <span class="k">number</span> }) =&gt; p.changed.order === args.order })
+  <span class="k">async</span> *changed(<span class="a">@Args</span>(<span class="s">"order"</span>, { <span class="k">type</span>: () =&gt; <span class="t">Int</span> }) _order: <span class="k">number</span>) {
+    <span class="k">for</span> <span class="k">await</span> (<span class="k">const</span> [change] <span class="k">of</span> on(bell, <span class="s">"change"</span>)) <span class="k">yield</span> { changed: change };
+  }
+}
+<span class="a">@Module</span>({
+  imports: [<span class="t">GraphQLModule</span>.forRoot&lt;<span class="t">ApolloDriverConfig</span>&gt;({
+    driver: <span class="t">ApolloDriver</span>, autoSchemaFile: <span class="k">true</span>,
+    subscriptions: { <span class="s">"graphql-ws"</span>: { onConnect: ({ connectionParams }) =&gt; connectionParams?.token === <span class="s">"let-me-in"</span> } },
+  })],
+  providers: [<span class="t">OrdersResolver</span>],
+})
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { createClient } <span class="k">from</span> <span class="s">"graphql-ws"</span>;
+
+<span class="k">const</span> url = process.env.<span class="t">BASE</span> + <span class="s">"/graphql"</span>, sleep = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(done =&gt; setTimeout(done, ms));
+<span class="k">const</span> open = token =&gt; createClient({ url: url.replace(<span class="s">"http"</span>, <span class="s">"ws"</span>), connectionParams: { token }, retryAttempts: <span class="n">0</span> });
+<span class="k">const</span> change = (order, state) =&gt; fetch(url, {
+  method: <span class="s">"POST"</span>, headers: { <span class="s">"content-type"</span>: <span class="s">"application/json"</span> },
+  body: <span class="t">JSON</span>.stringify({ query: <span class="s">"mutation ($order: Int!, $state: String!) { setState(order: $order, state: $state) { order } }"</span>, variables: { order, state } }),
+});
+<span class="k">const</span> query = <span class="s">"subscription { changed(order: 1) { state } }"</span>;
+open(<span class="s">"guessed"</span>).subscribe({ query }, { next() {}, complete() {}, error: e =&gt; console.log(<span class="s">"wrong token:"</span>, e.code, e.reason) });
+<span class="k">await</span> sleep(<span class="n">200</span>);
+
+<span class="k">const</span> client = open(<span class="s">"let-me-in"</span>);
+client.subscribe({ query }, { next: r =&gt; console.log(<span class="s">"order 1:"</span>, r.data.changed.state), complete() {}, error: console.error });
+<span class="k">await</span> sleep(<span class="n">300</span>);
+<span class="k">await</span> change(<span class="n">1</span>, <span class="s">"cooking"</span>); <span class="k">await</span> change(<span class="n">2</span>, <span class="s">"cooking"</span>); <span class="k">await</span> change(<span class="n">1</span>, <span class="s">"ready"</span>);
+<span class="k">await</span> sleep(<span class="n">200</span>);
+<span class="k">await</span> client.dispose();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>wrong token: 4403 Forbidden
+order 1: cooking
+order 1: ready</pre></div></div><p>A <b>subscription</b> is the third kind of question. It stays open and gives an answer for each event. The server uses a WebSocket at the same address, with the protocol <code>graphql-transport-ws</code> from the package <code>graphql-ws</code>. <code>onConnect</code> gets the first message with the token and refuses the wrong one with 4403. The option <code>filter</code> decides who gets which event, so the change of order 2 is not sent. The bell here lives in one process. For two servers you need Redis behind it, as with the screens in the kitchen. If a page has only this one live thing, SSE is less work.</p></details></div>
+</div>
+</section>
+<section class="card reveal jsec" id="recap" data-say="recap"><div class="sec-num">Part 10</div><h2><span class="sec-em">📌</span><span>The chapter in one walk</span></h2>
+
+<p>The father calls out when he sees the water, so the child does not have to ask. The line breaks in a tunnel, and the child says what it heard last. A pipe through the wall lets both sides speak, and the guest is checked before the pipe is opened. The desks in the hotel share a loudspeaker, and somebody knocks at quiet lines. Then the guest writes his plate himself. One person walks to the shop for all, and each question has a price before anybody starts to cook.</p>
+<div class="tw"><table class="jt"><tr><th>When you see this</th><th>Look here first</th></tr>
+<tr><td>the page waits for news that already happened</td><td>the first event does not tell the present state</td></tr>
+<tr><td>everything arrives at once, at the end</td><td>a proxy or a compression collects the stream</td></tr>
+<tr><td>the seventh tab hangs</td><td>HTTP/1.1 and its six connections</td></tr>
+<tr><td>an event is missing after a break</td><td>no id of your own, or nobody reads <code>Last-Event-ID</code></td></tr>
+<tr><td>only half of the users see the news</td><td>two servers, and news only in memory</td></tr>
+<tr><td>a stranger gets an answer before he is thrown out</td><td>the check is in <code>handleConnection</code></td></tr>
+<tr><td>people are online who are not there</td><td>no ping, no terminate</td></tr>
+<tr><td>GraphQL is slow, and every query is fast</td><td>too many of them. Add a DataLoader</td></tr>
+<tr><td>the wrong dish at the right order</td><td>the loader returned rows in the order of the database</td></tr>
+<tr><td>the charts are green and nothing works</td><td>GraphQL errors have the status 200</td></tr></table></div>
+<p>The service can now do everything that the restaurant wanted. In the next chapter it leaves your laptop. It learns to say whether it is healthy, to stop without breaking anything, and to tell what it is doing.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./nest-queues.html" data-topic="nest-queues"><small>← Previous chapter</small><b>🧾 NestJS queues</b></a><a class="next" href="./js-modern.html" data-topic="js-modern"><small>Next chapter →</small><b>🆕 Modern JavaScript</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/nodeviz.js"></script>
+<script src="../../assets/nodeviz3.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "Open lines and free questions", "panels": [{"s": [["e", "📻"], ["t", "@Sse(\":id/stream\")", {"b": 1, "size": 11}]], "h": "The server speaks", "t": "One question, many answers.", "more": "First the state, then the changes."}, {"s": [["e", "🔖"], ["t", "Last-Event-ID: 6", {"b": 1, "size": 11}]], "h": "After the tunnel", "t": "Every event has a number.", "more": "The server sends what was missed."}, {"s": [["e", "📡"], ["t", "publish(\"news\", ...)", {"b": 1, "size": 11}]], "h": "Many servers", "t": "Redis is the loudspeaker.", "more": "A ping finds dead lines."}, {"s": [["e", "⚖️"], ["t", "40 × 40 × 40", {"b": 1, "size": 11}]], "h": "The price", "t": "The guest writes the plate.", "more": "Count it before you cook."}], "remember": "Choose the simplest line that does the work. Give events numbers, check the guest before the line opens, and try everything with two servers. In GraphQL, collect wishes with a loader and give each question a price."}, "real": [["🔓", "A line from a strange page", "In February 2023, <a href=\"https://labs.snyk.io/resources/gitpod-remote-code-execution-vulnerability-websockets/\" target=\"_blank\" rel=\"noopener\">Snyk showed that Gitpod accepted WebSockets from any origin<\/a>. One visit to a prepared page could give away the account. The report says it was repaired within one working day."], ["⚖️", "Three limits at GitHub", "The <a href=\"https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api\" target=\"_blank\" rel=\"noopener\">GraphQL API of GitHub<\/a> allows at most 100 things for each list, 500,000 for each question, and 5,000 points per hour for a user."], ["📻", "The rules of the stream", "The <a href=\"https://html.spec.whatwg.org/multipage/server-sent-events.html\" target=\"_blank\" rel=\"noopener\">HTML standard<\/a> describes how a browser reads events, waits and comes back with Last-Event-ID."]], "quiz": [{"lv": "e", "q": "A page only shows how far a report is, in percent. Which way fits best?", "o": ["WebSocket", "Server-sent events", "A GraphQL mutation", "A new page load every second"], "a": 1, "hint": "In how many directions do data flow?", "why": "Only the server has news. SSE is normal HTTP and comes back by itself after a break. A WebSocket would work and needs more code."}, {"lv": "e", "q": "What ends one event in the text of a stream?", "o": ["A comma", "The end of the connection", "A closing bracket", "An empty line"], "a": 3, "hint": "Look at the lines that were printed.", "why": "The fields stand one below the other, and an empty line says that this event is complete. Without it the browser keeps waiting and shows nothing."}, {"lv": "e", "q": "A GraphQL mutation fails because the dish does not exist. Which status does the HTTP answer have?", "o": ["200, with a list named errors", "404", "500", "204"], "a": 0, "hint": "Did the HTTP request itself work?", "why": "The request was understood and worked off. One field failed, and this is written in errors. So look there and not at the status."}, {"lv": "m", "q": "The stream sends no id of its own, and Nest numbers the events. Why can the page not resume with these numbers?", "o": ["Browsers ignore numbers from Nest", "The numbers are random", "The counter starts at 1 again for each connection", "Last-Event-ID allows only text"], "a": 2, "hint": "Who owns the counter?", "why": "Each connection counts for itself. Number 2 of the old line has nothing to do with number 2 in your table. Use the id of the row."}, {"lv": "m", "q": "The token is checked in an async <code>handleConnection<\/code>. What can a stranger do?", "o": ["Nothing, Nest waits for the check", "Stay for ever", "Send messages that are handled before the check is done", "Read the token of others"], "a": 2, "hint": "Does Nest wait for this method?", "why": "The line is open while the check still runs, and messages are handled in the meantime. Check in the handshake or in a guard for the messages."}, {"lv": "m", "q": "Why must a WebSocket server look at the header Origin when the login is a cookie?", "o": ["CORS does not protect WebSockets, and the browser may send the cookie from a strange page", "The library needs it to open the line", "It contains the password", "Without it there is no encryption"], "a": 0, "hint": "What stops another site from opening a line?", "why": "Nothing stops it except your check. The browser fills in Origin itself, and the page cannot change it."}, {"lv": "m", "q": "Since a second server runs, about half of the screens miss the news. What is missing?", "o": ["More memory", "A longer token", "A faster load balancer", "Something all servers listen to, such as Redis pub/sub"], "a": 3, "hint": "Where is the list of the lines?", "why": "Each server can write only to its own lines. The news have to reach all servers first."}, {"lv": "m", "q": "The function of a DataLoader gets the ids 5, 2 and 9. Dish 2 was deleted. What must it return?", "o": ["Dish 5, dish 9", "Dish 5, null, dish 9", "Dish 9, dish 5", "An error for all"], "a": 1, "hint": "How does the loader know which answer belongs to whom?", "why": "It goes by the place in the list. A shorter list or another order would give answers to the wrong wishes."}, {"lv": "h", "q": "A question has only one level, but it asks for the menu 200 times under different names. Which limit catches it?", "o": ["A limit for the depth", "A price for the whole question", "A limit for requests per minute", "A larger pool"], "a": 1, "hint": "How deep is it, and how many requests are there?", "why": "It is one request and one level deep, so the other limits let it pass. The price adds up all 200."}, {"lv": "h", "q": "A field with a lock is not nullable. A guest asks for it in a list of dishes that is not nullable either. What does he get?", "o": ["The dishes without this field", "An empty text in the field", "The locked value", "No data at all, and an error"], "a": 3, "hint": "Where can the null go?", "why": "null is not allowed at this place, so GraphQL moves it upward, to the dish, to the list and to the top. Make fields with a lock nullable."}, {"lv": "h", "q": "30,000 pages come back 3 seconds after a deploy, and the server falls down again. What helps?", "o": ["A different pause for each page", "A shorter pause for all", "Sticky sessions", "A larger limit for messages"], "a": 0, "hint": "What is the trouble, the number or the moment?", "why": "All come in the same second. If the pauses are spread over ten seconds, there are about 3,000 per second."}, {"lv": "x", "q": "The code reads the past events from the database with <code>await<\/code>, then it starts to listen. Once in a while an event is missing. When does it get lost?", "o": ["When two events have the same time", "When the page is slow", "When it happens between the reading and the listening", "When Redis is full"], "a": 2, "hint": "What happens during the await?", "why": "Such an event is too late for the reading and too early for the listening. Listen first and collect, then read, and remove doubles by their number."}], "calc": [{"lv": "e", "q": "200 guests wait for 10 minutes, and each page asks every 5 seconds. How many requests per second does the server get?", "ans": "40", "hint": "How many requests does one guest send per second?", "steps": ["<span class=\"eq\">200 / 5 = 40<\/span>", "The 10 minutes do not matter for the rate."]}, {"lv": "e", "q": "A question brings 80 orders. Each order asks for its guest and for its dish, without a loader. How many queries are there?", "ans": "161", "hint": "One for the list, and then two for each order.", "steps": ["<span class=\"eq\">1 + 80 + 80 = 161<\/span>", "With two loaders there would be 3."]}, {"lv": "m", "q": "A question asks for 10 guests, 20 orders for each, and 5 dishes for each order. How many objects can it bring?", "ans": "1210", "hint": "Add up the levels.", "steps": ["<span class=\"eq\">10 + 10 × 20 + 10 × 20 × 5<\/span>", "<span class=\"eq\">10 + 200 + 1000 = 1210<\/span>"]}, {"lv": "m", "q": "The server knocks every 25 seconds and ends a line that did not answer the last knock. A phone dies one second after it has answered. How many seconds later is its line ended?", "ans": "49", "hint": "The next knock finds the mark of the last answer still there.", "steps": ["The answer came right after a knock, at second 0, and the phone dies at second 1.", "At second 25 the mark is there, it is removed, and a new ping is sent.", "At second 50 there is no mark, so the line is ended.", "<span class=\"eq\">50 − 1 = 49<\/span>"]}, {"lv": "m", "q": "A server sends 30 kB per second to a guest who reads 5 kB per second. The limit for waiting data is 4,000 kB. After how many seconds is he dropped?", "ans": "160", "hint": "How fast does the pile grow?", "steps": ["<span class=\"eq\">30 − 5 = 25<\/span> kB per second", "<span class=\"eq\">4000 / 25 = 160<\/span>"]}, {"lv": "h", "q": "A question goes three levels deep, with the same <code>first<\/code> everywhere. The budget is 500 points. What is the largest <code>first<\/code> that is allowed?", "ans": "7", "hint": "Try n + n² + n³.", "steps": ["<span class=\"eq\">7 + 49 + 343 = 399<\/span>", "<span class=\"eq\">8 + 64 + 512 = 584<\/span> is too much"]}], "say": [{"id": "top", "h": "Welcome", "en": "Until now the guest had to ask. In this chapter the server speaks first, and later the guest decides what is on his plate.", "hi": "अब तक guest को पूछना पड़ता था। इस chapter में server पहले बोलता है, और बाद में guest तय करता है कि plate में क्या हो।", "kn": "ಇಲ್ಲಿಯವರೆಗೆ guest ಕೇಳಬೇಕಿತ್ತು. ಈ chapter ನಲ್ಲಿ server ಮೊದಲು ಮಾತನಾಡುತ್ತದೆ, ನಂತರ plate ನಲ್ಲಿ ಏನಿರಬೇಕು ಎಂದು guest ನಿರ್ಧರಿಸುತ್ತಾನೆ.", "or": "ଏପର୍ଯ୍ୟନ୍ତ guest କୁ ପଚାରିବାକୁ ପଡ଼ୁଥିଲା। ଏହି chapter ରେ server ଆଗ କଥା କହେ, ଏବଂ ପରେ plate ରେ କଣ ରହିବ guest ଠିକ କରେ।", "ar": "حتى الآن كان على الضيف أن يسأل. في هذا الفصل يتكلم الخادم أولاً، ثم يقرر الضيف ما في طبقه.", "de": "Bisher musste der Gast fragen. In diesem Kapitel spricht zuerst der Server, und später bestimmt der Gast, was auf seinem Teller liegt."}, {"id": "setup", "h": "Setup", "en": "You need the package ws, the Redis and the PostgreSQL from before, and the packages for GraphQL.", "hi": "आपको ws package, पहले वाले Redis और PostgreSQL, और GraphQL के packages चाहिए।", "kn": "ws package, ಹಿಂದಿನ Redis ಮತ್ತು PostgreSQL, ಮತ್ತು GraphQL packages ಬೇಕು.", "or": "ws package, ଆଗର Redis ଓ PostgreSQL, ଏବଂ GraphQL packages ଦରକାର।", "ar": "تحتاج إلى حزمة ws و Redis و PostgreSQL السابقين وحزم GraphQL.", "de": "Du brauchst das Paket ws, das Redis und das PostgreSQL von vorher und die Pakete für GraphQL."}, {"id": "speak", "h": "The server speaks", "en": "The child does not have to ask every minute. The father calls out when he sees the sea.", "hi": "बच्चे को हर minute पूछना नहीं पड़ता। समुद्र दिखते ही पिता आवाज़ देते हैं।", "kn": "ಮಗು ಪ್ರತಿ ನಿಮಿಷ ಕೇಳಬೇಕಿಲ್ಲ. ಸಮುದ್ರ ಕಂಡಾಗ ಅಪ್ಪ ಕೂಗಿ ಹೇಳುತ್ತಾನೆ.", "or": "ପିଲାକୁ ପ୍ରତି ମିନିଟ ପଚାରିବାକୁ ପଡ଼େ ନାହିଁ। ସମୁଦ୍ର ଦେଖିଲେ ବାପା ଡାକି କହନ୍ତି।", "ar": "لا يحتاج الطفل إلى السؤال كل دقيقة. ينادي الأب عندما يرى البحر.", "de": "Das Kind muss nicht jede Minute fragen. Der Vater ruft, wenn er das Meer sieht."}, {"id": "resume", "h": "The line breaks", "en": "After the tunnel, say what you heard last. The other side can go on from there if it has kept the story.", "hi": "Tunnel के बाद बताएँ कि आखिर में क्या सुना था। दूसरी तरफ़ कहानी सँभालकर रखी हो तो वहीं से आगे बढ़ती है।", "kn": "Tunnel ನಂತರ ಕೊನೆಗೆ ಏನು ಕೇಳಿದಿರಿ ಹೇಳಿ. ಕಥೆಯನ್ನು ಉಳಿಸಿಕೊಂಡಿದ್ದರೆ ಆ ಕಡೆಯವರು ಅಲ್ಲಿಂದ ಮುಂದುವರಿಸುತ್ತಾರೆ.", "or": "Tunnel ପରେ ଶେଷରେ କଣ ଶୁଣିଥିଲେ କୁହନ୍ତୁ। କାହାଣୀ ରଖିଥିଲେ ଅନ୍ୟ ପକ୍ଷ ସେଠାରୁ ଆଗକୁ ବଢ଼େ।", "ar": "بعد النفق قل آخر ما سمعته. يستطيع الطرف الآخر أن يكمل من هناك إذا احتفظ بالقصة.", "de": "Sag nach dem Tunnel, was du zuletzt gehört hast. Die andere Seite kann dort weitermachen, wenn sie die Geschichte aufgehoben hat."}, {"id": "room", "h": "Both directions", "en": "A pipe through the wall is quick, but nobody looks at an envelope any more. Check the guest before the pipe is opened.", "hi": "दीवार के पार pipe तेज़ है, पर अब कोई लिफ़ाफ़ा नहीं देखता। Pipe खुलने से पहले guest को जाँचें।", "kn": "ಗೋಡೆಯ ಮೂಲಕ pipe ವೇಗ, ಆದರೆ ಯಾರೂ ಲಕೋಟೆ ನೋಡುವುದಿಲ್ಲ. Pipe ತೆರೆಯುವ ಮೊದಲು guest ಅನ್ನು ಪರೀಕ್ಷಿಸಿ.", "or": "କାନ୍ଥ ଦେଇ pipe ଦ୍ରୁତ, କିନ୍ତୁ କେହି ଲଫାପା ଦେଖନ୍ତି ନାହିଁ। Pipe ଖୋଲିବା ପୂର୍ବରୁ guest କୁ ଯାଞ୍ଚ କରନ୍ତୁ।", "ar": "الأنبوب عبر الجدار سريع، لكن لا أحد ينظر إلى الظرف بعد ذلك. افحص الضيف قبل فتح الأنبوب.", "de": "Ein Rohr durch die Wand ist schnell, aber niemand schaut mehr auf einen Umschlag. Prüfe den Gast, bevor das Rohr aufgeht."}, {"id": "servers", "h": "Several servers", "en": "Two desks with two lists need a loudspeaker between them. And knock now and then, to find out who is still there.", "hi": "दो desk और दो lists के बीच एक loudspeaker चाहिए। और कभी कभी दस्तक दें, ताकि पता चले कौन अब भी है।", "kn": "ಎರಡು desk, ಎರಡು ಪಟ್ಟಿಗಳ ನಡುವೆ loudspeaker ಬೇಕು. ಆಗಾಗ ಬಾಗಿಲು ತಟ್ಟಿ, ಯಾರು ಇನ್ನೂ ಇದ್ದಾರೆ ತಿಳಿಯಿರಿ.", "or": "ଦୁଇ desk ଓ ଦୁଇ ତାଲିକା ମଧ୍ୟରେ loudspeaker ଦରକାର। ବେଳେବେଳେ ବାଡ଼ାନ୍ତୁ, କିଏ ଅଛି ଜାଣିବା ପାଇଁ।", "ar": "مكتبان بقائمتين يحتاجان إلى مكبر صوت بينهما. واطرق الباب من حين لآخر لتعرف من ما زال موجوداً.", "de": "Zwei Schalter mit zwei Listen brauchen einen Lautsprecher dazwischen. Und klopfe ab und zu, um zu hören, wer noch da ist."}, {"id": "graphql", "h": "GraphQL", "en": "The guest writes on a sheet what he wants, and exactly that comes. An error can come with the status 200.", "hi": "Guest कागज़ पर लिखता है कि उसे क्या चाहिए, और वही आता है। Error status 200 के साथ भी आ सकता है।", "kn": "Guest ತನಗೆ ಬೇಕಾದದ್ದನ್ನು ಹಾಳೆಯಲ್ಲಿ ಬರೆಯುತ್ತಾನೆ, ಅದೇ ಬರುತ್ತದೆ. Error, status 200 ಜೊತೆಗೂ ಬರಬಹುದು.", "or": "Guest କାଗଜରେ ଯାହା ଦରକାର ଲେଖେ, ଠିକ ସେହି ଆସେ। Error, status 200 ସହ ମଧ୍ୟ ଆସିପାରେ।", "ar": "يكتب الضيف على ورقة ما يريده فيأتي ذلك بالضبط. وقد يأتي الخطأ مع الحالة 200.", "de": "Der Gast schreibt auf ein Blatt, was er will, und genau das kommt. Ein Fehler kann mit dem Status 200 kommen."}, {"id": "loader", "h": "One walk", "en": "Wait a moment at the door and collect the wishes. Then one person walks to the shop once.", "hi": "दरवाज़े पर पल भर रुककर सबकी ज़रूरतें लिख लें। फिर एक ही व्यक्ति एक बार दुकान जाता है।", "kn": "ಬಾಗಿಲ ಬಳಿ ಒಂದು ಕ್ಷಣ ಕಾದು ಎಲ್ಲರ ಬೇಡಿಕೆ ಸಂಗ್ರಹಿಸಿ. ನಂತರ ಒಬ್ಬರು ಒಮ್ಮೆ ಅಂಗಡಿಗೆ ಹೋಗುತ್ತಾರೆ.", "or": "ଦ୍ୱାରରେ ମୁହୂର୍ତ୍ତେ ରହି ସମସ୍ତଙ୍କ ଆବଶ୍ୟକତା ସଂଗ୍ରହ କରନ୍ତୁ। ତାପରେ ଜଣେ ଥରେ ଦୋକାନ ଯାଏ।", "ar": "انتظر لحظة عند الباب واجمع الطلبات. ثم يذهب شخص واحد إلى المتجر مرة واحدة.", "de": "Warte einen Moment an der Tür und sammle die Wünsche. Dann geht einer einmal zum Laden."}, {"id": "limits", "h": "A price", "en": "A question on a postcard can keep the kitchen busy for days. Count its price before you begin.", "hi": "Postcard जितना सवाल kitchen को कई दिन व्यस्त रख सकता है। शुरू करने से पहले उसका दाम गिनें।", "kn": "Postcard ನಷ್ಟು ಪ್ರಶ್ನೆ kitchen ಅನ್ನು ದಿನಗಟ್ಟಲೆ ಕೆಲಸದಲ್ಲಿಡಬಹುದು. ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಬೆಲೆ ಲೆಕ್ಕಿಸಿ.", "or": "Postcard ଭଳି ଛୋଟ ପ୍ରଶ୍ନ kitchen କୁ ଅନେକ ଦିନ ବ୍ୟସ୍ତ ରଖିପାରେ। ଆରମ୍ଭ ପୂର୍ବରୁ ତାର ଦାମ ଗଣନ୍ତୁ।", "ar": "سؤال بحجم بطاقة بريدية قد يشغل المطبخ أياماً. احسب ثمنه قبل أن تبدأ.", "de": "Eine Frage auf einer Postkarte kann die Küche tagelang beschäftigen. Berechne ihren Preis, bevor du anfängst."}, {"id": "lab", "h": "Lab", "en": "Make your notes appear by themselves. Then break the line on purpose and see what is missing.", "hi": "अपने notes को अपने आप दिखाएँ। फिर line जानबूझकर तोड़ें और देखें क्या छूटा।", "kn": "Notes ತಾವಾಗಿಯೇ ಕಾಣುವಂತೆ ಮಾಡಿ. ನಂತರ ಬೇಕೆಂದೇ line ಮುರಿದು ಏನು ಕಾಣೆಯಾಗಿದೆ ನೋಡಿ.", "or": "Notes କୁ ନିଜେ ନିଜେ ଦେଖାନ୍ତୁ। ତାପରେ line ଜାଣିଶୁଣି ଭାଙ୍ଗି ଦେଖନ୍ତୁ କଣ ହଜିଛି।", "ar": "اجعل ملاحظاتك تظهر من تلقاء نفسها. ثم اقطع الخط عمداً وانظر ما الذي ينقص.", "de": "Lass deine Notizen von selbst erscheinen. Unterbrich dann absichtlich die Leitung und sieh nach, was fehlt."}, {"id": "recap", "h": "Recap", "en": "A line, a number for each event, a loudspeaker, a loader and a price. These five keep live services and GraphQL calm.", "hi": "Line, हर event का number, loudspeaker, loader और दाम। ये पाँच live services और GraphQL को शांत रखते हैं।", "kn": "Line, ಪ್ರತಿ event ಗೆ ಸಂಖ್ಯೆ, loudspeaker, loader ಮತ್ತು ಬೆಲೆ. ಈ ಐದು live services ಮತ್ತು GraphQL ಅನ್ನು ಶಾಂತವಾಗಿಡುತ್ತವೆ.", "or": "Line, ପ୍ରତି event ର ସଂଖ୍ୟା, loudspeaker, loader ଓ ଦାମ। ଏହି ପାଞ୍ଚ live services ଓ GraphQL କୁ ଶାନ୍ତ ରଖେ।", "ar": "خط ورقم لكل حدث ومكبر صوت ومجمّع وثمن. هذه الخمسة تبقي الخدمات الحية و GraphQL هادئة.", "de": "Eine Leitung, eine Nummer für jedes Ereignis, ein Lautsprecher, ein Loader und ein Preis. Diese fünf halten Live-Dienste und GraphQL ruhig."}, {"id": "practice", "h": "Practice", "en": "Read a stream by hand, resume after a break, collect wishes and count the price of a question.", "hi": "Stream को खुद पढ़ें, टूटने के बाद आगे बढ़ें, ज़रूरतें इकट्ठा करें और सवाल का दाम गिनें।", "kn": "Stream ಅನ್ನು ಸ್ವತಃ ಓದಿ, ಮುರಿದ ನಂತರ ಮುಂದುವರಿಸಿ, ಬೇಡಿಕೆ ಸಂಗ್ರಹಿಸಿ, ಪ್ರಶ್ನೆಯ ಬೆಲೆ ಲೆಕ್ಕಿಸಿ.", "or": "Stream କୁ ନିଜେ ପଢ଼ନ୍ତୁ, ଭାଙ୍ଗିବା ପରେ ଆଗକୁ ବଢ଼ନ୍ତୁ, ଆବଶ୍ୟକତା ସଂଗ୍ରହ କରି ପ୍ରଶ୍ନର ଦାମ ଗଣନ୍ତୁ।", "ar": "اقرأ التدفق يدوياً، وأكمل بعد الانقطاع، واجمع الطلبات، واحسب ثمن السؤال.", "de": "Lies einen Strom von Hand, mach nach einer Unterbrechung weiter, sammle Wünsche und berechne den Preis einer Frage."}], "ex": [{"id": "parse", "lv": "e", "title": "Read a stream by hand", "task": "<p>Write <code>events(text)<\/code>. It turns the text of a stream into a list of objects with the fields that were sent. An empty line ends an event. A line that begins with a colon is a comment and is ignored. A block without any field gives no event. After the colon there is always one space.<\/p>", "starter": "function events(text) {\n  \n}", "tests": [{"call": "events(\"id: 1\\ndata: Idli\\n\\nid: 2\\ndata: Vada\\n\\n\")", "want": [{"id": "1", "data": "Idli"}, {"id": "2", "data": "Vada"}]}, {"call": "events(\": still here\\n\\nevent: state\\ndata: a: b\\n\\n\")", "want": [{"event": "state", "data": "a: b"}]}, {"call": "events(\"\")", "want": []}], "solution": "function events(text) {\n  const list = [];\n  for (const block of text.split(\"\\n\\n\")) {\n    const event = {};\n    for (const line of block.split(\"\\n\")) {\n      const at = line.indexOf(\": \");\n      if (at > 0) event[line.slice(0, at)] = line.slice(at + 2);\n    }\n    if (Object.keys(event).length) list.push(event);\n  }\n  return list;\n}", "hint": "Split at two line ends, then at one. The first colon divides name and value.", "why": "A comment has its colon at place 0, so at is not greater than 0."}, {"id": "missed", "lv": "m", "title": "What did I miss", "task": "<p>Write <code>catchUp(log, last)<\/code>. <code>log<\/code> is the list of kept events, sorted by <code>id<\/code>, without gaps. <code>last<\/code> is the last number that the page has seen. Return the list of the ids to send. If events were thrown away that the page has not seen, return <code>\"reload\"<\/code>.<\/p>", "starter": "function catchUp(log, last) {\n  \n}", "tests": [{"call": "catchUp([{ id: 3 }, { id: 4 }, { id: 5 }], 4)", "want": [5]}, {"call": "catchUp([{ id: 3 }, { id: 4 }], 2)", "want": [3, 4]}, {"call": "catchUp([{ id: 8 }, { id: 9 }], 4)", "want": "reload"}, {"call": "catchUp([{ id: 8 }, { id: 9 }], 9)", "want": []}, {"call": "catchUp([], 0)", "want": []}], "solution": "function catchUp(log, last) {\n  if (log.length && log[0].id > last + 1) return \"reload\";\n  return log.filter(e => e.id > last).map(e => e.id);\n}", "hint": "Compare the oldest kept number with last + 1.", "why": "The page has a gap exactly when the oldest kept event is not the next one or an older one."}, {"id": "collect", "lv": "h", "title": "A small loader", "task": "<p>Write <code>makeLoader(fetchMany)<\/code>. It returns a function <code>load(id)<\/code> that gives a promise. All calls in the same moment are answered with one call of <code>fetchMany(ids)<\/code>, which gets each id once and returns a promise for the values in the same order. An id that was asked for before is not fetched again.<\/p>", "starter": "function makeLoader(fetchMany) {\n  \n}", "tests": [{"call": "(async () => { const calls = []; const load = makeLoader(async ids => { calls.push(ids); return ids.map(i => \"dish \" + i); }); const got = await Promise.all([load(2), load(3), load(2)]); return [got, calls]; })()", "want": [["dish 2", "dish 3", "dish 2"], [[2, 3]]]}, {"call": "(async () => { const calls = []; const load = makeLoader(async ids => { calls.push(ids); return ids.map(i => i * 10); }); await load(1); const b = await Promise.all([load(1), load(4)]); return [b, calls]; })()", "want": [[10, 40], [[1], [4]]]}], "solution": "function makeLoader(fetchMany) {\n  const known = new Map();\n  let wishes = [];\n  return function load(id) {\n    if (known.has(id)) return known.get(id);\n    if (wishes.length === 0) queueMicrotask(async () => {\n      const batch = wishes;\n      wishes = [];\n      const values = await fetchMany(batch.map(w => w.id));\n      batch.forEach((w, i) => w.resolve(values[i]));\n    });\n    const { promise, resolve } = Promise.withResolvers();\n    wishes.push({ id, resolve });\n    known.set(id, promise);\n    return promise;\n  };\n}", "hint": "The first wish plans one step with queueMicrotask. The others only join the list.", "why": "The real library waits a little longer than one microtask, so that wishes behind other promises are collected too, and it handles errors."}, {"id": "cost", "lv": "h", "title": "The price of a question", "task": "<p>A question is a tree. Each node has <code>first<\/code>, the number of things that are asked for, and <code>inside<\/code>, a list of further nodes. Write <code>cost(nodes)<\/code>. It returns how many things can be fetched in all.<\/p>", "starter": "function cost(nodes) {\n  \n}", "tests": [{"call": "cost([{ first: 20, inside: [{ first: 5, inside: [] }] }])", "want": 120}, {"call": "cost([{ first: 40, inside: [{ first: 40, inside: [{ first: 40, inside: [] }] }] }])", "want": 65640}, {"call": "cost([{ first: 3, inside: [] }, { first: 4, inside: [{ first: 1, inside: [] }, { first: 2, inside: [] }] }])", "want": 19}, {"call": "cost([])", "want": 0}], "solution": "function cost(nodes) {\n  return nodes.reduce((sum, n) => sum + n.first * (1 + cost(n.inside)), 0);\n}", "hint": "A node costs first times (1 plus the cost of its inside).", "why": "The second test is the question with 70 letters from this chapter."}], "dg": {}, "lanes": {}, "play": {}};
+JSPLAY.page({ title: "Live updates and GraphQL in NestJS: SSE, WebSockets, DataLoader and a budget", subject: "javascript" });
+</script>
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 11 of 11 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

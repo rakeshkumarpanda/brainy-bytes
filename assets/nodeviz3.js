@@ -5,6 +5,9 @@
    nest-queues:           ndqueue (jobs that arrive and workers that take them, minute by minute), ndretry (does a job outlive an outage),
                           ndkill (a worker dies at a chosen moment), ndoutbox (order and message, three ways, a crash between),
                           ndcron (planned work on several servers)
+   nest-realtime-graphql: ndpoll (asking again and again against one open line), ndresume (a line breaks, what gets lost),
+                          ndrooms (screens on several servers), ndloader (one query for each row against one for all),
+                          ndbudget (the size of a nested question)
    The words around each animation (question, rule, takeaway) are in assets/why/javascript.js. */
 (() => {
   const { nd, list, pipe, head, out, cols } = VIZ.nd, esc = VIZ.kit.esc;
@@ -191,6 +194,100 @@
       if (v.w === 'cron') { b.add('It is 6:00. Every clock rings.', { a: all('sends the report'), c: all(n > 1 ? 'bad' : 'ok') }); b.add(n > 1 ? `The boss gets ${n} reports. With one server on your laptop this never happened.` : 'With a single server this is right, and it needs no Redis.', { r: n, cls: n > 1 ? 'no' : 'yes' }); return b.fr; }
       b.add('It is 6:00. One job is ready, and the first server that asks gets it.', { a: all('running').map((x, i) => i ? 'finds nothing' : 'sends the report'), c: all('').map((x, i) => i ? 'dim' : 'ok'), p: 'report, next 6:00' });
       b.add(`One report, no matter if there are ${n === 1 ? 'two or ten' : n + ' or ten'} servers.`, { r: 1, cls: 'yes' });
+      return b.fr;
+    } });
+
+  /* ---------- ndpoll ---------- */
+  nd('ndpoll', {
+    t: 'Is my food ready', s: 'Guests wait for their order. Choose how many there are, when the food is ready, and how the page finds out.',
+    ctl: [['num', 'g', 'Guests who wait', 1, 500, 100], ['num', 'r', 'Ready after how many seconds', 10, 600, 304], ['seg', 'w', [['2', 'ask every 2 seconds'], ['30', 'ask every 30 seconds'], ['open', 'one open line']], '2']],
+    view: s => cols(head('Requests of one guest') + out(String(s.a ?? 0), s.ac), head('Requests of all guests') + out(String(s.b ?? 0), s.bc)) + cols(head('Lines held open') + out(String(s.o ?? 0), ''), head('The guest knows it') + out(s.l || 'not yet', s.lc)) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const g = +v.g, r = +v.r, b = builder(), all = g === 1 ? 'one guest' : `${g} guests`;
+      if (v.w === 'open') {
+        b.add('The page asks once and leaves the line open.', { a: 1, b: g, o: g });
+        b.add(`For ${r} seconds nothing is sent. An open line costs a little memory on the server, and no work.`);
+        b.add('The kitchen says that the food is ready. The server writes one line of text to each guest.', { l: 'at once', lc: 'yes' });
+        b.add(`${g} ${g === 1 ? 'request' : 'requests'} in all. The server has to remember ${g} open ${g === 1 ? 'line' : 'lines'} for this.`, { r: 'quick and quiet, but the server must hold the lines', cls: 'yes' }); return b.fr;
+      }
+      const p = +v.w, useless = Math.ceil(r / p), one = useless + 1, late = useless * p - r;
+      b.add(`The page asks now and then every ${p} seconds. The first answer is no.`, { a: 1, b: g });
+      b.add(`Until second ${r}, the answer is no ${useless} ${useless === 1 ? 'time' : 'times'}.`, { a: useless, b: useless * g, bc: useless * g > 5000 ? 'no' : '' });
+      b.add(`The next question comes at second ${useless * p} and gets a yes.`, { a: one, b: one * g, l: late === 0 ? 'at once, by luck' : `${late} s too late`, lc: late > 10 ? 'no' : 'yes' });
+      b.add(`For ${all}, that is about ${Math.round(g / p * 10) / 10} requests per second, and all but the last one of each guest were for nothing.${p === 2 ? ' Ask less often, and the guest waits longer for the news.' : ''}`, { r: `${useless * g} questions for nothing`, cls: useless * g > 5000 ? 'no' : '' });
+      return b.fr;
+    } });
+
+  /* ---------- ndresume ---------- */
+  nd('ndresume', {
+    t: 'The line breaks for a moment', s: 'The kitchen screen has seen 4 events when the line breaks. Choose how many events come while it is away, and how the server treats a screen that comes back.',
+    ctl: [['num', 'm', 'Events while the screen is away', 0, 8, 3], ['seg', 'w', [['live', 'send only what is new'], ['id', 'read Last-Event-ID, keep everything'], ['short', 'read Last-Event-ID, keep the last 5']], 'live']],
+    view: (s, v) => head('Events that the server still has') + pipe(s.log?.length ? s.log : [['none', 'dim']]) + head('Events on the screen') + pipe((s.seen || [1, 2, 3, 4]).map(x => [String(x), 'ok'])) + out(s.r || (s.line ?? 'the line is open'), s.cls),
+    steps(v) {
+      const m = +v.m, b = builder(), last = 4 + m, keep = v.w === 'live' ? 0 : v.w === 'id' ? 99 : 5;
+      const log = n => Array.from({ length: n }, (_, i) => i + 1).filter(x => x > n - keep).map(x => [String(x), x > 4 ? 'on' : 'dim']);
+      const seen = [1, 2, 3, 4];
+      b.add('The screen has seen the events 1 to 4. The browser remembers the last number, 4.', { log: log(4), seen, line: 'the line is open' });
+      b.add('The line breaks. The browser waits a moment and will come back by itself.', { line: 'the line is broken' });
+      b.add(m ? `In the meantime ${m} ${m === 1 ? 'event happens' : 'events happen'}. Nobody is listening.` : 'Nothing happens in the meantime.', { log: log(last) });
+      b.add('The browser opens a new line and sends the header Last-Event-ID with the number 4.', { line: 'open again, last seen is 4' });
+      const got = v.w === 'live' ? [] : log(last).map(x => +x[0]).filter(x => x > 4), lost = m - got.length;
+      if (v.w === 'live') b.add('This server does not read the header. It goes on with the next new event.');
+      else b.add(got.length ? `The server looks for numbers above 4 and sends ${got.length === 1 ? 'number ' + got[0] : `${got[0]} to ${got.at(-1)}`} first.` : 'The server looks for numbers above 4 and finds none.', { seen: [...seen, ...got] });
+      b.add(lost === 0 ? (m ? 'Now the screen follows the new events. Nothing is missing.' : 'Nothing was missed, this time.') : `${lost} ${lost === 1 ? 'event is' : 'events are'} missing, and the screen cannot see it.${v.w === 'short' ? ' If the number is older than the oldest event, tell the page to load everything afresh.' : ''}`, { seen: [...seen, ...got, last + 1], log: log(last + 1), r: lost ? `${lost} lost without any error` : 'complete', cls: lost ? 'no' : 'yes' });
+      return b.fr;
+    } });
+
+  /* ---------- ndrooms ---------- */
+  nd('ndrooms', {
+    t: 'Who hears the kitchen', s: 'Six screens are open. The first four are in the room kitchen, the last two in the room table 4. Choose the number of servers and how news travel.',
+    ctl: [['num', 'n', 'Servers', 1, 3, 2], ['seg', 'w', [['mem', 'in the memory of one server'], ['redis', 'through Redis']], 'mem'], ['seg', 'r', [['kitchen', 'news for the kitchen'], ['table', 'news for table 4']], 'kitchen']],
+    view: (s, v) => list(Array.from({ length: 6 }, (_, i) => [`screen ${i + 1}, ${i < 4 ? 'kitchen' : 'table 4'}`, `on server ${i % v.n + 1}${(s.h || [])[i] ? ', ' + s.h[i] : ''}`, (s.c || [])[i] || ''])) + head('News') + out(s.p || 'none yet', '') + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const n = +v.n, b = builder(), inRoom = i => v.r === 'kitchen' ? i < 4 : i >= 4, ids = [0, 1, 2, 3, 4, 5], total = ids.filter(inRoom).length;
+      b.add(n === 1 ? 'All lines end at the same server.' : `The load balancer deals the lines out in turn. Each server knows only its own.`);
+      b.add('An order comes in at server 1. It has news for this room.', { p: 'at server 1' });
+      const reach = v.w === 'redis' ? ids : ids.filter(i => i % n === 0);
+      if (v.w === 'redis') b.add(`Server 1 tells Redis, and Redis tells ${n === 1 ? 'the server that listens' : 'all ' + n + ' servers'}. Server 1 hears it as well.`, { p: 'at every server' });
+      else b.add('Server 1 looks into its own list of lines.');
+      const ok = reach.filter(inRoom).length;
+      b.add('Each server that has the news writes to the lines in this room, and to no others.', { h: ids.map(i => inRoom(i) ? reach.includes(i) ? 'hears it' : 'hears nothing' : 'not its room'), c: ids.map(i => inRoom(i) ? reach.includes(i) ? 'ok' : 'bad' : 'dim') });
+      b.add(ok === total ? `${ok} of ${total} screens heard it.${n === 1 && v.w === 'mem' ? ' Now start a second server.' : ''}` : `${ok} of ${total} screens heard it. No error is written anywhere, and with one server on your laptop all was well.`, { r: `${ok} of ${total}`, cls: ok === total ? 'yes' : 'no' });
+      return b.fr;
+    } });
+
+  /* ---------- ndloader ---------- */
+  nd('ndloader', {
+    t: 'Fifty orders and their dishes', s: 'A question asks for orders, and for the dish of each one. Choose the numbers, and how the dish is fetched.',
+    ctl: [['num', 'n', 'Orders', 1, 200, 50], ['num', 'd', 'Different dishes', 1, 20, 3], ['num', 't', 'Milliseconds for one query', 1, 20, 2], ['seg', 'w', [['one', 'each order asks for itself'], ['cache', 'remember dishes, still one by one'], ['load', 'DataLoader']], 'one']],
+    view: s => cols(head('Queries') + out(String(s.q ?? 0), s.qc), head('Time in the database') + out(`${s.ms ?? 0} ms`, s.qc)) + list(s.l || []) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const n = +v.n, d = Math.min(+v.d, n), t = +v.t, b = builder(), ids = Array.from({ length: d }, (_, i) => i + 1), show = ids.length > 6 ? ids.slice(0, 5).join(', ') + ', and more' : ids.join(', ');
+      b.add(`One query brings ${n === 1 ? 'the order' : `the ${n} orders`}.`, { q: 1, ms: t, l: [['orders', String(n), 'ok']] });
+      if (v.w === 'load') {
+        b.add(`GraphQL calls the resolver for every order. Each one writes its wish on a list and waits.`, { l: [['orders', String(n), 'ok'], ['wishes', String(n), 'on']] });
+        b.add(`The loader strikes out the doubles. ${d} ${d === 1 ? 'number is' : 'numbers are'} left, ${show}.`, { l: [['orders', String(n), 'ok'], ['wishes', String(n), 'on'], ['different numbers', String(d), 'on']] });
+        b.add('At the end of this moment, one query brings all of them.', { q: 2, ms: 2 * t, qc: 'yes' });
+        b.add('Every wish gets its own dish. With ten times as many orders it would still be 2 queries.', { r: '2 queries, whatever the number of orders', cls: 'yes' }); return b.fr;
+      }
+      const same = v.w === 'cache', q = 1 + (same ? d : n);
+      b.add(`GraphQL calls the resolver for every order. The first one asks for dish 1.`, { q: 2, ms: 2 * t });
+      b.add(same ? `A dish that was fetched is not fetched again. So there is one query for each different dish.` : `The next one asks again, also if somebody had the same dish before. It goes on like this for all ${n}.`, { q, ms: q * t, qc: q > 10 ? 'no' : '' });
+      b.add(q <= 4 ? 'With so few it does not hurt. That is why nobody notices it on a laptop.' : `${q} queries for one question. It grows with every ${same ? 'new dish' : 'order'}.`, { r: `1 + ${same ? d : n} queries`, cls: q > 10 ? 'no' : '' });
+      return b.fr;
+    } });
+
+  /* ---------- ndbudget ---------- */
+  nd('ndbudget', {
+    t: 'A short question', s: 'A question can go from the menu to the orders of a dish, to the dishes of an order, and on and on. Choose how deep it goes, and how many it wants at each step.',
+    ctl: [['num', 'd', 'Steps inward', 1, 6, 3], ['num', 'f', 'first at each step', 1, 50, 40], ['seg', 'l', [['0', 'no limit'], ['1000', 'at most 1,000 points'], ['10000', 'at most 10,000 points']], '0']],
+    view: s => head('Objects at each step') + list(s.l || []) + cols(head('Points') + out(s.p || '0', s.pc), head('Answer') + out(s.a || 'not yet', s.ac)),
+    steps(v) {
+      const d = +v.d, f = +v.f, lim = +v.l, b = builder(), nm = x => x.toLocaleString('en-US'), l = []; let k = 1, sum = 0;
+      b.add(`The question has ${d} ${d === 1 ? 'line' : 'lines'} that ask for a list. It is shorter than a postcard.`);
+      for (let i = 1; i <= d; i++) { k *= f; sum += k; l.push([`${i}. ${i % 2 ? 'dishes' : 'orders'}`, nm(k), k > 10000 ? 'bad' : 'on']); b.add(i === 1 ? `The first step wants ${f}.` : `Each of them wants ${f} again. That makes ${nm(k)}.`, { l: l.map(x => [...x]), p: nm(sum), pc: sum > 10000 ? 'no' : '' }); }
+      if (!lim) b.add(sum > 100000 ? 'Without a limit the server really tries it, and everybody else waits.' : 'Without a limit the server fetches all of them. One more step, and it is ' + nm(sum + k * f) + '.', { a: `${nm(sum)} objects fetched`, ac: sum > 10000 ? 'no' : '' });
+      else b.add(sum > lim ? `The points were counted from the text alone. Nothing has been fetched, and the answer says why.` : 'The question is within the budget, so it runs.', { a: sum > lim ? 'refused before any query' : `${nm(sum)} objects fetched`, ac: 'yes' });
       return b.fr;
     } });
 })();
