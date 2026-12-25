@@ -648,3 +648,357 @@
     }
   });
 })();
+
+/* =====================================================================================================
+   2.7  The inverted index: built page by page, then asked with two lists and two fingers
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const PAGES = ['The red teapot', 'Teapots and cups', 'A red scarf, very red', 'Cup with a red lid', 'Two small red teapots'];
+  const STOP = new Set(['the', 'and', 'a', 'with']);
+  const norm = s => String(s).toLowerCase().split(/[^a-z]+/).filter(w => w && !STOP.has(w)).map(w => w.replace(/s$/, ''));
+  CW.trace('sdsindex', {
+    title: 'From pages to lists, and from two lists to an answer',
+    sub: 'Five product pages are read once and turned into one list per word. After that a question touches only the lists of its words.',
+    ask: 'A shop has five pages and a customer types two words. Which pages contain both, and can we know it without reading a page?',
+    rule: 'WORD → SORTED LIST OF PAGE NUMBERS',
+    take: f => { const l = f[f.length - 1]; return `${l.found.length ? `Page${l.found.length > 1 ? 's' : ''} ${l.found.join(' and ')} ${l.found.length > 1 ? 'are' : 'is'} the answer` : 'No page is the answer'}, after ${l.cmp} comparison${l.cmp === 1 ? '' : 's'} of small numbers. No page was read for it.`; },
+    W: 660, H: 420,
+    params: [{ k: 'q', label: 'Two words of the question', type: 'text', v: 'red teapots' }],
+    tips: [
+      { t: 'Red teapots. Watch how the word loses its s before it is looked up.', set: { q: 'red teapots' }, play: true },
+      { t: 'Cup and scarf. Both words exist, and no page has both.', set: { q: 'cup scarf' }, play: true },
+      { t: 'A word that is on no page. The answer is known at once.', set: { q: 'red bicycle' }, play: true }
+    ],
+    code: {
+      python: `for number, text in pages:              # once, before any question
+@build     for word in words(text):
+@post         index[word].append(number)
+
+@look a, b = index[first], index[second]      # for each question
+@cmp while i < len(a) and j < len(b):
+@same     if a[i] == b[j]: found.append(a[i]); i += 1; j += 1
+@less     elif a[i] < b[j]: i += 1
+@more     else: j += 1`
+    },
+    frames(p) {
+      const q = norm(p.q);
+      if (q.length !== 2) throw new Error('Type exactly two words. Small words such as the, and, a and with do not count.');
+      const ix = {}, fr = []; const snap = () => Object.fromEntries(Object.entries(ix).map(([k, v]) => [k, v.slice()]));
+      const base = { page: 0, ix: {}, a: null, b: null, i: 0, j: 0, found: [], cmp: 0, q };
+      fr.push({ ...base, say: 'Five pages, and no index yet. To answer a question now, all five pages would have to be read.', calc: '', line: 'build' });
+      PAGES.forEach((t, k) => {
+        const ws = [...new Set(norm(t))]; ws.forEach(w => (ix[w] = ix[w] || []).push(k + 1));
+        fr.push({ ...base, page: k + 1, now: ws, ix: snap(), say: `Page ${k + 1} is read. Its words are ${ws.join(', ')}. The number ${k + 1} goes to the end of ${ws.length === 1 ? 'its list' : 'each of these lists'}.`, calc: `${Object.keys(ix).length} words, ${Object.values(ix).flat().length} entries`, line: ['build', 'post'] });
+      });
+      const full = snap(), a = full[q[0]] || [], b = full[q[1]] || []; let i = 0, j = 0, cmp = 0; const found = [];
+      const at = o => ({ ...base, ix: full, a, b, i, j, found: found.slice(), cmp, now: q, ...o });
+      fr.push(at({ say: `The question becomes ${q.join(' and ')}. Two lists are taken from the index, with ${a.length} and ${b.length} number${b.length === 1 ? '' : 's'}.${a.length && b.length ? ' A finger lies on the first number of each.' : ' One list is empty, so no page can have both words.'}`, calc: `${q[0]}: [${a.join(', ')}]   ${q[1]}: [${b.join(', ')}]`, line: 'look' }));
+      while (i < a.length && j < b.length) {
+        cmp++; const x = a[i], y = b[j]; let say, line;
+        if (x === y) { found.push(x); i++; j++; line = 'same'; say = `Both fingers show ${x}. Page ${x} has both words. Both fingers move on.`; }
+        else if (x < y) { i++; line = 'less'; say = `${x} is smaller than ${y}. The lower list has nothing smaller than ${y} left, so page ${x} is out. The upper finger moves.`; }
+        else { j++; line = 'more'; say = `${y} is smaller than ${x}. Page ${y} cannot be in the upper list any more. The lower finger moves.`; }
+        fr.push(at({ x, y, say, calc: `comparison ${cmp}: ${x} ${x === y ? '=' : x < y ? '<' : '>'} ${y}`, line: ['cmp', line] }));
+      }
+      fr.push(at({ end: true, say: `${a.length && b.length ? 'One list is at its end, so nothing more can match. ' : ''}${found.length ? `The answer is page ${found.join(' and page ')}.` : 'The answer is empty.'} ${cmp} comparison${cmp === 1 ? ' was' : 's were'} needed.`, calc: `found: [${found.join(', ')}]`, line: 'cmp' }));
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, 'the pages', 14, 18, { s: 12, b: true, c: c.ink2 });
+      PAGES.forEach((t, k) => {
+        const y = 28 + k * 44, on = f.page === k + 1, hit = f.found.includes(k + 1);
+        MLZ.rr(z.g, 14, y, 216, 36, 8, { fill: hit ? FDZ.tint(z, 'green', .28) : on ? FDZ.tint(z, 'accent', .28) : c.surf, stroke: on || hit ? FDZ.col(z, hit ? 'green' : 'accent') : c.line, w: on || hit ? 2.2 : 1 });
+        D.text(z.g, `${k + 1}`, 28, y + 23, { a: 'center', s: 14, b: true, c: c.ink }); D.text(z.g, t, 46, y + 23, { s: 12.5, c: c.ink });
+      });
+      D.text(z.g, 'the index: one list for each word', 262, 18, { s: 12, b: true, c: c.ink2 });
+      Object.keys(f.ix).sort().forEach((w, k) => {
+        const y = 28 + k * 27, on = f.now && f.now.includes(w), col = f.a ? (w === f.q[0] ? 'accent' : 'orange') : 'accent';
+        SBZ.chip(z, 262, y, 84, 23, w, { col: on ? col : undefined, on, s: 12 });
+        f.ix[w].forEach((n, m) => SBZ.chip(z, 362 + m * 38, y, 32, 23, n, { col: on ? (f.a || n === f.page ? col : undefined) : undefined, on: on && !f.a && n === f.page, s: 12 }));
+      });
+      if (!f.a) { D.text(z.g, 'The question comes later. First the lists are made.', 14, 300, { s: 12.5, c: c.ink2 }); return; }
+      const row = (l, y, name, pos, col) => {
+        SBZ.chip(z, 14, y, 84, 28, name, { col, on: true, s: 12.5 });
+        if (!l.length) D.text(z.g, 'an empty list', 116, y + 19, { s: 12.5, c: c.ink2 });
+        l.forEach((n, m) => SBZ.chip(z, 116 + m * 52, y, 44, 28, n, { col: f.found.includes(n) ? 'green' : m >= pos ? col : undefined, on: m === pos, dim: m < pos && !f.found.includes(n), s: 13 }));
+        if (pos < l.length) { const x = 116 + pos * 52 + 22; D.arrow(z.g, x, y + 46, x, y + 31, FDZ.col(z, col), 2.4); }
+      };
+      row(f.a, 268, f.q[0], f.i, 'accent'); row(f.b, 324, f.q[1], f.j, 'orange');
+      D.text(z.g, `in both lists: ${f.found.length ? f.found.join(', ') : 'none so far'}`, 14, 396, { s: 14, b: true, c: c.ink });
+      D.text(z.g, `${f.cmp} comparison${f.cmp === 1 ? '' : 's'}`, z.W - 14, 396, { a: 'right', s: 13, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.7  BM25: rarity, repetition and length, one page after the other
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const PAGES = [['A', 'red teapot'], ['B', 'teapot with red lid and cup'], ['C', 'red red red scarf'], ['D', 'green tea for two']].map(([n, t]) => [n, t.split(' ')]);
+  const N = PAGES.length, AVG = PAGES.reduce((s, [, t]) => s + t.length, 0) / N, r3 = x => (Math.round(x * 1000) / 1000).toFixed(3);
+  CW.trace('sdsbm25', {
+    title: 'The score of four pages, piece by piece',
+    sub: 'Each word of the question gives each page some points. A rare word is worth more, a repeated word gives less and less, and a long page is counted down.',
+    ask: 'Page C says red three times, and page A says red once and teapot once. Who should be first for the question red teapot?',
+    rule: 'WEIGHT OF THE WORD × f (k1 + 1) ÷ (f + k1 × SIZE)',
+    take: f => { const l = f[f.length - 1], o = l.rank.filter(x => x[1] > 0); return o.length ? `The order is ${o.map(x => `${x[0]} (${r3(x[1])})`).join(', ')}.${l.p.k1 === 0 ? ' With k1 at 0 repetition counts nothing. A page has the word or it does not.' : ''}${l.p.b === 0 ? ' With b at 0 the length of a page plays no part.' : ''}` : 'No page has a word of the question.'; },
+    W: 660, H: 400,
+    params: [
+      { k: 'q', label: 'Question, one or two words', type: 'text', v: 'red teapot' },
+      { k: 'k1', label: 'k1, how long repetition helps', min: 0, max: 3, step: 0.1, v: 1.2 },
+      { k: 'b', label: 'b, how much length counts', min: 0, max: 1, step: 0.05, v: 0.75 }
+    ],
+    tips: [
+      { t: 'The usual values. A short page with both words wins.', set: { q: 'red teapot', k1: 1.2, b: 0.75 }, play: true },
+      { t: 'Only red. Page C with three times red is first, but not three times as good.', set: { q: 'red', k1: 1.2, b: 0.75 }, play: true },
+      { t: 'k1 at 0. Now three times red is as good as once.', set: { q: 'red', k1: 0, b: 0.75 }, play: true },
+      { t: 'b at 0. A and B have the same score, the long page is no longer counted down.', set: { q: 'red teapot', k1: 1.2, b: 0 }, play: true }
+    ],
+    code: {
+      python: `for word in question:
+@idf     weight[word] = log(1 + (N - n + 0.5) / (n + 0.5))
+for page in pages:
+@size     size = 1 - b + b * length / average
+    for word in question:
+@part         score += weight[word] * f * (k1 + 1) / (f + k1 * size)
+@sort sort the pages by score`
+    },
+    frames(p) {
+      const q = [...new Set(String(p.q).toLowerCase().split(/[^a-z]+/).filter(Boolean))].slice(0, 3);
+      if (!q.length || q.length > 2) throw new Error('Type one or two different words.');
+      const idf = {}, sc = PAGES.map(() => []), fr = [], snap = () => sc.map(a => a.slice());
+      fr.push({ pg: -1, say: `Four pages, ${N * AVG} words together, so a page has ${AVG} words on average. No page has points yet.`, calc: `N = ${N}, average = ${AVG}`, line: 'idf', idf: {}, sc: snap() });
+      q.forEach(w => { const n = PAGES.filter(([, t]) => t.includes(w)).length; idf[w] = Math.log(1 + (N - n + .5) / (n + .5));
+        fr.push({ pg: -1, w, say: `The word ${w} is on ${n} of ${N} pages. ${n === 0 ? 'Nobody will get points for it.' : n > 2 ? 'It is common here, so it says little.' : 'It is rarer, so a page that has it says more.'}`, calc: `ln(1 + ${N - n + .5} ÷ ${n + .5}) = ${r3(idf[w])}`, line: 'idf', idf: { ...idf }, sc: snap() }); });
+      PAGES.forEach(([name, t], k) => {
+        const size = 1 - p.b + p.b * t.length / AVG;
+        fr.push({ pg: k, say: `Page ${name} has ${t.length} words. ${t.length === AVG ? 'That is the average, so its size counts 1.' : p.b === 0 ? 'b is 0, so the length is ignored.' : t.length < AVG ? 'It is short, so its words count more.' : 'It is long, so its words count less.'}`, calc: `size = 1 − ${p.b} + ${p.b} × ${t.length} ÷ ${AVG} = ${r3(size)}`, line: 'size', idf: { ...idf }, sc: snap(), size });
+        q.forEach(w => { const f = t.filter(x => x === w).length, v = f ? idf[w] * f * (p.k1 + 1) / (f + p.k1 * size) : 0; sc[k].push(v);
+          fr.push({ pg: k, w, f, size, v, say: f ? `${w} is ${f === 1 ? 'there once' : `there ${f} times`}. Page ${name} gets ${r3(v)} points for it.` : `${w} is not on page ${name}. No points.`, calc: f ? `${r3(idf[w])} × ${f} × ${SDZ.r(p.k1 + 1, 2)} ÷ (${f} + ${p.k1} × ${r3(size)}) = ${r3(v)}` : '0', line: 'part', idf: { ...idf }, sc: snap() }); });
+      });
+      const rank = PAGES.map(([n], k) => [n, sc[k].reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]);
+      fr.push({ pg: -1, end: true, say: 'All points are added, and the pages are sorted. The page with the most points is shown first.', calc: rank.map(x => `${x[0]} ${r3(x[1])}`).join('   '), line: 'sort', idf: { ...idf }, sc: snap() });
+      return fr.map(f => Object.assign(f, { q, rank, p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, cols = ['accent', 'orange'];
+      f.q.forEach((w, i) => { const x = 14 + i * 226; SBZ.chip(z, x, 14, 84, 28, w, { col: cols[i], on: f.w === w, s: 12.5 }); D.text(z.g, f.idf[w] === undefined ? 'weight ?' : `weight ${r3(f.idf[w])}`, x + 94, 33, { s: 12.5, b: true, c: c.ink }); });
+      const mx = Math.max(.001, ...f.rank.map(x => x[1])), pos = Object.fromEntries(f.rank.map((x, i) => [x[0], i + 1]));
+      PAGES.forEach(([name, t], k) => {
+        const y = 58 + k * 52, on = f.pg === k; if (on) MLZ.rr(z.g, 8, y - 4, z.W - 16, 48, 8, { fill: FDZ.tint(z, 'accent', .1), stroke: FDZ.col(z, 'accent'), w: 1.4 });
+        D.text(z.g, name, 24, y + 25, { a: 'center', s: 15, b: true, c: c.ink });
+        let x = 42; t.forEach(w => { const i = f.q.indexOf(w), wd = w.length * 7.2 + 12; SBZ.chip(z, x, y + 6, wd, 26, w, { col: i >= 0 ? cols[i] : undefined, on: on && f.w === w, s: 11.5 }); x += wd + 4; });
+        let bx = 306; f.sc[k].forEach((v, i) => { const w = v / mx * 240; if (w > 0) MLZ.rr(z.g, bx, y + 9, w, 20, 4, { fill: FDZ.col(z, cols[i]) }); bx += w; });
+        const s = f.sc[k].reduce((a, b) => a + b, 0); if (f.sc[k].length) D.text(z.g, r3(s), bx + 8, y + 24, { s: 13, b: true, c: c.ink });
+        if (f.end && s > 0) FDZ.pill(z, z.W - 42, y + 9, `${pos[name]}`, 'green');
+      });
+      // how the points of one word grow when it is repeated
+      const X = 60, Y = 374, w = 330, h = 78, k1 = f.p.k1, top = k1 + 1;
+      D.text(z.g, 'points for repeating one word (page of average length)', 14, 284, { s: 11.5, b: true, c: c.ink2 });
+      D.line(z.g, X, Y, X + w, Y, c.line, 1); D.line(z.g, X, Y, X, Y - h, c.line, 1);
+      const g = n => n ? n * (k1 + 1) / (n + k1) : 0, sy = n => Y - g(n) / Math.max(top, 1.01) * h;
+      D.line(z.g, X, Y - h, X + w, Y - h, c.ink2, 1, [4, 4]); D.text(z.g, `never above ${SDZ.r(top, 2)}`, X + w + 8, Y - h + 5, { s: 11.5, c: c.ink2 });
+      for (let n = 1; n <= 10; n++) { if (n > 1) D.line(z.g, X + (n - 1) * w / 10, sy(n - 1), X + n * w / 10, sy(n), FDZ.col(z, 'accent'), 2); D.circle(z.g, X + n * w / 10, sy(n), n === f.f ? 6 : 3.5, { fill: FDZ.col(z, n === f.f ? 'orange' : 'accent') }); D.text(z.g, String(n), X + n * w / 10, Y + 15, { a: 'center', s: 10.5, c: c.ink2 }); }
+      D.text(z.g, 'times on the page', X + w + 24, Y + 14, { s: 11, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.7  Segments: buffer, refresh, crossed out pages and merges
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdsseg', {
+    title: 'Segments that are written once',
+    sub: 'a adds a page. d3 deletes page 3. New pages wait in memory until a refresh writes them into a segment, and only then can a search find them.',
+    ask: 'A list that is sorted and packed is fast to read and slow to change. How can new pages come in all day without rewriting it?',
+    rule: 'NEVER CHANGE A SEGMENT. WRITE A NEW ONE AND MERGE LATER',
+    take: f => { const l = f[f.length - 1], n = l.segs.flat().filter(x => !l.del.includes(x)).length; return `${n} page${n === 1 ? ' can' : 's can'} be found in ${l.segs.length} segment${l.segs.length === 1 ? '' : 's'}${l.buf.length ? `, and ${l.buf.length} still wait${l.buf.length === 1 ? 's' : ''} for the next refresh` : ''}. The merges wrote ${l.wrote} page${l.wrote === 1 ? '' : 's'} again. That is the price for never changing a file.`; },
+    W: 660, H: 380,
+    params: [
+      { k: 'ops', label: 'What happens', type: 'text', v: 'a a a a a d2 a a a d5 a a a a' },
+      { k: 'every', label: 'Refresh after this many steps', min: 1, max: 6, v: 2 },
+      { k: 'max', label: 'Merge when there are this many segments', min: 2, max: 6, v: 3 }
+    ],
+    tips: [
+      { t: 'A refresh after every second step. New pages are found soon.', set: { ops: 'a a a a a d2 a a a d5 a a a a', every: 2, max: 3 }, play: true },
+      { t: 'A rare refresh. Fewer and larger segments, and pages wait longer.', set: { ops: 'a a a a a d2 a a a d5 a a a a', every: 5, max: 3 }, play: true },
+      { t: 'A refresh after each step. Count how often pages are written again by merges.', set: { ops: 'a a a a a d2 a a a d5 a a a a', every: 1, max: 3 }, play: true }
+    ],
+    code: {
+      python: `@add buffer.append(page)                  # not found by a search yet
+@del deleted.add(page)                    # the segment stays as it is
+@ref segments.append(write(buffer))       # refresh: now it can be found
+@srch search = every segment, minus deleted
+@mrg if len(segments) >= LIMIT:
+@mrg2     segments = [write(all living pages)]`
+    },
+    frames(p) {
+      const ops = String(p.ops).trim().split(/[\s,]+/).filter(Boolean); if (!ops.length || ops.length > 20) throw new Error('Type 1 to 20 steps, such as a a d1 a.');
+      let buf = [], segs = [], del = [], next = 1, wrote = 0; const fr = [];
+      const push = (k, say, calc, line, hot) => fr.push({ k, buf: buf.slice(), segs: segs.map(s => s.slice()), del: del.slice(), wrote, say, calc, line, hot, ops });
+      push(-1, 'The index is empty. Pages will come one after the other.', '', 'add');
+      ops.forEach((o, k) => {
+        const m = /^d(\d+)$/.exec(o);
+        if (o === 'a') { const n = next++; buf.push(n); push(k, `Page ${n} arrives. It waits in memory, and a search does not find it yet.`, `waiting: ${buf.join(', ')}`, 'add'); }
+        else if (m) { const n = +m[1]; if (n >= next || n < 1 || del.includes(n)) throw new Error(`${o}: page ${n} does not exist at that moment.`);
+          if (buf.includes(n)) { buf = buf.filter(x => x !== n); push(k, `Page ${n} is deleted before it was ever written. It just leaves the memory.`, '', 'del'); }
+          else if (!segs.flat().includes(n)) throw new Error(`${o}: page ${n} is gone already.`);
+          else { del.push(n); push(k, `Page ${n} is deleted. Its segment is not touched. The number goes on a list of deleted pages, and every search takes it out of the results.`, `deleted: ${del.join(', ')}`, 'del'); } }
+        else throw new Error(`${o}: use a to add a page or d3 to delete page 3.`);
+        if ((k + 1) % p.every === 0 && buf.length) { const s = buf; segs.push(s); buf = []; push(k, `Refresh. The waiting page${s.length > 1 ? 's' : ''} ${s.join(', ')} become${s.length > 1 ? '' : 's'} a new small segment. From now on a search finds ${s.length > 1 ? 'them' : 'it'}.`, `segments to look into: ${segs.length}`, ['ref', 'srch'], 'last'); 
+          if (segs.length >= p.max) { const all = segs.flat(), live = all.filter(x => !del.includes(x)), gone = all.length - live.length; wrote += live.length; segs = [live]; del = del.filter(x => !all.includes(x));
+            push(k, `There are ${p.max} segments, so they are merged into one new segment. ${gone ? `${gone} deleted page${gone > 1 ? 's' : ''} ${gone > 1 ? 'are' : 'is'} left out, and only now ${gone > 1 ? 'their' : 'its'} space is free.` : 'Nothing was deleted, so all pages are written again.'}`, `written again: ${live.length}, in total ${wrote}`, ['mrg', 'mrg2'], 'last'); } }
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cw = (z.W - 28) / f.ops.length;
+      f.ops.forEach((o, i) => SBZ.chip(z, 14 + i * cw, 12, cw - 4, 24, o, { col: i === f.k ? 'accent' : undefined, on: i === f.k, dim: i < f.k }));
+      const box = (x, y, w, h, t, pages, col, on, dash) => { MLZ.rr(z.g, x, y, w, h, 10, { fill: FDZ.tint(z, col, on ? .24 : .1), stroke: on ? FDZ.col(z, col) : c.line, w: on ? 2.4 : 1.2, dash });
+        D.text(z.g, t, x + 10, y + 18, { s: 12, b: true, c: c.ink });
+        const per = Math.max(1, Math.floor((w - 14) / 31)); pages.forEach((n, i) => { const X = x + 10 + (i % per) * 31, Y = y + 28 + Math.floor(i / per) * 28, d = f.del.includes(n); SBZ.chip(z, X, Y, 27, 23, n, { col: d ? 'red' : col, dim: d }); if (d) D.line(z.g, X + 2, Y + 21, X + 25, Y + 2, FDZ.col(z, 'red'), 2); }); };
+      box(14, 56, 190, 88, 'Memory: cannot be found yet', f.buf, 'orange', f.buf.length > 0, [5, 4]);
+      box(222, 56, 200, 88, 'List of deleted pages', [], 'red', f.del.length > 0);
+      D.text(z.g, f.del.length ? f.del.join(', ') : 'empty', 232, 102, { s: 14, b: true, c: f.del.length ? c.ink : c.ink2 });
+      box(440, 56, 206, 88, 'Work of the merges', [], 'accent', f.wrote > 0); D.text(z.g, `${f.wrote} pages written again`, 450, 102, { s: 13, b: true, c: c.ink });
+      D.text(z.g, 'segments on the disk, never changed after they are written', 14, 170, { s: 12, b: true, c: c.ink2 });
+      const n = f.segs.length; if (!n) D.text(z.g, 'none yet', 14, 200, { s: 13, c: c.ink2 });
+      const w = (z.W - 28 - (Math.max(n, 3) - 1) * 10) / Math.max(n, 3); let x = 14;
+      f.segs.forEach((s, i) => { const wd = n === 1 ? 420 : w; box(x, 182, wd, 118, `Segment ${i + 1}`, s, 'green', f.hot === 'last' && i === n - 1); x += wd + 10; });
+      const live = f.segs.flat().filter(q => !f.del.includes(q));
+      D.text(z.g, `A search looks into ${n} segment${n === 1 ? '' : 's'} and can find ${live.length} page${live.length === 1 ? '' : 's'}.`, 14, 334, { s: 13.5, b: true, c: c.ink });
+      D.text(z.g, f.buf.length ? `Not visible yet: ${f.buf.join(', ')}` : 'Nothing is waiting.', 14, 358, { s: 12.5, c: c.ink2 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.7  One question for many shards: scatter, gather and the price of deep pages
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdsshard', {
+    title: 'Ask all shards, then merge the best',
+    sub: 'Every shard has its own pages and its own sorted hits. The numbers are scores. The coordinator wants three results for one page.',
+    ask: 'The best three results may all lie in one shard, or in three different ones. How many hits must each shard send, so that the answer is right?',
+    rule: 'EACH SHARD SENDS PAGE × SIZE HITS',
+    take: f => { const l = f[f.length - 1]; return `For 3 results on the screen ${l.sent} hits travelled. ${l.p.page > 1 ? `Page ${l.p.page} needs everything before it too, because no shard knows how many of its hits are among the first ${(l.p.page - 1) * 3}.` : 'No shard can send less than three, because its three could be the best of all.'}${l.p.dead ? ` Shard ${l.p.dead} was missing, so the list can lack good pages, and the answer must say so.` : ''}`; },
+    W: 660, H: 420,
+    params: [
+      { k: 'n', label: 'Shards', min: 2, max: 5, v: 4 },
+      { k: 'page', label: 'Page of the results', min: 1, max: 3, v: 1 },
+      { k: 'dead', label: 'A shard does not answer', type: 'select', v: 0, opts: [[0, 'all answer'], [1, 'shard 1'], [2, 'shard 2']] },
+      { k: 'seed', label: 'Other scores', min: 1, max: 9, v: 4 }
+    ],
+    tips: [
+      { t: 'The first page from four shards. Twelve hits travel for three results.', set: { n: 4, page: 1, dead: 0, seed: 4 }, play: true },
+      { t: 'The third page. Each shard has to send nine.', set: { n: 4, page: 3, dead: 0, seed: 4 }, play: true },
+      { t: 'Shard 1 is silent. A result comes, and it is not complete.', set: { n: 4, page: 1, dead: 1, seed: 4 }, play: true }
+    ],
+    code: {
+      python: `@ask need = page * size
+@part for shard in shards:                 # all at the same time
+@part2     lists.append(shard.best(need))
+@heap while len(out) < need:
+@pop     out.append(largest front of all lists)
+@cut return out[-size:]`
+    },
+    frames(p) {
+      p = { ...p, dead: +p.dead }; const r = SBZ.rng(p.seed * 77), need = p.page * 3, used = new Set();
+      const S = Array.from({ length: p.n }, () => { const a = []; while (a.length < 9) { const v = 10 + Math.floor(r() * 90); if (!used.has(v)) { used.add(v); a.push(v); } } return a.sort((x, y) => y - x); });
+      const pos = S.map(() => 0), out = [], fr = []; let sent = 0; const live = i => i + 1 !== p.dead;
+      const push = (o) => fr.push({ S, need, sent, pos: pos.slice(), out: out.slice(), p, stage: 1, ...o });
+      push({ stage: 0, say: `A search for page ${p.page} arrives. The coordinator needs the best ${need} hits${p.page > 1 ? `, and will show only the last three of them` : ''}.`, calc: `${p.page} × 3 = ${need}`, line: 'ask' });
+      sent = need * S.filter((_, i) => live(i)).length;
+      push({ say: `The question goes to all shards at the same time. Each one searches only its own pages and sends its best ${need}.${p.dead ? ` Shard ${p.dead} does not answer, and after a timeout the others must do.` : ''}`, calc: `${S.filter((_, i) => live(i)).length} × ${need} = ${sent} hits travel`, line: ['part', 'part2'] });
+      while (out.length < need) { let best = -1; S.forEach((a, i) => { if (live(i) && pos[i] < need && (best < 0 || a[pos[i]] > S[best][pos[best]])) best = i; });
+        if (best < 0) break; const v = S[best][pos[best]]; pos[best]++; out.push([v, best]);
+        push({ hot: best, say: `The largest number at the front of the lists is ${v}, from shard ${best + 1}. It becomes result ${out.length}.${out.length <= need - 3 ? ' It belongs to an earlier page and will be thrown away.' : ''}`, calc: `result ${out.length} of ${need}`, line: ['heap', 'pop'] }); }
+      push({ end: true, say: `Done. The screen shows ${out.slice(-3).map(x => x[0]).join(', ')}. ${sent - 3} of the ${sent} hits were sent for nothing.`, calc: `${sent} sent, 3 shown`, line: 'cut' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.S.length, w = (z.W - 28 - (n - 1) * 12) / n;
+      const co = FDZ.node(z, 230, 10, 200, 54, 'Coordinator', `needs the best ${f.need}`, { col: 'accent', on: f.stage === 0 || f.end });
+      f.S.forEach((a, i) => { const x = 14 + i * (w + 12), y = 104, dead = f.p.dead === i + 1;
+        const b = FDZ.node(z, x, y, w, 160, `Shard ${i + 1}`, dead ? 'no answer' : '', { col: dead ? 'red' : f.hot === i ? 'orange' : undefined, on: f.hot === i || dead, dim: dead });
+        D.arrow(z.g, 330, 66, x + w / 2, y - 3, dead ? FDZ.col(z, 'red') : f.stage ? FDZ.col(z, 'accent') : c.line, 1.8);
+        if (!dead) a.forEach((v, k) => { const cw = (w - 20) / 3, X = x + 8 + (k % 3) * (cw + 2), Y = y + 34 + Math.floor(k / 3) * 40, inn = f.stage && k < f.need; SBZ.chip(z, X, Y, cw, 32, v, { col: k < f.pos[i] ? 'green' : inn ? 'orange' : undefined, on: f.stage && !f.end && k === f.pos[i] && inn, dim: !inn, s: 13 }); });
+      });
+      D.text(z.g, 'orange: sent to the coordinator   green: taken into the list   no colour: stayed in the shard', 14, 286, { s: 11.5, c: c.ink2 });
+      D.text(z.g, 'merged list', 14, 316, { s: 12.5, b: true, c: c.ink }); const cw = 60;
+      for (let k = 0; k < f.need; k++) { const o = f.out[k], show = k >= f.need - 3; SBZ.chip(z, 14 + k * (cw + 8), 326, cw, 32, o ? o[0] : '', { col: o ? (show ? 'green' : undefined) : undefined, on: o && show && f.end, dim: !show, s: 13.5 }); if (o) D.text(z.g, `shard ${o[1] + 1}`, 14 + k * (cw + 8) + cw / 2, 374, { a: 'center', s: 10.5, c: c.ink2 }); }
+      D.text(z.g, `${f.sent} hits sent for 3 results`, 14, 404, { s: 13.5, b: true, c: c.ink });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.7  A trie for suggestions, with and without the best words kept in each node
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdstrie', {
+    title: 'Typing walks down a tree of letters',
+    sub: 'Each word is a path from the left. The number is how often people searched for it. After the walk the node knows, or has to find out, which words below it are the most wanted.',
+    ask: 'Someone types two letters, and a list of good suggestions should be there before the third. Is there time to look at all words that begin like this?',
+    rule: 'ONE STEP PER LETTER, AND THE ANSWER LIES IN THE NODE',
+    take: f => { const l = f[f.length - 1]; return l.miss ? 'The path ends in the air. No word starts like this, and that is known after a few steps.' : l.p.keep === 'yes' ? `${l.steps} steps, one for each letter. It would be the same with ten million words, because the answer was prepared before.` : `${l.steps} steps, because the whole branch had to be visited. With ten million words a short prefix would mean a walk through a large part of the tree.`; },
+    W: 660, H: 400,
+    params: [
+      { k: 'words', label: 'Words and how often they are searched', type: 'text', v: 'teacher:80 teapot:60 tea:90 team:95 ten:40 toy:70' },
+      { k: 'typed', label: 'Typed letters', type: 'text', v: 'te' },
+      { k: 'keep', label: 'Each node keeps its best three', type: 'select', v: 'yes', opts: [['yes', 'yes'], ['no', 'no, look for them each time']] }
+    ],
+    tips: [
+      { t: 'Two letters, two steps, and the answer lies ready.', set: { typed: 'te', keep: 'yes' }, play: true },
+      { t: 'The same letters without prepared answers. The whole branch is visited.', set: { typed: 'te', keep: 'no' }, play: true },
+      { t: 'A prefix that nobody has.', set: { typed: 'tex', keep: 'yes' }, play: true }
+    ],
+    code: {
+      python: `node = root
+for letter in typed:
+@walk     node = node.next.get(letter)
+@miss     if node is None: return []
+@best return node.best                    # prepared before
+
+@visit visit every node below, collect the words
+@sort return the three with the largest count`
+    },
+    frames(p) {
+      const ws = String(p.words).toLowerCase().split(/[\s,]+/).filter(Boolean).map(x => { const m = /^([a-z]{1,7}):(\d{1,6})$/.exec(x); if (!m) throw new Error(`${x}: write a word of at most 7 letters, a colon and a number, such as tea:90.`); return [m[1], +m[2]]; });
+      if (ws.length > 7) throw new Error('At most 7 words, so that the tree stays readable.');
+      const typed = String(p.typed).toLowerCase().replace(/[^a-z]/g, '').slice(0, 7); if (!typed) throw new Error('Type at least one letter.');
+      const nodes = [{ key: '', next: {}, up: null, d: 0 }], by = { '': nodes[0] };
+      ws.forEach(([w, n]) => { for (let i = 1; i <= w.length; i++) { const k = w.slice(0, i); if (!by[k]) { by[k] = { key: k, next: {}, up: by[k.slice(0, -1)], d: i }; by[k.slice(0, -1)].next[w[i - 1]] = by[k]; nodes.push(by[k]); } } by[w].n = n; });
+      nodes.forEach(o => { o.best = ws.filter(([w]) => w.startsWith(o.key)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3); });
+      let row = 0; const lay = o => { const ks = Object.values(o.next); if (!ks.length) o.y = row++; else { ks.forEach(lay); o.y = (ks[0].y + ks[ks.length - 1].y) / 2; } }; lay(nodes[0]);
+      const base = { nodes, rows: row, ws, typed, p: { ...p } }, fr = []; let cur = '', steps = 0; const seen = [];
+      const push = o => fr.push({ ...base, cur, steps, seen: seen.slice(), out: [], ...o });
+      push({ say: `${ws.length} words share ${nodes.length} nodes. The search starts at the left, before any letter.`, calc: `letters in all words: ${ws.reduce((s, [w]) => s + w.length, 0)}`, line: 'walk' });
+      for (const ch of typed) { steps++; const nx = by[cur + ch]; if (!nx) { push({ miss: true, say: `The next letter is ${ch}, and there is no such branch. No word starts with ${cur + ch}.`, calc: `step ${steps}: ${ch} is missing`, line: ['walk', 'miss'] }); return fr; }
+        cur += ch; push({ say: `The letter ${ch} leads to the node ${cur}. ${nx.n ? `${cur} is itself a word.` : ''}`, calc: `step ${steps}: ${cur}`, line: 'walk' }); }
+      const best = by[cur].best;
+      if (p.keep === 'yes') push({ out: best, say: `The node ${cur} has its best words written on it: ${best.map(x => x[0]).join(', ')}. Nothing below it has to be visited.`, calc: `${steps} steps`, line: 'best' });
+      else { const got = []; const go = o => { if (o.key !== cur) steps++; seen.push(o.key); if (o.n) got.push([o.key, o.n]); push({ say: `${o.key} is visited.${o.n ? ` It is a word, searched ${o.n} times.` : ''}`, calc: `words found: ${got.length}`, line: 'visit' }); Object.values(o.next).forEach(go); }; go(by[cur]);
+        push({ out: best, say: `All ${got.length} word${got.length === 1 ? '' : 's'} below ${cur} ${got.length === 1 ? 'is' : 'are'} known now. They are sorted, and the best ${best.length} ${best.length === 1 ? 'is' : 'are'} shown.`, calc: `${steps} steps`, line: 'sort' }); }
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, X = d => 34 + d * 82, gap = Math.min(46, 270 / f.rows), Y = r => 36 + r * gap, last = f.nodes.find(o => o.key === f.cur);
+      f.nodes.forEach(o => { if (!o.up) return; const on = f.cur.startsWith(o.key); D.line(z.g, X(o.up.d) + 15, Y(o.up.y), X(o.d) - 15, Y(o.y), on ? FDZ.col(z, 'accent') : c.line, on ? 3 : 1.5); });
+      f.nodes.forEach(o => { const on = f.cur.startsWith(o.key), v = f.seen.includes(o.key); D.circle(z.g, X(o.d), Y(o.y), 14, { fill: on ? FDZ.tint(z, 'accent', .4) : v ? FDZ.tint(z, 'orange', .4) : c.surf, stroke: o === last ? FDZ.col(z, 'accent') : o.n ? FDZ.col(z, 'green') : c.line, w: o === last ? 3 : o.n ? 2.4 : 1.2 });
+        D.text(z.g, o.key ? o.key.slice(-1) : '·', X(o.d), Y(o.y) + 1, { a: 'center', bl: 'middle', s: 13, b: true, c: c.ink }); if (o.n) D.text(z.g, String(o.n), X(o.d) + 17, Y(o.y) - 9, { s: 11, b: true, c: FDZ.col(z, 'green') }); });
+      D.text(z.g, 'green ring: a word ends here, with its count', 14, 322, { s: 11.5, c: c.ink2 });
+      MLZ.rr(z.g, 14, 336, 150, 44, 8, { fill: c.surf, stroke: FDZ.col(z, 'accent'), w: 2 }); D.text(z.g, f.cur + (f.miss ? f.typed[f.cur.length] : '') + '|', 26, 363, { s: 17, b: true, c: c.ink });
+      if (f.miss) D.text(z.g, 'no suggestion', 182, 363, { s: 14, b: true, c: FDZ.col(z, 'red') });
+      f.out.forEach(([w, n], i) => SBZ.chip(z, 182 + i * 116, 340, 108, 36, `${w}  ${n}`, { col: 'green', on: i === 0, s: 13 }));
+      D.text(z.g, `${f.steps} step${f.steps === 1 ? '' : 's'}`, z.W - 14, 363, { a: 'right', s: 13.5, b: true, c: c.ink });
+    }
+  });
+})();

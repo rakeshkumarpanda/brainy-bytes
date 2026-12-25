@@ -21666,6 +21666,25 @@ function sdBlocksModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-search", title: "Search and typeahead", emoji: "2.7", page: "content/system-design/sd-search.html",
+        summary: "Search from the ground: the inverted index, words, BM25 by hand, segments, shards, typeahead with tries, and how the index is fed, rebuilt and judged.",
+        keywords: ["inverted index", "BM25", "segments", "shards", "typeahead", "trie", "Elasticsearch", "full text search"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "index", title: "The inverted index: a list for each word", emoji: "", group: "Lesson", keywords: ["inverted index", "posting list", "postings", "intersection", "skip pointers", "delta encoding", "gap encoding", "trigram", "n-gram", "full text search"] },
+        { id: "words", title: "From text to words, and why the question is treated the same", emoji: "", group: "Lesson", keywords: ["tokenizer", "analyzer", "stemming", "lemmatization", "stop words", "synonyms", "phrase query", "positions", "tsvector", "tsquery", "GIN", "edit distance", "fuzzy search"] },
+        { id: "bm25", title: "BM25: which page comes first", emoji: "", group: "Lesson", keywords: ["BM25", "tf-idf", "idf", "inverse document frequency", "term frequency", "relevance", "ranking", "k1", "b", "Okapi", "semantic search", "vector search", "hybrid search", "reranking"] },
+        { id: "segments", title: "Segments: how an index that never changes stays fresh", emoji: "", group: "Lesson", keywords: ["segment", "Lucene", "refresh", "near real time", "merge", "tiered merge", "translog", "immutable", "deleted documents", "write amplification", "bulk indexing"] },
+        { id: "shards", title: "Many machines, one question", emoji: "", group: "Lesson", keywords: ["shard", "replica", "scatter gather", "coordinator", "top k", "heap", "deep paging", "search_after", "tail latency", "document partitioning", "term partitioning", "routing"] },
+        { id: "typeahead", title: "Typeahead: suggestions before the word is finished", emoji: "", group: "Lesson", keywords: ["typeahead", "autocomplete", "trie", "prefix", "top k", "debounce", "ZRANGEBYLEX", "sorted set", "suggestions", "search as you type", "trending"] },
+        { id: "system", title: "The whole system, from the database to a good result", emoji: "", group: "Lesson", keywords: ["Elasticsearch", "OpenSearch", "reindex", "alias", "outbox", "change data capture", "precision", "recall", "nDCG", "access control", "split brain", "zero results", "search quality"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
