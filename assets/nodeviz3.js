@@ -8,6 +8,9 @@
    nest-realtime-graphql: ndpoll (asking again and again against one open line), ndresume (a line breaks, what gets lost),
                           ndrooms (screens on several servers), ndloader (one query for each row against one for all),
                           ndbudget (the size of a nested question)
+   nest-ship:             ndprobe (a database is away, what live and ready do), ndstop (the clock of a clean stop),
+                          ndlag (one long calculation and the guests behind it), ndtrace (what a trace can show),
+                          ndroll (a new version is rolled out, good or broken)
    The words around each animation (question, rule, takeaway) are in assets/why/javascript.js. */
 (() => {
   const { nd, list, pipe, head, out, cols } = VIZ.nd, esc = VIZ.kit.esc;
@@ -288,6 +291,119 @@
       for (let i = 1; i <= d; i++) { k *= f; sum += k; l.push([`${i}. ${i % 2 ? 'dishes' : 'orders'}`, nm(k), k > 10000 ? 'bad' : 'on']); b.add(i === 1 ? `The first step wants ${f}.` : `Each of them wants ${f} again. That makes ${nm(k)}.`, { l: l.map(x => [...x]), p: nm(sum), pc: sum > 10000 ? 'no' : '' }); }
       if (!lim) b.add(sum > 100000 ? 'Without a limit the server really tries it, and everybody else waits.' : 'Without a limit the server fetches all of them. One more step, and it is ' + nm(sum + k * f) + '.', { a: `${nm(sum)} objects fetched`, ac: sum > 10000 ? 'no' : '' });
       else b.add(sum > lim ? `The points were counted from the text alone. Nothing has been fetched, and the answer says why.` : 'The question is within the budget, so it runs.', { a: sum > lim ? 'refused before any query' : `${nm(sum)} objects fetched`, ac: 'yes' });
+      return b.fr;
+    } });
+
+  /* ---------- ndprobe ---------- */
+  nd('ndprobe', {
+    t: 'The database is away', s: 'Three copies of the service run. The platform asks every 10 seconds and restarts a copy after 3 bad answers from live. Choose how long the database is away, and what live looks at.',
+    ctl: [['num', 'd', 'Seconds without the database', 10, 120, 60], ['num', 'b', 'Seconds a copy needs to start', 5, 60, 45], ['seg', 'l', [['self', 'live looks only at the process'], ['db', 'live asks the database too']], 'db']],
+    view: s => list((s.n || [1, 2, 3].map(i => [`copy ${i}`, 'works', 'ok']))) + cols(head('Database') + out(s.db || 'there', s.dbc || 'yes'), head('Restarts') + out(String(s.r ?? 0), s.rc)) + head('A guest gets') + out(s.g || 'his menu', s.gc || 'yes'),
+    steps(v) {
+      const d = +v.d, st = +v.b, b = builder(), all = (t, c) => [1, 2, 3].map(i => [`copy ${i}`, t, c]);
+      b.add('All three copies answer. Both questions get a yes.');
+      b.add('The database goes away. The copies themselves are healthy, but they cannot do much.', { db: 'away', dbc: 'no', n: all('works, no database', 'on') });
+      b.add('Ready says no. The platform sends no more guests to these copies.', { n: all('not ready', 'on'), g: 'a clear 503', gc: 'no' });
+      if (v.l === 'self') {
+        b.add('Live says yes, because the process is fine. Nothing is restarted.', { n: all('alive, not ready', 'on') });
+        b.add(`After ${d} seconds the database is back. The next question to ready gets a yes.`, { db: 'there', dbc: 'yes', n: all('works', 'ok'), g: 'his menu', gc: 'yes' });
+        b.add(`The guests were without a menu for about ${d} seconds, exactly as long as the database was away.`); return b.fr;
+      }
+      if (d < 30) {
+        b.add('Live says no as well. The platform counts the bad answers and stops at three.', { n: all('counted as sick', 'bad') });
+        b.add(`After ${d} seconds the database is back, just before the third bad answer. This time it went well.`, { db: 'there', dbc: 'yes', n: all('works', 'ok'), g: 'his menu', gc: 'yes' }); return b.fr;
+      }
+      const k = Math.floor((d - 30) / (30 + st)) + 1, last = 30 + (k - 1) * (30 + st), back = Math.max(d, last + st);
+      b.add('Live says no as well. After 30 seconds the platform restarts all three copies.', { n: all('restarted', 'bad'), r: 3, rc: 'no' });
+      if (k > 1) b.add(`They start and still find no database. It goes on like this until the database is back, ${k} rounds in all.`, { r: 3 * k });
+      b.add(`After ${d} seconds the database is there again.`, { db: 'there', dbc: 'yes', n: back > d ? all('starting', 'bad') : all('works', 'ok') });
+      b.add(`${back > d ? `But the copies are still starting. The guests wait ${back} seconds and not ${d}.` : 'The copies were just up again.'} The restarts repaired nothing, and all open requests were lost.`, { n: all('works', 'ok'), g: `his menu, after ${back} s`, gc: 'yes' });
+      return b.fr;
+    } });
+
+  /* ---------- ndstop ---------- */
+  nd('ndstop', {
+    t: 'The clock of a clean stop', s: 'SIGTERM comes at second 0. Choose how long the old copy keeps taking guests, how long its longest request is, and when the platform loses its patience.',
+    ctl: [['num', 'w', 'Seconds it says not ready and still serves', 0, 20, 0], ['num', 'q', 'Longest request in seconds', 1, 60, 8], ['num', 'k', 'Seconds until the platform kills', 5, 60, 30]],
+    view: s => list([['new guests', s.a || 'come in', s.ac || 'ok'], ['guests inside', s.b || 'are served', s.bc || 'ok'], ['process', s.p || 'runs', s.pc || 'ok']]) + cols(head('Second') + out(String(s.t ?? 0), ''), head('Result') + out(s.r || 'not yet', s.cls)),
+    steps(v) {
+      const w = +v.w, q = +v.q, k = +v.k, b = builder(), lb = 5;
+      b.add('SIGTERM arrives. The platform tells the load balancer at the same moment, but the news need up to 5 seconds.', { t: 0 });
+      if (w < lb) b.add(w ? `The copy goes on for ${w} seconds and then closes the door. Some guests are still sent to it until second 5.` : 'The copy closes the door at once. The load balancer does not know it yet and still sends guests.', { a: 'run into a closed door', ac: 'bad', t: w });
+      else b.add(`Ready says no, and the copy still serves everybody for ${w} seconds. By then no new guests are sent.`, { a: 'go to the other copies', t: w });
+      const end = w + q;
+      if (end > k) {
+        b.add(`Somebody who came in last needs until second ${end}. At second ${k} the platform kills the process.`, { t: k, b: 'thrown out in the middle', bc: 'bad', p: 'killed', pc: 'bad' });
+        b.add(`The patience must be longer than ${w} plus ${q} seconds. Set it to at least ${end + 5}.`, { r: 'requests were cut off', cls: 'no' }); return b.fr;
+      }
+      b.add(`The door is closed. Those who are inside are served to the end, at the latest until second ${end}.`, { t: end, b: 'all served' });
+      b.add('Then the database is closed, and the process ends by itself.', { p: 'ended', pc: 'dim', r: w < lb ? 'nobody inside was hurt, but some stood at a closed door' : 'nobody noticed it', cls: w < lb ? 'no' : 'yes' });
+      return b.fr;
+    } });
+
+  /* ---------- ndlag ---------- */
+  nd('ndlag', {
+    t: 'One thinks, all wait', s: 'At second 0 somebody asks for the big report. In the same second other guests want the menu, which takes 1 millisecond. Choose the numbers and the place of the work.',
+    ctl: [['num', 'r', 'The report needs this many ms', 50, 3000, 800], ['num', 'n', 'Guests in the second after it', 1, 100, 20], ['seg', 'w', [['here', 'in the main thread'], ['slice', 'in slices of 20 ms'], ['worker', 'in a worker thread']], 'here']],
+    view: s => list([['main thread', s.a || 'free', s.ac || ''], ['worker thread', s.b || 'none', s.bc || 'dim']]) + cols(head('Slowest guest waits') + out(s.g || 'not yet', s.gc), head('The report is ready') + out(s.q || 'not yet', '')) + (s.r ? out(s.r, s.cls) : ''),
+    steps(v) {
+      const r = +v.r, n = +v.n, b = builder(), late = Math.min(n, Math.max(1, Math.floor(n * Math.min(r, 1000) / 1000)));
+      if (v.w === 'here') {
+        b.add('The report begins in the main thread.', { a: 'adds up numbers', ac: 'bad' });
+        b.add(`Guests arrive one after the other. Their requests lie in a list, and nobody looks at it for ${r} ms.`, { a: `adds up, ${late} ${late === 1 ? 'guest' : 'guests'} waiting` });
+        b.add('The report is done, and now all of them are served in a row.', { a: 'free', ac: 'ok', q: `after ${r} ms`, g: `about ${r} ms`, gc: r > 200 ? 'no' : '' });
+        b.add(`The menu takes 1 ms, and somebody waited ${r} ms for it. The processor was busy all the time, so it even looks well used.`, { r: `${late} of ${n} guests had to wait`, cls: r > 200 ? 'no' : '' }); return b.fr;
+      }
+      if (v.w === 'slice') {
+        const parts = Math.ceil(r / 20);
+        b.add(`The report is cut into ${parts} slices. After each one it lets the others go first.`, { a: `slice 1 of ${parts}`, ac: 'on' });
+        b.add('A guest who comes in the middle of a slice waits until it ends, and then it is his turn.', { g: 'about 20 ms', gc: 'yes' });
+        b.add(`The report is a little later than before, because it lets ${n} ${n === 1 ? 'guest' : 'guests'} pass.`, { a: 'free', ac: 'ok', q: `after about ${r + n} ms`, r: 'good, and you have to write the slices yourself', cls: 'yes' }); return b.fr;
+      }
+      b.add('A second thread starts, with a memory of its own. It gets a copy of the data.', { b: 'adds up numbers', bc: 'on', a: 'free', ac: 'ok' });
+      b.add('The main thread goes on serving guests as if nothing had happened.', { g: 'about 1 ms', gc: 'yes' });
+      b.add('The worker sends one message with the result.', { b: 'done', bc: 'ok', q: `after ${r} ms and the start of the thread`, r: 'nobody notices it, if there is a second core', cls: 'yes' });
+      return b.fr;
+    } });
+
+  /* ---------- ndtrace ---------- */
+  nd('ndtrace', {
+    t: 'What the trace can tell', s: 'A request takes 1,000 ms. Choose what the trace records, and where the time really goes.',
+    ctl: [['seg', 'd', [['http', 'only the request'], ['db', 'and the database'], ['own', 'and spans of your own']], 'http'], ['seg', 'w', [['sql', 'a slow query'], ['many', '200 quick queries'], ['code', 'a calculation in PriceService']], 'code']],
+    view: s => head('The trace, bars show time') + (s.s || []).map(([n, a, w, c]) => `<div style="margin:.25rem 0"><small>${esc(n)}</small><div style="background:var(--md-surface-container-high,#e6e8f0);border-radius:.4rem;height:.8rem"><div style="margin-left:${a}%;width:${Math.max(w, 1)}%;height:100%;border-radius:.4rem;background:${c ? 'var(--md-error,#d33)' : 'var(--md-primary,#3b5bdb)'}"></div></div></div>`).join('') + out(s.r || 'waiting for the request', s.cls),
+    steps(v) {
+      const b = builder(), root = ['GET /dishes/:id, 1,000 ms', 0, 100, 0]; let sp = [root];
+      b.add('The request is over. It took a whole second, and the guest complains.', { s: sp });
+      if (v.d === 'http') { b.add('There is one bar, and it says what you knew already.', { s: sp }); b.add('Turn on the instrumentation of the database. It needs no change in your code.', { r: 'one second, no reason', cls: 'no' }); return b.fr; }
+      sp = v.w === 'sql' ? [root, ['pg.query, 940 ms', 3, 94, 1]] : v.w === 'many' ? [root, ...[0, 1, 2, 3].map(i => [`pg.query ${i + 1} of 200, 4 ms`, 3 + i * 0.5, 0.4, 1]), ['196 more of the same, 784 ms', 5, 90, 1]] : [root, ['pg.query, 5 ms', 3, 0.5, 0]];
+      b.add(v.w === 'sql' ? 'One query fills nearly the whole bar. Its text stands in the span.' : v.w === 'many' ? 'There are 200 thin bars in a row. Each is quick, and together they are the second.' : 'The query takes 5 ms. After it there is a large empty space, and nothing says what happened there.', { s: sp });
+      if (v.w !== 'code') { b.add(v.w === 'sql' ? 'Now look at its plan. An index is probably missing.' : 'This is the picture of N plus 1. One query for all of them will do.', { r: v.w === 'sql' ? 'found, a slow query' : 'found, too many queries', cls: 'yes' }); if (v.d === 'own') b.add('Your own spans tell you in addition which method has sent them.', { s: [root, ['MenuRepository.find', 2, 96, 0], ...sp.slice(1)] }); return b.fr; }
+      if (v.d === 'db') { b.add('The space is time in your own code. No library can know your methods, so give the important ones a span.', { r: 'a gap, somewhere in our code', cls: '' }); return b.fr; }
+      b.add('Your own span fills the space. It is PriceService.quote, and it calculates.', { s: [...sp, ['PriceService.quote, 960 ms', 4, 96, 1]], r: 'found, a calculation', cls: 'yes' });
+      return b.fr;
+    } });
+
+  /* ---------- ndroll ---------- */
+  nd('ndroll', {
+    t: 'A new version moves in', s: 'Old copies are replaced one after the other. Choose how many there are, whether the new version works, and whether the platform asks ready first.',
+    ctl: [['num', 'n', 'Copies', 2, 6, 3], ['seg', 'v', [['ok', 'the new version works'], ['bad', 'the new version cannot reach the database']], 'bad'], ['seg', 'r', [['yes', 'wait for ready'], ['no', 'do not ask']], 'no']],
+    view: s => pipe(s.c || []) + cols(head('Guests who get an error') + out(s.e || 'none', s.ec || 'yes'), head('The roll out') + out(s.r || 'not started', s.cls)),
+    steps(v) {
+      const n = +v.n, b = builder(), old = i => [`old ${i}`, 'ok'], neu = (i, k) => [`new ${i}`, k], C = (k, bad) => [...Array.from({ length: k }, (_, i) => neu(i + 1, bad ? 'bad' : 'on')), ...Array.from({ length: n - k }, (_, i) => old(k + i + 1))];
+      b.add(`${n} old copies serve the guests.`, { c: C(0) });
+      if (v.v === 'ok') {
+        b.add('A new copy starts beside them. For a moment there is one more.', { c: [neu(1, 'dim'), ...C(0)], r: 'runs' });
+        b.add(v.r === 'yes' ? 'It says that it is ready. Only now one old copy is stopped.' : 'Nobody asks it. An old copy is stopped at once, and guests are sent to a copy that is still starting.', { c: C(1), e: v.r === 'yes' ? 'none' : `about 1 of ${n}, for a few seconds`, ec: v.r === 'yes' ? 'yes' : 'no' });
+        for (let k = 2; k <= n; k++) b.add(k < n ? `The same for number ${k}.` : 'The last old copy goes home.', { c: C(k) });
+        b.add('While both versions ran side by side, they used the same database. Both must be able to live with its tables.', { r: 'done', cls: 'yes', e: v.r === 'yes' ? 'none' : 'a few at each step' }); return b.fr;
+      }
+      if (v.r === 'yes') {
+        b.add('A new copy starts beside them. It cannot reach the database and says that it is not ready.', { c: [neu(1, 'bad'), ...C(0)], r: 'waits' });
+        b.add('No old copy is stopped. The guests notice nothing.');
+        b.add('After some minutes the platform reports that the roll out does not move. Somebody reads the log at his desk and not at night.', { r: 'stopped by itself', cls: 'yes' }); return b.fr;
+      }
+      for (let k = 1; k <= n; k++) b.add(k === 1 ? 'A new copy starts, and an old one is stopped at once. Nobody has asked if the new one works.' : k < n ? `Number ${k} follows.` : 'The last old copy is stopped.', { c: C(k, 1), e: k < n ? `${k} of ${n}` : 'all of them', ec: 'no', r: 'runs' });
+      b.add('The platform reports success. Every copy is new, every process runs, and no guest gets anything.', { r: 'finished, and broken', cls: 'no' });
       return b.fr;
     } });
 })();
