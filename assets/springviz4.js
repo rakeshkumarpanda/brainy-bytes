@@ -7,6 +7,10 @@
    <div class="viz" data-viz="jqtray"></div>     the outbox and a crash at a chosen moment
    <div class="viz" data-viz="jqskip"></div>     workers at one table of jobs, with and without skip locked
    <div class="viz" data-viz="jqpart"></div>     keys, partitions and the readers of a group (the hash is the one of Kafka)
+   <div class="viz" data-viz="jzfar"></div>      calls between parts: in one program or over the network, time and failures
+   <div class="viz" data-viz="jzwall"></div>     may this class use that one: the rules of Spring Modulith
+   <div class="viz" data-viz="jzcycle"></div>    arrows between modules, and whether they form a circle
+   <div class="viz" data-viz="jzreg"></div>      the registry of events: failure, plug, restart and trying again
    The words around each animation (question, rule, takeaway) are in assets/why/java.js.
    All widgets use stage(): inputs at the top, a build function that returns the steps, a list as the picture. */
 (() => {
@@ -169,6 +173,79 @@
       list.forEach(k => { const i = murmur2(k) % p; log[i].push(k); out.push({ rows: view(i), m: `The key is ${esc(k)}. Its hash, divided by ${p}, leaves <mark>${i}</mark>. The message goes to the end of partition ${i} and gets the offset ${log[i].length - 1}.`, res: `partition ${i}, offset ${log[i].length - 1}` }); });
       const idle = Math.max(0, r - p), used = log.filter(x => x.length).length;
       out.push({ rows: view(-1, true) + (idle ? li('bad', `${many(idle, 'reader')} without work`, 'more readers than partitions') : ''), m: `${r === 1 ? 'The one reader reads all partitions.' : `The partitions are shared among the ${r} readers, and each partition has exactly one.`} ${idle ? `<mark>${many(idle, 'reader')} stand${idle === 1 ? 's' : ''} idle.</mark>` : ''} Within a partition the order is kept, between two partitions it is not. ${used < p ? 'Some partitions got nothing, because these keys do not lead there.' : ''}`, res: `${many(list.length, 'message')} in ${many(used, 'partition')}`, bad: idle > 0 });
+      return out;
+    } });
+  /* ---------- jzfar: calls inside a program and over the network ---------- */
+  W.jzfar = el => stage(el, {
+    title: 'What does a wall of network cost', sub: 'One request needs several other parts, one after the other. Choose how they are reached, then press Play.',
+    top: `${row('Parts that are asked', inp('n', 5, 'Parts', 50))} ${row('One call over the network, ms', inp('t', 2, 'Milliseconds', 50))} ${row('Each part is up, percent', inp('p', 99.9, 'Percent', 60))} ${row('The parts are', sel('k', 'Where', [['one', 'modules of one program'], ['net', 'services of their own']], 'net'))}`,
+    empty: 'nobody has been asked', res: 'nothing asked yet', speed: 1200,
+    build: b => {
+      const n = int(b, 'n', 1, 12, 5), t = Math.max(0, Math.min(1000, +val(b, 't') || 0)), p = Math.max(50, Math.min(100, +val(b, 'p') || 99.9)), net = val(b, 'k') === 'net', rows = [], out = [], f = x => +x.toFixed(2);
+      for (let i = 1; i <= n; i++) { rows.push(li(net ? 'on' : 'ok', `part ${i}`, net ? `${f(i * t)} ms on the way so far, all up with ${f(Math.pow(p / 100, i) * 100)} percent` : 'a call of a method, less than a thousandth of a ms')); out.push({ rows: rows.join(''), m: net ? `Another call through the network. It adds ${t} ms, and it <mark>can fail</mark>.` : 'A call of a method. It cannot get lost on the way.', res: net ? `${f(i * t)} ms only for the way` : 'no way at all' }); }
+      const all = net ? Math.pow(p / 100, n) * 100 : p, min = (100 - all) / 100 * 30 * 24 * 60;
+      out.push({ rows: rows.join('') + li(net ? 'bad' : 'ok', 'a month of 30 days', `${num(Math.round(min))} minutes in which such a request fails`), m: net ? `All ${n} must be up at the same time: ${p} percent to the power of ${n} is <mark>${f(all)} percent</mark>. ${n > 1 ? `One part alone would be away for ${num(Math.round((100 - p) / 100 * 43200))} minutes a month.` : ''}` : `There is one program, and it is up or not. ${f(all)} percent stay ${f(all)} percent, however many modules it has.`, res: net ? `${f(n * t)} ms, ${f(all)} percent` : `0 ms, ${f(all)} percent`, bad: net && n > 1 });
+      return out;
+    } });
+
+  /* ---------- jzwall: the rules of verify() ---------- */
+  W.jzwall = el => stage(el, {
+    title: 'May the till use this', sub: 'The module till wants to use something of the kitchen. Choose what it is and what the till has written down as allowed. Then press Play.',
+    top: `${row('The till uses', sel('u', 'What is used', [['api', 'kitchen.Kitchen'], ['int', 'kitchen.internal.Stove'], ['ev', 'kitchen.events.DishReady'], ['sql', '"select ... from dish"']], 'int'))} ${row('The package kitchen.events is', sel('n', 'Named interface', [['no', 'not marked'], ['yes', '@NamedInterface("events")']], 'yes'))} ${row('allowedDependencies of the till', sel('a', 'Allowed', [['none', 'not set'], ['kit', '"kitchen"'], ['ev', '"kitchen :: events"'], ['empty', '{ }, nothing']], 'none'))}`,
+    empty: 'the wall is closed', res: 'not checked yet',
+    build: b => {
+      const u = val(b, 'u'), n = val(b, 'n') === 'yes', a = val(b, 'a'), rows = [], out = [], name = { api: 'kitchen.Kitchen', int: 'kitchen.internal.Stove', ev: 'kitchen.events.DishReady', sql: 'the table dish' }[u];
+      const push = (l, m, res, bad) => { rows.push(l); out.push({ rows: rows.join(''), m, res, bad }); };
+      push(li('ok', 'the compiler', u === 'sql' ? 'sees a text' : `${name} is public`), u === 'sql' ? 'For the compiler this is a string like any other.' : 'The class is public, so Java allows it from everywhere.');
+      if (u === 'sql') { push(li('ok', 'verify()', 'sees no class of the kitchen'), 'verify() looks at classes that use other classes. <mark>A table is no class</mark>, so it finds nothing.', 'passes, and the wall has a hole', true); return out; }
+      const exposed = u === 'api' || (u === 'ev' && n);
+      push(li(exposed ? 'ok' : 'bad', 'first rule: is it exposed', u === 'api' ? 'it lies in the package of the module itself' : exposed ? 'its package is a named interface' : 'it lies in a package below the module'), exposed ? 'What lies directly in the package of the module, or in a package with @NamedInterface, is a door.' : `Everything in packages below the module is <mark>internal</mark>, whatever its name is${u === 'ev' ? ', until you mark the package' : ''}.`, exposed ? undefined : 'violation: non-exposed type', !exposed);
+      if (!exposed) return out;
+      const ok = a === 'none' || (a === 'kit' && u === 'api') || (a === 'ev' && u === 'ev');
+      push(li(ok ? 'ok' : 'bad', 'second rule: is it on the list', { none: 'there is no list, so every door may be used', kit: 'only the main door of the kitchen', ev: 'only the door with the name events', empty: 'the list is empty' }[a]), ok ? (a === 'none' ? 'The till has no list, so it may use every door of every module.' : 'This door is on the list.') : 'The door exists, but the till has written down <mark>something else</mark>. This keeps new dependencies from slipping in.', ok ? 'allowed' : 'violation: not on the list', !ok);
+      if (ok) push(li('ok', 'third rule: no circle', 'the kitchen does not use the till'), 'Nothing leads back from the kitchen to the till, so there is no circle.', 'allowed');
+      return out;
+    } });
+
+  /* ---------- jzcycle: arrows between modules ---------- */
+  const ARR = [['ok', 'orders', 'kitchen'], ['kt', 'kitchen', 'till'], ['to', 'till', 'orders'], ['ot', 'orders', 'till'], ['ko', 'kitchen', 'orders'], ['kg', 'kitchen', 'guests'], ['og', 'orders', 'guests']];
+  W.jzcycle = el => stage(el, {
+    title: 'Is there a circle', sub: 'Switch arrows on and off. An arrow means that the first module uses the second. Then press Play.',
+    top: row('Arrows', chips('a', ARR.map(([k, x, y]) => [k, `${x} → ${y}`, k === 'ok' || k === 'kt' || k === 'to' || k === 'og' ? 1 : 0]))),
+    empty: 'no module checked', res: 'not checked yet',
+    build: b => {
+      const E = ARR.filter(x => isOn(b, 'a', x[0])), all = ['orders', 'kitchen', 'till', 'guests'], left = new Set(all), order = [], out = [];
+      const view = hot => all.map(x => { const to = E.filter(e => e[1] === x).map(e => e[2]); return li(hot === x ? 'on' : order.includes(x) ? 'ok' : 'dim', x, `${to.length ? 'uses ' + to.join(' and ') : 'uses nobody'}${order.includes(x) ? `, place ${order.indexOf(x) + 1}` : ''}`); }).join('');
+      out.push({ rows: view(), m: `${many(E.length, 'arrow')}. We try to put the modules into a row, so that each one uses only those that stand before it.` });
+      for (;;) {
+        const x = [...left].find(m => E.filter(e => e[1] === m).every(e => !left.has(e[2]))); if (!x) break;
+        left.delete(x); order.push(x); out.push({ rows: view(x), m: `<mark>${x}</mark> uses ${E.some(e => e[1] === x) ? 'only modules that already have a place' : 'nobody'}. It gets place ${order.length}.`, res: `row: ${order.join(', ')}` });
+      }
+      if (!left.size) { out.push({ rows: view(), m: `All have a place, so there is <mark>no circle</mark>. In this order you can understand, test and pull out the modules one by one, the first ones without knowing the others.`, res: `row: ${order.join(', ')}` }); return out; }
+      let at = [...left][0]; const path = []; while (!path.includes(at)) { path.push(at); at = E.find(e => e[1] === at && left.has(e[2]))[2]; } const ring = [...path.slice(path.indexOf(at)), at];
+      out.push({ rows: all.map(x => li(ring.includes(x) ? 'bad' : order.includes(x) ? 'ok' : 'dim', x, ring.includes(x) ? 'in the circle' : order.includes(x) ? `place ${order.indexOf(x) + 1}` : 'waits for the circle')).join(''), m: `Nobody is left who could come next. <mark>${ring.join(' → ')}</mark> is a circle. Each of them needs the others, so in truth they are one module. Turn one arrow round with an event.`, res: `circle: ${ring.join(' → ')}`, bad: true });
+      return out;
+    } });
+
+  /* ---------- jzreg: the registry of events ---------- */
+  W.jzreg = el => stage(el, {
+    title: 'The life of an event', sub: 'Choose what happens to the listener, and what you do about it later. Then press Play and watch the row in event_publication.',
+    top: `${row('The listener', sel('l', 'The listener', [['ok', 'does its work'], ['fail', 'throws an exception'], ['plug', 'is hit by a power cut']], 'fail'))} ${row('Afterwards', sel('a', 'Afterwards', [['no', 'only a restart'], ['re', 'failed.resubmit(...)'], ['on', 'restart with republish-outstanding-events-on-restart'], ['st', 'staleness.processing=5m, then resubmit']], 're'))}`,
+    empty: 'no event yet', res: 'no row yet',
+    build: b => {
+      const l = val(b, 'l'), a = val(b, 'a'), out = []; let st = 'none', n = 0, dish = 0;
+      const push = (now, m, res, bad) => out.push({ rows: li('on', 'now', now) + li({ COMPLETED: 'ok', FAILED: 'bad', none: 'dim' }[st] || 'on', 'row in event_publication', st === 'none' ? 'none' : `status ${st}, attempts ${n}`) + li(dish ? 'ok' : 'dim', 'kitchen', dish ? 'the dish is cooked' : 'nothing cooked'), m, res, bad });
+      st = 'PUBLISHED'; push('commit of the order', 'Order and row were written in the same transaction. <mark>From here on the event cannot be forgotten.</mark>');
+      st = 'PROCESSING'; n = 1; push('the listener begins', 'Another thread begins. The row says that somebody is at work.');
+      if (l === 'ok') { st = 'COMPLETED'; dish = 1; push('the listener is done', 'The work is done, and the row gets a date. It stays in the table until somebody tidies up.', 'cooked'); return out; }
+      if (l === 'fail') { st = 'FAILED'; push('the listener throws', 'The exception is written into the log, and the row says <mark>FAILED</mark>. Nothing tries again by itself.'); }
+      else push('the power is gone', 'Nobody was there to write anything. The row still says <mark>PROCESSING</mark>, although nobody works.');
+      const again = why => { st = 'RESUBMITTED'; push('trying again', why); st = 'PROCESSING'; n = 2; push('the listener begins again', 'This time the cause is gone.'); st = 'COMPLETED'; dish = 1; push('the listener is done', 'The dish is cooked at the second attempt.', 'cooked, late'); };
+      if (a === 'no') { push('restart', 'After a normal restart nothing happens. The row lies there and waits for you.', 'not cooked', true); return out; }
+      if (a === 'on') { again('At the start all rows without a date are sent out again, the failed ones and the ones in work. With several copies this is dangerous, because another copy may really be working on one of them.'); return out; }
+      if (a === 'st') { if (l === 'plug') { st = 'FAILED'; push('five minutes later', 'The monitor finds a row that has been in work for more than five minutes, and calls it FAILED.'); } again('Failed rows are sent out again.'); return out; }
+      if (l === 'plug') { push('failed.resubmit(...)', 'This looks only for FAILED, and the row says PROCESSING. <mark>It is not found.</mark> Set a time after which work counts as stuck.', 'not cooked', true); return out; }
+      again('Your code asks for all failed events and sends them out again.');
       return out;
     } });
 })();

@@ -465,5 +465,20 @@ WHY.add({
     "The same key goes to the same partition, and only there the order holds."],
   "flow:java-spring-async/path": ["The kitchen is another house. How does the desk make sure that it hears of every order?",
     "order and letter in one commit, then deliver, then tick off",
-    "The letter is as safe as the order, because both lie in the same database."]
+    "The letter is as safe as the order, because both lie in the same database."],
+  "jzfar": ["A request asks five other parts. What does it cost if each of them lives in a house of its own?",
+    "time on the way = parts × time of a call. All up = availability of one, to the power of the parts",
+    "A wall made of network is the most expensive kind of wall. Build it only where you need it."],
+  "jzwall": ["The class is public, so Java lets you in. Is it a door or a hole in the wall?",
+    "1. exposed? 2. on the list? 3. no circle?",
+    "public means reachable for Java. What is a door for others, you have to say yourself."],
+  "jzcycle": ["Orders need the kitchen, and the kitchen needs the orders. Which one can you understand alone?",
+    "no circle = the modules can be put in a row, each one using only those before it",
+    "A circle makes one module out of several. Break it with an event."],
+  "jzreg": ["The dish was announced, and then something went wrong. Who remembers?",
+    "one row for each event and listener: PUBLISHED, PROCESSING, then COMPLETED or FAILED",
+    "The registry remembers. Trying again is your decision, and you have to make it."],
+  "flow:java-spring-modulith/grow": ["Must a program become many programs when it grows?",
+    "packages, then checked modules, then events, then own tables, and a service only at the end",
+    "Each step pays off by itself, and you can stop at any of them."]
 });
