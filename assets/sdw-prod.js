@@ -189,3 +189,137 @@ const PRZ = (() => {
     }
   });
 })();
+
+/* ================================================================ 7.2 SRE */
+(() => {
+  const { t, cell, nums, pl, last } = PRZ;
+  const r2 = v => SDZ.r(v, v < 10 ? 2 : v < 100 ? 1 : 0);
+
+  CW.trace('sdzburn', {
+    title: 'How fast does the budget burn?',
+    sub: 'The budget is for 30 days. An error rate begins now and does not stop. Watch what is left after each stretch of time.',
+    ask: 'Three requests in a thousand fail. Is this a reason to wake somebody up tonight?',
+    rule: 'BURN RATE = ERROR RATE ÷ (1 − GOAL)',
+    take: f => { const l = last(f); return `At a burn rate of ${r2(l.burn)} the budget of 30 days lasts ${SDZ.dur(l.empty * 3600)}. ${l.burn >= 14.4 ? 'That is a reason to wake somebody.' : l.burn >= 6 ? 'Somebody should look at it within some hours.' : l.burn >= 1 ? 'That is a ticket for the next working day.' : 'The goal will be met, so let everybody sleep.'}`; },
+    W: 660, H: 320,
+    params: [{ k: 'g', label: 'The goal', type: 'select', v: '99.9', opts: [['99', '99 %'], ['99.9', '99.9 %'], ['99.99', '99.99 %']] },
+      { k: 'e', label: 'Requests that fail', type: 'select', v: '0.3', opts: [['0.05', '0.05 %'], ['0.1', '0.1 %'], ['0.3', '0.3 %'], ['1', '1 %'], ['2', '2 %'], ['10', '10 %'], ['100', '100 %']] }],
+    tips: [{ t: 'Three in a thousand fail.', set: { g: '99.9', e: '0.3' }, play: true }, { t: 'Everything fails.', set: { g: '99.9', e: '100' }, play: true }, { t: 'The same three in a thousand, with a goal of 99 percent.', set: { g: '99', e: '0.3' }, play: true }],
+    frames(p) {
+      const b = SDZ.r(100 - +p.g, 4), burn = +p.e / b, empty = 720 / burn, fr = [], M = [['5 minutes', 1 / 12], ['1 hour', 1], ['6 hours', 6], ['1 day', 24], ['3 days', 72], ['10 days', 240], ['30 days', 720]];
+      fr.push({ burn, empty, used: 0, h: 0, i: -1, M, say: `The goal allows ${b} percent of failures. Now ${p.e} percent fail.`, calc: `burn = ${p.e} ÷ ${b} = ${r2(burn)}` });
+      for (let i = 0; i < M.length; i++) {
+        const u = SDZ.r(burn * M[i][1] / 720 * 100, 6);
+        fr.push({ burn, empty, used: Math.min(100, u), h: M[i][1], i, M, say: u >= 100 ? `After ${M[i][0]} the budget is gone. It was empty after ${SDZ.dur(empty * 3600)}.` : `After ${M[i][0]} ${r2(u)} percent of the budget are used.`, calc: `${M[i][0]}: ${r2(Math.min(100, u))} %` });
+        if (u >= 100) break;
+      }
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'Budget left for 30 days', 40, 26, { b: true });
+      cell(z, 40, 44, 580, 64, '', '');
+      const left = 100 - f.used, w = 576 * left / 100;
+      if (w > 1) cell(z, 42, 46, w, 60, w > 90 ? r2(left) + ' %' : '', left > 50 ? 'green' : left > 20 ? 'orange' : 'red', { s: 17, on: true });
+      if (w <= 90) t(z, r2(left) + ' % left', 50 + w, 77, { s: 16, b: true, c: 'red' });
+      f.M.forEach(([n], i) => cell(z, 14 + i * 91, 140, 84, 34, n, i <= f.i ? 'accent' : '', { on: i === f.i, s: 11 }));
+      const V = [['1', 'ticket', 1, 'green'], ['6', 'page: 6 hours', 6, 'orange'], ['14.4', 'page: 1 hour', 14.4, 'red']], X = v => 40 + 580 * Math.max(0, Math.min(1, (Math.log10(v) + 2) / 5));
+      MLZ.D.line(z.g, 40, 240, 620, 240, z.col.line, 2);
+      V.forEach(([a, n, v, c], i) => { MLZ.D.line(z.g, X(v), 228, X(v), 252, FDZ.col(z, c), 3); t(z, a, X(v), 264, { a: 'center', b: true, c }); t(z, n, X(v) + (i === 1 ? 0 : i ? 18 : -10), i === 1 ? 284 : 264, { a: i === 1 ? 'center' : i ? 'left' : 'right', s: 11, c: 'ink2' }); });
+      const x = X(f.burn); MLZ.D.arrow(z.g, x, 200, x, 232, z.col.ink, 2.4); t(z, `burn rate ${r2(f.burn)}`, Math.max(70, Math.min(590, x)), 190, { a: 'center', b: true, s: 13 });
+      t(z, '0.01', 40, 264, { a: 'center', s: 10.5, c: 'ink2' }); t(z, '1,000', 616, 264, { a: 'center', s: 10.5, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdzwin', {
+    title: 'A long window and a short one',
+    sub: 'Each number is the share of failed requests in 5 minutes, in percent. The goal is 99.9 percent. The long window covers 12 numbers, which is one hour. The short one covers the last number.',
+    ask: 'How do you ring early enough, and also stop ringing when it is over?',
+    rule: 'RING WHILE BOTH WINDOWS BURN AT 14.4 OR MORE',
+    take: f => { const l = last(f); return l.first < 0 ? 'Nobody was woken. The trouble was too small or too short for this rule.' : `The bell rang after ${(l.first + 1) * 5} minutes on the chart${l.off >= 0 ? ` and stopped at ${(l.off + 1) * 5}. The long window alone would have gone on until ${l.longOff >= 0 ? (l.longOff + 1) * 5 : 'after the end of the chart'}.` : ' and was still ringing at the end.'}`; },
+    W: 660, H: 330,
+    params: [{ k: 'e', label: 'Failures in percent, 5 minutes each', type: 'text', v: '0 0 0 15 15 15 0 0 0 0 0 0 0 0 0 0 0 0' }],
+    tips: [{ t: '15 percent fail for a quarter of an hour.', set: { e: '0 0 0 15 15 15 0 0 0 0 0 0 0 0 0 0 0 0' }, play: true }, { t: 'One short hiccup of 8 percent.', set: { e: '0 0 0 8 0 0 0 0 0 0 0 0' }, play: true }, { t: '2 percent fail and it does not stop.', set: { e: '0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2' }, play: true }],
+    code: { python: `def ring(errors, now):
+@long     long = sum(errors[now-11 : now+1]) / 12
+@short     short = errors[now]
+@both     return long >= 1.44 and short >= 1.44` },
+    frames(p) {
+      const e = nums(p.e, 0, 100, 'Failures', 24), fr = []; let first = -1, off = -1, longOff = -1, was = false, lw = false;
+      e.forEach((v, i) => {
+        const w = e.slice(Math.max(0, i - 11), i + 1), long = w.reduce((a, b) => a + b, 0) / 12, L = long >= 1.44 - 1e-9, S = v >= 1.44, on = L && S;
+        if (on && first < 0) first = i; if (!on && was && off < 0) off = i; if (lw && !L) longOff = i; was = on; lw = L;
+        fr.push({ e, i, long, L, S, on, first, off, longOff, line: L ? ['long', 'short', 'both'] : ['long'],
+          say: on ? 'Both windows burn too fast. The bell rings.' : L ? 'The hour still looks bad, but the last 5 minutes are fine. The bell is silent.' : S ? 'The last 5 minutes are bad, but the hour can bear it so far. We wait.' : 'All is calm.',
+          calc: `${(i + 1) * 5} min: burn ${r2(long * 10)} and ${r2(v * 10)}${on ? ' ✓' : ''}` });
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const n = f.e.length, w = 610 / n, mx = Math.max(4, ...f.e), Y = v => 210 - 160 * Math.sqrt(v / mx), a = Math.max(0, f.i - 11);
+      MLZ.rr(z.g, 24 + a * w, 34, (f.i - a + 1) * w, 180, 6, { fill: FDZ.tint(z, 'accent', 0.14), stroke: FDZ.col(z, 'accent'), w: 1 });
+      t(z, `the last hour: ${r2(f.long)} %`, 24 + a * w + 4, 20, { s: 12, b: true, c: 'accent' });
+      for (let i = 0; i <= f.i; i++) if (f.e[i] > 0) MLZ.rr(z.g, 26 + i * w, Y(f.e[i]), w - 4, 210 - Y(f.e[i]), 3, { fill: FDZ.col(z, i === f.i ? 'red' : 'orange') });
+      MLZ.D.line(z.g, 24, 211, 634, 211, z.col.line, 1.5); MLZ.D.line(z.g, 24, Y(1.44), 634, Y(1.44), FDZ.col(z, 'red'), 1.5, [5, 4]); t(z, '1.44 %', 636, Y(1.44) - 9, { a: 'right', s: 10.5, c: 'red' });
+      for (let i = 0; i < n; i += n > 12 ? 3 : 2) t(z, `${(i + 1) * 5}`, 24 + i * w + w / 2, 224, { a: 'center', s: 10, c: 'ink2' });
+      cell(z, 30, 246, 190, 36, `hour: burn ${r2(f.long * 10)}`, f.L ? 'red' : 'green'); cell(z, 235, 246, 190, 36, `5 minutes: burn ${r2(f.e[f.i] * 10)}`, f.S ? 'red' : 'green'); cell(z, 440, 246, 190, 36, f.on ? 'the bell rings' : 'silent', f.on ? 'red' : 'green', { on: f.on, s: 13 });
+      t(z, 'Minutes on the chart. Low bars are drawn a little higher than they are.', 330, 308, { a: 'center', s: 11, c: 'ink2' });
+    }
+  });
+
+  const INC = {
+    alone: { name: 'Everybody helps a bit', ev: [[0, 'Alarm', 'Orders fail. Asha is woken and starts to search alone.', 'tech'], [15, 'Two searches', 'Ben has seen it too and searches in the same place. Neither knows of the other.', 'tech'], [30, 'Two changes', 'Asha restarts the database pool while Ben switches a flag. Nobody can tell which one changed the picture.', 'tech'], [45, 'The boss calls', 'The boss calls Asha and asks for news. She stops searching for ten minutes.', 'talk'], [60, 'Support calls', 'Support has told customers nothing, because nobody told support anything.', 'talk'], [80, 'The release', 'Chandra joins by chance and says that there was a release just before the alarm.', 'tech'], [95, 'Undone', 'The release is taken back, and orders work again.', 'end']] },
+    roles: { name: 'With roles', ev: [[0, 'Alarm', 'Orders fail. Asha is woken and looks at the four signals.', 'tech'], [5, 'Declared', 'She declares an incident. For now she leads it herself.', 'lead'], [10, 'Roles', 'Ben takes over the work on the system. Chandra writes to support and to the status page.', 'lead'], [15, 'What changed', 'Asha asks what has changed. The line of a release stands in the chart.', 'lead'], [20, 'Undo first', 'She decides to take the release back before anybody knows the reason.', 'tech'], [28, 'Undone', 'Orders work again. Chandra tells everybody.', 'end']] }
+  };
+  CW.trace('sdzinc', {
+    title: 'The same fault, with and without roles',
+    sub: 'A release has broken the orders. Play the same night twice. The minutes are invented, the pattern is common.',
+    ask: 'Three good engineers work on one fault. Why can it take longer than with one?',
+    rule: 'ONE LEADS, ONE REPAIRS, ONE TALKS. UNDO BEFORE YOU UNDERSTAND',
+    take: f => `Orders were broken for ${last(f).m} minutes. ${last(f).roles ? 'Nobody was cleverer than before. Everybody knew what to do.' : 'One of them knew about the release, and nobody had asked.'}`,
+    W: 660, H: 330,
+    params: [{ k: 'm', label: 'How they work', type: 'select', v: 'alone', opts: Object.entries(INC).map(([k, v]) => [k, v.name]) }],
+    tips: [{ t: 'Everybody helps a bit.', set: { m: 'alone' }, play: true }, { t: 'One leads, one repairs, one talks.', set: { m: 'roles' }, play: true }],
+    frames(p) { return INC[p.m].ev.map(([m, n, s], i) => ({ i, m, ev: INC[p.m].ev, roles: p.m === 'roles', say: s, calc: `minute ${m}: ${n.toLowerCase()}` })); },
+    paint(z, f) {
+      const C = { tech: 'orange', talk: 'purple', lead: 'accent', end: 'green' }, X = m => 40 + 560 * m / 100;
+      t(z, 'orders are broken', 40, 20, { s: 12, b: true, c: 'red' });
+      MLZ.rr(z.g, X(0), 32, Math.max(4, X(f.m) - X(0)), 20, 5, { fill: FDZ.tint(z, 'red', 0.4), stroke: FDZ.col(z, 'red'), w: 1 });
+      t(z, f.m + ' min', X(f.m) + 8, 43, { b: true, s: 13 });
+      for (let i = 0; i <= f.i; i++) { const [m, n, , k] = f.ev[i], y = 66 + i * 34; MLZ.D.line(z.g, X(m), 54, X(m), y, z.col.line, 1, [3, 4]); const w = 116, x = Math.min(X(m), 536); cell(z, x, y, w, 26, n, C[k], { on: i === f.i, s: 12 }); }
+      [['works on the system', 'orange'], ['talks', 'purple'], ['leads', 'accent'], ['over', 'green']].forEach(([n, c], i) => { MLZ.rr(z.g, 60 + i * 150, 312, 12, 12, 3, { fill: FDZ.tint(z, c, 0.42), stroke: FDZ.col(z, c), w: 1 }); t(z, n, 78 + i * 150, 319, { s: 11.5, c: 'ink2' }); });
+    }
+  });
+
+  CW.trace('sdzdns', {
+    title: 'An old plan wins a race',
+    sub: 'A planner writes address plans. Two workers bring them to DNS. One of them is held up. This is the pattern that AWS described for 19 October 2025, with small numbers.',
+    ask: 'Both workers check that they never bring an old plan. How can the old one win?',
+    rule: 'A CHECK IS ONLY TRUE AT THE MOMENT WHEN IT IS MADE',
+    take: f => last(f).safe ? 'The second look was made together with the writing, so there was no gap for the old plan.' : 'The permission had become old while the worker waited. Then the cleaner removed the plan that was in use.',
+    W: 660, H: 330,
+    params: [{ k: 'm', label: 'When is the check made', type: 'select', v: 'start', opts: [['start', 'Only at the start'], ['write', 'Again in the moment of writing']] }],
+    tips: [{ t: 'The check is made only at the start.', set: { m: 'start' }, play: true }, { t: 'The check is made with the writing.', set: { m: 'write' }, play: true }],
+    frames(p) {
+      const safe = p.m === 'write', fr = [], s = { plans: [1], act: 1, a: '', b: '', dns: 'plan 1' }, go = (say, calc, o) => { Object.assign(s, { hot: '' }, o); fr.push({ ...s, plans: s.plans.slice(), safe, say, calc }); };
+      go('Plan 1 is in use. The name of the service leads to its addresses.', 'DNS: plan 1', { hot: 'd' });
+      go('The planner writes plan 2, because a load balancer was added.', 'new: plan 2', { plans: [1, 2], hot: 'p' });
+      go('Worker A takes plan 2 and checks it. Plan 2 is newer than plan 1, so it may be used.', 'A: 2 > 1 ✓', { a: 'plan 2, allowed', hot: 'a' });
+      go('Worker A is held up. Something else blocks it again and again.', 'A waits', { a: 'plan 2, waiting', hot: 'a' });
+      go('The planner goes on and writes plans 3 and 4.', 'new: plans 3, 4', { plans: [1, 2, 3, 4], hot: 'p' });
+      go('Worker B is quick. It takes plan 4, checks it and brings it to DNS.', 'B: 4 > 1 ✓, DNS: plan 4', { b: 'plan 4, done', act: 4, dns: 'plan 4', hot: 'b' });
+      if (safe) go('Worker A is free again and looks once more. Plan 2 is not newer than plan 4, so it is thrown away.', 'A: 2 > 4 ✗', { a: 'plan 2, refused', hot: 'a' });
+      else go('Worker A is free again. It trusts its old permission and writes plan 2 over plan 4.', 'DNS: plan 2', { a: 'plan 2, done', act: 2, dns: 'plan 2', hot: 'a' });
+      go(safe ? 'Worker B tidies up and removes the old plans 1 and 2. Nobody uses them.' : 'Worker B tidies up and removes the old plans 1 and 2. Plan 2 is in use.', 'delete 1, 2', { plans: [3, 4], b: 'tidies up', dns: safe ? 'plan 4' : 'EMPTY', hot: 'b' });
+      go(safe ? 'The name still leads to the addresses of plan 4.' : 'The name has no address any more. No program in the region can find the service.', safe ? 'DNS: plan 4 ✓' : 'DNS: nothing ✗', { hot: 'd' });
+      return fr;
+    },
+    paint(z, f) {
+      const N = (x, y, w, h, a, b, k, c) => FDZ.node(z, x, y, w, h, a, b, { on: f.hot === k, col: c });
+      const P = N(14, 30, 150, 84, 'Planner', 'writes new plans', 'p', 'purple'), A = N(262, 14, 160, 62, 'Worker A', f.a || 'idle', 'a', 'orange'), B = N(262, 120, 160, 62, 'Worker B', f.b || 'idle', 'b', 'accent'), Dn = N(510, 62, 138, 74, 'DNS record', f.dns, 'd', f.dns === 'EMPTY' ? 'red' : 'green');
+      FDZ.link(z, P, A, '', {}); FDZ.link(z, P, B, '', {}); FDZ.link(z, A, Dn, '', { col: 'orange' }); FDZ.link(z, B, Dn, '', { col: 'accent' });
+      t(z, 'Plans in the store', 14, 222, { b: true });
+      [1, 2, 3, 4].forEach((n, i) => { const has = f.plans.includes(n); cell(z, 14 + i * 130, 238, 118, 40, has ? 'plan ' + n : n <= 2 && f.plans.includes(4) ? 'deleted' : '', has ? (n === f.act ? 'green' : 'cv') : '', { on: has && n === f.act, dash: has ? undefined : [4, 4] }); });
+      t(z, f.dns === 'EMPTY' ? 'The record points to a plan that does not exist' : `Green: plan ${f.act} is in use`, 330, 306, { a: 'center', s: 13, b: true, c: f.dns === 'EMPTY' ? 'red' : 'ink' });
+    }
+  });
+})();

@@ -22226,6 +22226,25 @@ function sdProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-sre", title: "SLOs, incidents and postmortems", emoji: "7.2", page: "content/system-design/sd-sre.html",
+        summary: "From an honest objective to burn rate alarms with the maths, on-call that people can bear, incidents with roles, blameless postmortems, and the AWS events of 2021 and 2025.",
+        keywords: ["SLO", "error budget", "burn rate", "14.4", "incident", "postmortem", "on-call", "runbook"],
+        minutes: 150, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "good", title: "What good means, and who decides it", emoji: "", group: "Lesson", keywords: ["SLI", "SLO", "good events", "valid events", "user journey", "rolling window", "error budget policy", "freeze", "latency SLO"] },
+        { id: "alarm", title: "When a machine may wake a person", emoji: "", group: "Lesson", keywords: ["page", "ticket", "precision", "recall", "detection time", "reset time", "burn rate", "alert fatigue", "symptom based alerting"] },
+        { id: "maths", title: "Fourteen point four: the arithmetic of a good alarm", emoji: "", group: "Lesson", keywords: ["14.4", "multiwindow", "multi burn rate", "long window", "short window", "detection time", "PromQL", "recording rule", "low traffic"] },
+        { id: "oncall", title: "The person with the pager", emoji: "", group: "Lesson", keywords: ["on-call", "rota", "runbook", "playbook", "toil", "response time", "handover", "Wheel of Misfortune", "escalation", "automation"] },
+        { id: "incident", title: "The first hour of an incident", emoji: "", group: "Lesson", keywords: ["incident commander", "operations lead", "communications lead", "mitigation", "MTTR", "rollback", "declare", "status page", "handover", "break glass"] },
+        { id: "postmortem", title: "The postmortem: paid for already, so read it", emoji: "", group: "Lesson", keywords: ["postmortem", "blameless", "contributing causes", "root cause", "action items", "timeline", "human error", "near miss"] },
+        { id: "casebook", title: "Two days in Northern Virginia", emoji: "", group: "Lesson", keywords: ["AWS 2021", "AWS 2025", "us-east-1", "DynamoDB", "race condition", "DNS", "congestive collapse", "control plane", "lease", "check then act"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
