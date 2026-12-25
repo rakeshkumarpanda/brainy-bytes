@@ -22226,6 +22226,25 @@ function sdProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-containers", title: "Containers and Kubernetes from zero", emoji: "7.6", page: "content/system-design/sd-containers.html",
+        summary: "Layers, namespaces and cgroups tried on real Linux, then pods, scheduling, control loops, rolling updates with real servers, probes and the autoscaler rule.",
+        keywords: ["containers", "Docker", "Kubernetes", "namespaces", "cgroups", "deployment", "probes", "autoscaling"],
+        minutes: 145, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "box", title: "It works on my machine", emoji: "", group: "Lesson", keywords: ["container", "image", "Docker", "Dockerfile", "registry", "virtual machine", "kernel", "tag", "volume"] },
+        { id: "layers", title: "An image is a pile of thin layers", emoji: "", group: "Lesson", keywords: ["layer", "overlayfs", "whiteout", "build cache", "digest", "tag", "multi-stage build", "dockerignore", "Dockerfile order"] },
+        { id: "walls", title: "Walls made of views: namespaces", emoji: "", group: "Lesson", keywords: ["namespace", "PID namespace", "mount namespace", "network namespace", "user namespace", "unshare", "system call", "PID 1", "non-root", "container security"] },
+        { id: "limits", title: "Limits that the kernel enforces: cgroups", emoji: "", group: "Lesson", keywords: ["cgroup", "CPU throttling", "cpu.max", "memory.max", "OOM killer", "OOMKilled", "request", "limit", "CFS quota", "Indeed"] },
+        { id: "cluster", title: "Many machines, one wish: pods, nodes and the control loop", emoji: "", group: "Lesson", keywords: ["Kubernetes", "pod", "node", "control plane", "etcd", "scheduler", "kubelet", "desired state", "control loop", "sidecar", "Borg", "Pending"] },
+        { id: "deploy", title: "A fixed address and a change without a pause", emoji: "", group: "Lesson", keywords: ["Deployment", "Service", "label", "selector", "rolling update", "maxSurge", "maxUnavailable", "readiness probe", "liveness probe", "startup probe", "CrashLoopBackOff", "kubectl"] },
+        { id: "scale", title: "Growing and shrinking by a simple rule", emoji: "", group: "Lesson", keywords: ["autoscaling", "HPA", "target utilization", "stabilization window", "cluster autoscaler", "minReplicas", "maxReplicas", "Reddit Pi Day", "managed Kubernetes", "kind"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

@@ -218,3 +218,192 @@ const PRZ = (() => {
     }
   });
 })();
+
+/* ================================================================ 7.6 containers */
+(() => {
+  const { t, cell, pl, last } = PRZ;
+
+  CW.trace('sdrlayers', {
+    title: 'Which layers must be built again',
+    sub: 'An image is built from instructions, and each instruction leaves one layer. Choose the order of the instructions and what you have changed since yesterday. The seconds are example numbers.',
+    ask: 'You changed one line of code. Why does the build take three minutes again?',
+    rule: 'AFTER THE FIRST CHANGED LAYER, EVERYTHING ABOVE IT IS BUILT AGAIN',
+    take: f => { const l = last(f); return `The build took ${l.sec} seconds and made ${pl(l.made, 'new layer')}. What changes often belongs at the end of the file.`; },
+    W: 660, H: 320,
+    params: [{ k: 'o', label: 'Order of the file', type: 'select', v: 'all', opts: [['all', 'Copy everything, then install'], ['split', 'Install first, copy the code last']] },
+      { k: 'c', label: 'Changed since yesterday', type: 'select', v: 'code', opts: [['code', 'One line of the code'], ['req', 'The list of libraries'], ['none', 'Nothing']] }],
+    tips: [{ t: 'Copy everything first, and change one line.', set: { o: 'all', c: 'code' }, play: true }, { t: 'The better order, with the same change.', set: { o: 'split', c: 'code' }, play: true }, { t: 'The better order, with a new library.', set: { o: 'split', c: 'req' }, play: true }],
+    code: { dockerfile: `# all: COPY . . comes before the install
+@from FROM python:3.13-slim
+@req COPY requirements.txt .
+@inst RUN pip install -r requirements.txt
+@code COPY . .` },
+    frames(p) {
+      const B = ['FROM python:3.13-slim', 30, 'none', 'from'], I = ['RUN pip install', 150, 'cmd', 'inst'];
+      const st = p.o === 'all' ? [B, ['COPY . . (code and list)', 2, 'both', 'code'], I] : [B, ['COPY requirements.txt', 1, 'req', 'req'], I, ['COPY . . (the code)', 2, 'code', 'code']];
+      const fr = []; let hit = true, sec = 0, made = 0; const res = [];
+      const add = (say, calc, line) => fr.push({ st, res: res.slice(), sec, made, say, calc, line });
+      add(p.c === 'none' ? 'Nothing was changed. The builder reads the file from the top.' : `You changed ${p.c === 'code' ? 'one line of the code' : 'the list of libraries'}. The builder reads the file from the top.`, 'time = 0 s', '');
+      for (const [n, s, dep, line] of st) {
+        const ch = (dep === 'both' && p.c !== 'none') || (dep === 'req' && p.c === 'req') || (dep === 'code' && p.c !== 'none');
+        const was = hit; if (ch) hit = false;
+        if (!hit) { sec += s; made++; }
+        res.push(hit ? 'cache' : 'new');
+        add(hit ? 'Nothing that this step uses has changed. The old layer is taken from the cache.' : ch && was ? `The copied files are different now. This layer is new, and it takes ${s} s.` : `The layer below is new, so this step must run again, for ${s} s.`, hit ? `${n.split(' ')[0]}: + 0 = ${sec} s` : `${n.split(' ')[0]}: + ${s} = ${sec} s`, line);
+      }
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'The pile grows upwards', 20, 20, { s: 12.5, b: true });
+      f.st.forEach(([n, s], i) => { const y = 226 - i * 56, r = f.res[i], on = i === f.res.length - 1; cell(z, 60, y, 400, 46, n, r === 'cache' ? 'green' : r === 'new' ? 'orange' : '', { on, dash: r ? undefined : [4, 4], s: 13 }); if (r) t(z, r === 'cache' ? 'from the cache' : `built, ${s} s`, 476, y + 24, { s: 12.5, b: true, c: r === 'cache' ? 'green' : 'orange' }); });
+      t(z, `build time ${f.sec} s, new layers: ${f.made}`, 330, 298, { a: 'center', s: 14, b: true });
+    }
+  });
+
+  CW.trace('sdrwalls', {
+    title: 'What a process sees, wall by wall',
+    sub: 'One process asks Linux four questions. Switch the walls on and off, and compare the answers. The machine is the same in every case.',
+    ask: 'Is a container a small computer, or only a program that has been told a story?',
+    rule: 'A CONTAINER = A NORMAL PROCESS + OWN VIEWS + LIMITS',
+    take: f => last(f).n === 4 ? 'All four answers changed, and still there is only one kernel and one machine. The process has been given its own view.' : last(f).n ? `Only ${last(f).n} of the four answers changed. Each wall is separate, and a container is all of them together.` : 'Without walls the process sees everything. This is how every normal program runs.',
+    W: 660, H: 330,
+    params: [{ k: 'p', label: 'Own process numbers', type: 'check', v: true }, { k: 'm', label: 'Own files', type: 'check', v: true }, { k: 'e', label: 'Own network', type: 'check', v: true }, { k: 'l', label: 'Memory limit', type: 'check', v: true }],
+    tips: [{ t: 'No walls at all.', set: { p: false, m: false, e: false, l: false }, play: true }, { t: 'All four together.', set: { p: true, m: true, e: true, l: true }, play: true }, { t: 'Own process numbers and files, but the network is shared.', set: { p: true, m: true, e: false, l: false }, play: true }],
+    frames(p) {
+      const Q = [
+        [p.p, 'Who else is running?', 'only me, I am number 1', '212 programs, I am number 4711', 'PID namespace', 'The kernel shows it only the processes of its own group.'],
+        [p.m, 'Which files are there?', 'the files of my image', 'the whole disk of the machine', 'mount namespace', 'It has its own tree of files, and that tree is the image.'],
+        [p.e, 'Is port 80 free?', 'yes, on my own network card', 'no, another program has it', 'network namespace', 'It has a network card and ports of its own, so no other program is in its way.'],
+        [p.l, 'How much memory may I use?', '256 MB, then I am stopped', 'all 16 GB, if nobody else needs it', 'cgroup', 'The kernel counts its memory and ends it when it takes too much.']];
+      const fr = [], ans = []; let n = 0;
+      fr.push({ Q, ans: [], n, say: 'A process starts. For Linux it is only one more program in a long list.', calc: 'one process' });
+      for (const [on, q, a, b, w, why] of Q) { if (on) n++; ans.push(on); fr.push({ Q, ans: ans.slice(), n, say: on ? why : `Without the wall it gets the answer of the whole machine: ${b}.`, calc: on ? `${w} ✓` : `${w}: none` }); }
+      fr.push({ Q, ans: ans.slice(), n, end: true, say: 'Under all of this there is one kernel. It answers every process of the machine, with or without walls.', calc: `${n} of 4 walls` });
+      return fr;
+    },
+    paint(z, f) {
+      f.Q.forEach(([on, q, a, b, w], i) => {
+        const y = 14 + i * 62, k = f.ans.length > i; cell(z, 14, y, 210, 50, q, 'accent', { on: i === f.ans.length - 1 && !f.end, s: 13 });
+        if (k) { cell(z, 246, y, 270, 50, on ? a : b, on ? 'green' : 'orange', { on: i === f.ans.length - 1, s: 12.5 }); t(z, on ? w : 'no wall', 526, y + 25, { s: 12, b: true, w: 124, c: on ? 'green' : 'ink2' }); }
+      });
+      cell(z, 14, 272, 632, 40, 'One Linux kernel for the whole machine', 'purple', { on: f.end, s: 14 });
+    }
+  });
+
+  CW.trace('sdrsched', {
+    title: 'Finding a machine for each pod',
+    sub: 'Each pod asks for a number of processor cores. The scheduler puts it on the machine with the most free room, if it fits anywhere. Write the requests in the order in which the pods arrive.',
+    ask: 'Three machines, seven programs. Who decides what runs where?',
+    rule: 'A POD FITS WHEN REQUEST ≤ FREE CORES OF ONE MACHINE',
+    take: f => { const l = last(f); return l.pend.length ? `${pl(l.pend.length, 'pod')} had to wait, although ${SDZ.r(l.free.reduce((a, b) => a + b, 0))} cores are free in all. Free room that is spread over many machines cannot hold a large pod.` : 'Every pod found a place. The scheduler counted what they asked for, and not what they really use.'; },
+    W: 660, H: 330,
+    params: [{ k: 'r', label: 'Cores each pod asks for', type: 'text', v: '1 1.5 1 1 1.5 1 3' }, { k: 'n', label: 'Machines', min: 1, max: 4, v: 3 }, { k: 'c', label: 'Cores of each machine', min: 2, max: 8, v: 4 }],
+    tips: [{ t: 'The large pod comes last.', set: { r: '1 1.5 1 1 1.5 1 3', n: 3, c: 4 }, play: true }, { t: 'The large pod comes first.', set: { r: '3 1 1.5 1 1 1.5 1', n: 3, c: 4 }, play: true }, { t: 'One machine more.', set: { r: '1 1.5 1 1 1.5 1 3', n: 4, c: 4 }, play: true }],
+    frames(p) {
+      const r = String(p.r).split(/[\s,]+/).filter(Boolean).map(Number);
+      if (!r.length || r.length > 12 || r.some(v => !(v >= 0.25 && v <= 8))) throw new Error('Write 1 to 12 numbers between 0.25 and 8, such as 1 2 1.5.');
+      const on = Array.from({ length: p.n }, () => []), free = Array(p.n).fill(p.c), pend = [], fr = [];
+      const add = (say, calc, now = -1) => fr.push({ on: on.map(x => x.slice()), free: free.slice(), pend: pend.slice(), c: p.c, say, calc, now });
+      add(`${pl(p.n, 'machine')} with ${p.c} cores each are waiting. In Kubernetes a machine is called a node.`, `${p.n} × ${p.c} = ${p.n * p.c} cores`);
+      r.forEach((v, i) => {
+        const m = Math.max(...free), k = free.indexOf(m);
+        if (v <= m + 1e-9) { free[k] = SDZ.r(free[k] - v, 2); on[k].push([i + 1, v]); add(`Pod ${i + 1} asks for ${v}. Machine ${k + 1} has the most room, so it goes there.`, `${m} − ${v} = ${free[k]}`, k); }
+        else { pend.push([i + 1, v]); add(`Pod ${i + 1} asks for ${v}, and no machine has that much free. It waits in the state Pending.`, `${v} > ${m}, pending`); }
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const n = f.on.length, w = 640 / n, H = 180;
+      f.on.forEach((ps, i) => {
+        const x = 10 + i * w; t(z, 'Machine ' + (i + 1), x + w / 2, 20, { a: 'center', s: 12.5, b: true }); MLZ.rr(z.g, x + 10, 34, w - 20, H, 8, { fill: z.col.surf, stroke: FDZ.col(z, f.now === i ? 'accent' : 'line'), w: f.now === i ? 2.4 : 1.2 });
+        let y = 34 + H; ps.forEach(([id, v], k) => { const h = v / f.c * H; y -= h; cell(z, x + 14, y + 1, w - 28, h - 2, `pod ${id}: ${v}`, 'accent', { on: f.now === i && k === ps.length - 1, s: h < 14 ? 9 : 12 }); });
+        t(z, `free: ${f.free[i]}`, x + w / 2, 230, { a: 'center', s: 12, b: true, c: f.free[i] ? 'green' : 'ink2' });
+      });
+      t(z, 'waiting:', 20, 280, { s: 12.5, b: true }); f.pend.forEach(([id, v], i) => cell(z, 90 + i * 92, 264, 84, 32, `pod ${id}: ${v}`, 'red', { on: i === f.pend.length - 1 && f.now < 0 }));
+      if (!f.pend.length) t(z, 'nobody', 90, 281, { s: 12.5 });
+    }
+  });
+
+  CW.trace('sdrloop', {
+    title: 'The thermostat that counts copies',
+    sub: 'You write down how many copies you want. Then things happen: x means that a copy dies, + and − change your wish by one, and a dot means that nothing happens. After each event the controller compares and acts.',
+    ask: 'A copy dies at three in the morning. Who starts a new one?',
+    rule: 'COMPARE WHAT IS WITH WHAT SHOULD BE, THEN CLOSE THE GAP',
+    take: f => `At the end ${last(f).run.length} of ${last(f).want} wanted copies were running. Nobody gave the order to start one. Somebody only wrote down a number.`,
+    W: 660, H: 300,
+    params: [{ k: 'w', label: 'Copies you want', min: 1, max: 6, v: 3 }, { k: 'ev', label: 'What happens', type: 'text', v: 'x . + x x −' }],
+    tips: [{ t: 'Copies die, and the wish changes.', set: { w: 3, ev: 'x . + x x −' }, play: true }, { t: 'Three copies die one after another.', set: { w: 3, ev: 'x x x' }, play: true }, { t: 'Only the wish changes.', set: { w: 2, ev: '+ + + − −' }, play: true }],
+    code: { python: `while True:
+@see     is_now = count_running()
+@cmp     gap = wanted - is_now
+@up     if gap > 0: start(gap)
+@down     if gap < 0: stop(-gap)` },
+    frames(p) {
+      const ev = String(p.ev).replace(/-/g, '−').split(/[\s,]*/).filter(Boolean);
+      if (!ev.length || ev.length > 12 || ev.some(e => !'x.+−'.includes(e))) throw new Error('Use only x, +, − and a dot, at most twelve of them.');
+      let want = p.w, id = 0; let run = []; const fr = [];
+      const add = (say, calc, line, o = {}) => fr.push({ want, run: run.map(r => ({ ...r })), say, calc, line, ...o });
+      const act = () => {
+        const gap = want - run.length;
+        if (!gap) { add('The controller compares. Both numbers are equal, so it does nothing.', `${want} − ${run.length} = 0`, ['see', 'cmp']); return; }
+        const was = run.length;
+        if (gap > 0) { for (let i = 0; i < gap; i++) run.push({ id: ++id, nw: true }); add(`The controller sees ${was} and wants ${want}. It starts ${pl(gap, 'copy').replace('copys', 'copies')}.`, `${want} − ${was} = ${gap}`, ['cmp', 'up']); }
+        else { run = run.slice(0, want); add(`The controller sees ${was} and wants ${want}. It stops ${-gap === 1 ? '1 copy' : -gap + ' copies'}.`, `${want} − ${was} = −${-gap}`, ['cmp', 'down']); }
+        run.forEach(r => { r.nw = false; });
+      };
+      add(`You write down the wish: ${want}. No copy is running yet.`, `wanted = ${want}`, ''); act();
+      for (const e of ev) {
+        if (e === 'x') { if (!run.length) continue; const d = run.shift(); add(`Copy ${d.id} dies. Nobody is told about it.`, `running = ${run.length}`, 'see', { dead: d.id }); }
+        else if (e === '+' || e === '−') { want = Math.max(0, Math.min(8, want + (e === '+' ? 1 : -1))); add(`You change the wish to ${want}. That is all you do.`, `wanted = ${want}`, ''); }
+        else add('Some seconds pass, and nothing happens.', 'nothing new', '');
+        act();
+      }
+      return fr;
+    },
+    paint(z, f) {
+      FDZ.node(z, 14, 20, 190, 86, 'What should be', '', { col: 'purple', on: true }); t(z, String(f.want), 109, 70, { a: 'center', s: 30, b: true });
+      FDZ.node(z, 456, 20, 190, 86, 'What is', '', { col: f.run.length === f.want ? 'green' : 'orange', on: true }); t(z, String(f.run.length), 551, 70, { a: 'center', s: 30, b: true });
+      cell(z, 254, 44, 152, 40, f.run.length === f.want ? 'nothing to do' : f.run.length < f.want ? 'too few' : 'too many', f.run.length === f.want ? 'green' : 'orange', { on: true, s: 13 });
+      MLZ.D.arrow(z.g, 208, 64, 250, 64, FDZ.col(z, 'ink2'), 2); MLZ.D.arrow(z.g, 452, 64, 410, 64, FDZ.col(z, 'ink2'), 2);
+      f.run.forEach((r, i) => cell(z, 14 + i * 80, 160, 74, 60, 'copy ' + r.id, r.nw ? 'accent' : 'green', { on: r.nw, s: 12.5 }));
+      if (f.dead) t(z, `copy ${f.dead} has died`, 330, 262, { a: 'center', s: 13.5, b: true, c: 'red' });
+    }
+  });
+
+  CW.trace('sdrroll', {
+    title: 'Changing four copies while customers come in',
+    sub: 'Four copies of version 1 run, and version 2 shall replace them. Choose how many extra copies are allowed for a while, how many may be missing, and whether version 2 is broken so that it never becomes ready.',
+    ask: 'How do you change the wheels of a car that must not stop?',
+    rule: 'READY COPIES ≥ WANTED − MAY BE MISSING, ALL COPIES ≤ WANTED + EXTRA',
+    take: f => { const l = last(f); return l.stuck ? `The change stopped by itself. ${pl(l.v1, 'old copy').replace('copys', 'copies')} went on serving, because no new one ever said that it was ready.` : `All four copies were replaced, and at every moment at least ${Math.min(...f.map(x => x.serve))} of them could serve.`; },
+    W: 660, H: 310,
+    params: [{ k: 's', label: 'Extra copies allowed', min: 0, max: 4, v: 1 }, { k: 'u', label: 'May be missing', min: 0, max: 3, v: 0 }, { k: 'b', label: 'Version 2 is broken', type: 'check', v: false }],
+    tips: [{ t: 'One extra copy, none may be missing.', set: { s: 1, u: 0, b: false }, play: true }, { t: 'The new version is broken.', set: { s: 1, u: 0, b: true }, play: true }, { t: 'No extra copy, and one may be missing.', set: { s: 0, u: 1, b: false }, play: true }],
+    frames(p) {
+      const W = 4, fr = []; let v1 = W, warm = 0, v2 = 0;
+      if (!p.s && !p.u) throw new Error('With no extra copy and none missing, nothing can move. Kubernetes refuses this setting as well.');
+      const add = (say, calc, o = {}) => fr.push({ v1, warm, v2, serve: v1 + v2, lim: W + p.s, min: W - p.u, say, calc, ...o });
+      add('Four copies of version 1 are serving.', 'ready = 4');
+      for (let g = 0; g < 20 && v2 < W; g++) {
+        const stop = Math.min(v1, Math.max(0, v1 + v2 - (W - p.u)));
+        if (stop) { v1 -= stop; add(`${stop === 1 ? 'One old copy' : stop + ' old copies'} may go. ${v1 + v2} ready copies are still enough.`, `ready ${v1 + v2} ≥ ${W - p.u}`); }
+        const start = Math.min(W - v2 - warm, W + p.s - v1 - v2 - warm);
+        if (start > 0) { warm += start; add(`${start === 1 ? 'One new copy starts' : start + ' new copies start'}. ${start === 1 ? 'It gets' : 'They get'} no customers yet, because the readiness probe says no.`, `all ${v1 + v2 + warm} ≤ ${W + p.s}`); }
+        if (warm) {
+          if (p.b) { add('Time passes, and the new version never becomes ready. So no more old copies may go.', 'ready? no, wait', { stuck: true }); return fr; }
+          v2 += warm; add(`${warm === 1 ? 'The new copy is ready and gets' : 'The new copies are ready and get'} customers from now on.`, `ready = ${v1} + ${v2} = ${v1 + v2}`); warm = 0;
+        }
+      }
+      if (v1) { v1 = 0; add('The last old copy goes.', 'ready = 4'); }
+      return fr;
+    },
+    paint(z, f) {
+      const n = Math.max(f.lim, 4), w = Math.min(96, 632 / n), all = [...Array(f.v1).fill('v1'), ...Array(f.v2).fill('v2'), ...Array(f.warm).fill('warm')];
+      t(z, `place for at most ${f.lim} copies`, 14, 20, { s: 12.5, b: true });
+      for (let i = 0; i < n; i++) { const k = all[i]; cell(z, 14 + i * w, 36, w - 8, 88, k === 'warm' ? 'starting' : k === 'v1' ? 'version 1' : k ? 'version 2' : '', { v1: 'accent', v2: 'green', warm: 'orange' }[k] || '', { dash: k ? undefined : [4, 4], on: k === 'warm', s: 12.5 }); }
+      SDZ.bar(z, 160, 168, 440, 24, f.serve / f.lim, { col: f.serve >= 4 ? 'green' : 'orange' }); t(z, 'can serve', 14, 180, { s: 12.5, b: true }); t(z, String(f.serve), 612, 180, { s: 15, b: true });
+      SDZ.bar(z, 160, 204, 440, 24, f.min / f.lim, { col: 'purple' }); t(z, 'must be able to serve', 14, 216, { s: 12, b: true, w: 142 }); t(z, String(f.min), 612, 216, { s: 15, b: true });
+      if (f.stuck) t(z, 'the rollout waits, and the old version serves', 330, 272, { a: 'center', s: 14, b: true, c: 'red' });
+    }
+  });
+})();
