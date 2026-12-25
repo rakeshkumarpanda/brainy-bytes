@@ -336,7 +336,7 @@ def run_srv(spec, d, key):
         logf = os.path.join(d, '.server.log')
         if spec.get('start'):
             lf = open(logf, 'w')
-            proc = subprocess.Popen(spec['start'], cwd=d, shell=True, stdout=lf, stderr=subprocess.STDOUT, env=e, start_new_session=True)
+            proc = subprocess.Popen('exec ' + spec['start'], cwd=d, shell=True, stdout=lf, stderr=subprocess.STDOUT, env=e, start_new_session=True)
             e['SERVER_PID'] = str(proc.pid)
             if not wait_port(port, proc):
                 proc.kill()
