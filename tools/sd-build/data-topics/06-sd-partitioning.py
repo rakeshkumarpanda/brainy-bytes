@@ -508,11 +508,11 @@ K.lesson('living', 'Living with shards: what becomes harder', f'''
 <p>Sorting is another trap. The first 20 of a list, over ten shards, means asking each shard for its first 20 and choosing the best 20 out of 200. For page 50 each shard must deliver its first 1,000, so that 10,000 rows travel in order to show 20. Paging with a mark, such as everything older than this time, avoids it. Each shard then delivers 20 rows, whatever the page.</p>
 <p>For reports over everything, do not ask the shards during the day. Copy the data into a store that is made for analysis, with columns, as in the chapter on storage engines.</p>
 {steps('Page 3 of the newest posts over four shards, 10 posts for each page', [
-    ('The naive way', 'Page 3 means posts 21 to 30. All 30 newest could be on one shard, so each shard must send its 30 newest.'),
-    ('Count the rows', '4 × 30 = 120 rows travel. 10 are shown.'),
-    ('With a mark', 'The last post of page 2 was from 12:07:31. Ask each shard for its 10 newest that are older than this.'),
-    ('Count again', '4 × 10 = 40 rows, and on page 300 it is still 40.'),
-    ('The small print', 'Two posts may have the same time. So the mark is the pair of time and id.')])}
+    '<b>The naive way.</b> Page 3 means posts 21 to 30. All 30 newest could be on one shard, so each shard must send its 30 newest.',
+    '<b>Count the rows.</b> 4 × 30 = 120 rows travel. 10 are shown.',
+    '<b>With a mark.</b> The last post of page 2 was from 12:07:31. Ask each shard for its 10 newest that are older than this.',
+    '<b>Count again.</b> 4 × 10 = 40 rows, and on page 300 it is still 40.',
+    '<b>The small print.</b> Two posts may have the same time. So the mark is the pair of time and id.'])}
 <h3>Changing the schema many times</h3>
 <p>ALTER TABLE is now a rollout. It runs on 32 databases, and on the seventeenth it fails because a long query holds a lock. For some time half of the shards have the new column and half do not. The programs must be able to live with both, and you know how: expand and contract from the chapter on encoding. The same goes for backups. Four backups taken at slightly different moments do not form one consistent picture of the whole.</p>
 <h3>When a shard is ill</h3>

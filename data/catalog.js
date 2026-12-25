@@ -21748,6 +21748,25 @@ function sdDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-databases-at-scale", title: "Databases at scale", emoji: "3.7", page: "content/system-design/sd-databases-at-scale.html",
+        summary: "Pools, VACUUM, wraparound and partitions on a real Postgres, then DynamoDB, Cassandra and distributed SQL, and how to choose.",
+        keywords: ["PgBouncer", "VACUUM", "wraparound", "partitioning", "DynamoDB", "Cassandra", "NewSQL"],
+        minutes: 140, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "ladder", title: "The ladder: small steps before the big one", emoji: "", group: "Lesson", keywords: ["scaling Postgres", "pg_stat_statements", "vertical scaling", "read replicas", "statement_timeout", "lock_timeout", "idle in transaction", "OpenAI", "workload isolation"] },
+        { id: "pool", title: "Connections and pools", emoji: "", group: "Lesson", keywords: ["connection pool", "PgBouncer", "transaction pooling", "session pooling", "max_connections", "too many clients", "idle in transaction", "Little law", "work_mem", "prepared statements"] },
+        { id: "vacuum", title: "Old versions and VACUUM", emoji: "", group: "Lesson", keywords: ["VACUUM", "autovacuum", "bloat", "dead tuples", "MVCC", "VACUUM FULL", "HOT update", "fillfactor", "long transaction", "xmin horizon"] },
+        { id: "wraparound", title: "The clock of transaction numbers", emoji: "", group: "Lesson", keywords: ["transaction id wraparound", "freeze", "xid", "relfrozenxid", "datfrozenxid", "autovacuum_freeze_max_age", "Sentry", "anti-wraparound vacuum"] },
+        { id: "months", title: "Large tables cut into months", emoji: "", group: "Lesson", keywords: ["table partitioning", "partition pruning", "retention", "drop partition", "detach partition", "declarative partitioning", "time series", "unique constraint"] },
+        { id: "keyvalue", title: "DynamoDB and Cassandra: the questions come first", emoji: "", group: "Lesson", keywords: ["DynamoDB", "Cassandra", "single table design", "sort key", "read unit", "write unit", "tombstone", "gc_grace_seconds", "repair", "query first", "denormalisation", "wide column"] },
+        { id: "newsql", title: "Distributed SQL, and how to choose", emoji: "", group: "Lesson", keywords: ["NewSQL", "distributed SQL", "Spanner", "CockroachDB", "parallel commits", "two phase commit", "choosing a database", "majority", "retry error", "ranges"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

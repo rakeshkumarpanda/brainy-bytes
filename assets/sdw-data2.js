@@ -1278,3 +1278,279 @@ def read(key):
     }
   });
 })();
+
+/* =====================================================================================================
+   3.7  A pool of connections: who holds one, who uses one, who waits
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdpool', {
+    title: 'A few connections for many requests',
+    sub: 'Each request sends a query, does something else for three ticks, such as calling another service, and sends a second query. A query takes one tick. The question is when the connection is given back.',
+    ask: 'Eight requests share two connections. How long does it take until all are served, and what are the connections doing in that time?',
+    rule: 'LEND A CONNECTION FOR THE WORK IN THE DATABASE, NOT FOR THE THINKING IN BETWEEN',
+    take: f => { const l = f[f.length - 1]; return `${l.n} requests were done after ${l.t} ticks. The connections were lent out for ${l.held} ticks and really worked for ${l.busy} of them.`; },
+    W: 660, H: 430,
+    params: [
+      { k: 'n', label: 'Requests at the same moment', min: 2, max: 8, v: 8 },
+      { k: 'c', label: 'Connections in the pool', min: 2, max: 4, v: 2 },
+      { k: 'mode', label: 'The connection is given back', type: 'select', v: 'whole', opts: [['whole', 'After the whole request'], ['query', 'After each transaction']] }
+    ],
+    tips: [
+      { t: 'The connection is kept for the whole request.', set: { n: 8, c: 2, mode: 'whole' }, play: true },
+      { t: 'The same two connections, given back after each transaction.', set: { n: 8, c: 2, mode: 'query' }, play: true },
+      { t: 'More connections help the wasteful way, but four are still slower than two that are used well.', set: { n: 8, c: 4, mode: 'whole' }, play: true }
+    ],
+    code: {
+      python: `# after the whole request
+@w1 with pool.connection() as db:
+@w2     db.execute(first)
+@w3     other_service()          # the connection stands idle
+@w4     db.execute(second)
+
+# after each transaction
+@q1 with pool.connection() as db: db.execute(first)
+@q2 other_service()              # the connection serves others
+@q3 with pool.connection() as db: db.execute(second)`
+    },
+    frames(p) {
+      const W = p.mode === 'whole', S = Array.from({ length: p.n }, () => ({ st: 0, has: false, row: [] })), q = S.map((_, i) => i), fr = [];
+      let t = 0, held = 0, busy = 0, free = p.c;
+      const add = o => fr.push({ rows: S.map(s => s.row.slice()), t, held, busy, n: p.n, p: { ...p }, ...o });
+      add({ say: `${p.n} requests arrive at the same moment. The pool has ${p.c} connections.`, calc: `${p.n} requests, ${p.c} connections`, line: [] });
+      while (S.some(s => s.st < 5) && t < 40) {
+        const back = [];
+        while (free > 0 && q.length) { const i = q.shift(); S[i].has = true; free--; }
+        const nb = [], ni = [], nw = [], nt = [];
+        S.forEach((s, i) => {
+          if (s.st >= 5) return;
+          const query = s.st === 0 || s.st === 4;
+          if (query && !s.has) { s.row[t] = 'w'; nw.push(i); return; }
+          if (s.has) held++;
+          if (query) { s.row[t] = 'q'; busy++; nb.push(i); } else if (s.has) { s.row[t] = 'i'; ni.push(i); } else { s.row[t] = 't'; nt.push(i); }
+          s.st++;
+          if (s.has && (W ? s.st === 5 : true)) { s.has = false; back.push(i); }
+          if (!W && s.st === 4) q.push(i);
+        });
+        free += back.length; t++;
+        const say = ni.length ? `Tick ${t}: ${ni.length} connection${ni.length > 1 ? 's are' : ' is'} lent out and doing nothing, while ${nw.length} request${nw.length === 1 ? ' waits' : 's wait'}.` : nb.length ? `Tick ${t}: ${nb.length} quer${nb.length > 1 ? 'ies run' : 'y runs'}, ${nw.length} request${nw.length === 1 ? ' waits' : 's wait'} for a connection${nt.length ? `, ${nt.length} ${nt.length > 1 ? 'are' : 'is'} busy elsewhere without holding one` : ''}.` : `Tick ${t}: nobody needs a connection. All open requests are busy elsewhere.`;
+        add({ say, calc: `worked ${busy} of ${held} lent ticks`, line: W ? (ni.length ? 'w3' : ['w1', 'w2', 'w4']) : (nb.length ? ['q1', 'q3'] : 'q2') });
+      }
+      add({ fin: true, say: `All ${p.n} requests are done after ${t} ticks. The connections worked for ${busy} of the ${held} ticks for which they were lent.`, calc: `${t} ticks`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, x0 = 96, w = Math.min(27, 552 / Math.max(20, f.t)), C = { q: ['accent', 0.75], i: ['orange', 0.6], t: ['green', 0.18], w: ['red', 0.16] };
+      [['query', 'q'], ['holds it, idle', 'i'], ['busy elsewhere', 't'], ['waits', 'w']].forEach(([s, k], i) => { const x = 14 + i * 140; MLZ.rr(z.g, x, 14, 18, 18, 4, { fill: FDZ.tint(z, C[k][0], C[k][1]), stroke: c.line, w: 1 }); D.text(z.g, s, x + 25, 24, { bl: 'middle', s: 12, c: c.ink }); });
+      f.rows.forEach((r, i) => {
+        const y = 48 + i * 39; D.text(z.g, 'request ' + (i + 1), 14, y + 16, { bl: 'middle', s: 12.5, b: true, c: c.ink });
+        r.forEach((k, t) => { const last = t === f.t - 1 && !f.fin; MLZ.rr(z.g, x0 + t * w, y, w - 3, 31, 5, { fill: FDZ.tint(z, C[k][0], C[k][1]), stroke: last ? c.ink : c.line, w: last ? 2 : 1 }); });
+      });
+      if (f.fin) FDZ.banner(z, `${f.t} ticks, connections busy for ${f.busy} of ${f.held}`, f.busy === f.held);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.7  Old row versions, VACUUM, and somebody who still looks at them
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ, NM = ['a', 'b', 'c', 'd'];
+  CW.trace('sdvacuum', {
+    title: 'What an update leaves behind',
+    sub: 'A table with four rows. Each page of the file has room for four versions. Every update writes a new version and leaves the old one lying there. VACUUM marks old versions as free space.',
+    ask: 'The table always has four rows. Why does its file grow, and why does cleaning sometimes not help?',
+    rule: 'VACUUM MAY FREE ONLY WHAT NO OPEN TRANSACTION CAN STILL SEE',
+    take: f => { const l = f[f.length - 1]; return `Four rows, and the file has ${l.pages} page${l.pages > 1 ? 's' : ''}. ${l.p.old ? 'The open transaction may still need every version that existed when it began or came after, so VACUUM had to leave them.' : l.p.vac ? 'The space was used again, so the file stopped growing.' : 'Nobody cleaned up, so every change made the file longer.'}`; },
+    W: 660, H: 400,
+    params: [
+      { k: 'rounds', label: 'How often every row is changed', min: 1, max: 3, v: 3 },
+      { k: 'vac', label: 'VACUUM after each round', type: 'check', v: true },
+      { k: 'old', label: 'An old transaction stays open', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Nobody cleans up.', set: { rounds: 3, vac: false, old: false }, play: true },
+      { t: 'VACUUM after each round. The file stops growing at two pages.', set: { rounds: 3, vac: true, old: false }, play: true },
+      { t: 'VACUUM runs just as often, but somebody forgot to close a transaction.', set: { rounds: 3, vac: true, old: true }, play: true }
+    ],
+    code: {
+      python: `def update(row, value):
+@find     place = free_space() or file.extend()
+@new     place.write(row, value)
+@dead     old_version(row).ended_by = my_transaction
+
+def vacuum():
+@each     for v in versions:
+@see         if v.ended and nobody_can_see(v):
+@free             free_space.add(v.place)`
+    },
+    frames(p) {
+      const S = NM.map((n, i) => ({ n, v: 1, st: 'live' })), cur = [0, 1, 2, 3], ver = [1, 1, 1, 1], fr = [];
+      const pages = () => Math.ceil(S.length / 4);
+      const add = o => fr.push({ S: S.map(s => ({ ...s })), pages: pages(), p: { ...p }, ...o });
+      add({ say: 'Four rows, each in its first version. The file has one page.', calc: '1 page', line: [] });
+      if (p.old) add({ say: 'Somebody opens a transaction, reads, and goes to lunch without closing it. It must go on seeing the state of this moment.', calc: 'one old snapshot', line: [] });
+      for (let r = 0; r < p.rounds; r++) {
+        for (let i = 0; i < 4; i++) {
+          let k = S.findIndex(s => s.st === 'free'); const re = k >= 0; if (!re) k = S.length;
+          S[cur[i]].st = 'dead'; ver[i]++; S[k] = { n: NM[i], v: ver[i], st: 'live' }; const was = cur[i]; cur[i] = k;
+          add({ at: k, was, say: `Row ${NM[i]} is changed. Version ${ver[i]} goes to place ${k + 1}${re ? ', which had been set free' : ' at the end of the file'}. Version ${ver[i] - 1} is dead.`, calc: `${S.filter(s => s.st === 'dead').length} dead, ${pages()} page${pages() > 1 ? 's' : ''}`, line: ['find', 'new', 'dead'] });
+        }
+        if (p.vac) {
+          const d = S.filter(s => s.st === 'dead').length;
+          if (!p.old) S.forEach(s => { if (s.st === 'dead') s.st = 'free'; });
+          add({ vac: true, say: p.old ? `VACUUM finds ${d} dead versions. The transaction that is still open could ask for them, so all of them stay.` : `VACUUM finds ${d} dead versions that nobody can see. Their places are free for new versions. The file does not get shorter.`, calc: p.old ? `0 of ${d} freed ✗` : `${d} freed ✓`, line: ['each', 'see', 'free'] });
+        }
+      }
+      add({ fin: true, say: `There are still four rows. The file has ${pages()} page${pages() > 1 ? 's' : ''} now.`, calc: `${pages()} page${pages() > 1 ? 's' : ''} for 4 rows`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, w = 152;
+      for (let g = 0; g < 4; g++) {
+        const x = 14 + g * (w + 8), has = g < f.pages; MLZ.rr(z.g, x, 34, w, 246, 12, { fill: has ? FDZ.tint(z, 'purple', 0.08) : c.bg, stroke: has ? c.line : c.line, w: 1.2, dash: has ? undefined : [4, 4] });
+        D.text(z.g, has ? 'page ' + (g + 1) : 'not there', x + 12, 54, { s: 12.5, b: has, c: has ? c.ink : c.ink2 });
+        for (let i = 0; i < 4 && has; i++) { const k = g * 4 + i, s = f.S[k], y = 66 + i * 52; const L = s && s.st === 'live', dd = s && s.st === 'dead';
+          MLZ.rr(z.g, x + 10, y, w - 20, 44, 8, { fill: L ? FDZ.tint(z, 'accent', 0.3) : dd ? FDZ.tint(z, 'red', 0.2) : c.surf, stroke: f.at === k ? c.ink : f.was === k ? FDZ.col(z, 'red') : c.line, w: f.at === k || f.was === k ? 2.6 : 1, dash: s && s.st !== 'free' ? undefined : [4, 3] });
+          if (s && s.st !== 'free') { D.text(z.g, `${s.n}, version ${s.v}`, x + 20, y + 16, { bl: 'middle', s: 12.5, b: L, c: c.ink }); D.text(z.g, L ? 'current' : 'dead', x + 20, y + 32, { bl: 'middle', s: 11, c: L ? c.ink2 : FDZ.col(z, 'red') }); } else D.text(z.g, s ? 'free again' : 'never used', x + 20, y + 23, { bl: 'middle', s: 11.5, c: c.ink2 }); }
+      }
+      D.text(z.g, 'the file of the table', 14, 22, { s: 12.5, b: true, c: c.ink });
+      if (f.p.old) D.text(z.g, 'an old transaction is open', 646, 22, { a: 'right', s: 12.5, b: true, c: FDZ.col(z, 'orange') });
+      const l = f.S.filter(s => s.st === 'live').length, d = f.S.filter(s => s.st === 'dead').length, e = f.pages * 4 - l - d;
+      D.text(z.g, `${l} current, ${d} dead, ${e} free`, 14, 306, { s: 13, b: true, c: c.ink }); if (f.vac) D.text(z.g, 'VACUUM', 646, 306, { a: 'right', s: 13, b: true, c: FDZ.col(z, 'green') });
+      if (f.fin) FDZ.banner(z, `4 rows in ${f.pages} page${f.pages > 1 ? 's' : ''}`, f.pages <= 2);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.7  Transaction numbers on a clock
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdxid', {
+    title: 'When the transaction numbers come round again',
+    sub: 'A small Postgres with only 16 transaction numbers, 0 to 15, in a circle. Seen from the current number, the 8 numbers behind it are the past and the rest is the future. A row is visible only if its number is in the past. Row A was written by number 2 and row B by number 5.',
+    ask: 'Row A is never touched. How can it disappear?',
+    rule: 'FREEZE OLD ROWS BEFORE THE CIRCLE REACHES THEM',
+    take: f => { const l = f[f.length - 1]; return l.p.how === 'none' ? 'Nothing was deleted, and yet rows became invisible, because an old number suddenly counted as the future. Real databases never let it come this far.' : l.p.how === 'stop' ? 'Postgres stops giving out numbers before a row can vanish. The data is safe, and the shop is closed until VACUUM has run.' : 'A frozen row is visible to everybody, whatever the counter says. Its number no longer matters, and the circle can go on for ever.'; },
+    W: 660, H: 420,
+    params: [
+      { k: 'how', label: 'What protects the rows', type: 'select', v: 'none', opts: [['none', 'Nothing'], ['stop', 'Stop before it is too late'], ['freeze', 'VACUUM freezes rows of age 5']] },
+      { k: 'n', label: 'Transactions', min: 6, max: 14, v: 10 }
+    ],
+    tips: [
+      { t: 'Without protection a row vanishes at number 11.', set: { how: 'none', n: 10 }, play: true },
+      { t: 'The emergency stop. No row is lost, and nobody can write.', set: { how: 'stop', n: 10 }, play: true },
+      { t: 'With freezing the numbers go round and nothing happens.', set: { how: 'freeze', n: 14 }, play: true }
+    ],
+    code: {
+      python: `def visible(row):
+@fro     if row.frozen: return True
+@age     age = (current - row.number) % 16
+@see     return age <= 8
+
+def next_number():
+@stop     if oldest_age() >= 7: raise Stop("run VACUUM first")
+@next     return (current + 1) % 16
+
+@vac # VACUUM: if age(row) >= 5: row.frozen = True`
+    },
+    frames(p) {
+      const R = [{ n: 'A', x: 2, f: false }, { n: 'B', x: 5, f: false }], fr = []; let cur = 5;
+      const age = r => (cur - r.x + 16) % 16, vis = r => r.f || age(r) <= 8;
+      const add = o => fr.push({ R: R.map(r => ({ ...r, age: age(r), vis: vis(r) })), cur, p: { ...p }, ...o });
+      add({ say: 'The counter stands at 5. Row A was written 3 transactions ago, row B just now. Both numbers lie in the past.', calc: 'age of A: 3, age of B: 0', line: ['age', 'see'] });
+      let gone = [];
+      for (let i = 0; i < p.n; i++) {
+        if (p.how === 'stop' && Math.max(...R.map(age)) >= 7) { add({ stop: true, fin: true, say: `Row A has reached age 7. One step more would be allowed, but the server keeps a reserve and refuses new numbers. Reading still works, writing does not.`, calc: 'age 7 → stop', line: 'stop' }); return fr; }
+        cur = (cur + 1) % 16; const now = R.filter(r => !vis(r) && !gone.includes(r.n)); gone = gone.concat(now.map(r => r.n));
+        add({ hot: now.map(r => r.n), say: now.length ? `Number ${cur}. The number of row ${now[0].n} is now 9 steps back, which is the same as 7 steps ahead. It counts as the future, and the row is invisible.` : `Transaction ${cur} is given out.${cur === 0 ? ' After 15 comes 0 again.' : ''} ${R.map(r => r.f ? `Row ${r.n} is frozen.` : vis(r) ? `Row ${r.n} has age ${age(r)}.` : `Row ${r.n} cannot be seen.`).join(' ')}`, calc: R.map(r => r.f ? `${r.n}: frozen` : `${r.n}: ${age(r)}`).join(', '), line: now.length ? ['age', 'see'] : 'next' });
+        if (p.how === 'freeze') R.forEach(r => { if (!r.f && age(r) >= 5) { const a = age(r); r.f = true; add({ hot: [r.n], say: `VACUUM comes by and finds row ${r.n} with age ${a}. Everybody can see it, so it is marked as frozen.`, calc: `${r.n}: frozen ✓`, line: ['vac', 'fro'] }); } });
+      }
+      const ok = R.every(vis);
+      add({ fin: true, say: ok ? 'Both rows are still visible.' : `${gone.length === 1 ? 'Row ' + gone[0] + ' is' : 'Both rows are'} still in the file, and no query can see ${gone.length === 1 ? 'it' : 'them'}.`, calc: ok ? 'both visible ✓' : 'invisible ✗', line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cx = 180, cy = 196, R = 128, at = (n, r) => { const a = n / 16 * 2 * Math.PI; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+      for (let n = 0; n < 16; n++) { const back = (f.cur - n + 16) % 16, past = back <= 8, me = n === f.cur, [x, y] = at(n, R); D.circle(z.g, x, y, me ? 20 : 16, { fill: me ? c.ink : past ? FDZ.tint(z, 'green', 0.4) : FDZ.tint(z, 'red', 0.22), stroke: c.line }); D.text(z.g, String(n), x, y + 1, { a: 'center', bl: 'middle', s: me ? 15 : 12.5, b: true, c: me ? c.bg : c.ink }); }
+      f.R.forEach(r => { const [x, y] = at(r.x, R + 33); D.text(z.g, r.n, x, y + 1, { a: 'center', bl: 'middle', s: 16, b: true, c: r.vis ? c.ink : FDZ.col(z, 'red') }); });
+      D.text(z.g, 'now', cx, cy - 20, { a: 'center', s: 12.5, c: c.ink2 }); D.text(z.g, String(f.cur), cx, cy + 14, { a: 'center', s: 30, b: true, c: c.ink }); const [hx, hy] = at(f.cur, R - 26), [ix, iy] = at(f.cur, 52); D.arrow(z.g, ix, iy, hx, hy, c.ink, 2.4);
+      f.R.forEach((r, i) => { const y = 60 + i * 104, hot = (f.hot || []).includes(r.n); MLZ.rr(z.g, 380, y, 266, 88, 12, { fill: FDZ.tint(z, r.f ? 'accent' : r.vis ? 'green' : 'red', 0.18), stroke: hot ? c.ink : c.line, w: hot ? 2.8 : 1.2 }); D.text(z.g, 'row ' + r.n, 396, y + 24, { s: 14.5, b: true, c: c.ink }); D.text(z.g, r.f ? 'frozen, the number is ignored' : `number ${r.x}, age ${r.age}`, 396, y + 46, { s: 12.5, c: c.ink }); D.text(z.g, r.vis ? 'visible' : 'invisible', 396, y + 68, { s: 13, b: true, c: FDZ.col(z, r.vis ? 'green' : 'red') }); });
+      MLZ.rr(z.g, 380, 282, 16, 16, 4, { fill: FDZ.tint(z, 'green', 0.4), stroke: c.line, w: 1 }); D.text(z.g, 'the past', 404, 291, { bl: 'middle', s: 12, c: c.ink }); MLZ.rr(z.g, 490, 282, 16, 16, 4, { fill: FDZ.tint(z, 'red', 0.22), stroke: c.line, w: 1 }); D.text(z.g, 'the future', 514, 291, { bl: 'middle', s: 12, c: c.ink });
+      if (f.fin) { const ok = f.R.every(r => r.vis) && !f.stop; FDZ.banner(z, f.stop ? 'No new transactions until VACUUM has run' : ok ? 'Both rows are visible' : 'Rows vanished without being deleted', ok); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.7  One SQL transaction on a distributed SQL database
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ, ZN = ['zone A', 'zone B', 'zone C'];
+  CW.trace('sdnewsql', {
+    title: 'What a distributed SQL database does for one transaction',
+    sub: 'The table is cut into ranges, and each range has three copies in three zones. The leader of a range has to hear from a majority before a write counts. In this picture both leaders are in zone A, where the client is too.',
+    ask: 'Asha pays Bilal. Their rows lie in two ranges. How many times must messages cross between the zones before the client hears yes?',
+    rule: 'EVERY WRITE WAITS FOR A MAJORITY, AND TWO RANGES MUST ALSO AGREE WITH EACH OTHER',
+    take: f => { const l = f[f.length - 1]; return l.no ? 'With two of three zones gone there is no majority. The database refuses, and it does so in order not to give a wrong answer.' : `The client waited for ${l.rounds} round${l.rounds > 1 ? 's' : ''} between the zones, ${SDZ.r(l.ms)} ms. On a single Postgres without a waiting standby the same commit costs one write to a local disk.`; },
+    W: 660, H: 420,
+    params: [
+      { k: 'how', label: 'The transaction', type: 'select', v: 'two', opts: [['one', 'Both rows in one range'], ['two', 'Two ranges, one step after the other'], ['par', 'Two ranges, commit sent together with the writes']] },
+      { k: 'rtt', label: 'One round between zones, in ms', min: 1, max: 60, v: 2 },
+      { k: 'down', label: 'Zones that are down', min: 0, max: 2, v: 0 }
+    ],
+    tips: [
+      { t: 'Two ranges, the plain way: first prepare, then commit.', set: { how: 'two', rtt: 2, down: 0 }, play: true },
+      { t: 'If both rows are in one range, a single round is enough.', set: { how: 'one', rtt: 2, down: 0 }, play: true },
+      { t: 'The commit record travels together with the writes.', set: { how: 'par', rtt: 2, down: 0 }, play: true },
+      { t: 'The copies stand on different continents, and one place is down.', set: { how: 'two', rtt: 60, down: 1 }, play: true },
+      { t: 'Two places are down. There is no majority any more.', set: { how: 'one', rtt: 2, down: 2 }, play: true }
+    ],
+    code: {
+      python: `BEGIN
+@w1 UPDATE account SET money = money - 100 WHERE name = 'asha'
+@w2 UPDATE account SET money = money + 100 WHERE name = 'bilal'
+COMMIT
+
+# inside the database
+@prep for each range: leader.append(provisional value)
+@maj     wait for a majority of its copies
+@com record of the transaction = COMMITTED, again by majority
+@ok answer the client
+@res turn the provisional values into normal ones, later`
+    },
+    frames(p) {
+      const fr = [], two = p.how !== 'one', st = { r: [[0, 0, 0], [0, 0, 0]], rec: [0, 0, 0] }, up = [0, 1, 2].filter(i => i < 3 - p.down); let ms = 0, rounds = 0;
+      const add = o => fr.push({ st: JSON.parse(JSON.stringify(st)), ms, rounds, p: { ...p }, ...o });
+      add({ say: `Each range has a copy in every zone.${p.down ? ` ${p.down === 1 ? 'Zone C is' : 'Zones B and C are'} down.` : ''}`, calc: `${3 - p.down} of 3 zones work`, line: [] });
+      add({ say: two ? 'Asha is in range 1 and Bilal in range 2. The leaders of both ranges note a provisional value.' : 'Asha and Bilal are both in range 1. Its leader notes both changes at once.', calc: 'nothing has left zone A yet', line: ['w1', 'w2', 'prep'], act: two ? [0, 1] : [0], ...(st.r[0][0] = 1, two && (st.r[1][0] = 1), {}) });
+      if (p.how === 'par') { st.rec[0] = 1; add({ say: 'The record of the transaction is written at the same time, with the list of the writes that belong to it.', calc: 'record: staging', line: 'com', act: [2] }); }
+      if (up.length < 2) { add({ no: true, fin: true, say: 'The leader waits for a second copy and none is there. The transaction is not accepted, although zone A is healthy.', calc: '1 of 3 is no majority ✗', line: 'maj' }); return fr; }
+      up.forEach(i => { st.r[0][i] = 1; if (two) st.r[1][i] = 1; if (p.how === 'par') st.rec[i] = 1; }); ms += p.rtt; rounds++;
+      add({ go: true, say: `First round. The copies in the other zones store the ${two ? 'values of both ranges, at the same time' : 'change'}, and a majority has answered.`, calc: `${p.rtt} ms`, line: 'maj', act: p.how === 'par' ? [0, 1, 2] : two ? [0, 1] : [0] });
+      if (p.how === 'two') {
+        st.rec[0] = 1; up.forEach(i => { st.rec[i] = 1; }); ms += p.rtt; rounds++;
+        add({ go: true, say: 'Second round. Only now may the record say committed, and this record must be safe on a majority as well. From this moment the transaction counts.', calc: `${p.rtt} + ${p.rtt} = ${ms} ms`, line: 'com', act: [2] });
+      }
+      add({ ok: true, say: `The client hears yes after about ${ms} ms${p.how === 'par' ? '. Since all writes named in the record are safe, the transaction counts, and no second round was needed' : ''}.`, calc: `${rounds} round${rounds > 1 ? 's' : ''} × ${p.rtt} = ${ms} ms`, line: 'ok' });
+      if (two) { st.r = st.r.map(a => a.map(v => v ? 2 : 0)); add({ say: 'Later, without anybody waiting, the provisional values become normal ones.', calc: 'cleaned up afterwards', line: 'res', act: [0, 1] }); }
+      add({ fin: true, say: `${rounds} round${rounds > 1 ? 's' : ''} between the zones for one transaction.${p.down === 1 ? ' The failed zone was not needed.' : ''}`, calc: `${ms} ms`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, two = f.p.how !== 'one', T = [['range 1', 'asha'], ['range 2', 'bilal'], ['record', 'of the transaction']], use = i => i === 0 || (two && (i < 2 || true));
+      ZN.forEach((n, i) => {
+        const x = 14 + i * 218, dn = i >= 3 - f.p.down; MLZ.rr(z.g, x, 14, 198, 322, 14, { fill: dn ? FDZ.tint(z, 'red', 0.1) : FDZ.tint(z, 'purple', 0.07), stroke: dn ? FDZ.col(z, 'red') : c.line, w: 1.3, dash: dn ? [5, 4] : undefined });
+        D.text(z.g, n, x + 12, 37, { s: 13.5, b: true, c: c.ink }); D.text(z.g, dn ? 'down' : i ? 'copies' : 'leaders and client', x + 186, 37, { a: 'right', s: 11.5, c: dn ? FDZ.col(z, 'red') : c.ink2 });
+        T.forEach((t, k) => { const y = 54 + k * 92, off = !use(k), v = k === 2 ? f.st.rec[i] : f.st.r[k][i], on = !dn && !off && (f.act || []).includes(k), s = off ? 'not needed' : dn ? 'no answer' : k === 2 ? (v ? f.p.how === 'par' && !f.ok && !f.fin && f.rounds < 1 ? 'staging' : f.p.how === 'par' && f.rounds < 1 ? 'staging' : 'committed' : 'not written yet') : v === 2 || (v && f.p.how === 'one' && f.rounds) ? 'new value' : v ? 'provisional value' : 'old value';
+          MLZ.rr(z.g, x + 12, y, 174, 78, 10, { fill: off || dn ? c.bg : v ? FDZ.tint(z, k === 2 ? 'green' : v === 2 ? 'green' : 'orange', 0.26) : c.surf, stroke: on ? c.ink : c.line, w: on ? 2.6 : 1.1, dash: off ? [4, 3] : undefined });
+          D.text(z.g, t[0] + (i === 0 && k < 2 && !off ? ', leader' : ''), x + 24, y + 24, { s: 12.5, b: !off, c: off ? c.ink2 : c.ink }); D.text(z.g, t[1], x + 24, y + 43, { s: 11.5, c: c.ink2 }); D.text(z.g, s, x + 24, y + 63, { s: 12, b: !!v && !dn, c: c.ink }); });
+      });
+      if (f.go) (f.act || [0]).forEach(k => { const y = 54 + k * 92; if (f.p.down < 2) { D.arrow(z.g, 201, y + 30, 243, y + 30, FDZ.col(z, 'accent'), 2.4); D.arrow(z.g, 243, y + 48, 201, y + 48, FDZ.col(z, 'green'), 2.4); } if (!f.p.down) { const q = y + 85; D.line(z.g, 178, y + 79, 178, q, FDZ.col(z, 'accent'), 2.4); D.line(z.g, 178, q, 482, q, FDZ.col(z, 'accent'), 2.4); D.arrow(z.g, 482, q, 482, y + 76, FDZ.col(z, 'accent'), 2.4); } });
+      D.text(z.g, f.no ? 'waiting for a majority' : `waited so far: ${f.ms} ms`, 14, 358, { s: 13, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, f.no ? 'No majority, so no write' : `${f.rounds} round${f.rounds > 1 ? 's' : ''}, ${f.ms} ms`, !f.no);
+    }
+  });
+})();

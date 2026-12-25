@@ -472,11 +472,11 @@ K.lesson('sync', 'To wait or not to wait', f'''
 <p>Think it through with numbers. Each of the two machines works 99.9 percent of the time. Without waiting, you can sell when the primary runs, so 99.9 percent. With one standby that must answer, you can sell only when both run. As the chapter on requirements showed, chances of things that are all needed are multiplied: 0.999 × 0.999 = 0.998. You wanted more safety, and you doubled the time in which you cannot sell.</p>
 <p>The way out is a group. With the line ANY 1 (a, b) in synchronous_standby_names, Postgres waits for whichever of two standbys answers first. One may fail and the shop goes on. Writing now fails only if both standbys are down at once, which is 0.001 × 0.001, or one in a million. This is the usual form in practice: three machines in three buildings of one region, waiting for one of two, and perhaps a fourth copy far away that nobody waits for.</p>
 {steps('Choose for a shop that takes 200 orders a second', [
-    ('State the loss you can accept', 'No confirmed order may disappear when a machine is lost. So the RPO is zero.'),
-    ('Pick the distance', 'The second building is 1 ms away there and back. Another region would be 80 ms. The building it is.'),
-    ('Count the machines', 'One primary and two standbys, and the commit waits for any one of the two.'),
-    ('Look at the delay', 'About 3 ms for a commit instead of 1. Nobody will notice.'),
-    ('Say what is not covered', 'If the whole region is lost, the far copy is used, and the last second or so is gone. Write this down, so that nobody is surprised.')])}
+    '<b>State the loss you can accept.</b> No confirmed order may disappear when a machine is lost. So the RPO is zero.',
+    '<b>Pick the distance.</b> The second building is 1 ms away there and back. Another region would be 80 ms. The building it is.',
+    '<b>Count the machines.</b> One primary and two standbys, and the commit waits for any one of the two.',
+    '<b>Look at the delay.</b> About 3 ms for a commit instead of 1. Nobody will notice.',
+    '<b>Say what is not covered.</b> If the whole region is lost, the far copy is used, and the last second or so is gone. Write this down, so that nobody is surprised.'])}
 <h3>Synchronous does not mean that everybody has the same</h3>
 <p>Many people believe that synchronous replication makes all copies equal at every moment. Your first order has just disproved it. The word promises that the record is on the disk of one other machine. It says nothing about what a reader there sees, and nothing about the copies that nobody waits for. Whoever reads from copies has to think about lag in any case, and that is our next subject.</p>
 <p>Keep the question in this form: which station must be reached before I say thank you. Every setting is an answer to it, and each safer answer is paid for with time and with one more machine that can stop you.</p>

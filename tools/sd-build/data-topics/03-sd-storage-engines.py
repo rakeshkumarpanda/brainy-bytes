@@ -366,10 +366,10 @@ K.lesson('log', 'The simplest engine: write at the end', f'''
 <h3>This design is a real product</h3>
 <p>What you have just read is the design of Bitcask, which the company Basho described in a short paper in April 2010 and used in its database Riak. The paper names the table in memory the keydir. A real Bitcask has some additions. When the active file has reached a certain size, it is closed and a new one is begun, so that merging works on closed files. Each record carries a checksum, a small number calculated from its bytes, so that a half written record is recognised after a crash. And during a merge it writes hint files, which contain only the keys and the places. With them a restart does not have to read all the values.</p>
 {steps("The life of a record", [
-    ('Append', 'Write key and value at the end of the active file.'),
-    ('Remember', 'Note file, place and length in the keydir.'),
-    ('Rotate', 'When the file is large enough, close it and begin a new one.'),
-    ('Merge', 'Copy the living records of closed files into a new file, then delete the closed ones.')])}
+    '<b>Append.</b> Write key and value at the end of the active file.',
+    '<b>Remember.</b> Note file, place and length in the keydir.',
+    '<b>Rotate.</b> When the file is large enough, close it and begin a new one.',
+    '<b>Merge.</b> Copy the living records of closed files into a new file, then delete the closed ones.'])}
 <h3>The two walls it runs into</h3>
 <p>The first wall is memory. Every key needs an entry in the keydir, and the keydir must fit into memory. Let us calculate with 100 bytes for one entry, key included. Then 100 million keys take 10 GB. If the values are photographs of 200 KB each, this is a wonderful bargain, because 10 GB of memory open the door to 20 TB of data. If the values are counters of 8 bytes, you need more memory for the table than disk for the data.</p>
 <p>The second wall is order. The keys in a hash table have no order, and in the file they stand in the order of writing. A question such as all orders between March and April can only be answered by looking at every key. For the shopkeeper it would be the question of which goods begin with the letter R. His card has no answer to it except reading the whole card.</p>

@@ -412,9 +412,9 @@ K.lesson('avro', "Avro: the writer's schema and the reader's schema", f'''
 <p>The last line deserves a long look. We gave the reader a wrong schema for the writer, with the two fields exchanged. No error was raised. The program reported an id of -58 and a name that begins with an invisible character. The bytes had been read in the wrong rhythm, and this looks like data. In a larger record there would sooner or later be an error, somewhere far from the cause. So the most important question with Avro is always the same: from where does the reader know the right schema of the writer?</p>
 <h3>Three places for the schema of the writer</h3>
 {steps('Where the reader finds it', [
-    ('In the file', 'An Avro file begins with its schema. This fits perfectly to large files with millions of equal rows.'),
-    ('In a registry', 'A single message is too small to carry a schema. It carries a number, and a service gives the schema for this number. That is the subject of the next but one lesson.'),
-    ('As a fingerprint', 'The specification also describes a form for single objects: two marker bytes, then 8 bytes calculated from the schema, then the data. The reader looks up the fingerprint in a list that it has.')])}
+    '<b>In the file.</b> An Avro file begins with its schema. This fits perfectly to large files with millions of equal rows.',
+    '<b>In a registry.</b> A single message is too small to carry a schema. It carries a number, and a service gives the schema for this number. That is the subject of the next but one lesson.',
+    '<b>As a fingerprint.</b> The specification also describes a form for single objects: two marker bytes, then 8 bytes calculated from the schema, then the data. The reader looks up the fingerprint in a list that it has.'])}
 <h3>Renaming and unions</h3>
 <p>Names have power here, so a rename is dangerous. If name becomes full_name, a new reader finds no full_name in old data. Avro has a cure for one direction. The reader's schema can give a field aliases, a list of older names under which it also accepts the field. An old reader of new data does not have this help.</p>
 <p>A field that may be empty is described as a union, for example of null and string. In the bytes, the number of the chosen branch comes first. The usual way to add an optional field is a union with null and the default null. Then old data gives null, and both directions stay readable.</p>
@@ -517,11 +517,11 @@ K.lesson('skew', 'Living with two versions', f'''
 <p>The table person has a column name, and it should be called full_name. One command does it, and the database is ready almost at once. On your own computer you change the program, rename the column, and everything works. In production there are twenty servers. At the moment of the rename all of them still run the old program. Each of their requests asks for name, and each one fails. If you first deploy the new program, it asks for full_name, which does not exist yet. There is no order that works, for the same reason as in the lesson on compatibility. A database table is a message too, sent from an older version of your program to a newer one.</p>
 <h3>The five steps</h3>
 {steps('Expand and contract', [
-    ('Expand', 'Add the new column. It is empty and may be empty. The old program does not notice it.'),
-    ('Write both', 'Every new value goes into both columns, through the program or through a trigger.'),
-    ('Copy', 'Fill the new column for the old rows, in small portions, so that no lock stands for long.'),
-    ('Switch', 'Roll out the program that reads the new column, server by server. Going back is still possible.'),
-    ('Contract', 'When no old program is left, and after some quiet days, remove the old column.')])}
+    '<b>Expand.</b> Add the new column. It is empty and may be empty. The old program does not notice it.',
+    '<b>Write both.</b> Every new value goes into both columns, through the program or through a trigger.',
+    '<b>Copy.</b> Fill the new column for the old rows, in small portions, so that no lock stands for long.',
+    '<b>Switch.</b> Roll out the program that reads the new column, server by server. Going back is still possible.',
+    '<b>Contract.</b> When no old program is left, and after some quiet days, remove the old column.'])}
 <p>In the animation you can carry out these steps or leave one out. Take all of them first. Then forget the copy, and pay attention to how quiet the mistake is.</p>
 {viz('sdexpand')}
 <p>The rename in one step was loud. The old program got errors, and somebody would have been woken by an alarm. The forgotten copy was silent. The new program showed a list in which names were missing, and there was no error anywhere. When the old column was removed, the names were gone for good. So the most important step is one that is not in the list above: before you contract, count the rows in which the two columns differ. The number must be zero.</p>
