@@ -88,7 +88,7 @@ func main() {
 			c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "owner is required, balance must be 0 or more"})
 			return
 		}
-		a, err := s.q.CreateAccount(c, db.CreateAccountParams{Owner: in.Owner, Balance: in.Balance})
+		a, err := s.q.CreateAccount(c.Request.Context(), db.CreateAccountParams{Owner: in.Owner, Balance: in.Balance})
 		if err != nil {
 			fail(c, err)
 			return
@@ -96,7 +96,7 @@ func main() {
 		c.JSON(http.StatusCreated, a)
 	})
 	r.GET("/accounts", func(c *gin.Context) {
-		all, err := s.q.ListAccounts(c)
+		all, err := s.q.ListAccounts(c.Request.Context())
 		if err != nil {
 			fail(c, err)
 			return
@@ -117,7 +117,7 @@ func main() {
 			c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "from, to and a positive amount are required"})
 			return
 		}
-		t, err := s.Transfer(c, in.From, in.To, in.Amount)
+		t, err := s.Transfer(c.Request.Context(), in.From, in.To, in.Amount)
 		if err != nil {
 			fail(c, err)
 			return

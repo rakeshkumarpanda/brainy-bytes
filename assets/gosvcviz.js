@@ -248,3 +248,147 @@ const GSV = (() => {
     }
   });
 })();
+
+/* ================================================================ 2.1 the data layer */
+(() => {
+  const { t, cell, pl, last, D } = GSV;
+
+  /* queries share the connections of a pool */
+  CW.trace('gsvpool', {
+    title: 'Many queries, few connections',
+    sub: 'All queries arrive at the same moment. Each one keeps a connection until it is done. Choose the size of the pool.',
+    ask: 'A bank has three open counters and nine people walk in together. When does the last one get his turn?',
+    rule: 'WAVES = QUERIES / CONNECTIONS, ROUNDED UP',
+    take: f => last(f).late ? `${pl(last(f).late, 'request')} gave up before a connection was free. A limit for waiting turns an endless queue into a clear error.` : 'With fewer connections the queries wait in the pool, and the database stays calm.',
+    W: 400, H: 290,
+    params: [
+      { k: 'n', label: 'Queries at once', type: 'range', v: 9, min: 1, max: 16 },
+      { k: 'c', label: 'MaxConns', type: 'range', v: 3, min: 1, max: 6 },
+      { k: 'ms', label: 'Time of one query in ms', type: 'range', v: 200, min: 50, max: 500, step: 50 },
+      { k: 'lim', label: 'Longest wait in ms', type: 'range', v: 1000, min: 100, max: 2000, step: 100 }
+    ],
+    tips: [{ t: 'The run of the lesson: 9 queries, 3 connections, 200 ms.', set: { n: 9, c: 3, ms: 200, lim: 1000 }, play: true }, { t: 'A slow query of 500 ms and a limit of 1000 ms: the late ones give up.', set: { n: 16, c: 3, ms: 500, lim: 1000 }, play: true }, { t: 'One connection: everything in a row.', set: { n: 5, c: 1, ms: 200, lim: 2000 }, play: true }],
+    code: { go: 'cfg.MaxConns = n\n@wait ctx, cancel := context.WithTimeout(\n@wait     parent, limit)\n@take rows, err := pool.Query(ctx, sql)\n@back rows.Close() // gives it back' },
+    frames(p) {
+      const n = +p.n, c = +p.c, ms = +p.ms, lim = +p.lim, fr = [], w = Math.ceil(n / c), done = [];
+      const S = o => fr.push({ n, c, done: done.slice(), run: [], gone: [], ...o });
+      S({ now: 0, line: 'wait', say: `${pl(n, 'query', 'queries')} arrive${n === 1 ? 's' : ''} at once. The pool may open ${pl(c, 'connection')}.`, calc: `${n} / ${c} → ${pl(w, 'wave')}` });
+      for (let i = 0; i < w; i++) {
+        const at = i * ms, ids = []; for (let k = i * c; k < Math.min(n, (i + 1) * c); k++) ids.push(k);
+        if (i && at >= lim) {
+          const gone = []; for (let k = i * c; k < n; k++) gone.push(k);
+          S({ now: lim, gone, late: gone.length, line: 'wait', say: `At ${lim} ms the limit is reached. ${pl(gone.length, 'query', 'queries')} still wait${gone.length === 1 ? 's' : ''} and end${gone.length === 1 ? 's' : ''} with context deadline exceeded.`, calc: `${gone.length} given up at ${lim} ms` }); return fr;
+        }
+        S({ now: at, run: ids, line: 'take', say: `At ${at} ms ${ids.length === 1 ? 'one query takes' : ids.length + ' queries take'} a connection. ${n - (i + 1) * c > 0 ? (n - (i + 1) * c === 1 ? '1 query waits' : n - (i + 1) * c + ' queries wait') + ' in the pool.' : 'Nobody waits any more.'}`, calc: `wave ${i + 1}: ${at} to ${at + ms} ms` });
+        done.push(...ids);
+      }
+      S({ now: w * ms, line: 'back', say: `At ${w * ms} ms the last query gives its connection back. The connections stay open for the next guests.`, calc: `total: ${w} × ${ms} = ${w * ms} ms` });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'the pool', 8, 16, { b: true, c: 'ink2' });
+      const w = Math.min(120, (384 - 6 * (f.c - 1)) / f.c);
+      for (let i = 0; i < f.c; i++) cell(z, 8 + i * (w + 6), 28, w, 50, f.run[i] === undefined ? 'free' : 'query ' + (f.run[i] + 1), f.run[i] === undefined ? '' : 'cv', { on: f.run[i] !== undefined });
+      t(z, 'the queries', 8, 108, { b: true, c: 'ink2' });
+      for (let i = 0; i < f.n; i++) {
+        const s = f.gone.includes(i) ? 'red' : f.done.includes(i) ? 'green' : f.run.includes(i) ? 'cv' : '';
+        cell(z, 8 + (i % 8) * 48, 122 + Math.floor(i / 8) * 46, 44, 38, i + 1, s, { on: s === 'cv' || s === 'red', dash: s ? undefined : [4, 3] });
+      }
+      cell(z, 8, 232, 384, 42, `${f.now} ms on the clock`, 'orange');
+    }
+  });
+
+  /* two deposits read the same balance */
+  CW.trace('gsvlost', {
+    title: 'Two deposits, and one disappears',
+    sub: 'Two requests add money to one account at the same moment. Choose how they do it.',
+    ask: 'Two people read 100 on the same whiteboard, each adds something in the head and writes the sum. What is on the board at the end?',
+    rule: 'DO NOT WRITE BACK A NUMBER THAT SOMEBODY ELSE MAY HAVE CHANGED',
+    take: f => last(f).lost ? 'Both transactions were correct on their own. The deposit was lost between the reading and the writing.' : 'The second one had to wait for the first, so it started from the new number.',
+    W: 400, H: 290,
+    params: [
+      { k: 'b', label: 'Balance at the start', type: 'range', v: 100, min: 0, max: 500, step: 10 },
+      { k: 'x', label: 'Deposit of request 1', type: 'range', v: 10, min: 10, max: 100, step: 10 },
+      { k: 'y', label: 'Deposit of request 2', type: 'range', v: 20, min: 10, max: 100, step: 10 },
+      { k: 'how', label: 'How', type: 'select', v: 'rw', opts: [['rw', 'read, add in Go, write'], ['fu', 'read with FOR UPDATE'], ['up', 'balance = balance + x']] }
+    ],
+    tips: [{ t: 'Read and write: one deposit is lost.', set: { how: 'rw' }, play: true }, { t: 'FOR UPDATE: the second reader has to wait.', set: { how: 'fu' }, play: true }, { t: 'Let the database add: one statement, no gap.', set: { how: 'up' }, play: true }],
+    code: { sql: '@read SELECT balance ... WHERE id = 1\n@lock   FOR UPDATE\n-- Go adds the deposit\n@write UPDATE ... SET balance = $1\n-- or in one step\n@up UPDATE ... SET balance = balance + $1' },
+    frames(p) {
+      const b = +p.b, x = +p.x, y = +p.y, how = p.how, fr = []; let row = b;
+      const S = o => fr.push({ row, a: '', c: '', lk: 0, want: b + x + y, ...o });
+      S({ say: `The row holds ${b}. Request 1 brings ${x} and request 2 brings ${y}. The right result is ${b + x + y}.`, calc: `${b} + ${x} + ${y} = ${b + x + y}` });
+      if (how === 'rw') {
+        S({ a: 'read ' + b, line: 'read', say: `Request 1 reads ${b} into a variable in Go.`, calc: `1 reads ${b}` });
+        S({ a: 'read ' + b, c: 'read ' + b, line: 'read', say: `Request 2 reads ${b} as well. Nothing has been written yet, so this is correct at this moment.`, calc: `2 reads ${b}` });
+        row = b + x; S({ a: 'wrote ' + row, c: 'read ' + b, line: 'write', say: `Request 1 writes ${b} + ${x} = ${row} and commits. The number in the hands of request 2 is now old.`, calc: `1 writes ${row}` });
+        row = b + y; S({ a: 'done', c: 'wrote ' + row, line: 'write', say: `Request 2 writes ${b} + ${y} = ${row}. It covers the work of request 1 without knowing it.`, calc: `2 writes ${row}` });
+        S({ a: 'done', c: 'done', lost: true, say: `The row holds ${row}, and ${x} are missing. No error was reported to anybody.`, calc: `missing: ${b + x + y} − ${row} = ${x}` }); return fr;
+      }
+      const L = how === 'fu' ? ['read', 'lock'] : 'up';
+      S({ a: how === 'fu' ? 'read ' + b : 'adds ' + x, lk: 1, line: L, say: how === 'fu' ? `Request 1 reads ${b} and locks the row. The words FOR UPDATE mean: I am going to change this.` : `Request 1 sends one statement. The database locks the row, reads ${b} and adds ${x} itself.`, calc: '1 holds the lock' });
+      S({ a: how === 'fu' ? 'read ' + b : 'adds ' + x, c: 'waits', lk: 1, line: L, say: 'Request 2 wants the same row and has to wait. It has not read anything yet.', calc: '2 waits' });
+      row = b + x; S({ a: 'committed', c: 'waits', line: how === 'fu' ? 'write' : 'up', say: `Request 1 commits with ${row}. The lock is free.`, calc: `1 writes ${row}` });
+      S({ a: 'done', c: how === 'fu' ? 'read ' + row : 'adds ' + y, lk: 2, line: L, say: `Now request 2 gets the row, and it starts from the new value ${row}.`, calc: `2 starts from ${row}` });
+      row += y; S({ a: 'done', c: 'done', ok: true, line: how === 'fu' ? 'write' : 'up', say: `It ends with ${row}. Both deposits are there, and the price was a short wait.`, calc: `${b} + ${x} + ${y} = ${row} ✓` });
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 110, 12, 180, 74, 'balance ' + f.row, f.lost ? 'red' : f.ok ? 'green' : 'orange', { on: true, s: 18, sub: f.lk ? 'locked by request ' + f.lk : 'not locked' });
+      [['request 1', f.a, 8, 1], ['request 2', f.c, 212, 2]].forEach(([n, s, x, k]) => {
+        cell(z, x, 140, 180, 60, n, s === 'waits' ? 'red' : s ? 'cv' : '', { on: f.lk === k, sub: s || 'has not started', dash: s === 'waits' ? [5, 4] : undefined });
+        if (f.lk === k) D.arrow(z.g, x + 90, 138, k === 1 ? 160 : 240, 90, z.col.cv, 2.2);
+      });
+      cell(z, 8, 230, 384, 42, f.lost ? `should be ${f.want}` : f.ok ? 'nothing was lost' : `the right end is ${f.want}`, f.lost ? 'red' : f.ok ? 'green' : '');
+    }
+  });
+
+  /* two transfers lock two rows in opposite order */
+  CW.trace('gsvlock', {
+    title: 'Two transfers in opposite directions',
+    sub: 'Each transfer changes two rows, and each change locks its row until the end. Choose the accounts and the order.',
+    ask: 'Two people meet in a narrow lane. Each holds the thing that the other needs. Who moves first?',
+    rule: 'EVERYBODY LOCKS THE ROWS IN THE SAME ORDER',
+    take: f => last(f).dead ? 'Neither could go on, so Postgres ended one of them with 40P01. The money is safe, but one request failed.' : 'With one fixed order there is a queue and never a circle.',
+    W: 400, H: 290,
+    params: [
+      { k: 'a', label: 'First account', type: 'range', v: 1, min: 1, max: 9 },
+      { k: 'b', label: 'Second account', type: 'range', v: 2, min: 1, max: 9 },
+      { k: 'ord', label: 'Lock order', type: 'select', v: 'from', opts: [['from', 'payer first'], ['low', 'lower number first']] }
+    ],
+    tips: [{ t: 'Payer first: the two block each other.', set: { ord: 'from' }, play: true }, { t: 'Lower number first: one waits, both succeed.', set: { ord: 'low' }, play: true }],
+    code: { go: '@sort if to < from { swap(first, second) }\n@one tx.Exec("UPDATE ... first")\n@two tx.Exec("UPDATE ... second")\n@end tx.Commit(ctx)' },
+    frames(p) {
+      const a = +p.a, b = +p.b, low = p.ord === 'low', fr = [];
+      if (a === b) throw new Error('A transfer needs two different accounts. Move one of the sliders.');
+      const o1 = low ? [Math.min(a, b), Math.max(a, b)] : [a, b], o2 = low ? o1 : [b, a], h = {};
+      const S = o => fr.push({ a, b, h: { ...h }, w: {}, st: ['', ''], ...o });
+      S({ line: low ? 'sort' : undefined, say: `Transfer A moves money from ${a} to ${b}, and transfer B from ${b} to ${a}. ${low ? 'Both lock the lower number first.' : 'Each locks the payer first.'}`, calc: `A: ${o1.join(', ')}   B: ${o2.join(', ')}` });
+      h[o1[0]] = 0; S({ line: 'one', say: `A changes account ${o1[0]} and holds its lock.`, calc: `A locks ${o1[0]}` });
+      if (!low) {
+        h[o2[0]] = 1; S({ line: 'one', say: `B changes account ${o2[0]} and holds that lock.`, calc: `B locks ${o2[0]}` });
+        S({ line: 'two', w: { 0: o1[1] }, say: `A now needs account ${o1[1]}. B holds it, so A waits.`, calc: `A waits for ${o1[1]}` });
+        S({ line: 'two', w: { 0: o1[1], 1: o2[1] }, say: `B needs account ${o2[1]}, and A holds it. Each waits for the other, and this would never end.`, calc: `B waits for ${o2[1]}` });
+        delete h[o2[0]]; h[o1[1]] = 0; S({ line: 'two', dead: true, st: ['goes on', '40P01'], say: 'After a second Postgres looks for circles, finds this one and ends one transaction. Its changes are undone and the other goes on.', calc: 'B: deadlock detected' });
+        delete h[o1[0]]; delete h[o1[1]]; S({ line: 'end', dead: true, st: ['committed', '40P01'], say: 'A commits. The program that asked for B gets an error and may try again.', calc: 'A saved, B failed' });
+        return fr;
+      }
+      S({ line: 'one', w: { 1: o2[0] }, say: `B also starts with account ${o2[0]}. A holds it, so B waits and holds nothing.`, calc: `B waits for ${o2[0]}` });
+      h[o1[1]] = 0; S({ line: 'two', w: { 1: o2[0] }, say: `A takes account ${o1[1]} without trouble, because B has not touched it.`, calc: `A locks ${o1[1]}` });
+      delete h[o1[0]]; delete h[o1[1]]; h[o2[0]] = 1; h[o2[1]] = 1; S({ line: ['end', 'one', 'two'], st: ['committed', 'goes on'], say: 'A commits and frees both. Now B gets both rows, one after the other.', calc: `B locks ${o2.join(' and ')}` });
+      delete h[o2[0]]; delete h[o2[1]]; S({ line: 'end', st: ['committed', 'committed'], say: 'B commits as well. Both transfers are saved.', calc: 'A saved, B saved ✓' });
+      return fr;
+    },
+    paint(z, f) {
+      const X = [30, 230], R = [Math.min(f.a, f.b), Math.max(f.a, f.b)], O = ['cv', 'orange'];
+      ['A', 'B'].forEach((n, i) => { const s = f.st[i]; cell(z, X[i], 12, 140, 58, 'transfer ' + n, s === '40P01' ? 'red' : s === 'committed' ? 'green' : O[i], { on: true, sub: s || (f.w[i] ? 'waits for ' + f.w[i] : 'works') }); });
+      R.forEach((r, k) => { const who = f.h[r]; cell(z, X[k], 190, 140, 64, 'account ' + r, who === undefined ? '' : O[who], { on: who !== undefined, sub: who === undefined ? 'free' : 'locked by ' + 'AB'[who] }); });
+      [0, 1].forEach(i => R.forEach((r, k) => {
+        const x1 = X[i] + 70 + (i ? 14 : -14), x2 = X[k] + 70 + (i ? 14 : -14);
+        if (f.h[r] === i) D.line(z.g, x1, 70, x2, 190, z.col[O[i]], 3);
+        else if (f.w[i] === r) D.arrow(z.g, x1, 72, x2, 188, z.col.red, 2, 8);
+      }));
+      t(z, 'line: holds the lock.  red arrow: waits', 200, 276, { a: 'center', c: 'ink2', w: 384 });
+    }
+  });
+})();
