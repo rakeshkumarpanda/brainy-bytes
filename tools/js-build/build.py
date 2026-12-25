@@ -467,7 +467,7 @@ def block(key, spec, res):
     bar = (f'<div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">{label} · {badge(spec)}</span>'
            f'{"<button type=\"button\" class=\"try\">✏️ Edit and run</button>" if play else ""}<button type="button" class="copy">Copy</button></div>')
     if spec['t'] == 'srv':
-        shown = spec.get('show') or list(spec['files'])
+        shown = spec.get('show') or [n for n in spec['files'] if n not in ('package.json', 'tsconfig.json')]
         body = ''
         for n in shown:
             body += f'<div class="fname">📄 {esc(n)}</div><pre class="src" data-file="{esc(n)}">{hl(spec["files"][n].strip(chr(10)), lang_of(n))}</pre>'
@@ -539,7 +539,7 @@ def line_notes(key, name, src, notes):
         if hit is None:
             raise SystemExit(f'{key}: the line note "{text}" was not found in {name} after line {at}')
         at = hit
-        items += f'<li><b>Line {hit + 1}</b><code>{esc(lines[hit].strip())}</code><span>{note}</span></li>'
+        items += f'<li><b>Line {hit + 1}</b><code>{esc(re.sub(r'\s{2,}//.*$', '', lines[hit].strip()))}</code><span>{note}</span></li>'
     return f'<details class="lnotes" open><summary>Line by line</summary><ol>{items}</ol></details>'
 
 

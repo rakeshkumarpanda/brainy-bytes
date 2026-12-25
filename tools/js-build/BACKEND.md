@@ -19,6 +19,8 @@ python3 /mnt/project-files/system-design-course/prose.py content/javascript/js-e
 node tools/why-build/check.js javascript --width 390                      # the animation check, it brings its own web server
 ```
 
+After `build.py` run `python3 tools/path-build/build.py javascript --no-sheet` (tabs, Listen bar, page counts in the catalog) and `python3 tools/md3-build/inject.py` on your page. Without them check.js reports "no frame". Then `git checkout` the pages that only got a new chapter number.
+
 A build of one page also patches the pager and chapter numbers on the other pages and rewrites `data/catalog.js`. Results are cached in `.cache` by the content of the example, the Node.js version and `backend/package-lock.json`.
 
 ## The two helpers (kit.py)
@@ -31,7 +33,7 @@ A build of one page also patches the pager and chapter numbers on the other page
 | `db=True` | a fresh, empty database in `DATABASE_URL`, dropped afterwards |
 | `redis=True` | an empty Redis database (0 to 15) in `REDIS_URL` |
 | `env={...}` | more variables. `node_env='development'` changes `NODE_ENV` (default production) |
-| `show=[...]` | the files printed on the page, all of them by default |
+| `show=[...]` | the files printed on the page, all but package.json and tsconfig.json by default |
 | `notes={file: [(text on the line, note), ...]}` | a Line by line list under that file, in line order |
 | `log=True` | print the server log too |
 | `expect='fail'`, `scode=0` | the client must fail, or the exit code the server must have |
