@@ -21,7 +21,8 @@
   is also written to content/system-design/files/<slug>/<key>.py for download.
 
     real(key, src, notes=None, title=None, needs=(), why='', uses=())
-                                Python that needs real services. needs is a tuple of 'pg', 'redis', 'http' and 'pgs'.
+                                Python that needs real services. needs is a tuple of 'pg', 'redis', 'http', 'pgs', 'kafka' and
+                                'kafkas'.
                                 uses names earlier real() programs of the same chapter that this one imports, they
                                 are put next to it (used by sd-replication for its module cluster.py).
                                 The program reads where they are from the environment:
@@ -29,6 +30,10 @@
                                            plus PGHOST, PGPORT, PGUSER, PGDATABASE for psql
                                   'redis'  SD_REDIS_URL (redis://127.0.0.1:<port>/0, flushed before the run)
                                   'http'   SD_HTTP_PORT, a free port the program may start its own server on
+                                  'kafka'  SD_KAFKA, host:port of a fresh single Apache Kafka broker (KRaft), made for this run
+                                           and thrown away after it. SD_KAFKA_HOME is the unpacked Kafka folder
+                                  'kafkas' SD_KAFKA_HOME and SD_KAFKA_PORTS, six free ports: the program starts and stops
+                                           Kafka servers of its own (sd-logs-streams has the module brokers.py for it)
                                   'pgs'    SD_PG_PORTS, three free ports (SD_PG_PORT + 1 to + 3) on which the program
                                            starts and stops Postgres servers of its own (primary and standbys)
     pg(key, src, notes=None, title=None, why='')
@@ -43,6 +48,9 @@
                                    when the build ends
     SD_REDIS_PORT  (default 6501)  redis-server with --save "" (nothing on disk), shut down when the build ends
     SD_HTTP_PORT   (default 8601)  handed to the program, the build does not listen on it
+    SD_KAFKA_PORT  (default 9592)  Kafka, this port and the next one. 'kafkas' programs get this port + 2 to + 7
+    SD_KAFKA_HOME  (default /tmp/sd-kafka)  an unpacked Apache Kafka, see README.md. Only needed when a program with
+                                   'kafka' or 'kafkas' is not in the cache yet
   Give every agent that builds at the same time its own ports. SD_RERUN=1 ignores the cache and runs every real
   program again.
 
@@ -227,6 +235,9 @@ class _Services:
         self.pg_port = int(os.environ.get('SD_PG_PORT', '5501'))
         self.redis_port = int(os.environ.get('SD_REDIS_PORT', '6501'))
         self.http_port = int(os.environ.get('SD_HTTP_PORT', '8601'))
+        self.kafka_port = int(os.environ.get('SD_KAFKA_PORT', '9592'))
+        self.kafka_home = os.environ.get('SD_KAFKA_HOME', '/tmp/sd-kafka')
+        self.kafka_run = None
         self.pg_dir = None
         self.redis_up = False
         atexit.register(self.stop)
@@ -278,7 +289,51 @@ class _Services:
             self.redis_up = True
         subprocess.run(['redis-cli', '-p', str(self.redis_port), 'flushall'], capture_output=True)
 
+    def check_kafka(self):
+        if not os.path.exists(os.path.join(self.kafka_home, 'bin', 'kafka-server-start.sh')):
+            raise SystemExit(f'no Apache Kafka in {self.kafka_home} (set SD_KAFKA_HOME). README.md says how to get it')
+
+    def kafka(self):
+        """A new empty broker for every program, so offsets and producer ids start again and the output repeats."""
+        self.check_kafka()
+        self.stop_kafka()
+        d = tempfile.mkdtemp(prefix='sd-build-kafka-')
+        conf = os.path.join(d, 'server.properties')
+        p = self.kafka_port
+        open(conf, 'w').write(
+            'process.roles=broker,controller\nnode.id=1\n'
+            f'controller.quorum.bootstrap.servers=127.0.0.1:{p + 1}\n'
+            f'listeners=PLAINTEXT://127.0.0.1:{p},CONTROLLER://127.0.0.1:{p + 1}\ncontroller.listener.names=CONTROLLER\n'
+            f'log.dirs={d}/data\noffsets.topic.replication.factor=1\ntransaction.state.log.replication.factor=1\n'
+            'transaction.state.log.min.isr=1\ngroup.initial.rebalance.delay.ms=0\nauto.create.topics.enable=false\n'
+            'log.cleaner.backoff.ms=500\nlog.initial.task.delay.ms=500\n')
+        env = dict(os.environ, KAFKA_HEAP_OPTS='-Xmx512m -Xms256m', LOG_DIR=d)
+        b = os.path.join(self.kafka_home, 'bin')
+        uid = subprocess.run([f'{b}/kafka-storage.sh', 'random-uuid'], capture_output=True, text=True, env=env).stdout.strip().split()[-1]
+        r = subprocess.run([f'{b}/kafka-storage.sh', 'format', '--standalone', '-t', uid, '-c', conf], capture_output=True, text=True, env=env)
+        if r.returncode:
+            raise SystemExit('kafka-storage format failed:\n' + r.stdout[-800:] + r.stderr[-1500:])
+        out = open(os.path.join(d, 'out.log'), 'w')
+        proc = subprocess.Popen([f'{b}/kafka-server-start.sh', conf], stdout=out, stderr=out, env=env, start_new_session=True)
+        self.kafka_run = (proc, d)
+        for _ in range(240):
+            if 'Kafka Server started' in open(out.name).read():
+                return
+            if proc.poll() is not None:
+                break
+            time.sleep(0.25)
+        raise SystemExit(f'Kafka did not start on port {p}:\n' + open(out.name).read()[-2000:])
+
+    def stop_kafka(self):
+        if self.kafka_run:
+            proc, d = self.kafka_run
+            proc.kill()                       # the data is thrown away, so no clean shutdown is needed
+            proc.wait()
+            shutil.rmtree(d, ignore_errors=True)
+            self.kafka_run = None
+
     def stop(self):
+        self.stop_kafka()
         if self.pg_dir:
             subprocess.run([*AS_PG, f'{PGBIN}/pg_ctl', '-D', self.pg_dir, '-m', 'fast', 'stop'], capture_output=True)
             shutil.rmtree(self.pg_dir, ignore_errors=True)
@@ -293,7 +348,8 @@ class _Services:
 
 
 SERVICES = _Services()
-NEEDS = {'pgs': 'real Postgres 16 servers of its own', 'pg': 'a real Postgres 16 server', 'redis': 'a real Redis server', 'http': 'real network sockets'}
+NEEDS = {'pgs': 'real Postgres 16 servers of its own', 'pg': 'a real Postgres 16 server', 'redis': 'a real Redis server', 'http': 'real network sockets',
+         'kafka': 'a real Apache Kafka broker', 'kafkas': 'three real Apache Kafka servers of its own'}
 
 
 def _execute(kind, src, needs, beside=()):
@@ -311,6 +367,12 @@ def _execute(kind, src, needs, beside=()):
             env['SD_HTTP_PORT'] = str(SERVICES.http_port)
         if 'pgs' in needs:
             env['SD_PG_PORTS'] = ' '.join(str(SERVICES.pg_port + i) for i in (1, 2, 3))
+        if 'kafka' in needs:
+            SERVICES.kafka()
+            env.update(SD_KAFKA=f'127.0.0.1:{SERVICES.kafka_port}', SD_KAFKA_HOME=SERVICES.kafka_home)
+        if 'kafkas' in needs:
+            SERVICES.check_kafka()
+            env.update(SD_KAFKA_PORTS=' '.join(str(SERVICES.kafka_port + i) for i in range(2, 8)), SD_KAFKA_HOME=SERVICES.kafka_home)
         with tempfile.TemporaryDirectory() as d:
             if kind == 'sql':
                 f = os.path.join(d, 'main.sql')
@@ -329,6 +391,7 @@ def _execute(kind, src, needs, beside=()):
     finally:
         if db:
             SERVICES.drop_db(db)
+        SERVICES.stop_kafka()
 
 
 def real(key, src, notes=None, title=None, needs=(), why='', kind='python', uses=()):
