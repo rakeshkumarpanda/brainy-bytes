@@ -16,7 +16,7 @@
     title: 'Latency numbers, stretched to human time',
     sub: 'Each Step adds one operation from Peter Norvig\u2019s table of approximate timings. Tick the box to stretch time so that 1 nanosecond becomes 1 second, and the gaps become easy to feel.',
     ask: 'Reading from memory and reading from disk both feel instant to a person. Why does it matter so much to a design which one a request does?',
-    rule: 'MEMORY ≈ 100 ns.  DISK SEEK ≈ 10 MILLION ns.  A CROSS OCEAN ROUND TRIP ≈ 150 ms',
+    rule: 'MEMORY ≈ 100 ns.  DISK SEEK ≈ 8 MILLION ns.  A CROSS OCEAN ROUND TRIP ≈ 150 ms',
     take: f => { const l = f[f.length - 1]; return `From an L1 cache read to a round trip across the ocean is a factor of ${SDZ.num(1.5e8 / 0.5)}. Each step down the table is a different world, so a design that keeps hot data in memory and avoids extra round trips wins by orders of magnitude${l.p.human ? ', like seconds against years' : ''}.`; },
     W: 660, H: 420,
     params: [
@@ -171,7 +171,7 @@
       else if (k !== 'pick' && z.p.pick !== 'mine') z.set({ pick: 'mine' });
     },
     tips: [
-      { t: 'Play the photo app. Storage is the big number, about 100 TB a year of photos.', set: { pick: 'photo', dau: 50, writes: 2, ratio: 20, kb: 200, peak: 3, years: 5 }, play: true },
+      { t: 'Play the photo app. Storage is the big number, about 7.3 PB of photos a year before copies.', set: { pick: 'photo', dau: 50, writes: 2, ratio: 20, kb: 200, peak: 3, years: 5 }, play: true },
       { t: 'Try the chat app. Many small writes: the write rate, not storage, is the hard part.', set: { pick: 'chat', dau: 200, writes: 40, ratio: 1, kb: 0.2, peak: 3, years: 2 }, play: true },
       { t: 'Try the URL shortener. Few writes, 100 reads per write: a read heavy system that loves a cache.', set: { pick: 'short', dau: 10, writes: 0.1, ratio: 100, kb: 0.5, peak: 2, years: 10 }, play: true }
     ],

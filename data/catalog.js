@@ -21427,6 +21427,24 @@ function sdFoundModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-numbers", title: "Latency numbers, percentiles and estimation", emoji: "1.3", page: "content/system-design/sd-numbers.html",
+        summary: "The latency ladder, percentiles, the tail at scale, back of the envelope estimation and utilisation, with real measured percentiles from a local server.",
+        keywords: ["latency numbers", "percentiles", "p99", "tail at scale", "estimation", "QPS", "capacity"],
+        minutes: 110, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "latency", title: "Latency numbers every engineer should feel", emoji: "", group: "Lesson", keywords: ["latency numbers", "nanosecond", "L1 cache", "main memory", "disk seek", "SSD", "round trip", "orders of magnitude", "Norvig"] },
+        { id: "pct", title: "Averages lie: percentiles and the tail", emoji: "", group: "Lesson", keywords: ["percentile", "p50", "p95", "p99", "median", "mean", "tail latency", "histogram", "Nagle", "delayed ACK"] },
+        { id: "tail", title: "The tail at scale", emoji: "", group: "Lesson", keywords: ["tail at scale", "fan out", "hedged request", "tied request", "Dean and Barroso", "63 percent", "partial results"] },
+        { id: "estimate", title: "Back of the envelope estimation", emoji: "", group: "Lesson", keywords: ["estimation", "back of the envelope", "QPS", "DAU", "peak factor", "storage", "bandwidth", "powers of ten", "86,400"] },
+        { id: "capacity", title: "How much one machine can take", emoji: "", group: "Lesson", keywords: ["capacity", "utilisation", "queueing", "M/M/1", "Little’s law", "headroom", "load test", "pgbench", "redis-benchmark"] },
+        { id: "practice", title: "A full estimate, checked out loud", emoji: "", group: "Lesson", keywords: ["worked estimate", "chat app", "photo app", "storage", "write rate", "sharding", "sensitivity", "estimation practice"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
