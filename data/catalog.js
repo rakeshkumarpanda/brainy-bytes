@@ -21769,6 +21769,83 @@ function sdDataModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-d2", title: "Data on many machines", emoji: "2", step: 2, part: "data", level: "Intermediate", blurb: "Copies of the same data and what happens when they disagree, data divided over many machines, how real databases grow, and counting with very little memory.", topics: [
+      { id: "sd-replication", title: "Replication", emoji: "3.5", page: "content/system-design/sd-replication.html",
+        summary: "Leaders, followers and leaderless copies on real Postgres servers, with lag, failover, split brain, quorums and CRDTs.",
+        keywords: ["replication", "replication lag", "failover", "split brain", "quorum", "multi leader", "CRDT"],
+        minutes: 140, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "copies", title: "One leader and its followers", emoji: "", group: "Lesson", keywords: ["replication", "leader", "follower", "primary", "standby", "replica", "streaming replication", "LSN", "pg_basebackup", "replication slot", "read replica", "WAL"] },
+        { id: "sync", title: "To wait or not to wait", emoji: "", group: "Lesson", keywords: ["synchronous replication", "asynchronous replication", "synchronous_commit", "remote_apply", "RPO", "RTO", "durability", "SyncRep", "quorum commit", "commit latency"] },
+        { id: "lag", title: "What readers of a late copy see", emoji: "", group: "Lesson", keywords: ["replication lag", "eventual consistency", "read your own writes", "monotonic reads", "consistent prefix", "sticky reads", "LSN marker", "pg_last_wal_replay_lsn", "causal consistency"] },
+        { id: "failover", title: "Failover, and two leaders by mistake", emoji: "", group: "Lesson", keywords: ["failover", "promotion", "split brain", "heartbeat", "fencing", "STONITH", "lease", "majority", "pg_rewind", "timeline", "GitHub 2018", "Orchestrator", "Patroni"] },
+        { id: "multi", title: "More than one leader", emoji: "", group: "Lesson", keywords: ["multi leader", "active active", "write conflict", "logical replication", "publication", "subscription", "last write wins", "concurrent writes", "conflict avoidance", "offline", "origin"] },
+        { id: "quorum", title: "No leader at all: quorums", emoji: "", group: "Lesson", keywords: ["quorum", "leaderless", "Dynamo", "Cassandra", "N R W", "read repair", "hinted handoff", "anti-entropy", "Merkle tree", "sloppy quorum", "version", "last write wins"] },
+        { id: "crdt", title: "Data that merges by itself: a first look at CRDTs", emoji: "", group: "Lesson", keywords: ["CRDT", "G-Counter", "PN-Counter", "OR-Set", "merge", "convergence", "commutative", "idempotent", "offline", "strong eventual consistency"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-partitioning", title: "Partitioning and sharding", emoji: "3.6", page: "content/system-design/sd-partitioning.html",
+        summary: "Ranges, hashes and the consistent hash ring, live moves on Redis Cluster and Postgres, hot keys and secondary indexes.",
+        keywords: ["partitioning", "sharding", "consistent hashing", "virtual nodes", "rebalancing", "hot key", "secondary index"],
+        minutes: 135, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "divide", title: "Dividing the data: by range or by hash", emoji: "", group: "Lesson", keywords: ["partitioning", "sharding", "shard", "partition key", "range partitioning", "hash partitioning", "clustering key", "hot range", "split", "sort key"] },
+        { id: "ring", title: "Consistent hashing, from the beginning", emoji: "", group: "Lesson", keywords: ["consistent hashing", "hash ring", "virtual nodes", "vnodes", "token", "modulo hashing", "preference list", "Karger", "Dynamo", "Cassandra", "num_tokens"] },
+        { id: "rebalance", title: "Moving data while the shop is open", emoji: "", group: "Lesson", keywords: ["rebalancing", "logical shards", "hash slots", "Redis Cluster", "CRC16", "hash tag", "MOVED", "ASK", "resharding", "routing table", "shard map", "Notion", "online migration"] },
+        { id: "hot", title: "Hot keys: when one is too popular", emoji: "", group: "Lesson", keywords: ["hot key", "hot partition", "skew", "salting", "write sharding", "request coalescing", "DynamoDB limits", "local cache", "celebrity problem", "Discord"] },
+        { id: "secondary", title: "Searching by something else: secondary indexes", emoji: "", group: "Lesson", keywords: ["secondary index", "local index", "global index", "scatter gather", "GSI", "tail latency", "unique constraint", "projection", "document partitioned", "term partitioned"] },
+        { id: "living", title: "Living with shards: what becomes harder", emoji: "", group: "Lesson", keywords: ["cross shard join", "colocation", "reference table", "cross shard transaction", "cursor pagination", "blast radius", "schema change", "when to shard", "fan out query"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-databases-at-scale", title: "Databases at scale", emoji: "3.7", page: "content/system-design/sd-databases-at-scale.html",
+        summary: "Pools, VACUUM, wraparound and partitions on a real Postgres, then DynamoDB, Cassandra and distributed SQL, and how to choose.",
+        keywords: ["PgBouncer", "VACUUM", "wraparound", "partitioning", "DynamoDB", "Cassandra", "NewSQL"],
+        minutes: 140, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "ladder", title: "The ladder: small steps before the big one", emoji: "", group: "Lesson", keywords: ["scaling Postgres", "pg_stat_statements", "vertical scaling", "read replicas", "statement_timeout", "lock_timeout", "idle in transaction", "OpenAI", "workload isolation"] },
+        { id: "pool", title: "Connections and pools", emoji: "", group: "Lesson", keywords: ["connection pool", "PgBouncer", "transaction pooling", "session pooling", "max_connections", "too many clients", "idle in transaction", "Little law", "work_mem", "prepared statements"] },
+        { id: "vacuum", title: "Old versions and VACUUM", emoji: "", group: "Lesson", keywords: ["VACUUM", "autovacuum", "bloat", "dead tuples", "MVCC", "VACUUM FULL", "HOT update", "fillfactor", "long transaction", "xmin horizon"] },
+        { id: "wraparound", title: "The clock of transaction numbers", emoji: "", group: "Lesson", keywords: ["transaction id wraparound", "freeze", "xid", "relfrozenxid", "datfrozenxid", "autovacuum_freeze_max_age", "Sentry", "anti-wraparound vacuum"] },
+        { id: "months", title: "Large tables cut into months", emoji: "", group: "Lesson", keywords: ["table partitioning", "partition pruning", "retention", "drop partition", "detach partition", "declarative partitioning", "time series", "unique constraint"] },
+        { id: "keyvalue", title: "DynamoDB and Cassandra: the questions come first", emoji: "", group: "Lesson", keywords: ["DynamoDB", "Cassandra", "single table design", "sort key", "read unit", "write unit", "tombstone", "gc_grace_seconds", "repair", "query first", "denormalisation", "wide column"] },
+        { id: "newsql", title: "Distributed SQL, and how to choose", emoji: "", group: "Lesson", keywords: ["NewSQL", "distributed SQL", "Spanner", "CockroachDB", "parallel commits", "two phase commit", "choosing a database", "majority", "retry error", "ranges"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-sketches", title: "Sketches: Bloom, count-min and HyperLogLog", emoji: "3.8", page: "content/system-design/sd-sketches.html",
+        summary: "Bloom filter, count-min sketch and HyperLogLog built from nothing, with the error worked out by hand.",
+        keywords: ["Bloom filter", "count-min sketch", "HyperLogLog", "false positive", "heavy hitters", "distinct count"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "forget", title: "Answers that are almost right", emoji: "", group: "Lesson", keywords: ["sketch", "approximate counting", "probabilistic data structure", "streaming algorithms", "distinct count", "mergeable", "error bound"] },
+        { id: "bloom", title: "The Bloom filter: surely not, or probably", emoji: "", group: "Lesson", keywords: ["Bloom filter", "false positive", "no false negatives", "hash functions", "bit array", "membership", "double hashing", "Burton Bloom"] },
+        { id: "bloommath", title: "How large must the filter be: the calculation", emoji: "", group: "Lesson", keywords: ["false positive rate", "bits per key", "optimal k", "ln 2", "half full", "error maths", "Bloom filter sizing"] },
+        { id: "bloomuse", title: "Bloom filters at work, and what they cannot do", emoji: "", group: "Lesson", keywords: ["one-hit wonder", "Akamai", "cache penetration", "counting Bloom filter", "cuckoo filter", "scalable Bloom filter", "rotating filters", "deduplication"] },
+        { id: "countmin", title: "Counting in a table that is too small", emoji: "", group: "Lesson", keywords: ["count-min sketch", "heavy hitters", "top k", "frequency estimation", "Markov inequality", "epsilon", "delta", "hot key detection", "conservative update"] },
+        { id: "hll", title: "HyperLogLog: counting without a list", emoji: "", group: "Lesson", keywords: ["HyperLogLog", "cardinality estimation", "distinct count", "leading zeros", "register", "harmonic mean", "linear counting", "Flajolet", "alpha"] },
+        { id: "hlluse", title: "HyperLogLog: error, merging and Redis", emoji: "", group: "Lesson", keywords: ["HyperLogLog", "PFADD", "PFCOUNT", "PFMERGE", "standard error", "unique visitors", "merge", "Redis", "idempotent"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
