@@ -15,3 +15,5 @@
 .assign{display:grid;gap:8px;margin:8px 0}
 .assign > div{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}
 .assign b.lv{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-right:6px;background:var(--surface2);border:1px solid var(--line)}
+.sol{margin:8px 0 2px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);padding:6px 12px}
+.sol>summary{cursor:pointer;font-weight:800;color:var(--accent-deep)}

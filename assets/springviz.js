@@ -1,6 +1,7 @@
 /* ===== Interactive animations for the Spring Boot chapters, added to the shared VIZ widgets (assets/viz.js) =====
    Every widget takes the reader's own input and replays what Spring does with it, step by step.
    <div class="viz" data-viz="jboot"></div>      the auto configurations Boot checks at start up, and why each one matches or not
+   <div class="viz" data-viz="jprops"></div>     one setting looked up in every source, strongest first
    <div class="viz" data-viz="jbeans"></div>     the bean container finding, creating and wiring beans, and the errors when it cannot
    <div class="viz" data-viz="jproxy"></div>     a call going through a Spring proxy, and the self call that skips it
    <div class="viz" data-viz="jdispatch"></div>  one HTTP request on its way through Tomcat, the filters and the DispatcherServlet
@@ -81,6 +82,41 @@
       P.load(steps.length + 1);
     }
     wireChips(b, 'jar', build); wireChips(b, 'you', build);
+    build();
+  };
+
+  /* ---------- jprops: one setting, looked up from the strongest source down ---------- */
+  W.jprops = el => {
+    const b = K.shell(el, 'Where does app.greeting come from', 'Type a value for each source or leave the box empty, then press Play. Boot asks the strongest source first and stops at the first answer.');
+    const S = [['arg', 'Command line argument', '--app.greeting=', ''], ['env', 'Environment variable', 'APP_GREETING=', 'Vanakkam'], ['out', 'yaml beside the jar', 'config/application.yaml', ''], ['in', 'yaml inside the jar', 'application.yaml', 'Hello'], ['def', 'Default in the code', '${app.greeting:...}', '']];
+    b.innerHTML = `${S.map(([k, t, , v]) => row(t, `<input class="jv-in" data-in="${k}" value="${v}" placeholder="not set" aria-label="${t}" style="width:170px">`)).join('')}
+      <ul class="sv-list" data-list></ul>
+      <p style="margin:6px 0"><span class="jv-res" data-res>no value yet</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { on: -1, seen: {}, res: '', m: 'Press ▶ Play.' };
+      $('[data-list]', b).innerHTML = S.map(([, t, how], i) => { const r = st.seen[i]; return `<li class="${i === st.on ? 'on' : r === 'hit' ? 'ok' : r ? 'dim' : ''}"><b>${esc(how)}</b><small>${i + 1}. ${t}${r === 'hit' ? ', found here' : r === 'miss' ? ', not set' : r === 'skip' ? ', never asked' : ''}</small></li>`; }).join('');
+      const o = $('[data-res]', b); o.textContent = st.res || 'no value yet'; o.className = 'jv-res' + (st.res ? (st.fail ? ' no' : ' yes') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1300);
+    function build() {
+      const val = S.map(([k]) => $(`[data-in="${k}"]`, b).value.trim()), seen = {};
+      steps = [{ on: -1, seen: {}, res: '', m: 'The controller asks for app.greeting. Boot holds all its sources in one list, ordered from strong to weak.' }];
+      let hit = -1;
+      for (let i = 0; i < S.length && hit < 0; i++) {
+        steps.push({ on: i, seen: { ...seen }, res: '', m: `Boot asks source ${i + 1}, ${S[i][1].replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}. ${val[i] ? 'It has a value.' : 'The setting is not there, so the search goes on.'}` });
+        if (val[i]) hit = i; else seen[i] = 'miss';
+      }
+      if (hit < 0) steps.push({ on: -1, seen: { ...seen }, fail: 1, res: 'the app does not start', m: 'No source knows the setting and the code gives no default. The start fails with <mark>Could not resolve placeholder \'app.greeting\'</mark>.' });
+      else {
+        seen[hit] = 'hit';
+        const weak = []; for (let i = hit + 1; i < S.length; i++) { seen[i] = 'skip'; if (val[i]) weak.push(esc(val[i])); }
+        steps.push({ on: -1, seen: { ...seen }, res: 'app.greeting = ' + val[hit], m: `The search stops. The value is <mark>${esc(val[hit])}</mark>. ${weak.length ? `The weaker value${weak.length > 1 ? 's' : ''} ${weak.join(' and ')} ${weak.length > 1 ? 'were' : 'was'} never looked at.` : 'No weaker source had a value.'}` });
+      }
+      P.load(steps.length + 1);
+    }
+    b.querySelectorAll('[data-in]').forEach(i => i.addEventListener('input', build));
     build();
   };
 

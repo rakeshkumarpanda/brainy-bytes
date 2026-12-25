@@ -22,3 +22,12 @@ public class {cls} {{
     }}{body}
 }}
 '''
+
+
+def spread(quiz, places=(1, 3, 0, 2, 2, 0, 3, 1)):
+    """Quiz questions are written with the right answer first. This moves it to a different place in each question."""
+    for i, q in enumerate(quiz):
+        right = q['o'].pop(q['a'])
+        q['a'] = min(places[i % len(places)], len(q['o']))
+        q['o'].insert(q['a'], right)
+    return quiz
