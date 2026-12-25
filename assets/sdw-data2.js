@@ -1554,3 +1554,220 @@ COMMIT
     }
   });
 })();
+
+/* =====================================================================================================
+   3.8  Sketches: a small hash shared by the three animations
+   ===================================================================================================== */
+const SDH = (s, seed = 0) => { let h = (2166136261 ^ Math.imul(seed + 1, 2654435769)) >>> 0; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+const SDWORDS = (s, max) => String(s || '').toLowerCase().split(/[\s,]+/).map(x => x.replace(/[^a-z0-9]/g, '').slice(0, 8)).filter(Boolean).slice(0, max);
+
+/* =====================================================================================================
+   3.8  Bloom filter
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdbloom', {
+    title: 'A row of lamps that remembers words',
+    sub: 'Each word switches on a few lamps, chosen by hash functions. Later we ask for other words. Up to 8 words to remember and 4 to ask for, separated by commas.',
+    ask: 'The filter does not store a single word. How can it still say with certainty that a word is new?',
+    rule: 'ONE DARK LAMP: SURELY NEW.  ALL LAMPS ON: PROBABLY SEEN',
+    take: f => { const l = f[f.length - 1]; return `${l.on} of ${l.p.m} lamps are on. ${l.fp ? `${l.fp} new word${l.fp > 1 ? 's were' : ' was'} taken for a known one, because other words had switched on all of its lamps.` : 'This time no new word was mistaken for a known one.'} A word that was put in is never denied.`; },
+    W: 660, H: 400,
+    params: [
+      { k: 'put', label: 'Words to remember', type: 'text', v: 'owl, cat, dog' },
+      { k: 'ask', label: 'Words to ask for', type: 'text', v: 'cat, fox, bat' },
+      { k: 'm', label: 'Lamps', min: 8, max: 32, step: 4, v: 16 },
+      { k: 'k', label: 'Lamps for each word', min: 1, max: 5, v: 2 }
+    ],
+    tips: [
+      { t: 'Three words, two lamps each. Then three questions.', set: { put: 'owl, cat, dog', ask: 'cat, fox, bat', m: 16, k: 2 }, play: true },
+      { t: 'Eight words in the same 16 lamps. Nearly everything looks known.', set: { put: 'owl, cat, dog, hen, pig, bee, ant, elk', ask: 'cat, fox, bat, cow', m: 16, k: 2 }, play: true },
+      { t: 'The same eight words with 32 lamps.', set: { put: 'owl, cat, dog, hen, pig, bee, ant, elk', ask: 'cat, fox, bat, cow', m: 32, k: 2 }, play: true }
+    ],
+    code: {
+      python: `def places(word):
+@pl     return [hash(word, i) % M for i in range(K)]
+
+def add(word):
+@add     for p in places(word): lamps[p] = 1
+
+def seen(word):
+@ask     for p in places(word):
+@no         if lamps[p] == 0: return False   # surely new
+@yes     return True                          # probably seen`
+    },
+    frames(p) {
+      const W = SDWORDS(p.put, 8), Q = SDWORDS(p.ask, 4), L = Array(p.m).fill(0), fr = [], done = []; let fp = 0;
+      const pl = w => Array.from({ length: p.k }, (_, i) => SDH(w, i) % p.m);
+      const add = o => fr.push({ L: L.slice(), on: L.filter(Boolean).length, fp, done: done.map(x => ({ ...x })), p: { ...p }, ...o });
+      add({ say: `${p.m} lamps, all dark. Nothing has been seen yet.`, calc: `${p.m} bits`, line: [] });
+      W.forEach(w => { const P = pl(w), nu = [...new Set(P.filter(x => !L[x]))]; P.forEach(x => { L[x] = 1; }); add({ hot: P, w, md: 'in', say: `The word ${w} belongs to the lamps ${P.join(' and ')}. ${nu.length ? `Newly switched on: ${nu.join(' and ')}.` : 'All of them were on already.'}`, calc: `${w} → ${P.join(', ')}`, line: ['pl', 'add'] }); });
+      Q.forEach(w => { const P = pl(w), bad = P.find(x => !L[x]), real = W.includes(w), yes = bad === undefined; if (yes && !real) fp++; done.push({ w, r: yes ? real ? 'known, and that is right' : 'known, and that is wrong' : 'surely new', bad: yes && !real, yes }); add({ hot: P, w, md: yes ? 'yes' : 'no', dark: bad, say: yes ? `Lamps ${P.join(' and ')} are on, so the filter says that ${w} was probably seen. ${real ? 'It was.' : 'It never was. Other words had switched these lamps on.'}` : `Lamp ${bad} is dark. If ${w} had been put in, this lamp would be on. So it is surely new.`, calc: `${w}: ${P.map(x => L[x]).join(', ')} → ${yes ? 'maybe' : 'no'}`, line: yes ? ['pl', 'ask', 'yes'] : ['pl', 'ask', 'no'] }); });
+      const on = L.filter(Boolean).length;
+      add({ fin: true, say: `${on} of ${p.m} lamps are on. For a random new word, the chance to meet only burning lamps is ${on}/${p.m} for each lamp, multiplied ${p.k} time${p.k > 1 ? 's' : ''}.`, calc: `(${on}/${p.m})^${p.k} = ${SDZ.r((on / p.m) ** p.k * 100, 1)}%`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, m = f.p.m, per = 16, w = 38;
+      for (let i = 0; i < m; i++) { const r = Math.floor(i / per), x = 34 + (i % per) * 39.5, y = 74 + r * 76, on = f.L[i], hot = (f.hot || []).includes(i), dk = f.dark === i; D.circle(z.g, x, y, hot ? 17 : 14, { fill: on ? FDZ.col(z, 'orange') : c.surf, stroke: dk ? FDZ.col(z, 'red') : hot ? c.ink : c.line, w: hot ? 3 : 1.4 }); D.text(z.g, on ? '1' : '0', x, y + 1, { a: 'center', bl: 'middle', s: 13, b: true, c: on ? '#1b1b1b' : c.ink2 }); D.text(z.g, String(i), x, y + 31, { a: 'center', s: 11, c: c.ink2 }); }
+      if (f.w) D.text(z.g, f.md === 'in' ? `put in: ${f.w}` : `asked for: ${f.w}`, 14, 30, { s: 16, b: true, c: c.ink }); else D.text(z.g, 'the lamps', 14, 30, { s: 14, b: true, c: c.ink });
+      D.text(z.g, `${f.on} of ${m} on`, 646, 30, { a: 'right', s: 13, b: true, c: c.ink2 });
+      f.done.forEach((q, i) => { const x = 14 + (i % 2) * 320, y = 220 + Math.floor(i / 2) * 60; MLZ.rr(z.g, x, y, 312, 50, 10, { fill: FDZ.tint(z, q.bad ? 'red' : q.yes ? 'green' : 'accent', 0.18), stroke: c.line, w: 1.1 }); D.text(z.g, q.w, x + 14, y + 26, { bl: 'middle', s: 14, b: true, c: c.ink }); D.text(z.g, q.r, x + 298, y + 26, { a: 'right', bl: 'middle', s: 12.5, c: c.ink }); });
+      if (f.fin) FDZ.banner(z, f.fp ? `${f.fp} false alarm${f.fp > 1 ? 's' : ''}, no word forgotten` : 'No false alarm, no word forgotten', !f.fp);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.8  How many hash functions: the curve with a lowest point
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdbloomk', {
+    title: 'How many lamps for each word',
+    sub: 'The filter has a fixed number of bits for each key. The trace tries 1 to 12 hash functions and calculates the share of false alarms each time.',
+    ask: 'More lamps for each word mean more tests for a stranger. Why does the error rise again after a certain point?',
+    rule: 'THE BEST FILTER IS HALF FULL',
+    take: f => { const l = f[f.length - 1]; return `With ${l.p.b} bits for each key the best number is ${l.best}, with ${SDZ.r(l.E[l.best - 1] * 100, 2)} percent false alarms. At that point about half of the bits are on.`; },
+    W: 660, H: 400,
+    params: [{ k: 'b', label: 'Bits for each key', min: 4, max: 16, v: 10 }],
+    tips: [
+      { t: 'Ten bits for each key, a very common choice.', set: { b: 10 }, play: true },
+      { t: 'Only five bits for each key.', set: { b: 5 }, play: true },
+      { t: 'Sixteen bits. The curve falls very low.', set: { b: 16 }, play: true }
+    ],
+    code: {
+      python: `for k in range(1, 13):
+@z     dark = exp(-k / bits_per_key)     # share of bits still 0
+@on     on = 1 - dark
+@e     error = on ** k                   # k lamps, all on by chance
+
+@best best_k = bits_per_key * ln(2)         # 0.693 × bits`
+    },
+    frames(p) {
+      const E = [], O = [], fr = []; const add = o => fr.push({ E: E.slice(), O: O.slice(), p: { ...p }, ...o });
+      add({ say: `Each key may use ${p.b} bits on average. We try one hash function first.`, calc: `m ÷ n = ${p.b}`, line: [] });
+      let best = 1;
+      for (let k = 1; k <= 12; k++) { const on = 1 - Math.exp(-k / p.b), e = on ** k; E.push(e); O.push(on); const was = best; if (e < E[best - 1]) best = k; add({ k, best, say: `${k} hash function${k > 1 ? 's' : ''}: ${SDZ.r(on * 100, 0)} percent of the bits are on, and a stranger meets only burning ones in ${SDZ.r(e * 100, 2)} percent of the cases. ${k === 1 ? '' : best === k ? 'Better than before.' : was === k - 1 ? 'Worse than before. The filter is getting too full.' : 'Still worse.'}`, calc: `${SDZ.r(on, 3)}^${k} = ${SDZ.r(e * 100, 2)}%`, line: ['z', 'on', 'e'] }); }
+      add({ best, fin: true, say: `The lowest point is at ${best}. The formula says ${p.b} × 0.693 = ${SDZ.r(p.b * Math.LN2, 2)}.`, calc: `k = ${best}, error ${SDZ.r(E[best - 1] * 100, 2)}% ✓`, line: 'best' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, y0 = 300, H = 240, mx = Math.max(1 - Math.exp(-1 / f.p.b), 0.02), lo = Math.max(1e-5, 0.6185 ** f.p.b / 2), h = e => Math.max(8, H * (Math.log(e) - Math.log(lo)) / (Math.log(mx) - Math.log(lo)));
+      D.text(z.g, 'share of false alarms (each line is ten times less)', 14, 26, { s: 12.5, b: true, c: c.ink });
+      for (const t of [0.1, 0.01, 0.001, 0.0001]) if (t < mx && t > lo) { const y = y0 - h(t); D.line(z.g, 58, y, 646, y, c.line, 1, [4, 4]); D.text(z.g, t * 100 + '%', 52, y, { a: 'right', bl: 'middle', s: 11.5, c: c.ink2 }); }
+      for (let k = 1; k <= 12; k++) { const x = 66 + (k - 1) * 48.5; D.text(z.g, String(k), x + 20, y0 + 18, { a: 'center', s: 12.5, b: f.best === k && f.fin, c: c.ink }); if (k > f.E.length) continue; const e = f.E[k - 1], hh = h(e), b = f.best === k; MLZ.rr(z.g, x, y0 - hh, 40, hh, 5, { fill: FDZ.tint(z, b ? 'green' : 'accent', b ? 0.7 : 0.45), stroke: f.k === k ? c.ink : c.line, w: f.k === k ? 2.6 : 1 }); D.text(z.g, SDZ.r(e * 100, e < 0.01 ? 2 : 1) + '%', x + 20, y0 - hh - 7, { a: 'center', s: 10.5, b: true, c: c.ink }); }
+      D.text(z.g, 'hash functions for each key', 356, y0 + 38, { a: 'center', s: 12, c: c.ink2 });
+      if (f.fin) FDZ.banner(z, `Best with ${f.best}, ${SDZ.r(f.O[f.best - 1] * 100, 0)} percent of the bits on`, true);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.8  Count-min sketch
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdcms', {
+    title: 'Counting with a table that is too small',
+    sub: 'Three rows of counters, each with its own hash function. Every word adds one in each row. The answer for a word is the smallest of its three counters. Up to 24 words.',
+    ask: 'Different words share the same counters. Why is the smallest of the three counters the best answer, and why can it never be too low?',
+    rule: 'ADD IN EVERY ROW, ANSWER WITH THE SMALLEST',
+    take: f => { const l = f[f.length - 1]; return `${l.bad} of ${l.rows.length} words are counted too high, and none too low. A counter can only receive too much, never too little, and the row with the fewest strangers comes closest to the truth.`; },
+    W: 660, H: 430,
+    params: [
+      { k: 's', label: 'The stream of words', type: 'text', v: 'tea milk tea rice tea salt milk tea corn tea bean milk plum tea oat tea' },
+      { k: 'w', label: 'Counters in each row', min: 4, max: 12, v: 6 },
+      { k: 'd', label: 'Rows', min: 1, max: 3, v: 3 }
+    ],
+    tips: [
+      { t: 'Sixteen words, three rows.', set: { s: 'tea milk tea rice tea salt milk tea corn tea bean milk plum tea oat tea', w: 6, d: 3 }, play: true },
+      { t: 'The same with a single row. Rare words pay for the frequent one.', set: { s: 'tea milk tea rice tea salt milk tea corn tea bean milk plum tea oat tea', w: 6, d: 1 }, play: true },
+      { t: 'Twelve counters in each row.', set: { s: 'tea milk tea rice tea salt milk tea corn tea bean milk plum tea oat tea', w: 12, d: 3 }, play: true }
+    ],
+    code: {
+      python: `def add(word):
+    for row in range(D):
+@add         table[row][hash(word, row) % W] += 1
+
+def count(word):
+@min     return min(table[row][hash(word, row) % W] for row in range(D))`
+    },
+    frames(p) {
+      const S = SDWORDS(p.s, 24), T = Array.from({ length: p.d }, () => Array(p.w).fill(0)), fr = [], real = {}; const at = w => T.map((_, r) => SDH(w, r + 40) % p.w); let rows = [], bad = 0;
+      const add = o => fr.push({ T: T.map(r => r.slice()), rows: rows.map(r => ({ ...r })), bad, n: S.length, p: { ...p }, ...o });
+      add({ say: `${p.d * p.w} counters, all at zero. No word will be stored.`, calc: `${p.d} × ${p.w} counters`, line: [] });
+      S.forEach((w, i) => { const A = at(w); A.forEach((c, r) => { T[r][c]++; }); real[w] = (real[w] || 0) + 1; add({ i, w, A, say: `${w} adds one to counter ${A.join(', ')} of the ${p.d > 1 ? p.d + ' rows' : 'row'}.`, calc: `${w} → ${A.join(', ')}`, line: 'add' }); });
+      Object.keys(real).sort((a, b) => real[b] - real[a]).slice(0, 8).forEach(w => { const A = at(w), V = A.map((c, r) => T[r][c]), est = Math.min(...V); if (est > real[w]) bad++; rows.push({ w, est, real: real[w] }); add({ w, A, q: V.indexOf(est), say: `Asked for ${w}: the counters say ${V.join(', ')}. The smallest is ${est}, and the truth is ${real[w]}.`, calc: `min(${V.join(', ')}) = ${est}${est === real[w] ? ' ✓' : ' ✗'}`, line: 'min' }); });
+      add({ fin: true, say: `${S.length} words went in. ${bad ? `${bad} of ${rows.length} answers ${bad > 1 ? 'are' : 'is'} too high` : 'All answers are right'}, and none is too low.`, calc: `${bad} too high, 0 too low`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, W = f.p.w, cw = Math.min(62, 540 / W);
+      D.text(z.g, f.w ? f.w : 'three rows of counters'.replace('three rows', f.p.d > 1 ? f.p.d + ' rows' : 'one row'), 14, 28, { s: f.w ? 17 : 14, b: true, c: c.ink }); if (f.i !== undefined) D.text(z.g, `word ${f.i + 1} of ${f.n}`, 646, 28, { a: 'right', s: 12.5, c: c.ink2 });
+      f.T.forEach((r, j) => { const y = 44 + j * 56; D.text(z.g, 'row ' + (j + 1), 14, y + 23, { bl: 'middle', s: 12.5, b: true, c: c.ink }); r.forEach((v, i) => { const hot = f.A && f.A[j] === i, x = 84 + i * (cw + 4); MLZ.rr(z.g, x, y, cw, 44, 7, { fill: hot ? FDZ.tint(z, f.q === j ? 'green' : 'orange', 0.45) : v ? FDZ.tint(z, 'accent', Math.min(0.5, 0.08 + v * 0.04)) : c.surf, stroke: hot ? c.ink : c.line, w: hot ? 2.4 : 1 }); D.text(z.g, String(v), x + cw / 2, y + 23, { a: 'center', bl: 'middle', s: 14, b: !!v, c: v ? c.ink : c.ink2 }); }); });
+      f.rows.forEach((r, i) => { const x = 14 + (i % 4) * 160, y = 224 + Math.floor(i / 4) * 74, ok = r.est === r.real; MLZ.rr(z.g, x, y, 152, 64, 10, { fill: FDZ.tint(z, ok ? 'green' : 'red', 0.18), stroke: c.line, w: 1 }); D.text(z.g, r.w, x + 12, y + 22, { bl: 'middle', s: 13.5, b: true, c: c.ink }); D.text(z.g, `answer ${r.est}, truth ${r.real}`, x + 12, y + 45, { bl: 'middle', s: 12, c: c.ink }); });
+      if (f.fin) FDZ.banner(z, f.bad ? `${f.bad} of ${f.rows.length} too high, none too low` : 'All right this time, none too low', !f.bad);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.8  HyperLogLog with sixteen registers
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdhll', {
+    title: 'Counting visitors by their rarest coin tosses',
+    sub: 'The hash of each visitor is a row of random bits. The first four bits choose one of 16 registers. In the rest we count up to the first 1. Each register keeps only the largest number that it has seen.',
+    ask: 'Sixteen small numbers are all that is kept. How can they tell whether 20 or 300 different visitors came?',
+    rule: 'KEEP ONLY THE RECORD. MANY VISITORS MAKE HIGH RECORDS',
+    take: f => { const l = f[f.length - 1]; return `${l.n} different visitors came, and the 16 registers say about ${l.est}. With so few registers an error of about 26 percent is normal. With 16,384 registers, as in Redis, it is 0.81 percent.`; },
+    W: 660, H: 420,
+    params: [
+      { k: 'n', label: 'Different visitors', min: 10, max: 400, step: 10, v: 100 },
+      { k: 'seed', label: 'Another crowd', min: 1, max: 9, v: 1 },
+      { k: 'twice', label: 'Everybody comes twice', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A hundred visitors.', set: { n: 100, seed: 1, twice: false }, play: true },
+      { t: 'The same hundred come twice. The registers do not change.', set: { n: 100, seed: 1, twice: true }, play: true },
+      { t: 'Four hundred visitors. The records are about two higher.', set: { n: 400, seed: 1, twice: false }, play: true }
+    ],
+    code: {
+      python: `def add(visitor):
+@bits     bits = hash(visitor)
+@reg     i = first four bits
+@run     rank = position of the first 1 in the rest
+@max     M[i] = max(M[i], rank)
+
+def count():
+@sum     E = 0.673 * 16 * 16 / sum(2 ** -m for m in M)
+@small     if E <= 40 and 0 in M: E = 16 * ln(16 / M.count(0))
+@ret     return E`
+    },
+    frames(p) {
+      const M = Array(16).fill(0), fr = [], add = o => fr.push({ M: M.slice(), n: p.n, p: { ...p }, ...o });
+      const put = i => { const h = SDH('visitor' + i, p.seed * 7), b = h.toString(2).padStart(32, '0'), r = parseInt(b.slice(0, 4), 2), k = b.slice(4).indexOf('1') + 1 || 29, up = k > M[r], was = M[r]; if (up) M[r] = k; return { b, r, k, up, was }; };
+      add({ say: 'Sixteen registers, all at 0.', calc: '16 registers', line: [] });
+      const one = Math.min(8, p.n);
+      for (let i = 0; i < one; i++) { const q = put(i); add({ q, r: q.r, cnt: i + 1, say: `Visitor ${i + 1}. The first four bits are ${q.b.slice(0, 4)}, so register ${q.r} is responsible. After them the first 1 stands at place ${q.k}. ${q.up ? `That is more than ${q.was} and is written down.` : `The register already holds ${q.was}, so nothing changes.`}`, calc: `register ${q.r}: max(${q.was}, ${q.k}) = ${Math.max(q.was, q.k)}`, line: ['bits', 'reg', 'run', 'max'] }); }
+      const st = [...new Set([20, 50, 100, 200, 300, 400, p.n].filter(x => x > one && x <= p.n))].sort((a, b) => a - b); let at = one;
+      st.forEach(t => { const ch = new Set(); for (; at < t; at++) { const q = put(at); if (q.up) ch.add(q.r); } add({ ch: [...ch], cnt: t, say: `Up to visitor ${t}, ${ch.size} register${ch.size === 1 ? '' : 's'} got a new record. New records become rarer, because they need ever longer runs of zeros.`, calc: `${t} visitors, highest record ${Math.max(...M)}`, line: 'max' }); });
+      if (p.twice) { const b4 = M.join(); for (let i = 0; i < p.n; i++) put(i); add({ cnt: p.n, say: `All ${p.n} come again. The same visitor has the same hash, so ${b4 === M.join() ? 'not one register changes' : 'something changed'}.`, calc: '0 new records', line: 'max' }); }
+      const S = M.reduce((a, m) => a + 2 ** -m, 0), E = 0.673 * 256 / S, V = M.filter(m => !m).length, sm = E <= 40 && V > 0, est = Math.round(sm ? 16 * Math.log(16 / V) : E);
+      add({ cnt: p.n, say: `Now the count. For each register take one half to the power of its record and add them all up. The sum is ${SDZ.r(S, 3)}.`, calc: `0.673 × 16² ÷ ${SDZ.r(S, 3)} = ${SDZ.r(E, 1)}`, line: 'sum' });
+      if (sm) add({ cnt: p.n, say: `The result is small and ${V} register${V > 1 ? 's are' : ' is'} still empty. In this case the number of empty ones tells more.`, calc: `16 × ln(16 ÷ ${V}) = ${est}`, line: 'small' });
+      add({ cnt: p.n, est, fin: true, say: `The registers say ${est}, and there were ${p.n}. That is ${SDZ.r(Math.abs(est - p.n) / p.n * 100, 0)} percent off.`, calc: `${est} for ${p.n}`, line: 'ret' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, y0 = 312, u = 15;
+      if (f.q) { const b = f.q.b, x0 = 14; D.text(z.g, 'hash', x0, 34, { s: 12.5, b: true, c: c.ink }); for (let i = 0; i < 24; i++) { const x = 58 + i * 22, reg = i < 4, one = i === 3 + f.q.k, run = i >= 4 && i < 3 + f.q.k; MLZ.rr(z.g, x, 18, 20, 26, 5, { fill: reg ? FDZ.tint(z, 'purple', 0.35) : one ? FDZ.tint(z, 'green', 0.6) : run ? FDZ.tint(z, 'orange', 0.35) : c.surf, stroke: c.line, w: 1 }); D.text(z.g, b[i], x + 10, 32, { a: 'center', bl: 'middle', s: 13, b: reg || one || run, c: reg || one || run ? c.ink : c.ink2 }); } D.text(z.g, `register ${f.q.r}`, 58, 62, { s: 12, b: true, c: c.ink }); D.text(z.g, `first 1 at place ${f.q.k}`, 150, 62, { s: 12, b: true, c: c.ink }); }
+      else D.text(z.g, f.cnt ? `${f.cnt} visitors so far` : 'nobody yet', 14, 34, { s: 15, b: true, c: c.ink });
+      f.M.forEach((m, i) => { const x = 16 + i * 40, hot = f.r === i, ch = (f.ch || []).includes(i), hh = Math.min(14, m) * u; if (m) MLZ.rr(z.g, x, y0 - hh, 32, hh, 5, { fill: FDZ.tint(z, hot || ch ? 'orange' : 'accent', 0.55), stroke: hot ? c.ink : c.line, w: hot ? 2.6 : 1 }); else MLZ.rr(z.g, x, y0 - 5, 32, 5, 2, { fill: c.bg, stroke: hot ? c.ink : c.line, w: 1 }); D.text(z.g, String(m), x + 16, y0 - hh - 9, { a: 'center', s: 13.5, b: true, c: c.ink }); D.text(z.g, String(i), x + 16, y0 + 17, { a: 'center', s: 11, c: c.ink2 }); });
+      D.text(z.g, 'the sixteen registers and their records', 14, y0 + 38, { s: 12, c: c.ink2 });
+      if (f.fin) FDZ.banner(z, `Answer ${f.est}, truth ${f.n}`, Math.abs(f.est - f.n) / f.n <= 0.3);
+    }
+  });
+})();

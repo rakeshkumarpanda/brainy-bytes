@@ -21767,6 +21767,25 @@ function sdDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-sketches", title: "Sketches: Bloom, count-min and HyperLogLog", emoji: "3.8", page: "content/system-design/sd-sketches.html",
+        summary: "Bloom filter, count-min sketch and HyperLogLog built from nothing, with the error worked out by hand.",
+        keywords: ["Bloom filter", "count-min sketch", "HyperLogLog", "false positive", "heavy hitters", "distinct count"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "forget", title: "Answers that are almost right", emoji: "", group: "Lesson", keywords: ["sketch", "approximate counting", "probabilistic data structure", "streaming algorithms", "distinct count", "mergeable", "error bound"] },
+        { id: "bloom", title: "The Bloom filter: surely not, or probably", emoji: "", group: "Lesson", keywords: ["Bloom filter", "false positive", "no false negatives", "hash functions", "bit array", "membership", "double hashing", "Burton Bloom"] },
+        { id: "bloommath", title: "How large must the filter be: the calculation", emoji: "", group: "Lesson", keywords: ["false positive rate", "bits per key", "optimal k", "ln 2", "half full", "error maths", "Bloom filter sizing"] },
+        { id: "bloomuse", title: "Bloom filters at work, and what they cannot do", emoji: "", group: "Lesson", keywords: ["one-hit wonder", "Akamai", "cache penetration", "counting Bloom filter", "cuckoo filter", "scalable Bloom filter", "rotating filters", "deduplication"] },
+        { id: "countmin", title: "Counting in a table that is too small", emoji: "", group: "Lesson", keywords: ["count-min sketch", "heavy hitters", "top k", "frequency estimation", "Markov inequality", "epsilon", "delta", "hot key detection", "conservative update"] },
+        { id: "hll", title: "HyperLogLog: counting without a list", emoji: "", group: "Lesson", keywords: ["HyperLogLog", "cardinality estimation", "distinct count", "leading zeros", "register", "harmonic mean", "linear counting", "Flajolet", "alpha"] },
+        { id: "hlluse", title: "HyperLogLog: error, merging and Redis", emoji: "", group: "Lesson", keywords: ["HyperLogLog", "PFADD", "PFCOUNT", "PFMERGE", "standard error", "unique visitors", "merge", "Redis", "idempotent"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
