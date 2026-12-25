@@ -22422,6 +22422,25 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-collab", title: "Collaborative editing and offline sync", emoji: "8.4", page: "content/system-design/sd-case-collab.html",
+        summary: "A complete design of shared documents with offline work: one server per document, OT and CRDT, last value wins for properties, delta sync, and file sync with conflicted copies.",
+        keywords: ["collaborative editing", "OT", "CRDT", "offline sync", "Google Docs", "case study", "interview"],
+        minutes: 135, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "feel", title: "One page and many pens", emoji: "", group: "Lesson", keywords: ["collaborative editing", "lost update", "locking", "convergence", "offline", "requirements", "case study"] },
+        { id: "server", title: "A room for each document", emoji: "", group: "Lesson", keywords: ["operation log", "snapshot", "document server", "optimistic update", "cursor", "base revision", "estimate", "WebSocket"] },
+        { id: "ot", title: "Rewriting a change that comes late", emoji: "", group: "Lesson", keywords: ["operational transformation", "OT", "transform function", "TP1", "Google Docs", "Jupiter", "revision log", "convergence test"] },
+        { id: "crdt", title: "Letters that know their place", emoji: "", group: "Lesson", keywords: ["CRDT", "RGA", "tombstone", "interleaving", "Fugue", "Eg-walker", "unique identifiers", "merge", "local-first"] },
+        { id: "things", title: "Drawings, lists and a phone in the tunnel", emoji: "", group: "Lesson", keywords: ["last writer wins", "Figma", "fractional indexing", "tree cycle", "offline first", "delta sync", "outbox", "cursor too old", "snapshot"] },
+        { id: "files", title: "Folders, copies with strange names and a silent ring", emoji: "", group: "Lesson", keywords: ["file sync", "three-way merge", "conflicted copy", "Dropbox", "content hash", "block deduplication", "silent push", "Notion", "merge base"] },
+        { id: "defend", title: "When it breaks, and what you will be asked", emoji: "", group: "Lesson", keywords: ["failure modes", "checksum", "undo", "permissions", "history retention", "randomized testing", "interview questions"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

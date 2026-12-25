@@ -816,3 +816,282 @@ def ticks(n):
     }
   });
 })();
+
+/* =====================================================================================================
+   8.4  Two changes to one text
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const op = (s, who, len) => {
+    const v = String(s).trim().split(/\s+/); let o;
+    if (/^ins$/i.test(v[0]) && v.length === 3 && /^\d+$/.test(v[1]) && v[2].length <= 3) o = { k: 'ins', p: +v[1], x: v[2] };
+    else if (/^del$/i.test(v[0]) && v.length === 2 && /^\d+$/.test(v[1])) o = { k: 'del', p: +v[1] };
+    else throw new Error(`Write the change of ${who} as "ins 0 S" (put S at place 0) or "del 2" (take away the letter at place 2).`);
+    if (o.p > (o.k === 'ins' ? len : len - 1)) throw new Error(`The change of ${who} points behind the end of the text. The first letter is at place 0.`);
+    return o;
+  };
+  const run = (t, o) => { t = t.slice(); if (o.k === 'ins') t.splice(Math.min(o.p, t.length), 0, ...o.x); else if (o.k === 'del' && o.p < t.length) t.splice(o.p, 1); return t; };
+  // rewrite a so that it does the same after b. first: a goes first when both insert at the same place
+  const xf = (a, b, first) => {
+    if (a.k === 'none' || b.k === 'none') return a;
+    if (b.k === 'ins') return b.p < a.p || (b.p === a.p && !(a.k === 'ins' && first)) ? { ...a, p: a.p + b.x.length } : a;
+    if (b.p < a.p) return { ...a, p: a.p - 1 };
+    return a.k === 'del' && b.p === a.p ? { k: 'none' } : a;
+  };
+  const txt = o => o.k === 'ins' ? `ins ${o.p} ${o.x}` : o.k === 'del' ? `del ${o.p}` : 'nothing to do';
+  CW.trace('sdiaot', {
+    title: 'Two people change one word',
+    sub: 'Both start with the same text and change it at the same moment. "ins 0 S" puts S at place 0, "del 2" takes away the letter at place 2. Places are counted from 0. Then the two changes cross on the way.',
+    ask: 'You say: cross out the third letter. What if somebody has just put a letter in front?',
+    rule: 'A PLACE IS ONLY RIGHT FOR THE TEXT IN WHICH IT WAS COUNTED',
+    take: f => { const l = f[f.length - 1]; return l.same ? `Both screens show ${l.a.join('') || 'an empty text'}. ${l.tr ? 'The late change was rewritten before it was used.' : 'It went well this time, by luck.'}` : `Asha sees ${l.a.join('')}, and Ben sees ${l.b.join('')}. From now on every further change makes it worse.`; },
+    W: 660, H: 330,
+    params: [
+      { k: 't', label: 'Text', type: 'text', v: 'CAT' },
+      { k: 'a', label: 'Asha', type: 'text', v: 'ins 0 S' },
+      { k: 'b', label: 'Ben', type: 'text', v: 'del 2' },
+      { k: 'x', label: 'Rewrite a change that comes late', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Changes are used as they come. The screens part.', set: { t: 'CAT', a: 'ins 0 S', b: 'del 2', x: false }, play: true },
+      { t: 'The late change is rewritten.', set: { t: 'CAT', a: 'ins 0 S', b: 'del 2', x: true }, play: true },
+      { t: 'Both write at the same place. Somebody must go first.', set: { t: 'CAT', a: 'ins 3 S', b: 'ins 3 !', x: true }, play: true },
+      { t: 'Both delete the same letter.', set: { t: 'CAAT', a: 'del 1', b: 'del 1', x: true }, play: true }
+    ],
+    code: {
+      python: `def rewrite(mine, other):      # mine comes after other
+    p, q = mine.place, other.place
+@ins     if other.kind == "ins" and (q < p or q == p and other_first):
+@ins         return mine.at(p + len(other.text))
+@del     if other.kind == "del" and q < p:
+@del         return mine.at(p - 1)
+@same     if both_delete_the_same_letter(mine, other):
+@same         return NOTHING
+@keep     return mine`
+    },
+    frames(p) {
+      const T = [...String(p.t).trim()]; if (!T.length || T.length > 8) throw new Error('Use a text of 1 to 8 letters.');
+      const A = op(p.a, 'Asha', T.length), B = op(p.b, 'Ben', T.length), fr = []; let a = T, b = T;
+      const add = o => fr.push({ a, b, A, B, tr: p.x, ...o });
+      const why = (o, by, n) => n.k === 'none' ? ['same', 'The letter is gone already, so nothing is left to do.'] : n.p === o.p ? ['keep', `The other change was behind it, so place ${o.p} is still right.`] : n.p > o.p ? ['ins', `${by.x.length === 1 ? 'A letter was' : by.x.length + ' letters were'} put in front, so place ${o.p} is now place ${n.p}.`] : ['del', `A letter in front has gone, so place ${o.p} is now place ${n.p}.`];
+      add({ say: `Both screens show ${T.join('')}.`, calc: `text: ${T.join('')}`, line: [] });
+      a = run(T, A); add({ la: true, say: `Asha does "${txt(A)}". Her own screen changes at once, without asking anybody.`, calc: `asha: ${a.join('') || 'empty'}`, line: [] });
+      b = run(T, B); add({ lb: true, say: `In the same moment Ben does "${txt(B)}". He has not seen the change of Asha.`, calc: `ben: ${b.join('') || 'empty'}`, line: [] });
+      add({ cross: true, say: 'Now the two changes travel to the other side.', calc: `${txt(A)}  ⇄  ${txt(B)}`, line: [] });
+      const B2 = p.x ? xf(B, A, false) : B, A2 = p.x ? xf(A, B, true) : A;
+      a = run(a, B2); let w = why(B, A, B2); add({ la: true, inA: B2, say: p.x ? `At Asha: "${txt(B)}" was counted in the old text. ${w[1]}` : `At Asha: "${txt(B)}" is used as it came.`, calc: `asha: ${txt(B2)} → ${a.join('') || 'empty'}`, line: p.x ? w[0] : [] });
+      b = run(b, A2); w = why(A, B, A2); add({ lb: true, inA: B2, inB: A2, say: p.x ? `At Ben: "${txt(A)}" was counted in the old text. ${w[1]}` : `At Ben: "${txt(A)}" is used as it came.`, calc: `ben: ${txt(A2)} → ${b.join('') || 'empty'}`, line: p.x ? w[0] : [] });
+      const same = a.join('') === b.join('');
+      add({ fin: true, same, inA: B2, inB: A2, say: same ? 'Both screens show the same text.' : 'The two screens show different texts, and nobody gets an error.', calc: `${a.join('') || 'empty'} ${same ? '=' : '≠'} ${b.join('') || 'empty'}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, row = (x, y, t, lit, col) => t.forEach((ch, i) => { MLZ.rr(z.g, x + i * 25, y, 23, 30, 5, { fill: lit ? FDZ.tint(z, col, 0.28) : c.surf, stroke: lit ? FDZ.col(z, col) : c.line, w: 1.4 }); D.text(z.g, ch, x + i * 25 + 11.5, y + 20, { a: 'center', s: 15, b: true, c: c.ink }); D.text(z.g, String(i), x + i * 25 + 11.5, y + 43, { a: 'center', s: 9.5, c: c.ink }); });
+      [['Screen of Asha', 14, f.a, f.la, 'accent', f.A, f.inA, 'from Ben'], ['Screen of Ben', 346, f.b, f.lb, 'green', f.B, f.inB, 'from Asha']].forEach(([t, x, s, lit, col, own, inc, from]) => {
+        MLZ.rr(z.g, x, 14, 300, 204, 10, { fill: 'transparent', stroke: c.line, w: 1.4 }); D.text(z.g, t, x + 12, 36, { s: 13.5, b: true, c: c.ink }); row(x + 12, 52, s, lit, col);
+        D.text(z.g, `own change: ${txt(own)}`, x + 12, 134, { s: 12.5, c: c.ink });
+        if (inc) { MLZ.rr(z.g, x + 8, 148, 284, 52, 6, { fill: FDZ.tint(z, 'gold', 0.18), stroke: 'transparent' }); D.text(z.g, `${from}: ${txt(f[own === f.A ? 'B' : 'A'])}`, x + 14, 168, { s: 12.5, c: c.ink }); D.text(z.g, `used here as: ${txt(inc)}`, x + 14, 188, { s: 12.5, b: true, c: c.ink }); }
+      });
+      if (f.cross) { D.line(z.g, 300, 226, 372, 254, FDZ.col(z, 'accent'), 2.4); D.line(z.g, 372, 226, 300, 254, FDZ.col(z, 'green'), 2.4); D.text(z.g, 'both changes are on the way', 330, 276, { a: 'center', s: 12.5, c: c.ink }); }
+      if (f.fin) FDZ.banner(z, f.same ? `The same text: ${f.a.join('')}` : `Two texts: ${f.a.join('')} and ${f.b.join('')}`, f.same);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.4  Two words in one gap
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdiaseq', {
+    title: 'Every letter has a name',
+    sub: 'Asha and Ben are both offline and type a word into the same gap. No server helps them. Choose how a letter remembers its place, and look at the text when both are back.',
+    ask: 'Two people squeeze a word into the same gap. Will you be able to read them?',
+    rule: 'SAME LETTERS, SAME RULE, SAME TEXT EVERYWHERE',
+    take: f => { const l = f[f.length - 1]; return `Both screens show ${l.out.map(x => x.ch).join('')}. ${l.whole ? 'Each word stayed in one piece.' : 'They agree, and the two words are mixed up. To agree is not yet to be useful.'}`; },
+    W: 660, H: 320,
+    params: [
+      { k: 't', label: 'Text before', type: 'text', v: 'AB' },
+      { k: 'g', label: 'Gap after letter', min: 1, max: 3, v: 1 },
+      { k: 'a', label: 'Asha types', type: 'text', v: 'cat' },
+      { k: 'b', label: 'Ben types', type: 'text', v: 'dog' },
+      { k: 'm', label: 'A letter remembers', type: 'select', v: 'num', opts: [['num', 'A number between its neighbours'], ['aft', 'The letter that it stands after']] }
+    ],
+    tips: [
+      { t: 'Numbers between the neighbours. The words mix.', set: { t: 'AB', g: 1, a: 'cat', b: 'dog', m: 'num' }, play: true },
+      { t: 'Each letter knows its left neighbour. The words stay whole.', set: { t: 'AB', g: 1, a: 'cat', b: 'dog', m: 'aft' }, play: true }
+    ],
+    code: {
+      python: `# way 1: a number between the neighbours
+@num place = (left.place + right.place) / 2
+@nsort text = sorted(letters, key=(place, name))
+# way 2: the letter to the left
+@aft letter = Letter(name, after=left.name, char)
+def walk(letter):
+@walk     yield letter
+@walk     for child in sorted(letters_after(letter)):
+@walk         yield from walk(child)`
+    },
+    frames(p) {
+      const T = [...String(p.t).trim()], W = (s, n) => { const v = [...String(s).trim()]; if (!v.length || v.length > 4 || v.includes(' ')) throw new Error(`Use 1 to 4 letters for ${n}.`); return v; };
+      if (T.length < 1 || T.length > 4) throw new Error('Use 1 to 4 letters for the text before.');
+      const g = Math.min(p.g, T.length), A = W(p.a, 'Asha'), B = W(p.b, 'Ben'), num = p.m === 'num', base = T.map((ch, i) => ({ ch, id: String(i + 1), pos: i + 1, note: num ? String(i + 1) : i ? 'after ' + i : 'first' }));
+      const word = (w, n) => { let l = g; const r = g + 1; return w.map((ch, i) => { l = (l + r) / 2; return { ch, id: n + (i + 1), who: n, pos: l, note: num ? String(+l.toFixed(4)) : 'after ' + (i ? n + i : g) }; }); };
+      const LA = word(A, 'a'), LB = word(B, 'b'), fr = [], put = (...w) => [...base.slice(0, g), ...w.flat(), ...base.slice(g)];
+      const add = o => fr.push({ num, a: put(), b: put(), ...o });
+      add({ say: `Both have the text ${T.join('')}. ${num ? 'Each letter carries a number.' : 'Each letter has a name and knows after which letter it stands.'}`, calc: base.map(x => `${x.ch}: ${x.note}`).join(', '), line: [] });
+      A.forEach((ch, i) => add({ a: put(LA.slice(0, i + 1)), lit: LA[i].id, say: num ? `Asha types ${ch}. The middle between its neighbours is ${LA[i].note}.` : `Asha types ${ch}. It is called ${LA[i].id} and stands ${LA[i].note}.`, calc: num ? `(${i ? LA[i - 1].note : g} + ${g + 1}) ÷ 2 = ${LA[i].note}` : `${LA[i].id} = ${ch}, ${LA[i].note}`, line: num ? 'num' : 'aft' }));
+      add({ a: put(LA), b: put(LB), lit: LB.map(x => x.id), say: num ? `Ben types ${B.join('')} into the same gap. He calculates in the same way and gets the same kind of numbers.` : `Ben types ${B.join('')} into the same gap. His first letter stands after ${g} too, and each other one after his own letter before.`, calc: LB.map(x => `${x.ch}: ${x.note}`).join(', '), line: num ? 'num' : 'aft' });
+      const out = num ? [...base, ...LA, ...LB].sort((x, y) => x.pos - y.pos || (x.id < y.id ? -1 : 1)) : put(LA, LB), s = out.map(x => x.ch).join(''), whole = s.includes(A.join('') + B.join(''));
+      const all = { a: put(LA), b: put(LB), out };
+      add({ ...all, say: num ? 'Both are back, and every phone has all letters. It sorts them by their number. Equal numbers are sorted by name.' : 'Both are back, and every phone has all letters. It starts at the first letter and follows the arrows. If two letters stand after the same one, the names decide.', calc: s, line: num ? 'nsort' : 'walk' });
+      add({ ...all, fin: true, whole, say: whole ? 'Both phones show the same, and both words can be read.' : 'Both phones show the same. Nobody wanted this text.', calc: `asha = ben = ${s}`, line: num ? 'nsort' : 'walk' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, row = (title, y, l) => { D.text(z.g, title, 14, y + 24, { s: 12.5, b: true, c: c.ink }); (l || []).forEach((x, i) => { const X = 116 + i * 45, lit = f.lit && [].concat(f.lit).includes(x.id), col = x.who === 'a' ? 'accent' : x.who === 'b' ? 'green' : null; MLZ.rr(z.g, X, y, 42, 52, 6, { fill: col ? FDZ.tint(z, col, lit ? 0.42 : 0.2) : c.surf, stroke: lit ? FDZ.col(z, col) : c.line, w: lit ? 2 : 1.2 }); D.text(z.g, x.ch, X + 21, y + 21, { a: 'center', s: 16, b: true, c: c.ink }); if (!f.num) D.text(z.g, x.id, X + 21, y + 34, { a: 'center', s: 9.5, b: true, c: c.ink }); D.text(z.g, x.note, X + 21, y + (f.num ? 41 : 46), { a: 'center', s: MLZ.fit(z.g, x.note, 38, 10, {}), c: c.ink }); }); };
+      row('Asha, offline', 14, f.a); row('Ben, offline', 84, f.b);
+      if (f.out) { D.line(z.g, 14, 152, 646, 152, c.line, 1.4); row('Both, later', 168, f.out); }
+      if (f.fin) FDZ.banner(z, f.whole ? 'Same on both, words whole' : 'Same on both, words mixed', f.whole);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.4  Work in the tunnel
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdiaoffline', {
+    title: 'Work in the tunnel',
+    sub: 'A card has a title, a color and a day. Type what happens: asha.title=Milk, ben.color=red, off and on for the network of Asha. Ben is always online. The server gives each change a number.',
+    ask: 'You come out of a tunnel with four changes. Which of them still count?',
+    rule: 'SEND WHAT YOU DID, FETCH WHAT YOU MISSED',
+    take: f => { const l = f[f.length - 1]; return `${l.log.length} change${l.log.length === 1 ? '' : 's'} on the server. ${l.wait.length ? `${l.wait.length} still wait${l.wait.length === 1 ? 's' : ''} in the phone of Asha.` : 'Phone and server show the same card.'}${l.over ? ` ${l.over} change${l.over === 1 ? ' was' : 's were'} replaced by a later one on the same field.` : ''}`; },
+    W: 660, H: 350,
+    params: [{ k: 'e', label: 'What happens', type: 'text', v: 'asha.title=Milk off asha.color=blue ben.color=red ben.day=Fri asha.title=Oats on' }],
+    tips: [
+      { t: 'Both change the color while Asha is in the tunnel.', set: { e: 'asha.title=Milk off asha.color=blue ben.color=red ben.day=Fri asha.title=Oats on' }, play: true },
+      { t: 'Different fields. Nothing collides.', set: { e: 'off asha.title=Tea ben.color=red asha.day=Mon ben.color=green on' }, play: true },
+      { t: 'Asha changes one field three times. Only the last one is sent.', set: { e: 'off asha.title=A asha.title=B asha.title=C on' }, play: true }
+    ],
+    code: {
+      python: `def change(field, value):
+@own     card[field] = value                  # on the screen at once
+@own     waiting[field] = value               # the last one counts
+def back_online():
+@pull     for c in server.changes_after(have):
+@skip         if c.field not in waiting:
+@pull             card[c.field] = c.value
+@pull         have = c.number
+@push     for field, value in waiting.items():
+@push         have = server.append(field, value)`
+    },
+    frames(p) {
+      const v = String(p.e).trim().split(/\s+/).filter(Boolean); if (!v.length || v.length > 11) throw new Error('Type 1 to 11 events.');
+      const ev = v.map(x => { if (/^(on|off)$/i.test(x)) return { k: x.toLowerCase() }; const q = /^(asha|ben)\.(title|color|day)=(\S{1,7})$/i.exec(x); if (!q) throw new Error('Write asha.title=Milk, ben.color=red, off or on. The fields are title, color and day, and a value has at most 7 letters.'); return { k: 'set', who: q[1].toLowerCase(), f: q[2].toLowerCase(), v: q[3] }; });
+      if (ev.filter(x => x.k === 'set').length > 8) throw new Error('At most 8 changes, so that the picture stays readable.');
+      const card = { title: 'Tea', color: 'white', day: 'Mon' }, srv = { ...card }, wait = {}, log = [], fr = []; let have = 0, on = true, over = 0;
+      const add = o => fr.push({ card: { ...card }, srv: { ...srv }, wait: Object.entries(wait), log: log.slice(), have, on, over, ...o });
+      const put = (who, f, val) => { log.push([log.length + 1, who, f, val]); srv[f] = val; return log.length; };
+      add({ say: 'Phone and server show the same card.', calc: 'phone has up to 0', line: [] });
+      ev.forEach(e => {
+        if (e.k === 'off') { on = false; add({ say: 'Asha enters the tunnel. The app does not lock anything, she can go on working.', calc: `phone has up to ${have}`, line: [] }); return; }
+        if (e.k === 'on') {
+          if (on) { add({ say: 'Asha was online already.', calc: '', line: [] }); return; }
+          on = true; const miss = log.slice(have), skip = miss.filter(c => wait[c[2]] !== undefined);
+          miss.forEach(c => { if (wait[c[2]] === undefined) card[c[2]] = c[3]; }); have = log.length;
+          add({ pull: true, say: miss.length ? `Out of the tunnel. First the phone fetches what it has missed: ${miss.map(c => 'no. ' + c[0]).join(', ')}.${skip.length ? ` The ${skip.map(c => c[2]).join(' and ')} of Asha stays on her screen, because her own change is still to be sent.` : ''}` : 'Out of the tunnel. Nothing was missed.', calc: `fetched: ${miss.length}, has up to ${have}`, line: skip.length ? ['pull', 'skip'] : 'pull' });
+          const w = Object.entries(wait); over += new Set(skip.map(c => c[2])).size;
+          w.forEach(([f, val]) => { have = put('asha', f, val); delete wait[f]; });
+          add({ push: true, say: w.length ? `Then it sends its own ${w.length === 1 ? 'change' : w.length + ' changes'}. ${w.length === 1 ? 'It gets the next number, so it counts as the later one.' : 'They get the next numbers, so they count as the later ones.'}` : 'It has nothing to send.', calc: `sent: ${w.length}, has up to ${have}`, line: 'push' }); return;
+        }
+        if (e.who === 'ben') { put('ben', e.f, e.v); if (on) { card[e.f] = e.v; have = log.length; } add({ say: `Ben sets ${e.f} to ${e.v}. The server writes it down as no. ${log.length}.${on ? ' The phone of Asha gets it at once.' : ' Asha does not know it yet.'}`, calc: `no. ${log.length}: ${e.f} = ${e.v}`, line: on ? 'pull' : [] }); return; }
+        card[e.f] = e.v;
+        if (on) { have = put('asha', e.f, e.v); add({ say: `Asha sets ${e.f} to ${e.v}. It is on her screen at once, and the server writes it down as no. ${log.length}.`, calc: `no. ${log.length}: ${e.f} = ${e.v}`, line: ['own', 'push'] }); } else { const had = wait[e.f] !== undefined; wait[e.f] = e.v; add({ say: `In the tunnel Asha sets ${e.f} to ${e.v}. Her screen shows it, and it goes to the waiting list${had ? ' in place of her older one' : ''}.`, calc: `waiting: ${Object.keys(wait).join(', ')}`, line: 'own' }); }
+      });
+      const same = JSON.stringify(card) === JSON.stringify(srv);
+      add({ fin: true, same, say: same ? 'The card is the same on both sides.' : 'Asha is still in the tunnel. The two cards differ, and this is allowed for a while.', calc: `title ${srv.title}, color ${srv.color}, day ${srv.day}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const card = (o, w) => ['title', 'color', 'day'].map(k => [`${k}: ${o[k]}`, w && w.some(x => x[0] === k) ? 'gold' : null, false]);
+      SDIA.list(z, 14, 20, 200, 'Phone of Asha', card(f.card, f.wait), { rows: 3, h: 25, on: true, col: f.on ? 'green' : 'red' });
+      SDIA.list(z, 14, 142, 200, 'Waiting to be sent', f.wait.map(w => [`${w[0]} = ${w[1]}`, 'gold']), { rows: 3, h: 25, on: f.push, col: 'gold' });
+      FDZ.node(z, 14, 258, 200, 34, f.on ? `online, has up to ${f.have}` : `no network, has up to ${f.have}`, '', { on: true, col: f.on ? 'green' : 'red' });
+      SDIA.list(z, 236, 20, 212, 'Changes on the server', f.log.map(l => [`no. ${l[0]}   ${l[1]}: ${l[2]} = ${l[3]}`, l[0] > f.have ? null : l[1] === 'asha' ? 'accent' : 'green', false]), { rows: 8, h: 29, on: f.pull || f.push });
+      SDIA.list(z, 470, 20, 176, 'Card on the server', card(f.srv), { rows: 3, h: 25 });
+      if (f.fin) FDZ.banner(z, f.same ? 'The same card on both sides' : 'Different for now', f.same);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   8.4  Three lists of files
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdiatrees', {
+    title: 'What happened while the laptop was closed',
+    sub: 'Type files with their version, like plan:2. A file that is missing in a list has been deleted or was never there. The middle list is what both sides had when they last agreed.',
+    ask: 'A file is here and not there. Was it made here, or deleted there?',
+    rule: 'COMPARE BOTH SIDES WITH WHAT THEY LAST AGREED ON',
+    take: f => { const l = f[f.length - 1]; return l.mid ? `${l.rows.length} file${l.rows.length === 1 ? '' : 's'}, and for each it was clear what to do.${l.conf ? ` ${l.conf} file${l.conf === 1 ? '' : 's'} had to be kept twice, because both sides had changed ${l.conf === 1 ? 'it' : 'them'}.` : ''}` : `Without the memory of the last agreement ${l.bad} file${l.bad === 1 ? ' was' : 's were'} treated wrongly.`; },
+    W: 660, H: 350,
+    params: [
+      { k: 'b', label: 'Last agreed', type: 'text', v: 'plan:1 list:1 photo:1 old:1' },
+      { k: 'l', label: 'Laptop now', type: 'text', v: 'plan:2 list:1 photo:1 song:1' },
+      { k: 'r', label: 'Server now', type: 'text', v: 'plan:3 list:2 old:1' },
+      { k: 'm', label: 'Use the middle list', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'With the middle list every case is clear.', set: { b: 'plan:1 list:1 photo:1 old:1', l: 'plan:2 list:1 photo:1 song:1', r: 'plan:3 list:2 old:1', m: true }, play: true },
+      { t: 'Without it, deleted files come back.', set: { b: 'plan:1 list:1 photo:1 old:1', l: 'plan:2 list:1 photo:1 song:1', r: 'plan:3 list:2 old:1', m: false }, play: true },
+      { t: 'One side deleted what the other side improved.', set: { b: 'plan:1', l: 'plan:2', r: '', m: true }, play: true }
+    ],
+    code: {
+      python: `def decide(agreed, laptop, server):
+@same     if laptop == server: return "nothing"
+@down     if laptop == agreed: return "take the server's"
+@up     if server == agreed: return "send the laptop's"
+@edit     if laptop is None or server is None:
+@edit         return "keep the changed one"
+@conf     return "keep both"`
+    },
+    frames(p) {
+      const P = (s, n) => { const o = {}; const v = String(s).trim().split(/[\s,]+/).filter(Boolean); if (v.length > 6) throw new Error('At most 6 files in a list.'); v.forEach(x => { const q = /^([a-z]{1,7}):(\d{1,2})$/i.exec(x); if (!q) throw new Error(`Write files as plan:2 in the list "${n}".`); o[q[1].toLowerCase()] = +q[2]; }); return o; };
+      const B = P(p.b, 'last agreed'), L = P(p.l, 'laptop'), R = P(p.r, 'server'), names = [...new Set([...Object.keys(B), ...Object.keys(L), ...Object.keys(R)])];
+      if (!names.length) throw new Error('Type at least one file.'); if (names.length > 7) throw new Error('At most 7 different files.');
+      const rows = names.map(n => ({ n, b: B[n], l: L[n], r: R[n] })), fr = []; let conf = 0, bad = 0; const v = x => x === undefined ? 'none' : 'v' + x;
+      const right = q => q.l === q.r ? 'nothing' : q.l === q.b ? (q.r === undefined ? 'delete here' : 'download') : q.r === q.b ? (q.l === undefined ? 'delete there' : 'upload') : q.l === undefined || q.r === undefined ? 'keep the changed one' : 'keep both';
+      const add = o => fr.push({ rows, mid: p.m, conf, bad, res: rows.map(q => q.res), ...o });
+      add({ say: p.m ? 'The laptop opens and has three lists: its own files, those on the server, and what both had when they last agreed.' : 'The laptop opens and compares only two lists, its own and that of the server.', calc: `files: ${names.length}`, line: [] });
+      rows.forEach((q, i) => {
+        const ok = right(q); let say, line;
+        if (p.m) {
+          q.res = ok; if (ok === 'keep both') conf++;
+          line = { nothing: 'same', download: 'down', 'delete here': 'down', upload: 'up', 'delete there': 'up', 'keep the changed one': 'edit', 'keep both': 'conf' }[ok];
+          say = { nothing: 'Both sides are the same.', download: q.b === undefined ? 'It was not in the last agreement, so it is new on the server.' : 'The laptop did not touch it, so the change of the server counts.', 'delete here': 'The laptop still has the agreed version, so somebody deleted it on the server. It is deleted here too.', upload: q.b === undefined ? 'It was not in the last agreement, so it is new on the laptop.' : 'The server did not touch it, so the change of the laptop counts.', 'delete there': 'The server still has the agreed version, so it was deleted on the laptop. It is deleted there too.', 'keep the changed one': 'One side deleted it and the other side changed it. Work must not be lost, so the changed one stays.', 'keep both': 'Both sides changed it. No program can know which one is right, so the second one is kept as a copy with another name.' }[ok];
+        } else {
+          q.res = q.l === q.r ? 'nothing' : q.r === undefined ? 'upload' : q.l === undefined ? 'download' : 'keep both'; q.bad = q.res !== ok; if (q.bad) bad++;
+          line = q.res === 'nothing' ? 'same' : []; say = q.res === 'nothing' ? 'Both sides are the same.' : q.res === 'keep both' ? (q.bad ? 'The versions differ. Without the middle list we cannot see that only one side changed it, so we make a copy that nobody needs.' : 'The versions differ, so we keep both.') : q.bad ? 'It is only on one side. It looks new, so it is copied. In truth it had been deleted, and now it is back.' : 'It is only on one side. It looks new, so it is copied, and that is right this time.';
+        }
+        add({ i, say: `${q.n}: ${say}`, calc: `${p.m ? v(q.b) + ' | ' : ''}${v(q.l)} | ${v(q.r)} → ${q.res}`, line });
+      });
+      add({ fin: true, say: p.m ? 'After this the middle list is written again, because both sides agree now.' : 'Some decisions were guesses.', calc: p.m ? `kept twice: ${conf}` : `wrong: ${bad}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, X = [14, 150, 262, 374, 486], H = ['File', 'Last agreed', 'Laptop', 'Server', 'What to do'];
+      H.forEach((h, i) => { if (i === 1 && !f.mid) return; D.text(z.g, h, X[i] + 8, 28, { s: 12.5, b: true, c: c.ink }); });
+      f.rows.forEach((q, i) => {
+        const y = 40 + i * 34, lit = f.i === i, col = r => r === 'keep both' || r === 'keep the changed one' ? 'gold' : r === 'nothing' ? null : /delete/.test(r) ? 'red' : 'green';
+        MLZ.rr(z.g, 10, y, 640, 30, 6, { fill: lit ? FDZ.tint(z, 'accent', 0.14) : c.surf, stroke: lit ? FDZ.col(z, 'accent') : c.line, w: lit ? 1.8 : 1 });
+        const cell = (t, k, tint) => { if (tint) MLZ.rr(z.g, X[k] + 2, y + 4, k === 4 ? 156 : 92, 22, 5, { fill: FDZ.tint(z, tint, 0.24), stroke: 'transparent' }); D.text(z.g, t, X[k] + 8, y + 20, { s: MLZ.fit(z.g, t, k === 4 ? 148 : 84, 12.5, {}), c: c.ink }); };
+        const s = x => x === undefined ? 'not there' : 'version ' + x; cell(q.n, 0); if (f.mid) cell(s(q.b), 1); cell(s(q.l), 2, f.mid && q.l !== q.b ? 'accent' : null); cell(s(q.r), 3, f.mid && q.r !== q.b ? 'accent' : null);
+        if (f.res[i]) cell(f.res[i] + (q.bad && f.fin ? '  (wrong)' : ''), 4, q.bad && f.fin ? 'red' : col(f.res[i]));
+      });
+      if (f.fin) FDZ.banner(z, f.mid ? 'Every case was clear' : `${f.bad} wrong guesses`, f.mid);
+    }
+  });
+})();
