@@ -21445,6 +21445,25 @@ function sdFoundModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-requirements", title: "Requirements, availability and scalability", emoji: "1.4", page: "content/system-design/sd-requirements.html",
+        summary: "From a wish to numbers: requirements, nines, chains and copies, error budgets, stateless scale out and its limits, with a real crash of a real server.",
+        keywords: ["requirements", "availability", "nines", "SLO", "error budget", "stateless", "scalability"],
+        minutes: 110, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "ask", title: "From a wish to a requirement", emoji: "", group: "Lesson", keywords: ["requirements", "functional", "non functional", "latency", "availability", "consistency", "durability", "HealthCare.gov", "prioritization"] },
+        { id: "nines", title: "Availability and the nines", emoji: "", group: "Lesson", keywords: ["availability", "nines", "downtime", "MTTF", "MTTR", "request based availability", "reliability target"] },
+        { id: "chain", title: "Parts in a row and copies side by side", emoji: "", group: "Lesson", keywords: ["serial availability", "parallel availability", "redundancy", "correlated failure", "dependency", "availability zone", "S3 outage", "backup"] },
+        { id: "slo", title: "SLI, SLO, SLA and the error budget", emoji: "", group: "Lesson", keywords: ["SLI", "SLO", "SLA", "error budget", "Chubby", "service credit", "reliability", "release"] },
+        { id: "scale", title: "Scaling up, scaling out and stateless servers", emoji: "", group: "Lesson", keywords: ["vertical scaling", "horizontal scaling", "stateless", "session", "sticky session", "shared store", "Redis", "twelve factor"] },
+        { id: "limits", title: "What stops a system from growing", emoji: "", group: "Lesson", keywords: ["bottleneck", "Amdahl’s law", "caching", "replication", "sharding", "autoscaling", "throughput", "scalability"] },
+        { id: "sheet", title: "Writing it on one page", emoji: "", group: "Lesson", keywords: ["requirements page", "latency budget", "trade offs", "ticket shop", "template", "waiting room"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
