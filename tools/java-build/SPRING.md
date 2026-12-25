@@ -1,6 +1,6 @@
 # Spring Boot chapters: how to write and build one
 
-The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Chapters 32 to 38 are the models to copy.
+The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Topics 32 to 42 are the models to copy.
 
 ## Build one chapter
 
@@ -63,6 +63,7 @@ The steps run from top to bottom, and each one shows its command and its real ou
 | `start(wait_exit=True)` | For programs that end on their own. Add `fail=True` when the start is meant to fail. |
 | `curl('-i localhost:8080/x', keep=...)` | A real request. Always write port 8080, the harness swaps in the real port and swaps it back in the output. |
 | `log(keep=...)` | The lines the application has logged since the last `start` or `log`. |
+| `boot(..., redis=True)` | Not a step but an option. It empties the Redis at `SPRING_REDIS_PORT` first and points the application and `redis-cli` to it. The page shows port 6379. |
 | `stop(keep=...)` | SIGTERM, as with Ctrl+C. `stop(keep=r'^(?!.*)')` shows no log lines. |
 | `mvn('test', fail=True, keep=...)` | A build that is meant to fail, for example to show that a test finds a mistake. |
 | `shell('...', shown=...)` | Any command in the project folder. `$JAR` is the path of the jar. It runs in `/bin/sh`, so put anything that needs Bash into a file and call `bash file.sh`. |
@@ -91,7 +92,7 @@ Results are kept in `tools/java-build/.cache`, under a hash of the files, the st
 * `SAY` needs all six languages for `top` and for every part.
 * Solutions go into the assignment box: `<details class="sol"><summary>Solution</summary>[[sol-x]]<p>why it works, and why the tempting way does not</p></details>`. The solution programs are run like all others.
 * A flow diagram should have `'mw': 540`. That is the space on a desktop page, and a larger value cuts the picture off at the right.
-* Widgets for these chapters are in `assets/springviz.js` (chapters 32 to 35) and `assets/springviz2.js` (chapters 35 to 38). The header of each file lists its widgets, and the small helpers at the top of springviz2.js (row, sel, inp, chips, list) save most of the work. Add new widgets at the end of springviz2.js. The question, rule and takeaway around each animation are in `assets/why/java.js`, under the widget name or under `flow:slug/key`. An animation without words fails the check.
+* Widgets for these chapters are in `assets/springviz.js` (chapters 32 to 35) and `assets/springviz2.js` (chapters 35 to 38). The header of each file lists its widgets, and the small helpers at the top of springviz2.js (row, sel, inp, chips, list) save most of the work. `assets/springviz3.js` (chapters 39 to 42) has a helper `stage(el, {title, sub, top, empty, res, build})`. You give it the inputs and a function that returns the steps `{rows, m, res, bad}`, and it does the rest. Most widgets there have 15 lines. Add new ones to the end of that file. The question, rule and takeaway around each animation are in `assets/why/java.js`, under the widget name or under `flow:slug/key`. An animation without words fails the check.
 * A widget is a model. Try the same cases against a running application, and change the widget where it differs.
 
 ## Facts that surprised us in Boot 4.2.1
@@ -113,10 +114,21 @@ Results are kept in `tools/java-build/.cache`, under a hash of the files, the st
 * With Spring Security, `@CrossOrigin` alone is not enough. The preflight gets 401 until `cors(...)` is part of the filter chain.
 * BCrypt in Spring refuses passwords over 72 bytes when it encodes.
 
+* `@SpringBootTest` needs `@AutoConfigureRestTestClient` for a `RestTestClient`, and a second context starts much faster than the first, because the JVM is warm.
+* A separate `application-night.yaml` beats a document with `on-profile` in `application.yaml`, whatever the order of the profile names.
+* A `Duration` without a unit is read as milliseconds. The normal text log leaves out values from `addKeyValue`.
+* RestClient has no read timeout by default. `RestTemplate` is deprecated for removal since Framework 7.1.
+* `@Retryable(maxRetries = 3)` makes up to four calls, and it needs `@EnableResilientMethods`, like `@ConcurrencyLimit`.
+* The circuit breaker of Spring Cloud 2026.0.1 adds a time limit of one second and runs the call on another thread, unless `spring.cloud.circuitbreaker.resilience4j.disable-time-limiter=true`. It counts a 404 as a failure.
+* The Redis cache has no lifetime by default, writes in the background, and Lettuce waits 60 seconds for an answer. A record that is not `Serializable` gives a 500.
+* A field read through a CGLIB proxy is null. Use a method.
+
 ## A database for an example
 
 Start a PostgreSQL of your own and put its port into `SPRING_PG_PORT`. The harness logs in as `postgres` on localhost without a password to create the databases, and the examples use a role `app` with the password `secret`, which you create once. With `pg='shop'` the harness makes the database new before the example runs. Write `jdbc:postgresql://localhost:5432/shop` with the user `app` in the settings, and the harness puts in the real port. In `shell` steps `psql` finds the database by itself.
 
 ## Other servers
 
-For Redis and others, use the ports given to your worktree and start them yourself, outside the harness. Pass the address with `start(env={...}, shown=...)` or a setting. The cache does not know what is in such a server, so begin each example with a known state. Stop the servers when you finish, and stop only those that you started.
+For Redis start one of your own (`redis-server --port 6641 --save '' --daemonize yes`), set `SPRING_REDIS_PORT` and give the example `redis=True`. There is no default port, because each such example deletes everything in that server. These examples run one at a time. `redis-cli client pause 4000 all` makes it stop answering.
+
+For other servers, use the ports given to your worktree and start them yourself, outside the harness. Pass the address with `start(env={...}, shown=...)` or a setting. The cache does not know what is in such a server, so begin each example with a known state. Stop the servers when you finish, and stop only those that you started.

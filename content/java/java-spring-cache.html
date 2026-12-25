@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching: remember the answer, and forget it in time · Java</title>
+<meta name="description" content="Caching in Spring Boot 4.2: @Cacheable, @CacheEvict and @CachePut, keys and data leaks, evictions after the commit, Caffeine with size, lifetime and hit rate, Redis with JSON values and a TTL, cache stampedes with sync and jitter, and a service that survives when Redis is away. Every output comes from a real run, with a real Redis.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 42 of 42</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🗒️</span><div><h1>Caching: remember the answer, and forget it in time</h1><p class="lead">The fastest question is the one that nobody has to answer again. With one line your service remembers what it has worked out. The line is easy, and the rest of the chapter is about what comes after it: whose answer it was, when it stops being true, what happens when everybody asks at once, and how the shop stays open when the memory itself is gone.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 110 min read</span><span class="chip">📚 8 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🍃 15 Spring Boot apps really started</span><span class="chip">▶ 0 examples run on a real JDK</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 7 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every Spring Boot app below was built with Maven from the files shown (Spring Boot 4.2.1) and started on openjdk version &quot;25.0.5.1&quot; 2026-11-17 when this page was built. The requests were sent with curl to the running app, so every response and log line is real. The build ran each app on a free port and the page shows 8080, the port your own app uses. Log lines are shown without their date and process id.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#first"><span>🗒️</span>Remember the answer: @Cacheable</a><a href="#keys"><span>🔑</span>The key decides who gets what</a><a href="#change"><span>🧽</span>When the truth changes: evict, put and the commit</a><a href="#caffeine"><span>☕</span>A pad with few pages: Caffeine</a><a href="#redis"><span>🧱</span>One board for all: Redis as the cache</a><a href="#crowd"><span>🏃</span>Everybody at once: the stampede</a><a href="#down"><span>🩹</span>When the board falls off the wall</a><a href="#lab"><span>🧫</span>Hands on lab, assignments and solutions</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="first" data-say="first"><div class="sec-num">Part 1</div><h2><span class="sec-em">🗒️</span><span>Remember the answer: @Cacheable</span></h2>
+<p>A guest asks the waiter what the fish costs today. The waiter does not know, walks to the kitchen, asks the cook and comes back. Two minutes later the next guest asks the same thing. A new waiter walks again. An experienced one has written the price on his pad and answers at once. The pad is small and the prices may change, so he has to think about what he writes down and when he crosses it out. But he has saved most of his way.</p>
+<p>A <b>cache</b> is such a pad. It keeps the result of slow work so that the next one who asks gets it quickly. If the answer is there, one speaks of a <b>hit</b>, otherwise of a <b>miss</b>. When caching is worth it at all and which kinds exist is told in the System Design chapter on caching, which you can read beside this one. Here we look at what Spring does for you, and at the places where people get hurt.</p>
+<h3>One line above the method</h3>
+<p>Our price book takes half a second for a price, because it asks somebody else. You put <code>@Cacheable</code> on the method and name a cache. On the main class <code>@EnableCaching</code> switches everything on. The starter is called <code>spring-boot-starter-cache</code>.</p>
+<div class="codewrap tests boot" data-k="first"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A price that takes half a second · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/PriceBook.java</div><pre class="src" data-file="src/main/java/com/example/shop/PriceBook.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.cache.annotation.<span class="t">Cacheable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">PriceBook</span> {
+
+    <span class="k">public</span> <span class="k">record</span> <span class="t">Price</span>(<span class="t">String</span> dish, <span class="k">int</span> rupees) {}
+
+    <span class="a">@Cacheable</span>(<span class="s">"prices"</span>)
+    <span class="k">public</span> <span class="t">Price</span> price(<span class="t">String</span> dish) {
+        <span class="t">System</span>.out.println(<span class="s">"working out the price of "</span> + dish);
+        <span class="k">try</span> { <span class="t">Thread</span>.sleep(<span class="n">500</span>); } <span class="k">catch</span> (<span class="t">InterruptedException</span> e) { <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(e); }
+        <span class="k">return</span> <span class="k">new</span> <span class="t">Price</span>(dish, <span class="n">40</span> + <span class="n">10</span> * dish.length());
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/PriceBook.java</summary><ol><li><b>Line 11</b> <code>@Cacheable(&quot;prices&quot;)</code><span>Look into the cache with the name prices first. Run the method only if nothing is there.</span></li><li><b>Line 13</b> <code>System.out.println(&quot;working out the price of &quot; + dish);</code><span>So that we can see when the method really runs.</span></li><li><b>Line 14</b> <code>try { Thread.sleep(500); } catch (InterruptedException e) { throw new IllegalStateException(e); }</code><span>Stands for a slow question to somebody else.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/ShopApplication.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopApplication.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">SpringApplication</span>;
+<span class="k">import</span> org.springframework.boot.autoconfigure.<span class="t">SpringBootApplication</span>;
+<span class="k">import</span> org.springframework.cache.annotation.<span class="t">EnableCaching</span>;
+
+<span class="a">@SpringBootApplication</span>
+<span class="a">@EnableCaching</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopApplication</span> {
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(<span class="t">String</span>[] args) {
+        <span class="t">SpringApplication</span>.run(<span class="t">ShopApplication</span>.<span class="k">class</span>, args);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/ShopApplication.java</summary><ol><li><b>Line 8</b> <code>@EnableCaching</code><span>Switches the annotations on. Without it they do nothing, and nobody tells you.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.606 seconds (process running for 1.952)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 503 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 0 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Vada</pre></div><div class="out"><span>Response</span><pre>80 rupees, 500 ms</pre></div><div class="out"><span>App log</span><pre>working out the price of Idli
+working out the price of Vada</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>The first question for idli took about 500 ms and the second practically none. The log has only one line for idli. The method did not run faster the second time, it did not run at all. Vada is another question, so it needed its own 500 ms.</p>
+<p>You know from <code>@Transactional</code> how this works. The controller does not hold your object but a <b>proxy</b> in front of it. When it calls <code>price("Idli")</code>, the proxy forms a <b>key</b> from the parameters, here simply the text Idli. It looks into the cache with the name <code>prices</code>. If there is an entry, it returns it. If not, it calls your method, stores the result and returns it.</p>
+<h3>From inside the pad is not there</h3>
+<p>Since the proxy does the work, the well known trap exists here as well. We add a method <code>total</code> to the price book, which calls <code>price("Idli")</code> three times in the same class.</p>
+<div class="codewrap tests boot" data-k="self"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same price three times, from inside · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.586 seconds (process running for 1.912)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/total</pre></div><div class="out"><span>Response</span><pre>240 rupees, 1502 ms</pre></div><div class="out"><span>App log</span><pre>working out the price of Idli
+working out the price of Idli
+working out the price of Idli</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>It took one and a half seconds, and the price was worked out three times. A call within the class goes straight to your object and never passes the proxy. No warning appears. If a cache seems to do nothing, look at this first, and then at whether <code>@EnableCaching</code> is there. The remedy is the same as for transactions in chapter 5. Move the slow method into a class of its own.</p>
+<h3>Play the waiter</h3>
+<p>So far our cache keeps everything for ever. A real one has a limited number of places, and its entries have a lifetime. In the animation it has two places. Before you press Play, go through the seven questions on paper and write down which ones are hits.</p>
+<div class="viz" data-viz="jlhit"></div>
+<p>There were only two hits in seven questions. Dosa took the place of vada, and vada was asked for right afterwards. The entry for idli was too old at the end. Now give it three places and a lifetime of ten seconds. The rate goes up to four of seven. This is the whole craft of caching in a small picture: enough places, a lifetime that fits, and guests who repeat themselves.</p>
+<h3>Work out the gain by hand</h3>
+<p>Take a menu page that shows 20 prices, and each price takes 500 ms to work out.</p>
+<ol>
+<li>Without a cache one page takes 20 × 500 ms = 10 seconds. Nobody waits that long.</li>
+<li>With a cache the first guest of the day still pays these 10 seconds. All 20 questions are misses.</li>
+<li>The second guest pays almost nothing, since all 20 are hits.</li>
+<li>If 1,000 guests come in a day and an entry lives for the whole day, the method runs 20 times instead of 20,000 times.</li>
+</ol>
+<p>The second line is the one that people forget. The cache has made the shop fast for 999 guests, and for one it is as bad as before. If that one is your boss in the morning, you will hear about it. Either the work itself has to become quicker, or the program asks for the 20 prices once at its start, before the first guest comes. This is called <b>warming</b> the cache.</p>
+<h3>What Spring uses as a pad</h3>
+<p>Spring itself does not store anything. It has an interface, the <code>CacheManager</code>, and behind it can stand different things. If you add no further library, Boot takes a simple map in the memory of your program. It is good for trying things out and unsuitable for a service that runs for weeks, because it has no limit and never forgets. If Caffeine is on the classpath, Boot takes it, and with the starter for Redis it takes Redis. Your annotations stay the same in all cases. With <code>spring.cache.type: none</code> you switch the storing off, which helps when you want to find out whether an error comes from the cache.</p>
+<h3>What is worth remembering</h3>
+<p>Calculate before you add the annotation. If a price is asked for 100 times a minute and changes once a day, nearly every guest can be served from memory. If each guest asks for his own order, once, then every question is a miss, and the cache only makes it slower. And if a query is slow because an index is missing, repair the query first. A cache would hide the problem for all guests except the first one, and after each restart it would be back. A common belief is that a cache makes a method faster. The method is as slow as before. It is called less often, and some guest always pays the full price.</p>
+</section>
+<section class="card reveal jsec" id="keys" data-say="keys"><div class="sec-num">Part 2</div><h2><span class="sec-em">🔑</span><span>The key decides who gets what</span></h2>
+<p>In a cloakroom you hand in your coat and get a number. When you come back, you show the number and get what hangs there. The person behind the counter does not look at your face. If two coats hang under the same number, somebody goes home in the wrong one. He may not even notice until he puts his hand into the pocket and finds the keys to a stranger's flat.</p>
+<p>The key of a cache is this number. It is the only thing the cache looks at. By default Spring takes the parameters of the method. With one parameter it is the parameter itself, with several it is all of them together, and without any it is one fixed key. The name of the method is not part of it. From this simple rule follow two mistakes, and one of them can end in the newspaper.</p>
+<h3>Two mistakes in one class</h3>
+<p>The first method <code>offer</code> takes the dish as a parameter and reads the name of the guest from the request. The second one takes both as parameters. Then there are two methods that share a cache with the name <code>dishes</code>.</p>
+<div class="codewrap tests boot" data-k="keys"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Two ways to get somebody else&#x27;s answer · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/Desk.java</div><pre class="src" data-file="src/main/java/com/example/shop/Desk.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.servlet.http.<span class="t">HttpServletRequest</span>;
+<span class="k">import</span> org.springframework.cache.annotation.<span class="t">Cacheable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Desk</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">HttpServletRequest</span> request;
+
+    <span class="k">public</span> <span class="t">Desk</span>(<span class="t">HttpServletRequest</span> request) {
+        <span class="k">this</span>.request = request;
+    }
+
+    <span class="a">@Cacheable</span>(<span class="s">"offers"</span>)
+    <span class="k">public</span> <span class="t">String</span> offer(<span class="t">String</span> dish) {
+        <span class="k">return</span> dish + <span class="s">", with 20 percent off for "</span> + request.getHeader(<span class="s">"X-Guest"</span>);
+    }
+
+    <span class="a">@Cacheable</span>(<span class="s">"safe-offers"</span>)
+    <span class="k">public</span> <span class="t">String</span> offer(<span class="t">String</span> dish, <span class="t">String</span> guest) {
+        <span class="k">return</span> dish + <span class="s">", with 20 percent off for "</span> + guest;
+    }
+
+    <span class="a">@Cacheable</span>(<span class="s">"dishes"</span>)
+    <span class="k">public</span> <span class="k">int</span> price(<span class="t">String</span> dish) {
+        <span class="k">return</span> <span class="n">90</span>;
+    }
+
+    <span class="a">@Cacheable</span>(<span class="s">"dishes"</span>)
+    <span class="k">public</span> <span class="t">String</span> recipe(<span class="t">String</span> dish) {
+        <span class="k">return</span> <span class="s">"rice, lentils, patience"</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Desk.java</summary><ol><li><b>Line 17</b> <code>public String offer(String dish) {</code><span>The key is the dish. The method also uses the guest, and the cache does not know it.</span></li><li><b>Line 22</b> <code>public String offer(String dish, String guest) {</code><span>Both are parameters, so both are part of the key.</span></li><li><b>Line 27</b> <code>public int price(String dish) {</code><span>Key Idli in the cache dishes.</span></li><li><b>Line 32</b> <code>public String recipe(String dish) {</code><span>Key Idli in the same cache.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.829 seconds (process running for 2.182)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -H &#x27;X-Guest: Asha&#x27; localhost:8080/offers/Idli</pre></div><div class="out"><span>Response</span><pre>Idli, with 20 percent off for Asha</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -H &#x27;X-Guest: Ravi&#x27; localhost:8080/offers/Idli</pre></div><div class="out"><span>Response</span><pre>Idli, with 20 percent off for Asha</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -H &#x27;X-Guest: Asha&#x27; localhost:8080/safe-offers/Idli</pre></div><div class="out"><span>Response</span><pre>Idli, with 20 percent off for Asha</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -H &#x27;X-Guest: Ravi&#x27; localhost:8080/safe-offers/Idli</pre></div><div class="out"><span>Response</span><pre>Idli, with 20 percent off for Ravi</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/dishes/Idli</pre></div><div class="out"><span>Response</span><pre>ClassCastException: a price came back where a recipe was expected</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Asha asked first and got her offer. Then Ravi asked for the same dish and read <i>with 20 percent off for Asha</i>. The key was only <code>Idli</code>, so the cache had an answer for him. The method was never asked, so it could not notice that somebody else stood there. With the second form each of them got his own offer, since the guest was now part of the key.</p>
+<p>The last answer shows the other mistake. <code>price("Idli")</code> stored the number 90 in the cache <code>dishes</code>. Then <code>recipe("Idli")</code> looked into the same cache with the same key, found the 90 and could not turn it into a text. This one at least is loud. If both methods had returned a text, the guest would have read a price where the recipe should be. Give each method a cache of its own, and this cannot happen.</p>
+<h3>It happened to a big shop</h3>
+<p>On 25 December 2015 the shop of the games platform Steam showed people the pages of strangers for about an hour and a half. During an attack that flooded the shop with requests, a new configuration for a cache in front of the shop had been put in place. It also stored pages of customers who were logged in. According to the <a href="https://store.steampowered.com/news/19852">company</a> the pages of about 34,000 people could have been seen by others, some with mail address, billing address and the last two digits of a credit card. Nobody had broken in. The pad had simply kept the wrong things under too short a number.</p>
+<p>Find out for yourself which parts a key needs. The answers in the animation depend on the dish, the guest and the language.</p>
+<div class="viz" data-viz="jlkey"></div>
+<h3>Follow two guests by hand</h3>
+<p>Asha asks for idli in English, and then Ravi asks for idli in German. The key is only the dish and the guest.</p>
+<ol>
+<li>Asha's key is (Idli, Asha). It is new, so the method runs, and the English text is stored.</li>
+<li>Ravi's key is (Idli, Ravi). It is new as well, and the German text is stored. So far everything is right.</li>
+<li>Asha changes the language of her page to German and asks again. Her key is (Idli, Asha), as before.</li>
+<li>The entry is there. She gets the English text, although her page is German now.</li>
+</ol>
+<p>With two testers who never change the language this mistake would not have been found. A key that is too small does not fail for everybody. It fails for those who come second and are a little different, and they usually think that they did something wrong.</p>
+<h3>A test for every key</h3>
+<p>Before you put <code>@Cacheable</code> on a method, read its body line by line and write down everything that can change the result. Typical things that are forgotten:</p>
+<ol>
+<li>the logged in person and his roles, which come from the <code>SecurityContext</code> and not from a parameter</li>
+<li>the language, which comes from the request</li>
+<li>the customer, if your program serves several companies from one database</li>
+<li>today's date, for a method with <code>LocalDate.now()</code> inside</li>
+<li>the page number and the order of sorting</li>
+</ol>
+<p>Whatever is on your list must become a parameter. This is better than a complicated expression in the annotation. The method becomes honest, and it is easier to test. If you find that the guest is on the list, stop and think again. Data of single people have few hits, and a mistake with them is a leak. It is often the best decision not to cache them at all.</p>
+<h3>Choosing the key yourself</h3>
+<p>Sometimes the default takes too much. A method <code>price(String dish, Logger log)</code> would have the logger in its key. With <code>key = "#dish"</code> you choose the parameters by name. The text is in the expression language of Spring, and you can go into an object, as in <code>key = "#order.customerId"</code>. Two further attributes decide whether anything happens at all. <code>condition = "#dish.length() &lt; 30"</code> is checked before the call and decides whether the cache is used. <code>unless = "#result == null"</code> is checked afterwards and decides whether the result is stored. One of the assignments uses it.</p>
+<p>A key that consists of an object needs correct <code>equals</code> and <code>hashCode</code>. Records have them. A class without them makes a new key for each object. Then there is never a hit, and the cache grows with every request, which is a slow leak. A key made from free text that guests type in grows without an end too. An attacker could fill your memory with a million invented names. A limited number of places protects you, and it comes in the part after next.</p>
+<h3>The object in the cache is shared</h3>
+<p>One more thing concerns caches in your own memory. They do not store a copy. They store your object. If the method returns a list and one of the callers sorts it or removes something, it is changed for everybody who asks afterwards. Return records and <code>List.copyOf(...)</code> from cached methods. The mistake is hard to find, since it depends on who came first. With Redis it does not occur, because there everything is turned into text, and that has other surprises.</p>
+</section>
+<section class="card reveal jsec" id="change" data-say="change"><div class="sec-num">Part 3</div><h2><span class="sec-em">🧽</span><span>When the truth changes: evict, put and the commit</span></h2>
+<p>At noon the cook decides that the fish costs more today. He tells the cashier, who changes the list. But the waiter still has the old price on his pad and goes on telling it to the guests. At the till there is a quarrel. Somebody should have told the waiter to cross out his line. This sounds easy, and in a small house it is. In a large one it becomes the hardest part of the whole subject.</p>
+<p>An old answer in a cache is called <b>stale</b>. There are two ways to deal with it. You can remove or replace the entry when the truth changes. Or you can give each entry a lifetime, so that the mistake ends by itself. We begin with the first way.</p>
+<h3>Forget or replace</h3>
+<p><code>@CacheEvict</code> throws an entry away after the method has run. <code>@CachePut</code> always runs the method and stores its result under the key. The price book has a small table in memory, and three ways to change a price.</p>
+<div class="codewrap tests boot" data-k="change"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three ways to change a price · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/PriceBook.java</div><pre class="src" data-file="src/main/java/com/example/shop/PriceBook.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.*;
+<span class="k">import</span> java.util.concurrent.<span class="t">ConcurrentHashMap</span>;
+<span class="k">import</span> org.springframework.cache.annotation.*;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="a">@CacheConfig</span>(cacheNames = <span class="s">"prices"</span>)
+<span class="k">public</span> <span class="k">class</span> <span class="t">PriceBook</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">Integer</span>&gt; table = <span class="k">new</span> <span class="t">ConcurrentHashMap</span>&lt;&gt;(<span class="t">Map</span>.of(<span class="s">"Idli"</span>, <span class="n">80</span>, <span class="s">"Vada"</span>, <span class="n">60</span>));
+
+    <span class="a">@Cacheable</span>
+    <span class="k">public</span> <span class="t">Integer</span> price(<span class="t">String</span> dish) {
+        <span class="t">System</span>.out.println(<span class="s">"reading the table for "</span> + dish);
+        <span class="k">return</span> table.get(dish);
+    }
+
+    <span class="k">public</span> <span class="k">void</span> changeOnly(<span class="t">String</span> dish, <span class="k">int</span> rupees) {
+        table.put(dish, rupees);
+    }
+
+    <span class="a">@CacheEvict</span>(key = <span class="s">"#dish"</span>)
+    <span class="k">public</span> <span class="k">void</span> changeAndForget(<span class="t">String</span> dish, <span class="k">int</span> rupees) {
+        table.put(dish, rupees);
+    }
+
+    <span class="a">@CachePut</span>(key = <span class="s">"#dish"</span>)
+    <span class="k">public</span> <span class="t">Integer</span> changeAndRemember(<span class="t">String</span> dish, <span class="k">int</span> rupees) {
+        table.put(dish, rupees);
+        <span class="k">return</span> rupees;
+    }
+
+    <span class="a">@CacheEvict</span>(allEntries = <span class="k">true</span>)
+    <span class="k">public</span> <span class="k">void</span> forgetAll() {}
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/PriceBook.java</summary><ol><li><b>Line 9</b> <code>@CacheConfig(cacheNames = &quot;prices&quot;)</code><span>The name of the cache for the whole class.</span></li><li><b>Line 20</b> <code>public void changeOnly(String dish, int rupees) {</code><span>The table changes, the cache does not know.</span></li><li><b>Line 24</b> <code>@CacheEvict(key = &quot;#dish&quot;)</code><span>After the method the entry is thrown away. The method has two parameters, so the key must be named.</span></li><li><b>Line 29</b> <code>@CachePut(key = &quot;#dish&quot;)</code><span>The method always runs, and its result goes into the cache.</span></li><li><b>Line 35</b> <code>@CacheEvict(allEntries = true)</code><span>Empty the whole cache.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.717 seconds (process running for 2.031)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X PUT localhost:8080/prices/Idli/only/85</pre></div><div class="out"><span>Response</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X PUT localhost:8080/prices/Idli/forget/90</pre></div><div class="out"><span>Response</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>90</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X PUT localhost:8080/prices/Idli/remember/95</pre></div><div class="out"><span>Response</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>95</pre></div><div class="out"><span>App log</span><pre>reading the table for Idli
+reading the table for Idli</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Go through it with the log beside you. The first question read the table and stored 80. Then the price was changed to 85 without a word to the cache, and the guest still got 80. This is the quarrel at the till. After <code>changeAndForget</code> the next question read the table again and got 90. After <code>changeAndRemember</code> the guest got 95, and the log has no third line, because the new value was already there.</p>
+<p>Of the two, forgetting is safer. The next reader fetches the truth, whatever it is by then. With replacing two changes at the same moment may arrive in the wrong order, and the older one stays. Use <code>@CachePut</code> only if the method returns exactly what the reading method would return. A method that changes a price and returns a boolean would put <code>true</code> where the price belongs.</p>
+<p>Mind the keys here too. The changing method has two parameters, so its default key would be both of them together, and it would throw away an entry that does not exist. That is why <code>key = "#dish"</code> is written there. If you leave it out, no error appears and nothing is removed.</p>
+<h3>A price that never existed</h3>
+<p>A new menu is introduced in one transaction. In it the price of idli is set to 95. Then the printer fails, an exception flies, and the database takes everything back. The price book uses <code>@CachePut</code>.</p>
+<div class="codewrap tests boot" data-k="ghost"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A price that never existed · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/PriceBook.java</div><pre class="src" data-file="src/main/java/com/example/shop/PriceBook.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.cache.annotation.*;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">PriceBook</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">PriceBook</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@Cacheable</span>(<span class="s">"prices"</span>)
+    <span class="k">public</span> <span class="t">Integer</span> price(<span class="t">String</span> dish) {
+        <span class="k">return</span> db.sql(<span class="s">"select rupees from price where dish = ?"</span>).param(dish).query(<span class="t">Integer</span>.<span class="k">class</span>).single();
+    }
+
+    <span class="a">@CachePut</span>(cacheNames = <span class="s">"prices"</span>, key = <span class="s">"#dish"</span>)
+    <span class="k">public</span> <span class="t">Integer</span> change(<span class="t">String</span> dish, <span class="k">int</span> rupees) {
+        db.sql(<span class="s">"update price set rupees = ? where dish = ?"</span>).params(rupees, dish).update();
+        <span class="k">return</span> rupees;
+    }
+}</pre><div class="fname">📄 src/main/java/com/example/shop/NewMenu.java</div><pre class="src" data-file="src/main/java/com/example/shop/NewMenu.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">NewMenu</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">PriceBook</span> book;
+
+    <span class="k">public</span> <span class="t">NewMenu</span>(<span class="t">PriceBook</span> book) {
+        <span class="k">this</span>.book = book;
+    }
+
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="k">void</span> introduce() {
+        book.change(<span class="s">"Idli"</span>, <span class="n">95</span>);
+        <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(<span class="s">"the printer for the menu is broken"</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/NewMenu.java</summary><ol><li><b>Line 17</b> <code>book.change(&quot;Idli&quot;, 95);</code><span>The table is changed inside our transaction. The cache is changed at once.</span></li><li><b>Line 18</b> <code>throw new IllegalStateException(&quot;the printer for the menu is broken&quot;);</code><span>Everything in the table is taken back.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/CacheConfig.java</div><pre class="src" data-file="src/main/java/com/example/shop/CacheConfig.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.cache.<span class="t">CacheManager</span>;
+<span class="k">import</span> org.springframework.cache.concurrent.<span class="t">ConcurrentMapCacheManager</span>;
+<span class="k">import</span> org.springframework.cache.transaction.<span class="t">TransactionAwareCacheManagerProxy</span>;
+<span class="k">import</span> org.springframework.context.annotation.*;
+
+<span class="a">@Configuration</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">CacheConfig</span> {
+
+    <span class="a">@Bean</span>
+    <span class="t">CacheManager</span> caches(<span class="a">@Value</span>(<span class="s">"${shop.wait-for-commit:false}"</span>) <span class="k">boolean</span> wait) {
+        <span class="k">var</span> caches = <span class="k">new</span> <span class="t">ConcurrentMapCacheManager</span>();
+        <span class="k">return</span> wait ? <span class="k">new</span> <span class="t">TransactionAwareCacheManagerProxy</span>(caches) : caches;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/CacheConfig.java</summary><ol><li><b>Line 15</b> <code>return wait ? new TransactionAwareCacheManagerProxy(caches) : caches;</code><span>Keep changes to the cache back until the transaction is committed. If it is rolled back, forget them.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.001 seconds (process running for 2.36)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/menu</pre></div><div class="out"><span>Response</span><pre>the printer for the menu is broken</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/idli</pre></div><div class="out"><span>Response</span><pre>guest sees 95, table says 80</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --shop.wait-for-commit=true</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.17 seconds (process running for 2.55)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/menu</pre></div><div class="out"><span>Response</span><pre>the printer for the menu is broken</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/idli</pre></div><div class="out"><span>Response</span><pre>guest sees 80, table says 80</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>In the first run the guests see 95 and the table says 80. The database can take back its own changes, but it knows nothing about the cache. The price 95 was never valid for a single moment, and it will be shown until somebody notices. In the second run the cache manager is wrapped into a <code>TransactionAwareCacheManagerProxy</code>. It collects the changes to the cache and carries them out only after the commit. The transaction failed, so they were dropped. For Redis the builder of the cache manager has the switch <code>transactionAware()</code>. Turn it on in every project with a database, since it is off by default.</p>
+<h3>The guest in between</h3>
+<p>Waiting for the commit helps with a second problem as well. Suppose the entry is thrown away first and the commit comes a few milliseconds later. In between a guest asks.</p>
+<div class="viz" data-viz="jlrace"></div>
+<p>The guest found no entry, read the old price from the table, since the new one was not yet visible, and stored it again. After the commit the table said 90 and the cache 80. Choose <i>after the commit</i>, and this case is repaired. Then try the guest who read the table before and stores his value late. It goes wrong in every order. This gap is tiny, but with a million questions a day tiny things happen. It cannot be closed with annotations. What helps is the second way, a lifetime.</p>
+<h3>How long may an answer live</h3>
+<p>The <b>time to live</b>, short TTL, is the lifetime of an entry. It is the promise that no answer is older than this. For the choice ask somebody who knows the business and not the technology: how old may a price be before it hurts? The answer is rarely <i>not at all</i>. Then see what it brings.</p>
+<div class="viz" data-viz="jlttl"></div>
+<p>With 120 questions a minute and a lifetime of a minute 99.2 percent are hits. If you double the lifetime, it is 99.6. The gain is hardly worth mentioning, and the answers may be twice as old. Even five seconds would give 90.9 percent. So begin with a short lifetime. Many people take an hour because it is a round number, and then build a complicated machine that throws entries away early.</p>
+<h3>Where the change comes from</h3>
+<p>An annotation only sees changes that go through your method. If a colleague corrects a price with SQL, or if another service writes into the table, your cache does not learn about it. A migration from chapter 6 that changes prices is another example. That is one more reason for a lifetime. And if a method changes many things at once, <code>@CacheEvict(allEntries = true)</code> empties the whole cache. This is crude and right. Right after it all guests are misses, and we will deal with that soon. A common belief is that a good design keeps cache and table always equal. It cannot, as you have just seen. It decides how long they may differ, and writes this number down.</p>
+</section>
+<section class="card reveal jsec" id="caffeine" data-say="caffeine"><div class="sec-num">Part 4</div><h2><span class="sec-em">☕</span><span>A pad with few pages: Caffeine</span></h2>
+<p>The pad of the waiter has twenty lines. When it is full, he crosses out something that nobody has asked for in a long time. And each morning he starts with a new page. A waiter who never crosses anything out would soon carry a pile of paper and search in it longer than it takes to walk to the kitchen.</p>
+<p>The simple map that Boot uses without a library is such a pile. It has no limit. If your key is a search text and guests type a million different ones, a million entries stay in the memory until the program dies. So the first real step is a cache with a limit and a lifetime. The usual choice for the memory of a single program is the library <b>Caffeine</b>. You add <code>com.github.ben-manes.caffeine:caffeine</code> to the pom. Boot knows its version and switches over by itself.</p>
+<h3>Three words of configuration</h3>
+<p>The settings are one line of text, the <code>spec</code>. We choose tiny values so that you can watch them work. There is room for two entries, they live for two seconds after they were written, and the cache counts its hits. The method no longer sleeps here, so the times in the answers do not matter.</p>
+<div class="codewrap tests boot" data-k="caffeine"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A small cache that forgets · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">spring:
+  application:
+    name: shop
+  cache:
+    cache-names: prices
+    caffeine:
+      spec: maximumSize=<span class="n">2</span>,expireAfterWrite=2s,recordStats
+management:
+  endpoints:
+    web:
+      exposure:
+        include: metrics</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.614 seconds (process running for 2.995)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 3 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 5 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ for d in Vada Dosa Upma; do curl -s localhost:8080/prices/$d &gt; /dev/null; done; sleep 0.3</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/actuator/metrics/cache.size | jq &#x27;.measurements[0].value&#x27;</pre></div><div class="out"><span>Terminal output</span><pre>2.0</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 2.2</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Upma</pre></div><div class="out"><span>Response</span><pre>80 rupees, 1 ms</pre></div><div class="out"><span>App log</span><pre>working out the price of Idli
+working out the price of Vada
+working out the price of Dosa
+working out the price of Upma
+working out the price of Upma</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s &#x27;localhost:8080/actuator/metrics/cache.gets?tag=result:hit&#x27; | jq &#x27;.measurements[0].value&#x27;</pre></div><div class="out"><span>Terminal output</span><pre>1.0</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s &#x27;localhost:8080/actuator/metrics/cache.gets?tag=result:miss&#x27; | jq &#x27;.measurements[0].value&#x27;</pre></div><div class="out"><span>Terminal output</span><pre>5.0</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Follow the sequence. Idli was asked for twice, a miss and a hit. Then came vada, dosa and upma, three misses. Four different dishes had been stored by then, but the size is 2. The limit works. After a pause of more than two seconds upma was asked for again. The log shows that it was worked out a second time, since its entry was too old. At the end the numbers are 1 hit and 5 misses. Count the lines in the log. There are five.</p>
+<p>These numbers come from Actuator, which you know from chapter 9. They need two things. The word <code>recordStats</code> tells Caffeine to count at all, and the name of the cache has to stand below <code>cache-names</code>, because Boot connects only those caches that exist at the start. If you forget one of them, the metric is missing or stays at zero.</p>
+<h3>The number that tells you whether it is worth it</h3>
+<p>The <b>hit rate</b> is hits divided by all questions. Here it is 1 / 6, about 17 percent, which is miserable and was our intention. Whether a value is good depends on what a miss costs. Say a hit takes 0 ms, a miss 500 ms, and the rate is 80 percent. The average guest then waits 0.8 × 0 + 0.2 × 500 = 100 ms. At 90 percent it is 50 ms, and at 99 percent 5 ms. The step from 90 to 99 is as valuable as it looks small, since it divides the load on the table by ten.</p>
+<p>Put the rate on the same board as the times of your service. If it falls after a release, somebody has changed a key. If it is below 20 percent for weeks, take the cache out. It costs memory and adds a way to be wrong, and it gives nothing back.</p>
+<h3>How large, and which lifetime</h3>
+<p>Calculate the size in memory and not in entries. A price with its key may take 200 bytes, so 10,000 of them take 2 MB, which is nothing. A page of a menu as text has 50 KB, and 10,000 of those take 500 MB, which is more than many programs have. If you do not know, take a small number and look at the hit rate. The most popular tenth of the keys usually receives most of the questions, so a small cache already catches a lot.</p>
+<p>Caffeine has two kinds of lifetime. <code>expireAfterWrite</code> counts from the moment of storing. It keeps the promise from the last part, no answer is older than this. <code>expireAfterAccess</code> starts again with each question. A popular price would then never expire, although it changed long ago. For answers from a table use the first one. The second one is for things that cannot become wrong, such as a prepared pattern.</p>
+<p>What Caffeine throws out when it is full is chosen with more care than in our animation. It keeps an estimate of how often each key was asked for in the recent past. A single visitor who leafs through the whole catalogue once does not push out the favourites of the day. The decision also happens a moment later in the background, which is why our example waited for 0.3 seconds before it looked at the size.</p>
+<h3>Each copy has its own pad</h3>
+<p>The entries lie in the memory of one process. If three copies of your service run, there are three pads. Each has its own misses, so the table gets up to three questions instead of one. That is bearable. The other effect is worse. If the price is changed through copy 1, <code>@CacheEvict</code> throws the entry away in copy 1. Copies 2 and 3 know nothing about it. A guest who reloads the page may see 90, then 80, then 90 again, depending on where he lands.</p>
+<p>There are three answers to this. The lifetime can be so short that nobody minds, a few seconds for example. The copies can tell each other about changes, with a message through Redis or a queue, and this has to be built and watched. Or all copies share one pad, and this is the next part. For things that hardly ever change, such as the list of countries or the settings of a branch, the first answer is enough, and a cache in the own memory is the fastest there is. No network is involved, nothing has to be turned into text, and it cannot be away. It is a common belief that a real system needs Redis for caching. Many need Caffeine with ten seconds.</p>
+</section>
+<section class="card reveal jsec" id="redis" data-say="redis"><div class="sec-num">Part 5</div><h2><span class="sec-em">🧱</span><span>One board for all: Redis as the cache</span></h2>
+<p>The restaurant has grown, and five waiters work there. Each had his own pad, and they often told the guests different prices. Now a board hangs beside the kitchen door. Whoever fetches a price writes it there, and everybody can read it. It takes a few steps to get to the board, more than a look at the pad. In return there is one price for all of them, and a waiter who starts in the evening finds a full board.</p>
+<p><b>Redis</b> is a program of its own that keeps pairs of keys and values in memory and answers over the network, in the same building in well under a millisecond. What else it can do is told in the System Design course. For us it is the board. How to install it is in the lab. In this chapter version 7 runs on the usual port 6379.</p>
+<h3>Two starts that go wrong first</h3>
+<p>Replace Caffeine with <code>spring-boot-starter-data-redis</code>, and the same annotations use Redis. Nothing in the price book changes. This is the price of idli with the class from the first part.</p>
+<div class="codewrap tests boot" data-k="jdk"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The first try with Redis · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.611 seconds (process running for 2.995)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>{&quot;timestamp&quot;:&quot;2026-12-25T18:22:16.246Z&quot;,&quot;status&quot;:500,&quot;error&quot;:&quot;Internal Server Error&quot;,&quot;path&quot;:&quot;/prices/Idli&quot;}</pre></div><div class="out"><span>App log</span><pre>ERROR [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalStateException: Cannot serialize value of type com.example.shop.PriceBook$Price without a serializer] with root cause</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>A 500, and the reason is in the log: a value of the type <code>Price</code> cannot be serialized. <b>Serialization</b> means turning an object into bytes that can travel. In your own memory the object could stay as it was. Redis is another program, so the object has to be packed. By default Spring uses the old mechanism of Java for this, and it only packs classes that say <code>implements Serializable</code>. The quick repair is to add this, and most people do.</p>
+<div class="codewrap tests boot" data-k="serial"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The second try, with implements Serializable · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.711 seconds (process running for 3.103)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 922 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli --no-raw get prices::Idli | cut -c1-150</pre></div><div class="out"><span>Terminal output</span><pre>&quot;\xac\xed\x00\x05sr\x00 com.example.shop.PriceBook$Price\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x02I\x00\x06rupeesL\x00\x04disht\x00\x12Ljava/lang/St</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli ttl prices::Idli</pre></div><div class="out"><span>Terminal output</span><pre>-1</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Now it works, and you should still not leave it like this. Look at what lies in Redis. It is a chain of codes with the full name of the class in the middle. No other program can read it. If you rename the class or move it to another package, the new version cannot unpack what the old one has stored, and every hit becomes an error. The last line is a warning as well. <code>-1</code> means that this key has no lifetime. It would stay in Redis for ever. That is the default, and nobody is told.</p>
+<h3>JSON, a lifetime and a name</h3>
+<p>One bean settles all three. The values are written as JSON, each entry lives for ten minutes, and the keys begin with the name of our program and a version.</p>
+<div class="codewrap tests boot" data-k="redis"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The board on the wall · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/CacheConfig.java</div><pre class="src" data-file="src/main/java/com/example/shop/CacheConfig.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.context.annotation.*;
+<span class="k">import</span> org.springframework.data.redis.cache.<span class="t">RedisCacheConfiguration</span>;
+<span class="k">import</span> org.springframework.data.redis.serializer.*;
+
+<span class="a">@Configuration</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">CacheConfig</span> {
+
+    <span class="a">@Bean</span>
+    <span class="t">RedisCacheConfiguration</span> asJson() {
+        <span class="k">return</span> <span class="t">RedisCacheConfiguration</span>.defaultCacheConfig()
+                .prefixCacheNameWith(<span class="s">"shop:v1:"</span>)
+                .entryTtl(java.time.<span class="t">Duration</span>.ofMinutes(<span class="n">10</span>))
+                .serializeValuesWith(<span class="t">RedisSerializationContext</span>.<span class="t">SerializationPair</span>.fromSerializer(
+                        <span class="k">new</span> <span class="t">JacksonJsonRedisSerializer</span>&lt;&gt;(<span class="t">PriceBook</span>.<span class="t">Price</span>.<span class="k">class</span>)));
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/CacheConfig.java</summary><ol><li><b>Line 11</b> <code>RedisCacheConfiguration asJson() {</code><span>A bean of this type replaces the settings below spring.cache.redis.</span></li><li><b>Line 13</b> <code>.prefixCacheNameWith(&quot;shop:v1:&quot;)</code><span>Other programs use the same Redis. The version helps when the record changes.</span></li><li><b>Line 14</b> <code>.entryTtl(java.time.Duration.ofMinutes(10))</code><span>Every entry disappears after ten minutes.</span></li><li><b>Line 16</b> <code>new JacksonJsonRedisSerializer&lt;&gt;(PriceBook.Price.class)));</code><span>Write the values as JSON, and read them back as this record.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.784 seconds (process running for 3.206)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 926 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 36 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli keys &#x27;*&#x27;</pre></div><div class="out"><span>Terminal output</span><pre>shop:v1:prices::Idli</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli get shop:v1:prices::Idli</pre></div><div class="out"><span>Terminal output</span><pre>{&quot;dish&quot;:&quot;Idli&quot;,&quot;rupees&quot;:80}</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli ttl shop:v1:prices::Idli</pre></div><div class="out"><span>Terminal output</span><pre>600</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.749 seconds (process running for 3.239)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 421 ms</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>This one you can read. The key consists of the prefix, the name of the cache, two colons and the key from the parameters. The value is plain JSON, without the name of a class. <code>ttl</code> says how many seconds are left. The first questions of each start were slow, because the connection to Redis is opened at the first use. But look at the last answer after the restart. The log has no line <i>working out</i> for it. The program was new, and the board was still full. This is the great difference to Caffeine. A new version starts warm, and a second copy would find the price as well.</p>
+<p>The version in the prefix is for the day when the record changes. A new field with a new meaning would be missing in the old entries. If you write <code>shop:v2:</code>, the new program does not see the old entries, and while old and new copies run side by side each has its own. The old ones disappear by themselves, since they have a lifetime.</p>
+<h3>One type for each cache</h3>
+<p>The serializer in our bean is made for <code>Price</code> and nothing else. A second cache with another type needs its own configuration. There is a general one, <code>GenericJacksonJsonRedisSerializer</code>, which can write the name of the class into the JSON and later create this class. It is convenient, and it has a history. If an attacker can write into Redis, he chooses which class your program creates, and gaps of this kind have been used to take over servers. If you use it, limit the allowed packages. Better, name the type for each cache, as we did. Never leave a Redis open to the internet, and give it a password.</p>
+<h3>Writes happen later</h3>
+<p>With the client library Lettuce, which Boot uses, the program does not wait until Redis has confirmed that an entry was stored or removed. The <a href="https://docs.spring.io/spring-data/redis/reference/4.2/redis/redis-cache.html">documentation</a> says it clearly: a lookup right after a change may still find the old entry, even on the same thread. In a normal page nobody will notice. In a test that changes a price and reads it in the next line, it can lead to a red result now and then. With <code>immediateWrites()</code> on the cache writer your program waits for each write to finish. <code>@CacheEvict(beforeInvocation = true)</code> always waits.</p>
+<h3>Two memories in a row</h3>
+<p>Large services combine both kinds. A question goes through the own memory first, then to Redis and only then to the table.</p>
+<div class="viz" data-viz="flow" data-k="lookup"></div>
+<p>Spring has no annotation for this. One writes a small class for it, or puts one method with <code>@Cacheable</code> for Caffeine in front of another one for Redis. Do it only when the way to Redis itself has become the problem, for example with a hundred lookups for one page. Each further place is one more in which an old price can hide. An answer can be as old as both lifetimes together. Here that is ten and a half minutes.</p>
+<h3>Redis is not your database</h3>
+<p>If the memory is full, Redis either refuses new entries or throws old ones away, depending on the setting <code>maxmemory-policy</code>. For a cache choose <code>allkeys-lru</code> or <code>allkeys-lfu</code> and set <code>maxmemory</code>. And do not put things into the same Redis that must not get lost, such as sessions or a queue. Whoever empties the cache would throw them away. A common belief is that Redis is always faster than the database. A question by primary key takes about a millisecond in PostgreSQL too. Redis is worth it when the answer is expensive to make, and not because of its name.</p>
+</section>
+<section class="card reveal jsec" id="crowd" data-say="crowd"><div class="sec-num">Part 6</div><h2><span class="sec-em">🏃</span><span>Everybody at once: the stampede</span></h2>
+<p>It is half past twelve, and the board is wiped clean. In the same second fifty guests want to know the price of the thali. Five waiters look at the empty board, and all five run to the kitchen with the same question. The cook answers five times and does not get to cook. If the waiters talked to each other, one of them would go and the others would wait beside the board for half a minute.</p>
+<p>When a popular entry disappears, all who ask for it in the next moment are misses. They all start the same expensive work at the same time. This is called a <b>cache stampede</b>. The nasty thing is that it hits just those entries that are asked for the most, and at a time when the most people are there. A service that has run well with 99 percent hits for weeks can go down in one second.</p>
+<h3>Fifty guests, one price</h3>
+<p>Two methods do the same work of 300 ms. One has a plain <code>@Cacheable</code>, the other one has <code>sync = true</code>. Fifty guests ask both of them in the same moment.</p>
+<div class="codewrap tests boot" data-k="crowd"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Fifty guests ask in the same moment · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/PriceBook.java</div><pre class="src" data-file="src/main/java/com/example/shop/PriceBook.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.concurrent.atomic.<span class="t">AtomicInteger</span>;
+<span class="k">import</span> org.springframework.cache.annotation.<span class="t">Cacheable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">PriceBook</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">AtomicInteger</span> work = <span class="k">new</span> <span class="t">AtomicInteger</span>();
+
+    <span class="a">@Cacheable</span>(<span class="s">"plain"</span>)
+    <span class="k">public</span> <span class="k">int</span> plain(<span class="t">String</span> dish) {
+        <span class="k">return</span> calculate();
+    }
+
+    <span class="a">@Cacheable</span>(cacheNames = <span class="s">"patient"</span>, sync = <span class="k">true</span>)
+    <span class="k">public</span> <span class="k">int</span> patient(<span class="t">String</span> dish) {
+        <span class="k">return</span> calculate();
+    }
+
+    <span class="k">public</span> <span class="k">int</span> workedOut() {
+        <span class="k">return</span> work.getAndSet(<span class="n">0</span>);
+    }
+
+    <span class="k">private</span> <span class="k">int</span> calculate() {
+        work.incrementAndGet();
+        <span class="k">try</span> { <span class="t">Thread</span>.sleep(<span class="n">300</span>); } <span class="k">catch</span> (<span class="t">InterruptedException</span> e) { <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(e); }
+        <span class="k">return</span> <span class="n">80</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/PriceBook.java</summary><ol><li><b>Line 12</b> <code>@Cacheable(&quot;plain&quot;)</code><span>Everybody who finds nothing starts to work.</span></li><li><b>Line 17</b> <code>@Cacheable(cacheNames = &quot;patient&quot;, sync = true)</code><span>The first one works, the others with the same key wait for him.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>plain    50 guests at once, worked out 50 times, all served after 316 ms
+patient  50 guests at once, worked out 1 times, all served after 305 ms</pre></div></div>
+<p>With the plain annotation the price was worked out 50 times. All of the guests looked, found nothing and started. Everybody was served after about 300 ms, so nobody complained, because our work was only a sleep. With a real table the 50 questions would have stood in each other's way. With <code>sync = true</code> it was worked out once. The first one took a lock for this key, and the other 49 waited for his result. They were served at the same time as before, and 49 times the work was saved.</p>
+<p>It is not the default, because a lock costs a little with each miss, and with <code>sync</code> some other features are not available. It allows only one cache for the method, and <code>unless</code> cannot be used with it. For expensive answers that many people ask for it is the right choice.</p>
+<h3>How many meet the empty place</h3>
+<p>Calculate it by hand. 200 guests a second ask for the price, and the work takes 500 ms. Until the first one has finished, 200 × 0.5 = 100 guests have arrived. All of them meet an empty place. Without a lock the table gets 100 questions for one answer.</p>
+<div class="viz" data-viz="jlcrowd"></div>
+<p>Then switch on <code>sync</code>. The number falls to 3 and not to 1, because there are three copies of the service. The lock lies in the memory of each process. Three questions are harmless, and so nobody should build more here. If you have 300 copies or an answer that takes a minute, you need a lock in Redis itself. The locking cache writer of Spring is not made for it. It locks a whole cache and not a single key.</p>
+<h3>When all expire together</h3>
+<p>There is a second form. After a start a program loads 10,000 prices in a few seconds, all with a lifetime of ten minutes. Ten minutes later they all expire within a few seconds, and ten minutes after that again. The table sees a wave at regular intervals. <code>sync</code> does not help, since these are 10,000 different keys. The remedy is to make the lifetimes a little different. Instead of 600 seconds take a random number between 540 and 660. You know this idea as jitter from chapter 10. In Spring Data Redis <code>entryTtl</code> accepts a function that is asked for each entry, and one of the assignments builds it.</p>
+<h3>The day on which the repair was the problem</h3>
+<p>On 23 September 2010 Facebook was down for about two and a half hours. The <a href="https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-today-s-outage/">report of the company</a> reads like a lesson about this chapter. A program checked configuration values in the cache, and when it found an invalid one, it fetched the right one from the database. Then somebody stored a value that was invalid in the database itself. Now every client saw an invalid value and asked the database, which was quickly flooded with hundreds of thousands of queries a second. It got worse. When a query failed, the clients took this for an invalid value as well and deleted the entry in the cache. So even when the original mistake was repaired, the questions kept coming. In the end the only way out was to stop all traffic to the database, and that meant switching off the site.</p>
+<p>Two rules follow from it. An error is not an answer, so an error must never delete or replace a good entry. And every cache needs a way to be filled again slowly after it was empty.</p>
+<h3>Remembering that there is nothing</h3>
+<p>A guest asks for a dish that does not exist. The method returns null. If this is not stored, each question for it reaches the table, and somebody who asks for a million invented dishes has found a way around your cache. Spring stores null by default, also in Redis. This protects the table, and it has a flip side. If the dish is added to the menu a second later, guests hear <i>does not exist</i> until the lifetime ends, unless the method that adds it throws the entry away. So store the nothing, but only for a short time, and let <code>@CacheEvict</code> stand on the creating method too. People often forget it there, because at first sight nothing is changed. It is new.</p>
+<p>A cache with invented keys can also be filled up on purpose. A limit on the size protects the memory, and a rule for the input, such as a number instead of a free text, keeps most of it out. A frequent misunderstanding about stampedes is that a longer lifetime solves them. It makes them rarer, and the one that comes is just as large.</p>
+</section>
+<section class="card reveal jsec" id="down" data-say="down"><div class="sec-num">Part 7</div><h2><span class="sec-em">🩹</span><span>When the board falls off the wall</span></h2>
+<p>One evening the board falls down and breaks. A sensible waiter goes back to walking to the kitchen. It is slower, and the guests notice, but they eat. Another one stands before the empty wall and waits until somebody hangs up a new board. He would wait for an hour. Behind him the guests go hungry, although the kitchen is working and all prices are known.</p>
+<p>A cache is an addition. All it knows can be found elsewhere. So one would expect that a program goes on working without it. In the default setting it does not. You have built a new part into your service, and when it fails, your service fails.</p>
+<h3>Redis holds its breath</h3>
+<p>With <code>client pause</code> one can make Redis stop answering for a while. The connections stay open, and nothing comes back. This is how a machine looks from outside when it is overloaded. We do it twice, once with the default settings and once with a timeout of 200 ms.</p>
+<div class="codewrap tests boot" data-k="down"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Redis stops answering for four seconds · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.578 seconds (process running for 2.98)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 922 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli client pause 4000 all</pre></div><div class="out"><span>Terminal output</span><pre>OK</pre></div><div class="cmd"><span>Terminal</span><pre>$ for i in 1 2; do curl -s -o /dev/null -w &#x27;%{http_code} after %{time_total} s\n&#x27; localhost:8080/prices/Idli; done</pre></div><div class="out"><span>Terminal output</span><pre>200 after 4.087757 s
+200 after 0.004481 s</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli client unpause</pre></div><div class="out"><span>Terminal output</span><pre>OK</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --spring.data.redis.timeout=200ms</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.412 seconds (process running for 2.793)</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli client pause 4000 all</pre></div><div class="out"><span>Terminal output</span><pre>OK</pre></div><div class="cmd"><span>Terminal</span><pre>$ for i in 1 2; do curl -s -o /dev/null -w &#x27;%{http_code} after %{time_total} s\n&#x27; localhost:8080/prices/Idli; done</pre></div><div class="out"><span>Terminal output</span><pre>500 after 0.714549 s
+500 after 0.230344 s</pre></div><div class="out"><span>App log</span><pre>io.lettuce.core.RedisCommandTimeoutException: Connection initialization timed out after 200 millisecond(s)
+io.lettuce.core.RedisCommandTimeoutException: Connection initialization timed out after 200 millisecond(s)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli client unpause</pre></div><div class="out"><span>Terminal output</span><pre>OK</pre></div></div>
+<p>In the first run the guest waited for the whole four seconds until Redis breathed again, and the next one was served normally. If the pause had been longer, he would have waited longer. We tried it for this chapter with a pause of 70 seconds. The request ended after 60 seconds with a 500. This is the default of the client library Lettuce, and Boot does not set a value of its own. In chapter 10 you calculated what a wait of 60 seconds does to 200 threads.</p>
+<p>In the second run the guests waited only for some tenths of a second. That is much better for the threads and no better for the guests. They got a 500. The price of idli was no secret, the price book could have worked it out in half a second. But the error of the cache flew through the program like any other exception.</p>
+<h3>Log it and go on</h3>
+<p>Spring asks a <code>CacheErrorHandler</code> what to do with such errors. The default one throws them on. Another one is included that only writes a warning. You choose it by implementing <code>CachingConfigurer</code>.</p>
+<div class="codewrap tests boot" data-k="calm"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The shop works without the board · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/CalmCache.java</div><pre class="src" data-file="src/main/java/com/example/shop/CalmCache.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.cache.annotation.<span class="t">CachingConfigurer</span>;
+<span class="k">import</span> org.springframework.cache.interceptor.*;
+<span class="k">import</span> org.springframework.context.annotation.<span class="t">Configuration</span>;
+
+<span class="a">@Configuration</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">CalmCache</span> <span class="k">implements</span> <span class="t">CachingConfigurer</span> {
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="t">CacheErrorHandler</span> errorHandler() {
+        <span class="k">return</span> <span class="k">new</span> <span class="t">LoggingCacheErrorHandler</span>();
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --spring.data.redis.timeout=200ms</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.92 seconds (process running for 3.343)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/prices/Idli</pre></div><div class="out"><span>Response</span><pre>80 rupees, 974 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli client pause 4000 all</pre></div><div class="out"><span>Terminal output</span><pre>OK</pre></div><div class="cmd"><span>Terminal</span><pre>$ for i in 1 2; do curl -s -o /dev/null -w &#x27;%{http_code} after %{time_total} s\n&#x27; localhost:8080/prices/Idli; done</pre></div><div class="out"><span>Terminal output</span><pre>200 after 0.711676 s
+200 after 0.708065 s</pre></div><div class="out"><span>App log</span><pre>WARN  [nio-8080-exec-2] o.s.c.i.LoggingCacheErrorHandler : Cache &#x27;prices&#x27; failed to get entry with key &#x27;Idli&#x27;
+WARN  [nio-8080-exec-4] o.s.c.i.LoggingCacheErrorHandler : Cache &#x27;prices&#x27; failed to get entry with key &#x27;Idli&#x27;</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ redis-cli client unpause</pre></div><div class="out"><span>Terminal output</span><pre>OK</pre></div></div>
+<p>Both guests got their price now, with status 200, after about 0.7 seconds. This is the timeout of 200 ms and the work of 500 ms. In the log stands a warning for each failed lookup. The shop is slower, and it is open. Both settings belong together. Without the short timeout the handler would only come into play after a minute. Without the handler the short timeout would only bring errors sooner.</p>
+<h3>Choose the timeout by hand</h3>
+<p>A normal answer of Redis takes about 1 ms. The work behind it takes 500 ms. If the timeout is 200 ms, a guest in bad times waits 700 instead of 500. With 50 ms he waits 550. A value between 50 and 200 ms is sensible here. Below that, a short breath of the garbage collection in your own program would already count as a failure. Set <code>spring.data.redis.connect-timeout</code> as well, for the case that the machine is gone completely.</p>
+<h3>Can the table bear it</h3>
+<p>Now the question that is asked too rarely. With 95 percent hits the table sees one of twenty questions. When Redis is away, it sees all of them, twenty times as many as yesterday. Put your own numbers into the animation. Then switch on <i>log and go on</i> and set the timeout to 100.</p>
+<div class="viz" data-viz="jldown"></div>
+<p>The table can do 300 questions a second and gets 1,000. So the calm handler has moved the failure from the cache to the database, and there it hits everything, also the orders. A cache of this kind is no longer an addition. The shop depends on it, and one should know this before the evening on which it matters. There are several remedies. A small Caffeine in front of Redis catches the most popular keys. A <code>@ConcurrencyLimit</code> from chapter 10 on the reading method lets only as many through as the table can bear, and the rest get a clear 503. Or you run Redis with a second machine that takes over. Try the case once on purpose, in a quiet hour. Stop Redis and look at what happens.</p>
+<p>There is also a middle way for guests who only want to look. If the price cannot be worked out at the moment, show the page without it and write <i>please ask us for the price</i>. A page with one gap is far better than an error page. Decide such things together with the people who run the shop, and do it before the evening comes. In the middle of a failure nobody has the calm for it.</p>
+<h3>The forgotten eviction</h3>
+<p>Ignoring errors has one more consequence. Suppose the price is changed while Redis is away. <code>@CacheEvict</code> fails, the handler writes a warning, and the change is saved in the table. When Redis comes back, it still has the old entry. Nobody will throw it away any more. Once again the lifetime is what ends the mistake. It is the safety net under everything in this chapter, so never store an entry without one.</p>
+<h3>Finding out whether the cache is to blame</h3>
+<p>When a guest reports a wrong price, go through these steps.</p>
+<ol>
+<li>Read the price in the table. If it is wrong there, the cache is innocent.</li>
+<li>Read the entry with <code>redis-cli get</code> and its remaining time with <code>ttl</code>. Compare it with the table.</li>
+<li>If it is old, look for the change. Did it go through a method with <code>@CacheEvict</code>, with the right key, and was the transaction committed?</li>
+<li>Throw away this one entry with <code>redis-cli del</code> and see whether the wrong value comes back. If it does, somebody stores it anew.</li>
+</ol>
+<p>Do not use <code>redis-cli keys '*'</code> on a large Redis in production. It goes through all keys in one piece, and nobody else is served in the meantime. <code>redis-cli --scan --pattern 'shop:v1:prices::*'</code> does the same in small steps. A widespread belief is that a cache can be added at the end to make a slow system fast. It can. But it brings keys, lifetimes, evictions, a further server and all the cases of this chapter. Look first whether an index would do.</p>
+</section>
+<section class="card reveal jsec" id="lab" data-say="lab"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧫</span><span>Hands on lab, assignments and solutions</span></h2>
+<p>In this lab your service gets a pad and then a board, and you break both of them. Plan about an hour and a half. The first half needs nothing new. For the second half you need Redis.</p>
+<h3>Set up Redis</h3>
+<table><tr><th>System</th><th>Commands</th></tr>
+<tr><td>Windows</td><td>Redis has no version of its own for Windows. Use the Linux in WSL: <code>wsl --install</code>, restart, and then follow the line for Ubuntu. With Docker Desktop <code>docker run --rm -p 6379:6379 redis:7</code> works as well.</td></tr>
+<tr><td>macOS</td><td><code>brew install redis</code>, then <code>brew services start redis</code></td></tr>
+<tr><td>Debian, Ubuntu</td><td><code>sudo apt install redis-server</code>, then <code>sudo systemctl start redis-server</code>. In WSL without systemd: <code>sudo service redis-server start</code></td></tr></table>
+<p>Check it with <code>redis-cli ping</code>. The answer is <code>PONG</code>. The server listens only on your own machine at first, and it should stay like this.</p>
+<div class="lab"><p><b>Lab: a pad, a board and a broken wall.</b></p>
+<ol>
+<li>Find the slowest read in your project, or write one that sleeps for half a second. Print a line in it. Add <code>spring-boot-starter-cache</code>, <code>@EnableCaching</code> and <code>@Cacheable</code>, and call it twice.</li>
+<li>Write down everything that changes its result. Is all of it a parameter?</li>
+<li>Write a method that changes the value, first without any annotation. Watch the old answer. Then add <code>@CacheEvict</code> with the right key.</li>
+<li>Add Caffeine with <code>maximumSize=100,expireAfterWrite=10s,recordStats</code>. Look at the hits and misses below <code>/actuator/metrics/cache.gets</code>.</li>
+<li>Replace Caffeine with <code>spring-boot-starter-data-redis</code>. Write the bean for JSON and lifetime. Look at your entry with <code>redis-cli get</code> and <code>ttl</code>.</li>
+<li>Restart your program and call it once. Did the method run?</li>
+<li>Run <code>redis-cli client pause 10000 all</code> and call the address. Then set <code>spring.data.redis.timeout=100ms</code>, add the calm error handler and repeat it.</li>
+<li>Calculate how many questions a second your table would get without the cache.</li>
+</ol></div>
+<h3>Assignments</h3>
+<p>Try each one before you open its solution. All four were built and run for this page.</p>
+<div class="assign">
+<div><b class="lv">Easy</b>The stock of a dish is cached. When it is zero, the guests should not be told so for minutes, because a delivery may arrive at any moment. All other numbers may be remembered.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-unless"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Do not remember a zero · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/StockBook.java</div><pre class="src" data-file="src/main/java/com/example/shop/StockBook.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.concurrent.atomic.<span class="t">AtomicInteger</span>;
+<span class="k">import</span> org.springframework.cache.annotation.<span class="t">Cacheable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">StockBook</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">AtomicInteger</span> delivered = <span class="k">new</span> <span class="t">AtomicInteger</span>();
+
+    <span class="a">@Cacheable</span>(cacheNames = <span class="s">"stock"</span>, unless = <span class="s">"#result == 0"</span>)
+    <span class="k">public</span> <span class="k">int</span> left(<span class="t">String</span> dish) {
+        <span class="k">int</span> left = <span class="n">6</span> * delivered.getAndIncrement();
+        <span class="t">System</span>.out.println(<span class="s">"asking the supplier for "</span> + dish + <span class="s">", he has "</span> + left);
+        <span class="k">return</span> left;
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.059 seconds (process running for 2.453)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock/Idli</pre></div><div class="out"><span>Response</span><pre>0</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock/Idli</pre></div><div class="out"><span>Response</span><pre>6</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock/Idli</pre></div><div class="out"><span>Response</span><pre>6</pre></div><div class="out"><span>App log</span><pre>asking the supplier for Idli, he has 0
+asking the supplier for Idli, he has 6</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>The first question got 0 and was not stored. The second one asked the supplier again and got 6, and the third was served from the cache. <code>unless</code> is checked after the call, so it can use <code>#result</code>. With <code>condition</code> this would not work, since it is checked before there is a result. Think of the price. While a dish is sold out, every question goes to the supplier, and just then many people ask. A short lifetime for the zero would be a middle way.</p></details></div>
+<div><b class="lv">Medium</b>Prove with a test that the second question does not reach the table, and that a change is seen at once. The test should need neither Redis nor a database.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-test"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Does the cache really work · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/PriceBook.java</div><pre class="src" data-file="src/main/java/com/example/shop/PriceBook.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.cache.annotation.*;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">PriceBook</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">PriceTable</span> table;
+
+    <span class="k">public</span> <span class="t">PriceBook</span>(<span class="t">PriceTable</span> table) {
+        <span class="k">this</span>.table = table;
+    }
+
+    <span class="a">@Cacheable</span>(<span class="s">"prices"</span>)
+    <span class="k">public</span> <span class="k">int</span> price(<span class="t">String</span> dish) {
+        <span class="k">return</span> table.find(dish);
+    }
+
+    <span class="a">@CacheEvict</span>(cacheNames = <span class="s">"prices"</span>, key = <span class="s">"#dish"</span>)
+    <span class="k">public</span> <span class="k">void</span> change(<span class="t">String</span> dish, <span class="k">int</span> rupees) {
+        table.save(dish, rupees);
+    }
+}</pre><div class="fname">📄 src/test/java/com/example/shop/PriceBookTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/PriceBookTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+<span class="k">import</span> <span class="k">static</span> org.mockito.<span class="t">Mockito</span>.*;
+
+<span class="k">import</span> org.junit.jupiter.api.*;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.cache.<span class="t">CacheManager</span>;
+<span class="k">import</span> org.springframework.cache.annotation.<span class="t">EnableCaching</span>;
+<span class="k">import</span> org.springframework.cache.concurrent.<span class="t">ConcurrentMapCacheManager</span>;
+<span class="k">import</span> org.springframework.context.annotation.*;
+<span class="k">import</span> org.springframework.test.context.bean.override.mockito.<span class="t">MockitoBean</span>;
+<span class="k">import</span> org.springframework.test.context.junit.jupiter.<span class="t">SpringJUnitConfig</span>;
+
+<span class="a">@SpringJUnitConfig</span>
+<span class="k">class</span> <span class="t">PriceBookTest</span> {
+
+    <span class="a">@Configuration</span>
+    <span class="a">@EnableCaching</span>
+    <span class="a">@Import</span>(<span class="t">PriceBook</span>.<span class="k">class</span>)
+    <span class="k">static</span> <span class="k">class</span> <span class="t">Small</span> {
+        <span class="a">@Bean</span> <span class="t">CacheManager</span> caches() { <span class="k">return</span> <span class="k">new</span> <span class="t">ConcurrentMapCacheManager</span>(); }
+    }
+
+    <span class="a">@Autowired</span> <span class="t">PriceBook</span> book;
+    <span class="a">@Autowired</span> <span class="t">CacheManager</span> caches;
+    <span class="a">@MockitoBean</span> <span class="t">PriceTable</span> table;
+
+    <span class="a">@BeforeEach</span>
+    <span class="k">void</span> forget() {
+        caches.getCache(<span class="s">"prices"</span>).clear();
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> the_second_question_does_not_reach_the_table() {
+        <span class="k">when</span>(table.find(<span class="s">"Idli"</span>)).thenReturn(<span class="n">80</span>);
+        assertThat(book.price(<span class="s">"Idli"</span>)).isEqualTo(<span class="n">80</span>);
+        assertThat(book.price(<span class="s">"Idli"</span>)).isEqualTo(<span class="n">80</span>);
+        verify(table, times(<span class="n">1</span>)).find(<span class="s">"Idli"</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> after_a_change_the_table_is_asked_again() {
+        <span class="k">when</span>(table.find(<span class="s">"Idli"</span>)).thenReturn(<span class="n">80</span>, <span class="n">90</span>);
+        book.price(<span class="s">"Idli"</span>);
+        book.change(<span class="s">"Idli"</span>, <span class="n">90</span>);
+        assertThat(book.price(<span class="s">"Idli"</span>)).isEqualTo(<span class="n">90</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.478 s -- in com.example.shop.PriceBookTest</pre></div></div><p>The annotations work only through the proxy, so a test with <code>new PriceBook(table)</code> would test nothing. The small configuration starts just enough of Spring: caching, one simple cache manager and the class. The table is played by Mockito, and <code>verify</code> counts the questions. The cache is emptied before each test, because the container is shared by all tests of the class and entries would survive. Remove <code>key = "#dish"</code> from <code>change</code>, and the second test turns red. This is the most frequent mistake, and now somebody watches for it.</p></details></div>
+<div><b class="lv">Medium</b>Prices may be ten minutes old, offers only half a minute. Set both lifetimes in one program with Redis.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-spread"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Two lifetimes, and none of them exact · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/CacheConfig.java</div><pre class="src" data-file="src/main/java/com/example/shop/CacheConfig.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.time.<span class="t">Duration</span>;
+<span class="k">import</span> java.util.concurrent.<span class="t">ThreadLocalRandom</span>;
+<span class="k">import</span> org.springframework.boot.cache.autoconfigure.<span class="t">RedisCacheManagerBuilderCustomizer</span>;
+<span class="k">import</span> org.springframework.context.annotation.*;
+<span class="k">import</span> org.springframework.data.redis.cache.*;
+
+<span class="a">@Configuration</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">CacheConfig</span> {
+
+    <span class="a">@Bean</span>
+    <span class="t">RedisCacheManagerBuilderCustomizer</span> lifetimes() {
+        <span class="k">return</span> caches -&gt; caches
+                .withCacheConfiguration(<span class="s">"prices"</span>, <span class="t">RedisCacheConfiguration</span>.defaultCacheConfig()
+                        .entryTtl((key, value) -&gt; <span class="t">Duration</span>.ofSeconds(<span class="t">ThreadLocalRandom</span>.current().nextLong(<span class="n">540</span>, <span class="n">661</span>))))
+                .withCacheConfiguration(<span class="s">"offers"</span>, <span class="t">RedisCacheConfiguration</span>.defaultCacheConfig().entryTtl(<span class="t">Duration</span>.ofSeconds(<span class="n">30</span>)));
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.796 seconds (process running for 3.191)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/fill</pre></div><div class="out"><span>Response</span><pre>filled</pre></div><div class="cmd"><span>Terminal</span><pre>$ for k in $(redis-cli --scan | sort); do echo &quot;$k $(redis-cli ttl $k)&quot;; done</pre></div><div class="out"><span>Terminal output</span><pre>offers::Idli 30
+prices::Dosa 581
+prices::Idli 591
+prices::Pongal 601
+prices::Upma 572
+prices::Vada 580</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>A <code>RedisCacheManagerBuilderCustomizer</code> gets the builder from Boot and adds a configuration for each cache by name. The entry for offers shows about 30 seconds. This program solves the next assignment too, so look at the other lines only after you have thought about it. A cache whose name is not listed uses the general settings. If you mistype a name here, the lifetime is the general one, which is <i>for ever</i> unless you set <code>spring.cache.redis.time-to-live</code>.</p></details></div>
+<div><b class="lv">Hard</b>At each start all prices are loaded at once. Ten minutes later the database groans, and ten minutes after that again. Repair it with one line, and say why <code>sync = true</code> does not help.
+<details class="sol"><summary>Solution</summary><p>Look at the program of the last solution again. For the prices <code>entryTtl</code> got a function instead of a fixed time. It is asked for each entry and returns a random number from 540 to 660 seconds. In the output each of the five prices has another remaining time. The wave of a few seconds is spread over two minutes. With 10,000 prices this makes about 83 a second instead of thousands. After some rounds they are spread evenly. <code>sync</code> makes guests with the same key wait for each other. Here every key expires once, and they are all different, so nobody has anybody to wait for. The average lifetime is still 600 seconds, so the hit rate stays the same.</p></details></div>
+</div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-spring-clients.html" data-topic="java-spring-clients"><small>← Previous chapter</small><b>📞 Clients and resilience</b></a><span></span></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/springviz.js"></script>
+<script src="../../assets/springviz2.js"></script>
+<script src="../../assets/springviz3.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "A pad, a board and a safety net", "panels": [{"s": [["e", "🗒️"], ["t", "@Cacheable(\"prices\")", {"b": 1, "size": 10}]], "h": "The pad", "t": "A hit does not run the method.", "more": "Only through the proxy."}, {"s": [["e", "🔑"], ["t", "price(dish, guest)", {"b": 1, "size": 10}]], "h": "The number", "t": "All that changes the answer.", "more": "One cache for each method."}, {"s": [["e", "🧽"], ["t", "@CacheEvict + TTL", {"b": 1, "size": 10}]], "h": "The sponge", "t": "After the commit.", "more": "The lifetime catches the rest."}, {"s": [["e", "🩹"], ["t", "timeout: 100ms", {"b": 1, "size": 11}]], "h": "The broken wall", "t": "Log it and ask the table.", "more": "Know what the table can bear."}], "remember": "Cache only what many people ask for and what may be a little old, make everything that changes the answer a parameter, throw entries away after the commit, give every entry a lifetime with a little chance in it, let one guest work while the others wait, and make sure that the shop opens without the cache."}, "real": [["🎮", "Steam, 25 December 2015", "A cache configuration that was put in place during an attack also stored pages of logged in customers. Requests of about 34,000 people were affected, and others could see parts of their data. <a href=\"https://store.steampowered.com/news/19852\">Statement by Valve<\/a>"], ["🌊", "Facebook, 23 September 2010", "A wrong value made all clients leave the cache and ask the database at once, with hundreds of thousands of queries a second. The site had to be switched off to stop them. <a href=\"https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-today-s-outage/\">Report by Facebook<\/a>"], ["🧱", "Defaults of the Redis cache", "No lifetime, null is stored, values in the format of Java serialization, not tied to transactions. The project lists them itself, and you should change at least the first, the third and the fourth. <a href=\"https://docs.spring.io/spring-data/redis/reference/4.2/redis/redis-cache.html\">Spring Data Redis, Redis Cache<\/a>"]], "quiz": [{"lv": "e", "q": "A method with @Cacheable is called a second time with the same argument. What runs?", "o": ["The method, but faster", "Only the proxy, which returns the stored result", "The method, and the results are compared", "Nothing, the caller gets null"], "a": 1, "hint": "Look at the lines in the log.", "why": "On a hit the method is not called at all. It does not become faster, and nobody compares anything."}, {"lv": "e", "q": "What does @CacheEvict do?", "o": ["It stores the result of the method", "It stops the method from running", "It sets the lifetime of an entry", "It removes an entry after the method has run"], "a": 3, "hint": "Evict means to throw out.", "why": "@CachePut stores the result. @Cacheable can keep a method from running. The lifetime belongs into the configuration of the cache."}, {"lv": "e", "q": "redis-cli ttl for a key says -1. What does it mean?", "o": ["The entry has no lifetime and stays", "The entry expires in a second", "The key does not exist", "The entry has just expired"], "a": 0, "hint": "The second try with Redis.", "why": "This is the default of Spring, so set a lifetime. For a key that does not exist the answer is -2."}, {"lv": "e", "q": "Which cache still has its entries after a restart of your program?", "o": ["Caffeine", "The simple map", "Redis", "All of them"], "a": 2, "hint": "Where do the entries lie?", "why": "Caffeine and the map lie in the memory of the process and disappear with it. Redis is a program of its own."}, {"lv": "m", "q": "A cached method reads the logged in user from the SecurityContext. Its only parameter is the dish. What happens?", "o": ["Each user has his own entry", "Spring reports an error at the start", "Users can get the answers of other users", "Nothing is stored"], "a": 2, "hint": "What is the key?", "why": "The key is the dish alone. Spring cannot see what the method reads inside, so there is no error, and there is no separate entry either."}, {"lv": "m", "q": "change(String dish, int rupees) has @CacheEvict(\"prices\") without a key. price(String dish) has @Cacheable(\"prices\"). What happens on a change?", "o": ["The old price stays, because the keys differ", "The entry of the dish is removed", "The whole cache is emptied", "The start fails"], "a": 0, "hint": "What is the default key with two parameters?", "why": "It is made from both, dish and rupees, and no entry has this key. Nothing is removed and nothing is reported. The whole cache is emptied only with allEntries."}, {"lv": "m", "q": "Inside a transaction @CachePut stores 95. Then the transaction is rolled back. What does the cache hold with the default settings?", "o": ["The old value", "Nothing", "Both values", "95"], "a": 3, "hint": "Does the database know the cache?", "why": "The rollback concerns only the table. With a cache manager that waits for the commit the change would have been dropped."}, {"lv": "m", "q": "Three copies run, each with sync = true and Redis. A popular entry expires. How often is it worked out at most?", "o": ["Once", "3 times", "50 times", "Never, sync keeps the entry"], "a": 1, "hint": "Where does the lock live?", "why": "The lock is in the memory of each process, so each copy lets one through. That is harmless. sync does not extend a lifetime."}, {"lv": "m", "q": "Which lifetime keeps the promise that no price is older than five minutes?", "o": ["expireAfterAccess=5m", "expireAfterWrite=5m", "maximumSize=5", "Both kinds of lifetime"], "a": 1, "hint": "From when does the clock count?", "why": "After each access the second clock starts again, so a popular price would never expire. The size says nothing about age."}, {"lv": "h", "q": "Redis hangs. The calm error handler is set, but no timeout. What does a guest see?", "o": ["He gets the price at once", "He gets a 500 at once", "He gets an old price", "He waits up to 60 seconds and then gets the price"], "a": 3, "hint": "When does the handler learn about the error?", "why": "Only when the client gives up, and that takes 60 seconds by default. In this time the thread is taken, so soon all guests wait."}, {"lv": "h", "q": "You throw the entry away after the commit. Can the cache still become wrong?", "o": ["Yes, a reader who read the old value before may store it afterwards", "No, this order is safe", "Only with Caffeine", "Only if the transaction fails"], "a": 0, "hint": "Try the late guest in the animation.", "why": "The gap is small and exists with every cache. If the transaction fails, nothing changes and nothing is wrong. A lifetime limits the damage."}, {"lv": "h", "q": "All 20,000 entries were stored within 5 seconds with a lifetime of 10 minutes. What helps against the wave every ten minutes?", "o": ["sync = true", "A lifetime of 20 minutes", "A lifetime with a random part", "A larger cache"], "a": 2, "hint": "Are these the same keys or different ones?", "why": "sync works for one key, and here each key is asked for on its own. A longer lifetime makes the wave rarer and leaves it as high. The size has nothing to do with it."}], "calc": [{"lv": "e", "q": "A cache had 450 hits and 50 misses. What is the hit rate in percent?", "ans": "90", "hint": "Hits divided by all questions.", "steps": ["<span class=\"eq\">450 + 50 = 500<\/span>", "<span class=\"eq\">450 / 500 = 0.9 = 90 percent<\/span>"]}, {"lv": "e", "q": "A hit takes 1 ms, a miss 201 ms. The hit rate is 90 percent. How many ms does a question take on average?", "ans": "21", "hint": "Weigh both times with their shares.", "steps": ["<span class=\"eq\">0.9 × 1 = 0.9<\/span>", "<span class=\"eq\">0.1 × 201 = 20.1<\/span>", "<span class=\"eq\">0.9 + 20.1 = 21 ms<\/span>"]}, {"lv": "m", "q": "One price is asked for 40 times a minute. The lifetime is 30 seconds. About how many percent are hits, if you use hits = questions in the lifetime, and one miss before them? Round to a whole number.", "ans": "95", "hint": "How many questions come in 30 seconds?", "steps": ["<span class=\"eq\">40 × 30 / 60 = 20 hits after one miss<\/span>", "<span class=\"eq\">20 / 21 = 0.952<\/span>", "About 95 percent."]}, {"lv": "m", "q": "300 guests a second ask for a value whose entry has just expired. The work takes 400 ms, there is no lock. How many do the work?", "ans": "120", "hint": "Guests a second × seconds of the work.", "steps": ["<span class=\"eq\">300 × 0.4 = 120<\/span>"]}, {"lv": "m", "q": "An entry takes 2,500 bytes with its key. You want to spend at most 50 MB on the cache. Take 1 MB = 1,000,000 bytes. What is the largest maximumSize?", "ans": "20000", "hint": "Divide the memory by the size of an entry.", "steps": ["<span class=\"eq\">50,000,000 / 2,500 = 20,000<\/span>"]}, {"lv": "h", "q": "A shop has 800 questions a second and a hit rate of 97 percent. Redis fails, and all questions go to the table. How many times as many as before does the table get? Round to a whole number.", "ans": "33", "hint": "How many did it get before?", "steps": ["Before: <span class=\"eq\">800 × 0.03 = 24 a second<\/span>", "Now: 800", "<span class=\"eq\">800 / 24 = 33.3<\/span>", "About 33 times as many."]}, {"lv": "h", "q": "Entries live 20 seconds in the own memory and 5 minutes in Redis. The own memory is filled from Redis. How many seconds old can an answer be at most, if nothing is thrown away?", "ans": "320", "hint": "What is the worst moment to copy an entry from Redis?", "steps": ["The copy is taken just before the entry in Redis expires, so it is already 300 seconds old.", "Then it lives for 20 more seconds.", "<span class=\"eq\">300 + 20 = 320 s<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome. Your service learns to remember answers, and to forget them again at the right moment.", "hi": "स्वागत है। आपकी service जवाब याद रखना सीखेगी, और सही समय पर भूलना भी।", "kn": "ಸ್ವಾಗತ. ನಿಮ್ಮ service ಉತ್ತರಗಳನ್ನು ನೆನಪಿಡಲು ಮತ್ತು ಸರಿಯಾದ ಸಮಯಕ್ಕೆ ಮರೆಯಲು ಕಲಿಯುತ್ತದೆ.", "or": "ସ୍ୱାଗତ। ଆପଣଙ୍କ service ଉତ୍ତର ମନେ ରଖିବ ଏବଂ ଠିକ୍ ସମୟରେ ଭୁଲିବ।", "ar": "مرحبًا. ستتعلم خدمتك أن تتذكر الإجابات وأن تنساها في اللحظة المناسبة.", "de": "Willkommen. Dein Dienst lernt, sich Antworten zu merken und sie rechtzeitig wieder zu vergessen."}, {"id": "first", "h": "Cacheable", "en": "With Cacheable the method runs only on a miss. The proxy looks into the cache first, so calls from the same class skip it.", "hi": "Cacheable से method केवल miss पर चलता है। उसी class के अंदर की call cache को छोड़ देती है।", "kn": "Cacheable ಇದ್ದರೆ method miss ಆದಾಗ ಮಾತ್ರ ಓಡುತ್ತದೆ. ಅದೇ class ಒಳಗಿನ call cache ಅನ್ನು ಬಿಟ್ಟುಬಿಡುತ್ತದೆ.", "or": "Cacheable ରେ method କେବଳ miss ହେଲେ ଚାଲେ। ସେହି class ଭିତରର call cache କୁ ଛାଡ଼ିଦିଏ।", "ar": "مع Cacheable يعمل التابع فقط عند عدم وجود الإجابة. النداء من داخل الصنف نفسه يتجاوز الذاكرة.", "de": "Mit Cacheable läuft die Methode nur bei einem Fehlgriff. Aufrufe aus derselben Klasse gehen am Cache vorbei."}, {"id": "keys", "h": "Keys", "en": "The cache looks only at the key. Everything that changes the answer, such as the guest or the language, must be a parameter.", "hi": "Cache सिर्फ़ key देखता है। जवाब बदलने वाली हर चीज़, जैसे guest या भाषा, parameter होनी चाहिए।", "kn": "Cache ಕೇವಲ key ನೋಡುತ್ತದೆ. ಉತ್ತರ ಬದಲಿಸುವ ಎಲ್ಲವೂ parameter ಆಗಿರಬೇಕು.", "or": "Cache କେବଳ key ଦେଖେ। ଉତ୍ତର ବଦଳାଉଥିବା ସବୁ ଜିନିଷ parameter ହେବା ଦରକାର।", "ar": "تنظر الذاكرة إلى المفتاح فقط. كل ما يغير الإجابة، كالضيف أو اللغة، يجب أن يكون معاملًا.", "de": "Der Cache sieht nur den Schlüssel. Alles, was die Antwort ändert, muss ein Parameter sein."}, {"id": "change", "h": "Changes", "en": "Throw the entry away after the commit, and give every entry a lifetime for the cases that slip through.", "hi": "Commit के बाद entry हटाइए, और बची हुई गलतियों के लिए हर entry को lifetime दीजिए।", "kn": "Commit ನಂತರ entry ತೆಗೆದುಹಾಕಿ, ಮತ್ತು ಪ್ರತಿ entry ಗೆ lifetime ಕೊಡಿ.", "or": "Commit ପରେ entry ହଟାନ୍ତୁ, ଏବଂ ପ୍ରତି entry କୁ lifetime ଦିଅନ୍ତୁ।", "ar": "احذف القيمة بعد تثبيت المعاملة، وأعط كل قيمة عمرًا للحالات التي تفلت.", "de": "Wirf den Eintrag nach dem Commit weg und gib jedem Eintrag eine Lebensdauer."}, {"id": "caffeine", "h": "Caffeine", "en": "Caffeine is a small and very fast cache in the memory of one process, with a size, a lifetime and a hit rate.", "hi": "Caffeine एक process की memory में छोटा और बहुत तेज़ cache है, size, lifetime और hit rate के साथ।", "kn": "Caffeine ಒಂದು process ನ memory ಯಲ್ಲಿರುವ ಸಣ್ಣ, ವೇಗದ cache.", "or": "Caffeine ଗୋଟିଏ process ର memory ରେ ଥିବା ଛୋଟ ଓ ଦ୍ରୁତ cache।", "ar": "Caffeine ذاكرة صغيرة وسريعة جدًا داخل عملية واحدة، لها حجم وعمر ونسبة إصابة.", "de": "Caffeine ist ein kleiner, sehr schneller Cache im Speicher eines Prozesses, mit Größe, Lebensdauer und Trefferquote."}, {"id": "redis", "h": "Redis", "en": "Redis is one board for all copies. Write the values as JSON, give them a lifetime and put a version into the key.", "hi": "Redis सभी copies के लिए एक board है। Value JSON में लिखिए, lifetime दीजिए, key में version रखिए।", "kn": "Redis ಎಲ್ಲಾ copies ಗೆ ಒಂದೇ ಫಲಕ. JSON, lifetime ಮತ್ತು version ಬಳಸಿ.", "or": "Redis ସବୁ copy ପାଇଁ ଗୋଟିଏ ଫଳକ। JSON, lifetime ଓ version ବ୍ୟବହାର କରନ୍ତୁ।", "ar": "Redis لوح واحد لكل النسخ. اكتب القيم بصيغة JSON وأعطها عمرًا وضع إصدارًا في المفتاح.", "de": "Redis ist eine Tafel für alle Kopien. Schreibe JSON, gib eine Lebensdauer und setze eine Version in den Schlüssel."}, {"id": "crowd", "h": "Stampede", "en": "When a popular entry expires, everybody starts the same work. With sync, one guest works and the others wait for him.", "hi": "लोकप्रिय entry खत्म होते ही सब वही काम शुरू करते हैं। sync से एक काम करता है, बाकी इंतज़ार करते हैं।", "kn": "ಜನಪ್ರಿಯ entry ಮುಗಿದಾಗ ಎಲ್ಲರೂ ಅದೇ ಕೆಲಸ ಶುರು ಮಾಡುತ್ತಾರೆ. sync ಇದ್ದರೆ ಒಬ್ಬರು ಮಾತ್ರ.", "or": "ଲୋକପ୍ରିୟ entry ସରିଲେ ସମସ୍ତେ ସେହି କାମ ଆରମ୍ଭ କରନ୍ତି। sync ରେ ଜଣେ କରେ, ଅନ୍ୟମାନେ ଅପେକ୍ଷା କରନ୍ତି।", "ar": "عندما تنتهي قيمة شائعة يبدأ الجميع العمل نفسه. مع sync يعمل واحد وينتظره الباقون.", "de": "Läuft ein beliebter Eintrag ab, beginnen alle dieselbe Arbeit. Mit sync arbeitet einer, die anderen warten."}, {"id": "down", "h": "Cache away", "en": "Give Redis a short timeout, log its errors and ask the table. And find out beforehand whether the table can bear it.", "hi": "Redis को छोटा timeout दीजिए, error log कीजिए और table से पूछिए। पहले जाँचिए कि table सह पाएगी या नहीं।", "kn": "Redis ಗೆ ಸಣ್ಣ timeout ಕೊಡಿ, error ಅನ್ನು log ಮಾಡಿ, table ಅನ್ನು ಕೇಳಿ.", "or": "Redis କୁ ଛୋଟ timeout ଦିଅନ୍ତୁ, error log କରନ୍ତୁ, table କୁ ପଚାରନ୍ତୁ।", "ar": "أعط Redis مهلة قصيرة وسجل أخطاءه واسأل الجدول، وتأكد مسبقًا أن الجدول يتحمل.", "de": "Gib Redis einen kurzen Timeout, protokolliere Fehler und frage die Tabelle. Prüfe vorher, ob sie das aushält."}, {"id": "lab", "h": "Lab", "en": "Build a pad and a board, break both of them, and then try the four assignments.", "hi": "पहले छोटा cache, फिर Redis बनाइए, दोनों को तोड़िए, फिर चार assignments कीजिए।", "kn": "ಎರಡೂ cache ನಿರ್ಮಿಸಿ, ಮುರಿದು ನೋಡಿ, ನಂತರ ನಾಲ್ಕು assignments.", "or": "ଦୁଇଟି cache ତିଆରି କରନ୍ତୁ, ଭାଙ୍ଗି ଦେଖନ୍ତୁ, ପରେ ଚାରିଟି assignment।", "ar": "ابنِ الدفتر واللوح واكسرهما، ثم جرّب التمارين الأربعة.", "de": "Baue Block und Tafel, mach beide kaputt und probiere dann die vier Aufgaben."}], "dg": {"lookup": {"t": "A question on its way through two memories", "w": 900, "h": 330, "mw": 540, "n": [["guest", 20, 30, 180, 60, "guest", {"c": 1, "sub": "price of idli"}], ["own", 250, 30, 180, 60, "own memory", {"c": 2, "sub": "Caffeine, 30 seconds"}], ["redis", 480, 30, 180, 60, "Redis", {"c": 3, "sub": "for all copies, 10 min"}], ["table", 710, 30, 170, 60, "table", {"c": 4, "sub": "the truth"}], ["put2", 480, 190, 180, 60, "keep a copy", {"c": 3, "sub": "for all copies"}], ["put1", 250, 190, 180, 60, "keep a copy", {"c": 2, "sub": "for this copy"}], ["ans", 20, 190, 180, 60, "answer", {"c": 1, "sub": "80 rupees"}]], "e": [["guest", "own", {"id": "a"}], ["own", "redis", {"id": "b", "l": "miss"}], ["redis", "table", {"id": "c", "l": "miss"}], ["table", "put2", {"id": "d"}], ["put2", "put1", {"id": "e"}], ["put1", "ans", {"id": "f"}]], "st": [[["guest"], "A guest asks for the price of idli."], [["own", "a"], "The service looks into its own memory first. This takes less than a thousandth of a millisecond."], [["redis", "b"], "Nothing there. The next place is Redis, a journey through the network of about a millisecond."], [["table", "c"], "Nothing there either, so the table has to work. Only the table knows the truth."], [["put2", "d"], "On the way back a copy stays in Redis. The other copies of the service will find it."], [["put1", "e"], "A second copy stays in the own memory, for a shorter time."], [["ans", "f"], "The guest has his answer. The next one who asks here gets it from the first place."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "Caching: remember the answer, and forget it in time" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 11 of 11 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+</body>
+</html>
