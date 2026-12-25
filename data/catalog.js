@@ -21572,6 +21572,25 @@ function sdBlocksModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-caching", title: "Caching patterns and failures", emoji: "2.2", page: "content/system-design/sd-caching.html",
+        summary: "Patterns, invalidation, eviction and failures of caches, all played on a real Redis with a real memory limit and 50 readers at once.",
+        keywords: ["cache", "Redis", "cache-aside", "LRU", "LFU", "eviction", "stampede", "hot key", "TTL"],
+        minutes: 125, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "why", title: "Why a small memory can carry a large site", emoji: "", group: "Lesson", keywords: ["cache", "hit rate", "miss rate", "locality", "local cache", "shared cache", "Redis", "Memcached"] },
+        { id: "patterns", title: "Four ways to read and write through a cache", emoji: "", group: "Lesson", keywords: ["cache-aside", "read-through", "write-through", "write-behind", "TTL", "negative caching", "idempotent", "look aside"] },
+        { id: "stale", title: "Old copies, and the race that leaves them behind", emoji: "", group: "Lesson", keywords: ["cache invalidation", "stale", "race condition", "lease", "TTL", "versioned keys", "change data capture", "Memcache at Facebook"] },
+        { id: "evict", title: "When the cache is full: FIFO, LRU and LFU", emoji: "", group: "Lesson", keywords: ["eviction", "LRU", "LFU", "FIFO", "cache pollution", "scan", "doubly linked list", "OrderedDict", "decay", "hit rate curve"] },
+        { id: "redis", title: "How Redis really evicts", emoji: "", group: "Lesson", keywords: ["maxmemory", "maxmemory-policy", "allkeys-lru", "allkeys-lfu", "noeviction", "volatile-ttl", "Morris counter", "approximated LRU", "maxmemory-samples", "INFO stats"] },
+        { id: "stampede", title: "The stampede when a popular copy expires", emoji: "", group: "Lesson", keywords: ["cache stampede", "thundering herd", "dogpile", "lock", "request coalescing", "stale while revalidate", "soft TTL", "XFetch", "jitter"] },
+        { id: "hot", title: "Hot keys, and the day the cache is gone", emoji: "", group: "Lesson", keywords: ["hot key", "big key", "counter sharding", "cold cache", "feedback loop", "Facebook 2010", "gutter", "load shedding", "cache warming"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

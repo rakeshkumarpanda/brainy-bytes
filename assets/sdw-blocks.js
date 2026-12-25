@@ -279,3 +279,283 @@ const SBZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   2.2  Caching patterns: who talks to the database, and what is left when the cache dies
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const NAMES = { aside: 'cache-aside', readthrough: 'read-through', through: 'write-through', behind: 'write-behind' };
+  const OPS = { r: 'read', w: 'write', x: 'the cache restarts empty', f: 'the cache writes its list to the database' };
+  CW.trace('sdcachepat', {
+    title: 'Four ways to put a cache in front of a database',
+    sub: 'One value, a price. The letters are the events: r is a read, w is a write that raises the price by 10, f lets a write-behind cache save its changes, x is a crash of the cache. Compare the patterns with the same events.',
+    ask: 'A cache holds a copy of the price. When the price changes, somebody must change the copy too. Who does it, and what is lost if the cache falls over at that moment?',
+    rule: 'A COPY IS CHEAP TO READ AND EXPENSIVE TO KEEP TRUE',
+    take: f => { const l = f[f.length - 1]; return l.lost ? `With ${NAMES[l.p.pat]} ${l.lost} write${l.lost > 1 ? 's were' : ' was'} lost, because the change lived only in the cache when it crashed. That is the price of fast writes.` : `With ${NAMES[l.p.pat]} the database was asked ${l.dbr} time${l.dbr === 1 ? '' : 's'} to read and ${l.dbw} time${l.dbw === 1 ? '' : 's'} to write. ${l.p.pat === 'behind' ? 'Writes were fast, and a crash before the save would have lost them.' : 'The database always had the newest value, so a crash of the cache lost nothing.'}`; },
+    W: 660, H: 390,
+    params: [
+      { k: 'pat', label: 'Pattern', type: 'select', v: 'aside', opts: Object.entries(NAMES) },
+      { k: 'ops', label: 'Events (r, w, f, x)', type: 'text', v: 'r r w r w w x r' }
+    ],
+    tips: [
+      { t: 'Cache-aside. The app does all the work, and a write throws the copy away.', set: { pat: 'aside', ops: 'r r w r w w x r' }, play: true },
+      { t: 'Write-through. Reads after a write are hits, and every write goes to two places.', set: { pat: 'through', ops: 'r r w r w w x r' }, play: true },
+      { t: 'Write-behind with the same crash. Look at the last read.', set: { pat: 'behind', ops: 'r r w r w w x r' }, play: true },
+      { t: 'Write-behind that saved in time. Three writes became one.', set: { pat: 'behind', ops: 'r w w w f x r' }, play: true }
+    ],
+    code: {
+      python: `def read(key):
+@look     value = cache.get(key)
+@miss     if value is None:
+@db         value = database.read(key)
+@fill         cache.set(key, value)
+@ret     return value
+
+def write(key, value):
+@wdb     database.write(key, value)          # aside, read-through, write-through
+@del     cache.delete(key)                   # aside, read-through
+@wset     cache.set(key, value)               # write-through, write-behind
+@later     later.append((key, value))          # write-behind only`
+    },
+    frames(p) {
+      const ops = String(p.ops).toLowerCase().split(/[\s,]+/).filter(Boolean);
+      if (!ops.length || ops.some(o => !OPS[o])) throw new Error('Use the letters r, w, f and x with spaces between them.');
+      if (ops.length > 14) throw new Error('At most 14 events, so that the picture stays readable.');
+      let db = 100, c = null, newest = 100, dirty = 0, dbr = 0, dbw = 0, lost = 0;
+      const fr = [{ i: -1, msgs: [], say: 'The database holds the price 100, and the cache is empty.', calc: 'database 100, cache empty', line: 'look' }];
+      const snap = o => fr.push({ ...o });
+      const st = () => ({ db, c, newest, dirty, dbr, dbw, lost });
+      Object.assign(fr[0], st());
+      ops.forEach((o, i) => {
+        let say, calc, line, msgs;
+        if (o === 'r') {
+          if (c !== null) { say = `A read finds ${c} in the cache. ${c === newest ? 'The database is not touched.' : 'It is old.'}`; calc = `read: hit, ${c}`; line = ['look', 'ret']; msgs = [['app', 'cache', 'get'], ['cache', 'app', String(c)]]; }
+          else {
+            c = db; dbr++;
+            const who = p.pat === 'aside' ? 'The app asks the database and puts a copy into the cache.' : 'The cache itself asks the database and keeps a copy. The app sees only the cache.';
+            say = `A read misses. ${who} The answer is ${db}${db !== newest ? ', and the newer price is gone' : ''}.`; calc = `read: miss, database says ${db}`; line = ['look', 'miss', 'db', 'fill', 'ret'];
+            msgs = p.pat === 'aside' ? [['app', 'cache', 'get: miss'], ['app', 'db', 'select'], ['app', 'cache', 'set']] : [['app', 'cache', 'get'], ['cache', 'db', 'select']];
+          }
+        } else if (o === 'w') {
+          newest = (c !== null && dirty ? c : db) + 10;
+          if (p.pat === 'aside' || p.pat === 'readthrough') { db = newest; dbw++; c = null; say = `A write puts ${newest} into the database, and then the app deletes the copy. The next read will miss.`; calc = `write ${newest}: database, delete copy`; line = ['wdb', 'del']; msgs = [['app', 'db', 'update'], ['app', 'cache', 'delete']]; }
+          else if (p.pat === 'through') { db = newest; dbw++; c = newest; say = `A write puts ${newest} into the cache and into the database before the app may go on. Both agree.`; calc = `write ${newest}: cache and database`; line = ['wdb', 'wset']; msgs = [['app', 'cache', 'set'], ['cache', 'db', 'update']]; }
+          else { c = newest; dirty++; say = `A write puts ${newest} into the cache only and returns at once. The database still says ${db}, and the change waits on a list.`; calc = `write ${newest}: cache only, ${dirty} waiting`; line = ['wset', 'later']; msgs = [['app', 'cache', 'set']]; }
+        } else if (o === 'f') {
+          if (p.pat === 'behind' && dirty) { db = c; dbw++; say = `The cache saves its list. ${dirty} change${dirty > 1 ? 's become' : ' becomes'} one write, and the database now says ${db}.`; calc = `save: ${dirty} changes, 1 write`; dirty = 0; msgs = [['cache', 'db', 'update']]; }
+          else { say = 'There is nothing to save. The database already has everything.'; calc = 'save: nothing'; msgs = []; }
+          line = 'later';
+        } else {
+          lost += dirty; say = `The cache restarts and is empty. ${dirty ? `${dirty} change${dirty > 1 ? 's' : ''} had not reached the database, and ${dirty > 1 ? 'they are' : 'it is'} lost.` : 'Nothing is lost, because the database has the newest value.'}`;
+          calc = `crash: ${dirty} lost`; c = null; dirty = 0; line = 'look'; msgs = [];
+        }
+        snap({ i, o, say, calc, line, msgs, ...st() });
+      });
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { ops, p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, n = f.ops.length, cw = Math.min(44, (z.W - 28) / n - 4);
+      f.ops.forEach((o, i) => SBZ.chip(z, 14 + i * (cw + 4), 12, cw, 26, o, { on: i === f.i, col: i === f.i ? 'accent' : o === 'x' ? 'red' : o === 'w' ? 'orange' : undefined, dim: i < f.i, s: 13 }));
+      const B = {
+        app: FDZ.node(z, 14, 96, 130, 74, 'App', '', { col: 'accent', on: f.o === 'r' || f.o === 'w' }),
+        cache: FDZ.node(z, 265, 70, 150, 74, 'Cache', f.c === null ? 'empty' : 'price ' + f.c, { col: f.c === null ? undefined : f.c === f.newest ? 'green' : 'red', on: true, s: 14, tag: f.dirty ? f.dirty + ' waiting' : '', tagCol: 'orange' }),
+        db: FDZ.node(z, 500, 150, 146, 74, 'Database', 'price ' + f.db, { col: f.db === f.newest ? 'green' : 'orange', on: true, s: 14 })
+      };
+      f.msgs.forEach(([a, b, t], i) => {
+        const A = B[a], T = B[b];
+        const right = T.x > A.x, dy = f.msgs.filter(m => (m[0] === a && m[1] === b) || (m[0] === b && m[1] === a)).length > 1 ? (i ? 16 : -16) : 0;
+        const x1 = right ? A.x + A.w : A.x, x2 = right ? T.x : T.x + T.w;
+        const low = a === 'app' && b === 'db';
+        const y1 = low ? A.y + A.h - 8 : A.y + A.h / 2 + dy - 6, y2 = low ? T.y + T.h - 12 : T.y + T.h / 2 + dy;
+        SDZ.msg(z, x1 + (right ? 2 : -2), x2 + (right ? -2 : 2), y1, y2, t, { col: low || b === 'db' ? 'purple' : 'accent' });
+      });
+      D.text(z.g, `newest price that somebody wrote: ${f.newest}`, 14, 250, { s: 12.5, b: true, c: c.ink });
+      const w = (z.W - 28 - 24) / 3;
+      FDZ.node(z, 14, 264, w, 54, 'Reads at the database', String(f.dbr), { s: 14 });
+      FDZ.node(z, 26 + w, 264, w, 54, 'Writes at the database', String(f.dbw), { s: 14 });
+      FDZ.node(z, 38 + 2 * w, 264, w, 54, 'Lost writes', String(f.lost), { s: 14, col: f.lost ? 'red' : 'green', on: !!f.lost });
+      if (f.fin) FDZ.banner(z, f.lost ? `${f.lost} writes lost` : 'No write lost', !f.lost);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.2  Eviction: FIFO, LRU, LFU and the perfect rule on the same list of requests
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const NAMES = { fifo: 'first in, first out', lru: 'LRU', lfu: 'LFU', opt: 'the perfect rule' };
+  CW.trace('sdevict', {
+    title: 'What to throw out when the cache is full',
+    sub: 'Type the pages in the order in which they are read, and the number of places. Each Step reads one page. The small number under a page is what the rule looks at.',
+    ask: 'The cache has room for three pages and a fourth one arrives. Which of the three should go, if you do not know what will be read next?',
+    rule: 'LRU: THROW OUT WHAT WAS NOT USED FOR THE LONGEST TIME.   LFU: THROW OUT WHAT WAS USED THE LEAST',
+    take: f => { const l = f[f.length - 1]; return `${l.hits} hits in ${l.seq.length} reads with ${NAMES[l.p.rule]}. ${l.p.rule === 'opt' ? 'No rule can do better, because this one looks into the future. Use it only as a yardstick.' : 'The perfect rule, which knows the future, gets ' + l.best + ' on the same list.'}`; },
+    W: 660, H: 380,
+    params: [
+      { k: 'rule', label: 'Rule', type: 'select', v: 'lru', opts: Object.entries(NAMES) },
+      { k: 'seq', label: 'Pages that are read', type: 'text', v: 'A A B A B C D A B E F A B' },
+      { k: 'size', label: 'Places in the cache', min: 1, max: 5, v: 3 }
+    ],
+    tips: [
+      { t: 'LRU with the default list. The pages C, D, E and F are read once, and they push A and B out.', set: { rule: 'lru', seq: 'A A B A B C D A B E F A B', size: 3 }, play: true },
+      { t: 'LFU on the same list. It remembers that A and B were read often.', set: { rule: 'lfu', seq: 'A A B A B C D A B E F A B', size: 3 }, play: true },
+      { t: 'Now the taste changes from A to X, Y and Z. LFU cannot let go of the old stars.', set: { rule: 'lfu', seq: 'A A A A B B B X Y X Y X Y Z', size: 3 }, play: true },
+      { t: 'The same change with LRU. It forgets quickly, and here this is good.', set: { rule: 'lru', seq: 'A A A A B B B X Y X Y X Y Z', size: 3 }, play: true }
+    ],
+    code: {
+      python: `def read(page):
+@hit     if page in cache:
+@upd         last_used[page] = now; uses[page] += 1
+@hret         return cache[page]
+@full     if len(cache) == SIZE:
+@fifo         victim = min(cache, key=lambda p: loaded[p])       # FIFO
+@lru         victim = min(cache, key=lambda p: last_used[p])    # LRU
+@lfu         victim = min(cache, key=lambda p: uses[p])         # LFU
+@del         del cache[victim]
+@add     cache[page] = load(page)
+@ret     return cache[page]`
+    },
+    frames(p) {
+      const seq = SBZ.words(p.seq, 'Pages', 18);
+      const play = rule => {
+        let c = [], hits = 0; const out = [];
+        seq.forEach((k, t) => {
+          const e = c.find(x => x.k === k); let victim = null, why = '';
+          if (e) { e.last = t; e.uses++; hits++; }
+          else {
+            if (c.length === p.size) {
+              const next = x => { const j = seq.indexOf(x.k, t + 1); return j < 0 ? 999 : j; };
+              const score = { fifo: x => x.born, lru: x => x.last, lfu: x => x.uses * 1000 + x.last, opt: x => -next(x) }[rule];
+              victim = c.reduce((a, b) => score(b) < score(a) ? b : a);
+              why = { fifo: `it came in first, at read ${victim.born + 1}`, lru: `its last use was at read ${victim.last + 1}, the oldest of all`, lfu: `it was used ${victim.uses} time${victim.uses > 1 ? 's' : ''}, the fewest`, opt: next(victim) === 999 ? 'it will never be read again' : `it is needed again only at read ${next(victim) + 1}` }[rule];
+              c = c.filter(x => x !== victim);
+            }
+            c.push({ k, born: t, last: t, uses: 1 });
+          }
+          out.push({ t, k, hit: !!e, victim: victim && victim.k, why, hits, cache: c.map(x => ({ ...x })) });
+        });
+        return out;
+      };
+      const run = play(p.rule), best = play('opt').pop().hits, vl = p.rule === 'opt' ? 'lru' : p.rule;
+      const fr = [{ t: -1, cache: [], hits: 0, say: `The cache is empty and has ${p.size} place${p.size > 1 ? 's' : ''}. The rule is ${NAMES[p.rule]}.`, calc: `rule: ${NAMES[p.rule]}, places: ${p.size}`, line: 'hit' }];
+      run.forEach(s => fr.push({ ...s, say: s.hit ? `${s.k} is in the cache. That is a hit.` : s.victim ? `${s.k} is not there, and the cache is full. ${s.victim} has to go, because ${s.why}.` : `${s.k} is not there. There is still a free place.`, calc: `${s.k}: ${s.hit ? 'hit' : s.victim ? 'miss, out goes ' + s.victim : 'miss'}`, line: s.hit ? ['hit', 'upd', 'hret'] : s.victim ? ['hit', 'full', vl, 'del', 'add', 'ret'] : ['hit', 'add', 'ret'] }));
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { seq, run, best, p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, n = f.seq.length, X0 = 78, cw = (z.W - X0 - 12) / n, W = Math.min(40, cw - 4);
+      D.text(z.g, 'read', 14, 30, { s: 12, b: true, c: c.ink2 });
+      for (let r = 0; r < f.p.size; r++) D.text(z.g, 'place ' + (r + 1), 14, 74 + r * 40, { s: 12, b: true, c: c.ink2 });
+      // keep every page in its own row while it stays
+      const rows = Array(f.p.size).fill(null);
+      f.seq.forEach((k, t) => {
+        const x = X0 + t * cw, on = t === f.t, s = f.run[t];
+        SBZ.chip(z, x, 12, W, 28, k, { on, col: on ? 'accent' : t < f.t ? (s.hit ? 'green' : 'orange') : undefined, s: 13, dim: t > f.t });
+        if (t > f.t) return;
+        for (let r = 0; r < rows.length; r++) if (rows[r] && !s.cache.some(e => e.k === rows[r])) rows[r] = null;
+        s.cache.forEach(e => { if (!rows.includes(e.k)) rows[rows.indexOf(null)] = e.k; });
+        rows.forEach((q, r) => {
+          const e = q && s.cache.find(v => v.k === q), y = 56 + r * 40;
+          SBZ.chip(z, x, y, W, 28, q || '', { col: q === k ? (s.hit ? 'green' : 'orange') : undefined, on: q === k && on, s: 13 });
+          if (e && on) { const t2 = { fifo: 'in ' + (e.born + 1), lru: 'at ' + (e.last + 1), lfu: e.uses + '×', opt: '' }[f.p.rule]; D.text(z.g, t2, x + W / 2, y + 37, { a: 'center', s: 9.5, c: c.ink2 }); }
+        });
+      });
+      const y = 270, w = (z.W - 40) / 2;
+      FDZ.node(z, 14, y, w, 54, 'Hits so far', `${f.hits} of ${Math.max(0, f.t + 1)}`, { col: 'green', on: true, s: 14 });
+      FDZ.node(z, 26 + w, y, w, 54, 'Thrown out now', f.victim || 'nothing', { col: f.victim ? 'red' : undefined, on: !!f.victim, s: 14 });
+      if (f.fin) FDZ.banner(z, `${f.hits} of ${n} hits, the perfect rule gets ${f.best}`, f.hits >= f.best - 1);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.2  The stampede: one popular key expires, and every reader goes to the database
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const NAMES = { none: 'no protection', lock: 'one builder, others wait', stale: 'old copy while one renews', early: 'renew early by chance' };
+  CW.trace('sdstampede', {
+    title: 'A popular page expires',
+    sub: 'Each Step is a tenth of a second. A fixed number of readers arrives in every step and wants the same page. The copy expires at step 5. Building it again takes several steps.',
+    ask: 'The front page is read by thousands of people, and its copy lives for 60 seconds. For 60 seconds the database is bored. Why does it fall over in the second after that?',
+    rule: 'QUERIES AT ONCE ≈ READERS PER SECOND × SECONDS NEEDED TO BUILD THE PAGE',
+    take: f => { const l = f[f.length - 1]; return `Protection: ${NAMES[l.p.mode]}. The page was built ${l.built} time${l.built > 1 ? 's' : ''}, and at most ${l.peak} ${l.peak > 1 ? 'queries' : 'query'} ran at once. ${l.p.mode === 'none' ? 'Everybody who came before the first builder was ready started the same work.' : l.p.mode === 'lock' ? `The database is safe, and ${l.waited} readers had to wait.` : 'The database is safe, and nobody waited.'}`; },
+    W: 660, H: 390,
+    params: [
+      { k: 'mode', label: 'Protection', type: 'select', v: 'none', opts: Object.entries(NAMES) },
+      { k: 'per', label: 'Readers per step', min: 1, max: 10, v: 6 },
+      { k: 'build', label: 'Steps to build the page', min: 1, max: 6, v: 4 }
+    ],
+    tips: [
+      { t: 'No protection. Watch the purple bar grow until the first query is done.', set: { mode: 'none', per: 6, build: 4 }, play: true },
+      { t: 'A lock. One query, and the others stand and wait.', set: { mode: 'lock', per: 6, build: 4 }, play: true },
+      { t: 'Serve the old copy while one reader renews it. Nobody waits.', set: { mode: 'stale', per: 6, build: 4 }, play: true },
+      { t: 'Renew early. The new copy is ready before the old one ends.', set: { mode: 'early', per: 6, build: 4 }, play: true }
+    ],
+    code: {
+      python: `def read():
+@get     page, expired = cache.get("page")
+@ok     if page and not expired and not die_says_early():
+@okr         return page
+@lock     if lock.try_take():                  # only one gets it
+@build         page = build()                   # slow
+@set         cache.set("page", page)
+@setr         return page
+@stale     return old_page                      # or wait and look again
+@none # without a lock every reader runs build()`
+    },
+    frames(p) {
+      const END = 16, EXP = 5, start = p.mode === 'early' ? Math.max(1, EXP - p.build) : EXP;
+      let running = [], built = 0, peak = 0, waited = 0, fresh = EXP; const bars = [], fr = [];
+      let ready = Infinity;
+      for (let t = 1; t <= END; t++) {
+        const done = running.filter(e => e <= t).length; running = running.filter(e => e > t);
+        if (done && ready === Infinity) { ready = t; fresh = 99; }
+        const expired = t >= EXP && ready > t;
+        let hit = 0, old = 0, wait = 0, q = 0, say, line;
+        if (p.mode === 'none') { if (expired) { q = p.per; for (let i = 0; i < q; i++) running.push(t + p.build); } else hit = p.per; }
+        else if (p.mode === 'early') { hit = p.per; if (t === start) { q = 1; hit = p.per - 1; running.push(t + p.build); } }
+        else if (expired) { if (t === start) { q = 1; running.push(t + p.build); } if (p.mode === 'lock') { wait = p.per - q; waited += wait; } else old = p.per - q; }
+        else hit = p.per;
+        built += q; peak = Math.max(peak, running.length);
+        if (p.mode === 'none' && q) { say = `${t === EXP ? 'The copy has expired. ' : ''}${q} readers miss, and each one starts its own query. ${running.length} queries now build the same page.`; line = ['get', 'none', 'build']; }
+        else if (q && p.mode === 'early') { say = `The copy is still good, and the die tells one reader to renew it now. The others get the copy.`; line = ['get', 'lock', 'build']; }
+        else if (q) { say = `The copy has expired. One reader takes the lock and builds the page. The other ${p.per - 1} ${p.mode === 'lock' ? 'wait' : 'get the old copy'}.`; line = ['get', 'lock', 'build', 'stale']; }
+        else if (wait) { say = `${wait} more readers find no copy and no free lock, so they wait. The database works on one query only.`; line = ['get', 'lock', 'stale']; }
+        else if (old) { say = `${old} readers get the old copy at once. It is a little out of date.`; line = ['get', 'lock', 'stale']; }
+        else if (ready === t) { say = `The first query is done, and the new copy is in the cache. ${running.length ? running.length + ' useless queries are still running.' : 'All readers get it.'}`; line = ['set', 'setr']; }
+        else { say = `${hit} readers get the copy from the cache. ${running.length ? running.length + (running.length > 1 ? ' queries are' : ' query is') + ' still running.' : 'The database has nothing to do.'}`; line = ['get', 'ok', 'okr']; }
+        bars.push({ q: running.length, hit, old, wait, start: q });
+        fr.push({ t, say, line, calc: `step ${t}: ${running.length} ${running.length === 1 ? 'query' : 'queries'} running${wait ? ', ' + wait + ' wait' : ''}`, bars: bars.slice(), built, peak, waited });
+      }
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { p: { ...p }, END, EXP, top: Math.max(p.per, p.mode === 'none' ? p.per * p.build : p.per) }));
+    },
+    paint(z, f) {
+      const c = z.col, X0 = 14, w = (z.W - 28) / f.END, W = w - 5;
+      D.text(z.g, 'queries running in the database', X0, 20, { s: 12, b: true, c: c.ink });
+      const y0 = 160, H = 126;
+      D.line(z.g, X0, y0, z.W - 14, y0, c.line, 1.4);
+      const ex = X0 + (f.EXP - 1) * w - 2;
+      [[28, 160], [194, 262]].forEach(([a, b]) => D.line(z.g, ex, a, ex, b, FDZ.col(z, 'red'), 1.4, [4, 4]));
+      D.text(z.g, 'the copy expires here', ex + 6, 38, { s: 11, b: true, c: c.red });
+      f.bars.forEach((b, i) => {
+        const x = X0 + i * w, h = b.q / Math.max(4, f.top) * (H - 26);
+        if (b.q) { MLZ.rr(z.g, x, y0 - h, W, h, 4, { fill: FDZ.col(z, 'purple') }); D.text(z.g, String(b.q), x + W / 2, y0 - h - 6, { a: 'center', s: 12, b: true, c: c.ink }); }
+      });
+      D.text(z.g, 'what the readers of each step get', X0, 186, { s: 12, b: true, c: c.ink });
+      f.bars.forEach((b, i) => {
+        const x = X0 + i * w, kinds = [['hit', 'green'], ['old', 'orange'], ['wait', 'red'], ['start', 'purple']];
+        let y = 194; const tot = f.p.per, hh = 62;
+        kinds.forEach(([k, col]) => { if (!b[k]) return; const h = b[k] / tot * hh; MLZ.rr(z.g, x, y, W, Math.max(3, h - 1), 3, { fill: FDZ.tint(z, col, 0.75) }); y += h; });
+        D.text(z.g, String(i + 1), x + W / 2, 272, { a: 'center', s: 10, c: c.ink2 });
+      });
+      [['green', 'the copy'], ['orange', 'the old copy'], ['red', 'must wait'], ['purple', 'runs a query']].forEach(([k, t], i) => { MLZ.rr(z.g, X0 + i * 120, 284, 11, 11, 3, { fill: FDZ.col(z, k) }); D.text(z.g, t, X0 + 16 + i * 120, 294, { s: 11, c: c.ink2 }); });
+      D.text(z.g, `page built ${f.built} time${f.built === 1 ? '' : 's'}, at most ${f.peak} at once`, X0, 326, { s: 13, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, `Built ${f.built} time${f.built > 1 ? 's' : ''}`, f.built === 1);
+    }
+  });
+})();
