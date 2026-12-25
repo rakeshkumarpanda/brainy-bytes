@@ -40,7 +40,7 @@ Copy the skeleton from chapter 04, which uses nearly every helper.
 
 - `run('key')` shows a `K.code` program. It uses only the standard library, runs in the browser too, and its line by line
   recording is limited to 600 steps. Prefer a formula or a short loop.
-- `real('key', SRC, {line: note}, needs=('pg', 'redis', 'http'), why='...')` runs on real servers at build time and shows
+- `real('key', SRC, {line: note}, needs=('pg', 'redis', 'http', 'kafka'), why='...')` runs on real servers at build time and shows
   the recorded output. Notes count lines of the listing on the page. The downloaded file has 5 more header lines.
 - `viz('name')` places an animation from `assets/sdw-<part>*.js`. Check its texts and its default numbers before you
   describe them, and match the prose to what it shows.
@@ -48,7 +48,7 @@ Copy the skeleton from chapter 04, which uses nearly every helper.
 ## Build
 
     uv venv /tmp/sd-env --python 3.14
-    VIRTUAL_ENV=/tmp/sd-env uv pip install numpy bs4 pyyaml "psycopg[binary]" redis
+    VIRTUAL_ENV=/tmp/sd-env uv pip install numpy bs4 pyyaml "psycopg[binary]" redis confluent-kafka
 
     SD_PG_PORT=5501 SD_REDIS_PORT=6501 SD_HTTP_PORT=8501 \
       /tmp/sd-env/bin/python tools/sd-build/build.py --part found --fast [full-slug ...]
@@ -56,6 +56,13 @@ Copy the skeleton from chapter 04, which uses nearly every helper.
 Postgres 16 binaries are expected in `/usr/lib/postgresql/16/bin`, and `redis-server` and Node 22 on the path. The build
 starts its own servers and stops them. Writers who build at the same time need their own three ports. `SD_RERUN=1` runs
 every real program again.
+
+The section Data in motion also runs a real Apache Kafka (needs 'kafka' and 'kafkas' in `sdkit.py`). Java 17 or newer must
+be installed. Get Kafka once, compare the checksum with the .sha512 file, and unpack it to `/tmp/sd-kafka` (or set
+`SD_KAFKA_HOME`). `SD_KAFKA_PORT` is the first of eight free ports, 9592 when not set:
+
+    curl -O https://archive.apache.org/dist/kafka/4.4.0/kafka_2.13-4.4.0.tgz && tar xzf kafka_2.13-4.4.0.tgz
+    mv kafka_2.13-4.4.0 /tmp/sd-kafka
 
 A slug must be complete (`sd-numbers`, not `numbers`). A build with slugs leaves only those chapters in the catalog block
 of the part, so always finish with a build of the whole part.
