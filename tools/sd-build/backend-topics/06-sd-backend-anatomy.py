@@ -718,7 +718,7 @@ K.must('Limits', 'Pool, lock, statement, connect, answer. Every inner limit ends
 K.must('Life', 'Liveness never looks at the database. After SIGTERM: go on for some seconds, close the door, finish, exit.')
 
 T = K.topic(
-    slug='sd-backend-anatomy', topic='sd-backend-anatomy', step=(3, 'Services that hold', 'sd-b3', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
+    slug='sd-backend-anatomy', topic='sd-backend-anatomy', step=(2, 'Services that hold', 'sd-e2', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
     title='Anatomy of a production service', short='Anatomy of a service', badge='6.6', minutes=140,
     lead='Open the box that every diagram draws as one rectangle: layers that keep the rules apart from HTTP and SQL, tools that are handed over, settings that are checked at the door, small pools, limits for every wait, honest probes and a polite end, and where to find each of these in Spring Boot, Express, NestJS, FastAPI, Django, Gin and Axum.',
     desc='layers, handler, controller, service layer, repository, middleware, dependency injection, container, composition root, configuration, twelve factor, secrets, connection pool, HikariCP, pool sizing, deadlock, timeouts, statement_timeout, lock_timeout, liveness, readiness, startup probe, graceful shutdown, SIGTERM, preStop, framework map',

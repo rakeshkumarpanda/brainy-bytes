@@ -651,7 +651,7 @@ K.must('Seed', 'Clock, chance, network and order come from one number. Each faul
 K.must('Jepsen method', 'Clients, saboteur, diary, examiner. Answers are ok, failed or unknown. Green means: nothing found under this harm.')
 
 T = K.topic(
-    slug='sd-testing-systems', topic='sd-testing-systems', step=(3, 'Services that hold', 'sd-b3', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
+    slug='sd-testing-systems', topic='sd-testing-systems', step=(2, 'Services that hold', 'sd-e2', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
     title='Testing distributed systems', short='Testing systems', badge='6.9', minutes=140,
     lead='How to find the fault before your customers do: which test sees what, contracts between services, a saboteur on the line, inputs invented by a machine, whole worlds from one number, and the method with which Jepsen examines databases.',
     desc='testing, unit test, integration test, end to end test, contract test, consumer driven contract, Pact, flaky test, fault injection, chaos engineering, Toxiproxy, property based testing, shrinking, Hypothesis, fuzzing, deterministic simulation, FoundationDB, seed, Jepsen, nemesis, history, checker',

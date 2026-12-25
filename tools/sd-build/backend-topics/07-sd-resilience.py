@@ -645,7 +645,7 @@ K.must('Metastable', 'New + repeated requests above the limit: it stays down aft
 K.must('Blast radius', 'Reserve for one lost zone: 1 ÷ (zones − 1). Shuffle sharding: C(n, k) hands, C(8, 2) = 28.')
 
 T = K.topic(
-    slug='sd-resilience', topic='sd-resilience', step=(3, 'Services that hold', 'sd-b3', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
+    slug='sd-resilience', topic='sd-resilience', step=(2, 'Services that hold', 'sd-e2', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
     title='Resilience: when the neighbours are in trouble', short='Resilience', badge='6.7', minutes=150,
     lead='How one slow neighbour stops a whole company, and how to prevent it: a budget of time for every request, retries that know when to stop, circuit breakers with a plan B, bulkheads, failures that keep themselves alive, spare capacity that already runs, and servers dealt like cards.',
     desc='resilience, cascading failure, deadline propagation, cancellation, retry amplification, exponential backoff, full jitter, retry budget, circuit breaker, half open, fallback, graceful degradation, bulkhead, semaphore, cell, metastable failure, goodput, static stability, control plane, data plane, availability zone, shuffle sharding, blast radius, binomial coefficient',

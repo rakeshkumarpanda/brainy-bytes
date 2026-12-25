@@ -689,7 +689,7 @@ K.must('Distributed monolith', 'Always released together, one shared table, or d
 K.must('Strangler fig', 'Door, shadow traffic, 10 percent, 100 percent, delete. Copy only requests that read.')
 
 T = K.topic(
-    slug='sd-microservices', topic='sd-microservices', step=(3, 'Services that hold', 'sd-b3', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
+    slug='sd-microservices', topic='sd-microservices', step=(2, 'Services that hold', 'sd-e2', 'What is inside a service, how it survives the trouble of its neighbours, when to split it, and how to test the whole.', 'Advanced'),
     title='Monolith to microservices and back', short='Monolith or microservices', badge='6.8', minutes=140,
     lead='One program or many, decided with numbers and not by fashion: what the network costs, walls inside one program, where to cut, how to recognise services that only move together, how to replace an old program while it runs, and what the Prime Video case really says.',
     desc='monolith, modular monolith, microservices, bounded context, domain-driven design, Conway\u2019s law, anti-corruption layer, distributed monolith, coupling, strangler fig, shadow traffic, Prime Video 2023, Segment, Shopify, API gateway, backend for frontend, service mesh, sidecar, Deprecation header, Sunset header, API versioning',

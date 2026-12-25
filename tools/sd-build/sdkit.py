@@ -394,6 +394,24 @@ def _execute(kind, src, needs, beside=()):
         SERVICES.stop_kafka()
 
 
+def _from_page(slug, key, ext, src, beside):
+    """The recorded output of a program that has not changed since the committed page was built. The explanations quote
+    these numbers, so a fresh checkout must not record timings again. Set SD_RERUN to run everything anew."""
+    folder = os.path.join(ROOT, 'content', 'system-design')
+    page = os.path.join(folder, slug + '.html')
+    if not os.path.exists(page):
+        return None
+    for name, text in [(f'{key}.{ext}', src)] + [(u + '.py', t) for u, t in beside]:
+        f = os.path.join(folder, 'files', slug, name)
+        if not os.path.exists(f) or not open(f, encoding='utf-8').read().rstrip('\n').endswith('\n' + text.rstrip('\n')):
+            return None
+    html = open(page, encoding='utf-8').read()
+    end = html.find(f'href="./files/{slug}/{key}.{ext}"')
+    start = html.rfind('<div class="sd-out">', 0, end) if end > 0 else -1
+    m = re.search(r'<pre[^>]*>(.*?)</pre>', html[start:end], re.S) if start >= 0 else None
+    return _h.unescape(m[1]) if m else None
+
+
 def real(key, src, notes=None, title=None, needs=(), why='', kind='python', uses=()):
     src = src.strip('\n')
     bad = set(needs) - set(NEEDS)
@@ -407,11 +425,15 @@ def real(key, src, notes=None, title=None, needs=(), why='', kind='python', uses
     if any(text is None for _, text in beside):
         raise SystemExit(f'real {key}: uses must name real() programs that stand earlier in this chapter')
     k = f'{kind}:{",".join(sorted(needs))}:' + hashlib.sha256('\0'.join([src, *(t for _, t in beside)]).encode()).hexdigest()[:24]
+    ext = 'sql' if kind == 'sql' else 'py'
+    if k not in _load() and not os.environ.get('SD_RERUN'):
+        old = _from_page(slug, key, ext, src, beside)
+        if old is not None:
+            _save(k, old)
     if k not in _load() or os.environ.get('SD_RERUN'):
         print(f'  running {slug}/{key} on {", ".join(needs) or "plain Python"}', flush=True)
         _save(k, _execute(kind, src, needs, beside))
     out = _load()[k]
-    ext = 'sql' if kind == 'sql' else 'py'
     REAL.setdefault(slug, {})[f'{key}.{ext}'] = src
     what = ' and '.join(NEEDS[n] for n in needs) or 'plain Python'
     # a program without needs only does too much work to be recorded line by line in the browser
