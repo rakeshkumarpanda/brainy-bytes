@@ -11,6 +11,13 @@
    <div class="viz" data-viz="jocard"></div>     tags multiply: how many series one counter makes
    <div class="viz" data-viz="jolat"></div>      average, median and p99 of the same requests
    <div class="viz" data-viz="jotrace"></div>    the spans of one request as bars, one after the other or side by side
+   <div class="viz" data-viz="jkstat"></div>     status or silence of a partner, the exception, and what the guest gets
+   <div class="viz" data-viz="jktime"></div>     threads that wait for a slow partner, with and without a timeout
+   <div class="viz" data-viz="jkretry"></div>    attempts, growing pauses and the time they take together
+   <div class="viz" data-viz="jkstorm"></div>    retries in several layers multiply
+   <div class="viz" data-viz="jkidem"></div>     a payment, a lost answer, and the key that prevents a second booking
+   <div class="viz" data-viz="jklimit"></div>    a limit for calls at the same time: wait or be refused
+   <div class="viz" data-viz="jkbreak"></div>    circuit breaker: closed, open, half open
    The words around each animation (question, rule, takeaway) are in assets/why/java.js.
    Most widgets use stage(): inputs at the top, a build function that returns the steps, a list as the picture. */
 (() => {
@@ -270,6 +277,124 @@
       const top = bar('POST /orders, at the desk', [[100, OK]], `0 to ${all} ms, no parent`); let at = half; const rows = [top], out = [{ rows: top, m: `The first span covers the whole request, ${all} ms. It has no parent. If you only measured this, you would know that it is slow and not why.` }];
       A.forEach(([n, d]) => { rows.push(bar(`call to ${n}`, [[pc(at), GAP], [pc(d), n === slow[0] ? HOT : OK]], `${at} to ${at + d} ms, parent: POST /orders`)); out.push({ rows: rows.join(''), m: `The desk calls the ${n} and sends the number of the trace along. The new span begins at ${at} ms and takes ${d} ms.` }); if (!par) at += d; });
       out.push({ rows: rows.join(''), m: `The longest part is <mark>${slow[0]} with ${slow[1]} ms</mark>, ${Math.round(slow[1] / all * 100)} percent of the whole. ${par ? 'The bars lie over each other, so only the longest one counts.' : `The bars form stairs, so each one waits for the one before. Side by side it would take ${own + Math.max(...A.map(x => x[1]))} ms.`}`, res: `${all} ms, of which ${slow[0]} ${slow[1]} ms` });
+      return out;
+    } });
+
+  /* ---------- jkstat: from the supplier's answer to what the guest gets ---------- */
+  W.jkstat = el => stage(el, {
+    title: 'What does the guest get', sub: 'Choose what the supplier does, and which exceptions your client translates. Then press Play.',
+    top: `${row('The supplier', sel('s', 'The supplier', [['200', 'answers 200 with a stock'], ['404', 'answers 404, unknown dish'], ['400', 'answers 400, your request is wrong'], ['503', 'answers 503, busy'], ['none', 'gives no answer in time']], '404'))} ${row('The client catches', chips('c', [['nf', '404', 0], ['away', '5xx and no answer', 0]]))}`,
+    empty: 'no request yet', res: 'nobody has answered yet',
+    build: b => {
+      const s = val(b, 's'), nf = isOn(b, 'c', 'nf'), aw = isOn(b, 'c', 'away'), rows = [], out = [];
+      const ex = { 404: 'HttpClientErrorException.NotFound', 400: 'HttpClientErrorException.BadRequest', 503: 'HttpServerErrorException.ServiceUnavailable', none: 'ResourceAccessException' }[s];
+      const push = (l, m, res, bad) => { rows.push(l); out.push({ rows: rows.join(''), m, res, bad }); };
+      push(li('ok', 'your client asks', 'GET /supplier/stock/...'), 'The request leaves your service. From here on the result is not in your hands.');
+      push(li(s === '200' ? 'ok' : 'bad', 'the supplier', s === 'none' ? 'silence' : `status ${s}`), s === 'none' ? 'No status comes back at all. The connection was refused, or the time ran out.' : `A status comes back: <mark>${s}</mark>.`);
+      if (s === '200') { push(li('ok', 'retrieve and body', 'JSON becomes a record'), 'Everything up to 399 counts as success. The JSON is read into the record.'); push(li('ok', 'the guest', '200'), 'The guest sees the stock.', 'the guest gets 200'); return out; }
+      push(li('on', 'retrieve and body', `throws ${ex}`), `RestClient turns this into the exception <mark>${ex}</mark>. If you do nothing, it flies through your whole program.`);
+      const hit = s === '404' ? nf : s === '400' ? false : aw;
+      push(li(hit ? 'ok' : 'bad', 'your client class', hit ? (s === '404' ? 'returns an empty Optional' : 'throws SupplierAway') : 'does not catch it'), hit ? 'Your class translates it into a word of your own program.' : s === '400' ? 'Nobody translates a 400, and that is right. It means that your own code asks wrongly, and a person has to repair it.' : 'Nobody translates it. For Spring MVC it is an unknown exception.');
+      const g = hit ? (s === '404' ? 404 : 502) : 500;
+      push(li(g === 500 ? 'bad' : 'ok', 'the guest', String(g)), g === 404 ? 'The guest learns that this dish does not exist. That is true and useful.' : g === 502 ? 'The guest learns that somebody behind us is away. A client may try again later.' : `The guest gets 500, which says that <mark>your program is broken</mark>. ${s === '400' ? 'This time that is the truth.' : 'It is not, so switch on the translation and compare.'}`, `the guest gets ${g}`, g === 500);
+      return out;
+    } });
+
+  /* ---------- jktime: threads fill up behind a slow partner ---------- */
+  W.jktime = el => stage(el, {
+    title: 'When are all threads waiting', sub: 'Guests arrive evenly. Some need the supplier, who has become slow. Change the timeout and press Play.',
+    top: `${row('Threads', inp('n', 200, 'Threads', 70))} ${row('Requests a second that need the supplier', inp('r', 40, 'Requests a second', 60))} ${row('The supplier needs, seconds', inp('d', 60, 'Seconds of the supplier', 60))} ${row('Timeout in seconds, 0 for none', inp('t', 0, 'Timeout in seconds', 60))}`,
+    empty: 'all threads are free', res: 'nobody waits yet', speed: 1300,
+    build: b => {
+      const n = int(b, 'n', 1, 100000, 200), r = int(b, 'r', 1, 100000, 40), d = int(b, 'd', 1, 3600, 60), t0 = Math.max(0, Math.min(3600, +val(b, 't') || 0)), hold = t0 ? Math.min(t0, d) : d, need = r * hold, full = need >= n, at = n / r, out = [], rows = [];
+      const end = full ? at : hold, show = x => +x.toFixed(1);
+      const pic = (s) => { const w = Math.min(n, Math.round(r * Math.min(s, hold))); return [bar(`after ${show(s)} s`, [[w / n * 100, w >= n ? NO : HOT]], `${num(w)} of ${num(n)} threads wait for the supplier`), w]; };
+      [0.25, 0.5, 0.75, 1].forEach((f, i) => { const [x, w] = pic(end * f); rows.push(x); out.push({ rows: rows.join(''), m: i === 0 ? `Each second ${num(r)} more threads begin to wait, and each one waits <mark>${show(hold)} s</mark>${t0 && t0 < d ? ', then the timeout sets it free' : ''}.` : i < 3 ? `${num(w)} threads do nothing but wait. They cost no processor time, so the machine looks idle.` : full ? `After <mark>${show(at)} seconds</mark> the last thread is taken. From now on the menu, the health check and everything else wait as well, although they do not need the supplier.` : `The first ones are free again. From now on as many leave as arrive, and the number stays near <mark>${num(Math.round(need))}</mark>.`, res: full && i === 3 ? 'nobody is served any more' : `${num(w)} threads wait`, bad: full && i === 3 }); });
+      out.push({ rows: rows.join(''), m: `The rule behind it: threads in use = requests a second × seconds each one waits = ${num(r)} × ${show(hold)} = ${num(Math.round(need))}. ${full ? `You have ${num(n)}. With a timeout below ${show(n / r)} seconds the house would stay open.` : `You have ${num(n)}, so ${num(n - Math.round(need))} remain for the others.`}`, res: full ? 'nobody is served any more' : 'the other pages work', bad: full });
+      return out;
+    } });
+
+  /* ---------- jkretry: attempts and pauses ---------- */
+  W.jkretry = el => stage(el, {
+    title: 'How long do the attempts take', sub: 'Set the values of @Retryable and how many calls fail before one works. Then press Play.',
+    top: `${row('maxRetries', inp('m', 3, 'maxRetries', 50))} ${row('delay, ms', inp('d', 100, 'delay', 70))} ${row('multiplier', inp('x', 2, 'multiplier', 50))} ${row('maxDelay, ms', inp('c', 1000, 'maxDelay', 70))} ${row('Calls that fail first', inp('f', 2, 'Calls that fail first', 50))} ${row('One call takes, ms', inp('t', 50, 'One call takes', 60))}`,
+    empty: 'no call yet', res: 'not started yet', speed: 1300,
+    build: b => {
+      const m = int(b, 'm', 0, 12, 3), d = int(b, 'd', 0, 60000, 100), x = Math.max(1, Math.min(10, +val(b, 'x') || 1)), c = int(b, 'c', 1, 600000, 1000), f = int(b, 'f', 0, 50, 2), t = int(b, 't', 1, 60000, 50), ev = []; let at = 0, p = d;
+      for (let i = 0; i <= m; i++) { const ok = i >= f; ev.push({ i, at, ok, wait: 0 }); at += t; if (ok || i === m) break; ev[i].wait = Math.min(p, c); at += ev[i].wait; p = p * x; }
+      const rows = [], out = [];
+      ev.forEach(e => { rows.push(bar(e.i ? `retry ${e.i}` : 'first call', [[e.at / at * 100, GAP], [Math.max(1, t / at * 100), e.ok ? OK : NO], [e.wait / at * 100, 'var(--hl)']], `begins at ${num(Math.round(e.at))} ms, ${e.ok ? 'works' : 'fails'}${e.wait ? `, then a pause of ${num(Math.round(e.wait))} ms` : ''}`));
+        out.push({ rows: rows.join(''), m: e.ok ? `This call works. Nobody outside notices that ${many(e.i, 'call')} failed before.` : e.wait ? `It fails. Spring waits ${num(Math.round(e.wait))} ms. ${e.wait === c && e.i ? 'The pause has reached maxDelay and stays there.' : 'The next pause will be longer by the multiplier.'}` : `It fails, and no retry is left. <mark>The exception of this last call goes to the caller.</mark>` }); });
+      const last = ev[ev.length - 1];
+      out.push({ rows: rows.join(''), m: `${many(ev.length, 'call')} in ${num(Math.round(at))} ms. ${last.ok ? 'The guest waited a little and got an answer.' : `In the worst case this is what a guest waits before the error comes. If each call ran into a timeout of 2 seconds, it would be ${secs(ev.length * 2000 + at - ev.length * t)}.`} Jitter would move each pause a little at random, so that many clients do not come back at the same moment.`, res: `${last.ok ? 'answered' : 'failed'} after ${num(Math.round(at))} ms`, bad: !last.ok });
+      return out;
+    } });
+
+  /* ---------- jkstorm: retries multiply through the layers ---------- */
+  W.jkstorm = el => stage(el, {
+    title: 'One click, how many calls at the bottom', sub: 'Several services stand in a row, and the last one asks a database that is down. Choose who repeats.',
+    top: `${row('Calls that each layer makes at most', inp('a', 3, 'Calls each', 50))} ${row('Layers above the database', inp('l', 4, 'Layers', 50))} ${row('Who repeats', chips('o', [['one', 'only the first layer', 0]]))}`,
+    empty: 'the guest has not clicked yet', res: '1 click', speed: 1200,
+    build: b => {
+      const a = int(b, 'a', 1, 20, 3), l = int(b, 'l', 1, 8, 4), one = isOn(b, 'o', 'one'), rows = [], out = []; let n = 1; const total = one ? a : a ** l;
+      for (let i = 1; i <= l; i++) { const k = one && i > 1 ? 1 : a, old = n; n *= k; rows.push(bar(`service ${i}`, [[Math.max(1, n / total * 100), n > 20 ? NO : OK]], `gets ${num(old)}, makes ${num(old)} × ${k} = ${num(n)} calls`)); out.push({ rows: rows.join(''), m: k === 1 ? `Service ${i} passes the error on and does not try again.` : `Service ${i} tries each of its ${many(old, 'request')} up to ${k} times. It knows nothing about the others.`, res: `${num(n)} calls`, bad: n > 20 }); }
+      out.push({ rows: rows.join('') + li(total > 20 ? 'bad' : 'ok', 'the database', `${num(total)} calls for a single click`), m: total > 20 ? `<mark>${num(total)} calls</mark> reach a database that was already in trouble. It has no chance to recover. Let only one layer repeat and compare.` : `${many(total, 'call')} for one click. A sick database can live with that.`, res: `${num(total)} calls for one click`, bad: total > 20 });
+      return out;
+    } });
+
+  /* ---------- jkidem: what was lost, the request or the answer ---------- */
+  W.jkidem = el => stage(el, {
+    title: 'Was the money booked', sub: 'The shop sends a payment and hears nothing. Choose what was lost, and whether the shop repeats with a key.',
+    top: `${row('Lost was', sel('w', 'What was lost', [['ans', 'the answer of the bank'], ['req', 'the request to the bank']], 'ans'))} ${row('The shop', chips('o', [['rep', 'tries again', 1], ['key', 'sends an Idempotency-Key', 0]]))}`,
+    empty: 'no payment yet', res: '0 bookings',
+    build: b => {
+      const w = val(b, 'w'), rep = isOn(b, 'o', 'rep'), key = isOn(b, 'o', 'key'), rows = [], out = []; let n = 0;
+      const push = (l, m, bad) => { rows.push(l); out.push({ rows: rows.join(''), m, res: many(n, 'booking'), bad: bad || n > 1 }); };
+      push(li('', 'the shop', `POST /payments, 300 rupees${key ? ', key 7f3a' : ''}`), `The shop sends the payment. ${key ? 'It made a key for this order and wrote it down.' : 'The request says how much, and not which order.'}`);
+      if (w === 'ans') { n++; push(li('ok', 'the bank', `books 300 rupees${key ? ' and notes key 7f3a with the receipt' : ''}`), 'The bank does its work. Then the line breaks, and the receipt never arrives.'); } else push(li('dim', 'the bank', 'never sees the request'), 'The line broke on the way there. The bank knows nothing.');
+      push(li('bad', 'the shop', 'timeout after 500 ms'), 'The shop sees a timeout. <mark>It looks exactly the same in both cases.</mark>');
+      if (!rep) { push(li(n ? 'bad' : 'on', 'the shop', 'gives up and reports an error'), n ? 'The guest reads that the payment failed, and his money is gone. Not trying again is not safe either.' : 'Nothing was booked and nothing was sold. The guest has to begin again.', true); return out; }
+      push(li('', 'the shop', `the same request again${key ? ', with the same key 7f3a' : ''}`), 'The shop tries again.');
+      if (key && n) push(li('ok', 'the bank', 'knows key 7f3a, returns the old receipt'), 'The bank finds the key in its notes. It books nothing and sends the first receipt once more.');
+      else { n++; push(li(n > 1 ? 'bad' : 'ok', 'the bank', 'books 300 rupees'), n > 1 ? '<mark>The bank books a second time.</mark> For the bank these are two orders over the same amount, and nothing says otherwise.' : 'The bank sees the payment for the first time and books it. Here the repetition was right.'); }
+      push(li(n === 1 ? 'ok' : 'bad', 'the guest', `paid ${n * 300} rupees`), n === 1 ? (key ? 'Paid once. With a key this is so in both cases, and the shop does not need to know which one it was.' : 'Paid once, by luck. Now let the answer be lost instead.') : 'He paid twice for one order. Switch on the key and play it again.');
+      return out;
+    } });
+
+  /* ---------- jklimit: a door for a few ---------- */
+  W.jklimit = el => stage(el, {
+    title: 'How many may go in at once', sub: 'Many calls arrive in the same moment. Set the limit and choose what happens to the rest.',
+    top: `${row('Calls at once', inp('n', 12, 'Calls', 60))} ${row('@ConcurrencyLimit', inp('l', 3, 'Limit', 60))} ${row('One call takes, ms', inp('t', 200, 'Time of a call', 60))} ${row('If it is full', sel('p', 'If it is full', [['block', 'BLOCK, wait at the door'], ['reject', 'REJECT, send away']], 'block'))}`,
+    empty: 'the door is still closed', res: 'nobody inside', speed: 1200,
+    build: b => {
+      const n = int(b, 'n', 1, 100000, 12), l = int(b, 'l', 1, 100000, 3), t = int(b, 't', 1, 60000, 200), rej = val(b, 'p') === 'reject', g = Math.ceil(n / l), rows = [], out = [];
+      if (rej) {
+        const a = Math.min(n, l); rows.push(bar('inside', [[100, OK]], `${num(a)} calls, done after ${secs(t)}`)); out.push({ rows: rows.join(''), m: `${num(a)} find room and begin.` });
+        if (n > a) { rows.push(li('bad', 'sent away', `${num(n - a)} calls get an InvocationRejectedException at once`)); out.push({ rows: rows.join(''), m: `The other ${num(n - a)} get their answer immediately, and it is no. You can turn it into 503 or a simpler page.` }); }
+        out.push({ rows: rows.join(''), m: `After ${secs(t)} everybody knows where he stands. ${n > a ? `The price is that <mark>${num(n - a)} of ${num(n)}</mark> got nothing.` : 'Nobody was refused.'}`, res: `${num(a)} served, ${num(n - a)} refused`, bad: n > a }); return out;
+      }
+      const m = Math.min(g, 6);
+      for (let i = 0; i < m; i++) { const last = i === m - 1 && g > 6, k = last ? g - 1 : i, c = Math.min(l, n - k * l); rows.push(bar(last ? `group ${num(g)}, the last one` : `group ${i + 1}`, [[k / g * 100, 'var(--hl)'], [100 / g, OK]], `${many(c, 'call')}, ${k ? `waited ${secs(k * t)}, ` : ''}done after ${secs((k + 1) * t)}`)); out.push({ rows: rows.join(''), m: k === 0 ? `${num(c)} go in. ${n > l ? `The other ${num(n - l)} wait at the door, each one on its thread.` : 'Nobody has to wait.'}` : last ? 'And so on, until the last group is in.' : `As soon as places are free, the next ${num(c)} go in.` }); }
+      out.push({ rows: rows.join(''), m: `Everybody was served, never more than ${num(l)} at once. The last one waited ${secs((g - 1) * t)}. ${g > 10 ? '<mark>At some length a queue is worse than a no.</mark> Most of these guests have left by then.' : ''}`, res: `all done after ${secs(g * t)}`, bad: g > 10 });
+      return out;
+    } });
+
+  /* ---------- jkbreak: the three states of a circuit breaker ---------- */
+  W.jkbreak = el => stage(el, {
+    title: 'Is the fuse open', sub: 'One call a second. Write what the supplier would do each time: o for an answer, x for an error. Then press Play.',
+    top: `${row('The supplier', inp('s', 'ooxxxxxoooo', 'Results, o or x', 170))} ${row('Look at the last', inp('w', 4, 'Window', 45))} ${row('Open from, percent', inp('p', 50, 'Threshold', 50))} ${row('Stay open, seconds', inp('t', 3, 'Seconds open', 45))}`,
+    empty: 'closed, all calls go through', res: 'closed', speed: 1100,
+    build: b => {
+      const s = (val(b, 's').toLowerCase().match(/[ox]/g) || ['o']).slice(0, 20), w = int(b, 'w', 1, 20, 4), p = int(b, 'p', 1, 100, 50), t = int(b, 't', 1, 60, 3), rows = [], out = []; let st = 'closed', win = [], since = 0, asked = 0;
+      s.forEach((r, i) => {
+        let m = '', cls = r === 'o' ? 'ok' : 'bad', txt = '';
+        if (st === 'open' && i - since >= t) { st = 'half open'; }
+        if (st === 'open') { cls = 'dim'; txt = 'not asked, the substitute answers'; m = `The fuse is open. The call does not leave the house. The guest gets the substitute at once${r === 'o' ? ', although the supplier is well again. Nobody knows it yet' : ', and the supplier is left in peace'}.`; }
+        else if (st === 'half open') { asked++; txt = `half open, one call to see: ${r === 'o' ? 'answer' : 'error'}`; if (r === 'o') { st = 'closed'; win = []; m = 'The pause is over. One call may go through, and it works. <mark>The fuse closes.</mark>'; } else { st = 'open'; since = i; m = 'The pause is over. One call may go through, and it fails. The fuse opens again for the same time.'; } }
+        else { asked++; win.push(r); if (win.length > w) win.shift(); const bad = win.filter(x => x === 'x').length, pc = Math.round(bad / win.length * 100); txt = `${r === 'o' ? 'answer' : 'error'}, ${bad} of the last ${win.length} failed`; m = win.length < w ? `${r === 'o' ? 'An answer.' : 'An error.'} Only ${win.length} of ${w} calls are known, so nothing is decided yet.` : `${bad} of the last ${w} failed, ${pc} percent.${pc < p ? ' The fuse stays closed.' : ''}`; if (win.length >= w && pc >= p) { st = 'open'; since = i; m += ' <mark>The fuse opens.</mark>'; } }
+        rows.push(li(cls, `call ${i + 1}`, txt)); out.push({ rows: rows.slice(-8).join(''), m, res: st, bad: st === 'open' });
+      });
+      out.push({ rows: rows.slice(-8).join(''), m: `Of ${s.length} calls ${asked} reached the supplier and ${s.length - asked} were answered by the substitute.${rows.length > 8 ? ' The list shows the last eight.' : ''}`, res: `${st}, ${s.length - asked} calls saved`, bad: st === 'open' });
       return out;
     } });
 })();
