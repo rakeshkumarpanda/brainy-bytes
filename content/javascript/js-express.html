@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Express 5 properly: middleware, routers, async errors and validation · JavaScript</title>
+<meta name="description" content="Express 5 in depth: middleware order and next(), express.Router and mergeParams, the path-to-regexp 8 syntax with named wildcards and optional braces, native async error handling, zod validation middleware, RFC 9457 problem details, a 404 handler, upgrading from Express 4, CVE-2024-45296 and CVE-2024-43796, and a notes API lab with node:test.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+
+
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 33 of 36</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🚂</span><div><h1>Express 5 properly: middleware, routers, async errors and validation</h1><p class="lead">Express is the most used web framework on Node.js, and Express 5 is the first major version in ten years. This chapter starts where the small Express app of the HTTP chapter stopped and builds a service a team can trust: middleware in the right order, routers that keep a big app tidy, async handlers that cannot hang a request, zod validation at the edge, and one error handler that answers with problem details. Every server here was started for real, and every output is what it printed.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 34 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 3 animations</span><span class="chip">🖥️ 6 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 13 quiz questions</span><span class="chip">🧮 7 calculations</span><span class="chip">🧪 6 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>API testers get the most from the middleware order, validation and error parts: they tell you which requests skip a check, which boundary values to send, and the exact error shape to assert.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#beyond"><span>🍽️</span>From one small app to a real service</a><a href="#setup"><span>💻</span>Set up Express 5 on Windows, macOS and Linux</a><a href="#middleware" class="qa"><span>🍳</span>Middleware and next(): the stations of the kitchen</a><a href="#routers" class="qa"><span>🗂️</span>Routers and the Express 5 path syntax</a><a href="#async-errors"><span>⚡</span>Async handlers and native error handling</a><a href="#validate" class="qa"><span>🛂</span>Validate every request with zod</a><a href="#errors" class="qa"><span>🚑</span>One error handler and problem details</a><a href="#upgrade"><span>⬆️</span>Moving an Express 4 app to Express 5</a><a href="#incidents" class="qa"><span>📰</span>Real incidents: slow patterns and unsafe redirects</a><a href="#lab" class="qa"><span>🧪</span>Hands on lab: a notes API with tests</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="beyond" data-say="beyond"><div class="sec-num">Part 1</div><h2><span class="sec-em">🍽️</span><span>From one small app to a real service</span></h2>
+
+<p>Think of a restaurant kitchen. An order ticket comes in. The person at the door checks the table number, a cook reads the ticket, another cook plates the food, and a waiter carries it out. Each station does one job and then passes the ticket on. If something burns, the ticket goes straight to the head chef, who decides what to tell the customer.</p>
+<p><b>Express</b> works exactly like that. A request is the ticket. <b>Middleware</b> functions are the stations. The <b>route handler</b> cooks the answer. The <b>error handler</b> is the head chef. In chapter 13 you built one small Express app with a few routes. This chapter turns that into a service a team can trust: middleware in the right order, routers that keep big apps tidy, async code that cannot hang a request, input that is checked before it is used, and one error format for the whole API.</p>
+<div class="viz" data-viz="flow" data-k="tree"></div>
+<div class="tw"><table class="jt"><tr><th>Release</th><th>Date (npm)</th><th>What it meant</th></tr>
+<tr><td>Express 5.0.0</td><td>10 September 2024</td><td>the first major version in ten years: async errors, a safer router, old APIs removed</td></tr>
+<tr><td>Express 5.1.0</td><td>31 March 2025</td><td>Express 5 became the <code>latest</code> tag on npm, so <code>npm install express</code> gives version 5</td></tr>
+<tr><td>Express 5.3.0</td><td>9 October 2026</td><td>the version this chapter runs, with fixes in <code>qs</code>, <code>body-parser</code> and <code>proxy-addr</code></td></tr></table></div>
+<p>Express 5 needs Node.js 18 or newer. Every server on this page is started for real when the page is built, real HTTP requests are sent to it, and the output you see is what it printed.</p>
+</section>
+<section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 2</div><h2><span class="sec-em">💻</span><span>Set up Express 5 on Windows, macOS and Linux</span></h2>
+
+<p>You need Node.js, a folder for the project and two packages. A version manager such as <b>fnm</b> lets you install the exact Node.js version a project needs, and switch back later.</p>
+<div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Install Node.js, Express 5 and zod · Commands to type on your own computer</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c"># Windows (PowerShell)</span>
+winget install Schniz.fnm
+fnm install <span class="n">26</span>
+<span class="c"># macOS</span>
+brew install fnm
+fnm install <span class="n">26</span>
+<span class="c"># Linux</span>
+curl -fsSL https://fnm.vercel.app/install | bash
+fnm install <span class="n">26</span>
+
+<span class="c"># every system, in a new folder</span>
+<span class="k">node</span> -v                                   <span class="c"># v26 or newer (Express 5 needs 18 or newer)</span>
+<span class="k">npm</span> init -y
+<span class="k">npm</span> pkg set type=module                   <span class="c"># use import and export in .js and .mjs files</span>
+<span class="k">npm</span> install express@<span class="n">5.3</span>.<span class="n">0</span> zod@<span class="n">4.6</span>.<span class="n">7</span>
+<span class="k">node</span> --watch server.mjs                   <span class="c"># restarts the server when you save a file</span></pre><div class="note-out"><span>What happens</span><p>fnm installs and switches Node.js versions on all three systems. The official installer from nodejs.org works too. After npm install, the folder has node_modules and a package-lock.json that pins every version.</p></div></div>
+<div class="note">Pin exact versions, as above, while you learn. A teammate who runs <code>npm ci</code> then gets the same Express as you, because <code>package-lock.json</code> records every package down the tree.</div>
+</section>
+<section class="card reveal jsec qa-part" id="middleware" data-say="middleware"><div class="sec-num">Part 3</div><h2><span class="sec-em">🍳</span><span>Middleware and next(): the stations of the kitchen</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Testers who know the middleware order can predict which requests skip auth or logging, and can write a test that proves a route is protected.</span></div>
+<p>A middleware is a function <code>(req, res, next)</code>. It can read or change the request, answer it, or call <code>next()</code> to pass it on. Express keeps one list of middleware and routes, in the exact order you register them, and walks down that list for every request.</p>
+<p>Three rules follow from that list. A route registered <b>before</b> a middleware never meets it, so <code>/menu</code> below is public. A middleware that answers and does not call <code>next()</code> ends the chain, which is how the key check stops the first order. A path given to <code>app.use("/orders", fn)</code> limits the middleware to paths that start with <code>/orders</code>.</p>
+<div class="codewrap tests" data-k="order"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Middleware runs in the order it is registered · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+
+<span class="k">const</span> app = express();
+
+<span class="c">// 1. Runs for every request, because it is registered first</span>
+app.use((req, res, next) =&gt; {
+  console.log(<span class="s">"logger  "</span>, req.method, req.url);
+  res.on(<span class="s">"finish"</span>, () =&gt; console.log(<span class="s">"finished"</span>, res.statusCode, req.method, req.url));
+  next();                                   <span class="c">// hand the request to the next station</span>
+});
+
+<span class="c">// 2. A public route registered BEFORE the key check, so the check never sees it</span>
+app.<span class="k">get</span>(<span class="s">"/menu"</span>, (req, res) =&gt; {
+  console.log(<span class="s">"handler  /menu"</span>);
+  res.json([<span class="s">"dosa"</span>, <span class="s">"idli"</span>, <span class="s">"vada"</span>]);
+});
+
+<span class="c">// 3. A middleware that can stop the chain</span>
+<span class="k">function</span> requireKey(req, res, next) {
+  <span class="k">if</span> (req.<span class="k">get</span>(<span class="s">"x-api-key"</span>) !== <span class="s">"kitchen-key"</span>) {
+    console.log(<span class="s">"auth     stop: no key"</span>);
+    <span class="k">return</span> res.status(<span class="n">401</span>).json({ error: <span class="s">"missing or wrong API key"</span> });   <span class="c">// no next(): the chain ends here</span>
+  }
+  console.log(<span class="s">"auth     ok"</span>);
+  next();
+}
+app.use(<span class="s">"/orders"</span>, requireKey);             <span class="c">// only paths that start with /orders</span>
+
+app.post(<span class="s">"/orders"</span>, express.json(), (req, res) =&gt; {
+  console.log(<span class="s">"handler  POST /orders"</span>, req.body);
+  res.status(<span class="n">201</span>).json({ id: <span class="n">1</span>, ...req.body });
+});
+
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>), () =&gt; console.log(<span class="s">"listening"</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu"</span>);
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders"</span>, { body: { dish: <span class="s">"dosa"</span> } });
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders"</span>, { body: { dish: <span class="s">"dosa"</span> }, headers: { <span class="s">"x-api-key"</span>: <span class="s">"kitchen-key"</span> } });</pre><div class="fname">📄 http.mjs</div><pre class="src" data-file="http.mjs"><span class="c">// A tiny client: send one request, print the status and the body on one line</span>
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> call(method, path, { body, headers = {} } = {}) {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + path, {
+    method,
+    headers: body === <span class="k">undefined</span> ? headers : { <span class="s">"content-type"</span>: <span class="s">"application/json"</span>, ...headers },
+    body: body === <span class="k">undefined</span> ? <span class="k">undefined</span> : <span class="k">typeof</span> body === <span class="s">"string"</span> ? body : <span class="t">JSON</span>.stringify(body),
+  });
+  <span class="k">const</span> text = <span class="k">await</span> res.text();
+  console.log(<span class="s">`${method} ${path}`</span>.padEnd(<span class="n">34</span>), res.status, text);
+  <span class="k">return</span> res;
+}</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu                          200 [&quot;dosa&quot;,&quot;idli&quot;,&quot;vada&quot;]
+POST /orders                       401 {&quot;error&quot;:&quot;missing or wrong API key&quot;}
+POST /orders                       201 {&quot;id&quot;:1,&quot;dish&quot;:&quot;dosa&quot;}</pre></div><div class="out srvlog"><span>Server log</span><pre>listening
+logger   GET /menu
+handler  /menu
+finished 200 GET /menu
+logger   POST /orders
+auth     stop: no key
+finished 401 POST /
+logger   POST /orders
+auth     ok
+handler  POST /orders { dish: &#x27;dosa&#x27; }
+finished 201 POST /orders</pre></div></div>
+<div class="viz" data-viz="jsmw"></div>
+<p>Read the server log from top to bottom and you see the walk down the list. The <code>finish</code> event fires after the response has been sent, which is the right place for an access log line with the status code.</p>
+<p>One line looks odd: <code>finished 401 POST /</code>. Inside <code>app.use("/orders", fn)</code> Express strips the mount path from <code>req.url</code>, and the key check answered while the path was still stripped. Access logs should print <code>req.originalUrl</code>, which never changes.</p>
+<div class="note">Call <code>next()</code> once, or answer once. Doing both, or calling <code>next()</code> twice, gives the famous <code>ERR_HTTP_HEADERS_SENT</code> error, because two stations try to send the same plate.</div>
+</section>
+<section class="card reveal jsec qa-part" id="routers" data-say="routers"><div class="sec-num">Part 4</div><h2><span class="sec-em">🗂️</span><span>Routers and the Express 5 path syntax</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Path syntax decides which URLs a server answers. Tests for wildcard and optional paths catch routes that silently stopped matching after an upgrade.</span></div>
+<p>One file with fifty routes is hard to read. <code>express.Router()</code> makes a mini app with its own routes and middleware, and <code>app.use(path, router)</code> mounts it. The router does not know where it is mounted, so the same menu router could live under <code>/api/menu</code> or <code>/v2/menu</code>. A router mounted on a path with a parameter, such as <code>/api/tables/:table/orders</code>, needs <code>mergeParams: true</code> to see <code>:table</code>.</p>
+<p>Express 5 moved to version 8 of <b>path-to-regexp</b>, the library that turns a path pattern into a matcher. The rules became stricter on purpose. A wildcard must have a name (<code>/*filepath</code>), and it gives you an array of the path segments. An optional part is written in braces (<code>{.:format}</code>). The old <code>?</code> and an unnamed <code>*</code> are rejected as soon as the route is added, so you find the problem at start up, not in production.</p>
+<div class="codewrap tests" data-k="routers"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Routers, mergeParams and the Express 5 path syntax · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 menu.mjs</div><pre class="src" data-file="menu.mjs"><span class="k">import</span> { <span class="t">Router</span> } <span class="k">from</span> <span class="s">"express"</span>;
+
+<span class="c">// A router is a small app with its own middleware and routes, mounted under a path</span>
+<span class="k">export</span> <span class="k">const</span> menu = <span class="t">Router</span>();
+<span class="k">const</span> dishes = [{ id: <span class="n">1</span>, name: <span class="s">"Masala dosa"</span>, veg: <span class="k">true</span> }, { id: <span class="n">2</span>, name: <span class="s">"Chicken 65"</span>, veg: <span class="k">false</span> }];
+
+menu.<span class="k">get</span>(<span class="s">"/"</span>, (req, res) =&gt; {
+  <span class="k">const</span> veg = req.query.veg === <span class="s">"true"</span>;
+  res.json(veg ? dishes.filter(d =&gt; d.veg) : dishes);
+});
+menu.<span class="k">get</span>(<span class="s">"/:id"</span>, (req, res) =&gt; {
+  <span class="k">const</span> dish = dishes.find(d =&gt; d.id === <span class="t">Number</span>(req.params.id));
+  dish ? res.json(dish) : res.status(<span class="n">404</span>).json({ error: <span class="s">"no such dish"</span> });
+});</pre><div class="fname">📄 orders.mjs</div><pre class="src" data-file="orders.mjs"><span class="k">import</span> { <span class="t">Router</span> } <span class="k">from</span> <span class="s">"express"</span>;
+
+<span class="c">// mergeParams lets this router read :table from the path it is mounted on</span>
+<span class="k">export</span> <span class="k">const</span> orders = <span class="t">Router</span>({ mergeParams: <span class="k">true</span> });
+orders.<span class="k">get</span>(<span class="s">"/"</span>, (req, res) =&gt; res.json({ table: req.params.table, orders: [<span class="s">"dosa"</span>, <span class="s">"coffee"</span>] }));</pre><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { menu } <span class="k">from</span> <span class="s">"./menu.mjs"</span>;
+<span class="k">import</span> { orders } <span class="k">from</span> <span class="s">"./orders.mjs"</span>;
+
+<span class="k">const</span> app = express();
+app.use(<span class="s">"/api/menu"</span>, menu);
+app.use(<span class="s">"/api/tables/:table/orders"</span>, orders);
+
+<span class="c">// Express 5 path syntax (path-to-regexp 8): a wildcard needs a name, braces make a part optional</span>
+app.<span class="k">get</span>(<span class="s">"/files/*filepath"</span>, (req, res) =&gt; res.json({ filepath: req.params.filepath }));
+app.<span class="k">get</span>(<span class="s">"/report{.:format}"</span>, (req, res) =&gt; res.json({ format: req.params.format ?? <span class="s">"html"</span> }));
+
+<span class="c">// The Express 4 forms are rejected the moment the route is added</span>
+<span class="k">for</span> (<span class="k">const</span> old <span class="k">of</span> [<span class="s">"/old/*"</span>, <span class="s">"/user/:id?"</span>]) {
+  <span class="k">try</span> { app.<span class="k">get</span>(old, (req, res) =&gt; res.end()); }
+  <span class="k">catch</span> (e) { console.log(<span class="s">`${old} -&gt; ${e.constructor.name}: ${e.message.split(";")[0]}`</span>); }
+}
+
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/api/menu?veg=true"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/api/menu/2"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/api/menu/9"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/api/tables/7/orders"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/files/2026/december/bill.pdf"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/report.csv"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/report"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /api/menu?veg=true             200 [{&quot;id&quot;:1,&quot;name&quot;:&quot;Masala dosa&quot;,&quot;veg&quot;:true}]
+GET /api/menu/2                    200 {&quot;id&quot;:2,&quot;name&quot;:&quot;Chicken 65&quot;,&quot;veg&quot;:false}
+GET /api/menu/9                    404 {&quot;error&quot;:&quot;no such dish&quot;}
+GET /api/tables/7/orders           200 {&quot;table&quot;:&quot;7&quot;,&quot;orders&quot;:[&quot;dosa&quot;,&quot;coffee&quot;]}
+GET /files/2026/december/bill.pdf  200 {&quot;filepath&quot;:[&quot;2026&quot;,&quot;december&quot;,&quot;bill.pdf&quot;]}
+GET /report.csv                    200 {&quot;format&quot;:&quot;csv&quot;}
+GET /report                        200 {&quot;format&quot;:&quot;html&quot;}</pre></div><div class="out srvlog"><span>Server log</span><pre>/old/* -&gt; PathError: Missing parameter name at index 6: /old/*
+/user/:id? -&gt; PathError: Unexpected ? at index 9: /user/:id?</pre></div></div>
+<p>The rejected patterns are a feature. Inline regular expressions inside paths are gone too, because they were the source of the slow pattern advisory described in the incidents part below.</p>
+</section>
+<section class="card reveal jsec" id="async-errors" data-say="async-errors"><div class="sec-num">Part 5</div><h2><span class="sec-em">⚡</span><span>Async handlers and native error handling</span></h2>
+
+<p>Most handlers wait for something: a database, a file, another API. With <code>async</code> functions the code reads top to bottom. The danger is a <b>rejected promise</b>. Express 4 called your handler and ignored the promise it returned. When the promise failed, nobody was listening, so the request hung until the client gave up, and Node.js printed an unhandled rejection that could stop the process.</p>
+<p>Express 5 looks at the value your handler returns. If it is a promise that rejects, the router calls <code>next(err)</code> for you. That removes the need for wrappers such as <code>express-async-handler</code> or a <code>try</code> and <code>catch</code> in every route.</p>
+<div class="codewrap tests" data-k="async"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Async handlers: a rejected promise reaches the error handler · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+
+<span class="k">const</span> app = express();
+<span class="k">const</span> users = <span class="k">new</span> <span class="t">Map</span>([[<span class="s">"7"</span>, { id: <span class="s">"7"</span>, name: <span class="s">"Asha"</span> }]]);
+<span class="k">const</span> findUser = <span class="k">async</span> id =&gt; {                       <span class="c">// pretend this is a database call</span>
+  <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">5</span>));
+  <span class="k">if</span> (id === <span class="s">"boom"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"database connection lost"</span>);
+  <span class="k">return</span> users.<span class="k">get</span>(id);
+};
+
+<span class="c">// An async handler. In Express 5 a rejected promise goes to the error handler by itself.</span>
+app.<span class="k">get</span>(<span class="s">"/users/:id"</span>, <span class="k">async</span> (req, res) =&gt; {
+  <span class="k">const</span> user = <span class="k">await</span> findUser(req.params.id);
+  <span class="k">if</span> (!user) <span class="k">return</span> res.status(<span class="n">404</span>).json({ error: <span class="s">"no such user"</span> });
+  res.json(user);
+});
+
+<span class="c">// Callback style code still has to call next(err) by hand</span>
+app.<span class="k">get</span>(<span class="s">"/legacy"</span>, (req, res, next) =&gt; {
+  setTimeout(() =&gt; next(<span class="k">new</span> <span class="t">Error</span>(<span class="s">"timer failed"</span>)), <span class="n">5</span>);
+});
+
+<span class="c">// Error handlers have four arguments and come last</span>
+app.use((err, req, res, next) =&gt; {
+  console.log(<span class="s">"error handler caught:"</span>, err.message);
+  res.status(<span class="n">500</span>).json({ error: <span class="s">"something went wrong"</span> });
+});
+
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/users/7"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/users/8"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/users/boom"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/legacy"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/users/7"</span>);     <span class="c">// the server is still alive</span></pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /users/7                       200 {&quot;id&quot;:&quot;7&quot;,&quot;name&quot;:&quot;Asha&quot;}
+GET /users/8                       404 {&quot;error&quot;:&quot;no such user&quot;}
+GET /users/boom                    500 {&quot;error&quot;:&quot;something went wrong&quot;}
+GET /legacy                        500 {&quot;error&quot;:&quot;something went wrong&quot;}
+GET /users/7                       200 {&quot;id&quot;:&quot;7&quot;,&quot;name&quot;:&quot;Asha&quot;}</pre></div><div class="out srvlog"><span>Server log</span><pre>error handler caught: database connection lost
+error handler caught: timer failed</pre></div></div>
+<div class="viz" data-viz="lanes" data-k="async"></div>
+<p>Two cases still need care. Callback code, such as a timer or an old library, runs after the handler has returned, so it must call <code>next(err)</code> itself, as <code>/legacy</code> does. A promise you start and do not <code>await</code> (fire and forget) is invisible to Express, so give it its own <code>.catch()</code>.</p>
+</section>
+<section class="card reveal jsec qa-part" id="validate" data-say="validate"><div class="sec-num">Part 6</div><h2><span class="sec-em">🛂</span><span>Validate every request with zod</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Boundary values, wrong types, unknown fields and oversized bodies are the first API tests to write. This part shows the exact answers to expect.</span></div>
+<p>A request is a letter from a stranger. Before your code trusts a field, check its type, its size and that nothing extra came along. <b>zod</b> describes the shape once, then <code>safeParse</code> either returns clean data or a list of issues. Cleaning matters as much as checking: <code>trim()</code> turns <code>"  Dosa "</code> into <code>"Dosa"</code>, and <code>z.coerce.number()</code> turns the text <code>"3"</code> from the query string into the number 3.</p>
+<div class="codewrap tests" data-k="validate"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Validation with zod at the edge of the app · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 validate.mjs</div><pre class="src" data-file="validate.mjs"><span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
+
+<span class="c">// One middleware factory for body, query and params. Valid data lands in req.valid.</span>
+<span class="k">export</span> <span class="k">const</span> validate = schemas =&gt; (req, res, next) =&gt; {
+  req.valid = {};
+  <span class="k">const</span> issues = [];
+  <span class="k">for</span> (<span class="k">const</span> [part, schema] <span class="k">of</span> <span class="t">Object</span>.entries(schemas)) {
+    <span class="k">const</span> result = schema.safeParse(req[part] ?? {});
+    <span class="k">if</span> (result.success) req.valid[part] = result.data;
+    <span class="k">else</span> <span class="k">for</span> (<span class="k">const</span> i <span class="k">of</span> result.error.issues) issues.push({ <span class="k">in</span>: part, path: i.path.join(<span class="s">"."</span>), message: i.message });
+  }
+  <span class="k">if</span> (issues.length) <span class="k">return</span> res.status(<span class="n">400</span>).json({ error: <span class="s">"invalid request"</span>, issues });
+  next();
+};</pre><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
+<span class="k">import</span> { validate } <span class="k">from</span> <span class="s">"./validate.mjs"</span>;
+
+<span class="k">const</span> app = express();
+app.use(express.json({ limit: <span class="s">"10kb"</span> }));        <span class="c">// bodies bigger than 10 kB get 413</span>
+
+<span class="k">const</span> <span class="t">NewOrder</span> = z.object({
+  dish: z.string().trim().min(<span class="n">2</span>).max(<span class="n">40</span>),
+  qty: z.number().int().min(<span class="n">1</span>).max(<span class="n">20</span>),
+  note: z.string().max(<span class="n">100</span>).optional(),
+}).strict();                                     <span class="c">// unknown fields are an error, not silently kept</span>
+<span class="k">const</span> <span class="t">Paging</span> = z.object({ page: z.coerce.number().int().min(<span class="n">1</span>).<span class="k">default</span>(<span class="n">1</span>) });
+
+app.post(<span class="s">"/orders"</span>, validate({ body: <span class="t">NewOrder</span> }), (req, res) =&gt; res.status(<span class="n">201</span>).json(req.valid.body));
+app.<span class="k">get</span>(<span class="s">"/orders"</span>, validate({ query: <span class="t">Paging</span> }), (req, res) =&gt; res.json({ page: req.valid.query.page }));
+
+app.<span class="k">get</span>(<span class="s">"/try-assign"</span>, (req, res) =&gt; {
+  <span class="k">try</span> { req.query = { page: <span class="n">1</span> }; res.json({ ok: <span class="k">true</span> }); }
+  <span class="k">catch</span> (e) { res.json({ error: e.message }); }  <span class="c">// Express 5 made req.query a getter</span>
+});
+
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders"</span>, { body: { dish: <span class="s">"  Dosa "</span>, qty: <span class="n">2</span> } });
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders"</span>, { body: { dish: <span class="s">"D"</span>, qty: <span class="n">0</span>, admin: <span class="k">true</span> } });
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders?page=3"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders?page=-1"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/try-assign"</span>);
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders"</span>, { body: <span class="s">"x"</span>.repeat(<span class="n">20000</span>) });</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>POST /orders                       201 {&quot;dish&quot;:&quot;Dosa&quot;,&quot;qty&quot;:2}
+POST /orders                       400 {&quot;error&quot;:&quot;invalid request&quot;,&quot;issues&quot;:[{&quot;in&quot;:&quot;body&quot;,&quot;path&quot;:&quot;dish&quot;,&quot;message&quot;:&quot;Too small: expected string to have &gt;=2 characters&quot;},{&quot;in&quot;:&quot;body&quot;,&quot;path&quot;:&quot;qty&quot;,&quot;message&quot;:&quot;Too small: expected number to be &gt;=1&quot;},{&quot;in&quot;:&quot;body&quot;,&quot;path&quot;:&quot;&quot;,&quot;message&quot;:&quot;Unrecognized key: \&quot;admin\&quot;&quot;}]}
+GET /orders?page=3                 200 {&quot;page&quot;:3}
+GET /orders?page=-1                400 {&quot;error&quot;:&quot;invalid request&quot;,&quot;issues&quot;:[{&quot;in&quot;:&quot;query&quot;,&quot;path&quot;:&quot;page&quot;,&quot;message&quot;:&quot;Too small: expected number to be &gt;=1&quot;}]}
+GET /orders                        200 {&quot;page&quot;:1}
+GET /try-assign                    200 {&quot;error&quot;:&quot;Cannot set property query of #&lt;IncomingMessage&gt; which has only a getter&quot;}
+POST /orders                       413 &lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;Error&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;pre&gt;Payload Too Large&lt;/pre&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div></div>
+<p>Four details in that output are worth a second look. <code>.strict()</code> refuses the unknown <code>admin</code> field instead of quietly passing it to the database, which is how mass assignment bugs start. The default page of 1 comes from the schema. In Express 5 <code>req.query</code> is a getter, so assigning to it throws, and the clean values go into <code>req.valid</code> instead. The body limit turns a 20 kB body into a 413 before any of your code runs. That 413 came back as an HTML page from the built in Express error handler, because this app has no handler of its own yet. The next part fixes that.</p>
+<div class="note">Validation belongs at the edge, in middleware, so handlers only ever see data that is already correct. The same zod schema can also give you a TypeScript type with <code>z.infer</code> and an OpenAPI description, which the NestJS chapters use.</div>
+</section>
+<section class="card reveal jsec qa-part" id="errors" data-say="errors"><div class="sec-num">Part 7</div><h2><span class="sec-em">🚑</span><span>One error handler and problem details</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">A single error shape lets API tests assert the same fields for every failure, and checking that no stack trace leaks is a standard security test.</span></div>
+<p>Clients should never guess what went wrong. <b>RFC 9457</b> (problem details for HTTP APIs) gives one JSON shape for every error: <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code> and <code>instance</code>, sent with the media type <code>application/problem+json</code>. One error handler at the end of the app produces it for every route.</p>
+<div class="codewrap tests" data-k="errors"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One error handler for the whole API · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 errors.mjs</div><pre class="src" data-file="errors.mjs"><span class="c">// Errors that know their HTTP status. Anything else is a bug and becomes a 500.</span>
+<span class="k">export</span> <span class="k">class</span> <span class="t">HttpError</span> <span class="k">extends</span> <span class="t">Error</span> {
+  constructor(status, title, detail) { <span class="k">super</span>(detail ?? title); <span class="k">this</span>.status = status; <span class="k">this</span>.title = title; }
+}
+<span class="k">export</span> <span class="k">const</span> notFound = what =&gt; <span class="k">new</span> <span class="t">HttpError</span>(<span class="n">404</span>, <span class="s">"Not Found"</span>, <span class="s">`${what} was not found`</span>);
+
+<span class="c">// RFC 9457 problem details: one shape for every error the API returns</span>
+<span class="k">export</span> <span class="k">function</span> problemHandler(err, req, res, next) {
+  <span class="k">if</span> (res.headersSent) <span class="k">return</span> next(err);                       <span class="c">// too late to change the response</span>
+  <span class="k">const</span> known = err <span class="k">instanceof</span> <span class="t">HttpError</span>;
+  <span class="k">const</span> parse = err.type === <span class="s">"entity.parse.failed"</span>;             <span class="c">// bad JSON from express.json()</span>
+  <span class="k">const</span> status = known ? err.status : parse ? <span class="n">400</span> : <span class="n">500</span>;
+  <span class="k">if</span> (status &gt;= <span class="n">500</span>) console.log(<span class="s">`[${req.id}] ${err.stack.split("\n").slice(0, 2).join(" | ")}`</span>);
+  res.status(status).type(<span class="s">"application/problem+json"</span>).json({
+    type: <span class="s">"about:blank"</span>,
+    title: known ? err.title : parse ? <span class="s">"Bad Request"</span> : <span class="s">"Internal Server Error"</span>,
+    status,
+    detail: known ? err.message : parse ? <span class="s">"The body is not valid JSON"</span> : <span class="s">"Something went wrong. Quote the request id."</span>,
+    instance: req.originalUrl,
+    requestId: req.id,
+  });
+}</pre><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { randomUUID } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+<span class="k">import</span> { notFound, problemHandler } <span class="k">from</span> <span class="s">"./errors.mjs"</span>;
+
+<span class="k">const</span> app = express();
+<span class="k">let</span> n = <span class="n">0</span>;
+app.use((req, res, next) =&gt; { req.id = req.<span class="k">get</span>(<span class="s">"x-request-id"</span>) ?? <span class="s">`req-${++n}`</span>; res.<span class="k">set</span>(<span class="s">"x-request-id"</span>, req.id); next(); });
+app.use(express.json());
+
+app.<span class="k">get</span>(<span class="s">"/orders/:id"</span>, <span class="k">async</span> (req, res) =&gt; {
+  <span class="k">if</span> (req.params.id !== <span class="s">"1"</span>) <span class="k">throw</span> notFound(<span class="s">`Order ${req.params.id}`</span>);
+  res.json({ id: <span class="n">1</span>, dish: <span class="s">"dosa"</span> });
+});
+app.post(<span class="s">"/orders"</span>, (req, res) =&gt; res.status(<span class="n">201</span>).json(req.body));
+app.<span class="k">get</span>(<span class="s">"/bug"</span>, () =&gt; { <span class="k">const</span> order = <span class="k">undefined</span>; <span class="k">return</span> order.total; });   <span class="c">// a real programming error</span>
+
+app.use((req, res, next) =&gt; next(notFound(<span class="s">`Route ${req.method} ${req.path}`</span>)));   <span class="c">// 404 for every unknown path</span>
+app.use(problemHandler);                                                          <span class="c">// always the very last app.use</span>
+
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders/1"</span>);
+<span class="k">const</span> r = <span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/orders/42"</span>);
+console.log(<span class="s">"content-type:"</span>, r.headers.<span class="k">get</span>(<span class="s">"content-type"</span>));
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/orders"</span>, { body: <span class="s">'{"dish": "dosa",}'</span> });
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/bug"</span>);
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/nothing-here"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /orders/1                      200 {&quot;id&quot;:1,&quot;dish&quot;:&quot;dosa&quot;}
+GET /orders/42                     404 {&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Not Found&quot;,&quot;status&quot;:404,&quot;detail&quot;:&quot;Order 42 was not found&quot;,&quot;instance&quot;:&quot;/orders/42&quot;,&quot;requestId&quot;:&quot;req-2&quot;}
+content-type: application/problem+json; charset=utf-8
+POST /orders                       400 {&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Bad Request&quot;,&quot;status&quot;:400,&quot;detail&quot;:&quot;The body is not valid JSON&quot;,&quot;instance&quot;:&quot;/orders&quot;,&quot;requestId&quot;:&quot;req-3&quot;}
+GET /bug                           500 {&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Internal Server Error&quot;,&quot;status&quot;:500,&quot;detail&quot;:&quot;Something went wrong. Quote the request id.&quot;,&quot;instance&quot;:&quot;/bug&quot;,&quot;requestId&quot;:&quot;req-4&quot;}
+DELETE /nothing-here               404 {&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Not Found&quot;,&quot;status&quot;:404,&quot;detail&quot;:&quot;Route DELETE /nothing-here was not found&quot;,&quot;instance&quot;:&quot;/nothing-here&quot;,&quot;requestId&quot;:&quot;req-5&quot;}</pre></div><div class="out srvlog"><span>Server log</span><pre>[req-4] TypeError: Cannot read properties of undefined (reading &#x27;total&#x27;) |     at server.mjs:15:63</pre></div></div>
+<p>The handler sorts errors into two kinds. <b>Expected</b> errors, such as a missing order, carry their own status and a message that is safe to show. <b>Unexpected</b> errors, such as the <code>TypeError</code> from <code>/bug</code>, are bugs: the client gets a plain 500 with a request id, and only the server log holds the stack trace. Leaking a stack to the client tells an attacker your file layout and library versions.</p>
+<ul><li>The 404 middleware comes after every route and before the error handler.</li>
+<li><code>if (res.headersSent) return next(err)</code> hands over to Express when half a response is already on the wire, so the connection is closed instead of sending a second answer.</li>
+<li>Bad JSON from <code>express.json()</code> arrives as an error with <code>type: "entity.parse.failed"</code> and status 400.</li></ul>
+</section>
+<section class="card reveal jsec" id="upgrade" data-say="upgrade"><div class="sec-num">Part 8</div><h2><span class="sec-em">⬆️</span><span>Moving an Express 4 app to Express 5</span></h2>
+
+<p>Most Express 4 apps move in an afternoon. The big wins are async errors and the safer router. The changes that break old code are small and easy to search for.</p>
+<div class="codewrap" data-k="v4"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Express 4 habits and their Express 5 form · A migration checklist, not run here</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Express 4 code that changes in Express 5</span>
+app.<span class="k">get</span>(<span class="s">"/files/*"</span>, handler);              <span class="c">// Express 5: "/files/*filepath"</span>
+app.<span class="k">get</span>(<span class="s">"/user/:id?"</span>, handler);            <span class="c">// Express 5: "/user{/:id}"</span>
+app.del(<span class="s">"/orders/:id"</span>, handler);           <span class="c">// Express 5: app.delete</span>
+res.json(order, <span class="n">201</span>);                      <span class="c">// Express 5: res.status(201).json(order)</span>
+res.send(<span class="n">404</span>);                             <span class="c">// Express 5: res.sendStatus(404)</span>
+res.redirect(<span class="s">"back"</span>);                      <span class="c">// Express 5: res.redirect(req.get("Referrer") || "/")</span>
+req.param(<span class="s">"id"</span>);                           <span class="c">// Express 5: req.params.id, req.body.id or req.query.id</span>
+app.<span class="k">get</span>(<span class="s">"/u/:id"</span>, <span class="k">async</span> (req, res) =&gt; {    <span class="c">// Express 4: a rejection here was never handled,</span>
+  res.json(<span class="k">await</span> db.find(req.params.id));  <span class="c">//   the request hung until it timed out.</span>
+});                                        <span class="c">// Express 5: it reaches your error handler.</span></pre><div class="note-out"><span>What happens</span><p>Each line on the left stops working or changes meaning in Express 5. The comment shows the new form. The official migration guide lists every change, and the <code>@expressjs/codemod</code> package rewrites most of them for you.</p></div></div>
+<div class="tw"><table class="jt"><tr><th>Area</th><th>Express 4</th><th>Express 5</th></tr>
+<tr><td>Body without a parser</td><td><code>req.body</code> was <code>{}</code></td><td><code>req.body</code> is <code>undefined</code></td></tr>
+<tr><td>Query parser</td><td>extended (nested objects)</td><td>simple by default, <code>app.set("query parser", "extended")</code> to change</td></tr>
+<tr><td>Status codes</td><td>any number was accepted</td><td><code>res.status()</code> throws for codes outside 100 to 999</td></tr>
+<tr><td>URL encoded bodies</td><td><code>extended: true</code> by default</td><td><code>extended: false</code> by default</td></tr>
+<tr><td>Node.js</td><td>0.10 and newer</td><td>18 and newer</td></tr></table></div>
+<p>A safe order: upgrade on a branch, run the codemods, fix the path patterns that now throw at start up, then delete the async wrapper helpers one by one while the tests stay green.</p>
+</section>
+<section class="card reveal jsec qa-part" id="incidents" data-say="incidents"><div class="sec-num">Part 9</div><h2><span class="sec-em">📰</span><span>Real incidents: slow patterns and unsafe redirects</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Security testers check redirects for open redirect and script injection, and send long crafted paths to find patterns that block the event loop.</span></div>
+<p>Both changes in this chapter came from real security reports.</p>
+<div class="tw"><table class="jt"><tr><th>When</th><th>What happened</th><th>What changed</th></tr>
+<tr><td>9 September 2024</td><td><a href="https://github.com/pillarjs/path-to-regexp/security/advisories/GHSA-9wv6-86v2-598j" target="_blank" rel="noopener">CVE-2024-45296</a>: path-to-regexp built backtracking regular expressions whenever two parameters sat in one segment with a separator other than a dot, such as <code>/:a-:b</code>. A crafted URL could keep the CPU busy and block every other request on the event loop.</td><td>Fixed versions add backtrack protection. Version 8, used by Express 5, removed the risky features, which is why the old patterns are rejected.</td></tr>
+<tr><td>10 September 2024</td><td><a href="https://github.com/expressjs/express/security/advisories/GHSA-qw6h-vgh9-j6wx" target="_blank" rel="noopener">CVE-2024-43796</a>: passing untrusted input to <code>res.redirect()</code>, even after sanitizing it, could run script in the redirect page.</td><td>Fixed in Express 4.20.0 and 5.0.0. The advice is to check redirect targets against an explicit allowlist.</td></tr></table></div>
+<p>The lesson for your own code: one event loop serves every user, so one slow regular expression or one blocking loop slows them all. Keep route patterns simple, validate input sizes, and never redirect to a URL the user typed without checking it against a list.</p>
+</section>
+<section class="card reveal jsec qa-part" id="lab" data-say="lab"><div class="sec-num">Part 10</div><h2><span class="sec-em">🧪</span><span>Hands on lab: a notes API with tests</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">This is the shape of most API test suites: start the app, call it over HTTP, assert status, headers and body, and clean up.</span></div>
+<p>Build a small notes API that uses everything in this chapter, then prove it with tests that talk to the running server over real HTTP.</p>
+<ol><li>Create the folder and install the packages as in the setup part.</li>
+<li>Write <code>app.mjs</code> with a <code>createApp()</code> function that builds the app and does not call <code>listen</code>. This lets a test start it on any free port.</li>
+<li>Add a router for <code>/api/notes</code> with list, create, read and delete. Check the body with a strict zod schema.</li>
+<li>Add the 404 middleware and the error handler last.</li>
+<li>Start the server with <code>node --watch server.mjs</code> and try it with <code>curl -i localhost:3000/api/notes</code>.</li>
+<li>Write <code>notes.test.mjs</code> with <code>node:test</code> and run it while the server runs.</li></ol>
+<div class="codewrap tests" data-k="lab"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The lab, checked by real tests against the running server · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 app.mjs</div><pre class="src" data-file="app.mjs"><span class="k">import</span> express, { <span class="t">Router</span> } <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
+
+<span class="c">// The lab: a notes API. createApp() builds the app without listening, so tests can start it on any port.</span>
+<span class="k">export</span> <span class="k">function</span> createApp() {
+  <span class="k">const</span> app = express();
+  <span class="k">const</span> notes = <span class="k">new</span> <span class="t">Map</span>();
+  <span class="k">let</span> next = <span class="n">1</span>;
+  app.use(express.json({ limit: <span class="s">"10kb"</span> }));
+
+  <span class="k">const</span> <span class="t">Note</span> = z.object({ title: z.string().trim().min(<span class="n">1</span>).max(<span class="n">80</span>), body: z.string().max(<span class="n">2000</span>).<span class="k">default</span>(<span class="s">""</span>) }).strict();
+  <span class="k">const</span> api = <span class="t">Router</span>();
+  api.<span class="k">get</span>(<span class="s">"/notes"</span>, (req, res) =&gt; res.json([...notes.values()]));
+  api.post(<span class="s">"/notes"</span>, (req, res) =&gt; {
+    <span class="k">const</span> parsed = <span class="t">Note</span>.safeParse(req.body ?? {});
+    <span class="k">if</span> (!parsed.success) <span class="k">return</span> res.status(<span class="n">400</span>).json({ issues: parsed.error.issues.map(i =&gt; i.path.join(<span class="s">"."</span>) + <span class="s">": "</span> + i.message) });
+    <span class="k">const</span> note = { id: next++, ...parsed.data };
+    notes.<span class="k">set</span>(note.id, note);
+    res.status(<span class="n">201</span>).location(<span class="s">`/api/notes/${note.id}`</span>).json(note);
+  });
+  api.<span class="k">get</span>(<span class="s">"/notes/:id"</span>, (req, res) =&gt; {
+    <span class="k">const</span> note = notes.<span class="k">get</span>(<span class="t">Number</span>(req.params.id));
+    <span class="k">if</span> (!note) <span class="k">throw</span> <span class="t">Object</span>.assign(<span class="k">new</span> <span class="t">Error</span>(<span class="s">"note not found"</span>), { status: <span class="n">404</span> });
+    res.json(note);
+  });
+  api.<span class="k">delete</span>(<span class="s">"/notes/:id"</span>, (req, res) =&gt; (notes.<span class="k">delete</span>(<span class="t">Number</span>(req.params.id)) ? res.sendStatus(<span class="n">204</span>) : res.sendStatus(<span class="n">404</span>)));
+  app.use(<span class="s">"/api"</span>, api);
+
+  app.use((req, res) =&gt; res.status(<span class="n">404</span>).json({ error: <span class="s">`no route ${req.method} ${req.path}`</span> }));
+  app.use((err, req, res, next) =&gt; res.status(err.status ?? <span class="n">500</span>).json({ error: err.status ? err.message : <span class="s">"internal error"</span> }));
+  <span class="k">return</span> app;
+}</pre><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> { createApp } <span class="k">from</span> <span class="s">"./app.mjs"</span>;
+createApp().listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 notes.test.mjs</div><pre class="src" data-file="notes.test.mjs"><span class="k">import</span> { test } <span class="k">from</span> <span class="s">"node:test"</span>;
+<span class="k">import</span> assert <span class="k">from</span> <span class="s">"node:assert/strict"</span>;
+
+<span class="k">const</span> url = path =&gt; process.env.<span class="t">BASE</span> + path;
+<span class="k">const</span> post = body =&gt; fetch(url(<span class="s">"/api/notes"</span>), { method: <span class="s">"POST"</span>, headers: { <span class="s">"content-type"</span>: <span class="s">"application/json"</span> }, body: <span class="t">JSON</span>.stringify(body) });
+
+test(<span class="s">"creates a note and reads it back"</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> post({ title: <span class="s">"  Buy milk  "</span> });
+  assert.equal(res.status, <span class="n">201</span>);
+  <span class="k">const</span> note = <span class="k">await</span> res.json();
+  assert.deepEqual(note, { id: <span class="n">1</span>, title: <span class="s">"Buy milk"</span>, body: <span class="s">""</span> });
+  assert.equal(res.headers.<span class="k">get</span>(<span class="s">"location"</span>), <span class="s">"/api/notes/1"</span>);
+  assert.deepEqual(<span class="k">await</span> (<span class="k">await</span> fetch(url(<span class="s">"/api/notes/1"</span>))).json(), note);
+});
+
+test(<span class="s">"rejects an empty title and unknown fields"</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> post({ title: <span class="s">""</span>, colour: <span class="s">"red"</span> });
+  assert.equal(res.status, <span class="n">400</span>);
+  assert.equal((<span class="k">await</span> res.json()).issues.length, <span class="n">2</span>);
+});
+
+test(<span class="s">"unknown note and unknown route give 404 JSON"</span>, <span class="k">async</span> () =&gt; {
+  assert.equal((<span class="k">await</span> fetch(url(<span class="s">"/api/notes/99"</span>))).status, <span class="n">404</span>);
+  <span class="k">const</span> res = <span class="k">await</span> fetch(url(<span class="s">"/api/nope"</span>));
+  assert.equal(res.status, <span class="n">404</span>);
+  assert.match((<span class="k">await</span> res.json()).error, /no route <span class="t">GET</span>/);
+});
+
+test(<span class="s">"delete is 204 once, then 404"</span>, <span class="k">async</span> () =&gt; {
+  assert.equal((<span class="k">await</span> fetch(url(<span class="s">"/api/notes/1"</span>), { method: <span class="s">"DELETE"</span> })).status, <span class="n">204</span>);
+  assert.equal((<span class="k">await</span> fetch(url(<span class="s">"/api/notes/1"</span>), { method: <span class="s">"DELETE"</span> })).status, <span class="n">404</span>);
+});</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node --test --test-reporter=spec notes.test.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>✔ creates a note and reads it back (… ms)
+✔ rejects an empty title and unknown fields (… ms)
+✔ unknown note and unknown route give 404 JSON (… ms)
+✔ delete is 204 once, then 404 (… ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms …</pre></div></div>
+<p>Stretch goals: return problem details from the error handler, add <code>PATCH /api/notes/:id</code> with a partial schema (<code>Note.partial()</code>), and add a query parameter <code>?q=</code> that searches titles. The next chapter moves these notes into a real Postgres database.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./ts-whats-new.html" data-topic="ts-whats-new"><small>← Previous chapter</small><b>🆕 What is new up to TS 7</b></a><a class="next" href="./js-express-data.html" data-topic="js-express-data"><small>Next chapter →</small><b>🐘 Express with Postgres</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "The kitchen of a web server", "panels": [{"s": [["e", "🎫"], ["t", "app.use(logger)", {"b": 1, "size": 11}]], "h": "Stations", "t": "Middleware runs in order.", "more": "Each one calls next()."}, {"s": [["e", "🗂️"], ["t", "Router()", {"b": 1}]], "h": "Sections", "t": "Routers group routes.", "more": "Mount them under a path."}, {"s": [["e", "🛂"], ["t", "safeParse(body)", {"b": 1, "size": 11}]], "h": "Check", "t": "zod checks every field.", "more": "Unknown fields are refused."}, {"s": [["e", "👩‍🍳"], ["t", "(err, req, res, next)", {"b": 1, "size": 10}]], "h": "Head chef", "t": "One error handler, last.", "more": "Problem details for all."}], "remember": "Register middleware in the order a request should meet it, let Express 5 catch async errors, validate at the edge with zod, and finish with a 404 middleware and one error handler."}, "real": [["🍽️", "A food delivery API", "Moved the auth middleware above the routers after a review found that a menu admin route registered first was open to everyone."], ["🛡️", "path-to-regexp, September 2024", "A slow pattern advisory, <a href=\"https://github.com/pillarjs/path-to-regexp/security/advisories/GHSA-9wv6-86v2-598j\" target=\"_blank\" rel=\"noopener\">CVE-2024-45296<\/a>, is why Express 5 refuses inline regular expressions and unnamed wildcards in paths."], ["📋", "A support team", "Asks customers for the request id from the problem details body, then finds the full stack trace in the logs in seconds."]], "quiz": [{"lv": "e", "q": "In what order does Express run middleware and routes?", "o": ["In the order they were registered", "Alphabetically by path", "Routes first, then middleware", "In parallel"], "a": 0, "hint": "One list.", "why": "Express walks one list from top to bottom for every request."}, {"lv": "e", "q": "What must a middleware do if it does not send a response?", "o": ["Call next()", "Return true", "Throw an error", "Call res.end()"], "a": 0, "hint": "Pass the ticket on.", "why": "Without next() and without an answer, the request hangs."}, {"lv": "e", "q": "How many arguments does an Express error handler have?", "o": ["Four: err, req, res, next", "Three", "Two", "One"], "a": 0, "hint": "Count them.", "why": "Express recognises an error handler by its four parameters."}, {"lv": "m", "q": "An async handler throws in Express 5. What happens?", "o": ["The error handler runs and the client gets its answer", "The request hangs", "The process exits at once", "Express retries the handler"], "a": 0, "hint": "Native async errors.", "why": "Express 5 catches the rejected promise and calls next(err)."}, {"lv": "m", "q": "Which path works in Express 5 for any file under /files?", "o": ["/files/*filepath", "/files/*", "/files/(.*)", "/files/:path?"], "a": 0, "hint": "Wildcards need a name.", "why": "path-to-regexp 8 rejects an unnamed star."}, {"lv": "m", "q": "What does <code>mergeParams: true<\/code> on a router do?", "o": ["Lets the router read parameters from the path it is mounted on", "Merges query and body", "Combines two routers", "Makes params optional"], "a": 0, "hint": "Parent path.", "why": "Without it, req.params.table is undefined inside the router."}, {"lv": "m", "q": "What is <code>req.body<\/code> in Express 5 when no body parser ran?", "o": ["undefined", "{}", "null", "an empty string"], "a": 0, "hint": "It changed from Express 4.", "why": "Express 4 gave an empty object."}, {"lv": "m", "q": "Why use <code>.strict()<\/code> on a zod object for a request body?", "o": ["Unknown fields are refused instead of passed on", "It makes parsing faster", "It allows any field", "It converts strings to numbers"], "a": 0, "hint": "Mass assignment.", "why": "A hidden admin field should never reach the database."}, {"lv": "h", "q": "What does <code>if (res.headersSent) return next(err)<\/code> in an error handler protect against?", "o": ["Trying to send a second response after part of one was sent", "Leaking the stack", "Sending 404 instead of 500", "Running out of memory"], "a": 0, "hint": "Too late.", "why": "Express then closes the connection."}, {"lv": "h", "q": "A 500 error happens. What should the client see?", "o": ["A generic message and a request id, never the stack", "The full stack trace", "Nothing, the request should hang", "The SQL that failed"], "a": 0, "hint": "Safe by default.", "why": "The stack goes to the server log, matched by the request id."}, {"lv": "h", "q": "Why can one slow regular expression in a route hurt every user?", "o": ["Node.js runs JavaScript on one event loop, so it blocks all requests", "It uses all the disk", "It closes the port", "It only hurts that user"], "a": 0, "hint": "One thread.", "why": "That is the point of the CVE-2024-45296 advisory."}, {"lv": "x", "q": "What does Express 5 do with <code>app.get(\"/user/:id?\", h)<\/code>?", "o": ["Throws when the route is added, because ? is no longer the optional syntax", "Treats id as optional", "Ignores the route", "Matches only /user"], "a": 0, "hint": "Fail fast.", "why": "Write /user{/:id} instead."}, {"lv": "x", "q": "In Express 5, what does <code>req.params.filepath<\/code> hold for <code>/files/*filepath<\/code> and the URL /files/a/b.pdf?", "o": ["The array [\"a\", \"b.pdf\"]", "The string \"a/b.pdf\"", "\"b.pdf\"", "undefined"], "a": 0, "hint": "Look at the real output.", "why": "A named wildcard gives the segments as an array, join it with \"/\" if you need a string."}], "calc": [{"lv": "e", "q": "An app registers 3 middleware, then a route. A request matches the route. How many functions run, if each calls next or answers?", "ans": "4", "hint": "Every station plus the handler.", "steps": ["3 middleware + 1 handler = 4"]}, {"lv": "e", "q": "express.json has a limit of 10 kB (10,240 bytes). A body is 20,000 bytes. By how many bytes is it over the limit?", "ans": "9760", "hint": "Subtract.", "steps": ["<span class=\"eq\">20000 − 10240 = 9760<\/span>"]}, {"lv": "m", "q": "A server handles 400 requests per second. Each request takes 5 ms of CPU on the event loop. What percentage of one CPU core is busy?", "ans": "200", "hint": "Total CPU ms per second, divided by 1000 ms.", "steps": ["<span class=\"eq\">400 × 5 = 2000 ms<\/span> of work each second", "<span class=\"eq\"><span class=\"fr\"><i>2000<\/i><i>1000<\/i><\/span> = 200 %<\/span>, so one event loop cannot keep up and requests queue"]}, {"lv": "m", "q": "A crafted URL makes one route spend 2 seconds matching. Other requests normally take 4 ms. How many normal requests could have been served in that time?", "ans": "500", "hint": "Divide the blocked time by one request.", "steps": ["<span class=\"eq\"><span class=\"fr\"><i>2000<\/i><i>4<\/i><\/span> = 500<\/span>"]}, {"lv": "h", "q": "A zod schema allows qty from 1 to 20. A boundary value test checks the values just inside and just outside both ends. How many values is that?", "ans": "4", "hint": "Two at each end.", "steps": ["0 and 1 at the bottom, 20 and 21 at the top"]}, {"lv": "h", "q": "An API returns 2,000,000 responses a day and 0.05 percent are 500 errors. How many 500s is that?", "ans": "1000", "hint": "Multiply by 0.0005.", "steps": ["<span class=\"eq\">2000000 × 0.0005 = 1000<\/span>"]}, {"lv": "x", "q": "Each async wrapper line saved is 1 line per route. An app has 120 routes and the wrapper took 2 lines each (an import is shared). How many lines does the Express 5 upgrade remove?", "ans": "240", "hint": "Lines per route times routes.", "steps": ["<span class=\"eq\">120 × 2 = 240<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "This chapter takes Express 5 from one small app to a real service: middleware order, routers, async errors, zod validation and one error handler.", "hi": "यह अध्याय Express 5 को एक छोटे app से असली service तक ले जाता है: middleware क्रम, routers, async errors, zod validation और एक error handler।", "kn": "ಈ ಅಧ್ಯಾಯ Express 5 ಅನ್ನು ನಿಜವಾದ service ಆಗಿ ಮಾಡುತ್ತದೆ: middleware, routers, async errors, zod, error handler.", "or": "ଏହି ଅଧ୍ୟାୟ Express 5 କୁ ପ୍ରକୃତ service କରେ: middleware, routers, async errors, zod, error handler।", "ar": "يأخذ هذا الفصل Express 5 من تطبيق صغير إلى خدمة حقيقية: ترتيب الوسائط والموجهات والأخطاء غير المتزامنة والتحقق بـ zod ومعالج أخطاء واحد.", "de": "Dieses Kapitel macht aus einer kleinen Express 5 App einen echten Dienst: Middleware-Reihenfolge, Router, async Fehler, zod und ein Fehlerhandler."}, {"id": "beyond", "h": "The kitchen", "en": "A request is an order ticket. Middleware are the stations, the handler cooks the answer and the error handler is the head chef.", "hi": "Request एक order ticket है। Middleware stations हैं, handler जवाब बनाता है और error handler head chef है।", "kn": "Request ಒಂದು order ticket. Middleware stations, handler ಉತ್ತರ, error handler head chef.", "or": "Request ଏକ order ticket। Middleware stations, handler ଉତ୍ତର, error handler head chef।", "ar": "الطلب تذكرة طلبية، والوسائط محطات، والمعالج يطبخ الرد، ومعالج الأخطاء هو رئيس الطهاة.", "de": "Eine Anfrage ist ein Bestellzettel. Middleware sind Stationen, der Handler kocht, der Fehlerhandler ist der Chefkoch."}, {"id": "setup", "h": "Setup", "en": "Install Node.js with fnm, start a project with npm init, set the type to module and install Express 5 and zod with exact versions.", "hi": "fnm से Node.js install करें, npm init से project बनाएं, type module रखें और Express 5 और zod exact versions के साथ install करें।", "kn": "fnm ಮೂಲಕ Node.js, npm init, Express 5 ಮತ್ತು zod install.", "or": "fnm ରେ Node.js, npm init, Express 5 ଓ zod install।", "ar": "ثبّت Node.js بأداة fnm وابدأ مشروعًا بـ npm init واضبط النوع على module وثبّت Express 5 وzod بإصدارات محددة.", "de": "Installiere Node.js mit fnm, starte ein Projekt mit npm init, setze type module und installiere Express 5 und zod mit festen Versionen."}, {"id": "middleware", "h": "Middleware", "en": "Express walks one list of middleware and routes in the order you registered them. A middleware either answers or calls next.", "hi": "Express middleware और routes की एक list को उसी क्रम में चलाता है जिसमें आपने उन्हें जोड़ा। Middleware या तो जवाब देता है या next बुलाता है।", "kn": "Express ಒಂದು list ಅನ್ನು ನೋಂದಾಯಿಸಿದ ಕ್ರಮದಲ್ಲಿ ನಡೆಸುತ್ತದೆ. Middleware ಉತ್ತರಿಸುತ್ತದೆ ಅಥವಾ next ಕರೆಯುತ್ತದೆ.", "or": "Express ଗୋଟିଏ list କୁ ଯୋଡ଼ିବା କ୍ରମରେ ଚଲାଏ। Middleware ଉତ୍ତର ଦିଏ କିମ୍ବା next ଡାକେ।", "ar": "يمر Express على قائمة واحدة من الوسائط والمسارات بترتيب تسجيلها، والوسيط إما يرد وإما يستدعي next.", "de": "Express geht eine Liste aus Middleware und Routen in Registrierungsreihenfolge durch. Middleware antwortet oder ruft next auf."}, {"id": "routers", "h": "Routers", "en": "Routers group routes and are mounted under a path. Express 5 needs named wildcards and braces for optional parts.", "hi": "Routers routes को group करते हैं और path के नीचे mount होते हैं। Express 5 में wildcard का नाम और optional हिस्से के लिए braces चाहिए।", "kn": "Routers routes ಗುಂಪು ಮಾಡುತ್ತವೆ. Express 5 ನಲ್ಲಿ wildcard ಗೆ ಹೆಸರು ಬೇಕು.", "or": "Routers routes କୁ ଗୋଷ୍ଠୀ କରନ୍ତି। Express 5 ରେ wildcard ପାଇଁ ନାମ ଦରକାର।", "ar": "تجمع الموجهات المسارات وتُركّب تحت مسار، ويحتاج Express 5 إلى أسماء لأحرف البدل وأقواس للأجزاء الاختيارية.", "de": "Router bündeln Routen unter einem Pfad. Express 5 braucht benannte Wildcards und geschweifte Klammern für optionale Teile."}, {"id": "async-errors", "h": "Async errors", "en": "In Express 5 a rejected promise from a handler goes to the error handler by itself. Callback code must still call next with the error.", "hi": "Express 5 में handler का rejected promise अपने आप error handler तक जाता है। Callback code को अब भी next में error देना होता है।", "kn": "Express 5 ನಲ್ಲಿ rejected promise ತಾನಾಗಿ error handler ಗೆ ಹೋಗುತ್ತದೆ.", "or": "Express 5 ରେ rejected promise ନିଜେ error handler କୁ ଯାଏ।", "ar": "في Express 5 يصل الوعد المرفوض من المعالج إلى معالج الأخطاء تلقائيًا، ويبقى على كود الاستدعاء الراجع تمرير الخطأ إلى next.", "de": "In Express 5 landet ein abgelehntes Promise automatisch beim Fehlerhandler. Callback-Code muss next mit dem Fehler aufrufen."}, {"id": "validate", "h": "Validation", "en": "Check and clean every request with a zod schema in middleware, refuse unknown fields and limit the body size.", "hi": "हर request को middleware में zod schema से जांचें और साफ करें, अनजान fields मना करें और body का size सीमित करें।", "kn": "ಪ್ರತಿ request ಅನ್ನು zod schema ಮೂಲಕ ಪರಿಶೀಲಿಸಿ, ಅಪರಿಚಿತ fields ನಿರಾಕರಿಸಿ.", "or": "ପ୍ରତି request କୁ zod schema ରେ ଯାଞ୍ଚ କରନ୍ତୁ, ଅଜଣା fields ମନା କରନ୍ତୁ।", "ar": "افحص كل طلب ونظّفه بمخطط zod في وسيط، وارفض الحقول المجهولة، وحدّد حجم الجسم.", "de": "Prüfe und bereinige jede Anfrage mit einem zod-Schema in Middleware, lehne unbekannte Felder ab und begrenze die Body-Größe."}, {"id": "errors", "h": "Errors", "en": "One error handler at the end returns problem details for every error. Expected errors show their message, bugs become a plain 500 with a request id.", "hi": "आखिर में एक error handler हर error के लिए problem details देता है। अपेक्षित errors अपना message दिखाते हैं, bugs request id के साथ साधारण 500 बनते हैं।", "kn": "ಕೊನೆಯಲ್ಲಿ ಒಂದು error handler problem details ಕೊಡುತ್ತದೆ. Bugs 500 ಆಗುತ್ತವೆ.", "or": "ଶେଷରେ ଗୋଟିଏ error handler problem details ଦିଏ। Bugs 500 ହୁଏ।", "ar": "يعيد معالج أخطاء واحد في النهاية تفاصيل المشكلة لكل خطأ، فتظهر الأخطاء المتوقعة رسالتها وتصبح العيوب 500 مع معرّف الطلب.", "de": "Ein Fehlerhandler am Ende liefert Problem Details für jeden Fehler. Erwartete Fehler zeigen ihre Meldung, Bugs werden ein schlichtes 500 mit Request-ID."}, {"id": "upgrade", "h": "Upgrade", "en": "Moving from Express 4 to 5 means new path patterns, a few removed methods, an undefined body without a parser and no more async wrappers.", "hi": "Express 4 से 5 पर जाने का मतलब है नए path patterns, कुछ हटाए गए methods, parser के बिना undefined body और async wrappers की जरूरत खत्म।", "kn": "Express 4 ರಿಂದ 5: ಹೊಸ path patterns, ಕೆಲವು methods ತೆಗೆದುಹಾಕಲಾಗಿದೆ.", "or": "Express 4 ରୁ 5: ନୂଆ path patterns, କିଛି methods ହଟାଯାଇଛି।", "ar": "الانتقال من Express 4 إلى 5 يعني أنماط مسارات جديدة وإزالة بعض الدوال وجسمًا غير معرّف بلا محلل والاستغناء عن أغلفة async.", "de": "Von Express 4 auf 5: neue Pfadmuster, einige entfernte Methoden, undefined Body ohne Parser und keine async Wrapper mehr."}, {"id": "incidents", "h": "Incidents", "en": "A slow pattern advisory in path-to-regexp and an unsafe redirect advisory in September 2024 explain the stricter Express 5 rules.", "hi": "सितंबर 2024 की path-to-regexp slow pattern advisory और unsafe redirect advisory बताती हैं कि Express 5 के नियम कड़े क्यों हैं।", "kn": "ಸೆಪ್ಟೆಂಬರ್ 2024 ರ ಎರಡು advisories Express 5 ನಿಯಮಗಳನ್ನು ವಿವರಿಸುತ್ತವೆ.", "or": "ସେପ୍ଟେମ୍ବର 2024 ର ଦୁଇଟି advisories Express 5 ନିୟମ ବୁଝାନ୍ତି।", "ar": "تشرح نشرتان أمنيتان في سبتمبر 2024 عن أنماط بطيئة في path-to-regexp وإعادة توجيه غير آمنة قواعد Express 5 الأشد.", "de": "Ein Hinweis zu langsamen Mustern in path-to-regexp und einer zu unsicheren Weiterleitungen im September 2024 erklären die strengeren Regeln."}, {"id": "lab", "h": "Lab", "en": "Build a notes API with a router, zod, a 404 middleware and an error handler, then test it over real HTTP with node test.", "hi": "Router, zod, 404 middleware और error handler के साथ notes API बनाएं, फिर node test से असली HTTP पर test करें।", "kn": "Router, zod ಜೊತೆ notes API ನಿರ್ಮಿಸಿ ಮತ್ತು node test ಮೂಲಕ ಪರೀಕ್ಷಿಸಿ.", "or": "Router, zod ସହ notes API ତିଆରି କରି node test ରେ ପରୀକ୍ଷା କରନ୍ତୁ।", "ar": "ابنِ واجهة ملاحظات بموجه وzod ووسيط 404 ومعالج أخطاء، ثم اختبرها عبر HTTP حقيقي باستخدام node test.", "de": "Baue eine Notiz-API mit Router, zod, 404-Middleware und Fehlerhandler und teste sie über echtes HTTP mit node test."}, {"id": "practice", "h": "Hands-on", "en": "Practise a middleware runner, Express 5 path matching, a validation helper and a problem details mapper.", "hi": "Middleware runner, Express 5 path matching, validation helper और problem details mapper का अभ्यास करें।", "kn": "Middleware runner, path matching, validation ಅಭ್ಯಾಸ.", "or": "Middleware runner, path matching, validation ଅଭ୍ୟାସ।", "ar": "تدرّب على مشغل وسائط ومطابقة مسارات Express 5 ومساعد تحقق ومحوّل تفاصيل المشكلة.", "de": "Übe einen Middleware-Runner, Express 5 Pfadabgleich, einen Validierungshelfer und einen Problem-Details-Mapper."}], "ex": [{"id": "chain", "lv": "e", "title": "Run a middleware chain", "task": "<p>Write <code>runChain(fns)<\/code>. Each function in <code>fns<\/code> has the shape <code>(log, next)<\/code>. Call the first one with a shared <code>log<\/code> array and a <code>next<\/code> that calls the following function. Return the log at the end. A function that does not call <code>next<\/code> stops the chain.<\/p>", "starter": "function runChain(fns) {\n  const log = [];\n  \n  return log;\n}", "tests": [{"call": "runChain([(l, n) => { l.push(\"a\"); n(); }, (l, n) => { l.push(\"b\"); n(); }])", "want": ["a", "b"]}, {"call": "runChain([(l, n) => { l.push(\"auth: stop\"); }, (l, n) => { l.push(\"handler\"); }])", "want": ["auth: stop"]}, {"call": "runChain([])", "want": []}], "solution": "function runChain(fns) {\n  const log = [];\n  const step = i => { if (i < fns.length) fns[i](log, () => step(i + 1)); };\n  step(0);\n  return log;\n}", "hint": "Write a small <code>step(i)<\/code> function that calls <code>fns[i]<\/code> with <code>() =&gt; step(i + 1)<\/code> as next.", "why": "This is the core of the Express router: an index into a list and a next function that moves it forward."}, {"id": "match", "lv": "m", "title": "Match an Express 5 path", "task": "<p>Write <code>matchPath(pattern, path)<\/code>. Patterns are split on <code>/<\/code>. A segment <code>:name<\/code> matches one segment and stores it as a string. A last segment <code>*name<\/code> matches one or more remaining segments and stores them as an array. Other segments must be equal. Return the params object, or <code>null<\/code> when it does not match.<\/p>", "starter": "function matchPath(pattern, path) {\n  \n}", "tests": [{"call": "matchPath(\"/menu/:id\", \"/menu/7\")", "want": {"id": "7"}}, {"call": "matchPath(\"/files/*filepath\", \"/files/2026/bill.pdf\")", "want": {"filepath": ["2026", "bill.pdf"]}}, {"call": "matchPath(\"/menu/:id\", \"/menu\")", "want": null}, {"call": "matchPath(\"/files/*filepath\", \"/files\")", "want": null}, {"call": "matchPath(\"/a/b\", \"/a/b\")", "want": {}}], "solution": "function matchPath(pattern, path) {\n  const p = pattern.split(\"/\").filter(Boolean), s = path.split(\"/\").filter(Boolean);\n  const out = {};\n  for (let i = 0; i < p.length; i++) {\n    if (p[i].startsWith(\"*\")) {\n      if (i >= s.length) return null;\n      out[p[i].slice(1)] = s.slice(i);\n      return out;\n    }\n    if (i >= s.length) return null;\n    if (p[i].startsWith(\":\")) out[p[i].slice(1)] = s[i];\n    else if (p[i] !== s[i]) return null;\n  }\n  return p.length === s.length ? out : null;\n}", "hint": "Walk both lists with one index. A star segment takes everything that is left, but needs at least one segment.", "why": "Writing a tiny matcher shows why Express 5 wants names: the params object needs a key for every captured piece."}, {"id": "check", "lv": "h", "title": "A tiny validator", "task": "<p>Write <code>checkOrder(body)<\/code> that returns a list of issue strings in this order of checks: <code>\"dish: required\"<\/code> when dish is not a string, else <code>\"dish: too short\"<\/code> when the trimmed dish has fewer than 2 characters, then <code>\"qty: 1 to 20\"<\/code> when qty is not a whole number from 1 to 20, then <code>\"unknown: NAME\"<\/code> for each extra key, in key order. An empty list means valid.<\/p>", "starter": "function checkOrder(body) {\n  \n}", "tests": [{"call": "checkOrder({ dish: \"Dosa\", qty: 2 })", "want": []}, {"call": "checkOrder({ dish: \" D \", qty: 0, admin: true })", "want": ["dish: too short", "qty: 1 to 20", "unknown: admin"]}, {"call": "checkOrder({ qty: 2.5 })", "want": ["dish: required", "qty: 1 to 20"]}], "solution": "function checkOrder(body) {\n  const out = [];\n  if (typeof body.dish !== \"string\") out.push(\"dish: required\");\n  else if (body.dish.trim().length < 2) out.push(\"dish: too short\");\n  if (!Number.isInteger(body.qty) || body.qty < 1 || body.qty > 20) out.push(\"qty: 1 to 20\");\n  for (const k of Object.keys(body)) if (k !== \"dish\" && k !== \"qty\") out.push(`unknown: ${k}`);\n  return out;\n}", "hint": "Use <code>Number.isInteger<\/code> and <code>Object.keys<\/code>.", "why": "zod does this for you, but knowing what a schema checks helps you write the boundary tests for it."}, {"id": "problem", "lv": "x", "title": "Map errors to problem details", "task": "<p>Write <code>toProblem(err, url)<\/code>. If <code>err.status<\/code> is a number below 500, return <code>{ type: \"about:blank\", title: err.title, status: err.status, detail: err.message, instance: url }<\/code>. Otherwise return the same shape with status 500, title <code>\"Internal Server Error\"<\/code> and detail <code>\"Something went wrong\"<\/code>, never the real message.<\/p>", "starter": "function toProblem(err, url) {\n  \n}", "tests": [{"call": "toProblem({ status: 404, title: \"Not Found\", message: \"Order 4 was not found\" }, \"/orders/4\")", "want": {"type": "about:blank", "title": "Not Found", "status": 404, "detail": "Order 4 was not found", "instance": "/orders/4"}}, {"call": "toProblem(new TypeError(\"Cannot read properties of undefined\"), \"/bug\")", "want": {"type": "about:blank", "title": "Internal Server Error", "status": 500, "detail": "Something went wrong", "instance": "/bug"}}, {"call": "toProblem({ status: 503, title: \"Busy\", message: \"db pool empty\" }, \"/x\").detail", "want": "Something went wrong"}], "solution": "function toProblem(err, url) {\n  const known = typeof err.status === \"number\" && err.status < 500;\n  return { type: \"about:blank\", title: known ? err.title : \"Internal Server Error\", status: known ? err.status : 500,\n    detail: known ? err.message : \"Something went wrong\", instance: url };\n}", "hint": "Decide once whether the error is safe to show, then build the object from that one boolean.", "why": "Server errors can hold secrets such as table names or hosts, so only client errors may show their own message."}], "dg": {"tree": {"t": "How one Express app is put together", "w": 900, "h": 330, "mw": 640, "n": [["app", 360, 20, 180, 56, "app", {"c": 1, "sub": "express()"}], ["mw", 40, 120, 220, 60, "App middleware", {"c": 2, "sub": "request id, json, logger"}], ["menu", 340, 120, 220, 60, "Router /api/menu", {"c": 3, "sub": "GET /, GET /:id"}], ["orders", 640, 120, 230, 60, "Router /api/tables/:table", {"c": 3, "sub": "mergeParams: true"}], ["nf", 190, 240, 220, 60, "404 handler", {"c": 5, "sub": "no route matched"}], ["err", 490, 240, 230, 60, "Error handler", {"c": 4, "sub": "(err, req, res, next)"}]], "e": [["app", "mw", {"id": "t1"}], ["app", "menu", {"id": "t2"}], ["app", "orders", {"id": "t3"}], ["menu", "nf", {"id": "t4", "d": 1}], ["menu", "err", {"id": "t5", "d": 1}], ["orders", "err", {"id": "t6", "d": 1}]], "st": [[["app"], "The app is the front door. Everything below hangs from it in the order it was registered."], [["mw", "t1"], "App wide middleware comes first: a request id, the JSON body parser, a logger. Every request passes through it."], [["menu", "t2"], "Routers group related routes. The menu router knows nothing about the path it is mounted on."], [["orders", "t3"], "A router mounted on a path with a parameter needs mergeParams to read :table."], [["nf", "t4"], "When no route answered, the 404 middleware turns the request into a clean JSON error."], [["err", "t5", "t6"], "Any error from any layer jumps over the normal middleware straight to the error handler, which is always last."]]}}, "lanes": {"async": {"t": "One rejected promise in Express 4 and in Express 5", "code": "app.get(\"/users/:id\", async (req, res) => {\n  const user = await findUser(req.params.id);\n  res.json(user);\n});\napp.use((err, req, res, next) => {\n  res.status(500).json({ error: \"something went wrong\" });\n});", "lanes": ["Request", "Promise", "Express 4", "Express 5"], "tone": [1, 2, 5, 4], "steps": [{"l": 1, "v": [["GET /users/boom"], [], [], []], "m": "A request arrives. The async handler starts and returns a promise straight away."}, {"l": 2, "v": [["GET /users/boom"], ["pending"], [], []], "m": "The handler waits for the database. The promise is pending."}, {"l": 2, "v": [["GET /users/boom"], ["rejected: connection lost"], ["nobody listens"], ["router sees the rejection"]], "m": "The database call fails and the promise rejects. Express 4 never looked at the promise. Express 5 attaches a catch to it."}, {"l": 5, "v": [["GET /users/boom"], ["rejected: connection lost"], ["request hangs", "unhandledRejection"], ["next(err)", "error handler runs"]], "m": "Express 4 leaves the client waiting until a timeout, and Node.js reports an unhandled rejection. Express 5 calls next(err) for you."}, {"l": 6, "v": [["GET /users/boom"], ["done"], ["no response", "process may exit"], ["500 JSON sent"]], "m": "In Express 5 the client gets a clean 500 answer and the server keeps serving. In Express 4 you had to wrap every handler yourself."}]}}, "play": {}};
+JSPLAY.page({ title: "Express 5 properly: middleware, routers, async errors and validation", subject: "javascript" });
+</script>
+
+
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 1 of 2 · Professional" data-sheet="./cheatsheet.html#js-express"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

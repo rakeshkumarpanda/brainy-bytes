@@ -26,9 +26,13 @@ import json
 import os
 import re
 import shutil
+import signal
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -36,6 +40,12 @@ OUT = os.path.join(ROOT, 'content', 'javascript')
 CACHE = os.path.join(HERE, '.cache')
 BOX = os.path.join(HERE, 'box')
 RUNS = os.path.join(BOX, 'runs')
+# Node backend examples (srv in kit.py) run inside backend/, which pins Express, pg, Drizzle, NestJS and friends.
+# See BACKEND.md. Ports and the Postgres port can be moved so that two builds on one machine do not collide.
+BACKEND = os.path.join(HERE, 'backend')
+BRUNS = os.path.join(BACKEND, 'runs')
+PG_PORT = int(os.environ.get('JS_BUILD_PG_PORT', '5503'))
+PORT_RANGE = tuple(int(x) for x in os.environ.get('JS_BUILD_PORTS', '19000-19099').split('-'))
 NODE = os.environ.get('JS_BUILD_NODE') or shutil.which('node')
 CHROME = os.environ.get('CHROME_BIN', '/opt/pw-browsers/chromium-1194/chrome-linux/chrome')
 CHROMEDRIVER = os.environ.get('CHROMEDRIVER', '')
@@ -184,15 +194,22 @@ setTimeout(() => dom.window.close(), 1500);
 
 def run_spec(spec):
     """Run one example and return {'out': text, 'code': exit status}. Results are cached by content."""
-    key = hashlib.sha256(json.dumps([spec, node_version(), DOM_HARNESS, RUN_STAMP], sort_keys=True).encode()).hexdigest()[:24]
+    extra = [backend_stamp()] if spec['t'] == 'srv' else []
+    key = hashlib.sha256(json.dumps([spec, node_version(), DOM_HARNESS, RUN_STAMP, *extra], sort_keys=True).encode()).hexdigest()[:24]
     cpath = os.path.join(CACHE, key + '.json')
     if os.path.exists(cpath):
         return json.load(open(cpath, encoding='utf-8'))
-    os.makedirs(RUNS, exist_ok=True)
-    d = tempfile.mkdtemp(prefix='r', dir=RUNS)
+    where = BRUNS if spec['t'] == 'srv' else RUNS
+    os.makedirs(where, exist_ok=True)
+    d = tempfile.mkdtemp(prefix='r', dir=where)
     try:
         t = spec['t']
-        if t == 'run':
+        if t == 'srv':
+            if not os.path.isdir(os.path.join(BACKEND, 'node_modules')):
+                raise SystemExit('Run npm ci inside tools/js-build/backend first (see BACKEND.md)')
+            r = run_srv(spec, d, key)
+            res = {'out': clean(r['out'], d), 'code': r['code'], 'log': clean(r['log'], d), 'scode': r['scode']}
+        elif t == 'run':
             name = spec.get('file', 'main.mjs')
             write(d, {name: spec['code'], **spec.get('extra', {})})
             cmd = [NODE, *spec.get('flags', []), name]
@@ -208,12 +225,145 @@ def run_spec(spec):
             out = p.stdout
         else:
             raise ValueError('unknown example type ' + t)
-        res = {'out': clean(out, d), 'code': p.returncode}
+        if t != 'srv':
+            res = {'out': clean(out, d), 'code': p.returncode}
     finally:
         shutil.rmtree(d, ignore_errors=True)
+    if spec['t'] == 'srv' and (res['code'] != 0) != (spec.get('expect', 'pass') != 'pass'):
+        return res  # a failed server run is not cached, so fixing the example reruns it
     os.makedirs(CACHE, exist_ok=True)
     json.dump(res, open(cpath, 'w', encoding='utf-8'), ensure_ascii=False)
     return res
+
+
+# ---------- Node backend examples: a real server, real requests, real output ----------
+_port_lock = threading.Lock()
+_ports_taken = set()
+_pg_lock = threading.Lock()
+_pg_state = {'ready': False, 'started': None}
+
+
+def backend_stamp():
+    """The pinned backend packages are part of every srv cache key, so a version bump reruns those examples."""
+    lock = os.path.join(BACKEND, 'package-lock.json')
+    return hashlib.sha256(open(lock, 'rb').read()).hexdigest()[:12] if os.path.exists(lock) else 'none'
+
+
+def free_port():
+    """A free TCP port from JS_BUILD_PORTS (19000-19099 by default), never handed to two examples at once."""
+    with _port_lock:
+        for p in range(PORT_RANGE[0], PORT_RANGE[1] + 1):
+            if p in _ports_taken:
+                continue
+            with socket.socket() as s:
+                try:
+                    s.bind(('127.0.0.1', p))
+                except OSError:
+                    continue
+            _ports_taken.add(p)
+            return p
+    raise SystemExit(f'no free port in {PORT_RANGE[0]}-{PORT_RANGE[1]}')
+
+
+def wait_port(port, proc, seconds=40):
+    end = time.time() + seconds
+    while time.time() < end:
+        if proc.poll() is not None:
+            return False
+        with socket.socket() as s:
+            s.settimeout(0.3)
+            if s.connect_ex(('127.0.0.1', port)) == 0:
+                return True
+        time.sleep(0.1)
+    return False
+
+
+def psql(sql, db='postgres'):
+    return subprocess.run(['psql', '-h', '127.0.0.1', '-p', str(PG_PORT), '-U', 'postgres', '-d', db, '-v', 'ON_ERROR_STOP=1', '-qtAc', sql],
+                          capture_output=True, text=True)
+
+
+def pg_ensure():
+    """Use the Postgres on JS_BUILD_PG_PORT, or start one in /tmp/js-build-pg-<port> for this build and stop it at the end."""
+    with _pg_lock:
+        if _pg_state['ready']:
+            return
+        if psql('select 1').returncode != 0:
+            bindir = '/usr/lib/postgresql/16/bin'
+            data = f'/tmp/js-build-pg-{PG_PORT}'
+            as_pg = ['runuser', '-u', 'postgres', '--'] if os.geteuid() == 0 else []
+            if not os.path.exists(os.path.join(data, 'PG_VERSION')):
+                os.makedirs(data, exist_ok=True)
+                if as_pg:
+                    shutil.chown(data, 'postgres')
+                subprocess.run(as_pg + [f'{bindir}/initdb', '-D', data, '-U', 'postgres', '-A', 'trust'], check=True, capture_output=True)
+            subprocess.run(as_pg + [f'{bindir}/pg_ctl', '-D', data, '-o', f'-p {PG_PORT} -k /tmp', '-l', data + '/server.log', '-w', 'start'], check=True, capture_output=True)
+            _pg_state['started'] = as_pg + [f'{bindir}/pg_ctl', '-D', data, '-m', 'fast', 'stop']
+            print(f'Postgres started on port {PG_PORT} for this build')
+        _pg_state['ready'] = True
+
+
+def pg_stop():
+    if _pg_state['started']:
+        subprocess.run(_pg_state['started'], capture_output=True)
+
+
+def run_srv(spec, d, key):
+    """srv: write the project, run pre (tsc, migrations), start the server on a free port, wait until it listens,
+    run the client commands against it, stop it with SIGTERM and keep both outputs."""
+    write(d, spec['files'])
+    e = env()
+    e['PATH'] = os.pathsep.join([os.path.join(BACKEND, 'node_modules', '.bin'), e['PATH']])
+    port = free_port()
+    db = None
+    try:
+        e.update({'PORT': str(port), 'BASE': f'http://localhost:{port}', 'NODE_ENV': spec.get('node_env', 'production')})
+        if spec.get('db'):
+            pg_ensure()
+            db = 'ex_' + key[:16]
+            psql(f'DROP DATABASE IF EXISTS {db}')
+            r = psql(f'CREATE DATABASE {db}')
+            if r.returncode:
+                raise SystemExit(f'could not create database {db}: {r.stderr}')
+            e['DATABASE_URL'] = f'postgres://postgres@127.0.0.1:{PG_PORT}/{db}'
+        out, code, log, scode = '', 0, '', None
+        if spec.get('pre'):
+            p = subprocess.run(spec['pre'], cwd=d, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300, env=e)
+            out += p.stdout
+            if p.returncode:
+                return {'out': out, 'code': p.returncode, 'log': '', 'scode': None}
+        proc = None
+        logf = os.path.join(d, '.server.log')
+        if spec.get('start'):
+            lf = open(logf, 'w')
+            proc = subprocess.Popen('exec ' + spec['start'], cwd=d, shell=True, stdout=lf, stderr=subprocess.STDOUT, env=e, start_new_session=True)
+            e['SERVER_PID'] = str(proc.pid)
+            if not wait_port(port, proc):
+                proc.kill()
+                lf.close()
+                raise SystemExit(f'{key}: the server did not listen on port {port}\n' + open(logf).read())
+        try:
+            if spec.get('client'):
+                p = subprocess.run(spec['client'], cwd=d, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300, env=e)
+                out += p.stdout
+                code = p.returncode
+        finally:
+            if proc:
+                if proc.poll() is None:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                try:
+                    scode = proc.wait(timeout=spec.get('grace', 20))
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    scode = proc.wait()
+                lf.close()
+                log = open(logf, encoding='utf-8', errors='replace').read()
+        return {'out': out, 'code': code, 'log': log, 'scode': scode}
+    finally:
+        if db:
+            psql(f'DROP DATABASE IF EXISTS {db} WITH (FORCE)')
+        with _port_lock:
+            _ports_taken.discard(port)
 
 
 def write(d, files):
@@ -266,6 +416,8 @@ def badge(spec):
         return '▶ Runs' if spec.get('expect', 'ok') == 'ok' else '💥 Throws'
     if spec['t'] == 'dom':
         return '▶ Runs in the browser'
+    if spec['t'] == 'srv':
+        return '🖥️ Real server, real requests' if spec.get('start') else '🖥️ Runs on real Node.js' + (' and Postgres' if spec.get('db') else '')
     if spec['t'] == 'test':
         return '🧪 Tests run' if spec.get('expect', 'pass') == 'pass' else '🧪 Tests run, one fails on purpose'
     return spec.get('note', 'Not run on this page')
@@ -280,6 +432,23 @@ def block(key, spec, res):
         play = ' data-play="dom"'
     bar = (f'<div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">{label} · {badge(spec)}</span>'
            f'{"<button type=\"button\" class=\"try\">✏️ Edit and run</button>" if play else ""}<button type="button" class="copy">Copy</button></div>')
+    if spec['t'] == 'srv':
+        shown = spec.get('show') or list(spec['files'])
+        body = ''
+        for n in shown:
+            body += f'<div class="fname">📄 {esc(n)}</div><pre class="src" data-file="{esc(n)}">{hl(spec["files"][n].strip(chr(10)), lang_of(n))}</pre>'
+        body += f'<div class="cmd"><span>Terminal</span><pre>{esc(srv_cmd(spec))}</pre></div>'
+        if (res['code'] == 0) != (spec.get('expect', 'pass') == 'pass'):
+            raise SystemExit(f'{key}: the client ended with exit code {res["code"]}, expected {spec.get("expect", "pass")}\n{res["out"]}\n--- server log ---\n{res.get("log", "")}')
+        if spec.get('scode') is not None and res.get('scode') != spec['scode']:
+            raise SystemExit(f'{key}: the server exited with {res.get("scode")}, expected {spec["scode"]}\n{res.get("log", "")}')
+        out = trim(res['out'], spec)
+        if out:
+            body += f'<div class="{"out" if res["code"] == 0 else "err"}"><span>{esc(spec.get("out_title", "Terminal output"))}</span><pre>{esc(out)}</pre></div>'
+        if spec.get('log') and res.get('log'):
+            log = trim(res['log'], {'replace': spec.get('log_replace', []), 'tail': spec.get('log_tail')})
+            body += f'<div class="out srvlog"><span>Server log</span><pre>{esc(log)}</pre></div>'
+        return f'<div class="codewrap tests" data-k="{key}">{bar}{body}</div>'
     if spec['t'] == 'test':
         shown = spec.get('show') or list(spec['files'])
         body = ''
@@ -323,6 +492,20 @@ def block(key, spec, res):
     elif spec.get('result'):
         body += f'<div class="note-out"><span>What happens</span><p>{spec["result"]}</p></div>'
     return f'<div class="codewrap" data-k="{key}"{play}>{bar}{body}</div>'
+
+
+def srv_cmd(spec):
+    """What the reader types, in order: pre steps, the server in a second terminal, then the client."""
+    if spec.get('shown_cmd'):
+        return spec['shown_cmd']
+    lines = []
+    if spec.get('pre'):
+        lines.append('$ ' + spec['pre'])
+    if spec.get('start'):
+        lines.append(f'$ {spec["start"]}          # terminal 1: start the server')
+    if spec.get('client'):
+        lines.append(f'$ {spec["client"]}' + ('          # terminal 2: send real requests' if spec.get('start') else ''))
+    return '\n'.join(lines)
 
 
 def trim(out, spec):
@@ -417,6 +600,7 @@ def topic_files():
 
 def all_topics():
     chapters = [load_topic(os.path.join(HERE, 'topics', f)) for f in topic_files()]
+
     number = {T['slug']: i + 1 for i, T in enumerate(chapters)}
 
     # Cross references are written as {{ch:slug}} (or {{Ch:slug}} at the start of a sentence, {{n:slug}} for the bare number),
@@ -436,7 +620,58 @@ def all_topics():
         if isinstance(v, dict):
             return {k: fill(x) for k, x in v.items()}
         return v
-    return [fill(T) for T in chapters]
+    out = [fill(T) for T in chapters]
+    for T, f in zip(out, topic_files()):
+        T['_raw'] = open(os.path.join(HERE, 'topics', f), encoding='utf-8').read()  # unfilled, for patch_neighbours
+    return out
+
+
+def pager_html(T, chapters):
+    idx = [c['slug'] for c in chapters].index(T['slug'])
+    pv = chapters[idx - 1] if idx else None
+    nx = chapters[idx + 1] if idx + 1 < len(chapters) else None
+    a = (f'<a class="prev" href="./{pv["slug"]}.html" data-topic="{pv["slug"]}"><small>← Previous chapter</small><b>{pv["emoji"]} {esc(pv["short"])}</b></a>' if pv else '<span></span>')
+    b = (f'<a class="next" href="./{nx["slug"]}.html" data-topic="{nx["slug"]}"><small>Next chapter →</small><b>{nx["emoji"]} {esc(nx["short"])}</b></a>' if nx else '<span></span>')
+    return f'<nav class="pager">{a}{b}</nav>'
+
+
+def patch_neighbours(chapters, built):
+    """A build of a few chapters leaves the other pages as they are, so their pager links, their "Chapter N of M"
+    and their {{ch:slug}} cross references would go stale when a chapter is added or moved. Patch only that text
+    in place, without running any of their examples again."""
+    crumb = re.compile(r'<span>Chapter (\d+) of (\d+)</span>')
+    new = {T['slug']: i + 1 for i, T in enumerate(chapters)}
+    changed = []
+    for i, T in enumerate(chapters):
+        if T['slug'] in built:
+            continue
+        dest = os.path.join(OUT, T['slug'] + '.html')
+        if not os.path.exists(dest):
+            continue
+        src = open(dest, encoding='utf-8').read()
+        out = src
+        # Each {{ch:slug}} in the topic file is found again in the page by the plain text just before it,
+        # and its number is set to the chapter's current number (pages can hold numbers from an older order).
+        raw = T.get('_raw', '')
+        for m in re.finditer(r'\{\{(ch|Ch|n):([\w-]+)\}\}', raw):
+            if m.group(2) not in new:
+                continue
+            j = m.start()
+            while j > 0 and m.start() - j < 30 and raw[j - 1] not in '\\"\'\n}':
+                j -= 1
+            before = raw[j:m.start()]
+            if len(before) < 8:
+                continue
+            word = {'ch': 'chapter ', 'Ch': 'Chapter ', 'n': ''}[m.group(1)]
+            for b in {before, before.replace('</', '<\\/')}:  # the PAGE data escapes </ as <\/
+                out = re.sub(re.escape(b + word) + r'\d+', lambda _, w=b + word, k=new[m.group(2)]: f'{w}{k}', out)
+        out = crumb.sub(f'<span>Chapter {i + 1} of {len(chapters)}</span>', out, count=1)
+        out = re.sub(r'<nav class="pager">[\s\S]*?</nav>', lambda _: pager_html(T, chapters), out, count=1)
+        if out != src:
+            open(dest, 'w', encoding='utf-8').write(out)
+            changed.append(T['slug'])
+    if changed:
+        print(f'patched pager, chapter number or cross references on {len(changed)} other page(s): {", ".join(changed)}')
 
 
 def build(T, chapters):
@@ -468,8 +703,9 @@ def build(T, chapters):
     n_run = sum(1 for s in T['codes'].values() if s['t'] in ('run', 'dom'))
     n_test = sum(1 for s in T['codes'].values() if s['t'] == 'test' and 'ts_errors' not in s)
     n_ts = sum(1 for s in T['codes'].values() if 'ts_errors' in s)
+    n_srv = sum(1 for s in T['codes'].values() if s['t'] == 'srv')
     n_qa = sum(1 for p in parts if p.get('qa'))
-    chips = [f'⏱️ About {T["minutes"]} min read', f'📚 {len(parts)} parts', f'🎬 {n_viz} animations'] + ([f'▶ {n_run} runnable examples'] if n_run else []) + ([f'🔷 {n_ts} type checked example' + ('s' if n_ts > 1 else '')] if n_ts else []) + ([f'🧪 {n_test} real test run' + ('s' if n_test > 1 else '')] if n_test else []) + [
+    chips = [f'⏱️ About {T["minutes"]} min read', f'📚 {len(parts)} parts', f'🎬 {n_viz} animations'] + ([f'▶ {n_run} runnable examples'] if n_run else []) + ([f'🔷 {n_ts} type checked example' + ('s' if n_ts > 1 else '')] if n_ts else []) + ([f'🧪 {n_test} real test run' + ('s' if n_test > 1 else '')] if n_test else []) + ([f'🖥️ {n_srv} real server run' + ('s' if n_srv > 1 else '')] if n_srv else []) + [
              f'🏋️ {len(T["ex"])} hands-on exercises', f'🎯 {len(T["quiz"])} quiz questions', f'🧮 {len(T["calc"])} calculations',
              f'🧪 {n_qa} QA essential parts']
     chip_html = ''.join(f'<span class="chip">{c}</span>' for c in chips)
@@ -491,11 +727,7 @@ def build(T, chapters):
                     f'<h2><span class="sec-em">{p["emoji"]}</span><span>{esc(p["title"])}</span></h2>\n{tag}\n{body}\n</section>\n')
 
     idx = [c['slug'] for c in chapters].index(T['slug'])
-    pv = chapters[idx - 1] if idx else None
-    nx = chapters[idx + 1] if idx + 1 < len(chapters) else None
-    a = (f'<a class="prev" href="./{pv["slug"]}.html" data-topic="{pv["slug"]}"><small>← Previous chapter</small><b>{pv["emoji"]} {esc(pv["short"])}</b></a>' if pv else '<span></span>')
-    b = (f'<a class="next" href="./{nx["slug"]}.html" data-topic="{nx["slug"]}"><small>Next chapter →</small><b>{nx["emoji"]} {esc(nx["short"])}</b></a>' if nx else '<span></span>')
-    pager = f'<nav class="pager">{a}{b}</nav>'
+    pager = pager_html(T, chapters)
 
     page = {k: T[k] for k in ['info', 'real', 'quiz', 'calc', 'say', 'ex']}
     page['quiz'] = [{**q, 'q': inline(q['q']), 'o': [inline(o) for o in q['o']], 'hint': inline(q['hint']), 'why': inline(q['why'])} for q in T['quiz']]
@@ -621,9 +853,17 @@ def main():
     print('Node', node_version())
     chapters = all_topics()
     want = sys.argv[1:]
-    for T in chapters:
-        if not want or T['slug'] in want:
-            build(T, chapters)
+    unknown = set(want) - {T['slug'] for T in chapters}
+    if unknown:
+        raise SystemExit('unknown chapter: ' + ', '.join(sorted(unknown)))
+    try:
+        if want:
+            patch_neighbours(chapters, set(want))  # reads the old numbers from the pages, so it runs before the build
+        for T in chapters:
+            if not want or T['slug'] in want:
+                build(T, chapters)
+    finally:
+        pg_stop()
     catalog(chapters)
 
 

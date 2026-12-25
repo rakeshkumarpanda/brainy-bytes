@@ -114,3 +114,32 @@ def ts(code, label, errors=0, run=True, name='main.ts', more=None, options=None,
         spec['expect'] = 'fail'
     spec.update(kw)
     return spec
+
+
+# ---------- Node backend examples (Express, Postgres, NestJS): see BACKEND.md ----------
+def srv(files, label, start=None, client=None, pre=None, db=False, show=None, log=False, **kw):
+    """A small backend project run inside backend/ with the pinned server libraries.
+    pre runs first (tsc, migrations), start is the server command (it must listen on process.env.PORT), client runs
+    against it (it reads process.env.BASE, and SERVER_PID when it wants to send a signal itself). The server is then
+    stopped with SIGTERM. db=True gives a fresh Postgres database in DATABASE_URL. log=True also shows the server log.
+    expect='fail' when the client fails on purpose, scode=N checks the server's exit code."""
+    return {'t': 'srv', 'files': files, 'label': label, 'start': start, 'client': client, 'pre': pre, 'db': db,
+            'show': show, 'log': log, **kw}
+
+
+NEST_TSCONFIG = json.dumps({'compilerOptions': {
+    'target': 'es2024', 'module': 'nodenext', 'moduleResolution': 'nodenext', 'strict': True,
+    'experimentalDecorators': True, 'emitDecoratorMetadata': True, 'skipLibCheck': True,
+    'outDir': 'dist', 'rootDir': 'src', 'types': ['node']}, 'include': ['src']}, indent=2)
+
+
+def nest(files, label, client=None, entry='main.js', show=None, **kw):
+    """A NestJS project: tsc compiles src/ with decorators and their metadata into dist/, then dist/<entry> is the server.
+    Node type stripping cannot run Nest code, because it does not emit decorator metadata."""
+    allf = {'package.json': pkg('nest-demo', 'module'), 'tsconfig.json': NEST_TSCONFIG, **files}
+    shown = ('$ npx tsc -p .\n' + (f'$ node dist/{entry}          # terminal 1: start the server\n$ {client}          # terminal 2: send real requests'
+                                   if client else f'$ node dist/{entry}'))
+    kw.setdefault('shown_cmd', shown)
+    return srv(allf, label, start=f'node dist/{entry}' if client else None, client=client,
+               pre='tsc -p .' + ('' if client else f' && node dist/{entry}'),
+               show=show or [n for n in files if n.endswith('.ts')], **kw)

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Express with Postgres: pg pool, Drizzle, migrations and transactions · JavaScript</title>
+<meta name="description" content="Express and PostgreSQL: pg Pool with max, idle and waiting counts, connection leaks, parameterised queries and SQL injection, drizzle-kit generate and the drizzle-orm migrator, Drizzle select, insert returning, update and the sql template, BEGIN, COMMIT and ROLLBACK on one client, db.transaction, lost updates and SELECT FOR UPDATE, SQLSTATE error mapping, CVE-2017-16082 and the GitLab 2017 outage.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 34 of 36</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🐘</span><div><h1>Express with Postgres: pg pool, Drizzle, migrations and transactions</h1><p class="lead">A real service keeps its data in a database that many servers share. This chapter connects Express to PostgreSQL 16: the pg connection pool and how it runs out, parameterised queries that stop SQL injection, migrations written by drizzle-kit, queries with Drizzle ORM, transactions on one client, a lost update fixed with a row lock, and an Express API that turns database errors into proper HTTP answers. Every program ran against a real Postgres database.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 36 min read</span><span class="chip">📚 11 parts</span><span class="chip">🎬 3 animations</span><span class="chip">🖥️ 9 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 6 calculations</span><span class="chip">🧪 7 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>Database bugs hide behind green unit tests: leaked connections, injection, half finished writes and races. The pool, parameters, transactions and races parts show what to test and the exact answers to expect.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#why-db"><span>🗄️</span>From a Map in memory to a real database</a><a href="#setup"><span>💻</span>Set up PostgreSQL and the packages</a><a href="#pool" class="qa"><span>🏊</span>The connection pool: a few desks, many readers</a><a href="#params" class="qa"><span>💉</span>Parameterised queries and SQL injection</a><a href="#migrations" class="qa"><span>🧱</span>Migrations with drizzle-kit</a><a href="#drizzle"><span>🌧️</span>Queries with Drizzle ORM</a><a href="#transactions" class="qa"><span>💸</span>Transactions: all or nothing</a><a href="#races" class="qa"><span>🏁</span>Two requests at once: lost updates and row locks</a><a href="#express-db" class="qa"><span>🔌</span>Wiring it into Express</a><a href="#incidents"><span>📰</span>Real incidents: a driver advisory and a lost database</a><a href="#lab" class="qa"><span>🧪</span>Hands on lab: the notes API on Postgres</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="why-db" data-say="why-db"><div class="sec-num">Part 1</div><h2><span class="sec-em">🗄️</span><span>From a Map in memory to a real database</span></h2>
+
+<p>The notes API of chapter 33 kept its notes in a <code>Map</code>. Restart the server and every note is gone. Start two copies of the server and each has different notes. A real service keeps its data in a <b>database</b>, a separate program that stores rows on disk, lets many servers share them, and keeps them correct when many requests write at once.</p>
+<p>Think of a library. The books (rows) live on shelves (tables). A librarian (Postgres) fetches and files them. You do not walk into the stacks yourself. You hand a request slip (a SQL query) to the desk. And because there are only a few desks, readers queue for a free one. That queue is the <b>connection pool</b>, and it is the most important number in this chapter.</p>
+<div class="viz" data-viz="flow" data-k="layers"></div>
+<p>This chapter uses <b>PostgreSQL 16</b>, the <b>pg</b> driver (node-postgres) and <b>Drizzle ORM</b>. Every program on this page ran against a real Postgres database that the build created for it. The SQL itself is taught in the SQL subject: see <a href="../sql/sql-transactions.html">transactions</a> and <a href="../sql/sql-indexes.html">indexes</a> there.</p>
+</section>
+<section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 2</div><h2><span class="sec-em">💻</span><span>Set up PostgreSQL and the packages</span></h2>
+
+<p>Install PostgreSQL 16, create an empty database for development, and add the driver, the ORM and the migration tool to the project from chapter 33.</p>
+<div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Install PostgreSQL 16 and the database packages · Commands to type on your own computer</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c"># Windows (PowerShell): PostgreSQL 16 with its command line tools</span>
+winget install PostgreSQL.PostgreSQL.<span class="n">16</span>
+<span class="c"># macOS</span>
+brew install postgresql@<span class="n">16</span>
+brew services start postgresql@<span class="n">16</span>
+<span class="c"># Linux (Ubuntu 24.04 ships PostgreSQL 16)</span>
+sudo apt install postgresql
+sudo -u postgres createuser --superuser <span class="s">"$USER"</span>
+
+<span class="c"># every system</span>
+createdb notes_dev
+psql notes_dev -c <span class="s">"select version()"</span>
+<span class="k">npm</span> install pg@<span class="n">8.23</span>.<span class="n">1</span> drizzle-orm@<span class="n">0.45</span>.<span class="n">4</span>
+<span class="k">npm</span> install --save-dev drizzle-kit@<span class="n">0.31</span>.<span class="n">11</span>
+<span class="k">export</span> DATABASE_URL=postgres://localhost/notes_dev      <span class="c"># PowerShell: $env:DATABASE_URL = "..."</span></pre><div class="note-out"><span>What happens</span><p>PostgreSQL runs as a background service on port 5432. createdb makes an empty database, and DATABASE_URL tells your program where it is. Keep the URL in an environment variable, never in the code.</p></div></div>
+<div class="note">Use one database per purpose: <code>notes_dev</code> for trying things, <code>notes_test</code> that tests can wipe, and production somewhere else entirely. The code reads the address from <code>DATABASE_URL</code>, so the same code runs against all three.</div>
+</section>
+<section class="card reveal jsec qa-part" id="pool" data-say="pool"><div class="sec-num">Part 3</div><h2><span class="sec-em">🏊</span><span>The connection pool: a few desks, many readers</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Pool exhaustion is a top cause of load test failures. Knowing total, idle and waiting tells a performance tester what to watch.</span></div>
+<p>Opening a connection to Postgres is slow work: a TCP handshake, often TLS, a login, and Postgres starts a whole new process for it. Doing that for every request would waste most of the time. A <b>pool</b> opens a few connections, keeps them, and lends one to each query. <code>pool.query()</code> borrows a connection, runs the query and gives it back by itself.</p>
+<div class="codewrap tests" data-k="pool"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A pool of 2 connections, four queries, and a leak · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 package.json</div><pre class="src" data-file="package.json">{
+  <span class="s">"type"</span>: <span class="s">"module"</span>,
+  <span class="s">"dependencies"</span>: { <span class="s">"express"</span>: <span class="s">"5.3.0"</span>, <span class="s">"pg"</span>: <span class="s">"8.23.1"</span>, <span class="s">"drizzle-orm"</span>: <span class="s">"0.45.4"</span>, <span class="s">"zod"</span>: <span class="s">"4.6.7"</span> },
+  <span class="s">"devDependencies"</span>: { <span class="s">"drizzle-kit"</span>: <span class="s">"0.31.11"</span> }
+}</pre><div class="fname">📄 pool.mjs</div><pre class="src" data-file="pool.mjs"><span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="c">// A pool keeps a few open connections and lends them out. Here at most 2, to make the queue visible.</span>
+<span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span>, max: <span class="n">2</span>, connectionTimeoutMillis: <span class="n">500</span> });
+pool.on(<span class="s">"connect"</span>, () =&gt; console.log(<span class="s">"  (pool opened a new connection)"</span>));
+<span class="k">const</span> show = what =&gt; console.log(what.padEnd(<span class="n">34</span>), <span class="s">`total=${pool.totalCount} idle=${pool.idleCount} waiting=${pool.waitingCount}`</span>);
+
+show(<span class="s">"start"</span>);
+<span class="k">const</span> t0 = performance.now();
+<span class="k">const</span> jobs = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>].map(n =&gt; pool.query(<span class="s">"select pg_sleep(0.2), $1::int as n"</span>, [n]));
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">50</span>));
+show(<span class="s">"4 queries of 200 ms each"</span>);
+<span class="k">await</span> <span class="t">Promise</span>.all(jobs);
+console.log(<span class="s">"all 4 done after about"</span>, <span class="t">Math</span>.round((performance.now() - t0) / <span class="n">100</span>) * <span class="n">100</span>, <span class="s">"ms"</span>);
+show(<span class="s">"after the queries"</span>);
+
+<span class="c">// pool.query borrows and returns a connection by itself. pool.connect() lends one to YOU.</span>
+<span class="k">const</span> a = <span class="k">await</span> pool.connect();
+<span class="k">const</span> b = <span class="k">await</span> pool.connect();
+show(<span class="s">"2 checked out, not released"</span>);
+<span class="k">try</span> { <span class="k">await</span> pool.query(<span class="s">"select 1"</span>); }
+<span class="k">catch</span> (e) { console.log(<span class="s">"next query:"</span>, e.message); }
+a.release();
+b.release();
+show(<span class="s">"both released"</span>);
+console.log(<span class="s">"works again:"</span>, (<span class="k">await</span> pool.query(<span class="s">"select 1 as ok"</span>)).rows[<span class="n">0</span>]);
+<span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ node pool.mjs</pre></div><div class="out"><span>Terminal output</span><pre>start                              total=0 idle=0 waiting=0
+  (pool opened a new connection)
+  (pool opened a new connection)
+4 queries of 200 ms each           total=2 idle=0 waiting=2
+all 4 done after about 400 ms
+after the queries                  total=2 idle=2 waiting=0
+2 checked out, not released        total=2 idle=0 waiting=0
+next query: timeout exceeded when trying to connect
+both released                      total=2 idle=2 waiting=0
+works again: { ok: 1 }</pre></div></div>
+<div class="viz" data-viz="jspool"></div>
+<p>The output shows three numbers that matter in production. <code>total</code> is how many connections exist, <code>idle</code> how many are free, and <code>waiting</code> how many queries are queued for a connection. With <code>max: 2</code>, four queries of 200 ms take about 400 ms, because they go two at a time. Then the leak: two clients taken with <code>pool.connect()</code> and never released keep both desks busy for ever, and the next query fails after <code>connectionTimeoutMillis</code>. A forgotten <code>release()</code> is the classic way a Node.js service freezes under load.</p>
+<ul><li>Create <b>one</b> pool per process, at start up, never one per request.</li>
+<li>Every <code>pool.connect()</code> needs a <code>release()</code> in a <code>finally</code> block.</li>
+<li>Set <code>connectionTimeoutMillis</code> so a full pool fails fast with an error you can see, instead of hanging.</li>
+<li>Postgres allows 100 connections by default (<code>max_connections</code>). Ten servers with <code>max: 20</code> each already ask for 200.</li></ul>
+</section>
+<section class="card reveal jsec qa-part" id="params" data-say="params"><div class="sec-num">Part 4</div><h2><span class="sec-em">💉</span><span>Parameterised queries and SQL injection</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Testers try quotes, comments and boolean tricks in every input field. A parameterised API returns an empty result or a validation error, never extra rows.</span></div>
+<p>A query is an instruction, and a value from a user is just data. If you glue user text into the SQL string, the text can become part of the instruction. That is <b>SQL injection</b>, and it is still one of the most common serious bugs on the web. The example below shows the bug on a test database so you can recognise it, and then the fix.</p>
+<div class="codewrap tests" data-k="inject"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">SQL injection, and the parameterised query that stops it · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> });
+<span class="k">await</span> pool.query(<span class="s">`create table users (id serial primary key, name text, email text);
+  insert into users (name, email) values ('Asha', 'asha@shop.test'), ('Ravi', 'ravi@shop.test'), ('Meera', 'meera@shop.test')`</span>);
+
+<span class="k">const</span> app = express();
+
+<span class="c">// WRONG: user text glued into the SQL string. The text can change the meaning of the query.</span>
+app.<span class="k">get</span>(<span class="s">"/unsafe"</span>, <span class="k">async</span> (req, res) =&gt; {
+  <span class="k">const</span> sql = <span class="s">`select name, email from users where name = '${req.query.name}'`</span>;
+  res.json((<span class="k">await</span> pool.query(sql)).rows);
+});
+
+<span class="c">// RIGHT: a parameterised query. The SQL and the value travel separately, so the value is only ever a value.</span>
+app.<span class="k">get</span>(<span class="s">"/safe"</span>, <span class="k">async</span> (req, res) =&gt; {
+  <span class="k">const</span> { rows } = <span class="k">await</span> pool.query(<span class="s">"select name, email from users where name = $1"</span>, [req.query.name]);
+  res.json(rows);
+});
+
+app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">const</span> trick = encodeURIComponent(<span class="s">"x' or '1'='1"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/unsafe?name=Asha"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/unsafe?name="</span> + trick);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/safe?name=Asha"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/safe?name="</span> + trick);</pre><div class="cmd"><span>Terminal</span><pre>$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /unsafe?name=Asha                    200 [{&quot;name&quot;:&quot;Asha&quot;,&quot;email&quot;:&quot;asha@shop.test&quot;}]
+GET /unsafe?name=x&#x27;%20or%20&#x27;1&#x27;%3D&#x27;1      200 [{&quot;name&quot;:&quot;Asha&quot;,&quot;email&quot;:&quot;asha@shop.test&quot;},{&quot;name&quot;:&quot;Ravi&quot;,&quot;email&quot;:&quot;ravi@shop.test&quot;},{&quot;name&quot;:&quot;Meera&quot;,&quot;email&quot;:&quot;meera@shop.test&quot;}]
+GET /safe?name=Asha                      200 [{&quot;name&quot;:&quot;Asha&quot;,&quot;email&quot;:&quot;asha@shop.test&quot;}]
+GET /safe?name=x&#x27;%20or%20&#x27;1&#x27;%3D&#x27;1        200 []</pre></div></div>
+<p>In the safe route, the SQL has a placeholder <code>$1</code> and the value is sent in a separate list. Postgres parses the SQL first and only then fills in the value, so the value can never change the shape of the query. The tricky input simply finds no user called <code>x' or '1'='1</code>. Drizzle and every other good library use parameters for every value. Only identifiers, such as a column name to sort by, can never be parameters, so check those against an allowlist.</p>
+</section>
+<section class="card reveal jsec qa-part" id="migrations" data-say="migrations"><div class="sec-num">Part 5</div><h2><span class="sec-em">🧱</span><span>Migrations with drizzle-kit</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Test environments break when migrations are missing or out of order. Checking the migrations table is the first step when a test database behaves strangely.</span></div>
+<p>The tables change as the app grows: a new column, a new index, a renamed field. A <b>migration</b> is one small, numbered SQL file that makes one change. The files are committed to git, run in order, and the database remembers which ones it has already applied, so running them twice is safe.</p>
+<p>With Drizzle you describe the tables in code. <code>drizzle-kit generate</code> compares the code with the last snapshot and writes the SQL for the difference. The <code>migrate()</code> function from drizzle-orm applies the new files at deploy time.</p>
+<div class="codewrap tests" data-k="migrate"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Generate a migration from the schema, apply it, look at the tables · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 schema.js</div><pre class="src" data-file="schema.js"><span class="k">import</span> { pgTable, serial, text, integer, timestamp, check } <span class="k">from</span> <span class="s">"drizzle-orm/pg-core"</span>;
+<span class="k">import</span> { sql } <span class="k">from</span> <span class="s">"drizzle-orm"</span>;
+
+<span class="c">// The tables, written once in code. drizzle-kit turns changes to this file into SQL migrations.</span>
+<span class="k">export</span> <span class="k">const</span> notes = pgTable(<span class="s">"notes"</span>, {
+  id: serial(<span class="s">"id"</span>).primaryKey(),
+  title: text(<span class="s">"title"</span>).notNull().unique(),
+  body: text(<span class="s">"body"</span>).notNull().<span class="k">default</span>(<span class="s">""</span>),
+  createdAt: timestamp(<span class="s">"created_at"</span>, { withTimezone: <span class="k">true</span> }).notNull().defaultNow(),
+});
+
+<span class="k">export</span> <span class="k">const</span> accounts = pgTable(<span class="s">"accounts"</span>, {
+  id: serial(<span class="s">"id"</span>).primaryKey(),
+  owner: text(<span class="s">"owner"</span>).notNull(),
+  balance: integer(<span class="s">"balance"</span>).notNull(),
+}, t =&gt; [check(<span class="s">"balance_not_negative"</span>, sql<span class="s">`${t.balance} &gt;= 0`</span>)]);</pre><div class="fname">📄 drizzle.config.js</div><pre class="src" data-file="drizzle.config.js"><span class="k">import</span> { defineConfig } <span class="k">from</span> <span class="s">"drizzle-kit"</span>;
+
+<span class="k">export</span> <span class="k">default</span> defineConfig({
+  dialect: <span class="s">"postgresql"</span>,
+  schema: <span class="s">"./schema.js"</span>,
+  out: <span class="s">"./drizzle"</span>,                 <span class="c">// migration SQL files are written here and committed to git</span>
+});</pre><div class="fname">📄 migrate.mjs</div><pre class="src" data-file="migrate.mjs"><span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { drizzle } <span class="k">from</span> <span class="s">"drizzle-orm/node-postgres"</span>;
+<span class="k">import</span> { migrate } <span class="k">from</span> <span class="s">"drizzle-orm/node-postgres/migrator"</span>;
+
+<span class="c">// Apply every migration in ./drizzle that this database has not seen yet, in order, then stop.</span>
+<span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> });
+<span class="k">await</span> migrate(drizzle({ client: pool }), { migrationsFolder: <span class="s">"./drizzle"</span> });
+<span class="k">const</span> { rows } = <span class="k">await</span> pool.query(<span class="s">"select id, hash from drizzle.__drizzle_migrations order by id"</span>);
+console.log(<span class="s">"applied migrations:"</span>, rows.length);
+<span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ npx drizzle-kit generate --name init     # writes drizzle/0000_init.sql
+$ cat drizzle/0000_init.sql
+$ node migrate.mjs                          # run 1
+$ node migrate.mjs                          # run 2 does nothing new
+$ node columns.mjs</pre></div><div class="out"><span>Terminal output</span><pre>CREATE TABLE &quot;accounts&quot; (
+	&quot;id&quot; serial PRIMARY KEY NOT NULL,
+	&quot;owner&quot; text NOT NULL,
+	&quot;balance&quot; integer NOT NULL,
+	CONSTRAINT &quot;balance_not_negative&quot; CHECK (&quot;accounts&quot;.&quot;balance&quot; &gt;= 0)
+);
+--&gt; statement-breakpoint
+CREATE TABLE &quot;notes&quot; (
+	&quot;id&quot; serial PRIMARY KEY NOT NULL,
+	&quot;title&quot; text NOT NULL,
+	&quot;body&quot; text DEFAULT &#x27;&#x27; NOT NULL,
+	&quot;created_at&quot; timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT &quot;notes_title_unique&quot; UNIQUE(&quot;title&quot;)
+);
+
+--- run 1
+applied migrations: 1
+--- run 2
+applied migrations: 1
+  accounts.id              integer
+  accounts.owner           text
+  accounts.balance         integer
+  notes.id                 integer
+  notes.title              text
+  notes.body               text
+  notes.created_at         timestamp with time zone</pre></div></div>
+<p>Run 2 applied nothing new, because the table <code>drizzle.__drizzle_migrations</code> already holds the hash of the first file. In a team, review the generated SQL like any other code. Two rules keep deploys safe while old and new versions of the app run side by side: <b>expand</b> first (add a nullable column, add a table), deploy the code that uses it, and only <b>contract</b> (drop or rename the old column) in a later release.</p>
+<div class="note">Never edit a migration that has already run anywhere. Write a new one. Editing an applied file changes its hash and leaves the databases in different states.</div>
+</section>
+<section class="card reveal jsec" id="drizzle" data-say="drizzle"><div class="sec-num">Part 6</div><h2><span class="sec-em">🌧️</span><span>Queries with Drizzle ORM</span></h2>
+
+<p>Drizzle is a thin layer over SQL. You write <code>db.select().from(notes).where(...)</code>, it builds the SQL text and the parameter list, and the pg pool runs it. You keep the full power of SQL, and the column names are checked by the editor, because the schema is code.</p>
+<div class="codewrap tests" data-k="drizzle"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Drizzle queries on a real database · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 db.js</div><pre class="src" data-file="db.js"><span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { drizzle } <span class="k">from</span> <span class="s">"drizzle-orm/node-postgres"</span>;
+<span class="k">import</span> * <span class="k">as</span> schema <span class="k">from</span> <span class="s">"./schema.js"</span>;
+
+<span class="c">// One pool for the whole process, created when the module is first imported</span>
+<span class="k">export</span> <span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span>, max: <span class="n">10</span> });
+<span class="k">export</span> <span class="k">const</span> db = drizzle({ client: pool, schema });</pre><div class="fname">📄 queries.mjs</div><pre class="src" data-file="queries.mjs"><span class="k">import</span> { eq, ilike, desc, count, sql } <span class="k">from</span> <span class="s">"drizzle-orm"</span>;
+<span class="k">import</span> { db, pool } <span class="k">from</span> <span class="s">"./db.js"</span>;
+<span class="k">import</span> { notes } <span class="k">from</span> <span class="s">"./schema.js"</span>;
+
+<span class="c">// insert ... returning: get the new rows back in the same round trip</span>
+<span class="k">const</span> added = <span class="k">await</span> db.insert(notes).values([
+  { title: <span class="s">"Buy milk"</span> }, { title: <span class="s">"Call the bank"</span>, body: <span class="s">"about the card"</span> }, { title: <span class="s">"Book train"</span> },
+]).returning({ id: notes.id, title: notes.title });
+console.log(<span class="s">"inserted:"</span>, added);
+
+<span class="c">// A query builder that reads like SQL, with typed columns</span>
+<span class="k">const</span> found = <span class="k">await</span> db.select({ id: notes.id, title: notes.title }).<span class="k">from</span>(notes)
+  .where(ilike(notes.title, <span class="s">"%b%"</span>)).orderBy(desc(notes.id)).limit(<span class="n">2</span>);
+console.log(<span class="s">"search:"</span>, found);
+
+<span class="k">const</span> [{ n }] = <span class="k">await</span> db.select({ n: count() }).<span class="k">from</span>(notes);
+console.log(<span class="s">"count:"</span>, n);
+
+<span class="k">await</span> db.update(notes).<span class="k">set</span>({ body: <span class="s">"two litres"</span> }).where(eq(notes.id, <span class="n">1</span>));
+console.log(<span class="s">"relational query:"</span>, <span class="k">await</span> db.query.notes.findFirst({ where: eq(notes.id, <span class="n">1</span>), columns: { title: <span class="k">true</span>, body: <span class="k">true</span> } }));
+
+<span class="c">// See the SQL Drizzle sends. Values are always parameters, never pasted into the text.</span>
+console.log(db.select().<span class="k">from</span>(notes).where(eq(notes.title, <span class="s">"x' or '1'='1"</span>)).toSQL());
+
+<span class="c">// The sql tag escapes values too, for the rare query the builder cannot express</span>
+<span class="k">const</span> { rows } = <span class="k">await</span> db.execute(sql<span class="s">`select upper(${notes.title}) as t from ${notes} where ${notes.id} = ${2}`</span>);
+console.log(<span class="s">"raw sql:"</span>, rows);
+<span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ npx drizzle-kit generate --name init &amp;&amp; node migrate.mjs
+$ node queries.mjs</pre></div><div class="out"><span>Terminal output</span><pre>applied migrations: 1
+inserted: [
+  { id: 1, title: &#x27;Buy milk&#x27; },
+  { id: 2, title: &#x27;Call the bank&#x27; },
+  { id: 3, title: &#x27;Book train&#x27; }
+]
+search: [ { id: 3, title: &#x27;Book train&#x27; }, { id: 2, title: &#x27;Call the bank&#x27; } ]
+count: 3
+relational query: { title: &#x27;Buy milk&#x27;, body: &#x27;two litres&#x27; }
+{
+  sql: &#x27;select &quot;id&quot;, &quot;title&quot;, &quot;body&quot;, &quot;created_at&quot; from &quot;notes&quot; where &quot;notes&quot;.&quot;title&quot; = $1&#x27;,
+  params: [ &quot;x&#x27; or &#x27;1&#x27;=&#x27;1&quot; ]
+}
+raw sql: [ { t: &#x27;CALL THE BANK&#x27; } ]</pre></div></div>
+<p>Three habits from this example matter at work. <code>returning()</code> gets the new rows back without a second query. <code>toSQL()</code> shows exactly what will run, which is the fastest way to debug a slow or wrong query. And when the builder cannot express something, the <code>sql</code> tagged template still sends every <code>${value}</code> as a parameter.</p>
+</section>
+<section class="card reveal jsec qa-part" id="transactions" data-say="transactions"><div class="sec-num">Part 7</div><h2><span class="sec-em">💸</span><span>Transactions: all or nothing</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Half finished writes are among the worst bugs to find. Tests that force a failure in the middle of a transaction prove nothing is left behind.</span></div>
+<p>Moving money is two updates: take from one account, add to the other. If the server crashes between them, money appears or disappears. A <b>transaction</b> groups statements so that either all of them happen (<code>COMMIT</code>) or none do (<code>ROLLBACK</code>). Postgres guarantees it even if the power goes out.</p>
+<p>There is one trap that is special to pools. A transaction lives on <b>one connection</b>. Each <code>pool.query()</code> can land on a different connection, so <code>BEGIN</code> sent with one call and <code>UPDATE</code> sent with the next are not in the same transaction at all.</p>
+<div class="codewrap tests" data-k="pids"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Why a transaction needs one client · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 package.json</div><pre class="src" data-file="package.json">{
+  <span class="s">"type"</span>: <span class="s">"module"</span>,
+  <span class="s">"dependencies"</span>: { <span class="s">"express"</span>: <span class="s">"5.3.0"</span>, <span class="s">"pg"</span>: <span class="s">"8.23.1"</span>, <span class="s">"drizzle-orm"</span>: <span class="s">"0.45.4"</span>, <span class="s">"zod"</span>: <span class="s">"4.6.7"</span> },
+  <span class="s">"devDependencies"</span>: { <span class="s">"drizzle-kit"</span>: <span class="s">"0.31.11"</span> }
+}</pre><div class="fname">📄 pids.mjs</div><pre class="src" data-file="pids.mjs"><span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span>, max: <span class="n">3</span> });
+
+<span class="c">// Every pool.query may run on a DIFFERENT connection. Each connection is its own Postgres process.</span>
+<span class="k">const</span> pids = <span class="k">await</span> <span class="t">Promise</span>.all([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>].map(() =&gt;
+  pool.query(<span class="s">"select pg_backend_pid() as pid, pg_sleep(0.1)"</span>).then(r =&gt; r.rows[<span class="n">0</span>].pid)));
+console.log(<span class="s">"three pool.query calls ran on"</span>, <span class="k">new</span> <span class="t">Set</span>(pids).size, <span class="s">"different connections"</span>);
+
+<span class="c">// So BEGIN on one call and UPDATE on the next are NOT one transaction. Take one client for the whole thing.</span>
+<span class="k">const</span> client = <span class="k">await</span> pool.connect();
+<span class="k">try</span> {
+  <span class="k">const</span> one = (<span class="k">await</span> client.query(<span class="s">"select pg_backend_pid() as pid"</span>)).rows[<span class="n">0</span>].pid;
+  <span class="k">const</span> two = (<span class="k">await</span> client.query(<span class="s">"select pg_backend_pid() as pid"</span>)).rows[<span class="n">0</span>].pid;
+  console.log(<span class="s">"one client, same connection twice:"</span>, one === two);
+} <span class="k">finally</span> {
+  client.release();
+}
+<span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ node pids.mjs</pre></div><div class="out"><span>Terminal output</span><pre>three pool.query calls ran on 3 different connections
+one client, same connection twice: true</pre></div></div>
+<div class="codewrap tests" data-k="transfer"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A transfer with BEGIN, COMMIT and ROLLBACK · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 package.json</div><pre class="src" data-file="package.json">{
+  <span class="s">"type"</span>: <span class="s">"module"</span>,
+  <span class="s">"dependencies"</span>: { <span class="s">"express"</span>: <span class="s">"5.3.0"</span>, <span class="s">"pg"</span>: <span class="s">"8.23.1"</span>, <span class="s">"drizzle-orm"</span>: <span class="s">"0.45.4"</span>, <span class="s">"zod"</span>: <span class="s">"4.6.7"</span> },
+  <span class="s">"devDependencies"</span>: { <span class="s">"drizzle-kit"</span>: <span class="s">"0.31.11"</span> }
+}</pre><div class="fname">📄 bank.mjs</div><pre class="src" data-file="bank.mjs"><span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> });
+<span class="k">await</span> pool.query(<span class="s">`create table accounts (id int primary key, owner text, balance int not null check (balance &gt;= 0));
+  insert into accounts values (1, 'Asha', 100), (2, 'Ravi', 50)`</span>);
+
+<span class="c">// Move money: both updates happen, or neither does</span>
+<span class="k">async</span> <span class="k">function</span> transfer(<span class="k">from</span>, to, amount) {
+  <span class="k">const</span> client = <span class="k">await</span> pool.connect();
+  <span class="k">try</span> {
+    <span class="k">await</span> client.query(<span class="s">"BEGIN"</span>);
+    <span class="k">await</span> client.query(<span class="s">"update accounts set balance = balance + $1 where id = $2"</span>, [amount, to]);
+    <span class="k">await</span> client.query(<span class="s">"update accounts set balance = balance - $1 where id = $2"</span>, [amount, <span class="k">from</span>]);   <span class="c">// the check may fail here</span>
+    <span class="k">await</span> client.query(<span class="s">"COMMIT"</span>);
+    <span class="k">return</span> <span class="s">"committed"</span>;
+  } <span class="k">catch</span> (e) {
+    <span class="k">await</span> client.query(<span class="s">"ROLLBACK"</span>);
+    <span class="k">return</span> <span class="s">`rolled back (${e.message})`</span>;
+  } <span class="k">finally</span> {
+    client.release();                          <span class="c">// always give the connection back</span>
+  }
+}
+
+<span class="k">const</span> balances = <span class="k">async</span> () =&gt; (<span class="k">await</span> pool.query(<span class="s">"select owner, balance from accounts order by id"</span>)).rows.map(r =&gt; <span class="s">`${r.owner} ${r.balance}`</span>).join(<span class="s">", "</span>);
+console.log(<span class="s">"start:      "</span>, <span class="k">await</span> balances());
+console.log(<span class="s">"send 30:    "</span>, <span class="k">await</span> transfer(<span class="n">1</span>, <span class="n">2</span>, <span class="n">30</span>), <span class="s">"|"</span>, <span class="k">await</span> balances());
+console.log(<span class="s">"send 500:   "</span>, <span class="k">await</span> transfer(<span class="n">1</span>, <span class="n">2</span>, <span class="n">500</span>), <span class="s">"|"</span>, <span class="k">await</span> balances());
+<span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ node bank.mjs</pre></div><div class="out"><span>Terminal output</span><pre>start:       Asha 100, Ravi 50
+send 30:     committed | Asha 70, Ravi 80
+send 500:    rolled back (new row for relation &quot;accounts&quot; violates check constraint &quot;accounts_balance_check&quot;) | Asha 70, Ravi 80</pre></div></div>
+<p>The second transfer would make Asha's balance negative. The <code>check</code> constraint refuses the update, the code rolls back, and the first update (Ravi plus 500) is undone too. Drizzle wraps the same pattern in <code>db.transaction()</code>: it takes one connection, commits when your callback returns, and rolls back when it throws.</p>
+<div class="codewrap tests" data-k="dtx"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same transfer with db.transaction in Drizzle · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 tx.mjs</div><pre class="src" data-file="tx.mjs"><span class="k">import</span> { eq, sql } <span class="k">from</span> <span class="s">"drizzle-orm"</span>;
+<span class="k">import</span> { db, pool } <span class="k">from</span> <span class="s">"./db.js"</span>;
+<span class="k">import</span> { accounts } <span class="k">from</span> <span class="s">"./schema.js"</span>;
+
+<span class="k">await</span> db.insert(accounts).values([{ owner: <span class="s">"Asha"</span>, balance: <span class="n">100</span> }, { owner: <span class="s">"Ravi"</span>, balance: <span class="n">50</span> }]);
+
+<span class="c">// db.transaction takes one connection, sends BEGIN, and COMMITs when the callback returns.</span>
+<span class="c">// If the callback throws, Drizzle sends ROLLBACK and rethrows.</span>
+<span class="k">async</span> <span class="k">function</span> transfer(<span class="k">from</span>, to, amount) {
+  <span class="k">return</span> db.transaction(<span class="k">async</span> tx =&gt; {
+    <span class="k">const</span> [src] = <span class="k">await</span> tx.select().<span class="k">from</span>(accounts).where(eq(accounts.id, <span class="k">from</span>)).<span class="k">for</span>(<span class="s">"update"</span>);
+    <span class="k">if</span> (src.balance &lt; amount) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">`only ${src.balance} available`</span>);
+    <span class="k">await</span> tx.update(accounts).<span class="k">set</span>({ balance: sql<span class="s">`${accounts.balance} - ${amount}`</span> }).where(eq(accounts.id, <span class="k">from</span>));
+    <span class="k">await</span> tx.update(accounts).<span class="k">set</span>({ balance: sql<span class="s">`${accounts.balance} + ${amount}`</span> }).where(eq(accounts.id, to));
+    <span class="k">return</span> <span class="s">`moved ${amount}`</span>;
+  });
+}
+
+<span class="k">const</span> show = <span class="k">async</span> () =&gt; (<span class="k">await</span> db.select().<span class="k">from</span>(accounts).orderBy(accounts.id)).map(a =&gt; <span class="s">`${a.owner} ${a.balance}`</span>).join(<span class="s">", "</span>);
+console.log(<span class="k">await</span> transfer(<span class="n">1</span>, <span class="n">2</span>, <span class="n">40</span>), <span class="s">"|"</span>, <span class="k">await</span> show());
+<span class="k">try</span> { <span class="k">await</span> transfer(<span class="n">1</span>, <span class="n">2</span>, <span class="n">999</span>); } <span class="k">catch</span> (e) { console.log(<span class="s">"failed:"</span>, e.message, <span class="s">"|"</span>, <span class="k">await</span> show()); }
+<span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ npx drizzle-kit generate --name init &amp;&amp; node migrate.mjs
+$ node tx.mjs</pre></div><div class="out"><span>Terminal output</span><pre>applied migrations: 1
+moved 40 | Asha 60, Ravi 90
+failed: only 60 available | Asha 60, Ravi 90</pre></div></div>
+</section>
+<section class="card reveal jsec qa-part" id="races" data-say="races"><div class="sec-num">Part 8</div><h2><span class="sec-em">🏁</span><span>Two requests at once: lost updates and row locks</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Race conditions only appear under concurrency. Firing two identical requests at once is a cheap test that finds them before customers do.</span></div>
+<p>A transaction alone does not stop every race. When two requests read a value, compute a new one in JavaScript and write it back, the second write can silently undo the first. This is a <b>lost update</b>. It happens with real money, stock counts and seat bookings whenever two people click at the same moment.</p>
+<div class="codewrap tests" data-k="lost"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Two withdrawals at once: a lost update, then a row lock · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 package.json</div><pre class="src" data-file="package.json">{
+  <span class="s">"type"</span>: <span class="s">"module"</span>,
+  <span class="s">"dependencies"</span>: { <span class="s">"express"</span>: <span class="s">"5.3.0"</span>, <span class="s">"pg"</span>: <span class="s">"8.23.1"</span>, <span class="s">"drizzle-orm"</span>: <span class="s">"0.45.4"</span>, <span class="s">"zod"</span>: <span class="s">"4.6.7"</span> },
+  <span class="s">"devDependencies"</span>: { <span class="s">"drizzle-kit"</span>: <span class="s">"0.31.11"</span> }
+}</pre><div class="fname">📄 race.mjs</div><pre class="src" data-file="race.mjs"><span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">const</span> pool = <span class="k">new</span> pg.<span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span>, max: <span class="n">4</span> });
+<span class="k">const</span> reset = () =&gt; pool.query(<span class="s">"drop table if exists wallet; create table wallet (id int primary key, balance int); insert into wallet values (1, 100)"</span>);
+<span class="k">const</span> pause = ms =&gt; <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, ms));
+
+<span class="c">// Read the balance, think for 50 ms, write the new balance. Two of these run at the same time.</span>
+<span class="k">async</span> <span class="k">function</span> withdraw(amount, lock) {
+  <span class="k">const</span> c = <span class="k">await</span> pool.connect();
+  <span class="k">try</span> {
+    <span class="k">await</span> c.query(<span class="s">"BEGIN"</span>);
+    <span class="k">const</span> { rows } = <span class="k">await</span> c.query(<span class="s">`select balance from wallet where id = 1 ${lock ? "for update" : ""}`</span>);
+    <span class="k">const</span> balance = rows[<span class="n">0</span>].balance;
+    <span class="k">await</span> pause(<span class="n">50</span>);
+    <span class="k">if</span> (balance &lt; amount) { <span class="k">await</span> c.query(<span class="s">"ROLLBACK"</span>); <span class="k">return</span> <span class="s">`refused, saw ${balance}`</span>; }
+    <span class="k">await</span> c.query(<span class="s">"update wallet set balance = $1 where id = 1"</span>, [balance - amount]);
+    <span class="k">await</span> c.query(<span class="s">"COMMIT"</span>);
+    <span class="k">return</span> <span class="s">`paid ${amount}, saw ${balance}`</span>;
+  } <span class="k">finally</span> { c.release(); }
+}
+
+<span class="k">for</span> (<span class="k">const</span> lock <span class="k">of</span> [<span class="k">false</span>, <span class="k">true</span>]) {
+  <span class="k">await</span> reset();
+  <span class="k">const</span> results = <span class="k">await</span> <span class="t">Promise</span>.all([withdraw(<span class="n">70</span>, lock), withdraw(<span class="n">70</span>, lock)]);
+  <span class="k">const</span> { rows } = <span class="k">await</span> pool.query(<span class="s">"select balance from wallet"</span>);
+  console.log(lock ? <span class="s">"with FOR UPDATE:   "</span> : <span class="s">"without a lock:    "</span>, results.join(<span class="s">" | "</span>), <span class="s">"| final balance"</span>, rows[<span class="n">0</span>].balance);
+}
+<span class="k">await</span> pool.end();</pre><div class="cmd"><span>Terminal</span><pre>$ node race.mjs</pre></div><div class="out"><span>Terminal output</span><pre>without a lock:     paid 70, saw 100 | paid 70, saw 100 | final balance 30
+with FOR UPDATE:    paid 70, saw 100 | refused, saw 30 | final balance 30</pre></div></div>
+<div class="viz" data-viz="lanes" data-k="tx"></div>
+<p>There are three common fixes. Let the database do the maths in one statement (<code>set balance = balance - 70 where balance &gt;= 70</code>), so no value is read into JavaScript at all. Lock the row while you read it with <code>SELECT ... FOR UPDATE</code>, as above, so the second request waits. Or use a version column and refuse the write when the version changed, which is called optimistic locking. Stronger isolation levels such as <code>SERIALIZABLE</code> are covered in the SQL transactions chapter.</p>
+</section>
+<section class="card reveal jsec qa-part" id="express-db" data-say="express-db"><div class="sec-num">Part 9</div><h2><span class="sec-em">🔌</span><span>Wiring it into Express</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">A duplicate create should be 409, not 500. Asserting the exact status for each database rule is a quick, valuable API test.</span></div>
+<p>Now put the pieces together. The pool and Drizzle are created once in <code>db.js</code>. A <b>repository</b> holds every query for notes, so routes never mention tables. The error handler turns database errors into proper HTTP answers by reading the <b>SQLSTATE</b> code that Postgres attaches to every error.</p>
+<div class="codewrap tests" data-k="api"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">An Express API on Postgres with a repository and SQLSTATE errors · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 notes-repo.mjs</div><pre class="src" data-file="notes-repo.mjs"><span class="k">import</span> { eq, desc } <span class="k">from</span> <span class="s">"drizzle-orm"</span>;
+<span class="k">import</span> { db } <span class="k">from</span> <span class="s">"./db.js"</span>;
+<span class="k">import</span> { notes } <span class="k">from</span> <span class="s">"./schema.js"</span>;
+
+<span class="c">// The repository is the only file that knows about tables. Routes call these functions.</span>
+<span class="k">export</span> <span class="k">const</span> notesRepo = {
+  list: () =&gt; db.select().<span class="k">from</span>(notes).orderBy(desc(notes.id)),
+  <span class="k">get</span>: <span class="k">async</span> id =&gt; (<span class="k">await</span> db.select().<span class="k">from</span>(notes).where(eq(notes.id, id)))[<span class="n">0</span>],
+  create: <span class="k">async</span> data =&gt; (<span class="k">await</span> db.insert(notes).values(data).returning())[<span class="n">0</span>],
+  remove: <span class="k">async</span> id =&gt; (<span class="k">await</span> db.<span class="k">delete</span>(notes).where(eq(notes.id, id)).returning({ id: notes.id })).length &gt; <span class="n">0</span>,
+};</pre><div class="fname">📄 server.mjs</div><pre class="src" data-file="server.mjs"><span class="k">import</span> express <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
+<span class="k">import</span> { pool } <span class="k">from</span> <span class="s">"./db.js"</span>;
+<span class="k">import</span> { notesRepo } <span class="k">from</span> <span class="s">"./notes-repo.mjs"</span>;
+
+<span class="k">const</span> app = express();
+app.use(express.json());
+<span class="k">const</span> <span class="t">NewNote</span> = z.object({ title: z.string().trim().min(<span class="n">1</span>).max(<span class="n">80</span>), body: z.string().max(<span class="n">2000</span>).optional() }).strict();
+<span class="k">const</span> <span class="t">Id</span> = z.coerce.number().int().positive();
+
+app.<span class="k">get</span>(<span class="s">"/notes"</span>, <span class="k">async</span> (req, res) =&gt; res.json(<span class="k">await</span> notesRepo.list()));
+app.<span class="k">get</span>(<span class="s">"/notes/:id"</span>, <span class="k">async</span> (req, res) =&gt; {
+  <span class="k">const</span> note = <span class="k">await</span> notesRepo.<span class="k">get</span>(<span class="t">Id</span>.parse(req.params.id));
+  note ? res.json(note) : res.status(<span class="n">404</span>).json({ error: <span class="s">"note not found"</span> });
+});
+app.post(<span class="s">"/notes"</span>, <span class="k">async</span> (req, res) =&gt; res.status(<span class="n">201</span>).json(<span class="k">await</span> notesRepo.create(<span class="t">NewNote</span>.parse(req.body))));
+app.<span class="k">delete</span>(<span class="s">"/notes/:id"</span>, <span class="k">async</span> (req, res) =&gt; res.sendStatus((<span class="k">await</span> notesRepo.remove(<span class="t">Id</span>.parse(req.params.id))) ? <span class="n">204</span> : <span class="n">404</span>));
+
+<span class="c">// Database errors carry a SQLSTATE code. Drizzle keeps the driver error in err.cause.</span>
+<span class="k">const</span> <span class="t">PG</span> = { <span class="s">"23505"</span>: [<span class="n">409</span>, <span class="s">"already exists"</span>], <span class="s">"23503"</span>: [<span class="n">409</span>, <span class="s">"still referenced"</span>], <span class="s">"23514"</span>: [<span class="n">422</span>, <span class="s">"breaks a rule"</span>] };
+app.use((err, req, res, next) =&gt; {
+  <span class="k">if</span> (err.name === <span class="s">"ZodError"</span>) <span class="k">return</span> res.status(<span class="n">400</span>).json({ error: <span class="s">"invalid request"</span>, issues: err.issues.map(i =&gt; i.message) });
+  <span class="k">const</span> pgErr = err.cause ?? err;
+  <span class="k">if</span> (<span class="t">PG</span>[pgErr.code]) <span class="k">return</span> res.status(<span class="t">PG</span>[pgErr.code][<span class="n">0</span>]).json({ error: <span class="t">PG</span>[pgErr.code][<span class="n">1</span>], constraint: pgErr.constraint });
+  console.error(err);
+  res.status(<span class="n">500</span>).json({ error: <span class="s">"internal error"</span> });
+});
+
+<span class="k">const</span> server = app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));
+process.on(<span class="s">"SIGTERM"</span>, () =&gt; server.close(() =&gt; pool.end()));   <span class="c">// the next chapter does this properly</span></pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/notes"</span>, { title: <span class="s">"Buy milk"</span> });
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/notes"</span>, { title: <span class="s">"Buy milk"</span> });
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/notes"</span>, { title: <span class="s">""</span> });
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/notes/1"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/notes/abc"</span>);
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/notes/1"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/notes"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx drizzle-kit generate --name init &amp;&amp; node migrate.mjs
+$ node server.mjs          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>applied migrations: 1
+POST /notes                              201 {&quot;id&quot;:1,&quot;title&quot;:&quot;Buy milk&quot;,&quot;body&quot;:&quot;&quot;,&quot;createdAt&quot;:&quot;2026-12-25T00:36:15.543Z&quot;}
+POST /notes                              409 {&quot;error&quot;:&quot;already exists&quot;,&quot;constraint&quot;:&quot;notes_title_unique&quot;}
+POST /notes                              400 {&quot;error&quot;:&quot;invalid request&quot;,&quot;issues&quot;:[&quot;Too small: expected string to have &gt;=1 characters&quot;]}
+GET /notes/1                             200 {&quot;id&quot;:1,&quot;title&quot;:&quot;Buy milk&quot;,&quot;body&quot;:&quot;&quot;,&quot;createdAt&quot;:&quot;2026-12-25T00:36:15.543Z&quot;}
+GET /notes/abc                           400 {&quot;error&quot;:&quot;invalid request&quot;,&quot;issues&quot;:[&quot;Invalid input: expected number, received NaN&quot;]}
+DELETE /notes/1                          204 
+GET /notes                               200 []</pre></div></div>
+<div class="tw"><table class="jt"><tr><th>SQLSTATE</th><th>Meaning</th><th>Good HTTP answer</th></tr>
+<tr><td><code>23505</code></td><td>unique violation (the title already exists)</td><td>409 Conflict</td></tr>
+<tr><td><code>23503</code></td><td>foreign key violation</td><td>409 Conflict, or 422</td></tr>
+<tr><td><code>23514</code></td><td>check constraint failed</td><td>422 Unprocessable Content</td></tr>
+<tr><td><code>40001</code></td><td>serialization failure</td><td>retry the transaction</td></tr>
+<tr><td><code>57014</code></td><td>query cancelled, for example by <code>statement_timeout</code></td><td>503, and look at the slow query</td></tr></table></div>
+<p>Drizzle wraps driver errors, so the code is on <code>err.cause.code</code>. The constraint name tells the client which rule failed without leaking the SQL. On <code>SIGTERM</code> the server stops taking requests and then ends the pool. The next chapter turns that one line into a proper graceful shutdown.</p>
+</section>
+<section class="card reveal jsec" id="incidents" data-say="incidents"><div class="sec-num">Part 10</div><h2><span class="sec-em">📰</span><span>Real incidents: a driver advisory and a lost database</span></h2>
+
+<div class="tw"><table class="jt"><tr><th>When</th><th>What happened</th><th>The lesson</th></tr>
+<tr><td>12 August 2017</td><td>node-postgres published a <a href="https://node-postgres.com/announcements#2017-08-12-code-execution-vulnerability" target="_blank" rel="noopener">code execution vulnerability</a> (CVE-2017-16082). A crafted column name in a query result could run code in the Node.js process, when an app ran unsafe user supplied SQL or connected to an untrusted database.</td><td>Keep the driver patched, never run SQL text that users wrote, and only connect to databases you control.</td></tr>
+<tr><td>31 January 2017</td><td>GitLab.com lost several hours of production database data when a directory was deleted on the primary database server during an incident, and several backup methods turned out not to work. Their <a href="https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/" target="_blank" rel="noopener">postmortem</a> is a classic.</td><td>A backup you have never restored is not a backup. Test restores, and keep production and test databases clearly apart.</td></tr></table></div>
+</section>
+<section class="card reveal jsec qa-part" id="lab" data-say="lab"><div class="sec-num">Part 11</div><h2><span class="sec-em">🧪</span><span>Hands on lab: the notes API on Postgres</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">The concurrent create test in step 6 is exactly the kind of check that finds missing unique constraints.</span></div>
+<p>Move the lab from chapter 33 onto Postgres, step by step.</p>
+<ol><li>Create <code>notes_dev</code> and set <code>DATABASE_URL</code>.</li>
+<li>Write <code>schema.js</code> with the notes table, run <code>npx drizzle-kit generate --name init</code>, read the SQL it wrote, then run <code>node migrate.mjs</code>.</li>
+<li>Create <code>db.js</code> with one pool and Drizzle, and a <code>notes-repo.mjs</code> with list, get, create and remove.</li>
+<li>Change the routes to call the repository. Map <code>23505</code> to 409 in the error handler.</li>
+<li>Add a <code>pinned</code> boolean column with a default of false. Generate a second migration and look at the <code>ALTER TABLE</code> it wrote.</li>
+<li>Write a test that creates the same title twice at the same moment with <code>Promise.all</code>, and assert that one answer is 201 and the other is 409.</li></ol>
+<p>Stretch goals: add <code>?limit=</code> and <code>?after=</code> for keyset paging, and add an index on <code>created_at</code>, then compare <code>EXPLAIN</code> before and after with the SQL plans chapter.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./js-express.html" data-topic="js-express"><small>← Previous chapter</small><b>🚂 Express 5 properly</b></a><a class="next" href="./js-modern.html" data-topic="js-modern"><small>Next chapter →</small><b>🆕 Modern JavaScript</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "The library of a web server", "panels": [{"s": [["e", "🏊"], ["t", "new pg.Pool({ max })", {"b": 1, "size": 11}]], "h": "Desks", "t": "A pool lends connections.", "more": "Always release them."}, {"s": [["e", "💉"], ["t", "where name = $1", {"b": 1, "size": 11}]], "h": "Slips", "t": "Values travel apart.", "more": "No injection."}, {"s": [["e", "🧱"], ["t", "drizzle-kit generate", {"b": 1, "size": 11}]], "h": "Shelves", "t": "Migrations change tables.", "more": "In order, once."}, {"s": [["e", "💸"], ["t", "BEGIN ... COMMIT", {"b": 1, "size": 11}]], "h": "All or nothing", "t": "One client per transaction.", "more": "Lock rows you will change."}], "remember": "One pool per process with every client released, parameters for every value, numbered migrations in git, and transactions on one client with row locks where two requests can collide."}, "real": [["🏊", "A ticket shop on sale day", "Froze at 9:00 because a code path took a client with pool.connect and returned early without release. A finally block fixed it."], ["🔐", "node-postgres, August 2017", "Its <a href=\"https://node-postgres.com/announcements#2017-08-12-code-execution-vulnerability\" target=\"_blank\" rel=\"noopener\">code execution announcement<\/a> is why teams pin and patch the database driver like any other security sensitive package."], ["🎟️", "A cinema booking API", "Sold the same seat twice until the booking moved to SELECT FOR UPDATE and a unique constraint on show and seat."]], "quiz": [{"lv": "e", "q": "Why use a connection pool instead of a new connection per request?", "o": ["Opening a connection is slow, so open a few and reuse them", "Pools make queries return more rows", "Postgres only allows one connection", "Pools encrypt the data"], "a": 0, "hint": "Handshake, login, a new process.", "why": "The pool pays that cost once per connection, not once per request."}, {"lv": "e", "q": "Which query is safe from SQL injection?", "o": ["pool.query(\"... where name = $1\", [name])", "pool.query(`... where name = '${name}'`)", "pool.query(\"... where name = '\" + name + \"'\")", "all of them"], "a": 0, "hint": "Values travel apart.", "why": "The placeholder keeps the value out of the SQL text."}, {"lv": "e", "q": "What is a migration?", "o": ["A numbered SQL change to the tables, kept in git", "A copy of the database", "A backup to another server", "A JavaScript test"], "a": 0, "hint": "One change, in order.", "why": "The database records which migrations it already applied."}, {"lv": "m", "q": "A pool has max 2. Four queries of 200 ms start together. About how long until all finish?", "o": ["400 ms", "200 ms", "800 ms", "100 ms"], "a": 0, "hint": "Two at a time.", "why": "Two rounds of 200 ms."}, {"lv": "m", "q": "What happens when code calls <code>pool.connect()<\/code> and never calls <code>release()<\/code>?", "o": ["That connection stays busy, and enough leaks block every later query", "Nothing, it is released at the end of the function", "Postgres closes it after one query", "The pool doubles its size"], "a": 0, "hint": "A desk that is never freed.", "why": "With connectionTimeoutMillis the next query fails with a timeout error."}, {"lv": "m", "q": "Why must BEGIN and the UPDATEs of a transaction use the same client?", "o": ["A transaction lives on one connection, and pool.query may pick another one", "BEGIN is slow", "Postgres needs one query per connection", "The pool forbids BEGIN"], "a": 0, "hint": "Look at the backend pids.", "why": "Three pool.query calls ran on three different connections."}, {"lv": "m", "q": "What does SQLSTATE 23505 mean?", "o": ["Unique violation", "Syntax error", "Deadlock", "Connection lost"], "a": 0, "hint": "Class 23 is integrity.", "why": "Map it to 409 Conflict."}, {"lv": "h", "q": "Two requests each read balance 100 and write 100 minus 70. What is the final balance?", "o": ["30, and 70 was paid out twice", "-40", "100", "the database refuses both"], "a": 0, "hint": "Lost update.", "why": "Each write is based on an old read."}, {"lv": "h", "q": "What does <code>SELECT ... FOR UPDATE<\/code> do?", "o": ["Locks the selected rows until the transaction ends, so other lockers wait", "Updates the rows", "Reads without a transaction", "Makes the query faster"], "a": 0, "hint": "A row lock.", "why": "The second withdrawal waited and then saw 30."}, {"lv": "h", "q": "Where does Drizzle 0.45 keep the Postgres error code of a failed query?", "o": ["err.cause.code", "err.code", "err.sqlState", "err.message only"], "a": 0, "hint": "It wraps the driver error.", "why": "DrizzleQueryError keeps the original error as its cause."}, {"lv": "h", "q": "Which order is safe for renaming a column while old and new app versions both run?", "o": ["Add the new column, deploy code that writes both, then drop the old one later", "Rename it in one migration and deploy", "Drop the old column first", "Edit the first migration"], "a": 0, "hint": "Expand, then contract.", "why": "Old code keeps working during the rollout."}, {"lv": "x", "q": "Ten app servers each set <code>max: 20<\/code>. Postgres has the default max_connections of 100. What happens at peak?", "o": ["Connections beyond 100 are refused, so some servers get errors", "Everything works", "Postgres raises the limit itself", "The pools share connections"], "a": 0, "hint": "10 × 20.", "why": "200 wanted, 100 allowed. Use smaller pools or a pooler such as PgBouncer."}], "calc": [{"lv": "e", "q": "A pool has max 5. How many queries can run at the same moment?", "ans": "5", "hint": "One per connection.", "steps": ["Each connection runs one query at a time."]}, {"lv": "m", "q": "A pool of 4 connections runs queries of 50 ms each, back to back. How many queries per second can it serve at most?", "ans": "80", "hint": "Per connection per second, times connections.", "steps": ["<span class=\"eq\"><span class=\"fr\"><i>1000<\/i><i>50<\/i><\/span> = 20<\/span> per connection", "<span class=\"eq\">20 × 4 = 80<\/span>"]}, {"lv": "m", "q": "A pool of 2 gets 6 queries of 200 ms at once. How many milliseconds until the last one finishes?", "ans": "600", "hint": "Rounds of 2.", "steps": ["<span class=\"eq\"><span class=\"fr\"><i>6<\/i><i>2<\/i><\/span> = 3 rounds<\/span>", "<span class=\"eq\">3 × 200 = 600 ms<\/span>"]}, {"lv": "h", "q": "Postgres allows 100 connections and keeps 3 for admin use. Each app server uses a pool of max 12. How many servers fit?", "ans": "8", "hint": "Divide what is left by the pool size, round down.", "steps": ["<span class=\"eq\">100 − 3 = 97<\/span>", "<span class=\"eq\"><span class=\"fr\"><i>97<\/i><i>12<\/i><\/span> = 8.08<\/span>, so 8 servers"]}, {"lv": "h", "q": "Little's law: queries arrive at 300 per second and each holds a connection for 20 ms. How many connections are busy on average?", "ans": "6", "hint": "L = λ × W.", "steps": ["<span class=\"eq\">300 × 0.02 = 6<\/span>"]}, {"lv": "x", "q": "Two withdrawals of 70 hit a balance of 100 without a lock. How much money is paid out in total, and by how much is the balance wrong? Give the error.", "ans": "70", "hint": "Paid out minus what the balance shows.", "steps": ["Paid out: <span class=\"eq\">2 × 70 = 140<\/span>", "The balance went from 100 to 30, so it shows only 70 paid", "<span class=\"eq\">140 − 70 = 70<\/span> of money unaccounted for"]}], "say": [{"id": "top", "h": "Welcome", "en": "This chapter connects Express to Postgres: the pg pool, parameterised queries, migrations with Drizzle, transactions and row locks.", "hi": "यह अध्याय Express को Postgres से जोड़ता है: pg pool, parameterised queries, Drizzle migrations, transactions और row locks।", "kn": "ಈ ಅಧ್ಯಾಯ Express ಅನ್ನು Postgres ಗೆ ಜೋಡಿಸುತ್ತದೆ: pool, queries, migrations, transactions.", "or": "ଏହି ଅଧ୍ୟାୟ Express କୁ Postgres ସହ ଯୋଡ଼େ: pool, queries, migrations, transactions।", "ar": "يربط هذا الفصل Express بقاعدة Postgres: مجمع الاتصالات والاستعلامات ذات المعاملات والترحيل بـ Drizzle والمعاملات وأقفال الصفوف.", "de": "Dieses Kapitel verbindet Express mit Postgres: pg Pool, parametrisierte Abfragen, Migrationen mit Drizzle, Transaktionen und Zeilensperren."}, {"id": "why-db", "h": "Why a database", "en": "A Map loses its data on restart and is not shared between servers. A database keeps rows on disk and keeps them correct under many writers.", "hi": "Map restart पर data खो देता है और servers के बीच share नहीं होता। Database rows को disk पर रखता है और कई writers में भी सही रखता है।", "kn": "Map restart ನಲ್ಲಿ data ಕಳೆದುಕೊಳ್ಳುತ್ತದೆ. Database disk ನಲ್ಲಿ ಇಡುತ್ತದೆ.", "or": "Map restart ରେ data ହରାଏ। Database disk ରେ ରଖେ।", "ar": "تفقد الخريطة بياناتها عند إعادة التشغيل ولا تُشارك بين الخوادم، أما قاعدة البيانات فتحفظ الصفوف على القرص وتبقيها صحيحة.", "de": "Eine Map verliert beim Neustart ihre Daten. Eine Datenbank speichert Zeilen auf der Platte und hält sie bei vielen Schreibern korrekt."}, {"id": "setup", "h": "Setup", "en": "Install PostgreSQL 16, create a development database, set DATABASE_URL and add pg, drizzle-orm and drizzle-kit.", "hi": "PostgreSQL 16 install करें, development database बनाएं, DATABASE_URL सेट करें और pg, drizzle-orm और drizzle-kit जोड़ें।", "kn": "PostgreSQL 16, createdb, DATABASE_URL, pg ಮತ್ತು drizzle.", "or": "PostgreSQL 16, createdb, DATABASE_URL, pg ଓ drizzle।", "ar": "ثبّت PostgreSQL 16 وأنشئ قاعدة تطوير واضبط DATABASE_URL وأضف pg وdrizzle-orm وdrizzle-kit.", "de": "Installiere PostgreSQL 16, lege eine Entwicklungsdatenbank an, setze DATABASE_URL und füge pg, drizzle-orm und drizzle-kit hinzu."}, {"id": "pool", "h": "The pool", "en": "A pool keeps a few open connections and lends them out. Create one per process, release every client, and set a connection timeout.", "hi": "Pool कुछ खुले connections रखता है और उधार देता है। हर process में एक बनाएं, हर client release करें और connection timeout रखें।", "kn": "Pool ಕೆಲವು connections ಇಟ್ಟು ಸಾಲ ಕೊಡುತ್ತದೆ. ಪ್ರತಿ client release ಮಾಡಿ.", "or": "Pool କିଛି connections ରଖି ଧାର ଦିଏ। ପ୍ରତି client release କରନ୍ତୁ।", "ar": "يحتفظ المجمع ببضعة اتصالات مفتوحة ويعيرها، فأنشئ واحدًا لكل عملية وحرّر كل عميل واضبط مهلة الاتصال.", "de": "Ein Pool hält einige offene Verbindungen und verleiht sie. Einer pro Prozess, jeden Client freigeben, Verbindungs-Timeout setzen."}, {"id": "params", "h": "Parameters", "en": "Never glue user text into SQL. Send the value as a parameter, so it can never change the query.", "hi": "User text को कभी SQL में न जोड़ें। Value को parameter के रूप में भेजें, ताकि वह query नहीं बदल सके।", "kn": "User text ಅನ್ನು SQL ಗೆ ಅಂಟಿಸಬೇಡಿ. Parameter ಆಗಿ ಕಳುಹಿಸಿ.", "or": "User text କୁ SQL ରେ ଯୋଡ଼ନ୍ତୁ ନାହିଁ। Parameter ଭାବେ ପଠାନ୍ତୁ।", "ar": "لا تلصق نص المستخدم في SQL أبدًا، بل أرسل القيمة معاملًا حتى لا تغيّر الاستعلام.", "de": "Klebe nie Benutzertext in SQL. Sende den Wert als Parameter, dann kann er die Abfrage nicht ändern."}, {"id": "migrations", "h": "Migrations", "en": "Migrations are numbered SQL files in git. drizzle-kit writes them from the schema and migrate applies only the new ones.", "hi": "Migrations git में numbered SQL files हैं। drizzle-kit उन्हें schema से लिखता है और migrate केवल नई files चलाता है।", "kn": "Migrations git ನಲ್ಲಿ numbered SQL files. migrate ಹೊಸದನ್ನು ಮಾತ್ರ ಓಡಿಸುತ್ತದೆ.", "or": "Migrations git ରେ numbered SQL files। migrate କେବଳ ନୂଆ ଚଲାଏ।", "ar": "الترحيلات ملفات SQL مرقمة في git، يكتبها drizzle-kit من المخطط وتطبّق migrate الجديدة منها فقط.", "de": "Migrationen sind nummerierte SQL-Dateien in git. drizzle-kit schreibt sie aus dem Schema, migrate wendet nur neue an."}, {"id": "drizzle", "h": "Drizzle", "en": "Drizzle builds SQL from typed calls, returns new rows with returning, and shows its SQL with toSQL.", "hi": "Drizzle typed calls से SQL बनाता है, returning से नई rows लौटाता है और toSQL से अपना SQL दिखाता है।", "kn": "Drizzle typed calls ನಿಂದ SQL ನಿರ್ಮಿಸುತ್ತದೆ.", "or": "Drizzle typed calls ରୁ SQL ତିଆରି କରେ।", "ar": "يبني Drizzle استعلامات SQL من استدعاءات مكتوبة الأنواع، ويعيد الصفوف الجديدة بـ returning، ويعرض استعلامه بـ toSQL.", "de": "Drizzle baut SQL aus typisierten Aufrufen, liefert neue Zeilen mit returning und zeigt sein SQL mit toSQL."}, {"id": "transactions", "h": "Transactions", "en": "A transaction is all or nothing and lives on one connection, so take one client from the pool or use db transaction.", "hi": "Transaction सब कुछ या कुछ नहीं है और एक connection पर रहता है, इसलिए pool से एक client लें या db transaction इस्तेमाल करें।", "kn": "Transaction ಒಂದು connection ನಲ್ಲಿ ಇರುತ್ತದೆ. ಒಂದು client ತೆಗೆದುಕೊಳ್ಳಿ.", "or": "Transaction ଗୋଟିଏ connection ରେ ରହେ। ଗୋଟିଏ client ନିଅନ୍ତୁ।", "ar": "المعاملة كل شيء أو لا شيء وتعيش على اتصال واحد، فخذ عميلًا واحدًا من المجمع أو استخدم db.transaction.", "de": "Eine Transaktion ist alles oder nichts und lebt auf einer Verbindung. Nimm einen Client aus dem Pool oder db.transaction."}, {"id": "races", "h": "Races", "en": "Two requests that read, compute and write can lose an update. Do the maths in SQL, lock the row with for update, or use a version column.", "hi": "पढ़कर, गणना करके लिखने वाले दो requests एक update खो सकते हैं। SQL में गणना करें, for update से row lock करें या version column रखें।", "kn": "ಎರಡು requests ಒಂದು update ಕಳೆದುಕೊಳ್ಳಬಹುದು. for update ಬಳಸಿ.", "or": "ଦୁଇ requests ଗୋଟିଏ update ହରାଇପାରେ। for update ବ୍ୟବହାର କରନ୍ତୁ।", "ar": "قد يضيع تحديث بين طلبين يقرآن ويحسبان ويكتبان، فاحسب في SQL أو اقفل الصف بـ for update أو استخدم عمود إصدار.", "de": "Zwei Anfragen, die lesen, rechnen und schreiben, können ein Update verlieren. Rechne in SQL, sperre mit for update oder nutze eine Versionsspalte."}, {"id": "express-db", "h": "Wiring", "en": "Create the pool once, keep queries in a repository, and map SQLSTATE codes such as 23505 to proper HTTP answers.", "hi": "Pool एक बार बनाएं, queries repository में रखें और 23505 जैसे SQLSTATE codes को सही HTTP जवाबों में बदलें।", "kn": "Pool ಒಮ್ಮೆ, repository, SQLSTATE ಅನ್ನು HTTP ಗೆ.", "or": "Pool ଥରେ, repository, SQLSTATE କୁ HTTP କୁ।", "ar": "أنشئ المجمع مرة واحدة واحفظ الاستعلامات في مستودع وحوّل رموز SQLSTATE مثل 23505 إلى ردود HTTP صحيحة.", "de": "Erzeuge den Pool einmal, halte Abfragen in einem Repository und bilde SQLSTATE-Codes wie 23505 auf passende HTTP-Antworten ab."}, {"id": "incidents", "h": "Incidents", "en": "A node-postgres advisory in August 2017 and the GitLab database loss in January 2017 teach patching, untrusted SQL and tested restores.", "hi": "अगस्त 2017 की node-postgres advisory और जनवरी 2017 का GitLab database नुकसान patching, untrusted SQL और tested restores सिखाते हैं।", "kn": "2017 ರ ಎರಡು ಘಟನೆಗಳು patching ಮತ್ತು restore ಕಲಿಸುತ್ತವೆ.", "or": "2017 ର ଦୁଇଟି ଘଟଣା patching ଓ restore ଶିଖାନ୍ତି।", "ar": "تعلّمنا نشرة node-postgres في أغسطس 2017 وفقدان قاعدة GitLab في يناير 2017 التحديث وتجنّب SQL غير الموثوق واختبار الاستعادة.", "de": "Ein node-postgres Hinweis im August 2017 und der GitLab Datenverlust im Januar 2017 lehren Patchen, kein fremdes SQL und getestete Wiederherstellung."}, {"id": "lab", "h": "Lab", "en": "Move the notes API to Postgres with a migration, a repository and a test that proves duplicate titles give 409.", "hi": "Notes API को migration, repository और duplicate titles पर 409 साबित करने वाले test के साथ Postgres पर ले जाएं।", "kn": "Notes API ಅನ್ನು Postgres ಗೆ ಸರಿಸಿ.", "or": "Notes API କୁ Postgres କୁ ନିଅନ୍ତୁ।", "ar": "انقل واجهة الملاحظات إلى Postgres مع ترحيل ومستودع واختبار يثبت أن العناوين المكررة تعطي 409.", "de": "Bringe die Notiz-API mit Migration, Repository und einem Test für 409 bei doppelten Titeln auf Postgres."}, {"id": "practice", "h": "Hands-on", "en": "Practise a tiny pool, a placeholder builder, a migration planner and a transfer that rolls back.", "hi": "छोटा pool, placeholder builder, migration planner और rollback होने वाला transfer का अभ्यास करें।", "kn": "Pool, placeholders, migrations, transfer ಅಭ್ಯಾಸ.", "or": "Pool, placeholders, migrations, transfer ଅଭ୍ୟାସ।", "ar": "تدرّب على مجمع صغير ومنشئ عناصر نائبة ومخطط ترحيل وتحويل يتراجع.", "de": "Übe einen kleinen Pool, einen Platzhalter-Builder, einen Migrationsplaner und eine Überweisung mit Rollback."}], "ex": [{"id": "minipool", "lv": "e", "title": "A tiny pool", "task": "<p>Write <code>makePool(max)<\/code> that returns an object with <code>acquire()<\/code> and <code>release()<\/code>. <code>acquire()<\/code> returns <code>true<\/code> and counts one more busy connection when fewer than <code>max<\/code> are busy, otherwise <code>false<\/code>. <code>release()<\/code> frees one. Add a <code>busy<\/code> getter.<\/p>", "starter": "function makePool(max) {\n  \n}", "tests": [{"call": "(() => { const p = makePool(2); return [p.acquire(), p.acquire(), p.acquire(), p.busy]; })()", "want": [true, true, false, 2]}, {"call": "(() => { const p = makePool(1); p.acquire(); p.release(); return [p.acquire(), p.busy]; })()", "want": [true, 1]}, {"call": "makePool(3).busy", "want": 0}], "solution": "function makePool(max) {\n  let busy = 0;\n  return {\n    acquire() { if (busy < max) { busy++; return true; } return false; },\n    release() { if (busy > 0) busy--; },\n    get busy() { return busy; },\n  };\n}", "hint": "Keep a counter in a closure.", "why": "Every real pool, pg included, is this counter plus a queue of waiting requests."}, {"id": "placeholders", "lv": "m", "title": "Build a parameterised insert", "task": "<p>Write <code>insertSql(table, row)<\/code> that returns <code>{ text, values }<\/code> for a Postgres insert. Columns come from <code>Object.keys(row)<\/code> in order, placeholders are <code>$1<\/code>, <code>$2<\/code> and so on. Example: <code>insertSql(\"notes\", { title: \"a\", body: \"b\" })<\/code> gives text <code>insert into notes (title, body) values ($1, $2)<\/code>.<\/p>", "starter": "function insertSql(table, row) {\n  \n}", "tests": [{"call": "insertSql(\"notes\", { title: \"a\", body: \"b\" })", "want": {"text": "insert into notes (title, body) values ($1, $2)", "values": ["a", "b"]}}, {"call": "insertSql(\"t\", { x: \"it's\" })", "want": {"text": "insert into t (x) values ($1)", "values": ["it's"]}}, {"call": "insertSql(\"t\", { a: 1, b: 2, c: 3 }).text", "want": "insert into t (a, b, c) values ($1, $2, $3)"}], "solution": "function insertSql(table, row) {\n  const cols = Object.keys(row);\n  return { text: `insert into ${table} (${cols.join(\", \")}) values (${cols.map((_, i) => `$${i + 1}`).join(\", \")})`, values: cols.map(c => row[c]) };\n}", "hint": "Map the column list twice: once for names, once for <code>$n<\/code>.", "why": "This is what Drizzle does for every insert: the values never touch the SQL text, so a quote in the data is harmless."}, {"id": "plan", "lv": "h", "title": "Which migrations to run", "task": "<p>Write <code>pending(files, applied)<\/code>. <code>files<\/code> is a list of names such as <code>\"0002_pinned.sql\"<\/code> in any order, <code>applied<\/code> the names already run. Return the names not yet applied, sorted by name.<\/p>", "starter": "function pending(files, applied) {\n  \n}", "tests": [{"call": "pending([\"0001_b.sql\", \"0000_a.sql\", \"0002_c.sql\"], [\"0000_a.sql\"])", "want": ["0001_b.sql", "0002_c.sql"]}, {"call": "pending([\"0000_a.sql\"], [\"0000_a.sql\"])", "want": []}, {"call": "pending([\"0010_x.sql\", \"0002_y.sql\"], [])", "want": ["0002_y.sql", "0010_x.sql"]}], "solution": "function pending(files, applied) {\n  const done = new Set(applied);\n  return files.filter(f => !done.has(f)).sort();\n}", "hint": "A Set for the applied names, then filter and sort.", "why": "Zero padded numbers sort correctly as text, which is why migration tools name files 0000, 0001 and so on."}, {"id": "tx", "lv": "x", "title": "A transfer that rolls back", "task": "<p>Write <code>transfer(accounts, from, to, amount)<\/code>. <code>accounts<\/code> is an object of balances. Work on a copy: add to <code>to<\/code>, then subtract from <code>from<\/code>. If any balance becomes negative or an account does not exist, return the ORIGINAL object unchanged (roll back). Otherwise return the new copy (commit).<\/p>", "starter": "function transfer(accounts, from, to, amount) {\n  \n}", "tests": [{"call": "transfer({ asha: 100, ravi: 50 }, \"asha\", \"ravi\", 30)", "want": {"asha": 70, "ravi": 80}}, {"call": "transfer({ asha: 100, ravi: 50 }, \"asha\", \"ravi\", 500)", "want": {"asha": 100, "ravi": 50}}, {"call": "transfer({ asha: 100 }, \"asha\", \"nobody\", 10)", "want": {"asha": 100}}], "solution": "function transfer(accounts, from, to, amount) {\n  if (!(from in accounts) || !(to in accounts)) return accounts;\n  const next = { ...accounts };\n  next[to] += amount;\n  next[from] -= amount;\n  return Object.values(next).some(b => b < 0) ? accounts : next;\n}", "hint": "Copy with spread, change the copy, and decide at the end which object to return.", "why": "A database transaction works the same way: changes stay private until COMMIT, and ROLLBACK throws the copy away."}], "dg": {"layers": {"t": "From a route to a row on disk", "w": 900, "h": 300, "mw": 640, "n": [["route", 30, 120, 150, 60, "Route handler", {"c": 1, "sub": "Express"}], ["repo", 220, 120, 150, 60, "Repository", {"c": 2, "sub": "notesRepo"}], ["orm", 410, 120, 150, 60, "Drizzle", {"c": 3, "sub": "builds SQL"}], ["pool", 600, 120, 130, 60, "pg Pool", {"c": 4, "sub": "max 10"}], ["pgs", 760, 120, 120, 60, "Postgres", {"c": 5, "sub": "port 5432"}], ["mig", 410, 230, 150, 56, "Migrations", {"c": 2, "sub": "drizzle/*.sql"}]], "e": [["route", "repo", {"id": "l1"}], ["repo", "orm", {"id": "l2"}], ["orm", "pool", {"id": "l3"}], ["pool", "pgs", {"id": "l4"}], ["mig", "pgs", {"id": "l5", "d": 1}]], "st": [[["route"], "The route handler knows HTTP: status codes, validation, JSON. It should not know table names."], [["repo", "l1"], "The repository is the only place that talks about tables. Tests can swap it for a fake."], [["orm", "l2"], "Drizzle turns typed method calls into SQL text plus a list of parameters."], [["pool", "l3"], "The pool lends an open connection, sends the query, and takes the connection back."], [["pgs", "l4"], "Postgres runs the query in its own process for that connection and returns rows."], [["mig", "l5"], "Migrations change the tables themselves, once, in order, before the new code serves traffic."]]}}, "lanes": {"tx": {"t": "Two withdrawals of 70 from a balance of 100", "code": "BEGIN;\nSELECT balance FROM wallet WHERE id = 1;          -- add FOR UPDATE to lock\n-- the app thinks for 50 ms\nUPDATE wallet SET balance = $1 WHERE id = 1;\nCOMMIT;", "lanes": ["Request A", "Request B", "Row in Postgres"], "tone": [1, 3, 4], "steps": [{"l": 1, "v": [["BEGIN"], ["BEGIN"], ["balance 100"]], "m": "Both requests start a transaction at almost the same moment."}, {"l": 2, "v": [["read 100"], ["read 100"], ["balance 100"]], "m": "Without a lock both read 100. Plain reads never wait for each other."}, {"l": 4, "v": [["write 30", "COMMIT"], ["waits for A"], ["balance 30"]], "m": "A writes 100 minus 70 and commits. B wanted to write the same row, so it waited for A."}, {"l": 4, "v": [["paid 70"], ["write 30", "COMMIT"], ["balance 30"]], "m": "B writes its own 100 minus 70. The shop paid out 140, but the balance only went down by 70. That is a lost update."}, {"l": 2, "v": [["FOR UPDATE: lock"], ["FOR UPDATE: waits"], ["balance 100, locked by A"]], "m": "With SELECT FOR UPDATE, A locks the row while reading it. B has to wait at its read."}, {"l": 5, "v": [["write 30", "COMMIT"], ["now reads 30"], ["balance 30"]], "m": "A commits and the lock is released. Only now does B read, and it sees 30."}, {"l": 5, "v": [["paid 70"], ["refused"], ["balance 30"]], "m": "B finds 30 is less than 70 and refuses. Money and balance agree again."}]}}, "play": {}};
+JSPLAY.page({ title: "Express with Postgres: pg pool, Drizzle, migrations and transactions", subject: "javascript" });
+</script>
+
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 2 of 2 · Professional" data-sheet="./cheatsheet.html#js-express-data"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
