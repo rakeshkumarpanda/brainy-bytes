@@ -21627,6 +21627,65 @@ function sdBlocksModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-b2", title: "Behind and around the servers", emoji: "2", step: 2, part: "blocks", level: "Intermediate", blurb: "Queues, rate limits and search: how to do work later, how to say no in time and how to find one thing among millions.", topics: [
+      { id: "sd-queues", title: "Queues and async work", emoji: "2.5", page: "content/system-design/sd-queues.html",
+        summary: "Background work on a real Redis stream and a real Postgres table, with crashed workers, double deliveries, poison messages and a line that never ends.",
+        keywords: ["queue", "visibility timeout", "dead letter queue", "idempotent", "backoff", "SKIP LOCKED", "backpressure", "SQS", "Redis streams"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "later", title: "Work that can wait", emoji: "", group: "Lesson", keywords: ["queue", "message", "job", "producer", "consumer", "worker", "asynchronous", "202 Accepted", "load levelling", "backlog", "Little’s law"] },
+        { id: "ack", title: "Take it, hide it, confirm it", emoji: "", group: "Lesson", keywords: ["acknowledgement", "ack", "visibility timeout", "lease", "heartbeat", "redelivery", "Redis streams", "consumer group", "pending entries list", "prefetch", "push", "pull"] },
+        { id: "once", title: "Why every message may come twice", emoji: "", group: "Lesson", keywords: ["at most once", "at least once", "exactly once", "idempotent", "deduplication", "idempotency key", "transaction", "message id", "SQS FIFO"] },
+        { id: "poison", title: "Failing well: retries, backoff and the dead letter queue", emoji: "", group: "Lesson", keywords: ["poison message", "dead letter queue", "DLQ", "retry", "exponential backoff", "full jitter", "transient", "permanent", "maxReceiveCount", "redrive", "head of line blocking"] },
+        { id: "table", title: "A queue inside the database you already have", emoji: "", group: "Lesson", keywords: ["SKIP LOCKED", "FOR UPDATE", "row lock", "Postgres queue", "transaction", "lease", "partial index", "job table"] },
+        { id: "press", title: "When the line never ends: limits and backpressure", emoji: "", group: "Lesson", keywords: ["backpressure", "bounded queue", "goodput", "LIFO", "backlog queue", "age of oldest message", "Slack job queue", "load shedding", "spare capacity", "noisy neighbour"] },
+        { id: "choose", title: "Order, many readers, and which queue to take", emoji: "", group: "Lesson", keywords: ["ordering", "FIFO", "message group", "partition key", "version", "publish subscribe", "fan-out", "SQS", "RabbitMQ", "Kafka", "Redis streams", "delayed job", "cron"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-rate-limiting", title: "Rate limiting and load shedding", emoji: "2.6", page: "content/system-design/sd-rate-limiting.html",
+        summary: "From one counter to a distributed rate limiter: the algorithms traced by hand, the race and its cure on a real Redis, polite refusals, and a full interview drill.",
+        keywords: ["rate limiting", "token bucket", "GCRA", "sliding window", "Lua", "429", "load shedding", "fail open"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "why", title: "Why a good service sometimes says no", emoji: "", group: "Lesson", keywords: ["rate limiting", "quota", "API key", "IP address", "IPv6", "concurrency limit", "gateway", "dark launch", "login protection", "cost based limit"] },
+        { id: "window", title: "Counting in a window, and the trick with midnight", emoji: "", group: "Lesson", keywords: ["fixed window", "sliding window log", "sliding window counter", "boundary burst", "counter", "Cloudflare", "quota"] },
+        { id: "bucket", title: "The token bucket, and its twin with one number", emoji: "", group: "Lesson", keywords: ["token bucket", "leaky bucket", "GCRA", "burst", "refill", "lazy refill", "theoretical arrival time", "nginx limit_req", "nodelay"] },
+        { id: "redis", title: "Twenty servers, one count: the race and the script in Redis", emoji: "", group: "Lesson", keywords: ["race condition", "atomic", "INCR", "EXPIRE", "Lua", "EVAL", "EVALSHA", "Redis cluster", "hash tag", "clock", "shared counter"] },
+        { id: "answer", title: "Saying no politely: 429, Retry-After and good clients", emoji: "", group: "Lesson", keywords: ["429 Too Many Requests", "Retry-After", "503", "RateLimit headers", "RFC 6585", "client side throttling", "backoff", "jitter"] },
+        { id: "shed", title: "When everybody is polite and it is still too much", emoji: "", group: "Lesson", keywords: ["load shedding", "triage", "priority", "criticality", "goodput", "concurrency limit", "additive increase multiplicative decrease", "fail open", "fail closed", "Google Cloud 2025", "health check"] },
+        { id: "drill", title: "The interview drill: design a distributed rate limiter", emoji: "", group: "Lesson", keywords: ["system design interview", "distributed rate limiter", "token packets", "hot key", "fail open", "circuit breaker", "multi region", "dry run"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-search", title: "Search and typeahead", emoji: "2.7", page: "content/system-design/sd-search.html",
+        summary: "Search from the ground: the inverted index, words, BM25 by hand, segments, shards, typeahead with tries, and how the index is fed, rebuilt and judged.",
+        keywords: ["inverted index", "BM25", "segments", "shards", "typeahead", "trie", "Elasticsearch", "full text search"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "index", title: "The inverted index: a list for each word", emoji: "", group: "Lesson", keywords: ["inverted index", "posting list", "postings", "intersection", "skip pointers", "delta encoding", "gap encoding", "trigram", "n-gram", "full text search"] },
+        { id: "words", title: "From text to words, and why the question is treated the same", emoji: "", group: "Lesson", keywords: ["tokenizer", "analyzer", "stemming", "lemmatization", "stop words", "synonyms", "phrase query", "positions", "tsvector", "tsquery", "GIN", "edit distance", "fuzzy search"] },
+        { id: "bm25", title: "BM25: which page comes first", emoji: "", group: "Lesson", keywords: ["BM25", "tf-idf", "idf", "inverse document frequency", "term frequency", "relevance", "ranking", "k1", "b", "Okapi", "semantic search", "vector search", "hybrid search", "reranking"] },
+        { id: "segments", title: "Segments: how an index that never changes stays fresh", emoji: "", group: "Lesson", keywords: ["segment", "Lucene", "refresh", "near real time", "merge", "tiered merge", "translog", "immutable", "deleted documents", "write amplification", "bulk indexing"] },
+        { id: "shards", title: "Many machines, one question", emoji: "", group: "Lesson", keywords: ["shard", "replica", "scatter gather", "coordinator", "top k", "heap", "deep paging", "search_after", "tail latency", "document partitioning", "term partitioning", "routing"] },
+        { id: "typeahead", title: "Typeahead: suggestions before the word is finished", emoji: "", group: "Lesson", keywords: ["typeahead", "autocomplete", "trie", "prefix", "top k", "debounce", "ZRANGEBYLEX", "sorted set", "suggestions", "search as you type", "trending"] },
+        { id: "system", title: "The whole system, from the database to a good result", emoji: "", group: "Lesson", keywords: ["Elasticsearch", "OpenSearch", "reindex", "alias", "outbox", "change data capture", "precision", "recall", "nDCG", "access control", "split brain", "zero results", "search quality"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
