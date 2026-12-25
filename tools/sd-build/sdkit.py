@@ -3,7 +3,7 @@
     see(sid, tid, title, why)   a card that links to a chapter of another subject, or to a chapter of this one.
                                 The (subject, topic) pair is checked against data/catalog.js loaded with Node, so a
                                 bare id such as 'networking' must really be a topic of that subject. Chapters of this
-                                subject that are not built yet are allowed when they are in PLANNED (all 57 sd- ids
+                                subject that are not built yet are allowed when they are in PLANNED (all 62 sd- ids
                                 of the plan in /mnt/project-files/system-design-course/final.md).
     story(title, when, text, src)
                                 a real incident told simply, with its date and an https link to the primary source
@@ -72,14 +72,14 @@ REAL = {}
 PLANNED = {'sd-' + s for s in (
     'what-is-a-server networking numbers requirements interview-method '
     'load-balancing caching cdn-edge blob-storage queues rate-limiting search '
-    'data-models storage-engines encoding replication partitioning databases-at-scale '
+    'db-basics data-models storage-engines encoding replication partitioning databases-at-scale sketches '
     'partial-failure clocks-ids consistency consensus transactions '
     'logs-streams delivery workflows batch-stream '
-    'api-design realtime auth-architecture multi-tenancy backend-anatomy resilience microservices testing-systems '
-    'observability sre deploy-safety data-migrations multi-region compute-cost security-privacy '
+    'api-design realtime identity auth-architecture multi-tenancy backend-anatomy resilience microservices testing-systems '
+    'observability sre deploy-safety data-migrations multi-region containers compute-cost security-privacy '
     'case-shortener case-feed case-chat case-collab case-geo case-booking case-money case-media '
-    'case-crawler-scheduler case-analytics case-kv case-llm lld staff mock').split()}
-assert len(PLANNED) == 57
+    'case-crawler-scheduler case-analytics case-kv case-llm oop-patterns lld staff mock').split()}
+assert len(PLANNED) == 62
 
 FUNCS = ['sdFoundModules', 'sdBlocksModules', 'sdDataModules', 'sdDistModules', 'sdMotionModules', 'sdBackendModules',
          'sdProdModules', 'sdIvModules']
