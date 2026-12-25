@@ -3,6 +3,8 @@
    <div class="viz" data-viz="jboot"></div>      the auto configurations Boot checks at start up, and why each one matches or not
    <div class="viz" data-viz="jprops"></div>     one setting looked up in every source, strongest first
    <div class="viz" data-viz="jbeans"></div>     the bean container finding, creating and wiring beans, and the errors when it cannot
+   <div class="viz" data-viz="jpick"></div>      which bean fills one constructor parameter: type, qualifier, primary, parameter name
+   <div class="viz" data-viz="jscope"></div>     singleton and prototype, injected once or asked for again
    <div class="viz" data-viz="jproxy"></div>     a call going through a Spring proxy, and the self call that skips it
    <div class="viz" data-viz="jdispatch"></div>  one HTTP request on its way through Tomcat, the filters and the DispatcherServlet
    <div class="viz" data-viz="jvalid"></div>     Bean Validation checking a request field by field, then the ProblemDetail answer
@@ -169,6 +171,85 @@
     }
     K.wireSeg(b, 'gw', v => { gw = v; build(); });
     K.wireSeg(b, 'sc', v => { sc = v; build(); });
+    build();
+  };
+
+  /* ---------- jpick: which bean fills one constructor parameter ---------- */
+  W.jpick = el => {
+    const b = K.shell(el, 'Which gateway will be injected', 'Choose the beans and the hints, then press Play. The container narrows the candidates step by step and stops when exactly one is left.');
+    b.innerHTML = `${row('Beans', chips('bean', [['upi', 'upiGateway', 1], ['card', 'cardGateway', 1], ['fake', 'fakeGateway', 0]]))}
+      ${row('@Primary on', K.seg('prim', [['', 'none'], ['upi', 'upiGateway'], ['card', 'cardGateway']], ''))}
+      ${row('@Qualifier', K.seg('qual', [['', 'none'], ['card', '"cardGateway"']], ''))}
+      ${row('Parameter name', K.seg('par', [['payments', 'payments'], ['upiGateway', 'upiGateway']], 'payments'))}
+      <pre class="jv-code sv-out" data-want style="min-height:0"></pre>
+      <ul class="sv-list" data-list></ul>
+      <p style="margin:6px 0"><span class="jv-res" data-res>not decided yet</span></p>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let prim = '', qual = '', par = 'payments', steps = [];
+    const NAME = { upi: 'upiGateway', card: 'cardGateway', fake: 'fakeGateway' };
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { left: null, m: 'Press ▶ Play.' };
+      const have = ['upi', 'card', 'fake'].filter(k => isOn(b, 'bean', k));
+      $('[data-want]', b).textContent = `OrderService(${qual ? '@Qualifier("cardGateway") ' : ''}PaymentGateway ${par})`;
+      $('[data-list]', b).innerHTML = ['kitchen', ...have].map(k => { const out = st.left && !st.left.includes(k); return `<li class="${st.win === k ? 'ok' : out ? 'dim' : ''}"><b>${NAME[k] || k}</b><small>${k === 'kitchen' ? 'a Kitchen' : 'a PaymentGateway'}${prim === k ? ', @Primary' : ''}${out ? ', out' : ''}</small></li>`; }).join('');
+      const o = $('[data-res]', b); o.textContent = st.res || 'not decided yet'; o.className = 'jv-res' + (st.res ? (st.win ? ' yes' : ' no') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      let left = ['upi', 'card', 'fake'].filter(k => isOn(b, 'bean', k));
+      steps = [{ left: null, m: 'The container wants to call this constructor. It must find one bean for the parameter.' }];
+      const end = () => P.load(steps.length + 1);
+      const win = (k, why) => { steps.push({ left: [k], win: k, res: NAME[k] + ' is injected', m: `${why} <mark>${NAME[k]}</mark> goes into the constructor.` }); end(); };
+      steps.push({ left: left.slice(), m: `Question 1 is the type. Every bean that is not a PaymentGateway drops out, and ${left.length === 1 ? '1 candidate is' : left.length + ' candidates are'} left.` });
+      if (!left.length) { steps.push({ left: [], res: 'the start fails', m: 'Nobody can do the job. The start stops with <mark>required a bean of type PaymentGateway that could not be found</mark>.' }); end(); return; }
+      if (qual) {
+        left = left.filter(k => k === 'card');
+        steps.push({ left: left.slice(), m: 'Question 2 is the qualifier. Only a bean named cardGateway may stay, whatever else is marked.' });
+        if (!left.length) { steps.push({ left: [], res: 'the start fails', m: 'There is no bean with that name, so nobody is left. A qualifier is a strict wish, and <mark>the start fails</mark>.' }); end(); return; }
+      }
+      if (left.length === 1) { win(left[0], 'Exactly one is left, so the search is over.'); return; }
+      steps.push({ left: left.slice(), m: `${qual ? '' : 'There is no qualifier. '}Question 3 is the primary mark. ${prim && left.includes(prim) ? NAME[prim] + ' carries @Primary.' : 'None of the candidates carries @Primary.'}` });
+      if (prim && left.includes(prim)) { win(prim, 'The usual one wins when nobody says more.'); return; }
+      const byName = left.find(k => NAME[k] === par);
+      steps.push({ left: left.slice(), m: `Question 4 is the name of the parameter, ${par}. ${byName ? 'A bean with this very name exists.' : 'No bean has this name.'}` });
+      if (byName) { win(byName, 'The parameter name decides.'); return; }
+      steps.push({ left: left.slice(), res: 'the start fails', m: `No question is left and there are still ${left.length} candidates. The start stops with <mark>required a single bean, but ${left.length} were found</mark>.` }); end();
+    }
+    wireChips(b, 'bean', build);
+    K.wireSeg(b, 'prim', v => { prim = v; build(); }); K.wireSeg(b, 'qual', v => { qual = v; build(); }); K.wireSeg(b, 'par', v => { par = v; build(); });
+    build();
+  };
+
+  /* ---------- jscope: how many plates are made ---------- */
+  W.jscope = el => {
+    const b = K.shell(el, 'How many plates are made', 'Choose the scope of Plate, how the waiter gets a plate, and the number of guests. Then press Play and count.');
+    b.innerHTML = `${row('Scope of Plate', K.seg('sc', [['prototype', 'prototype'], ['singleton', 'singleton']], 'prototype'))}
+      ${row('The waiter uses', K.seg('how', [['once', 'the injected plate'], ['fresh', 'plates.getObject()']], 'once'))}
+      ${row('Guests', '<input class="jv-in" type="number" min="1" max="6" data-in="n" value="3" aria-label="Guests" style="width:80px">')}
+      <div class="jv-grid2"><div><b>Plates that exist</b><ul class="sv-list" data-plates></ul></div><div><b>Who eats from which plate</b><ul class="sv-list" data-guests></ul></div></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let sc = 'prototype', how = 'once', steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { p: 0, g: [], on: 0, m: 'Press ▶ Play.' };
+      $('[data-plates]', b).innerHTML = Array.from({ length: st.p }, (_, i) => `<li class="${i + 1 === st.on ? 'on' : 'ok'}"><b>Plate ${i + 1}</b></li>`).join('') || '<li class="dim">none yet</li>';
+      $('[data-guests]', b).innerHTML = st.g.map((x, i) => `<li><b>guest ${i + 1}</b><small>plate ${x}</small></li>`).join('') || '<li class="dim">no guests yet</li>';
+      msg(b, f, steps.length, st.m);
+    }, 1200);
+    function build() {
+      const n = Math.max(1, Math.min(6, Math.round(+$('[data-in="n"]', b).value) || 1));
+      const g = []; let p = 1;
+      steps = [{ p: 0, g: [], on: 0, m: 'The container creates the waiter. The waiter is a singleton, so this happens once.' }];
+      steps.push({ p, g: [], on: 1, m: how === 'once' ? 'The constructor of the waiter asks for a Plate. That is one wish, and plate 1 is made.' : sc === 'singleton' ? 'The shared plate is made at the start, like every singleton. The waiter holds an ObjectProvider, a handle to ask with.' : 'The waiter gets an ObjectProvider, a handle to ask with. No plate is needed for that.' });
+      if (how === 'fresh' && sc === 'prototype') { p = 0; steps[1].p = 0; steps[1].on = 0; }
+      for (let i = 1; i <= n; i++) {
+        if (how === 'fresh' && sc === 'prototype') { p++; g.push(p); steps.push({ p, g: g.slice(), on: p, m: `Guest ${i} arrives and the waiter calls getObject(). A prototype is made new for each wish, so plate ${p} is made.` }); }
+        else { g.push(1); steps.push({ p, g: g.slice(), on: 1, m: how === 'once' ? `Guest ${i} arrives. The waiter uses the plate from his constructor, and that is plate 1.` : `Guest ${i} arrives and the waiter calls getObject(). The bean is a singleton, so the container returns plate 1 again.` }); }
+      }
+      steps.push({ p, g: g.slice(), on: 0, m: `<mark>${n} guest${n > 1 ? 's' : ''}, ${p} plate${p > 1 ? 's' : ''}</mark>. ${p === n && n > 1 ? 'Every guest had a clean plate, because every guest caused a wish of its own.' : how === 'once' && sc === 'prototype' ? 'The scope is prototype, and still all share one plate, because the container was asked only once.' : 'All share the one object.'}` });
+      P.load(steps.length + 1);
+    }
+    $('[data-in="n"]', b).addEventListener('input', build);
+    K.wireSeg(b, 'sc', v => { sc = v; build(); }); K.wireSeg(b, 'how', v => { how = v; build(); });
     build();
   };
 

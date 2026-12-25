@@ -398,7 +398,7 @@ def boot_block(key, spec, res):
             body += '<div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div>'
         elif st['k'] != 'log':
             body += f'<div class="cmd"><span>Terminal</span><pre>$ {esc(st["shown"])}</pre></div>'
-        if st['out'] or st['k'] in ('curl', 'sh'):
+        if st['out'].strip() or st['k'] in ('curl', 'sh'):
             bad = st['code'] not in (0, None, 143, 130) or re.search(r'APPLICATION FAILED TO START|BUILD FAILURE', st['out'])
             body += f'<div class="{"err" if bad else "out"}"><span>{STEP_LABEL[st["k"]]}</span><pre>{esc(st["out"]) or "(prints nothing)"}</pre></div>'
         if st.get('note'):
