@@ -6,6 +6,8 @@
                                   deps={...}   crates, built with Cargo, for example {'serde_json': '1'}
                                   trace=False  no line by line recording (threads and async are not recorded)
                                   long=True    the recording may stop at 600 steps
+                                  app={...}    a real Cargo project run as a server with real requests, see
+                                               axumkit.py and AXUM.md (the Axum in production part)
     chapter(slug)               call first in a topic file
     run(key)                    an example box with a "Download this program (.rs)" link
     local(key, why)             the same, for a program that needs your own computer (a server, real files, a database)
@@ -36,14 +38,17 @@ _cat = None
 PLANNED = {'rs-' + s for s in (
     'intro setup vars types funcs control ownership borrow structs enums collections errors modules generics traits '
     'lifetimes closures iterators testing patterns smart threads sync async unsafe macros cli serde web db wasm cargo '
-    'perf design embedded new careers').split()}
+    'perf design embedded new careers axum-app axum-data axum-auth axum-test axum-ship').split()}
 
 
 class RKit(Kit):
-    def code(self, key, src, stdin='', long=False, fail=False, panic=False, deps=None, trace=True, flags=None, args=None):
+    def code(self, key, src, stdin='', long=False, fail=False, panic=False, deps=None, trace=True, flags=None, args=None, app=None):
         if key in self.codes:
             raise SystemExit(f'code block {key} is written twice')
         c = {'src': src.strip('\n'), 'stdin': stdin, 'long': long}
+        if app is not None:
+            # a real Cargo project that is compiled, started as a server and sent real requests (axumkit.py)
+            c.update(app=app, slug=STATE['slug'], trace=False)
         for k, v in (('fail', fail), ('panic', panic), ('deps', deps), ('flags', flags), ('args', args)):
             if v:
                 c[k] = v

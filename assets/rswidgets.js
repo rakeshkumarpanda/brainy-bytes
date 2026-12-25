@@ -2680,3 +2680,168 @@ const RSZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Axum in production A.1  Extractors read a request one part at a time, in the order of the arguments
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  const say = RSZ.say;
+  trace('rsextract', {
+    title: 'Extractors read the order ticket',
+    sub: 'The handler is order(Method, Path&lt;u32&gt;, Query&lt;Rush&gt;, HeaderMap, State&lt;AppState&gt;, Json&lt;NewOrder&gt;). Change the request and watch each extractor take its part, in order, until one says no.',
+    W: 660, H: 420,
+    params: [
+      { k: 'path', label: 'Path and query', type: 'text', v: '/tables/7/orders?rush=yes' },
+      { k: 'ctype', label: 'Content-Type', type: 'select', v: 'json', opts: [['json', 'application/json'], ['text', 'text/plain'], ['none', '(none)']] },
+      { k: 'body', label: 'Body', type: 'text', v: '{"dish": "dosa", "qty": 2}' },
+      { k: 'first', label: 'Put Json first', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A good order: every extractor succeeds.', set: { path: '/tables/7/orders?rush=yes', ctype: 'json', body: '{"dish": "dosa", "qty": 2}', first: false }, play: true },
+      { t: 'Table seven in words: Path says 400.', set: { path: '/tables/seven/orders', ctype: 'json', body: '{"dish": "dosa", "qty": 2}', first: false }, play: true },
+      { t: 'No qty in the body: Json says 422.', set: { path: '/tables/7/orders', ctype: 'json', body: '{"dish": "dosa"}', first: false }, play: true },
+      { t: 'Wrong content type: Json says 415.', set: { path: '/tables/7/orders', ctype: 'text', body: '{"dish": "dosa", "qty": 2}', first: false }, play: true },
+      { t: 'Json before State: it does not compile.', set: { first: true }, play: true }
+    ],
+    frames(p) {
+      const raw = String(p.path).trim() || '/', [pathPart, qs = ''] = raw.split('?');
+      const ctype = p.ctype, body = String(p.body);
+      const q = Object.fromEntries(qs.split('&').filter(Boolean).map(s => { const [k, v = ''] = s.split('='); return [k, v]; }));
+      const fr = [{ at: -1, got: {}, say: `A request arrives: POST ${say(raw)}. axum calls the extractors one by one, from the first argument to the last.` }];
+      if (p.first === true || p.first === 'true') {
+        fr.push({ at: -1, got: {}, bad: true, end: true, ok: false, code: 'compile', say: 'Json is the first argument, so it would eat the body before the other extractors run. rustc refuses with the trait Handler is not implemented, and #[debug_handler] says Json must be the last argument.' });
+        return fr;
+      }
+      const got = {};
+      const step = (at, val, msg) => { got[at] = val; fr.push({ at, got: { ...got }, say: msg }); };
+      const stop = (at, code, msg) => { fr.push({ at, got: { ...got }, bad: true, end: true, ok: false, code, say: msg }); return fr; };
+      step(0, 'POST', 'Method reads the method from the head of the request. It cannot fail.');
+      const m = /^\/tables\/([^/]+)\/orders$/.exec(pathPart);
+      if (!m) return stop(1, 404, `The router finds no route for ${say(pathPart)}, so it answers 404 before any extractor runs.`);
+      if (!/^\d+$/.test(m[1]) || +m[1] > 4294967295) return stop(1, 400, `Path<u32> cannot turn "${say(m[1])}" into a number. It rejects with 400 Bad Request and the handler never runs.`);
+      step(1, m[1], `Path<u32> takes {table} from the URL: table = ${m[1]}.`);
+      if ('rush' in q && !['yes', 'no'].includes(q.rush)) return stop(2, 400, `Query<Rush> wants rush=yes or rush=no, not "${say(q.rush)}". 400 Bad Request.`);
+      step(2, q.rush || '(none)', `Query<Rush> reads the part after the question mark: rush = ${say(q.rush || 'not given, so None')}.`);
+      step(3, ctype === 'none' ? '(no content-type)' : ctype === 'json' ? 'application/json' : 'text/plain', 'HeaderMap copies every header. It only looks, it does not take the body.');
+      step(4, 'shop', 'State<AppState> does not read the request at all. It clones the shared state the router was given.');
+      if (ctype !== 'json') return stop(5, 415, 'Json<NewOrder> checks the content type first. It is not application/json, so it rejects with 415 Unsupported Media Type.');
+      let o;
+      try { o = JSON.parse(body); } catch (e) { return stop(5, 400, 'Json<NewOrder> reads the whole body, but it is not valid JSON. 400 Bad Request.'); }
+      if (!o || typeof o !== 'object' || typeof o.dish !== 'string' || !Number.isInteger(o.qty) || o.qty < 0) return stop(5, 422, 'The body is valid JSON, but it does not fit NewOrder (a dish text and a whole number qty). 422 Unprocessable Entity.');
+      step(5, `${o.qty} ${o.dish}`, `Json<NewOrder> takes the body, the last part, and serde fills the struct: ${o.qty} × ${say(o.dish)}.`);
+      fr.push({ at: 6, got: { ...got }, end: true, ok: true, code: 200, say: 'Every extractor said yes, so the handler finally runs with all six values ready. Your code never sees a broken request.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      const names = ['Method', 'Path<u32>', 'Query<Rush>', 'HeaderMap', 'State<AppState>', 'Json<NewOrder>'];
+      const parts = ['method', 'path', 'query', 'headers', '(shared state)', 'body'];
+      D.text(g, 'the request', 16, 24, { s: 12, b: true, c: c.ink2 });
+      const rows = ['POST', String(z.p.path).split('?')[0], '?' + (String(z.p.path).split('?')[1] || ''), 'content-type: ' + ({ json: 'application/json', text: 'text/plain', none: '(none)' })[z.p.ctype], 'not in the request', String(z.p.body)];
+      rows.forEach((t, i) => {
+        const y = 34 + i * 34, hot = f.at === i, done = f.got && i in f.got;
+        MLZ.rr(g, 16, y, 250, 28, 6, { fill: hot ? CYP.tint(z, f.bad ? 'red' : 'yellow', 0.45) : done ? CYP.tint(z, 'green', 0.2) : c.surf, stroke: i === 4 ? c.line : c.ink2, w: 1, dash: i === 4 ? [4, 3] : undefined });
+        D.text(g, parts[i], 24, y + 18, { s: 10.5, c: c.ink2 });
+        D.text(g, t, 100, y + 18, { s: MLZ.fit(g, t, 160, 11.5, { mono: true }), mono: true, c: c.ink });
+      });
+      D.text(g, 'the handler arguments, in order', 300, 24, { s: 12, b: true, c: c.ink2 });
+      const order = (z.p.first === true || z.p.first === 'true') ? [5, 0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5];
+      order.forEach((k, i) => {
+        const y = 34 + i * 34, hot = f.at === k, done = f.got && k in f.got;
+        MLZ.rr(g, 300, y, 160, 28, 6, { fill: hot ? CYP.tint(z, f.bad ? 'red' : 'yellow', 0.45) : done ? CYP.tint(z, 'green', 0.25) : c.surf, stroke: c.ink2, w: 1.1 });
+        D.text(g, `${i + 1}. ${names[k]}`, 308, y + 18, { s: MLZ.fit(g, `${i + 1}. ${names[k]}`, 146, 11.5, { mono: true }), mono: true, c: c.ink });
+        if (done) { const v = String(f.got[k]); D.text(g, v, 470, y + 18, { s: MLZ.fit(g, v, 176, 11.5, { mono: true }), mono: true, c: c.ink }); }
+        if (hot || done) D.arrow(g, 268, 48 + k * 34, 298, 48 + i * 34, hot && f.bad ? c.red : c.cv, 1.3);
+      });
+      D.text(g, 'parts first (FromRequestParts), the body last (FromRequest)', 300, 252, { s: 11, c: c.ink2 });
+      if (f.end) {
+        const t = f.code === 'compile' ? 'Does not compile' : f.ok ? 'Handler runs' : `Rejected: ${f.code}`;
+        banner(z, z.H - 44, t, f.ok); face(z, z.W - 40, z.H - 90, 13, f.ok ? 'happy' : 'sad');
+      }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Axum in production A.1  A tower layer stack: request id, trace, timeout and CORS wrapped round a handler
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('rslayers', {
+    title: 'Layers wrap the handler like an onion',
+    sub: 'The request goes in through every layer, the handler cooks, and the response comes back out through the same layers in reverse. Change how slow the handler is, the timeout and the origin.',
+    W: 660, H: 430,
+    params: [
+      { k: 'work', label: 'Handler takes (ms)', type: 'range', v: 20, min: 0, max: 3000, step: 10 },
+      { k: 'limit', label: 'Timeout (ms)', type: 'range', v: 1000, min: 100, max: 3000, step: 100 },
+      { k: 'origin', label: 'Origin header', type: 'select', v: 'none', opts: [['none', '(none, like curl)'], ['shop', 'https://shop.example'], ['evil', 'https://evil.example']] },
+      { k: 'off', label: 'No TimeoutLayer', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A fast handler: 200 and one log line.', set: { work: 20, limit: 1000, origin: 'none', off: false }, play: true },
+      { t: 'A slow handler: the timeout answers 408.', set: { work: 3000, limit: 1000, origin: 'none', off: false }, play: true },
+      { t: 'The same slow handler with no timeout.', set: { work: 3000, limit: 1000, origin: 'none', off: true }, play: true },
+      { t: 'A browser from another site.', set: { work: 20, limit: 1000, origin: 'evil', off: false }, play: true }
+    ],
+    frames(p) {
+      const work = +p.work, limit = +p.limit, off = p.off === true || p.off === 'true';
+      const L = off ? ['RequestId', 'Trace', 'Cors'] : ['RequestId', 'Trace', 'Timeout', 'Cors'];
+      const fr = [{ dir: 'in', at: -1, log: [], say: `A GET /hello arrives at the outside of the stack. Layers listed first in ServiceBuilder are the outer ones: ${L.join(', then ')}.` }];
+      const log = [];
+      const IN = {
+        RequestId: 'SetRequestIdLayer gives the request an x-request-id (a new UUID if the client sent none).',
+        Trace: 'TraceLayer opens a span for this request and starts a clock.',
+        Timeout: `TimeoutLayer starts a ${limit} ms alarm around everything inside it.`,
+        Cors: 'CorsLayer notes the Origin header. A plain GET passes straight through.'
+      };
+      L.forEach((n, i) => fr.push({ dir: 'in', at: i, log: [...log], say: IN[n] }));
+      const ti = L.indexOf('Timeout');
+      if (!off && work > limit) {
+        fr.push({ dir: 'in', at: 4, log: [...log], slow: true, say: `The handler is still working after ${limit} ms. It needs ${work} ms.` });
+        fr.push({ dir: 'out', at: ti, log: [...log], cut: true, say: `The alarm rings. TimeoutLayer drops the handler's future, so the handler is cancelled where it was waiting, and the layer answers 408 Request Timeout itself.` });
+        for (let i = ti - 1; i >= 0; i--) {
+          if (L[i] === 'Trace') log.push(`finished latency=${limit} ms status=408`);
+          fr.push({ dir: 'out', at: i, log: [...log], code: 408, say: L[i] === 'Trace' ? `TraceLayer sees the 408 come back and writes the log line with latency=${limit} ms.` : 'PropagateRequestId copies x-request-id onto the response, so the client can quote it to support.' });
+        }
+        fr.push({ dir: 'out', at: -1, log: [...log], end: true, ok: true, code: 408, say: 'The client got 408 after the limit instead of waiting, and the log shows exactly which request was slow. Its database connection and memory are free again.' });
+        return fr;
+      }
+      fr.push({ dir: 'in', at: L.length, log: [...log], slow: off && work > limit, say: off && work > limit ? `The handler takes ${work} ms and nothing stops it. If it were stuck on a dead database, the request would hold its connection for ever.` : `The handler runs and returns "hello" after ${work} ms.` });
+      for (let i = L.length - 1; i >= 0; i--) {
+        const n = L[i];
+        let msg;
+        if (n === 'Cors') msg = p.origin === 'none' ? 'CorsLayer adds access-control-allow-origin: https://shop.example. curl ignores it.' : `CorsLayer adds access-control-allow-origin: https://shop.example. The browser compares it with ${p.origin === 'shop' ? 'https://shop.example: they match' : 'https://evil.example: they do not match'}.`;
+        else if (n === 'Timeout') msg = `TimeoutLayer switches the alarm off. ${work} ms is under ${limit} ms.`;
+        else if (n === 'Trace') { log.push(`finished latency=${work} ms status=200`); msg = `TraceLayer writes one line: latency=${work} ms status=200.`; }
+        else msg = 'PropagateRequestId copies x-request-id onto the response.';
+        fr.push({ dir: 'out', at: i, log: [...log], code: 200, say: msg });
+      }
+      const evil = p.origin === 'evil';
+      if (off && work > limit) { fr.push({ dir: 'out', at: -1, log: [...log], end: true, ok: false, code: 200, say: `The answer came, but only after ${work} ms. With no deadline, every slow request keeps a worker, memory and a database connection busy, and a small slowdown can grow into an outage.` }); return fr; }
+      fr.push({ dir: 'out', at: -1, log: [...log], end: true, ok: !evil, code: 200, say: evil ? 'The server sent 200 with the data, but the browser on evil.example sees the origin does not match and hides the response from that page. CORS is checked by the browser, so it is not access control. Use auth for that.' : 'The response leaves the stack with its status, a request id and CORS headers, and one log line was written on the way out.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g, off = z.p.off === true || z.p.off === 'true';
+      const L = off ? ['RequestId', 'Trace', 'Cors'] : ['RequestId', 'Trace', 'Timeout', 'Cors'];
+      L.forEach((n, i) => {
+        const x = 16 + i * 34, y = 20 + i * 30, w = 420 - i * 68, h = 260 - i * 60;
+        const hot = f.at === i, cut = f.cut && f.at === i;
+        MLZ.rr(g, x, y, w, h, 12, { fill: cut ? CYP.tint(z, 'red', 0.3) : hot ? CYP.tint(z, 'yellow', 0.4) : CYP.tint(z, ['blue', 'purple', 'green', 'orange'][i], 0.12), stroke: c.ink2, w: 1.1 });
+        D.text(g, n + 'Layer', x + 10, y + 20, { s: 12, b: true, c: c.ink });
+      });
+      const hx = 16 + L.length * 34, hy = 20 + L.length * 30;
+      MLZ.rr(g, hx, hy, 148, 36, 8, { fill: f.at === L.length ? CYP.tint(z, f.slow ? 'red' : 'yellow', 0.5) : c.surf, stroke: c.ink, w: 1.3 });
+      D.text(g, 'handler', hx + 74, hy + 23, { a: 'center', s: 12.5, b: true, c: c.ink });
+      D.text(g, f.dir === 'in' ? 'request going in' : 'response coming out', 460, 30, { s: 12, b: true, c: c.ink2 });
+      if (f.code) D.text(g, `status ${f.code}`, 460, 56, { s: 15, b: true, mono: true, c: c.ink });
+      D.text(g, 'server log', 16, 304, { s: 12, b: true, c: c.ink2 });
+      MLZ.rr(g, 16, 312, 628, 54, 6, { fill: c.surf, stroke: c.line, w: 1 });
+      (f.log.length ? f.log : ['(nothing yet)']).slice(-2).forEach((t, i) => D.text(g, t.startsWith('(') ? t : ' INFO request: ' + t, 26, 332 + i * 20, { s: MLZ.fit(g, ' INFO request: ' + t, 600, 11.5, { mono: true }), mono: true, c: f.log.length ? c.ink : c.ink2 }));
+      if (f.end) { banner(z, z.H - 44, f.code === 408 ? '408 after the limit' : f.ok ? '200 OK' : off ? 'Slow, nothing stopped it' : 'Browser hides it', f.code === 408 || f.ok); face(z, z.W - 40, 120, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();

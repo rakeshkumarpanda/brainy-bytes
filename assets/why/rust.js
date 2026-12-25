@@ -125,3 +125,12 @@ WHY.add({
     "route, method, extractors, handler, response",
     "Extractors check the input before your code runs, so handlers stay short and safe."]
 });
+/* Axum in production (tools/rust-build/axum-topics) */
+WHY.add({
+  "rsextract": ["A cook reads an order ticket: the table number, the notes, then the dishes. What happens when the table number is missing?",
+    "Parts extractors first, the one body extractor last. The first one that fails answers for all",
+    "Your handler only runs when every extractor said yes, so it never sees a broken request."],
+  "rslayers": ["A parcel is wrapped in paper, then a box, then a label. Which wrapping do you see first, and which do you open last?",
+    "The first layer listed is the outermost: first in, last out",
+    "Put TraceLayer outside, give every request a deadline with TimeoutLayer, and remember that CORS only guides browsers."]
+});
