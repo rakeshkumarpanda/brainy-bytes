@@ -22558,6 +22558,24 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-staff", title: "Staff level design", emoji: "8.15", page: "content/system-design/sd-staff.html",
+        summary: "Finding the problem, decision records, build or buy over years, migrations that end, design reviews, and what changes in a staff interview.",
+        keywords: ["staff engineer", "ADR", "design review", "build vs buy", "migration", "critical path", "decision making", "boring technology"],
+        minutes: 150, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "role", title: "From the solution to the problem", emoji: "", group: "Lesson", keywords: ["staff engineer", "senior vs staff", "problem statement", "archetypes", "influence without authority", "scope"] },
+        { id: "write", title: "Decisions that can be read later", emoji: "", group: "Lesson", keywords: ["ADR", "architecture decision record", "one way door", "two way door", "reversible decisions", "design doc", "superseded"] },
+        { id: "buy", title: "Build it, rent it, or leave it", emoji: "", group: "Lesson", keywords: ["build vs buy", "total cost of ownership", "opportunity cost", "vendor lock-in", "innovation tokens", "boring technology", "SaaS"] },
+        { id: "migr", title: "Migrations that come to an end", emoji: "", group: "Lesson", keywords: ["migration", "technical debt", "ratchet", "long tail", "rollback", "TSB", "GitHub MySQL", "deprecation"] },
+        { id: "review", title: "Reviewing the design of others", emoji: "", group: "Lesson", keywords: ["design review", "comments", "code review tone", "must should ask", "failure walk", "at least once", "reviewer"] },
+        { id: "round", title: "Many teams, one end, and the staff interview", emoji: "", group: "Lesson", keywords: ["critical path", "dependencies", "alignment", "staff interview", "influence", "behavioural questions", "program management"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

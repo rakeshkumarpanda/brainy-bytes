@@ -300,3 +300,119 @@ const PZ4 = (() => {
     }
   });
 })();
+
+/* ================================================================ 8.15 staff level design */
+(() => {
+  const { t, cell, words, last } = PZ4;
+  const k0 = n => Math.round(n / 1000).toLocaleString('en-US');
+
+  const DOORS = { button: ['colour of a button', 1, 0], library: ['library for dates', 4, 0], server: ['size of the servers', 2, 0], ids: ['form of the customer number', 120, 1], contract: ['contract for three years', 200, 1], api: ['public API for partners', 150, 1] };
+  CW.trace('sdstfdoor', {
+    title: 'How much care does a decision need',
+    sub: 'A team must decide several things, one after the other. Type them: button, library, server, ids, contract, api. Choose which one is a mistake, counted from 1, or 0 for none. Then choose how the team decides.',
+    ask: 'The team checks everything twice. Why does it lose a quarter of a year without a single mistake?',
+    rule: 'WHAT CAN BE TAKEN BACK IS DECIDED QUICKLY. WHAT CANNOT BE TAKEN BACK IS DECIDED SLOWLY',
+    take: f => { const l = last(f); return `${l.sum} days in all: ${l.w} for deciding and ${l.u} for taking a mistake back. ${l.h === 'heavy' ? 'The long review finds the mistake, and small things wait as long as large ones.' : l.h === 'light' ? (l.u >= 100 ? 'Quick for all is fine until the mistake is behind a door that does not open again.' : 'It went well, because the mistake was cheap to take back or there was none.') : 'The care went where a mistake would have been expensive.'}`; },
+    W: 660, H: 330,
+    params: [{ k: 'd', label: 'Decisions', type: 'text', v: 'button library ids server contract button' }, { k: 'x', label: 'Number of the mistake', min: 0, max: 6, v: 0 }, { k: 'h', label: 'How the team decides', type: 'select', v: 'heavy', opts: [['heavy', 'long review for all'], ['light', 'quickly for all'], ['fit', 'by the kind of door']] }],
+    tips: [{ t: 'Everything gets the long review.', set: { d: 'button library ids server contract button', x: 0, h: 'heavy' }, play: true }, { t: 'Everything quickly, and number 3 is wrong.', set: { d: 'button library ids server contract button', x: 3, h: 'light' }, play: true }, { t: 'The same mistake, with care by the kind of door.', set: { d: 'button library ids server contract button', x: 3, h: 'fit' }, play: true }],
+    frames(p) {
+      const L = words(p.d, Object.keys(DOORS), 6, 'Decisions'), rows = []; let w = 0, u = 0;
+      const S = () => ({ L, rows: rows.slice(), w, u, sum: w + u, h: p.h });
+      const fr = [{ ...S(), say: 'A long review takes 15 days and finds the mistake. A quick decision takes 1 day and finds nothing.', calc: 'long 15, quick 1' }];
+      L.forEach((n, i) => {
+        const [name, undo, one] = DOORS[n], long = p.h === 'heavy' || (p.h === 'fit' && one), bad = p.x === i + 1, a = long ? 15 : 1, b = bad && !long ? undo : 0; w += a; u += b; rows.push([a, b, one, bad]);
+        fr.push({ ...S(), say: `Number ${i + 1}, the ${name}. ${long ? 'It gets the long review.' : 'It is decided in a day.'} ${bad ? (long ? 'The review finds that the first idea was wrong, before it is built.' : `It was wrong, and taking it back costs ${undo} ${undo === 1 ? 'day' : 'days'}.`) : ''}`, calc: `${a}${b ? ` + ${b}` : ''} → sum ${w + u}` });
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const X = 290, s = 330 / Math.max(120, ...f.rows.map(r => r[0] + r[1]));
+      f.L.forEach((n, i) => {
+        const y = 16 + i * 44, r = f.rows[i], one = DOORS[n][2]; t(z, DOORS[n][0], 20, y + 17, { s: 12.5, b: true, w: 176, c: r ? 'ink' : 'ink2' });
+        cell(z, 200, y + 4, 76, 26, one ? 'one way' : 'two way', one ? 'orange' : 'green', { s: 10.5 });
+        if (r) { MLZ.rr(z.g, X, y + 5, Math.max(4, r[0] * s), 24, 4, { fill: FDZ.tint(z, 'accent', 0.5), stroke: FDZ.col(z, 'accent') }); if (r[1]) MLZ.rr(z.g, X + r[0] * s + 2, y + 5, Math.max(4, r[1] * s), 24, 4, { fill: FDZ.tint(z, 'red', 0.4), stroke: FDZ.col(z, 'red') }); const e = X + (r[0] + r[1]) * s; e > 560 ? t(z, `${r[0] + r[1]} days`, e - 12, y + 18, { a: 'right', s: 12, b: true }) : t(z, `${r[0] + r[1]} ${r[0] + r[1] === 1 ? 'day' : 'days'}`, e + 10, y + 18, { s: 12, b: true }); }
+      });
+      t(z, `deciding: ${f.w}`, 20, 304, { s: 14.5, b: true, c: 'accent' }); t(z, `taking back: ${f.u}`, 190, 304, { s: 14.5, b: true, c: f.u ? 'red' : 'ink2' }); t(z, `sum: ${f.sum} days`, 640, 304, { a: 'right', s: 14.5, b: true });
+    }
+  });
+
+  CW.trace('sdstfbuy', {
+    title: 'Build it or rent it',
+    sub: 'Building costs much at the start and little later. Renting costs little at the start and a fee for ever. One engineer costs 9,000 euros a month in this example. Set the numbers of your case.',
+    ask: 'The rented one is cheaper today. Will it still be cheaper in five years?',
+    rule: 'COMPARE THE SUM OVER YEARS, WITH THE CARE THAT BEGINS AFTER THE FIRST DAY',
+    take: f => { const l = last(f); return `${l.x ? `Building is cheaper in total from month ${l.x} on.` : 'In five years building never becomes cheaper.'} Half a year more to build, or a little more care, moves this point a lot. So treat it as a range and not as a date.`; },
+    W: 660, H: 340,
+    params: [{ k: 'n', label: 'Engineers who build', min: 1, max: 6, v: 3 }, { k: 'm', label: 'Months to build', min: 2, max: 15, v: 6 }, { k: 'c', label: 'Care afterwards, in persons', min: 0, max: 2, step: 0.25, v: 0.5 }, { k: 'f', label: 'Fee a month, thousand', min: 1, max: 15, v: 4 }, { k: 'g', label: 'The fee grows a year by %', min: 0, max: 100, step: 10, v: 50 }],
+    tips: [{ t: 'The plan as it stands in the proposal.', set: { n: 3, m: 6, c: 0.5, f: 4, g: 50 }, play: true }, { t: 'The plan as it often ends.', set: { n: 3, m: 9, c: 1, f: 4, g: 50 }, play: true }, { t: 'Our use of it does not grow.', set: { n: 3, m: 6, c: 0.5, f: 4, g: 0 }, play: true }],
+    frames(p) {
+      const A = [0], B = [9000]; let x = null; for (let m = 1; m <= 60; m++) { A.push(9000 * (p.n * Math.min(m, p.m) + p.c * Math.max(0, m - p.m))); B.push(B[m - 1] + p.f * 1000 * (1 + p.g / 100) ** Math.floor((m - 1) / 12)); if (!x && A[m] < B[m]) x = m; }
+      const top = Math.max(A[60], B[60]), fr = [{ p, A, B, top, k: 0, x: null, say: 'Connecting the rented service costs one engineer for a month. Building has not begun yet.', calc: 'month 0: 0 | 9 thousand' }];
+      for (let y = 1; y <= 5; y++) { const k = y * 12, hit = x && x <= k && x > k - 12; fr.push({ p, A, B, top, k, x: x && x <= k ? x : null, say: `After ${y} ${y === 1 ? 'year' : 'years'} building has cost ${k0(A[k])} thousand and renting ${k0(B[k])} thousand.${hit ? ` The lines crossed in month ${x}.` : ''}`, calc: `month ${k}: ${k0(A[k])} | ${k0(B[k])}` }); }
+      return fr;
+    },
+    paint(z, f) {
+      const X = m => 70 + m * 9, Y = v => 290 - v / f.top * 240, line = (V, c) => { for (let m = 1; m <= f.k; m++) MLZ.D.line(z.g, X(m - 1), Y(V[m - 1]), X(m), Y(V[m]), FDZ.col(z, c), 3.2); };
+      for (let y = 0; y <= 5; y++) { MLZ.D.line(z.g, X(y * 12), 40, X(y * 12), 290, z.col.line, 0.8); t(z, y ? `year ${y}` : 'start', X(y * 12), 308, { a: 'center', s: 11.5, c: 'ink2' }); }
+      MLZ.D.line(z.g, 70, 290, 610, 290, z.col.line, 1.6); t(z, `${k0(f.top)}`, 62, 50, { a: 'right', s: 11.5, c: 'ink2' }); t(z, '0', 62, 290, { a: 'right', s: 11.5, c: 'ink2' });
+      line(f.A, 'purple'); line(f.B, 'orange'); t(z, `built: ${k0(f.A[f.k])} thousand`, 90, 20, { s: 14, b: true, c: 'purple' }); t(z, `rented: ${k0(f.B[f.k])} thousand`, 330, 20, { s: 14, b: true, c: 'orange' });
+      if (f.x) { MLZ.D.circle(z.g, X(f.x), Y(f.A[f.x]), 9, { fill: FDZ.col(z, 'green') }); t(z, `month ${f.x}`, X(f.x), Y(f.A[f.x]) + 24, { a: 'center', s: 12.5, b: true, c: 'green' }); }
+    }
+  });
+
+  CW.trace('sdstfmigr', {
+    title: 'Two systems for how long',
+    sub: 'Twelve teams use the old login system, and a new one is ready. Some teams have an old application that is hard to move. Every quarter of a year with both systems costs 2 engineers who look after the old one.',
+    ask: 'Ten of twelve teams have moved. Why does the old system cost as much as before?',
+    rule: 'CLOSE THE OLD DOOR FIRST, MAKE THE EASY PART EASY, AND THEN HELP THE LAST ONES YOURSELF',
+    take: f => { const l = last(f); return l.over ? `Finished after ${l.q} quarters. The old system is switched off, and the cost ends.` : `After ${l.q} quarters ${l.old} ${l.old === 1 ? 'team is' : 'teams are'} still on the old system, so nothing can be switched off. The whole cost of the old system goes on.`; },
+    W: 660, H: 320,
+    params: [{ k: 'h', label: 'Hard teams', min: 0, max: 5, v: 2 }, { k: 'n', label: 'New teams may start on', type: 'select', v: 'old', opts: [['old', 'old or new, one of them takes the old'], ['new', 'the new system only']] }, { k: 't', label: 'The easy teams move', type: 'select', v: 'hand', opts: [['hand', 'by hand, 2 in a quarter'], ['tool', 'with a tool, ready after 2 quarters, then 5']] }, { k: 'e', label: 'The hard teams', type: 'select', v: 'leave', opts: [['leave', 'are asked by mail'], ['help', 'get help, 1 in a quarter']] }],
+    tips: [{ t: 'A plan that never ends.', set: { h: 2, n: 'old', t: 'hand', e: 'leave' }, play: true }, { t: 'The old door is closed and there is a tool. The last two remain.', set: { h: 2, n: 'new', t: 'tool', e: 'leave' }, play: true }, { t: 'All three parts of the rule.', set: { h: 2, n: 'new', t: 'tool', e: 'help' }, play: true }],
+    frames(p) {
+      const T = Array.from({ length: 12 }, (_, i) => i < p.h ? 'hard' : 'old'); let q = 0, cost = 0; const cnt = () => T.filter(x => x !== 'new').length;
+      const add = (say, calc, over) => fr.push({ T: T.slice(), q, cost, old: cnt(), over, say, calc }); const fr = [];
+      add(`${12 - p.h} teams are easy to move and ${p.h} are hard.`, 'on the old system: 12');
+      while (q < 12) {
+        q++; cost += 6; let m = 0, n = p.t === 'hand' ? 2 : q <= 2 ? 0 : 5; const was = T.filter(x => x === 'old').length;
+        for (let i = 0; i < T.length && m < n; i++) if (T[i] === 'old') { T[i] = 'new'; m++; }
+        let h = 0; if (p.e === 'help' && (p.t === 'hand' ? m < n : q > 2)) { const i = T.indexOf('hard'); if (i >= 0) { T[i] = 'new'; h = 1; } }
+        const o = cnt(); if (!o) { add(`The last ${m + h === 1 ? 'team moves' : 'teams move'}. The old system is switched off.`, `quarter ${q}: 0 left ✓`, true); break; }
+        const plus = p.n === 'old' && T.length < 24; if (plus) T.push('old');
+        add(`${m ? `${m} easy ${m === 1 ? 'team moves' : 'teams move'}.` : was && p.t === 'tool' && q <= 2 ? 'The tool is being built, and nobody moves.' : 'No easy team is left to move.'}${h ? ' One hard team moves with help.' : ''}${plus ? ' A new team starts on the old system.' : ''}`, `quarter ${q}: ${cnt()} left`);
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const C = { hard: 'red', old: 'orange', new: 'green' }, N = { hard: 'hard', old: 'old', new: 'moved' };
+      f.T.forEach((s, i) => cell(z, 24 + (i % 8) * 77, 24 + Math.floor(i / 8) * 58, 70, 46, N[s], C[s], { on: s !== 'new', s: 12.5 }));
+      t(z, `quarter ${f.q}`, 24, 226, { s: 16, b: true }); t(z, `still on the old system: ${f.old}`, 160, 226, { s: 16, b: true, c: f.old ? 'red' : 'green' });
+      t(z, `person months for the old system: ${f.cost}`, 24, 262, { s: 14, b: true, c: 'ink2' });
+      for (let i = 0; i < 12; i++) cell(z, 24 + i * 51, 284, 46, 18, '', i < f.q ? (f.over && i === f.q - 1 ? 'green' : 'purple') : '', { on: i < f.q });
+    }
+  });
+
+  CW.trace('sdstfplan', {
+    title: 'Which delay moves the end',
+    sub: 'A programme has seven pieces of work, and some must wait for others. Choose one piece and make it late. The bars show from which week to which week each piece runs.',
+    ask: 'Two teams are three weeks late. Why is one of them no problem at all?',
+    rule: 'THE LONGEST CHAIN DECIDES THE END. LOOK AFTER THE PIECES ON THIS CHAIN FIRST',
+    take: f => { const l = last(f); return `The end is in week ${l.end}. ${l.late ? (l.end > 26 ? `The delay of ${l.late} ${l.late === 1 ? 'week' : 'weeks'} moved the end by ${l.end - 26}.${l.end - 26 < l.late ? ' The rest was swallowed by spare time.' : ''}` : 'The delay was swallowed by spare time.') : 'Everything runs as planned.'}`; },
+    W: 660, H: 340,
+    params: [{ k: 'w', label: 'Late piece', type: 'select', v: 'tool', opts: [['design', 'agree on the design'], ['login', 'build the new login'], ['tool', 'write the tool'], ['pilot', 'pilot with payments'], ['easy', 'move seven easy teams'], ['app', 'move the old app'], ['off', 'switch off']] }, { k: 'd', label: 'Weeks late', min: 0, max: 9, v: 3 }],
+    tips: [{ t: 'The tool is three weeks late.', set: { w: 'tool', d: 3 }, play: true }, { t: 'The pilot is three weeks late.', set: { w: 'pilot', d: 3 }, play: true }, { t: 'The easy teams are nine weeks late. Now they are the longest chain.', set: { w: 'easy', d: 9 }, play: true }],
+    frames(p) {
+      const W = [['design', 'agree on the design', 3, []], ['login', 'build the new login', 8, ['design']], ['tool', 'write the tool', 5, ['design']], ['pilot', 'pilot with payments', 4, ['login']], ['easy', 'move easy teams', 6, ['tool', 'pilot']], ['app', 'move the old app', 9, ['pilot']], ['off', 'switch off', 2, ['easy', 'app']]];
+      const E = {}, by = {}, R = [], fr = [{ W, R: [], end: 0, path: [], say: 'Each piece can start when the pieces before it are finished.', calc: 'start = latest end before' }];
+      W.forEach(([k, n, w, need]) => { const s = need.reduce((a, x) => Math.max(a, E[x]), 0), late = k === p.w ? p.d : 0; by[k] = need.find(x => E[x] === s); E[k] = s + w + late; R.push({ k, s, w, late }); fr.push({ W, R: R.slice(), end: E[k], path: [], say: `The piece "${n}" ${need.length ? `waits until week ${s}` : 'starts at once'} and takes ${w}${late ? ` + ${late}` : ''} weeks.`, calc: `${s} + ${w}${late ? ` + ${late}` : ''} = ${E[k]}` }); });
+      const path = []; for (let k = 'off'; k; k = by[k]) path.unshift(k);
+      fr.push({ W, R, end: E.off, late: p.d, path, say: 'From the end we walk back to the piece that let us wait, each time. This is the longest chain.', calc: `end: week ${E.off}` }); return fr;
+    },
+    paint(z, f) {
+      const X = w => 190 + w * 12.6; for (let w = 0; w <= 35; w += 5) { MLZ.D.line(z.g, X(w), 26, X(w), 308, z.col.line, 0.7); t(z, w, X(w), 14, { a: 'center', s: 11, c: 'ink2' }); }
+      f.W.forEach(([k, n], i) => { const y = 34 + i * 39, r = f.R[i], on = f.path.includes(k); t(z, n, 180, y + 14, { a: 'right', s: 12.5, b: true, w: 165, c: on ? 'accent' : 'ink' }); if (!r) return; MLZ.rr(z.g, X(r.s), y, r.w * 12.6, 28, 5, { fill: FDZ.tint(z, on ? 'accent' : 'purple', on ? 0.5 : 0.2), stroke: FDZ.col(z, on ? 'accent' : 'purple'), w: on ? 2.4 : 1 }); if (r.late) MLZ.rr(z.g, X(r.s + r.w), y, r.late * 12.6, 28, 5, { fill: FDZ.tint(z, 'red', 0.35), stroke: FDZ.col(z, 'red'), w: 1.4 }); });
+      if (f.path.length) t(z, `coloured: the longest chain, ${f.end} weeks`, 640, 325, { a: 'right', s: 13, b: true, c: 'accent' });
+    }
+  });
+})();
