@@ -22051,6 +22051,24 @@ function sdBackendModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-realtime", title: "Realtime: long polling, SSE, WebSockets and presence", emoji: "6.2", page: "content/system-design/sd-realtime.html",
+        summary: "Long polling, server-sent events and WebSockets by hand, connection gateways over Redis, presence with heartbeats, and resuming with sequence numbers.",
+        keywords: ["realtime", "WebSocket", "SSE", "long polling", "presence", "connection gateway", "pub/sub", "heartbeat", "resume", "fan-out", "reconnect storm"],
+        minutes: 140, counts: {"lessons": 7, "problems": 8, "quiz": 13, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "asking", title: "Asking again and again, or letting the question wait", emoji: "", group: "Lesson", keywords: ["polling", "short polling", "long polling", "timeout", "event loop", "delay", "condition variable", "realtime"] },
+        { id: "sse", title: "One answer that never ends: server-sent events", emoji: "", group: "Lesson", keywords: ["SSE", "server-sent events", "EventSource", "text/event-stream", "Last-Event-ID", "retry", "proxy buffering", "HTTP/2", "stream"] },
+        { id: "ws", title: "A line on which both may speak: WebSockets", emoji: "", group: "Lesson", keywords: ["WebSocket", "handshake", "frame", "masking", "Origin", "ping", "pong", "heartbeat", "101", "RFC 6455", "wss"] },
+        { id: "gateways", title: "A hundred machines and one conversation: connection gateways", emoji: "", group: "Lesson", keywords: ["connection gateway", "publish subscribe", "pub/sub", "Redis", "fan-out", "slow consumer", "backpressure", "draining", "bus", "topic"] },
+        { id: "presence", title: "The green dot: who is here right now", emoji: "", group: "Lesson", keywords: ["presence", "heartbeat", "online", "grace period", "sorted set", "TTL", "fan-out", "last seen", "flapping"] },
+        { id: "resume", title: "After the tunnel: resuming, and the crowd at the door", emoji: "", group: "Lesson", keywords: ["resume", "sequence number", "reconnect", "jitter", "thundering herd", "reconnect storm", "Redis stream", "snapshot", "backoff", "deduplication"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

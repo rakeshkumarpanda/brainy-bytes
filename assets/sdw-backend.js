@@ -297,3 +297,258 @@ def handle(request, context):
     }
   });
 })();
+
+/* =====================================================================================================
+   6.2  How the news reaches the phone: short polling, long polling, a pushed stream
+   ===================================================================================================== */
+(() => {
+  const W = { short: 'ask every few seconds', long: 'ask, and the server waits', push: 'one open stream' };
+  CW.trace('sdrpoll', {
+    title: 'Is there anything new?',
+    sub: 'The time runs from left to right in seconds. Type the seconds in which something happens. Compare how late the phone learns it and how many requests it needs.',
+    ask: 'Something happens on the server at a moment nobody can foresee. How does the phone find out?',
+    rule: 'ASKING OFTEN IS EXPENSIVE, ASKING RARELY IS LATE.  LET THE QUESTION STAY OPEN',
+    take: f => { const l = f[f.length - 1]; return l.p.way === 'short' ? `${SBZ.plural(l.reqs, 'request')} for ${SBZ.plural(l.ev.length, 'piece', 'pieces')} of news, ${l.empty} of them for nothing, and the news was up to ${l.max} s late.` : l.p.way === 'long' ? `${SBZ.plural(l.reqs, 'request')}, nearly one for each piece of news, and nothing came late.` : 'One request, and then the server writes whenever something happens.'; },
+    W: 660, H: 300,
+    params: [
+      { k: 'way', label: 'The way', type: 'select', v: 'short', opts: Object.entries(W) },
+      { k: 'ev', label: 'Something happens in second', type: 'text', v: '3 11 12' },
+      { k: 'every', label: 'Pause between two questions (s)', min: 1, max: 8, v: 4 }
+    ],
+    tips: [
+      { t: 'The phone asks every 4 seconds.', set: { way: 'short', ev: '3 11 12', every: 4 }, play: true },
+      { t: 'It asks every second. The news is quick, and most answers are empty.', set: { way: 'short', ev: '3 11 12', every: 1 }, play: true },
+      { t: 'Long polling. The question stays open until there is an answer.', set: { way: 'long', ev: '3 11 12', every: 4 }, play: true },
+      { t: 'One stream for everything.', set: { way: 'push', ev: '3 11 12', every: 4 }, play: true }
+    ],
+    code: { python: `# short polling
+@ask answer = get("/news?after=" + last)
+@none sleep(4)                    # nothing new, ask later
+
+# long polling
+@hold wait_until(news > last, at_most=30)
+@reply return news[last:]         # and the client asks again
+
+# stream
+@open stream = open("/events")
+@write for event in stream: show(event)` },
+    frames(p) {
+      const T = 16, ev = [...new Set(SBZ.ints(p.ev, 'Seconds', 1, 15, 5))].sort((a, b) => a - b), fr = [], q = [], d = []; let seen = 0, empty = 0, reqs = 0;
+      const snap = o => fr.push({ q: q.map(x => ({ ...x })), d: d.slice(), ev, reqs, empty, max: Math.max(0, ...d.map(x => x.at - x.ev)), p: { ...p }, ...o });
+      if (p.way === 'short') {
+        for (let t = 0; t <= T; t += p.every) {
+          reqs++; const got = ev.filter(e => e <= t).slice(seen); seen += got.length; got.forEach(e => d.push({ ev: e, at: t })); if (!got.length) empty++;
+          q.push({ a: t, b: t, ok: got.length > 0 }); snap({ t, say: got.length ? `Second ${t}. The phone asks and learns what happened in second ${got.join(' and ')}, ${got.map(e => t - e).join(' and ')} s late.` : `Second ${t}. The phone asks. The answer is: nothing new.`, calc: `${reqs} asked, ${empty} for nothing`, line: got.length ? 'ask' : ['ask', 'none'] });
+        }
+      } else {
+        const long = p.way === 'long'; let a = 0; reqs = 1; q.push({ a: 0, b: 0, ok: true, open: true });
+        snap({ t: 0, say: long ? 'The phone asks. There is nothing new, so the server keeps the question and does not answer yet.' : 'The phone opens one stream. The server keeps it open and says nothing yet.', calc: '1 request', line: long ? 'hold' : 'open' });
+        ev.forEach(e => { q[q.length - 1].b = e; d.push({ ev: e, at: e }); if (long) { q[q.length - 1].open = false; } snap({ t: e, say: long ? `Second ${e}. Something happens, and the waiting question gets its answer at once.` : `Second ${e}. Something happens, and the server writes it into the open stream.`, calc: `second ${e}: 0 s late`, line: long ? 'reply' : 'write' }); if (long) { a = e; reqs++; q.push({ a, b: a, ok: true, open: true }); snap({ t: e, say: 'The phone asks again right away, and the new question waits.', calc: `${reqs} requests`, line: 'hold' }); } });
+        q[q.length - 1].b = T; snap({ t: T, say: `Until second ${T} nothing more happens. One line stays open and costs almost nothing.`, calc: `${reqs} requests in all`, line: long ? 'hold' : 'open' });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const x = 74, w = z.W - x - 24, X = t => x + w * t / 16;
+      SBZ.label(z, 'Server', 12, 52); SBZ.label(z, 'Phone', 12, 172);
+      MLZ.D.line(z.g, x, 48, x + w, 48, z.col.line, 2); MLZ.D.line(z.g, x, 168, x + w, 168, z.col.line, 2);
+      for (let t = 0; t <= 16; t += 2) SBZ.label(z, String(t), X(t), 200, { a: 'center', s: 10.5, b: false, c: z.col.ink2 });
+      f.ev.forEach(e => { if (e <= f.t) SBZ.chip(z, X(e) - 10, 18, 20, 20, '!', { col: 'orange', on: true }); });
+      f.q.forEach(q => {
+        if (q.b > q.a || q.open) { MLZ.rr(z.g, X(q.a), 100, Math.max(6, X(Math.min(q.b, Math.max(q.a, f.t))) - X(q.a)), 16, 6, { fill: FDZ.tint(z, 'accent', 0.4), stroke: FDZ.col(z, 'accent'), w: 1 }); MLZ.D.line(z.g, X(q.a), 168, X(q.a), 116, FDZ.col(z, 'accent'), 1.6); }
+        else { const c = FDZ.col(z, q.ok ? 'green' : 'red'); MLZ.D.line(z.g, X(q.a), 168, X(q.a), 52, c, 2, q.ok ? undefined : [4, 3]); }
+      });
+      f.d.filter((d, i) => !f.d.slice(0, i).some(o => o.at === d.at)).forEach(d => { if (f.p.way !== 'short') MLZ.D.arrow(z.g, X(d.ev), 52, X(d.at), 160, FDZ.col(z, 'green'), 2); SBZ.chip(z, X(d.at) - 10, 172, 20, 14, d.at - d.ev ? '+' + (d.at - d.ev) : 'ok', { col: d.at - d.ev > 1 ? 'red' : 'green', s: 10 }); });
+      FDZ.meter(z, 14, 222, z.W - 28, 'requests', f.reqs, 17, { lw: 130, col: 'accent' });
+      FDZ.meter(z, 14, 246, z.W - 28, 'answers without news', f.empty, 17, { lw: 130, col: 'red' });
+      FDZ.meter(z, 14, 270, z.W - 28, 'longest delay (s)', f.max, 8, { lw: 130, col: 'orange' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.2  Gateways, rooms and the bus between them
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdrgate', {
+    title: 'Three gateways and one message',
+    sub: 'Each letter is a person with an open line to a gateway. The person A writes into the room. Type who sits at which gateway, capital letters are in the room and small ones are not.',
+    ask: 'Asha and Ben talk in one room, but their phones are connected to different machines. How does the message cross over?',
+    rule: 'A GATEWAY KNOWS ONLY ITS OWN LINES.  THE BUS CONNECTS THE GATEWAYS',
+    take: f => { const l = f[f.length - 1]; return l.p.way === 'all' ? `Every message went to every gateway, and ${l.vain === 1 ? '1 of them had' : l.vain + ' of them had'} nobody in the room. With 200 gateways this is most of the work.` : 'Only gateways with a listener got a copy. Each copy is then handed out over many lines.'; },
+    W: 660, H: 340,
+    params: [
+      { k: 'g1', label: 'Gateway 1', type: 'text', v: 'A c D' },
+      { k: 'g2', label: 'Gateway 2', type: 'text', v: 'B E f' },
+      { k: 'g3', label: 'Gateway 3', type: 'text', v: 'g h i' },
+      { k: 'way', label: 'The bus', type: 'select', v: 'sub', opts: [['sub', 'only to gateways that subscribed'], ['all', 'to every gateway']] }
+    ],
+    tips: [
+      { t: 'Gateway 3 has nobody in the room and hears nothing.', set: { g1: 'A c D', g2: 'B E f', g3: 'g h i', way: 'sub' }, play: true },
+      { t: 'The same without subscriptions.', set: { g1: 'A c D', g2: 'B E f', g3: 'g h i', way: 'all' }, play: true },
+      { t: 'A large room on all gateways. Now both ways are the same.', set: { g1: 'A B C D', g2: 'E F G H', g3: 'I J K L', way: 'sub' }, play: true }
+    ],
+    code: { python: `@sub if first_member_of(room):
+@sub2     bus.subscribe(room)
+
+@recv message = line.receive()
+@pub bus.publish(room, message)
+
+@hear for message in bus.listen():
+@look     for line in my_lines[message.room]:
+@send         line.queue(message)` },
+    frames(p) {
+      const G = [p.g1, p.g2, p.g3].map((s, i) => String(s).trim() ? SBZ.words(s, 'Gateway ' + (i + 1), 5, 1) : []); if (G.flat().some(c => !/[a-zA-Z]/.test(c))) throw new Error('Type single letters with spaces between them.');
+      const src = G.findIndex(g => g.includes('A')); if (src < 0) throw new Error('Put the person A on one of the gateways.');
+      const inR = g => g.filter(c => c === c.toUpperCase()), subs = G.map(g => inR(g).length > 0), to = G.map((g, i) => p.way === 'all' || subs[i]), fr = [], got = new Set(); let copies = 0, sent = 0;
+      const vain = to.filter((t, i) => t && !subs[i]).length;
+      const push = (say, calc, line, o = {}) => fr.push({ G, subs, to, src, got: new Set(got), copies, sent, vain, say, calc, line, p: { ...p }, ...o });
+      push(`${SBZ.plural(subs.filter(Boolean).length, 'gateway has', 'gateways have')} people of the room. ${p.way === 'sub' ? 'Only they subscribe to it on the bus.' : 'Here the bus does not care about that.'}`, `room on: ${subs.map((s, i) => s ? 'g' + (i + 1) : '').filter(Boolean).join(', ')}`, ['sub', 'sub2'], { st: 0 });
+      push(`A writes. The message travels over the open line to gateway ${src + 1}.`, 'A sends 1 message', 'recv', { st: 1 });
+      push(`Gateway ${src + 1} does not know where the others are. It hands the message to the bus.`, 'published once', 'pub', { st: 2 });
+      copies = to.filter(Boolean).length; push(`The bus gives a copy to ${SBZ.plural(copies, 'gateway')}.${vain ? ` ${vain === 1 ? 'One of them has' : vain + ' of them have'} no use for it.` : ''}`, `${copies} copies`, 'hear', { st: 3 });
+      G.forEach((g, i) => { if (!to[i]) return; const r = inR(g).filter(c => c !== 'A'); r.forEach(c => got.add(c)); sent += r.length; push(r.length ? `Gateway ${i + 1} looks up its own lines and sends to ${r.join(', ')}.` : `Gateway ${i + 1} looks up its own lines and finds nobody ${i === src ? 'else ' : ''}in the room.`, `g${i + 1}: ${r.length} lines`, ['look', 'send'], { st: 4, at: i }); });
+      return fr;
+    },
+    paint(z, f) {
+      const w = (z.W - 28) / 3, by = 26;
+      FDZ.node(z, 14, by, z.W - 28, 46, 'Bus, for example Redis', '', { col: 'purple', on: f.st === 2 || f.st === 3 });
+      f.G.forEach((g, i) => {
+        const x = 14 + i * w, cx = x + w / 2 - 6, on = (f.st === 1 && i === f.src) || f.at === i;
+        FDZ.node(z, x + 4, 128, w - 14, 44, `Gateway ${i + 1}`, '', { col: f.subs[i] ? 'teal' : undefined, on });
+        if (f.st === 2 && i === f.src) MLZ.D.arrow(z.g, cx - 30, 126, cx - 30, 76, FDZ.col(z, 'accent'), 2.4);
+        if (f.st >= 3 && f.to[i]) MLZ.D.arrow(z.g, cx, 74, cx, 125, FDZ.col(z, f.subs[i] ? 'green' : 'red'), 2.4);
+        else if (f.st <= 1 && f.p.way === 'sub' && f.subs[i]) { MLZ.D.line(z.g, cx, 74, cx, 126, z.col.ink2, 1.4, [4, 4]); SBZ.label(z, 'subscribed', cx + 6, 104, { s: 10.5, b: false, c: z.col.ink2 }); }
+        const n = Math.max(3, g.length), cw = (w - 14) / n;
+        g.forEach((c, k) => { const X = x + 4 + k * cw, inR = c === c.toUpperCase(), h = f.got.has(c), me = c === 'A'; MLZ.D.line(z.g, X + cw / 2 - 2, 174, X + cw / 2 - 2, 206, h ? FDZ.col(z, 'green') : me && f.st >= 1 ? FDZ.col(z, 'accent') : z.col.line, h || me ? 2.4 : 1.4); SBZ.chip(z, X, 208, cw - 5, 34, c, { col: h ? 'green' : me ? 'accent' : inR ? 'orange' : undefined, on: h || (me && f.st >= 1), s: 14, dim: !inR }); });
+      });
+      SBZ.label(z, 'capital: in the room, small: connected and somewhere else', 14, 262, { s: 11, b: false, c: z.col.ink2 });
+      FDZ.meter(z, 14, 278, z.W - 28, 'copies on the bus', f.copies, 3, { lw: 130, col: 'purple' });
+      FDZ.meter(z, 14, 304, z.W - 28, 'messages on lines', f.sent, 14, { lw: 130, col: 'green' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.2  Presence: signs of life and patience
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdrpres', {
+    title: 'Is Ben still there?',
+    sub: 'His phone sends a sign of life in a fixed rhythm. In the tunnel nothing gets through. The server only knows how long the last sign is ago.',
+    ask: 'A phone that loses its signal does not say goodbye. When may the server say that its owner is offline?',
+    rule: 'OFFLINE = NO SIGN OF LIFE FOR LONGER THAN THE PATIENCE',
+    take: f => { const l = f[f.length - 1]; return l.flips > 2 ? 'The patience was too short for such a tunnel. All friends saw Ben go and come back, and each change was a message to all of them.' : l.late ? `Nobody saw a flicker. The price is that a real goodbye would be noticed only ${l.p.pat} s after the last sign.` : 'The tunnel was longer than the patience, so Ben went offline once and came back once. That was the truth.'; },
+    W: 660, H: 290,
+    params: [
+      { k: 'beat', label: 'A sign every (s)', min: 5, max: 20, step: 5, v: 10 },
+      { k: 'pat', label: 'Patience (s)', min: 10, max: 60, step: 5, v: 15 },
+      { k: 'gap', label: 'Tunnels, start and end (s)', type: 'text', v: '15 35 55 75' }
+    ],
+    tips: [
+      { t: 'Little patience and two short tunnels. Ben flickers.', set: { beat: 10, pat: 15, gap: '15 35 55 75' }, play: true },
+      { t: 'More patience than a tunnel is long.', set: { beat: 10, pat: 35, gap: '15 35 55 75' }, play: true },
+      { t: 'One long tunnel. Ben really is offline for a while.', set: { beat: 10, pat: 30, gap: '25 85' }, play: true }
+    ],
+    code: { python: `@beat # every 10 seconds, from the phone
+@beat2 last_sign[ben] = now()
+
+# every few seconds, on the server
+@chk if now() - last_sign[ben] > PATIENCE:
+@off     tell_friends("Ben is offline")
+
+@on # a sign from somebody who was offline
+@on2 tell_friends("Ben is online")` },
+    frames(p) {
+      const a = SBZ.ints(p.gap, 'Tunnels', 0, 100, 6); if (a.length % 2) throw new Error('Tunnels: type pairs, a start and an end.');
+      const G = []; for (let i = 0; i < a.length; i += 2) { if (a[i + 1] <= a[i]) throw new Error('Tunnels: the end must come after the start.'); G.push([a[i], a[i + 1]]); }
+      const inG = t => G.some(g => t >= g[0] && t < g[1]), fr = [], beats = [], seg = [{ a: 0, on: true }]; let last = 0, on = true, flips = 0;
+      const push = (t, say, calc, line) => fr.push({ t, beats: beats.slice(), seg: seg.map(s => ({ ...s })), last, on, flips, G, say, calc, line, p: { ...p }, late: flips === 0 });
+      for (let t = 0; t <= 100; t += 5) {
+        const due = t % p.beat === 0;
+        if (on && t - last > p.pat) { on = false; flips++; seg[seg.length - 1].b = t; seg.push({ a: t, on: false }); push(t, `Second ${t}. The last sign is ${t - last} s ago, and the patience is ${p.pat} s. Ben is shown as offline.`, `${t} − ${last} = ${t - last} > ${p.pat}`, ['chk', 'off']); }
+        if (due) {
+          const ok = !inG(t); beats.push({ t, ok });
+          if (ok) { const was = on; last = t; if (!on) { on = true; flips++; seg[seg.length - 1].b = t; seg.push({ a: t, on: true }); } push(t, was ? `Second ${t}. A sign of life arrives. The clock starts again.` : `Second ${t}. A sign of life arrives, and Ben is shown as online again.`, `last sign: ${t}`, was ? ['beat', 'beat2'] : ['beat2', 'on', 'on2']); }
+          else push(t, `Second ${t}. The phone is in a tunnel, and its sign does not get through. ${on ? 'The server does not know that yet.' : ''}`, `silent for ${t - last} s`, 'chk');
+        }
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const x = 78, w = z.W - x - 24, X = t => x + w * t / 100;
+      SBZ.label(z, 'Signal', 12, 40); SBZ.label(z, 'Signs', 12, 92); SBZ.label(z, 'Friends see', 8, 146, { w: 66 });
+      MLZ.rr(z.g, x, 26, w, 22, 5, { fill: FDZ.tint(z, 'green', 0.2), stroke: z.col.line, w: 1 });
+      f.G.forEach(g => SBZ.chip(z, X(g[0]), 26, X(g[1]) - X(g[0]), 22, 'tunnel', { col: 'ink2', s: 11 }));
+      MLZ.D.line(z.g, x, 88, x + w, 88, z.col.line, 1.4);
+      f.beats.forEach(b => SBZ.chip(z, X(b.t) - 8, 79, 16, 18, '', { col: b.ok ? 'green' : 'red', cut: !b.ok }));
+      f.seg.forEach(s => { const e = s.b ?? f.t; if (e > s.a || s.a === f.t) SBZ.chip(z, X(s.a), 130, Math.max(4, X(e) - X(s.a)), 26, e - s.a > 12 ? (s.on ? 'online' : 'offline') : '', { col: s.on ? 'green' : 'red' }); });
+      MLZ.D.line(z.g, X(f.t), 18, X(f.t), 166, FDZ.col(z, 'accent'), 2);
+      for (let t = 0; t <= 100; t += 20) SBZ.label(z, t + ' s', X(t), 182, { a: 'center', s: 10.5, b: false, c: z.col.ink2 });
+      FDZ.meter(z, 14, 204, z.W - 28, 'silent for (s)', f.t - f.last, 60, { lw: 130, col: f.t - f.last > f.p.pat ? 'red' : 'teal' });
+      FDZ.meter(z, 14, 230, z.W - 28, 'patience (s)', f.p.pat, 60, { lw: 130, col: 'orange' });
+      FDZ.meter(z, 14, 256, z.W - 28, 'changes told to friends', f.flips, 6, { lw: 130, col: 'red' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.2  Resume: numbers and a short memory
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdrresume', {
+    title: 'Where was I?',
+    sub: 'Each message of a user gets the next number. The server keeps only the newest few. The phone is offline for some messages and then comes back.',
+    ask: 'Your phone was away for a moment. How does it get what it missed, without loading everything again?',
+    rule: 'THE CLIENT SAYS THE LAST NUMBER IT HAS.  THE SERVER SENDS WHAT COMES AFTER',
+    take: f => { const l = f[f.length - 1]; return l.p.way === 'none' ? `${SBZ.plural(l.lost, 'message')} disappeared, and neither side knows it.` : l.full ? 'The memory did not reach back far enough. The client loads the present state once and goes on from there.' : 'Only the missing messages were sent, in their order, and nothing came twice.'; },
+    W: 660, H: 292,
+    params: [
+      { k: 'off', label: 'Offline after message', min: 1, max: 8, v: 3 },
+      { k: 'miss', label: 'Messages while offline', min: 1, max: 8, v: 2 },
+      { k: 'keep', label: 'Messages the server keeps', min: 1, max: 8, v: 4 },
+      { k: 'way', label: 'When the phone returns', type: 'select', v: 'seq', opts: [['seq', 'it names its last number'], ['none', 'it just connects again']] }
+    ],
+    tips: [
+      { t: 'Two messages are missed, and the server still has them.', set: { off: 3, miss: 2, keep: 4, way: 'seq' }, play: true },
+      { t: 'The phone was away too long for this memory.', set: { off: 2, miss: 6, keep: 4, way: 'seq' }, play: true },
+      { t: 'No numbers. The hole stays, and nobody notices it.', set: { off: 3, miss: 2, keep: 4, way: 'none' }, play: true }
+    ],
+    code: { python: `@add number = next_number(user)
+@keep memory[user].append((number, message))   # keep the last 4
+@send line.send(number, message)
+
+# the phone comes back
+@ask last = phone.last_number
+@old if last + 1 < memory[user].oldest:
+@full     send_present_state()
+@re else:
+@re2     send_all_after(last)` },
+    frames(p) {
+      const fr = [], phone = []; let n = 0, last = 0, on = true; const total = p.off + p.miss;
+      const push = (say, calc, line, o = {}) => fr.push({ n, last, on, phone: phone.slice(), from: Math.max(1, n - p.keep + 1), total, say, calc, line, p: { ...p }, lost: 0, ...o });
+      for (let i = 1; i <= p.off; i++) { n = i; last = i; phone.push(i); push(`Message ${i} gets the number ${i} and goes to the phone. The server keeps a copy.`, `phone has ${i}`, ['add', 'keep', 'send']); }
+      on = false; push(`The line breaks. The last number on the phone is ${last}.`, `last = ${last}`, '');
+      for (let i = p.off + 1; i <= total; i++) { n = i; push(`Message ${i} arrives. The phone is not there.${n - p.keep >= 1 ? ` The memory is full, so number ${n - p.keep} is forgotten.` : ' The server keeps a copy.'}`, `memory: ${Math.max(1, n - p.keep + 1)} to ${n}`, ['add', 'keep']); }
+      on = true; const old = Math.max(1, n - p.keep + 1);
+      if (p.way === 'none') { push('The phone connects again and tells nothing. The server believes that all is well and will send only what is new from now on.', `missing: ${p.off + 1} to ${total}`, 'ask', { lost: p.miss }); return fr; }
+      push(`The phone is back and says that its last number is ${last}. The oldest number in the memory is ${old}.`, `${last} + 1 = ${last + 1}, oldest ${old}`, ['ask', 'old']);
+      if (last + 1 < old) { push(`Number ${last + 1} is gone already, so the hole cannot be filled from the memory. The server sends the present state as a whole.`, 'load everything', ['old', 'full'], { full: true }); }
+      else { for (let i = last + 1; i <= total; i++) phone.push(i); push(`The memory reaches back far enough. The server sends ${SBZ.plural(total - last, 'message')} from number ${last + 1} on.`, `sent: ${last + 1} to ${total}`, ['re', 're2'], { re: last }); }
+      return fr;
+    },
+    paint(z, f) {
+      const x = 14, w = z.W - 28, cw = w / Math.max(8, f.total);
+      SBZ.label(z, 'Memory of the server', x, 24); SBZ.label(z, f.on ? 'Phone' : 'Phone, offline', x, 142, { c: f.on ? z.col.ink : z.col.red });
+      for (let i = 1; i <= f.total; i++) {
+        const X = x + (i - 1) * cw, made = i <= f.n, kept = made && i >= f.from, has = f.phone.includes(i);
+        SBZ.chip(z, X, 36, cw - 5, 44, made ? i : '', { col: kept ? 'teal' : undefined, on: i === f.n && !f.on, dash: made ? undefined : [3, 4], cut: made && !kept, s: 14 });
+        SBZ.chip(z, X, 154, cw - 5, 44, has ? i : made && f.lost ? '?' : '', { col: has ? (f.re && i > f.re ? 'accent' : 'green') : f.full && made ? 'orange' : f.lost && made ? 'red' : undefined, on: has && f.re && i > f.re, dash: has ? undefined : [3, 4], s: 14 });
+        if (f.re && i > f.re) MLZ.D.arrow(z.g, X + cw / 2 - 2, 84, X + cw / 2 - 2, 148, FDZ.col(z, 'accent'), 2);
+      }
+      if (f.full) SBZ.chip(z, x + 60, 98, w - 120, 28, 'the present state as a whole', { col: 'orange', on: true });
+      FDZ.meter(z, 14, 222, w, 'last number on the phone', f.phone.length ? f.phone[f.phone.length - 1] : 0, f.total, { lw: 160, col: 'green' });
+      FDZ.meter(z, 14, 250, w, 'newest number', f.n, f.total, { lw: 160, col: 'teal' });
+    }
+  });
+})();
