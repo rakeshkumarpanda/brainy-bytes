@@ -563,3 +563,220 @@ const SDI3 = (() => {
     }
   });
 })();
+
+/* ================================================================ 8.12 LLM gateway and the path to the GPU */
+(() => {
+  const { t, cell, pl, last, n, grow } = SDI3, COL = ['accent', 'orange', 'green', 'purple', 'red', 'teal'];
+
+  CW.trace('sdi3growllm', grow({
+    title: 'The gateway grows box by box', sub: 'We begin with teams that call a provider directly and add a box only when something hurts. At the end you may switch one box off.',
+    ask: 'Which box is there for which pain?',
+    take: f => last(f).off ? 'The gateway itself must run several times, because every request goes through it. The rest may fail one at a time.' : 'The gateway writes no text. It decides who may ask, where the question goes and what it costs.',
+    nodes: { teams: ['Teams', '40 programs', 10, 130, 120], gate: ['Gateway', 'who asks, passes words on', 172, 130, 136], quota: ['Counter', 'tokens left for each team', 172, 20, 136], cache: ['Answer cache', 'same team, same question', 172, 246, 136], route: ['Router', 'who has room', 350, 130, 120], gpu: ['Our GPU machines', '20 with three waiting lines', 512, 130, 138], out: ['Provider', 'somebody else\u2019s model', 512, 20, 138], bill: ['Ledger', 'tokens of every request', 350, 246, 120] },
+    stages: [
+      [['teams', 'out'], [['teams', 'out']], 'Every team calls the provider, and all use the same key. For two teams and a trial this is right.', '40 programs, 1 key'],
+      [['gate'], [['teams', 'gate'], ['gate', 'out']], 'The key was in forty programs, and nobody knew who had spent the money. Now one door knows the key and knows who asks.', '1 key in 1 place', ['teamsout']],
+      [['quota'], [['gate', 'quota']], 'A loop in the program of one team used up the limit of all in a minute. Each team gets a number of tokens for each minute.', '2,000,000 tokens per minute and team'],
+      [['bill'], [['gate', 'bill']], 'At the end of the month forty teams ask what they pay for. Every request leaves one line with its tokens.', '1 line for each request'],
+      [['route', 'gpu'], [['gate', 'route'], ['route', 'gpu'], ['route', 'out']], 'Some texts may not leave the house, and the load is steady. Our own machines take most of the work, and a router knows which of them has room.', '200 answers at once on 1 GPU', ['gateout']],
+      [['cache'], [['gate', 'cache']], 'The same question with the same documents comes again. A stored answer costs nothing and is there at once.', '0 tokens']],
+    out: { gate: ['One copy of the gateway is gone. Streams that ran through it break off, and new requests go to the other copies. A single gateway would have stopped everybody.', 'at least 3 copies'], quota: ['The counter is gone. Each gateway counts in its own memory with a third of the limit, until it is back.', '3 gateways → limit ÷ 3'], cache: ['The cache is gone. Everything is asked anew. It is slower and dearer, and nothing is wrong.', 'more tokens, same answers'], gpu: ['Our machines are gone. Texts that may leave the house go to the provider. The others wait or get an honest no.', 'not everything may move'], out: ['The provider is gone. Our machines take over what fits, first the people who are waiting and last the night jobs.', 'shed the least urgent'], bill: ['The ledger does not take lines. They are kept in a queue. The answers go on.', 'count later, lose nothing'] }
+  }));
+
+  CW.trace('sdi3reserve', {
+    title: 'You learn the price after the meal',
+    sub: 'A team has a number of tokens for this minute. Each request is written as largest possible cost > real cost. The real cost is known when the answer is complete, some requests later.',
+    ask: 'How can we stop somebody at the limit if nobody knows what a request will cost?',
+    rule: 'LEND THE LARGEST CASE, GIVE BACK THE REST',
+    take: f => { const l = last(f); return `${pl(l.pass, 'request')} passed and ${l.no} had to wait. ${l.used > l.p.b ? `The team used ${n(l.used)} tokens, ${n(l.used - l.p.b)} more than allowed.` : `The team used ${n(l.used)} of ${n(l.p.b)} tokens.`}`; },
+    W: 660, H: 320,
+    params: [{ k: 'q', label: 'Requests: largest > real', type: 'text', v: '3000>2200 3000>2100 3000>2400 3000>2100 3000>2300 3000>2000 3000>2200' }, { k: 'b', label: 'Tokens for this minute', min: 4000, max: 16000, step: 1000, v: 10000 }, { k: 'd', label: 'An answer is ready after so many further requests', min: 1, max: 5, v: 3 }, { k: 'm', label: 'Rule', type: 'select', v: 'late', opts: [['late', 'Count when the answer is ready'], ['lend', 'Lend the largest case, give back the rest'], ['keep', 'Lend the largest case, give back nothing']] }],
+    tips: [{ t: 'Count at the end. Too many slip through.', set: { q: '3000>2200 3000>2100 3000>2400 3000>2100 3000>2300 3000>2000 3000>2200', b: 10000, d: 3, m: 'late' }, play: true }, { t: 'Lend first, give back later.', set: { q: '3000>2200 3000>2100 3000>2400 3000>2100 3000>2300 3000>2000 3000>2200', b: 10000, d: 3, m: 'lend' }, play: true }, { t: 'Never give anything back.', set: { q: '3000>2200 3000>2100 3000>2400 3000>2100 3000>2300 3000>2000 3000>2200', b: 10000, d: 3, m: 'keep' }, play: true }],
+    frames(p) {
+      const Q = String(p.q).trim().split(/\s+/).map(s => { const m = /^(\d+)>(\d+)$/.exec(s); if (!m) throw new Error(`I cannot read ${s}. Write for example 3000>2200.`); const q = { a: +m[1], r: +m[2], s: 'line' }; if (q.r > q.a) throw new Error(`In ${s} the real cost is larger than the largest possible one.`); return q; });
+      if (Q.length > 10) throw new Error('At most 10 requests, so that the picture stays readable.');
+      const fr = []; let used = 0, lent = 0, pass = 0, no = 0;
+      const push = (say, calc, i = -1) => fr.push({ p, Q: Q.map(q => ({ ...q })), used, lent, pass, no, i, say, calc });
+      push(`${pl(Q.length, 'request')} will come. The team may use ${n(p.b)} tokens.`, `limit ${n(p.b)}`);
+      const end = i => { const q = Q[i]; if (!q || q.s !== 'run') return; q.s = 'done'; if (p.m === 'late') { used += q.r; push(`Request ${i + 1} is complete. Only now ${n(q.r)} tokens are added.${used > p.b ? ' The limit is passed.' : ''}`, `used ${n(used)}`, i); } else if (p.m === 'lend') { lent -= q.a; used += q.r; push(`Request ${i + 1} is complete. It needed ${n(q.r)} of ${n(q.a)}, so ${n(q.a - q.r)} go back.`, `used ${n(used)}, lent ${n(lent)}`, i); } else { used += q.r; push(`Request ${i + 1} is complete. It needed only ${n(q.r)}, and the rest of the loan is not returned.`, `gone from the budget: ${n(lent)}`, i); } };
+      Q.forEach((q, i) => {
+        end(i - p.d);
+        const seen = p.m === 'late' ? used : p.m === 'lend' ? used + lent : lent, ok = p.m === 'late' ? seen < p.b : seen + q.a <= p.b;
+        if (ok) { q.s = 'run'; pass++; if (p.m !== 'late') lent += q.a; push(p.m === 'late' ? `Request ${i + 1} arrives. The counter says ${n(used)}, so it may go.` : `Request ${i + 1} arrives. ${n(q.a)} tokens are lent to it, and it may go.`, p.m === 'late' ? `${n(seen)} < ${n(p.b)} ✓` : `${n(seen)} + ${n(q.a)} ≤ ${n(p.b)} ✓`, i); }
+        else { q.s = 'no'; no++; push(`Request ${i + 1} arrives. ${p.m === 'late' ? 'The limit is used up.' : 'The largest case would not fit.'} It gets a no and the time when it may come again.`, p.m === 'late' ? `${n(seen)} ≥ ${n(p.b)} ✗` : `${n(seen)} + ${n(q.a)} > ${n(p.b)} ✗`, i); }
+      });
+      Q.forEach((q, i) => end(i));
+      return fr;
+    },
+    paint(z, f) {
+      const top = Math.max(f.p.b * 1.15, ...[f.used + (f.p.m === 'lend' ? f.lent : 0), f.p.m === 'keep' ? f.lent : 0]), X = v => 20 + v / top * 620, w = 640 / Math.max(f.Q.length, 6);
+      f.Q.forEach((q, i) => { const c = q.s === 'no' ? 'red' : q.s === 'run' ? 'accent' : q.s === 'done' ? 'green' : ''; cell(z, 10 + i * w, 16, w - 6, 62, '', c, { on: i === f.i }); t(z, `${i + 1}`, 10 + i * w + (w - 6) / 2, 30, { a: 'center', s: 11, c: 'ink2' }); t(z, q.s === 'done' ? n(q.r) : `≤ ${n(q.a)}`, 10 + i * w + (w - 6) / 2, 47, { a: 'center', s: 12.5, b: true, w: w - 10 }); t(z, { line: 'to come', run: 'is written', done: 'ready', no: 'no' }[q.s], 10 + i * w + (w - 6) / 2, 65, { a: 'center', s: 10.5, c: 'ink2' }); });
+      t(z, 'the budget of this minute', 20, 112, { s: 12.5, b: true });
+      MLZ.rr(z.g, 20, 128, 620, 60, 6, { fill: z.col.surf, stroke: z.col.line, w: 1 });
+      if (f.p.m === 'keep') { if (f.lent) cell(z, 20, 128, X(f.lent) - 20, 60, `lent and kept ${n(f.lent)}`, 'orange'); if (f.used) cell(z, 20, 194, X(f.used) - 20, 30, `really used ${n(f.used)}`, 'green'); }
+      else { if (f.used) cell(z, 20, 128, X(f.used) - 20, 60, `used ${n(f.used)}`, f.used > f.p.b ? 'red' : 'green'); if (f.p.m === 'lend' && f.lent) cell(z, X(f.used), 128, X(f.lent) - 20, 60, `lent ${n(f.lent)}`, 'accent'); }
+      MLZ.D.line(z.g, X(f.p.b), 118, X(f.p.b), 236, FDZ.col(z, 'red'), 2.4); t(z, `limit ${n(f.p.b)}`, X(f.p.b), 250, { a: 'center', s: 12.5, b: true, c: 'red' });
+      const run = f.Q.filter(q => q.s === 'run').length; t(z, f.p.m === 'late' && run ? `${pl(run, 'answer')} being written, and the counter does not know it` : '', 20, 288, { s: 13, b: true, c: 'orange' });
+    }
+  });
+
+  CW.trace('sdi3relay', {
+    title: 'Words on the way',
+    sub: 'The gateway passes every word on as soon as it is made. Choose what happens to the first model, what the gateway does when an answer breaks off, and when the reader leaves.',
+    ask: 'The first model stops in the middle of a sentence. May the second one go on?',
+    rule: 'CHANGE THE MODEL BEFORE THE FIRST WORD. AFTERWARDS TELL THE READER',
+    take: f => { const l = last(f); return `${l.mix ? 'The reader holds two halves of two different answers and does not know it.' : l.err ? 'The reader knows that the answer is not complete and can ask again.' : l.left ? (l.waste ? `The model wrote ${pl(l.waste, 'word')} for nobody, and somebody pays for them.` : 'The model stopped soon after the reader had left.') : 'The reader got one complete answer from one model.'} Words made: ${l.A.length + l.B.length}, words read: ${l.R.length}.`; },
+    W: 660, H: 320,
+    params: [{ k: 'a', label: 'The first model', type: 'select', v: 'ok', opts: [['ok', 'works'], ['no', 'refuses at once'], ['hang', 'says nothing'], ['cut', 'breaks after 5 words']] }, { k: 'b', label: 'If an answer breaks off', type: 'select', v: 'tell', opts: [['tell', 'Tell the reader'], ['mix', 'Let the second model go on']] }, { k: 'l', label: 'The reader leaves after word (0: stays)', min: 0, max: 9, v: 0 }, { k: 'c', label: 'Stop the model when the reader leaves', type: 'select', v: 'yes', opts: [['yes', 'Yes'], ['no', 'No']] }],
+    tips: [{ t: 'The first model says nothing.', set: { a: 'hang', b: 'tell', l: 0, c: 'yes' }, play: true }, { t: 'It breaks, and the second one goes on quietly.', set: { a: 'cut', b: 'mix', l: 0, c: 'yes' }, play: true }, { t: 'It breaks, and the reader is told.', set: { a: 'cut', b: 'tell', l: 0, c: 'yes' }, play: true }, { t: 'The reader leaves, and nobody tells the model.', set: { a: 'ok', b: 'tell', l: 3, c: 'no' }, play: true }],
+    frames(p) {
+      const TA = 'take the train at nine from platform four and change once'.split(' '), TB = 'no train runs today so please use the bus at noon'.split(' '), S = { A: [], B: [], R: [], wait: 0, left: 0, waste: 0, mix: 0, err: 0, sec: 0 }, fr = [];
+      const push = (say, calc) => fr.push({ p, ...S, A: S.A.slice(), B: S.B.slice(), R: S.R.slice(), say, calc });
+      push('A reader asks how to get to the sea. The gateway sends the question to the first model.', 'waiting for the first word');
+      const speak = (box, T, m) => {
+        for (const w of T) {
+          if (m === 'A' && p.a === 'cut' && S.A.length === 5) return 'cut';
+          if (S.left && p.c === 'yes') return 'stopped';
+          S[box].push(w); S.sec += 0.2;
+          if (S.left) { S.waste++; if (S.waste === 1 || S[box].length === T.length) push('The model goes on writing. The gateway takes the words and throws them away.', `${pl(S.waste, 'word')} for nobody`); continue; }
+          S.R.push(w); push(`The ${m === 'A' ? 'first' : 'second'} model makes the word \u201c${w}\u201d, and it is on the screen at once.`, `${S.sec.toFixed(1)} s, ${pl(S.R.length, 'word')}`);
+          if (p.l && S.R.length === p.l) { S.left = 1; push(p.c === 'yes' ? 'The reader closes the window. The gateway notices it when it tries to write, and hangs up on the model too.' : 'The reader closes the window. The gateway does not pass this on.', p.c === 'yes' ? 'the line to the model is closed' : 'the model knows nothing'); }
+        }
+        return 'end';
+      };
+      let why = '';
+      if (p.a === 'no') { S.sec = 0.1; push('The first model refuses. Not one word has reached the reader, so the gateway may simply ask the second model.', '503 after 0.1 s'); why = 'B'; }
+      else if (p.a === 'hang') { S.sec = 1; push('The first model says nothing for a second. The gateway hangs up and asks the second one. The reader only sees that it takes a little longer.', '1 s without a first word'); why = 'B'; }
+      else why = speak('A', TA, 'A');
+      if (why === 'cut' && !S.left) {
+        if (p.b === 'tell') { S.err = 1; push('The first model is gone. Five words are on the screen and cannot be taken back. The gateway says so and offers to ask again.', 'event: error'); }
+        else { S.mix = 1; push('The first model is gone. The gateway asks the second one and says nothing about it.', 'a seam in the middle'); speak('B', TB, 'B'); }
+      }
+      if (why === 'B') speak('B', TB, 'B');
+      return fr;
+    },
+    paint(z, f) {
+      const row = (label, W, y, c, tint, note) => { cell(z, 10, y, 640, 82, '', tint, {}); t(z, label, 20, y + 14, { s: 12.5, b: true }); if (note) t(z, note, 640, y + 14, { a: 'right', s: 12, b: true, c: 'red' }); let x = 20, yy = y + 26; W.forEach((w, i) => { const k = MLZ.tw(z.g, w, { s: 12, b: true }) + 16; if (x + k > 640) { x = 20; yy += 27; } cell(z, x, yy, k, 24, w, typeof c === 'function' ? c(i) : c, { s: 12 }); x += k + 5; }); };
+      const a = f.p.a, st = a === 'no' ? 'refused' : a === 'hang' && f.sec >= 1 ? 'hung up' : a === 'cut' && f.A.length === 5 && (f.err || f.mix) ? 'gone' : '';
+      row('first model', f.A, 10, 'accent', '', st); row('second model', f.B, 102, 'orange', '', '');
+      row('what the reader has on the screen', f.R, 194, i => i < f.A.length ? 'accent' : 'orange', f.left ? '' : 'green', f.err ? 'the answer broke off' : f.left ? 'has left' : '');
+      t(z, f.waste ? `${pl(f.waste, 'word')} made for nobody` : '', 330, 298, { a: 'center', s: 14, b: true, c: 'red' });
+    }
+  });
+
+  CW.trace('sdi3batch', {
+    title: 'The bus and the chair lift',
+    sub: 'The machine works in steps, and in each step it writes one word for every request that has a place. Type how many words each answer has.',
+    ask: 'Two of three places are free. Why is the next request still waiting?',
+    rule: 'GIVE A PLACE AWAY AGAIN AFTER EVERY STEP',
+    take: f => { const l = last(f); return `All ${l.need.length} answers were ready after ${pl(l.now, 'step')}. ${Math.round(l.need.reduce((a, b) => a + b, 0) / (l.now * l.p.c) * 100)} percent of the places were in use, and a request waited ${(l.done.reduce((a, b) => a + b, 0) / l.need.length).toFixed(1)} steps for its last word on average.`; },
+    W: 660, H: 320,
+    params: [{ k: 'q', label: 'Words in each answer', type: 'text', v: '2 9 3 2 4 2' }, { k: 'c', label: 'Places', min: 1, max: 5, v: 3 }, { k: 'm', label: 'Rule', type: 'select', v: 'bus', opts: [['bus', 'A new group when all are ready'], ['lift', 'A new request after every step']] }],
+    tips: [{ t: 'Whole groups.', set: { q: '2 9 3 2 4 2', c: 3, m: 'bus' }, play: true }, { t: 'A place is given away after every step.', set: { q: '2 9 3 2 4 2', c: 3, m: 'lift' }, play: true }, { t: 'One very long answer among short ones.', set: { q: '20 2 2 2 2 2 2 2', c: 3, m: 'bus' }, play: true }, { t: 'All answers have the same length. Compare both rules.', set: { q: '4 4 4 4 4 4', c: 3, m: 'bus' }, play: true }],
+    frames(p) {
+      const need = String(p.q).split(/[\s,]+/).filter(Boolean).map(Number); if (!need.length || need.length > 12 || need.some(v => !(v >= 1 && v <= 24 && v % 1 === 0))) throw new Error('Write 1 to 12 whole numbers from 1 to 24.');
+      const line = need.map((_, i) => i), seat = Array(p.c).fill(-1), left = need.slice(), done = need.map(() => 0), log = [], fr = []; let now = 0; const N = i => String.fromCharCode(97 + i);
+      const push = (say, calc) => fr.push({ p, need, line: line.slice(), seat: seat.slice(), left: left.slice(), done: done.slice(), log: log.map(q => q.slice()), now, say, calc });
+      push(`${pl(need.length, 'request')} wait${need.length === 1 ? 's' : ''} for ${pl(p.c, 'place')}.`, `${need.reduce((a, b) => a + b, 0)} words to write`);
+      while (line.length || seat.some(s => s >= 0)) {
+        const ent = []; if (p.m === 'lift' || seat.every(s => s < 0)) seat.forEach((s, j) => { if (s < 0 && line.length) { seat[j] = line.shift(); ent.push(seat[j]); } });
+        now++; const out = [], empty = seat.filter(s => s < 0).length; seat.forEach((s, j) => { if (s >= 0) { log.push([now, j, s]); if (--left[s] === 0) { done[s] = now; out.push(s); seat[j] = -1; } } });
+        push(`Step ${now}. ${ent.length ? `${ent.map(N).join(', ')} got a place. ` : ''}${out.length ? `${out.map(N).join(', ')} ${out.length === 1 ? 'is' : 'are'} ready.` : 'One word for each request with a place.'}${empty && line.length ? ` ${pl(empty, 'place')} empty, and ${pl(line.length, 'request waits', 'requests wait')}.` : ''}`, `${p.c - empty} of ${p.c} places used`);
+        if (now > 200) break;
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const T = Math.max(12, f.now, f.need.reduce((a, b) => a + b, 0) / f.p.c + 3), w = 560 / T, h = Math.min(48, 190 / f.p.c);
+      for (let j = 0; j < f.p.c; j++) { const y = 34 + j * (h + 4); t(z, 'place ' + (j + 1), 12, y + h / 2, { s: 12, b: true }); MLZ.rr(z.g, 74, y, 560, h, 4, { fill: z.col.surf, stroke: z.col.line, w: 1 }); }
+      f.log.forEach(([s, j, r]) => cell(z, 74 + (s - 1) * w, 34 + j * (h + 4), w - 1, h, w > 12 ? String.fromCharCode(97 + r) : '', COL[r % 6], { on: s === f.now, s: 12 }));
+      if (f.now) t(z, 'step ' + f.now, 74 + (f.now - 0.5) * w, 20, { a: 'center', s: 11.5, b: true, c: 'accent' });
+      t(z, f.line.length ? 'waiting' : 'nobody waits', 12, 286, { s: 12.5, b: true }); f.line.forEach((r, i) => cell(z, 100 + i * 44, 272, 40, 28, `${String.fromCharCode(97 + r)}: ${f.need[r]}`, COL[r % 6], { s: 11.5 }));
+    }
+  });
+
+  CW.trace('sdi3blocks', {
+    title: 'The memory is the real limit',
+    sub: 'While an answer is written, the machine keeps notes about every word so far. The memory has 48 blocks, and one block holds the notes for 16 tokens. Each request has a question of 64 tokens and an answer of a length nobody knows.',
+    ask: 'Only half of the memory holds something. Why is there no room?',
+    rule: 'TAKE A BLOCK WHEN YOU NEED IT, NOT WHEN YOU MIGHT',
+    take: f => { const l = last(f); return `At the best moment ${pl(l.top, 'answer was', 'answers were')} written at the same time. ${l.back ? `${pl(l.back, 'time')} the memory was full, and the youngest request had to give its blocks back and begin again.` : l.p.m === 'max' ? `Nobody ever had to stop.${l.p.l === 'mix' ? ' More than half of the reserved blocks stayed empty.' : ''}` : 'Nobody had to stop.'} It took ${l.now} rounds.`; },
+    W: 660, H: 330,
+    params: [{ k: 'n', label: 'Requests', min: 3, max: 10, v: 8 }, { k: 'x', label: 'Longest allowed answer, tokens', type: 'select', num: true, v: 192, opts: [[96, '96'], [192, '192'], [320, '320']] }, { k: 'm', label: 'Memory', type: 'select', v: 'max', opts: [['max', 'Reserve the longest answer'], ['need', 'One block after the other']] }, { k: 'l', label: 'Real answers', type: 'select', v: 'mix', opts: [['mix', 'mostly short'], ['long', 'nearly all long']] }],
+    tips: [{ t: 'Reserve for the longest answer.', set: { n: 8, x: 192, m: 'max', l: 'mix' }, play: true }, { t: 'Take one block after the other.', set: { n: 8, x: 192, m: 'need', l: 'mix' }, play: true }, { t: 'All answers become long, and the memory runs over.', set: { n: 8, x: 192, m: 'need', l: 'long' }, play: true }],
+    frames(p) {
+      const B = 48, Q = p.x / 16, real = [2, 5, 1, 9, 3, 2, 6, 1, 4, 2].map((v, i) => Math.min(Q, p.l === 'long' ? Q - i % 3 : v)), line = [...Array(p.n).keys()], act = [], done = [], fr = []; let now = 0, back = 0, top = 0;
+      const tot = () => act.reduce((s, a) => s + (p.m === 'max' ? 4 + Q : a.b), 0);
+      const push = (say, calc) => fr.push({ p, Q, act: act.map(a => ({ ...a })), line: line.slice(), done: done.slice(), now, back, top, say, calc });
+      push(`${pl(p.n, 'request')} wait. A question needs 4 blocks, and an answer at most ${Q}.`, `${B} blocks`);
+      while ((line.length || act.length) && now < 90) {
+        const came = []; while (line.length && tot() + (p.m === 'max' ? 4 + Q : 5) <= B) { const r = line.shift(); act.push({ r, b: 4 }); came.push(r + 1); }
+        now++; let say = came.length ? `Request ${came.join(', ')} ${came.length === 1 ? 'starts' : 'start'}. ` : '', gone = [];
+        for (const a of act.slice()) { if (!act.includes(a)) continue; while (p.m === 'need' && tot() + 1 > B && act.length > 1) { const v = act.pop(); back++; line.unshift(v.r); gone.push(v.r + 1); if (v === a) break; } if (act.includes(a)) a.b++; }
+        if (gone.length) say += `The memory is full. Request ${gone.join(', ')} ${gone.length === 1 ? 'gives its blocks' : 'give their blocks'} back and will be calculated again later. `;
+        top = Math.max(top, act.length); const fin = act.filter(a => a.b >= 4 + real[a.r]); fin.forEach(a => { done.push(a.r + 1); }); const used = act.reduce((s, a) => s + a.b, 0), held = tot();
+        push((say + (fin.length ? `Request ${fin.map(a => a.r + 1).join(', ')} ${fin.length === 1 ? 'is' : 'are'} ready.` : say ? '' : 'Every answer grows by one block.')).trim(), p.m === 'max' ? `${used} filled of ${held} reserved` : `${used} of ${B} filled`);
+        fin.forEach(a => act.splice(act.indexOf(a), 1));
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const cells = []; f.act.forEach(a => { for (let i = 0; i < (f.p.m === 'max' ? 4 + f.Q : a.b); i++) cells.push([a.r, i < 4 ? 'q' : i < a.b ? 'a' : 'e']); });
+      t(z, 'memory of the machine, 48 blocks', 16, 16, { s: 12.5, b: true });
+      for (let i = 0; i < 48; i++) { const x = 16 + i % 12 * 52.5, y = 30 + Math.floor(i / 12) * 48, c = cells[i]; cell(z, x, y, 49, 44, c ? (c[1] === 'e' ? '' : c[0] + 1) : '', c ? COL[c[0] % 6] : '', { on: c && c[1] === 'q', dash: c && c[1] === 'e' ? [4, 3] : undefined, s: 12.5 }); if (c && c[1] === 'e') { MLZ.rr(z.g, x + 1, y + 1, 47, 42, 5, { fill: z.col.surf }); t(z, 'kept', x + 24, y + 23, { a: 'center', s: 11, c: 'ink2' }); } }
+      t(z, 'dark: the question, light: the answer so far, kept: reserved and empty', 16, 236, { s: 12, c: 'ink2' });
+      t(z, 'waiting', 16, 266, { s: 12.5, b: true }); f.line.forEach((r, i) => cell(z, 84 + i * 40, 252, 36, 26, r + 1, COL[r % 6])); t(z, 'ready', 16, 302, { s: 12.5, b: true }); f.done.forEach((r, i) => cell(z, 84 + i * 40, 288, 36, 26, r, 'green'));
+    }
+  });
+
+  CW.trace('sdi3prefix', {
+    title: 'The same beginning is read only once',
+    sub: 'A prompt has four parts. The machine can use its notes again up to the first token that is different. Choose the order of the parts and look at the second request.',
+    ask: 'Only the clock in the prompt has changed. Why is everything calculated again?',
+    rule: 'FIRST WHAT NEVER CHANGES, LAST WHAT ALWAYS CHANGES',
+    take: f => { const l = last(f); return `Of ${n(l.sum)} tokens ${n(l.hit)} were read before. ${l.hit ? `Only ${n(l.sum - l.hit)} had to be calculated, ${Math.round(100 * (l.sum - l.hit) / l.sum)} percent.` : 'Nothing could be used again.'}`; },
+    W: 660, H: 300,
+    params: [{ k: 'o', label: 'Order', type: 'select', v: 'T', opts: [['T', 'time, rules, documents, question'], ['R', 'rules, documents, time, question'], ['Q', 'rules, question, documents, time']] }, { k: 'c', label: 'What is different the second time', type: 'select', v: 'both', opts: [['both', 'time and question'], ['q', 'only the question'], ['d', 'documents, time and question'], ['u', 'another team asks the same']] }],
+    tips: [{ t: 'The time stands at the beginning.', set: { o: 'T', c: 'both' }, play: true }, { t: 'The time stands near the end.', set: { o: 'R', c: 'both' }, play: true }, { t: 'Other documents.', set: { o: 'R', c: 'd' }, play: true }, { t: 'Another team asks exactly the same.', set: { o: 'R', c: 'u' }, play: true }],
+    frames(p) {
+      const S = { time: 20, rules: 1500, documents: 4000, question: 80 }, O = { T: ['time', 'rules', 'documents', 'question'], R: ['rules', 'documents', 'time', 'question'], Q: ['rules', 'question', 'documents', 'time'] }[p.o], ch = { both: ['time', 'question'], q: ['question'], d: ['documents', 'time', 'question'], u: [] }[p.c], sum = 5600, fr = [];
+      let hit = 0, open = p.c !== 'u'; const st = {};
+      const push = (say, calc, i) => fr.push({ p, S, O, ch, st: { ...st }, hit, sum, i, say, calc });
+      push('The first request is calculated completely, and the notes about it are kept.', '5,600 tokens', -1);
+      if (!open) { O.forEach(k => { st[k] = 'new'; }); push('The text is the same, but it comes from another team. Notes are kept apart for each team, because the time to the first word would betray that somebody has asked this before.', '0 used again', 4); return fr; }
+      O.forEach((k, i) => { if (open && !ch.includes(k)) { st[k] = 'hit'; hit += S[k]; push(`The ${k} ${k === 'rules' || k === 'documents' ? 'are' : 'is'} the same as before. The notes are used again.`, `${n(hit)} tokens saved`, i); } else { const was = open; open = false; st[k] = 'new'; push(ch.includes(k) ? `The ${k} ${k === 'documents' ? 'are' : 'is'} different.${was ? ' From here on every note depends on something that has changed.' : ''}` : `The ${k} ${k === 'rules' || k === 'documents' ? 'are' : 'is'} the same, but ${k === 'rules' || k === 'documents' ? 'they stand' : 'it stands'} behind a difference, so ${k === 'rules' || k === 'documents' ? 'they are' : 'it is'} calculated again.`, `${n(S[k])} calculated`, i); } });
+      return fr;
+    },
+    paint(z, f) {
+      const W = k => ({ time: 86, rules: 180, documents: 268, question: 96 })[k];
+      ['first request', 'second request'].forEach((name, r) => {
+        const y = 26 + r * 128; t(z, name, 14, y, { s: 13, b: true }); let x = 14;
+        f.O.forEach((k, i) => { const s = r ? f.st[k] : 'old'; cell(z, x, y + 14, W(k) - 5, 74, '', s === 'hit' ? 'green' : s === 'new' ? 'red' : s === 'old' ? 'accent' : '', { on: r && f.i === i }); const c = x + (W(k) - 5) / 2; t(z, k + (r && f.ch.includes(k) ? ' *' : ''), c, y + 34, { a: 'center', s: 12.5, b: true }); t(z, n(f.S[k]), c, y + 53, { a: 'center', s: 12, c: 'ink2' }); t(z, s === 'hit' ? 'from notes' : s === 'new' ? 'calculated' : '', c, y + 71, { a: 'center', s: 11.5, b: true }); x += W(k); });
+      });
+      t(z, f.ch.length ? 'a star marks what is different' : 'the text is the same, the team is not', 14, 266, { s: 12, c: 'ink2' }); t(z, `used again: ${n(f.hit)} of 5,600 tokens`, 646, 266, { a: 'right', s: 14, b: true });
+    }
+  });
+
+  CW.trace('sdi3alike', {
+    title: 'Nearly the same question',
+    sub: 'Five questions were answered before. Type a new one. The cache compares the words and gives an old answer if the likeness reaches the border.',
+    ask: 'Two questions differ in one word. May they share an answer?',
+    rule: 'LIKE IN WORDS IS NOT LIKE IN MEANING',
+    take: f => { const l = last(f); return l.hit ? `The answer to \u201c${l.best.q}\u201d was given. Read both questions once more. Whether this was right, the number ${l.best.s.toFixed(2)} cannot tell you.` : `Nothing reached ${l.p.b / 100}. The model was asked, which costs money and is never wrong for this reason.`; },
+    W: 660, H: 320,
+    params: [{ k: 'q', label: 'New question', type: 'text', v: 'how do i open my account' }, { k: 'b', label: 'Border, percent', min: 50, max: 100, step: 5, v: 80 }],
+    tips: [{ t: 'The opposite of a stored question.', set: { q: 'how do i open my account', b: 80 }, play: true }, { t: 'The same with a stricter border.', set: { q: 'how do i open my account', b: 90 }, play: true }, { t: 'The same meaning in other words.', set: { q: 'please delete everything you know about me', b: 80 }, play: true }],
+    frames(p) {
+      const D = ['how do i close my account', 'when does the shop open on sunday', 'can i pay in dollars', 'where is my parcel', 'how do i change my address'], V = s => { const c = {}; String(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).forEach(w => { c[w] = (c[w] || 0) + 1; }); return c; }, L = c => Math.sqrt(Object.values(c).reduce((s, v) => s + v * v, 0));
+      const q = V(p.q); if (!Object.keys(q).length) throw new Error('Type a question with a few words.');
+      const R = D.map(d => { const v = V(d); return { q: d, s: Object.keys(q).reduce((s, w) => s + q[w] * (v[w] || 0), 0) / (L(q) * L(v)) }; }), best = R.reduce((a, b) => b.s > a.s ? b : a), hit = best.s >= p.b / 100 - 1e-9, b = (p.b / 100).toFixed(2);
+      return [{ p, R, i: -1, best, say: 'A new question arrives, and the cache holds five old ones.', calc: `border ${b}` }].concat(R.map((r, i) => ({ p, R, i, best, say: `Compared with \u201c${r.q}\u201d.`, calc: `likeness ${r.s.toFixed(2)}` })), [{ p, R, i: 5, best, hit, say: hit ? 'The best one reaches the border. The old answer is given at once.' : 'No stored question is near enough. The model is asked.', calc: `${best.s.toFixed(2)} ${hit ? '≥' : '<'} ${b}` }]);
+    },
+    paint(z, f) {
+      cell(z, 14, 12, 632, 38, String(f.p.q).slice(0, 80), 'accent', { s: 14 });
+      f.R.forEach((r, i) => { const y = 68 + i * 38, on = f.i === i || f.i === 5 && r === f.best; cell(z, 14, y, 300, 32, '', f.i === 5 && r === f.best && f.hit ? 'green' : '', { on }); t(z, r.q, 24, y + 16, { s: 12.5, b: on, w: 280 }); if (f.i >= i) { MLZ.rr(z.g, 326, y + 6, 250, 20, 4, { fill: z.col.surf, stroke: z.col.line, w: 1 }); if (r.s > 0.01) cell(z, 326, y + 6, 250 * r.s, 20, '', r.s >= f.p.b / 100 - 1e-9 ? 'green' : 'orange'); t(z, r.s.toFixed(2), 646, y + 16, { a: 'right', s: 13, b: true }); } });
+      const x = 326 + 2.5 * f.p.b; MLZ.D.line(z.g, x, 62, x, 262, FDZ.col(z, 'red'), 2); t(z, `border ${(f.p.b / 100).toFixed(2)}`, x, 274, { a: 'center', s: 12, b: true, c: 'red' });
+      if (f.i === 5) t(z, f.hit ? 'old answer given' : 'the model is asked', 14, 296, { s: 15, b: true, c: f.hit ? 'green' : 'orange' });
+    }
+  });
+})();

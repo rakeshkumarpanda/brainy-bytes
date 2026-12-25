@@ -22580,6 +22580,25 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-case-llm", title: "Design an LLM gateway and the path to the GPU", emoji: "8.12", page: "content/system-design/sd-case-llm.html",
+        summary: "A gateway for language models: budgets in tokens, words passed on as they are made, batches that never wait, three caches, and a watch for answers that are fluent and wrong.",
+        keywords: ["LLM gateway", "token quota", "streaming", "continuous batching", "KV cache", "prompt caching", "semantic cache", "fallback"],
+        minutes: 170, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "A very slow and very expensive colleague", emoji: "", group: "Lesson", keywords: ["LLM gateway", "AI gateway", "requirements", "provider key", "tokens", "cost", "streaming", "shared limit"] },
+        { id: "numbers", title: "Counting in tokens and not in requests", emoji: "", group: "Lesson", keywords: ["tokens per second", "KV cache", "GPU memory", "time to first token", "capacity", "Little law", "SSE", "ledger"] },
+        { id: "quota", title: "A limit for something whose price nobody knows", emoji: "", group: "Lesson", keywords: ["token budget", "reserve and settle", "max_tokens", "rate limit", "429", "Lua script", "idempotent settlement", "monthly budget"] },
+        { id: "relay", title: "Words on the way", emoji: "", group: "Lesson", keywords: ["streaming", "server sent events", "time to first token", "fallback", "cancellation", "backpressure", "proxy buffering", "client disconnect"] },
+        { id: "batch", title: "The bus and the chair lift", emoji: "", group: "Lesson", keywords: ["continuous batching", "static batching", "Orca", "vLLM", "PagedAttention", "KV cache blocks", "preemption", "priority queue", "autoscaling signal"] },
+        { id: "cache", title: "Three caches, and one that lies", emoji: "", group: "Lesson", keywords: ["exact cache", "prompt caching", "prefix cache", "semantic cache", "embedding", "tenant isolation", "timing side channel", "cache aware routing"] },
+        { id: "fail", title: "When the answer is wrong and everything is green", emoji: "", group: "Lesson", keywords: ["fallback", "circuit breaker", "load shedding", "quality monitoring", "canary questions", "sticky routing", "query of death", "data residency", "interview questions"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
