@@ -914,7 +914,7 @@ def before(a, b):
       const need = { 1: [], 2: [1], 3: [1, 2] }; let bad = false, held = false;
       ar.forEach(q => {
         const miss = need[q.n].filter(d => !shown.includes(d));
-        if (p.c && miss.length) { hold.push(q.n); held = true; add({ msg: q.m, ev: { r: 2, t: q.t, s: `${q.n} waits`, col: 'gold' }, say: `Message ${q.n} reaches Tokyo. It needs message ${miss.join(' and ')}, which is not here yet. So the copy keeps it and does not show it.`, calc: `${q.n} needs ${miss.join(', ')} ✗`, line: ['wait', 'check', 'dep'] }); return; }
+        if (p.c && miss.length) { hold.push(q.n); held = true; add({ msg: q.m, ev: { r: 2, t: q.t, s: `${q.n} waits`, col: 'orange' }, say: `Message ${q.n} reaches Tokyo. It needs message ${miss.join(' and ')}, which is not here yet. So the copy keeps it and does not show it.`, calc: `${q.n} needs ${miss.join(', ')} ✗`, line: ['wait', 'check', 'dep'] }); return; }
         shown.push(q.n); if (miss.length) bad = true;
         add({ msg: q.m, ev: { r: 2, t: q.t, s: String(q.n), col: miss.length ? 'red' : 'green' }, say: miss.length ? `Message ${q.n} reaches Tokyo and is shown at once, although message ${miss.join(' and ')} is missing. Chen reads: ${shown.map(i => M[i]).join('. ')}.` : `Message ${q.n} reaches Tokyo and is shown.`, calc: `shown: ${shown.join(', ')}`, line: p.c ? ['wait', 'check', 'dep', 'show'] : 'show' });
         hold.slice().forEach(h => { if (need[h].every(d => shown.includes(d))) { hold.splice(hold.indexOf(h), 1); shown.push(h); add({ ev: { r: 2, t: q.t + 0.9, s: String(h), col: 'green' }, say: `Now the reason is here, so message ${h} is shown right after it.`, calc: `shown: ${shown.join(', ')}`, line: ['check', 'dep', 'show'] }); } });
@@ -932,7 +932,7 @@ def before(a, b):
   function D2(z, f, M) {
     MLZ.D.text(z.g, 'Chen sees:', 14, 288, { s: 12.5, b: true, c: z.col.ink });
     f.shown.forEach((n, i) => SDD.chip(z, `${n} ${M[n]}`, 150 + i * 150, 284, { s: 12, stroke: FDZ.col(z, 'green') }));
-    if (f.hold.length) { MLZ.D.text(z.g, 'Kept back:', 14, 318, { s: 12.5, b: true, c: z.col.ink }); f.hold.forEach((n, i) => SDD.chip(z, `${n} ${M[n]}`, 150 + i * 150, 314, { s: 12, stroke: FDZ.col(z, 'gold') })); }
+    if (f.hold.length) { MLZ.D.text(z.g, 'Kept back:', 14, 318, { s: 12.5, b: true, c: z.col.ink }); f.hold.forEach((n, i) => SDD.chip(z, `${n} ${M[n]}`, 150 + i * 150, 314, { s: 12, stroke: FDZ.col(z, 'orange') })); }
   }
 })();
 
@@ -985,7 +985,7 @@ def write(value):
         const v = ver(c, now), a = v < mine, b = v < seen; if (now > from) waits++; if (a || b) bad++;
         const prob = a && b ? 'His own write is missing, and he has already seen a newer version.' : a ? 'His own write is missing: read your writes is broken.' : b ? 'He has seen a newer version before: monotonic reads is broken.' : 'That is fine.';
         const was = seen; seen = Math.max(seen, v); if (p.t) tok = Math.max(tok, v);
-        add({ msg: { a: c, ta: now, b: 0, tb: now + 0.7, col: a || b ? 'red' : 'green' }, ev: { r: 0, t: now + 0.7, s: `v${v}`, up: true, col: a || b ? 'red' : 'green' }, span: now > from ? { r: c, a: from, b: now, s: 'waits', col: 'gold' } : [], say: `${now > from ? `The token says ${tok}, and copy ${c} is older. It waits until time ${now}. ` : ''}Copy ${c} answers with version ${v}. ${prob}`, calc: `version ${v}, own ${mine}, seen ${was}${a || b ? ' ✗' : ' ✓'}`, line: p.t ? ['wait', 'get', 'token', 'ret'] : ['get', 'ret'] });
+        add({ msg: { a: c, ta: now, b: 0, tb: now + 0.7, col: a || b ? 'red' : 'green' }, ev: { r: 0, t: now + 0.7, s: `v${v}`, up: true, col: a || b ? 'red' : 'green' }, span: now > from ? { r: c, a: from, b: now, s: 'waits', col: 'orange' } : [], say: `${now > from ? `The token says ${tok}, and copy ${c} is older. It waits until time ${now}. ` : ''}Copy ${c} answers with version ${v}. ${prob}`, calc: `version ${v}, own ${mine}, seen ${was}${a || b ? ' ✗' : ' ✓'}`, line: p.t ? ['wait', 'get', 'token', 'ret'] : ['get', 'ret'] });
         t = Math.max(t + 2, now + 2);
       });
       add({ fin: true, bad, waits, say: bad ? `${bad} answer${bad > 1 ? 's' : ''} surprised the user.` : waits ? `No surprise. The user waited ${waits} time${waits > 1 ? 's' : ''} for a copy to catch up.` : 'No surprise.', calc: `surprises: ${bad}`, line: [] });

@@ -21908,6 +21908,26 @@ function sdDistModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-consensus", title: "Consensus, leases and coordination", emoji: "4.4", page: "content/system-design/sd-consensus.html",
+        summary: "Raft with a simulator you can break, leases and fencing tokens on a real Redis, the Redlock debate, etcd and ZooKeeper, and gossip.",
+        keywords: ["Raft", "consensus", "leader election", "fencing token", "Redlock", "etcd", "gossip", "SWIM"],
+        minutes: 160, counts: {"lessons": 9, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "group", title: "One list that a group agrees on", emoji: "", group: "Lesson", keywords: ["consensus", "replicated log", "state machine replication", "majority", "quorum", "Paxos", "Raft", "fault tolerance", "odd number"] },
+        { id: "election", title: "Choosing a leader", emoji: "", group: "Lesson", keywords: ["leader election", "term", "election timeout", "heartbeat", "candidate", "vote", "split vote", "pre-vote", "randomised timeout"] },
+        { id: "log", title: "Copying the list", emoji: "", group: "Lesson", keywords: ["log replication", "AppendEntries", "commit index", "committed", "log matching property", "conflict", "batching", "idempotent request"] },
+        { id: "break", title: "Try to break it", emoji: "", group: "Lesson", keywords: ["Raft simulator", "network partition", "split brain", "election restriction", "leader completeness", "committed entry", "stale leader"] },
+        { id: "corners", title: "The hidden corners", emoji: "", group: "Lesson", keywords: ["figure 8", "no-op entry", "read index", "lease read", "snapshot", "joint consensus", "membership change", "learner", "serializable read"] },
+        { id: "fence", title: "Locks that end, and numbers that do not", emoji: "", group: "Lesson", keywords: ["lease", "fencing token", "distributed lock", "SET NX PX", "sequencer", "Chubby", "process pause", "SIGSTOP", "mutual exclusion", "compare and set"] },
+        { id: "redlock", title: "A debate worth reading: Redlock", emoji: "", group: "Lesson", keywords: ["Redlock", "Martin Kleppmann", "antirez", "distributed lock", "delayed restart", "clock jump", "random value", "system model", "monotonic clock"] },
+        { id: "coord", title: "Services that others stand on", emoji: "", group: "Lesson", keywords: ["etcd", "ZooKeeper", "Consul", "ephemeral node", "watch", "herd effect", "gossip", "SWIM", "service discovery", "Roblox outage", "leader election", "Kubernetes"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
