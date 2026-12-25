@@ -21627,6 +21627,27 @@ function sdBlocksModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-b2", title: "Behind and around the servers", emoji: "2", step: 2, part: "blocks", level: "Intermediate", blurb: "Queues, rate limits and search: how to do work later, how to say no in time and how to find one thing among millions.", topics: [
+      { id: "sd-queues", title: "Queues and async work", emoji: "2.5", page: "content/system-design/sd-queues.html",
+        summary: "Background work on a real Redis stream and a real Postgres table, with crashed workers, double deliveries, poison messages and a line that never ends.",
+        keywords: ["queue", "visibility timeout", "dead letter queue", "idempotent", "backoff", "SKIP LOCKED", "backpressure", "SQS", "Redis streams"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "later", title: "Work that can wait", emoji: "", group: "Lesson", keywords: ["queue", "message", "job", "producer", "consumer", "worker", "asynchronous", "202 Accepted", "load levelling", "backlog", "Little’s law"] },
+        { id: "ack", title: "Take it, hide it, confirm it", emoji: "", group: "Lesson", keywords: ["acknowledgement", "ack", "visibility timeout", "lease", "heartbeat", "redelivery", "Redis streams", "consumer group", "pending entries list", "prefetch", "push", "pull"] },
+        { id: "once", title: "Why every message may come twice", emoji: "", group: "Lesson", keywords: ["at most once", "at least once", "exactly once", "idempotent", "deduplication", "idempotency key", "transaction", "message id", "SQS FIFO"] },
+        { id: "poison", title: "Failing well: retries, backoff and the dead letter queue", emoji: "", group: "Lesson", keywords: ["poison message", "dead letter queue", "DLQ", "retry", "exponential backoff", "full jitter", "transient", "permanent", "maxReceiveCount", "redrive", "head of line blocking"] },
+        { id: "table", title: "A queue inside the database you already have", emoji: "", group: "Lesson", keywords: ["SKIP LOCKED", "FOR UPDATE", "row lock", "Postgres queue", "transaction", "lease", "partial index", "job table"] },
+        { id: "press", title: "When the line never ends: limits and backpressure", emoji: "", group: "Lesson", keywords: ["backpressure", "bounded queue", "goodput", "LIFO", "backlog queue", "age of oldest message", "Slack job queue", "load shedding", "spare capacity", "noisy neighbour"] },
+        { id: "choose", title: "Order, many readers, and which queue to take", emoji: "", group: "Lesson", keywords: ["ordering", "FIFO", "message group", "partition key", "version", "publish subscribe", "fan-out", "SQS", "RabbitMQ", "Kafka", "Redis streams", "delayed job", "cron"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
