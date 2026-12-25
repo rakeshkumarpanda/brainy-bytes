@@ -189,5 +189,14 @@ WHY.add({
     "Async handlers in Express 5 need no wrapper, but timers and fire and forget promises still need their own catch."],
   "flow:js-express/tree": ["A big restaurant has a front door, sections and one head chef. How is one Express app laid out?",
     "app middleware, then routers, then 404, then the error handler",
-    "Mount routers under paths and keep the 404 and error handlers last."]
+    "Mount routers under paths and keep the 404 and error handlers last."],
+  "jspool": ["A library has three desks and ten readers. Who waits, and what happens if one reader never leaves?",
+    "busy connections ≤ max, the rest wait, a leak never comes back",
+    "Create one pool, release every client in finally, and set a connection timeout so a full pool fails loudly."],
+  "lanes:js-express-data/tx": ["Two cashiers take money from the same wallet at the same moment. How can both say yes when only one should?",
+    "read, compute, write loses updates, FOR UPDATE makes the second reader wait",
+    "Do the maths in SQL or lock the row you are about to change."],
+  "flow:js-express-data/layers": ["You hand a slip to the library desk instead of walking into the stacks. Which layers does one query pass?",
+    "route, repository, Drizzle, pool, Postgres, with migrations on the side",
+    "Keep table names inside the repository and let the pool own the connections."]
 });

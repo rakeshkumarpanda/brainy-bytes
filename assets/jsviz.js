@@ -1027,4 +1027,52 @@
     K.wireSeg(b, 'fail', v => { fail = v === '1'; build(); });
     build();
   };
+
+  W.jspool = el => {
+    const b = K.shell(el, 'A pool lends connections and takes them back', 'Set the pool size and how many requests arrive together. Each query holds a connection for 2 ticks. Make one request forget release(), then press Play.');
+    b.innerHTML = `<div class="vz-row">${K.slider('max', 'Pool max', 1, 4, 2, 1)}</div>
+      <div class="vz-row">${K.slider('req', 'Requests at once', 1, 8, 5, 1)}</div>
+      ${K.seg('leak', [['0', 'Every request releases'], ['1', 'Request 1 forgets release()']], '0')}
+      <div data-pool style="margin:10px 0"></div>
+      <div class="vz-msg" aria-live="polite"></div><div class="vz-p"></div>`;
+    let max = 2, req = 5, leak = false, steps = [];
+    const TIMEOUT = 6;
+    const P = K.Player($('.vz-p', b), f => {
+      const s = f ? steps[f - 1] : { slots: Array(max).fill(null), wait: Array.from({ length: req }, (_, i) => i + 1), done: [], fail: [], m: 'Press ▶ Play.' };
+      const chip = (t, c) => `<span class="jv-chip ${c}" style="min-width:34px;text-align:center">${t}</span>`;
+      $('[data-pool]', b).innerHTML = `<div><b>Connections</b></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px">${s.slots.map((r, i) => `<span class="jv-node${r ? ' on' : ''}">conn ${i + 1}: ${r ? (r.leak ? 'R' + r.id + ' (leaked)' : 'R' + r.id) : 'idle'}</span>`).join('')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b>Waiting</b> ${s.wait.length ? s.wait.map(i => chip('R' + i, 't2')).join('') : chip('none', '')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><b>Done</b> ${s.done.length ? s.done.map(i => chip('R' + i, 't3')).join('') : chip('none', '')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><b>Timed out</b> ${s.fail.length ? s.fail.map(i => chip('R' + i, 'no')).join('') : chip('none', '')}</div>`;
+      $('.vz-msg', b).innerHTML = f ? `<b>Step ${f} of ${steps.length}.</b> ${s.m}` : s.m;
+    }, 1300);
+    function build() {
+      steps = [];
+      const slots = Array(max).fill(null), wait = Array.from({ length: req }, (_, i) => ({ id: i + 1, since: 0 })), done = [], fail = [];
+      const snap = m => steps.push({ slots: slots.map(x => x && { ...x }), wait: wait.map(w => w.id), done: [...done], fail: [...fail], m });
+      for (let t = 1; t <= 9 && (wait.length || slots.some(x => x && !x.leak)); t++) {
+        const notes = [];
+        slots.forEach((x, i) => {
+          if (x && !x.leak && t - x.at >= 2) {
+            done.push(x.id);
+            if (leak && x.id === 1) { slots[i] = { ...x, leak: true }; notes.push(`R1 finished but never called release(), so conn ${i + 1} stays taken for ever.`); }
+            else { slots[i] = null; notes.push(`R${x.id} finished and released conn ${i + 1}.`); }
+          }
+        });
+        const got = [];
+        for (let i = 0; i < slots.length && wait.length; i++) if (!slots[i]) { const w = wait.shift(); slots[i] = { id: w.id, at: t }; got.push(`R${w.id} gets conn ${i + 1}`); }
+        for (let i = wait.length - 1; i >= 0; i--) if (t - wait[i].since >= TIMEOUT) { fail.unshift(wait[i].id); notes.push(`R${wait[i].id} waited ${TIMEOUT} ticks and fails with a connection timeout.`); wait.splice(i, 1); }
+        const head = `Tick ${t}: ${got.length ? got.join(', ') + '.' : 'no connection is free.'}`;
+        snap(`${head} ${notes.join(' ')} ${wait.length ? wait.length + ' still waiting.' : ''}`.trim());
+      }
+      const leaked = slots.filter(x => x && x.leak).length;
+      snap(fail.length ? `${fail.length} request${fail.length > 1 ? 's' : ''} timed out. ${leaked ? 'The leaked connection never came back, so the pool was smaller than it looked.' : 'The pool was too small for this burst, so raise max or make queries shorter.'}` :
+        `Every request was served by ${max} connection${max > 1 ? 's' : ''}. Requests queued for a free connection instead of opening new ones.`);
+      P.load(steps.length + 1);
+    }
+    K.wireSlider(b, 'max', v => { max = +v; build(); });
+    K.wireSlider(b, 'req', v => { req = +v; build(); });
+    K.wireSeg(b, 'leak', v => { leak = v === '1'; build(); });
+    build();
+  };
 })();
