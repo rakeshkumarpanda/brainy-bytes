@@ -21710,6 +21710,27 @@ function sdDataModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-d2", title: "Data on many machines", emoji: "2", step: 2, part: "data", level: "Intermediate", blurb: "Copies of the same data and what happens when they disagree, data divided over many machines, how real databases grow, and counting with very little memory.", topics: [
+      { id: "sd-replication", title: "Replication", emoji: "3.5", page: "content/system-design/sd-replication.html",
+        summary: "Leaders, followers and leaderless copies on real Postgres servers, with lag, failover, split brain, quorums and CRDTs.",
+        keywords: ["replication", "replication lag", "failover", "split brain", "quorum", "multi leader", "CRDT"],
+        minutes: 140, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "copies", title: "One leader and its followers", emoji: "", group: "Lesson", keywords: ["replication", "leader", "follower", "primary", "standby", "replica", "streaming replication", "LSN", "pg_basebackup", "replication slot", "read replica", "WAL"] },
+        { id: "sync", title: "To wait or not to wait", emoji: "", group: "Lesson", keywords: ["synchronous replication", "asynchronous replication", "synchronous_commit", "remote_apply", "RPO", "RTO", "durability", "SyncRep", "quorum commit", "commit latency"] },
+        { id: "lag", title: "What readers of a late copy see", emoji: "", group: "Lesson", keywords: ["replication lag", "eventual consistency", "read your own writes", "monotonic reads", "consistent prefix", "sticky reads", "LSN marker", "pg_last_wal_replay_lsn", "causal consistency"] },
+        { id: "failover", title: "Failover, and two leaders by mistake", emoji: "", group: "Lesson", keywords: ["failover", "promotion", "split brain", "heartbeat", "fencing", "STONITH", "lease", "majority", "pg_rewind", "timeline", "GitHub 2018", "Orchestrator", "Patroni"] },
+        { id: "multi", title: "More than one leader", emoji: "", group: "Lesson", keywords: ["multi leader", "active active", "write conflict", "logical replication", "publication", "subscription", "last write wins", "concurrent writes", "conflict avoidance", "offline", "origin"] },
+        { id: "quorum", title: "No leader at all: quorums", emoji: "", group: "Lesson", keywords: ["quorum", "leaderless", "Dynamo", "Cassandra", "N R W", "read repair", "hinted handoff", "anti-entropy", "Merkle tree", "sloppy quorum", "version", "last write wins"] },
+        { id: "crdt", title: "Data that merges by itself: a first look at CRDTs", emoji: "", group: "Lesson", keywords: ["CRDT", "G-Counter", "PN-Counter", "OR-Set", "merge", "convergence", "commutative", "idempotent", "offline", "strong eventual consistency"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

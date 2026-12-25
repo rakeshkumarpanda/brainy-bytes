@@ -20,13 +20,17 @@
   reader to run them on their own computer (sockets, Postgres and Redis do not run in the browser). Each program
   is also written to content/system-design/files/<slug>/<key>.py for download.
 
-    real(key, src, notes=None, title=None, needs=(), why='')
-                                Python that needs real services. needs is a tuple of 'pg', 'redis' and 'http'.
+    real(key, src, notes=None, title=None, needs=(), why='', uses=())
+                                Python that needs real services. needs is a tuple of 'pg', 'redis', 'http' and 'pgs'.
+                                uses names earlier real() programs of the same chapter that this one imports, they
+                                are put next to it (used by sd-replication for its module cluster.py).
                                 The program reads where they are from the environment:
                                   'pg'     SD_PG_DSN (a fresh empty database made for this run and dropped after),
                                            plus PGHOST, PGPORT, PGUSER, PGDATABASE for psql
                                   'redis'  SD_REDIS_URL (redis://127.0.0.1:<port>/0, flushed before the run)
                                   'http'   SD_HTTP_PORT, a free port the program may start its own server on
+                                  'pgs'    SD_PG_PORTS, three free ports (SD_PG_PORT + 1 to + 3) on which the program
+                                           starts and stops Postgres servers of its own (primary and standbys)
     pg(key, src, notes=None, title=None, why='')
                                 real(..., needs=('pg',)) when src is Python. When src is SQL (no 'import' line),
                                 it runs with psql -X -a -v ON_ERROR_STOP=1 in a fresh database and the page shows
@@ -289,10 +293,10 @@ class _Services:
 
 
 SERVICES = _Services()
-NEEDS = {'pg': 'a real Postgres 16 server', 'redis': 'a real Redis server', 'http': 'real network sockets'}
+NEEDS = {'pgs': 'real Postgres 16 servers of its own', 'pg': 'a real Postgres 16 server', 'redis': 'a real Redis server', 'http': 'real network sockets'}
 
 
-def _execute(kind, src, needs):
+def _execute(kind, src, needs, beside=()):
     env = dict(os.environ)
     db = None
     try:
@@ -305,6 +309,8 @@ def _execute(kind, src, needs):
             env['SD_REDIS_URL'] = f'redis://127.0.0.1:{SERVICES.redis_port}/0'
         if 'http' in needs:
             env['SD_HTTP_PORT'] = str(SERVICES.http_port)
+        if 'pgs' in needs:
+            env['SD_PG_PORTS'] = ' '.join(str(SERVICES.pg_port + i) for i in (1, 2, 3))
         with tempfile.TemporaryDirectory() as d:
             if kind == 'sql':
                 f = os.path.join(d, 'main.sql')
@@ -314,7 +320,9 @@ def _execute(kind, src, needs):
             else:
                 f = os.path.join(d, 'main.py')
                 open(f, 'w', encoding='utf-8').write(src + '\n')
-                r = subprocess.run([sys.executable, '-I', f], env=env, cwd=d, capture_output=True, text=True, timeout=180)
+                for name, text in beside:
+                    open(os.path.join(d, name + '.py'), 'w', encoding='utf-8').write(text + '\n')
+                r = subprocess.run([sys.executable, *(('-B', '-s') if beside else ('-I',)), f], env=env, cwd=d, capture_output=True, text=True, timeout=180)
         if r.returncode:
             raise SystemExit(f'the real program failed (exit {r.returncode}):\n{r.stdout[-1500:]}\n{r.stderr[-2500:]}')
         return r.stdout.rstrip('\n')
@@ -323,7 +331,7 @@ def _execute(kind, src, needs):
             SERVICES.drop_db(db)
 
 
-def real(key, src, notes=None, title=None, needs=(), why='', kind='python'):
+def real(key, src, notes=None, title=None, needs=(), why='', kind='python', uses=()):
     src = src.strip('\n')
     bad = set(needs) - set(NEEDS)
     if bad:
@@ -332,10 +340,13 @@ def real(key, src, notes=None, title=None, needs=(), why='', kind='python'):
     if kind == 'python':
         compile(src, key + '.py', 'exec')
     slug = PYSTATE.get('slug') or '?'
-    k = f'{kind}:{",".join(sorted(needs))}:' + hashlib.sha256(src.encode()).hexdigest()[:24]
+    beside = [(u, REAL.get(slug, {}).get(u + '.py')) for u in uses]
+    if any(text is None for _, text in beside):
+        raise SystemExit(f'real {key}: uses must name real() programs that stand earlier in this chapter')
+    k = f'{kind}:{",".join(sorted(needs))}:' + hashlib.sha256('\0'.join([src, *(t for _, t in beside)]).encode()).hexdigest()[:24]
     if k not in _load() or os.environ.get('SD_RERUN'):
         print(f'  running {slug}/{key} on {", ".join(needs) or "plain Python"}', flush=True)
-        _save(k, _execute(kind, src, needs))
+        _save(k, _execute(kind, src, needs, beside))
     out = _load()[k]
     ext = 'sql' if kind == 'sql' else 'py'
     REAL.setdefault(slug, {})[f'{key}.{ext}'] = src
@@ -349,7 +360,7 @@ def real(key, src, notes=None, title=None, needs=(), why='', kind='python'):
             f'<div class="py-local"><b>Run this one on your own computer.</b> {why} {need}, '
             f'so the page shows the output of a real run instead of a Run button.</div>'
             f'<div class="py-dlrow"><a class="py-dl" href="./files/{slug}/{key}.{ext}" download>Download this program (.{ext})</a>'
-            f'<span>Run it with <code>{run_cmd}</code>.</span></div>')
+            f'<span>Run it with <code>{run_cmd}</code>.{" Save it beside " + " and ".join(f"<code>{u}.py</code>" for u in uses) + "." if uses else ""}</span></div>')
 
 
 def pg(key, src, notes=None, title=None, why=''):

@@ -1,4 +1,5 @@
-/* ===== System Design, section 3 Data and storage: animations of chapters 3.3 (storage engines) and 3.4 (encoding).
+/* ===== System Design, section 3 Data and storage: animations of chapters 3.3 (storage engines), 3.4 (encoding),
+   3.5 (replication), 3.6 (partitioning), 3.7 (databases at scale) and 3.8 (sketches).
    Chapters 3.1 and 3.2 are in assets/sdw-data.js, which also holds the SDT table helper. Helpers: assets/sdwidgets.js
    (SDZ) and assets/fdwidgets.js (FDZ). */
 
@@ -678,6 +679,343 @@ def recover():
       SDT.table(z, 300, 60, 'the table person', C, V, { rh: 34, on: f.on === undefined ? [] : [f.on], onCol: f.bad ? 'red' : 'green' });
       [['old', 'old program', 'knows only the column name'], ['new', 'new program', 'knows only the column full_name']].forEach(([k, t, q], i) => { const on = f.who === k, B = { x: 14, y: 70 + i * 110, w: 210, h: 66 }; FDZ.node(z, B.x, B.y, B.w, B.h, t, q, { col: on ? (f.bad ? 'red' : 'green') : k === 'old' ? 'accent' : 'purple', on }); if (on) FDZ.link(z, B, { x: 300, y: B.y, w: 10, h: B.h }, '', { col: f.bad ? 'red' : 'green' }); });
       if (f.fin) FDZ.banner(z, f.err ? `${f.err} problem${f.err === 1 ? '' : 's'} on the way` : 'Nobody noticed', !f.err);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.5  The log on two machines: what is confirmed, what is copied, and what a crash destroys
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdreplog', {
+    title: 'The log travels to a second machine',
+    sub: 'Orders arrive at the primary. Each one becomes a record in its log, and the record is sent to the standby. Choose whether the customer has to wait for the standby, and how far it is behind.',
+    ask: 'The shop said thank you for your order. A second later the machine burns down. Is the order safe on the other machine?',
+    rule: 'SAFE = CONFIRMED TO THE CUSTOMER AND ALREADY IN THE LOG OF THE STANDBY',
+    take: f => { const l = f[f.length - 1]; return l.lost.length ? `The customers had a confirmation for order${l.lost.length > 1 ? 's' : ''} ${l.lost.join(', ')}, and the new primary has never heard of ${l.lost.length > 1 ? 'them' : 'it'}. This is the price of not waiting.` : l.mode === 'async' ? 'Nothing was lost this time, because the standby happened to be up to date. Nobody had promised that.' : 'Every confirmed order is on the standby. The price was paid earlier, because each order had to wait for a journey to the other machine and back.'; },
+    W: 660, H: 400,
+    params: [
+      { k: 'mode', label: 'When the customer gets the answer', type: 'select', v: 'async', opts: [['async', 'As soon as the primary has it'], ['sync', 'When the standby has it too']] },
+      { k: 'n', label: 'Orders before the crash', min: 2, max: 7, v: 5 },
+      { k: 'lag', label: 'Records the standby is behind', min: 0, max: 4, v: 2 }
+    ],
+    tips: [
+      { t: 'The primary answers at once, and the standby is two records behind when the crash comes.', set: { mode: 'async', n: 5, lag: 2 }, play: true },
+      { t: 'The customer waits for the standby. Nothing that was confirmed is lost.', set: { mode: 'sync', n: 5, lag: 2 }, play: true },
+      { t: 'No waiting, and a standby that keeps up. It goes well, by luck and not by promise.', set: { mode: 'async', n: 5, lag: 0 }, play: true }
+    ],
+    code: {
+      python: `def commit(order):
+@log     lsn = my_log.append(order)
+@sync     if synchronous:
+@wait         standby.wait_until_flushed(lsn)
+@ok     return "confirmed"
+
+@ship # in the background: send new records to the standby
+
+@dead # the primary is gone
+@prom standby.promote()        # it accepts writes from now on`
+    },
+    frames(p) {
+      const A = [], B = [], ok = [], fr = [], lag = p.mode === 'sync' ? 0 : p.lag;
+      const add = o => fr.push({ A: A.slice(), B: B.slice(), ok: ok.slice(), lost: [], mode: p.mode, ...o });
+      add({ say: 'Both machines hold the same data. The logs are empty.', calc: 'primary 0, standby 0', line: [] });
+      for (let i = 1; i <= p.n; i++) {
+        A.push(i); add({ hot: ['A', i], say: `Order ${i} arrives. The primary writes it at the end of its log.`, calc: `primary at ${i}`, line: 'log' });
+        if (p.mode === 'sync') {
+          B.push(i); add({ hot: ['B', i], ship: true, wait: true, say: `The record travels to the standby, and the standby writes it down. The customer of order ${i} is still waiting.`, calc: `standby at ${i}`, line: ['sync', 'wait'] });
+          ok.push(i); add({ hot: ['ok', i], say: `The standby has answered. Only now does the customer read that order ${i} is confirmed.`, calc: `order ${i} confirmed`, line: 'ok' });
+        } else {
+          ok.push(i);
+          if (i - lag > 0) B.push(i - lag);
+          add({ hot: ['ok', i], ship: i - lag > 0, say: `Order ${i} is confirmed at once. ${i - lag > 0 ? `The standby has just received record ${i - lag}.` : 'The standby has not received anything yet.'}`, calc: `confirmed ${i}, standby at ${B.length}`, line: ['ok', 'ship'] });
+        }
+      }
+      add({ dead: true, say: 'The primary is gone, with its disk. What counts now is the log of the standby.', calc: `standby at ${B.length}`, line: 'dead' });
+      const lost = ok.filter(i => !B.includes(i));
+      add({ dead: true, prom: true, lost, fin: true, say: lost.length ? `The standby becomes the new primary. ${lost.length} confirmed order${lost.length > 1 ? 's are' : ' is'} missing, and nothing in the system reports an error.` : 'The standby becomes the new primary. Every confirmed order is there.', calc: `${ok.length} confirmed − ${ok.length - lost.length} copied = ${lost.length} lost`, line: 'prom' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, row = (y, t, L, k, dead, tag) => {
+        FDZ.node(z, 14, y, 150, 74, t, dead ? 'destroyed' : `log: ${L.length} record${L.length === 1 ? '' : 's'}`, { col: dead ? 'red' : k === 'A' ? 'accent' : 'purple', on: f.hot && f.hot[0] === k, tag });
+        for (let i = 1; i <= 7; i++) {
+          const x = 180 + (i - 1) * 66, has = L.includes(i), hot = f.hot && f.hot[0] === k && f.hot[1] === i;
+          MLZ.rr(z.g, x, y + 14, 58, 46, 8, { fill: has ? FDZ.tint(z, dead ? 'red' : k === 'A' ? 'accent' : 'purple', hot ? 0.45 : 0.2) : c.surf, stroke: hot ? FDZ.col(z, k === 'A' ? 'accent' : 'purple') : c.line, w: hot ? 2.6 : 1.1, dash: has ? undefined : [4, 4] });
+          if (has) D.text(z.g, 'order ' + i, x + 29, y + 38, { a: 'center', bl: 'middle', s: 12, b: true, c: dead ? c.ink2 : c.ink });
+        }
+      };
+      D.text(z.g, 'what customers were told', 14, 34, { s: 12, b: true, c: c.ink2 });
+      for (let i = 1; i <= 7; i++) { const x = 180 + (i - 1) * 66, on = f.ok.includes(i), lost = f.lost.includes(i), wait = f.wait && f.hot[1] === i; if (on || wait) { MLZ.rr(z.g, x, 16, 58, 28, 8, { fill: FDZ.tint(z, lost ? 'red' : on ? 'green' : 'orange', 0.3), stroke: FDZ.col(z, lost ? 'red' : on ? 'green' : 'orange'), w: 1.4 }); D.text(z.g, lost ? 'lost' : on ? 'thanks' : 'waits', x + 29, 31, { a: 'center', bl: 'middle', s: 11.5, b: true, c: c.ink }); } }
+      row(66, 'primary', f.A, 'A', f.dead); row(218, f.prom ? 'new primary' : 'standby', f.B, 'B', false);
+      D.arrow(z.g, 90, 146, 90, 212, f.ship ? FDZ.col(z, 'purple') : c.line, f.ship ? 3 : 1.6);
+      D.text(z.g, f.dead ? 'nothing more will come' : 'records of the log', 104, 184, { s: 12, c: c.ink2 });
+      if (f.fin) FDZ.banner(z, f.lost.length ? `${f.lost.length} confirmed order${f.lost.length > 1 ? 's' : ''} lost` : 'No confirmed order lost', !f.lost.length);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.5  Reading from copies that are behind
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const POL = { any: 'Any copy, in turn', one: 'Always the same copy', mark: 'Only a copy that is new enough' };
+  CW.trace('sdlag', {
+    title: 'Time runs backwards for a reader',
+    sub: 'Asha writes two comments on the primary and reloads her page every second. One copy is one second behind, the other is slower. Choose the rule that picks the copy for each reload.',
+    ask: 'A comment is there, you reload the page, and it has vanished. Nobody deleted it. How can that happen?',
+    rule: 'NEVER SHOW A READER LESS THAN WHAT HE HAS WRITTEN OR SEEN BEFORE',
+    take: f => { const l = f[f.length - 1]; return l.bad ? `${l.bad} of the reloads showed less than Asha already knew. No data was lost, and the page still looked broken.` : 'The marker made every reload show at least what Asha already knew. Now and then the primary had to answer instead of a copy.'; },
+    W: 660, H: 420,
+    params: [
+      { k: 'pol', label: 'Which copy answers', type: 'select', v: 'any', opts: Object.entries(POL) },
+      { k: 'lag', label: 'Seconds the slow copy is behind', min: 1, max: 5, v: 3 }
+    ],
+    tips: [
+      { t: 'Two copies in turn. Comments come and go.', set: { pol: 'any', lag: 3 }, play: true },
+      { t: 'Always the slow copy. Nothing vanishes again, but her own comment appears late.', set: { pol: 'one', lag: 3 }, play: true },
+      { t: 'With a marker, a copy may answer only if it has reached what she knows.', set: { pol: 'mark', lag: 3 }, play: true }
+    ],
+    code: {
+      python: `def reload(reader):
+@any     copy = next(copies)                  # any copy, in turn
+@one     copy = copies[hash(reader) % 2]      # always the same one
+@mark     for copy in copies:                  # one that is new enough
+@test         if copy.position >= reader.marker:
+@use             return copy.read()
+@prim     return primary.read()`
+    },
+    frames(p) {
+      const W = [1, 4], fr = [], hist = []; let seen = 0, bad = 0;
+      const at = t => W.filter(w => w <= t).length;
+      for (let t = 0; t <= 8; t++) {
+        const P = at(t), N = at(t - 1), S = at(t - p.lag), wrote = W.includes(t); let src, v, ln;
+        if (p.pol === 'any') { src = t % 2 ? 'slow' : 'near'; ln = 'any'; } else if (p.pol === 'one') { src = 'slow'; ln = 'one'; } else { const m = Math.max(seen, P); src = S >= m ? 'slow' : N >= m ? 'near' : 'primary'; ln = src === 'primary' ? ['mark', 'test', 'prim'] : ['mark', 'test', 'use']; }
+        v = src === 'slow' ? S : src === 'near' ? N : P;
+        const own = v < P, back = v < seen, no = own || back; if (no) bad++;
+        hist.push([t, src, v, back ? 'went backwards' : own ? 'own comment missing' : 'fine']);
+        fr.push({ t, P, N, S, src, v, no, hist: hist.slice(), bad, line: ln, wrote, calc: `second ${t}: ${src} copy shows ${v} of ${P}${no ? ' ✗' : ' ✓'}`.replace('primary copy', 'primary'),
+          say: `${wrote ? `Asha writes comment ${P} on the primary and reloads.` : 'Asha reloads.'} The answer comes from the ${src === 'near' ? 'quick copy' : src === 'slow' ? 'slow copy' : 'primary'} and shows ${v} comment${v === 1 ? '' : 's'}. ${back ? `A moment ago the page showed ${seen}, so it went back in time.` : own ? 'Her own comment is not there yet.' : v === 0 ? 'There is nothing to see yet.' : 'That is everything she knows of.'}` });
+        seen = Math.max(seen, v);
+      }
+      fr[fr.length - 1].fin = true; return fr;
+    },
+    paint(z, f) {
+      const c = z.col, boxes = [['primary', 'primary', f.P, 'accent', 20], ['near', 'quick copy', f.N, 'purple', 130], ['slow', 'slow copy', f.S, 'purple', 240]];
+      boxes.forEach(([k, t, v, col, y]) => { const on = f.src === k; FDZ.node(z, 14, y, 250, 92, t, '', { col, on, tag: on ? 'answers' : undefined, tagCol: f.no ? 'red' : 'green' }); for (let i = 1; i <= 2; i++) { const has = v >= i; MLZ.rr(z.g, 28 + (i - 1) * 112, y + 36, 102, 40, 8, { fill: has ? FDZ.tint(z, col, 0.34) : c.surf, stroke: c.line, w: 1.1, dash: has ? undefined : [4, 4] }); D.text(z.g, has ? 'comment ' + i : 'not here', 79 + (i - 1) * 112, y + 57, { a: 'center', bl: 'middle', s: 12, b: has, c: has ? c.ink : c.ink2 }); } });
+      SDT.table(z, 300, 40, 'what Asha saw', [['second', 56], ['from', 80], ['comments', 74], ['', 136]], f.hist.map(h => [h[0], h[1] === 'near' ? 'quick copy' : h[1] === 'slow' ? 'slow copy' : 'primary', h[2], h[3]]), { rh: 30, on: [f.hist.length - 1], onCol: f.no ? 'red' : 'green' });
+      if (f.fin) FDZ.banner(z, f.bad ? `${f.bad} of 9 reloads looked wrong` : 'Every reload was right', !f.bad);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.5  Failover: how long to wait, and what happens when the old primary is still alive
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdsplit', {
+    title: 'A line is cut, and a watchman must decide',
+    sub: 'East is the primary and takes one order each second. At second 3 the line to West and to the watchman is cut. Choose how long the cut lasts, how patient the watchman is, and whether East steps down when it is alone.',
+    ask: 'You call the head office and nobody answers. Is the office on fire, or is only the telephone broken?',
+    rule: 'SILENCE DOES NOT TELL YOU WHETHER THE OTHER SIDE IS DEAD',
+    take: f => { const l = f[f.length - 1]; return l.both ? `For ${l.both} second${l.both > 1 ? 's' : ''} there were two primaries, and both confirmed orders. The two histories cannot simply be put together.` : l.prom ? 'West took over, and East had already stopped, so there was never more than one primary. The orders from the first silent seconds are still missing in West, because they had not been copied.' : 'The line came back before the watchman lost patience. Nothing had to be moved, and nothing was lost.'; },
+    W: 660, H: 420,
+    params: [
+      { k: 'cut', label: 'Seconds the line is cut', min: 1, max: 12, v: 8 },
+      { k: 'pat', label: 'Silent seconds until West takes over', min: 1, max: 8, v: 3 },
+      { k: 'fence', label: 'East stops when it is alone for as long', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A long cut and an East that does not know it was replaced. Count the red orders.', set: { cut: 8, pat: 3, fence: false }, play: true },
+      { t: 'The same cut, and East stops by itself in time.', set: { cut: 8, pat: 3, fence: true }, play: true },
+      { t: 'A short cut and a nervous watchman. The move was not needed.', set: { cut: 2, pat: 1, fence: false }, play: true },
+      { t: 'The same short cut and a patient watchman.', set: { cut: 2, pat: 5, fence: false }, play: true }
+    ],
+    code: {
+      python: `while True:                       # the watchman, once a second
+@beat     if heartbeat(east): silent = 0
+@miss     else:              silent += 1
+@prom     if silent >= patience: promote(west)
+
+while True:                       # East, once a second
+@alone     if no_contact >= patience:
+@stop         refuse_writes()          # the lease has run out
+@take     confirm(next_order)`
+    },
+    frames(p) {
+      const E = [], W = [], fr = []; let sil = 0, prom = 0, both = 0, stop = false;
+      const add = o => fr.push({ E: E.slice(), W: W.slice(), prom, both, sil, ...o });
+      const T = 14;
+      for (let t = 1; t <= T; t++) {
+        const cut = t >= 3 && t < 3 + p.cut; sil = cut ? sil + 1 : 0; let s = [], ln = [];
+        if (cut && t === 3) s.push('The line is cut. East runs on as if nothing had happened.');
+        else if (!cut && t === 3 + p.cut) s.push('The line is back.');
+        else s.push(cut ? `The watchman has heard nothing for ${sil} second${sil > 1 ? 's' : ''}.` : 'Everybody hears everybody.');
+        if (cut) ln.push('miss'); else ln.push('beat');
+        if (p.fence && cut && sil >= p.pat && !stop) { stop = true; s.push('East is alone for too long and refuses new orders.'); ln.push('alone', 'stop'); }
+        const now = cut && sil >= p.pat && !prom;
+        if (now) { prom = t; s.push(`After ${p.pat} silent second${p.pat > 1 ? 's' : ''} West becomes the primary.`); ln.push('prom'); }
+        const back = prom && !cut;
+        if (back && t === 3 + p.cut) s.push(stop ? 'East learns that it was replaced and follows West.' : 'East learns that it was replaced. Its late orders contradict those of West.');
+        const e = !stop && !back, w = prom && !now;
+        if (e) { E.push([t, prom || cut]); ln.push('take'); }
+        if (w) W.push([t, false]);
+        if (!cut && !prom) W.push([t, false, 1]);
+        if (!cut && !prom && t === 3 + p.cut) { E.forEach(o => { if (o[1]) { o[1] = false; W.push([o[0], false, 1]); } }); s.push('West receives the orders it had missed.'); }
+        if (prom && e && !now) both++;
+        add({ t, cut, stop, e, w: !!w, now, say: s.join(' '), calc: `second ${t}: ${e && w ? 'both confirm ✗' : e ? 'East confirms' : w ? 'West confirms' : 'nobody confirms'}`, line: ln });
+      }
+      const red = prom ? E.filter(o => o[1]).length : 0;
+      add({ t: T, stop, fin: true, red, both, say: red ? `${red} order${red > 1 ? 's' : ''} confirmed by East ${red > 1 ? 'are' : 'is'} not in the history of West. Somebody has to look at ${red > 1 ? 'them' : 'it'} by hand.` : 'Both sides have the same history.', calc: `${red} orders only on East`, line: [] });
+      return fr.map(f => Object.assign(f, { hasProm: !!prom }));
+    },
+    paint(z, f) {
+      const c = z.col, east = f.prom && !f.cut && f.t >= f.prom ? 'follows West' : f.stop ? 'refuses writes' : 'accepts orders';
+      const e = FDZ.node(z, 14, 50, 190, 70, 'East', east, { col: east === 'accepts orders' ? 'accent' : 'orange', on: f.e, tag: east === 'accepts orders' ? 'primary' : undefined });
+      const w = FDZ.node(z, 456, 50, 190, 70, 'West', f.prom ? 'accepts orders' : 'follows East', { col: f.prom ? 'accent' : 'purple', on: f.w, tag: f.prom ? 'primary' : undefined });
+      FDZ.link(z, e, w, f.cut ? 'cut' : 'connected', { col: f.cut ? 'red' : 'green', dash: f.cut ? [5, 6] : undefined });
+      D.text(z.g, `second ${f.t}`, 330, 24, { a: 'center', s: 14, b: true, c: c.ink });
+      const line = (y, t, L) => { D.text(z.g, t, 14, y - 8, { s: 12, b: true, c: c.ink }); for (let i = 1; i <= 14; i++) { const o = L.find(q => q[0] === i), x = 14 + (i - 1) * 45.5, bad = o && f.prom && o[1]; MLZ.rr(z.g, x, y, 40, 38, 7, { fill: o ? FDZ.tint(z, bad ? 'red' : 'green', 0.32) : c.surf, stroke: i === f.t && !f.fin ? c.ink : c.line, w: i === f.t && !f.fin ? 2 : 1, dash: o ? undefined : [3, 4] }); if (o) D.text(z.g, String(i), x + 20, y + 20, { a: 'center', bl: 'middle', s: 13, b: true, c: c.ink }); } };
+      line(166, 'orders known in East, by the second in which they were placed', f.E.concat(f.prom && f.E.length && !f.cut && f.t > f.prom && !f.red && f.stop ? f.W : [])); line(246, 'orders known in West', f.W);
+      D.text(z.g, f.prom ? 'red: confirmed by East and unknown to West' : 'silent seconds so far: ' + f.sil, 14, 312, { s: 12, c: c.ink2 });
+      if (f.fin) FDZ.banner(z, f.red ? `${f.red} orders in dispute` : f.hasProm ? 'A clean handover, with a gap' : 'No failover, nothing lost', !f.red);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.5  Quorums: the nodes that were written and the nodes that are asked
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdquorum', {
+    title: 'Two groups that must share a member',
+    sub: 'A new value is written to W of the N copies, and a reader asks R of them. The worst case is played: the reader first asks the copies that missed the write. Copies that are down answer nobody.',
+    ask: 'Nobody waits for all copies, neither the writer nor the reader. How can the reader still be certain to meet the new value?',
+    rule: 'R + W > N MEANS THAT THE TWO GROUPS OVERLAP',
+    take: f => { const l = f[f.length - 1]; return l.st === 'fresh' ? `Even in the worst case one of the copies that were asked knew the new value, because ${l.p.r} + ${l.p.w} is more than ${l.p.n}. The version number shows which answer is newer.` : l.st === 'stale' ? `All copies that were asked had missed the write. With ${l.p.r} + ${l.p.w} ≤ ${l.p.n} this can happen without any failure.` : 'Too few copies were alive, so the operation was refused. The system chose no answer over a wrong one.'; },
+    W: 660, H: 410,
+    params: [
+      { k: 'n', label: 'Copies N', min: 3, max: 6, v: 3 },
+      { k: 'w', label: 'Copies that must confirm a write, W', min: 1, max: 6, v: 2 },
+      { k: 'r', label: 'Copies that must answer a read, R', min: 1, max: 6, v: 2 },
+      { k: 'd', label: 'Copies that are down', min: 0, max: 3, v: 0 }
+    ],
+    tips: [
+      { t: 'Three copies, write two, read two. One of them is always in both groups.', set: { n: 3, w: 2, r: 2, d: 0 }, play: true },
+      { t: 'Write one, read one. Fast, and the reader may see the old value.', set: { n: 3, w: 1, r: 1, d: 0 }, play: true },
+      { t: 'One copy is down, and two of three still work.', set: { n: 3, w: 2, r: 2, d: 1 }, play: true },
+      { t: 'Every copy must confirm. One failure stops all writing.', set: { n: 3, w: 3, r: 1, d: 1 }, play: true }
+    ],
+    code: {
+      python: `def write(key, value):
+@send     send (value, version + 1) to all N copies
+@wok     wait for W answers, else raise Unavailable
+
+def read(key):
+@ask     ask all N copies
+@rok     wait for R answers, else raise Unavailable
+@max     return the answer with the highest version`
+    },
+    frames(p) {
+      if (p.w > p.n || p.r > p.n) throw new Error('W and R cannot be larger than N.');
+      if (p.d >= p.n) throw new Error('At least one copy must be alive.');
+      const ver = Array(p.n).fill(1), fr = [], asked = [], up = i => i < p.n - p.d;
+      const add = o => fr.push({ ver: ver.slice(), asked: asked.slice(), p: { ...p }, up: ver.map((_, i) => up(i)), ...o });
+      add({ say: `${p.n} copies hold version 1.${p.d ? ` ${p.d} of them ${p.d > 1 ? 'are' : 'is'} down.` : ''}`, calc: `R + W = ${p.r + p.w}, N = ${p.n}`, line: [] });
+      let got = 0;
+      for (let i = 0; i < p.n && got < p.w && up(i); i++) { ver[i] = 2; got++; add({ hot: i, ph: 'w', say: `Copy ${i + 1} stores version 2 and confirms. ${got} of ${p.w} confirmations are in.`, calc: `write: ${got} of ${p.w}`, line: 'send' }); }
+      if (got < p.w) { add({ st: 'nowrite', fin: true, say: `No more copies are alive, and ${p.w} confirmations are needed. The write is refused.`, calc: `${got} < ${p.w} ✗`, line: 'wok' }); return fr; }
+      add({ say: `The writer is told that version 2 is stored.${got < p.n ? ` The other copies have not received it yet.` : ''}`, calc: `W = ${p.w} reached ✓`, line: 'wok' });
+      const order = [...ver.keys()].filter(up).sort((a, b) => ver[a] - ver[b] || b - a);
+      let best = 0;
+      for (const i of order) { if (asked.length === p.r) break; asked.push(i); best = Math.max(best, ver[i]); add({ hot: i, ph: 'r', best, say: `Copy ${i + 1} answers with version ${ver[i]}. ${asked.length} of ${p.r} answers are in.`, calc: `read: version ${ver[i]}, ${asked.length} of ${p.r}`, line: 'ask' }); }
+      if (asked.length < p.r) { add({ st: 'noread', fin: true, say: 'Too few copies can answer. The read is refused.', calc: `${asked.length} < ${p.r} ✗`, line: 'rok' }); return fr; }
+      add({ st: best === 2 ? 'fresh' : 'stale', best, fin: true, say: best === 2 ? 'The highest version among the answers is 2. The reader sees the new value.' : 'All answers say version 1. The reader sees the old value, although the write was confirmed.', calc: `highest version: ${best} ${best === 2 ? '✓' : '✗'}`, line: 'max' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, n = f.p.n, w = Math.min(130, 632 / n - 10), gap = (632 - n * w) / (n - 1);
+      D.text(z.g, `N = ${n}    W = ${f.p.w}    R = ${f.p.r}    R + W ${f.p.r + f.p.w > n ? '>' : '≤'} N`, 330, 28, { a: 'center', s: 15, b: true, c: c.ink });
+      f.ver.forEach((v, i) => {
+        const x = 14 + i * (w + gap), on = f.hot === i, dead = !f.up[i], y = 130;
+        MLZ.rr(z.g, x, y, w, 96, 12, { fill: dead ? c.surf : FDZ.tint(z, v === 2 ? 'green' : 'accent', on ? 0.45 : 0.2), stroke: on ? c.ink : dead ? c.line : FDZ.col(z, v === 2 ? 'green' : 'accent'), w: on ? 3 : 1.4, dash: dead ? [5, 5] : undefined });
+        D.text(z.g, 'copy ' + (i + 1), x + w / 2, y + 26, { a: 'center', bl: 'middle', s: MLZ.fit(z.g, 'copy 1', w - 10, 13, { b: true }), b: true, c: dead ? c.ink2 : c.ink });
+        D.text(z.g, dead ? 'down' : 'v' + v, x + w / 2, y + 60, { a: 'center', bl: 'middle', s: dead ? 14 : 24, b: true, c: dead ? c.ink2 : c.ink });
+        const mark = (yy, t, col) => { MLZ.rr(z.g, x + w / 2 - Math.min(40, w / 2 - 2), yy, Math.min(80, w - 4), 26, 8, { fill: FDZ.tint(z, col, 0.3), stroke: FDZ.col(z, col), w: 1.6 }); D.text(z.g, t, x + w / 2, yy + 14, { a: 'center', bl: 'middle', s: 12, b: true, c: c.ink }); };
+        if (v === 2) mark(88, 'written', 'green'); if (f.asked.includes(i)) mark(242, 'asked', 'orange');
+      });
+      D.text(z.g, 'the writer waits for these', 14, 70, { s: 12, c: c.ink2 }); D.text(z.g, 'the reader waits for these', 14, 298, { s: 12, c: c.ink2 });
+      if (f.fin) FDZ.banner(z, { fresh: 'The reader meets the new value', stale: 'The reader sees an old value', nowrite: 'The write is refused', noread: 'The read is refused' }[f.st], f.st === 'fresh');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.5  A counter that can be merged in any order: the G-Counter
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ, N = ['a', 'b', 'c'];
+  CW.trace('sdcrdt', {
+    title: 'A counter without a boss',
+    sub: 'Three phones count likes without a network. a+2 means that phone a counts two likes. a>b means that a sends its state to b. Write your own list, separated by commas.',
+    ask: 'Three phones count alone and compare notes later, sometimes twice. How do they agree on the total without counting anything double?',
+    rule: 'WRITE ONLY YOUR OWN PLACE. WHEN YOU MERGE, TAKE THE LARGER NUMBER IN EACH PLACE',
+    take: f => { const l = f[f.length - 1]; return l.how === 'max' ? (l.same ? 'All phones show the same total, and it is right. The order of the messages did not matter, and neither did a message that came twice.' : 'Nothing is wrong, but not every phone has heard everything yet. When enough messages have passed, all will show the same.') : 'Adding the totals counts a message twice when it arrives twice, and it counts numbers that were already included. The result depends on the order.'; },
+    W: 660, H: 400,
+    params: [
+      { k: 'ops', label: 'What happens', type: 'text', v: 'a+2, b+1, c+4, a>b, b>c, b>c, c>a, c>b' },
+      { k: 'how', label: 'How two states are merged', type: 'select', v: 'max', opts: [['max', 'Larger number in each place'], ['add', 'Add the totals']] }
+    ],
+    tips: [
+      { t: 'The message from b to c is sent twice. Nothing is counted double.', set: { ops: 'a+2, b+1, c+4, a>b, b>c, b>c, c>a, c>b', how: 'max' }, play: true },
+      { t: 'The same messages, and the totals are simply added.', set: { ops: 'a+2, b+1, c+4, a>b, b>c, b>c, c>a, c>b', how: 'add' }, play: true },
+      { t: 'The same likes, and the messages take another way.', set: { ops: 'c+4, b+1, a+2, c>a, b>a, a>b, a>c', how: 'max' }, play: true }
+    ],
+    code: {
+      python: `class Counter:
+    def like(self, n):
+@inc         self.places[self.me] += n        # only my own place
+
+    def merge(self, other):
+@max         for i in range(3):
+@max2             self.places[i] = max(self.places[i], other.places[i])
+
+@sum     def total(self): return sum(self.places)
+
+@add # wrong: self.total += other.total`
+    },
+    frames(p) {
+      const ops = String(p.ops).toLowerCase().split(',').map(s => s.trim()).filter(Boolean).map(s => { const m = /^([abc])\s*\+\s*(\d)$/.exec(s), q = /^([abc])\s*>\s*([abc])$/.exec(s); if (m) return ['i', N.indexOf(m[1]), +m[2]]; if (q && q[1] !== q[2]) return ['m', N.indexOf(q[1]), N.indexOf(q[2])]; throw new Error('Write a+2 to count or a>b to send, with the letters a, b and c and a comma between.'); });
+      if (!ops.length || ops.length > 14) throw new Error('Type 1 to 14 entries.');
+      const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], T = [0, 0, 0], fr = []; let real = 0; const mx = p.how === 'max', tot = i => mx ? S[i].reduce((a, b) => a + b, 0) : T[i];
+      const add = o => fr.push({ S: S.map(r => r.slice()), T: [0, 1, 2].map(tot), real, how: p.how, ...o });
+      add({ say: mx ? 'Each phone keeps three numbers, one place for each phone.' : 'Each phone keeps one number, the total it knows of.', calc: 'all zero', line: [] });
+      ops.forEach(([k, i, j]) => {
+        if (k === 'i') { S[i][i] += j; T[i] += j; real += j; add({ hot: i, pl: i, say: `Phone ${N[i]} counts ${j} like${j === 1 ? '' : 's'}${mx ? ' in its own place' : ''}.`, calc: mx ? `${N[i]} = [${S[i].join(', ')}]` : `${N[i]} = ${T[i]}`, line: 'inc' }); }
+        else if (mx) { const b = S[j].slice(); S[j] = S[j].map((v, q) => Math.max(v, S[i][q])); const ch = S[j].some((v, q) => v !== b[q]); add({ from: i, hot: j, say: `Phone ${N[i]} sends its places to ${N[j]}. ${ch ? `${N[j].toUpperCase()} takes the larger number in each place.` : `${N[j].toUpperCase()} knows all of this already, and nothing changes.`}`, calc: `max([${b.join(', ')}], [${S[i].join(', ')}]) = [${S[j].join(', ')}]`, line: ['max', 'max2'] }); }
+        else { const b = T[j]; T[j] += T[i]; add({ from: i, hot: j, say: `Phone ${N[i]} sends its total to ${N[j]}, and ${N[j]} adds it.${T[j] > real ? ' Now the total is larger than the number of likes that were given.' : ''}`, calc: `${b} + ${T[i]} = ${T[j]}`, line: 'add' }); }
+      });
+      const same = [0, 1, 2].every(i => tot(i) === real);
+      add({ fin: true, same, say: same ? `Every phone shows ${real}, and ${real} likes were given.` : `${real} likes were given. The phones show ${[0, 1, 2].map(tot).join(', ')}.`, calc: `true total: ${real}`, line: mx ? 'sum' : 'add' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, X = i => 14 + i * 218, y = 70, w = 196;
+      N.forEach((nm, i) => {
+        const on = f.hot === i, src = f.from === i;
+        MLZ.rr(z.g, X(i), y, w, 200, 14, { fill: FDZ.tint(z, on ? 'green' : src ? 'orange' : 'accent', on || src ? 0.26 : 0.1), stroke: on ? FDZ.col(z, 'green') : src ? FDZ.col(z, 'orange') : c.line, w: on || src ? 2.6 : 1.2 });
+        D.text(z.g, 'phone ' + nm, X(i) + w / 2, y + 26, { a: 'center', bl: 'middle', s: 14, b: true, c: c.ink });
+        if (f.how === 'max') f.S[i].forEach((v, q) => { const x = X(i) + 13 + q * 58; MLZ.rr(z.g, x, y + 48, 52, 52, 8, { fill: q === i ? FDZ.tint(z, 'purple', 0.3) : c.surf, stroke: c.line, w: 1.2 }); D.text(z.g, String(v), x + 26, y + 70, { a: 'center', bl: 'middle', s: 18, b: true, c: c.ink }); D.text(z.g, 'from ' + N[q], x + 26, y + 90, { a: 'center', bl: 'middle', s: 9.5, c: c.ink2 }); });
+        D.text(z.g, 'total', X(i) + w / 2, y + 126, { a: 'center', bl: 'middle', s: 12, c: c.ink2 });
+        D.text(z.g, String(f.T[i]), X(i) + w / 2, y + 160, { a: 'center', bl: 'middle', s: 32, b: true, c: f.T[i] > f.real ? FDZ.col(z, 'red') : c.ink });
+      });
+      if (f.from !== undefined) { const a = X(f.from) + w / 2, b = X(f.hot) + w / 2; D.line(z.g, a, y, a, 44, FDZ.col(z, 'orange'), 2.4); D.line(z.g, a, 44, b, 44, FDZ.col(z, 'orange'), 2.4); D.arrow(z.g, b, 44, b, y - 2, FDZ.col(z, 'orange'), 2.4); }
+      D.text(z.g, `likes that were really given: ${f.real}`, 330, 306, { a: 'center', s: 13.5, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, f.same ? 'All phones agree, and they are right' : f.how === 'max' ? 'Not everybody has heard everything yet' : 'The totals are wrong', f.same);
     }
   });
 })();
