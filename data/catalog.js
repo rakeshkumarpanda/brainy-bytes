@@ -21888,6 +21888,26 @@ function sdMotionModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-m2", title: "Long work and large work", emoji: "2", step: 2, part: "motion", level: "Advanced", blurb: "Work with many steps that must end well, and questions over billions of records.", topics: [
+      { id: "sd-workflows", title: "Sagas, durable execution, event sourcing and CQRS", emoji: "5.3", page: "content/system-design/sd-workflows.html",
+        summary: "Sagas with undos, dance or conductor, a durable execution engine on Postgres, event sourcing with versions and snapshots, and CQRS read models.",
+        keywords: ["saga", "compensation", "orchestration", "choreography", "Temporal", "durable execution", "event sourcing", "CQRS", "projection"],
+        minutes: 140, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "saga", title: "The saga: forward, and back again", emoji: "", group: "Lesson", keywords: ["saga", "compensation", "two phase commit", "pivot", "reservation", "authorisation", "Garcia-Molina", "undo", "long running transaction", "distributed transaction"] },
+        { id: "gaps", title: "What others see in the middle", emoji: "", group: "Lesson", keywords: ["isolation", "dirty read", "lost update", "semantic lock", "unrepeatable read", "ACID", "pending", "countermeasure", "saga isolation", "overbooking"] },
+        { id: "lead", title: "A dance or a conductor", emoji: "", group: "Lesson", keywords: ["orchestration", "choreography", "event driven", "command", "orchestrator", "process manager", "coupling", "timeout", "workflow"] },
+        { id: "durable", title: "Programs that survive their own death", emoji: "", group: "Lesson", keywords: ["durable execution", "Temporal", "journal", "replay", "deterministic", "activity", "workflow engine", "Step Functions", "Continue-As-New", "event history", "Netflix", "durable timer", "versioning"] },
+        { id: "events", title: "Event sourcing: keep what happened", emoji: "", group: "Lesson", keywords: ["event sourcing", "event store", "snapshot", "fold", "optimistic locking", "expected version", "upcasting", "history", "audit", "append only", "right to be forgotten"] },
+        { id: "cqrs", title: "CQRS: one side to write, another to read", emoji: "", group: "Lesson", keywords: ["CQRS", "projection", "read model", "write model", "read your own writes", "eventual consistency", "rebuild", "materialized view", "lag", "command", "query"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
