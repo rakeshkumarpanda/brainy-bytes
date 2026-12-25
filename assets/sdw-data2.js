@@ -1019,3 +1019,262 @@ def read(key):
     }
   });
 })();
+
+/* =====================================================================================================
+   3.6  Ranges that split: growing keys against scattered keys
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const MADE = { grow: n => 10 + n * 4, mix: n => (n * 37 + 11) % 100, hash: n => (n * 61 + 7) % 100 };
+  CW.trace('sdrange', {
+    title: 'A range that is full is cut in two',
+    sub: 'Rows are sorted by their key, and each range of keys lives on one of three machines. When a range is full, it is split in the middle, and the new half goes to the machine with the fewest rows.',
+    ask: 'The table is spread over three machines, and still one of them does all the work. Which kind of key causes that?',
+    rule: 'A NEW ROW GOES WHERE ITS KEY BELONGS. FULL RANGES SPLIT IN THE MIDDLE',
+    take: f => { const l = f[f.length - 1]; return l.p.kind === 'grow' ? `In the end every machine holds a part of the rows. But all new rows had the largest key so far, and the range at the right end was always the only one that worked. The rows are shared, the work is not.` : 'The keys fall everywhere, so the machines share the writing. Neighbouring rows still stand together, and a range can be read from one machine.'; },
+    W: 660, H: 400,
+    params: [
+      { k: 'kind', label: 'Keys', type: 'select', v: 'grow', opts: [['grow', 'Growing, like a time or a counter'], ['mix', 'Mixed, like names']] },
+      { k: 'n', label: 'Rows to insert', min: 4, max: 20, v: 16 },
+      { k: 'cap', label: 'Rows in a full range', min: 3, max: 6, v: 4 }
+    ],
+    tips: [
+      { t: 'Growing keys. Watch where each new row lands.', set: { kind: 'grow', n: 16, cap: 4 }, play: true },
+      { t: 'The same number of rows with mixed keys.', set: { kind: 'mix', n: 16, cap: 4 }, play: true }
+    ],
+    code: {
+      python: `def insert(key):
+@find     r = the range with r.low <= key < r.high
+@put     r.rows.add(key)
+@full     if len(r.rows) > CAPACITY:
+@split         middle = r.rows[len(r.rows) // 2]
+@new         new = Range(middle, r.high)
+@place         new.machine = the one with the fewest rows`
+    },
+    frames(p) {
+      let R = [{ lo: 0, hi: 100, m: 0, rows: [] }]; const W = [0, 0, 0], fr = []; let far = 0, all = 0;
+      const add = o => fr.push({ R: R.map(r => ({ ...r, rows: r.rows.slice() })), W: W.slice(), p: { ...p }, ...o });
+      add({ say: 'One range holds all keys from 0 to 99 and lives on machine 1.', calc: '1 range', line: [] });
+      for (let n = 0; n < p.n; n++) {
+        const k = MADE[p.kind](n), i = R.findIndex(r => k >= r.lo && k < r.hi), r = R[i]; r.rows.push(k); r.rows.sort((a, b) => a - b); W[r.m]++; if (R.length > 1) { all++; if (i === R.length - 1) far++; }
+        add({ on: i, k, say: `Key ${k} belongs to the range from ${r.lo} to ${r.hi - 1} on machine ${r.m + 1}.`, calc: `${k} → machine ${r.m + 1}`, line: ['find', 'put'] });
+        if (r.rows.length > p.cap) {
+          const mid = r.rows[Math.floor(r.rows.length / 2)], up = r.rows.filter(x => x >= mid); r.rows = r.rows.filter(x => x < mid);
+          const size = [0, 0, 0]; R.forEach(q => { size[q.m] += q.rows.length; }); const m = size.indexOf(Math.min(...size));
+          R.splice(i + 1, 0, { lo: mid, hi: r.hi, m, rows: up }); r.hi = mid;
+          add({ on: i + 1, sp: true, say: `This range is full. It is cut at ${mid}, and the upper half ${m === r.m ? 'stays on' : 'moves to'} machine ${m + 1}.`, calc: `split at ${mid}`, line: ['full', 'split', 'new', 'place'] });
+        }
+      }
+      add({ fin: true, far, all, say: `After the first cut there were ${all} writes. ${far === all ? 'All of them' : far + ' of them'} went to the range at the right end.`, calc: `right end: ${far} of ${all}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, COL = ['accent', 'purple', 'orange'], x0 = 14, W = 632;
+      D.text(z.g, 'all keys from 0 to 99, cut into ranges', 14, 22, { s: 12.5, b: true, c: c.ink });
+      const w = W / f.R.length;
+      f.R.forEach((r, i) => {
+        const x = x0 + i * w, on = f.on === i;
+        MLZ.rr(z.g, x, 34, w - 6, 176, 9, { fill: FDZ.tint(z, COL[r.m], on ? 0.4 : 0.18), stroke: on ? c.ink : FDZ.col(z, COL[r.m]), w: on ? 2.6 : 1.3, dash: f.sp && on ? [5, 4] : undefined });
+        const t = `${r.lo} to ${r.hi - 1}`; D.text(z.g, t, x + (w - 6) / 2, 52, { a: 'center', bl: 'middle', s: MLZ.fit(z.g, t, w - 12, 12.5, { b: true }), b: true, c: c.ink });
+        r.rows.forEach((k, j) => { const hot = on && k === f.k && !f.sp, bw = Math.min(56, w - 18); MLZ.rr(z.g, x + (w - 6) / 2 - bw / 2, 66 + j * 22, bw, 19, 5, { fill: hot ? FDZ.col(z, 'green') : c.surf, stroke: c.line, w: 1 }); D.text(z.g, String(k), x + (w - 6) / 2, 76 + j * 22, { a: 'center', bl: 'middle', s: 11.5, b: true, c: hot ? '#fff' : c.ink }); });
+      });
+      [0, 1, 2].forEach(m => { const x = 14 + m * 216, on = f.on !== undefined && f.R[f.on].m === m, rows = f.R.filter(r => r.m === m).reduce((a, r) => a + r.rows.length, 0); FDZ.node(z, x, 232, 200, 88, `machine ${m + 1}`, '', { col: COL[m], on }); D.text(z.g, `rows now: ${rows}`, x + 12, 278, { s: 12.5, c: c.ink }); D.text(z.g, `writes so far: ${f.W[m]}`, x + 12, 300, { s: 12.5, b: true, c: c.ink }); });
+      if (f.fin) FDZ.banner(z, `${f.far} of ${f.all} writes hit the range at the right end`, f.far < f.all);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.6  The ring of a database: owners, copies, and a machine that joins or fails
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ, COLS = ['accent', 'purple', 'orange', 'teal', 'red'];
+  const KEYS = [['asha', 14], ['bilal', 41], ['chen', 77], ['dina', 108], ['emil', 139], ['fatou', 171], ['gita', 204], ['hugo', 236], ['ines', 262], ['jon', 291], ['kofi', 318], ['lena', 347]];
+  const BASE = [30, 120, 210, 300];
+  CW.trace('sdshardring', {
+    title: 'Walk clockwise, and keep copies on the way',
+    sub: 'Twelve keys and four machines stand on a circle from 0 to 359. A key belongs to the next machine clockwise, and its copies to the machines after that. Then a machine joins or fails.',
+    ask: 'One machine is added to a full database. Which keys have to travel, and which may stay where they are?',
+    rule: 'OWNER = THE NEXT MACHINE CLOCKWISE. COPIES = THE NEXT DIFFERENT MACHINES',
+    take: f => { const l = f[f.length - 1]; return l.p.what === 'join' ? `${l.moved} of 12 keys got a new owner, and all of them went to the new machine. With hash modulo 4 and then 5 it would have been about 80 percent.` : l.p.copies > 1 ? `${l.moved} keys lost their owner, and the next machine on the ring already had a copy. Nothing was lost, but one new copy has to be made for each key that was on the dead machine.` : `${l.moved} keys were only on the dead machine. The next one is asked now, and it has nothing.`; },
+    W: 660, H: 440,
+    params: [
+      { k: 'what', label: 'What happens', type: 'select', v: 'join', opts: [['join', 'Machine 5 joins at 180'], ['fail', 'Machine 2 fails']] },
+      { k: 'copies', label: 'Copies of each key', min: 1, max: 3, v: 1 }
+    ],
+    tips: [
+      { t: 'A machine joins. Only the keys in front of it move.', set: { what: 'join', copies: 1 }, play: true },
+      { t: 'Three copies and a failure. The next two machines have everything.', set: { what: 'fail', copies: 3 }, play: true },
+      { t: 'One copy and a failure. These keys are gone.', set: { what: 'fail', copies: 1 }, play: true }
+    ],
+    code: {
+      python: `def owners(key, copies):
+@hash     place = hash(key) % 360
+@walk     for machine in ring_clockwise_from(place):
+@diff         if machine not in found:
+@add             found.append(machine)
+@enough         if len(found) == copies: return found
+
+@chg ring.add("machine 5")     # or ring.remove("machine 2")`
+    },
+    frames(p) {
+      const fr = [], r1 = BASE.map((d, i) => [d, i]), r2 = (p.what === 'join' ? r1.concat([[180, 4]]) : r1.filter(q => q[1] !== 1)).sort((a, b) => a[0] - b[0]);
+      const own = (r, h) => { let i = r.findIndex(q => q[0] >= h); if (i < 0) i = 0; const o = []; for (let j = 0; j < r.length && o.length < p.copies; j++) o.push(r[(i + j) % r.length][1]); return o; };
+      const A = KEYS.map(k => own(r1, k[1])), B = KEYS.map(k => own(r2, k[1])), nm = o => o.map(x => x + 1).join(', ');
+      const add = o => fr.push({ A, B, p: { ...p }, ...o });
+      add({ i: -1, r: r1, say: 'Four machines stand on the circle at 30, 120, 210 and 300.', calc: '4 machines', line: [] });
+      KEYS.forEach((k, i) => add({ i, r: r1, say: `The hash of ${k[0]} is ${k[1]}. Going clockwise, machine ${A[i][0] + 1} comes next${k[1] > 300 ? ', beyond the top of the circle' : ''}.${p.copies > 1 ? ` The copies go on to ${nm(A[i].slice(1))}.` : ''}`, calc: `${k[0]} at ${k[1]} → ${nm(A[i])}`, line: ['hash', 'walk', 'diff', 'add', 'enough'] }));
+      add({ i: 99, r: r2, ph: 1, say: p.what === 'join' ? 'Machine 5 joins at 180. It takes the part of the circle between 120 and 180.' : 'Machine 2, which stood at 120, is gone.', calc: p.what === 'join' ? '+ machine 5 at 180' : '− machine 2', line: 'chg' });
+      let moved = 0;
+      KEYS.forEach((k, i) => { if (A[i][0] === B[i][0]) return; moved++; const had = A[i].includes(B[i][0]); add({ i, r: r2, ph: 1, moved, say: p.what === 'join' ? `${k[0]} belonged to machine ${A[i][0] + 1} and now meets machine 5 first. It has to travel.` : had ? `${k[0]} belonged to machine 2. Now machine ${B[i][0] + 1} answers, and it already holds a copy.` : `${k[0]} was stored only on machine 2. Machine ${B[i][0] + 1} is asked now and has never seen it.`, calc: `${k[0]}: ${A[i][0] + 1} → ${B[i][0] + 1}${p.what === 'fail' ? had ? ' ✓' : ' ✗' : ''}`, line: ['walk', 'add'] }); });
+      add({ i: 99, r: r2, ph: 1, moved, fin: true, say: `${moved} of 12 keys have a new owner. The other ${12 - moved} did not notice anything.`, calc: `${moved} of 12 moved`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cx = 178, cy = 200, R = 128, at = (d, r) => [cx + r * Math.sin(d * Math.PI / 180), cy - r * Math.cos(d * Math.PI / 180)];
+      const own = d => (f.r.find(q => q[0] >= d) || f.r[0])[1];
+      for (let d = 0; d < 360; d += 3) { const [x1, y1] = at(d, R - 6), [x2, y2] = at(d, R + 6); D.line(z.g, x1, y1, x2, y2, FDZ.col(z, COLS[own(d)]), 6); }
+      KEYS.forEach((k, i) => { const now = f.i === i, seen = f.ph || i <= f.i; if (!seen) return; const [x, y] = at(k[1], R - 20); D.circle(z.g, x, y, now ? 6.5 : 4.5, { fill: now ? c.ink : c.ink2 }); });
+      if (f.i >= 0 && f.i < 12) { const k = KEYS[f.i], o = (f.ph ? f.B : f.A)[f.i], t = f.r.find(q => q[1] === o[0])[0], end = t < k[1] ? t + 360 : t; for (let d = k[1]; d < end; d += 4) { const [x1, y1] = at(d, R - 34), [x2, y2] = at(Math.min(d + 3, end), R - 34); D.line(z.g, x1, y1, x2, y2, c.ink, 2.4); } D.text(z.g, k[0], cx, cy - 8, { a: 'center', s: 17, b: true, c: c.ink }); D.text(z.g, 'hash ' + k[1], cx, cy + 14, { a: 'center', s: 12.5, c: c.ink2 }); }
+      f.r.forEach(([d, m]) => { const [x, y] = at(d, R + 24), cp = f.i >= 0 && f.i < 12 && (f.ph ? f.B : f.A)[f.i].includes(m); D.circle(z.g, x, y, cp ? 16 : 13, { fill: FDZ.col(z, COLS[m]) }); D.text(z.g, String(m + 1), x, y + 1, { a: 'center', bl: 'middle', s: 13, b: true, c: '#fff' }); });
+      const X = 372, w = 91;
+      KEYS.forEach((k, i) => { const x = X + (i % 3) * (w + 4), y = 40 + Math.floor(i / 3) * 74, seen = f.ph || i <= f.i, ch = f.ph && f.A[i][0] !== f.B[i][0] && (f.i === i || f.i > i || f.fin), o = ch ? f.B[i] : f.A[i];
+        const lost = ch && f.p.what === 'fail' && !f.A[i].includes(f.B[i][0]);
+        MLZ.rr(z.g, x, y, w, 64, 8, { fill: seen ? FDZ.tint(z, COLS[o[0]], 0.22) : c.surf, stroke: lost ? FDZ.col(z, 'red') : ch || f.i === i ? c.ink : c.line, w: ch || f.i === i ? 2.4 : 1 });
+        D.text(z.g, k[0], x + w / 2, y + 18, { a: 'center', bl: 'middle', s: 12.5, b: true, c: c.ink });
+        if (seen) { const t = ch ? `${f.A[i][0] + 1} → ${o[0] + 1}` : (o.length > 1 ? 'on ' : 'machine ') + o.map(q => q + 1).join(', '); D.text(z.g, t, x + w / 2, y + 36, { a: 'center', bl: 'middle', s: 11.5, c: c.ink }); if (ch) D.text(z.g, f.p.what === 'join' ? 'travels' : lost ? 'lost' : 'has a copy', x + w / 2, y + 52, { a: 'center', bl: 'middle', s: 10.5, b: true, c: lost ? FDZ.col(z, 'red') : c.ink2 }); } });
+      if (f.fin) FDZ.banner(z, f.p.what === 'join' ? `${f.moved} of 12 keys travelled` : f.p.copies > 1 ? 'No key was lost' : `${f.moved} keys were lost`, f.p.what === 'join' || f.p.copies > 1);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.6  One key that is too popular for any machine
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdhotkey', {
+    title: 'A famous key and four machines',
+    sub: 'Four machines can each take 1,000 requests per second. Ordinary keys are spread evenly. One key is famous, and its load can be cut into pieces with a number added to the key, or, for reading, served from copies in memory.',
+    ask: 'The average load is only 60 percent. Why does one machine refuse requests, and why does adding machines not help?',
+    rule: 'ONE KEY LIVES ON ONE MACHINE, HOWEVER MANY MACHINES YOU HAVE',
+    take: f => { const l = f[f.length - 1]; return l.over ? `Machine 1 gets ${SDZ.num(l.L[0])} requests and can take 1,000. More machines would lower only the light part of the bar.` : `The famous key was cut into ${l.p.k} pieces, and no machine is overloaded. Each read of this key now has to ask for ${l.p.k === 2 ? 'both' : 'all ' + l.p.k} pieces and put them together.`; },
+    W: 660, H: 400,
+    params: [
+      { k: 'base', label: 'Ordinary requests per second, all together', min: 400, max: 3600, step: 200, v: 1200 },
+      { k: 'hot', label: 'Requests per second for the famous key', min: 200, max: 2400, step: 200, v: 1200 },
+      { k: 'k', label: 'Pieces of the famous key', min: 1, max: 4, v: 1 }
+    ],
+    tips: [
+      { t: 'The famous key on one machine.', set: { base: 1200, hot: 1200, k: 1 }, play: true },
+      { t: 'The same key in two pieces.', set: { base: 1200, hot: 1200, k: 2 }, play: true },
+      { t: 'In four pieces every machine carries the same.', set: { base: 1200, hot: 1200, k: 4 }, play: true }
+    ],
+    code: {
+      python: `def write(key, row):
+@pick     if key in FAMOUS:
+@salt         key = f"{key}#{random.randrange(PIECES)}"
+@put     machine_for(key).insert(key, row)
+
+def read(key):
+@one     if key not in FAMOUS: return machine_for(key).get(key)
+@all     parts = [machine_for(f"{key}#{i}").get(...) for i in range(PIECES)]
+@merge     return merge(parts)`
+    },
+    frames(p) {
+      const fr = [], L = [0, 0, 0, 0], H = [0, 0, 0, 0], add = o => fr.push({ L: L.map((v, i) => v + H[i]), B: L.slice(), H: H.slice(), p: { ...p }, ...o });
+      add({ say: 'Four machines, and each can take 1,000 requests per second.', calc: 'room for 4,000', line: [] });
+      for (let i = 0; i < 4; i++) L[i] = p.base / 4;
+      add({ say: `${SDZ.num(p.base)} ordinary requests are spread evenly, ${SDZ.num(p.base / 4)} for each machine.`, calc: `${p.base} ÷ 4 = ${p.base / 4}`, line: 'put' });
+      add({ say: `Now the famous key gets ${SDZ.num(p.hot)} requests. On average each machine would have ${SDZ.num((p.base + p.hot) / 4)}, which sounds harmless.`, calc: `average: ${(p.base + p.hot) / 4}`, line: 'pick' });
+      for (let i = 0; i < p.k; i++) { H[i] += p.hot / p.k; add({ on: i, say: p.k === 1 ? `The whole key lives on machine 1. All ${SDZ.num(p.hot)} requests go there.` : `Piece ${i} of the key lives on machine ${i + 1} and brings ${SDZ.num(p.hot / p.k)} requests.`, calc: `machine ${i + 1}: ${p.base / 4} + ${SDZ.r(p.hot / p.k, 0)} = ${SDZ.r(p.base / 4 + p.hot / p.k, 0)}`, line: p.k === 1 ? 'put' : ['salt', 'put'] }); }
+      const T = L.map((v, i) => v + H[i]), over = T.some(v => v > 1000);
+      add({ rd: true, say: p.k === 1 ? 'A reader of the famous key asks one machine.' : `A reader of the famous key must ask for ${p.k === 2 ? 'both' : 'all ' + p.k} pieces and put them together.`, calc: `one read = ${p.k} request${p.k > 1 ? 's' : ''}`, line: p.k === 1 ? 'one' : ['all', 'merge'] });
+      add({ fin: true, over, say: over ? `Machine 1 is asked for ${SDZ.num(T[0])} and refuses ${SDZ.num(T[0] - 1000)} requests each second, while the others have room.` : 'Every machine is below its limit.', calc: `fullest: ${SDZ.r(Math.max(...T), 0)} of 1000${over ? ' ✗' : ' ✓'}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, y0 = 296, H = 220, top = 3000, X = i => 62 + i * 150, h = v => v / top * H, yl = y0 - h(1000);
+      f.L.forEach((v, i) => {
+        const x = X(i), over = v > 1000, on = f.on === i;
+        MLZ.rr(z.g, x, y0 - h(Math.max(f.B[i], 6)), 104, h(Math.max(f.B[i], 6)), 4, { fill: FDZ.tint(z, 'accent', 0.5), stroke: c.line, w: 1 });
+        if (f.H[i]) { MLZ.rr(z.g, x, y0 - h(v), 104, h(f.H[i]), 4, { fill: FDZ.tint(z, over ? 'red' : 'orange', 0.6), stroke: on || f.rd ? c.ink : c.line, w: on || f.rd ? 2.6 : 1 }); D.text(z.g, f.p.k === 1 ? 'famous' : 'famous #' + i, x + 52, y0 - h(f.B[i] + f.H[i] / 2) + 1, { a: 'center', bl: 'middle', s: 11.5, b: true, c: c.ink }); }
+        D.text(z.g, SDZ.num(v), x + 52, y0 - h(Math.max(v, 6)) - 9, { a: 'center', s: 13, b: true, c: over ? FDZ.col(z, 'red') : c.ink });
+        D.text(z.g, 'machine ' + (i + 1), x + 52, y0 + 20, { a: 'center', s: 12.5, b: true, c: c.ink });
+      });
+      D.line(z.g, 40, yl, 646, yl, FDZ.col(z, 'red'), 2, [6, 5]); D.text(z.g, 'limit 1,000', 14, 26, { s: 12, b: true, c: FDZ.col(z, 'red') }); D.line(z.g, 90, 22, 130, 22, FDZ.col(z, 'red'), 2, [6, 5]);
+      D.text(z.g, 'blue: ordinary keys, orange or red: the famous key', 646, 26, { a: 'right', s: 12, c: c.ink2 });
+      if (f.fin) FDZ.banner(z, f.over ? 'One machine is overloaded' : `Fine, and a read needs ${f.p.k} request${f.p.k > 1 ? 's' : ''}`, !f.over);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   3.6  Local and global secondary indexes
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const CARS = [[1, 'red'], [2, 'blue'], [3, 'red'], [4, 'white'], [5, 'blue'], [6, 'red'], [7, 'white'], [8, 'blue'], [9, 'red']], CO = ['blue', 'white', 'red'];
+  CW.trace('sdsecidx', {
+    title: 'Where the list of red cars lives',
+    sub: 'Nine cars on three machines, divided by the number of the car. The index by colour can be local, each machine lists its own cars, or global, one list for each colour on one machine.',
+    ask: 'The cars are divided by their number. Somebody asks for all red ones. How many machines have to look?',
+    rule: 'LOCAL: WRITE ONCE, ASK EVERYBODY.  GLOBAL: ASK ONE, WRITE IN SEVERAL PLACES',
+    take: f => { const l = f[f.length - 1]; return `This took ${l.touch.length} machine${l.touch.length > 1 ? 's' : ''}. ${l.p.kind === 'local' ? 'A local index makes writing simple and reading by colour a question to everybody.' : 'A global index makes this question cheap for reading. Changing a colour touches other machines, and the list may lag behind.'}`; },
+    W: 660, H: 420,
+    params: [
+      { k: 'kind', label: 'Kind of index', type: 'select', v: 'local', opts: [['local', 'Local, on each machine'], ['global', 'Global, divided by colour']] },
+      { k: 'op', label: 'What is asked', type: 'select', v: 'read', opts: [['read', 'Find all red cars'], ['paint', 'Paint car 5 from blue to red'], ['one', 'Find car 5 by its number']] }
+    ],
+    tips: [
+      { t: 'All red cars with local indexes. Everybody is asked.', set: { kind: 'local', op: 'read' }, play: true },
+      { t: 'The same question with a global index.', set: { kind: 'global', op: 'read' }, play: true },
+      { t: 'Now a car is painted, with local indexes.', set: { kind: 'local', op: 'paint' }, play: true },
+      { t: 'Painting with a global index touches three machines.', set: { kind: 'global', op: 'paint' }, play: true }
+    ],
+    code: {
+      python: `# local index
+@lr answers = [m.index["red"] for m in machines]   # ask everybody
+@lw home(5).update(row and index)                  # one machine
+
+# global index
+@gr numbers = machine_of("red").index["red"]        # ask one
+@gw home(5).update(row)
+@gw2 machine_of("blue").index["blue"].remove(5)
+@gw3 machine_of("red").index["red"].add(5)
+
+@pk home(5).get(5)                                  # by number`
+    },
+    frames(p) {
+      const car = CARS.map(x => x.slice()), home = n => (n - 1) % 3, G = p.kind === 'global', ch = c => CO.indexOf(c), fr = [], touch = [], idx = {};
+      const build = () => { const I = [0, 1, 2].map(m => G ? { [CO[m]]: car.filter(x => x[1] === CO[m]).map(x => x[0]) } : Object.fromEntries(CO.map(c => [c, car.filter(x => home(x[0]) === m && x[1] === c).map(x => x[0])]))); return I; };
+      let I = build(); const t = m => { if (!touch.includes(m)) touch.push(m); };
+      const add = o => fr.push({ car: car.map(x => x.slice()), I: JSON.parse(JSON.stringify(I)), touch: touch.slice(), p: { ...p }, ...o });
+      add({ say: `Car n lives on one machine by its number. The index by colour is ${G ? 'divided by colour, one list on each machine' : 'kept by each machine for its own cars'}.`, calc: G ? 'one list for each colour' : 'three small indexes', line: [] });
+      if (p.op === 'one') { t(home(5)); add({ m: home(5), row: 5, say: 'The number tells us the machine at once. No index by colour is needed.', calc: 'car 5 → machine 2', line: 'pk' }); }
+      else if (p.op === 'read') {
+        if (G) { t(2); add({ m: 2, key: 'red', say: `Red has its home on machine 3. Its list has all numbers: ${I[2].red.join(', ')}.`, calc: `red: ${I[2].red.join(', ')}`, line: 'gr' }); }
+        else for (let m = 0; m < 3; m++) { t(m); add({ m, key: 'red', say: `Machine ${m + 1} looks into its own index and finds ${I[m].red.length ? I[m].red.join(' and ') : 'no red car'}.`, calc: `machine ${m + 1}: ${I[m].red.join(', ') || 'nothing'}`, line: 'lr' }); }
+      } else {
+        car[4][1] = 'red'; t(1);
+        if (!G) { I = build(); add({ m: 1, row: 5, key: 'red', say: 'Car 5 lives on machine 2. The row and the index of this machine change together, in one transaction.', calc: 'machine 2: row and index', line: 'lw' }); }
+        else { add({ m: 1, row: 5, say: 'The row of car 5 changes on machine 2. The lists do not know of it yet.', calc: 'machine 2: row', line: 'gw' }); t(0); I[0].blue = I[0].blue.filter(x => x !== 5); add({ m: 0, key: 'blue', say: 'Machine 1 holds the list of blue cars. Car 5 is taken out. At this moment it is in no list at all.', calc: 'machine 1: blue without 5', line: 'gw2' }); t(2); I[2].red = I[2].red.concat([5]).sort((a, b) => a - b); add({ m: 2, key: 'red', say: 'The list of red cars, on machine 3, gets the number 5. Now all agree again.', calc: 'machine 3: red with 5', line: 'gw3' }); }
+      }
+      add({ fin: true, say: p.op === 'read' && G ? 'One machine gave the whole list. If more than the number is wanted, the cars themselves must still be fetched from their homes.' : `${touch.length} machine${touch.length > 1 ? 's had' : ' had'} to work for this.`, calc: `${touch.length} machine${touch.length > 1 ? 's' : ''}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, C3 = { red: 'red', blue: 'accent', white: 'ink2' };
+      [0, 1, 2].forEach(m => {
+        const x = 14 + m * 218, on = f.m === m, used = f.touch.includes(m);
+        MLZ.rr(z.g, x, 14, 198, 322, 14, { fill: FDZ.tint(z, 'purple', on ? 0.2 : 0.07), stroke: on ? c.ink : used ? FDZ.col(z, 'green') : c.line, w: on ? 2.8 : used ? 2 : 1.2 });
+        D.text(z.g, 'machine ' + (m + 1), x + 12, 36, { s: 13, b: true, c: c.ink }); if (used) D.text(z.g, 'asked', x + 186, 36, { a: 'right', s: 11.5, b: true, c: FDZ.col(z, 'green') });
+        D.text(z.g, 'cars', x + 12, 60, { s: 11.5, c: c.ink2 });
+        f.car.filter(q => (q[0] - 1) % 3 === m).forEach((q, i) => { const hot = on && f.row === q[0]; MLZ.rr(z.g, x + 12, 68 + i * 34, 174, 29, 7, { fill: hot ? FDZ.tint(z, 'orange', 0.35) : c.surf, stroke: hot ? FDZ.col(z, 'orange') : c.line, w: hot ? 2 : 1 }); D.circle(z.g, x + 28, 83 + i * 34, 6, { fill: q[1] === 'white' ? c.bg : FDZ.col(z, C3[q[1]]), stroke: c.ink2 }); D.text(z.g, `car ${q[0]}, ${q[1]}`, x + 42, 83 + i * 34, { bl: 'middle', s: 12.5, c: c.ink }); });
+        D.text(z.g, f.p.kind === 'global' ? 'part of the index for all' : 'index of these cars', x + 12, 192, { s: 11.5, c: c.ink2 });
+        Object.entries(f.I[m]).forEach(([k, L], i) => { const hot = on && f.key === k; MLZ.rr(z.g, x + 12, 200 + i * 42, 174, 36, 7, { fill: hot ? FDZ.tint(z, 'green', 0.35) : c.surf, stroke: hot ? FDZ.col(z, 'green') : c.line, w: hot ? 2 : 1, dash: hot ? undefined : [4, 3] }); D.text(z.g, `${k}: ${L.join(', ') || 'none'}`, x + 22, 219 + i * 42, { bl: 'middle', s: 12.5, b: hot, c: c.ink }); });
+      });
+      if (f.fin) FDZ.banner(z, `${f.touch.length} of 3 machines were needed`, f.touch.length === 1);
+    }
+  });
+})();

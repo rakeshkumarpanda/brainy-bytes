@@ -21730,6 +21730,24 @@ function sdDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-partitioning", title: "Partitioning and sharding", emoji: "3.6", page: "content/system-design/sd-partitioning.html",
+        summary: "Ranges, hashes and the consistent hash ring, live moves on Redis Cluster and Postgres, hot keys and secondary indexes.",
+        keywords: ["partitioning", "sharding", "consistent hashing", "virtual nodes", "rebalancing", "hot key", "secondary index"],
+        minutes: 135, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "divide", title: "Dividing the data: by range or by hash", emoji: "", group: "Lesson", keywords: ["partitioning", "sharding", "shard", "partition key", "range partitioning", "hash partitioning", "clustering key", "hot range", "split", "sort key"] },
+        { id: "ring", title: "Consistent hashing, from the beginning", emoji: "", group: "Lesson", keywords: ["consistent hashing", "hash ring", "virtual nodes", "vnodes", "token", "modulo hashing", "preference list", "Karger", "Dynamo", "Cassandra", "num_tokens"] },
+        { id: "rebalance", title: "Moving data while the shop is open", emoji: "", group: "Lesson", keywords: ["rebalancing", "logical shards", "hash slots", "Redis Cluster", "CRC16", "hash tag", "MOVED", "ASK", "resharding", "routing table", "shard map", "Notion", "online migration"] },
+        { id: "hot", title: "Hot keys: when one is too popular", emoji: "", group: "Lesson", keywords: ["hot key", "hot partition", "skew", "salting", "write sharding", "request coalescing", "DynamoDB limits", "local cache", "celebrity problem", "Discord"] },
+        { id: "secondary", title: "Searching by something else: secondary indexes", emoji: "", group: "Lesson", keywords: ["secondary index", "local index", "global index", "scatter gather", "GSI", "tail latency", "unique constraint", "projection", "document partitioned", "term partitioned"] },
+        { id: "living", title: "Living with shards: what becomes harder", emoji: "", group: "Lesson", keywords: ["cross shard join", "colocation", "reference table", "cross shard transaction", "cursor pagination", "blast radius", "schema change", "when to shard", "fan out query"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
