@@ -45,6 +45,7 @@ RUNS = os.path.join(BOX, 'runs')
 BACKEND = os.path.join(HERE, 'backend')
 BRUNS = os.path.join(BACKEND, 'runs')
 PG_PORT = int(os.environ.get('JS_BUILD_PG_PORT', '5503'))
+REDIS_PORT = int(os.environ.get('JS_BUILD_REDIS_PORT', '6503'))
 PORT_RANGE = tuple(int(x) for x in os.environ.get('JS_BUILD_PORTS', '19000-19099').split('-'))
 NODE = os.environ.get('JS_BUILD_NODE') or shutil.which('node')
 CHROME = os.environ.get('CHROME_BIN', '/opt/pw-browsers/chromium-1194/chrome-linux/chrome')
@@ -306,6 +307,33 @@ def pg_ensure():
 def pg_stop():
     if _pg_state['started']:
         subprocess.run(_pg_state['started'], capture_output=True)
+    if _redis['proc']:
+        _redis['proc'].terminate()
+
+
+_redis = {'ready': False, 'proc': None, 'lock': threading.Lock(), 'free': set(range(16))}
+
+
+def redis_take():
+    """Lend one of the 16 databases of the Redis on JS_BUILD_REDIS_PORT to an example, emptied. Starts a server when none answers."""
+    def cli(*a):
+        return subprocess.run(['redis-cli', '-p', str(REDIS_PORT), *a], capture_output=True, text=True)
+    while True:
+        with _redis['lock']:
+            if not _redis['ready']:
+                if 'PONG' not in cli('ping').stdout:
+                    _redis['proc'] = subprocess.Popen(['redis-server', '--port', str(REDIS_PORT), '--save', '', '--dir', '/tmp'], stdout=subprocess.DEVNULL)
+                    for _ in range(50):
+                        if 'PONG' in cli('ping').stdout:
+                            break
+                        time.sleep(0.1)
+                    print(f'Redis started on port {REDIS_PORT} for this build')
+                _redis['ready'] = True
+            if _redis['free']:
+                n = _redis['free'].pop()
+                cli('-n', str(n), 'flushdb')
+                return n
+        time.sleep(0.1)
 
 
 def run_srv(spec, d, key):
@@ -315,8 +343,12 @@ def run_srv(spec, d, key):
     e = env()
     e['PATH'] = os.pathsep.join([os.path.join(BACKEND, 'node_modules', '.bin'), e['PATH']])
     port = free_port()
-    db = None
+    db = rdb = None
     try:
+        e.update(spec.get('env', {}))
+        if spec.get('redis'):
+            rdb = redis_take()
+            e['REDIS_URL'] = f'redis://127.0.0.1:{REDIS_PORT}/{rdb}'
         e.update({'PORT': str(port), 'BASE': f'http://localhost:{port}', 'NODE_ENV': spec.get('node_env', 'production')})
         if spec.get('db'):
             pg_ensure()
@@ -362,6 +394,8 @@ def run_srv(spec, d, key):
     finally:
         if db:
             psql(f'DROP DATABASE IF EXISTS {db} WITH (FORCE)')
+        if rdb is not None:
+            _redis['free'].add(rdb)
         with _port_lock:
             _ports_taken.discard(port)
 
@@ -433,10 +467,11 @@ def block(key, spec, res):
     bar = (f'<div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">{label} · {badge(spec)}</span>'
            f'{"<button type=\"button\" class=\"try\">✏️ Edit and run</button>" if play else ""}<button type="button" class="copy">Copy</button></div>')
     if spec['t'] == 'srv':
-        shown = spec.get('show') or list(spec['files'])
+        shown = spec.get('show') or [n for n in spec['files'] if n not in ('package.json', 'tsconfig.json')]
         body = ''
         for n in shown:
             body += f'<div class="fname">📄 {esc(n)}</div><pre class="src" data-file="{esc(n)}">{hl(spec["files"][n].strip(chr(10)), lang_of(n))}</pre>'
+            body += line_notes(key, n, spec['files'][n].strip('\n'), spec.get('notes', {}).get(n))
         body += f'<div class="cmd"><span>Terminal</span><pre>{esc(srv_cmd(spec))}</pre></div>'
         if (res['code'] == 0) != (spec.get('expect', 'pass') == 'pass'):
             raise SystemExit(f'{key}: the client ended with exit code {res["code"]}, expected {spec.get("expect", "pass")}\n{res["out"]}\n--- server log ---\n{res.get("log", "")}')
@@ -446,9 +481,9 @@ def block(key, spec, res):
         if out:
             body += f'<div class="{"out" if res["code"] == 0 else "err"}"><span>{esc(spec.get("out_title", "Terminal output"))}</span><pre>{esc(out)}</pre></div>'
         if spec.get('log') and res.get('log'):
-            log = trim(res['log'], {'replace': spec.get('log_replace', []), 'tail': spec.get('log_tail')})
+            log = trim(res['log'], log_rules(spec))
             body += f'<div class="out srvlog"><span>Server log</span><pre>{esc(log)}</pre></div>'
-        return f'<div class="codewrap tests" data-k="{key}">{bar}{body}</div>'
+        return f'<div class="codewrap tests boot" data-k="{key}">{bar}{body}</div>'
     if spec['t'] == 'test':
         shown = spec.get('show') or list(spec['files'])
         body = ''
@@ -494,6 +529,20 @@ def block(key, spec, res):
     return f'<div class="codewrap" data-k="{key}"{play}>{bar}{body}</div>'
 
 
+def line_notes(key, name, src, notes):
+    """The Line by line list under a file of a srv example. notes is [(text on the line, note), ...] in line order."""
+    if not notes:
+        return ''
+    lines, at, items = src.split('\n'), 0, ''
+    for text, note in notes:
+        hit = next((i for i in range(at, len(lines)) if text in lines[i]), None)
+        if hit is None:
+            raise SystemExit(f'{key}: the line note "{text}" was not found in {name} after line {at}')
+        at = hit
+        items += f'<li><b>Line {hit + 1}</b><code>{esc(re.sub(r'\s{2,}//.*$', '', lines[hit].strip()))}</code><span>{note}</span></li>'
+    return f'<details class="lnotes" open><summary>Line by line</summary><ol>{items}</ol></details>'
+
+
 def srv_cmd(spec):
     """What the reader types, in order: pre steps, the server in a second terminal, then the client."""
     if spec.get('shown_cmd'):
@@ -508,9 +557,23 @@ def srv_cmd(spec):
     return '\n'.join(lines)
 
 
+def log_rules(spec):
+    return {k[4:]: v for k, v in spec.items() if k.startswith('log_')}
+
+
 def trim(out, spec):
-    for a, b in spec.get('replace', []):
+    """replace: [(regex, text)], keep: a regex a line must match, drop: a regex a line must not match, until: cut the
+    output before the first line that matches, tail: the last N lines. For the server log the same keys start with log_."""
+    for a, b in spec.get('replace') or []:
         out = re.sub(a, b, out)
+    lines = out.split('\n')
+    if spec.get('until'):
+        lines = lines[:next((i for i, ln in enumerate(lines) if re.search(spec['until'], ln)), len(lines))]
+    if spec.get('keep'):
+        lines = [ln for ln in lines if re.search(spec['keep'], ln)]
+    if spec.get('drop'):
+        lines = [ln for ln in lines if not re.search(spec['drop'], ln)]
+    out = '\n'.join(lines).rstrip()
     if spec.get('tail'):
         out = '\n'.join(out.split('\n')[-spec['tail']:])
     return out
@@ -591,6 +654,8 @@ def prose_pieces(T):
     for spec in T['codes'].values():
         if spec.get('result'):
             yield 'result note', spec['result']
+        for name, notes in spec.get('notes', {}).items():
+            yield 'line notes of ' + name, ' '.join(n for _, n in notes)
 
 
 def topic_files():
@@ -750,7 +815,7 @@ def build(T, chapters):
 <link rel="stylesheet" href="../../assets/learn.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
 <link rel="stylesheet" href="../../assets/viz.css">
-<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">{''.join(chr(10) + f'<link rel="stylesheet" href="../../assets/{c}">' for c in T.get('css', []))}
 </head>
 <body>
 <div class="wrap">
@@ -776,7 +841,7 @@ def build(T, chapters):
 <script src="../../assets/voice.js"></script>
 <script src="../../assets/viz.js"></script>
 <script src="../../assets/jsviz.js"></script>
-<script src="../../assets/jsplay.js"></script>
+{''.join(f'<script src="../../assets/{w}"></script>' + chr(10) for w in T.get('widgets', []))}<script src="../../assets/jsplay.js"></script>
 <script>
 const PAGE = {js(page)};
 JSPLAY.page({{ title: {js(T["title"])}, subject: {js(SUBJECT)} }});

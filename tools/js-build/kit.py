@@ -117,12 +117,23 @@ def ts(code, label, errors=0, run=True, name='main.ts', more=None, options=None,
 
 
 # ---------- Node backend examples (Express, Postgres, NestJS): see BACKEND.md ----------
+def spread(quiz, places=(1, 3, 0, 2, 2, 0, 3, 1)):
+    """Quiz questions are written with the right answer first. This moves it to a different place in each question."""
+    for i, q in enumerate(quiz):
+        right = q['o'].pop(q['a'])
+        q['a'] = min(places[i % len(places)], len(q['o']))
+        q['o'].insert(q['a'], right)
+    return quiz
+
+
 def srv(files, label, start=None, client=None, pre=None, db=False, show=None, log=False, **kw):
     """A small backend project run inside backend/ with the pinned server libraries.
     pre runs first (tsc, migrations), start is the server command (it must listen on process.env.PORT), client runs
     against it (it reads process.env.BASE, and SERVER_PID when it wants to send a signal itself). The server is then
-    stopped with SIGTERM. db=True gives a fresh Postgres database in DATABASE_URL. log=True also shows the server log.
-    expect='fail' when the client fails on purpose, scode=N checks the server's exit code."""
+    stopped with SIGTERM. db=True gives a fresh Postgres database in DATABASE_URL,
+    redis=True an empty Redis database in REDIS_URL, env={...} more variables. log=True also shows the server log.
+    expect='fail' when the client fails on purpose, scode=N checks the server's exit code.
+    notes={file: [(text on the line, note), ...]} prints a Line by line list under that file, in line order."""
     return {'t': 'srv', 'files': files, 'label': label, 'start': start, 'client': client, 'pre': pre, 'db': db,
             'show': show, 'log': log, **kw}
 
@@ -133,6 +144,11 @@ NEST_TSCONFIG = json.dumps({'compilerOptions': {
     'outDir': 'dist', 'rootDir': 'src', 'types': ['node']}, 'include': ['src']}, indent=2)
 
 
+# Nest writes its process id, the date and the milliseconds since the last line into every log line. They change with
+# every run and hide the message, so nest() leaves them out: "LOG [RouterExplorer] Mapped {/menu, GET} route".
+NEST_CLEAN = [(r'\[Nest\] \d+ +- [\d/]+, [\d:]+ [AP]M +', ''), (r'(?m) \+\d+ms$', '')]
+
+
 def nest(files, label, client=None, entry='main.js', show=None, **kw):
     """A NestJS project: tsc compiles src/ with decorators and their metadata into dist/, then dist/<entry> is the server.
     Node type stripping cannot run Nest code, because it does not emit decorator metadata."""
@@ -140,6 +156,8 @@ def nest(files, label, client=None, entry='main.js', show=None, **kw):
     shown = ('$ npx tsc -p .\n' + (f'$ node dist/{entry}          # terminal 1: start the server\n$ {client}          # terminal 2: send real requests'
                                    if client else f'$ node dist/{entry}'))
     kw.setdefault('shown_cmd', shown)
+    kw['replace'] = NEST_CLEAN + kw.get('replace', [])
+    kw['log_replace'] = NEST_CLEAN + kw.get('log_replace', [])
     return srv(allf, label, start=f'node dist/{entry}' if client else None, client=client,
                pre='tsc -p .' + ('' if client else f' && node dist/{entry}'),
                show=show or [n for n in files if n.endswith('.ts')], **kw)
