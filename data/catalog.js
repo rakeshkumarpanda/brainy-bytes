@@ -21591,6 +21591,24 @@ function sdDataModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-storage-engines", title: "Logs, LSM trees and B-trees", emoji: "3.3", page: "content/system-design/sd-storage-engines.html",
+        summary: "The two great families of storage engines built from scratch, a real server crashed on purpose, and the three numbers that tell you what an engine costs.",
+        keywords: ["LSM tree", "B-tree", "WAL", "compaction", "Bitcask", "amplification", "column store"],
+        minutes: 140, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "log", title: "The simplest engine: write at the end", emoji: "", group: "Lesson", keywords: ["storage engine", "log", "append only", "Bitcask", "keydir", "tombstone", "merge", "compaction", "hint file", "checksum"] },
+        { id: "lsm", title: "LSM trees: sorted files that are merged", emoji: "", group: "Lesson", keywords: ["LSM tree", "memtable", "SSTable", "flush", "compaction", "Bloom filter", "sparse index", "tombstone", "leveled", "tiered", "RocksDB", "write stall"] },
+        { id: "btree", title: "B-trees: pages that split", emoji: "", group: "Lesson", keywords: ["B-tree", "B+tree", "page", "split", "fan out", "root", "leaf", "fillfactor", "UUID", "UUIDv7", "random keys", "primary key", "InnoDB"] },
+        { id: "wal", title: "The write ahead log and the crash", emoji: "", group: "Lesson", keywords: ["write ahead log", "WAL", "recovery", "checkpoint", "fsync", "group commit", "full page writes", "torn page", "durability", "idempotent", "synchronous_commit", "point in time recovery"] },
+        { id: "amplification", title: "What each engine really costs", emoji: "", group: "Lesson", keywords: ["write amplification", "read amplification", "space amplification", "B-tree or LSM", "MyRocks", "RocksDB", "InnoDB", "flash wear", "checkpoint"] },
+        { id: "columns", title: "Rows or columns", emoji: "", group: "Lesson", keywords: ["column store", "row store", "OLAP", "OLTP", "compression", "run length encoding", "dictionary encoding", "Parquet", "row group", "ClickHouse", "C-Store", "vectorised"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
