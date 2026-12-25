@@ -2720,17 +2720,17 @@ const RSZ = (() => {
       step(0, 'POST', 'Method reads the method from the head of the request. It cannot fail.');
       const m = /^\/tables\/([^/]+)\/orders$/.exec(pathPart);
       if (!m) return stop(1, 404, `The router finds no route for ${say(pathPart)}, so it answers 404 before any extractor runs.`);
-      if (!/^\d+$/.test(m[1]) || +m[1] > 4294967295) return stop(1, 400, `Path<u32> cannot turn "${say(m[1])}" into a number. It rejects with 400 Bad Request and the handler never runs.`);
-      step(1, m[1], `Path<u32> takes {table} from the URL: table = ${m[1]}.`);
-      if ('rush' in q && !['yes', 'no'].includes(q.rush)) return stop(2, 400, `Query<Rush> wants rush=yes or rush=no, not "${say(q.rush)}". 400 Bad Request.`);
-      step(2, q.rush || '(none)', `Query<Rush> reads the part after the question mark: rush = ${say(q.rush || 'not given, so None')}.`);
+      if (!/^\d+$/.test(m[1]) || +m[1] > 4294967295) return stop(1, 400, `Path&lt;u32&gt; cannot turn "${say(m[1])}" into a number. It rejects with 400 Bad Request and the handler never runs.`);
+      step(1, m[1], `Path&lt;u32&gt; takes {table} from the URL: table = ${m[1]}.`);
+      if ('rush' in q && !['yes', 'no'].includes(q.rush)) return stop(2, 400, `Query&lt;Rush&gt; wants rush=yes or rush=no, not "${say(q.rush)}". 400 Bad Request.`);
+      step(2, q.rush || '(none)', `Query&lt;Rush&gt; reads the part after the question mark: rush = ${say(q.rush || 'not given, so None')}.`);
       step(3, ctype === 'none' ? '(no content-type)' : ctype === 'json' ? 'application/json' : 'text/plain', 'HeaderMap copies every header. It only looks, it does not take the body.');
-      step(4, 'shop', 'State<AppState> does not read the request at all. It clones the shared state the router was given.');
-      if (ctype !== 'json') return stop(5, 415, 'Json<NewOrder> checks the content type first. It is not application/json, so it rejects with 415 Unsupported Media Type.');
+      step(4, 'shop', 'State&lt;AppState&gt; does not read the request at all. It clones the shared state the router was given.');
+      if (ctype !== 'json') return stop(5, 415, 'Json&lt;NewOrder&gt; checks the content type first. It is not application/json, so it rejects with 415 Unsupported Media Type.');
       let o;
-      try { o = JSON.parse(body); } catch (e) { return stop(5, 400, 'Json<NewOrder> reads the whole body, but it is not valid JSON. 400 Bad Request.'); }
+      try { o = JSON.parse(body); } catch (e) { return stop(5, 400, 'Json&lt;NewOrder&gt; reads the whole body, but it is not valid JSON. 400 Bad Request.'); }
       if (!o || typeof o !== 'object' || typeof o.dish !== 'string' || !Number.isInteger(o.qty) || o.qty < 0) return stop(5, 422, 'The body is valid JSON, but it does not fit NewOrder (a dish text and a whole number qty). 422 Unprocessable Entity.');
-      step(5, `${o.qty} ${o.dish}`, `Json<NewOrder> takes the body, the last part, and serde fills the struct: ${o.qty} × ${say(o.dish)}.`);
+      step(5, `${o.qty} ${o.dish}`, `Json&lt;NewOrder&gt; takes the body, the last part, and serde fills the struct: ${o.qty} × ${say(o.dish)}.`);
       fr.push({ at: 6, got: { ...got }, end: true, ok: true, code: 200, say: 'Every extractor said yes, so the handler finally runs with all six values ready. Your code never sees a broken request.' });
       return fr;
     },
@@ -2842,6 +2842,97 @@ const RSZ = (() => {
       MLZ.rr(g, 16, 312, 628, 54, 6, { fill: c.surf, stroke: c.line, w: 1 });
       (f.log.length ? f.log : ['(nothing yet)']).slice(-2).forEach((t, i) => D.text(g, t.startsWith('(') ? t : ' INFO request: ' + t, 26, 332 + i * 20, { s: MLZ.fit(g, ' INFO request: ' + t, 600, 11.5, { mono: true }), mono: true, c: f.log.length ? c.ink : c.ink2 }));
       if (f.end) { banner(z, z.H - 44, f.code === 408 ? '408 after the limit' : f.ok ? '200 OK' : off ? 'Slow, nothing stopped it' : 'Browser hides it', f.code === 408 || f.ok); face(z, z.W - 40, 120, 13, f.ok ? 'happy' : 'sad'); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Axum in production A.2  A sqlx transaction: BEGIN, lock the row, UPDATE, INSERT, then COMMIT or ROLLBACK
+   ===================================================================================================== */
+(() => {
+  const { trace, D } = MLZ;
+  const { banner, face } = CYP;
+  trace('rssqlxtx', {
+    title: 'Borrow a book: commit or roll back',
+    sub: 'The handler takes one copy off the shelf and writes a loan, inside one transaction. Pick how many copies are left, where it breaks, and whether a second reader asks for the same book at the same moment.',
+    W: 660, H: 420,
+    params: [
+      { k: 'copies', label: 'Copies on the shelf', type: 'range', v: 2, min: 0, max: 3, step: 1 },
+      { k: 'fail', label: 'What goes wrong', type: 'select', v: 'none', opts: [['none', 'nothing'], ['update', 'crash after the UPDATE'], ['insert', 'the INSERT fails']] },
+      { k: 'race', label: 'Second reader at the same time', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'A normal loan: COMMIT.', set: { copies: 2, fail: 'none', race: false }, play: true },
+      { t: 'A crash half way: ROLLBACK.', set: { copies: 2, fail: 'update', race: false }, play: true },
+      { t: 'No copies left: 409, nothing changes.', set: { copies: 0, fail: 'none', race: false }, play: true },
+      { t: 'Two readers, one copy: the lock makes the second wait.', set: { copies: 1, fail: 'none', race: true }, play: true }
+    ],
+    frames(p) {
+      const start = +p.copies, fail = p.fail, race = p.race === true || p.race === 'true';
+      let disk = { copies: start, loans: 0 }, pend = null;
+      const snap = (line, extra) => ({ disk: { ...disk }, pend: pend && { ...pend }, line, ...extra });
+      const fr = [snap(-1, { say: `The shelf has ${start} ${start === 1 ? 'copy' : 'copies'} and there are no loans. A request to borrow arrives.` })];
+      pend = { ...disk };
+      fr.push(snap(0, { say: 'db.begin() sends BEGIN. Changes now go into the transaction tx, and nobody else sees them until COMMIT.' }));
+      fr.push(snap(1, { lock: true, say: 'SELECT copies ... FOR UPDATE reads the row and locks it. Another transaction that wants this row must wait.' }));
+      if (race) fr.push(snap(1, { lock: true, wait: true, say: 'The second reader runs the same SELECT FOR UPDATE and has to wait for the lock. It cannot read the old count and take the same copy.' }));
+      if (start === 0) {
+        pend = null;
+        fr.push(snap(2, { say: 'copies is 0, so the handler returns Err(409) early.' }));
+        fr.push(snap(-1, { end: true, ok: true, code: 409, say: 'tx is dropped without commit, so sqlx rolls it back and the lock is released. Nothing changed, and the client gets 409 no copies left.' }));
+        return fr;
+      }
+      pend.copies -= 1;
+      fr.push(snap(3, { say: `UPDATE books SET copies = copies − 1. Inside tx the shelf now shows ${pend.copies}. On disk it is still ${disk.copies}.` }));
+      if (fail === 'update') {
+        pend = null;
+        fr.push(snap(4, { crash: true, say: 'The handler fails here and returns early with an error, before the INSERT.' }));
+        fr.push(snap(-1, { end: true, ok: true, code: 500, say: `tx goes out of scope without commit, so sqlx sends ROLLBACK. The UPDATE is undone: still ${disk.copies} on the shelf and no loan. Without a transaction one copy would be gone with no loan to show for it.` }));
+        return fr;
+      }
+      if (fail === 'insert') {
+        pend = null;
+        fr.push(snap(5, { crash: true, say: 'INSERT INTO loans fails, for example a foreign key error. The question mark returns the error at once.' }));
+        fr.push(snap(-1, { end: true, ok: true, code: 500, say: `The early return drops tx, so the earlier UPDATE is rolled back too. Shelf ${disk.copies}, loans 0. All or nothing.` }));
+        return fr;
+      }
+      pend.loans += 1;
+      fr.push(snap(5, { say: 'INSERT INTO loans writes the loan inside tx.' }));
+      disk = { ...pend }; pend = null;
+      fr.push(snap(6, { say: `tx.commit() sends COMMIT. Both changes reach the database together: shelf ${disk.copies}, loans ${disk.loans}. The lock is released.` }));
+      if (race) {
+        const left = disk.copies;
+        fr.push(snap(1, { wait: false, second: true, say: `The second reader gets the lock now and reads copies = ${left}, the new value.` }));
+        if (left === 0) { fr.push(snap(-1, { end: true, ok: true, code: 409, second: true, say: 'It sees 0 and answers 409. One copy, one loan. Without FOR UPDATE both readers could have read 1 and both taken it.' })); return fr; }
+        disk.copies -= 1; disk.loans += 1;
+        fr.push(snap(-1, { end: true, ok: true, code: 200, second: true, say: `There was another copy, so the second loan commits too: shelf ${disk.copies}, loans ${disk.loans}.` }));
+        return fr;
+      }
+      fr.push(snap(-1, { end: true, ok: true, code: 200, say: `200 OK. Copies plus loans is still ${start}: nothing created, nothing lost.` }));
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, g = z.g;
+      const lines = ['let mut tx = db.begin().await?;', 'SELECT copies FROM books WHERE id = $1 FOR UPDATE', 'if copies == 0 { return Err(409) }', 'UPDATE books SET copies = copies - 1 WHERE id = $1', '(the crash point of the lesson)', 'INSERT INTO loans (member, book_id) VALUES ($1, $2)', 'tx.commit().await?;'];
+      lines.forEach((l, i) => {
+        if (f.line === i) MLZ.rr(g, 16, 16 + i * 25, 628, 23, 4, { fill: f.crash ? CYP.tint(z, 'red', 0.35) : CYP.tint(z, 'yellow', 0.45) });
+        D.text(g, l, 24, 32 + i * 25, { s: MLZ.fit(g, l, 610, 11.5, { mono: true }), mono: true, c: i === 4 ? c.ink2 : c.ink });
+      });
+      const box = (x, title, data, dashed) => {
+        MLZ.rr(g, x, 196, 250, 104, 10, { fill: data ? c.surf : c.bg, stroke: c.ink2, w: 1.1, dash: dashed ? [4, 3] : undefined });
+        D.text(g, title, x + 12, 218, { s: 12, b: true, c: c.ink2 });
+        if (!data) { D.text(g, 'no open transaction', x + 12, 254, { s: 12, mono: true, c: c.ink2 }); return; }
+        D.text(g, `books.copies = ${data.copies}`, x + 12, 248, { s: 13, mono: true, c: c.ink });
+        D.text(g, `loans rows   = ${data.loans}`, x + 12, 274, { s: 13, mono: true, c: c.ink });
+      };
+      box(16, 'Committed in Postgres', f.disk, false);
+      box(282, 'Inside tx (only you see it)', f.pend, true);
+      MLZ.rr(g, 548, 196, 96, 104, 10, { fill: f.pend && f.line >= 1 ? CYP.tint(z, 'orange', 0.35) : c.surf, stroke: c.line, w: 1 });
+      D.text(g, 'row lock', 596, 220, { a: 'center', s: 12, b: true, c: c.ink2 });
+      D.text(g, f.pend && f.line >= 1 ? 'held' : 'free', 596, 252, { a: 'center', s: 13, b: true, c: c.ink });
+      if (f.wait) D.text(g, 'reader 2 waits', 596, 280, { a: 'center', s: 10.5, c: c.ink });
+      else if (f.second) D.text(g, 'reader 2 runs', 596, 280, { a: 'center', s: 10.5, c: c.ink });
+      if (f.end) { banner(z, z.H - 44, f.code === 200 ? 'COMMIT: 200' : f.code === 409 ? 'Nothing changed: 409' : 'ROLLBACK: 500, data safe', f.ok); face(z, z.W - 40, z.H - 80, 13, f.code === 200 ? 'happy' : 'think'); }
     }
   });
 })();

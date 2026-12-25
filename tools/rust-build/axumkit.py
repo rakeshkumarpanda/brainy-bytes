@@ -249,6 +249,8 @@ def run_app(slug, key, c):
             out.append(f'$ cat .sqlx/{files[0]}')
             out.append(open(os.path.join(d, '.sqlx', files[0])).read().rstrip('\n'))
         out.append('')
+    if app.get('offline'):
+        out += ['$ SQLX_OFFLINE=true cargo build', '# it compiled: every checked query came from .sqlx, no database was asked', '']
     if app.get('run') is False:
         return '\n'.join(out).rstrip('\n'), {'steps': [], 'tail': '', 'err': None, 'cut': False}
     exe = os.path.join(TARGET, 'debug', name)
@@ -358,4 +360,4 @@ def run_server(exe, d, port, se, app):
 
 
 def cache_key(slug, key, c):
-    return hashlib.sha1(json.dumps(['axum', 3, slug, key, c['src'], c.get('fail'), c['app'], DEPS, c.get('rustc')], sort_keys=True).encode()).hexdigest()
+    return hashlib.sha1(json.dumps(['axum', 4, slug, key, c['src'], c.get('fail'), c['app'], DEPS, c.get('rustc')], sort_keys=True).encode()).hexdigest()

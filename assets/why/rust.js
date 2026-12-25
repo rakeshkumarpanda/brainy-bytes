@@ -132,5 +132,8 @@ WHY.add({
     "Your handler only runs when every extractor said yes, so it never sees a broken request."],
   "rslayers": ["A parcel is wrapped in paper, then a box, then a label. Which wrapping do you see first, and which do you open last?",
     "The first layer listed is the outermost: first in, last out",
-    "Put TraceLayer outside, give every request a deadline with TimeoutLayer, and remember that CORS only guides browsers."]
+    "Put TraceLayer outside, give every request a deadline with TimeoutLayer, and remember that CORS only guides browsers."],
+  "rssqlxtx": ["A librarian takes a book off the shelf and the phone rings before she writes the loan card. Is the book lost?",
+    "Inside a transaction: COMMIT saves every change, an early return rolls every change back",
+    "Keep related writes in one transaction and lock the row you will change with FOR UPDATE."]
 });

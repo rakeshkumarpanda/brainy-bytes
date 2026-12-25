@@ -21201,6 +21201,24 @@ function rsAxumModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-axum-data", title: "sqlx with Postgres: checked queries, migrations and transactions", emoji: "A.2", page: "content/rust/rs-axum-data.html",
+        summary: "Pool, checked queries, .sqlx offline data, migrations, transactions.",
+        keywords: ["sqlx", "Postgres", "query!", "migrations", "transactions", "offline"],
+        minutes: 75, counts: {"lessons": 7, "problems": 6, "quiz": 12, "assign": 3},
+        added: "2026-12-25",
+        sections: [
+        { id: "why", title: "A real database behind the API", emoji: "", group: "Lesson", keywords: ["sqlx", "Postgres", "PgPool", "pool", "sqlx-cli", "DATABASE_URL", "setup"] },
+        { id: "checked", title: "Queries the compiler checks", emoji: "", group: "Lesson", keywords: ["query!", "query_as!", "query_scalar!", "compile time checks", "nullability", "column override", "type checking"] },
+        { id: "migrate", title: "Migrations and offline builds", emoji: "", group: "Lesson", keywords: ["migrations", "migrate!", "_sqlx_migrations", "sqlx migrate add", "offline", ".sqlx", "cargo sqlx prepare", "SQLX_OFFLINE", "CI"] },
+        { id: "api", title: "A books API on Postgres", emoji: "", group: "Lesson", keywords: ["books API", "DbError", "is_unique_violation", "is_check_violation", "RowNotFound", "409", "QueryBuilder", "push_bind", "SqlSafeStr", "AssertSqlSafe", "SQL injection"] },
+        { id: "tx", title: "Transactions: all or nothing", emoji: "", group: "Lesson", keywords: ["transaction", "begin", "commit", "rollback", "drop", "FOR UPDATE", "row lock", "isolation", "READ COMMITTED", "SERIALIZABLE", "GitLab", "backups"] },
+        { id: "ship", title: "Pools, limits and a lab", emoji: "", group: "Lesson", keywords: ["pool size", "max_connections", "acquire_timeout", "lab", "library service"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
