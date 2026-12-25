@@ -430,7 +430,7 @@ K.lesson('segments', 'Segments: how an index that never changes stays fresh', f'
 <p>In the animation the letter a adds a page, and d2 deletes page 2. Look at the orange box first. A page in there is safe, but a search cannot find it. Then watch what a delete does to its segment, namely nothing, and when the crossed out number finally disappears.</p>
 {viz('sdsseg')}
 <p>Four words describe what happened. The buffer is the collection in memory. A refresh turns it into a segment, and from this moment the pages are found. A delete only puts the number on a list, and each search removes such numbers from its results. A merge writes several segments as one and leaves the deleted pages out. A changed page is a delete and an add, there is no other kind of change.</p>
-<p>Compare the three examples below the picture. With a refresh after each step, pages are found soon, and the merges write 21 pages and more again. With a refresh after five steps there was no merge at all, but at the end four pages could not be found. This is the bargain you make with one setting.</p>
+<p>Compare the three examples below the picture. With a refresh after each step, pages are found soon, and the merges write 30 pages again, three times as many as there are in the end. With a refresh after five steps there was no merge at all, but at the end four pages could not be found. This is the bargain you make with one setting.</p>
 <h3>A tiny engine in forty lines</h3>
 <p>The program has the same parts. Look at the column with the entries. An entry is one number in one list.</p>
 {run('segments')}
