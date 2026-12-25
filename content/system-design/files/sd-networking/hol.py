@@ -3,11 +3,12 @@
 # From the Brainy Bytes System Design subject. Run it with: python3 <this file>
 # It runs offline with plain Python on made up data.
 
-# One lost packet. Packets of three files are interleaved on the wire: h1 c1 j1 h2 c2 j2 ...
-# Packet h1 is lost and arrives again 4 moments later. When can each file be read?
+# One lost packet. Packets of three files are mixed on the wire: h1 c1 j1 h2 c2 j2 ...
+# Packet h1 is lost, and its second copy arrives some moments later. When can each file be read?
+delay = 10
 wire = ["h1", "c1", "j1", "h2", "c2", "j2", "h3", "c3", "j3"]
 arrive = {p: i + 1 for i, p in enumerate(wire)}
-arrive["h1"] += 4                                   # lost, resent
+arrive["h1"] += delay                               # lost, sent again
 
 def ready_tcp(file):
     # TCP hands bytes over strictly in order, so a packet waits for every earlier packet
