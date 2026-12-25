@@ -793,3 +793,195 @@ def write(key, value):
     }
   });
 })();
+
+/* =====================================================================================================
+   2.4  Uploading a large file over a connection that breaks: in one piece, or in parts
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdblobup', {
+    title: 'A large file and a bad connection',
+    sub: 'A phone uploads a video. The connection breaks each time it has carried a certain number of megabytes. You choose whether the file travels in one piece or in parts.',
+    ask: 'The file has 60 MB and the connection breaks after every 35 MB. How often must a file in one piece be started before it arrives?',
+    rule: 'ONE PIECE: A BREAK LOSES EVERYTHING.   PARTS: A BREAK LOSES THE PART THAT WAS UNDER WAY',
+    take: f => { const l = f[f.length - 1]; return l.ok ? `The file has ${l.p.size} MB, and ${l.sent} MB were sent. ${l.sent - l.p.size} MB were wasted in ${l.breaks} break${l.breaks === 1 ? '' : 's'}.` : `After ${l.breaks} breaks and ${l.sent} MB nothing useful has arrived. A piece must be smaller than what the connection can carry.`; },
+    W: 660, H: 350,
+    params: [
+      { k: 'multi', label: 'Send in parts', type: 'check', v: false },
+      { k: 'size', label: 'File (MB)', min: 20, max: 100, step: 10, v: 60 },
+      { k: 'part', label: 'Size of a part (MB)', min: 5, max: 50, step: 5, v: 10 },
+      { k: 'cut', label: 'Breaks after every (MB, 0 = never)', min: 0, max: 100, step: 5, v: 35 }
+    ],
+    tips: [
+      { t: 'One piece of 60 MB, and the connection carries 35. It never arrives.', set: { multi: false, size: 60, part: 10, cut: 35 }, play: true },
+      { t: 'Parts of 10 MB over the same connection. Each break costs a few megabytes.', set: { multi: true, size: 60, part: 10, cut: 35 }, play: true },
+      { t: 'Parts of 50 MB are larger than the connection can carry. Parts alone do not help.', set: { multi: true, size: 100, part: 50, cut: 35 }, play: true },
+      { t: 'A perfect connection. The parts bring nothing here except more requests.', set: { multi: true, size: 60, part: 10, cut: 0 }, play: true }
+    ],
+    code: {
+      python: `def upload(file):
+@open     upload_id = store.open_upload()
+@loop     for number, piece in parts(file):
+@try         while not store.put(upload_id, number, piece):
+@again             wait_and_try_again()
+@done     store.complete(upload_id)`
+    },
+    frames(p) {
+      const ps = p.multi ? p.part : p.size, n = Math.ceil(p.size / ps), size = i => Math.min(ps, p.size - i * ps);
+      const st = Array(n).fill(''), fr = []; let sent = 0, breaks = 0, run = 0, dead = false;
+      const push = (i, say, line, calc) => fr.push({ i, st: st.slice(), sent, breaks, say, line, calc, n, ps });
+      push(-1, p.multi ? `The file of ${p.size} MB is cut into ${n} part${n > 1 ? 's' : ''}. The store opens an upload and gives it a number.` : `The file of ${p.size} MB will travel in one piece.`, 'open', `${n} piece${n > 1 ? 's' : ''} of up to ${ps} MB`);
+      for (let i = 0; i < n && !dead; i++) {
+        for (let a = 1; ; a++) {
+          const room = p.cut ? p.cut - run : Infinity, s = size(i), what = p.multi ? `Part ${i + 1}` : 'The file';
+          if (s <= room) { sent += s; run += s; st[i] = 'ok'; push(i, `${what} arrives with ${s} MB. The store confirms it, and it will never be sent again.`, 'try', `piece ${i + 1}: +${s} MB, sent ${sent} MB`); if (p.cut && run >= p.cut) run = 0; break; }
+          sent += room; breaks++; run = 0; st[i] = 'cut';
+          push(i, room ? `The connection breaks after ${room} MB of ${what.toLowerCase()}. These ${room} MB are lost. ${p.multi && i ? `The ${i} part${i > 1 ? 's' : ''} before are safe.` : 'It starts again from the beginning.'}` : `The connection breaks before ${what.toLowerCase()} can start.`, ['try', 'again'], `piece ${i + 1}, attempt ${a}: ${room} MB lost`);
+          if (a >= 4) { dead = true; break; }
+        }
+      }
+      if (dead) push(-1, 'The same thing happens again and again. The piece is larger than what one connection can carry, so it will never arrive.', 'again', 'gives up');
+      else push(-1, p.multi ? 'All parts are there. The last request puts them together, and only now the object is visible.' : 'The object is complete and visible.', 'done', 'complete');
+      const l = fr[fr.length - 1]; l.fin = true; l.ok = !dead;
+      return fr.map(f => Object.assign(f, { p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, W = z.W - 28, sc = W / f.p.size;
+      D.text(z.g, 'the file on the phone', 14, 22, { s: 12, b: true, c: c.ink2 });
+      D.text(z.g, 'what the store has', 14, 132, { s: 12, b: true, c: c.ink2 });
+      for (let i = 0; i < f.n; i++) {
+        const w = Math.min(f.ps, f.p.size - i * f.ps) * sc, x = 14 + i * f.ps * sc, s = f.st[i], on = i === f.i;
+        SBZ.chip(z, x + 1, 34, w - 2, 44, f.n === 1 ? f.p.size + ' MB' : String(i + 1), { col: s === 'cut' ? 'red' : s === 'ok' ? 'green' : 'accent', on, s: 13 });
+        SBZ.chip(z, x + 1, 144, w - 2, 44, s === 'ok' ? 'safe' : s === 'cut' ? 'lost' : 'empty', { col: s === 'ok' ? 'green' : s === 'cut' ? 'red' : undefined, dash: s === 'ok' ? undefined : [4, 4], on: on && s === 'ok', s: 12, dim: !s });
+        if (on) D.arrow(z.g, x + w / 2, 82, x + w / 2, 140, FDZ.col(z, s === 'cut' ? 'red' : 'green'), 2.4);
+      }
+      const bw = (W - 24) / 3;
+      [['Sent', f.sent + ' MB', 'accent'], ['Safe in the store', f.st.reduce((a, s, i) => a + (s === 'ok' ? Math.min(f.ps, f.p.size - i * f.ps) : 0), 0) + ' MB', 'green'], ['Breaks', String(f.breaks), f.breaks ? 'red' : undefined]].forEach(([t, v, k], i) => FDZ.node(z, 14 + i * (bw + 12), 212, bw, 54, t, v, { col: k, on: i < 2, s: 14 }));
+      if (f.fin) FDZ.banner(z, f.ok ? 'The object is complete' : 'The file never arrives', f.ok);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.4  Inside the store: bytes first, then the entry in the index
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const STEPS = {
+    data: ['disk 1', 'disk 2', 'disk 3', 'index'],
+    index: ['index', 'disk 1', 'disk 2', 'disk 3']
+  };
+  CW.trace('sdblobwrite', {
+    title: 'A new version, and a crash in the middle',
+    sub: 'Version 2 of cat.jpg is written to three disks and entered in the index. The store may crash after any step. Then a reader comes.',
+    ask: 'The bytes of version 2 are on two disks, and the power fails. What should the next reader get: version 1, version 2 or an error?',
+    rule: 'FIRST THE BYTES, THEN ONE SMALL ENTRY THAT MAKES THEM VISIBLE',
+    take: f => { const l = f[f.length - 1]; return { v2: 'The reader got version 2 complete, because the index changed only after all bytes were safe.', v1: 'The reader got version 1 complete. The writer never received an OK, so it will try again. The unused bytes are cleaned up later.', bad: 'The index promised something that the disks did not have. The order was wrong.' }[l.got]; },
+    W: 660, H: 380,
+    params: [
+      { k: 'order', label: 'Order', type: 'select', opts: [['data', 'bytes first, index last'], ['index', 'index first, bytes after']], v: 'data' },
+      { k: 'crash', label: 'Crash after step (4 = no crash)', min: 0, max: 4, v: 4 }
+    ],
+    tips: [
+      { t: 'The normal case. Three disks, then the index, then OK.', set: { order: 'data', crash: 4 }, play: true },
+      { t: 'Crash after two disks. The old version is untouched.', set: { order: 'data', crash: 2 }, play: true },
+      { t: 'The index first, and a crash right after it. The reader is sent to bytes that do not exist.', set: { order: 'index', crash: 1 }, play: true }
+    ],
+    code: {
+      python: `def put(key, data):
+@place     disks = placement.choose(3)
+@bytes     for disk in disks:
+@bytes2         disk.write_and_flush(data)
+@index     index[key] = disks, checksum(data)
+@ok     return "200 OK"`
+    },
+    frames(p) {
+      const S = STEPS[p.order], fr = [], d = [1, 1, 1]; let ix = 1; const have = [false, false, false];
+      const push = o => fr.push({ have: have.slice(), ix, ...o });
+      push({ at: -1, say: 'Version 1 is stored on three disks, and the index points to it. Version 2 arrives, and three places for it have been chosen.', calc: 'index: cat.jpg is version 1', line: 'place' });
+      for (let i = 0; i < p.crash; i++) {
+        if (S[i] === 'index') { ix = 2; push({ at: 'index', say: `The index entry now points to version 2. From this moment every reader is sent to the new bytes${have.every(Boolean) ? ', and they are all there.' : ', although they are not all there yet.'}`, calc: `step ${i + 1}: index points to version 2`, line: 'index' }); }
+        else { const k = +S[i].slice(5) - 1; have[k] = true; push({ at: k, say: `Disk ${k + 1} writes the bytes of version 2 beside the old ones. ${ix === 1 ? 'No reader can see them yet.' : ''}`, calc: `step ${i + 1}: version 2 on ${have.filter(Boolean).length} of 3 disks`, line: ['bytes', 'bytes2'] }); }
+      }
+      if (p.crash < 4) push({ at: 'crash', crashed: true, say: `The store crashes after step ${p.crash}. The writer gets no answer. After the restart the disks and the index are just as they were.`, calc: 'crash', line: p.crash < 3 ? 'bytes' : 'index' });
+      else push({ at: 'ok', say: 'All steps are done, and the writer gets 200 OK.', calc: '200 OK', line: 'ok' });
+      const n = have.filter(Boolean).length, got = ix === 1 ? 'v1' : n === 3 ? 'v2' : 'bad';
+      push({ at: 'read', got, fin: true, crashed: p.crash < 4, say: got === 'v1' ? 'A reader asks the index and is sent to version 1, which is complete. Nothing half finished is visible.' : got === 'v2' ? 'A reader asks the index and is sent to version 2, which is complete.' : `A reader asks the index and is sent to version 2, which exists on only ${n} of 3 disks. ${n ? 'It is one more failure away from being lost, and the store believes it is safe.' : 'There is nothing to read.'}`, calc: { v1: 'reader gets version 1', v2: 'reader gets version 2', bad: 'the index points to missing bytes' }[got], line: 'index' });
+      return fr.map(f => Object.assign(f, { p: { ...p } }));
+    },
+    paint(z, f) {
+      const w = (z.W - 28 - 40) / 3;
+      const ix = FDZ.node(z, z.W / 2 - 130, 16, 260, 58, 'Index', `cat.jpg = version ${f.ix}`, { col: f.ix === 2 ? 'green' : 'purple', on: f.at === 'index' || f.at === 'read', s: 15 });
+      for (let i = 0; i < 3; i++) {
+        const x = 14 + i * (w + 20);
+        D.arrow(z.g, ix.x + ix.w * (0.2 + 0.3 * i), 76, x + w / 2, 130, FDZ.col(z, f.at === 'read' ? (f.got === 'bad' ? 'red' : 'green') : 'purple'), f.at === 'read' ? 2.6 : 1.3);
+        MLZ.rr(z.g, x, 134, w, 122, 8, { fill: z.col.surf, stroke: f.at === i ? FDZ.col(z, 'accent') : z.col.line, w: f.at === i ? 2.4 : 1.2 });
+        D.text(z.g, 'disk ' + (i + 1), x + 12, 154, { s: 12, b: true, c: z.col.ink2 });
+        SBZ.chip(z, x + 12, 164, w - 24, 36, 'version 1', { col: 'purple', on: f.ix === 1 && f.at === 'read', s: 12.5 });
+        SBZ.chip(z, x + 12, 208, w - 24, 36, f.have[i] ? 'version 2' : 'no version 2', { col: f.have[i] ? 'green' : undefined, dash: f.have[i] ? undefined : [4, 4], on: f.at === i || (f.ix === 2 && f.at === 'read' && f.have[i]), s: 12.5, dim: !f.have[i] });
+      }
+      D.text(z.g, f.at === 'ok' || (f.fin && !f.crashed) ? 'writer: 200 OK' : f.crashed ? 'writer: no answer, will try again' : 'writer: waiting', 14, 288, { s: 13, b: true, c: FDZ.col(z, f.crashed ? 'red' : f.at === 'ok' || f.fin ? 'green' : 'accent') });
+      if (f.fin) FDZ.banner(z, { v1: 'The reader gets version 1, complete', v2: 'The reader gets version 2, complete', bad: 'The index points to bytes that are missing' }[f.got], f.got !== 'bad');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.4  Copies or pieces: what survives, and what it costs
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdblobec', {
+    title: 'Copies or coded pieces',
+    sub: 'An object of 12 MB is kept as full copies, or as data pieces with extra pieces calculated from them. The machines you name fail one after another.',
+    ask: 'Three copies survive the loss of any two machines. Can something that needs half the space survive the same?',
+    rule: 'k DATA PIECES + m EXTRA PIECES: ANY k OF THEM ARE ENOUGH',
+    take: f => { const l = f[f.length - 1]; return `${l.name} uses ${l.space} MB for an object of 12 MB, ${(l.space / 12).toFixed(2)} times. ${l.left >= l.need ? `It survived ${l.lost.length} failure${l.lost.length === 1 ? '' : 's'}, and repairing one piece means reading ${l.read} MB.` : `After ${l.lost.length} failures the object is lost.`}`; },
+    W: 660, H: 330,
+    params: [
+      { k: 'way', label: 'Way to store', type: 'select', opts: [['copy', 'full copies'], ['code', 'coded pieces']], v: 'copy' },
+      { k: 'k', label: 'Data pieces (coded)', min: 2, max: 6, v: 4 },
+      { k: 'm', label: 'Extra copies or extra pieces', min: 1, max: 4, v: 2 },
+      { k: 'fail', label: 'Machines that fail', type: 'text', v: '2 3' }
+    ],
+    tips: [
+      { t: 'Three copies, two machines fail. One copy is left, at three times the space.', set: { way: 'copy', k: 4, m: 2, fail: '2 3' }, play: true },
+      { t: 'Four pieces and two extra ones. The same two failures, at half the space.', set: { way: 'code', k: 4, m: 2, fail: '2 3' }, play: true },
+      { t: 'One failure more than there are extra pieces. The object is gone.', set: { way: 'code', k: 4, m: 2, fail: '1 2 6' }, play: true }
+    ],
+    code: {
+      python: `def read(object):
+@alive     alive = [m for m in machines if m.answers()]
+@need     if len(alive) < NEEDED: raise Lost
+@data     if all data pieces are alive:
+@data2         return join(data pieces)
+@calc     return calculate_from(any NEEDED of alive)`
+    },
+    frames(p) {
+      const copy = p.way === 'copy', n = copy ? 1 + p.m : p.k + p.m, need = copy ? 1 : p.k, each = 12 / need;
+      const fail = [...new Set(SBZ.ints(p.fail, 'Machines that fail', 1, n, 6))], fr = [], lost = [];
+      const base = { n, need, each, space: Math.round(each * n * 10) / 10, copy, name: copy ? `${n} copies` : `${p.k} + ${p.m} pieces`, read: 12 };
+      const push = o => fr.push({ ...base, lost: lost.slice(), left: n - lost.length, ...o });
+      push({ now: -1, say: copy ? `${n} machines hold the whole object, 12 MB each.` : `The object is cut into ${p.k} pieces of ${+each.toFixed(1)} MB. ${p.m} extra pieces of the same size are calculated from them. Each lies on another machine.`, calc: `${n} × ${+each.toFixed(1)} MB = ${base.space} MB`, line: 'alive' });
+      for (const x of fail) {
+        lost.push(x); const left = n - lost.length; if (left < need) { push({ now: x, say: `Machine ${x} fails. ${left} ${copy ? 'copies' : 'pieces'} are left and ${need} are needed. The object cannot be read any more.`, calc: `${left} left, ${need} needed: lost`, line: 'need' }); break; }
+        const data = !copy && lost.some(v => v <= p.k);
+        push({ now: x, say: copy ? `Machine ${x} fails. ${left} full cop${left === 1 ? 'y is' : 'ies are'} left, and one is enough.` : `Machine ${x} fails. ${left} pieces are left and ${need} are needed. ${data ? 'The missing data is calculated from the others.' : 'Only an extra piece is missing, so reading works as before.'}`, calc: `${left} left, ${need} needed: readable`, line: data ? ['alive', 'calc'] : ['alive', 'data', 'data2'] });
+      }
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, g = 10, w = Math.min(110, (z.W - 28 - g * (f.n - 1)) / f.n), H = 110;
+      for (let i = 0; i < f.n; i++) {
+        const x = 14 + i * (w + g), dead = f.lost.includes(i + 1), extra = !f.copy && i >= f.need;
+        MLZ.rr(z.g, x, 38, w, H, 8, { fill: dead ? FDZ.tint(z, 'red', 0.3) : FDZ.tint(z, extra ? 'purple' : 'green', 0.25), stroke: f.now === i + 1 ? FDZ.col(z, 'red') : c.line, w: f.now === i + 1 ? 2.6 : 1.2, dash: dead ? [4, 4] : undefined });
+        const T = (t, y, s, col) => D.text(z.g, t, x + w / 2, y, { a: 'center', s: MLZ.fit(z.g, t, w - 6, s, { b: true }), b: true, c: col || c.ink });
+        T('machine ' + (i + 1), 58, 11, c.ink2); T(dead ? 'gone' : f.copy ? 'whole object' : extra ? 'extra ' + (i + 1 - f.need) : 'data ' + (i + 1), 92, 13); T(+f.each.toFixed(1) + ' MB', 122, 12, c.ink2);
+      }
+      const bw = (z.W - 28 - 24) / 3;
+      [['Space used', `${f.space} MB for 12 MB`, 'accent'], ['Left, needed', `${f.left} left, ${f.need} needed`, f.left < f.need ? 'red' : 'green'], ['Read to repair one', `${f.read} MB`, 'orange']].forEach(([t, v, k], i) => FDZ.node(z, 14 + i * (bw + 12), 176, bw, 56, t, v, { col: k, on: true, s: 14 }));
+      if (f.fin) FDZ.banner(z, f.left >= f.need ? 'The object can still be read' : 'The object is lost', f.left >= f.need);
+    }
+  });
+})();

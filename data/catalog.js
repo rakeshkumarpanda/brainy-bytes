@@ -21610,6 +21610,25 @@ function sdBlocksModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-blob-storage", title: "Object and blob storage", emoji: "2.4", page: "content/system-design/sd-blob-storage.html",
+        summary: "From a folder on a server to an object store: signed and multipart uploads, the inside of the store, erasure coding, bit rot and a complete photo service.",
+        keywords: ["object storage", "S3", "presigned URL", "multipart upload", "erasure coding", "durability", "GFS", "checksum"],
+        minutes: 120, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "what", title: "A place for things that are only looked at", emoji: "", group: "Lesson", keywords: ["object storage", "blob", "bucket", "key", "block storage", "file system", "S3", "immutable"] },
+        { id: "signed", title: "Uploads that go past your server: signed addresses", emoji: "", group: "Lesson", keywords: ["presigned URL", "HMAC", "signature", "direct upload", "signed cookie", "expiry", "quarantine", "bearer"] },
+        { id: "parts", title: "Large files in small pieces: multipart upload", emoji: "", group: "Lesson", keywords: ["multipart upload", "part", "resume", "range request", "ETag", "incomplete upload", "parallel upload", "MD5"] },
+        { id: "inside", title: "Inside the store: an index and a lot of bytes", emoji: "", group: "Lesson", keywords: ["GFS", "index", "metadata", "chunk", "Haystack", "strong consistency", "conditional write", "If-Match", "atomic", "412"] },
+        { id: "nines", title: "Surviving broken disks: copies and coded pieces", emoji: "", group: "Lesson", keywords: ["durability", "eleven nines", "replication", "erasure coding", "Reed-Solomon", "f4", "LRC", "repair", "availability"] },
+        { id: "rot", title: "Silent damage, deleted files and old data", emoji: "", group: "Lesson", keywords: ["bit rot", "checksum", "scrubbing", "versioning", "lifecycle", "storage class", "archive", "backup", "object lock", "deletion"] },
+        { id: "build", title: "Putting it together: a photo service", emoji: "", group: "Lesson", keywords: ["photo service", "orphan", "cleaner", "state machine", "thumbnails", "SeaweedFS", "boto3", "public bucket", "least privilege"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
