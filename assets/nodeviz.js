@@ -72,6 +72,8 @@
     };
   }
 
+  VIZ.nd = { nd, list, pipe, head, out, cols };   // for assets/nodeviz2.js, which holds the animations of the later chapters
+
   /* ---------- ndroute: which route answers ---------- */
   const ROUTES = [['GET', '/api/menu'], ['GET', '/api/menu/:id'], ['GET', '/api/menu/special'], ['POST', '/api/menu'], ['GET', '/files/*filepath'], ['GET', '/report{.:format}']];
   function matchRoute(pattern, path) {
