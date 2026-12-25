@@ -22520,6 +22520,27 @@ function sdIvModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-i2", title: "Case studies: systems behind the products", emoji: "2", step: 2, part: "iv", level: "Advanced to staff", blurb: "Four systems that other systems stand on.", topics: [
+      { id: "sd-case-crawler-scheduler", title: "Design a web crawler and a job scheduler", emoji: "8.9", page: "content/system-design/sd-case-crawler-scheduler.html",
+        summary: "Web crawler and job scheduler: a line for each site, three nets against reading twice, runs that are lent with an end and a number, and a judge for foreign programs.",
+        keywords: ["web crawler", "URL frontier", "robots.txt", "job scheduler", "distributed cron", "lease", "online judge", "sandbox"],
+        minutes: 150, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "A reader who never sleeps", emoji: "", group: "Lesson", keywords: ["web crawler", "requirements", "politeness", "frontier", "job scheduler", "search engine", "ETag"] },
+        { id: "numbers", title: "A billion pages on paper", emoji: "", group: "Lesson", keywords: ["estimation", "Bloom filter size", "URL set", "crawler architecture", "Little law", "partition by host"] },
+        { id: "front", title: "A line for every site", emoji: "", group: "Lesson", keywords: ["URL frontier", "politeness", "robots.txt", "RFC 9309", "front queues", "back queues", "heap", "Mercator", "crawl delay", "spider trap"] },
+        { id: "seen", title: "Never read the same page twice", emoji: "", group: "Lesson", keywords: ["URL normalization", "canonical URL", "Bloom filter", "duplicate content", "shingling", "ETag", "recrawl", "freshness", "spider trap"] },
+        { id: "cron", title: "An alarm clock for a thousand machines", emoji: "", group: "Lesson", keywords: ["distributed cron", "lease", "fencing token", "SKIP LOCKED", "heartbeat", "thundering herd", "idempotent job", "missed run", "time zone", "concurrency policy"] },
+        { id: "judge", title: "Running the programs of strangers", emoji: "", group: "Lesson", keywords: ["online judge", "sandbox", "CPU time", "wall time", "rlimit", "namespaces", "cgroups", "isolate", "LeetCode", "untrusted code", "autoscaling"] },
+        { id: "fail", title: "What breaks, and what you will be asked", emoji: "", group: "Lesson", keywords: ["failure modes", "DNS", "missed runs", "monitoring", "interview questions", "exactly once", "sitemap", "trap"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
