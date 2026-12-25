@@ -166,3 +166,137 @@ const PZ4 = (() => {
     }
   });
 })();
+
+/* ================================================================ 8.14 low level design */
+(() => {
+  const { t, cell, words, nums, eur, last } = PZ4;
+
+  CW.trace('sdlldpark', {
+    title: 'Which spot for which car',
+    sub: 'Four spots stand in a row: large, small, medium, medium. Type who comes: bike, car, van, and out1, out2 and so on when the first, second or later arrival leaves. Then choose the rule for the spot.',
+    ask: 'There is a free spot, and the van is sent away. Whose fault is it?',
+    rule: 'GIVE EACH ONE THE SMALLEST SPOT THAT FITS, AND KEEP THE LARGE ONES FOR THOSE WHO NEED THEM',
+    take: f => { const l = last(f); return l.no ? `${l.no} ${l.no === 1 ? 'arrival was' : 'arrivals were'} sent away with ${l.gap} ${l.gap === 1 ? 'spot' : 'spots'} free at that moment. ${l.r === 'first' ? 'The first free spot is quick to explain, and it wastes the large ones.' : 'With the smallest spot that fits, nothing better was possible at that moment without knowing the future.'}` : 'Everybody found a spot.'; },
+    W: 660, H: 310,
+    params: [{ k: 'e', label: 'Who comes and goes', type: 'text', v: 'bike car car van' }, { k: 'r', label: 'Rule', type: 'select', v: 'first', opts: [['first', 'the first free spot that fits'], ['best', 'the smallest free spot that fits']] }],
+    tips: [{ t: 'The bike takes the large spot, and the van goes home.', set: { e: 'bike car car van', r: 'first' }, play: true }, { t: 'The same arrivals with the smallest spot.', set: { e: 'bike car car van', r: 'best' }, play: true }, { t: 'Three cars, one leaves, a van comes.', set: { e: 'car car car van out3 van', r: 'best' }, play: true }],
+    frames(p) {
+      const E = words(p.e, ['bike', 'car', 'van', 'out1', 'out2', 'out3', 'out4', 'out5', 'out6'], 9, 'Who comes and goes');
+      const S = [['L1', 3], ['S1', 1], ['M1', 2], ['M2', 2]], need = { bike: 1, car: 2, van: 3 }, size = ['', 'small', 'medium', 'large'], at = [null, null, null, null], who = []; let no = 0, gap = 0;
+      const fr = [], add = (k, say, calc, hit, col) => fr.push({ S, at: at.slice(), E, k, no, gap, r: p.r, say, calc, hit, col });
+      add(-1, 'Four spots are empty. A small one takes a bike, a medium one a car, and the large one takes everything.', 'free: L1 S1 M1 M2');
+      E.forEach((e, k) => {
+        if (e.startsWith('out')) { const n = +e.slice(3), i = at.findIndex(a => a && a.n === n); if (i < 0) add(k, `Number ${n} is not inside, so nobody can leave.`, `${e} ✗`, -1, 'red'); else { at[i] = null; add(k, `Number ${n} leaves, and spot ${S[i][0]} is free again.`, `${S[i][0]} free`, i, 'accent'); } return; }
+        who.push(e); const n = who.length, fit = S.map((s, i) => i).filter(i => !at[i] && S[i][1] >= need[e]); if (p.r === 'best') fit.sort((a, b) => S[a][1] - S[b][1] || a - b);
+        if (!fit.length) { no++; gap = at.filter(a => !a).length; add(k, `Number ${n}, a ${e}, needs a ${size[need[e]]} spot or larger. None is free${gap ? `, although ${gap} ${gap === 1 ? 'spot is' : 'spots are'} empty` : ''}.`, `${e} ✗`, -1, 'red'); return; }
+        const i = fit[0]; at[i] = { n, e }; add(k, `Number ${n}, a ${e}, gets spot ${S[i][0]}.${S[i][1] > need[e] ? ' It is larger than needed.' : ' It fits exactly.'}`, `${e} → ${S[i][0]}`, i, S[i][1] > need[e] ? 'orange' : 'green');
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const w = [0, 90, 130, 180], names = ['', 'small', 'medium', 'large']; let x = 24;
+      f.S.forEach(([n, s], i) => {
+        const a = f.at[i], c = f.hit === i ? f.col : a ? 'purple' : ''; MLZ.rr(z.g, x, 60, w[s], 120, 8, { fill: c ? FDZ.tint(z, c, 0.22) : z.col.surf, stroke: c ? FDZ.col(z, c) : z.col.line, w: f.hit === i ? 3 : 1.4 });
+        t(z, n, x + w[s] / 2, 78, { a: 'center', s: 13, b: true }); t(z, names[s], x + w[s] / 2, 164, { a: 'center', s: 11.5, c: 'ink2' });
+        if (a) { const W2 = { bike: 46, car: 84, van: 130 }[a.e]; cell(z, x + w[s] / 2 - W2 / 2, 98, W2, 46, `${a.n} ${a.e}`, 'accent', { on: true, s: 12.5 }); } else t(z, 'free', x + w[s] / 2, 120, { a: 'center', s: 12.5, c: 'ink2' });
+        x += w[s] + 22;
+      });
+      const cw = Math.min(90, 612 / f.E.length); f.E.forEach((e, i) => { if (i <= f.k) cell(z, 24 + i * cw, 216, cw - 6, 28, e, 'accent', { on: i === f.k }); });
+      t(z, `sent away: ${f.no}`, 24, 280, { s: 15, b: true, c: f.no ? 'red' : 'ink' }); t(z, `free spots: ${f.at.filter(a => !a).length}`, 200, 280, { s: 15, b: true });
+    }
+  });
+
+  CW.trace('sdlldlift', {
+    title: 'A lift that thinks about its way',
+    sub: 'The lift stands on a floor, and people have pressed buttons in this order. Choose the floors and the rule by which the lift decides where to go next.',
+    ask: 'You pressed first. Why does the lift stop for others before it comes to you?',
+    rule: 'GO ON IN ONE DIRECTION WHILE SOMEBODY WAITS THERE, THEN TURN ROUND',
+    take: f => { const l = last(f); return `${l.way} floors in all, and the longest wait was ${l.worst} floors.${l.p.r === 'look' ? ' Nobody can be passed for ever, because the lift turns only when nothing is left in front of it.' : l.p.r === 'near' ? ' The nearest call is a good choice at each moment, but on a busy day a far floor can be put off again and again.' : ' First come is fair to look at and long to ride.'}`; },
+    W: 660, H: 350,
+    params: [{ k: 's', label: 'The lift stands on floor', min: 0, max: 9, v: 3 }, { k: 'c', label: 'Buttons pressed, in order', type: 'text', v: '5 2 8 1' }, { k: 'r', label: 'Rule', type: 'select', v: 'fifo', opts: [['fifo', 'first come, first served'], ['near', 'always the nearest'], ['look', 'keep the direction']] }],
+    tips: [{ t: 'In the order of pressing.', set: { s: 3, c: '5 2 8 1', r: 'fifo' }, play: true }, { t: 'The same calls, keeping the direction.', set: { s: 3, c: '5 2 8 1', r: 'look' }, play: true }, { t: 'Always the nearest: the top floor was pressed first and is served last.', set: { s: 4, c: '9 3 5 2 6 1', r: 'near' }, play: true }],
+    frames(p) {
+      const C = [...new Set(nums(p.c, 7, 9, 'Buttons'))]; let at = p.s, left = C.slice(), way = 0, worst = 0, dir = 0; const path = [at], done = [];
+      const fr = [{ p, C, at, path: path.slice(), done: [], way, worst, say: `The lift is on floor ${at}. ${C.length} ${C.length === 1 ? 'floor waits' : 'floors wait'} for it.`, calc: `calls: ${C.join(' ')}` }];
+      while (left.length) {
+        let n; const near = a => a.slice().sort((x, y) => Math.abs(x - at) - Math.abs(y - at) || x - y)[0];
+        if (p.r === 'fifo') n = left[0]; else if (p.r === 'near') n = near(left);
+        else { if (!dir) dir = near(left) >= at ? 1 : -1; let front = left.filter(x => (x - at) * dir >= 0); if (!front.length) { dir = -dir; front = left; } n = near(front); }
+        const d = Math.abs(n - at), was = at; way += d; worst = Math.max(worst, way); at = n; path.push(n); done.push(n); left = left.filter(x => x !== n);
+        fr.push({ p, C, at, path: path.slice(), done: done.slice(), way, worst, say: `The lift goes from ${was} to ${n} and opens its door. These people waited ${way} floors.`, calc: `|${n} − ${was}| = ${d}, sum ${way}` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const Y = v => 318 - v * 31; for (let i = 0; i <= 9; i++) { const c = f.done.includes(i) ? 'green' : f.C.includes(i) ? 'orange' : ''; cell(z, 60, Y(i) - 14, 70, 27, i === f.at ? 'lift' : '', i === f.at ? 'accent' : '', { on: i === f.at }); t(z, i, 44, Y(i), { a: 'right', s: 12.5, b: true }); if (c) cell(z, 142, Y(i) - 11, 74, 22, c === 'green' ? 'served' : 'waits', c, { s: 11 }); }
+      const n = f.C.length, X = i => 262 + i * (330 / Math.max(1, n)); for (let i = 0; i <= 9; i += 1) MLZ.D.line(z.g, 250, Y(i), 620, Y(i), z.col.line, 0.7);
+      for (let i = 1; i < f.path.length; i++) MLZ.D.line(z.g, X(i - 1), Y(f.path[i - 1]), X(i), Y(f.path[i]), FDZ.col(z, 'accent'), 3);
+      f.path.forEach((v, i) => { MLZ.D.circle(z.g, X(i), Y(v), 10, { fill: FDZ.col(z, i ? 'accent' : 'purple') }); t(z, v, X(i), Y(v) + 1, { a: 'center', s: 11, b: true, c: '#fff' }); });
+      t(z, `floors: ${f.way}`, 640, 18, { a: 'right', s: 14, b: true });
+    }
+  });
+
+  CW.trace('sdlldowe', {
+    title: 'Few payments instead of many',
+    sub: 'Four friends travel together. Type how much each of them has paid for all, in whole euros. Everything is shared equally. The program turns the expenses into balances and then into payments.',
+    ask: 'Everybody owes something to everybody. Do you need twelve payments?',
+    rule: 'WHO OWES THE MOST PAYS THE ONE WHO GETS THE MOST. THE SUM OF ALL BALANCES IS ALWAYS ZERO',
+    take: f => { const l = last(f); return l.pays.length ? `${l.pays.length} ${l.pays.length === 1 ? 'payment settles' : 'payments settle'} everything. For 4 people it is never more than 3, because each payment brings at least one balance to zero.` : 'Everybody has paid the same, so there is nothing to do.'; },
+    W: 660, H: 330,
+    params: [{ k: 'a', label: 'Paid by Ana, Ben, Cem and Dia', type: 'text', v: '100 60 25 0' }],
+    tips: [{ t: 'Three have paid something and one nothing.', set: { a: '100 60 25 0' }, play: true }, { t: 'One has paid for everything.', set: { a: '90 0 0 0' }, play: true }, { t: 'Two pairs. Two payments are enough.', set: { a: '40 40 0 0' }, play: true }],
+    frames(p) {
+      const A = nums(p.a, 4, 999, 'Paid').map(x => x * 100); if (A.length !== 4) throw new Error('Write four numbers, one for each friend.');
+      const N = ['Ana', 'Ben', 'Cem', 'Dia'], sum = A.reduce((a, b) => a + b, 0), sh = N.map((_, i) => Math.floor(sum / 4) + (i < sum % 4 ? 1 : 0)), b = [0, 0, 0, 0], pays = [], fr = [];
+      const add = (say, calc, o = {}) => fr.push({ N, A, b: b.slice(), pays: pays.slice(), say, calc, ...o });
+      add(`Together they have spent ${eur(sum)}.`, `${A.map(eur).join(' + ')} = ${eur(sum)}`);
+      N.forEach((n, i) => { b[i] = A[i] - sh[i]; add(`${n} has paid ${eur(A[i])} and used ${eur(sh[i])}. ${b[i] > 0 ? 'He or she gets the difference back.' : b[i] < 0 ? 'He or she owes the difference.' : 'That is even.'}`, `${n}: ${eur(A[i])} − ${eur(sh[i])} = ${eur(b[i])}`, { hot: [i] }); });
+      for (let g = 0; g < 6; g++) { let lo = 0, hi = 0; b.forEach((v, i) => { if (v < b[lo]) lo = i; if (v > b[hi]) hi = i; }); const c = Math.min(-b[lo], b[hi]); if (c <= 0) break; b[lo] += c; b[hi] -= c; pays.push([lo, hi, c]); add(`${N[lo]} owes the most and ${N[hi]} gets the most. ${N[lo]} pays ${eur(c)}.`, `${N[lo]} → ${N[hi]}: ${eur(c)}`, { hot: [lo, hi] }); }
+      add('All balances are zero. Nobody needs to know who paid for which dinner.', `sum of balances: ${eur(b.reduce((x, y) => x + y, 0))}`);
+      return fr;
+    },
+    paint(z, f) {
+      const mx = Math.max(...f.A, 1), X = i => 80 + i * 150; MLZ.D.line(z.g, 30, 150, 640, 150, z.col.line, 2);
+      f.N.forEach((n, i) => {
+        const v = f.b[i], h = Math.min(100, Math.abs(v) / mx * 110), on = (f.hot || []).includes(i); t(z, n, X(i) + 30, 20, { a: 'center', s: 14, b: true, c: on ? 'accent' : 'ink' });
+        if (v) MLZ.rr(z.g, X(i), v > 0 ? 150 - h : 150, 60, h, 4, { fill: FDZ.tint(z, v > 0 ? 'green' : 'red', 0.4), stroke: FDZ.col(z, v > 0 ? 'green' : 'red'), w: on ? 2.6 : 1 });
+        t(z, eur(v), X(i) + 30, v > 0 ? 150 - h - 12 : 150 + h + 13, { a: 'center', s: 13, b: true, c: v > 0 ? 'green' : v < 0 ? 'red' : 'ink2' });
+      });
+      f.pays.forEach(([a, b, c], i) => cell(z, 24 + i * 205, 286, 196, 32, `${f.N[a]} pays ${f.N[b]} ${eur(c)}`, 'accent', { on: i === f.pays.length - 1, s: 12.5 }));
+      t(z, 'gets money', 24, 60, { s: 11.5, c: 'green' }); t(z, 'owes', 24, 240, { s: 11.5, c: 'red' });
+    }
+  });
+
+  CW.trace('sdlldlock', {
+    title: 'Two locks and two polite people',
+    sub: 'Asha moves money from the north box to the south box. Ben moves money the other way. Each needs both boxes at once, and only one person can hold a box. Type whose turn it is: a or b. Then choose in which order they reach for the boxes.',
+    ask: 'Nothing is broken and nobody makes a mistake. Why does the program stand still?',
+    rule: 'IF YOU NEED SEVERAL LOCKS, EVERYBODY TAKES THEM IN THE SAME ORDER',
+    take: f => { const l = last(f); return l.dead ? 'Each holds what the other one needs, and both wait for ever. This is a deadlock. It needs an unlucky order of turns, so it shows itself on a busy day and not in the test.' : l.o === 'same' ? 'Both reached for the north box first, so the second one waited before he held anything. A circle cannot arise.' : 'It went well with these turns. Try a b a b.'; },
+    W: 660, H: 300,
+    params: [{ k: 't', label: 'Turns', type: 'text', v: 'a b a b' }, { k: 'o', label: 'Order of the boxes', type: 'select', v: 'own', opts: [['own', 'each takes his own source first'], ['same', 'both take north first']] }],
+    tips: [{ t: 'The unlucky order.', set: { t: 'a b a b', o: 'own' }, play: true }, { t: 'The same turns, with one order for all.', set: { t: 'a b a b', o: 'same' }, play: true }, { t: 'Asha is quick, and all is well. This is how it looks in the test.', set: { t: 'a a a b', o: 'own' }, play: true }],
+    frames(p) {
+      const T = words(p.t, ['a', 'b'], 10, 'Turns'), O = p.o === 'own' ? { a: ['north', 'south'], b: ['south', 'north'] } : { a: ['north', 'south'], b: ['north', 'south'] }, name = { a: 'Asha', b: 'Ben' };
+      const held = { north: '', south: '' }, st = { a: 0, b: 0 }, wait = { a: '', b: '' }; let dead = false; const fr = [];
+      const add = (who, say, calc) => fr.push({ held: { ...held }, st: { ...st }, wait: { ...wait }, dead, o: p.o, who, say, calc });
+      const go = w => {
+        if (st[w] === 3) return; const o = w === 'a' ? 'b' : 'a';
+        if (st[w] === 2) { st[w] = 3; held.north = held.north === w ? '' : held.north; held.south = held.south === w ? '' : held.south; add(w, `${name[w]} moves the money and puts both boxes back.`, `${name[w]}: done ✓`); return; }
+        const b = O[w][st[w]]; if (held[b] && held[b] !== w) { const was = wait[w]; wait[w] = b; dead = !!(wait[o] && held[wait[o]] === w); if (!was || dead) add(w, dead ? `${name[w]} needs the ${b} box, which ${name[o]} holds. And ${name[o]} waits for ${name[w]}. The circle is closed.` : `${name[w]} needs the ${b} box, but ${name[o]} holds it. ${name[w]} waits.`, `${name[w]} waits for ${b} ✗`); return; }
+        held[b] = w; wait[w] = ''; st[w]++; add(w, `${name[w]} takes the ${b} box.`, `${b}: ${name[w]}`);
+      };
+      add('', 'Both boxes lie on the table. Nobody holds anything.', 'north: free, south: free');
+      for (const w of T) { if (dead) break; go(w); }
+      for (let g = 0; g < 12 && !dead && (st.a < 3 || st.b < 3); g++) go(st.a < 3 && !(wait.a && held[wait.a] === 'b') ? 'a' : 'b');
+      return fr;
+    },
+    paint(z, f) {
+      const B = { north: { x: 270, y: 40, w: 120, h: 60 }, south: { x: 270, y: 190, w: 120, h: 60 } }, P = { a: { x: 24, y: 112, w: 120, h: 66 }, b: { x: 516, y: 112, w: 120, h: 66 } }, col = { a: 'accent', b: 'orange' }, nm = { a: 'Asha', b: 'Ben' };
+      ['a', 'b'].forEach(w => { ['north', 'south'].forEach(b => { if (f.held[b] === w) FDZ.link(z, P[w], B[b], 'holds', { col: col[w], w: 3 }); else if (f.wait[w] === b) FDZ.link(z, P[w], B[b], 'waits', { col: 'red', dash: [6, 5] }); }); });
+      Object.keys(B).forEach(b => cell(z, B[b].x, B[b].y, 120, 60, `${b} box`, f.held[b] ? col[f.held[b]] : '', { on: !!f.held[b], s: 14 }));
+      ['a', 'b'].forEach(w => cell(z, P[w].x, P[w].y, 120, 66, f.st[w] === 3 ? `${nm[w]}: done` : nm[w], f.st[w] === 3 ? 'green' : col[w], { on: f.who === w, s: 14.5 }));
+      if (f.dead) t(z, 'nobody can go on', 330, 145, { a: 'center', s: 17, b: true, c: 'red' });
+    }
+  });
+})();

@@ -22540,6 +22540,24 @@ function sdIvModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-lld", title: "The low level design round", emoji: "8.14", page: "content/system-design/sd-lld.html",
+        summary: "A method for the low level design round, with a parking lot, a lift and shared costs in four languages, thread safety and strong answers to new wishes.",
+        keywords: ["low level design", "parking lot", "elevator", "splitwise", "state machine", "thread safety", "deadlock", "object oriented design"],
+        minutes: 170, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "round", title: "The other design round", emoji: "", group: "Lesson", keywords: ["low level design", "LLD", "object oriented design interview", "class diagram", "invariant", "nouns and verbs", "machine coding"] },
+        { id: "parking", title: "The parking lot", emoji: "", group: "Lesson", keywords: ["parking lot", "best fit", "ticket", "fee strategy", "record", "optional", "entities"] },
+        { id: "lift", title: "The lift: a machine with states", emoji: "", group: "Lesson", keywords: ["elevator", "lift", "state machine", "LOOK algorithm", "SCAN", "starvation", "dispatcher", "Therac-25"] },
+        { id: "owe", title: "Sharing costs among friends", emoji: "", group: "Lesson", keywords: ["splitwise", "expense sharing", "balances", "settle debts", "rounding", "cents", "greedy", "ledger"] },
+        { id: "both", title: "Two visitors at the same moment", emoji: "", group: "Lesson", keywords: ["race condition", "lock", "mutex", "thread safety", "deadlock", "lock ordering", "async await race", "check then act"] },
+        { id: "shake", title: "The new wish, the test and the good answer", emoji: "", group: "Lesson", keywords: ["extensibility", "property test", "decorator fee", "follow up questions", "vending machine", "interview answer levels", "invariant test"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
