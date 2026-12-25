@@ -6,12 +6,14 @@
 .boot .lnotes li b{grid-row:span 2;font-size:12.5px;white-space:nowrap;color:var(--accent-deep)}
 .boot .lnotes li code{font-size:12.5px;overflow-wrap:anywhere;white-space:pre-wrap}
 .boot .lnotes li span{color:var(--ink)}
-.boot .out pre,.boot .err pre{max-height:420px;overflow:auto}
+.codewrap.boot.boot .out pre,.codewrap.boot.boot .err pre{max-height:460px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .steps-os{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:10px 0}
 .steps-os > div{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface);min-width:0}
 .steps-os h4{margin:2px 0 6px;font-size:15px}
 .steps-os pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font-mono);font-size:12.5px;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:8px 10px}
 .lab ol > li{margin:4px 0}
-.assign{display:grid;gap:8px;margin:8px 0}
+.assign{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0}
 .assign > div{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}
 .assign b.lv{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-right:6px;background:var(--surface2);border:1px solid var(--line)}
+.sol{margin:8px 0 2px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);padding:6px 12px}
+.sol>summary{cursor:pointer;font-weight:800;color:var(--accent-deep)}

@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import signal
 import socket
 import subprocess
@@ -246,7 +247,7 @@ def run_boot(spec, d, java_home, write):
                         code = proc.returncode
                         proc = None
                         logf.close()
-                    shown = shown or (''.join(f'{x}={v} ' for x, v in st.get('env', {}).items()) + 'java -jar ' + jar + (' ' + a if a else ''))
+                    shown = shown or (''.join(f'{x}={shlex.quote(v)} ' for x, v in st.get('env', {}).items()) + 'java -jar ' + jar + (' ' + a if a else ''))
                     if code not in (0, None) and not st.get('fail'):
                         raise SystemExit(f'{spec["label"]}: the app ended with exit code {code}\n{out[-4000:]}')
                 elif k == 'curl':

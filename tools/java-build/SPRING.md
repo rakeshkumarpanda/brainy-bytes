@@ -1,0 +1,107 @@
+# Spring Boot chapters: how to write and build one
+
+The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Chapters 32, 33 and 34 are the models to copy.
+
+## Build one chapter
+
+Run this from the root of the repository. Replace the slug.
+
+```
+export PYTHONDONTWRITEBYTECODE=1
+python3 tools/java-build/build.py java-spring-web
+python3 tools/md3-build/inject.py content/java/java-spring-web.html
+python3 tools/path-build/build.py java --no-sheet
+```
+
+All three steps are needed. Without the last two the page lacks its shared scripts, and the animation check says "no frame" or "missing".
+
+Then clean up what the build touched but you did not mean to change:
+
+```
+git checkout -- $(git ls-files -m | grep __pycache__)
+git status --short
+```
+
+A new chapter changes the line "Chapter 2 of 34" on every other Java page. In a branch, restore those pages and commit only your own files, the shared assets and `data/catalog.js`. Whoever merges runs the build once for the whole subject.
+
+Do not pipe the build into `head`. When head stops reading, the build stops too.
+
+### Checks before a commit
+
+```
+python3 -m http.server 8502 --bind 127.0.0.1      # in another terminal, from the root
+export NODE_PATH=$(npm root -g)
+node tools/why-build/check.js java
+node tools/why-build/check.js java --width 390
+```
+
+Both checks must report 0 without words and no layout problems. Look at a few screenshots as well, since the check does not judge whether a picture makes sense.
+
+## What a machine needs
+
+* JDK 25 in `/usr/lib/jvm/java-25-openjdk-amd64`, or its folder in `JDK25_HOME`.
+* Maven in `/opt/maven/bin/mvn`, or its path in `MVN`, or `mvn` on the PATH.
+* curl, unzip and jq.
+* The jars, once: `python3 tools/java-build/spring.py prime`. It resolves everything in `spring/pom.xml` into `~/.m2/repository`. Add a new starter there when your chapter needs one.
+
+## The run harness
+
+An example is a call of `boot(files, steps, label, keep, notes)` in the CODES dict of the topic.
+
+* `files` is a dict of path and text, with a `pom.xml`. Use `pom('menu', ['spring-boot-starter-webmvc'])` and `app_main(package, class)` from `springkit.py`.
+* `keep` lists the files to print. An empty list prints none, which is right when the reader has seen them already.
+* `notes` holds line notes: `{file: [(text on the line, note), ...]}`. They must stand in the order of the lines, because each search begins after the last hit.
+
+The steps run from top to bottom, and each one shows its command and its real output:
+
+| Step | What it does |
+| --- | --- |
+| `mvn()` | `mvn -q package`, offline. If a jar is missing it goes online once, behind a lock that all builds on the machine share. |
+| `start('--some.setting=x', keep='Started')` | `java -jar` on a free port from 18000 to 18099. Waits for the line "Started ... in ... seconds". |
+| `start(wait_exit=True)` | For programs that end on their own. Add `fail=True` when the start is meant to fail. |
+| `curl('-i localhost:8080/x', keep=...)` | A real request. Always write port 8080, the harness swaps in the real port and swaps it back in the output. |
+| `log(keep=...)` | The lines the application has logged since the last `start` or `log`. |
+| `stop(keep=...)` | SIGTERM, as with Ctrl+C. `stop(keep=r'^(?!.*)')` shows no log lines. |
+| `shell('...', shown=...)` | Any command in the project folder. `$JAR` is the path of the jar. |
+
+`keep` is a regular expression for the lines to show. It never changes a line, it only leaves lines out. When you leave out something that the text talks around, say so in the text. `env={...}` and `jvm=[...]` of `start` set environment variables and JVM options. An application can be stopped and started again in one script, for example to show the same jar with another setting.
+
+To see what a program does before you write about it:
+
+```
+python3 tools/java-build/try_spring.py my-experiments.py
+python3 tools/java-build/try_spring.py tools/java-build/topics/34-java-spring-web.py twice errors
+```
+
+The first form takes any file with a CODES dict, so experiments need not live in a topic file. Run first and write afterwards. Several claims from older tutorials turned out to be wrong here.
+
+### The cache
+
+Results are kept in `tools/java-build/.cache`, under a hash of the files, the steps, the Boot version, the JDK version and `STAMP`. Editing prose costs nothing. Changing a step, even only its `keep`, runs the example again, and then times and dates on the page change. To run every example again, raise `STAMP` in `spring.py`. Two applications run at once, `SPRING_JOBS` changes that.
+
+## Writing a topic file
+
+* Every key in CODES must be used as `[[key]]` in a part, and every key in `dg` as `<div class="viz" data-viz="flow" data-k="key"></div>`.
+* A topic file without a finished `T` stops the build of every chapter, because the builder loads all files. Keep a draft outside the folder.
+* The builder refuses long dashes and semicolons in prose.
+* Write each quiz question with the right answer first and wrap the list in `spread([...])`. It moves the right answer to varied places.
+* `SAY` needs all six languages for `top` and for every part.
+* Solutions go into the assignment box: `<details class="sol"><summary>Solution</summary>[[sol-x]]<p>why it works, and why the tempting way does not</p></details>`. The solution programs are run like all others.
+* A flow diagram should have `'mw': 540`. That is the space on a desktop page, and a larger value cuts the picture off at the right.
+* Widgets for these chapters are in `assets/springviz.js`, and its header lists them. `jvalid` is ready for the validation chapter and not yet used. The question, rule and takeaway around each animation are in `assets/why/java.js`, under the widget name or under `flow:slug/key`. An animation without words fails the check.
+* A widget is a model. Try the same cases against a running application, and change the widget where it differs.
+
+## Facts that surprised us in Boot 4.2.1
+
+* The web starter is `spring-boot-starter-webmvc` and the one for aspects is `spring-boot-starter-aspectj`. The old names still work but are deprecated.
+* Jackson 3 lives in `tools.jackson`, its annotations stayed in `com.fasterxml.jackson.annotation`. Unknown keys are ignored, a missing `int` or `boolean` gives 400, and a missing String becomes null without a word.
+* The default error body is `{"timestamp", "status", "error", "path"}` as `application/json`. ProblemDetail appears only with `spring.mvc.problemdetails.enabled=true` or your own advice.
+* A 406 has an empty body, and it is found after the controller method has run. The change has been made by then.
+* With API versions switched on and no default, every address without a version header gives 400, also those whose mapping names no version.
+* `/dishes/` and `/dishes` are different paths, and the option to treat them alike is gone.
+* Settings for error bodies are under `spring.web.error`.
+* `spring.threads.virtual.enabled=true` makes Tomcat ignore `server.tomcat.threads.max`.
+
+## Servers for later chapters
+
+For Postgres and Redis, use the ports given to your worktree and start them yourself, outside the harness. Pass the address with `start(env={...}, shown=...)` or a setting. The cache does not know what is in the database, so begin each example with a known state, for example by creating the tables in a `shell` step. Stop the servers when you finish, and stop only those that you started.

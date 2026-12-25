@@ -398,7 +398,7 @@ def boot_block(key, spec, res):
             body += '<div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div>'
         elif st['k'] != 'log':
             body += f'<div class="cmd"><span>Terminal</span><pre>$ {esc(st["shown"])}</pre></div>'
-        if st['out'] or st['k'] in ('curl', 'sh'):
+        if st['out'].strip() or st['k'] in ('curl', 'sh'):
             bad = st['code'] not in (0, None, 143, 130) or re.search(r'APPLICATION FAILED TO START|BUILD FAILURE', st['out'])
             body += f'<div class="{"err" if bad else "out"}"><span>{STEP_LABEL[st["k"]]}</span><pre>{esc(st["out"]) or "(prints nothing)"}</pre></div>'
         if st.get('note'):
@@ -549,8 +549,7 @@ def build(T, chapters):
     n_viz = sum(len(re.findall(r'data-viz="', p['html'])) for p in parts)
     n_run = sum(1 for s in T['codes'].values() if s['t'] in ('java', 'sh'))
     n_boot = sum(1 for s in T['codes'].values() if s['t'] == 'boot')
-    chips = [f'⏱️ About {T["minutes"]} min read', f'📚 {len(parts)} parts', f'🎬 {n_viz} animations'] + ([f'🍃 {n_boot} Spring Boot apps really started'] if n_boot else []) + [f'▶ {n_run} examples run on a real JDK',
-             f'👣 {len(traces)} line by line replays', f'🎯 {len(T["quiz"])} quiz questions', f'🧮 {len(T["calc"])} calculations']
+    chips = [f'⏱️ About {T["minutes"]} min read', f'📚 {len(parts)} parts', f'🎬 {n_viz} animations'] + ([f'🍃 {n_boot} Spring Boot apps really started'] if n_boot else []) + [f'▶ {n_run} example{"" if n_run == 1 else "s"} run on a real JDK'] + ([f'👣 {len(traces)} line by line replays'] if traces or not n_boot else []) + [f'🎯 {len(T["quiz"])} quiz questions', f'🧮 {len(T["calc"])} calculations']
     chip_html = ''.join(f'<span class="chip">{c}</span>' for c in chips)
     toc = ''.join(f'<a href="#{p["id"]}"><span>{p["emoji"]}</span>{esc(p["title"])}</a>' for p in parts)
     toc += ('<a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a>'
