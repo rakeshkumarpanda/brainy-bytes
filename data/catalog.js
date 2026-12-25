@@ -22069,6 +22069,25 @@ function sdBackendModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-identity", title: "Login and identity: passwords, sessions, JWT, OAuth and OpenID Connect", emoji: "6.3", page: "content/system-design/sd-identity.html",
+        summary: "Password hashing, a careful login, second factors and passkeys, sessions, JWT, OAuth 2.0 with PKCE and OpenID Connect, from zero and defensively.",
+        keywords: ["authentication", "password hashing", "Argon2id", "session", "cookie", "JWT", "OAuth 2.0", "PKCE", "OpenID Connect", "passkey", "TOTP", "MFA", "CSRF"],
+        minutes: 170, counts: {"lessons": 8, "problems": 8, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "storing", title: "Storing a password so that even you cannot read it", emoji: "", group: "Lesson", keywords: ["password", "hash", "salt", "pepper", "Argon2id", "scrypt", "bcrypt", "SHA-256", "rehash", "NIST", "OWASP", "blocklist"] },
+        { id: "login", title: "The door itself: a login that does not talk too much", emoji: "", group: "Lesson", keywords: ["login", "enumeration", "credential stuffing", "throttling", "lockout", "generic error", "timing", "password reset", "429", "dummy hash"] },
+        { id: "factors", title: "More than a password: codes from the phone, and passkeys", emoji: "", group: "Lesson", keywords: ["MFA", "second factor", "TOTP", "RFC 6238", "authenticator app", "passkey", "WebAuthn", "challenge", "phishing", "recovery code", "public key"] },
+        { id: "session", title: "After the login: sessions and cookies", emoji: "", group: "Lesson", keywords: ["session", "cookie", "Secure", "HttpOnly", "SameSite", "__Host-", "CSRF", "session fixation", "idle timeout", "absolute timeout", "logout", "Redis"] },
+        { id: "jwt", title: "A letter with a seal: signed tokens", emoji: "", group: "Lesson", keywords: ["JWT", "token", "claim", "signature", "HS256", "RS256", "ES256", "alg none", "aud", "iss", "exp", "kid", "JWKS", "access token", "refresh token", "RFC 8725"] },
+        { id: "oauth", title: "Letting one app into another: OAuth 2.0 with PKCE", emoji: "", group: "Lesson", keywords: ["OAuth 2.0", "PKCE", "authorization code", "scope", "redirect URI", "state", "client", "access token", "refresh token rotation", "client credentials", "RFC 6749", "RFC 7636", "RFC 9700"] },
+        { id: "oidc", title: "Log in with another company: OpenID Connect", emoji: "", group: "Lesson", keywords: ["OpenID Connect", "OIDC", "ID token", "nonce", "sub", "identity provider", "single sign-on", "SAML", "account linking", "JWKS", "openid scope"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

@@ -690,7 +690,7 @@ K.lesson('recap', 'Chapter summary', f'''
 {setup('the tools of this chapter', [
     ('Python packages', 'All systems: <code>python -m pip install redis</code>. Everything else in this chapter uses the standard library.'),
     ('Redis', 'macOS: <code>brew install redis</code>. Linux: <code>sudo apt install redis-server</code>. Windows: inside WSL, or with Docker: <code>docker run -p 6379:6379 redis</code>.'),
-    ('curl for streams', 'The option <code>-N</code> prints each piece at once: <code>curl -N</code> <code>http://127.0.0.1:8601/orders/12/events</code>. On Windows use <code>curl.exe</code>.'),
+    ('curl for streams', 'The option <code>-N</code> prints each piece at once. Type <code>curl -N</code> and the address of the stream. On Windows use <code>curl.exe</code>.'),
     ('Browser tools', 'Press F12 and open the network tab. A stream has a tab called EventStream, and a WebSocket has a tab with its messages.')])}
 {lab('a live order page', '<p>Take <code>sse.py</code>, replace the last line by <code>input()</code> and let it also answer GET / with a small HTML page that opens an <code>EventSource</code> and appends each event to a list. The page and the stream must come from the same address. Open it in the browser, then stop the server for ten seconds and start it again. Watch in the network tab how the browser returns by itself, and find the header Last-Event-ID in the new request. Then remove the line with the id from the server and repeat the test.</p>')}
 {files('Two tasks: decide what a returning client gets, and find out who is online from a list of signs of life.')}

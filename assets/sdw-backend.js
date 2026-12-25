@@ -552,3 +552,240 @@ def handle(request, context):
     }
   });
 })();
+
+/* =====================================================================================================
+   6.3  Stored passwords: the same text, the salt, and the price of a guess
+   ===================================================================================================== */
+(() => {
+  const WAY = { plain: 'as they are', fast: 'fast hash', salt: 'fast hash with a salt', slow: 'slow hash with a salt' };
+  const fp = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, '0').slice(0, 6); };
+  CW.trace('sdisalt', {
+    title: 'What a stolen table tells',
+    sub: 'Four users and their stored passwords. We look at the table as somebody who found a lost backup, with a list of common passwords. The fingerprints here are toys of six signs.',
+    ask: 'One day a copy of your user table will be in the wrong hands. How much work remains for the finder?',
+    rule: 'A SALT MAKES EACH USER A SEPARATE JOB.  A SLOW HASH MAKES EACH TRY EXPENSIVE',
+    take: f => { const l = f[f.length - 1]; return l.p.way === 'plain' ? 'Nothing had to be computed. Every account is open, here and wherever the same password is used.' : l.p.way === 'fast' ? `The list was computed once for all users, ${l.calcs} hashes, and it works for every company that stores passwords like this.` : l.p.way === 'salt' ? `Each user needs the whole list again, ${l.calcs} hashes here. That is better, but a fast hash can be computed billions of times in a second.` : `As many hashes as before, ${l.calcs}, but each now needs a noticeable time and a lot of memory. Weak passwords still fall, only much later.`; },
+    W: 660, H: 312,
+    params: [
+      { k: 'way', label: 'Stored', type: 'select', v: 'fast', opts: Object.entries(WAY) },
+      { k: 'pw', label: 'Passwords of the four', type: 'text', v: 'sunshine river42 sunshine tea-rain' },
+      { k: 'list', label: 'List of common passwords', type: 'text', v: '123456 password sunshine' }
+    ],
+    tips: [
+      { t: 'A fast hash. Two users have the same fingerprint.', set: { way: 'fast', pw: 'sunshine river42 sunshine tea-rain', list: '123456 password sunshine' }, play: true },
+      { t: 'The same with a salt. The equal passwords look different now.', set: { way: 'salt', pw: 'sunshine river42 sunshine tea-rain', list: '123456 password sunshine' }, play: true },
+      { t: 'Nobody uses a common password. The list finds nothing.', set: { way: 'slow', pw: 'mountain7 river42 lake-boat tea-rain', list: '123456 password sunshine' }, play: true }
+    ],
+    code: { python: `# without a salt
+@fast stored = fast_hash(password)
+
+# with a salt, one for each user
+@salt salt = random_bytes(16)
+@salt2 stored = salt + fast_hash(salt + password)
+
+# with a salt and slow, this is the right way
+@slow stored = argon2id(password)      # brings its own salt
+@ver ok = argon2id_verify(stored, typed)` },
+    frames(p) {
+      const pw = SBZ.words(p.pw, 'Passwords', 4, 10), list = SBZ.words(p.list, 'List', 4, 10), names = ['asha', 'ben', 'carl', 'dev'].slice(0, pw.length), salts = ['9f3', 'c07', '51d', 'e82'];
+      const st = pw.map((x, i) => p.way === 'plain' ? x : p.way === 'fast' ? fp(x) : salts[i] + ' ' + fp(salts[i] + x)), fr = [], found = []; let calcs = 0;
+      const push = (say, calc, line, o = {}) => fr.push({ names, st, list, found: found.slice(), calcs, say, calc, line, p: { ...p }, ...o });
+      const key = p.way === 'fast' ? 'fast' : p.way === 'salt' ? ['salt', 'salt2'] : p.way === 'slow' ? 'slow' : '';
+      const same = st.findIndex((x, i) => st.indexOf(x) !== i);
+      push(same >= 0 ? `Look at ${names[st.indexOf(st[same])]} and ${names[same]}. The stored texts are equal, so their passwords are equal, too.` : 'All stored texts are different. You cannot see whether two users have the same password.', `${names.length} users`, key, { same: same >= 0 ? st[same] : null });
+      if (p.way === 'plain') { names.forEach((n, i) => found.push(i)); push('Nothing has to be guessed. The passwords stand there.', '0 hashes', ''); return fr; }
+      if (p.way === 'fast') {
+        list.forEach(w => { calcs++; const h = fp(w), hit = st.map((x, i) => x === h ? i : -1).filter(i => i >= 0); hit.forEach(i => found.push(i)); push(`The word ${w} becomes ${h}. ${hit.length ? `It fits ${hit.map(i => names[i]).join(' and ')} at once.` : 'Nobody has this one.'}`, `${calcs} hashes for all users`, 'fast', { word: w, h, hit }); });
+      } else names.forEach((n, i) => {
+        let hit = false; for (const w of list) { calcs++; if (fp(salts[i] + w) === st[i].split(' ')[1]) { hit = true; found.push(i); break; } }
+        push(`For ${n} the list must be computed again with the salt ${salts[i]}. ${hit ? 'One word fits.' : 'No word fits.'}`, `${calcs} hashes so far`, key, { row: i, hit: hit ? [i] : [] });
+      });
+      return fr;
+    },
+    paint(z, f) {
+      SBZ.label(z, 'The stolen table', 14, 24); SBZ.label(z, 'The list of the finder', 430, 24);
+      f.names.forEach((n, i) => {
+        const y = 36 + i * 42, open = f.found.includes(i), on = f.row === i || (f.hit && f.hit.includes(i));
+        SBZ.chip(z, 14, y, 74, 34, n, { col: 'teal', s: 13 });
+        SBZ.chip(z, 94, y, 210, 34, f.st[i], { col: f.same === f.st[i] ? 'orange' : on ? 'accent' : undefined, on: on || f.same === f.st[i], s: 14 });
+        SBZ.chip(z, 310, y, 88, 34, open ? 'found' : 'safe so far', { col: open ? 'red' : 'green' });
+      });
+      f.list.forEach((w, i) => { const on = f.word === w; SBZ.chip(z, 430, 36 + i * 42, 104, 34, w, { col: on ? 'accent' : undefined, on, s: 13 }); if (f.p.way === 'fast') SBZ.chip(z, 540, 36 + i * 42, 104, 34, fp(w), { col: on ? 'accent' : undefined, on, s: 13 }); });
+      const n = f.names.length * f.list.length, sec = { plain: 0, fast: 1, salt: 1, slow: 50 }[f.p.way];
+      FDZ.meter(z, 14, 216, z.W - 28, 'hashes computed', f.calcs, n, { lw: 170, col: 'accent' });
+      FDZ.meter(z, 14, 246, z.W - 28, 'cost of one hash (picture only)', sec, 50, { lw: 170, col: 'orange' });
+      FDZ.meter(z, 14, 276, z.W - 28, 'accounts found', f.found.length, f.names.length, { lw: 170, col: 'red' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.3  A session on the server against a signed token: the logout
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdisess', {
+    title: 'Number or token: who knows about the logout?',
+    sub: 'Asha uses three services and logs out in the middle. Somebody has a copy of what her browser sends, and goes on trying.',
+    ask: 'After the logout, how long does a stolen copy still open doors?',
+    rule: 'A SESSION IS LOOKED UP, SO IT CAN BE DELETED.  A TOKEN IS CHECKED, SO IT LIVES UNTIL ITS END',
+    take: f => { const l = f[f.length - 1]; return l.p.way === 'sess' ? `The copy was useless from the first try after the logout. The price was ${SBZ.plural(l.looks, 'question')} to the store, one for each request.` : l.bad ? `The copy worked ${l.bad} more ${l.bad === 1 ? 'time' : 'times'} after the logout. A shorter life makes this window smaller.` : 'The token was so short lived that the copy was dead when it was tried.'; },
+    W: 660, H: 300,
+    params: [
+      { k: 'way', label: 'The browser holds', type: 'select', v: 'jwt', opts: [['sess', 'a session number'], ['jwt', 'a signed token']] },
+      { k: 'ttl', label: 'Life of the token (min)', min: 5, max: 60, step: 5, v: 40 },
+      { k: 'out', label: 'Logout after (min)', min: 5, max: 50, step: 5, v: 15 }
+    ],
+    tips: [
+      { t: 'A token that lives 40 minutes, and a logout after 15.', set: { way: 'jwt', ttl: 40, out: 15 }, play: true },
+      { t: 'The same with a session number.', set: { way: 'sess', ttl: 40, out: 15 }, play: true },
+      { t: 'A token that lives only 5 minutes and is renewed.', set: { way: 'jwt', ttl: 5, out: 15 }, play: true }
+    ],
+    code: { python: `# session number
+@look user = store.get(number)          # one question each time
+@none if user is None: return 401
+
+# signed token
+@seal if not seal_is_right(token): return 401
+@exp if now >= token.expires: return 401
+
+# logout
+@del store.delete(number)
+@cook browser.delete_cookie()` },
+    frames(p) {
+      const fr = [], ev = []; let looks = 0, bad = 0, gone = false;
+      const push = (t, say, calc, line) => fr.push({ t, ev: ev.map(e => ({ ...e })), looks, bad, gone, say, calc, line, p: { ...p } });
+      for (let t = 0; t <= 60; t += 5) {
+        if (t === p.out) { gone = true; ev.push({ t, who: 0, k: 'out' }); push(t, p.way === 'sess' ? `Minute ${t}. Asha logs out. The server deletes the number from its store.` : `Minute ${t}. Asha logs out. Her browser forgets the token, but no service hears about it.`, `logout at ${t}`, p.way === 'sess' ? ['del', 'cook'] : 'cook'); continue; }
+        if (t % 10 && t !== p.out + 5) continue;
+        if (t < p.out) {
+          looks += p.way === 'sess' ? 1 : 0; ev.push({ t, who: 0, k: 'ok' });
+          push(t, p.way === 'sess' ? `Minute ${t}. Asha sends her number. The service asks the store who this is.` : `Minute ${t}. Asha sends her token. The service checks the seal and the end, and asks nobody.${t && p.ttl <= 10 ? ' Her app has fetched a new one in the meantime.' : ''}`, p.way === 'sess' ? `${looks} looked up` : '0 looked up', p.way === 'sess' ? 'look' : ['seal', 'exp']);
+        } else {
+          const end = p.ttl > p.out ? p.ttl : Math.ceil(p.out / p.ttl) * p.ttl, ok = p.way === 'jwt' && t < end;
+          looks += p.way === 'sess' ? 1 : 0; bad += ok ? 1 : 0; ev.push({ t, who: 1, k: ok ? 'bad' : 'no' });
+          push(t, ok ? `Minute ${t}. The copy is tried. The seal is right and the token ends only at minute ${end}, so the door opens.` : p.way === 'sess' ? `Minute ${t}. The copy is tried. The store does not know this number any more.` : `Minute ${t}. The copy is tried. The token ended at minute ${end}.`, ok ? `${t} < ${end}: accepted` : 'refused', p.way === 'sess' ? ['look', 'none'] : 'exp');
+        }
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const x = 90, w = z.W - x - 26, X = t => x + w * t / 60;
+      SBZ.label(z, 'Asha', 14, 62); SBZ.label(z, 'The copy', 14, 122); SBZ.label(z, f.p.way === 'sess' ? 'Store' : 'Token', 14, 176);
+      [58, 118].forEach(y => MLZ.D.line(z.g, x, y, x + w, y, z.col.line, 1.6));
+      if (f.gone) { MLZ.D.line(z.g, X(f.p.out), 24, X(f.p.out), 192, FDZ.col(z, 'orange'), 2, [5, 4]); SBZ.label(z, 'logout', X(f.p.out) + 5, 26, { s: 11 }); }
+      f.ev.forEach(e => { const t = { ok: 'ok', out: 'bye', bad: 'open', no: '401' }[e.k]; SBZ.chip(z, X(e.t) - 19, e.who ? 105 : 45, 38, 26, t, { col: { ok: 'green', out: 'orange', bad: 'red', no: 'teal' }[e.k], on: e.t === f.t, s: 12 }); });
+      if (f.p.way === 'sess') { const e = f.gone ? f.p.out : f.t; SBZ.chip(z, x, 160, Math.max(8, X(e) - x), 24, e > 8 ? 'number is known' : '', { col: 'green' }); if (f.gone) SBZ.chip(z, X(e) + 3, 160, Math.max(4, x + w - X(e) - 3), 24, 'deleted', {}); }
+      else for (let a = 0; a < 60; a += f.p.ttl) { if (a >= f.p.out && a > 0) break; if (f.p.ttl > f.p.out && a) break; SBZ.chip(z, X(a), 160, X(Math.min(60, a + f.p.ttl)) - X(a) - 2, 24, f.p.ttl > 10 ? 'seal is right until ' + (a + f.p.ttl) : '', { col: 'purple' }); }
+      for (let t = 0; t <= 60; t += 10) SBZ.label(z, String(t), X(t), 208, { a: 'center', s: 10.5, b: false, c: z.col.ink2 });
+      FDZ.meter(z, 14, 228, z.W - 28, 'questions to the store', f.looks, 12, { lw: 160, col: 'accent' });
+      FDZ.meter(z, 14, 258, z.W - 28, 'doors opened by the copy', f.bad, 6, { lw: 160, col: 'red' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.3  What a receiver checks in a signed token
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdijwt', {
+    title: 'Five questions to a token',
+    sub: 'The orders service receives a token and asks its questions in a fixed order. Change the token and see which question stops it. One left out question is enough to let it in.',
+    ask: 'A stranger shows you a letter with a seal. What do you check before you believe a word of it?',
+    rule: 'METHOD, SEAL, SENDER, RECEIVER, TIME.  THEN READ THE NAME',
+    take: f => { const l = f[f.length - 1]; return l.stop >= 0 ? `It stopped at question ${l.stop + 1}. Every later question was not asked any more.` : l.hole ? 'It was let in although something was wrong with it, because nobody asked. Such a hole makes no error message.' : 'All answers were right, so the service may now believe the name.'; },
+    W: 660, H: 312,
+    params: [
+      { k: 'tok', label: 'The token', type: 'select', v: 'aud', opts: [['ok', 'an honest one'], ['alg', 'says: I need no seal'], ['chg', 'the name was changed'], ['iss', 'from another login server'], ['aud', 'made for the photo app'], ['exp', 'from yesterday']] },
+      { k: 'skip', label: 'The service forgets to ask', type: 'select', v: 'none', opts: [['none', 'nothing'], ['0', 'the method'], ['1', 'the seal'], ['2', 'the sender'], ['3', 'the receiver'], ['4', 'the time']] }
+    ],
+    tips: [
+      { t: 'A real token, but made for another service.', set: { tok: 'aud', skip: 'none' }, play: true },
+      { t: 'The same, and the service forgets to ask for the receiver.', set: { tok: 'aud', skip: '3' }, play: true },
+      { t: 'A changed name. The seal does not fit any more.', set: { tok: 'chg', skip: 'none' }, play: true }
+    ],
+    code: { python: `@q0 if token.alg != "RS256": refuse()
+@q1 if not seal_fits(token, key): refuse()
+@q2 if token.iss != "login.example": refuse()
+@q3 if token.aud != "orders": refuse()
+@q4 if now >= token.exp: refuse()
+@yes user = token.sub` },
+    frames(p) {
+      const bad = { ok: [], alg: [0, 1], chg: [1], iss: [2], aud: [3], exp: [4] }[p.tok];
+      const T = { alg: p.tok === 'alg' ? 'none' : 'RS256', iss: p.tok === 'iss' ? 'other.example' : 'login.example', aud: p.tok === 'aud' ? 'photos' : 'orders', sub: p.tok === 'chg' ? 'root' : 'asha', exp: p.tok === 'exp' ? 'yesterday' : 'in 10 min', sig: p.tok === 'alg' ? 'empty' : p.tok === 'chg' ? 'of the old text' : 'fits' };
+      const Q = ['Is it the method we use?', 'Does the seal fit?', 'Is it from our login server?', 'Is it made for us?', 'Is it still valid?'], A = [T.alg, T.sig, T.iss, T.aud, T.exp], fr = [], st = ['', '', '', '', '']; const skip = p.skip === 'none' ? -1 : +p.skip;
+      const push = (say, calc, line, o = {}) => fr.push({ T, Q, A, st: st.slice(), stop: -1, hole: false, say, calc, line, p: { ...p }, ...o });
+      push('The token arrives. Until all questions are answered, its content is only a claim.', `it says: ${T.sub}`, '');
+      for (let i = 0; i < 5; i++) {
+        if (i === skip) { st[i] = 'skip'; push(`Question ${i + 1} is not asked. The programmer has forgotten it.`, 'not asked', '', { at: i }); continue; }
+        if (bad.includes(i)) { st[i] = 'no'; push(`${Q[i]} It says ${A[i]}. The service refuses and stops here.`, `401 at question ${i + 1}`, 'q' + i, { at: i, stop: i }); return fr; }
+        st[i] = 'ok'; push(`${Q[i]} Yes, it says ${A[i]}.`, `${i + 1} of 5`, 'q' + i, { at: i });
+      }
+      push(bad.length ? `Nobody has noticed the fault. The service now believes that this is ${T.sub}.` : `All five are right. The service believes that this is ${T.sub}.`, `user = ${T.sub}`, 'yes', { hole: bad.length > 0, done: true });
+      return fr;
+    },
+    paint(z, f) {
+      SBZ.label(z, 'The token', 14, 24);
+      FDZ.node(z, 14, 34, 220, 52, 'Head', `method: ${f.T.alg}`, { col: 'accent', on: f.at === 0 });
+      FDZ.node(z, 14, 94, 220, 126, 'Content', '', { col: 'teal', on: f.at > 1 });
+      [['iss', f.T.iss, 2], ['aud', f.T.aud, 3], ['exp', f.T.exp, 4], ['sub', f.T.sub, 9]].forEach((r, i) => SBZ.label(z, `${r[0]}: ${r[1]}`, 26, 136 + i * 22, { s: 12.5, b: r[2] === f.at || (f.done && r[2] === 9), c: r[2] === f.at ? FDZ.col(z, 'accent') : z.col.ink }));
+      FDZ.node(z, 14, 228, 220, 52, 'Seal', f.T.sig, { col: 'purple', on: f.at === 1 });
+      SBZ.label(z, 'The questions of the service', 262, 24);
+      f.Q.forEach((q, i) => { const s = f.st[i], y = 34 + i * 42; SBZ.chip(z, 262, y, 290, 34, `${i + 1}  ${q}`, { col: s === 'ok' ? 'green' : s === 'no' ? 'red' : s === 'skip' ? 'orange' : undefined, on: f.at === i, s: 13 }); SBZ.chip(z, 558, y, 86, 34, { ok: 'yes', no: 'no', skip: 'not asked' }[s] || '', { col: s === 'ok' ? 'green' : s === 'no' ? 'red' : s === 'skip' ? 'orange' : undefined }); });
+      if (f.stop >= 0) SBZ.chip(z, 262, 248, 382, 34, '401, please log in', { col: 'red', on: true, s: 14 });
+      else if (f.done) SBZ.chip(z, 262, 248, 382, 34, `hello ${f.T.sub}`, { col: f.hole ? 'red' : 'green', on: true, s: 14 });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   6.3  OAuth 2.0: the code flow with PKCE
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdioauth', {
+    title: 'A print shop gets your photos, not your password',
+    sub: 'The browser of Asha, the print shop, the login server and the photo server. Watch who sees the code, who sees the token and who sees the password.',
+    ask: 'Asha wants the print shop to fetch three photos. How does it get in without her password, and without everything else?',
+    rule: 'THE BROWSER CARRIES ONLY A CODE.  THE CODE IS WORTH NOTHING WITHOUT THE SECRET OF THE ONE WHO ASKED',
+    take: f => { const l = f[f.length - 1]; return l.p.who === 'ok' ? 'The password was typed only at the login server. The browser saw a code that works once, and the token went from server to server.' : l.p.pkce === 'on' ? 'The copy of the code was useless, because the login server wants to see the secret behind the fingerprint, and only the print shop has it.' : 'Without PKCE the code alone was enough, and the wrong one got the token.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'who', label: 'The code reaches', type: 'select', v: 'ok', opts: [['ok', 'only the print shop'], ['steal', 'also somebody who copied it']] },
+      { k: 'pkce', label: 'PKCE', type: 'select', v: 'on', opts: [['on', 'on'], ['off', 'off']] }
+    ],
+    tips: [
+      { t: 'The whole way, with nobody disturbing it.', set: { who: 'ok', pkce: 'on' }, play: true },
+      { t: 'Somebody copies the code from the address line. PKCE stops him.', set: { who: 'steal', pkce: 'on' }, play: true },
+      { t: 'The same without PKCE.', set: { who: 'steal', pkce: 'off' }, play: true }
+    ],
+    code: { python: `# print shop, before it sends the browser away
+@ver verifier = random_text()
+@chal challenge = sha256(verifier)
+
+# login server, after Asha has said yes
+@code codes[code] = challenge
+
+# login server, when somebody brings the code
+@swap if sha256(verifier) != codes.pop(code):
+@no     return "invalid_grant"
+@tok return access_token` },
+    frames(p) {
+      const s = SBZ.story(), on = p.pkce === 'on', V = on ? 'k7Q' : '', C = '#3f';
+      const side = (o) => [{ t: 'Print shop knows', b: o.shop, col: 'teal', on: o.a === 's' }, { t: 'Login server knows', b: o.auth, col: 'purple', on: o.a === 'l' }, { t: p.who === 'steal' ? 'The thief has' : 'Browser has seen', b: o.br, col: p.who === 'steal' ? 'red' : 'accent', on: o.a === 'b' }];
+      const none = p.who === 'steal' ? 'nothing' : 'no secret';
+      s.m('b', 's', 'print my photos').m('s', 's', on ? `secret ${V}` : 'no secret').f(on ? `Asha clicks on print. The shop thinks of a secret, ${V}, and computes its fingerprint, ${C}.` : 'Asha clicks on print. The shop takes no precautions.', on ? `sha256(${V}) = ${C}` : 'no PKCE', on ? ['ver', 'chal'] : '', side({ shop: on ? `secret ${V}` : 'nothing', auth: 'password of Asha', br: none, a: 's' }));
+      s.m('s', 'b', 'go to the login').m('b', 'l', on ? `print shop, ${C}` : 'print shop').f(`The shop sends the browser to the login server.${on ? ' Only the fingerprint travels along.' : ''}`, 'scope: photos.read', '', side({ shop: on ? `secret ${V}` : 'nothing', auth: on ? `fingerprint ${C}` : 'print shop asks', br: p.who === 'steal' ? 'nothing' : on ? `fingerprint ${C}` : 'no secret', a: 'l' }));
+      s.m('b', 'l', 'password, yes').f('Asha types her password at the login server and reads what the shop wants. She agrees to the photos only.', 'typed only here', '');
+      s.m('l', 'b', 'code 48').m('b', p.who === 'steal' ? 'b' : 's', p.who === 'steal' ? 'copied!' : 'code 48', p.who === 'steal' ? { col: 'red' } : {}).f(p.who === 'steal' ? 'The login server sends the browser back with a code. A bad extension reads the address line and is quicker than the shop.' : 'The login server sends the browser back to the shop. A short lived code stands in the address.', 'code = 48', 'code', side({ shop: on ? `secret ${V}` : 'nothing', auth: on ? `48 belongs to ${C}` : '48 is waiting', br: p.who === 'steal' ? 'code 48' : 'code 48', a: 'b' }));
+      if (p.who === 'ok') {
+        s.m('s', 'l', on ? `48 and ${V}` : 'code 48').m('l', 's', 'token', { col: 'green' }).f(on ? `The shop shows the code and the secret on a direct line. The login server computes the fingerprint of ${V}, finds ${C}, and gives the token.` : 'The shop swaps the code for a token on a direct line.', on ? `sha256(${V}) = ${C}, equal` : 'code is known', ['swap', 'tok'], side({ shop: 'the token', auth: '48 is used up', br: 'code 48, used up', a: 's' }));
+        s.m('s', 'p', 'token').m('p', 's', '3 photos', { col: 'green' }).f('The photo server checks the token. It opens the photos and nothing else, and only for some minutes.', 'scope: photos.read', '');
+      } else {
+        s.m('b', 'l', on ? '48 and ???' : 'code 48', { col: 'red' }).f('Now he brings the code to the login server himself.', on ? 'he must show the secret' : 'the code is enough', 'swap', side({ shop: on ? `secret ${V}` : 'nothing', auth: on ? `48 belongs to ${C}` : '48 is waiting', br: 'code 48', a: 'l' }));
+        if (on) s.m('l', 'b', 'invalid_grant', { col: 'green' }).f(`He does not know ${V}. From the fingerprint ${C} nobody can compute it. The code is thrown away.`, `sha256(???) ≠ ${C}`, 'no', side({ shop: `secret ${V}`, auth: '48 is dead', br: 'a dead code', a: 'l' }));
+        else s.m('l', 'b', 'token', { col: 'red' }).m('b', 'p', 'token', { col: 'red' }).f('The login server has nothing to compare. It gives him the token, and he reads the photos.', 'nobody asked', 'tok', side({ shop: 'nothing', auth: '48 is used up', br: 'the token', a: 'b' }));
+      }
+      return s.end(p);
+    },
+    paint(z, f) { SBZ.seq(z, f, [['b', 'Browser'], ['s', 'Print shop'], ['l', 'Login'], ['p', 'Photos']], { x0: 48, x1: 420, sx: 480, max: 88 }); }
+  });
+})();
