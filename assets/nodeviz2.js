@@ -6,6 +6,8 @@
                           ndpatch (a change sent through three schemas), ndbreak (is this change to a contract safe)
    nest-data:             ndsave (what save() does, question by question), ndnplus (queries and rows for a list),
                           ndtxrepo (a repository inside and outside of a transaction), ndseek (offset and keyset)
+   nest-auth:             ndorder (who and may, in which order), ndgate (who, may, whose), ndrefresh (a refresh token
+                          that is used twice), ndguess (limits per address and per account, on several servers)
    The words around each animation are in assets/why/javascript.js. */
 (() => {
   const { nd, list, pipe, head, out, cols } = VIZ.nd, esc = VIZ.kit.esc;
@@ -314,6 +316,95 @@
       dup.forEach(n => { c[n] = 'bad'; });
       add(`Then 4 rows are read, ${got.join(', ')}.${dup.length ? ` Order ${dup[0]} was on the last page already, and the reader sees it twice.` : ''}`, { r: skip + 4, rc: skip > 8 ? 'no' : 'yes', g: got.join(', '), gc: dup.length ? 'no' : 'yes' });
       add(v.w === 'off' ? `For 4 orders, ${skip + 4} were read. On page 5,000 it is 5,000 times as much as on page 1.` : 'The cost is the same for each page. The price is that you can only go to the next page and not jump to page 17.', { r: skip + 4, rc: skip > 8 ? 'no' : 'yes', g: got.join(', '), gc: dup.length ? 'no' : 'yes' });
+      return fr;
+    } });
+
+  /* ---------- ndorder: two guards, two orders ---------- */
+  const AMAY = { customer: [], kitchen: ['orders:cook'], admin: ['menu:write', 'orders:cook'] };
+  nd('ndorder', {
+    t: 'Two guards ask about one person', s: 'The route removes a dish and needs the right menu:write. Choose who calls, and which guard was registered first.',
+    ctl: [['seg', 'w', [['none', 'nobody'], ['customer', 'Ravi, customer'], ['kitchen', 'Meena, kitchen'], ['admin', 'Asha, admin']], 'admin'], ['seg', 'o', [['auth', 'AuthGuard first'], ['perm', 'PermissionGuard first']], 'perm']],
+    view: (s, v) => { const L = v.o === 'auth' ? ['AuthGuard', 'PermissionGuard'] : ['PermissionGuard', 'AuthGuard']; return list([[L[0], s.a || '', s.ac], [L[1], s.b || '', s.bc], ['remove()', s.h || '', s.hc]]) + cols(head('req.user') + out(s.u || 'undefined'), head('The client') + out(s.r || 'waiting', s.cls)); },
+    steps(v) {
+      const fr = [{}]; let s = {}; const add = (m, o) => { s = { ...s, ...o }; fr.push({ ...s, m }); };
+      const auth = k => {
+        if (v.w === 'none') { add('AuthGuard finds no token in the request. Nobody is logged in.', { [k]: 'no token', [k + 'c']: 'bad' }); add('The answer is 401. Logging in may help.', { r: '401 Please log in', cls: 'no' }); return false; }
+        add('AuthGuard checks the signature of the token and writes down who it is.', { [k]: 'the token is real', [k + 'c']: 'ok', u: `{ role: "${v.w}" }` }); return true;
+      };
+      const perm = k => {
+        if (!s.u) { add('PermissionGuard wants to know the role and reads req.user. Nobody has written anything there yet.', { [k]: 'finds no role', [k + 'c']: 'bad' }); add(v.w === 'admin' ? 'So it says no to Asha, who has every right. The check of the token never ran.' : 'So it says no. The answer is 403, even for a stranger who should read 401.', { r: '403 This needs the right menu:write', cls: 'no' }); return false; }
+        const ok = AMAY[v.w].includes('menu:write');
+        add(`PermissionGuard looks into the table of rights. The role ${v.w} ${ok ? 'has' : 'does not have'} menu:write.`, { [k]: ok ? 'has the right' : 'lacks the right', [k + 'c']: ok ? 'ok' : 'bad' });
+        if (!ok) { add('The answer is 403. The person is known, and logging in again changes nothing.', { r: '403 This needs the right menu:write', cls: 'no' }); return false; }
+        return true;
+      };
+      const go = v.o === 'auth' ? auth('a') && perm('b') : perm('a') && auth('b');
+      if (go) add('Both have said yes. The method runs.', { h: 'runs', hc: 'ok', r: '200', cls: 'yes' });
+      return fr;
+    } });
+
+  /* ---------- ndgate: who, may, whose ---------- */
+  nd('ndgate', {
+    t: 'Three questions about one order', s: 'Order 1 belongs to Ravi, order 2 to Asha. Write a number, choose the token and the way in which the repository asks.',
+    ctl: [['num', 'id', 'Order', 1, 4, 2], ['seg', 't', [['none', 'no token'], ['old', 'expired token'], ['good', 'Ravi, valid token']], 'good'], ['seg', 'q', [['any', 'where id = $1'], ['own', 'where id = $1 and customer_id = $2']], 'any']],
+    view: s => list([['who are you', s.a || '', s.ac], ['may you do this', s.b || '', s.bc], ['is it yours', s.c || '', s.cc]]) + head('Sent to Postgres') + out(s.sql || 'nothing yet') + head('Ravi reads') + out(s.r || 'waiting', s.cls),
+    steps(v) {
+      const fr = [{}]; let s = {}; const add = (m, o) => { s = { ...s, ...o }; fr.push({ ...s, m }); };
+      if (v.t !== 'good') { add(v.t === 'none' ? 'The guard finds no token.' : 'The signature is right, but the time of the token is over.', { a: v.t === 'none' ? 'nobody knows' : 'too old', ac: 'bad' }); add('The answer is 401. The database was not asked.', { r: '401', cls: 'no' }); return fr; }
+      add('The guard checks the token and finds customer 7. That is Ravi.', { a: 'customer 7', ac: 'ok' });
+      add('Reading orders needs no special right. Being logged in is enough.', { b: 'yes, every customer may', bc: 'ok' });
+      const own = { 1: 7, 2: 8 }[v.id], dish = { 1: 'Idli', 2: 'Vada' }[v.id];
+      if (v.q === 'own') {
+        add('The query contains both numbers. The 7 comes from the token and not from the address.', { sql: `where id = ${v.id} and customer_id = 7`, cc: 'on' });
+        if (own === 7) { add('One row fits. It is his.', { c: 'yes', cc: 'ok', r: `200 { id: ${v.id}, dish: "${dish}" }`, cls: 'yes' }); return fr; }
+        add(own ? `Order ${v.id} exists, but no row fits both conditions. The foreign row never reached the code.` : `There is no order ${v.id}, so no row fits.`, { c: 'no row', cc: own ? 'ok' : 'dim' });
+        add('He reads 404. For a foreign order and for a missing one, the text is the same.', { r: `404 Order ${v.id} not found`, cls: 'no' }); return fr;
+      }
+      add('The query asks only for the number in the address. The question whose order it is was never asked.', { sql: `where id = ${v.id}`, c: 'nobody asks', cc: 'bad' });
+      if (!own) { add('There is no such order. He reads 404.', { r: `404 Order ${v.id} not found`, cls: 'no' }); return fr; }
+      add(own === 7 ? 'It happens to be his own order. A test with only one user is green.' : 'He reads an order of Asha. The token was valid, the status is 200, and no alarm rings.', { r: `200 { id: ${v.id}, customer_id: ${own}, dish: "${dish}" }`, cls: own === 7 ? 'yes' : 'no' });
+      return fr;
+    } });
+
+  /* ---------- ndrefresh: a refresh token is used twice ---------- */
+  nd('ndrefresh', {
+    t: 'A ticket for one use', s: 'Ravi has token 1. Somebody else has got a copy of it. Choose who comes first, and what the server does with tokens.',
+    ctl: [['seg', 'f', [['ravi', 'Ravi comes first'], ['thief', 'the thief comes first'], ['none', 'nobody has a copy']], 'thief'], ['seg', 's', [['same', 'one token for 30 days'], ['rot', 'a new token each time']], 'rot']],
+    view: s => cols(head('Row in the table') + out(s.row || 'valid: 1'), head('Session') + out(s.st || 'open', s.sc)) + list([['Ravi has', s.a || 'token 1', s.ac], ['the thief has', s.b || (s.nob ? 'nothing' : 'a copy of token 1'), s.bc]]),
+    steps(v) {
+      const nob = v.f === 'none', fr = [{ nob }]; let s = { nob }; const add = (m, o) => { s = { ...s, ac: '', bc: '', ...o }; fr.push({ ...s, m }); };
+      if (v.s === 'same') {
+        add('Ravi comes with token 1 and gets a new access token. The refresh token stays the same.', { ac: 'ok' });
+        if (nob) { add('This works for 30 days. It is simple, and nothing goes wrong as long as nobody copies the token.', { ac: 'ok' }); return fr; }
+        add('The thief comes with the same token. For the server, both look alike.', { bc: 'bad' });
+        add('Both come back again and again for 30 days. Nobody notices, because nothing unusual happens.', { ac: 'ok', bc: 'bad', st: 'open, for two people', sc: 'no' }); return fr;
+      }
+      const one = v.f === 'thief' ? 'b' : 'a', two = one === 'a' ? 'b' : 'a', N = { a: 'Ravi', b: 'The thief' };
+      add(`${N[one]} comes with token 1. It is valid. The server makes token 2 and remembers that 1 has been used.`, { [one]: 'token 2', [one + 'c']: one === 'a' ? 'ok' : 'bad', row: 'valid: 2\nused: 1' });
+      if (nob) { add('Next time he comes with token 2 and gets token 3. Each token works once.', { a: 'token 3', ac: 'ok', row: 'valid: 3\nused: 2' }); return fr; }
+      add(`${N[two]} comes with token 1 as well. The server knows that this one has been used before.`, { [two + 'c']: two === 'a' ? 'on' : 'bad', row: 'valid: 2\nused: 1, and it came back' });
+      add('Two people hold the same token. The server cannot tell which of them is Ravi, so it closes the whole session.', { row: 'deleted', st: 'closed', sc: 'no' });
+      add('Token 2 is worthless now, too. Ravi has to type his password once more. The thief cannot, and he is out.', { a: 'must log in again', b: 'nothing that works', bc: 'dim', st: 'closed', sc: 'no' });
+      return fr;
+    } });
+
+  /* ---------- ndguess: limits per address, per account ---------- */
+  nd('ndguess', {
+    t: 'How many guesses get through', s: 'Somebody guesses passwords, 60 times in one minute. The limits are 10 for each address and 5 for each account. Choose how the attack is spread and where the counts are kept.',
+    ctl: [['seg', 'a', [['one', 'one address, one account'], ['ips', 'many addresses, one account'], ['acc', 'one address, many accounts'], ['both', 'many addresses, many accounts']], 'ips'], ['num', 'n', 'Servers', 1, 4, 2], ['seg', 'w', [['mem', 'each server counts alone'], ['redis', 'one count in Redis']], 'mem'], ['seg', 'l', [['ip', 'only per address'], ['two', 'per address and per account']], 'ip']],
+    view: s => list([['limit per address', s.a || '', s.ac], ['limit per account', s.b || '', s.bc], ['servers', s.c || '', s.cc]]) + head('Guesses that reach the password check') + out(s.r || 'of 60, not counted yet', s.cls),
+    steps(v) {
+      const fr = [{}]; let s = {}; const add = (m, o) => { s = { ...s, ...o }; fr.push({ ...s, m }); };
+      const manyIp = v.a === 'ips' || v.a === 'both', manyAcc = v.a === 'acc' || v.a === 'both', f = v.w === 'mem' ? v.n : 1;
+      let cap = 60;
+      if (manyIp) add('Every guess comes from another address. Each address has a fresh share, so this limit never closes.', { a: 'never reached', ac: 'bad' });
+      else { cap = 10; add('All guesses come from one address. After 10 it is closed for the rest of the minute.', { a: 'closes after 10', ac: 'ok' }); }
+      if (v.l === 'ip') add('There is no count for an account.', { b: 'not there', bc: 'dim' });
+      else if (manyAcc) add('Every guess tries another account, one common password for all of them. Each account sees a single try.', { b: 'never reached', bc: 'bad' });
+      else { cap = Math.min(cap, 5); add('All guesses are for one account. After 5 it is closed, no matter where they come from.', { b: 'closes after 5', bc: 'ok' }); }
+      const total = Math.min(60, cap * f);
+      add(f > 1 ? `Each of the ${f} servers keeps its own count, so ${cap === 60 ? 'nothing gets stricter' : `the limit of ${cap} is really ${cap} × ${f} = ${cap * f}`}.` : v.n > 1 ? `All ${v.n} servers ask the same counter. The limit means what it says.` : 'There is only one server, so its memory is enough.', { c: f > 1 ? 'count alone' : 'count together', cc: f > 1 ? 'bad' : 'ok' });
+      add(total === 60 ? 'All 60 guesses get through. Here you need other means, such as a second factor and a check against lists of leaked passwords.' : `${total} guesses are checked, and ${60 - total} get 429 without a look at the password.`, { r: `${total} of 60`, cls: total > 10 ? 'no' : 'yes' });
       return fr;
     } });
 })();

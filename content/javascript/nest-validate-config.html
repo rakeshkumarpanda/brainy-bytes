@@ -21,7 +21,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 38 of 41</span></div>
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 38 of 42</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">📜</span><div><h1>Contracts and settings in NestJS: schemas with zod, checked configuration, OpenAPI and versions</h1><p class="lead">A service has borders. Requests come in, answers go out, and settings arrive before the first request. At each border you can hope, or you can check. This chapter writes each contract once as a schema. NestJS 12 uses it to clean what comes in and to filter what goes out, to refuse a bad start, and to draw a map for your clients. On the way you will see a PATCH that deletes data in silence, a no that is understood as yes, and a kitchen that opens at midnight.</p></div></div>
     <div class="chips"><span class="chip">⏱️ About 65 min read</span><span class="chip">📚 9 parts</span><span class="chip">🎬 4 animations</span><span class="chip">🖥️ 12 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 13 quiz questions</span><span class="chip">🧮 6 calculations</span><span class="chip">🧪 6 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
@@ -521,7 +521,7 @@ GET /health              200 ok</pre></div></div>
 <span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/menu/typed"</span>, { body: { name: <span class="s">"Vada"</span>, price: <span class="n">80</span> } });</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
 $ node dist/main.js          # terminal 1: start the server
 $ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>POST /menu/checked       201 {&quot;id&quot;:2,&quot;name&quot;:&quot;Vada&quot;,&quot;price&quot;:80,&quot;tags&quot;:[],&quot;cost&quot;:25}
-POST /menu/typed         500 {&quot;message&quot;:&quot;this route has no schema for its body&quot;,&quot;error&quot;:&quot;Internal Server Error&quot;,&quot;statusCode&quot;:500}</pre></div></div><p>The class extends the pipe of Nest and looks at the description of the place before it calls the original. <code>where.schema</code> is the schema from the brackets. The answer is a 500, because the mistake is ours and not that of the caller. Now the very first test of the route is red, and the author finds the message at once. The small constructor is there for a reason. Without it, the container would read the constructor of the parent and look for an object with options. A stricter solution walks over all routes at the start and does not wait for a request. The chapter on login with NestJS shows how to do that for guards.</p></details></div>
+POST /menu/typed         500 {&quot;message&quot;:&quot;this route has no schema for its body&quot;,&quot;error&quot;:&quot;Internal Server Error&quot;,&quot;statusCode&quot;:500}</pre></div></div><p>The class extends the pipe of Nest and looks at the description of the place before it calls the original. <code>where.schema</code> is the schema from the brackets. The answer is a 500, because the mistake is ours and not that of the caller. Now the very first test of the route is red, and the author finds the message at once. The small constructor is there for a reason. Without it, the container would read the constructor of the parent and look for an object with options. A stricter solution walks over all routes at the start and does not wait for a request. Chapter 40 shows how to do that for guards.</p></details></div>
 <div><b class="lv">Hard</b>Write a program that compares an old and a new contract and says for each field if an old client survives. It must end with an error code when something breaks, so that a build can use it.
 <details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="breaking"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Compare two contracts · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
 
@@ -587,7 +587,7 @@ JSPLAY.page({ title: "Contracts and settings in NestJS: schemas with zod, checke
 </script>
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
-<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 6 of 7 · Professional"></script>
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 6 of 8 · Professional"></script>
 <!-- pathskin --><script src="../../assets/voiceteach.js"></script>
 </body>
 </html>

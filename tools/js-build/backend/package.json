@@ -8,6 +8,7 @@
     "@as-integrations/express5": "1.1.2",
     "@hono/node-server": "2.2.0",
     "@nestjs/apollo": "14.3.0",
+    "@nestjs/authentication": "1.1.0",
     "@nestjs/bullmq": "12.1.0",
     "@nestjs/common": "12.7.6",
     "@nestjs/config": "12.1.2",
