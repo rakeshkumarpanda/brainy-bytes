@@ -21390,6 +21390,25 @@ function sdIvModules() { return []; }
 function sdFoundModules() {
   return [
     { id: "sd-f1", title: "How the web works", emoji: "1", step: 1, part: "found", level: "Beginner", blurb: "Servers, the path of a request, the networking under it and the numbers every design starts from.", topics: [
+      { id: "sd-what-is-a-server", title: "What happens when you open a link", emoji: "1.1", page: "content/system-design/sd-what-is-a-server.html",
+        summary: "What a server is and the journey of one request through DNS, TCP, TLS, the load balancer, app, cache and database, with real servers run on the page build.",
+        keywords: ["what is a server", "request path", "DNS", "HTTP", "status codes", "concurrency", "curl"],
+        minutes: 90, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "server", title: "What a server is", emoji: "", group: "Lesson", keywords: ["server", "client", "IP address", "port", "request", "response", "process", "listening socket", "connection refused"] },
+        { id: "path", title: "The journey of one request", emoji: "", group: "Lesson", keywords: ["request path", "DNS", "TCP handshake", "TLS handshake", "load balancer", "app server", "cache", "database", "round trip"] },
+        { id: "http", title: "Inside an HTTP request and response", emoji: "", group: "Lesson", keywords: ["HTTP", "method", "GET", "POST", "status code", "headers", "body", "safe", "idempotent", "502", "504"] },
+        { id: "boxes", title: "The boxes of a typical web system", emoji: "", group: "Lesson", keywords: ["architecture", "CDN", "load balancer", "app server", "cache", "database", "queue", "object storage", "search index", "synchronous", "asynchronous"] },
+        { id: "many", title: "How one server answers many people at once", emoji: "", group: "Lesson", keywords: ["concurrency", "thread pool", "event loop", "worker", "backlog", "blocking I/O", "Little’s law", "virtual threads"] },
+        { id: "tools", title: "See it for yourself: curl, the browser and your own server", emoji: "", group: "Lesson", keywords: ["curl", "time_namelookup", "time_connect", "time_appconnect", "time to first byte", "Network tab", "setup", "lab"] },
+        { id: "fails", title: "What can go wrong on the way", emoji: "", group: "Lesson", keywords: ["failure", "DNS failure", "connection refused", "timeout", "certificate", "502", "503", "504", "debugging"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
       { id: "sd-networking", title: "Networking that changes designs", emoji: "1.2", page: "content/system-design/sd-networking.html",
         summary: "TCP, TLS 1.3, HTTP/2, HTTP/3 and QUIC, DNS TTLs, anycast and BGP, kept to what changes a design, with a real TLS 1.2 against 1.3 measurement.",
         keywords: ["TCP", "TLS 1.3", "HTTP/2", "HTTP/3", "QUIC", "DNS TTL", "anycast", "BGP"],
