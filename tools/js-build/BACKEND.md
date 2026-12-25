@@ -58,7 +58,16 @@ export default defineConfig({ plugins: [swc.vite({ module: { type: "es6" } })], 
 - In `T` set `'css': ['spring.css']` (styles for `.lnotes`, `.steps-os`, `.lab`, `.assign`, `.sol`, shared with the Spring chapters) and `'widgets': ['nodeviz.js']`.
 - Animations live in `assets/nodeviz.js`, one `W.name = el => {...}` each on the shared `VIZ.kit`. Names start with `nd`. The question, rule and takeaway go in `assets/why/javascript.js` under the same name. `flow` and `lanes` animations need no code, only data in `dg` and `lanes`, and their key there is `flow:js-express/tree`.
 - `{{ch:js-express}}` prints the chapter number. A chapter must exist before you can name it like this.
+- Widgets there now: ndroute, ndasync, ndzod, nderr (js-express), ndsql, ndmig, ndtx, ndrace (js-express-data), ndjwt, ndlimit, ndproxy, nddrain (js-express-ship), ndbox, ndmod, ndscope (nest-start). Most are written with the helper `nd(name, {t, s, ctl, view, steps})`, see the comment at the top of the file. Test the `steps` function of a new one in Node.js against the real library, for all settings.
+- `assets/playside.js` puts a "Try it in the playground" button under code. Its list `CANNOT.js` names the packages that cannot run there. Add a package when your chapter uses a new one.
 - The build refuses em dashes, en dashes and semicolons in prose, unused code blocks and animations, and missing narration.
+
+## The next chapters
+
+1. Copy the frame of `topics/25g-nest-start.py` to `25h-nest-pipeline.py`: `MODULE`, `CALL`, `MAIN`, `CODES`, `PARTS`, `SAY`, `QUIZ`, `CALC`, `EX`, `T`. The builder finds the file by itself and sorts by name.
+2. Try programs first with `try.py FILE.py key`. A file with only `CODES` is enough.
+3. nest-start leaves two things open on purpose for nest-pipeline: a POST without a body ends with 500 because nothing checks it, and no route asks who is calling. Pipes were met once (`ParseIntPipe`), guards and exception filters only by name.
+4. Later chapters can use `db=True` for `DATABASE_URL` and `redis=True` for `REDIS_URL` with `nest(...)` too.
 
 ## Facts that surprised us
 
@@ -68,6 +77,9 @@ export default defineConfig({ plugins: [swc.vite({ module: { type: "es6" } })], 
 - Two injectable classes in two files that import each other crash in ES modules with "Cannot access before initialization" before Nest can print its own message about the circle.
 - After `app.enableShutdownHooks()` Nest runs its hooks and then sends the signal to itself again, so the exit is by signal (`scode` is -15, not 0).
 - A process that dies by SIGTERM without a handler also gives -15. Use `scode=0` only for servers that stop by themselves.
+- `server.close()` in Node.js 26.15.1 closes the connections that are idle at that moment. One that is busy then stays open after its answer, until the keep-alive time is over. Call `server.closeIdleConnections()` again and again during a shutdown (js-express-ship shows it).
+- `Scope.TRANSIENT` means one object for each constructor that asks, not for each request. `Scope.REQUEST` makes every holder new as well.
+- Error objects of Nest end with random ids. Cut the output with `until=r'^For more'`.
 - `express4` is an alias for express 4.22.3, so one page can show both versions.
 - Drizzle wraps driver errors. The SQLSTATE code is in `err.cause.code`.
 - One request to a slow handler blocks the pages of all others in the same process. Round times to 100 ms with `Math.round(ms / 100) * 100` so that the page does not change with every build.

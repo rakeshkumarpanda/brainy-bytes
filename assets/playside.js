@@ -68,7 +68,7 @@
   const CANNOT = {
     java: /\b(org\.openqa|com\.microsoft\.playwright|org\.testng|io\.restassured|org\.junit|org\.springframework|javax\.servlet|jakarta\.|@Test\b|@BeforeMethod|@DataProvider|WebDriver\b|\bdriver\.|\bnew\s+Actions\s*\()/,
     python: /^\s*(import|from)\s+(selenium|playwright|pytest|torch|tensorflow|keras|transformers|cupy|pycuda|numba|flask|django|fastapi|requests|boto3|mlflow|airflow|kafka|psycopg2|pymysql|cv2\.cuda)\b|@pytest\b|\bpage\.goto\(|\bdriver\./m,
-    js: /\brequire\(\s*['"](selenium-webdriver|playwright|@playwright\/test|express|fs|http|axios)['"]|from\s+['"](@playwright\/test|playwright|selenium-webdriver|express|axios|node:\w+|fs|react)['"]|\bdocument\.|\bwindow\.|\bfetch\s*\(|\bpage\./,
+    js: /\brequire\(\s*['"](selenium-webdriver|playwright|@playwright\/test|express|fs|http|axios)['"]|from\s+['"](@playwright\/test|playwright|selenium-webdriver|express|axios|node:\w+|fs|react|@nestjs\/[\w-]+|jose|pg|zod|pino|pino-http|helmet|express-rate-limit|drizzle-orm[\w\/-]*|drizzle-kit|ioredis|supertest)['"]|\bimport\s+['"]reflect-metadata['"]|\bdocument\.|\bwindow\.|\bfetch\s*\(|\bpage\./,
     ts: null, c: /__global__|__device__|__shared__|__syncthreads|threadIdx|blockIdx|atomicAdd|<<<|cuda\w*\(|#include\s*<(pthread|unistd|sys\/|windows)/, cpp: null, cs: /\busing\s+(OpenQA|Microsoft\.Playwright|NUnit|Xunit)/,
     go: /"(net\/http|net|os\/exec|os\/signal|database\/sql|testing|plugin|unsafe|syscall|embed|log\/slog|iter|github\.com\/[^"]+|golang\.org\/[^"]+)"|\brange\s+\w+\.(All|Seq|Keys|Values)\b|\bfor\s+\w+(,\s*\w+)?\s*:=\s*range\s+\w+\s*\{\s*$\n?(?![\s\S])|\bt\s+\*testing\.[TB]/
   };

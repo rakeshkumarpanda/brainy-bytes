@@ -12,6 +12,9 @@
    <div class="viz" data-viz="ndlimit"></div>   password guesses against a limit, counted per server or in Redis
    <div class="viz" data-viz="ndproxy"></div>   X-Forwarded-For, trust proxy and the address that Express takes from it
    <div class="viz" data-viz="nddrain"></div>   SIGTERM during a request: no handler, close at once, or not ready first
+   <div class="viz" data-viz="ndbox"></div>     the NestJS container builds one object: order, reuse, a forgotten provider
+   <div class="viz" data-viz="ndmod"></div>     imports, exports, @Global() and a service that is listed twice
+   <div class="viz" data-viz="ndscope"></div>   default, transient and request scope: how many objects for how many requests
    The words around each animation (question, rule, takeaway) are in assets/why/javascript.js.
 
    To add one: nd('ndname', { t: title, s: subtitle, ctl: [controls], view: (step, values) => html, steps: values => [step, ...] }).
@@ -433,6 +436,68 @@
 add('The request was longer than the patience of the platform. Raise the grace period, or move such long work to a queue.', { res: `${lost} request${lost > 1 ? 's' : ''} failed`, cls: 'no' }); return fr; }
       if (!(v.k === 'wait' && v.r <= 5)) add('The running request is finished.', { t: end, a: 'answered with 200', ac: 'ok' });
       add('Now nobody needs the database. The pool is closed and the process ends with code 0.', { p: 'ended, code 0', pc: 'ok', res: lost ? 'the running request was saved, 1 new one failed' : 'no request failed', cls: lost ? 'no' : 'yes' });
+      return fr;
+    } });
+
+  /* ---- how the container builds one object ---- */
+  const NEEDS = { AuditLog: [], PriceService: [], MenuService: ['PriceService'], OrdersService: ['MenuService', 'PriceService', 'AuditLog'], OrdersController: ['OrdersService'] };
+  nd('ndbox', {
+    t: 'Ask the container for one object', s: 'Choose what you want and what somebody forgot to register. Then watch in which order the objects are made.',
+    ctl: [['seg', 'w', [['OrdersController', 'OrdersController'], ['OrdersService', 'OrdersService'], ['MenuService', 'MenuService']], 'OrdersController'], ['seg', 'x', [['', 'all registered'], ['PriceService', 'no PriceService'], ['MenuService', 'no MenuService'], ['AuditLog', 'no AuditLog']], '']],
+    view: (s, v) => cols(head('What the constructors ask for') + list(Object.keys(NEEDS).filter(k => k !== v.x).map(k => [k, NEEDS[k].length ? 'needs ' + NEEDS[k].join(', ') : 'needs nothing', s.now === k ? 'on' : '']).reverse()), head('Made so far') + list((s.made || []).map((k, i) => [k, 'object ' + (i + 1), s.fresh === k ? 'ok' : s.again === k ? 'on' : '']))) + (s.path ? head('On the way') + pipe(s.path.map((k, i) => [k, i === s.path.length - 1 ? (s.bad ? 'bad' : 'on') : ''])) : '') + (s.res ? out(s.res, s.cls) : ''),
+    steps(v) {
+      const fr = [{}], made = [], add = (m, o) => fr.push({ made: [...made], m, ...o });
+      const get = (k, path) => {
+        const p = [...path, k];
+        if (k === v.x) { add(`${path.at(-1) || 'You'} asked for ${k}, and nobody has registered it.`, { path: p, bad: 1, res: path.length ? `Nest can't resolve dependencies of the ${path.at(-1)}` : `${k} is not registered`, cls: 'no' }); return false; }
+        if (made.includes(k)) { add(`${path.at(-1)} needs ${k}. There is one already, so it gets the same object.`, { path: p, again: k }); return true; }
+        add(NEEDS[k].length ? `${k} is wanted. Its constructor asks for ${NEEDS[k].join(' and ')}, so these come first.` : `${k} is wanted. It needs nothing.`, { path: p, now: k });
+        for (const n of NEEDS[k]) if (!get(n, p)) return false;
+        made.push(k); add(NEEDS[k].length ? `Everything for ${k} is there. Now new ${k}(${NEEDS[k].join(', ')}) is called.` : `new ${k}() is called and the object is kept.`, { path: p, fresh: k }); return true;
+      };
+      if (get(v.w, [])) add('Finished. The parts were made before the whole, and each of them once.', { res: made.join(' → '), cls: 'yes' });
+      else add('The start stops here. A forgotten line shows up now and not at the first visitor.', { res: `Nest can't resolve dependencies`, cls: 'no' });
+      return fr;
+    } });
+
+  /* ---- may this module use that service ---- */
+  nd('ndmod', {
+    t: 'Can OrdersService get a MenuService', s: 'MenuModule owns MenuService. OrdersModule wants to use it. Turn the four switches and see what Nest does at the start.',
+    ctl: [['seg', 'e', [['1', 'MenuModule exports it'], ['0', 'no exports']], '1'], ['seg', 'i', [['1', 'OrdersModule imports MenuModule'], ['0', 'no imports']], '0'], ['seg', 'g', [['0', 'normal module'], ['1', '@Global()']], '0'], ['seg', 'o', [['0', 'not listed again'], ['1', 'listed again in OrdersModule']], '0']],
+    view: (s, v) => cols(head('MenuModule' + (v.g === '1' ? ', global' : '')) + list([['MenuService', v.e === '1' ? 'exported, may be seen outside' : 'private', s.a]]), head('OrdersModule') + list([['OrdersService', 'needs MenuService', s.b], ...(v.o === '1' ? [['MenuService', 'listed here as well', s.c]] : [])])) + (s.res ? out(s.res, s.cls) : ''),
+    steps(v) {
+      const fr = [{}], add = (m, o) => fr.push({ ...fr.at(-1), m, ...o });
+      add('Nest wants to make OrdersService. Its constructor asks for MenuService.', { b: 'on' });
+      if (v.o === '1') {
+        add('It looks into the providers of OrdersModule first. MenuService stands there, so a new one is made for this module.', { c: 'ok' });
+        add('MenuModule makes its own MenuService as well. There are two objects now, and what one learns the other does not know.', { a: 'bad', b: 'ok', res: 'it starts, with 2 MenuService objects', cls: 'no' });
+        add('No error appears. You notice it on the day when a price is changed in one of them.'); return fr;
+      }
+      add('It looks into the providers of OrdersModule first. Nothing is there.');
+      if (v.i === '0' && v.g === '0') { add('OrdersModule imports nothing, and MenuModule is not global. Nest looks no further, even if the service is one folder away.', { b: 'bad', res: `Nest can't resolve dependencies of the OrdersService (?)`, cls: 'no' }); add('The cure is imports: [MenuModule].'); return fr; }
+      add(v.i === '1' ? 'Then it looks into the imported MenuModule, but only at the things that are exported.' : 'MenuModule is global, so its exports count as imported everywhere.', { a: 'on' });
+      if (v.e === '0') { add('MenuService is private there.', { a: 'bad', b: 'bad', res: `Nest can't resolve dependencies of the OrdersService (?)`, cls: 'no' }); add('The cure is exports: [MenuService] in MenuModule.'); return fr; }
+      add('MenuService is exported. OrdersService gets the one that MenuModule owns.', { a: 'ok', b: 'ok', res: 'it starts, with 1 MenuService object', cls: 'yes' });
+      if (v.g === '1' && v.i === '0') add('It works, but nothing in OrdersModule tells a reader where the service comes from. Keep @Global() for very few things.'); else add('Both files say what is going on. One lends, the other borrows.');
+      return fr;
+    } });
+
+  /* ---- how many objects ---- */
+  nd('ndscope', {
+    t: 'How many objects are made', s: 'Two controllers use one service. Choose how long the service lives and how many requests come in, and count.',
+    ctl: [['seg', 'k', [['s', 'default'], ['t', 'TRANSIENT'], ['r', 'REQUEST']], 's'], ['num', 'a', 'Requests to controller A', 0, 5, 2], ['num', 'b', 'Requests to controller B', 0, 5, 1]],
+    view: (s, v) => cols(head('Controllers') + list((s.c || []).map(([n, o, x]) => [n, o, x])), head('Services') + list((s.s || []).map(([n, o, x]) => [n, o, x]))) + (s.res ? out(s.res, s.cls) : ''),
+    steps(v) {
+      const fr = [{}], c = [], sv = []; let cls = 'yes';
+      const add = (m, o) => { fr.push({ c: c.map(q => [...q]), s: sv.map(q => [...q]), m, ...o }); [...c, ...sv].forEach(q => { q[2] = ''; }); };
+      if (v.k === 's') { sv.push(['service 1', 'shared by all', 'ok']); c.push(['A', 'holds service 1', 'ok'], ['B', 'holds service 1', 'ok']); add('At the start one service is made. Both controllers hold the same one.'); }
+      if (v.k === 't') { sv.push(['service 1', 'belongs to A', 'ok'], ['service 2', 'belongs to B', 'ok']); c.push(['A', 'holds service 1', 'ok'], ['B', 'holds service 2', 'ok']); add('At the start each controller gets a service of its own.'); }
+      if (v.k === 'r') { cls = 'no'; add('At the start nothing is made. The service belongs to a request, and there is none yet. So the controllers must wait as well.'); }
+      let nr = 0;
+      for (const [n, k] of [['A', v.a], ['B', v.b]]) for (let i = 0; i < k; i++) { nr++;
+        if (v.k === 'r') { sv.push([`service ${nr}`, `for request ${nr}`, 'ok']); c.push([`${n} number ${i + 1}`, `for request ${nr}`, 'ok']); add(`Request ${nr} goes to ${n}. A new service is made for it, and a new controller ${n} to hold it. Afterwards both are thrown away.`); }
+        else { const j = n === 'A' ? 0 : 1; c[j][2] = 'on'; sv[v.k === 't' ? j : 0][2] = 'on'; add(`Request ${nr} goes to ${n}. Everything is there already, so nothing is made.`); } }
+      add(v.k === 'r' ? 'The number grows with the traffic. You wrote one word at the service, and the controllers changed as well.' : 'The number does not depend on the traffic. Do not keep the data of one visitor in such an object, because the next one sees it too.', { res: `${sv.length} service${sv.length === 1 ? '' : 's'}, ${c.length} controller${c.length === 1 ? '' : 's'} for ${nr} request${nr === 1 ? '' : 's'}`, cls });
       return fr;
     } });
 })();
