@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One program with walls inside: Spring Modulith · Java</title>
+<meta name="description" content="The modular monolith with Spring Boot 4.2 and Spring Modulith 2.2: modules from packages, verify() with real violations, cycles and how events break them, named interfaces and allowed dependencies, the event publication registry on PostgreSQL after a crash, module tests with Scenario, tables that belong to one module, generated documentation, and the way to a service with @Externalized and Kafka. Every output comes from a real run.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 44 of 44</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🧱</span><div><h1>One program with walls inside: Spring Modulith</h1><p class="lead">A program that grows needs walls, and a wall need not be a network. This chapter measures what the network costs, then builds walls inside of one program and lets a test guard them. You break circles with a bell, keep a book of announcements that survives a power cut, and find out when a part should really move into a house of its own.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 110 min read</span><span class="chip">📚 8 parts</span><span class="chip">🎬 5 animations</span><span class="chip">🍃 17 Spring Boot apps really started</span><span class="chip">▶ 0 examples run on a real JDK</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 6 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every Spring Boot app below was built with Maven from the files shown (Spring Boot 4.2.1) and started on openjdk version &quot;25.0.5.1&quot; 2026-11-17 when this page was built. The requests were sent with curl to the running app, so every response and log line is real. The build ran each app on a free port and the page shows 8080, the port your own app uses. Log lines are shown without their date and process id.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#far"><span>🏘️</span>One house or many: what a wall of network costs</a><a href="#wall"><span>🧱</span>Walls that hold: modules and verify()</a><a href="#circle"><span>🔄</span>Going round in circles: cycles, bells and named doors</a><a href="#registry"><span>📒</span>The book of announcements: events that are not forgotten</a><a href="#rooms"><span>🚪</span>One room at a time: tests for a module</a><a href="#tables"><span>🗃️</span>Whose drawer is it: tables that belong to a module</a><a href="#leave"><span>🚚</span>Moving out: when a module becomes a service</a><a href="#lab"><span>🧫</span>Hands on lab, assignments and solutions</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="far" data-say="far"><div class="sec-num">Part 1</div><h2><span class="sec-em">🏘️</span><span>One house or many: what a wall of network costs</span></h2>
+<p>A family runs an inn. The kitchen, the bar and the office are in one house. When the cook needs the number of guests, he calls through the door. One day somebody says that big hotels have a separate building for each of these, and that this is how it is done. So they build three houses on the hill. Now the cook writes a note, a boy runs over with it, and sometimes he falls. In winter the path is closed. Each house needs its own stove, its own key and somebody who sweeps the snow. The quarrel about who may take what from the fridge is still the same as before.</p>
+<p>A program that is built and started as one piece is called a <b>monolith</b>, from the Greek word for a single stone. A system of many small programs that talk to each other over the network consists of <b>microservices</b>. The word monolith is often used as an insult. What people mean by it is something else, a program in which everything uses everything. Its nickname is the <b>big ball of mud</b>. You can have this in one program, and you can have it in twenty of them, with a network in between.</p>
+<h3>The distance, measured</h3>
+<p>Our house has a kitchen with a method <code>cook</code>. We call it 500 times directly, and 500 times over HTTP, on the same machine and in the same process.</p>
+<div class="codewrap tests boot" data-k="far"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">How far is the kitchen · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/Distance.java</div><pre class="src" data-file="src/main/java/com/example/house/Distance.java"><span class="k">package</span> com.example.house;
+
+<span class="k">import</span> com.example.house.kitchen.<span class="t">Kitchen</span>;
+<span class="k">import</span> org.springframework.boot.context.event.<span class="t">ApplicationReadyEvent</span>;
+<span class="k">import</span> org.springframework.boot.web.server.servlet.context.<span class="t">ServletWebServerApplicationContext</span>;
+<span class="k">import</span> org.springframework.context.event.<span class="t">EventListener</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+<span class="k">import</span> org.springframework.web.client.<span class="t">RestClient</span>;
+
+<span class="a">@RestController</span>
+<span class="k">class</span> <span class="t">Distance</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Kitchen</span> kitchen;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">ServletWebServerApplicationContext</span> web;
+
+    <span class="t">Distance</span>(<span class="t">Kitchen</span> kitchen, <span class="t">ServletWebServerApplicationContext</span> web) {
+        <span class="k">this</span>.kitchen = kitchen;
+        <span class="k">this</span>.web = web;
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/cook/{dish}"</span>)
+    <span class="t">String</span> cook(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="k">return</span> kitchen.cook(dish);
+    }
+
+    <span class="a">@EventListener</span>(<span class="t">ApplicationReadyEvent</span>.<span class="k">class</span>)
+    <span class="k">void</span> measure() {
+        <span class="k">var</span> http = <span class="t">RestClient</span>.create(<span class="s">"http://localhost:"</span> + web.getWebServer().getPort());
+        <span class="k">for</span> (<span class="k">int</span> round = <span class="n">0</span>; round &lt; <span class="n">3</span>; round++) {
+            <span class="k">long</span> a = time(<span class="n">500</span>, () -&gt; kitchen.cook(<span class="s">"Idli"</span>));
+            <span class="k">long</span> b = time(<span class="n">500</span>, () -&gt; http.get().uri(<span class="s">"/cook/Idli"</span>).retrieve().body(<span class="t">String</span>.<span class="k">class</span>));
+            <span class="k">if</span> (round == <span class="n">2</span>) <span class="t">System</span>.out.printf(<span class="s">"one call in the same program: %d ns%none call over HTTP on the same machine: %d ns%n"</span>, a, b);
+        }
+    }
+
+    <span class="k">long</span> time(<span class="k">int</span> n, <span class="t">Runnable</span> work) {
+        <span class="k">long</span> begin = <span class="t">System</span>.nanoTime();
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; n; i++) work.run();
+        <span class="k">return</span> (<span class="t">System</span>.nanoTime() - begin) / n;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/Distance.java</summary><ol><li><b>Line 30</b> <code>long a = time(500, () -&gt; kitchen.cook(&quot;Idli&quot;));</code><span>The call in the same program, 500 times.</span></li><li><b>Line 31</b> <code>long b = time(500, () -&gt; http.get().uri(&quot;/cook/Idli&quot;).retrieve().body(String.class));</code><span>The same method, asked over HTTP on the same machine.</span></li><li><b>Line 32</b> <code>if (round == 2) System.out.printf(&quot;one call in the same program: %d ns%none call over HTTP on the same machine: %d ns%n&quot;, a, b);</code><span>The first two rounds only warm up the JVM.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 2.064 seconds (process running for 2.538)</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 5</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="out"><span>App log</span><pre>one call in the same program: 188 ns
+one call over HTTP on the same machine: 1402252 ns</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>The direct call took 188 nanoseconds, less than a fifth of a thousandth of a millisecond. Over HTTP it took 1,402,252 nanoseconds, so 1.4 milliseconds. That is about 7,500 times as long, although the note never left the machine. Between two machines a real network comes on top. The time goes into turning objects into text and back, into connections, and into the many layers of a web server on both sides.</p>
+<p>The time is not even the worst part. A call of a method either comes back or throws an exception. A call over the network can also stay away, arrive twice, or be answered by a version of the other program from last week. All of chapter 10 was about this. And in a single program you can put two changes into one transaction. Between two programs you cannot, and you need the outbox from the last chapter.</p>
+<h3>Calculate the snow</h3>
+<p>A request needs five other parts, one after the other. Each of them works 99.9 percent of the time.</p>
+<ol>
+<li>All five must be up at the same time: 0.999<sup>5</sup> = 0.995. So 99.5 percent of the requests work.</li>
+<li>A month has 43,200 minutes. One part alone is away for 43 minutes.</li>
+<li>With five in a row 0.5 percent of 43,200 is about 216 minutes a month.</li>
+</ol>
+<p>Nobody has become less careful. The chain has become longer. Try other numbers, and switch the parts back into one program at the end.</p>
+<div class="viz" data-viz="jzfar"></div>
+<h3>What people really want when they split</h3>
+<p>Ask a team why it wants services, and the answer is usually about order. Nobody understands the code any more. A change in the bill breaks the kitchen. Twenty people get in each other's way. These are problems of walls. They can be solved with walls inside of the house, and such walls cost nothing at run time. A program like this is called a <b>modular monolith</b>. It is one program, one release and one database, with parts that know little about each other.</p>
+<p>Two companies have written about it openly. Shopify <a href="https://shopify.engineering/shopify-monolith">reported</a> in September 2020 that its main program had more than 2.8 million lines of Ruby and had been divided into 37 components. The company did not cut it into services. It wrote a tool that checks in each change whether one component reaches into another. Only a few things were taken out, for example the storage of credit card data, and there was a good reason for each.</p>
+<p>Segment went the other way round. In July 2018 it <a href="https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices">told</a> how more than 140 services had been put back into one. Three people had been busy most of the time with just keeping these services alive. The article also names the price of the way back. If one part fails badly, it can now pull all others down with it.</p>
+<h3>What you give up in one house</h3>
+<p>It would be dishonest to stop here. In one program all modules share one memory. If the module that makes pictures fills the heap, the orders die with it. They share one pool of connections and one set of threads. A slow report can starve the checkout. And when the pictures need more machines, the whole program is copied, with everything in it.</p>
+<p>Much of this can be softened. A <code>@ConcurrencyLimit</code> on the report from chapter 10 keeps it from taking all threads. A pool of its own with three connections keeps it from emptying the common one. And copying a whole program costs little if it needs 400 MB of memory. Ten copies are 4 GB, which is one small machine. You can even start the same program in two roles, some copies for the web and some for the jobs at night, and switch modules on and off with settings. That is often the first step, long before a second program.</p>
+<h3>When several houses are right</h3>
+<p>There are real reasons for a service of its own. One part needs forty machines and the rest needs two. One part must be up when everything else is down. One part handles data that only few people may see. Two teams want to release on different days without asking each other, and both are big enough to run something at night. If none of this is true for you, a network between your packages gives you all of the costs and none of the gain. A common belief is that one should start with services, because later it is too late. It is the opposite. In one program you can move a wall in an afternoon. Between two services with separate data it takes months. So first find out where the walls belong. The rest of the chapter shows how to build them so that they hold.</p>
+</section>
+<section class="card reveal jsec" id="wall" data-say="wall"><div class="sec-num">Part 2</div><h2><span class="sec-em">🧱</span><span>Walls that hold: modules and verify()</span></h2>
+<p>In an open plan office the desks of the accountants are marked with a yellow line on the floor. Everybody knows that one does not step over it. Then somebody is in a hurry and just needs a stamp. The next week two people do it. After a year nobody sees the line any more, and in a drawer of the accountants lies the lunch of the sales team. A line on the floor is a wish. A wall is a wall.</p>
+<p>Java has such lines, the packages. But most classes in a Spring program are <code>public</code>, since other packages of the same part need them, and public means for everybody. There is no word in Java for <i>public within my part of the house</i>. The word <code>internal</code> in a package name is only a yellow line. <b>Spring Modulith</b> makes a wall out of it. It is a project of the Spring team, and we use version 2.2.0, which belongs to Boot 4.2.</p>
+<h3>Each package below the main class is a module</h3>
+<p>The rule is short. A <b>module</b> is a package that lies directly below the package of your main class. What lies directly in it is the <b>API</b>, the door for others. What lies in packages further below is internal. You need no annotation for this. The test below prints how Modulith sees our house.</p>
+<div class="codewrap tests boot" data-k="plan"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The plan of the house · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 pom.xml</div><pre class="src" data-file="pom.xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;<span class="k">project</span> <span class="a">xmlns</span>=<span class="s">"http://maven.apache.org/POM/4.0.0"</span>&gt;
+  &lt;<span class="k">modelVersion</span>&gt;4.0.0&lt;/<span class="k">modelVersion</span>&gt;
+  &lt;<span class="k">parent</span>&gt;
+    &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+    &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-parent&lt;/<span class="k">artifactId</span>&gt;
+    &lt;<span class="k">version</span>&gt;4.2.1&lt;/<span class="k">version</span>&gt;
+  &lt;/<span class="k">parent</span>&gt;
+  &lt;<span class="k">groupId</span>&gt;com.example&lt;/<span class="k">groupId</span>&gt;
+  &lt;<span class="k">artifactId</span>&gt;house&lt;/<span class="k">artifactId</span>&gt;
+  &lt;<span class="k">version</span>&gt;1.0.0&lt;/<span class="k">version</span>&gt;
+  &lt;<span class="k">name</span>&gt;house&lt;/<span class="k">name</span>&gt;
+  &lt;<span class="k">properties</span>&gt;
+    &lt;<span class="k">java</span><span class="a">.version</span>&gt;25&lt;/<span class="k">java</span><span class="a">.version</span>&gt;
+  &lt;/<span class="k">properties</span>&gt;
+  &lt;<span class="k">dependencies</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-webmvc&lt;/<span class="k">artifactId</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.springframework.modulith&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;spring-modulith-starter-core&lt;/<span class="k">artifactId</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-webmvc-test&lt;/<span class="k">artifactId</span>&gt;
+      &lt;<span class="k">scope</span>&gt;test&lt;/<span class="k">scope</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.springframework.modulith&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;spring-modulith-starter-test&lt;/<span class="k">artifactId</span>&gt;
+      &lt;<span class="k">scope</span>&gt;test&lt;/<span class="k">scope</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+  &lt;/<span class="k">dependencies</span>&gt;
+  &lt;<span class="k">dependencyManagement</span>&gt;
+    &lt;<span class="k">dependencies</span>&gt;
+      &lt;<span class="k">dependency</span>&gt;
+        &lt;<span class="k">groupId</span>&gt;org.springframework.modulith&lt;/<span class="k">groupId</span>&gt;
+        &lt;<span class="k">artifactId</span>&gt;spring-modulith-bom&lt;/<span class="k">artifactId</span>&gt;
+        &lt;<span class="k">version</span>&gt;2.2.0&lt;/<span class="k">version</span>&gt;
+        &lt;<span class="k">type</span>&gt;pom&lt;/<span class="k">type</span>&gt;
+        &lt;<span class="k">scope</span>&gt;import&lt;/<span class="k">scope</span>&gt;
+      &lt;/<span class="k">dependency</span>&gt;
+    &lt;/<span class="k">dependencies</span>&gt;
+  &lt;/<span class="k">dependencyManagement</span>&gt;
+  &lt;<span class="k">build</span>&gt;
+    &lt;<span class="k">plugins</span>&gt;
+      &lt;<span class="k">plugin</span>&gt;
+        &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+        &lt;<span class="k">artifactId</span>&gt;spring-boot-maven-plugin&lt;/<span class="k">artifactId</span>&gt;
+      &lt;/<span class="k">plugin</span>&gt;
+    &lt;/<span class="k">plugins</span>&gt;
+  &lt;/<span class="k">build</span>&gt;
+&lt;/<span class="k">project</span>&gt;</pre><details class="lnotes" open><summary>Line notes for pom.xml</summary><ol><li><b>Line 23</b> <code>&lt;artifactId&gt;spring-modulith-starter-core&lt;/artifactId&gt;</code><span>The annotations and the model of the modules.</span></li><li><b>Line 32</b> <code>&lt;artifactId&gt;spring-modulith-starter-test&lt;/artifactId&gt;</code><span>The support for tests.</span></li><li><b>Line 40</b> <code>&lt;artifactId&gt;spring-modulith-bom&lt;/artifactId&gt;</code><span>One version for all parts of Modulith.</span></li></ol></details><div class="fname">📄 src/test/java/com/example/house/WallsTest.java</div><pre class="src" data-file="src/test/java/com/example/house/WallsTest.java"><span class="k">package</span> com.example.house;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.modulith.core.<span class="t">ApplicationModules</span>;
+
+<span class="k">class</span> <span class="t">WallsTest</span> {
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> nobody_goes_through_the_wall() {
+        <span class="t">ApplicationModules</span>.of(<span class="t">HouseApplication</span>.<span class="k">class</span>).verify().forEach(<span class="t">System</span>.out::println);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/house/WallsTest.java</summary><ol><li><b>Line 10</b> <code>ApplicationModules.of(HouseApplication.class).verify().forEach(System.out::println);</code><span>Reads the compiled classes. No Spring is started.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre># Kitchen
+&gt; Logical name: kitchen
+&gt; Base package: com.example.house.kitchen
+&gt; Excluded packages: none
+&gt; Spring beans:
+  + ….Kitchen
+  o ….internal.Stove
+# Orders
+&gt; Logical name: orders
+&gt; Base package: com.example.house.orders
+&gt; Excluded packages: none
+&gt; Spring beans:
+  + ….Orders
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.459 s -- in com.example.house.WallsTest</pre></div></div>
+<p>There are two modules. In the kitchen <code>Kitchen</code> has a plus sign, which means that others may use it. <code>internal.Stove</code> has a small circle and is hidden. Nothing was started for this test. The tool reads the compiled classes and looks at which one mentions which other.</p>
+<p>Look also at how the program is cut. The packages are called orders, kitchen and till. They are named after what the business does. Many projects have packages called controller, service and repository instead. There each change, for example a note on an order, touches all three, and no wall can be built, because each part needs each other one. Cut along the subjects and not along the kinds of classes.</p>
+<h3>Somebody goes through the wall</h3>
+<p>A colleague needs the minutes for an order. She finds the class <code>Stove</code>, sees that it is public, and uses it.</p>
+<div class="codewrap tests boot" data-k="wall"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Through the wall · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/orders/Orders.java</div><pre class="src" data-file="src/main/java/com/example/house/orders/Orders.java"><span class="k">package</span> com.example.house.orders;
+
+<span class="k">import</span> com.example.house.kitchen.internal.<span class="t">Stove</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Orders</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Stove</span> stove;
+
+    <span class="k">public</span> <span class="t">Orders</span>(<span class="t">Stove</span> stove) {
+        <span class="k">this</span>.stove = stove;
+    }
+
+    <span class="a">@PostMapping</span>(<span class="s">"/orders/{dish}"</span>)
+    <span class="k">public</span> <span class="t">String</span> place(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="k">return</span> dish + <span class="s">", ready in "</span> + stove.minutesFor(dish) + <span class="s">" minutes"</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/orders/Orders.java</summary><ol><li><b>Line 3</b> <code>import com.example.house.kitchen.internal.Stove;</code><span>Java has no objection. The class is public.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/house/kitchen/internal/Stove.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/internal/Stove.java"><span class="k">package</span> com.example.house.kitchen.internal;
+
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Stove</span> {
+
+    <span class="k">public</span> <span class="k">int</span> minutesFor(<span class="t">String</span> dish) {
+        <span class="k">return</span> <span class="n">5</span> + dish.length();
+    }
+}</pre><div class="fname">📄 src/test/java/com/example/house/WallsTest.java</div><pre class="src" data-file="src/test/java/com/example/house/WallsTest.java"><span class="k">package</span> com.example.house;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.modulith.core.<span class="t">ApplicationModules</span>;
+
+<span class="k">class</span> <span class="t">WallsTest</span> {
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> nobody_goes_through_the_wall() {
+        <span class="t">ApplicationModules</span>.of(<span class="t">HouseApplication</span>.<span class="k">class</span>).verify();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/house/WallsTest.java</summary><ol><li><b>Line 10</b> <code>ApplicationModules.of(HouseApplication.class).verify();</code><span>Throws, with a list of everything that is not allowed.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package -DskipTests</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 1.923 seconds (process running for 2.356)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>Idli, ready in 9 minutes</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.562 s &lt;&lt;&lt; FAILURE! -- in com.example.house.WallsTest
+- Module &#x27;orders&#x27; depends on non-exposed type com.example.house.kitchen.internal.Stove within module &#x27;kitchen&#x27;!
+Orders declares constructor Orders(Stove) in (Orders.java:0)
+- Module &#x27;orders&#x27; depends on non-exposed type com.example.house.kitchen.internal.Stove within module &#x27;kitchen&#x27;!
+Method &lt;com.example.house.orders.Orders.place(java.lang.String)&gt; calls method &lt;com.example.house.kitchen.internal.Stove.minutesFor(java.lang.String)&gt; in (Orders.java:17)
+- Module &#x27;orders&#x27; depends on non-exposed type com.example.house.kitchen.internal.Stove within module &#x27;kitchen&#x27;!
+Field &lt;com.example.house.orders.Orders.stove&gt; has type &lt;com.example.house.kitchen.internal.Stove&gt; in (Orders.java:0)
+- Module &#x27;orders&#x27; depends on non-exposed type com.example.house.kitchen.internal.Stove within module &#x27;kitchen&#x27;!
+Constructor &lt;com.example.house.orders.Orders.&lt;init&gt;(com.example.house.kitchen.internal.Stove)&gt; has parameter of type &lt;com.example.house.kitchen.internal.Stove&gt; in (Orders.java:0)
+... (7 more lines)</pre></div></div>
+<p>The program compiles, starts and gives the right answer. <i>Idli, ready in 9 minutes</i>. A review could easily miss it. The test does not. It says that the module orders depends on a non-exposed type, and lists each place, the field, the constructor, and the call in line 17. Nothing has gone wrong yet. It would have gone wrong three months later, when the kitchen gets a second stove and changes a class which it believed to be its own private matter.</p>
+<p>The repair is to use the door. <code>Kitchen</code> has a method that gives the answer, without saying that there is a stove at all.</p>
+<div class="codewrap tests boot" data-k="wall2"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Through the door · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/kitchen/Kitchen.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/Kitchen.java"><span class="k">package</span> com.example.house.kitchen;
+
+<span class="k">import</span> com.example.house.kitchen.internal.<span class="t">Stove</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Kitchen</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Stove</span> stove;
+
+    <span class="k">public</span> <span class="t">Kitchen</span>(<span class="t">Stove</span> stove) {
+        <span class="k">this</span>.stove = stove;
+    }
+
+    <span class="k">public</span> <span class="t">String</span> cook(<span class="t">String</span> dish) {
+        <span class="k">return</span> dish + <span class="s">", ready in "</span> + stove.minutesFor(dish) + <span class="s">" minutes"</span>;
+    }
+}</pre><div class="fname">📄 src/main/java/com/example/house/orders/Orders.java</div><pre class="src" data-file="src/main/java/com/example/house/orders/Orders.java"><span class="k">package</span> com.example.house.orders;
+
+<span class="k">import</span> com.example.house.kitchen.<span class="t">Kitchen</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Orders</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Kitchen</span> kitchen;
+
+    <span class="k">public</span> <span class="t">Orders</span>(<span class="t">Kitchen</span> kitchen) {
+        <span class="k">this</span>.kitchen = kitchen;
+    }
+
+    <span class="a">@PostMapping</span>(<span class="s">"/orders/{dish}"</span>)
+    <span class="k">public</span> <span class="t">String</span> place(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="k">return</span> kitchen.cook(dish);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.296 s -- in com.example.house.WallsTest</pre></div></div>
+<p>The test is green. If the kitchen had no such method, that would be a reason for a talk between two people, and this talk is what the wall is for. Either the kitchen offers something more, or the wish belongs somewhere else.</p>
+<h3>How to find the rooms</h3>
+<p>Nobody can tell you the right cut from outside, but there are questions that help. Write down ten sentences about what your business does: a guest orders a dish, the kitchen cooks it, the till writes a bill, the stock is counted. The subjects of the sentences are good candidates. Then look at the last twenty changes and note for each which candidates it would have touched. If most of them stay in one room, the cut is good. If two rooms are always touched together, they are one.</p>
+<p>Listen to the words, too. For the kitchen a dish has a recipe and a time. For the till it has a price and a tax. If you make one class <code>Dish</code> for both, it grows with each wish of either side. Let each module have a <code>Dish</code> of its own with three fields. They share the number of the dish and nothing else. Two small classes with the same name look like repetition. In truth they are two different thoughts.</p>
+<h3>Three rules, one after the other</h3>
+<p>The test checks whether the used class is exposed, whether you have allowed this door, if you have made a list, and whether there is a circle. The next part explains the last two. In the animation you can already try them out. Choose also the last entry, the SQL statement.</p>
+<div class="viz" data-viz="jzwall"></div>
+<p>With the statement all three rules are silent. A table is no class. Keep this in mind, we come back to it in the part about tables.</p>
+<h3>What the wall does not do</h3>
+<p>It exists only in the test. If nobody runs the test, or if somebody switches it off for a week, there is no wall. So it must be part of the build that decides whether a change may go in. It takes one or two seconds. You can also set <code>spring.modulith.runtime.verification-enabled=true</code> and let the program refuse to start, but that is late.</p>
+<p>It does not see reflection, texts in SQL, or addresses in HTTP calls. And it cannot tell you whether your modules are cut in a good way. If a module has twenty classes in its door and two behind it, the wall is there and protects nothing. A good module is like a good shop counter, narrow in front and deep behind.</p>
+<h3>Beginning in an old program</h3>
+<p>In a program that has grown for years <code>verify()</code> will list hundreds of places. Nobody repairs these in one go. Begin with one module whose subject you know well. With <code>detectViolations().filter(...)</code> you can let the known places pass and stop only new ones. Write the number of known places on the wall of the office. It should become smaller each week, and it must never become larger. Shopify works in a similar way with lists of known violations. The wrong belief here is that one must tidy up first and can check afterwards. Without a check the mess comes back faster than you tidy.</p>
+</section>
+<section class="card reveal jsec" id="circle" data-say="circle"><div class="sec-num">Part 3</div><h2><span class="sec-em">🔄</span><span>Going round in circles: cycles, bells and named doors</span></h2>
+<p>Two neighbours have lent each other their keys. When Asha has locked herself out, she rings at Ravi's. When Ravi has locked himself out, he rings at Asha's. It works for years. Then both leave their flats on the same evening, each with the key of the other lying on the kitchen table. Neither has done anything wrong. The arrangement has a circle in it, and a circle has no beginning.</p>
+<p>In a program a circle arises just as harmlessly. An order goes to the kitchen, so the orders use the kitchen. When the dish is ready, the kitchen tells the order, so the kitchen uses the orders. Both calls make sense. Together they mean that neither can be understood, tested or released without the other. In truth there are no two modules any more but one, with a line painted through the middle.</p>
+<h3>The circle in code</h3>
+<div class="codewrap tests boot" data-k="cycle"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Each one needs the other · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/orders/Orders.java</div><pre class="src" data-file="src/main/java/com/example/house/orders/Orders.java"><span class="k">package</span> com.example.house.orders;
+
+<span class="k">import</span> com.example.house.kitchen.<span class="t">Kitchen</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Orders</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Kitchen</span> kitchen;
+    <span class="k">private</span> <span class="t">String</span> state = <span class="s">"open"</span>;
+
+    <span class="k">public</span> <span class="t">Orders</span>(<span class="t">Kitchen</span> kitchen) {
+        <span class="k">this</span>.kitchen = kitchen;
+    }
+
+    <span class="k">public</span> <span class="k">void</span> place(<span class="t">String</span> dish) {
+        kitchen.cook(dish);
+    }
+
+    <span class="k">public</span> <span class="k">void</span> ready() {
+        state = <span class="s">"ready"</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/orders/Orders.java</summary><ol><li><b>Line 17</b> <code>kitchen.cook(dish);</code><span>Orders call the kitchen.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/house/kitchen/Kitchen.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/Kitchen.java"><span class="k">package</span> com.example.house.kitchen;
+
+<span class="k">import</span> com.example.house.orders.<span class="t">Orders</span>;
+<span class="k">import</span> org.springframework.context.annotation.<span class="t">Lazy</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Kitchen</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Orders</span> orders;
+
+    <span class="k">public</span> <span class="t">Kitchen</span>(<span class="a">@Lazy</span> <span class="t">Orders</span> orders) {
+        <span class="k">this</span>.orders = orders;
+    }
+
+    <span class="k">public</span> <span class="k">void</span> cook(<span class="t">String</span> dish) {
+        orders.ready();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/kitchen/Kitchen.java</summary><ol><li><b>Line 12</b> <code>public Kitchen(@Lazy Orders orders) {</code><span>A trick that lets Spring start in spite of the circle.</span></li><li><b>Line 17</b> <code>orders.ready();</code><span>And the kitchen calls the orders.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.649 s &lt;&lt;&lt; FAILURE! -- in com.example.house.WallsTest
+- Cycle detected: Slice kitchen -&gt; 
+                Slice orders -&gt; 
+                Slice kitchen
+  1. Dependencies of Slice kitchen
+    - Constructor &lt;com.example.house.kitchen.Kitchen.&lt;init&gt;(com.example.house.orders.Orders)&gt; has parameter of type &lt;com.example.house.orders.Orders&gt; in (Kitchen.java:0)
+    - Field &lt;com.example.house.kitchen.Kitchen.orders&gt; has type &lt;com.example.house.orders.Orders&gt; in (Kitchen.java:0)
+    - Method &lt;com.example.house.kitchen.Kitchen.cook(java.lang.String)&gt; calls method &lt;com.example.house.orders.Orders.ready()&gt; in (Kitchen.java:17)
+  2. Dependencies of Slice orders
+    - Constructor &lt;com.example.house.orders.Orders.&lt;init&gt;(com.example.house.kitchen.Kitchen)&gt; has parameter of type &lt;com.example.house.kitchen.Kitchen&gt; in (Orders.java:0)
+    - Field &lt;com.example.house.orders.Orders.kitchen&gt; has type &lt;com.example.house.kitchen.Kitchen&gt; in (Orders.java:0)
+    - Method &lt;com.example.house.orders.Orders.place(java.lang.String)&gt; calls method &lt;com.example.house.kitchen.Kitchen.cook(java.lang.String)&gt; in (Orders.java:17)
+... (11 more lines)</pre></div></div>
+<p>Without a trick Spring would refuse to start this. Two beans need each other in the constructor, and since Boot 2.6 this is an error, as you read in chapter 2. Somebody wrote <code>@Lazy</code>, which hands in a placeholder at first, and the start succeeds. The error message had been right, and it was silenced. The test finds the circle and prints it: kitchen, orders, kitchen. Below it stand the lines on both sides that form it. You can break it at either side, and this list tells you which one has fewer places.</p>
+<h3>A bell instead of a key</h3>
+<p>Which of the two arrows is the wrong one can be found out with a question about the business. Can there be orders without a kitchen, and a kitchen without orders. A kitchen could also cook for a wedding. It need not know what an order is. So the arrow from the kitchen to the orders has to go. The kitchen rings a bell instead. It publishes an event, <code>DishReady</code>, and the orders listen.</p>
+<div class="codewrap tests boot" data-k="cycle2"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The kitchen rings a bell · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/kitchen/Kitchen.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/Kitchen.java"><span class="k">package</span> com.example.house.kitchen;
+
+<span class="k">import</span> org.springframework.context.<span class="t">ApplicationEventPublisher</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Kitchen</span> {
+
+    <span class="k">public</span> <span class="k">record</span> <span class="t">DishReady</span>(<span class="t">String</span> dish) {}
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">ApplicationEventPublisher</span> events;
+
+    <span class="k">public</span> <span class="t">Kitchen</span>(<span class="t">ApplicationEventPublisher</span> events) {
+        <span class="k">this</span>.events = events;
+    }
+
+    <span class="k">public</span> <span class="k">void</span> cook(<span class="t">String</span> dish) {
+        events.publishEvent(<span class="k">new</span> <span class="t">DishReady</span>(dish));
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/kitchen/Kitchen.java</summary><ol><li><b>Line 9</b> <code>public record DishReady(String dish) {}</code><span>The event belongs to the one who says it.</span></li><li><b>Line 18</b> <code>events.publishEvent(new DishReady(dish));</code><span>The kitchen does not know who listens.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/house/orders/Orders.java</div><pre class="src" data-file="src/main/java/com/example/house/orders/Orders.java"><span class="k">package</span> com.example.house.orders;
+
+<span class="k">import</span> com.example.house.kitchen.<span class="t">Kitchen</span>;
+<span class="k">import</span> org.springframework.context.event.<span class="t">EventListener</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Orders</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Kitchen</span> kitchen;
+    <span class="k">private</span> <span class="t">String</span> state = <span class="s">"open"</span>;
+
+    <span class="k">public</span> <span class="t">Orders</span>(<span class="t">Kitchen</span> kitchen) {
+        <span class="k">this</span>.kitchen = kitchen;
+    }
+
+    <span class="k">public</span> <span class="k">void</span> place(<span class="t">String</span> dish) {
+        kitchen.cook(dish);
+    }
+
+    <span class="a">@EventListener</span>
+    <span class="k">void</span> on(<span class="t">Kitchen</span>.<span class="t">DishReady</span> ready) {
+        state = <span class="s">"ready"</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/orders/Orders.java</summary><ol><li><b>Line 21</b> <code>@EventListener</code><span>Orders know the kitchen anyway, so they may listen to it.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.300 s -- in com.example.house.WallsTest</pre></div></div>
+<p>The test is green. The information still flows from the kitchen to the orders. What has turned round is who knows whom. The class of the event belongs to the kitchen, since it is the one that speaks. The orders import it, and they knew the kitchen before. This is the point to remember. An event does not only make things loose, it turns the arrow round. If you put the event into the wrong module, the circle is still there.</p>
+<p>In the animation you see how such a check works. The modules are put into a row, each one after those that it uses. If at some point nobody can be next, the rest is a circle.</p>
+<div class="viz" data-viz="jzcycle"></div>
+<p>At the start the circle goes through three modules: orders, kitchen, till, and back. Such circles are the usual ones in real programs. No single person sees them, because each of the three only knows his own arrow. Turn one off, and the row can be built.</p>
+<h3>Follow the check by hand</h3>
+<p>Take the arrows of the animation. Orders use kitchen and guests, kitchen uses till, till uses orders.</p>
+<ol>
+<li>Who uses nobody. Only guests. It gets place 1.</li>
+<li>Who uses only guests. Nobody. The orders also use the kitchen, the kitchen uses the till, and the till uses the orders.</li>
+<li>So three are left and none can be next. Follow the arrows from any of them, and you come back to where you started.</li>
+<li>Switch off the arrow from the till to the orders. Now the till uses nobody and gets place 2, the kitchen place 3, the orders place 4.</li>
+</ol>
+<p>This row is worth something in itself. It is the order in which a new colleague should read the program. It is also the order in which modules could be taken out later.</p>
+<h3>Doors with a name, and a list of allowed ones</h3>
+<p>By default a module may use the door of every other one. In a small house this is fine. In a larger one you want to say more exactly who may use what. The till should hear when a dish is ready, and it should not be able to give orders to the kitchen. For this a module can have more than one door. A package with <code>@NamedInterface</code> becomes a door with a name. And with <code>@ApplicationModule(allowedDependencies = ...)</code> a module writes down which doors it uses. Both annotations stand in the file <code>package-info.java</code>, a file that only describes its package.</p>
+<div class="codewrap tests boot" data-k="doors"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A door with a name · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/kitchen/events/package-info.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/events/package-info.java"><span class="a">@org</span>.springframework.modulith.<span class="t">NamedInterface</span>(<span class="s">"events"</span>)
+<span class="k">package</span> com.example.house.kitchen.events;</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/kitchen/events/package-info.java</summary><ol><li><b>Line 1</b> <code>@org.springframework.modulith.NamedInterface(&quot;events&quot;)</code><span>This package is open for others, under the name events.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/house/till/package-info.java</div><pre class="src" data-file="src/main/java/com/example/house/till/package-info.java"><span class="a">@org</span>.springframework.modulith.<span class="t">ApplicationModule</span>(displayName = <span class="s">"The till"</span>, allowedDependencies = <span class="s">"kitchen :: events"</span>)
+<span class="k">package</span> com.example.house.till;</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/till/package-info.java</summary><ol><li><b>Line 1</b> <code>@org.springframework.modulith.ApplicationModule(displayName = &quot;The till&quot;, allowedDependencies = &quot;kitchen :: events&quot;)</code><span>The till may use this one door and nothing else.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/house/till/Till.java</div><pre class="src" data-file="src/main/java/com/example/house/till/Till.java"><span class="k">package</span> com.example.house.till;
+
+<span class="k">import</span> com.example.house.kitchen.<span class="t">Kitchen</span>;
+<span class="k">import</span> com.example.house.kitchen.events.<span class="t">DishReady</span>;
+<span class="k">import</span> org.springframework.context.event.<span class="t">EventListener</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Till</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Kitchen</span> kitchen;
+
+    <span class="k">public</span> <span class="t">Till</span>(<span class="t">Kitchen</span> kitchen) {
+        <span class="k">this</span>.kitchen = kitchen;
+    }
+
+    <span class="a">@EventListener</span>
+    <span class="k">void</span> on(<span class="t">DishReady</span> ready) {}
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/till/Till.java</summary><ol><li><b>Line 11</b> <code>private final Kitchen kitchen;</code><span>The main door of the kitchen, which is not on the list.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.959 s &lt;&lt;&lt; FAILURE! -- in com.example.house.WallsTest
+org.springframework.modulith.core.Violations: - Module &#x27;till&#x27; depends on module &#x27;kitchen&#x27; via com.example.house.till.Till -&gt; com.example.house.kitchen.Kitchen. Allowed targets: kitchen :: events.</pre></div></div>
+<p>The till used the main door of the kitchen, and it had written down only the door <code>events</code>. The message names the class, the target and what would have been allowed. The class <code>Kitchen</code> is exposed, so without the list nobody would have complained.</p>
+<p>The list works like a budget. Of course anybody can add an entry. But then a line appears in the change that says <i>the till now also depends on the kitchen</i>, and somebody will ask why. Without the list this sentence is hidden in an import among thirty others.</p>
+<h3>The circle through the attic</h3>
+<p>Many programs have a package <code>common</code> or <code>shared</code>. It begins with a class for dates. Then somebody puts <code>Guest</code> into it, because three modules need it, and after a year half of the business lives there. For the check everything is fine. All arrows point to <code>common</code>, and none comes back. But each change in it touches all modules. It is the ball of mud, moved to the attic.</p>
+<p>Keep there only what has no opinion about your business: a money type, a format for dates. Everything else has an owner. If three modules need the guest, there is a module <code>guests</code>, and the others ask it or keep the number of the guest. Look into the package once a quarter and count its classes. A growing number is a sign that somebody did not want to decide where a thing belongs.</p>
+<h3>How much is enough</h3>
+<p>Do not begin with lists for all modules. Begin with the check for circles and internal classes, which costs nothing. Add a list where a module is meant to stay small and independent, usually those at the beginning of the row. A frequent belief is that one should replace all calls between modules by events. A call through the door is easy to follow, and it gives an answer. Use an event if the speaker should not know the listener. If the orders need the price now in order to go on, they should simply ask for it.</p>
+</section>
+<section class="card reveal jsec" id="registry" data-say="registry"><div class="sec-num">Part 4</div><h2><span class="sec-em">📒</span><span>The book of announcements: events that are not forgotten</span></h2>
+<p>In the last chapter the cook called through the kitchen, and whoever was in the cellar at that moment did not hear it. Then we built a tray for letters. In this inn there is something in between. Beside the door hangs a book. Whoever announces something also writes it into the book, one line for each person who should know. Each of them makes a tick when he has done his part. In the evening the landlady goes through the book and looks for lines without a tick.</p>
+<p>This book is the <b>event publication registry</b> of Spring Modulith. It is an outbox like the one that you built by hand, for events within one program. You add the starter <code>spring-modulith-starter-jdbc</code>, and a table named <code>event_publication</code> is created. The listener gets another annotation, <code>@ApplicationModuleListener</code>. It is short for three that you know: <code>@Async</code>, <code>@TransactionalEventListener</code> and <code>@Transactional</code> with <code>REQUIRES_NEW</code>. So the listener runs after the commit, on another thread, and in a transaction of its own.</p>
+<h3>Three orders and no gas</h3>
+<p>The gas in the kitchen is off. Idli can be made without it. Dosa needs the big pan, so the listener throws an exception. With Vada we pull the plug in the middle of cooking.</p>
+<div class="codewrap tests boot" data-k="letters"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three orders, no gas · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/orders/Orders.java</div><pre class="src" data-file="src/main/java/com/example/house/orders/Orders.java"><span class="k">package</span> com.example.house.orders;
+
+<span class="k">import</span> org.springframework.context.<span class="t">ApplicationEventPublisher</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Orders</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">ApplicationEventPublisher</span> events;
+
+    <span class="k">public</span> <span class="t">Orders</span>(<span class="t">JdbcClient</span> db, <span class="t">ApplicationEventPublisher</span> events) {
+        <span class="k">this</span>.db = db;
+        <span class="k">this</span>.events = events;
+    }
+
+    <span class="a">@PostMapping</span>(<span class="s">"/orders/{dish}"</span>)
+    <span class="a">@Transactional</span>
+    <span class="k">public</span> <span class="t">String</span> place(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="k">long</span> id = db.sql(<span class="s">"insert into orders (dish) values (?) returning id"</span>).param(dish).query(<span class="t">Long</span>.<span class="k">class</span>).single();
+        events.publishEvent(<span class="k">new</span> <span class="t">OrderPlaced</span>(id, dish));
+        <span class="k">return</span> <span class="s">"order "</span> + id + <span class="s">" taken"</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/orders/Orders.java</summary><ol><li><b>Line 20</b> <code>@Transactional</code><span>Order and event belong together.</span></li><li><b>Line 23</b> <code>events.publishEvent(new OrderPlaced(id, dish));</code><span>The registry notes the event in the same transaction.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/house/kitchen/Kitchen.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/Kitchen.java"><span class="k">package</span> com.example.house.kitchen;
+
+<span class="k">import</span> com.example.house.orders.<span class="t">OrderPlaced</span>;
+<span class="k">import</span> org.slf4j.*;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.modulith.events.<span class="t">ApplicationModuleListener</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Kitchen</span> {
+
+    <span class="k">private</span> <span class="k">static</span> <span class="k">final</span> <span class="t">Logger</span> log = <span class="t">LoggerFactory</span>.getLogger(<span class="t">Kitchen</span>.<span class="k">class</span>);
+    <span class="k">private</span> <span class="k">final</span> <span class="k">boolean</span> gas;
+
+    <span class="k">public</span> <span class="t">Kitchen</span>(<span class="a">@Value</span>(<span class="s">"${house.gas:true}"</span>) <span class="k">boolean</span> gas) {
+        <span class="k">this</span>.gas = gas;
+    }
+
+    <span class="a">@ApplicationModuleListener</span>
+    <span class="k">void</span> on(<span class="t">OrderPlaced</span> order) {
+        <span class="k">if</span> (order.dish().equals(<span class="s">"Dosa"</span>) &amp;&amp; !gas) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(<span class="s">"no gas for the big pan"</span>);
+        <span class="k">if</span> (order.dish().equals(<span class="s">"Vada"</span>) &amp;&amp; !gas) <span class="t">Runtime</span>.getRuntime().halt(<span class="n">1</span>);
+        log.info(<span class="s">"cooked {} for order {}"</span>, order.dish(), order.id());
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/kitchen/Kitchen.java</summary><ol><li><b>Line 19</b> <code>@ApplicationModuleListener</code><span>After the commit, on another thread, in a transaction of its own.</span></li><li><b>Line 21</b> <code>if (order.dish().equals(&quot;Dosa&quot;) &amp;&amp; !gas) throw new IllegalStateException(&quot;no gas for the big pan&quot;);</code><span>Dosa needs the big pan, so this one fails.</span></li><li><b>Line 22</b> <code>if (order.dish().equals(&quot;Vada&quot;) &amp;&amp; !gas) Runtime.getRuntime().halt(1);</code><span>With Vada the plug is pulled.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/house/Again.java</div><pre class="src" data-file="src/main/java/com/example/house/Again.java"><span class="k">package</span> com.example.house;
+
+<span class="k">import</span> org.springframework.modulith.events.*;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">class</span> <span class="t">Again</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">FailedEventPublications</span> failed;
+
+    <span class="t">Again</span>(<span class="t">FailedEventPublications</span> failed) {
+        <span class="k">this</span>.failed = failed;
+    }
+
+    <span class="a">@PostMapping</span>(<span class="s">"/again"</span>)
+    <span class="k">void</span> again() {
+        failed.resubmit(<span class="t">ResubmissionOptions</span>.defaults());
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/Again.java</summary><ol><li><b>Line 9</b> <code>private final FailedEventPublications failed;</code><span>A bean of Modulith that knows all events with the state FAILED.</span></li><li><b>Line 17</b> <code>failed.resubmit(ResubmissionOptions.defaults());</code><span>Try all of them again.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar --house.gas=false</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 2.5 seconds (process running for 2.848)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>order 1 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Dosa</pre></div><div class="out"><span>Response</span><pre>order 2 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 1</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="out"><span>App log</span><pre>INFO  [task-1] com.example.house.kitchen.Kitchen : cooked Idli for order 1
+ERROR [task-2] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void com.example.house.kitchen.Kitchen.on(com.example.house.orders.OrderPlaced)
+java.lang.IllegalStateException: no gas for the big pan</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select serialized_event as event, status, completion_attempts as attempts, completion_date is not null as done from event_publication order by publication_date&quot;</pre></div><div class="out"><span>Terminal output</span><pre>         event          |  status   | attempts | done 
+------------------------+-----------+----------+------
+ {&quot;id&quot;:1,&quot;dish&quot;:&quot;Idli&quot;} | COMPLETED |        1 | t
+ {&quot;id&quot;:2,&quot;dish&quot;:&quot;Dosa&quot;} | FAILED    |        1 | f
+(2 rows)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Vada</pre></div><div class="out"><span>Response</span><pre>order 3 taken</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 3.259 seconds (process running for 3.757)</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select serialized_event as event, status, completion_attempts as attempts, completion_date is not null as done from event_publication order by publication_date&quot;</pre></div><div class="out"><span>Terminal output</span><pre>         event          |   status   | attempts | done 
+------------------------+------------+----------+------
+ {&quot;id&quot;:1,&quot;dish&quot;:&quot;Idli&quot;} | COMPLETED  |        1 | t
+ {&quot;id&quot;:2,&quot;dish&quot;:&quot;Dosa&quot;} | FAILED     |        1 | f
+ {&quot;id&quot;:3,&quot;dish&quot;:&quot;Vada&quot;} | PROCESSING |        1 | f
+(3 rows)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/again</pre></div><div class="out"><span>Response</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 1</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="out"><span>App log</span><pre>INFO  [task-1] com.example.house.kitchen.Kitchen : cooked Dosa for order 2</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select serialized_event as event, status, completion_attempts as attempts, completion_date is not null as done from event_publication order by publication_date&quot;</pre></div><div class="out"><span>Terminal output</span><pre>         event          |   status   | attempts | done 
+------------------------+------------+----------+------
+ {&quot;id&quot;:1,&quot;dish&quot;:&quot;Idli&quot;} | COMPLETED  |        1 | t
+ {&quot;id&quot;:2,&quot;dish&quot;:&quot;Dosa&quot;} | COMPLETED  |        2 | t
+ {&quot;id&quot;:3,&quot;dish&quot;:&quot;Vada&quot;} | PROCESSING |        1 | f
+(3 rows)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar --spring.modulith.events.republish-outstanding-events-on-restart=true</pre></div><div class="out"><span>App log</span><pre>INFO  [task-1] com.example.house.kitchen.Kitchen : cooked Vada for order 3
+INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 2.773 seconds (process running for 3.182)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select serialized_event as event, status, completion_attempts as attempts, completion_date is not null as done from event_publication order by publication_date&quot;</pre></div><div class="out"><span>Terminal output</span><pre>         event          |  status   | attempts | done 
+------------------------+-----------+----------+------
+ {&quot;id&quot;:1,&quot;dish&quot;:&quot;Idli&quot;} | COMPLETED |        1 | t
+ {&quot;id&quot;:2,&quot;dish&quot;:&quot;Dosa&quot;} | COMPLETED |        2 | t
+ {&quot;id&quot;:3,&quot;dish&quot;:&quot;Vada&quot;} | COMPLETED |        2 | t
+(3 rows)</pre></div></div>
+<p>All three guests read that their order was taken. Go through the tables one after the other. After the first two orders Idli is <code>COMPLETED</code>, and Dosa is <code>FAILED</code> with one attempt. The log shows the exception. Up to here it is the same as with a plain <code>@TransactionalEventListener</code>, with the difference that the book knows about it.</p>
+<p>Then Vada came, and the program died. After the restart the row of Vada says <code>PROCESSING</code>. Nobody is processing anything. The row was written before the listener began, and nobody was left to change it. In the other part of the program there would be no trace at all of this event without the book.</p>
+<p>Now comes the point that most people miss. The program was started normally, and <i>nothing happened</i>. The book remembers, but it does not act. We called <code>/again</code>, which asks the bean <code>FailedEventPublications</code> to send out all failed events once more. Dosa was cooked and has two attempts now. Vada was not touched, because its row does not say <code>FAILED</code>.</p>
+<p>For the last start we set <code>republish-outstanding-events-on-restart</code>. This sends out everything that has no tick, whatever its state, and Vada was cooked too. The <a href="https://github.com/spring-projects/spring-modulith/blob/2.2.0/src/docs/antora/modules/ROOT/pages/appendix.adoc">documentation</a> advises against this setting if several copies of the program run. The reason is easy to see now. If copy two starts while copy one is really cooking Vada, copy two would cook it once more.</p>
+<div class="viz" data-viz="jzreg"></div>
+<h3>A plan that works with several copies</h3>
+<p>Try the combinations of power cut and afterwards in the animation. One of them does the right thing without a restart. It has two parts. First a limit after which work counts as stuck: <code>spring.modulith.events.staleness.processing=5m</code>. A monitor then turns such rows into <code>FAILED</code>. The limit must be longer than the longest normal run. Second a job with <code>@Scheduled</code> which calls <code>resubmit</code> every minute or so. One of the assignments does this and also gives up after some attempts.</p>
+<p>Work out what a guest experiences in the worst case. The plug is pulled just after the listener began. Restarting takes 30 seconds. The row counts as stuck after 5 minutes, the monitor looks once a minute, and the job runs once a minute. So it can take 5 + 1 + 1 = 7 minutes until the dish is cooked. For a mail this is fine. For a kitchen you would choose smaller numbers.</p>
+<h3>How it works inside</h3>
+<p>When you publish an event, Modulith looks up which listeners wait for the commit, and writes one row for each of them, in your transaction. In the row stand the name of the listener and the event as JSON. After the commit a small piece of code around the listener sets the state to <code>PROCESSING</code>, calls the listener, and sets the result. Three consequences follow.</p>
+<p>An event is stored text. If you rename a field of the record while rows are open, the new version may not be able to read them. Treat events like a message to a stranger, and only add fields.</p>
+<p>The name of the listener is stored as well. If you rename the method or the class, the open rows point to a listener that no longer exists. Empty the book before such a change.</p>
+<p>And it delivers at least once. The dish is cooked and committed, and then the row is ticked off. Between these two the plug can be pulled as well. So the listener must bear being called twice, here as everywhere. An assignment shows it.</p>
+<h3>Which announcement goes where</h3>
+<p>You now have four ways to pass on an event, and it helps to decide in a fixed order. If the listener may say no, use <code>@EventListener</code>. If it only wants to know and may miss one now and then, for example a counter, use <code>@TransactionalEventListener</code> with <code>@Async</code>. If it must not miss any, use <code>@ApplicationModuleListener</code> with the registry and a job that tries again. If it lives in another program, use <code>@Externalized</code>, which comes at the end of this chapter, or the outbox that you built yourself. The first two need no table. Do not pay for a book when nobody would ever look something up in it.</p>
+<h3>The table grows</h3>
+<p>Done rows stay. With 50,000 orders a day and three listeners there are 150,000 rows a day. Set <code>spring.modulith.events.completion-mode=DELETE</code> if you do not need them, or delete old ones at night through <code>CompletedEventPublications</code>. Create the table with Flyway in production, as you do with your own ones, and set <code>spring.modulith.events.jdbc.schema-initialization.enabled=false</code>. The statements are in the documentation. The belief to correct is that a registry guarantees delivery. It guarantees that you <i>can</i> deliver. Somebody still has to look into the book.</p>
+</section>
+<section class="card reveal jsec" id="rooms" data-say="rooms"><div class="sec-num">Part 5</div><h2><span class="sec-em">🚪</span><span>One room at a time: tests for a module</span></h2>
+<p>The fire brigade checks the kitchen of the inn. It does not ask all guests to leave, and it does not switch off the light in the office. It closes the doors of the kitchen, makes smoke, and sees whether the bell rings. If it had to empty the whole house for each check, it would come once in ten years.</p>
+<p>In chapter 8 you got to know two kinds of tests for Spring. A slice cuts horizontally, for example all controllers without the services. <code>@SpringBootTest</code> takes the whole house. With modules there is a third cut, a vertical one: one subject from the web down to the table, and nothing of the others. The annotation is <code>@ApplicationModuleTest</code>. The test class must lie in the package of the module.</p>
+<h3>Smoke in, bell out</h3>
+<p>The kitchen hears <code>OrderPlaced</code> and says <code>DishReady</code>. The orders say <code>OrderPlaced</code>. We test each of them alone.</p>
+<div class="codewrap tests boot" data-k="tests"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One room at a time · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/kitchen/Kitchen.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/Kitchen.java"><span class="k">package</span> com.example.house.kitchen;
+
+<span class="k">import</span> com.example.house.orders.<span class="t">OrderPlaced</span>;
+<span class="k">import</span> org.springframework.context.<span class="t">ApplicationEventPublisher</span>;
+<span class="k">import</span> org.springframework.modulith.events.<span class="t">ApplicationModuleListener</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Kitchen</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">ApplicationEventPublisher</span> events;
+
+    <span class="k">public</span> <span class="t">Kitchen</span>(<span class="t">ApplicationEventPublisher</span> events) {
+        <span class="k">this</span>.events = events;
+    }
+
+    <span class="a">@ApplicationModuleListener</span>
+    <span class="k">void</span> on(<span class="t">OrderPlaced</span> order) {
+        events.publishEvent(<span class="k">new</span> <span class="t">DishReady</span>(order.id(), order.dish()));
+    }
+}</pre><div class="fname">📄 src/test/java/com/example/house/kitchen/KitchenTest.java</div><pre class="src" data-file="src/test/java/com/example/house/kitchen/KitchenTest.java"><span class="k">package</span> com.example.house.kitchen;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+
+<span class="k">import</span> com.example.house.orders.<span class="t">OrderPlaced</span>;
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.context.<span class="t">ApplicationContext</span>;
+<span class="k">import</span> org.springframework.modulith.test.*;
+
+<span class="a">@ApplicationModuleTest</span>
+<span class="k">class</span> <span class="t">KitchenTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">ApplicationContext</span> house;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> an_order_becomes_a_dish(<span class="t">Scenario</span> scenario) {
+        scenario.publish(<span class="k">new</span> <span class="t">OrderPlaced</span>(<span class="n">7</span>, <span class="s">"Idli"</span>))
+                .andWaitForEventOfType(<span class="t">DishReady</span>.<span class="k">class</span>)
+                .matching(ready -&gt; ready.order() == <span class="n">7</span>)
+                .toArrive();
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> only_the_kitchen_is_open() {
+        assertThat(house.containsBean(<span class="s">"kitchen"</span>)).isTrue();
+        assertThat(house.containsBean(<span class="s">"orders"</span>)).isFalse();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/house/kitchen/KitchenTest.java</summary><ol><li><b>Line 11</b> <code>@ApplicationModuleTest</code><span>Start only the module of this package.</span></li><li><b>Line 18</b> <code>scenario.publish(new OrderPlaced(7, &quot;Idli&quot;))</code><span>Say the event in a transaction and commit it.</span></li><li><b>Line 19</b> <code>.andWaitForEventOfType(DishReady.class)</code><span>Wait until this event comes back.</span></li><li><b>Line 27</b> <code>assertThat(house.containsBean(&quot;orders&quot;)).isFalse();</code><span>The other module was not started.</span></li></ol></details><div class="fname">📄 src/test/java/com/example/house/orders/OrdersTest.java</div><pre class="src" data-file="src/test/java/com/example/house/orders/OrdersTest.java"><span class="k">package</span> com.example.house.orders;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.modulith.test.*;
+
+<span class="a">@ApplicationModuleTest</span>
+<span class="k">class</span> <span class="t">OrdersTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">Orders</span> orders;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> an_order_is_announced(<span class="t">AssertablePublishedEvents</span> events) {
+        orders.place(<span class="s">"Idli"</span>);
+        assertThat(events).contains(<span class="t">OrderPlaced</span>.<span class="k">class</span>).matching(order -&gt; order.dish().equals(<span class="s">"Idli"</span>));
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/house/orders/OrdersTest.java</summary><ol><li><b>Line 15</b> <code>void an_order_is_announced(AssertablePublishedEvents events) {</code><span>All events of this test are written down here.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.603 s -- in com.example.house.kitchen.KitchenTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.519 s -- in com.example.house.orders.OrdersTest</pre></div></div>
+<p>Three tests, all green. In the first one the class <code>Orders</code> did not exist. The test itself said that an order had been placed, and then waited for the answer. The second one proves this. <code>containsBean("orders")</code> is false. In the test for the orders nobody listened, and still we could check that the announcement was made, with the right dish.</p>
+<p>The first test class took about five seconds, the other one about half a second. Most of the first number is the start of the JVM and of the first Spring. You know this from the wardrobe in chapter 8. Each module is another setup, so each one starts its own Spring. With ten modules these are ten starts, though each of them is smaller than the whole.</p>
+<h3>Why the test needs a scenario</h3>
+<p>Think about what a test without help would look like. The listener runs only after a commit. A test with <code>@Transactional</code> rolls back at its end, so nothing would ever be heard. You would have to open a transaction by hand and commit it. Then the listener runs on another thread, so you would have to wait. Somebody would write <code>Thread.sleep(500)</code>, which is too long on a good day and too short on a bad one.</p>
+<p><code>Scenario</code> does these three things. <code>publish</code> or <code>stimulate</code> runs in a transaction that is committed. <code>andWaitForEventOfType</code> or <code>andWaitForStateChange</code> looks again and again until the result is there, or until the time is over. And <code>toArrive</code> or <code>toArriveAndVerify</code> says that this is all, or adds further checks. Because it really commits, the rows stay in the database. Clean up at the beginning of the next test, as in chapter 8.</p>
+<h3>When the test does not start</h3>
+<p>Suppose the orders asked the kitchen directly, <code>kitchen.minutesFor(dish)</code>. In a test for the orders alone there is no kitchen, and the start fails with a missing bean. You have three choices.</p>
+<ol>
+<li>Put an actor in its place with <code>@MockitoBean Kitchen kitchen</code>. This is usually right.</li>
+<li>Start the neighbours too: <code>@ApplicationModuleTest(BootstrapMode.DIRECT_DEPENDENCIES)</code>. This tests the real cooperation, and it is slower.</li>
+<li>Ask whether the orders need the answer at all, or whether an event would do.</li>
+</ol>
+<p>So the test tells you something about the design. If you need five actors to test one module, this module depends on five others. The number of <code>@MockitoBean</code> lines is a measure that nobody can talk away.</p>
+<h3>Calculate the gain</h3>
+<p>Suppose a program has 10 modules with 20 tests each that need Spring. The start of the whole house takes 12 seconds, that of one module 4 seconds. Each test then takes a tenth of a second.</p>
+<ol>
+<li>All 200 tests with <code>@SpringBootTest</code> and one shared start need 12 + 200 × 0.1 = 32 seconds.</li>
+<li>As module tests they need 10 × 4 + 200 × 0.1 = 60 seconds. This is slower.</li>
+<li>Somebody works on the kitchen and runs only its tests. With the whole house that takes 12 + 2 = 14 seconds, and with the module 4 + 2 = 6.</li>
+</ol>
+<p>So module tests do not pay off through the total time. They pay off for the person who sits in front of the screen and runs the same twenty tests fifty times a day. And they pay off when a test fails. If the kitchen test is red, the mistake is in the kitchen. If one of 200 tests of the whole house is red, it can be anywhere.</p>
+<h3>Only what has changed</h3>
+<p>A program with 30 modules has many tests, and a change usually touches one or two modules. The test starter of Modulith can find out through Git which files have changed, and then run only the tests of these modules and of those that depend on them. This works because the walls are checked. If the kitchen cannot use the till, a change in the till cannot break the kitchen. Here the wall gives something back each day. On the main branch run all tests anyway, at least once a day, since a wall may have a hole that nobody knows.</p>
+<h3>What still needs the whole house</h3>
+<p>Module tests do not show whether the modules fit together. The kitchen test says <code>OrderPlaced</code> with values that the author of the test has thought of. If the orders really send a dish in small letters, both tests are green and no dish is cooked. Keep a few tests with <code>@SpringBootTest</code> that go through all modules, one for each important way of a guest. A widespread belief is that good modules make such tests unnecessary. They make most of them unnecessary.</p>
+</section>
+<section class="card reveal jsec" id="tables" data-say="tables"><div class="sec-num">Part 6</div><h2><span class="sec-em">🗃️</span><span>Whose drawer is it: tables that belong to a module</span></h2>
+<p>The walls of the inn are thick by now, and each room has its door. Only in the cellar there are no walls. There stand the cupboards of the kitchen, the bar and the office side by side, and whoever goes down can open each of them. The accountant has got used to counting the plates in the kitchen cupboard, to see how many dinners were sold. One day the cook gets a second cupboard and puts half of the plates into it. In the evening the accounts are wrong, and nobody upstairs has changed anything.</p>
+<p>The cellar is the database. One program with one database is a good thing, since it gives you transactions and backups in one piece. But a statement such as <code>select ... from orders</code> works from everywhere, and no compiler and no <code>verify()</code> objects.</p>
+<h3>A hole in the wall</h3>
+<p>The till counts how many portions of a dish were sold. It reads the table of the orders.</p>
+<div class="codewrap tests boot" data-k="blind"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A hole that verify() does not see · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/till/Till.java</div><pre class="src" data-file="src/main/java/com/example/house/till/Till.java"><span class="k">package</span> com.example.house.till;
+
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Till</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Till</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="k">public</span> <span class="k">int</span> sold(<span class="t">String</span> dish) {
+        <span class="k">return</span> db.sql(<span class="s">"select count(*) from orders where dish = ?"</span>).param(dish).query(<span class="t">Integer</span>.<span class="k">class</span>).single();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/till/Till.java</summary><ol><li><b>Line 16</b> <code>return db.sql(&quot;select count(*) from orders where dish = ?&quot;).param(dish).query(Integer.class).single();</code><span>A table of the module orders. For Java this is only a text.</span></li></ol></details><div class="fname">📄 src/test/java/com/example/house/TablesTest.java</div><pre class="src" data-file="src/test/java/com/example/house/TablesTest.java"><span class="k">package</span> com.example.house;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+
+<span class="k">import</span> java.nio.file.*;
+<span class="k">import</span> java.util.*;
+<span class="k">import</span> java.util.regex.<span class="t">Pattern</span>;
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+
+<span class="k">class</span> <span class="t">TablesTest</span> {
+
+    <span class="k">static</span> <span class="k">final</span> <span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">String</span>&gt; <span class="t">OWNER</span> = <span class="t">Map</span>.of(<span class="s">"orders"</span>, <span class="s">"orders"</span>, <span class="s">"sold_dish"</span>, <span class="s">"till"</span>);
+    <span class="k">static</span> <span class="k">final</span> <span class="t">Pattern</span> <span class="t">TABLE</span> = <span class="t">Pattern</span>.compile(<span class="s">"\\b(?:from|join|into|update)\\s+(\\w+)"</span>);
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> every_module_reads_only_its_own_tables() <span class="k">throws</span> <span class="t">Exception</span> {
+        <span class="k">var</span> root = <span class="t">Path</span>.of(<span class="s">"src/main/java/com/example/house"</span>);
+        <span class="k">var</span> wrong = <span class="k">new</span> <span class="t">ArrayList</span>&lt;<span class="t">String</span>&gt;();
+        <span class="k">try</span> (<span class="k">var</span> files = <span class="t">Files</span>.walk(root)) {
+            <span class="k">for</span> (<span class="k">var</span> file : files.filter(f -&gt; f.toString().endsWith(<span class="s">".java"</span>)).toList()) {
+                <span class="k">var</span> <span class="k">module</span> = root.relativize(file).getName(<span class="n">0</span>).toString();
+                <span class="k">var</span> table = <span class="t">TABLE</span>.matcher(<span class="t">Files</span>.readString(file));
+                <span class="k">while</span> (table.find()) {
+                    <span class="k">var</span> owner = <span class="t">OWNER</span>.get(table.group(<span class="n">1</span>));
+                    <span class="k">if</span> (owner != <span class="k">null</span> &amp;&amp; !owner.equals(<span class="k">module</span>)) wrong.add(<span class="k">module</span> + <span class="s">" uses the table "</span> + table.group(<span class="n">1</span>) + <span class="s">" of "</span> + owner);
+                }
+            }
+        }
+        assertThat(wrong).isEmpty();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/house/TablesTest.java</summary><ol><li><b>Line 12</b> <code>static final Map&lt;String, String&gt; OWNER = Map.of(&quot;orders&quot;, &quot;orders&quot;, &quot;sold_dish&quot;, &quot;till&quot;);</code><span>Which module owns which table.</span></li><li><b>Line 13</b> <code>static final Pattern TABLE = Pattern.compile(&quot;\\b(?:from|join|into|update)\\s+(\\w+)&quot;);</code><span>The word after from, join, into or update.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.400 s -- in com.example.house.WallsTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.094 s &lt;&lt;&lt; FAILURE! -- in com.example.house.TablesTest
+Expecting empty but was: [&quot;till uses the table orders of orders&quot;]
+Expecting empty but was: [&quot;till uses the table orders of orders&quot;]</pre></div></div>
+<p>The test for the walls is green. The till uses no class of the orders. The second test is one that we wrote ourselves. It has a small list of which table belongs to whom, searches all classes for words after <i>from</i>, <i>join</i>, <i>into</i> and <i>update</i>, and finds <i>till uses the table orders of orders</i>. It is 15 lines of simple code, and it can be fooled by a strange line break. For a team that wants to keep the rule it is enough. Against a team that does not want to, nothing helps.</p>
+<p>What is so bad about reading. The orders are no longer free to change their own table. If they split it, rename a column, or keep cancelled orders in it from now on, the till calculates wrongly. The rule from chapter 6, that old and new code must live with one table, now applies between two parts of your own program, and nobody knows it.</p>
+<h3>Three ways to the number</h3>
+<p>The till can <b>ask</b>. <code>orders.countSold("Idli")</code> goes through the door, and the orders are free to change what lies behind. This is the right way if the number is asked for now and then. It becomes slow when the till wants to show a list of 500 dishes and asks 500 times. Then the door should offer a method for the whole list.</p>
+<p>The orders can offer a <b>view</b>, a named query in the database that belongs to them and that they promise to keep. This is good for reports with large joins.</p>
+<p>Or the till keeps a <b>copy</b>. It listens to <code>OrderPlaced</code> and writes what it needs into a table of its own.</p>
+<div class="codewrap tests boot" data-k="copy"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The till keeps its own book · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/resources/schema.sql</div><pre class="src" data-file="src/main/resources/schema.sql">create table if not exists orders (id bigint generated always as identity primary key, dish text not null);
+create table if not exists sold_dish (order_id bigint primary key, dish text not null);</pre><div class="fname">📄 src/main/java/com/example/house/till/Till.java</div><pre class="src" data-file="src/main/java/com/example/house/till/Till.java"><span class="k">package</span> com.example.house.till;
+
+<span class="k">import</span> com.example.house.orders.<span class="t">OrderPlaced</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.modulith.events.<span class="t">ApplicationModuleListener</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Till</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Till</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@ApplicationModuleListener</span>
+    <span class="k">void</span> on(<span class="t">OrderPlaced</span> order) {
+        db.sql(<span class="s">"insert into sold_dish (order_id, dish) values (?, ?) on conflict do nothing"</span>).params(order.id(), order.dish()).update();
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/sold/{dish}"</span>)
+    <span class="k">public</span> <span class="k">int</span> sold(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="k">return</span> db.sql(<span class="s">"select count(*) from sold_dish where dish = ?"</span>).param(dish).query(<span class="t">Integer</span>.<span class="k">class</span>).single();
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.314 s -- in com.example.house.WallsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s -- in com.example.house.TablesTest</pre></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package -DskipTests</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 3.442 seconds (process running for 3.943)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>order 1 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>order 2 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Dosa</pre></div><div class="out"><span>Response</span><pre>order 3 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 1</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/sold/Idli</pre></div><div class="out"><span>Response</span><pre>2</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Both tests are green, and after two orders of idli the till says 2. Its table has two columns, the order and the dish. It does not contain the guest or the note, because the till does not need them. The number of the order is the key, and <code>on conflict do nothing</code> makes sure that an event that comes twice is counted once.</p>
+<h3>What the copy costs</h3>
+<p>The copy is a little late. The event arrives some milliseconds after the commit, or some minutes later if the listener failed. This is called <b>eventual consistency</b>. In the end it is right, and in between it may not be. For a list of the best selling dishes nobody will notice. For the question whether the last portion is still there it is not good enough. Such a rule belongs into the module that owns the number, or into the same transaction, which one of the assignments shows.</p>
+<p>The copy also has no past. If you add the till today, it knows nothing about the orders of last year. You have to fill it once, with a method that the orders offer for this purpose. And it takes space. Do not make copies of everything just in case. Each copy is one more thing that can be wrong.</p>
+<p>Work it out with numbers. The page of the till is opened 200 times a day and shows 40 dishes. Asking through the door costs one call with one statement, so 200 statements a day. The copy costs one insert for each order, so 50,000 a day, and a new table. Here asking is much cheaper. If the page were opened 200 times a second and the orders had to add up a million rows each time, the copy would win. Count before you copy.</p>
+<h3>Foreign keys and migrations</h3>
+<p>Within a module use foreign keys as always. Between modules they are a question of taste with a clear trade. A foreign key from the bill to the order protects you from bills without an order. It also ties the two together, since orders can no longer be deleted or moved to another place without the till. If you believe that a module may move out one day, store the number of the order without a foreign key. If you do not believe it, take the protection.</p>
+<p>Put the tables of a module into a schema of their own, for example <code>kitchen.dish</code>. Then you see in each statement whose drawer it is, and our test for tables becomes simpler. Modulith can also run the Flyway files of each module from a folder of its own, in the order of the modules. The setting is <code>spring.modulith.runtime.flyway-enabled=true</code>. The common belief that one database means one big model for all is what turns a clean program into a ball of mud from below. One cellar is fine. Label the cupboards.</p>
+</section>
+<section class="card reveal jsec" id="leave" data-say="leave"><div class="sec-num">Part 7</div><h2><span class="sec-em">🚚</span><span>Moving out: when a module becomes a service</span></h2>
+<p>The bakery of the inn has become famous. People come from other towns only for the bread. It needs ten ovens, it works at night, and it has its own staff. Now it makes sense to give it a house of its own. The rest of the inn stays where it is. And since the bakery always had its own door, its own cupboard and its own order book, moving is a matter of a few days.</p>
+<p>That is the reward for all the walls. You do not have to decide at the beginning which parts will be services one day. You keep the possibility open, and most of the time you will never use it.</p>
+<div class="viz" data-viz="flow" data-k="grow"></div>
+<h3>The house draws itself</h3>
+<p>Before one moves anything, one wants to see how things hang together. Drawings of a program are usually old on the day on which they are finished. Modulith can make them from the code.</p>
+<div class="codewrap tests boot" data-k="doc"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The house draws itself · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/house/PlanTest.java</div><pre class="src" data-file="src/test/java/com/example/house/PlanTest.java"><span class="k">package</span> com.example.house;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.modulith.core.<span class="t">ApplicationModules</span>;
+<span class="k">import</span> org.springframework.modulith.docs.<span class="t">Documenter</span>;
+
+<span class="k">class</span> <span class="t">PlanTest</span> {
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> draw_the_house() {
+        <span class="k">new</span> <span class="t">Documenter</span>(<span class="t">ApplicationModules</span>.of(<span class="t">HouseApplication</span>.<span class="k">class</span>)).writeDocumentation();
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q test</pre></div><div class="cmd"><span>Terminal</span><pre>$ ls target/spring-modulith-docs</pre></div><div class="out"><span>Terminal output</span><pre>all-docs.adoc
+components.puml
+module-kitchen.adoc
+module-kitchen.puml
+module-orders.adoc
+module-orders.puml</pre></div><div class="cmd"><span>Terminal</span><pre>$ grep &quot;^Rel&quot; target/spring-modulith-docs/components.puml</pre></div><div class="out"><span>Terminal output</span><pre>Rel(HouseApplication.HouseApplication.Kitchen, HouseApplication.HouseApplication.Orders, &quot;listens to&quot;, $techn=&quot;&quot;, $tags=&quot;&quot;, $link=&quot;&quot;)</pre></div><div class="cmd"><span>Terminal</span><pre>$ cat target/spring-modulith-docs/module-kitchen.adoc</pre></div><div class="out"><span>Terminal output</span><pre>[%autowidth.stretch, cols=&quot;h,a&quot;]
+|===
+|Base package
+|`com.example.house.kitchen`
+|Spring components
+|_Services_
+
+* `c.e.h.k.Kitchen`
+|Events listened to
+|* `c.e.h.o.OrderPlaced` (async) 
+|===</pre></div></div>
+<p>One test wrote a set of files. The line that begins with <code>Rel</code> comes from the picture of all modules. It says that the kitchen listens to the orders. The other file is a table about the kitchen: its package, its services, and which events it hears. The pictures are in the format of PlantUML, which many editors and wikis can show. Let the build make them and put them where your team reads. Then a new arrow in the picture means that somebody has really added one.</p>
+<p>For a running program there is the starter <code>spring-modulith-starter-insight</code>. It adds an address below <code>/actuator</code> with the same information, and it makes a span for each call between modules, so that you see them in the traces of chapter 9.</p>
+<h3>The same event, for another house</h3>
+<p>If the kitchen moves out, it no longer hears what is called inside. The event has to go to a broker. For this the starter for Kafka and <code>spring-modulith-events-kafka</code> are added, and the event gets one annotation.</p>
+<div class="codewrap tests boot" data-k="kafka"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same event, for another house · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/orders/OrderPlaced.java</div><pre class="src" data-file="src/main/java/com/example/house/orders/OrderPlaced.java"><span class="k">package</span> com.example.house.orders;
+
+<span class="k">import</span> org.springframework.modulith.events.<span class="t">Externalized</span>;
+
+<span class="a">@Externalized</span>(<span class="s">"orders::#{dish()}"</span>)
+<span class="k">public</span> <span class="k">record</span> <span class="t">OrderPlaced</span>(<span class="k">long</span> id, <span class="t">String</span> dish) {}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/house/orders/OrderPlaced.java</summary><ol><li><b>Line 5</b> <code>@Externalized(&quot;orders::#{dish()}&quot;)</code><span>Topic orders, and the dish as key.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 4.486 seconds (process running for 4.989)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>order 1 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Dosa</pre></div><div class="out"><span>Response</span><pre>order 2 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 1</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning --timeout-ms 5000 --formatter-property print.key=true</pre></div><div class="out"><span>Terminal output</span><pre>Idli	{&quot;id&quot;:1,&quot;dish&quot;:&quot;Idli&quot;}
+Dosa	{&quot;id&quot;:2,&quot;dish&quot;:&quot;Dosa&quot;}</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select serialized_event as event, status, completion_attempts as attempts, completion_date is not null as done from event_publication order by publication_date&quot;</pre></div><div class="out"><span>Terminal output</span><pre>         event          |  status   | attempts | done 
+------------------------+-----------+----------+------
+ {&quot;id&quot;:1,&quot;dish&quot;:&quot;Idli&quot;} | COMPLETED |        1 | t
+ {&quot;id&quot;:2,&quot;dish&quot;:&quot;Dosa&quot;} | COMPLETED |        1 | t
+(2 rows)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>The orders did not change. They still call <code>publishEvent</code>. Both events arrived in the topic <code>orders</code>, with the dish as the key and the record as JSON. In the book there is a row for each. The sending to Kafka is treated like a listener, so if the broker is away, the row says <code>FAILED</code>, and the event is not lost. This is the outbox from the last chapter, and you got it with one line.</p>
+<p>The kitchen is now a program of its own. It gets the topic, a database for its tables, and a record <code>OrderPlaced</code> of its own with the fields that it needs. Do not share the class between the two as a library. Then both would have to be released together, and you would have two houses with one key.</p>
+<h3>The way out, step by step</h3>
+<ol>
+<li>Let the module speak and hear only through events, or through a small interface that could also be answered over HTTP.</li>
+<li>Give it its own tables. No other module reads them, and it reads no others.</li>
+<li>Send the events to the broker, and let the module read from there, while it is still inside the program. Now you can test the new way at your leisure.</li>
+<li>Start the module as a second program with the same code and copy its tables.</li>
+<li>Let the new one work, and switch the old one off with a setting. Keep the way back open for some days.</li>
+<li>Delete the old module.</li>
+</ol>
+<p>Steps 1 and 2 are most of the work, and they are useful even if you stop there. If you begin with step 4, you get what is called a <b>distributed monolith</b>: several programs which must be released together, read each other's tables and fail together. It has the costs of both worlds.</p>
+<h3>Is there a reason</h3>
+<p>Go through these questions, with numbers.</p>
+<ol>
+<li>Does the module need a very different amount of machines? If the whole program runs on four small ones, no.</li>
+<li>Must it stay up when the rest is down, or the other way round?</li>
+<li>Do different teams wait for each other at each release? How many hours a week?</li>
+<li>Does the law or a customer demand that its data are kept apart?</li>
+<li>Does it need another language or another kind of database?</li>
+</ol>
+<p>And then the other side: who runs it at night, who watches it, and what do users see when it is away. A new service needs a pipeline, alarms, dashboards, secrets, certificates and somebody who updates its libraries each month. Take half a day a month for each as a low estimate. With 20 services these are ten days a month, half of a person, before anybody has built anything new.</p>
+<h3>The contract after the move</h3>
+<p>While the kitchen was inside, the compiler watched over the event. If somebody renamed the field <code>dish</code>, the program no longer compiled. After the move nobody watches. The orders send JSON, and the kitchen reads what it knows. So a few rules replace the compiler.</p>
+<p>Only add fields, and never change the meaning of an old one. The reader ignores what it does not know. If a real change is needed, send the old and the new form side by side for a while, as with expand and contract in chapter 6. Give the event a version in its name or in a field. And keep a test on both sides with the same example file, so that a change on one side turns a test red.</p>
+<p>Look at a small example. The orders want to send several dishes instead of one. They add a field <code>dishes</code> with a list and keep <code>dish</code> with the first entry. The kitchen is released with code that reads the list if it is there. When no message without a list has come for a week, the orders drop the old field. Three releases for a change that took ten minutes before the move. This is not an argument against moving. It is a price, and it should appear on the bill before you decide.</p>
+<h3>How to tell that a split was wrong</h3>
+<p>You notice it when nearly each change touches both services, when they are always released on the same day, and when the test of one needs the other. Then put them back together. Segment has shown that this is not a disgrace. The belief that a growing company needs microservices as a kind of certificate has done much harm. Users see fast pages and few errors. They do not see how many programs there are.</p>
+</section>
+<section class="card reveal jsec" id="lab" data-say="lab"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧫</span><span>Hands on lab, assignments and solutions</span></h2>
+<p>In this lab you put walls into a program that you already have. Take the shop from the earlier chapters, or any other project with at least three subjects in it. Plan two hours. You need nothing new to install, only the PostgreSQL from chapter 5 for the second half.</p>
+<div class="lab"><p><b>Lab: walls, a bell and a book.</b></p>
+<ol>
+<li>Draw the subjects of your program on paper, with an arrow for each <i>uses</i>. Look for circles with your finger.</li>
+<li>Sort the classes into packages by subject. Put what others need directly into the package, and all the rest into <code>internal</code>.</li>
+<li>Add the BOM and the two starters. Write the test with <code>verify()</code>. Read the list, and compare it with your drawing.</li>
+<li>Repair one violation by using the door. If there is no fitting method in the door, write one.</li>
+<li>Find a circle, or make one on purpose. Decide which arrow is wrong, and turn it round with an event.</li>
+<li>Add <code>spring-modulith-starter-jdbc</code> and change a listener to <code>@ApplicationModuleListener</code>. Let it throw, and look into <code>event_publication</code>.</li>
+<li>Kill the program with <code>Runtime.getRuntime().halt(1)</code> inside the listener. Start again and look at the row. Then resubmit it.</li>
+<li>Write a test with <code>@ApplicationModuleTest</code> and <code>Scenario</code> for one module. Count how many actors you need.</li>
+<li>Search your SQL for tables that belong to another module.</li>
+</ol></div>
+<h3>Assignments</h3>
+<p>Try each one before you open its solution. All four were built and run for this page.</p>
+<div class="assign">
+<div><b class="lv">Easy</b>The till has written down only the door <code>kitchen :: events</code>, and the test complains about the class <code>Kitchen</code>. The till wants to count the plates. Repair it without touching the list.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-door"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Only the door on the list · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/till/Till.java</div><pre class="src" data-file="src/main/java/com/example/house/till/Till.java"><span class="k">package</span> com.example.house.till;
+
+<span class="k">import</span> com.example.house.kitchen.events.<span class="t">DishReady</span>;
+<span class="k">import</span> org.springframework.context.event.<span class="t">EventListener</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Till</span> {
+
+    <span class="k">private</span> <span class="k">int</span> plates;
+
+    <span class="a">@EventListener</span>
+    <span class="k">void</span> on(<span class="t">DishReady</span> ready) {
+        plates++;
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.433 s -- in com.example.house.WallsTest</pre></div></div><p>The till does not need the kitchen in order to count. It only has to hear the bell. The field and the constructor are gone, and the test is green. The tempting way is to add <code>"kitchen"</code> to <code>allowedDependencies</code>. The test would be green as well, and the till could now give orders to the cook. If a list grows each time it is in the way, one might as well delete it.</p></details></div>
+<div><b class="lv">Medium</b>There is one portion of idli left. The stock is a module of its own. Two guests order it. The second one must be refused, and no order may remain. The orders should not know the stock.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-stock"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The last portion · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/stock/Stock.java</div><pre class="src" data-file="src/main/java/com/example/house/stock/Stock.java"><span class="k">package</span> com.example.house.stock;
+
+<span class="k">import</span> com.example.house.orders.<span class="t">OrderPlaced</span>;
+<span class="k">import</span> org.springframework.context.event.<span class="t">EventListener</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Stock</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Stock</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@EventListener</span>
+    <span class="k">void</span> on(<span class="t">OrderPlaced</span> order) {
+        <span class="k">int</span> taken = db.sql(<span class="s">"update stock set portions = portions - 1 where dish = ? and portions &gt; 0"</span>).param(order.dish()).update();
+        <span class="k">if</span> (taken == <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">IllegalStateException</span>(order.dish() + <span class="s">" is sold out"</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package -Dtest=WallsTest</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 2.479 seconds (process running for 2.82)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>order 1 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>Idli is sold out</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select * from orders&quot;</pre></div><div class="out"><span>Terminal output</span><pre> id | dish 
+----+------
+  1 | Idli
+(1 row)</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select * from stock&quot;</pre></div><div class="out"><span>Terminal output</span><pre> dish | portions 
+------+----------
+ Idli |        0
+(1 row)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>Here a plain <code>@EventListener</code> is right. It runs in the same transaction, and its exception takes the order back. The second guest got a 409, and only order 1 is in the table. The condition <code>portions &gt; 0</code> in the update makes it safe even if both come at once. With <code>@ApplicationModuleListener</code> both orders would have been stored, and the kitchen would find out afterwards. That is the choice between the two: use the plain one if the listener may say no, and the other one if it only wants to know.</p></details></div>
+<div><b class="lv">Medium</b>The kitchen should bear hearing the same order twice.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-twice"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same letter twice · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/kitchen/Kitchen.java</div><pre class="src" data-file="src/main/java/com/example/house/kitchen/Kitchen.java"><span class="k">package</span> com.example.house.kitchen;
+
+<span class="k">import</span> com.example.house.orders.<span class="t">OrderPlaced</span>;
+<span class="k">import</span> org.slf4j.*;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.modulith.events.<span class="t">ApplicationModuleListener</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Kitchen</span> {
+
+    <span class="k">private</span> <span class="k">static</span> <span class="k">final</span> <span class="t">Logger</span> log = <span class="t">LoggerFactory</span>.getLogger(<span class="t">Kitchen</span>.<span class="k">class</span>);
+    <span class="k">private</span> <span class="k">final</span> <span class="t">JdbcClient</span> db;
+
+    <span class="k">public</span> <span class="t">Kitchen</span>(<span class="t">JdbcClient</span> db) {
+        <span class="k">this</span>.db = db;
+    }
+
+    <span class="a">@ApplicationModuleListener</span>
+    <span class="k">void</span> on(<span class="t">OrderPlaced</span> order) {
+        <span class="k">int</span> fresh = db.sql(<span class="s">"insert into dish (order_id, name) values (?, ?) on conflict do nothing"</span>).params(order.id(), order.dish()).update();
+        log.info(fresh == <span class="n">1</span> ? <span class="s">"cooked {} for order {}"</span> : <span class="s">"{} for order {} is on the table already"</span>, order.dish(), order.id());
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 2.516 seconds (process running for 2.954)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Idli</pre></div><div class="out"><span>Response</span><pre>order 1 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 1</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;update event_publication set status = &#x27;FAILED&#x27;, completion_date = null&quot;</pre></div><div class="out"><span>Terminal output</span><pre>UPDATE 1</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/again</pre></div><div class="out"><span>Response</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 1</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="out"><span>App log</span><pre>INFO  [task-1] com.example.house.kitchen.Kitchen : cooked Idli for order 1
+INFO  [task-2] com.example.house.kitchen.Kitchen : Idli for order 1 is on the table already</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select * from dish&quot;</pre></div><div class="out"><span>Terminal output</span><pre> order_id | name 
+----------+------
+        1 | Idli
+(1 row)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>We set the row back by hand, as if the plug had been pulled between the cooking and the tick. The listener ran again, and the insert found the key of order 1 already there. The dish and the key are written in one statement, so there is no gap between them. A check with <code>select</code> before the insert would look the same in this test. It would fail when two threads ask at the same moment and both hear that nothing is there.</p></details></div>
+<div><b class="lv">Hard</b>Failed events should be tried again by themselves, and given up after a few attempts.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-abandon"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three attempts are enough · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/house/Again.java</div><pre class="src" data-file="src/main/java/com/example/house/Again.java"><span class="k">package</span> com.example.house;
+
+<span class="k">import</span> org.springframework.modulith.events.*;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">class</span> <span class="t">Again</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">FailedEventPublications</span> failed;
+
+    <span class="t">Again</span>(<span class="t">FailedEventPublications</span> failed) {
+        <span class="k">this</span>.failed = failed;
+    }
+
+    <span class="a">@org</span>.springframework.scheduling.annotation.<span class="t">Scheduled</span>(fixedDelay = <span class="n">300</span>)
+    <span class="a">@PostMapping</span>(<span class="s">"/again"</span>)
+    <span class="k">void</span> again() {
+        failed.resubmit(<span class="t">ResubmissionOptions</span>.defaults());
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/house-1.0.0.jar --house.gas=false --spring.modulith.events.resubmission.abandon-after-attempts=3</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.house.HouseApplication : Started HouseApplication in 2.598 seconds (process running for 2.991)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/orders/Dosa</pre></div><div class="out"><span>Response</span><pre>order 1 taken</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 3</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ psql -c &quot;select serialized_event as event, status, completion_attempts as attempts, completion_date is not null as done from event_publication order by publication_date&quot;</pre></div><div class="out"><span>Terminal output</span><pre>         event          |  status   | attempts | done 
+------------------------+-----------+----------+------
+ {&quot;id&quot;:1,&quot;dish&quot;:&quot;Dosa&quot;} | ABANDONED |        4 | t
+(1 row)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>A job calls <code>resubmit</code> every 300 ms here, and once a minute in real life. The setting <code>abandon-after-attempts=3</code>, new in Modulith 2.2, gives the event up. In our run the row stands at 4 attempts, the first one and three more, so count on that when you choose the number. <code>ABANDONED</code> rows are not tried again, and the bean <code>AbandonedEventPublications</code> lists them. Raise an alarm when there is one. Without the limit an event that can never succeed would come back every minute for years, and each time it would write an error into the log, until nobody reads the log any more.</p></details></div>
+</div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-spring-async.html" data-topic="java-spring-async"><small>← Previous chapter</small><b>✉️ Async, jobs and events</b></a><span></span></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/springviz.js"></script>
+<script src="../../assets/springviz2.js"></script>
+<script src="../../assets/springviz3.js"></script>
+<script src="../../assets/springviz4.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "One house with good walls", "panels": [{"s": [["e", "🧱"], ["t", "verify()", {"b": 1, "size": 12}]], "h": "The wall", "t": "Internal stays internal.", "more": "Only if the test runs."}, {"s": [["e", "🔔"], ["t", "DishReady", {"b": 1, "size": 12}]], "h": "The bell", "t": "An event turns the arrow round.", "more": "It belongs to the speaker."}, {"s": [["e", "📒"], ["t", "event_publication", {"b": 1, "size": 9}]], "h": "The book", "t": "It remembers what went wrong.", "more": "You have to try again."}, {"s": [["e", "🗃️"], ["t", "own tables", {"b": 1, "size": 11}]], "h": "The cupboard", "t": "Nobody reads your tables.", "more": "Then you can move out."}], "remember": "Cut the program by subjects, let a test check the walls on each change, break circles with events that belong to the speaker, let the registry remember announcements and a job try them again, give each module its own tables, and make a service of it only when you can name the reason."}, "real": [["🛍️", "Shopify, September 2020", "More than 2.8 million lines of Ruby in one program, divided into 37 components, with a tool that stops changes which break the walls. <a href=\"https://shopify.engineering/shopify-monolith\">Under Deconstruction: The State of Shopify's Monolith<\/a>"], ["🔌", "Segment, July 2018", "More than 140 services went back into one program. Three engineers had spent most of their time on keeping them alive. The company names the drawbacks too. <a href=\"https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices\">Goodbye Microservices<\/a>"], ["📖", "The rules of verify()", "No circles, no internal types, and only what is on the list if there is one. <a href=\"https://github.com/spring-projects/spring-modulith/blob/2.2.0/src/docs/antora/modules/ROOT/pages/verification.adoc\">Spring Modulith 2.2.0, Verification<\/a>"]], "quiz": [{"lv": "e", "q": "Your main class lies in com.example.house. Which package is a module by default?", "o": ["com.example.house.kitchen.internal", "com.example.house.kitchen", "com.example", "Every package with a @Service in it"], "a": 1, "hint": "Directly below the main class.", "why": "Only packages directly below count. internal belongs to the module kitchen. The annotations of the classes play no role."}, {"lv": "e", "q": "What does verify() do when a module uses an internal class of another one?", "o": ["It makes the class private", "It starts the program without this module", "It writes a warning and goes on", "It throws an exception with a list of the places"], "a": 3, "hint": "What did the test report?", "why": "The test turns red and names each place. Nothing in the code is changed, and nothing is started."}, {"lv": "e", "q": "What is @ApplicationModuleListener short for?", "o": ["Async, after the commit, in a new transaction", "A listener in the same transaction", "A listener for events from Kafka", "A listener that runs before the commit"], "a": 0, "hint": "Three annotations that you know.", "why": "In the same transaction you use the plain @EventListener. Kafka needs @KafkaListener or @Externalized."}, {"lv": "e", "q": "Who should own the class DishReady, if the kitchen announces it and the orders listen?", "o": ["The orders", "A shared package for all events", "The kitchen", "Both have a copy"], "a": 2, "hint": "Who speaks?", "why": "If the orders owned it, the kitchen would have to import from the orders, and the circle would be back. A shared package grows into a module on which everybody depends."}, {"lv": "m", "q": "A request calls four services one after the other, each up 99 percent of the time. How often does it work?", "o": ["99 percent", "95 percent exactly", "About 96 percent", "About 99.99 percent"], "a": 2, "hint": "0.99 to the power of 4.", "why": "0.99 × 0.99 × 0.99 × 0.99 = 0.9606. All four must be up at once. 99.99 would be the result if one of them were enough and there were two."}, {"lv": "m", "q": "verify() is green, and a change to a table of the orders breaks the till. How can this be?", "o": ["The till reads the table with SQL, and verify() looks only at classes", "verify() was called in the wrong package", "The till is an open module", "Tables are checked only at run time"], "a": 0, "hint": "What does the tool read?", "why": "It reads compiled classes. The name of a table in a string is invisible to it, also at run time."}, {"lv": "m", "q": "After a power cut a row in event_publication says PROCESSING. The program was restarted normally. What happens with it?", "o": ["It is sent out again at once", "It is deleted", "It becomes FAILED after a minute", "Nothing, until you do something"], "a": 3, "hint": "Remember Vada.", "why": "By default there is no republishing, and the limits for stuck work are 0, which means off. With staleness.processing it would become FAILED."}, {"lv": "m", "q": "The stock should be able to refuse an order. Which listener is right?", "o": ["@ApplicationModuleListener", "@EventListener", "@TransactionalEventListener", "@Async with @EventListener"], "a": 1, "hint": "When must the no arrive?", "why": "Only a listener in the same transaction and the same thread can take the order back. The others run when it is already stored, or on another thread."}, {"lv": "m", "q": "A module test needs @MockitoBean for six classes of other modules. What does this tell you first?", "o": ["The test is too small", "The module depends on many others", "Mockito is set up wrongly", "The modules must become services"], "a": 1, "hint": "Each actor stands for something.", "why": "Each one is a direct dependency. With events or a better cut there would be fewer. As services the dependencies would still be there, with a network on top."}, {"lv": "h", "q": "Two copies of a program run. Which way of trying events again is safe?", "o": ["republish-outstanding-events-on-restart=true", "A restart of both copies each night", "Deleting rows with PROCESSING", "A limit for stuck work and a job that resubmits failed ones"], "a": 3, "hint": "What could the other copy be doing right now?", "why": "At a restart all open rows are sent again, also those on which the other copy is working. Deleting would lose events. Listeners should bear a double delivery in any case."}, {"lv": "h", "q": "You rename a field of an event while failed rows are waiting. What is the danger?", "o": ["The stored JSON no longer fits the record", "The commit of the orders fails", "verify() reports a circle", "The table gets a new column"], "a": 0, "hint": "What lies in the row?", "why": "The event is stored as text. Old rows still have the old name. Empty the registry first, or add the new field beside the old one."}, {"lv": "h", "q": "Two services are always released together and read the same tables. What do you have?", "o": ["Two microservices", "A modular monolith", "A distributed monolith", "Eventual consistency"], "a": 2, "hint": "Which costs do you pay, and what do you gain?", "why": "You pay for the network and get no independence. A modular monolith would be one program. Put the two together, or separate their data."}], "calc": [{"lv": "e", "q": "A call in the program takes 200 ns, one over HTTP 1.4 ms. How many times as long is the second?", "ans": "7000", "hint": "1 ms = 1,000,000 ns.", "steps": ["<span class=\"eq\">1.4 ms = 1,400,000 ns<\/span>", "<span class=\"eq\">1,400,000 / 200 = 7,000<\/span>"]}, {"lv": "e", "q": "A page makes 12 calls to other services, one after the other, each 5 ms on the way. How many ms are lost on the way?", "ans": "60", "hint": "Multiply.", "steps": ["<span class=\"eq\">12 × 5 = 60 ms<\/span>"]}, {"lv": "m", "q": "A chain needs 3 services, each up 99.5 percent of the time. In how many percent of the time is the chain up? Give two decimals.", "ans": "98.51", "hint": "To the power of 3.", "steps": ["<span class=\"eq\">0.995<sup>3<\/sup> = 0.985075<\/span>", "About 98.51 percent."], "alt": ["98.51%", "98.5"]}, {"lv": "m", "q": "20,000 orders a day, each with 4 listeners in the registry. Rows are kept for 7 days. How many rows are in the table?", "ans": "560000", "hint": "One row for each event and listener.", "steps": ["<span class=\"eq\">20,000 × 4 = 80,000 a day<\/span>", "<span class=\"eq\">80,000 × 7 = 560,000<\/span>"]}, {"lv": "m", "q": "Work counts as stuck after 3 minutes. The monitor looks once a minute, and the job that resubmits runs every 2 minutes. How many minutes can it take at most from the beginning of the listener to the second attempt?", "ans": "6", "hint": "Add the worst case of each step.", "steps": ["<span class=\"eq\">3 + 1 + 2 = 6<\/span>"]}, {"lv": "h", "q": "Each service costs half a day of care a month. A team has 14 services, and 3 of them have a good reason to stay alone. How many days a month are saved if the other 11 become modules of one program that also costs half a day?", "ans": "5", "hint": "How many are there before and after?", "steps": ["Before: <span class=\"eq\">14 × 0.5 = 7 days<\/span>", "After: <span class=\"eq\">(3 + 1) × 0.5 = 2 days<\/span>", "<span class=\"eq\">7 − 2 = 5 days<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome. This chapter puts walls into a program, so that it can grow without turning into a ball of mud.", "hi": "स्वागत है। यह chapter program के अंदर दीवारें बनाता है, ताकि वह बढ़े पर उलझे नहीं।", "kn": "ಸ್ವಾಗತ. Program ಬೆಳೆದರೂ ಗೊಂದಲವಾಗದಂತೆ ಈ chapter ಗೋಡೆಗಳನ್ನು ಕಟ್ಟುತ್ತದೆ.", "or": "ସ୍ୱାଗତ। Program ବଢ଼ିଲେ ମଧ୍ୟ ଗୋଳମାଳ ନହେବା ପାଇଁ ଏହି chapter କାନ୍ଥ ତିଆରି କରେ।", "ar": "مرحبًا. هذا الفصل يبني جدرانًا داخل البرنامج لينمو دون فوضى.", "de": "Willkommen. Dieses Kapitel zieht Wände in ein Programm, damit es wachsen kann, ohne zu verklumpen."}, {"id": "far", "h": "One or many", "en": "A call inside a program takes nanoseconds and cannot get lost. A call over the network takes milliseconds and can. Split only for a reason.", "hi": "Program के अंदर की call nanoseconds लेती है। Network की call milliseconds लेती है और खो सकती है। कारण हो तभी बाँटिए।", "kn": "Program ಒಳಗಿನ call ಕ್ಷಣಾರ್ಧ. Network call ನಿಧಾನ ಮತ್ತು ಕಳೆದುಹೋಗಬಹುದು. ಕಾರಣವಿದ್ದರೆ ಮಾತ್ರ ಬೇರ್ಪಡಿಸಿ.", "or": "Program ଭିତରର call ଅତି ଦ୍ରୁତ। Network call ଧୀର ଏବଂ ହଜିପାରେ। କାରଣ ଥିଲେ ମାତ୍ର ଅଲଗା କରନ୍ତୁ।", "ar": "النداء داخل البرنامج يستغرق نانوثوانٍ ولا يضيع، وعبر الشبكة ميلي ثوانٍ وقد يضيع. لا تقسم إلا لسبب.", "de": "Ein Aufruf im Programm dauert Nanosekunden und geht nicht verloren, übers Netz schon. Teile nur mit Grund."}, {"id": "wall", "h": "Walls", "en": "Each package below the main class is a module. What lies deeper is internal, and a test finds everybody who goes through the wall.", "hi": "Main class के नीचे का हर package एक module है। उससे गहरा सब internal है, और test दीवार तोड़ने वालों को पकड़ता है।", "kn": "Main class ಕೆಳಗಿನ ಪ್ರತಿ package ಒಂದು module. ಅದಕ್ಕಿಂತ ಆಳದಲ್ಲಿರುವುದು internal.", "or": "Main class ତଳର ପ୍ରତି package ଗୋଟିଏ module। ତା ଠାରୁ ଗଭୀରରେ ଥିବା ସବୁ internal।", "ar": "كل حزمة تحت الصنف الرئيسي وحدة. وما هو أعمق داخلي، والاختبار يكشف من يخترق الجدار.", "de": "Jedes Paket unter der Hauptklasse ist ein Modul. Was tiefer liegt, ist intern, und ein Test findet jeden, der durch die Wand geht."}, {"id": "circle", "h": "Circles", "en": "Modules in a circle are really one module. An event turns an arrow round, and it belongs to the module that speaks.", "hi": "घेरे में बँधे modules असल में एक ही module हैं। Event तीर को उलट देता है, और वह बोलने वाले module का होता है।", "kn": "ವೃತ್ತದಲ್ಲಿರುವ modules ನಿಜವಾಗಿ ಒಂದೇ module. Event ಬಾಣವನ್ನು ತಿರುಗಿಸುತ್ತದೆ.", "or": "ବୃତ୍ତରେ ଥିବା modules ପ୍ରକୃତରେ ଗୋଟିଏ module। Event ତୀରକୁ ଓଲଟାଇ ଦିଏ।", "ar": "الوحدات في دائرة هي وحدة واحدة فعلًا. الحدث يعكس السهم، وهو ملك للوحدة المتكلمة.", "de": "Module im Kreis sind in Wahrheit eins. Ein Ereignis dreht den Pfeil um und gehört dem, der spricht."}, {"id": "registry", "h": "Registry", "en": "The registry writes one row for each event and listener. It remembers failures and power cuts, but trying again is your job.", "hi": "Registry हर event और listener के लिए एक row लिखती है। वह विफलता याद रखती है, पर दोबारा कोशिश आपका काम है।", "kn": "Registry ಪ್ರತಿ event ಮತ್ತು listener ಗೆ ಒಂದು row ಬರೆಯುತ್ತದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವುದು ನಿಮ್ಮ ಕೆಲಸ.", "or": "Registry ପ୍ରତି event ଓ listener ପାଇଁ ଗୋଟିଏ row ଲେଖେ। ପୁଣି ଚେଷ୍ଟା କରିବା ଆପଣଙ୍କ କାମ।", "ar": "يكتب السجل صفًا لكل حدث ومستمع ويتذكر الفشل، لكن إعادة المحاولة مهمتك.", "de": "Das Register schreibt eine Zeile je Ereignis und Zuhörer. Es merkt sich Fehler, den neuen Versuch musst du anstoßen."}, {"id": "rooms", "h": "Module tests", "en": "A module test starts one module only. The scenario publishes an event, commits, and waits for the answer.", "hi": "Module test सिर्फ़ एक module शुरू करता है। Scenario event भेजता है, commit करता है और जवाब का इंतज़ार करता है।", "kn": "Module test ಒಂದೇ module ಅನ್ನು ಪ್ರಾರಂಭಿಸುತ್ತದೆ. Scenario event ಕಳುಹಿಸಿ ಉತ್ತರಕ್ಕೆ ಕಾಯುತ್ತದೆ.", "or": "Module test ଗୋଟିଏ module ଆରମ୍ଭ କରେ। Scenario event ପଠାଇ ଉତ୍ତର ଅପେକ୍ଷା କରେ।", "ar": "اختبار الوحدة يشغل وحدة واحدة فقط. ينشر السيناريو حدثًا ويثبته وينتظر الجواب.", "de": "Ein Modultest startet nur ein Modul. Das Szenario meldet ein Ereignis, bestätigt es und wartet auf die Antwort."}, {"id": "tables", "h": "Own tables", "en": "verify does not see SQL. Give each module its own tables, and ask through the door or keep a small copy.", "hi": "verify SQL नहीं देखता। हर module को अपनी tables दीजिए, दरवाज़े से पूछिए या छोटी copy रखिए।", "kn": "verify SQL ನೋಡುವುದಿಲ್ಲ. ಪ್ರತಿ module ಗೆ ತನ್ನದೇ tables ಕೊಡಿ.", "or": "verify SQL ଦେଖେ ନାହିଁ। ପ୍ରତି module କୁ ନିଜର tables ଦିଅନ୍ତୁ।", "ar": "verify لا يرى SQL. أعط كل وحدة جداولها، واسأل عبر الباب أو احتفظ بنسخة صغيرة.", "de": "verify sieht kein SQL. Gib jedem Modul eigene Tabellen, frage durch die Tür oder halte eine kleine Kopie."}, {"id": "leave", "h": "Moving out", "en": "A module with its own door, events and tables can move out. Do it when you can name the reason, one module at a time.", "hi": "अपने दरवाज़े, events और tables वाला module अलग हो सकता है। कारण हो तब कीजिए, एक बार में एक।", "kn": "ತನ್ನದೇ ಬಾಗಿಲು, events ಮತ್ತು tables ಇರುವ module ಹೊರಹೋಗಬಹುದು. ಕಾರಣವಿದ್ದರೆ ಮಾತ್ರ.", "or": "ନିଜ ଦ୍ୱାର, events ଓ tables ଥିବା module ବାହାରକୁ ଯାଇପାରେ। କାରଣ ଥିଲେ ମାତ୍ର।", "ar": "الوحدة ذات الباب والأحداث والجداول الخاصة يمكنها الانتقال. افعل ذلك لسبب واضح، وحدة بعد أخرى.", "de": "Ein Modul mit eigener Tür, Ereignissen und Tabellen kann ausziehen. Tu es nur mit Grund und eins nach dem anderen."}, {"id": "lab", "h": "Lab", "en": "Put walls into your own program, break a circle, look into the registry, and then try the four assignments.", "hi": "अपने program में दीवारें बनाइए, घेरा तोड़िए, registry देखिए, फिर चार assignments कीजिए।", "kn": "ನಿಮ್ಮ program ಗೆ ಗೋಡೆ ಕಟ್ಟಿ, ವೃತ್ತ ಮುರಿಯಿರಿ, ನಂತರ ನಾಲ್ಕು assignments.", "or": "ନିଜ program ରେ କାନ୍ଥ ତିଆରି କରନ୍ତୁ, ବୃତ୍ତ ଭାଙ୍ଗନ୍ତୁ, ପରେ ଚାରିଟି assignment।", "ar": "ابنِ جدرانًا في برنامجك واكسر دائرة وانظر في السجل، ثم جرّب التمارين الأربعة.", "de": "Zieh Wände in dein eigenes Programm, brich einen Kreis auf, sieh ins Register und löse die vier Aufgaben."}], "dg": {"grow": {"t": "How a program grows without falling apart", "w": 900, "h": 330, "mw": 540, "n": [["a", 20, 30, 190, 70, "packages", {"c": 1, "sub": "orders, kitchen, till"}], ["b", 250, 30, 190, 70, "verify()", {"c": 2, "sub": "walls that are checked"}], ["c", 480, 30, 190, 70, "events", {"c": 3, "sub": "no circles, a registry"}], ["d", 690, 30, 190, 70, "own tables", {"c": 3, "sub": "nobody reads yours"}], ["e", 690, 210, 190, 70, "a reason", {"c": 4, "sub": "load, team, data"}], ["f", 440, 210, 200, 70, "one service", {"c": 4, "sub": "the module moves out"}], ["g", 150, 210, 230, 70, "stay as you are", {"c": 1, "sub": "one program, one release"}]], "e": [["a", "b", {"id": "x1"}], ["b", "c", {"id": "x2"}], ["c", "d", {"id": "x3"}], ["d", "e", {"id": "x4"}], ["e", "f", {"id": "x5", "l": "yes"}], ["e", "g", {"id": "x6", "l": "no"}]], "st": [[["a"], "Give each subject of the business a package of its own."], [["b", "x1"], "Let a test check that nobody goes through the walls."], [["c", "x2"], "Break the circles with events, and let the registry remember them."], [["d", "x3"], "Give each module its own tables."], [["e", "x4"], "Now a module could move out at any time. The question is whether there is a reason."], [["f", "x5"], "If there is one, this module becomes a service, and the others stay together."], [["g"], "If there is none, you stay as you are. Most programs may stop here."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "One program with walls inside: Spring Modulith" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 13 of 13 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+</body>
+</html>

@@ -323,7 +323,7 @@ def run_boot_steps(spec, d, java_home, write):
                         logf.close()
                     shown = shown or 'Ctrl+C'
                 elif k == 'sh':
-                    p = subprocess.run(sub(a), cwd=d, shell=True, capture_output=True, text=True, env=env, timeout=300)
+                    p = subprocess.run(sub(a), cwd=d, shell=True, capture_output=True, text=True, env=env, timeout=900)
                     out = clean_text(p.stdout + p.stderr, d, port)
                     code = p.returncode
                     shown = shown or a

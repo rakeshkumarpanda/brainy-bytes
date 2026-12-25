@@ -1,6 +1,6 @@
 # Spring Boot chapters: how to write and build one
 
-The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Topics 32 to 42 are the models to copy.
+The Spring chapters are topics 32 and up in `tools/java-build/topics`. They use the normal Java page builder, plus a harness that builds a real Maven project, starts the jar, talks to it with curl and puts what came back on the page. Nothing on the page is typed by hand. Topics 32 to 46 are the models to copy.
 
 ## Build one chapter
 
@@ -92,7 +92,7 @@ Results are kept in `tools/java-build/.cache`, under a hash of the files, the st
 * `SAY` needs all six languages for `top` and for every part.
 * Solutions go into the assignment box: `<details class="sol"><summary>Solution</summary>[[sol-x]]<p>why it works, and why the tempting way does not</p></details>`. The solution programs are run like all others.
 * A flow diagram should have `'mw': 540`. That is the space on a desktop page, and a larger value cuts the picture off at the right.
-* Widgets for these chapters are in `assets/springviz.js` (chapters 32 to 35) and `assets/springviz2.js` (chapters 35 to 38). The header of each file lists its widgets, and the small helpers at the top of springviz2.js (row, sel, inp, chips, list) save most of the work. `assets/springviz3.js` (chapters 39 to 42) has a helper `stage(el, {title, sub, top, empty, res, build})`. You give it the inputs and a function that returns the steps `{rows, m, res, bad}`, and it does the rest. Most widgets there have 15 lines. Add new ones to the end of that file. The question, rule and takeaway around each animation are in `assets/why/java.js`, under the widget name or under `flow:slug/key`. An animation without words fails the check.
+* Widgets for these chapters are in `assets/springviz.js` (chapters 32 to 35) and `assets/springviz2.js` (chapters 35 to 38). The header of each file lists its widgets, and the small helpers at the top of springviz2.js (row, sel, inp, chips, list) save most of the work. `assets/springviz4.js` is for chapters 43 to 46. `assets/springviz3.js` (chapters 39 to 42) has a helper `stage(el, {title, sub, top, empty, res, build})`. You give it the inputs and a function that returns the steps `{rows, m, res, bad}`, and it does the rest. Most widgets there have 15 lines. Add new ones to the end of that file. The question, rule and takeaway around each animation are in `assets/why/java.js`, under the widget name or under `flow:slug/key`. An animation without words fails the check.
 * A widget is a model. Try the same cases against a running application, and change the widget where it differs.
 
 ## Facts that surprised us in Boot 4.2.1
@@ -132,3 +132,31 @@ Start a PostgreSQL of your own and put its port into `SPRING_PG_PORT`. The harne
 For Redis start one of your own (`redis-server --port 6641 --save '' --daemonize yes`), set `SPRING_REDIS_PORT` and give the example `redis=True`. There is no default port, because each such example deletes everything in that server. These examples run one at a time. `redis-cli client pause 4000 all` makes it stop answering.
 
 For other servers, use the ports given to your worktree and start them yourself, outside the harness. Pass the address with `start(env={...}, shown=...)` or a setting. The cache does not know what is in such a server, so begin each example with a known state. Stop the servers when you finish, and stop only those that you started.
+
+## Notes for the chapter on shipping (45)
+
+* The native example needs `GRAALVM_HOME`, the folder of a GraalVM for Java 25 with `native-image`. One build takes about 4 minutes and up to 8 GB of memory, which is why a `shell` step may take 900 seconds.
+* The memory examples run as root and make a cgroup version 1 memory group. On a machine with cgroup version 2 the script has to be written again.
+* `roll.sh` starts its copies on the fixed ports 8645 to 8649. Change them when they are taken.
+* The Dockerfile and the Kubernetes file are only shown on the page. They were not run.
+
+What surprised us:
+
+* An AOT cache is refused when the jar has another path or another date, even with the same content, and when an option such as `UseCompactObjectHeaders` differs. It is refused without an error, only slower.
+* `process-aot` decides conditions and profiles at build time. A property set at the start cannot add a bean any more.
+* At SIGTERM Spring stops Kafka listeners before the web server, then the executors, and the database pool last.
+* A start script without `exec` keeps the SIGTERM for itself, and the application never says goodbye.
+
+## Notes for the last chapter (46)
+
+* Build it with `SPRING_JOBS=1`. The kitchen of the order service listens on the fixed port 8644, so two examples at once get in each other's way. If an example breaks off, a `java Kitchen.java 8644` may be left over. Stop it before the next try.
+* It uses jars that are not in `spring/pom.xml`: Boot 3.5.16, OpenRewrite, Error Prone, NullAway and Spring AI. The harness fetches them on the first run. Maven Central may answer 429 for a while, and the harness waits.
+* Files for a change in the middle of an example lie under `new/` and are copied over the project with `cp -r new/. .`.
+
+What surprised us:
+
+* `javax.annotation.PostConstruct` compiles in Boot 4 and is ignored without a word. Jackson 3 writes enums with `toString()`.
+* A `{noop}` password in memory is turned into BCrypt at the first login. With HTTP Basic each request then costs a full password check, about 58 requests a second on four cores.
+* A `ChatModel` of your own needs `getOptions()` with `ToolCallingChatOptions`, otherwise Spring AI does not run tools and returns an empty answer. It also needs `spring-ai-autoconfigure-model-tool`.
+* The recipe `UpgradeSpringBoot_4_0` goes to 4.0.x and leaves `@JsonComponent` alone. When Maven Central refuses the list of versions, it writes `4.0.x` into the pom. Throw the result away and run it again.
+* `truncate ... restart identity` while a relay is running makes orders look as if they were delivered twice.
