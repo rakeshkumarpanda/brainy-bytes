@@ -21888,6 +21888,27 @@ function sdDistModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-t2", title: "Agreeing on one truth", emoji: "2", step: 2, part: "dist", level: "Advanced", blurb: "What readers may expect from many copies, how machines agree although some of them fail, and how a transaction stays whole when it touches several of them.", topics: [
+      { id: "sd-consistency", title: "Consistency: what readers may expect", emoji: "4.3", page: "content/system-design/sd-consistency.html",
+        summary: "Linearizable, causal and session guarantees, why quorums are not enough, CAP as proved, PACELC, and a small Jepsen test on real servers.",
+        keywords: ["linearizability", "causal consistency", "session guarantees", "CAP", "PACELC", "Jepsen"],
+        minutes: 130, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "contract", title: "A promise about answers", emoji: "", group: "Lesson", keywords: ["consistency model", "eventual consistency", "strong consistency", "consistent prefix", "bounded staleness", "monotonic reads", "Doug Terry", "ACID"] },
+        { id: "linear", title: "As if there were only one copy", emoji: "", group: "Lesson", keywords: ["linearizability", "linearizable", "strict serializable", "serializable", "Herlihy and Wing", "real time order", "atomic register", "history"] },
+        { id: "uses", title: "Where you need it, and why a quorum is not enough", emoji: "", group: "Lesson", keywords: ["linearizable read", "quorum read", "read repair", "ABD", "uniqueness", "lock", "leader", "cross channel", "R + W > N"] },
+        { id: "causal", title: "Reasons before their results", emoji: "", group: "Lesson", keywords: ["causal consistency", "sequential consistency", "happened before", "dependencies", "vector clock", "concurrent", "causal order", "sticky availability"] },
+        { id: "session", title: "Promises to one person", emoji: "", group: "Lesson", keywords: ["session guarantees", "read your writes", "monotonic reads", "monotonic writes", "writes follow reads", "session token", "sticky session", "LSN"] },
+        { id: "cap", title: "CAP, exactly as it was proved", emoji: "", group: "Lesson", keywords: ["CAP theorem", "PACELC", "partition tolerance", "availability", "Brewer", "Gilbert and Lynch", "Abadi", "CP", "AP", "latency"] },
+        { id: "jepsen", title: "Testing the promise", emoji: "", group: "Lesson", keywords: ["Jepsen", "Kyle Kingsbury", "nemesis", "checker", "history", "invariant", "etcd 3.4.3", "PostgreSQL 12.3", "fault injection", "Redis replication"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

@@ -673,3 +673,383 @@ def before(a, b):
     }
   });
 })();
+
+/* =====================================================================================================
+   4.3  One match, five promises: which scores may a reader see
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const NAMES = { strong: 'Strong', bound: 'Bounded staleness', mono: 'Monotonic reads', prefix: 'Consistent prefix', event: 'Eventual' };
+  CW.trace('sdscore', {
+    title: 'Which score may you be told?',
+    sub: 'A football match. H is a goal for the home team, A for the away team. Several boards show the score, and some are late. Choose the promise that your board gives you.',
+    ask: 'The home team leads 3:2. A board says 3:0, although that was never the score. How can this happen?',
+    rule: 'A PROMISE = THE SET OF ANSWERS THAT ARE ALLOWED',
+    take: f => { const l = f[f.length - 1]; return { strong: 'Only the present is allowed. That is the easiest promise to use and the most expensive one to keep.', bound: 'The answer may be old, but the age has a limit that you can plan with.', mono: 'Time never runs backwards for you. How old the answer is remains open.', prefix: 'Every answer was once true. You never see a state that did not exist.', event: `${l.never} of the ${l.set.length} allowed scores never existed. Both numbers were true once, but not at the same time.` }[l.m]; },
+    W: 660, H: 380,
+    params: [
+      { k: 'g', label: 'Goals in order', type: 'text', v: 'H A H H A' },
+      { k: 'm', label: 'Promise', type: 'select', v: 'event', opts: Object.entries(NAMES) },
+      { k: 'n', label: 'Limit, or goals already seen', min: 0, max: 8, v: 2 }
+    ],
+    tips: [
+      { t: 'No promise except some day. Look for scores that never existed.', set: { g: 'H A H H A', m: 'event', n: 2 }, play: true },
+      { t: 'Only states that were once true.', set: { g: 'H A H H A', m: 'prefix', n: 2 }, play: true },
+      { t: 'You have already seen the state after four goals.', set: { g: 'H A H H A', m: 'mono', n: 4 }, play: true },
+      { t: 'At most two goals behind.', set: { g: 'H A H H A', m: 'bound', n: 2 }, play: true }
+    ],
+    code: {
+      python: `def allowed(history, promise, n):
+@strong     if promise == "strong":  return history[-1:]
+@bound     if promise == "bounded": return history[-1 - n:]
+@mono     if promise == "monotonic": return history[n:]
+@prefix     if promise == "prefix":  return history
+@event     return [(h, a) for h in homes for a in aways]`
+    },
+    frames(p) {
+      const G = String(p.g).toUpperCase().split(/[\s,]+/).filter(Boolean);
+      if (!G.length || G.length > 8 || G.some(x => !['H', 'A'].includes(x))) throw new Error('Type one to eight goals, H or A, with spaces between them.');
+      const hist = [[0, 0]], fr = [], s = q => q.join(':');
+      fr.push({ hist: hist.slice(), set: [], say: 'The match begins with 0:0. The home number and the away number are stored as two values.', calc: '0:0', line: [] });
+      G.forEach(g => { const [h, a] = hist[hist.length - 1]; hist.push(g === 'H' ? [h + 1, a] : [h, a + 1]); fr.push({ hist: hist.slice(), set: [], say: `A goal for the ${g === 'H' ? 'home' : 'away'} team. The true score is now ${s(hist[hist.length - 1])}.`, calc: s(hist[hist.length - 1]), line: [] }); });
+      const L = hist.length, n = Math.min(p.n, L - 1), hs = [...new Set(hist.map(q => q[0]))], as = [...new Set(hist.map(q => q[1]))];
+      const set = p.m === 'strong' ? hist.slice(-1) : p.m === 'bound' ? hist.slice(L - 1 - n) : p.m === 'mono' ? hist.slice(n) : p.m === 'prefix' ? hist.slice() : hs.flatMap(h => as.map(a => [h, a]));
+      const real = new Set(hist.map(s)), never = set.filter(q => !real.has(s(q))).length;
+      const why = { strong: 'Strong: only the newest score is allowed.', bound: `Bounded: the answer may be at most ${n} goal${n === 1 ? '' : 's'} behind.`, mono: `Monotonic: you have already seen ${s(hist[n])}, so nothing older may come.`, prefix: 'Prefix: every score that was once true is allowed.', event: 'Eventual: each of the two numbers may be old, and each on its own.' }[p.m];
+      fr.push({ hist, set, m: p.m, n, never, say: why, calc: `${set.length} answers allowed`, line: p.m });
+      fr.push({ hist, set, m: p.m, n, never, fin: true, say: never ? `${never} of these scores never existed: ${set.filter(q => !real.has(s(q))).map(s).join(', ')}.` : 'Every allowed answer was the true score at some moment.', calc: set.map(s).join('  '), line: p.m });
+      return fr;
+    },
+    paint(z, f, fr, k) {
+      const c = z.col, s = q => q.join(':'), ok = new Set(f.set.map(s)), w = Math.min(70, 632 / f.hist.length);
+      D.text(z.g, 'The true history', 14, 22, { s: 12.5, b: true, c: c.ink });
+      f.hist.forEach((q, i) => { const on = ok.has(s(q)), x = 14 + i * w; MLZ.rr(z.g, x, 34, w - 8, 40, 8, { fill: on ? FDZ.tint(z, 'green', 0.35) : i === f.hist.length - 1 && !f.m ? FDZ.tint(z, 'accent', 0.3) : c.surf, stroke: on ? FDZ.col(z, 'green') : c.line, w: on ? 2.2 : 1.2 }); D.text(z.g, s(q), x + (w - 8) / 2, 55, { a: 'center', bl: 'middle', s: 16, b: true, c: c.ink }); });
+      D.text(z.g, f.m ? 'What the board may say: ' + NAMES[f.m] : 'What the board may say: choose a promise', 14, 108, { s: 12.5, b: true, c: c.ink });
+      const real = new Set(f.hist.map(s));
+      f.set.forEach((q, i) => { const x = 14 + (i % 8) * 79, y = 122 + Math.floor(i / 8) * 54, r = real.has(s(q)); MLZ.rr(z.g, x, y, 71, 44, 8, { fill: FDZ.tint(z, r ? 'green' : 'red', 0.3), stroke: FDZ.col(z, r ? 'green' : 'red'), w: 1.8, dash: r ? undefined : [4, 3] }); D.text(z.g, s(q), x + 35, y + 17, { a: 'center', bl: 'middle', s: 15, b: true, c: c.ink }); D.text(z.g, r ? 'was true' : 'never', x + 35, y + 34, { a: 'center', bl: 'middle', s: 10, c: c.ink }); });
+      if (f.fin) FDZ.banner(z, f.never ? `${f.never} answers that were never true` : `${f.set.length} allowed answer${f.set.length > 1 ? 's' : ''}, each was once true`, !f.never);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.3  Is there one order? The search for points inside the bars
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const parse = s => {
+    const L = String(s).split(/[,;]+/).map(t => t.trim()).filter(Boolean).map(t => {
+      const m = /^([A-D])\s+([WR])\s*(\d)\s+(\d+)\s*-\s*(\d+)$/i.exec(t);
+      if (!m) throw new Error(`"${t}" is not clear. Write a person, W or R with the value, and start-end, like A W1 0-6.`);
+      const o = { who: m[1].toUpperCase(), w: m[2].toUpperCase() === 'W', v: +m[3], a: +m[4], b: +m[5] };
+      if (o.b <= o.a || o.b > 20) throw new Error('Each operation must end after its start, and before 20.');
+      return o;
+    });
+    if (!L.length || L.length > 8) throw new Error('Type one to eight operations.');
+    L.forEach((o, i) => L.slice(0, i).forEach(q => { if (q.who === o.who && q.a < o.b && o.a < q.b) throw new Error(`${o.who} can do only one thing at a time.`); }));
+    return L;
+  };
+  function solve(L) {
+    let best = [];
+    const go = (todo, val, ord) => {
+      if (ord.length > best.length) best = ord;
+      if (!todo.length) return ord;
+      const e = Math.min(...todo.map(o => o.b));
+      for (const o of todo) { if (o.a > e || (!o.w && o.v !== val)) continue; const r = go(todo.filter(x => x !== o), o.w ? o.v : val, ord.concat(o)); if (r) return r; }
+      return null;
+    };
+    const r = go(L, 0, []);
+    return { ok: !!r, ord: r || best };
+  }
+  CW.trace('sdlinear', {
+    title: 'Find one point in each bar',
+    sub: 'A bar runs from the moment of the question to the moment of the answer. W1 writes a 1, R1 is a read that returned 1. The value starts at 0. Change the bars and see if one order explains everything.',
+    ask: 'Two people read while a third one writes. One sees the new value and one the old. Is that allowed?',
+    rule: 'ONE POINT INSIDE EACH BAR, AND EACH READ RETURNS THE LAST WRITE BEFORE ITS POINT',
+    take: f => f[f.length - 1].ok ? 'One order explains all answers, so nobody can tell that there is more than one copy. During a write, old and new are both allowed.' : 'No order fits. Once a reader has seen the new value and is finished, nobody who begins later may see the old one.',
+    W: 660, H: 380,
+    params: [{ k: 's', label: 'Person, operation, start-end', type: 'text', v: 'A W1 0-9, B R1 2-4, C R0 5-8' }],
+    tips: [
+      { t: 'B has seen the 1 and is finished. Then C reads 0.', set: { s: 'A W1 0-9, B R1 2-4, C R0 5-8' }, play: true },
+      { t: 'Let C begin a little earlier, so that the two reads overlap.', set: { s: 'A W1 0-9, B R1 2-4, C R0 3-8' }, play: true },
+      { t: 'The write is over, and a reader still gets 0.', set: { s: 'A W1 0-3, B R0 4-6' }, play: true },
+      { t: 'Two writes at the same time and three reads.', set: { s: 'A W1 0-6, B W2 1-7, C R2 2-4, C R1 8-9, D R1 10-12' }, play: true }
+    ],
+    code: {
+      python: `def search(todo, value):
+@done     if not todo: return True
+@first     first_end = min(op.end for op in todo)
+@try     for op in todo:
+@late         if op.start > first_end: continue
+@read         if op.reads and op.value != value: continue
+@take         if search(todo - op, op.writes or value): return True
+@none     return False`
+    },
+    frames(p) {
+      const L = parse(p.s), who = [...new Set(L.map(o => o.who))].sort(), T = Math.max(...L.map(o => o.b)) + 1, S = SDD.story();
+      const nm = o => `${o.w ? 'W' : 'R'}${o.v}`, sp = o => ({ r: who.indexOf(o.who), a: o.a, b: o.b, s: nm(o), at: 0.86, col: o.w ? 'purple' : 'accent' });
+      const base = { who, T };
+      S.add({ ...base, pts: [], val: 0, say: 'The value is 0 at the beginning. Each bar is one operation, from the question to the answer.', calc: `${L.length} operations`, span: L.map(sp), line: [] });
+      const { ok, ord } = solve(L); let val = 0, t = 0; const pts = [];
+      ord.forEach((o, i) => {
+        t = Math.max(t + 0.15, o.a + Math.min(0.5, (o.b - o.a) / 4)); const x = Math.min(t, o.b - 0.05); t = x;
+        if (o.w) val = o.v; pts.push({ r: who.indexOf(o.who), t: x, n: i + 1 });
+        S.add({ ...base, pts: pts.slice(), val, say: o.w ? `Point ${i + 1}: the write of ${o.v} by ${o.who} takes effect here. From now on the value is ${o.v}.` : `Point ${i + 1}: ${o.who} reads ${o.v}, and the value at this point is ${val}. That fits.`, calc: `${i + 1}. ${o.who} ${nm(o)} → value ${val}`, line: ['first', 'try', o.w ? 'take' : 'read', 'take'] });
+      });
+      if (ok) S.add({ ...base, pts, val, fin: true, ok, say: 'Every operation has its point, the points lie inside the bars, and each read returned the value of its moment. The history is linearizable.', calc: ord.map(o => o.who + ' ' + nm(o)).join(', '), line: 'done' });
+      else {
+        const left = L.filter(o => !ord.includes(o));
+        S.add({ ...base, pts, val, left: left.map(o => who.indexOf(o.who)), say: `Now ${left.map(o => o.who + ' ' + nm(o)).join(' and ')} ${left.length > 1 ? 'are' : 'is'} left. No point can be found that fits, and the search has tried all other orders as well.`, calc: `left: ${left.map(o => o.who + ' ' + nm(o)).join(', ')}`, line: ['late', 'read'] });
+        S.add({ ...base, pts, val, fin: true, ok, say: 'No order explains these answers. The history is not linearizable: somebody could notice that there is more than one copy.', calc: 'no order', line: 'none' });
+      }
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      const o = { rows: f.who, T: f.T, y0: 66, gap: f.who.length > 1 ? Math.min(80, 200 / (f.who.length - 1)) : 80, x0: 60, ticks: [...Array(Math.floor(f.T / 2) + 1)].map((_, i) => i * 2) };
+      SDD.paint(z, f, k, o);
+      let px = null;
+      f.pts.forEach((q, i) => { const x = SDD.X(o, q.t), y = o.y0 + q.r * o.gap; if (px) D.line(z.g, px[0], px[1], x, y, FDZ.col(z, 'green'), 1.6, [4, 3]); px = [x, y]; });
+      f.pts.forEach((q, i) => { const x = SDD.X(o, q.t), y = o.y0 + q.r * o.gap; D.circle(z.g, x, y, 10, { fill: FDZ.col(z, 'green'), stroke: z.col.surf, w: 2 }); D.text(z.g, String(q.n), x, y + 1, { a: 'center', bl: 'middle', s: 11, b: true, c: '#fff' }); });
+      D.text(z.g, `Value after the last point: ${f.val}`, 14, 326, { s: 13, b: true, c: z.col.ink });
+      if (f.fin) FDZ.banner(z, f.ok ? 'Linearizable: one order explains it' : 'Not linearizable: no order fits', f.ok);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.3  A quorum read during a write, with and without writing back
+   ===================================================================================================== */
+(() => {
+  const R = ['Writer', 'Copy 1', 'Copy 2', 'Copy 3', 'Reader A', 'Reader B'];
+  const OPT = [['12', 'copies 1 and 2'], ['13', 'copies 1 and 3'], ['23', 'copies 2 and 3']];
+  CW.trace('sdquorumread', {
+    title: 'Two majorities, and still the time runs back',
+    sub: 'Three copies hold the value 0. A writer sends a 1. It reaches copy 1 soon and the others late. A asks two copies, and when it is finished, B asks two copies.',
+    ask: 'W = 2 and R = 2 with three copies. Can a later reader still see an older value?',
+    rule: 'A READER THAT SEES A NEW VALUE WRITES IT BACK TO A MAJORITY BEFORE IT ANSWERS',
+    take: f => { const l = f[f.length - 1]; return l.bad ? 'A was told 1, and B, who asked later, was told 0. The write had not reached a majority yet, so nothing forced B to meet it.' : l.back ? 'Reading became a little more work: A made sure that a majority has the value before it told anybody. So B had to meet it.' : 'This time the answers are in order. That was luck. Try other copies for B.'; },
+    W: 660, H: 420,
+    params: [
+      { k: 'a', label: 'A asks', type: 'select', v: '12', opts: OPT },
+      { k: 'b', label: 'B asks', type: 'select', v: '23', opts: OPT },
+      { k: 'back', label: 'A writes back', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'B asks two copies that the write has not reached.', set: { a: '12', b: '23', back: false }, play: true },
+      { t: 'The same, but A repairs what it finds.', set: { a: '12', b: '23', back: true }, play: true },
+      { t: 'B happens to ask copy 1.', set: { a: '12', b: '13', back: false }, play: true }
+    ],
+    code: {
+      python: `def read():
+@ask     answers = ask(2)
+@max     best = max(answers, key=version)
+@back     write_to_majority(best)    # the repair
+@ret     return best`
+    },
+    frames(p) {
+      const S = SDD.story(), v = [0, 0, 0], a = [...p.a].map(Number), b = [...p.b].map(Number);
+      const add = o => S.add({ v: v.slice(), ...o });
+      add({ say: 'All three copies hold 0. The writer now sends 1 to all of them.', calc: 'copies: 0 0 0', ev: { r: 0, t: 0.5, s: 'write 1', up: true, col: 'purple' }, line: [] });
+      v[0] = 1;
+      add({ say: 'The message to copy 1 is quick. The two others are still on the way. The writer has one confirmation and needs two, so the write is not finished.', calc: 'copies: 1 0 0', msg: { a: 0, ta: 0.5, b: 1, tb: 1.6, col: 'purple' }, ev: { r: 1, t: 1.6, s: '1', col: 'purple' }, line: [] });
+      const am = a.map(c => v[c - 1]), av = Math.max(...am);
+      add({ say: `A asks copies ${a.join(' and ')} and gets ${am.join(' and ')}. The newest one is ${av}.`, calc: `A: max(${am.join(', ')}) = ${av}`, msg: a.map(c => ({ a: c, ta: 3, b: 4, tb: 4, col: 'accent', s: String(v[c - 1]), at: 0.16 })), line: ['ask', 'max'] });
+      let end = 4.4;
+      if (p.back && av === 1) {
+        a.forEach(c => { v[c - 1] = 1; }); end = 6;
+        add({ say: `A does not answer yet. It writes the 1 to copies ${a.join(' and ')}, so that a majority has it.`, calc: `copies: ${v.join(' ')}`, msg: a.map(c => ({ a: 4, ta: 4.5, b: c, tb: 5.4, col: 'green' })), ev: a.filter(c => c !== 1).map(c => ({ r: c, t: 5.4, s: '1', col: 'green' })), line: 'back' });
+      }
+      add({ say: `A gets the answer ${av}. It is finished.`, calc: `A read ${av}`, ev: { r: 4, t: end, s: `A: ${av}`, up: true, dx: 26, col: 'accent' }, line: 'ret' });
+      const bm = b.map(c => v[c - 1]), bv = Math.max(...bm);
+      add({ say: `Only now does B begin. It asks copies ${b.join(' and ')} and gets ${bm.join(' and ')}.`, calc: `B: max(${bm.join(', ')}) = ${bv}`, msg: b.map(c => ({ a: c, ta: 7, b: 5, tb: 8, col: 'accent', s: String(v[c - 1]), at: 0.16 })), ev: { r: 5, t: 8.2, s: `B: ${bv}`, up: true, dx: 26, col: bv < av ? 'red' : 'accent' }, line: ['ask', 'max'] });
+      v[1] = v[2] = 1;
+      add({ say: 'The slow messages arrive, and the write is finished at last.', calc: 'copies: 1 1 1', msg: [{ a: 0, ta: 0.5, b: 2, tb: 9.2, col: 'purple', dash: [5, 4] }, { a: 0, ta: 0.5, b: 3, tb: 9.6, col: 'purple', dash: [5, 4] }], line: [] });
+      add({ fin: true, bad: bv < av, back: p.back, say: bv < av ? 'A saw 1 and was finished before B began, and B saw 0. For the two of them together, time ran backwards.' : `A saw ${av}, and B, who came later, saw ${bv}. The order is right.`, calc: `A ${av}, then B ${bv}`, line: [] });
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      SDD.paint(z, f, k, { rows: R, T: 10, y0: 44, gap: 61, x0: 92 });
+      if (f.fin) FDZ.banner(z, f.bad ? 'New, then old: not linearizable' : 'B is not older than A', !f.bad);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.3  The answer arrives before the question
+   ===================================================================================================== */
+(() => {
+  const R = ['Delhi', 'Paris', 'Tokyo'];
+  CW.trace('sdcausal', {
+    title: 'How wonderful that you lost your ring',
+    sub: 'Asha writes in Delhi, Bilal answers in Paris, Chen reads in Tokyo. Each message travels on its own way. Choose how long the second message needs to Tokyo, and whether the copy checks what a message depends on.',
+    ask: 'Chen sees "I lost my ring" and below it "how wonderful". What is missing?',
+    rule: 'SHOW A MESSAGE ONLY WHEN EVERYTHING ITS WRITER HAD SEEN IS SHOWN',
+    take: f => { const l = f[f.length - 1]; return l.bad ? 'Each copy received everything in the end, and still Chen read something that nobody meant. Eventual consistency promises nothing about the order.' : l.held ? 'The copy in Tokyo held the reply back until its reason was there. It did not need to ask anybody, and unrelated messages went on.' : 'The messages came in a good order by themselves. Make the second message slower.'; },
+    W: 660, H: 390,
+    params: [
+      { k: 'd', label: 'Way of the second message to Tokyo', min: 1, max: 12, v: 9 },
+      { k: 'c', label: 'The copy checks dependencies', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'The second message is slow, and nobody checks.', set: { d: 9, c: false }, play: true },
+      { t: 'The same delay, and the copy waits for the reason.', set: { d: 9, c: true }, play: true },
+      { t: 'A quick line. Everything looks fine, by luck.', set: { d: 1, c: false }, play: true }
+    ],
+    code: {
+      python: `def receive(message):
+@wait     waiting.append(message)
+@check     for m in waiting:
+@dep         if all(d in shown for d in m.needs):
+@show             shown.append(m)`
+    },
+    frames(p) {
+      const S = SDD.story(), T = 17, shown = [], hold = [];
+      const M = { 1: 'I lost my ring', 2: 'I found it', 3: 'How wonderful' };
+      const add = o => S.add({ T, shown: shown.slice(), hold: hold.slice(), ...o });
+      add({ say: 'Asha writes message 1 in Delhi: I lost my ring. It goes to Paris and to Tokyo.', calc: '1 needs nothing', ev: { r: 0, t: 1, s: '1 lost', up: true }, line: [] });
+      add({ say: 'A little later she writes message 2: I found it. She had seen her own message 1, so 2 depends on 1.', calc: '2 needs 1', ev: { r: 0, t: 3, s: '2 found', up: true }, line: [] });
+      add({ say: 'Both messages have reached Paris. Bilal reads them.', calc: 'Paris: 1, 2', msg: [{ a: 0, ta: 1, b: 1, tb: 2.5 }, { a: 0, ta: 3, b: 1, tb: 4.5 }], line: [] });
+      add({ say: 'Bilal answers with message 3: How wonderful. He had seen 1 and 2, so his message depends on both.', calc: '3 needs 1 and 2', ev: { r: 1, t: 5.5, s: '3 how wonderful', dx: 30, up: true, col: 'purple' }, line: [] });
+      const ar = [{ n: 1, t: 2.6, m: { a: 0, ta: 1, b: 2, tb: 2.6 } }, { n: 2, t: 3 + p.d, m: { a: 0, ta: 3, b: 2, tb: 3 + p.d, col: 'red' } }, { n: 3, t: 7.4, m: { a: 1, ta: 5.5, b: 2, tb: 7.4, col: 'purple' } }].sort((x, y) => x.t - y.t);
+      const need = { 1: [], 2: [1], 3: [1, 2] }; let bad = false, held = false;
+      ar.forEach(q => {
+        const miss = need[q.n].filter(d => !shown.includes(d));
+        if (p.c && miss.length) { hold.push(q.n); held = true; add({ msg: q.m, ev: { r: 2, t: q.t, s: `${q.n} waits`, col: 'gold' }, say: `Message ${q.n} reaches Tokyo. It needs message ${miss.join(' and ')}, which is not here yet. So the copy keeps it and does not show it.`, calc: `${q.n} needs ${miss.join(', ')} ✗`, line: ['wait', 'check', 'dep'] }); return; }
+        shown.push(q.n); if (miss.length) bad = true;
+        add({ msg: q.m, ev: { r: 2, t: q.t, s: String(q.n), col: miss.length ? 'red' : 'green' }, say: miss.length ? `Message ${q.n} reaches Tokyo and is shown at once, although message ${miss.join(' and ')} is missing. Chen reads: ${shown.map(i => M[i]).join('. ')}.` : `Message ${q.n} reaches Tokyo and is shown.`, calc: `shown: ${shown.join(', ')}`, line: p.c ? ['wait', 'check', 'dep', 'show'] : 'show' });
+        hold.slice().forEach(h => { if (need[h].every(d => shown.includes(d))) { hold.splice(hold.indexOf(h), 1); shown.push(h); add({ ev: { r: 2, t: q.t + 0.9, s: String(h), col: 'green' }, say: `Now the reason is here, so message ${h} is shown right after it.`, calc: `shown: ${shown.join(', ')}`, line: ['check', 'dep', 'show'] }); } });
+      });
+      add({ fin: true, bad, held, say: bad ? 'In the end Tokyo has all three messages, but in between Chen read a cruel answer.' : `Chen read ${shown.map(i => M[i]).join(', ')}, in an order that makes sense.`, calc: `Tokyo: ${shown.join(', ')}`, line: [] });
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      const M = { 1: 'I lost my ring', 2: 'I found it', 3: 'How wonderful' };
+      SDD.paint(z, f, k, { rows: R, T: f.T, y0: 48, gap: 88 });
+      D2(z, f, M);
+      if (f.fin) FDZ.banner(z, f.bad ? 'Chen saw the answer without its reason' : 'The reason came first', !f.bad);
+    }
+  });
+  function D2(z, f, M) {
+    MLZ.D.text(z.g, 'Chen sees:', 14, 288, { s: 12.5, b: true, c: z.col.ink });
+    f.shown.forEach((n, i) => SDD.chip(z, `${n} ${M[n]}`, 150 + i * 150, 284, { s: 12, stroke: FDZ.col(z, 'green') }));
+    if (f.hold.length) { MLZ.D.text(z.g, 'Kept back:', 14, 318, { s: 12.5, b: true, c: z.col.ink }); f.hold.forEach((n, i) => SDD.chip(z, `${n} ${M[n]}`, 150 + i * 150, 314, { s: 12, stroke: FDZ.col(z, 'gold') })); }
+  }
+})();
+
+/* =====================================================================================================
+   4.3  Session guarantees: what one user may expect, with a token in the hand
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdsession', {
+    title: 'What did I just write?',
+    sub: 'One user, two copies. A write goes to copy 1 at once and to copy 2 after a delay. Type the steps: w is a write, 1 and 2 read from that copy. With a token, the user tells each copy the newest version it has met.',
+    ask: 'You change your name, reload the page, and the old name is back. Did the shop lose your change?',
+    rule: 'THE COPY ANSWERS ONLY IF ITS VERSION IS AT LEAST THE NUMBER ON THE TOKEN',
+    take: f => { const l = f[f.length - 1]; return l.bad ? 'Nothing was lost, and still the user saw his own work disappear. Copies that lag break promises that people take for granted.' : l.waits ? 'A number in the hand of the user was enough. Nobody else had to wait, and the copies did not talk to each other more than before.' : 'No surprise this time. Take a longer delay, or read from copy 2 earlier.'; },
+    W: 660, H: 360,
+    params: [
+      { k: 's', label: 'Steps', type: 'text', v: 'w 1 2 w 2' },
+      { k: 'd', label: 'Delay of copy 2', min: 0, max: 8, v: 5 },
+      { k: 't', label: 'With a token', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'No token. Find two broken promises.', set: { s: 'w 1 2 w 2', d: 5, t: false }, play: true },
+      { t: 'The same steps with a token.', set: { s: 'w 1 2 w 2', d: 5, t: true }, play: true },
+      { t: 'Always the same copy. Old, but never backwards.', set: { s: 'w 2 2 2 2', d: 5, t: false }, play: true }
+    ],
+    code: {
+      python: `def read(copy):
+@wait     while copy.version < token: wait()
+@get     v = copy.version
+@token     token = max(token, v)
+@ret     return v
+
+def write(value):
+@write     token = primary.write(value)`
+    },
+    frames(p) {
+      const L = String(p.s).toLowerCase().split(/[\s,]+/).filter(Boolean);
+      if (!L.length || L.length > 8 || L.some(x => !['w', '1', '2'].includes(x))) throw new Error('Type one to eight steps: w, 1 or 2.');
+      const S = SDD.story(), W = []; let t = 1, tok = 0, seen = 0, mine = 0, bad = 0, waits = 0;
+      const ver = (c, now) => W.filter(x => x + (c === 2 ? p.d : 0) <= now).length, T = Math.max(12, L.length * 2 + 2 + (p.t ? p.d * 2 : p.d));
+      const add = o => S.add({ T, tok, tk: p.t, ...o });
+      add({ say: `Both copies have version 0. Copy 2 learns of a write ${p.d} ticks later.`, calc: `delay = ${p.d}`, line: [] });
+      L.forEach(x => {
+        if (x === 'w') {
+          W.push(t); mine = W.length; if (p.t) tok = Math.max(tok, mine);
+          add({ ev: [{ r: 1, t, s: `v${mine}`, col: 'purple' }], msg: { a: 0, ta: t - 0.6, b: 1, tb: t, col: 'purple' }, say: `The user writes, and copy 1 has version ${mine}.${p.t ? ` The user keeps the number ${mine} as a token.` : ''}`, calc: `write → version ${mine}`, line: 'write' });
+          add({ ev: { r: 2, t: t + p.d, s: `v${mine}`, col: 'purple' }, msg: { a: 1, ta: t, b: 2, tb: t + p.d, col: 'purple', dash: [5, 4] }, say: `Copy 2 will get version ${mine} at time ${t + p.d}.`, calc: `${t} + ${p.d} = ${t + p.d}`, line: [] });
+          t += 2; return;
+        }
+        const c = +x, from = t; let now = t; while (p.t && ver(c, now) < tok) now++;
+        const v = ver(c, now), a = v < mine, b = v < seen; if (now > from) waits++; if (a || b) bad++;
+        const prob = a && b ? 'His own write is missing, and he has already seen a newer version.' : a ? 'His own write is missing: read your writes is broken.' : b ? 'He has seen a newer version before: monotonic reads is broken.' : 'That is fine.';
+        const was = seen; seen = Math.max(seen, v); if (p.t) tok = Math.max(tok, v);
+        add({ msg: { a: c, ta: now, b: 0, tb: now + 0.7, col: a || b ? 'red' : 'green' }, ev: { r: 0, t: now + 0.7, s: `v${v}`, up: true, col: a || b ? 'red' : 'green' }, span: now > from ? { r: c, a: from, b: now, s: 'waits', col: 'gold' } : [], say: `${now > from ? `The token says ${tok}, and copy ${c} is older. It waits until time ${now}. ` : ''}Copy ${c} answers with version ${v}. ${prob}`, calc: `version ${v}, own ${mine}, seen ${was}${a || b ? ' ✗' : ' ✓'}`, line: p.t ? ['wait', 'get', 'token', 'ret'] : ['get', 'ret'] });
+        t = Math.max(t + 2, now + 2);
+      });
+      add({ fin: true, bad, waits, say: bad ? `${bad} answer${bad > 1 ? 's' : ''} surprised the user.` : waits ? `No surprise. The user waited ${waits} time${waits > 1 ? 's' : ''} for a copy to catch up.` : 'No surprise.', calc: `surprises: ${bad}`, line: [] });
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      SDD.paint(z, f, k, { rows: ['User', 'Copy 1', 'Copy 2'], T: f.T, y0: 60, gap: 84 });
+      if (f.tk) MLZ.D.text(z.g, `Token: ${f.tok}`, 14, 300, { s: 14, b: true, c: z.col.ink });
+      if (f.fin) FDZ.banner(z, f.bad ? `${f.bad} broken promise${f.bad > 1 ? 's' : ''}` : 'The user never saw time run back', !f.bad);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.3  The proof of CAP as a story: two servers and a cut line
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdcap', {
+    title: 'The line is cut, and somebody asks',
+    sub: 'Server 1 and server 2 hold copies of one value. The line between them is cut. A client writes on the left, and another one reads on the right. Choose what server 2 does.',
+    ask: 'Server 2 has not heard from server 1 for a while, and a client wants an answer now. What can it say?',
+    rule: 'DURING A CUT: AN ANSWER THAT MAY BE OLD, OR NO ANSWER',
+    take: f => { const l = f[f.length - 1]; return { answer: 'Everybody got an answer, and the second one was wrong. The system stayed available and gave up being linearizable.', refuse: 'Nobody got a wrong answer, and one client got none. The system stayed linearizable and gave up being available on this side.', none: 'Without a cut there is nothing to give up except time. Server 2 can ask server 1 before it answers.' }[l.m]; },
+    W: 660, H: 380,
+    params: [{ k: 'm', label: 'Server 2', type: 'select', v: 'answer', opts: [['answer', 'answers from its own copy'], ['refuse', 'refuses until the line is back'], ['none', 'no cut: asks server 1 first']] }],
+    tips: [
+      { t: 'Server 2 always answers.', set: { m: 'answer' }, play: true },
+      { t: 'Server 2 prefers to say nothing wrong.', set: { m: 'refuse' }, play: true },
+      { t: 'The line works. Then the price is only time.', set: { m: 'none' }, play: true }
+    ],
+    code: {
+      python: `def read(self):
+@ask     if self.reach(others):
+@new         return newest(self, others)
+@cut     if self.must_answer:
+@old         return self.copy      # may be old
+@no     raise Unavailable`
+    },
+    frames(p) {
+      const cut = p.m !== 'none', fr = [];
+      const add = o => fr.push({ m: p.m, cut, a: 0, b: 0, ...o });
+      add({ cut: false, say: 'Both servers hold the value 0, and the line between them works.', calc: 'server 1 = 0, server 2 = 0', line: [] });
+      if (cut) add({ say: 'The line is cut. Both servers go on running. Neither can know if the other one is dead or only out of reach.', calc: 'messages between them are lost', line: [] });
+      add({ a: 1, l: 'write 1', say: cut ? 'A client writes 1 on the left. Server 1 must answer some day, and it cannot wait for server 2, because the cut may last for ever. So it confirms.' : 'A client writes 1 on the left, and server 1 confirms.', calc: 'server 1 = 1', line: [] });
+      add({ a: 1, l: 'ok', r: 'read', say: `After that another client reads on the right. ${cut ? 'For server 2, nothing has changed. It has not received a single message.' : ''}`, calc: 'server 2 = 0', line: 'ask' });
+      if (p.m === 'none') { add({ a: 1, b: 1, ask: true, r: 'read', say: 'Server 2 asks server 1 first and hears of the 1. That costs one journey there and back.', calc: 'server 2 = 1, after one round trip', line: ['ask', 'new'] }); add({ a: 1, b: 1, r: '1', fin: true, good: true, say: 'The client gets the 1. Right, and a little later.', calc: 'answer 1', line: 'new' }); }
+      else if (p.m === 'answer') { add({ a: 1, r: '0', bad: true, say: 'It answers with what it has: 0. But the write of the 1 was finished before this read began.', calc: 'answer 0, right would be 1', line: ['cut', 'old'] }); add({ a: 1, r: '0', bad: true, fin: true, say: 'Available, and not linearizable.', calc: 'A kept, C lost', line: 'old' }); }
+      else { add({ a: 1, r: 'no answer', bad: true, say: 'It knows that it cannot be sure, and refuses. The client gets an error, although server 2 is healthy.', calc: 'no answer', line: ['cut', 'no'] }); add({ a: 1, r: 'no answer', bad: true, fin: true, say: 'Linearizable, and not available on this side.', calc: 'C kept, A lost', line: 'no' }); }
+      return fr;
+    },
+    paint(z, f, fr, k) {
+      const c = z.col, y = 170;
+      const col = f.cut ? 'red' : f.ask ? 'green' : 'cv';
+      D.line(z.g, 260, y, 400, y, FDZ.col(z, col), f.ask ? 4 : 2.4, f.cut ? [6, 6] : undefined);
+      if (f.cut) { D.line(z.g, 318, y - 14, 342, y + 14, c.red, 4); D.line(z.g, 318, y + 14, 342, y - 14, c.red, 4); }
+      D.text(z.g, f.cut ? 'cut' : 'line', 330, y - 24, { a: 'center', s: 12, b: true, c: c.ink });
+      SDD.box(z, 110, y - 45, 150, 90, 'Server 1', [], { col: 'accent' }); D.text(z.g, String(f.a), 185, y + 22, { a: 'center', s: 30, b: true, c: c.ink });
+      SDD.box(z, 400, y - 45, 150, 90, 'Server 2', [], { col: 'accent' }); D.text(z.g, String(f.b), 475, y + 22, { a: 'center', s: 30, b: true, c: c.ink });
+      if (f.l) { D.line(z.g, 185, 74, 185, y - 47, FDZ.col(z, 'purple'), 2.4); SDD.chip(z, `Client: ${f.l}`, 185, 62, { s: 13, stroke: FDZ.col(z, 'purple') }); }
+      if (f.r) { const q = f.bad ? 'red' : /^\d/.test(f.r) ? 'green' : 'purple'; D.line(z.g, 475, 74, 475, y - 47, FDZ.col(z, q), 2.4); SDD.chip(z, `Client: ${f.r}`, 475, 62, { s: 13, stroke: FDZ.col(z, q), w: 2 }); }
+      const rows = [['Every client gets an answer', f.fin ? f.m !== 'refuse' : null], ['Every answer is right', f.fin ? f.m !== 'answer' : null]];
+      rows.forEach(([t, v], i) => { D.text(z.g, t, 110, 262 + i * 28, { s: 13, c: c.ink }); if (v !== null) D.text(z.g, v ? 'yes' : 'no', 400, 262 + i * 28, { s: 14, b: true, c: FDZ.col(z, v ? 'green' : 'red') }); });
+      if (f.fin) FDZ.banner(z, { answer: 'An answer, but a wrong one', refuse: 'No wrong answer, but no answer', none: 'Right, and one journey later' }[f.m], f.m === 'none');
+    }
+  });
+})();
