@@ -12,6 +12,12 @@
    <div class="viz" data-viz="jexpand"></div>    old and new copies at the same time while a column changes its name
    <div class="viz" data-viz="jlock"></div>      the queue in front of a table when an ALTER TABLE has to wait
    <div class="viz" data-viz="jfill"></div>      filling a column at once or in packets, and how long others wait
+   <div class="viz" data-viz="jsdoor"></div>     one request walks through the security filters: 200, 401 or 403
+   <div class="viz" data-viz="jsrules"></div>    rules for addresses: the first one that fits decides
+   <div class="viz" data-viz="jshash"></div>     the cost of BCrypt for the service and for a thief
+   <div class="viz" data-viz="jstoken"></div>    five checks on a signed token
+   <div class="viz" data-viz="jsowner"></div>    whose order is it: no check, check after loading, search with the name
+   <div class="viz" data-viz="jsbrowser"></div>  cookies and foreign pages: CSRF check, SameSite, CORS
    The words around each animation (question, rule, takeaway) are in assets/why/java.js. */
 (() => {
   const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
@@ -485,5 +491,194 @@
       P.load(steps.length + 1);
     }
     watch(b, build); build();
+  };
+
+  /* ---------- jsdoor: one request walks through the filters ---------- */
+  const PEOPLE = { none: ['nobody', null, null], asha: ['asha, right password', 'asha', 'WAITER'], bad: ['asha, wrong password', null, null], meera: ['meera, right password', 'meera', 'MANAGER'] };
+  W.jsdoor = el => {
+    const b = K.shell(el, 'One request walks through the filters', 'Choose a request and a caller, then press Play. Each line is one guard. Green lets the request go on, red sends it back.');
+    b.innerHTML = `${row('Request', sel('r', 'Request', [['m', 'GET /menu'], ['o', 'POST /orders'], ['d', 'DELETE /menu/Idli'], ['x', 'GET /reports/today']], 'd'))}
+      ${row('Caller', sel('w', 'Caller', Object.entries(PEOPLE).map(([k, v]) => [k, v[0]]), 'asha'))}
+      <ul class="sv-list" data-list></ul><p style="margin:6px 0"><span class="jv-res" data-res>no answer yet</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: [], m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows.map(r => li(...r)).join(''), 'the request is still outside');
+      const o = $('[data-res]', b); o.textContent = st.res || 'no answer yet'; o.className = 'jv-res' + (st.res ? (st.res.startsWith('200') ? ' yes' : ' no') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const r = val(b, 'r'), w = val(b, 'w'), [, name, role] = PEOPLE[w], rows = []; steps = [];
+      const add = (cls, head, small, m, res) => { rows.push([cls, head, small]); steps.push({ rows: rows.map(x => x.slice()), m, res }); };
+      const RULE = { m: ['everybody', true], o: ['whoever is logged in', !!name], d: ['only MANAGER', role === 'MANAGER'], x: ['nobody, the last rule', false] }[r];
+      add('ok', 'HeaderWriterFilter', 'notes the protective headers', 'The first guards prepare the answer. They note headers such as X-Content-Type-Options, whatever happens later.');
+      if (w === 'bad') { add('bad', 'BasicAuthenticationFilter', 'name and password do not fit', 'There is a name with a password, and the password is wrong. The request ends here. <mark>The rules for addresses were not even read</mark>, so this happens for the public menu as well.', '401'); P.load(steps.length + 1); return; }
+      add('ok', 'BasicAuthenticationFilter', name ? `this is ${name}, role ${role}` : 'no password was sent', name ? `The password fits. From now on the request carries the name ${name} and the role ${role}.` : 'No password was sent. This guard does not complain. It only looks at what is there.');
+      add('ok', 'AnonymousAuthenticationFilter', name ? 'nothing to do' : 'gives the name anonymous', name ? 'The caller already has a name.' : 'Nobody has said who calls, so the request gets the label anonymous.');
+      if (RULE[1]) {
+        add('ok', 'AuthorizationFilter', `rule: ${RULE[0]}`, 'The last guard looks for the first rule that fits the address. The rule is fulfilled.');
+        add('ok', 'MenuController', 'your method runs', 'Only now does the request reach the DispatcherServlet and your method.', '200');
+      } else {
+        add('bad', 'AuthorizationFilter', `rule: ${RULE[0]}`, 'The last guard finds the rule for this address, and it is not fulfilled. It throws an AccessDeniedException.');
+        add('bad', 'ExceptionTranslationFilter', name ? 'known, but not allowed' : 'nobody has logged in', name ? `We know that this is ${name}, and logging in again would not help. The answer is <mark>403</mark>.` : 'We do not know who this is. Logging in might help, so the answer is <mark>401</mark>.', name ? '403' : '401');
+      }
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jsrules: the first rule that fits decides ---------- */
+  W.jsrules = el => {
+    const b = K.shell(el, 'The first rule that fits decides', 'Choose a list of rules, write a method and an address, and press Play. Grey rules were never read.');
+    const ANY = '/**', SETS = {
+      good: ['narrow first, the rest closed', [['GET', '/menu', 'all'], ['DELETE', '/menu/*', 'MANAGER'], ['', '/orders', 'in'], ['', ANY, 'none']]],
+      wide: ['a wide rule on top', [['', '/menu/**', 'all'], ['DELETE', '/menu/*', 'MANAGER'], ['', '/orders', 'in'], ['', ANY, 'none']]],
+      open: ['the rest open', [['GET', '/menu', 'all'], ['DELETE', '/menu/*', 'MANAGER'], ['', '/orders', 'in'], ['', ANY, 'all']]] };
+    const TX = { all: 'permitAll', MANAGER: 'hasRole MANAGER', in: 'authenticated', none: 'denyAll' };
+    b.innerHTML = `${row('Rules', sel('s', 'List of rules', Object.entries(SETS).map(([k, v]) => [k, v[0]]), 'good'))}
+      ${row('Request', sel('m', 'Method', ['GET', 'POST', 'DELETE'].map(x => [x, x]), 'DELETE') + ' ' + inp('p', '/menu/Idli', 'Address', 150))}
+      ${row('Caller', sel('w', 'Caller', [['none', 'nobody'], ['asha', 'asha, WAITER'], ['meera', 'meera, MANAGER']], 'none'))}
+      <ul class="sv-list" data-list></ul><p style="margin:6px 0"><span class="jv-res" data-res>not decided yet</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: [], m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows.map(r => li(...r)).join(''), 'the list is not open yet');
+      const o = $('[data-res]', b); o.textContent = st.res || 'not decided yet'; o.className = 'jv-res' + (st.res ? (st.res.startsWith('passes') ? ' yes' : ' no') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1300);
+    const fits = (pat, p) => new RegExp('^' + pat.replace(/\/\*\*$/, '@').replace('*', '[^/]+').replace('@', '(/.*)?') + '$').test(p);
+    function build() {
+      const R = SETS[val(b, 's')][1], m = val(b, 'm'), w = val(b, 'w'); let p = val(b, 'p').split('?')[0]; if (p[0] !== '/') p = '/' + p;
+      const role = { asha: 'WAITER', meera: 'MANAGER' }[w], txt = r => `${r[0] || 'any method'} ${r[1] === ANY ? 'any address' : r[1]}`;
+      const show = (k, hit) => R.map((r, i) => [i > k ? 'dim' : i < k ? '' : hit === undefined ? 'on' : hit ? 'ok' : 'bad', txt(r), TX[r[2]] + (i < k ? ', does not fit' : i > k ? ', not read' : '')]);
+      const at = R.findIndex(r => (!r[0] || r[0] === m) && fits(r[1], p)); steps = [];
+      R.slice(0, at + 1).forEach((r, i) => {
+        if (i < at) return steps.push({ rows: show(i), m: `Rule ${i + 1} wants ${txt(r)}. The request is ${m} ${esc(p)}. It does not fit, so the next rule is read.` });
+        steps.push({ rows: show(i), m: `Rule ${i + 1} fits the request. From here on <mark>no other rule is read</mark>.` });
+        const ok = r[2] === 'all' || (r[2] === 'in' && role) || r[2] === role, code = role ? '403' : '401';
+        const danger = ok && r[2] === 'all' && !(m === 'GET' && p === '/menu');
+        steps.push({ rows: show(i, ok), res: ok ? 'passes' : code, m: ok ? (danger ? 'It lets everybody through. <mark>A stranger reaches an address that nobody meant to open</mark>, and no error tells you.' : 'The rule is fulfilled. The request goes on to the controller.') : `The rule is not fulfilled. ${role ? 'The caller is known, so the answer is 403.' : 'Nobody is logged in, so the answer is 401.'}` });
+      });
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jshash: what a slow hash costs both sides ---------- */
+  W.jshash = el => {
+    const b = K.shell(el, 'What a slow hash costs both sides', 'Choose the cost of BCrypt, the logins in your busiest second, and how many guesses a thief wants to make. Each step of the cost doubles the work.');
+    b.innerHTML = `${row('Cost', inp('c', 10, 'Cost of BCrypt', 60))} ${row('Logins in one second', inp('l', 20, 'Logins in one second', 70))} ${row('Guesses for one password', inp('g', 1000000, 'Guesses', 100))}
+      <ul class="sv-list" data-list></ul>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => { const st = f ? steps[f - 1] : { rows: '', m: 'Press ▶ Play.' }; list(b, 'list', st.rows, 'nothing calculated yet'); msg(b, f, steps.length, st.m); }, 1400);
+    function build() {
+      const c = int(b, 'c', 4, 18, 10), l = int(b, 'l', 1, 100000, 20), g = int(b, 'g', 1, 1e12, 1e6), ms = 60 * 2 ** (c - 10), num = x => x.toLocaleString('en-US');
+      const dur = s => s < 1 ? +(s * 1000).toFixed(1) + ' ms' : s < 120 ? +s.toFixed(1) + ' s' : s < 7200 ? +(s / 60).toFixed(1) + ' minutes' : s < 172800 ? +(s / 3600).toFixed(1) + ' hours' : s < 63072000 ? num(+(s / 86400).toFixed(1)) + ' days' : num(Math.round(s / 31536000)) + ' years';
+      const cores = l * ms / 1000, r1 = li('on', `cost ${c}`, `2 to the power of ${c} is ${num(2 ** c)} rounds, about ${dur(ms / 1000)} for one hash`), r2 = li(cores > 8 ? 'bad' : 'ok', 'your service', `${num(l)} × ${dur(ms / 1000)} = ${dur(cores)} of work in each second, so ${num(Math.max(1, Math.ceil(cores)))} processor core${cores > 1 ? 's' : ''}`), r3 = li('ok', 'the thief, on one core like yours', `${num(g)} guesses take ${dur(g * ms / 1000)}`);
+      steps = [{ rows: r1, m: `Our runs needed between 60 and 80 ms at cost 10, and we calculate with 60. Each step up doubles it, each step down halves it. Cost ${c} means about <mark>${dur(ms / 1000)}</mark>.` },
+        { rows: r1 + r2, m: `You pay this once for each login. ${cores > 8 ? 'That is a lot. The logins alone would keep a large machine busy.' : 'That is bearable.'}` },
+        { rows: r1 + r2 + r3, m: `The thief pays it for each guess and for each person again, because every hash has its own salt. He may own much faster machines, so take the number as a comparison.` },
+        { rows: r1 + r2 + r3 + [c - 2, c + 2].filter(x => x >= 4).map(x => li('', `cost ${x}`, `one hash ${dur(60 * 2 ** (x - 10) / 1000)}, the guesses ${dur(g * 60 * 2 ** (x - 10) / 1000)}`)).join(''), m: 'Two steps are a factor of four, for you and for him. Choose the highest cost that your busiest second can bear.' }];
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jstoken: the checks on a signed token ---------- */
+  W.jstoken = el => {
+    const b = K.shell(el, 'Five checks on one token', 'Fill in the token and choose what happened to its signature. The request is DELETE /menu/Idli at the service desk, and it needs the scope menu.write.');
+    b.innerHTML = `${row('scope', inp('s', 'menu.write', 'Scope', 130))} ${row('aud, made for', inp('a', 'desk', 'Audience', 80))} ${row('Minutes since it was made', inp('g', 3, 'Age in minutes', 60))}
+      ${row('Signature', sel('k', 'Signature', [['ok', 'untouched'], ['ch', 'text changed afterwards'], ['no', 'removed, alg says none']], 'ok'))}
+      <ul class="sv-list" data-list></ul><p style="margin:6px 0"><span class="jv-res" data-res>no answer yet</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: [], m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows.map(r => li(...r)).join(''), 'the token is still in the envelope');
+      const o = $('[data-res]', b); o.textContent = st.res || 'no answer yet'; o.className = 'jv-res' + (st.res ? (st.res === '200' ? ' yes' : ' no') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1300);
+    function build() {
+      const s = val(b, 's'), a = val(b, 'a'), g = int(b, 'g', 0, 100000, 3), k = val(b, 'k'), rows = [], has = s.split(/\s+/).includes('menu.write'); steps = [];
+      const C = [['algorithm', k !== 'no', 'RS256, as agreed', 'none is not on our list', 'The header names the method of signing. The service accepts only the one it was set up for.'],
+        ['signature', k !== 'ch', 'fits text and public key', 'does not fit the text', 'The service calculates with the public key whether exactly this text was signed.'],
+        ['exp', g < 16, g < 15 ? `${many(15 - g, 'minute')} left` : 'just over, within the 60 seconds of tolerance', `over since ${many(g - 15, 'minute')}`, 'A token lives for 15 minutes here. One more minute is allowed, because two clocks never agree exactly.'],
+        ['aud', a === 'desk', 'made for desk', `made for ${esc(a) || 'nobody'}`, 'The token names the service for which it was made.'],
+        ['scope', has, 'contains menu.write', `is ${esc(s) || 'empty'}`, 'Now it is clear who is asking. The last question is what this token allows.']];
+      for (const [n, ok, y, no, m] of C) {
+        const res = ok ? (n === 'scope' ? '200' : '') : n === 'scope' ? '403' : '401';
+        rows.push([ok ? 'ok' : 'bad', n, ok ? y : no]);
+        steps.push({ rows: rows.map(x => x.slice()), res, m: m + (ok ? '' : ` The answer is <mark>${res}</mark>, ${n === 'scope' ? 'known but not allowed' : 'and the rest of the token is not believed'}.`) });
+        if (!ok) break;
+      }
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jsowner: whose order is it ---------- */
+  W.jsowner = el => {
+    const b = K.shell(el, 'Whose order is it', 'Asha owns the orders 1 and 4, Ravi owns 2 and 3, and there is no other. Choose who asks, which number, and how the method protects itself.');
+    b.innerHTML = `${row('Caller', sel('w', 'Caller', [['asha', 'asha, WAITER'], ['ravi', 'ravi, WAITER'], ['meera', 'meera, MANAGER']], 'asha'))} ${row('GET /orders/', inp('i', 2, 'Number of the order', 60))}
+      ${row('Protection', sel('g', 'Protection', [['no', 'only logged in'], ['post', 'check the owner after loading'], ['q', 'search with number and name']], 'no'))}
+      <ul class="sv-list" data-list></ul><p style="margin:6px 0"><span class="jv-res" data-res>no answer yet</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: [], m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows.map(r => li(...r)).join(''), 'nobody has asked');
+      const o = $('[data-res]', b); o.textContent = st.res || 'no answer yet'; o.className = 'jv-res' + (st.res ? (st.bad ? ' no' : ' yes') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const w = val(b, 'w'), i = int(b, 'i', 0, 1e9, 2), g = val(b, 'g'), own = { 1: 'asha', 4: 'asha', 2: 'ravi', 3: 'ravi' }[i], boss = w === 'meera', rows = []; steps = [];
+      const add = (r, m, res, bad) => { rows.push(r); steps.push({ rows: rows.map(x => x.slice()), m, res, bad }); };
+      add(['ok', 'door', `${w} is logged in`], 'The password fits, and the address is open for everybody who is logged in. So far each protection looks the same.');
+      if (g === 'q') {
+        const hit = own && (boss || own === w);
+        add([hit ? 'ok' : 'on', 'search', boss ? `id = ${i}, managers may see all` : `id = ${i} and guest = ${w}`], 'The name of the caller is part of the search. Rows of others are not even loaded.');
+        add([hit ? 'ok' : 'on', 'result', hit ? `order ${i} of ${own}` : 'nothing found'], hit ? 'The row belongs to the caller, or the caller is a manager.' : `Nothing was found. The answer is the same for an order of somebody else and for one that does not exist, so <mark>the caller learns nothing</mark>.`, hit ? '200' : '404', !hit);
+      } else {
+        add([own ? 'on' : 'dim', 'load', own ? `order ${i} of ${own}` : `there is no order ${i}`], 'The method loads the row with this number.');
+        if (!own) add(['on', 'result', 'nothing to give'], 'There is no such order. This answer should be a 404.', '404', true);
+        else if (g === 'no') add([own === w || boss ? 'ok' : 'bad', 'result', `order ${i} is sent to ${w}`], own === w || boss ? 'This time it is all right. Now try the number of somebody else.' : `<mark>${w} reads the order of ${own}</mark>. The answer is a friendly 200, and no log shows an error.`, own === w || boss ? '200' : '200, and that is wrong', !(own === w || boss));
+        else { const ok = own === w || boss; add([ok ? 'ok' : 'bad', 'rule', ok ? (own === w ? 'owner and caller are the same' : 'managers may see all') : `owner ${own}, caller ${w}`], ok ? 'The rule is fulfilled, and the order goes out.' : 'The rule stops the order on its way out. The 403 still tells the caller that an order with this number exists.', ok ? '200' : '403', !ok); }
+      }
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jsbrowser: cookies, foreign pages, CSRF and CORS ---------- */
+  W.jsbrowser = el => {
+    const b = K.shell(el, 'Who made the browser send this', 'Asha is logged in at the shop and has a second page open. Choose who sends the POST to the shop, how Asha is recognised and which protections are on.');
+    b.innerHTML = `${row('Sent by', sel('f', 'Sender', [['own', 'the page of the shop'], ['form', 'a form on a foreign page'], ['js', 'a script on a foreign page, with JSON']], 'form'))}
+      ${row('Recognised by', sel('p', 'Proof of login', [['ck', 'a session cookie'], ['hd', 'a token in the Authorization header']], 'ck'))}
+      ${row('Protection', chips('o', [['csrf', 'CSRF check', 0], ['same', 'SameSite=Lax', 0], ['cors', 'CORS allows every origin', 0]]))}
+      <ul class="sv-list" data-list></ul><p style="margin:6px 0"><span class="jv-res" data-res>no answer yet</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: [], m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows.map(r => li(...r)).join(''), 'both pages are open');
+      const o = $('[data-res]', b); o.textContent = st.res || 'no answer yet'; o.className = 'jv-res' + (st.res ? (st.bad ? ' no' : ' yes') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1500);
+    function build() {
+      const f = val(b, 'f'), ck = val(b, 'p') === 'ck', on = k => isOn(b, 'o', k), rows = []; steps = [];
+      const add = (r, m, res, bad) => { rows.push(r); steps.push({ rows: rows.map(x => x.slice()), m, res, bad }); };
+      const own = f === 'own';
+      add(['on', own ? 'page of the shop' : 'foreign page', f === 'js' ? 'a script calls fetch' : own ? 'Asha presses Order' : 'sends a hidden form by itself'], own ? 'Asha presses the button. Her own page builds the request.' : 'Asha pressed nothing. She only opened the foreign page.');
+      if (f === 'js') {
+        add([on('cors') ? 'ok' : 'bad', 'browser asks first', on('cors') ? 'the shop allows this origin' : 'the shop does not allow this origin'], `A foreign script wants to send JSON. The browser asks the shop first with OPTIONS. ${on('cors') ? 'The shop allows every origin, so the browser goes on.' : 'The shop does not name this origin, so <mark>the browser does not send the POST</mark>.'}`, on('cors') ? '' : 'stopped by the browser', false);
+        if (!on('cors')) { P.load(steps.length + 1); return; }
+      }
+      const sent = own || (ck && !on('same'));
+      add([sent ? 'ok' : 'on', ck ? 'cookie' : 'Authorization header', sent ? 'goes along' : 'stays at home'], ck ? (own ? 'The browser adds the cookie of the shop.' : on('same') ? 'The request comes from another site and is a POST. With SameSite=Lax the browser leaves the cookie out.' : 'The browser adds the cookie of the shop <mark>although another page made the request</mark>. That is the whole problem.') : own ? 'The script of the shop puts the token into the header.' : 'Nobody adds this header by itself, and the foreign page does not know the token.');
+      if (!sent) add(['ok', 'shop', '401, no login'], 'The shop sees a request without a login and refuses it. Nothing happened.', '401, Asha is safe', false);
+      else {
+        if (ck && on('csrf')) add([own ? 'ok' : 'bad', 'CSRF check', own ? 'the token in the header fits' : 'no token in the header'], own ? 'The page of the shop read the second cookie and copied it into a header. A foreign page cannot read it.' : 'The cookie is there, but the copy in the header is missing. A foreign page cannot read the cookies of the shop.', own ? '' : '403, Asha is safe', false);
+        if (own || !(ck && on('csrf'))) add([own ? 'ok' : 'bad', 'shop', 'an order for asha'], own ? 'The order is placed, as Asha wanted.' : 'The shop sees a valid login and places the order. <mark>Asha has bought something without knowing it.</mark>', own ? '200' : '200, and that is wrong', !own);
+      }
+      P.load(steps.length + 1);
+    }
+    wireChips(b, 'o', build); watch(b, build); build();
   };
 })();
