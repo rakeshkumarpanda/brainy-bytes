@@ -71,7 +71,7 @@ LOCK = '/tmp/sd-build.lock'
 
 
 def widgets(part):
-    extra = [f for f in (f'sdw-{part}.js', f'sdw-{part}2.js') if os.path.exists(os.path.join(B.ROOT, 'assets', f))]
+    extra = [f for f in (f'sdw-{part}.js', *(f'sdw-{part}{n}.js' for n in (2, 3, 4))) if os.path.exists(os.path.join(B.ROOT, 'assets', f))]
     return COMMON + extra
 
 

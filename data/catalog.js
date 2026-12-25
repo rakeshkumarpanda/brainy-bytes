@@ -22520,6 +22520,27 @@ function sdIvModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "sd-i3", title: "The other rounds and the levels", emoji: "3", step: 3, part: "iv", level: "Advanced to staff", blurb: "Low level design, staff level work and full mock interviews.", topics: [
+      { id: "sd-oop-patterns", title: "Object oriented design and patterns", emoji: "8.13", page: "content/system-design/sd-oop-patterns.html",
+        summary: "Classes, interfaces, SOLID and the patterns that matter, built from everyday pictures and small programs, with the price of each and when not to use it.",
+        keywords: ["object oriented design", "SOLID", "design patterns", "strategy", "factory", "observer", "decorator", "state machine", "composition"],
+        minutes: 150, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "object", title: "A number that anybody may change", emoji: "", group: "Lesson", keywords: ["object", "class", "state", "method", "constructor", "encapsulation", "invariant", "private"] },
+        { id: "promise", title: "Promises, and things that keep them", emoji: "", group: "Lesson", keywords: ["interface", "polymorphism", "inheritance", "composition", "abstract class", "UML", "Properties", "is a has a"] },
+        { id: "change", title: "Cut along the lines of change", emoji: "", group: "Lesson", keywords: ["single responsibility", "open closed", "SOLID", "Parnas", "information hiding", "reason to change", "cohesion", "coupling"] },
+        { id: "trust", title: "Stand ins you can trust", emoji: "", group: "Lesson", keywords: ["Liskov substitution", "interface segregation", "dependency inversion", "dependency injection", "contract", "test double", "SOLID"] },
+        { id: "choose", title: "Choosing and making: strategy and factory", emoji: "", group: "Lesson", keywords: ["strategy", "factory", "builder", "abstract factory", "design patterns", "Gang of Four", "registry"] },
+        { id: "tell", title: "Telling others and wrapping up: observer and decorator", emoji: "", group: "Lesson", keywords: ["observer", "decorator", "event bus", "adapter", "proxy", "facade", "Observable", "wrapper", "retry"] },
+        { id: "state", title: "State, and when to leave patterns out", emoji: "", group: "Lesson", keywords: ["state machine", "state pattern", "singleton", "over engineering", "when not to use patterns", "Erich Gamma", "YAGNI"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
