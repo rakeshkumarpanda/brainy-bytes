@@ -372,10 +372,10 @@ const questions: [string, string, RequestInit?][] = [
   ["only the headers, HEAD", "/dishes/1", { method: "HEAD" }], ["a slash at the end", "/dishes/1/"], ["another method, DELETE", "/dishes/1", { method: "DELETE" }],
   ["broken JSON", "/dishes", { method: "POST", headers: json, body: "{ name: " }], ["JSON without its header", "/dishes", { method: "POST", body: dish }],
 ];
-console.log("".padEnd(25), "Express  Fastify  Hono");
+console.log("Express, Fastify, Hono (! where they differ)");
 for (const [what, path, init] of questions) {
   const codes = await Promise.all(ports.map(async port => { const res = await fetch(`http://localhost:${port}${path}`, init); await res.text(); return res.status; }));
-  console.log(what.padEnd(25), codes.map(c => String(c).padEnd(8)).join(" "), new Set(codes).size > 1 ? "different" : "");
+  console.log(new Set(codes).size > 1 ? "!" : " ", codes.join(" "), what);
 }
 console.log("\\nJSON without its header, what came back:");
 for (const [i, name] of ["Express", "Fastify", "Hono"].entries())
@@ -681,7 +681,7 @@ PARTS = [
 <p>Here is the program that makes the choice less frightening. The file <code>core.ts</code> knows what a dish is. It knows nothing about HTTP, and it throws its own error if a dish is missing. In <code>edges.ts</code> the same two functions are put on the net in three ways. Each needs fewer than ten lines. Then the same eight questions go to all three.</p>
 [[same]]
 <h3>What was the same, and what was not</h3>
-<p>For five questions, the answers agree. These are the ones you think of when you write a test. The three others are on nobody's list, and they are the ones that break something after a move.</p>
+<p>Each line has three numbers, one for each framework, in the order Express, Fastify and Hono. For five questions, the answers agree. These are the ones you think of when you write a test. The three others are on nobody's list, and they are the ones that break something after a move.</p>
 <p>The first is a slash at the end of the address. Express finds the dish anyway, and the two others do not. If one of your partners has always called you with that slash, he gets a 404 from the evening of the move on. In both there is an option for it.</p>
 <p>The second is broken JSON. Express and Fastify say 400. Hono says 500 here, and the fault is ours. We read the body with <code>c.req.json()</code>, it throws an ordinary error, and our <code>onError</code> makes a 500 of everything that it does not know. In the lesson on Hono the same body got a 400, because there <code>defineHandler</code> did the reading. So a mistake of a guest looks like a mistake of yours, and somebody is called at night for nothing.</p>
 <p>The third is the most interesting. The body is good JSON, but the header that says so is missing. Look at the last three lines. Express did not read the body, so there was nothing to take a name from, and it crashed. Hono did not look at the header and stored the right dish. Fastify took the body for plain text and stored a dish without a name and without a price, with the status 201. This is the worst of the three, because nobody hears of it. A schema on this route would have refused it. That is why the first lesson of this chapter was about schemas.</p>

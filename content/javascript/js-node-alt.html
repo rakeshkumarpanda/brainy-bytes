@@ -553,30 +553,30 @@ Nest      | works 1.5 times as long as node:http | one guest waits less than 1 m
   [<span class="s">"only the headers, HEAD"</span>, <span class="s">"/dishes/1"</span>, { method: <span class="s">"HEAD"</span> }], [<span class="s">"a slash at the end"</span>, <span class="s">"/dishes/1/"</span>], [<span class="s">"another method, DELETE"</span>, <span class="s">"/dishes/1"</span>, { method: <span class="s">"DELETE"</span> }],
   [<span class="s">"broken JSON"</span>, <span class="s">"/dishes"</span>, { method: <span class="s">"POST"</span>, headers: json, body: <span class="s">"{ name: "</span> }], [<span class="s">"JSON without its header"</span>, <span class="s">"/dishes"</span>, { method: <span class="s">"POST"</span>, body: dish }],
 ];
-console.log(<span class="s">""</span>.padEnd(<span class="n">25</span>), <span class="s">"Express  Fastify  Hono"</span>);
+console.log(<span class="s">"Express, Fastify, Hono (! where they differ)"</span>);
 <span class="k">for</span> (<span class="k">const</span> [what, path, init] <span class="k">of</span> questions) {
   <span class="k">const</span> codes = <span class="k">await</span> <span class="t">Promise</span>.all(ports.map(<span class="k">async</span> port =&gt; { <span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">`http://localhost:${port}${path}`</span>, init); <span class="k">await</span> res.text(); <span class="k">return</span> res.status; }));
-  console.log(what.padEnd(<span class="n">25</span>), codes.map(c =&gt; <span class="t">String</span>(c).padEnd(<span class="n">8</span>)).join(<span class="s">" "</span>), <span class="k">new</span> <span class="t">Set</span>(codes).size &gt; <span class="n">1</span> ? <span class="s">"different"</span> : <span class="s">""</span>);
+  console.log(<span class="k">new</span> <span class="t">Set</span>(codes).size &gt; <span class="n">1</span> ? <span class="s">"!"</span> : <span class="s">" "</span>, codes.join(<span class="s">" "</span>), what);
 }
 console.log(<span class="s">"\nJSON without its header, what came back:"</span>);
 <span class="k">for</span> (<span class="k">const</span> [i, name] <span class="k">of</span> [<span class="s">"Express"</span>, <span class="s">"Fastify"</span>, <span class="s">"Hono"</span>].entries())
   console.log(<span class="s">" "</span>, name.padEnd(<span class="n">8</span>), /[{].*|<span class="t">TypeError</span>[^&lt;]*/.exec(<span class="k">await</span> (<span class="k">await</span> fetch(<span class="s">`http://localhost:${ports[i]}/dishes`</span>, { method: <span class="s">"POST"</span>, body: dish })).text())![<span class="n">0</span>].replaceAll(<span class="s">"&amp;#39;"</span>, <span class="s">"'"</span>));
-process.exit(<span class="n">0</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . &amp;&amp; node main.ts</pre></div><div class="out"><span>Terminal output</span><pre>                          Express  Fastify  Hono
-a dish that exists        200      200      200      
-a dish that does not      404      404      404      
-a new dish                201      201      201      
-only the headers, HEAD    200      200      200      
-a slash at the end        200      404      404      different
-another method, DELETE    404      404      404      
-broken JSON               400      400      500      different
-JSON without its header   500      201      201      different
+process.exit(<span class="n">0</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . &amp;&amp; node main.ts</pre></div><div class="out"><span>Terminal output</span><pre>Express, Fastify, Hono (! where they differ)
+  200 200 200 a dish that exists
+  404 404 404 a dish that does not
+  201 201 201 a new dish
+  200 200 200 only the headers, HEAD
+! 200 404 404 a slash at the end
+  404 404 404 another method, DELETE
+! 400 400 500 broken JSON
+! 500 201 201 JSON without its header
 
 JSON without its header, what came back:
   Express  TypeError: Cannot read properties of undefined (reading &#x27;name&#x27;)
   Fastify  {&quot;id&quot;:7}
   Hono     {&quot;id&quot;:8,&quot;name&quot;:&quot;Vada&quot;,&quot;price&quot;:40}</pre></div></div>
 <h3>What was the same, and what was not</h3>
-<p>For five questions, the answers agree. These are the ones you think of when you write a test. The three others are on nobody's list, and they are the ones that break something after a move.</p>
+<p>Each line has three numbers, one for each framework, in the order Express, Fastify and Hono. For five questions, the answers agree. These are the ones you think of when you write a test. The three others are on nobody's list, and they are the ones that break something after a move.</p>
 <p>The first is a slash at the end of the address. Express finds the dish anyway, and the two others do not. If one of your partners has always called you with that slash, he gets a 404 from the evening of the move on. In both there is an option for it.</p>
 <p>The second is broken JSON. Express and Fastify say 400. Hono says 500 here, and the fault is ours. We read the body with <code>c.req.json()</code>, it throws an ordinary error, and our <code>onError</code> makes a 500 of everything that it does not know. In the lesson on Hono the same body got a 400, because there <code>defineHandler</code> did the reading. So a mistake of a guest looks like a mistake of yours, and somebody is called at night for nothing.</p>
 <p>The third is the most interesting. The body is good JSON, but the header that says so is missing. Look at the last three lines. Express did not read the body, so there was nothing to take a name from, and it crashed. Hono did not look at the header and stored the right dish. Fastify took the body for plain text and stored a dish without a name and without a price, with the status 201. This is the worst of the three, because nobody hears of it. A schema on this route would have refused it. That is why the first lesson of this chapter was about schemas.</p>

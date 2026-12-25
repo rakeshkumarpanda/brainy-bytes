@@ -60,16 +60,16 @@ export default defineConfig({ plugins: [swc.vite({ module: { type: "es6" } })], 
 - `{{ch:js-express}}` prints the chapter number. A chapter must exist before you can name it like this.
 - Widgets there now: ndroute, ndasync, ndzod, nderr (js-express), ndsql, ndmig, ndtx, ndrace (js-express-data), ndjwt, ndlimit, ndproxy, nddrain (js-express-ship), ndbox, ndmod, ndscope (nest-start). Most are written with the helper `nd(name, {t, s, ctl, view, steps})`, see the comment at the top of the file. Test the `steps` function of a new one in Node.js against the real library, for all settings.
 - `assets/nodeviz2.js` holds the widgets from nest-pipeline on: ndpipe, ndlevel, ndonion, ndfilter (nest-pipeline), ndquery, ndenv, ndpatch, ndbreak (nest-validate-config), ndsave, ndnplus, ndtxrepo, ndseek (nest-data), ndorder, ndgate, ndrefresh, ndguess (nest-auth). It takes the helper and the picture parts from `VIZ.nd`, which nodeviz.js exports, so set `'widgets': ['nodeviz.js', 'nodeviz2.js']`.
+- `assets/nodeviz3.js` holds the widgets of the last five chapters (nest-test to js-node-alt), among them ndprobe, ndstop, ndlag, ndtrace, ndroll (nest-ship) and ndstencil, ndwalls, ndplace, ndshare, ndpick (js-node-alt). Load it after the other two.
 - `assets/playside.js` puts a "Try it in the playground" button under code. Its list `CANNOT.js` names the packages that cannot run there. Add a package when your chapter uses a new one.
 - The build refuses em dashes, en dashes and semicolons in prose, unused code blocks and animations, and missing narration.
 
-## The next chapters
+## State of the module
 
-1. Done: `25d` to `25k` (js-express, js-express-data, js-express-ship, nest-start, nest-pipeline, nest-validate-config, nest-data, nest-auth). Copy the frame of `topics/25k-nest-auth.py` for `25l`: `MODULE`, `CALL`, `MAIN`, `CODES`, `PARTS`, `SAY`, `QUIZ`, `CALC`, `EX`, `T`. The builder finds the file by itself and sorts by name.
+1. All chapters are written: `25d` to `25p` (js-express to js-node-alt). To add one, copy the frame of `topics/25p-js-node-alt.py`: `MODULE`, `CALL`, `MAIN`, `CODES`, `PARTS`, `SAY`, `QUIZ`, `CALC`, `EX`, `T`. The builder finds the file by itself and sorts by name.
 2. Try programs first with `try.py FILE.py key`. A file with only `CODES` is enough.
-3. Left open for a chapter on tests: overriding providers, a real Postgres for the repositories (nest-data promises it), requests over HTTP. nest-auth has a test that walks over all routes, nest-data one that finds a forgotten migration.
-4. Left open for a chapter on queues: the outbox (nest-data names it).
-5. People in the examples: Ravi is customer 7, Asha is admin 8, Meena from the kitchen is 9. Prices are whole rupees.
+3. People in the examples: Ravi is customer 7, Asha is admin 8, Meena from the kitchen is 9. Prices are whole rupees.
+4. The text of the lessons on JSON speed and on the race (js-node-alt) describes measured numbers from Node.js 26.15.1. After a change of the Node.js version read the new output and compare it with the text.
 
 ## Facts that surprised us
 
@@ -94,3 +94,9 @@ export default defineConfig({ plugins: [swc.vite({ module: { type: "es6" } })], 
 - `typeorm migration:generate` drops constraints that the entity does not know. `synchronize` keeps the data for one plain rename, and loses it when more changes.
 - An injected repository inside `db.transaction` uses another connection. With one connection in the pool it waits for ever.
 - `@nestjs/authentication` (since September 2026) is the official package for logins, and the documentation teaches it. It refuses to start in production without a registered store unless `allowInMemoryStorage` is set. `@nestjs/authorization` exists too and was not tried.
+- `hono4` is an alias for hono 4.13.28, so one page can show Hono 4 and 5. A signed cookie from Hono 4 is not accepted by Hono 5, because the name is signed too.
+- A load test against a small server often measures the client. Our first race did: the client used a whole CPU. Compare the CPU time of the server for each answer.
+- A Fastify plugin keeps its hooks and decorators to itself. Wrap it with `fastify-plugin` to share them with the parent.
+- Fastify converts input before it checks it, and a response schema removes fields that it does not name.
+- Express prints errors with full paths of the build machine. Set `NODE_ENV=test` or cut the output, so that no path lands on a page.
+- A wide table needs `<div class="tw">` around it, otherwise the page scrolls sideways at 390 pixels.

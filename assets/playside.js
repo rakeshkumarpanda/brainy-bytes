@@ -68,7 +68,7 @@
   const CANNOT = {
     java: /\b(org\.openqa|com\.microsoft\.playwright|org\.testng|io\.restassured|org\.junit|org\.springframework|javax\.servlet|jakarta\.|@Test\b|@BeforeMethod|@DataProvider|WebDriver\b|\bdriver\.|\bnew\s+Actions\s*\()/,
     python: /^\s*(import|from)\s+(selenium|playwright|pytest|torch|tensorflow|keras|transformers|cupy|pycuda|numba|flask|django|fastapi|requests|boto3|mlflow|airflow|kafka|psycopg2|pymysql|cv2\.cuda)\b|@pytest\b|\bpage\.goto\(|\bdriver\./m,
-    js: /\brequire\(\s*['"](selenium-webdriver|playwright|@playwright\/test|express|fs|http|axios)['"]|from\s+['"](@playwright\/test|playwright|selenium-webdriver|express|axios|node:\w+|fs|react|@nestjs\/[\w-]+|jose|pg|zod|pino|pino-http|helmet|express-rate-limit|drizzle-orm[\w\/-]*|drizzle-kit|typeorm|ioredis|supertest|vitest(\/config)?|bullmq|ws|rxjs|graphql[\w-]*|dataloader|fastify|hono[\w\/-]*|@hono\/[\w-]+|@apollo\/[\w-]+|@opentelemetry\/[\w-]+)['"]|\bimport\s+['"]reflect-metadata['"]|\bdocument\.|\bwindow\.|\bfetch\s*\(|\bpage\./,
+    js: /\brequire\(\s*['"](selenium-webdriver|playwright|@playwright\/test|express|fs|http|axios)['"]|from\s+['"](@playwright\/test|playwright|selenium-webdriver|express|axios|node:\w+|fs|react|@nestjs\/[\w-]+|jose|pg|zod|pino|pino-http|helmet|express-rate-limit|drizzle-orm[\w\/-]*|drizzle-kit|typeorm|ioredis|supertest|vitest(\/config)?|bullmq|ws|rxjs|graphql[\w-]*|dataloader|fastify|hono[\w\/-]*|@hono\/[\w-]+|@apollo\/[\w-]+|@opentelemetry\/[\w-]+)['"]|\bfrom\s+['"]\.{1,2}\/|\bimport\s+['"]reflect-metadata['"]|\bdocument\.|\bwindow\.|\bfetch\s*\(|\bpage\./,
     ts: null, c: /__global__|__device__|__shared__|__syncthreads|threadIdx|blockIdx|atomicAdd|<<<|cuda\w*\(|#include\s*<(pthread|unistd|sys\/|windows)/, cpp: null, cs: /\busing\s+(OpenQA|Microsoft\.Playwright|NUnit|Xunit)/,
     go: /"(net\/http|net|os\/exec|os\/signal|database\/sql|testing|plugin|unsafe|syscall|embed|log\/slog|iter|github\.com\/[^"]+|golang\.org\/[^"]+)"|\brange\s+\w+\.(All|Seq|Keys|Values)\b|\bfor\s+\w+(,\s*\w+)?\s*:=\s*range\s+\w+\s*\{\s*$\n?(?![\s\S])|\bt\s+\*testing\.[TB]/
   };
@@ -79,6 +79,7 @@
     if (/^\s*[$>]\s/m.test(t) && !/[;{}]/.test(t)) return false;
     if (/^\s*</.test(t) && !/^\s*<(script|\?php)/.test(t)) return false;
     if (/^\s*[[{]/.test(t) && /"[\w-]+"\s*:/.test(t)) return false; /* JSON data */
+    if (/^\s*(create\s+(unique\s+)?(table|index|type|view|database)|insert\s+into|alter\s+table|drop\s+table|select\s[\s\S]*?\sfrom)\s/i.test(t)) return false; /* SQL */
     return /[=();{}:]/.test(t);
   }
   /* a lesson often shows a few statements, not a whole program. Wrap them so Java and C or C++ can run them */
