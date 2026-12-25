@@ -155,7 +155,7 @@ const PRZ = (() => {
     sub: 'The router sends each customer to a cell by its number: number modulo cells. One customer sends a request that kills every server it reaches, and it tries again and again. Choose the number of cells and the poisonous customer.',
     ask: 'One customer can crash any server that he touches. How many others does he take with him?',
     rule: 'DAMAGE ≤ 1 ÷ NUMBER OF CELLS',
-    take: f => { const l = last(f); return `${l.hurt} of 24 customers had no service, that is ${Math.round(l.hurt / 24 * 100)} percent. Nobody repaired anything faster. The damage simply had a wall around it.`; },
+    take: f => { const l = last(f); return `${l.hurt} of 24 customers had no service, that is ${Math.round(l.hurt / 24 * 100)} percent. ${l.hurt === 24 ? 'There is one cell, so nothing stops the damage.' : 'Nobody repaired anything faster. The damage simply had a wall around it.'}`; },
     W: 660, H: 330,
     params: [{ k: 'c', label: 'Cells', min: 1, max: 6, v: 1 }, { k: 'b', label: 'Poisonous customer', min: 0, max: 23, v: 14 }],
     tips: [{ t: 'One big system for everybody.', set: { c: 1, b: 14 }, play: true }, { t: 'Four cells.', set: { c: 4, b: 14 }, play: true }, { t: 'Six cells.', set: { c: 6, b: 14 }, play: true }],
@@ -233,7 +233,7 @@ const PRZ = (() => {
     params: [{ k: 'o', label: 'Order of the file', type: 'select', v: 'all', opts: [['all', 'Copy everything, then install'], ['split', 'Install first, copy the code last']] },
       { k: 'c', label: 'Changed since yesterday', type: 'select', v: 'code', opts: [['code', 'One line of the code'], ['req', 'The list of libraries'], ['none', 'Nothing']] }],
     tips: [{ t: 'Copy everything first, and change one line.', set: { o: 'all', c: 'code' }, play: true }, { t: 'The better order, with the same change.', set: { o: 'split', c: 'code' }, play: true }, { t: 'The better order, with a new library.', set: { o: 'split', c: 'req' }, play: true }],
-    code: { dockerfile: `# all: COPY . . comes before the install
+    code: { dockerfile: `# all: COPY . . comes first
 @from FROM python:3.13-slim
 @req COPY requirements.txt .
 @inst RUN pip install -r requirements.txt
@@ -404,6 +404,352 @@ const PRZ = (() => {
       SDZ.bar(z, 160, 168, 440, 24, f.serve / f.lim, { col: f.serve >= 4 ? 'green' : 'orange' }); t(z, 'can serve', 14, 180, { s: 12.5, b: true }); t(z, String(f.serve), 612, 180, { s: 15, b: true });
       SDZ.bar(z, 160, 204, 440, 24, f.min / f.lim, { col: 'purple' }); t(z, 'must be able to serve', 14, 216, { s: 12, b: true, w: 142 }); t(z, String(f.min), 612, 216, { s: 15, b: true });
       if (f.stuck) t(z, 'the rollout waits, and the old version serves', 330, 272, { a: 'center', s: 14, b: true, c: 'red' });
+    }
+  });
+})();
+
+/* ================================================================ 7.7 compute and cost */
+(() => {
+  const { t, cell, pl, last } = PRZ;
+  const usd = v => '$' + (v >= 100 ? String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ',') : v.toFixed(2));
+
+  CW.trace('sdrcold', {
+    title: 'Who has to wait for a cold start',
+    sub: 'A function handles one request in each environment at a time. Write the seconds at which requests arrive. A free warm environment is used again. If there is none, a new one must be started first.',
+    ask: 'Most requests are quick. Why do a few of them take three seconds longer?',
+    rule: 'NO FREE WARM ENVIRONMENT = COLD START',
+    take: f => { const l = last(f); return `${l.cold} of ${l.n} requests met a cold start. It hits the first one after a pause, and everybody who comes in a crowd.`; },
+    W: 660, H: 340,
+    params: [{ k: 'a', label: 'Requests arrive at second', type: 'text', v: '0 0 1 3 20 40 41' }, { k: 'd', label: 'Work (s)', min: 1, max: 6, v: 2 }, { k: 'c', label: 'Cold start (s)', min: 1, max: 6, v: 3 }, { k: 'k', label: 'Kept warm (s)', min: 5, max: 60, step: 5, v: 15 }],
+    tips: [{ t: 'A small crowd, and then long pauses.', set: { a: '0 0 1 3 20 40 41', d: 2, c: 3, k: 15 }, play: true }, { t: 'One request every six seconds.', set: { a: '0 6 12 18 24 30', d: 2, c: 3, k: 15 }, play: true }, { t: 'Six at the same moment.', set: { a: '0 0 0 0 0 0', d: 2, c: 3, k: 15 }, play: true }],
+    frames(p) {
+      const at = String(p.a).split(/[\s,]+/).filter(Boolean).map(Number);
+      if (!at.length || at.length > 9 || at.some(v => !(Number.isInteger(v) && v >= 0 && v <= 60))) throw new Error('Write 1 to 9 whole numbers from 0 to 60.');
+      at.sort((a, b) => a - b);
+      const env = [], bars = [], fr = []; let cold = 0; const T = Math.max(20, last(at) + p.d + p.c + 4);
+      const add = (say, calc) => fr.push({ env: env.map(e => ({ ...e })), bars: bars.slice(), T, cold, n: at.length, p, say, calc });
+      add('The platform has nothing running for you. This costs nothing.', 'environments = 0');
+      at.forEach((s, i) => {
+        const free = env.map((e, k) => [k, e.end]).filter(([, e]) => e <= s && s - e <= p.k).sort((a, b) => b[1] - a[1])[0];
+        if (free) { const k = free[0]; bars.push({ i, k, s, w: s, e: s + p.d }); env[k].end = s + p.d; add(`Request ${i + 1} at second ${s} finds environment ${k + 1} warm and free. It starts at once.`, `${i + 1}: ${p.d} s`); }
+        else { env.push({ end: s + p.c + p.d }); cold++; bars.push({ i, k: env.length - 1, s, w: s + p.c, e: s + p.c + p.d }); add(`Request ${i + 1} at second ${s} finds ${env.length > 1 ? 'no free warm environment' : 'nothing'}. Number ${env.length} is started for it, and it waits.`, `${i + 1}: ${p.c} + ${p.d} = ${p.c + p.d} s`); }
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const n = Math.max(f.env.length, 1), h = Math.min(40, 230 / n), X = v => 120 + v * 520 / f.T, step = f.T > 40 ? 10 : 5;
+      for (let v = 0; v <= f.T; v += step) { MLZ.D.line(z.g, X(v), 30, X(v), 40 + n * h, z.col.line, 0.8, [2, 5]); t(z, v + ' s', X(v), 18, { a: 'center', s: 10.5, c: 'ink2' }); }
+      if (!f.env.length) t(z, 'no environment is running', 330, 120, { a: 'center', s: 14 });
+      f.env.forEach((e, k) => { t(z, 'environment ' + (k + 1), 8, 38 + k * h + h / 2 - 2, { s: 11.5, b: true }); const w = f.bars.filter(b => b.k === k), l = last(w); MLZ.rr(z.g, X(l.e), 40 + k * h + 4, Math.max(2, X(Math.min(f.T, l.e + f.p.k)) - X(l.e)), h - 14, 4, { fill: FDZ.tint(z, 'purple', 0.14) }); });
+      f.bars.forEach((b, i) => { const y = 38 + b.k * h, on = i === f.bars.length - 1; if (b.w > b.s) cell(z, X(b.s), y, X(b.w) - X(b.s), h - 7, 'cold', 'red', { on, s: 10.5 }); cell(z, X(b.w), y, Math.max(12, X(b.e) - X(b.w)), h - 7, b.i + 1, 'green', { on, s: 11 }); });
+      cell(z, 14, 288, 16, 14, '', 'red'); t(z, 'starting', 36, 296, { s: 11.5 }); cell(z, 110, 288, 16, 14, '', 'green'); t(z, 'working', 132, 296, { s: 11.5 }); cell(z, 206, 288, 16, 14, '', 'purple'); t(z, 'kept warm', 228, 296, { s: 11.5 });
+      t(z, `cold starts: ${f.cold} of ${f.bars.length}`, 640, 296, { a: 'right', s: 14, b: true, c: f.cold ? 'red' : 'ink' });
+    }
+  });
+
+  const GBS = 0.0000166667, REQ = 0.2 / 1e6, MONTH = 730 * 3600, BOX = (0.000011244 + 2 * 0.000001235) * MONTH;
+  CW.trace('sdreven', {
+    title: 'Paid by the request or paid by the hour',
+    sub: 'The same service, once as a function and once as containers with 1 core and 2 GB. Two containers always run, for safety. Prices of AWS for N. Virginia, read on 25 December 2026, without the free amount.',
+    ask: 'A taxi or a car of your own. At which number of trips does it change?',
+    rule: 'FUNCTION: COST GROWS WITH REQUESTS. CONTAINER: COST GROWS IN STEPS',
+    take: f => { const x = f.filter(q => q.r).find(q => q.fn > q.box); return x ? `At ${x.r} ${x.r === 1 ? 'request' : 'requests'} per second the containers were cheaper for the first time. Below that you pay for machines that mostly wait.` : 'In this range the function stayed cheaper all the time.'; },
+    W: 660, H: 330,
+    params: [{ k: 'ms', label: 'Time of a request (ms)', min: 50, max: 1000, step: 50, v: 100 }, { k: 'gb', label: 'Memory of the function (GB)', min: 0.5, max: 4, step: 0.5, v: 1 }, { k: 'q', label: 'Requests a container handles at once', min: 1, max: 100, step: 1, v: 20 }],
+    tips: [{ t: 'Short requests that mostly wait for a database.', set: { ms: 100, gb: 1, q: 20 }, play: true }, { t: 'Requests of one second.', set: { ms: 1000, gb: 1, q: 20 }, play: true }, { t: 'Heavy calculating, so a container can do only one at a time.', set: { ms: 500, gb: 1, q: 1 }, play: true }],
+    frames(p) {
+      const fr = [], rows = [], one = p.ms / 1000 * p.gb * GBS + REQ;
+      fr.push({ rows: [], say: `One million requests cost ${usd(one * 1e6)} as a function. One container costs ${usd(BOX)} per month.`, calc: [`${p.ms / 1000} s × ${p.gb} GB = ${SDZ.r(p.ms / 1000 * p.gb, 3)} GB-s`, `1 million: ${usd(one * 1e6)}`] });
+      for (const r of [0.1, 1, 5, 20, 50, 200]) {
+        const fn = r * MONTH * one, k = Math.max(2, Math.ceil(r * p.ms / 1000 / p.q)), box = k * BOX; rows.push({ r, fn, box, k });
+        fr.push({ rows: rows.slice(), r, fn, box, say: `At ${r} ${r === 1 ? 'request' : 'requests'} per second, the function costs ${usd(fn)} per month. ${pl(k, 'container')} would cost ${usd(box)}.`, calc: `${r}/s: ${usd(fn)} or ${usd(box)}` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'requests per second', 14, 18, { s: 11.5, c: 'ink2' }); t(z, 'dollars per month', 640, 18, { a: 'right', s: 11.5, c: 'ink2' });
+      const mx = Math.log10(20000), W = v => Math.max(4, Math.log10(Math.max(1.1, v)) / mx * 400);
+      f.rows.forEach((q, i) => { const y = 34 + i * 44, on = i === f.rows.length - 1; t(z, String(q.r), 90, y + 18, { a: 'right', s: 14, b: true });
+        cell(z, 104, y, W(q.fn), 17, '', q.fn <= q.box ? 'green' : 'orange', { on }); t(z, 'function ' + usd(q.fn), 112 + W(q.fn), y + 9, { s: 11.5, b: on });
+        cell(z, 104, y + 19, W(q.box), 17, '', q.box < q.fn ? 'green' : 'accent', { on }); t(z, `${pl(q.k, 'container')} ${usd(q.box)}`, 112 + W(q.box), y + 28, { s: 11.5, b: on }); });
+      if (f.rows.length) t(z, 'The bars grow tenfold with each equal step, so read the numbers.', 330, 314, { a: 'center', s: 11.5, c: 'ink2' });
+      else t(z, 'One line for each amount of traffic will appear here.', 330, 160, { a: 'center', s: 13, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdrsignal', {
+    title: 'Which number should start more workers',
+    sub: 'Each worker does 10 jobs per minute. Write how many new jobs arrive in each minute. The rule looks once per minute, and a new worker needs some minutes until it helps. Choose what the rule looks at.',
+    ask: 'All workers are 100 percent busy. How many more do you need: one, or ten?',
+    rule: 'A FULL METER CANNOT SHOW HOW FAR YOU ARE BEHIND',
+    take: f => { const l = last(f); return `At the worst moment ${l.worst} jobs were left over, and at most ${l.max} workers were ordered. ${l.how === 'cpu' ? 'Processor use stops at 100 percent, so the rule felt its way up in steps and then went much too far.' : 'The length of the queue says how much work is left, so the rule could calculate the number.'}`; },
+    W: 660, H: 340,
+    params: [{ k: 'a', label: 'New jobs in each minute', type: 'text', v: '20 20 100 100 100 100 100 20 20 20' }, { k: 'how', label: 'The rule looks at', type: 'select', v: 'cpu', opts: [['cpu', 'Processor use, goal 70 percent'], ['q', 'Queue, goal: empty within 2 minutes']] }, { k: 'd', label: 'Minutes until a new worker helps', min: 0, max: 4, v: 1 }],
+    tips: [{ t: 'The rule looks at the processor.', set: { a: '20 20 100 100 100 100 100 20 20 20', how: 'cpu', d: 1 }, play: true }, { t: 'The rule looks at the queue.', set: { a: '20 20 100 100 100 100 100 20 20 20', how: 'q', d: 1 }, play: true }, { t: 'The queue again, but workers come after three minutes.', set: { a: '20 20 100 100 100 100 100 20 20 20', how: 'q', d: 3 }, play: true }],
+    frames(p) {
+      const a = String(p.a).split(/[\s,]+/).filter(Boolean).map(Number);
+      if (!a.length || a.length > 14 || a.some(v => !(Number.isInteger(v) && v >= 0 && v <= 300))) throw new Error('Write 1 to 14 whole numbers from 0 to 300.');
+      let act = 3, pend = [], q = 0, worst = 0, max = 3; const fr = [], h = [];
+      fr.push({ h: [], how: p.how, worst, max, say: 'Three workers are running, and the queue is empty.', calc: '3 × 10 = 30 jobs per minute' });
+      a.forEach((n, m) => {
+        act += pend.filter(x => x.at <= m).reduce((s, x) => s + x.n, 0); pend = pend.filter(x => x.at > m);
+        const cap = act * 10, cpu = Math.min(100, Math.round((q + n) / cap * 100)), before = q; q = Math.max(0, q + n - cap); worst = Math.max(worst, q);
+        const total = act + pend.reduce((s, x) => s + x.n, 0), want = Math.max(3, p.how === 'cpu' ? Math.ceil(total * cpu / 70) : Math.ceil((n + q / 2) / 10));
+        h.push({ n, act, q, cpu });
+        let say = `Minute ${m + 1}: ${n} new jobs, and ${act} workers can do ${cap}. ${q ? `${q} jobs are left over.` : 'Nothing is left over.'}`, c = p.how === 'cpu' ? `${total} × ${cpu} ÷ 70 → ${want}` : `(${n} + ${q} ÷ 2) ÷ 10 → ${want}`;
+        if (want > total) { pend.push({ at: m + 1 + p.d, n: want - total }); say += ` The rule wants ${want} workers and starts ${want - total}.`; } else if (want < total && !pend.length) { act = want; say += ` The rule wants only ${want}.`; }
+        max = Math.max(max, act + pend.reduce((s, x) => s + x.n, 0));
+        fr.push({ h: h.slice(), how: p.how, worst, max, say, calc: c, before });
+      });
+      return fr;
+    },
+    paint(z, f) {
+      const n = Math.max(f.h.length, 10), w = 560 / n, mq = Math.max(100, ...f.h.map(x => x.q)), ma = Math.max(8, ...f.h.map(x => x.act));
+      t(z, 'jobs left', 6, 90, { s: 11.5, b: true }); t(z, 'workers', 6, 224, { s: 11.5, b: true });
+      MLZ.D.line(z.g, 80, 150, 650, 150, z.col.line, 1); MLZ.D.line(z.g, 80, 280, 650, 280, z.col.line, 1);
+      f.h.forEach((x, i) => { const X = 84 + i * w, on = i === f.h.length - 1, a = x.q / mq * 104, b = x.act / ma * 80;
+        if (x.q) cell(z, X, 150 - a, w - 5, Math.max(3, a), '', 'red', { on }); t(z, String(x.q), X + w / 2 - 2, 140 - a, { a: 'center', s: 11, b: true, c: x.q ? 'red' : 'ink2' });
+        cell(z, X, 280 - b, w - 5, b, '', 'accent', { on }); t(z, String(x.act), X + w / 2 - 2, 270 - b, { a: 'center', s: 11, b: true }); t(z, x.cpu + '%', X + w / 2 - 2, 168, { a: 'center', s: 10.5, c: x.cpu >= 100 ? 'red' : 'ink2' }); t(z, '+' + x.n, X + w / 2 - 2, 294, { a: 'center', s: 10.5, c: 'ink2' }); });
+      t(z, 'busy', 6, 168, { s: 10.5, c: 'ink2' }); t(z, 'new jobs', 6, 294, { s: 10.5, c: 'ink2' });
+      t(z, `most jobs left over so far: ${f.worst}`, 330, 322, { a: 'center', s: 14, b: true });
+    }
+  });
+
+  CW.trace('sdrcommit', {
+    title: 'How many machines should you promise to take',
+    sub: 'The bars show how many machines a shop needs during one day. A machine costs 10 cents per hour. If you promise for a year to pay for some of them all the time, those become cheaper.',
+    ask: 'A season ticket is cheaper for each trip. But do you travel every day?',
+    rule: 'A PROMISE PAYS WHEN THE MACHINE IS USED MORE THAN 1 − DISCOUNT OF THE TIME',
+    take: f => { const l = last(f); return `With ${l.c} promised machines the day costs ${usd(l.sum)}, and without a promise it would be ${usd(l.none)}. ${l.idle} promised hours were paid and not used.`; },
+    W: 660, H: 330,
+    params: [{ k: 'c', label: 'Machines you promise to take', min: 0, max: 12, v: 6 }, { k: 'd', label: 'Discount in percent', min: 10, max: 70, step: 5, v: 40 }],
+    tips: [{ t: 'Nothing is promised.', set: { c: 0, d: 40 }, play: true }, { t: 'Six are promised, half of the peak.', set: { c: 6, d: 40 }, play: true }, { t: 'Everything is promised, up to the peak.', set: { c: 12, d: 40 }, play: true }],
+    frames(p) {
+      const L = [4, 3, 3, 5, 8, 10, 12, 12, 11, 9, 7, 5], fr = [], pr = 0.1 * (1 - p.d / 100), none = L.reduce((s, v) => s + v, 0) * 0.2; let sum = 0, idle = 0;
+      fr.push({ L, k: 0, c: p.c, sum, none, idle, say: `A promised machine costs ${SDZ.r(pr * 100)} cents per hour, used or not. An extra one costs 10 cents.`, calc: `10 × (1 − ${p.d / 100}) = ${SDZ.r(pr * 100)} cents` });
+      L.forEach((v, i) => { const a = p.c * pr * 2, b = Math.max(0, v - p.c) * 0.2, u = Math.max(0, p.c - v) * 2; sum += a + b; idle += u;
+        fr.push({ L, k: i + 1, c: p.c, sum, none, idle, say: `From ${i * 2} to ${i * 2 + 2} o'clock ${pl(v, 'machine')} are needed. ${v > p.c ? `${v - p.c} of them ${v - p.c === 1 ? 'is' : 'are'} rented at the full price.` : u ? `${pl(p.c - v, 'promised machine')} ${p.c - v === 1 ? 'has' : 'have'} nothing to do and ${p.c - v === 1 ? 'is' : 'are'} paid all the same.` : 'The promise fits exactly.'}`, calc: `${usd(a)} + ${usd(b)}, sum ${usd(sum)}` }); });
+      return fr;
+    },
+    paint(z, f) {
+      const Y = v => 250 - v * 17; f.L.forEach((v, i) => {
+        const x = 60 + i * 49, d = i < f.k, on = i === f.k - 1;
+        if (!d) { MLZ.rr(z.g, x, Y(v), 43, 250 - Y(v), 4, { stroke: z.col.line, w: 1, dash: [3, 3] }); return; }
+        const u = Math.min(v, f.c); if (u) cell(z, x, Y(u), 43, 250 - Y(u), u, 'green', { on }); if (v > f.c) cell(z, x, Y(v), 43, Y(f.c) - Y(v), v - f.c, 'orange', { on }); if (f.c > v) cell(z, x, Y(f.c), 43, Y(v) - Y(f.c), '', 'red', { dash: [3, 3] });
+      });
+      for (let i = 0; i <= 12; i += 3) t(z, i * 2 + ':00', 58 + i * 49, 264, { a: 'center', s: 10.5, c: 'ink2' });
+      if (f.c) { MLZ.D.line(z.g, 50, Y(f.c), 652, Y(f.c), FDZ.col(z, 'purple'), 2.4); t(z, 'promise', 4, Y(f.c), { s: 11, b: true, c: 'purple' }); }
+      t(z, 'green: promised and used, orange: rented as needed, red: paid for nothing', 330, 286, { a: 'center', s: 11.5, c: 'ink2', w: 630 });
+      t(z, `cost so far ${usd(f.sum)}`, 330, 312, { a: 'center', s: 14.5, b: true });
+    }
+  });
+
+  CW.trace('sdrpath', {
+    title: 'What the way of the data costs',
+    sub: 'Pictures travel from the store to the app, then through a cache in another building, and then to the customers. Every stretch has a price for each GB. Prices of AWS for N. Virginia, as named in the text.',
+    ask: 'You pay for machines and for storage. What else is on the bill?',
+    rule: 'COST = GB × THE SUM OF ALL STRETCHES THAT HAVE A PRICE',
+    take: f => { const l = last(f); return `Moving the data costs ${usd(l.sum)} per month. The way to the customers is the largest part, and the way through your own rooms is the easiest one to save.`; },
+    W: 660, H: 320,
+    params: [{ k: 'g', label: 'GB per month', min: 500, max: 20000, step: 500, v: 10000 }, { k: 'nat', label: 'The way to the store leads through a NAT gateway', type: 'check', v: true }, { k: 'az', label: 'The cache is in another zone', type: 'check', v: true }, { k: 'z', label: 'Smaller pictures, half the size', type: 'check', v: false }],
+    tips: [{ t: 'Nobody has thought about the way.', set: { g: 10000, nat: true, az: true, z: false }, play: true }, { t: 'A direct way to the store, and the cache next door.', set: { g: 10000, nat: false, az: false, z: false }, play: true }, { t: 'And now half the size as well.', set: { g: 10000, nat: false, az: false, z: true }, play: true }],
+    frames(p) {
+      const g = p.z ? p.g / 2 : p.g, fr = []; let sum = 0; const legs = [];
+      const add = (say, calc) => fr.push({ legs: legs.slice(), g, sum, p, say, calc });
+      add(`${g.toLocaleString('en-US')} GB leave the store each month.${p.z ? ' Smaller pictures have already halved the amount.' : ''}`, p.z ? `${p.g} ÷ 2 = ${g} GB` : `${g} GB`);
+      for (const [n, c, say] of [[p.nat ? 'through NAT' : 'direct way', p.nat ? 0.045 : 0, p.nat ? 'The first stretch goes through a NAT gateway, which takes 4.5 cents for each GB.' : 'The app reaches the store by a direct way inside the region, and this stretch is free.'],
+        [p.az ? 'other zone' : 'same zone', p.az ? 0.02 : 0, p.az ? 'The cache is in another zone. Each direction costs 1 cent, so 2 cents for the way there and back.' : 'The cache is in the same zone. This stretch is free.'], ['internet', 0.09, 'The way out to the customers costs 9 cents for each GB in the first price step.']]) { sum += g * c; legs.push([n, c]); add(say, `${g} × ${c} = ${usd(g * c)}`); }
+      return fr;
+    },
+    paint(z, f) {
+      const N = [['Store', 10], ['App', 180], ['Cache', 350], ['Customers', 520]], b = N.map(([n, x]) => { cell(z, x, 90, 130, 60, n, 'accent', { s: 14 }); return { x }; });
+      f.legs.forEach(([n, c], i) => { const on = i === f.legs.length - 1; MLZ.D.arrow(z.g, b[i].x + 130, 120, b[i + 1].x, 120, FDZ.col(z, c ? 'orange' : 'green'), on ? 4 : 2.4); t(z, n, b[i].x + 150, 56, { a: 'center', s: 12, b: true }); cell(z, b[i].x + 95, 172, 110, 34, c ? usd(f.g * c) : 'free', c ? 'orange' : 'green', { on, s: 13 }); });
+      t(z, `${f.g.toLocaleString('en-US')} GB each month`, 330, 24, { a: 'center', s: 12.5, c: 'ink2' });
+      SDZ.bar(z, 60, 232, 540, 22, f.sum / 3200, { col: 'orange' }); t(z, `moving the data: ${usd(f.sum)} per month`, 330, 284, { a: 'center', s: 15, b: true });
+    }
+  });
+})();
+
+/* ================================================================ 7.8 security and privacy */
+(() => {
+  const { t, cell, pl, last } = PRZ;
+  const line = (z, a, b, c, w = 2) => MLZ.D.arrow(z.g, a[0], a[1], b[0], b[1], FDZ.col(z, c), w);
+
+  const ST = {
+    s: ['Spoofing', 'somebody pretends to be another', 'proof of identity'], t: ['Tampering', 'data is changed on the way or at rest', 'signatures, narrow rights'],
+    r: ['Repudiation', 'somebody denies what he did', 'a log nobody can rewrite'], i: ['Information disclosure', 'data reaches the wrong eyes', 'encryption, less data'],
+    d: ['Denial of service', 'the service is made useless', 'limits and quotas'], e: ['Elevation of privilege', 'somebody gains rights he should not have', 'check at the last door']
+  };
+  const WHO = { person: 'sr', process: 'stride', store: 'trid', flow: 'tid' };
+  CW.trace('sdrstride', {
+    title: 'Six questions for one part of the picture',
+    sub: 'A small shop: a customer, an app, a database, and the line between customer and app. Choose one part. The six kinds of threats are asked in order, and only those that fit this kind of part stay.',
+    ask: 'You look at a drawing of your system. How do you find what can go wrong, without waiting for an idea?',
+    rule: 'ASK SIX FIXED QUESTIONS AT EACH PART',
+    take: f => { const l = last(f); return `${l.hits.length} of the six questions fit this part. Each answer is one line for your list: threat, measure, and who takes care of it.`; },
+    W: 660, H: 340,
+    params: [{ k: 'x', label: 'Part of the system', type: 'select', v: 'flow', opts: [['person', 'Customer'], ['flow', 'Line from customer to app'], ['process', 'App'], ['store', 'Database']] }],
+    tips: [{ t: 'Data that is on its way.', set: { x: 'flow' }, play: true }, { t: 'A running program meets all six.', set: { x: 'process' }, play: true }, { t: 'A store of data.', set: { x: 'store' }, play: true }],
+    frames(p) {
+      const hits = [], out = [], fr = [{ x: p.x, hits: [], out: [], say: 'This is the drawing. The dashed frame is the trust boundary: inside it is what you run yourself.', calc: 'parts: 4, questions: 6' }];
+      for (const k of 'stride') { const ok = WHO[p.x].includes(k), [n, a, m] = ST[k]; (ok ? hits : out).push(k); fr.push({ x: p.x, k, ok, hits: hits.slice(), out: out.slice(), say: ok ? `${n} fits: ${a}. Against it helps: ${m}.` : `${n} is not a question for this kind of part. We go on.`, calc: `${n}: ${ok ? 'yes' : 'no'}` }); }
+      return fr;
+    },
+    paint(z, f) {
+      MLZ.rr(z.g, 262, 26, 384, 104, 10, { stroke: FDZ.col(z, 'purple'), w: 1.6, dash: [6, 4] }); t(z, 'your system', 640, 16, { a: 'right', s: 11, b: true, c: 'purple' });
+      const part = (x, n, k) => cell(z, x, 48, 130, 60, n, f.x === k ? 'orange' : 'accent', { on: f.x === k, s: 14 });
+      part(14, 'Customer', 'person'); part(290, 'App', 'process'); part(500, 'Database', 'store');
+      line(z, [144, 78], [290, 78], f.x === 'flow' ? 'orange' : 'accent', f.x === 'flow' ? 5 : 2); line(z, [420, 78], [500, 78], 'accent'); t(z, 'order', 203, 62, { a: 'center', s: 11.5, b: true });
+      [...'stride'].forEach((k, i) => { const X = 14 + (i % 3) * 214, Y = 152 + Math.floor(i / 3) * 84, d = f.hits.includes(k), o = f.out.includes(k), now = f.k === k;
+        cell(z, X, Y, 204, 28, ST[k][0], d ? 'red' : o ? '' : 'accent', { on: now, s: 12, dash: o ? [3, 3] : undefined });
+        t(z, d ? ST[k][2] : o ? 'not here' : 'not asked yet', X + 102, Y + 45, { a: 'center', s: 11.5, w: 200, c: d ? 'green' : 'ink2', b: d }); });
+    }
+  });
+
+  CW.trace('sdrenv', {
+    title: 'A box for the letter, and a safe for the key',
+    sub: 'Every record gets a data key of its own. A master key, which never leaves the safe, locks the data keys. Watch what lies in the database at the end, and what has to be done when the master key is replaced.',
+    ask: 'The key must not lie beside the data. But a million records need a million keys. Where do they go?',
+    rule: 'DATA KEY LOCKS THE DATA. MASTER KEY LOCKS THE DATA KEY',
+    take: f => { const l = last(f); return l.rot ? `A new master key meant wrapping ${pl(l.n, 'small key')} again. The ${l.gb} GB of data were not touched.` : 'A thief with the whole database holds locked letters and locked keys. What he needs is in the safe.'; },
+    W: 660, H: 340,
+    params: [{ k: 'n', label: 'Records', min: 1, max: 5, v: 3 }, { k: 'gb', label: 'Data in each record (GB)', min: 1, max: 100, v: 20 }, { k: 'rot', label: 'Then replace the master key', type: 'check', v: true }],
+    tips: [{ t: 'Three records, and then a new master key.', set: { n: 3, gb: 20, rot: true }, play: true }, { t: 'Only store them.', set: { n: 3, gb: 20, rot: false }, play: true }, { t: 'Five large records.', set: { n: 5, gb: 100, rot: true }, play: true }],
+    frames(p) {
+      const R = [], fr = [], gb = p.n * p.gb; let m = 1; const add = (say, calc, o = {}) => fr.push({ R: R.map(r => ({ ...r })), m, n: p.n, gb, rot: p.rot, say, calc, ...o });
+      add('The safe holds the master key M1. It never gives the key away. It only locks and unlocks small things that are handed in.', 'safe: M1');
+      for (let i = 1; i <= p.n; i++) {
+        R.push({ i, s: 0, v: 1 }); add(`The app gets a fresh data key K${i} from the safe, once open and once locked with M1.`, `K${i} and M1(K${i})`, { now: i, open: true });
+        R[i - 1].s = 1; add(`It locks record ${i} with K${i}, forgets the open key, and stores the locked key beside the record.`, `K${i}(record ${i}) + M1(K${i})`, { now: i });
+      }
+      if (p.rot) { m = 2; add('A year later the safe makes a new master key, M2. New records will use it.', 'safe: M1, M2');
+        for (let i = 1; i <= p.n; i++) { R[i - 1].v = 2; add(`The locked key of record ${i} goes into the safe and comes back locked with M2. The record stays as it is.`, `M1(K${i}) → M2(K${i})`, { now: i }); }
+        add('Every small key is wrapped anew. M1 is no longer needed for these records.', `${p.n} keys × 32 bytes, ${gb} GB untouched`); }
+      return fr;
+    },
+    paint(z, f) {
+      MLZ.rr(z.g, 14, 30, 190, 268, 12, { stroke: FDZ.col(z, 'purple'), w: 3 }); t(z, 'the safe', 109, 50, { a: 'center', s: 13, b: true, c: 'purple' });
+      cell(z, 44, 84, 130, 42, 'M1', 'purple', { on: f.m === 1, s: 15 }); if (f.m === 2) cell(z, 44, 144, 130, 42, 'M2', 'orange', { on: true, s: 15 });
+      t(z, 'locks and unlocks', 109, 236, { a: 'center', s: 11.5, c: 'ink2' }); t(z, 'notes every use', 109, 256, { a: 'center', s: 11.5, c: 'ink2' });
+      t(z, 'the database', 436, 16, { a: 'center', s: 13, b: true }); if (!f.R.length) t(z, 'empty', 436, 150, { a: 'center', s: 13, c: 'ink2' });
+      f.R.forEach((r, i) => { const y = 34 + i * 54, on = f.now === r.i; cell(z, 236, y, 190, 42, r.s ? `record ${r.i}, locked with K${r.i}` : `record ${r.i}, still open`, r.s ? 'green' : 'red', { on, s: 12 });
+        cell(z, 446, y, 190, 42, `K${r.i}, locked with M${r.v}`, r.v === 2 ? 'orange' : 'purple', { on, s: 12 }); });
+      t(z, f.open ? 'For a moment the open data key is in the memory of the app.' : 'No open key is stored anywhere outside the safe.', 330, 322, { a: 'center', s: 12, b: true, c: f.open ? 'red' : 'ink2' });
+    }
+  });
+
+  CW.trace('sdrrotate', {
+    title: 'Changing a password while the shop is open',
+    sub: 'Several copies of a service use one password for the database. They read the new one at different times. Choose for how many minutes both the old and the new one are valid, and look at who is locked out.',
+    ask: 'The password must be changed today. Who is still using the old one?',
+    rule: 'ADD THE NEW ONE, WAIT UNTIL ALL USE IT, THEN REMOVE THE OLD ONE',
+    take: f => { const l = last(f); return l.bad ? `There were ${l.bad} failed minutes. The old password was gone before everybody had the new one.` : 'Nobody was locked out, because for a while both passwords were valid.'; },
+    W: 660, H: 320,
+    params: [{ k: 'n', label: 'Copies of the service', min: 2, max: 6, v: 4 }, { k: 'w', label: 'Minutes in which both are valid', min: 0, max: 6, v: 0 }],
+    tips: [{ t: 'The old one stops at once.', set: { n: 4, w: 0 }, play: true }, { t: 'Both are valid for two minutes.', set: { n: 4, w: 2 }, play: true }, { t: 'Both are valid until everybody has changed.', set: { n: 4, w: 4 }, play: true }],
+    frames(p) {
+      const fr = []; let bad = 0; const mk = m => Array.from({ length: p.n }, (_, i) => ({ v: m >= 0 && i < m ? 2 : 1 }));
+      fr.push({ C: mk(-1), bad, a: true, b: false, m: null, say: 'All copies use the old password, and only this one is valid.', calc: 'valid: old' });
+      for (let m = 0; m <= p.n; m++) { const C = mk(m), a = m < p.w, no = C.filter(c => c.v === 1 && !a).length; C.forEach(c => { c.no = c.v === 1 && !a; }); bad += no;
+        fr.push({ C, bad, a, b: true, m, say: `${m === 0 ? 'The new password is made.' : `Copy ${m} has read the new password.`} ${a ? 'The old one is valid as well.' : no ? `The old one is no longer valid, and ${no} ${no === 1 ? 'copy is' : 'copies are'} locked out.` : 'The old one is switched off, and nobody misses it.'}`, calc: `minute ${m}: ${no} locked out, sum ${bad}` }); }
+      return fr;
+    },
+    paint(z, f) {
+      t(z, f.m === null ? 'before the change' : 'minute ' + f.m, 330, 18, { a: 'center', s: 13, b: true });
+      const n = f.C.length, w = Math.min(120, 620 / n - 8), x0 = 330 - (n * (w + 8) - 8) / 2;
+      f.C.forEach((c, i) => { const x = x0 + i * (w + 8); cell(z, x, 42, w, 48, 'copy ' + (i + 1), c.no ? 'red' : 'green', { on: c.no, s: 12.5 }); cell(z, x + 8, 98, w - 16, 26, c.v === 1 ? 'old' : 'new', c.v === 1 ? 'purple' : 'orange', { s: 12 }); t(z, c.no ? 'refused' : 'works', x + w / 2, 142, { a: 'center', s: 11.5, b: true, c: c.no ? 'red' : 'green' }); });
+      MLZ.rr(z.g, 150, 176, 360, 84, 10, { stroke: z.col.line, w: 1.4 }); t(z, 'the database accepts', 330, 194, { a: 'center', s: 12, b: true });
+      cell(z, 176, 212, 140, 34, f.a ? 'old password' : 'old: switched off', f.a ? 'purple' : '', { s: 12, dash: f.a ? undefined : [3, 3] }); cell(z, 344, 212, 140, 34, f.b ? 'new password' : 'new: not made yet', f.b ? 'orange' : '', { s: 12, dash: f.b ? undefined : [3, 3] });
+      t(z, `failed minutes so far: ${f.bad}`, 330, 294, { a: 'center', s: 14, b: true, c: f.bad ? 'red' : 'ink' });
+    }
+  });
+
+  const LINKS = [['source', 'Source'], ['build', 'Build'], ['store', 'Registry'], ['run', 'Live']];
+  const CASES = { none: ['Nothing bad happens', -1], dep: ['A library in the build is replaced by a bad one', 1], build: ['Somebody builds on his own laptop', 1], store: ['The finished image is replaced in the registry', 2] };
+  CW.trace('sdrchain', {
+    title: 'From the source to the live system',
+    sub: 'Code goes through four stations. Choose what goes wrong on the way and which checks you have. The checks are a list of fingerprints for libraries, and a signed note from the build that the live system reads.',
+    ask: 'Your code is clean. Is the program that runs in the evening really made from it?',
+    rule: 'EACH STATION CHECKS WHAT IT RECEIVES',
+    take: f => { const l = last(f); return l.stop !== null ? `The check at "${LINKS[l.stop][1]}" stopped it. Without a check, each station trusts the one before.` : l.dirty ? 'Something foreign is live, and nothing gave a warning.' : 'A clean program went through. The checks cost it a second.'; },
+    W: 660, H: 330,
+    params: [{ k: 'c', label: 'What goes wrong', type: 'select', v: 'store', opts: Object.entries(CASES).map(([k, v]) => [k, v[0]]) }, { k: 'lock', label: 'Fingerprints of the libraries are checked', type: 'check', v: false }, { k: 'sig', label: 'Live system demands a signed note from the build', type: 'check', v: false }],
+    tips: [{ t: 'An image is replaced, and nobody checks.', set: { c: 'store', lock: false, sig: false }, play: true }, { t: 'The same, with a signed note.', set: { c: 'store', lock: false, sig: true }, play: true }, { t: 'A bad library, and only the signed note.', set: { c: 'dep', lock: false, sig: true }, play: true }, { t: 'A bad library, and the fingerprints are checked.', set: { c: 'dep', lock: true, sig: true }, play: true }],
+    frames(p) {
+      const fr = []; let dirty = false, stop = null, note = false; const add = (at, say, calc) => fr.push({ at, dirty, stop, note, p, say, calc });
+      add(0, 'The code was read by a second person and is clean.', 'source: ok');
+      if (p.c === 'dep') { if (p.lock) { stop = 1; add(1, 'The build fetches a library. Its fingerprint is not the one on the list, so the build ends here.', 'fingerprint: differs'); return fr; } dirty = true; add(1, 'The build fetches a library that was replaced last night. Nobody compares, and it goes into the image.', 'fingerprint: not checked'); }
+      else if (p.c === 'build') { dirty = true; add(1, 'Somebody builds on his laptop, with a change that nobody has read. No build server is involved.', 'build: laptop'); }
+      else add(1, 'The build server makes the image from exactly this code.', 'build: ok');
+      note = p.c !== 'build'; if (p.sig) add(1, note ? 'The build server writes a note: this image, from this code, built here. It signs the note.' : 'A laptop does not have the signing key of the build server. There is no note.', note ? 'note: signed' : 'note: missing');
+      if (p.c === 'store') { dirty = true; add(2, 'In the registry the image is replaced by another one with the same name.', 'fingerprint of the image: new'); } else add(2, 'The image lies in the registry.', 'registry: ok');
+      if (p.sig && p.c !== 'none' && p.c !== 'dep') { stop = 3; add(3, p.c === 'store' ? 'The signed note names another fingerprint than the one of this image. The live system refuses it.' : 'There is no signed note for this image. The live system refuses it.', 'note and image: no match'); return fr; }
+      add(3, dirty ? (p.sig ? 'The note is genuine: the build server really built this. It says nothing about the bad library inside. The image starts.' : 'The live system knows only the name of the image, and the name is right. The image starts.') : 'The image starts, and it is the one that was built from the clean code.', dirty ? 'live: foreign code' : 'live: ok');
+      return fr;
+    },
+    paint(z, f) {
+      LINKS.forEach(([k, n], i) => { const x = 14 + i * 166, here = i <= f.at, bad = here && f.dirty && i >= (f.p.c === 'store' ? 2 : 1);
+        cell(z, x, 92, 134, 62, n, f.stop === i ? 'orange' : bad ? 'red' : here ? 'green' : '', { on: i === f.at, s: 14.5, dash: here ? undefined : [4, 4] });
+        t(z, f.stop === i ? 'stopped here' : bad ? 'foreign part inside' : here ? 'clean' : '', x + 67, 172, { a: 'center', s: 12, b: true, c: f.stop === i ? 'orange' : bad ? 'red' : 'green' });
+        if (i < 3) line(z, [x + 134, 123], [x + 166, 123], i < f.at ? 'accent' : 'purple'); });
+      cell(z, 180, 34, 134, 34, f.p.lock ? 'fingerprints checked' : 'no check', f.p.lock ? 'purple' : '', { s: 11.5, dash: f.p.lock ? undefined : [3, 3] }); cell(z, 512, 34, 134, 34, f.p.sig ? 'signed note needed' : 'no check', f.p.sig ? 'purple' : '', { s: 11.5, dash: f.p.sig ? undefined : [3, 3] });
+      cell(z, 180, 206, 134, 40, f.note && f.p.sig ? 'signed note' : 'no note', f.note && f.p.sig ? 'purple' : '', { s: 12, dash: f.note && f.p.sig ? undefined : [3, 3] });
+      t(z, f.stop !== null ? 'The bad part did not get in.' : f.at === 3 ? (f.dirty ? 'The bad part is live.' : 'All is well.') : 'on the way', 330, 290, { a: 'center', s: 15, b: true, c: f.stop !== null || (f.at === 3 && !f.dirty) ? 'green' : f.at === 3 ? 'red' : 'ink2' });
+    }
+  });
+
+  CW.trace('sdrshred', {
+    title: 'Throwing away the key in place of the paper',
+    sub: 'The data of three customers is copied to four places, and two of them cannot be changed. One customer wants to be forgotten. Delete row by row, or destroy the key that belongs to that customer.',
+    ask: 'The backup of last month cannot be edited. How do you delete one person from it?',
+    rule: 'NO KEY LEFT ANYWHERE = NOT READABLE ANYWHERE',
+    take: f => { const l = last(f); return l.left ? `In ${pl(l.left, 'place')} the data can still be read.${l.how === 'key' ? ' A copy of the key was lying in the backup.' : ' Rows can only be deleted where writing is allowed.'}` : 'The bytes are still there, and nobody can read them. One small deletion was enough for all four places.'; },
+    W: 660, H: 340,
+    params: [{ k: 'who', label: 'Who wants to be forgotten', type: 'select', v: '1', opts: [['0', 'Asha'], ['1', 'Ben'], ['2', 'Chen']] }, { k: 'how', label: 'Method', type: 'select', v: 'row', opts: [['row', 'Delete the rows'], ['key', 'Destroy the key']] }, { k: 'bk', label: 'The key is also in the backup', type: 'check', v: false }],
+    tips: [{ t: 'Delete the rows, place by place.', set: { who: '1', how: 'row', bk: false }, play: true }, { t: 'Destroy the key.', set: { who: '1', how: 'key', bk: false }, play: true }, { t: 'Destroy the key, but a copy of it was in the backup.', set: { who: '1', how: 'key', bk: true }, play: true }],
+    frames(p) {
+      const N = ['Asha', 'Ben', 'Chen'], w = +p.who, P = [['Database', true], ['Event log', false], ['Search copy', true], ['Backup', false]], st = [1, 1, 1, 1], fr = []; let key = 1;
+      const add = (say, calc, at) => fr.push({ N, w, P, st: st.slice(), key, bk: p.bk, how: p.how, at, left: st.filter(Boolean).length, say, calc });
+      add(p.how === 'key' ? 'Every customer has a key of his own, and all copies are locked with it. The keys lie in a small table apart.' : `The data of ${N[w]} is in four places and can be read in each of them.`, 'readable in 4 places');
+      if (p.how === 'row') P.forEach(([n, ok], i) => { if (ok) st[i] = 0; add(ok ? `${n}: the row of ${N[w]} is deleted.` : `${n}: nothing in it may be changed, so ${N[w]} stays.`, `readable in ${st.filter(Boolean).length} places`, i); });
+      else { key = 0; add(`The key of ${N[w]} is destroyed. The four copies are not touched.`, '1 deletion of 32 bytes');
+        P.forEach(([n], i) => { const saved = p.bk && i === 3; st[i] = saved ? 1 : 0; add(saved ? `${n}: here lies an old copy of the key table. Whoever restores it can read ${N[w]} again.` : `${n}: the bytes are there, but no key fits them any more.`, `${n}: ${saved ? 'readable' : 'not readable'}`, i); }); }
+      return fr;
+    },
+    paint(z, f) {
+      f.P.forEach(([n, ok], j) => { const x = 14 + j * 162; t(z, n, x + 73, 18, { a: 'center', s: 13, b: true }); t(z, ok ? 'can be changed' : 'cannot be changed', x + 73, 36, { a: 'center', s: 11, c: 'ink2' });
+        f.N.forEach((m, i) => { const me = i === f.w, gone = me && !f.st[j], y = 52 + i * 48; if (gone && f.how === 'row') { MLZ.rr(z.g, x, y, 146, 38, 6, { stroke: z.col.line, w: 1, dash: [4, 4] }); t(z, 'deleted', x + 73, y + 20, { a: 'center', s: 12, c: 'ink2' }); }
+          else cell(z, x, y, 146, 38, gone ? 'x7#q9!k2' : m, gone ? 'purple' : me ? 'red' : 'accent', { on: me && f.at === j, s: 13 }); }); });
+      if (f.how === 'key') { t(z, 'keys', 14, 226, { s: 12.5, b: true }); f.N.forEach((m, i) => { const g = i === f.w && !f.key; cell(z, 70 + i * 150, 208, 136, 36, g ? 'destroyed' : 'key of ' + m, g ? '' : 'orange', { s: 12, dash: g ? [4, 4] : undefined }); }); if (f.bk) cell(z, 520, 208, 126, 36, 'old key copy', 'red', { s: 12 }); }
+      t(z, `${f.N[f.w]} can be read in ${pl(f.left, 'place')}`, 330, 296, { a: 'center', s: 15, b: true, c: f.left ? 'red' : 'green' });
+    }
+  });
+
+  CW.trace('sdrclock', {
+    title: 'The clock after a leak',
+    sub: 'An alarm fires, somebody looks at it, and the team understands that personal data was read. From this moment on the time limits of the laws run. Choose how long the parts take.',
+    ask: 'A leak was found on Friday evening. When must the first report be ready?',
+    rule: 'THE CLOCK STARTS WHEN YOU KNOW, AND IT DOES NOT STOP AT THE WEEKEND',
+    take: f => { const l = last(f); return l.over > 0 ? `The report came ${l.over} hours too late. The European law then demands the reasons for the delay.` : `The report was ready ${-l.over} hours before the limit. Prepared texts and a tested list of contacts make this possible.`; },
+    W: 660, H: 310,
+    params: [{ k: 'a', label: 'From the leak to knowing it (h)', min: 0, max: 200, step: 4, v: 48 }, { k: 'b', label: 'Finding out whose data it was (h)', min: 2, max: 72, step: 2, v: 40 }, { k: 'c', label: 'Writing and agreeing (h)', min: 2, max: 48, step: 2, v: 24 }],
+    tips: [{ t: 'A slow search in the logs.', set: { a: 48, b: 40, c: 24 }, play: true }, { t: 'Nobody has a map of the data.', set: { a: 48, b: 66, c: 24 }, play: true }, { t: 'Map and texts are ready.', set: { a: 48, b: 8, c: 4 }, play: true }],
+    frames(p) {
+      const fr = [], S = [], add = (say, calc) => fr.push({ S: S.slice(), over: p.b + p.c - 72, T: Math.max(p.a + 80, p.a + p.b + p.c + 6), a: p.a, say, calc });
+      add('At hour 0 somebody reads data that he should not see. Nobody has noticed it yet.', 'hour 0');
+      S.push(['unnoticed', p.a, 'purple']); add(`At hour ${p.a} the team knows that personal data was read. Now the clock runs.`, `limit: ${p.a} + 72 = hour ${p.a + 72}`);
+      S.push(['whose data', p.b, 'accent']); add(`For ${p.b} hours they find out which persons and which data were involved.`, `used: ${p.b} of 72 h`);
+      S.push(['writing', p.c, 'orange']); add(`For ${p.c} hours the report is written and agreed.`, `used: ${p.b + p.c} of 72 h`);
+      add(p.b + p.c > 72 ? 'The limit has passed. The law allows a first report with gaps, and this one should have been sent.' : 'The report goes out in time. What is still unknown can follow later.', `72 − ${p.b + p.c} = ${72 - p.b - p.c} h left`);
+      return fr;
+    },
+    paint(z, f) {
+      const X = h => 20 + h * 620 / f.T; let h = 0;
+      f.S.forEach(([n, v, c], i) => { if (v) cell(z, X(h), 96, Math.max(3, X(h + v) - X(h) - 1), 50, X(h + v) - X(h) > 44 ? n : '', c, { on: i === f.S.length - 1, s: 12 }); h += v; });
+      MLZ.D.line(z.g, 20, 156, 640, 156, z.col.line, 1.5); for (let v = 0; v <= f.T; v += f.T > 130 ? 48 : 24) t(z, v + ' h', X(v), 170, { a: 'center', s: 10.5, c: 'ink2' });
+      if (f.S.length) { MLZ.D.line(z.g, X(f.a), 62, X(f.a), 156, FDZ.col(z, 'green'), 3); t(z, 'known', X(f.a), 50, { a: 'center', s: 12, b: true, c: 'green' }); MLZ.D.line(z.g, X(f.a + 72), 62, X(f.a + 72), 156, FDZ.col(z, 'red'), 3); t(z, '72 h limit', X(f.a + 72), 50, { a: 'center', s: 12, b: true, c: 'red' }); }
+      t(z, '72 hours from knowing: the authority (GDPR), the full report to the Board (DPDP Rules).', 330, 214, { a: 'center', s: 12, c: 'ink2', w: 640 });
+      if (f.S.length === 3) t(z, f.over > 0 ? `${f.over} hours too late` : `${-f.over} hours to spare`, 330, 262, { a: 'center', s: 16, b: true, c: f.over > 0 ? 'red' : 'green' });
     }
   });
 })();
