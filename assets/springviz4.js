@@ -11,6 +11,11 @@
    <div class="viz" data-viz="jzwall"></div>     may this class use that one: the rules of Spring Modulith
    <div class="viz" data-viz="jzcycle"></div>    arrows between modules, and whether they form a circle
    <div class="viz" data-viz="jzreg"></div>      the registry of events: failure, plug, restart and trying again
+   <div class="viz" data-viz="jhlayer"></div>    what has to travel at a release: one big file or layers
+   <div class="viz" data-viz="jhcache"></div>    does the AOT cache fit: folder, options, jar
+   <div class="viz" data-viz="jhstop"></div>     the last seconds of a copy: list, wait, signal, deadline
+   <div class="viz" data-viz="jhpool"></div>     answers a second for a pool, and the connections of all copies
+   <div class="viz" data-viz="jhmem"></div>      heap and the rest in a box with a limit
    The words around each animation (question, rule, takeaway) are in assets/why/java.js.
    All widgets use stage(): inputs at the top, a build function that returns the steps, a list as the picture. */
 (() => {
@@ -246,6 +251,95 @@
       if (a === 'st') { if (l === 'plug') { st = 'FAILED'; push('five minutes later', 'The monitor finds a row that has been in work for more than five minutes, and calls it FAILED.'); } again('Failed rows are sent out again.'); return out; }
       if (l === 'plug') { push('failed.resubmit(...)', 'This looks only for FAILED, and the row says PROCESSING. <mark>It is not found.</mark> Set a time after which work counts as stuck.', 'not cooked', true); return out; }
       again('Your code asks for all failed events and sends them out again.');
+      return out;
+    } });
+
+  /* ---------- jhlayer: what travels at a release (sizes of the shop in the chapter, the base image is an example) ---------- */
+  W.jhlayer = el => stage(el, {
+    title: 'What has to travel', sub: 'Choose what has changed since the last release and how the shop is packed. Then press Play and see which boxes are sent.',
+    top: `${row('Changed', sel('c', 'Changed', [['app', 'one line of our code'], ['lib', 'the version of one library'], ['base', 'the image with Java'], ['none', 'nothing']], 'app'))} ${row('Packed as', sel('p', 'Packed as', [['jar', 'one big jar'], ['lay', 'layers'], ['aot', 'layers with an AOT cache']], 'lay'))} ${row('Servers', inp('n', 30, 'Servers', 60))} ${row('Mbit a second for each', inp('m', 100, 'Mbit a second', 70))}`,
+    empty: 'the lorry is empty', res: 'nothing sent yet',
+    build: b => {
+      const c = val(b, 'c'), p = val(b, 'p'), n = int(b, 'n', 1, 10000, 30), m = int(b, 'm', 1, 100000, 100), L = { base: ['image with Java', 90000, 'an example value of 90 MB'], lib: ['dependencies', 52700, '75 libraries'], app: ['application', 12, 'our classes and settings'], aot: ['shop.aot', 93300, 'made for exactly these jars'], jar: ['the big jar', 52712, 'our code and 75 libraries in one file'] };
+      const order = { jar: ['base', 'jar'], lay: ['base', 'lib', 'app'], aot: ['base', 'lib', 'app', 'aot'] }[p], out = [], rows = []; let sum = 0;
+      order.forEach(k => {
+        const own = k === c || (k === 'jar' && (c === 'app' || c === 'lib')) || (k === 'aot' && c !== 'none'); if (own) sum += L[k][1];
+        rows.push(li(own ? 'bad' : 'ok', `${L[k][0]}, ${L[k][1] < 1000 ? L[k][1] + ' KB' : +(L[k][1] / 1000).toFixed(1) + ' MB'}`, own ? 'new content, is sent' : `already there, ${L[k][2]}`));
+        out.push({ rows: rows.join(''), m: own ? (k === 'aot' ? 'The cache fits only the jars and the JVM it was made with. <mark>Any change makes a new one necessary.</mark> This is what the quick start costs at a release.' : `This box has a new content. <mark>It must be sent.</mark> ${k === 'jar' ? 'One changed line is enough, because the jar is one single file.' : ''}`) : 'The fingerprint is the same as last time. Each server has this box already and keeps it.', res: `${num(sum)} KB for each server`, bad: sum > 10000 });
+      });
+      const s = sum * 8 / 1000 / m, all = sum * n < 1000 ? num(sum * n) + ' KB' : num(Math.round(sum * n / 1000)) + ' MB';
+      out.push({ rows: rows.join(''), m: sum ? `${num(sum)} KB × ${num(n)} servers = <mark>${all}</mark>. One server waits ${s < 0.1 ? 'less than a tenth of a second' : +s.toFixed(1) + ' seconds'} for it.` : 'Nothing has changed, so nothing travels.', res: `${all} in total`, bad: sum > 10000 });
+      return out;
+    } });
+
+  /* ---------- jhcache: does the cache fit (tried against the JVM of the chapter) ---------- */
+  W.jhcache = el => stage(el, {
+    title: 'Does the memory fit the place', sub: 'The cache was made in the folder app, from shop-1.0.0.jar. Choose how the shop is started today, then press Play.',
+    top: `${row('Start', sel('f', 'Folder', [['in', 'cd app, java -jar shop-1.0.0.jar'], ['out', 'java -jar app/shop-1.0.0.jar']], 'in'))} ${row('Jar', sel('j', 'Jar', [['same', 'the same as in training'], ['new', 'built again since then']], 'same'))} ${row('Options', sel('o', 'Options', [['same', 'as in training'], ['compact', 'with -XX:+UseCompactObjectHeaders']], 'same'))} ${row('AOTMode', sel('m', 'AOTMode', [['auto', 'auto, the default'], ['on', 'on']], 'auto'))}`,
+    empty: 'the JVM has not started', res: 'not started yet',
+    build: b => {
+      const out = [], rows = []; let bad = false; const strict = val(b, 'm') === 'on';
+      const ask = (head, ok, yes, no) => { if (bad) return; rows.push(li(ok ? 'ok' : 'bad', head, ok ? yes[0] : no[0])); bad = !ok; out.push({ rows: rows.join(''), m: ok ? yes[1] : no[1], res: ok ? 'fits so far' : 'does not fit', bad: !ok }); };
+      ask('options of the JVM', val(b, 'o') === 'same', ['equal', 'The options that change how objects lie in memory are the same as in training.'], ['UseCompactObjectHeaders differs', 'With this option each object has a shorter head. The stored objects have the long one, so <mark>they cannot be used</mark>.']);
+      ask('path of the jar', val(b, 'f') === 'in', ['shop-1.0.0.jar, as in training', 'The path is compared as it was typed. It is the same.'], ['app/shop-1.0.0.jar is not shop-1.0.0.jar', 'It is the same file, but the cache looks for <mark>the name that was used in training</mark>, seen from the folder of today. There is nothing.']);
+      ask('content of the jar', val(b, 'j') === 'same', ['unchanged', 'Size and date of the jar are the same as in training.'], ['another size or date', 'The classes may have changed, so <mark>the stored ones cannot be trusted</mark>.']);
+      if (!bad) { rows.push(bar('start', [[1319 / 3026 * 100, OK]], '1,319 ms until the first answer')); out.push({ rows: rows.join(''), m: 'The classes come ready from the cache. In our measurement the first guest was served <mark>after 1.3 seconds</mark>.', res: 'cache used, 1.3 s' }); }
+      else if (strict) { rows.push(li('bad', 'the JVM ends', 'exit code 1')); out.push({ rows: rows.join(''), m: 'With <b>on</b> the JVM does not start without its cache. That is <mark>right for a test in the build</mark>, and dangerous in production.', res: 'does not start', bad: true }); }
+      else { rows.push(bar('start', [[100, HOT]], '3,026 ms until the first answer')); out.push({ rows: rows.join(''), m: 'With <b>auto</b> the JVM goes on without the cache. Everything works, only as slowly as before. <mark>Nobody notices, unless somebody measures.</mark>', res: 'cache ignored, 3.0 s', bad: true }); }
+      return out;
+    } });
+
+  /* ---------- jhstop: the last seconds of a copy ---------- */
+  W.jhstop = el => stage(el, {
+    title: 'The last seconds of a copy', sub: 'A guest has just begun to pay, and the copy is to be replaced. Set the times in seconds, then press Play.',
+    top: `${row('The guest needs', inp('g', 8, 'The guest needs', 55))} ${row('The door reads the new list after', inp('d', 3, 'The door reads the new list after', 55))} ${row('preStop wait', inp('w', 0, 'preStop wait', 55))} ${row('timeout-per-shutdown-phase', inp('t', 30, 'timeout-per-shutdown-phase', 55))} ${row('terminationGracePeriodSeconds', inp('k', 30, 'terminationGracePeriodSeconds', 55))}`,
+    empty: 'the copy works as always', res: 'nothing lost yet',
+    build: b => {
+      const g = int(b, 'g', 0, 600, 8), d = int(b, 'd', 0, 60, 3), w = int(b, 'w', 0, 600, 0), t = int(b, 't', 1, 600, 30), k = int(b, 'k', 1, 3600, 30), out = [], rows = []; let lost = 0; const add = (cls, h, s, m, bad) => { if (bad) lost++; rows.push(li(cls, h, s)); out.push({ rows: rows.join(''), m, res: lost ? `${many(lost, 'kind')} of guests lost`.replace('kinds of', 'kinds of') : 'nobody lost', bad: lost > 0 }); };
+      add('on', 'second 0', 'the copy is taken off the list, and its clock begins', 'Two things begin at the same moment: the news that this copy must get no more guests, and the stop itself.');
+      const sig = Math.min(w, k);
+      if (w) add('on', w >= k ? `second ${k}` : `seconds 0 to ${w}`, 'the copy waits and works on', w >= k ? 'The wait is longer than the whole grace period. The copy never gets the polite signal in time.' : `During the wait the copy <mark>serves everybody who still comes</mark>.`);
+      add('on', `second ${sig}`, 'SIGTERM', 'Tomcat closes its door. Guests inside may finish, and nobody new is let in.');
+      if (d > sig) add('bad', `seconds ${sig} to ${d}`, 'guests in front of a closed door', `The door still has the old list for ${many(d - sig, 'second')}. <mark>These guests get a 502.</mark> Wait before the signal.`, true);
+      else add('ok', `second ${d}`, 'the door has the new list', 'The door reads the new list while the copy still works. No guest is sent to a closed door.');
+      const soft = sig + t, end = Math.min(soft, k);
+      if (g <= end) add('ok', `second ${Math.max(g, sig)}`, 'the paying guest is done', g <= sig ? 'He was finished before the signal came.' : 'The shutdown waited for him.');
+      else if (k <= soft) add('bad', `second ${k}`, 'SIGKILL', `The grace period is over, and the process is <mark>killed in the middle of the payment</mark>. It must be longer than wait and timeout together, so more than ${w + Math.min(t, g)} here.`, true);
+      else add('bad', `second ${soft}`, 'Boot gives up waiting', `The timeout of ${t} s is over, and the connection of the guest is <mark>cut</mark>.`, true);
+      out.push({ rows: rows.join(''), m: lost ? 'Change one of the numbers and play again.' : `Nobody noticed anything. The copy is gone after ${num(Math.max(sig, g))} seconds.`, res: lost ? `${lost === 1 ? 'one kind' : 'two kinds'} of guests lost` : 'nobody lost', bad: lost > 0 });
+      return out;
+    } });
+
+  /* ---------- jhpool: throughput of a pool, and the connections of all copies ---------- */
+  W.jhpool = el => stage(el, {
+    title: 'How many connections are enough', sub: 'A query calculates for some time and waits for some time. Set the numbers, then press Play. The model leaves out all other costs.',
+    top: `${row('Pool of a copy', inp('p', 10, 'Pool', 55))} ${row('Copies', inp('c', 4, 'Copies', 55))} ${row('ms that a query calculates', inp('q', 5, 'ms calculating', 55))} ${row('ms that it waits', inp('w', 5, 'ms waiting', 55))} ${row('Cores of the database', inp('k', 8, 'Cores', 55))} ${row('max_connections', inp('m', 100, 'max_connections', 65))}`,
+    empty: 'no query yet', res: 'not calculated yet',
+    build: b => {
+      const p = int(b, 'p', 1, 1000, 10), c = int(b, 'c', 1, 500, 4), q = int(b, 'q', 0, 10000, 5), w = int(b, 'w', 0, 10000, 5), k = int(b, 'k', 1, 256, 8), m = int(b, 'm', 5, 100000, 100), all = p * c, one = Math.max(1, q + w), byPool = all * 1000 / one, byCpu = q ? k * 1000 / q : Infinity, best = Math.min(byPool, byCpu), need = q ? Math.ceil(k * one / q) : all, free = m - 3, out = [], rows = [];
+      const add = (cls, h, s, msg, res, bad) => { rows.push(li(cls, h, s)); out.push({ rows: rows.join(''), m: msg, res, bad }); };
+      add('on', `${num(all)} connections together`, `${num(c)} copies × ${num(p)}`, 'First count all connections. The database does not see copies, it sees connections.', `${num(all)} connections`);
+      add('on', `the pools allow ${num(Math.round(byPool))} a second`, `${num(all)} × 1,000 ms / ${one} ms`, `Each query holds its connection for ${one} ms, so one connection manages ${num(Math.round(1000 / one))} a second.`, `at most ${num(Math.round(byPool))} a second`);
+      add('on', q ? `the cores allow ${num(Math.round(byCpu))} a second` : 'the cores have nothing to do', q ? `${k} × 1,000 ms / ${q} ms` : 'the query only waits', q ? `A core that calculates ${q} ms for each query manages ${num(Math.round(1000 / q))} a second. There are ${k}.` : 'Without calculating the cores set no limit.', `at most ${num(Math.round(best))} a second`);
+      add(byPool > byCpu * 1.5 ? 'bad' : 'ok', byPool <= byCpu ? 'the pool is the narrow place' : 'the cores are the narrow place', q ? `about ${num(need)} connections keep the cores busy` : 'more connections, more answers', byPool <= byCpu ? `More connections would still help${q ? `, up to about ${num(need)} for all copies together` : ''}.` : `More connections bring <mark>not one answer more</mark>. ${byPool > byCpu * 1.5 ? 'They only stand in line inside the database instead of in front of it.' : 'The size fits well.'}`, `${num(Math.round(best))} a second`, byPool > byCpu * 1.5);
+      const roll = (c + 1) * p, over = roll > free;
+      add(over ? 'bad' : 'ok', `${num(roll)} during a release`, `one copy more for a moment, ${num(free)} places in the database`, over ? `At a release a new copy starts before an old one goes. Then ${num(roll)} are wanted and there are only ${num(free)}. <mark>The new copy does not start</mark>, on a day when nothing else is wrong.` : `At a release there is one copy more for a moment. That fits too, because three of the ${num(m)} places are kept for the administrator.`, over ? 'the next release fails' : `${num(Math.round(best))} a second`, over);
+      return out;
+    } });
+
+  /* ---------- jhmem: heap and the rest in a box ---------- */
+  W.jhmem = el => stage(el, {
+    title: 'What fits into the box', sub: 'Set the limit of the container and the share of the heap. Then fill the cellar and press Play. The part beside the heap is the one we measured, about 150 MB.',
+    top: `${row('Limit of the container, MB', inp('l', 512, 'Limit', 65))} ${row('MaxRAMPercentage', inp('p', 90, 'MaxRAMPercentage', 55))} ${row('Beside the heap, MB', inp('o', 150, 'Beside the heap', 60))} ${row('Things to keep, MB', inp('n', 400, 'Things to keep', 60))}`,
+    empty: 'an empty box', res: 'not started yet',
+    build: b => {
+      const l = int(b, 'l', 128, 1e6, 512), p = int(b, 'p', 5, 100, 25), o = int(b, 'o', 50, 10000, 150), n = int(b, 'n', 0, 1e6, 200), heap = Math.floor(l * p / 100), base = 50, out = [], w = x => x / Math.max(l, heap + o) * 100, live = base + n, rows = [];
+      const add = (r, m, res, bad) => { rows.push(r); out.push({ rows: rows.join(''), m, res, bad }); };
+      add(bar(`limit ${num(l)} MB`, [[w(l), HOT]], 'the walls of the box'), 'The system counts everything that the process uses. If it is more than this, <mark>the process is killed</mark>.');
+      add(bar(`beside the heap ${num(o)} MB`, [[w(o), NO]], 'classes, compiled code, stacks, buffers'), 'This part has no single switch. It grows with libraries, threads and network buffers.');
+      add(bar(`heap at most ${num(heap)} MB`, [[w(o), GAP], [w(heap), OK]], `${p} percent of ${num(l)}`), `${p} percent of ${num(l)} MB are ${num(heap)} MB. ${heap + o > l ? `Together with the rest this would be ${num(heap + o)} MB. <mark>More is promised than there is.</mark>` : `Together with the rest ${num(heap + o)} MB, so it fits. ${num(l - heap - o)} MB stay free.`}`, heap + o > l ? 'promised too much' : 'fits', heap + o > l);
+      const oome = live > heap, dead = !oome && live + o > l;
+      add(bar(`in use ${num(Math.min(live, heap) + o)} MB`, [[w(o), NO], [w(Math.min(live, heap)), oome || dead ? HOT : OK]], `${num(n)} MB of things and about ${base} MB of the shop itself`), oome ? `${num(live)} MB do not fit into a heap of ${num(heap)} MB. Java throws an <mark>OutOfMemoryError</mark>, you get a line in the log, and the box is not even full.` : dead ? `The heap has room, but the box is full: ${num(live)} + ${num(o)} = ${num(live + o)} MB. The system sends <mark>SIGKILL</mark>. There is no exception, no log and no farewell, only exit code 137.` : 'Heap and box both have room.', oome ? 'OutOfMemoryError' : dead ? 'killed, exit code 137' : 'works', oome || dead);
       return out;
     } });
 })();
