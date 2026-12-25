@@ -776,7 +776,7 @@ void main() {
 })
 
 DG = {
-    'lifecycle': {'t': 'The life of a singleton bean', 'w': 900, 'h': 250, 'mw': 640,
+    'lifecycle': {'t': 'The life of a singleton bean', 'w': 900, 'h': 250, 'mw': 540,
         'n': [['def', 20, 30, 150, 56, 'Definition', {'c': 1, 'sub': 'found by the scan'}],
               ['ctor', 200, 30, 150, 56, 'Constructor', {'c': 2, 'sub': 'needs passed in'}],
               ['post', 380, 30, 150, 56, '@PostConstruct', {'c': 3, 'sub': 'start up work'}],
@@ -792,7 +792,7 @@ DG = {
                [['use', 'd'], 'The bean is in use. A singleton is one shared object for the whole app, so keep it free of per request state.'],
                [['pre', 'e'], 'When the app stops, the container calls @PreDestroy on singletons, in the reverse order of creation.'],
                [['gone', 'f'], 'The container is closed. Prototype beans never get @PreDestroy, because the container did not keep them.']]},
-    'circle': {'t': 'Why neither can be created first', 'w': 900, 'h': 290, 'mw': 600,
+    'circle': {'t': 'Why neither can be created first', 'w': 900, 'h': 290, 'mw': 540,
         'n': [['start', 20, 30, 190, 60, 'the container', {'c': 1, 'sub': 'wants a Waiter'}],
               ['w', 340, 30, 210, 60, 'Waiter(Chef chef)', {'c': 2, 'sub': 'being created'}],
               ['c', 670, 30, 210, 60, 'Chef(Waiter waiter)', {'c': 3, 'sub': 'being created'}],

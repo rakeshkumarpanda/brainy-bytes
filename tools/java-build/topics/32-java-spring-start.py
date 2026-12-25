@@ -246,7 +246,7 @@ CODES['config']['notes'] = {
         ('greeting: Hello from application.yaml', 'The value packed inside the jar. Anything outside the jar can override it.')]}
 
 DG = {
-    'startup': {'t': 'What SpringApplication.run does', 'w': 900, 'h': 330, 'mw': 640,
+    'startup': {'t': 'What SpringApplication.run does', 'w': 900, 'h': 330, 'mw': 540,
         'n': [['main', 20, 30, 170, 56, 'main()', {'c': 1, 'sub': 'SpringApplication.run'}],
               ['env', 230, 30, 190, 56, 'Environment', {'c': 2, 'sub': 'yaml, args, env vars'}],
               ['ctx', 460, 30, 190, 56, 'ApplicationContext', {'c': 2, 'sub': 'the bean container'}],
@@ -267,7 +267,7 @@ DG = {
                [['tomcat', 'f'], 'The embedded Tomcat starts and listens on port 8080. Your app is now a web server.'],
                [['ready', 'g'], 'The log says Started HelloApplication. Requests can come in.'],
                [['stop', 'h'], 'Ctrl+C sends a stop signal. Boot shuts down gracefully: it lets running requests finish, then closes the beans.']]},
-    'resolve': {'t': 'From one line in the pom.xml to 34 libraries', 'w': 900, 'h': 300, 'mw': 640,
+    'resolve': {'t': 'From one line in the pom.xml to 34 libraries', 'w': 900, 'h': 300, 'mw': 540,
         'n': [['pom', 20, 30, 190, 60, 'your pom.xml', {'c': 1, 'sub': 'starter-webmvc, no version'}],
               ['bom', 330, 30, 230, 60, 'bill of materials', {'c': 2, 'sub': 'Boot 4.2.1, names and versions'}],
               ['starter', 330, 190, 230, 60, 'starter-webmvc 4.2.1', {'c': 3, 'sub': 'a list of libraries'}],
@@ -280,7 +280,7 @@ DG = {
                [['deep', 'c'], 'Each of those libraries names its own needs. Maven follows every name until nothing new turns up.'],
                [['bom', 'deep', 'd'], 'Every version on the way comes from the same list. Tomcat gets 11.0.30 and Jackson 3.1.9, because these were tested together.'],
                [['cp', 'e'], 'The result is 34 jars for the finished program. You wrote one name and chose one number.']]},
-    'launch': {'t': 'How java -jar reaches your main method', 'w': 900, 'h': 290, 'mw': 640,
+    'launch': {'t': 'How java -jar reaches your main method', 'w': 900, 'h': 290, 'mw': 540,
         'n': [['java', 20, 30, 170, 60, 'java -jar', {'c': 1, 'sub': 'hello-1.0.0.jar'}],
               ['mf', 250, 30, 180, 60, 'MANIFEST.MF', {'c': 2, 'sub': 'Main-Class'}],
               ['jl', 490, 30, 180, 60, 'JarLauncher', {'c': 3, 'sub': 'code from Boot'}],
