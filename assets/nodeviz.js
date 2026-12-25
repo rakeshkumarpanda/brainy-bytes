@@ -4,6 +4,10 @@
    <div class="viz" data-viz="ndasync"></div>   a handler that fails, in Express 4 and 5: who hears about it
    <div class="viz" data-viz="ndzod"></div>     a request body checked field by field with a strict or a coercing schema
    <div class="viz" data-viz="nderr"></div>     one error on its way through the error handler to the client and the log
+   <div class="viz" data-viz="ndsql"></div>     a visitor's text glued into SQL, or sent beside it as a parameter
+   <div class="viz" data-viz="ndmig"></div>     which migration files run on a database, and what a broken one undoes
+   <div class="viz" data-viz="ndtx"></div>      a transfer with and without a transaction, and a crash in the middle
+   <div class="viz" data-viz="ndrace"></div>    two withdrawals at once: read and write, row lock, one statement, version column
    The words around each animation (question, rule, takeaway) are in assets/why/javascript.js.
 
    To add one: nd('ndname', { t: title, s: subtitle, ctl: [controls], view: (step, values) => html, steps: values => [step, ...] }).
@@ -194,5 +198,138 @@
       q[3] = 'dim'; q[4] = 'ok'; add('No. So it is a surprise. Its message may name files, tables or addresses, and none of that belongs in an answer.');
       add('The client gets a general sentence and a request id. The log gets the message and the stack under the same id, and that id connects the two.', { c: '500 Internal Server Error\nSomething went wrong. Quote the request id.\nrequestId: req-4', cc: 'no', l: '[req-4] TypeError: Cannot read\nproperties of undefined' });
       return fr;
+    } });
+
+  /* ---------- ndsql: a value glued into SQL, or sent beside it ---------- */
+  const PEOPLE = ['Asha', 'Ravi', 'Meera', "O'Brien"];
+  nd('ndsql', {
+    t: 'The same input, glued in or sent beside', s: "Type a name as a visitor would, then press Play. Try Asha, then O'Brien, then a text with quotes that adds a second condition.",
+    ctl: [['text', 'n', 'Name', "x' or '1'='1"], ['seg', 'k', [['glue', 'glued into the text'], ['param', 'sent as $1']], 'glue']],
+    view: s => head('SQL text that Postgres reads') + out(s.sql || 'nothing sent yet', s.sc) + (s.par !== undefined ? head('Values beside it') + out(s.par) : '') + head('Rows that come back') + pipe(PEOPLE.map(p => [esc(p), s.rows ? (s.rows.includes(p) ? 'ok' : 'dim') : ''])),
+    steps(v) {
+      const n = v.n, fr = [{}]; let st = {};
+      const add = (m, o) => { st = { ...st, ...o }; fr.push({ ...st, m }); };
+      if (v.k === 'param') {
+        add('The program sends a fixed text. Where the name belongs there is only the mark $1.', { sql: 'select name from users where name = $1' });
+        add('Postgres reads this text and makes a plan. The plan has one gap, for one value. At this moment Postgres has not seen the name at all.', { sc: 'yes' });
+        add('Now the name arrives in its own part of the message. Whatever stands in it, it can only fill the gap.', { par: esc(JSON.stringify([n])) });
+        const r = PEOPLE.filter(p => p === n);
+        add(r.length ? `Postgres compares each name with the value and finds ${esc(r[0])}. Exactly one row comes back.` : 'Postgres compares each name with the whole text, quotes and all. Nobody has such a name, so no row comes back. Nothing broke and nothing leaked.', { rows: r });
+        return fr;
+      }
+      add('The program builds one long text and puts the name between two quotes.', { sql: `select name from users where name = '<mark>${esc(n)}</mark>'` });
+      let i = 0; const t = n + "'";
+      while (i < t.length && !(t[i] === "'" && t[i + 1] !== "'")) i += t[i] === "'" ? 2 : 1;
+      const val = t.slice(0, i).replace(/''/g, "'"), rest = t.slice(i + 1);
+      if (!rest.trim()) {
+        const r = PEOPLE.filter(p => p === val);
+        add('Postgres reads up to the closing quote. This time the quote is the one that the program wrote, so the text means what we wanted.', { sc: 'yes' });
+        add(r.length ? 'One row comes back. This is why the fault survives every test with friendly names.' : 'Nobody has this name. No row comes back.', { rows: r });
+        return fr;
+      }
+      add('Postgres reads up to the first closing quote. That quote came from the visitor and not from the program.', { sql: `select name from users where name = '${esc(val)}'<mark>${esc(rest)}</mark>`, sc: 'no' });
+      const m = /^\s*or\s+(?:'([^']*)'\s*=\s*'([^']*)'|(\d+)\s*=\s*(\d+))\s*(?:'|--.*)?$/i.exec(rest);
+      if (m) {
+        const yes = m[1] !== undefined ? m[1] === m[2] : m[3] === m[4], r = PEOPLE.filter(p => yes || p === val);
+        add(`Everything after it is now read as SQL. The visitor has added a second condition, ${yes ? 'and this one is true for every row' : 'though this one is false for every row'}.`);
+        add(yes ? 'All rows come back, to somebody who asked for one name. The value has become part of the question.' : 'The rows are the same as before, but the visitor has learned that the door is open.', { rows: r, sc: 'no' });
+      } else if (/^\s*--/.test(rest)) add('Two dashes start a comment in SQL, so the rest is ignored. The visitor has decided where our question ends.', { rows: PEOPLE.filter(p => p === val) });
+      else add('Everything after it is read as SQL, and it makes no sense. Postgres answers with a syntax error, and an honest visitor gets status 500.', { rows: [] });
+      return fr;
+    } });
+
+  /* ---------- ndmig: the migrator compares files and the table of applied migrations ---------- */
+  nd('ndmig', {
+    t: 'Which migration files run on this database', s: 'Choose how many files the project has and how many this database has already seen. Make the last file broken if you like, then press Play.',
+    ctl: [['num', 'files', 'Files in the folder', 1, 5, 4], ['num', 'done', 'Already applied here', 0, 5, 1], ['seg', 'bad', [['0', 'all files are fine'], ['1', 'the last file is broken']], '0']],
+    view: (s, v) => cols(head('Folder drizzle/') + list(Array.from({ length: v.files }, (_, i) => [`000${i}_step.sql`, (s.f || [])[i] && s.f[i][0], (s.f || [])[i] ? s.f[i][1] : ''])), head('Table __drizzle_migrations') + list((s.t || Array.from({ length: Math.min(v.done, v.files) }, (_, i) => i)).map(i => [`row ${i + 1}: file 000${i}`, '', i >= Math.min(v.done, v.files) ? 'on' : '']))) + (s.res ? out(s.res, s.cls) : ''),
+    steps(v) {
+      const n = v.files, d = Math.min(v.done, n), fr = [{}], f = [], t = Array.from({ length: d }, (_, i) => i);
+      const add = (m, o) => fr.push({ f: f.map(x => [...x]), t: [...t], m, ...o });
+      add(d ? `The migrator asks the table for the last row. It belongs to file 000${d - 1}.` : 'The table is empty or does not exist yet, so the migrator creates it. This database is new.');
+      for (let i = 0; i < d; i++) f[i] = ['older, skipped', 'dim'];
+      if (d) add(`${d === 1 ? 'File 0000 is' : `Files 0000 to 000${d - 1} are`} not newer than that row, so ${d === 1 ? 'it is' : 'they are'} skipped. Their text is not compared. Nobody would notice an edit here.`);
+      if (d === n) { add('No newer file is left. The migrator ends without changing anything, and running it again is harmless.', { res: 'nothing to do', cls: 'yes' }); return fr; }
+      add('BEGIN. All new files run in one transaction.');
+      for (let i = d; i < n; i++) {
+        f[i] = ['running', 'on']; add(`File 000${i} is newer, so its SQL is sent.`);
+        if (v.bad === '1' && i === n - 1) {
+          f[i] = ['error', 'bad']; add('Postgres refuses this statement. It names a table that does not exist.');
+          for (let k = d; k < i; k++) f[k] = ['undone', 'dim'];
+          t.length = d;
+          add(`ROLLBACK. ${i > d ? 'The good files of this run are undone as well, so the database looks exactly as it did before.' : 'The database looks exactly as it did before.'} The deploy must stop here, and the old version of the app keeps working.`, { res: 'failed, nothing changed', cls: 'no' });
+          return fr;
+        }
+        f[i] = ['done', 'ok']; t.push(i); add(`It worked. A row for file 000${i} goes into the table.`);
+      }
+      add('COMMIT. The new tables and the new rows become visible at the same moment.', { res: `${n - d} applied`, cls: 'yes' });
+      return fr;
+    } });
+
+  /* ---------- ndtx: a transfer, with or without a transaction, and a crash in the middle ---------- */
+  nd('ndtx', {
+    t: 'Asha sends money to Ravi', s: 'Choose the amount, whether the two updates share a transaction, and whether the server dies between them. Then press Play.',
+    ctl: [['num', 'amt', 'Amount', 10, 150, 30], ['seg', 'tx', [['0', 'two loose updates'], ['1', 'one transaction']], '0'], ['seg', 'cr', [['0', 'server stays up'], ['1', 'server dies in the middle']], '1']],
+    view: (s, v) => cols(head('What everybody else sees') + list([['Asha', String(s.a ?? 100), s.ac], ['Ravi', String(s.r ?? 50), s.rc]]), head('Our private changes') + list(s.p || [])) + out(`total ${(s.a ?? 100) + (s.r ?? 50)}, should be 150`, (s.a ?? 100) + (s.r ?? 50) === 150 ? 'yes' : 'no'),
+    steps(v) {
+      const x = +v.amt, tx = v.tx === '1', fr = [{}]; let st = { a: 100, r: 50, p: [] };
+      const add = (m, o) => { st = { ...st, ac: '', rc: '', ...o }; fr.push({ ...st, m }); };
+      if (tx) add('BEGIN. From now on this connection keeps its changes to itself.');
+      add(tx ? `Ravi gets ${x} more. Only our own connection can see it.` : `Ravi gets ${x} more. Without BEGIN each statement is final at once, so everybody sees it.`, tx ? { p: [['Ravi', String(50 + x), 'on']] } : { r: 50 + x, rc: 'on' });
+      if (v.cr === '1') {
+        add('The server process dies here. The second update is never sent.');
+        add(tx ? 'Postgres notices that the connection is gone and throws the private changes away. It is as if we had never begun.' : `Nobody repairs this. Ravi has ${x} that Asha never lost, and no error is stored anywhere.`, tx ? { p: [] } : { rc: 'bad' });
+        return fr;
+      }
+      if (x > 100) {
+        add(`Asha would have ${100 - x}. The check on the table forbids a balance below zero, so Postgres refuses the second update.`, tx ? { p: [['Ravi', String(50 + x), 'on'], ['Asha', 'refused', 'bad']] } : { ac: 'bad' });
+        add(tx ? 'ROLLBACK. The first update disappears together with the second. Nobody ever saw it.' : 'The first update has already happened and stays. Our program would now have to find out how to undo it by itself.', tx ? { p: [] } : { rc: 'bad' });
+        return fr;
+      }
+      add(tx ? `Asha gets ${x} less. Still private.` : `Asha gets ${x} less. Between the two updates everybody could see a wrong total.`, tx ? { p: [['Ravi', String(50 + x), ''], ['Asha', String(100 - x), 'on']] } : { a: 100 - x, ac: 'on' });
+      if (tx) add('COMMIT. Both changes become visible in the same instant. No other connection ever saw one without the other.', { a: 100 - x, r: 50 + x, p: [], ac: 'ok', rc: 'ok' });
+      else add('This time it went well. It goes well almost always, and that is why the fault is found so late.');
+      return fr;
+    } });
+
+  /* ---------- ndrace: two withdrawals at the same moment, four ways ---------- */
+  nd('ndrace', {
+    t: 'Two withdrawals at the same moment', s: 'Choose the balance, the two amounts and the way in which the code protects itself, then press Play. Compare what was paid with what the row says.',
+    ctl: [['num', 'b', 'Balance', 50, 200, 100], ['num', 'x', 'A takes', 10, 100, 70], ['num', 'y', 'B takes', 10, 100, 70], ['seg', 'k', [['plain', 'read, then write'], ['lock', 'FOR UPDATE'], ['one', 'one statement'], ['ver', 'version column']], 'plain']],
+    view: (s, v) => cols(head('Request A') + list(s.A || []), head('Request B') + list(s.B || []), head('The row') + list([[`balance ${s.b ?? v.b}`, s.lock || (s.ver ? `version ${s.ver}` : ''), s.bc]])) + (s.res ? out(s.res, s.cls) : ''),
+    steps(v) {
+      const fr = [{}], A = [], B = []; let b = v.b, paid = 0, ver = v.k === 'ver' ? 1 : 0, lock = '';
+      const add = (m, o) => fr.push({ A: A.map(q => [...q]), B: B.map(q => [...q]), b, ver, lock, m, ...o });
+      const end = () => { const ok = paid + b === v.b; add(ok ? `Paid out ${paid}, the row fell by ${v.b - b}. The books are right.` : `Paid out ${paid}, but the row fell only by ${v.b - b}. The shop has lost ${paid - (v.b - b)}, and no error was reported.`, { res: `started with ${v.b}, paid ${paid}, row says ${b}`, cls: ok ? 'yes' : 'no' }); return fr; };
+      if (v.k === 'plain') {
+        A.push([`reads ${b}`]); B.push([`reads ${b}`]); add(`Both requests read ${b}. Reading never waits for reading.`);
+        const ra = b, okA = ra >= v.x, okB = ra >= v.y;
+        A.push([okA ? `${ra} − ${v.x} = ${ra - v.x}` : 'too little, refuse']); B.push([okB ? `${ra} − ${v.y} = ${ra - v.y}` : 'too little, refuse']); add('Each computes in JavaScript, with the number it has read. Neither knows of the other.');
+        if (okA) { b = ra - v.x; paid += v.x; A.push([`writes ${b}`, 'pays ' + v.x, 'ok']); add(`A writes ${b} and pays ${v.x}.`, { bc: 'on' }); }
+        if (okB) { b = ra - v.y; paid += v.y; B.push([`writes ${b}`, 'pays ' + v.y, okA ? 'bad' : 'ok']); add(okA ? `B writes ${b}, computed from the old number. The change made by A is overwritten.` : `B writes ${b}.`, { bc: okA ? 'bad' : 'on' }); }
+        return end();
+      }
+      if (v.k === 'lock') {
+        A.push([`reads ${b}, takes the lock`]); lock = 'locked by A'; add(`A reads ${b} with FOR UPDATE. The row is now locked.`, { bc: 'on' });
+        B.push(['waits', '', 'dim']); add('B asks for the same row with FOR UPDATE and has to wait. Its connection from the pool waits with it.');
+        const okA = b >= v.x; if (okA) { b -= v.x; paid += v.x; } A.push([okA ? `writes ${b}` : 'refuses', 'COMMIT', okA ? 'ok' : '']); lock = ''; add('A decides, writes and commits. The commit opens the lock.', { bc: 'on' });
+        B[0] = [`reads ${b}`]; lock = 'locked by B'; add(`Only now does B get its answer, and it is the new number, ${b}.`, { bc: 'on' });
+        const okB = b >= v.y; if (okB) { b -= v.y; paid += v.y; } B.push([okB ? `writes ${b}` : 'refuses', 'COMMIT', okB ? 'ok' : '']); lock = ''; add(okB ? `${b + v.y} is enough for ${v.y}. B writes ${b}.` : `${b} is less than ${v.y}. B refuses, and that is the right answer.`);
+        return end();
+      }
+      if (v.k === 'one') {
+        add('Both send one statement: set balance = balance - amount where balance >= amount. No number travels to JavaScript.');
+        const okA = b >= v.x; if (okA) { b -= v.x; paid += v.x; } A.push([okA ? '1 row changed' : '0 rows changed', okA ? 'pays ' + v.x : 'refuses', okA ? 'ok' : '']); B.push(['waits for the row', '', 'dim']); add('Postgres runs the statement of A first. It locks the row by itself for this moment.', { bc: 'on' });
+        const okB = b >= v.y; if (okB) { b -= v.y; paid += v.y; } B[0] = [okB ? '1 row changed' : '0 rows changed', okB ? 'pays ' + v.y : 'refuses', okB ? 'ok' : '']; add(okB ? 'Then B. Postgres checks the condition again with the new balance, and it still holds.' : `Then B. Postgres checks the condition again with the new balance, and it no longer holds. Zero rows change, and the program reads that as no.`, { bc: 'on' });
+        return end();
+      }
+      const r = b, vv = ver; A.push([`reads ${b}, version ${vv}`]); B.push([`reads ${b}, version ${vv}`]); add('Both read the balance and the version. Nobody locks anything.');
+      const okA = r >= v.x; if (okA) { b = r - v.x; paid += v.x; ver++; A.push([`writes ${b} if version is ${vv}`, 'it is, so 1 row', 'ok']); add('A writes, but only if the version is still the one it has read. It is, and the version goes up.', { bc: 'on' }); } else { A.push(['refuses']); add('A has too little and refuses.'); }
+      if (r < v.y) { B.push(['refuses']); add('B has too little and refuses.'); return end(); }
+      if (!okA) { b = r - v.y; paid += v.y; ver++; B.push([`writes ${b}`, '1 row', 'ok']); add('B writes. The version is unchanged, so it works.', { bc: 'on' }); return end(); }
+      B.push([`writes ${r - v.y} if version is ${vv}`, 'it is not, so 0 rows', 'bad']); add(`B tries the same, but the version is ${ver} now. Zero rows change. B knows that it was too late.`);
+      B.push([`reads again: ${b}, version ${ver}`]); add('B starts again from the beginning, with fresh numbers.');
+      if (b >= v.y) { b -= v.y; paid += v.y; ver++; B.push([`writes ${b}`, '1 row', 'ok']); add('Now it is enough, and nobody is in the way.', { bc: 'on' }); } else { B.push(['refuses']); add(`${b} is less than ${v.y}, so B refuses.`); }
+      return end();
     } });
 })();
