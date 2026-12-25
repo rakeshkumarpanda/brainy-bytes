@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing a Spring Boot service · Java</title>
+<meta name="description" content="Testing with Spring Boot 4.2 and Spring Framework 7.1: unit tests with a fixed clock, @WebMvcTest with MockMvcTester and @MockitoBean, the limits of mocks, @DataJpaTest on a real PostgreSQL with flush and rollback, @SpringBootTest on a random port with RestTestClient, the context cache, and Testcontainers with @ServiceConnection. Every test run comes from a real build.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 39 of 39</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🥄</span><div><h1>Testing a Spring Boot service</h1><p class="lead">A cook tastes with a spoon after each step and eats one whole meal at the table before the doors open. You will do the same with a service. Most tests need no Spring at all, some need one layer of it, and a few go through the whole house. On the way you will see a green test over a broken controller, a rollback that does nothing, and why the second test class starts at once.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 100 min read</span><span class="chip">📚 8 parts</span><span class="chip">🎬 7 animations</span><span class="chip">🍃 18 Spring Boot apps really started</span><span class="chip">▶ 0 examples run on a real JDK</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 7 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every Spring Boot app below was built with Maven from the files shown (Spring Boot 4.2.1) and started on openjdk version &quot;25.0.5.1&quot; 2026-11-17 when this page was built. The requests were sent with curl to the running app, so every response and log line is real. The build ran each app on a free port and the page shows 8080, the port your own app uses. Log lines are shown without their date and process id.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#spoon"><span>🥄</span>The tasting spoon: a test that needs no Spring</a><a href="#slice"><span>🍰</span>A slice of the application: the web layer alone</a><a href="#actor"><span>🎭</span>The actor who says what you told him</a><a href="#data"><span>🗄️</span>The archive with real shelves: testing against PostgreSQL</a><a href="#whole"><span>🏠</span>The whole house: a real port and a real request</a><a href="#wardrobe"><span>👘</span>The wardrobe: why the second test class starts at once</a><a href="#crate"><span>📦</span>A database that the test brings along: Testcontainers</a><a href="#lab"><span>🧫</span>Hands on lab, assignments and solutions</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="spoon" data-say="spoon"><div class="sec-num">Part 1</div><h2><span class="sec-em">🥄</span><span>The tasting spoon: a test that needs no Spring</span></h2>
+<p>A cook makes a pot of soup for two hundred people. He could carry the pot into the hall, serve everybody and wait for the faces. He takes a spoon instead. After the salt he tastes, after the lemon he tastes again. Each time it takes two seconds, and when something is wrong, he knows which step it was, because it was the last one. In the evening, before the doors open, he sits down once at a table in the hall and lets himself be served a whole meal. This takes half an hour. He finds other things that way: the soup is good, but it arrives cold.</p>
+<p>A <b>test</b> is a small program that calls your program, compares the result with what you expected, and raises an alarm if the two differ. The spoon is a test of a single class. The meal at the table is a test of the whole running service. You need both, and you need many of the first and few of the second. The comparison has a limit. The cook must taste every pot again by himself. A test is written once, and from then on a machine repeats it at every build, for years, also at night and also after a change by somebody who has never met you.</p>
+<h3>What happens without tests</h3>
+<p>Suppose a service has 30 rules, and trying one of them by hand with curl takes a minute. After each change you would have to spend half an hour, so you do not. You try the rule that you have just changed. Three weeks later somebody notices that another rule has been broken since then. Now nobody remembers the change, and between it and today lie forty others. The mistake itself is not what is expensive. The time between the mistake and its discovery is.</p>
+<p>In the chapter on testing with JUnit and Mockito you wrote tests for plain Java classes. A short reminder: a method with <code>@Test</code> is one test, <code>assertThat(x).isEqualTo(y)</code> is the comparison, which is called an <b>assertion</b>, and a <b>mock</b> is a stand in object from the library Mockito that answers what you tell it. All of this stays. What is new is a question that plain Java does not have. How much of Spring should start for a test? The answer decides whether your tests take three seconds or ten minutes.</p>
+<h3>The shop of this chapter</h3>
+<p>We use one small service all the way. Guests ask what an order costs. The price of a dish is in a PostgreSQL table, and between 15:00 and 18:00 everything is 20 percent cheaper. These are the two classes that matter most. The entity, the repository and the migration are built as in chapters 5 and 6, so they are not printed again.</p>
+<div class="codewrap tests boot" data-k="app"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The shop that gets its tests · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/PriceService.java</div><pre class="src" data-file="src/main/java/com/example/shop/PriceService.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.time.<span class="t">Clock</span>;
+<span class="k">import</span> java.time.<span class="t">LocalTime</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Service</span>;
+
+<span class="a">@Service</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">PriceService</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">DishRepository</span> dishes;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Clock</span> clock;
+
+    <span class="k">public</span> <span class="t">PriceService</span>(<span class="t">DishRepository</span> dishes, <span class="t">Clock</span> clock) {
+        <span class="k">this</span>.dishes = dishes;
+        <span class="k">this</span>.clock = clock;
+    }
+
+    <span class="c">/** The price of an order in rupees. Between 15:00 and 18:00 it is 20 percent less. */</span>
+    <span class="k">public</span> <span class="k">int</span> priceOf(<span class="t">String</span> dish, <span class="k">int</span> quantity) {
+        <span class="k">int</span> price = dishes.findByName(dish).orElseThrow(() -&gt; <span class="k">new</span> <span class="t">UnknownDishException</span>(dish)).getPrice();
+        <span class="k">int</span> sum = price * quantity;
+        <span class="k">int</span> hour = <span class="t">LocalTime</span>.now(clock).getHour();
+        <span class="k">return</span> hour &gt;= <span class="n">15</span> &amp;&amp; hour &lt; <span class="n">18</span> ? sum - sum * <span class="n">20</span> / <span class="n">100</span> : sum;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/PriceService.java</summary><ol><li><b>Line 11</b> <code>private final Clock clock;</code><span>The service does not look at the clock of the machine by itself. Somebody hands it a clock, and in a test this is one that stands still.</span></li><li><b>Line 20</b> <code>int price = dishes.findByName(dish).orElseThrow(() -&gt; new UnknownDishException(dish)).getPrice();</code><span>A dish that is not in the table ends here with our own exception.</span></li><li><b>Line 23</b> <code>return hour &gt;= 15 &amp;&amp; hour &lt; 18 ? sum - sum * 20 / 100 : sum;</code><span>Fifteen counts, eighteen does not. Borders like these are where mistakes live.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/PriceController.java</div><pre class="src" data-file="src/main/java/com/example/shop/PriceController.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> jakarta.validation.<span class="t">Valid</span>;
+<span class="k">import</span> jakarta.validation.constraints.<span class="t">Min</span>;
+<span class="k">import</span> jakarta.validation.constraints.<span class="t">NotBlank</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">HttpStatus</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">ProblemDetail</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">PriceController</span> {
+
+    <span class="k">public</span> <span class="k">record</span> <span class="t">Question</span>(<span class="a">@NotBlank</span> <span class="t">String</span> dish, <span class="a">@Min</span>(<span class="n">1</span>) <span class="k">int</span> quantity) {}
+    <span class="k">public</span> <span class="k">record</span> <span class="t">Answer</span>(<span class="t">String</span> dish, <span class="k">int</span> quantity, <span class="k">int</span> total) {}
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">PriceService</span> prices;
+
+    <span class="k">public</span> <span class="t">PriceController</span>(<span class="t">PriceService</span> prices) {
+        <span class="k">this</span>.prices = prices;
+    }
+
+    <span class="a">@PostMapping</span>(<span class="s">"/price"</span>)
+    <span class="k">public</span> <span class="t">Answer</span> price(<span class="a">@Valid</span> <span class="a">@RequestBody</span> <span class="t">Question</span> q) {
+        <span class="k">return</span> <span class="k">new</span> <span class="t">Answer</span>(q.dish(), q.quantity(), prices.priceOf(q.dish(), q.quantity()));
+    }
+
+    <span class="a">@ExceptionHandler</span>
+    <span class="t">ProblemDetail</span> unknown(<span class="t">UnknownDishException</span> e) {
+        <span class="k">return</span> <span class="t">ProblemDetail</span>.forStatusAndDetail(<span class="t">HttpStatus</span>.<span class="t">NOT_FOUND</span>, e.getMessage());
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/PriceController.java</summary><ol><li><b>Line 13</b> <code>public record Question(@NotBlank String dish, @Min(1) int quantity) {}</code><span>The rule is checked before the method runs, as in chapter 4.</span></li><li><b>Line 24</b> <code>return new Answer(q.dish(), q.quantity(), prices.priceOf(q.dish(), q.quantity()));</code><span>The controller only passes on. It does not calculate.</span></li><li><b>Line 27</b> <code>@ExceptionHandler</code><span>The exception of the service becomes a 404 with a reason.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q compile</pre></div></div>
+<p>Look at the constructor of <code>PriceService</code>. It asks for a repository and for a <code>Clock</code>. The clock is an old friend from the chapter on dates, and a bean method in the main class provides the real one. It looks like a detail. It is what makes this class testable at all. If the method called <code>LocalTime.now()</code> without a clock, a test could check the cheap hours only in the afternoon, and the same test would be green at two and red at three.</p>
+<h3>Three tests with an ordinary constructor call</h3>
+<p>Now the spoon. The test creates the service with <code>new</code>, gives it a mock in place of the repository and a clock that stands still. No annotation of Spring appears anywhere.</p>
+<div class="codewrap tests boot" data-k="unit"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three tests without Spring · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/PriceServiceTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/PriceServiceTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.*;
+<span class="k">import</span> <span class="k">static</span> org.mockito.<span class="t">Mockito</span>.*;
+
+<span class="k">import</span> java.time.*;
+<span class="k">import</span> java.util.<span class="t">Optional</span>;
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+
+<span class="k">class</span> <span class="t">PriceServiceTest</span> {
+
+    <span class="t">DishRepository</span> dishes = mock(<span class="t">DishRepository</span>.<span class="k">class</span>);
+
+    <span class="t">PriceService</span> at(<span class="t">String</span> time) {
+        <span class="k">var</span> clock = <span class="t">Clock</span>.fixed(<span class="t">Instant</span>.parse(<span class="s">"2026-12-25T"</span> + time + <span class="s">":00Z"</span>), <span class="t">ZoneOffset</span>.<span class="t">UTC</span>);
+        <span class="k">return</span> <span class="k">new</span> <span class="t">PriceService</span>(dishes, clock);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> full_price_before_three() {
+        <span class="k">when</span>(dishes.findByName(<span class="s">"Idli"</span>)).thenReturn(<span class="t">Optional</span>.of(<span class="k">new</span> <span class="t">Dish</span>(<span class="s">"Idli"</span>, <span class="n">60</span>)));
+        assertThat(at(<span class="s">"14:59"</span>).priceOf(<span class="s">"Idli"</span>, <span class="n">3</span>)).isEqualTo(<span class="n">180</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> twenty_percent_less_from_three_to_six() {
+        <span class="k">when</span>(dishes.findByName(<span class="s">"Idli"</span>)).thenReturn(<span class="t">Optional</span>.of(<span class="k">new</span> <span class="t">Dish</span>(<span class="s">"Idli"</span>, <span class="n">60</span>)));
+        assertThat(at(<span class="s">"15:00"</span>).priceOf(<span class="s">"Idli"</span>, <span class="n">3</span>)).isEqualTo(<span class="n">144</span>);
+        assertThat(at(<span class="s">"17:59"</span>).priceOf(<span class="s">"Idli"</span>, <span class="n">3</span>)).isEqualTo(<span class="n">144</span>);
+        assertThat(at(<span class="s">"18:00"</span>).priceOf(<span class="s">"Idli"</span>, <span class="n">3</span>)).isEqualTo(<span class="n">180</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> unknown_dish_is_an_error() {
+        assertThatThrownBy(() -&gt; at(<span class="s">"12:00"</span>).priceOf(<span class="s">"Pizza"</span>, <span class="n">1</span>))
+                .isInstanceOf(<span class="t">UnknownDishException</span>.<span class="k">class</span>).hasMessageContaining(<span class="s">"Pizza"</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/shop/PriceServiceTest.java</summary><ol><li><b>Line 12</b> <code>DishRepository dishes = mock(DishRepository.class);</code><span>An actor who plays the repository. No database is needed.</span></li><li><b>Line 15</b> <code>var clock = Clock.fixed(Instant.parse(&quot;2026-12-25T&quot; + time + &quot;:00Z&quot;), ZoneOffset.UTC);</code><span>A clock that always shows the same moment.</span></li><li><b>Line 16</b> <code>return new PriceService(dishes, clock);</code><span>An ordinary constructor call. Spring takes no part in this test.</span></li><li><b>Line 28</b> <code>assertThat(at(&quot;15:00&quot;).priceOf(&quot;Idli&quot;, 3)).isEqualTo(144);</code><span>The first minute with the lower price.</span></li><li><b>Line 30</b> <code>assertThat(at(&quot;18:00&quot;).priceOf(&quot;Idli&quot;, 3)).isEqualTo(180);</code><span>The first minute without it.</span></li><li><b>Line 35</b> <code>assertThatThrownBy(() -&gt; at(&quot;12:00&quot;).priceOf(&quot;Pizza&quot;, 1))</code><span>The error is a result too, so it gets a test.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.900 s -- in com.example.shop.PriceServiceTest</pre></div></div>
+<p>One line of output for three tests. Failures counts comparisons that did not fit, Errors counts exceptions that nobody expected, and both are 0. The whole class took 0.900 seconds, and nearly all of this was Mockito waking up, which happens once. After that such a test costs a few milliseconds, so a thousand of them are nothing to worry about.</p>
+<p>Calculate one case by hand to see what is compared. At 15:00 three Idli at 60 rupees make 180. Twenty percent of 180 is 180 × 20 / 100 = 36, and 180 − 36 = 144. That is the number in the test. At 18:00 the hour is 18, the condition asks for less than 18, so the price stays at 180. The test does not repeat the formula of the service. It contains results that a person worked out. A test that calculates with the same formula would repeat the same mistake.</p>
+<h3>A test must be able to fail</h3>
+<p>A green test tells you something only if it would be red in the other case. So let us break the service on purpose. One sign changes, <code>&lt;</code> becomes <code>&lt;=</code>, and the cheap hours last until 18:59.</p>
+<div class="codewrap tests boot" data-k="unitbad"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One sign wrong in the service · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ grep -n &#x27;hour &lt;&#x27; PriceService.java</pre></div><div class="out"><span>Terminal output</span><pre>23:        return hour &gt;= 15 &amp;&amp; hour &lt;= 18 ? sum - sum * 20 / 100 : sum;</pre></div><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.880 s &lt;&lt;&lt; FAILURE! -- in com.example.shop.PriceServiceTest
+expected: 180
+ but was: 144
+[ERROR]   PriceServiceTest.twenty_percent_less_from_three_to_six:30 
+expected: 180
+ but was: 144</pre></div></div>
+<p>One of three tests is red, and it says everything you need: the name of the rule, the line, what was expected and what came. You do not have to search. Notice where it was found. The tests at 14:59 and at noon are still green with the wrong sign. Only the value exactly on the border noticed it. When you write a rule with a number in it, test the number itself and its neighbour. Changing the code for a moment to see the test fail is a good habit, and there are tools such as PIT that do it automatically.</p>
+<h3>How many of which kind</h3>
+<p>The next parts bring tests that start pieces of Spring, and at last the whole service. Before that, get a feeling for the price. In the animation you decide how many tests of each kind there are. The time for one test of each kind is an assumption that fits the runs of this chapter roughly. Watch which bar grows when you double a number.</p>
+<div class="viz" data-viz="jtsuite"></div>
+<p>With the numbers at the start, 400 small tests need about as long as one second of waiting, and the largest part goes to starting Spring. Put 500 into the field for whole tests and 0 into the other two and look at the last step. The time does not break anything by itself, but people run slow tests less often. A team that waits twelve minutes for an answer starts to collect changes, and then it is back at the forty changes between mistake and discovery.</p>
+<p>A common belief is that a test without Spring is a poor substitute for a real one. It is the other way round for everything that is calculation or decision. There it is the most exact test you can have, because it reaches every border and nothing else can disturb it. What it cannot see is everything between the classes: an address that is spelled wrong, a rule for validation that nobody switched on, a query that the database refuses. That is the job of the next parts.</p>
+<p>So write the small test wherever a class decides something. Give the class its helpers through the constructor, the clock as well, and check the borders. If you need Spring to test a calculation, the calculation is in the wrong class.</p>
+</section>
+<section class="card reveal jsec" id="slice" data-say="slice"><div class="sec-num">Part 2</div><h2><span class="sec-em">🍰</span><span>A slice of the application: the web layer alone</span></h2>
+<p>A driving school has a car with a second pair of pedals and a quiet yard. For learning to park nobody drives onto the motorway. The car is real, the steering wheel is real, the gears are real. Only the traffic is missing, because parking can be learned better without it. A plastic steering wheel in the living room would be cheaper, but it would not teach you how this car turns.</p>
+<p>The controller of our shop is such a case. You could call its method like any other Java method, <code>new PriceController(service).price(question)</code>. But that is the plastic wheel. What you want to know about a controller is not in its body, which has one line. You want to know whether <code>POST /price</code> leads to it, whether the JSON becomes a <code>Question</code>, whether quantity 0 is refused, and whether the exception turns into a 404. All of this is done by Spring around your method. So the test needs Spring, but only the part that belongs to the web. The database is the motorway.</p>
+<h3>What a slice is</h3>
+<p>A <b>test slice</b> is a start of Spring with a filter. The annotation <code>@WebMvcTest</code> says: take the auto configurations for the web, take the controllers, the advice classes and the filters, and leave out every other class of mine, even if it carries <code>@Service</code> or <code>@Component</code>. In the brackets you name the one controller that you mean. Without a name all controllers come in, and then all of them want their helpers.</p>
+<p>This leaves a gap. The controller wants a <code>PriceService</code> in its constructor, and services stay outside. Somebody must stand there. <code>@MockitoBean</code> puts a mock into the container, under the type of the field. The controller gets it like a real bean and does not notice. Older texts show <code>@MockBean</code> for this. It was <a href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide">removed in Boot 4.0</a>, and the successor lives in the Spring Framework itself.</p>
+<p>The last piece is something that sends requests. <code>MockMvcTester</code> hands a request to the <code>DispatcherServlet</code> directly, with a method, an address, headers and a body, and gives you the response. No port is opened, and Tomcat does not run. From the point where the servlet takes over, everything is the real thing.</p>
+<div class="codewrap tests boot" data-k="slice"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The counter alone, with an actor in the kitchen · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/PriceControllerTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/PriceControllerTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+<span class="k">import</span> <span class="k">static</span> org.mockito.<span class="t">Mockito</span>.*;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.webmvc.test.autoconfigure.<span class="t">WebMvcTest</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">MediaType</span>;
+<span class="k">import</span> org.springframework.test.context.bean.override.mockito.<span class="t">MockitoBean</span>;
+<span class="k">import</span> org.springframework.test.web.servlet.assertj.<span class="t">MockMvcTester</span>;
+
+<span class="a">@WebMvcTest</span>(<span class="t">PriceController</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">PriceControllerTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">MockMvcTester</span> mvc;
+    <span class="a">@MockitoBean</span> <span class="t">PriceService</span> prices;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> answers_with_the_total() {
+        <span class="k">when</span>(prices.priceOf(<span class="s">"Idli"</span>, <span class="n">3</span>)).thenReturn(<span class="n">180</span>);
+        assertThat(mvc.post().uri(<span class="s">"/price"</span>).contentType(<span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>).content(<span class="s">"""
+                {"dish": "Idli", "quantity": 3}"""</span>))
+                .hasStatusOk()
+                .bodyJson().isLenientlyEqualTo(<span class="s">"""
+                {"total": 180}"""</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> refuses_quantity_zero_before_the_service_is_asked() {
+        assertThat(mvc.post().uri(<span class="s">"/price"</span>).contentType(<span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>).content(<span class="s">"""
+                {"dish": "Idli", "quantity": 0}"""</span>)).hasStatus(<span class="n">400</span>);
+        verifyNoInteractions(prices);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> unknown_dish_is_404_with_a_reason() {
+        <span class="k">when</span>(prices.priceOf(<span class="s">"Pizza"</span>, <span class="n">1</span>)).thenThrow(<span class="k">new</span> <span class="t">UnknownDishException</span>(<span class="s">"Pizza"</span>));
+        assertThat(mvc.post().uri(<span class="s">"/price"</span>).contentType(<span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>).content(<span class="s">"""
+                {"dish": "Pizza", "quantity": 1}"""</span>))
+                .hasStatus(<span class="n">404</span>)
+                .bodyJson().extractingPath(<span class="s">"$.detail"</span>).isEqualTo(<span class="s">"There is no dish called Pizza"</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/shop/PriceControllerTest.java</summary><ol><li><b>Line 13</b> <code>@WebMvcTest(PriceController.class)</code><span>Start Spring, but only what belongs to the web, and of our controllers only this one.</span></li><li><b>Line 16</b> <code>@Autowired MockMvcTester mvc;</code><span>Sends requests through Spring MVC without a network. Boot puts it into the slice.</span></li><li><b>Line 17</b> <code>@MockitoBean PriceService prices;</code><span>Spring gets a Mockito mock as the bean for this type. In Boot 3 this was @MockBean, which is gone.</span></li><li><b>Line 21</b> <code>when(prices.priceOf(&quot;Idli&quot;, 3)).thenReturn(180);</code><span>The line of the actor: for Idli and 3 he says 180.</span></li><li><b>Line 25</b> <code>.bodyJson().isLenientlyEqualTo(&quot;&quot;&quot;</code><span>The answer may have more keys than these. A strict comparison is possible as well.</span></li><li><b>Line 33</b> <code>verifyNoInteractions(prices);</code><span>The request was turned away before anybody asked the service.</span></li><li><b>Line 38</b> <code>when(prices.priceOf(&quot;Pizza&quot;, 1)).thenThrow(new UnknownDishException(&quot;Pizza&quot;));</code><span>The actor can also have bad news.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.717 s -- in com.example.shop.PriceControllerTest</pre></div></div>
+<p>Three tests are green. The first says to the actor: if you are asked for Idli and 3, say 180. Then it sends JSON and looks at the JSON that comes back. This proves four things at once, the address, the reading of the body, the call and the writing of the answer. The second sends quantity 0 and expects 400. More interesting is its last line. <code>verifyNoInteractions</code> asks the actor whether anybody spoke to him, and nobody did. The rule was applied before our method, as it should be. The third lets the actor throw our exception and checks the reason in the answer.</p>
+<p>The class took 2.717 seconds, about three times as long as the small tests. Most of it is the start. If you add thirty more tests to this class, the time hardly grows, because Spring starts only once for all of them.</p>
+<h3>Look into the container</h3>
+<p>How do we know that the service was really left out? A test can ask the container. This helper prints how many beans there are and whether our three classes are among them. It is called from three test classes with three different annotations.</p>
+<div class="codewrap tests boot" data-k="beans"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">What each kind of test puts into the container · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/Look.java</div><pre class="src" data-file="src/test/java/com/example/shop/Look.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.context.<span class="t">ApplicationContext</span>;
+
+<span class="k">class</span> <span class="t">Look</span> {
+
+    <span class="k">static</span> <span class="k">void</span> around(<span class="t">String</span> name, <span class="t">ApplicationContext</span> spring) {
+        <span class="t">System</span>.out.printf(<span class="s">"%-16s %3d beans   controller: %-3s  service: %-3s  repository: %-3s%n"</span>, name, spring.getBeanDefinitionCount(),
+                has(spring, <span class="t">PriceController</span>.<span class="k">class</span>), has(spring, <span class="t">PriceService</span>.<span class="k">class</span>), has(spring, <span class="t">DishRepository</span>.<span class="k">class</span>));
+    }
+
+    <span class="k">static</span> <span class="t">String</span> has(<span class="t">ApplicationContext</span> spring, <span class="t">Class</span>&lt;?&gt; type) {
+        <span class="k">return</span> spring.getBeanNamesForType(type).length &gt; <span class="n">0</span> ? <span class="s">"yes"</span> : <span class="s">"no"</span>;
+    }
+}</pre><div class="fname">📄 src/test/java/com/example/shop/ASliceTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/ASliceTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.webmvc.test.autoconfigure.<span class="t">WebMvcTest</span>;
+<span class="k">import</span> org.springframework.context.<span class="t">ApplicationContext</span>;
+<span class="k">import</span> org.springframework.test.context.bean.override.mockito.<span class="t">MockitoBean</span>;
+
+<span class="a">@WebMvcTest</span>(<span class="t">PriceController</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">ASliceTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">ApplicationContext</span> spring;
+    <span class="a">@MockitoBean</span> <span class="t">PriceService</span> prices;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> look() {
+        <span class="t">Look</span>.around(<span class="s">"@WebMvcTest"</span>, spring);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test -Dsurefire.runOrder=alphabetical</pre></div><div class="out"><span>Maven output</span><pre>INFO  ASliceTest : Started ASliceTest in 1.909 seconds (process running for 2.91)
+@WebMvcTest      131 beans   controller: yes  service: yes  repository: no 
+INFO  BDataTest : Started BDataTest in 1.991 seconds (process running for 4.98)
+@DataJpaTest      91 beans   controller: no   service: no   repository: yes
+INFO  CWholeTest : Started CWholeTest in 0.629 seconds (process running for 5.647)
+@SpringBootTest  240 beans   controller: yes  service: yes  repository: yes</pre></div></div>
+<p>The web slice has 131 beans, the data slice 91 and the whole application 240. The web slice says yes for the service, and this yes is the mock. It has no repository at all. The data slice is the mirror image, only the repository is there. You will meet it in the part after the next one. Do not learn the numbers. They change with every library you add. Remember that a slice is a different application, one that never runs anywhere but in your tests.</p>
+<p>The three times deserve a second look. The whole application started in 0.629 seconds, faster than the slices before it. That is no secret advantage of the large test. Java had already loaded thousands of classes for the first two, and the third found them ready. Whoever compares start times must compare first starts. The part about the wardrobe comes back to this.</p>
+<p>Now choose the kind of test yourself. At the beginning no actor plays the service. Watch what happens when the controller asks for him.</p>
+<div class="viz" data-viz="jtslice"></div>
+<p>The start failed, because the controller was in and its service was not. Switch the actor on and play again. Then try the data slice. This is what the failure looks like in a real build, when the line with <code>@MockitoBean</code> is missing.</p>
+<div class="codewrap tests boot" data-k="noactor"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The slice without the actor · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>Description:
+Parameter 0 of constructor in com.example.shop.PriceController required a bean of type &#x27;com.example.shop.PriceService&#x27; that could not be found.
+Action:
+Consider defining a bean of type &#x27;com.example.shop.PriceService&#x27; in your configuration.
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.428 s &lt;&lt;&lt; FAILURE! -- in com.example.shop.PriceControllerTest</pre></div></div>
+<p>The message is the same as for a forgotten <code>@Service</code> in chapter 2, and it even gives the same advice, to define a bean. Here the advice is misleading. The bean exists in your application, and the slice left it out on purpose. When a slice complains about a missing bean, ask first whether this bean belongs into the slice. If it does not, use a mock. If it does, for example a mapper of your own that the controller needs, bring it in with <code>@Import(MyMapper.class)</code>.</p>
+<h3>Traps and limits</h3>
+<p>The filter works on component scanning. A <code>@Bean</code> method in your main class is not scanned, it belongs to the main class, and the main class is always there. Our <code>Clock</code> is therefore part of every slice. With one clock that is harmless. If the main class also switches on other things, such as scheduling, every slice drags them along. Put such switches into configuration classes of their own.</p>
+<p>If Spring Security is among your dependencies, your filter chain belongs to the web slice as well. Then a request without a login gets its 401 here too, and that is good, because chapter 7 showed how to test rules in this way. And because no real server runs, you do not see what only a server does: limits for the size of a header, compression, or what a browser makes of the answer.</p>
+<p>Many teams test their controllers only through the whole application, because then nothing has to be mocked. That works, but each wrong case then needs a real cause. To see the answer for a broken database you would have to break a database. The actor simply says his line. Use the slice for the behaviour at the border: addresses, formats, refusals and the shape of errors.</p>
+</section>
+<section class="card reveal jsec" id="actor" data-say="actor"><div class="sec-num">Part 3</div><h2><span class="sec-em">🎭</span><span>The actor who says what you told him</span></h2>
+<p>Before a wedding two families rehearse. The registrar is not there, so an uncle plays him. He asks the questions, the couple says yes, and everybody is content. On the day itself the real registrar asks for a document from the town of birth. Nobody has it. The rehearsal went well, but it had tested whether the couple gets along with the uncle.</p>
+<p>A mock is this uncle. He does what he was told before the play, and he was told what we believe about the real one. If our belief is wrong, the test is green and the service is broken. This part shows how that looks, since it is the most frequent reason for tests that find nothing.</p>
+<h3>What a mock does when nobody told it anything</h3>
+<p>The next test gives the actor one line. For Idli and 3 he says 180. Then it asks for three dishes: Idli, idli in small letters, and a pizza, which is not on the menu. A second method asks for Idli again without giving the actor any line. It prints the answers and compares nothing.</p>
+<div class="codewrap tests boot" data-k="forget"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">An actor who knows one line · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/ForgetfulTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/ForgetfulTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+<span class="k">import</span> <span class="k">static</span> org.mockito.<span class="t">Mockito</span>.*;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.webmvc.test.autoconfigure.<span class="t">WebMvcTest</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">MediaType</span>;
+<span class="k">import</span> org.springframework.test.context.bean.override.mockito.<span class="t">MockitoBean</span>;
+<span class="k">import</span> org.springframework.test.web.servlet.assertj.<span class="t">MockMvcTester</span>;
+
+<span class="a">@WebMvcTest</span>(<span class="t">PriceController</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">ForgetfulTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">MockMvcTester</span> mvc;
+    <span class="a">@MockitoBean</span> <span class="t">PriceService</span> prices;
+
+    <span class="t">String</span> ask(<span class="t">String</span> dish) <span class="k">throws</span> <span class="t">Exception</span> {
+        <span class="k">return</span> mvc.post().uri(<span class="s">"/price"</span>).contentType(<span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>)
+                .content(<span class="s">"{\"dish\": \""</span> + dish + <span class="s">"\", \"quantity\": 3}"</span>).exchange().getResponse().getContentAsString();
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> the_actor_knows_one_line() <span class="k">throws</span> <span class="t">Exception</span> {
+        <span class="k">when</span>(prices.priceOf(<span class="s">"Idli"</span>, <span class="n">3</span>)).thenReturn(<span class="n">180</span>);
+        <span class="t">System</span>.out.println(<span class="s">"asked for Idli:  "</span> + ask(<span class="s">"Idli"</span>));
+        <span class="t">System</span>.out.println(<span class="s">"asked for idli:  "</span> + ask(<span class="s">"idli"</span>));
+        <span class="t">System</span>.out.println(<span class="s">"asked for Pizza: "</span> + ask(<span class="s">"Pizza"</span>));
+        verify(prices, times(<span class="n">3</span>)).priceOf(anyString(), eq(<span class="n">3</span>));
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> the_next_test_gets_a_fresh_actor() <span class="k">throws</span> <span class="t">Exception</span> {
+        <span class="t">System</span>.out.println(<span class="s">"next test, Idli: "</span> + ask(<span class="s">"Idli"</span>));
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>next test, Idli: {&quot;dish&quot;:&quot;Idli&quot;,&quot;quantity&quot;:3,&quot;total&quot;:0}
+asked for Idli:  {&quot;dish&quot;:&quot;Idli&quot;,&quot;quantity&quot;:3,&quot;total&quot;:180}
+asked for idli:  {&quot;dish&quot;:&quot;idli&quot;,&quot;quantity&quot;:3,&quot;total&quot;:0}
+asked for Pizza: {&quot;dish&quot;:&quot;Pizza&quot;,&quot;quantity&quot;:3,&quot;total&quot;:0}
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.662 s -- in com.example.shop.ForgetfulTest</pre></div></div>
+<p>Read the lines with <i>asked for</i> first. For Idli comes 180. For idli and for Pizza comes a total of <b>0</b>, with status 200. The real service would have thrown an exception, and the guest would have seen a 404. The actor does not know what a dish is. For a method that returns <code>int</code> Mockito gives back 0 when no line fits, for a <code>boolean</code> it gives false, for an <code>Optional</code> an empty one, for a list an empty list and for most other types <code>null</code>. It does this quietly, since most tests do not care about most calls.</p>
+<p>Now the line <i>next test, Idli</i>. It stands at the top, because JUnit chose to run the second method first. JUnit has a fixed order for the methods, but it is deliberately not the order in the file, and you should never rely on it. The answer is 0 as well. Spring resets each <code>@MockitoBean</code> after every test, so no line survives into the next one. This is good. Otherwise the result of a test would depend on who was on the stage before.</p>
+<h3>Green over a broken controller</h3>
+<p>There is a second way for a mock to hide a mistake, and it has caused real damage. When you write the line, you may say exactly what the actor listens for, or you may say anything. Mockito has <code>anyString()</code> and <code>anyInt()</code> for this. It is convenient, and the test stays green when details change. That is the trouble with it. In the animation the controller has a mistake. It always passes 1 as the quantity. Watch whether the test notices.</p>
+<div class="viz" data-viz="jtactor"></div>
+<p>The test was green, and a guest who orders three portions would pay for one. The actor accepted any number, so he accepted the wrong one too. Choose the line with <code>"Idli", 3</code> and play again. Now the call does not fit, the actor says 0, and the test turns red. Then switch the mistake off and see that it is green again. An exact line checks two things at once, that the controller uses the answer and that it asked the right question.</p>
+<p>On 19 July 2024 a faulty file for a security program from CrowdStrike stopped Windows computers in airports, hospitals and banks all over the world. According to the <a href="https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf">root cause analysis of the company</a>, one part of the program expected 21 values and another part delivered only 20. The tests had not shown it, because for the 21st value they used a wildcard, a pattern that fits everything. After the incident the company wrote tests with a real value for each field. It is the same idea as our exact line. A test that accepts everything in one place is blind in this place.</p>
+<h3>Trace it by hand</h3>
+<p>Take the case with the mistake and go through it slowly.</p>
+<ol>
+<li>The test tells the actor: for any dish and any number say 180.</li>
+<li>It sends <code>{"dish": "Idli", "quantity": 3}</code>.</li>
+<li>The controller reads quantity 3 and calls <code>priceOf("Idli", 1)</code>.</li>
+<li>The actor compares. Is Idli any dish, yes. Is 1 any number, yes. He says 180.</li>
+<li>The controller builds the answer from the quantity of the request, which is 3, and the total, which is 180.</li>
+<li>The test compares the total with 180. Green.</li>
+</ol>
+<p>With the exact line step 4 changes. 1 is not 3, so the actor returns 0, step 6 compares 0 with 180, and the test is red. You will build exactly this in an assignment.</p>
+<h3>When to use an actor, and when not</h3>
+<p>A mock is right for something that you cannot or do not want to have in the test: a payment company, a mail server, a database in a test about JSON. It is also right for bad news that you cannot order in reality, such as a timeout. It is wrong for things that are cheap to have. Nobody needs to mock a record, a list or a <code>PriceService</code> in a test about prices. A good sign of too many mocks is a test in which most lines describe what the mocks should say. Such a test repeats the code line by line, and it breaks at each change although nothing is wrong.</p>
+<p>Three habits help. Write exact lines and use <code>any</code> only for values that truly do not matter. Do not mock types that belong to others, because you do not know them well enough. For HTTP services chapter 10 shows a better way, a small server that gives real answers. And have at least one test for each path in which no actor plays at all. Several correct parts do not make a correct whole. In September 1999 the space probe Mars Climate Orbiter was lost, because one program wrote a value in pound seconds and another read it as newton seconds. The <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf">report of NASA</a> also says that a test from end to end for this software did not appear to have been completed.</p>
+<p>So a mock answers the question whether your class does the right thing if the others behave as you think. It never answers whether they do. The next two parts bring the others back.</p>
+</section>
+<section class="card reveal jsec" id="data" data-say="data"><div class="sec-num">Part 4</div><h2><span class="sec-em">🗄️</span><span>The archive with real shelves: testing against PostgreSQL</span></h2>
+<p>Somebody plans a new archive and tries out the system with shoe boxes on the kitchen table. The labels are right, the order is right, each letter is found. Then the real shelves come. They are 32 centimetres deep, and the folders are 33. No shoe box could have told him this.</p>
+<p>In our shop the shoe boxes are a mock of the repository, and the shelves are PostgreSQL. A repository has no code of yours in it. It has method names from which Spring Data makes queries, it has SQL as text, and it depends on tables from your migrations. All mistakes that are possible here are mistakes in the understanding between these parts. A mock removes exactly this. So the only test worth writing for a repository is one with a database.</p>
+<h3>The data slice wants to be helpful</h3>
+<p>The slice for this is <code>@DataJpaTest</code>. It creates repositories, Hibernate, Flyway and the data source, and leaves out the web and the services. If you use it without anything else in our project, this happens.</p>
+<div class="codewrap tests boot" data-k="nodb"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A data slice that wants its own database · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>Caused by: java.lang.IllegalStateException: Failed to replace DataSource with an embedded database for tests. If you want an embedded database please put a supported one on the classpath or tune the replace attribute of @AutoConfigureTestDatabase.
+Caused by: java.lang.IllegalStateException: Failed to replace DataSource with an embedded database for tests. If you want an embedded database please put a supported one on the classpath or tune the replace attribute of @AutoConfigureTestDatabase.
+[ERROR] Tests run: 4, Failures: 0, Errors: 4, Skipped: 0, Time elapsed: 1.475 s &lt;&lt;&lt; FAILURE! -- in com.example.shop.DishRepositoryTest
+Caused by: java.lang.IllegalStateException: Failed to replace DataSource with an embedded database for tests. If you want an embedded database please put a supported one on the classpath or tune the replace attribute of @AutoConfigureTestDatabase.</pre></div></div>
+<p>The message says that an <b>embedded database</b> could not be found. This is a database that runs inside your Java process and lives in memory, such as H2. By default the slice does not trust the address in your application.yaml, since it could point to something that matters. It replaces the data source with an embedded one, and there is none among our libraries. The word <i>replace</i> in the last sentence is the switch for it. With <code>Replace.NONE</code> the slice takes what is configured.</p>
+<div class="codewrap tests boot" data-k="data"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The archive alone, on a real PostgreSQL · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/DishRepositoryTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/DishRepositoryTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.*;
+
+<span class="k">import</span> jakarta.persistence.<span class="t">EntityManager</span>;
+<span class="k">import</span> org.junit.jupiter.api.*;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.data.jpa.test.autoconfigure.<span class="t">DataJpaTest</span>;
+<span class="k">import</span> org.springframework.boot.jdbc.test.autoconfigure.<span class="t">AutoConfigureTestDatabase</span>;
+<span class="k">import</span> org.springframework.boot.jdbc.test.autoconfigure.<span class="t">AutoConfigureTestDatabase</span>.<span class="t">Replace</span>;
+
+<span class="a">@DataJpaTest</span>
+<span class="a">@AutoConfigureTestDatabase</span>(replace = <span class="t">Replace</span>.<span class="t">NONE</span>)
+<span class="k">class</span> <span class="t">DishRepositoryTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">DishRepository</span> dishes;
+    <span class="a">@Autowired</span> <span class="t">EntityManager</span> em;
+
+    <span class="a">@BeforeEach</span>
+    <span class="k">void</span> every_test_begins_with_the_three_dishes_of_the_migration() {
+        assertThat(dishes.count()).isEqualTo(<span class="n">3</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> cheap_dishes_come_sorted_by_price() {
+        assertThat(dishes.findByPriceLessThanOrderByPrice(<span class="n">200</span>)).extracting(<span class="t">Dish</span>::getName)
+                .containsExactly(<span class="s">"Idli"</span>, <span class="s">"Masala dosa"</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> add_if_missing_adds_only_once() {
+        assertThat(dishes.addIfMissing(<span class="s">"Vada"</span>, <span class="n">40</span>)).isEqualTo(<span class="n">1</span>);
+        assertThat(dishes.addIfMissing(<span class="s">"Vada"</span>, <span class="n">45</span>)).isZero();
+        assertThat(dishes.findByName(<span class="s">"Vada"</span>).orElseThrow().getPrice()).isEqualTo(<span class="n">40</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> a_price_of_zero_seems_fine_when_nothing_is_flushed() {
+        assertThatCode(() -&gt; dishes.findByName(<span class="s">"Idli"</span>).orElseThrow().setPrice(<span class="n">0</span>)).doesNotThrowAnyException();
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> a_price_of_zero_is_refused_by_the_table() {
+        dishes.findByName(<span class="s">"Idli"</span>).orElseThrow().setPrice(<span class="n">0</span>);
+        assertThatThrownBy(em::flush).hasMessageContaining(<span class="s">"dish_price_check"</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/shop/DishRepositoryTest.java</summary><ol><li><b>Line 12</b> <code>@DataJpaTest</code><span>Repositories, Hibernate, Flyway and the data source. No controller and no service.</span></li><li><b>Line 13</b> <code>@AutoConfigureTestDatabase(replace = Replace.NONE)</code><span>Take the database from application.yaml and do not replace it.</span></li><li><b>Line 21</b> <code>assertThat(dishes.count()).isEqualTo(3);</code><span>Checked before every test. If one test left something behind, the next one would stop here.</span></li><li><b>Line 32</b> <code>assertThat(dishes.addIfMissing(&quot;Vada&quot;, 40)).isEqualTo(1);</code><span>One row was added.</span></li><li><b>Line 33</b> <code>assertThat(dishes.addIfMissing(&quot;Vada&quot;, 45)).isZero();</code><span>The second time the database refused quietly, which is what on conflict asks for.</span></li><li><b>Line 39</b> <code>assertThatCode(() -&gt; dishes.findByName(&quot;Idli&quot;).orElseThrow().setPrice(0)).doesNotThrowAnyException();</code><span>Green, and wrong. Nothing was sent to the database yet.</span></li><li><b>Line 45</b> <code>assertThatThrownBy(em::flush).hasMessageContaining(&quot;dish_price_check&quot;);</code><span>Now Hibernate sends the update, and the check of the table answers.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>INFO  FlywayExecutor : Database: jdbc:postgresql://localhost:5432/shop (PostgreSQL 16.16)
+INFO  DbMigrate : Successfully applied 1 migration to schema &quot;public&quot;, now at version v1 (execution time 00:00.009s)
+INFO  DishRepositoryTest : Started DishRepositoryTest in 3.056 seconds (process running for 4.235)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.436 s -- in com.example.shop.DishRepositoryTest</pre></div></div>
+<p>The first line of the log names the real server, PostgreSQL 16.16. The second shows that Flyway ran our migration, so the test also checks the migration. Then four tests are green in 4.436 seconds.</p>
+<p>What do they prove? The first one proves that Spring Data understood the name <code>findByPriceLessThanOrderByPrice</code> as we did, smaller than and sorted upwards. The second runs SQL that only makes sense on PostgreSQL, <code>on conflict do nothing</code>. The first call changes one row and the second none, and the price is still that of the first. No mock could have said whether this statement is correct.</p>
+<h3>Why each test begins with three dishes</h3>
+<p>Before each test the method with <code>@BeforeEach</code> counts, and it always finds three rows, although another test adds Vada. The reason is a transaction. <code>@DataJpaTest</code> carries <code>@Transactional</code>, and in a test this word has a special meaning: begin a transaction before the method and <b>roll it back</b> afterwards, also when the test was successful. The rows are written, the test sees them, and then it is as if they had never existed. This is fast, and the order of the tests does not matter.</p>
+<p>It has a price that you find in the last two tests of the class. Both set a price to 0. Our table forbids this with a check. The first of the two is green although it says that nothing goes wrong. The second calls <code>flush</code> and gets the error. In chapter 5 you saw that Hibernate collects changes and sends them at the commit. But a test that rolls back has no commit. So the change is never sent, and the database never gets the chance to object. Try it, first with the settings that are there and then with <code>em.flush()</code>.</p>
+<div class="viz" data-viz="jtflush"></div>
+<p>Without the flush the zero lived only in the memory of Java. The test was green because nothing was asked. With the flush the statement went out and the table refused. So a rule for repository tests: whenever the test changes an object and then expects something about the database, flush first. When it wants to read what was really stored, call <code>em.clear()</code> after the flush, otherwise Hibernate gives you the same object from its memory. In the last choice, over HTTP, the change stayed in the table for everybody. The next part explains why.</p>
+<h3>Why not H2</h3>
+<p>H2 is comfortable. No server has to run, and the tests start quickly. For years it was the usual advice. Here is the same test class with H2 among the libraries and without <code>Replace.NONE</code>, so that the slice may replace as it likes.</p>
+<div class="codewrap tests boot" data-k="h2"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same tests on H2 · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>INFO  FlywayExecutor : Database: jdbc:h2:mem:9bc99be4-883f-41d4-9ab8-6625b9ddf4d1 (H2 2.5)
+[ERROR] Tests run: 4, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 4.208 s &lt;&lt;&lt; FAILURE! -- in com.example.shop.DishRepositoryTest
+  &quot;could not execute statement [Check constraint violation: &quot;CONSTRAINT_200: &quot;; SQL statement:
+[ERROR]   DishRepositoryTest.a_price_of_zero_is_refused_by_the_table:44 
+  &quot;could not execute statement [Check constraint violation: &quot;CONSTRAINT_200: &quot;; SQL statement:
+[ERROR]   DishRepositoryTest.add_if_missing_adds_only_once:31 » InvalidDataAccessResourceUsage Could not prepare statement [Syntax error in SQL statement &quot;insert into dish (name, price) values (?, ?) [*]on conflict (name) do nothing&quot;; SQL statement:</pre></div></div>
+<p>The address in the first line is now one in memory, and two of the four tests are red. For one of them H2 does not know the words <code>on conflict</code>, and that is a syntax error. The other fails for a more subtle reason. H2 did refuse the price of 0, but it gave the check another name than PostgreSQL does, so our search for <code>dish_price_check</code> found nothing. A service that turns this name into a friendly message would do it on one database and not on the other.</p>
+<p>H2 has a mode in which it imitates PostgreSQL. It knows more words then, but it stays another program with another planner, other locks and other types. You would pay with worse SQL as well, since people begin to avoid the good features of their database so that the tests stay green. The dangerous case is the reverse one, a test that is green on H2 for a statement that fails in production.</p>
+<h3>The practical side</h3>
+<p>Our examples use a PostgreSQL that is already running on the machine, with an empty database. Everybody in the team needs that too, and so does the build server. The part on containers shows how a test can bring its own. In both cases never point tests at a database that somebody else uses. A setting for tests belongs in the test, for example <code>@SpringBootTest(properties = ...)</code> or a file <code>application-test.yaml</code> with a profile. Do not create a second <code>application.yaml</code> under <code>src/test/resources</code> unless you mean it, because it hides the one of the application completely.</p>
+<p>Not every repository method needs a test. <code>findById</code> was tested by others. Test what you wrote: queries as text, long method names, constraints that your service relies on, and everything with a lock. For performance a test with three rows says nothing, and chapter 5 showed how to count statements for that.</p>
+</section>
+<section class="card reveal jsec" id="whole" data-say="whole"><div class="sec-num">Part 5</div><h2><span class="sec-em">🏠</span><span>The whole house: a real port and a real request</span></h2>
+<p>A house is finished. The electrician has tested each cable, the plumber each pipe. Then the family moves in, somebody turns on the tap in the kitchen, and the light in the hall goes out. Each craftsman had done his work well. What nobody had done was to live in the house for one evening.</p>
+<p>So far no test in this chapter went the whole way of a guest. The small tests knew no Spring, the slices knew only one side each. The full way goes through the network, Tomcat, the filters, the JSON, the controller, the service with its transaction, Hibernate, the database and back again. <code>@SpringBootTest</code> is the evening in the house. It starts the application as <code>main</code> would, with all beans and no filter.</p>
+<h3>With or without a server</h3>
+<p>By default <code>@SpringBootTest</code> does not open a port. It creates a web application with a pretended server. With <code>webEnvironment = RANDOM_PORT</code> Tomcat really starts and takes any free port. The free choice matters. With a fixed port two builds on one machine would get in each other's way, and so would a test and the copy of the service that you have running.</p>
+<p>Now the test needs a client that knows the port. Spring Framework 7 brought the <code>RestTestClient</code>. It sends requests like the <code>RestClient</code>, which chapter 10 explains, and it has methods for expectations. Boot does not provide it by itself. Since version 4 you say that you want it, with <code>@AutoConfigureRestTestClient</code>.</p>
+<div class="codewrap tests boot" data-k="whole"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The whole house on a real port · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/ShopTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/ShopTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>.<span class="t">WebEnvironment</span>;
+<span class="k">import</span> org.springframework.boot.resttestclient.autoconfigure.<span class="t">AutoConfigureRestTestClient</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">MediaType</span>;
+<span class="k">import</span> org.springframework.test.web.servlet.client.<span class="t">RestTestClient</span>;
+
+<span class="a">@SpringBootTest</span>(webEnvironment = <span class="t">WebEnvironment</span>.<span class="t">RANDOM_PORT</span>)
+<span class="a">@AutoConfigureRestTestClient</span>
+<span class="k">class</span> <span class="t">ShopTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">RestTestClient</span> client;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> price_through_every_layer() {
+        client.post().uri(<span class="s">"/price"</span>).contentType(<span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>).body(<span class="s">"""
+                {"dish": "Masala dosa", "quantity": 1}"""</span>)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath(<span class="s">"$.dish"</span>).isEqualTo(<span class="s">"Masala dosa"</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> unknown_dish() {
+        client.post().uri(<span class="s">"/price"</span>).contentType(<span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>).body(<span class="s">"""
+                {"dish": "Pizza", "quantity": 1}"""</span>)
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectBody().jsonPath(<span class="s">"$.detail"</span>).isEqualTo(<span class="s">"There is no dish called Pizza"</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/shop/ShopTest.java</summary><ol><li><b>Line 11</b> <code>@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)</code><span>Tomcat starts and takes any free port, so that two builds on one machine do not meet.</span></li><li><b>Line 12</b> <code>@AutoConfigureRestTestClient</code><span>Boot builds a client that already knows this port. Since Boot 4 you have to ask for it.</span></li><li><b>Line 15</b> <code>@Autowired RestTestClient client;</code><span>New in Spring Framework 7. The same client works against a mock and against a real server.</span></li><li><b>Line 21</b> <code>.exchange()</code><span>The request goes over the network of your machine.</span></li><li><b>Line 23</b> <code>.expectBody().jsonPath(&quot;$.dish&quot;).isEqualTo(&quot;Masala dosa&quot;);</code><span>We do not check the total here, because it depends on the time of day.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.357 s -- in com.example.shop.ShopTest</pre></div></div>
+<p>Two tests went through everything. The dish came from the table that Flyway had filled, and the unknown dish made the real service throw the real exception, which the real advice turned into a 404. No actor was on the stage. The class took 6.357 seconds, the longest so far, and most of it was the start.</p>
+<p>There is a comment on what this test does not check. It says nothing about the total. The price depends on the time of day, and the service runs with the real clock here. A test with <code>120</code> in it would be green in the morning and red in the afternoon. A test that is sometimes green and sometimes red without any change is called <b>flaky</b>. It is worse than no test, since people learn to press the button again, and one day they press it again over a real mistake. You could give this test a fixed clock with a <code>@TestConfiguration</code>. But the price at each hour is already tested where it belongs, in the small test. The big one only has to show that the parts are connected.</p>
+<h3>Nobody cleans up here</h3>
+<p>The data slice left the table clean. It would be nice to have this here as well, so a colleague writes <code>@Transactional</code> on the class. The first test adds a dish over HTTP. The second counts and expects the three from the migration. The order is fixed here, so that you see the effect each time.</p>
+<div class="codewrap tests boot" data-k="leak"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A rollback that does not reach the server · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/LeakTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/LeakTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.*;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.resttestclient.autoconfigure.<span class="t">AutoConfigureRestTestClient</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>.<span class="t">WebEnvironment</span>;
+<span class="k">import</span> org.springframework.test.web.servlet.client.<span class="t">RestTestClient</span>;
+<span class="k">import</span> org.springframework.transaction.annotation.<span class="t">Transactional</span>;
+
+<span class="a">@SpringBootTest</span>(webEnvironment = <span class="t">WebEnvironment</span>.<span class="t">RANDOM_PORT</span>)
+<span class="a">@AutoConfigureRestTestClient</span>
+<span class="a">@Transactional</span>
+<span class="a">@TestMethodOrder</span>(<span class="t">MethodOrderer</span>.<span class="t">OrderAnnotation</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">LeakTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">RestTestClient</span> client;
+
+    <span class="a">@Test</span> <span class="a">@Order</span>(<span class="n">1</span>)
+    <span class="k">void</span> adds_vada() {
+        client.post().uri(<span class="s">"/dishes"</span>).body(<span class="k">new</span> <span class="t">DishController</span>.<span class="t">NewDish</span>(<span class="s">"Vada"</span>, <span class="n">40</span>)).exchange().expectStatus().isCreated();
+    }
+
+    <span class="a">@Test</span> <span class="a">@Order</span>(<span class="n">2</span>)
+    <span class="k">void</span> still_three_dishes() {
+        client.get().uri(<span class="s">"/dishes/count"</span>).exchange().expectBody(<span class="t">Long</span>.<span class="k">class</span>).isEqualTo(<span class="n">3L</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 6.002 s &lt;&lt;&lt; FAILURE! -- in com.example.shop.LeakTest
+[ERROR]   LeakTest.still_three_dishes:26 Response body expected:&lt;3&gt; but was:&lt;4&gt;</pre></div></div>
+<p>The second test found four dishes. Vada is still there, in spite of the annotation. Go through the picture to see why. Look at which thread owns which transaction.</p>
+<div class="viz" data-viz="flow" data-k="two"></div>
+<p>The rollback took place, and it was useless. It threw away the transaction of the test, and nothing was in it. The work was done by a thread of Tomcat in a transaction of its own, and that one was committed before the answer went out. The reference documentation of Boot warns about this as well. With <code>RANDOM_PORT</code> leave <code>@Transactional</code> away, because it promises something that it does not do.</p>
+<p>What helps instead is to clean up <b>before</b> each test and not after it. A test that crashes never reaches its cleaning at the end, and then the next one suffers. If each test makes the table the way it needs it, the past does not matter. An assignment at the end does this. A second way is to make the tests independent of the rest: each one creates its own dish with a name that nobody else uses and looks only at this dish. This also works when many tests run at the same time.</p>
+<h3>How the client reports a mistake</h3>
+<p>Each <code>expect</code> method compares one thing and throws an <code>AssertionError</code> if it does not fit. The error contains the request and the response with headers and bodies, as far as they were read. So you see at once whether a 404 came from your advice or from an address with a typing mistake. The same client can be bound to <code>MockMvc</code> or to a single controller. Then there is no network, but the test reads the same. That is handy when a test should move from one kind to the other.</p>
+<h3>What it costs</h3>
+<p>Each of these tests touches everything, so each of them can fail for a hundred reasons. When 200 whole tests are red in the morning, the cause is usually one, and you have to dig for it. When one small test is red, you have found it already. Keep a handful: for each important path one that works and one that fails. The answer to an unknown field, to the seventh wrong value and to each border belongs in the smaller tests.</p>
+<p>A widespread belief is that only such tests are honest and that everything else is a toy. They are honest about the connections. But try to bring the service to a second before 18:00, or make the database fail between two statements, over HTTP. The small tests reach these places without effort. You need both spoons and one evening in the house.</p>
+</section>
+<section class="card reveal jsec" id="wardrobe" data-say="wardrobe"><div class="sec-num">Part 6</div><h2><span class="sec-em">👘</span><span>The wardrobe: why the second test class starts at once</span></h2>
+<p>A theatre has forty costumes and one tailor. For the first evening he sews for days. After that the costumes hang in the wardrobe, and whoever plays the same role takes the same one. Only when a director wants the coat in blue does the tailor sit down again. If every director wants his own shade of blue, the tailor sews all year and the theatre never opens.</p>
+<p>A started Spring with all its beans is such a costume. It is called an <b>application context</b>, or context for short, and you know it from chapter 2 as the container. Making one takes seconds. So the test framework of Spring keeps each context after the test class has ended, together with a note about its setup. When the next class needs a context, it compares the setups. If they are the same, the class gets the finished one.</p>
+<h3>Five classes, how many starts</h3>
+<p>Here are five nearly empty test classes. A, B and E carry the plain <code>@SpringBootTest</code>. C adds a property, and D has a <code>@MockitoBean</code>. We let them run in alphabetical order and keep the lines that tell of a start.</p>
+<div class="codewrap tests boot" data-k="cache"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Five test classes, how many starts · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/ATest.java</div><pre class="src" data-file="src/test/java/com/example/shop/ATest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+
+<span class="a">@SpringBootTest</span>
+<span class="k">class</span> <span class="t">ATest</span> {
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> starts() {}
+}</pre><div class="fname">📄 src/test/java/com/example/shop/CTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/CTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+
+<span class="a">@SpringBootTest</span>(properties = <span class="s">"shop.tables=12"</span>)
+<span class="k">class</span> <span class="t">CTest</span> {
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> starts() {}
+}</pre><div class="fname">📄 src/test/java/com/example/shop/DTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/DTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+<span class="k">import</span> org.springframework.test.context.bean.override.mockito.<span class="t">MockitoBean</span>;
+
+<span class="a">@SpringBootTest</span>
+<span class="k">class</span> <span class="t">DTest</span> {
+    <span class="a">@MockitoBean</span> <span class="t">PriceService</span> prices;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> starts() {}
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test -Dsurefire.runOrder=alphabetical</pre></div><div class="out"><span>Maven output</span><pre>INFO  ATest : Started ATest in 4.169 seconds (process running for 5.418)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.062 s -- in com.example.shop.ATest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.example.shop.BTest
+INFO  CTest : Started CTest in 0.485 seconds (process running for 6.303)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.502 s -- in com.example.shop.CTest
+INFO  DTest : Started DTest in 0.863 seconds (process running for 7.203)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.904 s -- in com.example.shop.DTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.example.shop.ETest</pre></div></div>
+<p>There are three lines with the word Started, for ATest, CTest and DTest. BTest and ETest have none. They took 0.013 and 0.017 seconds, against 5.062 for ATest. ETest came last, two other contexts had been made in between, and still the first one was hanging in the wardrobe.</p>
+<p>Now compare the three starts. The first took 4.169 seconds, the other two 0.485 and 0.863. Java had loaded and partly compiled the classes by then. So in this tiny application a further start is cheap. In a service with 200 tables and three connections to other systems a further start may take ten seconds, and then thirty of them are five minutes. Do not guess. Count the lines with Started in the log of your own build and add up the times.</p>
+<h3>What belongs to the setup</h3>
+<p>The note at the costume is called the <b>key</b>. According to the <a href="https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/caching.html">reference</a> it holds the configuration classes, the active profiles, the properties given in the test, and the customizers, which include every <code>@MockitoBean</code> and settings such as the port. If one of them differs, the key differs. That explains why a harmless line can be expensive. A mock is an object in the container. A context in which <code>PriceService</code> is an actor cannot be used by a class that wants the real one.</p>
+<p>Choose the setups of five classes in the animation. Leave them as they are for the first round, they are those of our run.</p>
+<div class="viz" data-viz="jtcache"></div>
+<p>Three starts, as in the real build. Now give each class another setup and count five. Then set all to the same and count one. Try <code>@DirtiesContext</code> for ATest as well. It throws the context away after the class, so BTest has to start again. People add this annotation when a test leaves something behind in a bean and the next test is disturbed. It works, and it makes each following class pay for it. Repair the trace that is left behind instead.</p>
+<h3>Calculate the difference</h3>
+<p>A project has 60 test classes that need Spring, and a further start takes 6 seconds. Over the years each class got its own handful of mocks, so there are 40 different setups.</p>
+<ol>
+<li>Now: 40 starts × 6 s = 240 s, four minutes of waiting without a single test.</li>
+<li>The team agrees on two setups. One is for the web slice of each controller, and one base class for all whole tests. Let 12 slices and 1 whole setup remain, so 13 starts.</li>
+<li>Afterwards: 13 × 6 s = 78 s. The build is 162 seconds faster, and no test was deleted.</li>
+</ol>
+<p>The tool for this is a common parent class, or an annotation of your own that bundles the setup. All mocks and properties that whole tests need stand in one place. An assignment does it with our five classes.</p>
+<h3>What hangs in the wardrobe is alive</h3>
+<p>A kept context is not a photograph. Its beans exist, its scheduled jobs could run, and its connection pool holds open connections, up to 10 each by default. The wardrobe has room for 32 contexts. PostgreSQL allows 100 connections if nobody changed it. With 15 contexts of 10 connections, a build can suddenly fail with <i>too many clients</i>, in a test that has nothing to do with it. Then the cause is the number of setups. As a quick help you can set the pool for tests to 2 or lower <code>spring.test.context.cache.maxSize</code>. The one that was not used for the longest time is then closed first.</p>
+<p>Since Spring Framework 7 contexts that are not in use are <a href="https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/context-pausing.html">paused</a> when another one takes over. Beans with a lifecycle, such as listeners for messages and scheduled tasks, are stopped and started again later. Before that, a job from a sleeping context could take away a message that a test in another one was waiting for. If you find an odd story of this kind in an older project, now you know the reason.</p>
+<h3>When sharing hurts</h3>
+<p>Sharing means that all tests use the same objects. If a bean has a list in a field and one test adds something, the next one finds it. This is not a weakness of the wardrobe. The same thing happens in production with two guests, and chapter 2 warned of it. A second trap is a build tool that starts a new process for each test class. The wardrobe lives in the memory of one process, so nothing can be shared then. Surefire, which runs the tests in Maven, uses one process for all classes unless you say otherwise.</p>
+<p>It is often said that tests with Spring are slow. A test with Spring is quick, only the start is slow. Therefore the number of different setups decides, and hardly the number of tests.</p>
+</section>
+<section class="card reveal jsec" id="crate" data-say="crate"><div class="sec-num">Part 7</div><h2><span class="sec-em">📦</span><span>A database that the test brings along: Testcontainers</span></h2>
+<p>A photographer travels to a wedding in a village. She could rely on the lamps there. Sometimes they are good, sometimes yellow, sometimes somebody has borrowed them. So she brings two cases with her own lamps, sets them up, takes the pictures, packs up and leaves the room as it was. Every wedding has the same light.</p>
+<p>So far our tests relied on the lamps in the village. A PostgreSQL had to run on the machine, in the right version, with a database, a user and a password. A new colleague needs a morning for this. The build server has version 15, the laptop 17 and production 16. And if two builds use the same database at the same time, they see each other's rows.</p>
+<h3>Containers in five sentences</h3>
+<p>An <b>image</b> is a packed file with a program and everything it needs to run. A <b>container</b> is a running copy of an image, shut off from the other programs of the machine. Docker is the best known program that makes containers from images. You need nothing installed for PostgreSQL itself, only the name of the image. When the container is removed, everything in it is gone. System Design has a whole chapter on containers if you want to know how the separation works.</p>
+<p><b>Testcontainers</b> is a Java library that talks to Docker from your test. It fetches the image, starts the container, waits until PostgreSQL really answers, and removes everything at the end, also when the test crashes. Boot adds the last link, so that your application finds the new database without a setting.</p>
+<div class="viz" data-viz="flow" data-k="crate"></div>
+<p>Look at the step with the port once more. Inside the container PostgreSQL always uses 5432. Outside it gets a port that was free at that moment, another one in each run. So you cannot write it into a file. <code>@ServiceConnection</code> solves this. Boot recognises the type of the container, asks it for address, port, user and password, and uses these values in place of <code>spring.datasource.url</code> and its neighbours. The same annotation works for Redis, Kafka, MongoDB and others.</p>
+<h3>The code, and an honest failure</h3>
+<p>The project needs two more test dependencies, <code>spring-boot-testcontainers</code> and <code>testcontainers-postgresql</code>. Boot manages the versions of both. The container is a bean in a small configuration, so that several test classes can share it. The machine that builds this page has no Docker, and we use that. The first command compiles the test, which shows that the code is right for these versions. The second tries to run it.</p>
+<div class="codewrap tests boot" data-k="docker"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A test that brings its own PostgreSQL · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/DockerShopTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/DockerShopTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">TestConfiguration</span>;
+<span class="k">import</span> org.springframework.boot.testcontainers.service.connection.<span class="t">ServiceConnection</span>;
+<span class="k">import</span> org.springframework.context.annotation.<span class="t">Bean</span>;
+<span class="k">import</span> org.springframework.context.annotation.<span class="t">Import</span>;
+<span class="k">import</span> org.testcontainers.postgresql.<span class="t">PostgreSQLContainer</span>;
+
+<span class="a">@SpringBootTest</span>
+<span class="a">@Import</span>(<span class="t">DockerShopTest</span>.<span class="t">Database</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">DockerShopTest</span> {
+
+    <span class="a">@TestConfiguration</span>(proxyBeanMethods = <span class="k">false</span>)
+    <span class="k">static</span> <span class="k">class</span> <span class="t">Database</span> {
+
+        <span class="a">@Bean</span>
+        <span class="a">@ServiceConnection</span>
+        <span class="t">PostgreSQLContainer</span> postgres() {
+            <span class="k">return</span> <span class="k">new</span> <span class="t">PostgreSQLContainer</span>(<span class="s">"postgres:16.16"</span>);
+        }
+    }
+
+    <span class="a">@Autowired</span> <span class="t">DishRepository</span> dishes;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> the_migration_ran_in_a_fresh_database() {
+        assertThat(dishes.count()).isEqualTo(<span class="n">3</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/shop/DockerShopTest.java</summary><ol><li><b>Line 15</b> <code>@Import(DockerShopTest.Database.class)</code><span>Other test classes can import the same configuration and share the database.</span></li><li><b>Line 18</b> <code>@TestConfiguration(proxyBeanMethods = false)</code><span>Extra beans for tests. The application itself never sees them.</span></li><li><b>Line 22</b> <code>@ServiceConnection</code><span>Boot asks the container for its address, port, user and password and uses these instead of application.yaml.</span></li><li><b>Line 24</b> <code>return new PostgreSQLContainer(&quot;postgres:16.16&quot;);</code><span>Exactly the version of your production database, never the word latest.</span></li><li><b>Line 32</b> <code>assertThat(dishes.count()).isEqualTo(3);</code><span>The migrations have run in the container, because the application started normally.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q test-compile</pre></div><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>APPLICATION FAILED TO START
+Description:
+Could not find a valid Docker environment for Testcontainers.
+Action:
+    - Ensure a Docker-compatible container engine is installed and running.
+    - If running Testcontainers in CI, ensure the runner has access to the daemon, typically by using a mounted socket or a Docker-in-Docker setup.
+    - Review the Testcontainers documentation for troubleshooting and advanced configuration options.
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.953 s &lt;&lt;&lt; FAILURE! -- in com.example.shop.DockerShopTest</pre></div></div>
+<p>The compiler was content. The start failed, and Boot explains why and what to do. You will see this message on the day when Docker Desktop is not running. With Docker the same test is green, and at the first run you wait for the download of the image.</p>
+<p>Go through what would happen. Spring creates the container bean before all others. The data source asks for the connection details and gets those of the container. Flyway finds an empty database and runs all migrations. The test counts three dishes. No line of <code>application.yaml</code> about the database was used, so nobody can hit a wrong database by mistake.</p>
+<h3>Set up Docker</h3>
+<ul>
+<li><b>Windows 10 or 11:</b> install Docker Desktop from docker.com. It uses the Windows Subsystem for Linux and tells you if this has to be switched on. Restart, open Docker Desktop and wait until it says that the engine is running.</li>
+<li><b>macOS:</b> install Docker Desktop for your processor, Apple or Intel, or run <code>brew install --cask docker</code>. Open it once.</li>
+<li><b>Linux:</b> install Docker Engine by the instructions for your distribution at docs.docker.com. Then allow your user to use it with <code>sudo usermod -aG docker $USER</code> and log in again. Members of this group have as much power as root, so do this only on your own machine.</li>
+</ul>
+<p>On all three check it with <code>docker run --rm hello-world</code>. If this greets you, Testcontainers will work. Docker Desktop needs a paid licence in larger companies, so ask before you install it at work.</p>
+<h3>Bean or static field</h3>
+<p>Many examples use <code>@Testcontainers</code> and a static field with <code>@Container</code>. Then JUnit looks after the container and stops it at the end of the class. But you know the wardrobe now. The context lives on after the class, and the next class with the same setup gets a context whose database has been switched off. The errors that follow are hard to read. The <a href="https://docs.spring.io/spring-boot/reference/testing/testcontainers.html">reference documentation</a> recommends the container as a bean for this reason. Then it lives exactly as long as the context that needs it.</p>
+<h3>The price</h3>
+<p>The first start of a PostgreSQL container takes a few seconds, for each different setup once. The image has to be downloaded once for each machine, and a build server that begins from nothing each time downloads it each time unless it keeps a store. And Docker must be allowed on the build server, which is not so everywhere. If your build server offers a PostgreSQL next to the build, that is a good solution as well. What counts is the same version as in production, a fresh database for each run, and nobody else in it.</p>
+<p>Put numbers on it. Suppose a container needs 4 seconds, and your whole tests have two different setups. That is 8 seconds in each build. On the other side stands the morning that each new colleague needs for a local database, and the afternoon in which somebody searches for a mistake that exists only in version 15. With one new colleague a year and ten builds a day the seconds may even add up to more. What you buy is trust, since a red test then really means a mistake in the code and not a forgotten user on somebody's laptop.</p>
+<p>A tempting wrong conclusion is that everything should now run in containers, five services and a message broker for each test. Then the tests need ten minutes and fail because the third service did not wake up in time. Bring along what your code talks to directly and what has a language of its own, above all the database. For other services of your company use a small pretended server, which chapter 10 shows.</p>
+</section>
+<section class="card reveal jsec" id="lab" data-say="lab"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧫</span><span>Hands on lab, assignments and solutions</span></h2>
+<p>In this lab a service of your own gets a net under it. It takes about an hour. If you have a project from chapter 5 or 6, use it. Otherwise take the shop of this chapter.</p>
+<div class="lab"><p><b>Lab: from the spoon to the evening in the house.</b></p>
+<ol>
+<li>Check that <code>spring-boot-starter-webmvc-test</code> and <code>spring-boot-starter-data-jpa-test</code> stand in your pom.xml with <code>&lt;scope&gt;test&lt;/scope&gt;</code>. Projects from start.spring.io bring them along.</li>
+<li>Find a class that decides something. If it calls <code>LocalTime.now()</code> or <code>new Random()</code>, hand these in through the constructor.</li>
+<li>Write a test with <code>new</code> and no Spring. Test the border and its neighbour. Run it with <code>./mvnw test -Dtest=PriceServiceTest</code> (Windows: <code>mvnw.cmd test -Dtest=PriceServiceTest</code>).</li>
+<li>Change one sign in the service and see the test turn red. Change it back.</li>
+<li>Write a <code>@WebMvcTest</code> for one controller. Test one good answer, one refusal by validation and one error of the service. Use exact lines for the mock.</li>
+<li>Write a <code>@DataJpaTest</code> with <code>Replace.NONE</code> for a query that you wrote yourself. Use an empty local database or a container.</li>
+<li>Write one <code>@SpringBootTest</code> with <code>RANDOM_PORT</code> for the most important path.</li>
+<li>Run everything with <code>./mvnw test</code>. Count the lines with <code>Started</code> and compare them with the number of your test classes.</li>
+</ol></div>
+<h3>Assignments</h3>
+<p>Try each one before you open its solution. Every solution was built and run for this page, and one of them is red on purpose.</p>
+<div class="assign">
+<div><b class="lv">Easy</b>An app on the phones of your guests reads the keys <code>dish</code>, <code>quantity</code> and <code>total</code>. A colleague wants to rename <code>total</code> to <code>sum</code>. Write a test that starts neither the web nor the database and turns red when a key changes.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-json"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The JSON alone · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/AnswerJsonTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/AnswerJsonTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.test.autoconfigure.json.<span class="t">JsonTest</span>;
+<span class="k">import</span> org.springframework.boot.test.json.<span class="t">JacksonTester</span>;
+
+<span class="a">@JsonTest</span>
+<span class="k">class</span> <span class="t">AnswerJsonTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">JacksonTester</span>&lt;<span class="t">PriceController</span>.<span class="t">Answer</span>&gt; answers;
+    <span class="a">@Autowired</span> <span class="t">JacksonTester</span>&lt;<span class="t">PriceController</span>.<span class="t">Question</span>&gt; questions;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> the_names_in_the_answer_are_part_of_the_contract() <span class="k">throws</span> <span class="t">Exception</span> {
+        assertThat(answers.write(<span class="k">new</span> <span class="t">PriceController</span>.<span class="t">Answer</span>(<span class="s">"Idli"</span>, <span class="n">3</span>, <span class="n">180</span>))).isStrictlyEqualToJson(<span class="s">"""
+                {"dish": "Idli", "quantity": 3, "total": 180}"""</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> an_unknown_key_in_the_question_is_ignored() <span class="k">throws</span> <span class="t">Exception</span> {
+        assertThat(questions.parseObject(<span class="s">"""
+                {"dish": "Idli", "quantity": 3, "table": 7}"""</span>)).isEqualTo(<span class="k">new</span> <span class="t">PriceController</span>.<span class="t">Question</span>(<span class="s">"Idli"</span>, <span class="n">3</span>));
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.964 s -- in com.example.shop.AnswerJsonTest</pre></div></div><p><code>@JsonTest</code> is the smallest slice. It has only the JSON mapper with your settings. The strict comparison fails for a renamed key and also for an extra one. The tempting way is to compare the text, but then a blank or another order of the keys makes the test red although nothing is wrong. The second test writes down a decision, that unknown keys in a question are ignored. If somebody changes this setting, he finds out here and not from the phones.</p></details></div>
+<div><b class="lv">Medium</b>The controller below always passes 1 to the service. Write two tests with the same request. One should overlook the mistake, and one should find it. Explain the difference in one sentence.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-any"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A controller that forgets the quantity · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/QuantityTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/QuantityTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThat;
+<span class="k">import</span> <span class="k">static</span> org.mockito.<span class="t">Mockito</span>.*;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.webmvc.test.autoconfigure.<span class="t">WebMvcTest</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">MediaType</span>;
+<span class="k">import</span> org.springframework.test.context.bean.override.mockito.<span class="t">MockitoBean</span>;
+<span class="k">import</span> org.springframework.test.web.servlet.assertj.<span class="t">MockMvcTester</span>;
+
+<span class="a">@WebMvcTest</span>(<span class="t">PriceController</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">QuantityTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">MockMvcTester</span> mvc;
+    <span class="a">@MockitoBean</span> <span class="t">PriceService</span> prices;
+
+    <span class="k">void</span> ask() {
+        assertThat(mvc.post().uri(<span class="s">"/price"</span>).contentType(<span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>).content(<span class="s">"""
+                {"dish": "Idli", "quantity": 3}"""</span>)).hasStatusOk().bodyJson().extractingPath(<span class="s">"$.total"</span>).isEqualTo(<span class="n">180</span>);
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> with_any_number() {
+        <span class="k">when</span>(prices.priceOf(anyString(), anyInt())).thenReturn(<span class="n">180</span>);
+        ask();
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> with_the_number_from_the_request() {
+        <span class="k">when</span>(prices.priceOf(<span class="s">"Idli"</span>, <span class="n">3</span>)).thenReturn(<span class="n">180</span>);
+        ask();
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ grep -n &#x27;priceOf&#x27; PriceController.java</pre></div><div class="out"><span>Terminal output</span><pre>24:        return new Answer(q.dish(), q.quantity(), prices.priceOf(q.dish(), 1));</pre></div><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="err"><span>Maven output</span><pre>[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.767 s &lt;&lt;&lt; FAILURE! -- in com.example.shop.QuantityTest
+[ERROR] com.example.shop.QuantityTest.with_the_number_from_the_request -- Time elapsed: 0.038 s &lt;&lt;&lt; FAILURE!
+[ERROR]   QuantityTest.with_the_number_from_the_request:33-&gt;ask:21 </pre></div></div><p>One test is red, and it is the one with the exact number. With <code>anyInt()</code> the actor answers whatever he is asked, so the test only checks that some answer is passed on. Another way to find the mistake is <code>verify(prices).priceOf("Idli", 3)</code> at the end. It works too, but the exact line needs no extra statement and cannot be forgotten.</p></details></div>
+<div><b class="lv">Medium</b>Repair the test that found four dishes. It has to be green in any order and also when it is run twice.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-clean"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Clean before, not after · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/CleanTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/CleanTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.*;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.resttestclient.autoconfigure.<span class="t">AutoConfigureRestTestClient</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>.<span class="t">WebEnvironment</span>;
+<span class="k">import</span> org.springframework.jdbc.core.simple.<span class="t">JdbcClient</span>;
+<span class="k">import</span> org.springframework.test.web.servlet.client.<span class="t">RestTestClient</span>;
+
+<span class="a">@SpringBootTest</span>(webEnvironment = <span class="t">WebEnvironment</span>.<span class="t">RANDOM_PORT</span>)
+<span class="a">@AutoConfigureRestTestClient</span>
+<span class="a">@TestMethodOrder</span>(<span class="t">MethodOrderer</span>.<span class="t">OrderAnnotation</span>.<span class="k">class</span>)
+<span class="k">class</span> <span class="t">CleanTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">RestTestClient</span> client;
+    <span class="a">@Autowired</span> <span class="t">JdbcClient</span> sql;
+
+    <span class="a">@BeforeEach</span>
+    <span class="k">void</span> only_the_three_dishes_of_the_migration() {
+        sql.sql(<span class="s">"delete from dish where name not in ('Idli', 'Masala dosa', 'Butter chicken')"</span>).update();
+    }
+
+    <span class="a">@Test</span> <span class="a">@Order</span>(<span class="n">1</span>)
+    <span class="k">void</span> adds_vada() {
+        client.post().uri(<span class="s">"/dishes"</span>).body(<span class="k">new</span> <span class="t">DishController</span>.<span class="t">NewDish</span>(<span class="s">"Vada"</span>, <span class="n">40</span>)).exchange().expectStatus().isCreated();
+    }
+
+    <span class="a">@Test</span> <span class="a">@Order</span>(<span class="n">2</span>)
+    <span class="k">void</span> still_three_dishes() {
+        client.get().uri(<span class="s">"/dishes/count"</span>).exchange().expectBody(<span class="t">Long</span>.<span class="k">class</span>).isEqualTo(<span class="n">3L</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.291 s -- in com.example.shop.CleanTest</pre></div></div><p>The useless <code>@Transactional</code> is gone. Before each test a statement removes everything that did not come from the migration. The tempting way is to delete Vada at the end of the first test. That fails as soon as the test stops before its last line, and then the next run begins with a dirty table. With an empty table as the starting point, <code>truncate table dish restart identity cascade</code> would be quicker, but it would take the three dishes of the migration as well.</p></details></div>
+<div><b class="lv">Hard</b>Five test classes had three different setups. Bring them down to a single start. CTest still needs its property, and DTest still wants to control the PriceService.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-base"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One wardrobe for all five · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/WholeShop.java</div><pre class="src" data-file="src/test/java/com/example/shop/WholeShop.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+<span class="k">import</span> org.springframework.test.context.bean.override.mockito.<span class="t">MockitoSpyBean</span>;
+
+<span class="a">@SpringBootTest</span>(properties = <span class="s">"shop.tables=12"</span>)
+<span class="k">abstract</span> <span class="k">class</span> <span class="t">WholeShop</span> {
+
+    <span class="a">@MockitoSpyBean</span> <span class="t">PriceService</span> prices;
+}</pre><div class="fname">📄 src/test/java/com/example/shop/ATest.java</div><pre class="src" data-file="src/test/java/com/example/shop/ATest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+
+<span class="k">class</span> <span class="t">ATest</span> <span class="k">extends</span> <span class="t">WholeShop</span> {
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> starts() {}
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn test -Dsurefire.runOrder=alphabetical</pre></div><div class="out"><span>Maven output</span><pre>INFO  ATest : Started ATest in 4.266 seconds (process running for 5.477)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.865 s -- in com.example.shop.ATest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.example.shop.BTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.example.shop.CTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.example.shop.DTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.example.shop.ETest</pre></div></div><p>One line with Started for five classes. The property does not disturb the others, so everybody gets it. For the service the parent class uses <code>@MockitoSpyBean</code>. A <b>spy</b> is the real object with a layer around it. As long as nobody gives it a line, it does the real work, and DTest can still say <code>doReturn(180).when(prices).priceOf("Idli", 3)</code>. With <code>@MockitoBean</code> in the parent class, the other four would have an actor who answers 0, and their tests would no longer be whole tests.</p></details></div>
+</div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-spring-security.html" data-topic="java-spring-security"><small>← Previous chapter</small><b>🚪 Security</b></a><span></span></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/springviz.js"></script>
+<script src="../../assets/springviz2.js"></script>
+<script src="../../assets/springviz3.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "A spoon, a slice and one evening in the house", "panels": [{"s": [["e", "🥄"], ["t", "new PriceService(mock, clock)", {"b": 1, "size": 10}]], "h": "The spoon", "t": "One class, no Spring.", "more": "Milliseconds, every border."}, {"s": [["e", "🍰"], ["t", "@WebMvcTest  @DataJpaTest", {"b": 1, "size": 10}]], "h": "The slice", "t": "Only the web, or only the table.", "more": "The real parts of one layer."}, {"s": [["e", "🏠"], ["t", "@SpringBootTest RANDOM_PORT", {"b": 1, "size": 10}]], "h": "The house", "t": "A real request through everything.", "more": "A handful is enough."}, {"s": [["e", "👘"], ["t", "same setup, same context", {"b": 1, "size": 10}]], "h": "The wardrobe", "t": "A started Spring is kept.", "more": "Few setups, fast build."}], "remember": "Test decisions with an ordinary constructor call, addresses and JSON with @WebMvcTest, queries with @DataJpaTest on the real kind of database, and the connections with a few whole tests on a random port. A mock answers what you told it, a rollback does not reach a server, and each different setup is one more start of Spring."}, "real": [["🛡️", "CrowdStrike, 19 July 2024", "A program expected 21 values and got 20. The tests used a pattern that fits everything for the last one, so nobody saw it before millions of computers stopped. <a href=\"https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf\">Root cause analysis, 6 August 2024<\/a>"], ["🪐", "Mars Climate Orbiter, 23 September 1999", "Two programs, two units, one lost space probe. The report says that a test from end to end for the ground software did not appear to have been completed. <a href=\"https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf\">Mishap investigation report<\/a>"], ["🍃", "Spring Boot 4.0, November 2025", "@MockBean is gone, MockMvc and the test clients have to be switched on, and each technology has its own starter for tests. Many old examples no longer compile. <a href=\"https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide\">Migration guide<\/a>"]], "quiz": [{"lv": "e", "q": "A class calculates a discount. What is the best first test for it?", "o": ["@SpringBootTest with a real port", "Create the class with new, give it its helpers, and compare results", "@WebMvcTest for its controller", "Try it with curl after each change"], "a": 1, "hint": "Which part of Spring takes part in a discount?", "why": "None does, so none has to start. The whole test and the slice would work too, but each border would cost a request. Trying by hand is forgotten after the third time."}, {"lv": "e", "q": "The rule says hour >= 15 && hour &lt; 18. Which value finds the mistake &lt;= 18?", "o": ["16:30", "12:00", "20:00", "18:00"], "a": 3, "hint": "Where do the two rules differ?", "why": "Both versions agree on noon, on half past four and on eight in the evening. Only at an hour of 18 do they give different prices, so only there can a test see it."}, {"lv": "e", "q": "What is in the container of a @WebMvcTest for PriceController?", "o": ["The controller and the web parts around it", "All beans of the application", "Only a mock of the controller", "The repository and the data source"], "a": 0, "hint": "One layer.", "why": "Services and repositories stay outside. The controller is the real one, since it is what you want to test. All beans would be @SpringBootTest, and the repository belongs to @DataJpaTest."}, {"lv": "e", "q": "What does @MockitoBean do with the field?", "o": ["It creates a mock that only the test class sees", "It switches the real bean off after the test", "It puts a mock into the container, and other beans get it", "It starts the real bean twice"], "a": 2, "hint": "How does the controller get it?", "why": "A mock made with mock() stays in the test. This one replaces the bean of its type in the container, so the constructor of the controller receives it."}, {"lv": "m", "q": "A mock of PriceService has no line for the call priceOf(\"Pizza\", 1), and the method returns int. What happens?", "o": ["It throws UnknownDishException", "It returns null", "It returns 0, and the test goes on", "It calls the real service"], "a": 2, "hint": "What does Mockito do when nobody told it anything?", "why": "It gives a harmless value of the right type, and for int this is 0. The exception exists only in the real service. null is impossible for an int. A spy would call the real method, a mock never does."}, {"lv": "m", "q": "A @DataJpaTest sets a price to 0, the table forbids it, and the test is green. Why?", "o": ["No flush happened, so the update was never sent", "PostgreSQL checks only when it has time", "@DataJpaTest switches all constraints off", "The price was corrected to 1"], "a": 0, "hint": "When does Hibernate send its changes?", "why": "At the commit or at a flush. The test ends with a rollback, so neither came. The database always checks, but only what it receives."}, {"lv": "m", "q": "The class has @SpringBootTest(webEnvironment = RANDOM_PORT) and @Transactional. The test adds a row over HTTP. Is it still there after the test?", "o": ["No, the test rolls it back", "Only until the next request", "Only if the test fails", "Yes, the server committed it in its own transaction"], "a": 3, "hint": "Whose thread did the insert?", "why": "The rollback belongs to the thread of the test, and that one did nothing in the database. It works in @DataJpaTest, since there the test itself calls the repository."}, {"lv": "m", "q": "Ten classes have the plain @SpringBootTest, and two more have one @MockitoBean each, both for the same service. How many times does Spring start?", "o": ["12", "2", "10", "1"], "a": 1, "hint": "Count setups and not classes.", "why": "The ten share one context. The two with the same mock have the same setup and share the second. If they mocked different services, there would be three starts."}, {"lv": "m", "q": "The project has H2 among its libraries. A colleague writes @DataJpaTest and nothing else. Which database is used?", "o": ["The one from application.yaml", "H2 in memory", "Both, one after the other", "None"], "a": 1, "hint": "What does Replace decide?", "why": "By default the slice replaces the data source with an embedded one. The address in application.yaml is used with Replace.NONE. Without H2 the start would have failed."}, {"lv": "h", "q": "The build suddenly fails with \"too many clients\" from PostgreSQL. Nobody changed the pool. What do you look at first?", "o": ["Whether a query has no index", "Whether PostgreSQL has enough memory", "Whether a test forgot to flush", "How many different contexts the tests keep open"], "a": 3, "hint": "What hangs in the wardrobe?", "why": "Each kept context has its own pool with up to 10 connections. A new test class with a new mock may have been the one too many. A slow query holds one connection and not a hundred."}, {"lv": "h", "q": "A container is a static field with @Container, and the second test class fails with \"connection refused\". What happened?", "o": ["JUnit stopped the container after the first class, and the kept context still points to it", "The port was taken by another program", "Docker is not installed", "@ServiceConnection works only once"], "a": 0, "hint": "Who lives longer, the container or the context?", "why": "The context goes into the wardrobe and is used again, but its database is gone. As a bean the container lives as long as the context. Without Docker the first class would have failed as well."}, {"lv": "h", "q": "A test uses when(prices.priceOf(anyString(), anyInt())).thenReturn(180). Which mistake in the controller can it not see?", "o": ["The controller returns status 500", "The address is spelled wrong", "The controller passes a wrong quantity", "The JSON key total has another name"], "a": 2, "hint": "What did the actor accept?", "why": "He accepts every dish and every number, so wrong arguments pass. Status, address and JSON are checked by the request and the answer, and the actor has nothing to do with them."}], "calc": [{"lv": "e", "q": "Three Idli cost 60 rupees each. At 16:00 everything is 20 percent cheaper. Which number belongs in the test?", "ans": "144", "hint": "First the full price.", "steps": ["<span class=\"eq\">3 × 60 = 180<\/span>", "<span class=\"eq\">180 × 20 / 100 = 36<\/span>", "<span class=\"eq\">180 − 36 = 144<\/span>"]}, {"lv": "e", "q": "600 tests without Spring take 3 ms each. How many seconds is that?", "ans": "1.8", "hint": "Multiply, then divide by 1,000.", "steps": ["<span class=\"eq\">600 × 3 = 1,800 ms<\/span>", "<span class=\"eq\">1,800 / 1,000 = 1.8 s<\/span>"]}, {"lv": "m", "q": "A build has 24 different setups. The first start takes 9 s, each further one 5 s. How many seconds are spent on starting?", "ans": "124", "hint": "One first start and 23 others.", "steps": ["<span class=\"eq\">23 × 5 = 115<\/span>", "<span class=\"eq\">115 + 9 = 124 s<\/span>"]}, {"lv": "m", "q": "The team brings the 24 setups down to 6. How many seconds of starting are saved?", "ans": "90", "hint": "Only the further starts change.", "steps": ["Now 5 further starts: <span class=\"eq\">5 × 5 + 9 = 34 s<\/span>", "<span class=\"eq\">124 − 34 = 90 s<\/span>"]}, {"lv": "m", "q": "PostgreSQL allows 100 connections and keeps 3 of them for administrators. Each kept context holds 10. How many contexts can be open at the same time?", "ans": "9", "hint": "Divide and round down.", "steps": ["<span class=\"eq\">100 − 3 = 97<\/span>", "<span class=\"eq\">97 / 10 = 9.7<\/span>, so 9", "The tenth would fail somewhere in the middle."]}, {"lv": "h", "q": "A test is flaky and fails in 2 of 100 runs without a reason. A build has 30 such tests. In how many percent of the builds is at least one red? Round to a whole number.", "ans": "45", "hint": "First the chance that all 30 are green.", "steps": ["One is green with 0.98.", "All 30: <span class=\"eq\">0.98<sup>30<\/sup> ≈ 0.545<\/span>", "<span class=\"eq\">1 − 0.545 = 0.455<\/span>, about 45 percent", "Nearly every second build is red without a reason, and nobody believes the colour any more."]}, {"lv": "h", "q": "900 tests run on one core in 12 minutes, of which 2 minutes are starts of Spring that cannot be shared out. The tests are spread over 4 processes, and each process has to do all the starts again. How many minutes does it take?", "ans": "4.5", "hint": "Each process has all the starts and a quarter of the rest.", "steps": ["Tests alone: <span class=\"eq\">12 − 2 = 10 minutes<\/span>", "<span class=\"eq\">10 / 4 = 2.5<\/span>", "<span class=\"eq\">2.5 + 2 = 4.5 minutes<\/span>", "Four times the machines made it less than three times as fast."]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome to testing with Spring Boot. You will test one shop with a spoon, with slices, and as a whole.", "hi": "Spring Boot की testing में स्वागत है। एक दुकान को चम्मच से, टुकड़ों में और पूरी तरह जाँचेंगे।", "kn": "Spring Boot testing ಗೆ ಸ್ವಾಗತ. ಒಂದು ಅಂಗಡಿಯನ್ನು ಚಮಚದಿಂದ, ತುಂಡುಗಳಲ್ಲಿ ಮತ್ತು ಪೂರ್ಣವಾಗಿ ಪರೀಕ್ಷಿಸೋಣ.", "or": "Spring Boot testing କୁ ସ୍ୱାଗତ। ଗୋଟିଏ ଦୋକାନକୁ ଚାମଚରେ, ଖଣ୍ଡରେ ଓ ପୂରା ପରୀକ୍ଷା କରିବା।", "ar": "مرحبًا بك في اختبار Spring Boot. سنختبر متجرًا واحدًا بالملعقة ثم بالشرائح ثم كاملًا.", "de": "Willkommen beim Testen mit Spring Boot. Du testest einen Laden mit dem Löffel, in Scheiben und als Ganzes."}, {"id": "spoon", "h": "The spoon", "en": "A test without Spring calls one class with new. It takes milliseconds and can check every border.", "hi": "बिना Spring का test एक class को new से बुलाता है। यह milliseconds लेता है और हर सीमा जाँचता है।", "kn": "Spring ಇಲ್ಲದ test ಒಂದು class ಅನ್ನು new ಮೂಲಕ ಕರೆಯುತ್ತದೆ. ಅದು ಬಹಳ ವೇಗ.", "or": "Spring ବିନା test ଗୋଟିଏ class କୁ new ଦ୍ୱାରା ଡାକେ। ଏହା ବହୁତ ଶୀଘ୍ର।", "ar": "الاختبار بدون Spring ينشئ صنفًا واحدًا بكلمة new، ويستغرق أجزاء من الثانية ويفحص كل حد.", "de": "Ein Test ohne Spring ruft eine Klasse mit new auf. Er dauert Millisekunden und prüft jede Grenze."}, {"id": "slice", "h": "The slice", "en": "WebMvcTest starts only the web part. A mock stands in for the service.", "hi": "WebMvcTest केवल web हिस्सा चलाता है। Service की जगह mock खड़ा रहता है।", "kn": "WebMvcTest web ಭಾಗವನ್ನು ಮಾತ್ರ ಆರಂಭಿಸುತ್ತದೆ. Service ಬದಲು mock ಇರುತ್ತದೆ.", "or": "WebMvcTest କେବଳ web ଅଂଶ ଚଳାଏ। Service ବଦଳରେ mock ଥାଏ।", "ar": "يشغّل WebMvcTest جزء الويب فقط، ويقف كائن وهمي مكان الخدمة.", "de": "WebMvcTest startet nur den Webteil. Ein Mock vertritt den Service."}, {"id": "actor", "h": "The actor", "en": "A mock says what you told it. Give it exact lines, or a green test may hide a broken controller.", "hi": "Mock वही कहता है जो आपने बताया। उसे सटीक पंक्ति दें, नहीं तो हरा test गलती छिपा सकता है।", "kn": "Mock ನೀವು ಹೇಳಿದ್ದನ್ನೇ ಹೇಳುತ್ತದೆ. ನಿಖರವಾದ ಸಾಲು ಕೊಡಿ.", "or": "Mock ଆପଣ ଯାହା କହିଲେ ସେହି କହେ। ଠିକ୍ ଧାଡ଼ି ଦିଅନ୍ତୁ।", "ar": "الكائن الوهمي يقول ما أخبرته به. أعطه جملًا دقيقة وإلا أخفى الاختبار الأخضر خطأ.", "de": "Ein Mock sagt, was du ihm gesagt hast. Gib ihm genaue Zeilen, sonst verdeckt ein grüner Test einen Fehler."}, {"id": "data", "h": "The archive", "en": "Test repositories against the real kind of database, and flush before you expect the database to object.", "hi": "Repository को असली तरह के database पर जाँचें, और उससे जवाब चाहने से पहले flush करें।", "kn": "Repository ಅನ್ನು ನಿಜವಾದ database ಮೇಲೆ ಪರೀಕ್ಷಿಸಿ, ಮೊದಲು flush ಮಾಡಿ.", "or": "Repository କୁ ପ୍ରକୃତ database ଉପରେ ପରୀକ୍ଷା କରନ୍ତୁ, ଆଗରୁ flush କରନ୍ତୁ।", "ar": "اختبر المستودعات على نوع قاعدة البيانات الحقيقي، واستدع flush قبل أن تنتظر اعتراضها.", "de": "Teste Repositories gegen die echte Art von Datenbank, und rufe flush auf, bevor du einen Einspruch erwartest."}, {"id": "whole", "h": "The whole house", "en": "A whole test sends a real request to a real port. The server commits by itself, so nothing is rolled back.", "hi": "पूरा test असली port पर असली request भेजता है। Server खुद commit करता है, इसलिए rollback नहीं होता।", "kn": "ಪೂರ್ಣ test ನಿಜವಾದ port ಗೆ request ಕಳುಹಿಸುತ್ತದೆ. ಇಲ್ಲಿ rollback ಇಲ್ಲ.", "or": "ପୂରା test ପ୍ରକୃତ port କୁ request ପଠାଏ। ଏଠାରେ rollback ନାହିଁ।", "ar": "الاختبار الكامل يرسل طلبًا حقيقيًا إلى منفذ حقيقي، والخادم يثبت عمله بنفسه فلا تراجع.", "de": "Ein ganzer Test schickt eine echte Anfrage an einen echten Port. Der Server schreibt selbst fest, darum wird nichts zurückgerollt."}, {"id": "wardrobe", "h": "The wardrobe", "en": "Spring keeps each started context. Test classes with the same setup share it, so few setups make a fast build.", "hi": "Spring हर शुरू हुआ context रखता है। समान setup वाली classes उसे साझा करती हैं।", "kn": "Spring ಪ್ರತಿ context ಅನ್ನು ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ. ಒಂದೇ setup ಇದ್ದರೆ ಹಂಚಿಕೊಳ್ಳುತ್ತವೆ.", "or": "Spring ପ୍ରତି context ରଖେ। ସମାନ setup ଥିଲେ ବାଣ୍ଟନ୍ତି।", "ar": "يحتفظ Spring بكل سياق بدأه، وتتشاركه الأصناف ذات الإعداد نفسه، فقلة الإعدادات تعني بناءً سريعًا.", "de": "Spring behält jeden gestarteten Kontext. Testklassen mit gleicher Ausstattung teilen ihn."}, {"id": "crate", "h": "The crate", "en": "Testcontainers starts a fresh database for the test and removes it afterwards. ServiceConnection connects the application to it.", "hi": "Testcontainers test के लिए नया database चलाता है और बाद में हटा देता है।", "kn": "Testcontainers ಪರೀಕ್ಷೆಗಾಗಿ ಹೊಸ database ಆರಂಭಿಸಿ ನಂತರ ತೆಗೆದುಹಾಕುತ್ತದೆ.", "or": "Testcontainers test ପାଇଁ ନୂଆ database ଚଳାଏ ଓ ପରେ ହଟାଏ।", "ar": "يشغّل Testcontainers قاعدة بيانات جديدة للاختبار ثم يزيلها، ويربط ServiceConnection التطبيق بها.", "de": "Testcontainers startet eine frische Datenbank für den Test und entfernt sie danach."}, {"id": "lab", "h": "Lab", "en": "Put a net under your own service, and then try the four assignments.", "hi": "अपनी service के नीचे जाल लगाइए, फिर चार assignments आज़माइए।", "kn": "ನಿಮ್ಮ service ಗೆ ಪರೀಕ್ಷೆಗಳನ್ನು ಬರೆಯಿರಿ, ನಂತರ ನಾಲ್ಕು assignments.", "or": "ନିଜ service ପାଇଁ test ଲେଖନ୍ତୁ, ପରେ ଚାରିଟି assignment।", "ar": "ضع شبكة أمان تحت خدمتك، ثم جرّب التمارين الأربعة.", "de": "Spanne ein Netz unter deinen eigenen Dienst und probiere dann die vier Aufgaben."}], "dg": {"two": {"t": "Why the rollback does not reach the server", "w": 900, "h": 330, "mw": 540, "n": [["test", 20, 30, 220, 60, "the test method", {"c": 1, "sub": "thread main"}], ["tx1", 20, 190, 220, 60, "transaction of the test", {"c": 1, "sub": "is empty"}], ["net", 340, 30, 200, 60, "HTTP request", {"c": 2, "sub": "port 53817, for example"}], ["srv", 640, 30, 240, 60, "Tomcat", {"c": 3, "sub": "a thread of its own"}], ["tx2", 640, 190, 240, 60, "transaction of the server", {"c": 3, "sub": "insert Vada, commit"}], ["db", 340, 190, 200, 60, "table dish", {"c": 4, "sub": "four rows"}]], "e": [["test", "tx1", {"id": "a"}], ["test", "net", {"id": "b"}], ["net", "srv", {"id": "c"}], ["srv", "tx2", {"id": "d"}], ["tx2", "db", {"id": "e"}], ["tx1", "db", {"id": "f"}]], "st": [[["test"], "The test method starts. It carries @Transactional, so somebody expects a clean table afterwards."], [["tx1", "a"], "Spring begins a transaction for the thread of the test. A transaction belongs to one connection, and this connection belongs to this thread."], [["net", "b"], "The test sends a request. Only bytes go over the network. The transaction stays behind."], [["srv", "c"], "Tomcat takes the request with a thread of its own. This thread knows nothing about a test."], [["tx2", "d"], "The service begins its own transaction on another connection, adds Vada and commits, as it would for a guest."], [["db", "e"], "The table now has four rows, and everybody can see them."], [["tx1", "f"], "At the end Spring rolls back the transaction of the test. Nothing was in it, so nothing changes. Vada stays."]]}, "crate": {"t": "The life of a database for one test run", "w": 900, "h": 330, "mw": 540, "n": [["mvn", 20, 30, 190, 60, "mvn test", {"c": 1, "sub": "JUnit finds the class"}], ["ctx", 260, 30, 190, 60, "Spring starts", {"c": 2, "sub": "container bean first"}], ["img", 500, 30, 180, 60, "image", {"c": 3, "sub": "postgres:16.16"}], ["box", 730, 30, 150, 60, "container", {"c": 3, "sub": "a free port"}], ["conn", 730, 190, 150, 60, "connection", {"c": 4, "sub": "@ServiceConnection"}], ["fly", 500, 190, 180, 60, "Flyway", {"c": 4, "sub": "all migrations"}], ["run", 260, 190, 190, 60, "your tests", {"c": 1, "sub": "as many as you like"}], ["end", 20, 190, 190, 60, "end of the run", {"c": 2, "sub": "container is removed"}]], "e": [["mvn", "ctx", {"id": "a"}], ["ctx", "img", {"id": "b"}], ["img", "box", {"id": "c"}], ["box", "conn", {"id": "d"}], ["conn", "fly", {"id": "e"}], ["fly", "run", {"id": "f"}], ["run", "end", {"id": "g"}]], "st": [[["mvn"], "You start the tests as always. No database has to run yet."], [["ctx", "a"], "Spring starts for the test class. A bean that is a container is created before all other beans."], [["img", "b"], "The image is the packed program with everything it needs. The first time it is downloaded, later it is already there."], [["box", "c"], "Docker makes a running container from it. PostgreSQL listens on 5432 inside, and outside it gets any free port."], [["conn", "d"], "Boot asks the container for address, port, user and password. Your application.yaml is not used for this."], [["fly", "e"], "The application starts normally. The database is empty, so Flyway runs every migration from the first one."], [["run", "f"], "All test classes with the same setup share this one start, and so this one container."], [["end", "g"], "The process ends, the wardrobe is emptied, and the container is stopped and removed. The next run begins with an empty database."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "Testing a Spring Boot service" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 8 of 8 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+</body>
+</html>

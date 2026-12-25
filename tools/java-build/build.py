@@ -619,7 +619,7 @@ def build(T, chapters):
 <script src="../../assets/voice.js"></script>
 <script src="../../assets/viz.js"></script>
 <script src="../../assets/jsviz.js"></script>
-<script src="../../assets/javaviz.js"></script>{chr(10) + '<script src="../../assets/springviz.js"></script>' + chr(10) + '<script src="../../assets/springviz2.js"></script>' if spring else ''}
+<script src="../../assets/javaviz.js"></script>{chr(10) + '<script src="../../assets/springviz.js"></script>' + chr(10) + '<script src="../../assets/springviz2.js"></script>' + chr(10) + '<script src="../../assets/springviz3.js"></script>' if spring else ''}
 <script src="../../assets/xv.js"></script>
 <script>
 const PAGE = {js(page)};
