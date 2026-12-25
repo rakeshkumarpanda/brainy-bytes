@@ -8,6 +8,10 @@
    <div class="viz" data-viz="jtx"></div>        @Transactional: which rows stay after a failure, for each kind of exception and call
    <div class="viz" data-viz="jrace"></div>      two writers and one row: lost update, version, one atomic update
    <div class="viz" data-viz="jpool"></div>      guests and a small connection pool, with the slow call inside or outside the transaction
+   <div class="viz" data-viz="jflyway"></div>    files in the jar against the history table: run, skip or refuse
+   <div class="viz" data-viz="jexpand"></div>    old and new copies at the same time while a column changes its name
+   <div class="viz" data-viz="jlock"></div>      the queue in front of a table when an ALTER TABLE has to wait
+   <div class="viz" data-viz="jfill"></div>      filling a column at once or in packets, and how long others wait
    The words around each animation (question, rule, takeaway) are in assets/why/java.js. */
 (() => {
   const K = VIZ.kit, W = VIZ.widgets, esc = K.esc, $ = K.$;
@@ -334,6 +338,150 @@
       R.forEach((r, i) => steps.push({ rows: rows.slice(0, i + 1), m: r.ok ? (r.wait ? `Guest ${r.i} finds no free connection and waits ${r.wait} ms.` : `Guest ${r.i} gets a connection at once.`) + ` It is held for ${r.hold} ms.` : `Guest ${r.i} waits ${lim} ms. No connection comes back in that time, so the pool throws an exception.` }));
       const ok = R.filter(r => r.ok).length, busy = R.reduce((x, r) => x + r.hold, 0);
       steps.push({ rows, m: `<mark>${ok} of ${G} paid.</mark> The connections were held for ${busy} ms in all, and ${ok * DB} ms of that was work for the database.` });
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  const bars = (name, parts, small, cls = '') => `<li class="${cls}"><b>${name}</b><span style="display:flex;height:12px;margin:5px 0;border-radius:6px;overflow:hidden;background:var(--line)">${parts.map(([w, c]) => `<i style="width:${w.toFixed(2)}%;background:${c}"></i>`).join('')}</span><small>${small}</small></li>`;
+
+  /* ---------- jflyway: files against the history ---------- */
+  W.jflyway = el => {
+    const b = K.shell(el, 'What Flyway does at the start', 'Choose how far the database has come and what was done to the files. Then press Play. The left list is the jar, the right one is the history table.');
+    b.innerHTML = `${row('The database is at', sel('v', 'Version of the database', [['0', 'nothing, it is empty'], ['1', 'version 1'], ['2', 'version 2'], ['3', 'version 3']], '2'))}
+      ${row('And somebody', chips('o', [['edit', 'edited the applied file V1', 0], ['late', 'added a late file V1.5', 0], ['typo', 'made a mistake at the end of V3', 0]]))}
+      <div class="jv-grid2"><div><b>Files in the jar</b><ul class="sv-list" data-f></ul></div><div><b>flyway_schema_history</b><ul class="sv-list" data-h></ul></div></div>
+      <p style="margin:6px 0"><span class="jv-res" data-res>not started</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { f: [], h: [], m: 'Press ▶ Play.' };
+      list(b, 'f', st.f.map(x => li(...x)).join(''), 'not read yet'); list(b, 'h', st.h.map(x => li(...x)).join(''), 'no rows');
+      const o = $('[data-res]', b); o.textContent = st.res || 'not finished'; o.className = 'jv-res' + (st.res ? (st.bad ? ' no' : ' yes') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const at = +val(b, 'v'), edit = isOn(b, 'o', 'edit'), late = isOn(b, 'o', 'late'), typo = isOn(b, 'o', 'typo');
+      const F = [[1, 'V1__create_dish.sql', 5528], ...(late ? [[1.5, 'V1_5__late.sql', 9014]] : []), [2, 'V2__add_veg.sql', 2574], [3, 'V3__add_review.sql', 7130]];
+      const f = F.map(([v, n, c]) => ['', n, 'checksum ' + (v === 1 && edit ? 4411 : c)]), h = F.filter(([v]) => v <= at && v !== 1.5).map(([v, , c]) => ['', 'version ' + v, 'checksum ' + c]);
+      const snap = (m, res, bad) => steps.push({ f: f.map(x => x.slice()), h: h.map(x => x.slice()), m, res, bad });
+      steps = [];
+      snap(`Flyway reads the files, sorts them by version and calculates a checksum for each. ${at ? `The history table has ${many(at, 'row')}.` : 'There is no history table yet, so it creates one.'}`);
+      for (let i = 0; i < F.length; i++) {
+        const [v, n] = F[i]; if (v > at) break;
+        if (v === 1.5) { f[i][0] = 'bad'; snap(`<code>${n}</code> is older than version ${at}, but the history does not know it. Other databases may have been built in another order. The start is refused.`, 'refused, a late file', true); P.load(steps.length + 1); return; }
+        const k = h.findIndex(x => x[1] === 'version ' + v), ok = !(v === 1 && edit); f[i][0] = h[k][0] = ok ? 'ok' : 'bad';
+        snap(ok ? `<code>${n}</code> was applied before. The checksums are equal, so there is nothing to do.` : `<code>${n}</code> was applied before, with another checksum. The file no longer says what was done to this database. The start is refused.`, ok ? '' : 'refused, checksum mismatch', !ok);
+        if (!ok) { P.load(steps.length + 1); return; }
+      }
+      let done = 0;
+      for (let i = 0; i < F.length; i++) {
+        const [v, n, c] = F[i]; if (v <= at) continue;
+        f[i][0] = 'on'; snap(`<code>${n}</code> is new. Flyway opens a transaction and runs it.`);
+        if (v === 3 && typo) { f[i][0] = 'bad'; snap(`The last statement fails. PostgreSQL takes back the whole file, the good statements too, and <mark>no row is written</mark>. ${done ? 'The files before it stay applied.' : 'The database is exactly as it was.'} The application does not start.`, 'stopped at version 3', true); P.load(steps.length + 1); return; }
+        f[i][0] = 'ok'; h.push(['ok', 'version ' + v, 'checksum ' + (v === 1 && edit ? 4411 : c)]); done++; snap('It worked. The change and the new row in the history are committed together.');
+      }
+      snap(done ? `<mark>${many(done, 'file')} applied.</mark> The application may start now.` : '<mark>The schema is up to date.</mark> The application may start.', done ? 'now at version 3' : 'up to date');
+      P.load(steps.length + 1);
+    }
+    wireChips(b, 'o', build); watch(b, build); build();
+  };
+
+  /* ---------- jexpand: old and new at the same time ---------- */
+  W.jexpand = el => {
+    const b = K.shell(el, 'Old and new copies side by side', 'Choose the way and add a mistake if you like, then press Play. Each step shows the columns, the copies that are running, and what a guest would see.');
+    b.innerHTML = `${row('Way', sel('w', 'Way of changing', [['ren', 'rename the column at once'], ['exp', 'expand, then contract']], 'ren'))}
+      ${row('Too hasty', sel('h', 'Mistake', [['no', 'no, wait each time'], ['fill', 'fill while release A still runs'], ['drop', 'drop while release C still runs']], 'no'))}
+      <div class="jv-grid2"><div><b>Columns of dish</b><ul class="sv-list" data-c></ul></div><div><b>Running copies</b><ul class="sv-list" data-r></ul></div></div>
+      <p style="margin:6px 0"><span class="jv-res" data-res>not started</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { c: [], r: [], m: 'Press ▶ Play.' };
+      list(b, 'c', st.c.map(x => li(...x)).join(''), 'press Play'); list(b, 'r', st.r.map(x => li(...x)).join(''), 'press Play');
+      const o = $('[data-res]', b); o.textContent = st.res || 'not started'; o.className = 'jv-res' + (st.res ? (st.bad ? ' no' : ' yes') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1700);
+    function build() {
+      const w = val(b, 'w'), hasty = val(b, 'h');
+      const R = { A: 'reads and writes price', B: 'reads price, writes both', C: 'reads price_paise, writes both', D: 'uses price_paise only', N: 'uses price_paise only' };
+      const cp = (k, bad) => [bad ? 'bad' : 'ok', 'release ' + (k === 'N' ? 'B' : k), bad || R[k]];
+      const snap = (c, r, m) => { const bad = r.some(x => x[0] === 'bad'); steps.push({ c, r, m, bad, res: bad ? 'guests see errors' : 'guests notice nothing' }); };
+      const O = ['', 'price', 'rupees'], X = (t, k = '') => [k, 'price_paise', t];
+      steps = [];
+      if (w === 'ren') {
+        snap([O], [cp('A'), cp('A')], 'Two copies of release A are running. Both read the column <code>price</code>.');
+        snap([X('the old column with a new name', 'on')], [cp('A', 'column price does not exist'), cp('A', 'column price does not exist')], 'The migration renames the column. It takes a millisecond, and from now on <mark>every request to the old copies fails</mark>.');
+        snap([X('')], [cp('N'), cp('A', 'column price does not exist')], 'The first new copy is up. Half of the requests work, the other half still meets the old copy.');
+        snap([X('')], [cp('N'), cp('N')], 'Both copies are new and all is well. If release B has a mistake and you want to go back to A, the column is not there any more.');
+      } else {
+        snap([O], [cp('A'), cp('A')], 'Two copies of release A are running. Nothing has changed yet.');
+        snap([O, X('empty, may be missing', 'on')], [cp('A'), cp('A')], 'V2 adds a second column. Release A does not know it and does not mind.');
+        const early = hasty === 'fill';
+        snap([O, X(early ? 'filled now, too early' : 'new rows from B only', early ? 'on' : '')], [cp('B'), cp('A')], `Release B arrives, one copy after the other. B writes both columns. A still writes only the old one${early ? ', and it does so <mark>after</mark> V3 has filled the gaps. Its new dish gets no value in price_paise.' : ', so its dishes have a gap in the new column. Nobody reads that column yet.'}`);
+        snap([O, X(early ? 'one gap left by A' : 'filled by V3', early ? 'bad' : 'on')], [cp('B'), cp('B')], early ? 'Only B is running now. The fill is already done and will not run again, so the gap stays. Still nobody sees it.' : 'Only B is running, so no new gaps can appear. <mark>Now V3 fills the old rows.</mark> From here on both columns always agree.');
+        snap([O, X(early ? 'one gap left by A' : 'complete', early ? 'bad' : '')], early ? [cp('C', 'a dish without a price'), cp('B')] : [cp('C'), cp('B')], early ? 'Release C reads the new column and finds the gap. A dish has no price, and the page of the guest breaks.' : 'Release C reads the new column and still writes both. B reads the old one. They can work side by side.');
+        if (early) { P.load(steps.length + 1); return; }
+        snap([['on', 'price', 'may be missing now'], X('must be there now', 'on')], [cp('C'), cp('C')], 'Only C is running. V4 swaps the duty. The new column must have a value, the old one may be empty.');
+        if (hasty === 'drop') { snap([X('')], [cp('D'), cp('C', 'column price does not exist')], 'V5 drops the old column while a copy of C is still running. C writes both columns, and <mark>each new dish through this copy fails</mark>.'); P.load(steps.length + 1); return; }
+        snap([['', 'price', 'nobody reads it'], X('')], [cp('D'), cp('C')], 'Release D forgets the old column. C still writes it. Both are fine.');
+        snap([X('', 'on')], [cp('D'), cp('D')], 'Only D is running, and nobody has touched the old column for days. V5 drops it. <mark>No guest saw an error at any step.</mark>');
+      }
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jlock: the queue in front of a table ---------- */
+  W.jlock = el => {
+    const b = K.shell(el, 'A queue in front of one table', 'A report is reading, a migration wants the table for itself, and guests keep coming. Change the times and press Play. Yellow is waiting, green is working, red gave up.');
+    b.innerHTML = `${row('Report runs for ms', inp('q', 3000, 'Report in milliseconds', 80))} ${row('lock_timeout in ms', inp('t', 0, 'lock_timeout in milliseconds, 0 for none', 80))} ${row('Guests, one each 500 ms', inp('g', 4, 'Guests', 70))}
+      <ul class="sv-list" data-list></ul>
+      <p style="margin:6px 0"><span class="jv-res" data-w>longest wait of a guest: 0 ms</span></p>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: '', w: 0, m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows, 'nobody at the table');
+      const o = $('[data-w]', b); o.textContent = `longest wait of a guest: ${st.w} ms`; o.className = 'jv-res' + (f ? (st.w > 500 ? ' no' : ' yes') : '');
+      msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const q = int(b, 'q', 100, 600000, 3000), t = int(b, 't', 0, 600000, 0), g = int(b, 'g', 1, 10, 4), M = 500, ALTER = 10, READ = 20;
+      const free = q > M, wait = free ? q - M : 0, gave = t > 0 && wait > t, leave = gave ? M + t : M + wait, end = gave ? leave : leave + ALTER;
+      const G = Array.from({ length: g }, (_, i) => { const a = 1000 + i * 500, s = a < end ? end : a; return { a, w: s - a, e: s + READ }; });
+      const max = Math.max(q, end, ...G.map(x => x.e)), pc = v => v / max * 100, show = v => Math.max(1, pc(v));
+      const W0 = 'var(--hl-line)', OK = 'var(--ok-line)', NO = 'transparent';
+      const rows = [bars('report, select ...', [[pc(q), OK]], `works from 0 to ${q} ms`), bars('migration, alter table ...', [[pc(M), NO], [pc(leave - M), W0], gave ? [1.5, 'var(--bad-line)'] : [show(ALTER), OK]], gave ? `waits ${t} ms, then gives up` : `waits ${wait} ms, works ${ALTER} ms`),
+        ...G.map((x, i) => bars(`guest ${i + 1}, select ... where id = 7`, [[pc(x.a), NO], [pc(x.w), W0], [show(READ), OK]], `waits ${x.w} ms, works ${READ} ms`))];
+      const sofar = k => Math.max(0, ...G.slice(0, k).map(x => x.w));
+      steps = [{ rows: rows[0], w: 0, m: 'A report reads the table. It holds the weakest lock, which says only that nobody may change the shape of the table now.' },
+        { rows: rows.slice(0, 2).join(''), w: 0, m: free ? `After ${M} ms the migration wants the strongest lock. It gets along with no other, so it has to wait for the report. ${gave ? `After ${t} ms it gives up.` : 'It will wait as long as it takes.'}` : 'The report is finished when the migration arrives. It gets its lock at once.' }];
+      G.forEach((x, i) => steps.push({ rows: rows.slice(0, 3 + i).join(''), w: sofar(i + 1), m: x.w ? `Guest ${i + 1} only wants to read one row. He would get along with the report, but <mark>the migration is ahead of him in the queue</mark>. He waits ${x.w} ms.` : `Guest ${i + 1} comes when nobody is waiting for the strong lock. He reads next to the report and is done.` }));
+      const worst = sofar(g);
+      steps.push({ rows: rows.join(''), w: worst, m: gave ? `The migration failed and nothing was changed. The guests waited ${worst} ms at most. Now the migration can be tried again later.` : `The change itself took ${ALTER} ms. Because of the queue a guest waited up to <mark>${worst} ms</mark>. ${worst > 500 ? 'Set a lock_timeout and compare.' : ''}` });
+      P.load(steps.length + 1);
+    }
+    watch(b, build); build();
+  };
+
+  /* ---------- jfill: at once or in packets ---------- */
+  W.jfill = el => {
+    const b = K.shell(el, 'Fill a column in packets', 'Choose the number of rows and the size of a packet, then press Play. Every row of a packet stays locked until the packet is committed.');
+    b.innerHTML = `${row('Rows', inp('n', 300000, 'Rows', 100))} ${row('Rows in a packet', inp('k', 5000, 'Rows in a packet', 90))} ${row('Pause between packets in ms', inp('p', 0, 'Pause in milliseconds', 70))}
+      <ul class="sv-list" data-list></ul>${FOOT}`;
+    let steps = [];
+    const P = K.Player($('.vz-p', b), f => {
+      const st = f ? steps[f - 1] : { rows: '', m: 'Press ▶ Play.' };
+      list(b, 'list', st.rows, 'not started'); msg(b, f, steps.length, st.m);
+    }, 1400);
+    function build() {
+      const n = int(b, 'n', 1, 100000000, 300000), k = Math.min(n, int(b, 'k', 1, 100000000, 5000)), p = int(b, 'p', 0, 10000, 0), US = 2.4, FIX = 1;
+      const calc = s => { const c = Math.ceil(n / s), one = Math.min(n, s) * US / 1000 + FIX; return { c, one, all: n * US / 1000 + c * FIX + (c - 1) * p }; };
+      const fmt = ms => ms >= 1000 ? +(ms / 1000).toFixed(1) + ' s' : +ms.toFixed(ms < 10 ? 1 : 0) + ' ms', num = x => x.toLocaleString('en-US'), me = calc(k), OK = 'var(--ok-line)', LO = 'var(--bad-line)';
+      const prog = (done, lock) => bars('table sale', [[done / n * 100, OK], [lock / n * 100, LO]], `${num(done)} rows final, ${num(lock)} rows locked`);
+      steps = [{ rows: prog(0, 0), m: `${num(n)} rows need a value. We take about ${US} thousandths of a millisecond for each row, as in our measurement, and ${FIX} ms for each commit.` }];
+      for (let i = 0; i < Math.min(me.c, 3); i++) { const d = i * k, l = Math.min(k, n - d); steps.push({ rows: prog(d, l), m: `Packet ${i + 1} changes ${num(l)} rows and keeps them locked for ${fmt(l * US / 1000 + FIX)}. A cashier who needs one of them waits. ${l < n ? 'All other rows are free.' : 'No row is free.'}` }); }
+      if (me.c > 3) steps.push({ rows: prog(n, 0), m: `This goes on, ${num(me.c)} packets in all. If the program stops in the middle, the finished packets stay, and the next run goes on with the gaps.` });
+      const cmp = [...new Set([n, 50000, 5000, 100, k])].filter(s => s <= n).sort((x, y) => y - x);
+      steps.push({ rows: prog(n, 0) + cmp.map(s => { const r = calc(s); return li(s === k ? 'on' : '', s === n ? 'all at once' : num(s) + ' in a packet', `${num(r.c)} commit${r.c > 1 ? 's' : ''}, longest lock ${fmt(r.one)}, in all ${fmt(r.all)}`); }).join(''), m: `With ${num(k)} in a packet nobody waits longer than about <mark>${fmt(me.one)}</mark>, and the whole work takes ${fmt(me.all)}. Compare the other sizes.` });
       P.load(steps.length + 1);
     }
     watch(b, build); build();

@@ -318,5 +318,20 @@ WHY.add({
     "A transaction does not stop a lost update, so calculate in one statement or check a version."],
   "jpool": ["The café owns two umbrellas, and a guest stands talking in the rain. Who gets wet?",
     "connections in use = arrivals each second × seconds that each is held",
-    "Before you enlarge the pool, move the slow call out of the transaction."]
+    "Before you enlarge the pool, move the slow call out of the transaction."],
+  "flow:java-spring-migrations/rolling": ["The shop never closes, but the staff changes. Who speaks the old language and who the new one at half past two?",
+    "schema first, then copy after copy. For some minutes old and new use the same table",
+    "Every migration has to fit the release that is running and the one that is coming."],
+  "jflyway": ["A builder keeps a diary of what was done to the house. What does he do when a page of last year looks different today?",
+    "applied and same checksum: skip. Applied and changed: refuse. New and higher: run once, write a row",
+    "A file that was applied anywhere is history, so repair it with a new file and never by editing it."],
+  "jexpand": ["You change the locks of a house where people are living. When do you take away the old key?",
+    "add the new, write both, fill, read the new, stop the old, drop it",
+    "Add first and remove last, with a complete release between any two steps that old and new code see differently."],
+  "jlock": ["The door is locked for one minute of cleaning, but the cleaner waits for the last guest. Who else waits?",
+    "readers share. ALTER TABLE shares with nobody, and everybody behind it in the queue waits too",
+    "Give every migration a short lock_timeout, because a waiting ALTER TABLE stops the guests behind it."],
+  "jfill": ["A road of ten kilometres gets a new surface. Do you close all of it at once?",
+    "longest wait = rows in a packet × time for a row",
+    "Small packets take a little longer in all, and nobody waits longer than one packet."]
 });
