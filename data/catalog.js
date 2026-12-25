@@ -21869,6 +21869,24 @@ function sdDistModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-clocks-ids", title: "Time, order and unique ids", emoji: "4.2", page: "content/system-design/sd-clocks-ids.html",
+        summary: "Drifting clocks, last write wins, Lamport, vector and hybrid clocks, TrueTime, and ids from UUIDv4 to Snowflake.",
+        keywords: ["clock skew", "NTP", "Lamport clock", "vector clock", "TrueTime", "UUIDv7", "Snowflake"],
+        minutes: 130, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clocks", title: "Why no two clocks agree", emoji: "", group: "Lesson", keywords: ["clock drift", "clock skew", "NTP", "ppm", "wall clock", "monotonic clock", "leap second", "leap smear", "offset", "Cloudflare 2017"] },
+        { id: "wins", title: "The last write wins, and the others vanish", emoji: "", group: "Lesson", keywords: ["last write wins", "LWW", "timestamp", "clock skew", "lost update", "conflict resolution", "Cassandra", "compare and set", "version number"] },
+        { id: "lamport", title: "Order without a clock", emoji: "", group: "Lesson", keywords: ["Lamport clock", "logical clock", "happened before", "concurrent", "causality", "total order", "partial order"] },
+        { id: "vector", title: "Knowing that nobody knew", emoji: "", group: "Lesson", keywords: ["vector clock", "version vector", "siblings", "concurrent", "conflict detection", "Dynamo", "merge", "causality"] },
+        { id: "bounded", title: "Clocks that know their own error", emoji: "", group: "Lesson", keywords: ["hybrid logical clock", "HLC", "TrueTime", "Spanner", "commit wait", "uncertainty interval", "external consistency", "atomic clock", "GPS"] },
+        { id: "ids", title: "Numbers for everybody without asking", emoji: "", group: "Lesson", keywords: ["unique id", "UUID", "UUIDv4", "UUIDv7", "RFC 9562", "Snowflake", "auto increment", "index locality", "B-tree", "birthday problem", "hot spot"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

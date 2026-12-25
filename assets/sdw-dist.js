@@ -325,3 +325,351 @@ else:
     }
   });
 })();
+
+/* =====================================================================================================
+   4.2  Asking for the time: four readings, travel time and correction
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdntp', {
+    title: 'Asking for the time over a slow line',
+    sub: 'Your clock is wrong and the clock of the server is right. Choose the error of your clock and how long the question and the answer travel. The computer sees only the four readings.',
+    ask: 'A friend shouts the time across a valley. The words need a while to reach you. How do you still set your watch correctly?',
+    rule: 'CORRECTION = ((T2 − T1) + (T3 − T4)) ÷ 2.  RIGHT ONLY IF BOTH WAYS TAKE EQUALLY LONG',
+    take: f => { const l = f[f.length - 1]; return l.rest === 0 ? 'Both ways took equally long, so the correction was perfect, however long the way was.' : `The two ways differed by ${Math.abs(l.diff)} ms, and half of that, ${Math.abs(l.rest)} ms, stays in your clock. The four readings cannot show it.`; },
+    W: 660, H: 390,
+    params: [
+      { k: 'err', label: 'Your clock is wrong by (ms)', min: -500, max: 500, step: 50, v: -300 },
+      { k: 'go', label: 'The question travels (ms)', min: 10, max: 200, step: 10, v: 100 },
+      { k: 'back', label: 'The answer travels (ms)', min: 10, max: 200, step: 10, v: 100 }
+    ],
+    tips: [
+      { t: 'Both ways take 100 ms. The correction is exact.', set: { err: -300, go: 100, back: 100 }, play: true },
+      { t: 'The way back is slower. An error stays, and nobody notices.', set: { err: -300, go: 20, back: 180 }, play: true },
+      { t: 'Your clock runs ahead. The correction is negative.', set: { err: 250, go: 50, back: 50 }, play: true }
+    ],
+    code: {
+      python: `@t1 t1 = my_clock()              # question leaves
+@t2 t2 = server_clock()          # question arrives
+@t3 t3 = server_clock()          # answer leaves
+@t4 t4 = my_clock()              # answer arrives
+@tr travel = (t4 - t1) - (t3 - t2)
+@off offset = ((t2 - t1) + (t3 - t4)) / 2
+@set my_clock += offset`
+    },
+    frames(p) {
+      const S = SDD.story(), base = 1000, t2 = base + p.go, t3 = t2 + 10, T = p.go + p.back + 60, X0 = 25;
+      const t1 = base + p.err, t4 = t3 + p.back + p.err, travel = (t4 - t1) - (t3 - t2), off = ((t2 - t1) + (t3 - t4)) / 2, rest = -p.err - off;
+      const R = [];
+      const add = (o, r) => { if (r) R.push(r); S.add({ T, R: R.slice(), ...o }); };
+      add({ ev: { r: 0, t: X0, s: 'T1 = ' + t1, up: true }, say: `Your computer asks the server for the time. Its own clock shows ${t1}. The true time is 1,000, but it does not know that.`, calc: `T1 = ${t1}`, line: 't1' }, `T1 = ${t1}   question leaves, your clock`);
+      add({ msg: { a: 0, ta: X0, b: 1, tb: X0 + p.go, s: p.go + ' ms' }, ev: { r: 1, t: X0 + p.go, s: 'T2 = ' + t2, col: 'purple', dx: -32 }, say: `The question arrives after ${p.go} ms. The server looks at its clock, which is right, and notes ${t2}.`, calc: `T2 = ${t2}`, line: 't2' }, `T2 = ${t2}   question arrives, clock of the server`);
+      add({ ev: { r: 1, t: X0 + p.go + 10, s: 'T3 = ' + t3, col: 'purple', dx: 38 }, say: `The server needs 10 ms for its answer. It writes both readings into it, ${t2} and ${t3}.`, calc: `T3 = ${t3}`, line: 't3' }, `T3 = ${t3}   answer leaves, clock of the server`);
+      add({ msg: { a: 1, ta: X0 + p.go + 10, b: 0, tb: X0 + p.go + 10 + p.back, s: p.back + ' ms', col: 'green' }, ev: { r: 0, t: X0 + p.go + 10 + p.back, s: 'T4 = ' + t4, up: true }, say: `The answer arrives after ${p.back} ms, and your clock shows ${t4}.`, calc: `T4 = ${t4}`, line: 't4' }, `T4 = ${t4}   answer arrives, your clock`);
+      add({ say: `The whole journey took ${t4 - t1} ms on your clock, and ${t3 - t2} of them were spent in the server. So the messages travelled for ${travel} ms.`, calc: `travel = (${t4} − ${t1}) − (${t3} − ${t2}) = ${travel}`, line: 'tr' });
+      add({ say: `Your computer assumes that each way took half of that. Then it is wrong by ${off} ms and corrects itself.`, calc: `correction = ${off}`, line: ['off', 'set'] });
+      add({ fin: true, rest, diff: p.back - p.go, say: rest === 0 ? 'The correction fits exactly. Your clock now shows the true time.' : `The true correction would have been ${-p.err}. Your clock is still wrong by ${Math.abs(rest)} ms, and no message told you.`, calc: `still wrong by ${Math.abs(rest)} ms`, line: [] });
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      SDD.paint(z, f, k, { rows: ['You', 'Server'], T: f.T, y0: 62, gap: 108 });
+      f.R.forEach((t, i) => D.text(z.g, t, 14, 238 + i * 22, { s: 12.5, b: i === f.R.length - 1, c: z.col.ink }));
+      if (f.fin) FDZ.banner(z, f.rest === 0 ? 'Your clock is right' : `Still wrong by ${Math.abs(f.rest)} ms`, f.rest === 0);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.2  Last write wins with two clocks
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdlww', {
+    title: 'The last write wins, or does it',
+    sub: 'Asha changes her address three times. The changes go through two servers, and each server puts the time of its own clock on them. The store keeps the change with the highest time. Choose how wrong the clock of server B is.',
+    ask: 'Two notes lie on the table, each with a time on it. Do you throw away the older note, or the note of the person whose watch is slow?',
+    rule: 'KEEP THE HIGHEST TIME.  THROW THE OTHER ONE AWAY WITHOUT A WORD',
+    take: f => f[f.length - 1].lost ? 'A confirmed change disappeared, and there was no error anywhere. The store followed its rule. Only the clocks did not agree about what later means.' : 'This time the order of the clocks was the order of the events. The distance between two changes was larger than the error of the clock.',
+    W: 660, H: 400,
+    params: [
+      { k: 'err', label: 'Error of the clock of server B (ms)', min: -200, max: 200, step: 10, v: -100 },
+      { k: 'gap', label: 'Time between two changes (ms)', min: 10, max: 200, step: 10, v: 50 }
+    ],
+    tips: [
+      { t: 'B is 100 ms behind, and the changes come 50 ms apart.', set: { err: -100, gap: 50 }, play: true },
+      { t: 'The same clock, and Asha takes more time.', set: { err: -100, gap: 150 }, play: true },
+      { t: 'B is ahead. Now the change after it is lost.', set: { err: 120, gap: 50 }, play: true }
+    ],
+    code: {
+      python: `def write(value):
+@stamp     stamp = my_clock()
+@send     store.put(stamp, value)
+
+def put(stamp, value):               # in the store
+@cmp     if stamp > self.stamp:
+@take         self.stamp, self.value = stamp, value
+@drop     # otherwise: ignored, and the writer still hears yes
+@ok     return "ok"`
+    },
+    frames(p) {
+      const S = SDD.story(), W = [['Main Street', 0], ['Station Road', 1], ['Hill Lane', 0]]; let cur = { s: -1, v: 'nothing' }, lost = 0; const log = [];
+      const T = 100, st = o => S.add({ cur: { ...cur }, log: log.slice(), p, lost, ...o });
+      st({ say: `Server A has the right time. The clock of server B is ${p.err === 0 ? 'right as well' : Math.abs(p.err) + ' ms ' + (p.err < 0 ? 'behind' : 'ahead')}.`, calc: `error of B = ${p.err}`, line: [] });
+      W.forEach(([v, r], i) => {
+        const real = 1000 + i * p.gap, s = real + (r ? p.err : 0), t = 8 + i * 32;
+        st({ ev: { r, t, s: v, up: true, col: r ? 'purple' : 'accent' }, say: `True time ${real}: Asha changes her address to ${v}, through server ${'AB'[r]}. This server puts the time ${s} on it.`, calc: `${v}: stamp ${s}`, line: 'stamp' });
+        const win = s > cur.s, old = cur;
+        if (win) cur = { s, v }; else lost++;
+        log.push([v, s, win]);
+        st({ msg: { a: r, ta: t, b: 2, tb: t + 13, s: String(s), col: win ? 'green' : 'red', at: r ? 0.5 : 0.75 }, say: win ? `The store compares ${s} with ${old.s < 0 ? 'nothing' : old.s}. The new stamp is higher, so ${v} is kept.` : `The store compares ${s} with ${old.s}. The new stamp is not higher, so ${v} is thrown away. Asha still sees a friendly ok.`, calc: `${s} > ${old.s < 0 ? 'nothing' : old.s} ${win ? '✓ keep' : '✗ drop'}`, line: win ? ['send', 'cmp', 'take', 'ok'] : ['send', 'cmp', 'drop', 'ok'] });
+      });
+      const right = W[2][0];
+      st({ fin: true, right: cur.v === right, say: `The store says ${cur.v}. ${cur.v === right ? 'That is what Asha chose last.' : 'Asha chose ' + right + ' last.'} ${lost ? `${lost} confirmed change${lost > 1 ? 's were' : ' was'} dropped on the way.` : 'No change was dropped.'}`, calc: `dropped: ${lost}`, line: [] });
+      return S.fr.map(f => Object.assign(f, { T }));
+    },
+    paint(z, f, fr, k) {
+      SDD.paint(z, f, k, { rows: ['Server A', 'Server B', 'Store'], T: f.T, y0: 60, gap: 88 });
+      SDD.box(z, 8, 280, 316, 50, 'The store holds', [f.cur.s < 0 ? 'nothing yet' : `${f.cur.v}, stamp ${f.cur.s}`], { col: 'accent', on: true });
+      SDD.box(z, 336, 280, 316, 50, 'Dropped without a word', [f.log.filter(l => !l[2]).map(l => l[0]).join(', ') || 'nothing'], { col: f.lost ? 'red' : 'green' });
+      if (f.fin) FDZ.banner(z, f.lost ? `${f.lost} confirmed change${f.lost > 1 ? 's' : ''} lost` : 'Nothing lost', !f.lost);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.2  Lamport clocks and vector clocks on the reader's own story
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const N = ['A', 'B', 'C'];
+  function parse(s) {
+    const t = String(s).toUpperCase().split(/[\s,]+/).filter(Boolean);
+    if (!t.length || t.length > 9) throw new Error('Type 1 to 9 events, for example A, A>B, C.');
+    return t.map(x => { const m = /^([ABC])(?:>([ABC]))?$/.exec(x); if (!m || m[1] === m[2]) throw new Error(`I cannot read ${x}. Write A for something that A does alone, and A>B for a message from A to B.`); return [N.indexOf(m[1]), m[2] ? N.indexOf(m[2]) : -1]; });
+  }
+  const slots = E => E.reduce((a, e) => a + (e[1] < 0 ? 1 : 2), 0);
+
+  CW.trace('sdlamport', {
+    title: 'Counting instead of looking at a clock',
+    sub: 'Three people. A means that A does something alone, and A>B is a message from A to B. Type your own story. Everybody has one counter.',
+    ask: 'Nobody has a watch. Can you still say which of two things happened first?',
+    rule: 'EVERY EVENT: COUNT UP BY 1.  ON RECEIVING: FIRST JUMP TO THE NUMBER ON THE MESSAGE',
+    take: 'If one event could have caused another, its number is smaller. The other direction is not true. A smaller number does not prove that the event came first.',
+    W: 660, H: 340,
+    params: [{ k: 's', label: 'The story', type: 'text', v: 'A, C, A>B, B, C, B>C' }],
+    tips: [
+      { t: 'The story of the shopping list.', set: { s: 'A, C, A>B, B, C, B>C' }, play: true },
+      { t: 'C does a lot, and A sends one late message. Watch the jump.', set: { s: 'A, A, A, A, A>B, B>C' }, play: true },
+      { t: 'No messages at all. The numbers mean nothing between two people.', set: { s: 'A, A, B, C, C, C' }, play: true }
+    ],
+    code: {
+      python: `def event():
+@one     self.clock += 1
+@ret     return self.clock
+
+def send(message):
+@send     message.stamp = event()
+
+def receive(message):
+@jump     self.clock = max(self.clock, message.stamp)
+@rone     self.clock += 1`
+    },
+    frames(p) {
+      const E = parse(p.s), S = SDD.story(), c = [0, 0, 0], T = slots(E) + 1; let t = 1, jumps = 0;
+      const add = o => S.add({ T, c: c.slice(), ...o });
+      add({ say: 'All three counters stand at 0. Nobody has a clock.', calc: 'A = 0, B = 0, C = 0', line: [] });
+      E.forEach(([a, b]) => {
+        const q = ++c[a];
+        add({ who: a, ev: { r: a, t, s: String(q), up: true, col: b < 0 ? 'cv' : 'accent' }, say: b < 0 ? `${N[a]} does something. Its counter goes from ${q - 1} to ${q}.` : `${N[a]} sends a message to ${N[b]}. Sending is an event too, so the counter goes to ${q}, and the message carries this number.`, calc: `${N[a]}: ${q - 1} + 1 = ${q}`, line: b < 0 ? ['one', 'ret'] : ['send', 'one'] });
+        t++;
+        if (b >= 0) {
+          const old = c[b], m = Math.max(old, q); c[b] = m + 1; if (m > old) jumps++;
+          add({ who: b, msg: { a, ta: t - 1, b, tb: t, s: String(q) }, ev: { r: b, t, s: String(c[b]), up: true, col: 'green' }, say: `${N[b]} receives it. The counter of ${N[b]} is ${old}, the message says ${q}. The larger one is ${m}, and one more makes ${c[b]}.`, calc: `${N[b]}: max(${old}, ${q}) + 1 = ${c[b]}`, line: ['jump', 'rone'] });
+          t++;
+        }
+      });
+      const all = S.fr[S.fr.length - 1].ev.map(e => [+e.s, N[e.r]]).sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1));
+      add({ fin: true, order: all.map(x => x[0] + x[1]).join('  '), say: 'Everybody can now sort all events by number, and by name where two numbers are equal. All get the same list.', calc: all.map(x => x[0] + x[1]).join(' '), line: [] });
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      SDD.paint(z, f, k, { rows: N, T: f.T, y0: 60, gap: 90 });
+      if (f.fin) FDZ.banner(z, 'One order for all: ' + f.order, true);
+    }
+  });
+
+  const cmp = (a, b) => { const l = a.every((v, i) => v <= b[i]), g = a.every((v, i) => v >= b[i]); return l && g ? 'the same event' : l ? 'before' : g ? 'after' : 'concurrent'; };
+  CW.trace('sdvector', {
+    title: 'A counter for everybody',
+    sub: 'The same kind of story, and now each person keeps three counters: what I know of A, of B and of C. At the end two events are compared. Choose them by their number in the story.',
+    ask: 'Two people changed the same document. Did the second one know of the first change, or did they work past each other?',
+    rule: 'ALL NUMBERS SMALLER OR EQUAL: BEFORE.  SOME SMALLER, SOME LARGER: CONCURRENT',
+    take: f => { const l = f[f.length - 1]; return l.rel === 'concurrent' ? 'Neither of the two could have known of the other. The three numbers show this, and a single number could not.' : `One of them knew of the other, so there is a clear order. The price for this knowledge is one number for each participant on every message.`; },
+    W: 660, H: 390,
+    params: [
+      { k: 's', label: 'The story', type: 'text', v: 'A, A>B, C, B, C>B' },
+      { k: 'x', label: 'First event to compare', min: 1, max: 12, v: 2 },
+      { k: 'y', label: 'Second event to compare', min: 1, max: 12, v: 4 }
+    ],
+    tips: [
+      { t: 'Event 2 and event 4. They did not know of each other.', set: { s: 'A, A>B, C, B, C>B', x: 2, y: 4 }, play: true },
+      { t: 'Event 1 and event 5. A chain of messages leads from one to the other.', set: { s: 'A, A>B, C, B, C>B', x: 1, y: 5 }, play: true },
+      { t: 'Only C talks to nobody. It is concurrent with everything.', set: { s: 'C, A, A>B, B>A, C', x: 1, y: 6 }, play: true }
+    ],
+    code: {
+      python: `def event():
+@one     clock[me] += 1
+
+def receive(message):
+@jump     for who in clock:
+@max         clock[who] = max(clock[who], message.clock[who])
+@rone     clock[me] += 1
+
+def before(a, b):
+@cmp     return all(a[w] <= b[w] for w in a) and a != b`
+    },
+    frames(p) {
+      const E = parse(p.s), S = SDD.story(), v = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], T = slots(E) + 1, L = []; let t = 1;
+      const add = o => S.add({ T, v: v.map(q => q.slice()), ...o }), str = a => a.join(', ');
+      add({ say: 'Each person has three counters, for A, B and C. All of them are 0.', calc: 'everybody: 0, 0, 0', line: [] });
+      E.forEach(([a, b]) => {
+        v[a][a]++; L.push({ r: a, v: v[a].slice() });
+        const n = L.length;
+        add({ who: a, ev: { r: a, t, s: `${n}: ${str(v[a])}`, up: n % 2 === 1, col: b < 0 ? 'cv' : 'accent' }, say: `Event ${n}. ${N[a]} ${b < 0 ? 'does something' : 'sends a message to ' + N[b]} and counts its own number up. It now knows ${str(v[a])}.`, calc: `event ${n}: ${str(v[a])}`, line: 'one' });
+        t++;
+        if (b >= 0) {
+          const m = v[a].slice(), old = v[b].slice(); v[b] = v[b].map((q, i) => Math.max(q, m[i])); v[b][b]++; L.push({ r: b, v: v[b].slice() });
+          const j = L.length;
+          add({ who: b, msg: { a, ta: t - 1, b, tb: t }, ev: { r: b, t, s: `${j}: ${str(v[b])}`, up: j % 2 === 1, col: 'green' }, say: `Event ${j}. ${N[b]} receives the message with ${str(m)}. It takes the larger number in each place and counts its own up: ${str(v[b])}.`, calc: `event ${j}: max(${str(old)}, ${str(m)}) and +1 = ${str(v[b])}`, line: ['jump', 'max', 'rone'] });
+          t++;
+        }
+      });
+      const x = Math.min(p.x, L.length), y = Math.min(p.y, L.length), A = L[x - 1].v, B = L[y - 1].v, rel = cmp(A, B);
+      add({ x, y, A, B, line: 'cmp', say: `Compare event ${x} with event ${y}, place by place: ${A.map((q, i) => `${q} ${q < B[i] ? '<' : q > B[i] ? '>' : '='} ${B[i]}`).join(', ')}.`, calc: A.map((q, i) => `${N[i]}: ${q} ${q < B[i] ? '<' : q > B[i] ? '>' : '='} ${B[i]}`) });
+      add({ x, y, A, B, rel, fin: true, line: 'cmp', say: rel === 'concurrent' ? `Some places are smaller and some are larger. So event ${x} and event ${y} are concurrent: neither knew of the other.` : rel === 'the same event' ? 'This is the same event twice. Choose two different ones.' : `All places point in one direction. Event ${x} happened ${rel} event ${y}.`, calc: rel });
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      SDD.paint(z, f, k, { rows: N, T: f.T, y0: 62, gap: 88 });
+      if (f.A) { const s = (a, i) => `event ${i}:  ${a.join('  ')}`; D.text(z.g, s(f.A, f.x), 200, 318, { a: 'center', s: 15, b: true, c: z.col.ink }); D.text(z.g, s(f.B, f.y), 460, 318, { a: 'center', s: 15, b: true, c: z.col.ink }); }
+      if (f.fin) FDZ.banner(z, f.rel === 'concurrent' ? 'Concurrent: neither knew of the other' : `Event ${f.x} is ${f.rel}${f.rel === 'the same event' ? '' : ' event ' + f.y}`, f.rel !== 'concurrent');
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.2  An honest clock: an interval, and the wait before a commit becomes visible
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdtruetime', {
+    title: 'A clock that admits its error',
+    sub: 'Two servers commit one after the other. Each clock may be wrong by up to e ms, and says so. A commit takes the latest possible time as its stamp. Choose e, the real errors, and whether the server waits.',
+    ask: 'If you know that your watch may be wrong by five minutes, how can you still be sure that something is over?',
+    rule: 'STAMP = LATEST POSSIBLE NOW.  THEN WAIT UNTIL IT IS SURELY PAST',
+    take: f => { const l = f[f.length - 1]; return l.ok ? (l.wait ? `Waiting ${l.w} ms made sure that the first stamp was in the past everywhere before anyone could see the change. So the second stamp had to be larger.` : 'The stamps are in the right order, but only because the clocks were kind this time.') : 'The second change began after the first one was finished and still got a smaller stamp. A reader who sorts by stamp sees the effect before the cause.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'e', label: 'Largest error e (ms)', min: 1, max: 10, v: 4 },
+      { k: 'a', label: 'Real error of clock 1', min: -10, max: 10, v: 4 },
+      { k: 'b', label: 'Real error of clock 2', min: -10, max: 10, v: -4 },
+      { k: 'wait', label: 'Wait before showing the commit', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Clock 1 is ahead and clock 2 is behind, and the server waits.', set: { e: 4, a: 4, b: -4, wait: true }, play: true },
+      { t: 'The same clocks without waiting.', set: { e: 4, a: 4, b: -4, wait: false }, play: true },
+      { t: 'Better clocks. The wait becomes short.', set: { e: 1, a: 1, b: -1, wait: true }, play: true }
+    ],
+    code: {
+      python: `def commit():
+@now     earliest, latest = clock.now()      # now - e, now + e
+@stamp     stamp = latest
+@wait     while clock.now().earliest <= stamp:
+@sleep         sleep()                         # commit wait
+@show     make_visible(stamp)`
+    },
+    frames(p) {
+      const e = p.e, a = Math.max(-e, Math.min(e, p.a)), b = Math.max(-e, Math.min(e, p.b)), S = SDD.story(), t0 = 8;
+      const s1 = t0 + a + e, vis = p.wait ? s1 + e - a + 0.0 : t0 + 1, W = Math.round((vis - t0) * 10) / 10;
+      /* earliest(t) = t + a − e > s1  <=>  t > s1 + e − a */
+      const t2 = vis + 2, s2 = t2 + b + e, T = Math.max(44, t2 + 14), ok = s2 > s1, add = o => S.add({ T, e, W, ...o });
+      add({ say: `Both servers know that their clocks may be wrong by up to ${e} ms. In truth clock 1 is wrong by ${a} and clock 2 by ${b}. Nobody knows these two numbers.`, calc: `e = ${e}`, line: [] });
+      add({ ev: { r: 0, t: t0, s: 'commit 1 asked', up: true }, say: `True time ${t0}. Server 1 wants to commit. Its clock shows ${t0 + a}, so now is somewhere between ${t0 + a - e} and ${t0 + a + e}.`, calc: `now 1 = [${t0 + a - e}, ${t0 + a + e}]`, line: 'now' });
+      add({ s1, say: `It takes the latest possible time as the stamp, ${s1}.`, calc: `stamp 1 = ${s1}`, line: 'stamp' });
+      if (p.wait) add({ s1, span: { r: 0, a: t0, b: vis, s: 'waits', col: 'orange' }, say: `It waits until even the earliest possible time is past ${s1}. That takes ${W} ms, twice the error.`, calc: `wait ${W} ms`, line: ['wait', 'sleep'] });
+      add({ s1, ev: { r: 0, t: vis, s: 'visible', col: 'green', dx: p.wait ? 0 : 22 }, say: p.wait ? `True time ${vis}. The stamp ${s1} is surely in the past, and now the change may be seen.` : `Without waiting the change is visible at once. The stamp ${s1} still lies in the future.`, calc: `visible at ${vis}`, line: 'show' });
+      add({ s1, msg: { a: 0, ta: vis, b: 1, tb: t2, s: '' }, ev: { r: 1, t: t2, s: 'commit 2 asked', col: 'purple' }, say: `A customer sees the change and at once does something through server 2. It is true time ${t2}. Clock 2 shows ${t2 + b}.`, calc: `now 2 = [${t2 + b - e}, ${t2 + b + e}]`, line: 'now' });
+      add({ s1, s2, ok, wait: p.wait, w: W, fin: true, say: `The second stamp is ${s2}. ${ok ? `It is larger than ${s1}, as it should be.` : `It is not larger than ${s1}, although the second change came later.`}`, calc: `${s2} > ${s1} ${ok ? '✓' : '✗'}`, line: 'stamp' });
+      return S.fr;
+    },
+    paint(z, f, fr, k) {
+      const n = Math.floor(f.T / 5);
+      SDD.paint(z, f, k, { rows: ['Server 1', 'Server 2'], T: f.T, y0: 86, gap: 96, ty: 44, ticks: Array.from({ length: n + 1 }, (_, i) => i * 5) });
+      D.text(z.g, 'true time in ms', 100, 20, { s: 10.5, c: z.col.ink2 });
+      SDD.box(z, 8, 236, 316, 50, 'Stamp of commit 1', [f.s1 === undefined ? 'not chosen yet' : String(f.s1)], { col: 'accent', on: f.s1 !== undefined });
+      SDD.box(z, 336, 236, 316, 50, 'Stamp of commit 2', [f.s2 === undefined ? 'not chosen yet' : String(f.s2)], { col: 'purple', on: f.s2 !== undefined });
+      if (f.fin) FDZ.banner(z, f.ok ? 'Later event, larger stamp' : 'Later event, smaller stamp', f.ok);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   4.2  Making an id without asking anybody
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdsnow', {
+    title: 'An id in three parts',
+    sub: 'To keep the numbers readable, this small version uses 8 bits for the time, 3 bits for the machine and 4 bits for the counter. Type the milliseconds in which ids are asked for.',
+    ask: 'A hundred machines hand out numbers at the same time and never talk to each other. How can no two numbers be equal?',
+    rule: 'ID = TIME, THEN MACHINE, THEN COUNTER.  SAME TIME AND MACHINE: COUNT UP',
+    take: f => { const l = f[f.length - 1]; return l.ref ? 'When the clock went back, the maker refused to work. An id from the past could be one that was already given out.' : 'No two ids are equal, because no two have the same time, machine and counter. They grow with the time, so sorting by id is nearly sorting by age.'; },
+    W: 660, H: 380,
+    params: [
+      { k: 'm', label: 'Number of this machine', min: 0, max: 7, v: 5 },
+      { k: 't', label: 'Milliseconds in which an id is asked for (0 to 255)', type: 'text', v: '20 20 21 25 24' }
+    ],
+    tips: [
+      { t: 'Two ids in the same millisecond, and a clock that goes back at the end.', set: { m: 5, t: '20 20 21 25 24' }, play: true },
+      { t: 'Another machine at the same times. Compare the numbers.', set: { m: 6, t: '20 20 21 25 26' }, play: true },
+      { t: 'Five ids in one millisecond.', set: { m: 1, t: '100 100 100 100 100' }, play: true }
+    ],
+    code: {
+      python: `def make():
+@now     now = clock_ms()
+@back     if now < last: raise ClockWentBack
+@same     if now == last: counter += 1
+@new     else: counter = 0
+@last     last = now
+@id     return now << 7 | machine << 4 | counter`
+    },
+    frames(p) {
+      const t = SDD.ints(p.t, 0, 255, 'Milliseconds', 7); let last = -1, n = 0; const out = [], fr = []; let ref = 0;
+      fr.push({ out: [], say: `This is machine ${p.m}. Nobody else has this number, and that was arranged once, when the machine was set up.`, calc: `machine = ${p.m} = ${p.m.toString(2).padStart(3, '0')}`, line: [] });
+      t.forEach(now => {
+        if (now < last) { ref++; fr.push({ out: out.slice(), bad: true, now, say: `The clock shows ${now}, and the last id was made at ${last}. The clock went back, so the maker refuses.`, calc: `${now} < ${last} ✗`, line: ['now', 'back'] }); return; }
+        const same = now === last; n = same ? n + 1 : 0; last = now;
+        if (n > 15) throw new Error('This small version has room for 16 ids in one millisecond.');
+        const id = now * 128 + p.m * 16 + n; out.push([id, now, n]);
+        fr.push({ out: out.slice(), cur: [now, p.m, n, id], say: `Time ${now}${same ? ' again, so the counter goes to ' + n : ', a new millisecond, so the counter starts at 0'}. The three parts are written side by side and give ${id}.`, calc: `${now} × 128 + ${p.m} × 16 + ${n} = ${id}`, line: ['now', same ? 'same' : 'new', 'last', 'id'] });
+      });
+      fr.push({ out: out.slice(), cur: fr.map(f => f.cur).filter(Boolean).pop(), fin: true, ref, say: `${out.length} ids, all different and each larger than the one before.${ref ? ` ${ref} request${ref > 1 ? 's were' : ' was'} refused.` : ''}`, calc: `${out.map(o => o[0]).join(' < ')}`, line: [] });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const part = (x, w, name, v, bits, col) => {
+        D.text(z.g, name, x + w / 2, 26, { a: 'center', s: 12, b: true, c: c.ink });
+        MLZ.rr(z.g, x, 36, w - 4, 54, 8, { fill: FDZ.tint(z, col, 0.24), stroke: FDZ.col(z, col), w: 1.6 });
+        D.text(z.g, v === undefined ? '' : v.toString(2).padStart(bits, '0'), x + w / 2, 58, { a: 'center', bl: 'middle', s: 17, b: true, mono: true, c: c.ink });
+        D.text(z.g, v === undefined ? '' : String(v), x + w / 2, 80, { a: 'center', s: 11, c: c.ink2 });
+      };
+      const q = f.cur || [];
+      part(14, 320, 'time, 8 bits', q[0], 8, 'accent'); part(334, 140, 'machine, 3 bits', q[1], 3, 'purple'); part(474, 176, 'counter, 4 bits', q[2], 4, 'orange');
+      if (f.bad) SDD.chip(z, `clock shows ${f.now}: refused`, 330, 116, { stroke: c.red, w: 2 });
+      else if (q.length) D.text(z.g, `id = ${q[3]}`, 330, 120, { a: 'center', s: 17, b: true, c: c.ink });
+      D.text(z.g, 'ids so far', 14, 152, { s: 12, b: true, c: c.ink2 });
+      f.out.forEach((o, i) => { const x = 14 + (i % 4) * 160, y = 162 + Math.floor(i / 4) * 62, on = i === f.out.length - 1 && !f.bad && !f.fin; MLZ.rr(z.g, x, y, 150, 52, 8, { fill: on ? FDZ.tint(z, 'green', 0.3) : c.surf, stroke: on ? FDZ.col(z, 'green') : c.line, w: on ? 2.2 : 1 }); D.text(z.g, String(o[0]), x + 75, y + 22, { a: 'center', s: 16, b: true, c: c.ink }); D.text(z.g, `time ${o[1]}, counter ${o[2]}`, x + 75, y + 41, { a: 'center', s: 10.5, c: c.ink2 }); });
+      if (f.fin) FDZ.banner(z, f.ref ? 'No id from a clock that went back' : 'All different, all in order', !f.ref);
+    }
+  });
+})();
