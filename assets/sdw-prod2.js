@@ -155,7 +155,7 @@ const PRZ = (() => {
     sub: 'The router sends each customer to a cell by its number: number modulo cells. One customer sends a request that kills every server it reaches, and it tries again and again. Choose the number of cells and the poisonous customer.',
     ask: 'One customer can crash any server that he touches. How many others does he take with him?',
     rule: 'DAMAGE ≤ 1 ÷ NUMBER OF CELLS',
-    take: f => { const l = last(f); return `${l.hurt} of 24 customers had no service, that is ${Math.round(l.hurt / 24 * 100)} percent. Nobody repaired anything faster. The damage simply had a wall around it.`; },
+    take: f => { const l = last(f); return `${l.hurt} of 24 customers had no service, that is ${Math.round(l.hurt / 24 * 100)} percent. ${l.hurt === 24 ? 'There is one cell, so nothing stops the damage.' : 'Nobody repaired anything faster. The damage simply had a wall around it.'}`; },
     W: 660, H: 330,
     params: [{ k: 'c', label: 'Cells', min: 1, max: 6, v: 1 }, { k: 'b', label: 'Poisonous customer', min: 0, max: 23, v: 14 }],
     tips: [{ t: 'One big system for everybody.', set: { c: 1, b: 14 }, play: true }, { t: 'Four cells.', set: { c: 4, b: 14 }, play: true }, { t: 'Six cells.', set: { c: 6, b: 14 }, play: true }],
@@ -233,7 +233,7 @@ const PRZ = (() => {
     params: [{ k: 'o', label: 'Order of the file', type: 'select', v: 'all', opts: [['all', 'Copy everything, then install'], ['split', 'Install first, copy the code last']] },
       { k: 'c', label: 'Changed since yesterday', type: 'select', v: 'code', opts: [['code', 'One line of the code'], ['req', 'The list of libraries'], ['none', 'Nothing']] }],
     tips: [{ t: 'Copy everything first, and change one line.', set: { o: 'all', c: 'code' }, play: true }, { t: 'The better order, with the same change.', set: { o: 'split', c: 'code' }, play: true }, { t: 'The better order, with a new library.', set: { o: 'split', c: 'req' }, play: true }],
-    code: { dockerfile: `# all: COPY . . comes before the install
+    code: { dockerfile: `# all: COPY . . comes first
 @from FROM python:3.13-slim
 @req COPY requirements.txt .
 @inst RUN pip install -r requirements.txt
@@ -640,7 +640,7 @@ const PRZ = (() => {
 
   CW.trace('sdrrotate', {
     title: 'Changing a password while the shop is open',
-    sub: 'Several copies of a service use one password for the database. They read the new one at different times. Choose the order of the steps and look at who is locked out.',
+    sub: 'Several copies of a service use one password for the database. They read the new one at different times. Choose for how many minutes both the old and the new one are valid, and look at who is locked out.',
     ask: 'The password must be changed today. Who is still using the old one?',
     rule: 'ADD THE NEW ONE, WAIT UNTIL ALL USE IT, THEN REMOVE THE OLD ONE',
     take: f => { const l = last(f); return l.bad ? `There were ${l.bad} failed minutes. The old password was gone before everybody had the new one.` : 'Nobody was locked out, because for a while both passwords were valid.'; },
