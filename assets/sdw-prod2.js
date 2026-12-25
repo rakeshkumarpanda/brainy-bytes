@@ -1,11 +1,11 @@
 /* ===== System Design, section 7 Production: animations of chapters 7.5 (regions and recovery), 7.6 (containers),
    7.7 (compute and cost) and 7.8 (security and privacy). Chapters 7.1 to 7.4 use assets/sdw-prod.js, and this file
-   does not need that one. All names begin with sdr. Helpers: SDZ, FDZ and PRZ below.
-     PRZ.t(z, text, x, y, o)               one line of text, middle aligned on y. o.a, o.s, o.b, o.c, o.w (fits into w)
-     PRZ.cell(z, x, y, w, h, text, col, o) a small coloured box with a centred label. o.on, o.s, o.dash
-     PRZ.pl(n, word)                       '1 server', '3 servers'
-     PRZ.dur(min)                          minutes as '45 min', '3 h 30 min' ===== */
-const PRZ = (() => {
+   does not need that one. All names begin with sdr. Helpers: SDZ, FDZ and PRZ2 below.
+     PRZ2.t(z, text, x, y, o)               one line of text, middle aligned on y. o.a, o.s, o.b, o.c, o.w (fits into w)
+     PRZ2.cell(z, x, y, w, h, text, col, o) a small coloured box with a centred label. o.on, o.s, o.dash
+     PRZ2.pl(n, word)                       '1 server', '3 servers'
+     PRZ2.dur(min)                          minutes as '45 min', '3 h 30 min' ===== */
+const PRZ2 = (() => {
   const { D } = MLZ;
   const t = (z, s, x, y, o = {}) => D.text(z.g, s, x, y, { a: o.a, bl: 'middle', s: o.w ? MLZ.fit(z.g, s, o.w, o.s || 12, { b: o.b }) : (o.s || 12), b: o.b, c: o.c ? FDZ.col(z, o.c) : z.col.ink });
   function cell(z, x, y, w, h, s, col, o = {}) {
@@ -21,7 +21,7 @@ const PRZ = (() => {
 
 /* ================================================================ 7.5 regions and recovery */
 (() => {
-  const { t, cell, pl, dur, last } = PRZ;
+  const { t, cell, pl, dur, last } = PRZ2;
 
   CW.trace('sdrgap', {
     title: 'Two clocks around one disaster',
@@ -221,7 +221,7 @@ const PRZ = (() => {
 
 /* ================================================================ 7.6 containers */
 (() => {
-  const { t, cell, pl, last } = PRZ;
+  const { t, cell, pl, last } = PRZ2;
 
   CW.trace('sdrlayers', {
     title: 'Which layers must be built again',
@@ -410,7 +410,7 @@ const PRZ = (() => {
 
 /* ================================================================ 7.7 compute and cost */
 (() => {
-  const { t, cell, pl, last } = PRZ;
+  const { t, cell, pl, last } = PRZ2;
   const usd = v => '$' + (v >= 100 ? String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ',') : v.toFixed(2));
 
   CW.trace('sdrcold', {
@@ -572,7 +572,7 @@ const PRZ = (() => {
 
 /* ================================================================ 7.8 security and privacy */
 (() => {
-  const { t, cell, pl, last } = PRZ;
+  const { t, cell, pl, last } = PRZ2;
   const line = (z, a, b, c, w = 2) => MLZ.D.arrow(z.g, a[0], a[1], b[0], b[1], FDZ.col(z, c), w);
 
   const ST = {
