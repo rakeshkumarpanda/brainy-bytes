@@ -1,6 +1,18 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pyreqflow": ["A parcel goes through the front door, the post room and a desk before anyone opens it. What does a request pass through in FastAPI?",
+    "In through middleware, router, dependencies, body check and endpoint, out the same way",
+    "Every layer can stop the request, and every error comes back in one shape from its handler."],
+  "pysaload": ["You fetch twenty library cards, then walk back to the shelf once for each card. Why is that slow?",
+    "Lazy loads send one query per object: N + 1 in total",
+    "Load related rows up front with selectinload or joinedload, and use raiseload to catch the slow kind in tests."],
+  "pytesttx": ["You test a recipe in the kitchen, then throw the dish away so the next cook starts clean. How do tests do that with a database?",
+    "BEGIN before the test, SAVEPOINT for the app, ROLLBACK after",
+    "A rollback per test makes every test start from the same empty tables, in any order."],
+  "pyjobq": ["A shop clerk has a pile of orders. One phone line drops, one clerk goes home sick, and one order is written down twice. How does every order get done once?",
+    "Claim with a lock, retry with backoff, come back after the lease, skip a used key",
+    "Retries and crashes are normal. An idempotency key makes running a job twice harmless."],
   "pyretry": ["A shop phone is busy and a hundred people redial every ten seconds. Why does it stay busy?",
     "Wait longer after each failure, plus a random bit",
     "Backoff with jitter spreads the retries out, so a tired server can recover."],

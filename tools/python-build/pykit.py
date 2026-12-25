@@ -4,6 +4,9 @@
     run(key)                   a Python example (cvkit code()) with a "Download this program" link under it
     local(key, why)            the same, for a program that needs your own computer (threads, sockets, a web server).
                                The build still runs it with CPython and shows the real output
+    server(key, why, needs)    a program that talks to a real PostgreSQL 16 or redis-server. The build runs it on the build
+                               machine against fresh servers (services.py), caches the output and shows it. Edit and run
+                               is off, because the browser's Python cannot reach a database server
     show(title, src, notes)    a listing that is not run here (a Django project file, a tkinter window, a shell command).
                                notes = {line number: what this line does}
     term(lines)                a terminal session: commands and what they print
@@ -42,6 +45,23 @@ def local(key, why):
     STATE['local'].add(key)
     return (code(key).replace('"></div>', '" data-local="1"></div>', 1) + f'<div class="py-local"><b>Run this one on your own computer.</b> {why} The output above comes from a real run '
             f'with CPython when this page was built.</div><div class="py-dlrow">{_dl(key)}<span>Run it with <code>python3 {key}.py</code>.</span></div>')
+
+
+NEED = {'pg': 'PostgreSQL 16', 'redis': 'redis-server', 'http': 'uvicorn server'}
+
+
+def server(key, why='', needs=('pg',)):
+    """A program that needs a real database, Redis or a real uvicorn server. needs holds 'pg', 'redis' and 'http'."""
+    STATE['local'].add(key)
+    what = ' and '.join(NEED[n] for n in needs)
+    env = ' and '.join({'pg': '<code>DATABASE_URL</code>', 'redis': '<code>REDIS_URL</code>', 'http': '<code>APP_PORT</code>'}[n] for n in needs)
+    fresh = [w for n, w in (('pg', 'a new empty database'), ('redis', 'an empty Redis'), ('http', 'a free port')) if n in needs]
+    box = code(key).replace('"></div>', f'" data-local="1" data-server="{",".join(needs)}"></div>', 1)
+    return (box + f'<div class="py-local py-srv"><b>Ran on the build machine with a real {what}.</b> {why} The Python inside this page cannot '
+            f'open a connection to a server, so Edit and run is off here. The output above is real: the build gave this program '
+            f'{" and ".join(fresh)}, ran it, and saved what it printed. On your own computer it reads {env} and falls back to '
+            f'localhost.</div><div class="py-dlrow">{_dl(key)}<span>Start the servers it needs first (see the setup lesson), then run '
+            f'<code>python3 {key}.py</code>.</span></div>')
 
 
 def show(title, src, notes=None, lang='python'):
