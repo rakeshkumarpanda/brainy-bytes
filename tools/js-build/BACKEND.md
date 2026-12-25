@@ -59,15 +59,17 @@ export default defineConfig({ plugins: [swc.vite({ module: { type: "es6" } })], 
 - Animations live in `assets/nodeviz.js`, one `W.name = el => {...}` each on the shared `VIZ.kit`. Names start with `nd`. The question, rule and takeaway go in `assets/why/javascript.js` under the same name. `flow` and `lanes` animations need no code, only data in `dg` and `lanes`, and their key there is `flow:js-express/tree`.
 - `{{ch:js-express}}` prints the chapter number. A chapter must exist before you can name it like this.
 - Widgets there now: ndroute, ndasync, ndzod, nderr (js-express), ndsql, ndmig, ndtx, ndrace (js-express-data), ndjwt, ndlimit, ndproxy, nddrain (js-express-ship), ndbox, ndmod, ndscope (nest-start). Most are written with the helper `nd(name, {t, s, ctl, view, steps})`, see the comment at the top of the file. Test the `steps` function of a new one in Node.js against the real library, for all settings.
+- `assets/nodeviz2.js` holds the widgets from nest-pipeline on: ndpipe, ndlevel, ndonion, ndfilter (nest-pipeline), ndquery, ndenv, ndpatch, ndbreak (nest-validate-config), ndsave, ndnplus, ndtxrepo, ndseek (nest-data), ndorder, ndgate, ndrefresh, ndguess (nest-auth). It takes the helper and the picture parts from `VIZ.nd`, which nodeviz.js exports, so set `'widgets': ['nodeviz.js', 'nodeviz2.js']`.
 - `assets/playside.js` puts a "Try it in the playground" button under code. Its list `CANNOT.js` names the packages that cannot run there. Add a package when your chapter uses a new one.
 - The build refuses em dashes, en dashes and semicolons in prose, unused code blocks and animations, and missing narration.
 
 ## The next chapters
 
-1. Copy the frame of `topics/25g-nest-start.py` to `25h-nest-pipeline.py`: `MODULE`, `CALL`, `MAIN`, `CODES`, `PARTS`, `SAY`, `QUIZ`, `CALC`, `EX`, `T`. The builder finds the file by itself and sorts by name.
+1. Done: `25d` to `25k` (js-express, js-express-data, js-express-ship, nest-start, nest-pipeline, nest-validate-config, nest-data, nest-auth). Copy the frame of `topics/25k-nest-auth.py` for `25l`: `MODULE`, `CALL`, `MAIN`, `CODES`, `PARTS`, `SAY`, `QUIZ`, `CALC`, `EX`, `T`. The builder finds the file by itself and sorts by name.
 2. Try programs first with `try.py FILE.py key`. A file with only `CODES` is enough.
-3. nest-start leaves two things open on purpose for nest-pipeline: a POST without a body ends with 500 because nothing checks it, and no route asks who is calling. Pipes were met once (`ParseIntPipe`), guards and exception filters only by name.
-4. Later chapters can use `db=True` for `DATABASE_URL` and `redis=True` for `REDIS_URL` with `nest(...)` too.
+3. Left open for a chapter on tests: overriding providers, a real Postgres for the repositories (nest-data promises it), requests over HTTP. nest-auth has a test that walks over all routes, nest-data one that finds a forgotten migration.
+4. Left open for a chapter on queues: the outbox (nest-data names it).
+5. People in the examples: Ravi is customer 7, Asha is admin 8, Meena from the kitchen is 9. Prices are whole rupees.
 
 ## Facts that surprised us
 
@@ -84,3 +86,11 @@ export default defineConfig({ plugins: [swc.vite({ module: { type: "es6" } })], 
 - Drizzle wraps driver errors. The SQLSTATE code is in `err.cause.code`.
 - One request to a slow handler blocks the pages of all others in the same process. Round times to 100 ms with `Math.round(ms / 100) * 100` so that the page does not change with every build.
 - All packages for the chapters up to js-node-alt are pinned and were run together once: TypeORM, BullMQ, GraphQL, WebSockets (ws), Swagger, JWT, schedule, events, throttler, terminus, Fastify adapter, Fastify, Hono, Vitest. BullMQ needs `connection: {host, port, db}` taken from `REDIS_URL`.
+- `@Body({ schema })` checks nothing until `StandardSchemaValidationPipe` is registered, and there is no warning.
+- Global guards (`APP_GUARD`) in two modules run in the order in which Nest collects the modules: the one in AppModule ran before the one in the imported AuthModule. Put guards that depend on each other into one providers list.
+- `APP_FILTER` providers are asked from the end of the list. Pipes on several arguments run for the last argument first.
+- `ParseIntPipe` accepts `99999999999999999999`. `schema.partial()` keeps the defaults. `OPEN_HOUR=` with `z.coerce.number()` becomes 0.
+- TypeORM `save()` SELECTs first, compares, and writes only the difference. With `@VersionColumn` a stale object overwrites without an error, and the old version number is written back. Check the version in the WHERE of an UPDATE.
+- `typeorm migration:generate` drops constraints that the entity does not know. `synchronize` keeps the data for one plain rename, and loses it when more changes.
+- An injected repository inside `db.transaction` uses another connection. With one connection in the pool it waits for ever.
+- `@nestjs/authentication` (since September 2026) is the official package for logins, and the documentation teaches it. It refuses to start in production without a registered store unless `allowInMemoryStorage` is set. `@nestjs/authorization` exists too and was not tried.

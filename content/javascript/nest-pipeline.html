@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The NestJS request pipeline: middleware, guards, pipes, interceptors and exception filters · JavaScript</title>
+<meta name="description" content="The NestJS 12 request lifecycle in real order: middleware with configure and forRoutes, guards with ExecutionContext, Reflector and APP_GUARD, a Public decorator, pipes such as ParseIntPipe and DefaultValuePipe and your own PipeTransform, interceptors with rxjs map, tap, catchError and timeout, exception filters with @Catch and APP_FILTER, global, controller and route level, custom parameter decorators, and why a lock does not belong in middleware.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 37 of 42</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🛂</span><div><h1>The NestJS request pipeline: middleware, guards, pipes, interceptors and exception filters</h1><p class="lead">Before your method runs, a request passes several stations, and each has one job. One gives it a number, one asks who is there, one checks the values, one measures the time, and one turns errors into calm answers. This chapter lets every station leave a stamp, so you can see the order with your own eyes. Then it builds each of them for the menu service and shows what goes wrong when a job is given to the wrong station.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 70 min read</span><span class="chip">📚 9 parts</span><span class="chip">🎬 4 animations</span><span class="chip">🖥️ 14 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 13 quiz questions</span><span class="chip">🧮 6 calculations</span><span class="chip">🧪 7 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>The order of the stations decides which error a client sees, and that can be tested. The parts on guards, pipes and filters show what to send, which status must win and what an answer must never contain.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#tour" class="qa"><span>🛂</span>The way of one request</a><a href="#middleware" class="qa"><span>🚪</span>Middleware: the door that everybody passes</a><a href="#guards" class="qa"><span>💂</span>Guards: may this request go on</a><a href="#pipes" class="qa"><span>🧪</span>Pipes: turn it, or refuse it</a><a href="#interceptors" class="qa"><span>🎁</span>Interceptors: before and after, in one piece</a><a href="#filters" class="qa"><span>🧯</span>Exception filters: one voice for bad news</a><a href="#levels"><span>🏢</span>Whole app, one controller, one method</a><a href="#lab" class="qa"><span>🧰</span>Hands on lab and assignments</a><a href="#recap"><span>🧭</span>The chapter in one walk</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec qa-part" id="tour" data-say="tour"><div class="sec-num">Part 1</div><h2><span class="sec-em">🛂</span><span>The way of one request</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Knowing the order tells you which error must win. A request without a key and with a broken body has to give 401, never 400.</span></div>
+<p>Think of an airport. You walk in through the door, and a camera counts you. At the first desk somebody looks at your ticket. At the next one your bag goes through a machine. Then you sit in the plane, which is the reason for the whole trip. When you land, your bag comes back to you on a belt. If something is wrong at any desk, you do not go to the next one. You are led to an office, where somebody explains in a calm voice what the problem is.</p>
+<p>The order of the desks is not an accident. Nobody checks the bag of a person without a ticket, because that would be wasted work. And nobody checks the ticket in the plane, because then it is too late. A request in NestJS walks through such a building. The door with the camera is <b>middleware</b>. The desk for tickets is a <b>guard</b>. The machine for bags is a <b>pipe</b>. The plane is your method in the controller. The people who take your bag at the start and give it back at the end are an <b>interceptor</b>. And the office with the calm voice is an <b>exception filter</b>. The comparison fails in one point. At an airport there is one queue. In a server, a thousand requests are in the building at the same moment, and each one is at a different desk.</p>
+<h3>What it looks like without a plan</h3>
+<p>In chapter 36 two things were left open. A POST without a body ended with status 500, and nobody asked who was calling. You could repair both inside the methods. Every method would begin with four lines that check the key, then six lines that check the body, then a <code>try</code> around everything. With 40 routes, that is about 400 lines that all say the same. One day somebody writes route 41 in a hurry and forgets the first four lines. The route works perfectly in every test, for everybody, also for people who should never get in.</p>
+<p>So these lines must move out of the methods and stand in front of them, in a place where they cannot be forgotten. You already know such a place. In chapter 33 it was the line of functions through which each request flows. Express has only one kind of function there, and you decide the order by hand. Nest has five kinds, each with its own job, and the order between the kinds is fixed.</p>
+<h3>Let every station leave a stamp</h3>
+<p>The next program does no useful work at all. Each station writes its name into a list that belongs to the request, like a stamp in a passport. When the answer has left, the list is printed. Five different requests come in, and you should guess the list for each of them before you look.</p>
+<div class="codewrap tests boot" data-k="tour"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Five requests and the stamps they collect · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">AppModule</span> } <span class="k">from</span> <span class="s">"./app.module.js"</span>;
+<span class="k">import</span> { <span class="t">TrailFilter</span>, <span class="t">TrailGuard</span>, <span class="t">TrailInterceptor</span>, <span class="t">TrailPipe</span> } <span class="k">from</span> <span class="s">"./stations.js"</span>;
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+app.useGlobalGuards(<span class="k">new</span> <span class="t">TrailGuard</span>());
+app.useGlobalInterceptors(<span class="k">new</span> <span class="t">TrailInterceptor</span>());
+app.useGlobalPipes(<span class="k">new</span> <span class="t">TrailPipe</span>());
+app.useGlobalFilters(<span class="k">new</span> <span class="t">TrailFilter</span>());
+<span class="k">await</span> app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 src/stations.ts</div><pre class="src" data-file="src/stations.ts"><span class="k">import</span> { <span class="t">ArgumentsHost</span>, <span class="t">CallHandler</span>, <span class="t">CanActivate</span>, <span class="t">Catch</span>, <span class="t">ExceptionFilter</span>, <span class="t">ExecutionContext</span>, <span class="t">HttpException</span>,
+  <span class="t">Injectable</span>, <span class="t">NestInterceptor</span>, <span class="t">NestMiddleware</span>, <span class="t">ParseIntPipe</span>, <span class="t">PipeTransform</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">NextFunction</span>, <span class="t">Request</span>, <span class="t">Response</span> } <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { tap } <span class="k">from</span> <span class="s">"rxjs"</span>;
+
+<span class="k">const</span> trails = <span class="k">new</span> <span class="t">WeakMap</span>&lt;<span class="t">Request</span>, <span class="k">string</span>[]&gt;();                 <span class="c">// one list of stamps for each request</span>
+<span class="k">export</span> <span class="k">const</span> stamp = (req: <span class="t">Request</span>, text: <span class="k">string</span>) =&gt; trails.<span class="k">get</span>(req)?.push(text);
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">TrailMiddleware</span> <span class="k">implements</span> <span class="t">NestMiddleware</span> {
+  use(req: <span class="t">Request</span>, res: <span class="t">Response</span>, next: <span class="t">NextFunction</span>) {
+    trails.<span class="k">set</span>(req, [<span class="s">"middleware"</span>]);
+    res.on(<span class="s">"finish"</span>, () =&gt; console.log(req.method, req.originalUrl, res.statusCode + <span class="s">":"</span>, trails.<span class="k">get</span>(req)!.join(<span class="s">" &gt; "</span>)));
+    next();
+  }
+}
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">TrailGuard</span> <span class="k">implements</span> <span class="t">CanActivate</span> {
+  canActivate(ctx: <span class="t">ExecutionContext</span>) {
+    <span class="k">const</span> req = ctx.switchToHttp().getRequest&lt;<span class="t">Request</span>&gt;();
+    stamp(req, <span class="s">"guard"</span>);
+    <span class="k">return</span> req.headers[<span class="s">"x-guest"</span>] !== <span class="s">"banned"</span>;                  <span class="c">// false means 403</span>
+  }
+}
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">TrailInterceptor</span> <span class="k">implements</span> <span class="t">NestInterceptor</span> {
+  intercept(ctx: <span class="t">ExecutionContext</span>, next: <span class="t">CallHandler</span>) {
+    <span class="k">const</span> req = ctx.switchToHttp().getRequest&lt;<span class="t">Request</span>&gt;();
+    stamp(req, <span class="s">"interceptor in"</span>);
+    <span class="k">return</span> next.handle().pipe(tap(() =&gt; stamp(req, <span class="s">"interceptor out"</span>)));
+  }
+}
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">TrailPipe</span> <span class="k">implements</span> <span class="t">PipeTransform</span> {
+  transform(value: <span class="k">unknown</span>) { console.log(<span class="s">"  the pipe holds"</span>, value); <span class="k">return</span> value; }
+}
+
+<span class="a">@Catch</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">TrailFilter</span> <span class="k">implements</span> <span class="t">ExceptionFilter</span> {
+  <span class="k">catch</span>(err: <span class="k">unknown</span>, host: <span class="t">ArgumentsHost</span>) {
+    <span class="k">const</span> http = host.switchToHttp(), status = err <span class="k">instanceof</span> <span class="t">HttpException</span> ? err.getStatus() : <span class="n">500</span>;
+    stamp(http.getRequest(), <span class="s">"filter"</span>);
+    http.getResponse&lt;<span class="t">Response</span>&gt;().status(status).json({ status, error: (err <span class="k">as</span> <span class="t">Error</span>).message });
+  }
+}</pre><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">Controller</span>, <span class="t">Get</span>, <span class="t">MiddlewareConsumer</span>, <span class="t">Module</span>, <span class="t">NestModule</span>, <span class="t">Param</span>, <span class="t">ParseIntPipe</span>, <span class="t">Req</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Request</span> } <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { stamp, <span class="t">TrailMiddleware</span> } <span class="k">from</span> <span class="s">"./stations.js"</span>;
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  <span class="a">@Get</span>(<span class="s">":id"</span>)
+  one(<span class="a">@Param</span>(<span class="s">"id"</span>, <span class="t">ParseIntPipe</span>) id: <span class="k">number</span>, <span class="a">@Req</span>() req: <span class="t">Request</span>) {
+    stamp(req, <span class="s">"handler"</span>);
+    <span class="k">if</span> (id === <span class="n">13</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"the stove is broken"</span>);
+    <span class="k">return</span> { id, name: <span class="s">"Masala dosa"</span> };
+  }
+}
+
+<span class="a">@Module</span>({ controllers: [<span class="t">MenuController</span>] })
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> <span class="k">implements</span> <span class="t">NestModule</span> {
+  configure(consumer: <span class="t">MiddlewareConsumer</span>) { consumer.apply(<span class="t">TrailMiddleware</span>).forRoutes(<span class="s">"{*all}"</span>); }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu/1              200 {&quot;id&quot;:1,&quot;name&quot;:&quot;Masala dosa&quot;}
+GET /menu/1              403 {&quot;status&quot;:403,&quot;error&quot;:&quot;Forbidden resource&quot;}
+GET /menu/abc            400 {&quot;status&quot;:400,&quot;error&quot;:&quot;Validation failed (numeric string is expected)&quot;}
+GET /menu/13             500 {&quot;status&quot;:500,&quot;error&quot;:&quot;the stove is broken&quot;}
+GET /nothing             404 {&quot;status&quot;:404,&quot;error&quot;:&quot;Cannot GET /nothing&quot;}</pre></div><div class="out srvlog"><span>Server log</span><pre>  the pipe holds 1
+GET /menu/1 200: middleware &gt; guard &gt; interceptor in &gt; handler &gt; interceptor out
+GET /menu/1 403: middleware &gt; guard &gt; filter
+  the pipe holds abc
+GET /menu/abc 400: middleware &gt; guard &gt; interceptor in &gt; filter
+  the pipe holds 13
+GET /menu/13 500: middleware &gt; guard &gt; interceptor in &gt; handler &gt; filter
+GET /nothing 404: middleware &gt; filter</pre></div></div>
+<p>Read the log together with the answers. The first request passes all stations, and the interceptor appears twice, once before the method and once after it. The second comes from a banned guest. The guard returned <code>false</code>, and Nest made a 403 of it. There is no stamp from the interceptor and none from the method. The third has the word <code>abc</code> where a number belongs. The guard let it pass, the first half of the interceptor ran, and then <code>ParseIntPipe</code> threw an error. The fourth reached the method and failed there. In this case the second half of the interceptor is missing as well, because its line waits for a value and no value came. The last request has an address that does not exist. Only the middleware saw it, and then the filter.</p>
+<p>So the whole order fits into one line. Middleware, guard, interceptor, pipe, method, interceptor again. An error at any point jumps to the filter. The program also printed what the pipe had in its hands. It was the text <code>abc</code>, and nobody before the pipe had complained about it.</p>
+<div class="viz" data-viz="ndpipe"></div>
+<p>Play it with a good key and the id 2, and then with the id 7 and with the word seven. Then take the key away. You will see that a request without a key never learns that its id was nonsense. This is how it should be. A stranger should not get a lesson about your API.</p>
+<h3>Why it is exactly this order</h3>
+<p>You do not have to learn the order by heart, since each step has a reason. The guard comes before the pipe because looking at a key is cheap, while checking a large body or asking the database for a dish may be expensive. A stranger must not be able to make you do expensive work. The interceptor lies around the pipe, so its stopwatch counts the time of the checks too. And middleware is first because it runs in Express, before Nest has even decided which method is meant.</p>
+<p>That last sentence explains one more thing. A guard can ask which method will be called and read the labels on it. Middleware cannot. It knows the path and nothing else. A later part of this chapter shows how this small difference has opened real services to strangers.</p>
+<h3>How Nest builds the way</h3>
+<p>At the start Nest creates one function for each route and gives it to Express. While it does so, it collects the guards, interceptors, pipes and filters for this route and keeps the finished lists inside the function. When a request comes, nothing has to be searched. The function walks through its lists. The guards are awaited one after another. Then the interceptors are put around the rest like the skins of an onion. In the middle, the pipes work on the arguments, and at last your method is called with them. Around everything lies one <code>try</code> and <code>catch</code>, and its <code>catch</code> leads to the filters.</p>
+<p>This also explains a route that has no guard and no pipe. Its lists are empty and the steps are skipped. You do not pay for stations that you do not use.</p>
+<h3>What it costs, and a wrong belief</h3>
+<p>Every station is a function call, and most of them are gone in a few thousandths of a millisecond. The real price is that the code of one request lies in several files. A new colleague reads the method, sees three lines, and does not know that a guard, two interceptors and a filter take part. This is why it helps to keep the global stations few and to list them in one place.</p>
+<p>People often believe that these five kinds are five names for the same thing, and that you may use whichever you like. They are different because they know different things and stand at different points. The rest of the chapter takes them one by one, and each lesson begins with the question that this kind can answer and the others cannot.</p>
+</section>
+<section class="card reveal jsec qa-part" id="middleware" data-say="middleware"><div class="sec-num">Part 2</div><h2><span class="sec-em">🚪</span><span>Middleware: the door that everybody passes</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Try each protected address in other spellings, with a slash at the end, in capital letters and under old names. The answer must be 401 for all of them.</span></div>
+<p>In a large office building the porter gives each visitor a sticker with a number. He does it for the plumber, for the director and for somebody who only asks the way to the station. He does not know on which floor you have a meeting and he does not care. But for the rest of the day, everybody in the building can write down your number. If a cup is broken on the third floor, the note says number 214, and the porter can look up when 214 came in.</p>
+<p>This is the kind of work that fits to <b>middleware</b>. It is done for all or nearly all requests, and it does not depend on what the request wants. It is the same thing that you know from Express, a function with <code>req</code>, <code>res</code> and <code>next</code>. It has to call <code>next()</code>, or the request stays at the door for ever. The porter differs from it in one respect. He can see your face and your suitcase. Middleware runs before the body is understood by your code and before the route is chosen, so it sees a method, a path and headers.</p>
+<h3>Numbers for all, and a rule for some</h3>
+<p>The program below has two pieces of middleware. The first gives every request a number, sends it back in a header, and puts it into the pocket that you met in chapter 35, <code>AsyncLocalStorage</code>. The second is only one line long and forbids browsers to keep a copy of the menu.</p>
+<div class="codewrap tests boot" data-k="mw"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A request id for all, no-store for some · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/request-id.middleware.ts</div><pre class="src" data-file="src/request-id.middleware.ts"><span class="k">import</span> { <span class="t">Injectable</span>, <span class="t">NestMiddleware</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">AsyncLocalStorage</span> } <span class="k">from</span> <span class="s">"node:async_hooks"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">NextFunction</span>, <span class="t">Request</span>, <span class="t">Response</span> } <span class="k">from</span> <span class="s">"express"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">RequestContext</span> {                                    <span class="c">// the pocket of one request</span>
+  <span class="k">private</span> <span class="k">readonly</span> store = <span class="k">new</span> <span class="t">AsyncLocalStorage</span>&lt;{ id: <span class="k">string</span> }&gt;();
+  run(id: <span class="k">string</span>, fn: () =&gt; <span class="k">void</span>) { <span class="k">this</span>.store.run({ id }, fn); }
+  <span class="k">get</span> id() { <span class="k">return</span> <span class="k">this</span>.store.getStore()?.id ?? <span class="s">"none"</span>; }
+}
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">RequestIdMiddleware</span> <span class="k">implements</span> <span class="t">NestMiddleware</span> {
+  <span class="k">private</span> count = <span class="n">0</span>;
+  constructor(<span class="k">private</span> <span class="k">readonly</span> context: <span class="t">RequestContext</span>) {}       <span class="c">// a class can have wishes, a plain function cannot</span>
+
+  use(req: <span class="t">Request</span>, res: <span class="t">Response</span>, next: <span class="t">NextFunction</span>) {
+    <span class="k">const</span> id = <span class="s">`req-${++this.count}`</span>;                            <span class="c">// short numbers for the page, in real life randomUUID()</span>
+    res.setHeader(<span class="s">"x-request-id"</span>, id);
+    <span class="k">this</span>.context.run(id, next);
+  }
+}</pre><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">Controller</span>, <span class="t">Get</span>, <span class="t">MiddlewareConsumer</span>, <span class="t">Module</span>, <span class="t">NestModule</span>, <span class="t">RequestMethod</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">NextFunction</span>, <span class="t">Request</span>, <span class="t">Response</span> } <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { <span class="t">RequestContext</span>, <span class="t">RequestIdMiddleware</span> } <span class="k">from</span> <span class="s">"./request-id.middleware.js"</span>;
+
+<span class="k">const</span> noStore = (req: <span class="t">Request</span>, res: <span class="t">Response</span>, next: <span class="t">NextFunction</span>) =&gt; { res.setHeader(<span class="s">"cache-control"</span>, <span class="s">"no-store"</span>); next(); };
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> context: <span class="t">RequestContext</span>) {}
+  <span class="a">@Get</span>() list() { <span class="k">return</span> { seenBy: <span class="k">this</span>.context.id }; }
+  <span class="a">@Get</span>(<span class="s">"photos"</span>) photos() { <span class="k">return</span> { seenBy: <span class="k">this</span>.context.id }; }
+}
+<span class="a">@Controller</span>(<span class="s">"health"</span>)
+<span class="k">class</span> <span class="t">HealthController</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> context: <span class="t">RequestContext</span>) {}
+  <span class="a">@Get</span>() ok() { <span class="k">return</span> { seenBy: <span class="k">this</span>.context.id }; }
+}
+
+<span class="a">@Module</span>({ controllers: [<span class="t">MenuController</span>, <span class="t">HealthController</span>], providers: [<span class="t">RequestContext</span>] })
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> <span class="k">implements</span> <span class="t">NestModule</span> {
+  configure(consumer: <span class="t">MiddlewareConsumer</span>) {
+    consumer.apply(<span class="t">RequestIdMiddleware</span>).exclude(<span class="s">"health"</span>).forRoutes(<span class="s">"{*all}"</span>);
+    consumer.apply(noStore).exclude({ path: <span class="s">"menu/photos"</span>, method: <span class="t">RequestMethod</span>.<span class="t">GET</span> }).forRoutes(<span class="t">MenuController</span>);
+  }
+}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">for</span> (<span class="k">const</span> path <span class="k">of</span> [<span class="s">"/menu"</span>, <span class="s">"/menu/photos"</span>, <span class="s">"/health"</span>, <span class="s">"/nothing"</span>]) {
+  <span class="k">const</span> res = <span class="k">await</span> fetch(process.env.<span class="t">BASE</span> + path);
+  <span class="k">const</span> [id, cache] = [<span class="s">"x-request-id"</span>, <span class="s">"cache-control"</span>].map(h =&gt; res.headers.<span class="k">get</span>(h) ?? <span class="s">"-"</span>);
+  console.log(path.padEnd(<span class="n">13</span>), res.status, <span class="s">`id ${id}`</span>.padEnd(<span class="n">9</span>), <span class="s">`cache-control ${cache}`</span>.padEnd(<span class="n">23</span>), res.ok ? <span class="k">await</span> res.text() : <span class="s">""</span>);
+}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>/menu         200 id req-1  cache-control no-store  {&quot;seenBy&quot;:&quot;req-1&quot;}
+/menu/photos  200 id req-2  cache-control -         {&quot;seenBy&quot;:&quot;req-2&quot;}
+/health       200 id -      cache-control -         {&quot;seenBy&quot;:&quot;none&quot;}
+/nothing      404 id req-3  cache-control -</pre></div></div>
+<p>There are two ways to write it, and both are here. <code>noStore</code> is a plain function, and that is enough for a header. <code>RequestIdMiddleware</code> is a class with a method <code>use</code>. It costs more lines, and it gets something for them. The container makes the object, so the class can wish for <code>RequestContext</code> in its constructor.</p>
+<p>A decorator for middleware does not exist. You write the connection in the module, in a method named <code>configure</code>. Nest calls it once at the start. <code>apply</code> says what, <code>forRoutes</code> says where, and <code>exclude</code> makes exceptions. The place can be a path, a path with a method, or a whole controller. The pattern <code>{*all}</code> means every path. It is the way in which Express 5 writes a wildcard, with a name for the star, and the curly brackets make the empty path count too.</p>
+<h3>Reading the four lines</h3>
+<p><code>/menu</code> got both, a number and the header. <code>/menu/photos</code> got a number but may be stored by the browser, because of the exception. <code>/health</code> was excluded from the numbers, and the method read <code>none</code> from the empty pocket. A platform calls such an address every few seconds, and nobody wants to see it in the logs. The last line is the interesting one. The path <code>/nothing</code> has no route and gives 404, and still it has the number 3. Middleware ran before anybody knew that there is no such route. If you want to count the requests of a robot that looks for old addresses, this is the only station that sees them.</p>
+<p>Look at the method <code>list</code> once more. It never received the number as an argument. It asked the context, and the context looked into the pocket of the request that is running right now. A repository five calls further down could do the same for its log line.</p>
+<h3>Why a lock does not belong here</h3>
+<p>It is tempting to check the key in middleware as well, since everybody has to pass. Here is a small service in which somebody did that for the sales report, and a guard for the tax report. Later, both reports got a second, shorter address.</p>
+<div class="codewrap tests boot" data-k="bypass"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A lock on an address, and a lock on the method · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">CanActivate</span>, <span class="t">Controller</span>, <span class="t">Get</span>, <span class="t">MiddlewareConsumer</span>, <span class="t">Module</span>, <span class="t">NestModule</span>, <span class="t">UseGuards</span>, <span class="t">UnauthorizedException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">NextFunction</span>, <span class="t">Request</span>, <span class="t">Response</span> } <span class="k">from</span> <span class="s">"express"</span>;
+
+<span class="k">const</span> lock = (_: <span class="t">Request</span>, res: <span class="t">Response</span>, next: <span class="t">NextFunction</span>) =&gt; res.status(<span class="n">401</span>).json({ stoppedBy: <span class="s">"middleware"</span> });
+<span class="k">class</span> <span class="t">Lock</span> <span class="k">implements</span> <span class="t">CanActivate</span> { canActivate(): <span class="k">boolean</span> { <span class="k">throw</span> <span class="k">new</span> <span class="t">UnauthorizedException</span>(<span class="s">"stopped by the guard"</span>); } }
+
+<span class="a">@Controller</span>() <span class="k">class</span> <span class="t">ReportsController</span> {
+  <span class="a">@Get</span>([<span class="s">"reports/sales"</span>, <span class="s">"sales"</span>]) byPath() { <span class="k">return</span> <span class="s">"the numbers of the day"</span>; }      <span class="c">// a second address was added later</span>
+  <span class="a">@UseGuards</span>(<span class="t">Lock</span>) <span class="a">@Get</span>([<span class="s">"reports/tax"</span>, <span class="s">"tax"</span>]) byGuard() { <span class="k">return</span> <span class="s">"the numbers of the year"</span>; }
+}
+<span class="a">@Module</span>({ controllers: [<span class="t">ReportsController</span>] })
+<span class="k">class</span> <span class="t">AppModule</span> <span class="k">implements</span> <span class="t">NestModule</span> {
+  configure(consumer: <span class="t">MiddlewareConsumer</span>) { consumer.apply(lock).forRoutes(<span class="s">"reports/sales"</span>); }
+}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">await</span> app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /reports/sales       401 {&quot;stoppedBy&quot;:&quot;middleware&quot;}
+GET /sales               200 the numbers of the day
+GET /reports/tax         401 {&quot;message&quot;:&quot;stopped by the guard&quot;,&quot;error&quot;:&quot;Unauthorized&quot;,&quot;statusCode&quot;:401}
+GET /tax                 401 {&quot;message&quot;:&quot;stopped by the guard&quot;,&quot;error&quot;:&quot;Unauthorized&quot;,&quot;statusCode&quot;:401}</pre></div></div>
+<p>The second line is the accident. The lock hangs on the address <code>reports/sales</code>, and the same method now also answers at <code>/sales</code>. Nobody touched the lock, and nobody got a warning. The guard hangs on the method. It does not matter through how many doors you can reach this method, the guard stands directly in front of it.</p>
+<p>This was not only a small mistake of beginners. In December 2025 an advisory was published for Nest itself, <a href="https://advisories.gitlab.com/npm/@nestjs/platform-fastify/CVE-2025-69211/" target="_blank" rel="noopener">CVE-2025-69211</a>. In projects that used the Fastify adapter in versions before 11.1.11, middleware for a path did not run when one letter of the path was written in its percent form, but the controller behind the path still answered. In March 2025 Next.js had a hole with the same result by another way. A header that was meant for internal use made the framework skip its middleware, and the <a href="https://vercel.com/blog/postmortem-on-next-js-middleware-bypass" target="_blank" rel="noopener">report of Vercel</a> says that middleware should not be the only thing that protects a route. The lesson is the same in both cases. Two parts of a program looked at the same address and understood it in different ways. A lock should not depend on an address.</p>
+<h3>How it works inside</h3>
+<p>Nest does not run the middleware itself. At the start it gives each piece to Express with its path, before it registers the routes. So the order is the order of Express. The global middleware from <code>app.use()</code> in <code>main.ts</code> is first, and then that of the modules follows. Within one module it is the order of your lines in <code>configure</code>. If a middleware throws an error or calls <code>next(err)</code>, it goes to the filters just like any other error.</p>
+<p>The famous packages for Express, such as <code>helmet</code> from chapter 35, are middleware of this kind. You use them unchanged with <code>app.use(helmet())</code>. This is a great advantage of having Express below.</p>
+<h3>When to leave it out</h3>
+<p>Take middleware for numbers, for security headers, for compressed answers and for packages that were written for Express. If you need to know which method is meant, take a guard. If you need the result, take an interceptor. A sign of wrong use is a list of paths in <code>forRoutes</code> that grows with every sprint. The list tries to describe something that would be a simple label on the methods.</p>
+<p>Many believe that middleware always sees every request of the app. It sees the requests that reach it. If another middleware before it has answered already, or if somebody excluded the path, it sees nothing. For a count that must be complete, count in the server in front of your app.</p>
+</section>
+<section class="card reveal jsec qa-part" id="guards" data-say="guards"><div class="sec-num">Part 3</div><h2><span class="sec-em">💂</span><span>Guards: may this request go on</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Write one test that visits every route without a key and expects 401, with a short list of public exceptions. It fails on the day when a new route is open by accident.</span></div>
+<p>A museum has a guard at every room. You show a ticket, and he looks at two things. One is the ticket in your hand. The other is the sign on the door behind him. For the entrance hall the sign says open to all, so he does not even look at your ticket. For the room with the gold he wants the ticket with the red line. The guard decides with the ticket and the sign together. Without the sign, he would need a long list in his head of which room needs what.</p>
+<p>A <b>guard</b> in Nest is a class with one method, <code>canActivate</code>. It answers a single question with yes or no, namely may this request reach this method. If it returns <code>true</code>, the request goes on. If it returns <code>false</code>, Nest answers 403. If it throws an error, that error is the answer. The ticket is something in the request. The sign on the door is a label on the method. The museum differs in one thing. Its guard can call a colleague when he is not sure. Your guard must decide, and if it breaks, the answer has to be no.</p>
+<h3>Which side should be the normal one</h3>
+<p>Suppose that you have 40 routes, and 5 of them are open to the public. You could write <code>@UseGuards(StaffGuard)</code> above the other 35. One day somebody adds a route and forgets the line. The route is open, and nobody notices, because an open door does not complain. Now turn it around. The guard stands before all routes, and 5 of them carry a sign that says public. If somebody forgets the sign, the route is closed. The first customer complains within the hour, and you add the sign. One mistake is silent and dangerous. The other one is loud and harmless.</p>
+<p>So the guard has to be global, and it has to read signs. The next program does this for the menu. Everybody may read the list of dishes. To remove a dish, you need a staff key.</p>
+<div class="codewrap tests boot" data-k="guard"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A guard for the whole app and a sign for open doors · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/staff.guard.ts</div><pre class="src" data-file="src/staff.guard.ts"><span class="k">import</span> { <span class="t">CanActivate</span>, <span class="t">ExecutionContext</span>, <span class="t">Injectable</span>, <span class="t">UnauthorizedException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">Reflector</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Request</span> } <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { <span class="t">KeysService</span> } <span class="k">from</span> <span class="s">"./keys.service.js"</span>;
+
+<span class="k">export</span> <span class="k">const</span> <span class="t">Public</span> = <span class="t">Reflector</span>.createDecorator&lt;<span class="k">boolean</span>&gt;({ transform: () =&gt; <span class="k">true</span> });
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">StaffGuard</span> <span class="k">implements</span> <span class="t">CanActivate</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> reflector: <span class="t">Reflector</span>, <span class="k">private</span> <span class="k">readonly</span> keys: <span class="t">KeysService</span>) {}
+
+  canActivate(context: <span class="t">ExecutionContext</span>): <span class="k">boolean</span> {
+    <span class="k">const</span> open = <span class="k">this</span>.reflector.getAllAndOverride(<span class="t">Public</span>, [context.getHandler(), context.getClass()]);
+    <span class="k">if</span> (open) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">const</span> req = context.switchToHttp().getRequest&lt;<span class="t">Request</span> &amp; { staff?: <span class="k">string</span> }&gt;();
+    <span class="k">const</span> name = <span class="k">this</span>.keys.ownerOf(req.header(<span class="s">"x-staff-key"</span>));
+    <span class="k">if</span> (!name) <span class="k">throw</span> <span class="k">new</span> <span class="t">UnauthorizedException</span>(<span class="s">"A staff key is needed"</span>);
+    req.staff = name;                                            <span class="c">// a note for the handler</span>
+    <span class="k">return</span> <span class="k">true</span>;
+  }
+}</pre><details class="lnotes" open><summary>Line by line</summary><ol><li><b>Line 6</b><code>export const Public = Reflector.createDecorator&lt;boolean&gt;({ transform: () =&gt; true });</code><span>Makes the sign. The transform turns the empty brackets of @Public() into true.</span></li><li><b>Line 13</b><code>const open = this.reflector.getAllAndOverride(Public, [context.getHandler(), context.getClass()]);</code><span>Looks at the method first and then at the class.</span></li><li><b>Line 17</b><code>if (!name) throw new UnauthorizedException(&quot;A staff key is needed&quot;);</code><span>401 and not false, because false would become 403.</span></li></ol></details><div class="fname">📄 src/keys.service.ts</div><pre class="src" data-file="src/keys.service.ts"><span class="k">import</span> { <span class="t">Injectable</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { createHash } <span class="k">from</span> <span class="s">"node:crypto"</span>;
+
+<span class="k">const</span> hash = (text: <span class="k">string</span>) =&gt; createHash(<span class="s">"sha256"</span>).update(text).digest(<span class="s">"hex"</span>);
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">KeysService</span> {                                       <span class="c">// keeps hashes only, never the keys</span>
+  <span class="k">private</span> <span class="k">readonly</span> owners = <span class="k">new</span> <span class="t">Map</span>([[hash(<span class="s">"asha-7Kq2mXw9"</span>), <span class="s">"Asha"</span>], [hash(<span class="s">"ravi-4TzP8nLc"</span>), <span class="s">"Ravi"</span>]]);
+  ownerOf(key = <span class="s">""</span>) { <span class="k">return</span> <span class="k">this</span>.owners.<span class="k">get</span>(hash(key)); }
+}</pre><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">Controller</span>, createParamDecorator, <span class="t">Delete</span>, <span class="t">ExecutionContext</span>, <span class="t">Get</span>, <span class="t">Module</span>, <span class="t">Param</span>, <span class="t">ParseIntPipe</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">APP_GUARD</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">KeysService</span> } <span class="k">from</span> <span class="s">"./keys.service.js"</span>;
+<span class="k">import</span> { <span class="t">Public</span>, <span class="t">StaffGuard</span> } <span class="k">from</span> <span class="s">"./staff.guard.js"</span>;
+
+<span class="k">const</span> <span class="t">Staff</span> = createParamDecorator((_: <span class="k">unknown</span>, context: <span class="t">ExecutionContext</span>) =&gt; context.switchToHttp().getRequest().staff);
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  <span class="a">@Public</span>() <span class="a">@Get</span>()
+  list() { <span class="k">return</span> [<span class="s">"Masala dosa"</span>, <span class="s">"Idli"</span>]; }
+
+  <span class="a">@Delete</span>(<span class="s">":id"</span>)                                                 <span class="c">// nothing written here, so it is closed</span>
+  remove(<span class="a">@Param</span>(<span class="s">"id"</span>, <span class="t">ParseIntPipe</span>) id: <span class="k">number</span>, <span class="a">@Staff</span>() name: <span class="k">string</span>) { <span class="k">return</span> { removed: id, by: name }; }
+}
+
+<span class="a">@Module</span>({
+  controllers: [<span class="t">MenuController</span>],
+  providers: [<span class="t">KeysService</span>, { provide: <span class="t">APP_GUARD</span>, useClass: <span class="t">StaffGuard</span> }],
+})
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}</pre><details class="lnotes" open><summary>Line by line</summary><ol><li><b>Line 10</b><code>@Public() @Get()</code><span>The only open door in this app.</span></li><li><b>Line 19</b><code>providers: [KeysService, { provide: APP_GUARD, useClass: StaffGuard }],</code><span>The container builds the guard, so its two wishes are met.</span></li></ol></details><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu"</span>);
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/menu/2"</span>);
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/menu/2"</span>, { headers: { <span class="s">"x-staff-key"</span>: <span class="s">"guess"</span> } });
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/menu/2"</span>, { headers: { <span class="s">"x-staff-key"</span>: <span class="s">"asha-7Kq2mXw9"</span> } });
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/menu/abc"</span>);
+<span class="k">await</span> call(<span class="s">"DELETE"</span>, <span class="s">"/nothing"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu                200 [&quot;Masala dosa&quot;,&quot;Idli&quot;]
+DELETE /menu/2           401 {&quot;message&quot;:&quot;A staff key is needed&quot;,&quot;error&quot;:&quot;Unauthorized&quot;,&quot;statusCode&quot;:401}
+DELETE /menu/2           401 {&quot;message&quot;:&quot;A staff key is needed&quot;,&quot;error&quot;:&quot;Unauthorized&quot;,&quot;statusCode&quot;:401}
+DELETE /menu/2           200 {&quot;removed&quot;:2,&quot;by&quot;:&quot;Asha&quot;}
+DELETE /menu/abc         401 {&quot;message&quot;:&quot;A staff key is needed&quot;,&quot;error&quot;:&quot;Unauthorized&quot;,&quot;statusCode&quot;:401}
+DELETE /nothing          404 {&quot;message&quot;:&quot;Cannot DELETE /nothing&quot;,&quot;error&quot;:&quot;Not Found&quot;,&quot;statusCode&quot;:404}</pre></div></div>
+<h3>How the sign is written and read</h3>
+<p><code>Reflector.createDecorator</code> makes a new decorator. <code>@Public()</code> above a method writes a note on the method, exactly as you saw in chapter 36, and does nothing else. Reading it is the work of the guard. The <code>context</code> that a guard receives knows more than the request. <code>getHandler()</code> gives the method that will be called, and <code>getClass()</code> gives its controller. <code>getAllAndOverride</code> looks for the note on the method first and then on the class, and takes the first one that it finds. So you can open a whole controller with one sign, and a sign on a single method would still win.</p>
+<p>Now the way of the key. Only the hash of each key is stored, as you did with passwords. A fast hash is good enough here, because these keys are long and random and not words that a person has chosen. If the key is known, the guard writes the name of its owner on the request. The method takes it from there with <code>@Staff()</code>. This is a decorator of our own too, made with <code>createParamDecorator</code>. It would be possible to write <code>@Req() req</code> and take the name from it, but then the method would depend on the whole request, and a test would have to pretend one.</p>
+<h3>What the six lines say</h3>
+<p>The list is open. Removing a dish without a key gives 401, and a guessed key gives the same 401 with the same text, so the answer does not reveal whether a key was close. With the key of Asha the dish is removed, and her name is in the answer although she never sent it. In the fifth line the id is <code>abc</code>, and there is no key either. The answer is 401 and not 400, because the guard stands before the pipe. The last line shows a limit. An address that does not exist gives 404 even without a key, since a guard belongs to methods and there is no method. A stranger can find out in this way which addresses exist. For most services this is no secret worth protecting.</p>
+<h3>The line that decides if wishes work</h3>
+<p>There are two ways to make a guard global. In <code>main.ts</code> you can write <code>app.useGlobalGuards(new StaffGuard(...))</code>. Then you make the object yourself, outside the container, and you have to hand in the reflector and the keys by hand. The other way is the odd looking provider with the name <code>APP_GUARD</code>. You give the class to the container under a name that Nest knows. The container builds the guard with everything that it wishes for. Take this way. There are three more names of the same kind, <code>APP_PIPE</code>, <code>APP_INTERCEPTOR</code> and <code>APP_FILTER</code>. It does not matter in which module you write such a provider, it is always valid for the whole app. Put them all into the root module, so that nobody has to search.</p>
+<p>If there are several guards, they are asked one after another, and the first no ends the matter. The order in the list is the order of asking. A guard that finds out who you are must stand before a guard that asks what you may do, because the second one reads what the first one wrote. Chapter 40 builds exactly this pair with real tokens.</p>
+<h3>What it costs, and when not to use one</h3>
+<p>A guard runs for each request, so whatever it does is paid each time. A look into a <code>Map</code> costs nothing. A question to the database for every request may cost more than the work of the method. If it has to be, keep the answer for some seconds, and think about what that means on the day when somebody loses the right.</p>
+<p>A guard is the wrong place for a question that depends on the thing itself. An example is whether Ravi may change order 17. To decide that, you must first read order 17, and the method will read it again. Such a check belongs into the service, next to the data. The guard asks about the person and the door. The service asks about the thing.</p>
+<p>A common wrong belief is that a guard returning <code>false</code> is a complete answer. It always becomes 403 with the text <code>Forbidden resource</code>. For somebody who has not logged in, 401 would be right. Throw the error that you mean, and return only <code>true</code>.</p>
+</section>
+<section class="card reveal jsec qa-part" id="pipes" data-say="pipes"><div class="sec-num">Part 4</div><h2><span class="sec-em">🧪</span><span>Pipes: turn it, or refuse it</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">For every number in an address send a word, a decimal, an empty text and twenty nines. For every body send nothing, an empty object and one field too many. None of them may give a 500.</span></div>
+<p>In a hospital laboratory nobody works with what comes through the door. Each tube passes a small table first. Somebody checks that it has a label, wipes it, and puts it into a rack of the right size. If the label is missing, the tube goes back at once with a note that says what is missing. Behind the table, the machines can be simple. They never have to ask whether there is a label, because nothing without a label can get there.</p>
+<p>A <b>pipe</b> is this table. It gets one value on its way to one argument of your method, and it has two choices. It returns a value, the same one or a better one, or it throws an error. Your method is the machine behind it. The comparison is not complete, because a person at a table can be asked to look again. A pipe sees the value once, without knowing what the caller had in mind, so its message has to say clearly what is wrong.</p>
+<h3>What arrives is always text or a guess</h3>
+<p>Everything in an address is text. In <code>/menu/2</code> the 2 is a character and not a number, and <code>"2" + 1</code> gives <code>"21"</code>. A body in JSON has real numbers, but nobody guarantees that they are there. In chapter 36 the type said <code>{ name: string, price: number }</code>, and the caller sent nothing at all. The type was believed until the program fell over it, and the caller got a 500 for a mistake of their own. A 500 says that we are broken. A 400 says that you sent something wrong. Mixing them up costs real time, because for a 500 somebody on your side starts to search.</p>
+<p>Nest brings several finished pipes. This is what they do with good and with odd texts.</p>
+<div class="codewrap tests boot" data-k="parse"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">What the ready made pipes accept · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> { <span class="t">ParseBoolPipe</span>, <span class="t">ParseFloatPipe</span>, <span class="t">ParseIntPipe</span>, <span class="t">ParseUUIDPipe</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+
+<span class="k">const</span> where = { <span class="k">type</span>: <span class="s">"query"</span> <span class="k">as</span> <span class="k">const</span>, data: <span class="s">"x"</span>, metatype: <span class="k">undefined</span> };
+<span class="k">const</span> pipes = { <span class="t">ParseIntPipe</span>: <span class="k">new</span> <span class="t">ParseIntPipe</span>(), <span class="t">ParseFloatPipe</span>: <span class="k">new</span> <span class="t">ParseFloatPipe</span>(), <span class="t">ParseBoolPipe</span>: <span class="k">new</span> <span class="t">ParseBoolPipe</span>(), <span class="t">ParseUUIDPipe</span>: <span class="k">new</span> <span class="t">ParseUUIDPipe</span>() };
+<span class="k">const</span> tries: [<span class="k">keyof</span> <span class="k">typeof</span> pipes, <span class="k">string</span>[]][] = [
+  [<span class="s">"ParseIntPipe"</span>, [<span class="s">"42"</span>, <span class="s">"-7"</span>, <span class="s">"007"</span>, <span class="s">"1.5"</span>, <span class="s">"1e3"</span>, <span class="s">" 5"</span>, <span class="s">""</span>, <span class="s">"99999999999999999999"</span>]],
+  [<span class="s">"ParseFloatPipe"</span>, [<span class="s">"1.5"</span>, <span class="s">"abc"</span>]],
+  [<span class="s">"ParseBoolPipe"</span>, [<span class="s">"true"</span>, <span class="s">"yes"</span>]],
+  [<span class="s">"ParseUUIDPipe"</span>, [<span class="s">"9f1c1c5e-0f0d-4c43-9d3b-5b6d5f1c2a10"</span>, <span class="s">"42"</span>]],
+];
+<span class="k">for</span> (<span class="k">const</span> [name, texts] <span class="k">of</span> tries) <span class="k">for</span> (<span class="k">const</span> text <span class="k">of</span> texts) {
+  <span class="k">try</span> { console.log(name.padEnd(<span class="n">15</span>), <span class="t">JSON</span>.stringify(text).padEnd(<span class="n">24</span>), <span class="s">"gives"</span>, <span class="k">await</span> (pipes[name] <span class="k">as</span> <span class="k">any</span>).transform(text, where)); }
+  <span class="k">catch</span> (e: <span class="k">any</span>) { console.log(name.padEnd(<span class="n">15</span>), <span class="t">JSON</span>.stringify(text).padEnd(<span class="n">24</span>), e.status, e.message); }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>ParseIntPipe    &quot;42&quot;                     gives 42
+ParseIntPipe    &quot;-7&quot;                     gives -7
+ParseIntPipe    &quot;007&quot;                    gives 7
+ParseIntPipe    &quot;1.5&quot;                    400 Validation failed (numeric string is expected)
+ParseIntPipe    &quot;1e3&quot;                    400 Validation failed (numeric string is expected)
+ParseIntPipe    &quot; 5&quot;                     400 Validation failed (numeric string is expected)
+ParseIntPipe    &quot;&quot;                       400 Validation failed (numeric string is expected)
+ParseIntPipe    &quot;99999999999999999999&quot;   gives 100000000000000000000
+ParseFloatPipe  &quot;1.5&quot;                    gives 1.5
+ParseFloatPipe  &quot;abc&quot;                    400 Validation failed (numeric string is expected)
+ParseBoolPipe   &quot;true&quot;                   gives true
+ParseBoolPipe   &quot;yes&quot;                    400 Validation failed (boolean string is expected)
+ParseUUIDPipe   &quot;9f1c1c5e-0f0d-4c43-9d3b-5b6d5f1c2a10&quot; gives 9f1c1c5e-0f0d-4c43-9d3b-5b6d5f1c2a10
+ParseUUIDPipe   &quot;42&quot;                     400 Validation failed (uuid is expected)</pre></div></div>
+<p>Most lines are what you would hope for. <code>1.5</code>, <code>1e3</code> and a number with a space in front are refused, although the function <code>Number</code> of JavaScript would take all three. Look at the last line for <code>ParseIntPipe</code>. Twenty nines became a one with twenty zeros. The text was a whole number, but JavaScript cannot hold it exactly, and the pipe did not say a word. For the id of a row this is harmless, because such a row does not exist. For an amount of money it would not be. The pipe checks the form. Whether the value makes sense is your question.</p>
+<h3>Repair the hole</h3>
+<p>Now the menu service again. It uses finished pipes for the address and two pipes of its own.</p>
+<div class="codewrap tests boot" data-k="pipes"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Pipes that turn, fill in, refuse and look up · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/menu.pipes.ts</div><pre class="src" data-file="src/menu.pipes.ts"><span class="k">import</span> { <span class="t">ArgumentMetadata</span>, <span class="t">BadRequestException</span>, <span class="t">Injectable</span>, <span class="t">PipeTransform</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">Dish</span>, <span class="t">MenuService</span> } <span class="k">from</span> <span class="s">"./menu.service.js"</span>;
+
+<span class="k">export</span> <span class="k">interface</span> <span class="t">NewDish</span> { name: <span class="k">string</span>; price: <span class="k">number</span> }
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">NewDishPipe</span> <span class="k">implements</span> <span class="t">PipeTransform</span>&lt;<span class="k">unknown</span>, <span class="t">NewDish</span>&gt; {
+  transform(value: <span class="k">unknown</span>, where: <span class="t">ArgumentMetadata</span>): <span class="t">NewDish</span> {
+    <span class="k">if</span> (<span class="k">typeof</span> value !== <span class="s">"object"</span> || value === <span class="k">null</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">BadRequestException</span>(<span class="s">`The ${where.type} must be a JSON object`</span>);
+    <span class="k">const</span> { name, price } = value <span class="k">as</span> <span class="t">Record</span>&lt;<span class="k">string</span>, <span class="k">unknown</span>&gt;, wrong: <span class="k">string</span>[] = [];
+    <span class="k">if</span> (<span class="k">typeof</span> name !== <span class="s">"string"</span> || name.trim().length &lt; <span class="n">2</span>) wrong.push(<span class="s">"name: a text of 2 letters or more"</span>);
+    <span class="k">if</span> (<span class="k">typeof</span> price !== <span class="s">"number"</span> || !<span class="t">Number</span>.isInteger(price) || price &lt; <span class="n">1</span>) wrong.push(<span class="s">"price: a whole number from 1"</span>);
+    <span class="k">if</span> (wrong.length) <span class="k">throw</span> <span class="k">new</span> <span class="t">BadRequestException</span>(wrong);
+    <span class="k">return</span> { name: (name <span class="k">as</span> <span class="k">string</span>).trim(), price: price <span class="k">as</span> <span class="k">number</span> };      <span class="c">// a new object, only the two known fields</span>
+  }
+}
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">DishByIdPipe</span> <span class="k">implements</span> <span class="t">PipeTransform</span>&lt;<span class="k">number</span>, <span class="t">Dish</span>&gt; {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> menu: <span class="t">MenuService</span>) {}
+  transform(id: <span class="k">number</span>) { <span class="k">return</span> <span class="k">this</span>.menu.one(id); }                      <span class="c">// a number goes in, a dish comes out, or 404</span>
+}</pre><div class="fname">📄 src/menu.controller.ts</div><pre class="src" data-file="src/menu.controller.ts"><span class="k">import</span> { <span class="t">Body</span>, <span class="t">Controller</span>, <span class="t">DefaultValuePipe</span>, <span class="t">Get</span>, <span class="t">Param</span>, <span class="t">ParseEnumPipe</span>, <span class="t">ParseIntPipe</span>, <span class="t">Post</span>, <span class="t">Query</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">DishByIdPipe</span>, <span class="t">NewDishPipe</span>, <span class="k">type</span> <span class="t">NewDish</span> } <span class="k">from</span> <span class="s">"./menu.pipes.js"</span>;
+<span class="k">import</span> { <span class="t">MenuService</span>, <span class="k">type</span> <span class="t">Dish</span> } <span class="k">from</span> <span class="s">"./menu.service.js"</span>;
+
+<span class="k">enum</span> <span class="t">Lang</span> { en = <span class="s">"en"</span>, hi = <span class="s">"hi"</span> }
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="k">export</span> <span class="k">class</span> <span class="t">MenuController</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> menu: <span class="t">MenuService</span>) {}
+
+  <span class="a">@Get</span>()
+  list(<span class="a">@Query</span>(<span class="s">"limit"</span>, <span class="k">new</span> <span class="t">DefaultValuePipe</span>(<span class="n">10</span>), <span class="t">ParseIntPipe</span>) limit: <span class="k">number</span>,
+       <span class="a">@Query</span>(<span class="s">"lang"</span>, <span class="k">new</span> <span class="t">DefaultValuePipe</span>(<span class="s">"en"</span>), <span class="k">new</span> <span class="t">ParseEnumPipe</span>(<span class="t">Lang</span>)) lang: <span class="t">Lang</span>) {
+    <span class="k">return</span> { lang, limit, dishes: <span class="k">this</span>.menu.all(limit).map(d =&gt; d.name) };
+  }
+
+  <span class="a">@Get</span>(<span class="s">":id"</span>)
+  one(<span class="a">@Param</span>(<span class="s">"id"</span>, <span class="t">ParseIntPipe</span>, <span class="t">DishByIdPipe</span>) dish: <span class="t">Dish</span>) { <span class="k">return</span> dish; }
+
+  <span class="a">@Post</span>()
+  add(<span class="a">@Body</span>(<span class="t">NewDishPipe</span>) body: <span class="t">NewDish</span>) { <span class="k">return</span> <span class="k">this</span>.menu.add(body.name, body.price); }
+}</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu?limit=1&amp;lang=hi"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu?limit=two"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu?lang=fr"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/2"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/9"</span>);
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/menu"</span>);
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/menu"</span>, { body: { name: <span class="s">"V"</span>, price: <span class="s">"80"</span> } });
+<span class="k">await</span> call(<span class="s">"POST"</span>, <span class="s">"/menu"</span>, { body: { name: <span class="s">" Vada "</span>, price: <span class="n">80</span>, admin: <span class="k">true</span> } });</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu                200 {&quot;lang&quot;:&quot;en&quot;,&quot;limit&quot;:10,&quot;dishes&quot;:[&quot;Masala dosa&quot;,&quot;Idli&quot;]}
+GET /menu?limit=1&amp;lang=hi 200 {&quot;lang&quot;:&quot;hi&quot;,&quot;limit&quot;:1,&quot;dishes&quot;:[&quot;Masala dosa&quot;]}
+GET /menu?limit=two      400 {&quot;message&quot;:&quot;Validation failed (numeric string is expected)&quot;,&quot;error&quot;:&quot;Bad Request&quot;,&quot;statusCode&quot;:400}
+GET /menu?lang=fr        400 {&quot;message&quot;:&quot;Validation failed (enum string is expected)&quot;,&quot;error&quot;:&quot;Bad Request&quot;,&quot;statusCode&quot;:400}
+GET /menu/2              200 {&quot;id&quot;:2,&quot;name&quot;:&quot;Idli&quot;,&quot;price&quot;:60}
+GET /menu/9              404 {&quot;message&quot;:&quot;Dish 9 is not on the menu&quot;,&quot;error&quot;:&quot;Not Found&quot;,&quot;statusCode&quot;:404}
+POST /menu               400 {&quot;message&quot;:&quot;The body must be a JSON object&quot;,&quot;error&quot;:&quot;Bad Request&quot;,&quot;statusCode&quot;:400}
+POST /menu               400 {&quot;message&quot;:[&quot;name: a text of 2 letters or more&quot;,&quot;price: a whole number from 1&quot;],&quot;error&quot;:&quot;Bad Request&quot;,&quot;statusCode&quot;:400}
+POST /menu               201 {&quot;id&quot;:3,&quot;name&quot;:&quot;Vada&quot;,&quot;price&quot;:80}</pre></div></div>
+<p>Begin with <code>list</code>. Pipes stand behind the name of the value and work from left to right. For <code>limit</code>, <code>DefaultValuePipe(10)</code> puts a 10 where nothing was sent, and <code>ParseIntPipe</code> then turns text into a number. In the other order, a missing limit would be refused before the default could help. The first two lines of the output show both cases, and the next two show the refusals.</p>
+<p><code>NewDishPipe</code> closes the hole. It first makes sure that there is an object at all, and this is the case of the empty POST, which is now a clean 400. Then it looks at each field and collects everything that is wrong, so that a person with two mistakes does not have to send the form twice. At last it builds a new object. The caller in the last line also sent <code>admin: true</code>. This field is not in the new object, so the service never sees it. If the pipe returned the original value, the field would travel on, and some day a line such as <code>save(body)</code> would write it into the database.</p>
+<p><code>DishByIdPipe</code> shows another use. A number goes in, and a dish comes out. The method <code>one</code> does not handle ids any more. It receives the dish, or it is not called. The pipe has a wish in its constructor, and that works because we wrote the name of the class and not <code>new DishByIdPipe()</code>. With the class, the container makes the object. With <code>new</code> you make it, and then you must also bring the options, as we did with <code>new DefaultValuePipe(10)</code>.</p>
+<h3>The second argument</h3>
+<p>The method <code>transform</code> receives a description of the place as well. <code>type</code> is <code>body</code>, <code>query</code>, <code>param</code> or <code>custom</code>. <code>data</code> is the name in the brackets, for example <code>id</code>. <code>metatype</code> is the class that <code>tsc</code> wrote down for this argument, if it is a class. A pipe that is used for the whole app needs these, because it meets every argument of every method and must know which ones concern it. This is how the general pipe in chapter 38 works. It looks for a schema at the place, and if there is none, it hands the value on unchanged.</p>
+<h3>By hand, step by step</h3>
+<p>Take the second bad POST with <code>{ name: "V", price: "80" }</code> and follow it. The value is an object, so the first check passes. <code>name</code> is a text, but after <code>trim()</code> it has one letter, and the first complaint goes on the list. <code>price</code> is the text <code>"80"</code>. Its <code>typeof</code> is <code>string</code>, so the second complaint follows. The list has two entries, the pipe throws, and Nest puts the list into the field <code>message</code>. The pipe could have been kind and turned <code>"80"</code> into 80. In an address this kindness is needed, because there is only text. In a JSON body the caller had the choice, and a text shows that something is wrong on the other side. It is better to say so on the first day.</p>
+<h3>What it costs, and when not to use one</h3>
+<p>A pipe that asks the database hides a question behind an innocent argument. If two arguments do so, that makes two questions, and they run one after another. A pipe also does not know who is asking, since it only gets the value. If only the owner may see a thing, reading it in a pipe is too early.</p>
+<p>And do not write twenty classes like <code>NewDishPipe</code>. One is good for understanding. With the third you will notice that you are building a small language for rules, and that language exists already. It is called zod, you know it from chapter 33, and chapter 38 connects it to Nest.</p>
+<p>One belief is dangerous. Since TypeScript shows no red line, people think that the type after the colon is checked. It is an opinion of the compiler about a value that will arrive months later from another computer. Only a pipe makes it true.</p>
+</section>
+<section class="card reveal jsec qa-part" id="interceptors" data-say="interceptors"><div class="sec-num">Part 5</div><h2><span class="sec-em">🎁</span><span>Interceptors: before and after, in one piece</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Measure the same route once with a good and once with a failing request. If the failing one leaves no line in the log, the interceptor only listens for success.</span></div>
+<p>In a gift shop a clerk takes your order at the counter and goes to the back room. A minute later she comes out with the thing you wanted, and on the way she has put it into a box with a ribbon. The person in the back room does not know about ribbons. If the thing is out of stock, she comes back without a box and with bad news. And sometimes she does not go to the back room at all, because the same thing was asked for a moment ago and one is still lying under the counter.</p>
+<p>The clerk is an <b>interceptor</b>. She is the only one in the building who meets the request twice, on the way in and on the way out. This makes four kinds of work possible that no other station can do. She can measure how long it took. She can change the result. She can react to a failure. And she can decide not to go to the back at all. One part of the picture is too simple. The clerk walks and comes back herself. In the program, two different pieces of code do this, and you will see now how they are connected.</p>
+<h3>A promise for a value that comes later</h3>
+<p>The method <code>intercept</code> receives the context, as a guard does, and an object <code>next</code>. When you call <code>next.handle()</code>, you do not get the result. You get an <b>Observable</b>, a word from the library <code>rxjs</code>. Think of a pipe for water with nothing in it yet. You can fix things to the pipe, a filter, a meter, a valve. When the water comes, it flows through all of them. A promise gives one value once. An Observable can give one value or many. For an ordinary route it is one, and you can think of it as a promise with places to attach things.</p>
+<p>The attached things are called operators, and four of them are enough for nearly everything. <code>map</code> changes the value. <code>tap</code> looks at it and changes nothing. <code>catchError</code> is used when an error flows instead of a value. <code>timeout</code> gives up after some time. Here are the first three at work. One interceptor measures, and another packs every answer into an envelope.</p>
+<div class="codewrap tests boot" data-k="wrap"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One interceptor measures, one packs the answer · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">CallHandler</span>, <span class="t">Controller</span>, <span class="t">ExecutionContext</span>, <span class="t">Get</span>, <span class="t">Injectable</span>, <span class="t">Module</span>, <span class="t">NestInterceptor</span>, <span class="t">NotFoundException</span>, <span class="t">UseInterceptors</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { catchError, map, tap, throwError } <span class="k">from</span> <span class="s">"rxjs"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">TimingInterceptor</span> <span class="k">implements</span> <span class="t">NestInterceptor</span> {
+  intercept(context: <span class="t">ExecutionContext</span>, next: <span class="t">CallHandler</span>) {
+    <span class="k">const</span> name = <span class="s">`${context.getClass().name}.${context.getHandler().name}`</span>, start = performance.now();
+    <span class="k">const</span> done = (how: <span class="k">string</span>) =&gt; console.log(<span class="s">`${name} ${how} after about ${Math.round((performance.now() - start) / 100) * 100} ms`</span>);
+    <span class="k">return</span> next.handle().pipe(
+      tap(() =&gt; done(<span class="s">"ok"</span>)),
+      catchError(err =&gt; { done(<span class="s">`failed (${err.message})`</span>); <span class="k">return</span> throwError(() =&gt; err); }),   <span class="c">// look, then pass it on</span>
+    );
+  }
+}
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">EnvelopeInterceptor</span> <span class="k">implements</span> <span class="t">NestInterceptor</span> {
+  intercept(_: <span class="t">ExecutionContext</span>, next: <span class="t">CallHandler</span>) {
+    <span class="k">return</span> next.handle().pipe(map(data =&gt; ({ data, count: <span class="t">Array</span>.isArray(data) ? data.length : <span class="n">1</span> })));
+  }
+}
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="a">@UseInterceptors</span>(<span class="t">TimingInterceptor</span>, <span class="t">EnvelopeInterceptor</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  <span class="a">@Get</span>() <span class="k">async</span> list() { <span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">200</span>)); <span class="k">return</span> [<span class="s">"Masala dosa"</span>, <span class="s">"Idli"</span>]; }
+  <span class="a">@Get</span>(<span class="s">"9"</span>) <span class="k">async</span> nine() { <span class="k">throw</span> <span class="k">new</span> <span class="t">NotFoundException</span>(<span class="s">"Dish 9 is not on the menu"</span>); }
+}
+<span class="a">@Module</span>({ controllers: [<span class="t">MenuController</span>] }) <span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">await</span> app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><details class="lnotes" open><summary>Line by line</summary><ol><li><b>Line 12</b><code>tap(() =&gt; done(&quot;ok&quot;)),</code><span>Runs for a value and does not change it.</span></li><li><b>Line 13</b><code>catchError(err =&gt; { done(`failed (${err.message})`); return throwError(() =&gt; err); }),</code><span>Runs for an error. It must throw again, or the error is lost.</span></li><li><b>Line 21</b><code>return next.handle().pipe(map(data =&gt; ({ data, count: Array.isArray(data) ? data.length : 1 })));</code><span>What it returns takes the place of the value.</span></li><li><b>Line 26</b><code>@UseInterceptors(TimingInterceptor, EnvelopeInterceptor)</code><span>The first one in the list is the outer layer.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu                200 {&quot;data&quot;:[&quot;Masala dosa&quot;,&quot;Idli&quot;],&quot;count&quot;:2}
+GET /menu/9              404 {&quot;message&quot;:&quot;Dish 9 is not on the menu&quot;,&quot;error&quot;:&quot;Not Found&quot;,&quot;statusCode&quot;:404}</pre></div><div class="out srvlog"><span>Server log</span><pre>MenuController.list ok after about 200 ms
+MenuController.nine failed (Dish 9 is not on the menu) after about 0 ms</pre></div></div>
+<p>The list arrived in the envelope, with a count that the method never wrote. The method needed 200 milliseconds, and the log says so. For dish 9 the method threw an error. No envelope was made, because <code>map</code> is only for values, and the client got the usual 404. The timing interceptor still wrote its line, thanks to <code>catchError</code>. Look at what it does with the error. It writes the line and then throws the same error again with <code>throwError</code>. If you forget that and return something else, the error is gone, and the client gets a 200 for a dish that does not exist.</p>
+<div class="viz" data-viz="ndonion"></div>
+<p>The first name in <code>@UseInterceptors</code> is the outer layer. On the way in it is first, and on the way out it is last. Change the order in the animation and watch what the diary writes. If the packer lies inside, the diary sees the box. If the packer lies outside, the diary sees only the bare value.</p>
+<h3>To come back early</h3>
+<p>The next program uses the two remaining powers. One interceptor remembers an answer for a second. Another loses patience after 300 milliseconds.</p>
+<div class="codewrap tests boot" data-k="skip"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Answer without the handler, or stop waiting for it · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">CallHandler</span>, <span class="t">Controller</span>, <span class="t">ExecutionContext</span>, <span class="t">GatewayTimeoutException</span>, <span class="t">Get</span>, <span class="t">Injectable</span>, <span class="t">Module</span>, <span class="t">NestInterceptor</span>, <span class="t">UseInterceptors</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { catchError, <span class="k">of</span>, tap, throwError, timeout, <span class="t">TimeoutError</span> } <span class="k">from</span> <span class="s">"rxjs"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">ShortMemory</span> <span class="k">implements</span> <span class="t">NestInterceptor</span> {                   <span class="c">// remembers each answer for one second</span>
+  <span class="k">private</span> <span class="k">readonly</span> kept = <span class="k">new</span> <span class="t">Map</span>&lt;<span class="k">string</span>, { until: <span class="k">number</span>; body: <span class="k">unknown</span> }&gt;();
+  intercept(context: <span class="t">ExecutionContext</span>, next: <span class="t">CallHandler</span>) {
+    <span class="k">const</span> url: <span class="k">string</span> = context.switchToHttp().getRequest().originalUrl, hit = <span class="k">this</span>.kept.<span class="k">get</span>(url);
+    <span class="k">if</span> (hit &amp;&amp; hit.until &gt; <span class="t">Date</span>.now()) <span class="k">return</span> <span class="k">of</span>(hit.body);      <span class="c">// next.handle() is not called, so the handler sleeps on</span>
+    <span class="k">return</span> next.handle().pipe(tap(body =&gt; { <span class="k">this</span>.kept.<span class="k">set</span>(url, { until: <span class="t">Date</span>.now() + <span class="n">1000</span>, body }); }));
+  }
+}
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">Patience</span> <span class="k">implements</span> <span class="t">NestInterceptor</span> {
+  intercept(_: <span class="t">ExecutionContext</span>, next: <span class="t">CallHandler</span>) {
+    <span class="k">return</span> next.handle().pipe(timeout(<span class="n">300</span>),
+      catchError(err =&gt; throwError(() =&gt; err <span class="k">instanceof</span> <span class="t">TimeoutError</span> ? <span class="k">new</span> <span class="t">GatewayTimeoutException</span>(<span class="s">"The kitchen is too slow"</span>) : err)));
+  }
+}
+
+<span class="k">const</span> pause = (ms: <span class="k">number</span>) =&gt; <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, ms));
+<span class="k">let</span> cooked = <span class="n">0</span>;
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  <span class="a">@UseInterceptors</span>(<span class="t">ShortMemory</span>) <span class="a">@Get</span>(<span class="s">"today"</span>)
+  today() { <span class="k">return</span> { dish: <span class="s">"Masala dosa"</span>, cooked: ++cooked }; }
+
+  <span class="a">@UseInterceptors</span>(<span class="t">Patience</span>) <span class="a">@Get</span>(<span class="s">"slow"</span>)
+  <span class="k">async</span> slow() { <span class="k">await</span> pause(<span class="n">800</span>); console.log(<span class="s">"slow() is finished, and nobody waits for it"</span>); <span class="k">return</span> <span class="s">"a very good soup"</span>; }
+}
+<span class="a">@Module</span>({ controllers: [<span class="t">MenuController</span>] }) <span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">await</span> app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/today"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/today"</span>);
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">1100</span>));
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/today"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/slow"</span>);
+<span class="k">await</span> <span class="k">new</span> <span class="t">Promise</span>(r =&gt; setTimeout(r, <span class="n">700</span>));</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu/today          200 {&quot;dish&quot;:&quot;Masala dosa&quot;,&quot;cooked&quot;:1}
+GET /menu/today          200 {&quot;dish&quot;:&quot;Masala dosa&quot;,&quot;cooked&quot;:1}
+GET /menu/today          200 {&quot;dish&quot;:&quot;Masala dosa&quot;,&quot;cooked&quot;:2}
+GET /menu/slow           504 {&quot;message&quot;:&quot;The kitchen is too slow&quot;,&quot;error&quot;:&quot;Gateway Timeout&quot;,&quot;statusCode&quot;:504}</pre></div><div class="out srvlog"><span>Server log</span><pre>slow() is finished, and nobody waits for it</pre></div></div>
+<p>The number <code>cooked</code> counts how often the method really ran. The first two answers both say 1. The second time, the interceptor returned <code>of(hit.body)</code>, an Observable that already has its value, and never called <code>next.handle()</code>. After a little more than a second the memory was too old, and the method ran again. This is a cache in ten lines. It lives in one process, it never forgets old addresses and it ignores who is asking. So it is a demonstration, and for real use it needs the care of the chapter on caching in the System Design course.</p>
+<p>Now the last request and the last line of the log. The client got its 504 after 300 milliseconds. But half a second later the method was finished, and it said so. The interceptor stopped waiting. It did not stop the work. JavaScript has no way to break off a function from outside. If the method was asking the database, the question went on and kept a connection busy. A time limit in an interceptor protects the patience of the client and not your server. For that, you also need limits on the question itself, like the one for Postgres in chapter 34.</p>
+<h3>What happens inside</h3>
+<p>Nest builds the onion from the inside. The innermost piece is a function that runs the pipes and then calls your method. Around it comes the last interceptor, around this the one before, and so on. An important detail is hidden in the word handle. Calling <code>next.handle()</code> alone does nothing. The method runs when somebody subscribes to the Observable, and Nest does that at the very end, after all interceptors have returned theirs. If you write a line after <code>next.handle()</code>, it runs before the method, although it stands below. Everything for later must hang on the Observable, inside <code>pipe(...)</code>.</p>
+<h3>What it costs, and when not to use one</h3>
+<p>An envelope for all answers is a decision about your contract with the clients. Once a hundred apps read <code>body.data</code>, you cannot take it away. An envelope also gets in the way of files and streams. Many teams return the plain thing and put extra facts into headers. Decide it before the first client exists.</p>
+<p>Do not use an interceptor to check a key. It could throw an error, and it would even work. But the next reader looks for locks among the guards, and an interceptor sits after them, so you would have the order against you as well.</p>
+<p>People who meet <code>rxjs</code> here for the first time often think that they must learn all of it, more than a hundred operators. For HTTP routes you need the four from this lesson and <code>finalize</code>, which you will meet in the assignment. If you see an interceptor with fifteen operators in a row, somebody has moved the kitchen to the counter.</p>
+</section>
+<section class="card reveal jsec qa-part" id="filters" data-say="filters"><div class="sec-num">Part 6</div><h2><span class="sec-em">🧯</span><span>Exception filters: one voice for bad news</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Collect one example of each error and compare the form. Every answer must have the same fields, and no answer may contain a file name, a table name or an address.</span></div>
+<p>In a good hotel, the cook does not come to your table when the fish is finished. He says to the waiter that the fish is off. The waiter knows how to say this to a guest, in the right tone and with a suggestion. When a pipe bursts in the cellar, the waiter also comes to you, but he says something else. He says that dinner will be late and that they are sorry. He does not describe the cellar. The plumber gets the description.</p>
+<p>So there are two kinds of bad news. The first is expected. It has a name, it is part of daily life, and the guest should know exactly what it is. The second is a surprise. The guest needs to know that it is not his fault, and the staff needs every detail. The waiter in Nest is an <b>exception filter</b>. It gets an error and writes an answer. The picture leaves out one thing. A waiter chooses his words each time. A filter says the same words for the same error on all days, and programs on the other side depend on that.</p>
+<h3>What Nest does by itself</h3>
+<p>In all programs so far, somebody already did this work. Nest has a filter of its own that is always there. It knows one family, <code>HttpException</code> and all its children such as <code>NotFoundException</code>. These carry a status, and Nest sends it. Every other error is a surprise, and becomes 500.</p>
+<p>In chapter 36 the service threw a <code>NotFoundException</code>, and I said there that strict teams do not like this. The service knows dishes. The number 404 belongs to HTTP. If the same service is used by a job at night or by a queue, there is no HTTP and no 404. So let the service throw errors with names from its own world. This is what happens if you stop there.</p>
+<div class="codewrap tests boot" data-k="nofilter"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same without any filter of ours · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+<span class="k">for</span> (<span class="k">const</span> id <span class="k">of</span> [<span class="s">"1"</span>, <span class="s">"9"</span>, <span class="s">"3"</span>, <span class="s">"4"</span>, <span class="s">"abc"</span>]) <span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/"</span> + id);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/nothing"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu/1              200 {&quot;id&quot;:1,&quot;name&quot;:&quot;Masala dosa&quot;}
+GET /menu/9              500 {&quot;statusCode&quot;:500,&quot;message&quot;:&quot;Internal server error&quot;}
+GET /menu/3              500 {&quot;statusCode&quot;:500,&quot;message&quot;:&quot;Internal server error&quot;}
+GET /menu/4              500 {&quot;statusCode&quot;:500,&quot;message&quot;:&quot;Internal server error&quot;}
+GET /menu/abc            400 {&quot;message&quot;:&quot;Validation failed (numeric string is expected)&quot;,&quot;error&quot;:&quot;Bad Request&quot;,&quot;statusCode&quot;:400}
+GET /nothing             404 {&quot;message&quot;:&quot;Cannot GET /nothing&quot;,&quot;error&quot;:&quot;Not Found&quot;,&quot;statusCode&quot;:404}</pre></div><div class="out srvlog"><span>Server log</span><pre>ERROR [ExceptionsHandler] DishNotFound: Dish 9 is not on the menu
+ERROR [ExceptionsHandler] SoldOut: Vada is sold out for today
+ERROR [ExceptionsHandler] Error: connect ECONNREFUSED 10.2.0.7:5432</pre></div></div>
+<p>The missing dish became a 500, and so did the dish that is sold out. Nest does not know our names, so it treated them as accidents, with an entry in the error log for each. If an alarm hangs on this log, somebody gets up at night because a customer typed a wrong number.</p>
+<h3>Teach Nest our own words</h3>
+<p>Two filters repair this. The first knows our two errors. The second takes everything else.</p>
+<div class="codewrap tests boot" data-k="filters"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Our own errors become answers · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/menu.errors.ts</div><pre class="src" data-file="src/menu.errors.ts"><span class="k">export</span> <span class="k">class</span> <span class="t">DishNotFound</span> <span class="k">extends</span> <span class="t">Error</span> { name = <span class="s">"DishNotFound"</span>; constructor(id: <span class="k">number</span>) { <span class="k">super</span>(<span class="s">`Dish ${id} is not on the menu`</span>); } }
+<span class="k">export</span> <span class="k">class</span> <span class="t">SoldOut</span> <span class="k">extends</span> <span class="t">Error</span> { name = <span class="s">"SoldOut"</span>; constructor(dish: <span class="k">string</span>) { <span class="k">super</span>(<span class="s">`${dish} is sold out for today`</span>); } }</pre><div class="fname">📄 src/menu.filters.ts</div><pre class="src" data-file="src/menu.filters.ts"><span class="k">import</span> { <span class="t">ArgumentsHost</span>, <span class="t">Catch</span>, <span class="t">ExceptionFilter</span>, <span class="t">HttpException</span>, <span class="t">Logger</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Request</span>, <span class="t">Response</span> } <span class="k">from</span> <span class="s">"express"</span>;
+<span class="k">import</span> { <span class="t">DishNotFound</span>, <span class="t">SoldOut</span> } <span class="k">from</span> <span class="s">"./menu.errors.js"</span>;
+
+<span class="a">@Catch</span>(<span class="t">DishNotFound</span>, <span class="t">SoldOut</span>)                                    <span class="c">// our own errors, in our own words</span>
+<span class="k">export</span> <span class="k">class</span> <span class="t">MenuFilter</span> <span class="k">implements</span> <span class="t">ExceptionFilter</span>&lt;<span class="t">DishNotFound</span> | <span class="t">SoldOut</span>&gt; {
+  <span class="k">catch</span>(err: <span class="t">DishNotFound</span> | <span class="t">SoldOut</span>, host: <span class="t">ArgumentsHost</span>) {
+    <span class="k">const</span> status = err <span class="k">instanceof</span> <span class="t">DishNotFound</span> ? <span class="n">404</span> : <span class="n">409</span>;
+    host.switchToHttp().getResponse&lt;<span class="t">Response</span>&gt;().status(status).json({ status, code: err.name, message: err.message });
+  }
+}
+
+<span class="a">@Catch</span>()                                                         <span class="c">// empty brackets: everything</span>
+<span class="k">export</span> <span class="k">class</span> <span class="t">LastFilter</span> <span class="k">implements</span> <span class="t">ExceptionFilter</span> {
+  <span class="k">private</span> <span class="k">readonly</span> log = <span class="k">new</span> <span class="t">Logger</span>(<span class="s">"LastFilter"</span>);
+  <span class="k">private</span> count = <span class="n">0</span>;
+  <span class="k">catch</span>(err: <span class="k">unknown</span>, host: <span class="t">ArgumentsHost</span>) {
+    <span class="k">const</span> http = host.switchToHttp(), req = http.getRequest&lt;<span class="t">Request</span>&gt;(), res = http.getResponse&lt;<span class="t">Response</span>&gt;();
+    <span class="k">if</span> (err <span class="k">instanceof</span> <span class="t">HttpException</span> &amp;&amp; err.getStatus() &lt; <span class="n">500</span>) {          <span class="c">// Nest or a pipe said no on purpose</span>
+      <span class="k">const</span> status = err.getStatus();
+      <span class="k">return</span> res.status(status).json({ status, code: err.name, message: err.message });
+    }
+    <span class="k">const</span> ref = <span class="s">`E${++this.count}`</span>;                                        <span class="c">// a short number for the page, in real life the request id</span>
+    <span class="k">this</span>.log.error(<span class="s">`${ref} ${req.method} ${req.originalUrl}: ${(err as Error)?.message ?? err}`</span>);
+    res.status(<span class="n">500</span>).json({ status: <span class="n">500</span>, code: <span class="s">"Internal"</span>, message: <span class="s">`Something went wrong. Quote ${ref}.`</span> });
+  }
+}</pre><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">Controller</span>, <span class="t">Get</span>, <span class="t">Injectable</span>, <span class="t">Module</span>, <span class="t">Param</span>, <span class="t">ParseIntPipe</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">APP_FILTER</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">DishNotFound</span>, <span class="t">SoldOut</span> } <span class="k">from</span> <span class="s">"./menu.errors.js"</span>;
+<span class="k">import</span> { <span class="t">LastFilter</span>, <span class="t">MenuFilter</span> } <span class="k">from</span> <span class="s">"./menu.filters.js"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">class</span> <span class="t">MenuService</span> {                                              <span class="c">// not one word about HTTP in here</span>
+  one(id: <span class="k">number</span>) {
+    <span class="k">if</span> (id === <span class="n">3</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">SoldOut</span>(<span class="s">"Vada"</span>);
+    <span class="k">if</span> (id === <span class="n">4</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"connect ECONNREFUSED 10.2.0.7:5432"</span>);
+    <span class="k">if</span> (id &gt; <span class="n">4</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">DishNotFound</span>(id);
+    <span class="k">return</span> { id, name: <span class="s">"Masala dosa"</span> };
+  }
+}
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> menu: <span class="t">MenuService</span>) {}
+  <span class="a">@Get</span>(<span class="s">":id"</span>) one(<span class="a">@Param</span>(<span class="s">"id"</span>, <span class="t">ParseIntPipe</span>) id: <span class="k">number</span>) { <span class="k">return</span> <span class="k">this</span>.menu.one(id); }
+}
+
+<span class="a">@Module</span>({
+  controllers: [<span class="t">MenuController</span>],
+  providers: [<span class="t">MenuService</span>,
+    { provide: <span class="t">APP_FILTER</span>, useClass: <span class="t">LastFilter</span> },               <span class="c">// the general one first</span>
+    { provide: <span class="t">APP_FILTER</span>, useClass: <span class="t">MenuFilter</span> }],              <span class="c">// the last one in the list is asked first</span>
+})
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu/1              200 {&quot;id&quot;:1,&quot;name&quot;:&quot;Masala dosa&quot;}
+GET /menu/9              404 {&quot;status&quot;:404,&quot;code&quot;:&quot;DishNotFound&quot;,&quot;message&quot;:&quot;Dish 9 is not on the menu&quot;}
+GET /menu/3              409 {&quot;status&quot;:409,&quot;code&quot;:&quot;SoldOut&quot;,&quot;message&quot;:&quot;Vada is sold out for today&quot;}
+GET /menu/4              500 {&quot;status&quot;:500,&quot;code&quot;:&quot;Internal&quot;,&quot;message&quot;:&quot;Something went wrong. Quote E1.&quot;}
+GET /menu/abc            400 {&quot;status&quot;:400,&quot;code&quot;:&quot;BadRequestException&quot;,&quot;message&quot;:&quot;Validation failed (numeric string is expected)&quot;}
+GET /nothing             404 {&quot;status&quot;:404,&quot;code&quot;:&quot;NotFoundException&quot;,&quot;message&quot;:&quot;Cannot GET /nothing&quot;}</pre></div><div class="out srvlog"><span>Server log</span><pre>ERROR [LastFilter] E1 GET /menu/4: connect ECONNREFUSED 10.2.0.7:5432</pre></div></div>
+<p>The decorator <code>@Catch</code> names the classes that a filter is for. <code>MenuFilter</code> translates them into a status, and it also sends a <code>code</code>. The text is for people and may change. The code is for programs, and a client can write <code>if (code === "SoldOut")</code> without comparing sentences. <code>LastFilter</code> has empty brackets, and this means everything. It first lets the honest errors of Nest pass with their own status. Whatever is left is a surprise.</p>
+<p>Dish 4 is the burst pipe. The error text holds the address of the database, <code>10.2.0.7:5432</code>. The client reads only a general sentence and a short number. In the log, the same number stands next to the full text. When the customer calls and reads out the number, you find the line in seconds. In real life this is the request id from the lesson about middleware.</p>
+<p>The last request is about an address that does not exist, and it has the new form too. A filter for the whole app also covers errors that happened outside of any controller. This is the reason why the form of the answer belongs into a global filter. Your clients then need only one piece of code for all bad news.</p>
+<h3>Who is asked first</h3>
+<p>Look at the comments in the module. The general filter stands first in the list, and the special one last. That looks upside down. Nest asks the global filters from the end of the list to the beginning, so the one added last is asked first. This is what happens if you list them in the order that feels natural.</p>
+<div class="codewrap tests boot" data-k="swapped"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same filters in the other order · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 client.mjs</div><pre class="src" data-file="client.mjs"><span class="k">import</span> { call } <span class="k">from</span> <span class="s">"./http.mjs"</span>;
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/9"</span>);
+<span class="k">await</span> call(<span class="s">"GET"</span>, <span class="s">"/menu/3"</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu/9              500 {&quot;status&quot;:500,&quot;code&quot;:&quot;Internal&quot;,&quot;message&quot;:&quot;Something went wrong. Quote E1.&quot;}
+GET /menu/3              500 {&quot;status&quot;:500,&quot;code&quot;:&quot;Internal&quot;,&quot;message&quot;:&quot;Something went wrong. Quote E2.&quot;}</pre></div></div>
+<p><code>LastFilter</code> was asked first, it takes everything, and <code>MenuFilter</code> never had a chance. Only one filter handles an error. It is not a line through which the error passes. There is no message at the start about this either, so write a test for one 404 and one 409, and it will catch the day when somebody sorts the list by the alphabet.</p>
+<div class="viz" data-viz="ndfilter"></div>
+<h3>Inside, and at the edges</h3>
+<p>Nest compares with <code>instanceof</code>. So a filter for a parent class also catches all children, and an error class that exists twice, because a package was installed in two versions, is not recognised. The second argument of <code>catch</code> has the odd name <code>ArgumentsHost</code>. It holds the arguments of the original call, and <code>switchToHttp()</code> gives you the request and the response. The same filter class could also be used for WebSockets, where there is no response, and that is why it is one step more than you expect.</p>
+<p>A filter sees only errors that happen while a request is being handled. An error in a timer or in a promise that nobody awaits belongs to no request, and it ends the process, as you saw in chapter 33. And when half of an answer is already sent, no filter can change its status. This happens with streams and large files.</p>
+<h3>What it costs, and a wrong belief</h3>
+<p>Your own error classes and a filter are more lines than <code>throw new NotFoundException()</code>. For a small service with only HTTP, the exceptions of Nest inside the service are a fair compromise. Change when a second kind of caller appears, or when clients begin to compare texts.</p>
+<p>The wrong belief here is that a filter that catches everything makes a service stable. It makes the answers polite. The error is still there. If you do not write the full error into the log, the filter has even made things worse, because now nobody knows. Every filter for everything needs a line that logs.</p>
+</section>
+<section class="card reveal jsec" id="levels" data-say="levels"><div class="sec-num">Part 7</div><h2><span class="sec-em">🏢</span><span>Whole app, one controller, one method</span></h2>
+
+<p>A company has rules at three levels. Some are valid for the whole building, for example no smoking. Some are valid for one department, like white coats in the laboratory. And some hang on a single machine, like glasses on, please. When you walk to the machine, you meet the rules in this order, from the largest to the smallest. When there is trouble at the machine, you go the other way. You first ask the person beside you, then the head of the department, and only at the end the director.</p>
+<p>Guards, pipes, interceptors and filters can all stand at these three levels. <b>Global</b> means for all routes, with <code>APP_GUARD</code> and its relatives. <b>Controller</b> means a decorator above the class, such as <code>@UseGuards(...)</code>. <b>Route</b> means the same decorator above one method. Pipes have a fourth level, one single argument, and you have used that in <code>@Param("id", ParseIntPipe)</code>. In the company, a rule of a department can cancel a rule of the building. Here that is not possible. The levels are added, and none replaces another.</p>
+<h3>Everything at every level</h3>
+<p>This program puts one of each kind at each level. All they do is write their name into a list. There are four requests. The first is fine, the second fails in the method, the third is a route where the method has nothing of its own, and the last does not exist.</p>
+<div class="codewrap tests boot" data-k="levels"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One of each kind at each level · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">ArgumentMetadata</span>, <span class="t">CallHandler</span>, <span class="t">CanActivate</span>, <span class="t">Catch</span>, <span class="t">Controller</span>, <span class="t">ExceptionFilter</span>, <span class="t">Get</span>, <span class="t">Injectable</span>, <span class="t">Module</span>, <span class="t">NestInterceptor</span>,
+  <span class="t">Param</span>, <span class="t">PipeTransform</span>, <span class="t">Query</span>, <span class="t">UseFilters</span>, <span class="t">UseGuards</span>, <span class="t">UseInterceptors</span>, <span class="t">UsePipes</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { tap } <span class="k">from</span> <span class="s">"rxjs"</span>;
+
+<span class="k">const</span> seen: <span class="k">string</span>[] = [];
+<span class="k">const</span> guard = (n: <span class="k">string</span>): <span class="t">CanActivate</span> =&gt; ({ canActivate: () =&gt; !!seen.push(<span class="s">`guard ${n}`</span>) });
+<span class="k">const</span> wrap = (n: <span class="k">string</span>): <span class="t">NestInterceptor</span> =&gt; ({ intercept: (_c, next: <span class="t">CallHandler</span>) =&gt; {
+  seen.push(<span class="s">`in ${n}`</span>); <span class="k">return</span> next.handle().pipe(tap(() =&gt; { seen.push(<span class="s">`out ${n}`</span>); })); } });
+<span class="k">const</span> pipe = (n: <span class="k">string</span>): <span class="t">PipeTransform</span> =&gt; ({ transform: (v: <span class="k">unknown</span>, m: <span class="t">ArgumentMetadata</span>) =&gt; { seen.push(<span class="s">`pipe ${n}(${m.data})`</span>); <span class="k">return</span> v; } });
+<span class="k">const</span> filter = (n: <span class="k">string</span>): <span class="t">ExceptionFilter</span> =&gt; {
+  <span class="a">@Catch</span>() <span class="k">class</span> <span class="t">F</span> <span class="k">implements</span> <span class="t">ExceptionFilter</span> { <span class="k">catch</span>(e: <span class="t">Error</span>, h: <span class="k">any</span>) { seen.push(<span class="s">`filter ${n}`</span>); h.switchToHttp().getResponse().status(<span class="n">500</span>).json({ by: n }); } }
+  <span class="k">return</span> <span class="k">new</span> <span class="t">F</span>();
+};
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="a">@UseGuards</span>(guard(<span class="s">"controller"</span>)) <span class="a">@UseInterceptors</span>(wrap(<span class="s">"controller"</span>)) <span class="a">@UsePipes</span>(pipe(<span class="s">"controller"</span>)) <span class="a">@UseFilters</span>(filter(<span class="s">"controller"</span>))
+<span class="k">class</span> <span class="t">MenuController</span> {
+  <span class="a">@Get</span>(<span class="s">":id"</span>)
+  <span class="a">@UseGuards</span>(guard(<span class="s">"route"</span>)) <span class="a">@UseInterceptors</span>(wrap(<span class="s">"route"</span>)) <span class="a">@UsePipes</span>(pipe(<span class="s">"route"</span>)) <span class="a">@UseFilters</span>(filter(<span class="s">"route"</span>))
+  one(<span class="a">@Param</span>(<span class="s">"id"</span>, pipe(<span class="s">"value"</span>)) id: <span class="k">string</span>, <span class="a">@Query</span>(<span class="s">"lang"</span>) lang: <span class="k">string</span>) {
+    seen.push(<span class="s">"HANDLER"</span>);
+    <span class="k">if</span> (id === <span class="s">"13"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"broken"</span>);
+    <span class="k">return</span> id;
+  }
+  <span class="a">@Get</span>() all() { <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">"broken"</span>); }
+}
+<span class="a">@Module</span>({ controllers: [<span class="t">MenuController</span>] }) <span class="k">class</span> <span class="t">AppModule</span> {}
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+app.useGlobalGuards(guard(<span class="s">"global"</span>)).useGlobalInterceptors(wrap(<span class="s">"global"</span>)).useGlobalPipes(pipe(<span class="s">"global"</span>)).useGlobalFilters(filter(<span class="s">"global"</span>));
+<span class="k">await</span> app.listen(<span class="n">0</span>);
+<span class="k">for</span> (<span class="k">const</span> path <span class="k">of</span> [<span class="s">"/menu/1?lang=en"</span>, <span class="s">"/menu/13"</span>, <span class="s">"/menu"</span>, <span class="s">"/nothing"</span>]) {
+  seen.length = <span class="n">0</span>;
+  <span class="k">const</span> res = <span class="k">await</span> fetch((<span class="k">await</span> app.getUrl()).replace(<span class="s">"[::1]"</span>, <span class="s">"localhost"</span>) + path);
+  console.log(<span class="s">`GET ${path} ${res.status}\n  `</span> + seen.join(<span class="s">"\n  "</span>));
+}
+<span class="k">await</span> app.close();</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js</pre></div><div class="out"><span>Terminal output</span><pre>GET /menu/1?lang=en 200
+  guard global
+  guard controller
+  guard route
+  in global
+  in controller
+  in route
+  pipe global(lang)
+  pipe global(id)
+  pipe controller(lang)
+  pipe controller(id)
+  pipe route(lang)
+  pipe route(id)
+  pipe value(id)
+  HANDLER
+  out route
+  out controller
+  out global
+GET /menu/13 500
+  guard global
+  guard controller
+  guard route
+  in global
+  in controller
+  in route
+  pipe global(lang)
+  pipe global(id)
+  pipe controller(lang)
+  pipe controller(id)
+  pipe route(lang)
+  pipe route(id)
+  pipe value(id)
+  HANDLER
+  filter route
+GET /menu 500
+  guard global
+  guard controller
+  in global
+  in controller
+  filter controller
+GET /nothing 500
+  filter global</pre></div></div>
+<p>Take the first block slowly. The guards are finished at all three levels before the first interceptor begins. So the kinds come first and the levels second. A guard on a method still runs before a global interceptor. Then the interceptors go in, from the global one to the one at the route.</p>
+<p>The pipes surprise nearly everybody. The method has two arguments, <code>id</code> and then <code>lang</code>, and all pipes see <code>lang</code> before <code>id</code>. Nest works on the arguments from the last to the first. The pipe that is fixed to the argument runs at the very end, after the general ones. As long as each pipe looks only at its own value, you will never notice the order. If a pipe depends on something that another pipe did for a different argument, it will break.</p>
+<p>On the way out the interceptors appear in the opposite order, the layers of the onion. In the second block, the method threw an error. All the lines with <code>out</code> are missing, and the filter at the route answered. The two other filters were not asked. In the third block, the method has no filter of its own, so the next larger level answered, the controller. The fourth block has no controller at all, and only the global filter was left.</p>
+<div class="viz" data-viz="ndlevel"></div>
+<h3>How to choose the level</h3>
+<p>Begin with the question what should happen when somebody forgets it. A lock that is forgotten is dangerous, so it is global, and the exceptions carry a sign. A form for all errors that is forgotten makes a mess for the clients, so it is global as well. The number of the request and the stopwatch are only useful if they are complete. They are global too.</p>
+<p>A rule that belongs to the subject of one controller stands above that class. An example is a guard that says that the kitchen is closed at night. It concerns orders and not the menu. And something that only makes sense for a single method belongs to the method. A pipe that turns an id into a dish is nearly always at one argument.</p>
+<div class="tw"><table class="jt"><tr><th>You want to</th><th>Take</th><th>Usual level</th></tr>
+<tr><td>number each request, set security headers</td><td>middleware</td><td>all paths</td></tr>
+<tr><td>decide if a caller may use a method</td><td>guard</td><td>global, with a sign for exceptions</td></tr>
+<tr><td>check or turn one value</td><td>pipe</td><td>argument, or global with schemas</td></tr>
+<tr><td>measure, pack, cache, give up after a time</td><td>interceptor</td><td>global for measuring, route for the rest</td></tr>
+<tr><td>turn an error into an answer</td><td>filter</td><td>global</td></tr></table></div>
+<p>If you are still unsure, ask what the piece has to know. If it needs the result, only an interceptor is left. If it needs one value, it is a pipe. If it needs the method and the caller, it is a guard. If it knows nothing but the path, it is middleware. And if it begins with an error, it is a filter. In nearly all cases this leaves exactly one candidate.</p>
+<h3>Several decorators in one</h3>
+<p>When the same three decorators stand together above many methods, somebody will forget one of them. Nest has a function for this, <code>applyDecorators</code>. You write your own decorator, for example <code>StaffOnly()</code>, and it returns <code>applyDecorators(UseGuards(...), UseInterceptors(...))</code>. Give it a name that says what it means for the reader. It is a small tool, and it keeps the methods easy to read.</p>
+<h3>What it costs, and how it fails</h3>
+<p>Global stations are invisible at the place where you read. The most expensive searches begin with the sentence that a route behaves strangely and there is nothing in the method. Look into the root module first. A second trap is to do the same thing twice. If a pipe is global and also stands above a controller, it runs two times, and nothing warns you. For a check this only costs time. For a pipe that changes a value, for example one that turns rupees into paise, the second run makes the number wrong by a factor of one hundred.</p>
+<p>The wrong belief is that a decorator closer to the method is stronger. It is only later, or for filters, earlier. A guard at the route cannot open what the global guard has closed. If you need an exception, the global guard must know about it, and that is what the sign <code>@Public()</code> is for.</p>
+</section>
+<section class="card reveal jsec qa-part" id="lab" data-say="lab"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧰</span><span>Hands on lab and assignments</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">The seven steps are also a good first day plan for testing an unknown NestJS service.</span></div>
+<p>You need nothing new for this lab. It continues the project of chapter 36 with the same packages on Windows, macOS and Linux. Plan about two hours.</p>
+<div class="lab"><p><b>Lab: put the stations into your notes service.</b></p>
+<ol><li>Open the notes project from the last lab. If you want to start fresh, use <code>npx @nestjs/cli@12.1.0 new notes-nest</code>.</li>
+<li>Write the request id middleware with <code>randomUUID()</code> and put the id into every line of your log.</li>
+<li>Add <code>StaffGuard</code> under the name <code>APP_GUARD</code>. Start, call every route, and watch how all of them give 401. Then open the reading routes with <code>@Public()</code>.</li>
+<li>Write a pipe for a new note. Send no body, an empty object, and a title of 500 letters. In a terminal you can use <code>curl -i -X POST http://localhost:3000/notes</code>. In an old Windows PowerShell, write <code>curl.exe</code>.</li>
+<li>Take the exceptions of Nest out of your service. Throw <code>NoteNotFound</code> and <code>TitleTaken</code>, and translate them in a filter.</li>
+<li>Stop your database and call a route. Check that the answer says nothing about it, and that the log says everything.</li>
+<li>Draw the way of one good and one bad request on paper, with all stations of your own project. Hang it next to your screen for a week.</li></ol></div>
+<h3>Assignments</h3>
+<p>Each solution was compiled and run for this page.</p>
+<div class="assign">
+<div><b class="lv">Medium</b>The kitchen takes orders from 8:00 to 21:59. Write a guard that answers 503 outside of these hours, and test the four hours at the edges without waiting for the evening.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="closed"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A guard with a clock that a test can turn · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/kitchen.guard.ts</div><pre class="src" data-file="src/kitchen.guard.ts"><span class="k">import</span> { <span class="t">CanActivate</span>, <span class="t">Injectable</span>, <span class="t">ServiceUnavailableException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">Clock</span> { hour() { <span class="k">return</span> <span class="k">new</span> <span class="t">Date</span>().getHours(); } }
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">KitchenGuard</span> <span class="k">implements</span> <span class="t">CanActivate</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> clock: <span class="t">Clock</span>) {}
+  canActivate() {
+    <span class="k">const</span> h = <span class="k">this</span>.clock.hour();
+    <span class="k">if</span> (h &gt;= <span class="n">8</span> &amp;&amp; h &lt; <span class="n">22</span>) <span class="k">return</span> <span class="k">true</span>;                           <span class="c">// 8:00 to 21:59</span>
+    <span class="k">throw</span> <span class="k">new</span> <span class="t">ServiceUnavailableException</span>(<span class="s">"The kitchen opens at 8"</span>);
+  }
+}</pre><div class="fname">📄 src/kitchen.test.ts</div><pre class="src" data-file="src/kitchen.test.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { test } <span class="k">from</span> <span class="s">"node:test"</span>;
+<span class="k">import</span> assert <span class="k">from</span> <span class="s">"node:assert/strict"</span>;
+<span class="k">import</span> { <span class="t">Test</span> } <span class="k">from</span> <span class="s">"@nestjs/testing"</span>;
+<span class="k">import</span> { <span class="t">Clock</span>, <span class="t">KitchenGuard</span> } <span class="k">from</span> <span class="s">"./kitchen.guard.js"</span>;
+
+<span class="k">const</span> guardAt = <span class="k">async</span> (hour: <span class="k">number</span>) =&gt; {
+  <span class="k">const</span> box = <span class="k">await</span> <span class="t">Test</span>.createTestingModule({ providers: [<span class="t">KitchenGuard</span>, <span class="t">Clock</span>] })
+    .overrideProvider(<span class="t">Clock</span>).useValue({ hour: () =&gt; hour }).compile();
+  <span class="k">return</span> box.<span class="k">get</span>(<span class="t">KitchenGuard</span>);
+};
+
+<span class="k">for</span> (<span class="k">const</span> hour <span class="k">of</span> [<span class="n">8</span>, <span class="n">21</span>]) test(<span class="s">`open at ${hour}`</span>, <span class="k">async</span> () =&gt; assert.equal((<span class="k">await</span> guardAt(hour)).canActivate(), <span class="k">true</span>));
+<span class="k">for</span> (<span class="k">const</span> hour <span class="k">of</span> [<span class="n">7</span>, <span class="n">22</span>]) test(<span class="s">`closed at ${hour}`</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">const</span> guard = <span class="k">await</span> guardAt(hour);
+  assert.throws(() =&gt; guard.canActivate(), { status: <span class="n">503</span>, message: <span class="s">"The kitchen opens at 8"</span> });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node --test --test-reporter=spec dist/kitchen.test.js</pre></div><div class="out"><span>Terminal output</span><pre>✔ open at 8 (… ms)
+✔ open at 21 (… ms)
+✔ closed at 7 (… ms)
+✔ closed at 22 (… ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms …</pre></div></div><p>The guard does not call <code>new Date()</code> itself. It wishes for a <code>Clock</code>, and the test replaces the clock. A guard is an ordinary class, so no server and no request are needed. Test the edges, 7, 8, 21 and 22, because mistakes with <code>&lt;</code> and <code>&lt;=</code> hide exactly there. The status is 503 and not 403. The guest did nothing wrong, and the same request will work in the morning. In a real shop, the clock also needs the time zone of the kitchen, since a server in the cloud usually lives in UTC.</p></details></div>
+<div><b class="lv">Hard</b>Your boss wants a line in a diary for every attempt to remove a dish, also for the failed ones. A colleague used <code>tap(() => ...)</code> and is done. Show what is missing and repair it. Think also of a client who hangs up in the middle.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="audit"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A diary that also writes down the failures · 🖥️ Real server, real requests</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">CallHandler</span>, <span class="t">ConflictException</span>, <span class="t">Controller</span>, <span class="t">Delete</span>, <span class="t">ExecutionContext</span>, <span class="t">Module</span>, <span class="t">NestInterceptor</span>, <span class="t">Param</span>, <span class="t">ParseIntPipe</span>, <span class="t">UseInterceptors</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { finalize, tap } <span class="k">from</span> <span class="s">"rxjs"</span>;
+
+<span class="k">class</span> <span class="t">LooseAudit</span> <span class="k">implements</span> <span class="t">NestInterceptor</span> {
+  intercept(context: <span class="t">ExecutionContext</span>, next: <span class="t">CallHandler</span>) {
+    <span class="k">const</span> { method, url } = context.switchToHttp().getRequest();
+    <span class="k">return</span> next.handle().pipe(tap(() =&gt; console.log(<span class="s">"loose:"</span>, method, url, <span class="s">"ok"</span>)));
+  }
+}
+<span class="k">class</span> <span class="t">FullAudit</span> <span class="k">implements</span> <span class="t">NestInterceptor</span> {
+  intercept(context: <span class="t">ExecutionContext</span>, next: <span class="t">CallHandler</span>) {
+    <span class="k">const</span> { method, url } = context.switchToHttp().getRequest();
+    <span class="k">let</span> how = <span class="s">"cut off"</span>;                                         <span class="c">// stays like this if the client leaves</span>
+    <span class="k">return</span> next.handle().pipe(
+      tap({ complete: () =&gt; { how = <span class="s">"ok"</span>; }, error: err =&gt; { how = <span class="s">`failed: ${err.message}`</span>; } }),
+      finalize(() =&gt; console.log(<span class="s">"full: "</span>, method, url, how)),
+    );
+  }
+}
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>) <span class="a">@UseInterceptors</span>(<span class="t">LooseAudit</span>, <span class="t">FullAudit</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  <span class="a">@Delete</span>(<span class="s">":id"</span>) remove(<span class="a">@Param</span>(<span class="s">"id"</span>, <span class="t">ParseIntPipe</span>) id: <span class="k">number</span>) {
+    <span class="k">if</span> (id === <span class="n">2</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">ConflictException</span>(<span class="s">"dish 2 stands in an open order"</span>);
+    <span class="k">return</span> { removed: id };
+  }
+}
+<span class="a">@Module</span>({ controllers: [<span class="t">MenuController</span>] }) <span class="k">class</span> <span class="t">AppModule</span> {}
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>, { logger: <span class="k">false</span> });
+<span class="k">await</span> app.listen(<span class="t">Number</span>(process.env.<span class="t">PORT</span> ?? <span class="n">3000</span>));</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p .
+$ node dist/main.js          # terminal 1: start the server
+$ node client.mjs          # terminal 2: send real requests</pre></div><div class="out"><span>Terminal output</span><pre>DELETE /menu/1           200 {&quot;removed&quot;:1}
+DELETE /menu/2           409 {&quot;message&quot;:&quot;dish 2 stands in an open order&quot;,&quot;error&quot;:&quot;Conflict&quot;,&quot;statusCode&quot;:409}
+DELETE /menu/x           400 {&quot;message&quot;:&quot;Validation failed (numeric string is expected)&quot;,&quot;error&quot;:&quot;Bad Request&quot;,&quot;statusCode&quot;:400}</pre></div><div class="out srvlog"><span>Server log</span><pre>loose: DELETE /menu/1 ok
+full:  DELETE /menu/1 ok
+full:  DELETE /menu/2 failed: dish 2 stands in an open order
+full:  DELETE /menu/x failed: Validation failed (numeric string is expected)</pre></div></div><p>The loose diary has one line for three requests. The function that you give to <code>tap</code> is only called for a value. The full diary gives <code>tap</code> an object with one function for success and one for errors, and it writes in <code>finalize</code>, which runs in every case. When the client leaves early, neither of the two functions is called, and the text stays at cut off. Notice the third line. The pipe refused <code>x</code>, and this counts too, because the interceptor lies around the pipes. An attempt that a guard refuses is still missing, since guards run before. If those must be in the diary as well, write it in the guard or in a filter.</p></details></div>
+</div>
+</section>
+<section class="card reveal jsec" id="recap" data-say="recap"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧭</span><span>The chapter in one walk</span></h2>
+
+<p>A request arrives with <code>DELETE /menu/2</code>. Middleware gives it a number and knows only the path. Express finds the route, and from now on Nest knows the method. The guards are asked, first the global one. It reads the labels on the method, finds no <code>@Public()</code>, checks the key and writes the name of the owner on the request. The interceptors go in, layer by layer, and one starts a stopwatch. The pipes take the pieces out of the request, the last argument first, and turn the text 2 into the number 2. Your method runs. Its value flows back through the layers, the stopwatch stops, and JSON leaves the building.</p>
+<p>If anybody on this way throws an error, the rest is skipped. The nearest filter that knows the error writes the answer, first at the method, then at the controller, then for the whole app.</p>
+<div class="tw"><table class="jt"><tr><th>When you see this</th><th>Look here first</th></tr>
+<tr><td>400, but you expected 401</td><td>the check of the key sits in the method or in an interceptor, not in a guard</td></tr>
+<tr><td>a new route is open to everybody</td><td>the guard is not global, or it hangs on a path in middleware</td></tr>
+<tr><td>a guard has <code>undefined</code> instead of its service</td><td>it was made with <code>new</code> in <code>main.ts</code>. Use <code>APP_GUARD</code></td></tr>
+<tr><td>your own error becomes 500 although there is a filter</td><td>a filter for everything is asked first. Change the order</td></tr>
+<tr><td>failed requests are missing in the log</td><td><code>tap(fn)</code> listens only for values</td></tr>
+<tr><td>a client gets 504 and the server stays busy</td><td>the interceptor stopped waiting, the work goes on</td></tr>
+<tr><td>a value is changed twice</td><td>the same pipe at two levels</td></tr></table></div>
+<p>The pipe for a new dish was written by hand, field by field. The next chapter replaces it with a schema, and from the same schema come the types, the documentation and the check of the settings.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./nest-start.html" data-topic="nest-start"><small>← Previous chapter</small><b>🐈 NestJS from the start</b></a><a class="next" href="./nest-validate-config.html" data-topic="nest-validate-config"><small>Next chapter →</small><b>📜 NestJS contracts and config</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/nodeviz.js"></script>
+<script src="../../assets/nodeviz2.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "A day at the airport", "panels": [{"s": [["e", "🚪"], ["t", "use(req, res, next)", {"b": 1, "size": 11}]], "h": "The door", "t": "Everybody gets a number.", "more": "It knows only the path."}, {"s": [["e", "💂"], ["t", "canActivate(context)", {"b": 1, "size": 11}]], "h": "The guard", "t": "Reads the ticket and the sign.", "more": "Closed unless marked public."}, {"s": [["e", "🧪"], ["t", "transform(value)", {"b": 1, "size": 11}]], "h": "The table", "t": "Turn it or refuse it.", "more": "The method gets clean values."}, {"s": [["e", "🎁"], ["t", "next.handle().pipe(...)", {"b": 1, "size": 11}]], "h": "The clerk", "t": "Goes in and comes out.", "more": "Errors go to the filter."}], "remember": "Middleware, guards, interceptors, pipes, your method, and the interceptors again on the way out. An error at any point jumps to the nearest filter. Locks are global guards, and exceptions carry a sign."}, "real": [["🔓", "A letter in disguise, December 2025", "Advisory <a href=\"https://advisories.gitlab.com/npm/@nestjs/platform-fastify/CVE-2025-69211/\" target=\"_blank\" rel=\"noopener\">CVE-2025-69211<\/a> describes how middleware for a path was skipped in the Fastify adapter of Nest before version 11.1.11. Guards hang on methods and not on paths."], ["🧾", "The Next.js middleware hole, March 2025", "An internal header let requests pass without middleware. The <a href=\"https://vercel.com/blog/postmortem-on-next-js-middleware-bypass\" target=\"_blank\" rel=\"noopener\">report by Vercel<\/a> names the dates and the fixed versions, and advises against middleware as the only protection of a route."], ["📖", "The official order", "The page <a href=\"https://docs.nestjs.com/faq/request-lifecycle\" target=\"_blank\" rel=\"noopener\">Request lifecycle<\/a> in the documentation of Nest lists all stations. The outputs in this chapter show the same order."]], "quiz": [{"lv": "e", "q": "Which station runs first for every request?", "o": ["A guard", "Middleware", "A pipe", "An exception filter"], "a": 1, "hint": "The porter.", "why": "Middleware runs in Express, before Nest knows the method. A guard feels like the first check, but it waits until the route is found. A pipe comes later, and a filter only runs after an error."}, {"lv": "e", "q": "What can a pipe do with a value?", "o": ["Send the answer to the client", "Choose another method", "Measure how long the method takes", "Return it, changed or not, or throw an error"], "a": 3, "hint": "The table in the laboratory.", "why": "A pipe works on one value for one argument. Measuring belongs to an interceptor, and choosing a method to the router. Sending an answer would bypass the filters."}, {"lv": "e", "q": "A guard returns <code>false<\/code>. What does the client get?", "o": ["403", "401", "404", "200 with an empty body"], "a": 0, "hint": "Nest chooses the number for you.", "why": "False always becomes 403 Forbidden resource. For a caller who is not logged in you want 401, so throw an UnauthorizedException instead of returning false."}, {"lv": "m", "q": "A request has no key and also a broken body. A guard checks the key, a pipe checks the body. Which status comes back?", "o": ["400", "500", "401", "Both in one answer"], "a": 2, "hint": "Who stands in front?", "why": "Guards run before pipes, so the body is never looked at. This also saves work, since a stranger cannot make you check large bodies."}, {"lv": "m", "q": "Why is a lock in middleware for the path <code>admin<\/code> weaker than a guard on the method?", "o": ["Middleware cannot send a status", "Middleware runs after the method", "The same method may be reachable under another address", "A guard is encrypted"], "a": 2, "hint": "The lock hangs on an address.", "why": "A second path or another spelling reaches the same method. A guard stands directly before the method. Middleware can send a status, so that is not the difference."}, {"lv": "m", "q": "You want a service injected into a global guard. How do you register it?", "o": ["As a provider with the name <code>APP_GUARD<\/code>", "<code>app.useGlobalGuards(new MyGuard())<\/code>", "In <code>forRoutes()<\/code>", "With <code>@Catch()<\/code>"], "a": 0, "hint": "Who must make the object?", "why": "Only what the container makes gets its wishes. With new you make the object yourself and must hand in everything. forRoutes is for middleware and @Catch for filters."}, {"lv": "m", "q": "Which code changes every answer into <code>{ data: ... }<\/code>?", "o": ["<code>next.handle().pipe(tap(data => ({ data })))<\/code>", "<code>return { data: next.handle() }<\/code>", "<code>next({ data })<\/code>", "<code>next.handle().pipe(map(data => ({ data })))<\/code>"], "a": 3, "hint": "Look, or change?", "why": "map returns a new value. tap only looks, and its result is thrown away, which makes it a tempting mistake. The third one packs the Observable itself."}, {"lv": "m", "q": "An interceptor has only <code>tap(() => log(\"ok\"))<\/code>. The method throws. What is in the log from this interceptor?", "o": ["ok", "Nothing", "The error text", "ok, two times"], "a": 1, "hint": "Which kind of thing flows?", "why": "The function in tap runs for values. For errors use catchError and throw again, or give tap an object with a function for errors."}, {"lv": "h", "q": "You register <code>[MenuFilter, LastFilter]<\/code> as APP_FILTER in this order, and LastFilter has empty brackets. Who handles a DishNotFound?", "o": ["MenuFilter", "LastFilter", "Both, one after another", "The filter of Nest"], "a": 1, "hint": "The list is read from the end.", "why": "The filter added last is asked first, and it takes everything. Only one filter handles an error. Put the general one at the beginning of the list."}, {"lv": "h", "q": "An interceptor uses <code>timeout(300)<\/code> and the method needs 800 ms. What happens to the method?", "o": ["It is stopped after 300 ms", "It is started again", "It is never started", "It runs to its end"], "a": 3, "hint": "Who can break off a function?", "why": "Only the waiting ends. The work goes on and may hold a connection. Put a limit on the slow thing itself too, for example on the database query."}, {"lv": "h", "q": "In which order run the parts for a route with global and route level guards and interceptors?", "o": ["Global guard, route guard, global interceptor, route interceptor", "Global guard, global interceptor, route guard, route interceptor", "Route guard, global guard, route interceptor, global interceptor", "Global interceptor, global guard, route interceptor, route guard"], "a": 0, "hint": "First the kind, then the level.", "why": "All guards at all levels are done before the first interceptor. The second answer sorts by level first, which feels natural and is wrong."}, {"lv": "x", "q": "A pipe that multiplies a price by 100 is registered as APP_PIPE and also with @UsePipes above the controller. The caller sends 80. What arrives in the method?", "o": ["8000", "80", "800000", "An error at the start"], "a": 2, "hint": "Levels are added.", "why": "Nothing replaces anything, so it runs twice. 80 times 100 times 100 is 800000. No warning appears. Pipes that change a value belong to one level."}, {"lv": "x", "q": "After <code>const s = next.handle();<\/code> you write <code>console.log(\"done\")<\/code> and return s. When does the line run?", "o": ["After the method", "After the answer was sent", "Before the method", "Never"], "a": 2, "hint": "What starts the water?", "why": "handle() only gives an Observable. The method runs when Nest subscribes to it, and that happens after your interceptor has returned. Whatever should run later must hang inside pipe(...)."}], "calc": [{"lv": "e", "q": "A service has 40 routes. Each one begins with 4 lines for the key and 6 lines for the body. How many of these lines disappear when a guard and a pipe do the work?", "ans": "400", "hint": "Lines for one route first.", "steps": ["<span class=\"eq\">4 + 6 = 10<\/span>", "<span class=\"eq\">40 × 10 = 400<\/span>"]}, {"lv": "e", "q": "There are 2 global guards, 1 on the controller and 1 on the method. All say yes. How many guard calls happen for 25 requests to this method?", "ans": "100", "hint": "Levels are added.", "steps": ["<span class=\"eq\">2 + 1 + 1 = 4<\/span>", "<span class=\"eq\">25 × 4 = 100<\/span>"]}, {"lv": "m", "q": "A method has 3 arguments that come from the address. There is 1 global pipe and 1 pipe on the controller, and the first argument has 2 pipes of its own. How many times is a transform method called for one good request?", "ans": "8", "hint": "The general ones see every argument.", "steps": ["<span class=\"eq\">2 × 3 = 6<\/span>", "<span class=\"eq\">6 + 2 = 8<\/span>"]}, {"lv": "m", "q": "Three interceptors each write one line on the way in and one line with tap on the way out. How many lines are written when the method throws an error?", "ans": "3", "hint": "What does tap do with an error?", "steps": ["On the way in all three write, which makes 3.", "On the way out an error flows, and tap(fn) is silent, so 0 are added.", "<span class=\"eq\">3 + 0 = 3<\/span>"]}, {"lv": "h", "q": "An interceptor gives up after 300 ms. The method needs 900 ms and holds one database connection during that time. A new request comes every 100 ms. How many connections are busy at the same time once this has run for a while?", "ans": "9", "hint": "The work does not stop when the client gets 504.", "steps": ["Each request holds its connection for 900 ms, no matter what the client was told.", "<span class=\"eq\">900 ÷ 100 = 9<\/span>"]}, {"lv": "h", "q": "A short memory keeps an answer for 1 second. 50 requests per second ask for the same address, spread evenly, for 60 seconds. The method runs once whenever the memory is empty. About how many of the 3,000 requests are answered without the method?", "ans": "2940", "hint": "How often does the memory run out in a minute?", "steps": ["The method runs about once a second, which makes 60 times.", "<span class=\"eq\">50 × 60 − 60 = 2940<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "A request passes several stations before your method runs. This chapter shows each station and the order in which they stand.", "hi": "आपके method से पहले request कई stations से गुज़रती है। यह chapter हर station और उनका क्रम दिखाता है।", "kn": "ನಿಮ್ಮ method ಗೆ ಮೊದಲು request ಹಲವು stations ದಾಟುತ್ತದೆ. ಈ chapter ಪ್ರತಿ station ಮತ್ತು ಅವುಗಳ ಕ್ರಮ ತೋರಿಸುತ್ತದೆ.", "or": "ଆପଣଙ୍କ method ପୂର୍ବରୁ request ଅନେକ station ଦେଇ ଯାଏ। ଏହି chapter ପ୍ରତି station ଓ କ୍ରମ ଦେଖାଏ।", "ar": "يمر الطلب بعدة محطات قبل أن تعمل دالتك. يعرض هذا الفصل كل محطة وترتيبها.", "de": "Eine Anfrage durchläuft mehrere Stationen, bevor deine Methode läuft. Dieses Kapitel zeigt jede Station und ihre Reihenfolge."}, {"id": "tour", "h": "The way", "en": "Middleware, guard, interceptor, pipe, method, and the interceptor again. An error jumps to the filter.", "hi": "Middleware, guard, interceptor, pipe, method, और फिर interceptor। Error सीधे filter के पास जाता है।", "kn": "Middleware, guard, interceptor, pipe, method, ಮತ್ತೆ interceptor. Error ನೇರವಾಗಿ filter ಗೆ ಹೋಗುತ್ತದೆ.", "or": "Middleware, guard, interceptor, pipe, method, ପୁଣି interceptor। Error ସିଧା filter ପାଖକୁ ଯାଏ।", "ar": "الوسيط ثم الحارس ثم المعترض ثم الأنبوب ثم الدالة ثم المعترض مرة أخرى. يقفز الخطأ إلى المرشح.", "de": "Middleware, Guard, Interceptor, Pipe, Methode und wieder der Interceptor. Ein Fehler springt zum Filter."}, {"id": "middleware", "h": "Middleware", "en": "Middleware is the porter at the door. It gives everybody a number, but it is not a lock.", "hi": "Middleware दरवाज़े का porter है। वह सबको number देता है, पर वह ताला नहीं है।", "kn": "Middleware ಬಾಗಿಲಿನ porter. ಎಲ್ಲರಿಗೂ number ಕೊಡುತ್ತದೆ, ಆದರೆ ಅದು ಬೀಗ ಅಲ್ಲ.", "or": "Middleware ଦ୍ୱାରର porter। ସମସ୍ତଙ୍କୁ number ଦିଏ, କିନ୍ତୁ ଏହା ତାଲା ନୁହେଁ।", "ar": "الوسيط هو البواب. يعطي الجميع رقماً، لكنه ليس قفلاً.", "de": "Middleware ist der Pförtner. Er gibt jedem eine Nummer, aber er ist kein Schloss."}, {"id": "guards", "h": "Guards", "en": "A guard reads the ticket and the sign on the door. Keep every door closed and mark the open ones.", "hi": "Guard ticket और दरवाज़े का sign पढ़ता है। हर दरवाज़ा बंद रखें और खुले वालों पर निशान लगाएँ।", "kn": "Guard ticket ಮತ್ತು ಬಾಗಿಲಿನ sign ಓದುತ್ತದೆ. ಎಲ್ಲ ಬಾಗಿಲು ಮುಚ್ಚಿಡಿ, ತೆರೆದವಕ್ಕೆ ಗುರುತು ಹಾಕಿ.", "or": "Guard ticket ଓ ଦ୍ୱାରର sign ପଢ଼େ। ସବୁ ଦ୍ୱାର ବନ୍ଦ ରଖନ୍ତୁ, ଖୋଲାକୁ ଚିହ୍ନ ଦିଅନ୍ତୁ।", "ar": "يقرأ الحارس التذكرة واللافتة على الباب. أبق كل الأبواب مغلقة وضع علامة على المفتوحة.", "de": "Ein Guard liest die Karte und das Schild an der Tür. Halte alle Türen zu und markiere die offenen."}, {"id": "pipes", "h": "Pipes", "en": "A pipe turns one value into a better one, or it refuses it with a clear reason.", "hi": "Pipe एक value को बेहतर बनाता है, या साफ़ कारण बताकर मना करता है।", "kn": "Pipe ಒಂದು value ಅನ್ನು ಉತ್ತಮಗೊಳಿಸುತ್ತದೆ, ಅಥವಾ ಸ್ಪಷ್ಟ ಕಾರಣ ಹೇಳಿ ನಿರಾಕರಿಸುತ್ತದೆ.", "or": "Pipe ଗୋଟିଏ value କୁ ଭଲ କରେ, କିମ୍ବା ସ୍ପଷ୍ଟ କାରଣ ସହ ମନା କରେ।", "ar": "يحوّل الأنبوب القيمة إلى قيمة أفضل أو يرفضها مع سبب واضح.", "de": "Eine Pipe macht aus einem Wert einen besseren, oder sie lehnt ihn mit klarem Grund ab."}, {"id": "interceptors", "h": "Interceptors", "en": "An interceptor meets the request twice. It can measure, pack the answer, or answer by itself.", "hi": "Interceptor request से दो बार मिलता है। वह समय नाप सकता है, जवाब pack कर सकता है, या खुद जवाब दे सकता है।", "kn": "Interceptor request ಅನ್ನು ಎರಡು ಬಾರಿ ನೋಡುತ್ತದೆ. ಅಳೆಯಬಹುದು, ಉತ್ತರ pack ಮಾಡಬಹುದು, ತಾನೇ ಉತ್ತರಿಸಬಹುದು.", "or": "Interceptor request କୁ ଦୁଇଥର ଦେଖେ। ମାପିପାରେ, ଉତ୍ତର pack କରିପାରେ, ନିଜେ ଉତ୍ତର ଦେଇପାରେ।", "ar": "يقابل المعترض الطلب مرتين. يمكنه القياس أو تغليف الجواب أو الإجابة بنفسه.", "de": "Ein Interceptor trifft die Anfrage zweimal. Er kann messen, die Antwort einpacken oder selbst antworten."}, {"id": "filters", "h": "Filters", "en": "A filter turns errors into answers. Expected errors show their text, surprises go into the log.", "hi": "Filter errors को जवाब में बदलता है। अपेक्षित errors अपना text दिखाते हैं, अचानक वाले log में जाते हैं।", "kn": "Filter errors ಅನ್ನು ಉತ್ತರಗಳಾಗಿ ಮಾಡುತ್ತದೆ. ನಿರೀಕ್ಷಿತ errors ತಮ್ಮ text ತೋರಿಸುತ್ತವೆ, ಅನಿರೀಕ್ಷಿತವು log ಗೆ ಹೋಗುತ್ತವೆ.", "or": "Filter error କୁ ଉତ୍ତରରେ ବଦଳାଏ। ଜଣା error ନିଜ text ଦେଖାଏ, ଅଜଣା log କୁ ଯାଏ।", "ar": "يحوّل المرشح الأخطاء إلى إجابات. الأخطاء المتوقعة تعرض نصها، والمفاجآت تذهب إلى السجل.", "de": "Ein Filter macht aus Fehlern Antworten. Erwartete Fehler zeigen ihren Text, Überraschungen kommen ins Log."}, {"id": "levels", "h": "Levels", "en": "Stations stand at three levels. On the way in the largest comes first, and for errors the nearest comes first.", "hi": "Stations तीन levels पर होते हैं। अंदर जाते समय सबसे बड़ा पहले, और errors के लिए सबसे पास वाला पहले।", "kn": "Stations ಮೂರು levels ನಲ್ಲಿವೆ. ಒಳಗೆ ಹೋಗುವಾಗ ದೊಡ್ಡದು ಮೊದಲು, errors ಗೆ ಹತ್ತಿರದ್ದು ಮೊದಲು.", "or": "Station ତିନି level ରେ ଥାଏ। ଭିତରକୁ ଯିବାବେଳେ ବଡ଼ଟି ପ୍ରଥମେ, error ପାଇଁ ନିକଟତମ ପ୍ରଥମେ।", "ar": "تقف المحطات على ثلاثة مستويات. عند الدخول الأكبر أولاً، وعند الأخطاء الأقرب أولاً.", "de": "Stationen stehen auf drei Ebenen. Auf dem Weg hinein kommt die größte zuerst, bei Fehlern die nächste."}, {"id": "lab", "h": "Lab", "en": "Put the stations into your notes service, then test a guard with a clock that you can turn.", "hi": "Stations को अपनी notes service में लगाएँ, फिर एक guard को बदलने वाली घड़ी से test करें।", "kn": "Stations ಅನ್ನು ನಿಮ್ಮ notes service ಗೆ ಹಾಕಿ, ನಂತರ ತಿರುಗಿಸಬಹುದಾದ ಗಡಿಯಾರದಿಂದ guard ಅನ್ನು test ಮಾಡಿ.", "or": "Station ଗୁଡ଼ିକୁ ନିଜ notes service ରେ ଲଗାନ୍ତୁ, ପରେ ବଦଳାଯାଉଥିବା ଘଣ୍ଟା ସହ guard test କରନ୍ତୁ।", "ar": "ضع المحطات في خدمة الملاحظات، ثم اختبر حارساً بساعة يمكنك تدويرها.", "de": "Baue die Stationen in deinen Notizdienst ein und teste dann einen Guard mit einer Uhr, die du stellen kannst."}, {"id": "recap", "h": "Recap", "en": "Follow one request from the door to the answer, and use the table when something looks odd.", "hi": "एक request को दरवाज़े से जवाब तक follow करें, और कुछ अजीब लगे तो table देखें।", "kn": "ಒಂದು request ಅನ್ನು ಬಾಗಿಲಿನಿಂದ ಉತ್ತರದವರೆಗೆ ಅನುಸರಿಸಿ, ವಿಚಿತ್ರವೆನಿಸಿದರೆ table ನೋಡಿ.", "or": "ଗୋଟିଏ request କୁ ଦ୍ୱାରରୁ ଉତ୍ତର ଯାଏ ଅନୁସରଣ କରନ୍ତୁ, ଅଜବ ଲାଗିଲେ table ଦେଖନ୍ତୁ।", "ar": "تتبع طلباً واحداً من الباب إلى الجواب، واستخدم الجدول عندما يبدو شيء غريباً.", "de": "Folge einer Anfrage von der Tür bis zur Antwort und nutze die Tabelle, wenn etwas seltsam aussieht."}, {"id": "practice", "h": "Practice", "en": "Write the rules of the pipeline yourself. Each exercise checks your code at once.", "hi": "Pipeline के नियम खुद लिखें। हर exercise आपका code तुरंत जाँचता है।", "kn": "Pipeline ನಿಯಮಗಳನ್ನು ನೀವೇ ಬರೆಯಿರಿ. ಪ್ರತಿ exercise ನಿಮ್ಮ code ಅನ್ನು ತಕ್ಷಣ ಪರೀಕ್ಷಿಸುತ್ತದೆ.", "or": "Pipeline ର ନିୟମ ନିଜେ ଲେଖନ୍ତୁ। ପ୍ରତି exercise ଆପଣଙ୍କ code ତୁରନ୍ତ ଯାଞ୍ଚ କରେ।", "ar": "اكتب قواعد المسار بنفسك. يفحص كل تمرين شيفرتك فوراً.", "de": "Schreibe die Regeln der Pipeline selbst. Jede Übung prüft deinen Code sofort."}], "ex": [{"id": "stamps", "lv": "e", "title": "Which stamps does it get", "task": "<p>Write <code>stamps(stopAt)<\/code>. The stations are <code>middleware<\/code>, <code>guard<\/code>, <code>in<\/code>, <code>pipe<\/code>, <code>handler<\/code> and <code>out<\/code>. A request gets a stamp from each station it reaches. If one station throws an error, its name is in <code>stopAt<\/code>. It still stamps, and then only <code>filter<\/code> follows. With <code>null<\/code> nothing goes wrong.<\/p>", "starter": "function stamps(stopAt) {\n  \n}", "tests": [{"call": "stamps(null)", "want": ["middleware", "guard", "in", "pipe", "handler", "out"]}, {"call": "stamps(\"guard\")", "want": ["middleware", "guard", "filter"]}, {"call": "stamps(\"handler\")", "want": ["middleware", "guard", "in", "pipe", "handler", "filter"]}], "solution": "function stamps(stopAt) {\n  const all = [\"middleware\", \"guard\", \"in\", \"pipe\", \"handler\", \"out\"];\n  if (stopAt === null) return all;\n  return [...all.slice(0, all.indexOf(stopAt) + 1), \"filter\"];\n}", "hint": "Find the place of the station and cut the list behind it.", "why": "If you can write this function, you can predict the log of any request."}, {"id": "sign", "lv": "m", "title": "Read the sign", "task": "<p>Write <code>mayPass(sign, person)<\/code>. <code>sign<\/code> is <code>{ onMethod, onClass }<\/code>, where each is <code>\"public\"<\/code>, the name of a role, or <code>undefined<\/code>. The sign on the method wins over the sign on the class. Without any sign, a person is needed, but any role will do. <code>person<\/code> is <code>null<\/code> or <code>{ role }<\/code>. Return the status 200, 401 or 403.<\/p>", "starter": "function mayPass(sign, person) {\n  \n}", "tests": [{"call": "mayPass({ onMethod: \"public\" }, null)", "want": 200}, {"call": "mayPass({}, null)", "want": 401}, {"call": "mayPass({}, { role: \"cook\" })", "want": 200}, {"call": "mayPass({ onClass: \"admin\" }, { role: \"cook\" })", "want": 403}, {"call": "mayPass({ onMethod: \"public\", onClass: \"admin\" }, null)", "want": 200}, {"call": "mayPass({ onMethod: \"admin\", onClass: \"public\" }, null)", "want": 401}], "solution": "function mayPass(sign, person) {\n  const need = sign.onMethod ?? sign.onClass;\n  if (need === \"public\") return 200;\n  if (!person) return 401;\n  return need && need !== person.role ? 403 : 200;\n}", "hint": "First find the sign that counts. Then ask about the person, and only then about the role.", "why": "This is getAllAndOverride and a guard in five lines."}, {"id": "onion", "lv": "h", "title": "Build the onion", "task": "<p>Write <code>wrapAll(layers, core)<\/code>. Each layer is a function that receives <code>next<\/code> and returns a result. <code>core<\/code> is the method in the middle. The first layer in the list is the outer one. Return a function without arguments that runs everything.<\/p>", "starter": "function wrapAll(layers, core) {\n  \n}", "tests": [{"call": "wrapAll([n => \"a(\" + n() + \")\", n => \"b(\" + n() + \")\"], () => \"x\")()", "want": "a(b(x))"}, {"call": "wrapAll([], () => 7)()", "want": 7}, {"call": "wrapAll([n => \"early\", n => \"b\" + n()], () => \"x\")()", "want": "early"}], "solution": "function wrapAll(layers, core) {\n  return layers.reduceRight((next, layer) => () => layer(next), core);\n}", "hint": "Begin with the core and go over the list from the end.", "why": "Nest does the same with interceptors, only with Observables between the layers."}, {"id": "pick", "lv": "x", "title": "Find the filter", "task": "<p>Write <code>pickFilter(filters, error)<\/code>. <code>filters<\/code> has the lists <code>global<\/code>, <code>controller<\/code> and <code>route<\/code>. Each entry is <code>{ name, catches }<\/code>, and <code>catches<\/code> is a list of names. An empty list means everything. <code>error<\/code> is the list of its class names, for example <code>[\"NotFound\", \"HttpException\", \"Error\"]<\/code>. Ask the route first, then the controller, then global, and in each list start at the end. Return the name of the filter, or <code>\"nest\"<\/code>.<\/p>", "starter": "function pickFilter(filters, error) {\n  \n}", "tests": [{"call": "pickFilter({ global: [{ name: \"Last\", catches: [] }, { name: \"Menu\", catches: [\"Dish\"] }], controller: [], route: [] }, [\"Dish\", \"Error\"])", "want": "Menu"}, {"call": "pickFilter({ global: [{ name: \"Menu\", catches: [\"Dish\"] }, { name: \"Last\", catches: [] }], controller: [], route: [] }, [\"Dish\", \"Error\"])", "want": "Last"}, {"call": "pickFilter({ global: [{ name: \"Last\", catches: [] }], controller: [], route: [{ name: \"Http\", catches: [\"HttpException\"] }] }, [\"NotFound\", \"HttpException\", \"Error\"])", "want": "Http"}, {"call": "pickFilter({ global: [], controller: [{ name: \"Menu\", catches: [\"Dish\"] }], route: [] }, [\"Error\"])", "want": "nest"}], "solution": "function pickFilter(filters, error) {\n  const order = [filters.route, filters.controller, filters.global].flatMap(list => list.toReversed());\n  const hit = order.find(f => f.catches.length === 0 || f.catches.some(name => error.includes(name)));\n  return hit ? hit.name : \"nest\";\n}", "hint": "Put the three lists behind each other, each one turned around, and take the first that fits.", "why": "With this rule in your head, a filter that is never called is a short search."}], "dg": {}, "lanes": {}, "play": {}};
+JSPLAY.page({ title: "The NestJS request pipeline: middleware, guards, pipes, interceptors and exception filters", subject: "javascript" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 5 of 8 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+</body>
+</html>
