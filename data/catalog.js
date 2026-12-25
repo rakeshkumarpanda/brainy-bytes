@@ -22070,6 +22070,25 @@ function sdBackendModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-microservices", title: "Monolith to microservices and back", emoji: "6.8", page: "content/system-design/sd-microservices.html",
+        summary: "Monolith, modular monolith, bounded contexts, the distributed monolith, the strangler fig with real servers, the Prime Video case read carefully, and a way to decide.",
+        keywords: ["microservices", "modular monolith", "bounded context", "distributed monolith", "strangler fig", "service mesh", "BFF"],
+        minutes: 140, counts: {"lessons": 8, "problems": 6, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "distance", title: "One program, and what a distance costs", emoji: "", group: "Lesson", keywords: ["monolith", "microservices", "network call", "availability", "N + 1", "serial dependencies", "operational cost"] },
+        { id: "modular", title: "The modular monolith: walls without a network", emoji: "", group: "Lesson", keywords: ["modular monolith", "module boundary", "ball of mud", "dependency rule", "Packwerk", "Shopify", "componentization", "cyclic dependency", "schema per module"] },
+        { id: "contexts", title: "Bounded contexts: where to cut", emoji: "", group: "Lesson", keywords: ["bounded context", "domain-driven design", "Eric Evans", "Conway’s law", "anti-corruption layer", "data ownership", "entity service", "ubiquitous language"] },
+        { id: "distributed", title: "The distributed monolith: the worst of both", emoji: "", group: "Lesson", keywords: ["distributed monolith", "temporal coupling", "release coupling", "shared database", "shared library", "lockstep deployment", "Segment", "expand and contract"] },
+        { id: "strangler", title: "The strangler fig: replacing a program while it runs", emoji: "", group: "Lesson", keywords: ["strangler fig", "shadow traffic", "canary", "transitional architecture", "proxy", "dual write", "big bang rewrite", "Martin Fowler", "migration"] },
+        { id: "prime", title: "The Prime Video case, read carefully", emoji: "", group: "Lesson", keywords: ["Prime Video", "serverless", "Step Functions", "orchestration cost", "data transfer", "cost model", "crossings", "case study", "2023"] },
+        { id: "choosing", title: "Gateways, meshes, farewells, and the decision", emoji: "", group: "Lesson", keywords: ["API gateway", "backend for frontend", "BFF", "service mesh", "sidecar", "Deprecation header", "RFC 9745", "Sunset header", "RFC 8594", "API versioning", "monolith first"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
