@@ -1,0 +1,18 @@
+{
+"hash": "2f091bcfab562a185a0d6125b54487ecd7f1c3a592b7fa79765934741de101b1",
+"out": "POST /late\n      answer sent, status 201\n      commit\n   the client reads 201 {'saved': True}\nPOST /early\n      commit\n      answer sent, status 409\n   the client reads 409 {'title': 'Unknown author'}\nbooks in the table: 0",
+"ran": "2026-12-25",
+"seconds": 0.5,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"httpx": "0.29.0"
+}
+}

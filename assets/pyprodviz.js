@@ -223,3 +223,161 @@ PPV.lanes('pylife', {
     return fr;
   }
 });
+
+/* =====================================================================================================
+   Production 1.2  a lost update and three ways to prevent it
+   ===================================================================================================== */
+PPV.cards('pyrace', {
+  title: 'Two buyers, one row',
+  sub: 'Choose how many books are left, how many people buy at the same moment, and how the code changes the row. Each step is one message to the database.',
+  params: [
+    { k: 'stock', label: 'Books left', min: 1, max: 5, v: 1 },
+    { k: 'n', label: 'Buyers at the same moment', min: 2, max: 4, v: 2 },
+    { k: 'way', label: 'How the code sells', type: 'select', v: 'naive', opts: [['naive', 'read, think, write'], ['lock', 'SELECT ... FOR UPDATE'], ['one', 'one UPDATE with a condition'], ['ver', 'version number and retry']] }
+  ],
+  tips: [
+    { t: 'Everyone reads the same number: books sold that do not exist.', set: { way: 'naive', stock: 1, n: 3 }, play: true },
+    { t: 'The lock makes a queue.', set: { way: 'lock', stock: 1, n: 3 }, play: true },
+    { t: 'The version number notices the change and tries again.', set: { way: 'ver', stock: 2, n: 2 }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const N = +p.n, fr = [], B = Array.from({ length: N }, (_, i) => ({ t: `Buyer ${i + 1}`, s: 'starts', k: '' }));
+    let stock = +p.stock, ver = 1, sold = 0, lock = 0;
+    const first = stock;
+    const snap = (say, i, k = 'on', ex = {}) => { fr.push({ say, cols: [
+      { h: 'Buyers', w: 1.3, items: B.map((b, j) => ({ ...b, k: j === i ? k : b.k })) },
+      { h: 'Row in the table', items: [{ t: `stock = ${stock}`, s: p.way === 'ver' ? `version = ${ver}` : 'id = 1', k: k === 'write' ? 'on' : '', mono: true }, { t: lock ? `locked by buyer ${lock}` : 'no lock', s: 'who may change it', k: lock ? 'wait' : '' }] },
+      { h: 'So far', w: 0.8, items: [{ t: `${sold} sold`, s: `of ${first} real books`, k: sold > first ? 'bad' : '' }] }], ...ex }); };
+    if (p.way === 'naive') {
+      B.forEach((b, i) => { b.v = stock; b.s = `read stock = ${stock}`; snap(`<b>Buyer ${i + 1} reads the stock and gets ${stock}.</b> The number is now a copy in the memory of this request.`, i); });
+      B.forEach((b, i) => {
+        stock = b.v - 1; sold++; b.s = `wrote ${stock}, sold`; b.k = sold > first ? 'bad' : 'good';
+        snap(`<b>Buyer ${i + 1} writes ${b.v} minus 1, which is ${stock}.</b> ${i ? 'It works from its old copy and does not see that somebody else has written in between.' : 'So far this is right.'}`, i, sold > first || i ? 'bad' : 'good');
+      });
+    } else if (p.way === 'lock') {
+      snap(`<b>All ${N} ask for the row with FOR UPDATE.</b> PostgreSQL gives the lock to one of them, and the others wait inside their SELECT.`, -1);
+      B.forEach((b, i) => {
+        lock = i + 1; b.s = `has the lock, reads ${stock}`; B.slice(i + 1).forEach(x => { x.s = 'waits'; x.k = 'wait'; });
+        b.k = ''; snap(`<b>Buyer ${i + 1} gets the lock and reads ${stock}.</b> Nobody else can change the row until this transaction ends.`, i);
+        if (stock > 0) { stock--; sold++; b.s = 'committed, sold'; b.k = 'good'; } else { b.s = 'sold out'; b.k = 'dim'; }
+        lock = 0; snap(b.k === 'good' ? `<b>Buyer ${i + 1} writes ${stock} and commits.</b> The commit releases the lock, and the next one in the queue may read.` : `<b>Buyer ${i + 1} sees 0 and stops.</b> It read the newest value, so the answer sold out is true.`, i, b.k === 'good' ? 'good' : 'on');
+      });
+    } else if (p.way === 'one') {
+      B.forEach((b, i) => {
+        const ok = stock > 0;
+        if (ok) { stock--; sold++; }
+        b.s = ok ? '1 row changed, sold' : '0 rows changed'; b.k = ok ? 'good' : 'dim';
+        snap(ok ? `<b>Buyer ${i + 1} sends UPDATE ... SET stock = stock - 1 WHERE stock >= 1.</b> The database reads and writes in one move, so no copy of the number ever travels.` : `<b>For buyer ${i + 1} the condition is false.</b> No row changes, RETURNING gives nothing back, and the code answers sold out.`, i, ok ? 'good' : 'on');
+      });
+    } else {
+      let open = B.map((_, i) => i), guard = 0;
+      while (open.length && guard++ < 8) {
+        open.forEach(i => { B[i].v = stock; B[i].ver = ver; B[i].s = `read ${stock}, version ${ver}`; B[i].k = ''; });
+        snap(`<b>${open.length > 1 ? `Buyers ${open.map(i => i + 1).join(', ')} read` : `Buyer ${open[0] + 1} reads`} the stock and the version number.</b> Nobody is locked out, and nobody waits.`, -1);
+        if (stock < 1) { open.forEach(i => { B[i].s = 'sold out'; B[i].k = 'dim'; }); snap('<b>The stock is 0, so they stop.</b> The value is fresh, and the answer is true.', -1); break; }
+        const w = open[0]; stock--; ver++; sold++; B[w].s = 'version matched, sold'; B[w].k = 'good';
+        snap(`<b>Buyer ${w + 1} writes WHERE version = ${ver - 1}.</b> The version still fits, so one row changes and the version becomes ${ver}.`, w, 'good');
+        open = open.slice(1);
+        if (open.length) { open.forEach(i => { B[i].s = `version ${ver - 1} is gone`; B[i].k = 'wait'; }); snap(`<b>The others also ask for version ${ver - 1} and find no row.</b> SQLAlchemy raises StaleDataError, and the code reads again.`, -1); }
+      }
+    }
+    const bad = sold > first || stock !== first - sold;
+    snap(bad ? `<b>${sold} people have an order for ${first === 1 ? 'one book' : first + ' books'}, and the table says ${stock}.</b> No error was raised anywhere.` : `<b>${sold} sold, ${stock} left, together ${first}.</b> The numbers agree, whoever was first.`, -1, 'on', { foot: bad ? `Lost update: ${sold} sold, stock ${stock}, started with ${first}` : 'Every book sold once', fk: bad ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 1.2  requests borrow connections from the pool
+   ===================================================================================================== */
+PPV.lanes('pypool', {
+  title: 'Requests borrow connections',
+  sub: 'All requests arrive at second 0 and each needs one connection. Change the pool, the time a request keeps its connection and the patience of the others. Dashed bars wait, blue bars work.',
+  params: [
+    { k: 'n', label: 'Requests', min: 1, max: 8, v: 6 },
+    { k: 'size', label: 'pool_size', min: 1, max: 5, v: 2 },
+    { k: 'over', label: 'max_overflow', min: 0, max: 4, v: 1 },
+    { k: 'hold', label: 'Seconds with the connection', min: 1, max: 5, v: 2 },
+    { k: 'to', label: 'pool_timeout (s)', min: 1, max: 10, v: 5 }
+  ],
+  tips: [
+    { t: 'A slow call while holding the connection.', set: { n: 6, size: 2, over: 0, hold: 5, to: 6 }, play: true },
+    { t: 'The same pool, but the connection is given back quickly.', set: { n: 6, size: 2, over: 0, hold: 1, to: 6 }, play: true }
+  ],
+  H: 420,
+  frames(p) {
+    const n = +p.n, size = +p.size, cap = size + +p.over, hold = +p.hold, to = +p.to, fr = [];
+    const free = Array(cap).fill(0), plan = [];
+    for (let i = 0; i < n; i++) { const c = free.indexOf(Math.min(...free)), at = free[c]; if (at >= to && at > 0) plan.push({ fail: to }); else { plan.push({ at, c }); free[c] = at + hold; } }
+    const times = [...new Set(plan.map(x => x.fail ?? x.at))].sort((a, b) => a - b);
+    const max = Math.max(...plan.map(x => x.fail ?? x.at + hold), 4) + 0.5;
+    const view = now => plan.map((x, i) => {
+      const bars = [], marks = [], begin = x.fail ?? x.at;
+      if (begin > 0) bars.push({ a: 0, b: Math.min(begin, Math.max(now, 0.15)), k: 'wait', t: begin <= now ? 'waits' : '' });
+      if (x.fail === undefined && x.at <= now) bars.push({ a: x.at, b: x.at + hold, k: x.c >= size ? 'good' : 'on', t: `connection ${x.c + 1}${x.c >= size ? ', extra' : ''}` });
+      if (x.fail !== undefined && x.fail <= now) marks.push({ x: x.fail, t: 'TimeoutError', k: 'bad' });
+      return { n: `request ${i + 1}`, bars, marks };
+    });
+    for (const t of times) {
+      const s = plan.filter(x => x.at === t).length, f = plan.filter(x => x.fail === t).length, w = plan.filter(x => (x.fail ?? x.at) > t).length;
+      let say = t === 0 ? `<b>${s} ${s === 1 ? 'request gets' : 'requests get'} a connection at once.</b> The pool may open ${size} plus ${p.over} extra, so ${cap} at most.` : s ? `<b>At ${t} s ${s} ${s === 1 ? 'connection comes' : 'connections come'} back and the next ${s === 1 ? 'request takes it' : 'requests take them'}.</b> Nothing new was opened.` : '';
+      if (f) say += `${say ? ' ' : ''}<b>At ${t} s ${f} ${f === 1 ? 'request gives' : 'requests give'} up.</b> The wait reached pool_timeout, and SQLAlchemy raises TimeoutError, which the client sees as an error.`;
+      if (w) say += ` ${w} still ${w === 1 ? 'waits' : 'wait'}.`;
+      fr.push({ say, now: t, max, lanes: view(t) });
+    }
+    const bad = plan.filter(x => x.fail !== undefined).length, last = Math.max(...plan.filter(x => x.at !== undefined).map(x => x.at + hold));
+    fr.push({ say: bad ? `<b>${bad} of ${n} requests failed although the database was never busy.</b> They waited for a connection that somebody else was holding.` : `<b>All ${n} are done after ${last} s.</b> That is ${Math.ceil(n / cap)} ${Math.ceil(n / cap) === 1 ? 'round' : 'rounds'} of at most ${cap} requests, ${hold} s each.`, now: last, max, lanes: view(99), foot: bad ? `${bad} of ${n} failed while waiting` : `${n} requests, ${cap} connections, ${last} s`, fk: bad ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 1.2  renaming a column while the service keeps running
+   ===================================================================================================== */
+PPV.cards('pyexpand', {
+  title: 'Rename a column while people use it',
+  sub: 'The column mail shall be called email. During a deploy the old and the new version of the code run side by side. Pick the short way or the careful way, and a step after which the new code turns out to be broken and is rolled back.',
+  params: [
+    { k: 'way', label: 'Way', type: 'select', v: 'safe', opts: [['safe', 'careful: add, copy, switch, drop'], ['fast', 'short: rename and deploy']] },
+    { k: 'back', label: 'Roll the code back after step (0 = never)', min: 0, max: 5, v: 0 }
+  ],
+  tips: [
+    { t: 'The short way: one version of the code always fails.', set: { way: 'fast', back: 0 }, play: true },
+    { t: 'The careful way: both versions work at every step.', set: { way: 'safe', back: 0 }, play: true },
+    { t: 'A rollback in the middle of the careful way.', set: { way: 'safe', back: 3 }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const S = p.way === 'safe' ? [
+      ['Migration: ADD COLUMN email', ['mail', 'email (empty)'], 'v1: uses mail', 1, 'not deployed', null, '<b>The new column is added beside the old one.</b> The running code does not know it and does not care.'],
+      ['Deploy v2: write both, read mail', ['mail', 'email (new rows)'], 'v1: uses mail', 1, 'v2: writes both', 1, '<b>Version 2 writes to both columns and still reads the old one.</b> Old and new servers can run side by side.'],
+      ['Copy the old rows in batches', ['mail', 'email (complete)'], 'v1: gone', null, 'v2: writes both', 1, '<b>A script copies mail into email for the old rows.</b> New rows are already filled by version 2, so nothing is missed.'],
+      ['Deploy v3: read and write email', ['mail (stale)', 'email'], 'v2: writes both', 1, 'v3: uses email', 1, '<b>Version 3 uses only the new column.</b> While both run, version 2 keeps email filled, so version 3 sees everything.'],
+      ['Migration: DROP COLUMN mail', ['email'], 'v2: gone', null, 'v3: uses email', 1, '<b>When version 2 is gone from every server, the old column is dropped.</b> Nobody reads it any more.']
+    ] : [
+      ['Migration: RENAME mail TO email', ['email'], 'v1: uses mail', 0, 'not deployed', null, '<b>The rename takes a moment, and the running code breaks at once.</b> Every request that reads mail gets the error that the column does not exist.'],
+      ['Deploy v2 to half of the servers', ['email'], 'v1: uses mail', 0, 'v2: uses email', 1, '<b>Half of the servers have the new code and work.</b> The other half still fail, so every second customer sees an error.'],
+      ['Deploy v2 to the rest', ['email'], 'v1: gone', null, 'v2: uses email', 1, '<b>All servers run the new code.</b> The errors stop, after as many minutes as the deploy took.']
+    ];
+    const fr = [], card = (s, ok) => ({ t: s, s: ok === null ? 'not running' : ok ? 'works' : 'fails on every request', k: ok === null ? 'dim' : ok ? 'good' : 'bad' });
+    let fails = 0;
+    const cols = (i, a, b) => [{ h: 'Step', w: 1.5, items: S.map((x, j) => ({ t: `${j + 1}. ${x[0]}`, k: j === i ? 'on' : j > i ? 'dim' : '' })) },
+      { h: 'Table customer', w: 0.9, items: S[i][1].map(t => ({ t, mono: true })) }, { h: 'Code that is running', w: 1.1, items: [a, b] }];
+    for (let i = 0; i < S.length; i++) {
+      const x = S[i];
+      if (x[3] === 0) fails++;
+      fr.push({ say: x[6], cols: cols(i, card(x[2], x[3]), card(x[4], x[5])) });
+      if (+p.back === i + 1) {
+        const prev = p.way === 'safe' ? ['v1', 'v1', 'v1', 'v2', 'v2'][i] : 'v1';
+        const ok = p.way === 'safe' && i !== 4, never = i === 0;
+        fr.push({ say: never ? '<b>No new code is out yet, so there is nothing to roll back.</b> Only the state of the table matters here.' : ok ? `<b>Version ${prev[1]} comes back and works.</b> The table still has everything that it needs, so the rollback is an ordinary deploy.` : `<b>Version ${prev[1]} comes back and fails.</b> The column it needs is gone. This is why the last step waits until nobody wants to go back.`,
+          cols: cols(i, card(`${prev}: rolled back to`, never ? (p.way === 'safe') : ok), card('the newer version', null)), foot: never || ok ? (p.way === 'fast' && never ? 'The old code is broken by the migration' : 'Rolling back is safe here') : 'Rolling back is not possible any more', fk: (never && p.way === 'fast') || (!never && !ok) ? 'bad' : 'good' });
+        return fr;
+      }
+    }
+    const f = fr[fr.length - 1];
+    f.foot = fails ? 'Errors from the rename until the end of the deploy' : 'No request failed at any step'; f.fk = fails ? 'bad' : 'good';
+    return fr;
+  }
+});

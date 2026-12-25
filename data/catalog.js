@@ -23139,6 +23139,26 @@ function pyProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-sqlalchemy-async", title: "SQLAlchemy 2.1 and Alembic: a real database behind the API", emoji: "1.2", page: "content/python/py-sqlalchemy-async.html",
+        summary: "Async sessions, commit before the answer, N + 1, lost updates and locks, the connection pool, Alembic, migrations without downtime.",
+        keywords: ["SQLAlchemy", "AsyncSession", "Alembic", "PostgreSQL", "N + 1", "selectinload", "lost update", "connection pool", "migration", "zero downtime"],
+        minutes: 140, counts: {"lessons": 9, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-25",
+        sections: [
+        { id: "session", title: "The session: a shopping basket for changes", emoji: "", group: "Lesson", keywords: ["SQLAlchemy 2.1", "AsyncSession", "async_sessionmaker", "engine", "ORM", "unit of work", "identity map", "flush", "commit", "expire_on_commit", "asyncpg", "Mapped"] },
+        { id: "request", title: "One session for each request, and a commit in time", emoji: "", group: "Lesson", keywords: ["get_session", "dependency scope", "scope function", "commit", "rollback", "transaction", "repository", "IntegrityError", "from_attributes", "CheckConstraint", "deferred constraint"] },
+        { id: "loading", title: "Loading related rows without a hundred queries", emoji: "", group: "Lesson", keywords: ["N + 1", "lazy loading", "selectinload", "joinedload", "raiseload", "MissingGreenlet", "awaitable_attrs", "eager loading", "unique", "index"] },
+        { id: "race", title: "Two customers, one last book", emoji: "", group: "Lesson", keywords: ["lost update", "race condition", "FOR UPDATE", "with_for_update", "optimistic lock", "version_id_col", "StaleDataError", "read committed", "deadlock", "isolation level", "RETURNING"] },
+        { id: "pool", title: "The connection pool under load", emoji: "", group: "Lesson", keywords: ["connection pool", "pool_size", "max_overflow", "pool_timeout", "pool_pre_ping", "Little's law", "QueuePool", "PgBouncer", "pg_stat_activity", "idle in transaction", "max_concurrency"] },
+        { id: "alembic", title: "Alembic: a diary of changes to the tables", emoji: "", group: "Lesson", keywords: ["Alembic", "migration", "revision", "autogenerate", "upgrade head", "downgrade", "alembic_version", "multiple heads", "alembic check", "env.py", "create_all"] },
+        { id: "live", title: "Changing tables while people use them", emoji: "", group: "Lesson", keywords: ["zero downtime", "expand and contract", "lock_timeout", "NOT VALID", "VALIDATE CONSTRAINT", "backfill", "CREATE INDEX CONCURRENTLY", "rename column", "rolling deploy", "rollback"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "greenlet", "lab", "LeetCode", "intervals", "heap"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

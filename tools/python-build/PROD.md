@@ -19,7 +19,6 @@ PY=/tmp/<task>/venv/bin/python
 $PY tools/python-build/try.py sa_pool                       # run a program once and print its output, no page. Start here
 $PY tools/python-build/try.py --twice sa_pool               # which lines change from run to run
 $PY tools/python-build/build.py --part prod --fast <slug>   # build one page and the catalog block pyProdModules
-python3 tools/path-build/build.py python --no-sheet         # tabs, Listen bar, page counts in the catalog
 python3 tools/md3-build/inject.py content/python/<slug>.html
 python3 /mnt/project-files/system-design-course/prose.py content/python/<slug>.html
 node tools/why-build/check.js python                        # and once more with --width 390. It brings its own web server

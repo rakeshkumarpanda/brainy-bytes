@@ -1,6 +1,15 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pyrace": ["Two people read the same shopping list, and each crosses off one apple on a copy. How many apples does the list say?",
+    "read, think, write loses changes. Lock, change in one statement, or check a version",
+    "Never write back a number that you worked out from an old copy."],
+  "pypool": ["A library has three copies of a book and six readers. How long does the last reader wait?",
+    "at most pool_size + max_overflow requests work at once, the others wait up to pool_timeout",
+    "Giving a connection back quickly helps more than a bigger pool."],
+  "pyexpand": ["You move house while letters still go to the old address. How do you lose none?",
+    "add the new, write both, copy, read the new, drop the old",
+    "At every step the version that runs and the version before it must both work."],
   "pyprefix": ["The driver reads the building, the porter the floor, the neighbour the room. How does an API put an address together?",
     "full path = outer prefix + inner prefix + path of the endpoint",
     "Prefixes and checks add up from the outside in, and a check on the router covers every endpoint inside it."],

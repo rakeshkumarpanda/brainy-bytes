@@ -75,13 +75,20 @@ for mod in [m for m in sys.modules if m == "models"]:
 open("models.py", "w").write(MODELS_V2)
 print(run(command.revision, message="add isbn and index", autogenerate=True, rev_id="0002").splitlines()[-1])
 second = open("migrations/versions/0002_add_isbn_and_index.py").read()
-print("inside 0002:", [l.strip()[:70] for l in second.splitlines() if l.strip().startswith("op.")])
+print("inside 0002, upgrade() and then downgrade():")
+for line in second.splitlines():
+    if line.strip().startswith("op."):
+        print("   ", line.strip())
 
 # 3. See the SQL without running it (offline mode), for a reviewer or a DBA
 sql = run(command.upgrade, "0001:0002", sql=True)
-print("offline SQL:", [l for l in sql.splitlines() if l.startswith(("ALTER", "CREATE INDEX", "UPDATE"))])
+print("the SQL of 0002, printed and not run:")
+for line in sql.splitlines():
+    if line.startswith(("ALTER", "CREATE INDEX", "UPDATE")):
+        print("   ", line)
 
 command.upgrade(cfg, "head")
-print("history:", run(command.history).replace("\n", " | "))
+print("history, newest first:")
+print("    " + run(command.history).replace("\n", "\n    "))
 command.downgrade(cfg, "-1")                                    # step back one migration
 print("after downgrade -1:", run(command.current))
