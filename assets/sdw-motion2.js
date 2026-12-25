@@ -291,3 +291,290 @@ for event in events[place:look]:
     }
   });
 })();
+
+/* =====================================================================================================
+   5.4  MapReduce: pieces, buckets and a worker that dies
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdmmr', {
+    title: 'Counting words with many hands',
+    sub: 'Each line of text is one map task. A word goes into the bucket of its reducer. Reducer = position of the first letter in the alphabet mod number of reducers, with A = 1.',
+    ask: 'A text is too large for one machine. How can many machines count its words, so that the total of each word is right?',
+    rule: 'MAP SPLITS THE WORK.  THE SHUFFLE BRINGS EQUAL KEYS TOGETHER.  REDUCE ADDS UP',
+    take: f => { const l = f[f.length - 1]; return `${SMZ.s(l.total, 'word')} counted by ${l.p.r} reducers, and no word was counted in two places.${l.again ? ` The task of the dead worker was done again, and the result is the same, because a map task always gives the same answer.` : ''}`; },
+    W: 660, H: 360,
+    params: [
+      { k: 'txt', label: 'Text, pieces divided by /', type: 'text', v: 'tea rice tea / milk tea / rice egg egg' },
+      { k: 'r', label: 'Reducers', min: 1, max: 3, v: 2 },
+      { k: 'cr', label: 'Worker dies in map task (0 = none)', min: 0, max: 4, v: 0 }
+    ],
+    tips: [
+      { t: 'Three pieces, two reducers.', set: { txt: 'tea rice tea / milk tea / rice egg egg', r: 2, cr: 0 }, play: true },
+      { t: 'The second worker dies. Its result lay on its own disk and is gone.', set: { txt: 'tea rice tea / milk tea / rice egg egg', r: 2, cr: 2 }, play: true },
+      { t: 'One word only. A second reducer has nothing to do.', set: { txt: 'tea tea tea / tea tea / tea tea tea', r: 2, cr: 0 }, play: true }
+    ],
+    code: { python: `@mp for word in piece:                    # map task
+@bu     bucket[hash(word) % R].add(word)
+@de # no sign of life: give the task to another worker
+
+@sh for each map result:                  # reducer r
+@fe     fetch bucket r
+@rd total[word] += count                  # reduce` },
+    frames(p) {
+      const pieces = String(p.txt).toLowerCase().split('/').map(s => SMZ.words(s, 'A piece', 4, 6)); if (pieces.length > 4) throw new Error('Text: at most 4 pieces, so that the picture stays readable.');
+      const R = p.r, red = w => (((w.charCodeAt(0) - 96) % R) + R) % R, st = pieces.map(() => 'open'), out = pieces.map(() => null), res = Array.from({ length: R }, () => ({})), fr = []; let again = false, total = 0;
+      const push = (say, calc, line, o = {}) => fr.push({ pieces, st: st.slice(), out: out.map(x => x && x.map(y => y.slice())), res: res.map(x => ({ ...x })), again, total, say, calc, line, ...o });
+      push(`The text lies in ${SMZ.s(pieces.length, 'piece')}. Each piece is one task, and any worker can take any task.`, `${pieces.length} map tasks`, '');
+      const map = i => { out[i] = Array.from({ length: R }, () => []); pieces[i].forEach(w => out[i][red(w)].push(w)); st[i] = 'done'; };
+      pieces.forEach((pc, i) => {
+        map(i); push(`Map task ${i + 1} reads ${pc.join(', ')} and puts each word into the bucket of its reducer.`, `task ${i + 1}: ${out[i].map((b, r) => `R${r}: ${b.length}`).join(', ')}`, ['mp', 'bu'], { cur: i });
+        if (p.cr === i + 1) { st[i] = 'dead'; out[i] = null; again = true; push(`The worker of task ${i + 1} dies. Its buckets lay on its own disk, so they are gone, too.`, `task ${i + 1} lost`, 'de', { cur: i }); }
+      });
+      if (again) { const i = p.cr - 1; map(i); push(`The coordinator hears nothing and gives task ${i + 1} to another worker. The input is still there, so the result is the same as before.`, `task ${i + 1} again`, ['mp', 'bu'], { cur: i }); }
+      for (let r = 0; r < R; r++) {
+        push(`All maps are done. Reducer ${r} fetches bucket ${r} from every map task. This is the shuffle.`, `R${r} fetches ${out.reduce((a, o) => a + o[r].length, 0)} words`, ['sh', 'fe'], { red: r });
+        out.forEach(o => o[r].forEach(w => { res[r][w] = (res[r][w] || 0) + 1; total++; }));
+        push(`Reducer ${r} has every copy of its words, so it can add them up alone.`, Object.entries(res[r]).map(([w, n]) => `${w} ${n}`).join(', ') || 'nothing', 'rd', { red: r });
+      }
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const n = f.pieces.length, w = (z.W - 28) / n, R = f.p.r;
+      SMZ.label(z, 'Pieces of the text', 14, 22); f.pieces.forEach((pc, i) => FDZ.node(z, 14 + i * w, 30, w - 8, 54, f.st[i] === 'dead' ? 'worker dead' : `map task ${i + 1}`, pc.join(' '), { col: f.st[i] === 'dead' ? 'red' : f.st[i] === 'done' ? 'teal' : undefined, on: i === f.cur, s: 12 }));
+      SMZ.label(z, 'Buckets on the disks of the map workers', 14, 110); const C = ['accent', 'orange', 'purple'], h = 76 / R;
+      f.pieces.forEach((_, i) => { for (let r = 0; r < R; r++) { const b = f.out[i] && f.out[i][r]; SMZ.chip(z, 14 + i * w, 118 + r * h, w - 8, h - 4, b ? `R${r}: ${b.join(' ') || 'empty'}` : '', { col: b && b.length ? C[r] : undefined, dash: b ? undefined : [3, 4], on: f.red === r && !!b, dim: b && !b.length }); } });
+      SMZ.label(z, 'Reducers', 14, 222); const rw = (z.W - 28) / R;
+      for (let r = 0; r < R; r++) { FDZ.node(z, 14 + r * rw, 232, rw - 8, 112, `Reducer ${r}`, '', { col: C[r], on: f.red === r }); const e = Object.entries(f.res[r]); if (!e.length) SMZ.label(z, f.red === r ? 'fetches' : 'waits', 26 + r * rw, 276, { b: false, c: z.col.ink2 }); e.slice(0, 8).forEach(([k, v], j) => SMZ.label(z, `${k} ${v}`, 26 + r * rw + Math.floor(j / 4) * 84, 272 + (j % 4) * 19, { s: 13 })); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   5.4  Joins over a network: shuffle or broadcast, and one key that is too heavy
+   ===================================================================================================== */
+(() => {
+  const M = { shuf: 'shuffle both tables', broad: 'copy the small table everywhere', salt: 'shuffle, heavy key cut into pieces' };
+  CW.trace('sdmjoin', {
+    title: 'Sales and shops on three machines',
+    sub: 'Each letter is a sale in that shop. The sales lie spread over three machines. The table of shops is small. A sale can be joined only where its shop is.',
+    ask: 'Two tables lie on three machines. Rows that belong together must meet. What should travel?',
+    rule: 'EQUAL KEYS MUST MEET.  THE SLOWEST MACHINE DECIDES THE TIME',
+    take: f => { const l = f[f.length - 1], mx = Math.max(...l.load), n = l.keys.length; return `${SMZ.s(l.moved, 'row')} travelled, and the fullest machine had ${mx} of ${n} sales.${l.p.mode === 'shuf' && mx > n / 2 ? ' Two machines wait for one. More machines would not help, since one key cannot be divided.' : ''}`; },
+    W: 660, H: 350,
+    params: [
+      { k: 'keys', label: 'Sales, one letter for each shop', type: 'text', v: 'B C A C A B B A C B C A' },
+      { k: 'mode', label: 'Method', type: 'select', v: 'shuf', opts: Object.entries(M) }
+    ],
+    tips: [
+      { t: 'Even sales, shuffled by shop.', set: { keys: 'B C A C A B B A C B C A', mode: 'shuf' }, play: true },
+      { t: 'The same sales. This time the small table travels.', set: { keys: 'B C A C A B B A C B C A', mode: 'broad' }, play: true },
+      { t: 'Shop A sells far more than all others.', set: { keys: 'A A B A A C A A A', mode: 'shuf' }, play: true },
+      { t: 'The same sales, and the heavy key is cut into pieces.', set: { keys: 'A A B A A C A A A', mode: 'salt' }, play: true }
+    ],
+    code: { python: `@sh for sale in sales:                      # shuffle
+@to     send(sale, to=hash(sale.shop) % 3)
+
+@br for machine in machines:                # broadcast
+@cp     send(all_shops, to=machine)
+
+@sa key = shop + random_piece if shop == HOT else shop
+@jo joined = sale + shops[sale.shop]` },
+    frames(p) {
+      const keys = SMZ.words(p.keys.toUpperCase(), 'Sales', 12, 1), M3 = 3, home = k => (k.charCodeAt(0) - 65) % M3, shops = [...new Set(keys)].sort(), src = keys.map((_, i) => i % M3), at = src.slice(), fr = []; let moved = 0, shopsAt = [[], [], []];
+      const cnt = {}; keys.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const hot = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0]; let h = 0;
+      const load = () => [0, 1, 2].map(m => at.filter(x => x === m).length);
+      const push = (say, calc, line, o = {}) => fr.push({ keys, at: at.slice(), shops, shopsAt: shopsAt.map(x => x.slice()), moved, load: load(), hot, say, calc, line, ...o });
+      push(`${keys.length} sales lie on three machines, in the order in which they came. The ${shops.length} shops are in a small table.`, `${keys.length} sales`, '');
+      if (p.mode === 'broad') { for (let m = 0; m < 3; m++) { shopsAt[m] = shops.slice(); moved += shops.length; push(`Machine ${m} gets a copy of the whole table of shops. The sales stay where they are.`, `moved: ${moved}`, ['br', 'cp'], { m }); } }
+      else {
+        for (let i = 0; i < keys.length; i++) {
+          const salt = p.mode === 'salt' && keys[i] === hot, t = salt ? h++ % M3 : home(keys[i]); const go = t !== at[i]; at[i] = t; if (go) moved++;
+          push(`Sale ${keys[i]} belongs to machine ${t}${salt ? ', because its shop was cut into three pieces that take turns' : ''}. ${go ? 'It travels.' : 'It is there already.'}`, `${keys[i]} to machine ${t}`, salt ? ['sa', 'to'] : ['sh', 'to'], { cur: i, go });
+        }
+        shops.forEach(s => { if (p.mode === 'salt' && s === hot) { [0, 1, 2].forEach(m => shopsAt[m].push(s)); moved += 3; } else { shopsAt[home(s)].push(s); moved++; } });
+        push(`The shops travel in the same way.${p.mode === 'salt' ? ` Shop ${hot} must go to all three machines, since its sales are everywhere.` : ' Each shop goes to one machine.'}`, `moved: ${moved}`, 'to');
+      }
+      const l = load(), mx = Math.max(...l); push(`Now every sale lies beside its shop, and each machine joins alone. The fullest has ${mx}, so the work takes ${mx} units of time.`, `load ${l.join(', ')}`, 'jo', { fin: true });
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const w = (z.W - 28) / 3, mx = Math.max(...f.load);
+      [0, 1, 2].forEach(m => {
+        const x = 14 + m * w; FDZ.node(z, x, 14, w - 10, 246, `Machine ${m}`, '', { col: f.fin ? (f.load[m] === mx && mx > f.keys.length / 2 ? 'red' : 'green') : 'cv', on: f.m === m });
+        SMZ.label(z, 'sales', x + 12, 54, { b: false, c: z.col.ink2, s: 11.5 }); let j = 0;
+        f.keys.forEach((k, i) => { if (f.at[i] !== m) return; SMZ.chip(z, x + 12 + (j % 5) * 36, 62 + Math.floor(j / 5) * 34, 32, 30, k, { col: k === f.hot && f.keys.filter(q => q === k).length > f.keys.length / 2 ? 'orange' : 'teal', on: i === f.cur }); j++; });
+        SMZ.label(z, 'shops', x + 12, 184, { b: false, c: z.col.ink2, s: 11.5 }); f.shopsAt[m].forEach((s, i) => SMZ.chip(z, x + 12 + (i % 6) * 31, 192 + Math.floor(i / 6) * 28, 28, 25, s, { col: 'purple' }));
+      });
+      FDZ.meter(z, 14, 284, z.W - 28, 'rows that travelled', f.moved, 24, { lw: 150, col: 'orange' });
+      FDZ.meter(z, 14, 312, z.W - 28, 'sales on the fullest machine', mx, f.keys.length, { lw: 190, col: mx > f.keys.length / 2 ? 'red' : 'green' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   5.4  Windows: when it happened and when it arrived
+   ===================================================================================================== */
+(() => {
+  const M = { event: 'the minute in which it happened', arrive: 'the minute in which it arrived' };
+  CW.trace('sdmwindow', {
+    title: 'Into which box does it go',
+    sub: 'Write each event as happened/arrived. 3/9 happened in minute 3 and arrived in minute 9. Each event counts one. A window is a box of a few minutes.',
+    ask: 'A phone was in a tunnel. It sends at 12:09 what happened at 12:03. Does it belong to the first five minutes or to the second?',
+    rule: 'EVENT TIME BELONGS TO THE WORLD.  ARRIVAL TIME BELONGS TO THE NETWORK',
+    take: f => { const l = f[f.length - 1]; return l.p.by === 'event' ? 'Each event is in the box of the time at which it happened. Run it again tomorrow and you get the same boxes.' : l.wrong ? `${SMZ.s(l.wrong, 'event')} went into a box in which ${l.wrong === 1 ? 'it' : 'they'} did not happen. A slow network has changed your statistics.` : 'Nothing was late, so both ways agree. Do not trust this day.'; },
+    W: 660, H: 330,
+    params: [
+      { k: 'ev', label: 'Events, happened/arrived', type: 'text', v: '1/1 3/4 4/9 6/7 8/8 11/12 12/12' },
+      { k: 'by', label: 'Sort by', type: 'select', v: 'arrive', opts: Object.entries(M) },
+      { k: 'size', label: 'Minutes in a window', min: 3, max: 8, v: 5 }
+    ],
+    tips: [
+      { t: 'By arrival. One event is late.', set: { ev: '1/1 3/4 4/9 6/7 8/8 11/12 12/12', by: 'arrive', size: 5 }, play: true },
+      { t: 'The same events, by the time at which they happened.', set: { ev: '1/1 3/4 4/9 6/7 8/8 11/12 12/12', by: 'event', size: 5 }, play: true },
+      { t: 'A train in a tunnel. Four events arrive together.', set: { ev: '1/1 2/10 3/10 4/10 6/10 11/11', by: 'arrive', size: 5 }, play: true }
+    ],
+    code: { python: `for event in stream:
+@ti     t = event.happened      # or: the clock on the wall
+@st     start = t - t % SIZE
+@ad     count[start] += 1` },
+    frames(p) {
+      const ev = SMZ.words(p.ev, 'Events', 9, 7).map(t => { const m = /^(\d{1,2})\/(\d{1,2})$/.exec(t); if (!m || +m[2] < +m[1] || +m[2] > 23) throw new Error('Events: write happened/arrived, like 3/9. The arrival cannot be earlier, and 23 is the last minute.'); return { h: +m[1], a: +m[2] }; }).sort((x, y) => x.a - y.a);
+      const cnt = {}, fr = []; let wrong = 0; const end = Math.max(...ev.map(e => e.a)) + 1;
+      const push = (say, calc, line, o = {}) => fr.push({ ev, cnt: JSON.parse(JSON.stringify(cnt)), wrong, end, say, calc, line, ...o });
+      push('The events are drawn twice, above where they happened and below where they arrived.', `${ev.length} events`, '', { i: -1 });
+      ev.forEach((e, i) => {
+        const t = p.by === 'event' ? e.h : e.a, s = t - t % p.size, right = e.h - e.h % p.size; (cnt[s] = cnt[s] || []).push(s !== right ? 1 : 0); if (s !== right) wrong++;
+        push(`Minute ${e.a}. An event arrives that happened in minute ${e.h}${e.a - e.h > 2 ? ', so it is late' : ''}. It goes into the window from ${s} to ${s + p.size - 1}.${s !== right ? ` It really belongs to the one from ${right}.` : ''}`, `${t} − ${t % p.size} = ${s}`, ['ti', 'st', 'ad'], { i });
+      });
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const N = Math.ceil(f.end / f.p.size), T = N * f.p.size, x0 = 96, w = z.W - x0 - 16, X = t => x0 + (t + 0.5) * w / T;
+      for (let k = 0; k < N; k++) MLZ.rr(z.g, x0 + k * w / N + 2, 18, w / N - 4, 138, 6, { fill: FDZ.tint(z, k % 2 ? 'teal' : 'accent', 0.1), stroke: z.col.line, w: 1 });
+      SMZ.label(z, 'happened', 14, 56); SMZ.label(z, 'arrived', 14, 126); for (let t = 0; t < T; t++) if (T <= 16 || t % 2 === 0) SMZ.label(z, String(t), X(t), 94, { a: 'center', s: 10.5, b: false, c: z.col.ink2 });
+      const used = {}, usedA = {};
+      f.ev.forEach((e, i) => { const uh = used[e.h] = (used[e.h] || 0) + 1, ua = usedA[e.a] = (usedA[e.a] || 0) + 1, on = i === f.i, seen = i <= f.i, late = e.a - e.h > 2, c = FDZ.col(z, late ? 'orange' : 'green'); const yh = 52 - (uh - 1) * 15, ya = 118 + (ua - 1) * 11;
+        if (seen) MLZ.D.line(z.g, X(e.h), yh + 6, X(e.a), ya - 5, on ? c : z.col.line, on ? 2.4 : 1.2);
+        [[X(e.h), yh], [X(e.a), ya]].forEach(([x, y]) => { z.g.beginPath(); z.g.arc(x, y, on ? 7 : 5, 0, 7); z.g.fillStyle = seen ? c : z.col.surf; z.g.fill(); z.g.strokeStyle = c; z.g.lineWidth = 1.5; z.g.stroke(); }); });
+      SMZ.label(z, `Windows, filled by ${f.p.by === 'event' ? 'event time' : 'arrival'}`, 14, 186);
+      const bw = (z.W - 28) / N; for (let k = 0; k < N; k++) { const s = k * f.p.size, c = f.cnt[s] || []; FDZ.node(z, 14 + k * bw, 198, bw - 8, 112, `${s} to ${s + f.p.size - 1}`, `${SMZ.s(c.length, 'event')}`, { col: c.some(Boolean) ? 'orange' : c.length ? 'green' : undefined, s: 13 }); c.forEach((bad, j) => SMZ.chip(z, 24 + k * bw + (j % 6) * 22, 254 + Math.floor(j / 6) * 24, 19, 20, '', { col: bad ? 'red' : 'green' })); }
+    }
+  });
+})();
+
+/* =====================================================================================================
+   5.4  The watermark: when may a window be closed
+   ===================================================================================================== */
+(() => {
+  CW.trace('sdmwater', {
+    title: 'When is a window complete',
+    sub: 'Two sources, A and B, send events with the minute in which they happened. The watermark says: I do not expect anything older than this. A window closes when the watermark passes its end.',
+    ask: 'The box for minutes 0 to 4 has three events. Is that all, or is one still on its way? When may you publish the number?',
+    rule: 'WATERMARK = SLOWEST SOURCE − SLACK.  A WINDOW CLOSES WHEN IT IS PASSED',
+    take: f => { const l = f[f.length - 1]; return `${SMZ.s(l.lost, 'event')} came after ${l.lost === 1 ? 'its' : 'their'} window was closed. ${l.lost ? 'More slack would have caught it, and every result would come later.' : l.open ? `The price of being right: ${SMZ.s(l.open, 'window')} still open at the end, waiting.` : 'All windows are closed and complete.'}`; },
+    W: 660, H: 340,
+    params: [
+      { k: 'ev', label: 'Events in order of arrival', type: 'text', v: 'A1 B2 A4 A7 B6 B3 A12 B11 A9 B16 A17' },
+      { k: 'slack', label: 'Slack in minutes', min: 0, max: 8, v: 0 },
+      { k: 'size', label: 'Minutes in a window', min: 3, max: 8, v: 5 }
+    ],
+    tips: [
+      { t: 'No slack. Results come early, and some events come too late.', set: { ev: 'A1 B2 A4 A7 B6 B3 A12 B11 A9 B16 A17', slack: 0, size: 5 }, play: true },
+      { t: 'Four minutes of slack. Nothing is lost, and the results wait.', set: { ev: 'A1 B2 A4 A7 B6 B3 A12 B11 A9 B16 A17', slack: 4, size: 5 }, play: true },
+      { t: 'Source B falls silent after minute 2. Watch the watermark.', set: { ev: 'A1 B2 A4 A7 A9 A12 A16 A21', slack: 0, size: 5 }, play: true }
+    ],
+    code: { python: `for event in stream:
+@la     if window_of(event) in closed: too_late(event)
+@ad     else: count[window_of(event)] += 1
+@se     newest[event.source] = max(newest, event.minute)
+@wm     watermark = min(newest.values()) - SLACK
+@cl     close every window whose end <= watermark` },
+    frames(p) {
+      const ev = SMZ.words(p.ev.toUpperCase(), 'Events', 12, 3).map(t => { const m = /^([AB])(\d{1,2})$/.exec(t); if (!m || +m[2] > 24) throw new Error('Events: write A or B and a minute up to 24, like A7.'); return { t, s: m[1], m: +m[2] }; });
+      const nw = { A: null, B: null }, cnt = {}, closed = new Set(), fr = []; let mark = null, lost = 0; const T = Math.max(...ev.map(e => e.m)) + 1;
+      const neg = t => t.replace(/-(?=\d)/g, '−'), push = (i, say, calc, line, o = {}) => fr.push({ ev, i, nw: { ...nw }, cnt: { ...cnt }, closed: [...closed], mark, lost, T, open: Object.keys(cnt).filter(k => !closed.has(+k)).length, say: neg(say), calc: neg(calc), line, ...o });
+      push(-1, 'Nothing has arrived, so there is no watermark yet.', 'watermark: none', '');
+      ev.forEach((e, i) => {
+        const s = e.m - e.m % p.size; let say, line = ['ad'];
+        if (closed.has(s)) { lost++; say = `${e.t} belongs to the window from ${s}, and that one is closed. The event is too late.`; line = ['la']; } else { cnt[s] = (cnt[s] || 0) + 1; say = `${e.t} goes into the window from ${s}.`; }
+        nw[e.s] = Math.max(nw[e.s] === null ? -1 : nw[e.s], e.m); const old = mark;
+        if (nw.A !== null && nw.B !== null) mark = Math.max(mark === null ? -99 : mark, Math.min(nw.A, nw.B) - p.slack);
+        push(i, say + (mark === null ? ' The other source has said nothing, so there is no watermark.' : mark !== old ? ` The watermark moves to ${mark}.` : ` The watermark stays at ${mark}.`), mark === null ? 'no watermark' : `min(${nw.A}, ${nw.B}) − ${p.slack} = ${Math.min(nw.A, nw.B) - p.slack}`, [...line, 'se', 'wm'], { late: closed.has(s) });
+        if (mark !== null) Object.keys(cnt).map(Number).sort((a, b) => a - b).filter(k => !closed.has(k) && k + p.size <= mark).forEach(k => { closed.add(k); push(i, `The watermark ${mark} has passed ${k + p.size}, the end of the window from ${k}. It is closed with ${SMZ.s(cnt[k], 'event')}.`, `window ${k}: ${cnt[k]}`, 'cl', { shut: k }); });
+      });
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const S = f.p.size, N = Math.ceil(f.T / S), T = N * S, w = z.W - 28, X = t => 14 + t * w / T;
+      SMZ.label(z, 'Arrival', 14, 20); SMZ.log(z, 14, 28, w, 32, f.ev.map((e, i) => ({ t: e.t, col: i > f.i ? undefined : e.s === 'A' ? 'accent' : 'purple', on: i === f.i, dim: i > f.i })), { slots: Math.max(11, f.ev.length) });
+      const y = 122; MLZ.D.line(z.g, 14, y, 14 + w, y, z.col.ink2, 1.5); for (let t = 0; t <= T; t++) { MLZ.D.line(z.g, X(t), y - (t % S ? 3 : 7), X(t), y + (t % S ? 3 : 7), z.col.ink2, 1); if (t % S === 0) SMZ.label(z, String(t), X(t), y + 20, { a: t === 0 ? 'left' : t === T ? 'right' : 'center', s: 11, b: false, c: z.col.ink2 }); }
+      [['A', 'accent', 92], ['B', 'purple', 106]].forEach(([s, c, yy]) => { if (f.nw[s] !== null) { MLZ.D.line(z.g, 14, yy, X(f.nw[s]), yy, FDZ.col(z, c), 4); SMZ.label(z, `${s} ${f.nw[s]}`, Math.min(X(f.nw[s]) + 6, z.W - 40), yy + 4, { s: 11 }); } });
+      const wm = f.mark === null ? null : Math.max(0, f.mark); if (wm !== null) { MLZ.D.line(z.g, X(wm), 84, X(wm), 150, FDZ.col(z, 'red'), 3); SMZ.label(z, `watermark ${String(f.mark).replace('-', '−')}`, Math.min(Math.max(X(wm), 56), z.W - 56), 166, { a: 'center', c: z.col.red }); } else SMZ.label(z, 'no watermark yet', 14, 166, { c: z.col.ink2 });
+      const bw = w / N; for (let k = 0; k < N; k++) { const s = k * S, c = f.closed.includes(s), n = f.cnt[s] || 0; FDZ.node(z, 14 + k * bw, 184, bw - 8, 92, `${s} to ${s + S - 1}`, c ? `${n}, published` : n ? `${n}, open` : 'empty', { col: c ? 'green' : n ? 'orange' : undefined, on: f.shut === s, s: 13 }); }
+      FDZ.meter(z, 14, 304, w, 'events that came too late', f.lost, 6, { lw: 180, col: 'red' });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   5.4  Checkpoints with barriers
+   ===================================================================================================== */
+(() => {
+  const M = { none: 'nothing', state: 'state and places, sink writes at once', both: 'state and places, sink waits for the checkpoint' };
+  CW.trace('sdmcheck', {
+    title: 'A sum that survives a crash',
+    sub: 'A job reads numbers and writes the new sum after each. After every few numbers a barrier passes through and everything it meets saves its state. Then the job crashes once.',
+    ask: 'A job has been adding numbers for three weeks. The machine dies. Must it begin three weeks ago?',
+    rule: 'GO BACK TOGETHER: STATE AND PLACE OF THE SAME MOMENT',
+    take: f => { const l = f[f.length - 1], ok = l.sum === l.right, dup = l.out.length - new Set(l.out.map(o => o.i)).size; return !ok ? `The sum is ${l.sum} and should be ${l.right}. The place was remembered and the state was not.` : dup ? `The sum is right, and readers saw ${SMZ.s(dup, 'result')} twice. The state went back, the outside world did not.` : 'The sum is right, and every result came out once.'; },
+    W: 660, H: 340,
+    params: [
+      { k: 'xs', label: 'Numbers', type: 'text', v: '4 1 3 2 5 1 2 3' },
+      { k: 'ev', label: 'Checkpoint every ... numbers', min: 2, max: 5, v: 3 },
+      { k: 'cr', label: 'Crash after number (0 = never)', min: 0, max: 8, v: 5 },
+      { k: 'mode', label: 'What is saved', type: 'select', v: 'state', opts: Object.entries(M) }
+    ],
+    tips: [
+      { t: 'Nothing is saved but the place in the log. The sum is lost.', set: { xs: '4 1 3 2 5 1 2 3', ev: 3, cr: 5, mode: 'none' }, play: true },
+      { t: 'State and place are saved together. The sum is right, two results come twice.', set: { xs: '4 1 3 2 5 1 2 3', ev: 3, cr: 5, mode: 'state' }, play: true },
+      { t: 'The results also wait for the checkpoint.', set: { xs: '4 1 3 2 5 1 2 3', ev: 3, cr: 5, mode: 'both' }, play: true }
+    ],
+    code: { python: `for item in stream:
+@br     if item is BARRIER:
+@sv         save(state, place)
+@co         sink.commit_everything_before()
+@pa         pass_on(BARRIER)
+@ad     else: state += item
+@ou         sink.write(state)
+@re # after a crash: load(state, place), read on` },
+    frames(p) {
+      const xs = SMZ.ints(p.xs, 'Numbers', 0, 99, 10), right = xs.reduce((a, b) => a + b, 0), fr = [], out = []; let sum = 0, i = 0, cp = { sum: 0, place: 0 }, dead = false, last = 0;
+      const push = (say, calc, line, o = {}) => fr.push({ xs, right, sum, place: i, cp: { ...cp }, out: out.map(x => ({ ...x })), say, calc, line, ...o });
+      push('The job starts with the sum 0.', 'sum 0', '');
+      while (i < xs.length) {
+        const old = sum; sum += xs[i]; i++; out.push({ i, v: sum, s: p.mode === 'both' ? 'wait' : 'ok' }); last = i;
+        push(`Number ${i} is ${xs[i - 1]}. The sum becomes ${sum}, and it goes to the sink${p.mode === 'both' ? ', where it waits' : ''}.`, `${old} + ${xs[i - 1]} = ${sum}`, ['ad', 'ou'], { cur: i - 1 });
+        if (i === p.cr && !dead) {
+          dead = true; push('The machine dies. What was in memory is gone.', 'crash', '', { dead: true, cur: i - 1 });
+          if (p.mode === 'none') { sum = 0; push(`A new machine continues at place ${i}, but nobody knows the sum. It starts with 0.`, `place ${i}, sum 0`, 're'); }
+          else { sum = cp.sum; i = cp.place; if (p.mode === 'both') for (let k = out.length - 1; k >= 0; k--) if (out[k].s === 'wait') out.splice(k, 1); push(`A new machine loads the checkpoint: the sum ${sum} and the place ${i}. It reads on from there${p.mode === 'both' ? ', and the waiting results are thrown away' : ''}.`, `place ${i}, sum ${sum}`, 're'); }
+          continue;
+        }
+        if (i % p.ev === 0 && p.mode !== 'none') { cp = { sum, place: i }; if (p.mode === 'both') out.forEach(o => { o.s = 'ok'; }); push(`A barrier comes through behind number ${i}. The sum ${sum} and the place ${i} are saved together.${p.mode === 'both' ? ' Now the waiting results become visible.' : ''}`, `checkpoint: ${sum} at ${i}`, p.mode === 'both' ? ['br', 'sv', 'co', 'pa'] : ['br', 'sv', 'pa'], { bar: true }); }
+      }
+      if (p.mode === 'both' && out.some(o => o.s === 'wait')) { cp = { sum, place: i }; out.forEach(o => { o.s = 'ok'; }); push('The input ends. A last checkpoint makes the rest visible.', `checkpoint: ${sum} at ${i}`, ['sv', 'co'], { bar: true }); }
+      return SMZ.done(fr, p);
+    },
+    paint(z, f) {
+      const w = z.W - 28, n = Math.max(8, f.xs.length); SMZ.label(z, 'Input log', 14, 20);
+      const cw = SMZ.log(z, 14, 28, w, 38, f.xs.map((v, i) => ({ t: v, col: i < f.place ? 'green' : 'teal', on: i === f.cur })), { slots: n, offs: true, from: 1 });
+      if (f.p.mode !== 'none') for (let k = f.p.ev; k <= f.xs.length; k += f.p.ev) MLZ.D.line(z.g, 14 + k * cw - 2, 22, 14 + k * cw - 2, 72, FDZ.col(z, 'purple'), k === f.cp.place ? 4 : 2);
+      const h = (w - 24) / 2; FDZ.node(z, 14, 104, h, 74, f.dead ? 'Job, dead' : 'Job, in memory', `sum ${f.sum}, place ${f.place}`, { col: f.dead ? 'red' : 'accent', on: f.cur !== undefined, s: 13 });
+      FDZ.node(z, 38 + h, 104, h, 74, 'Checkpoint, on a safe disk', f.p.mode === 'none' ? 'none' : `sum ${f.cp.sum}, place ${f.cp.place}`, { col: f.p.mode === 'none' ? undefined : 'purple', on: !!f.bar, s: 13 });
+      SMZ.label(z, 'What came out of the sink', 14, 208); const m = Math.max(10, f.out.length), ow = w / m, seen = {};
+      f.out.forEach((o, i) => { const d = seen[o.i]; seen[o.i] = 1; SMZ.chip(z, 14 + i * ow, 218, ow - 4, 36, o.v, { col: o.s === 'wait' ? 'orange' : d ? 'red' : 'green', dash: o.s === 'wait' ? [4, 3] : undefined, on: i === f.out.length - 1 && f.cur !== undefined }); SMZ.label(z, 'nr ' + o.i, 14 + i * ow + (ow - 4) / 2, 270, { a: 'center', s: 10.5, b: false, c: z.col.ink2 }); });
+      SMZ.label(z, f.p.mode === 'both' ? 'Dashed results are written and not yet visible' : 'Red results are repetitions', 14, 300, { c: z.col.ink2, b: false });
+      SMZ.label(z, `Right sum of all numbers: ${f.right}`, 14, 322);
+    }
+  });
+})();

@@ -21907,6 +21907,24 @@ function sdMotionModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-batch-stream", title: "Batch and stream processing", emoji: "5.4", page: "content/system-design/sd-batch-stream.html",
+        summary: "MapReduce with dying workers, joins and skew, lakehouse tables, event time, windows, watermarks and checkpoints, up to a stream job that survives two crashes.",
+        keywords: ["MapReduce", "shuffle", "join", "skew", "lakehouse", "Iceberg", "stream processing", "window", "watermark", "checkpoint", "Flink", "Spark"],
+        minutes: 140, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "mapreduce", title: "MapReduce: many hands, one count", emoji: "", group: "Lesson", keywords: ["MapReduce", "map", "reduce", "shuffle", "combiner", "coordinator", "worker", "backup task", "straggler", "atomic rename", "Spark", "batch processing", "deterministic task"] },
+        { id: "joins", title: "Joins, shuffles and the key that is too heavy", emoji: "", group: "Lesson", keywords: ["join", "shuffle join", "broadcast join", "sort-merge join", "hash join", "skew", "salting", "hot key", "partition", "Spark", "adaptive query execution", "null key", "co-partitioned"] },
+        { id: "lake", title: "Tables made of files: the lakehouse", emoji: "", group: "Lesson", keywords: ["lakehouse", "data lake", "Apache Iceberg", "Delta Lake", "Parquet", "snapshot", "manifest", "catalog", "optimistic concurrency", "time travel", "compaction", "merge on read", "copy on write", "object store", "columnar"] },
+        { id: "time", title: "Streams, windows and two kinds of time", emoji: "", group: "Lesson", keywords: ["event time", "processing time", "window", "tumbling", "sliding", "session window", "stream processing", "batch processing", "late event", "clock skew", "HyperLogLog"] },
+        { id: "watermark", title: "Watermarks: when is it complete", emoji: "", group: "Lesson", keywords: ["watermark", "lateness", "allowed lateness", "slack", "out of order", "idle source", "Dataflow Model", "trigger", "retraction", "Flink", "side output", "completeness"] },
+        { id: "checkpoints", title: "Checkpoints, and choosing between batch and stream", emoji: "", group: "Lesson", keywords: ["checkpoint", "barrier", "alignment", "savepoint", "state", "exactly once", "two phase commit sink", "Flink", "Uber", "batch versus stream", "recount", "recovery", "at least once"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
