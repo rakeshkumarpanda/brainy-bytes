@@ -448,7 +448,7 @@ WHY.add({
   "jqwait": ["The soup needs a second on the stove. How many guests can wait for it at the same time?",
     "time for all = guests ÷ places, rounded up, × seconds of waiting",
     "Waiting should not cost a thread. With virtual threads it does not."],
-  "jqclock": ["Two jobs and one porter. What happens to the oven while he counts the towels?",
+  "jqclock": ["Two jobs and one porter. What happens to the oven while he counts the stock?",
     "one thread for all jobs, unless you set spring.task.scheduling.pool.size",
     "A slow job delays all others. Give the scheduler more threads, and prefer fixedDelay."],
   "jqcommit": ["The order is stored and the mail is sent. Can one happen without the other?",

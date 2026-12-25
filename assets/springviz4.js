@@ -94,7 +94,7 @@
         rows.push(li(back && owed ? 'on' : 'ok', `second ${s}`, `${runs === 1 ? 'one look' : runs + ' looks'} at the oven${slow}`));
         out.push({ rows: rows.join(''), m: back && owed ? (rate ? `The thread is free, and the ${many(runs, 'visit')} of the list happen <mark>all at once</mark>. fixedRate makes up for what was missed.` : 'The thread is free. One visit, and from its end the pause of a second begins anew.') : slow && s === a ? (two ? 'The slow job begins on the second thread.' : 'The slow job begins, and it takes the only thread with it.') : 'The oven is looked at on time.', res: late ? `${many(late, 'visit')} late` : 'nothing missed', bad: late > 0 }); if (back) owed = 0;
       }
-      out.push({ rows: rows.join(''), m: late ? `For ${d} seconds nobody looked. Give the scheduler <mark>as many threads as jobs that may overlap</mark>.` : 'With a thread for each job nobody has to wait for the other.', res: late ? `${many(late, 'visit')} late` : 'nothing missed', bad: late > 0 });
+      out.push({ rows: rows.join(''), m: late ? `From second ${a} to second ${a + d} nobody looked. Give the scheduler <mark>as many threads as jobs that may overlap</mark>.` : 'With a thread for each job nobody has to wait for the other.', res: late ? `${many(late, 'visit')} late` : 'nothing missed', bad: late > 0 });
       return out;
     } });
 
