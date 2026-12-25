@@ -323,3 +323,317 @@ const PRZ = (() => {
     }
   });
 })();
+
+/* ================================================================ 7.3 safe deployments */
+(() => {
+  const { t, cell, nums, pl, last } = PRZ;
+
+  CW.trace('sdzroll', {
+    title: 'Three ways to change the servers',
+    sub: 'Six servers carry the shop. V1 is the old version and V2 the new one. Four servers are enough for the usual crowd.',
+    ask: 'A new version has to get onto six servers. What do the customers notice in the meantime?',
+    rule: 'COUNT TWO THINGS: WHO CAN WORK, AND HOW FAST IS THE WAY BACK',
+    take: f => ({ all: 'All at once is quick, and for a moment nobody is there. If V2 is bad, everybody has met it.', roll: 'Rolling needs no extra machines. Both versions work side by side for a while, and the way back is as long as the way there.', bg: 'Blue green needs twice the machines. The switch is one step, and so is the way back, as long as blue is still standing.' })[last(f).m],
+    W: 660, H: 320,
+    params: [{ k: 'm', label: 'The way', type: 'select', v: 'roll', opts: [['all', 'All at once'], ['roll', 'Rolling'], ['bg', 'Blue green']] }, { k: 'b', label: 'Rolling: servers per step', type: 'select', v: '2', opts: [['1', '1'], ['2', '2'], ['3', '3']] }],
+    tips: [{ t: 'All six at the same moment.', set: { m: 'all' }, play: true }, { t: 'Rolling, two at a time.', set: { m: 'roll', b: '2' }, play: true }, { t: 'Rolling, three at a time.', set: { m: 'roll', b: '3' }, play: true }, { t: 'A second set of six.', set: { m: 'bg' }, play: true }],
+    frames(p) {
+      const m = p.m, A = Array(6).fill('V1'), B = m === 'bg' ? Array(6).fill('') : null, fr = []; let to = 'A';
+      const go = (say, calc) => { const S = to === 'A' ? A : B, n = S.filter(x => x[0] === 'V').length; fr.push({ m, A: A.slice(), B: B && B.slice(), to, n, say, calc: `${calc}, at work ${n}` }); };
+      go('All customers are served by V1.', 'start');
+      if (m === 'all') { A.fill('…'); go('We stop all six. Nobody is left to answer.', 'stop 6'); A.fill('V2'); go('V2 has started everywhere. Each customer meets it at the same moment.', 'start 6'); }
+      else if (m === 'roll') for (let i = 0, b = +p.b; i < 6; i += b) {
+        for (let j = i; j < i + b; j++) A[j] = '…'; go(`${pl(b, 'server')} ${b === 1 ? 'leaves' : 'leave'} the balancer and ${b === 1 ? 'starts' : 'start'} again with V2.${6 - b < 4 ? ' Only three are left, and that is too few for the crowd.' : ''}`, `step ${i / b + 1}: stop ${b}`);
+        for (let j = i; j < i + b; j++) A[j] = 'V2'; go(i + b < 6 ? 'They report that they are ready and get customers. V1 and V2 now work side by side.' : 'The last ones are ready. Only V2 is left.', `${i + b} of 6 are V2`);
+      } else { B.fill('…'); go('We rent six more servers and start V2 there. No customer sees it.', 'build green'); B.fill('V2'); go('Green is ready. We try it ourselves, while blue still serves everybody.', 'test green'); to = 'B'; go('The balancer now sends everybody to green. This was a single step.', 'switch'); A.fill(''); go('After some quiet days we give blue back. From now on the quick way back is gone.', 'remove blue'); }
+      return fr;
+    },
+    paint(z, f) {
+      const row = (S, y, name, on) => { t(z, name, 14, y + 24, { b: true, w: 96, c: on ? 'accent' : 'ink2' }); S.forEach((v, i) => cell(z, 116 + i * 88, y, 78, 48, v === '…' ? 'starting' : v, v === 'V1' ? 'accent' : v === 'V2' ? 'green' : v ? 'orange' : '', { on: on && v[0] === 'V', s: v[0] === 'V' ? 15 : 11, dash: v[0] === 'V' ? undefined : [4, 4] })); };
+      t(z, f.m === 'bg' ? `The balancer sends customers to ${f.to === 'A' ? 'blue' : 'green'}` : 'The balancer sends customers to all that are ready', 330, 22, { a: 'center', b: true });
+      row(f.A, 48, f.m === 'bg' ? 'Blue' : 'Servers', f.to === 'A'); if (f.B) row(f.B, 116, 'Green', f.to === 'B');
+      t(z, 'Servers at work', 14, 222, { b: true }); const X = v => 150 + v * 78;
+      cell(z, 150, 206, 468, 32, '', ''); if (f.n) cell(z, 150, 206, f.n * 78, 32, `${f.n}`, f.n < 4 ? 'red' : 'green', { on: true, s: 14 });
+      MLZ.D.line(z.g, X(4), 196, X(4), 250, FDZ.col(z, 'red'), 2, [5, 4]); t(z, 'needed: 4', X(4), 264, { a: 'center', s: 11.5, c: 'red' });
+      const all = f.B ? f.A.concat(f.B) : f.A; t(z, `machines that we pay for: ${all.filter(Boolean).length}`, 330, 298, { a: 'center', s: 12.5, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdzcan', {
+    title: 'The canary against its sisters',
+    sub: 'The old version fails in 0.5 percent of the requests. The shop gets 100 requests per second. We compare after each minute, with average luck.',
+    ask: 'Four of 400 requests failed at the canary. Is this a fault or bad luck?',
+    rule: 'STOP WHEN THE SURPLUS IS 3 TIMES THE USUAL SCATTER',
+    take: f => { const l = last(f); return l.v ? `The canary was stopped after ${pl(l.i + 1, 'minute')}. By then about ${Math.round(l.e)} people had met an error.` : `After ${l.i + 1} minutes the surplus is still within the scatter. ${l.bad > 0.5 ? 'The fault exists, but it needs more requests or more time to be seen.' : 'There is no difference between the two.'}`; },
+    W: 660, H: 320,
+    params: [{ k: 's', label: 'Share of the canary', type: 'select', v: '5', opts: [['1', '1 %'], ['5', '5 %'], ['25', '25 %']] }, { k: 'e', label: 'The new version fails in', type: 'select', v: '1', opts: [['0.5', '0.5 %, like the old one'], ['0.7', '0.7 %'], ['1', '1 %'], ['2', '2 %'], ['5', '5 %']] }],
+    tips: [{ t: 'Twice as many failures, canary of 5 percent.', set: { s: '5', e: '1' }, play: true }, { t: 'The same fault, canary of 1 percent.', set: { s: '1', e: '1' }, play: true }, { t: 'A small fault.', set: { s: '5', e: '0.7' }, play: true }, { t: 'A healthy version.', set: { s: '5', e: '0.5' }, play: true }],
+    frames(p) {
+      const per = 6000 * +p.s / 100, fr = [];
+      for (let i = 0; i < 10; i++) {
+        const n = per * (i + 1), u = n * 0.005, e = n * +p.e / 100, sd = Math.sqrt(n * 0.005 * 0.995), lim = u + 3 * sd, v = e >= lim - 1e-9;
+        fr.push({ i, n, u, e, lim, v, bad: +p.e, hist: fr.map(q => [q.u, q.e, q.lim]).concat([[u, e, lim]]), say: v ? `Minute ${i + 1}. The errors are above the line. This is no bad luck any more, so we take the canary back.` : `Minute ${i + 1}. The canary has seen ${n.toLocaleString('en')} requests. ${+p.e > 0.5 ? 'The surplus could still be chance.' : 'Its errors are what we expect.'}`,
+          calc: `${i + 1} min: ${SDZ.r(e, 1)} errors, usual ${SDZ.r(u, 1)}, limit ${SDZ.r(lim, 1)}${v ? ' ✗' : ''}` });
+        if (v) break;
+      }
+      return fr;
+    },
+    paint(z, f) {
+      const mx = Math.max(...f.hist.map(h => Math.max(h[1], h[2])), 6) * 1.1, X = i => 70 + i * 56, Y = v => 230 - 190 * v / mx, col = [['ink2', 0], ['red', 2], ['purple', 1]];
+      MLZ.D.line(z.g, 56, 230, 640, 230, z.col.line, 1.5); MLZ.D.line(z.g, 56, 34, 56, 230, z.col.line, 1.5);
+      col.forEach(([c, k]) => { for (let i = 0; i < f.hist.length; i++) { if (i) MLZ.D.line(z.g, X(i - 1), Y(f.hist[i - 1][k]), X(i), Y(f.hist[i][k]), FDZ.col(z, c), k === 1 ? 3 : 1.8, k === 1 ? undefined : [5, 4]); if (k === 1) MLZ.rr(z.g, X(i) - 4, Y(f.hist[i][1]) - 4, 8, 8, 4, { fill: FDZ.col(z, c) }); } });
+      for (let i = 0; i < 10; i++) t(z, i + 1, X(i), 243, { a: 'center', s: 10.5, c: 'ink2' });
+      t(z, 'errors at the canary, added up', 56, 18, { b: true });
+      cell(z, 14, 262, 204, 36, `canary: ${SDZ.r(f.e, 1)}`, 'purple'); cell(z, 228, 262, 204, 36, `usual: ${SDZ.r(f.u, 1)}`, ''); cell(z, 442, 262, 204, 36, `limit: ${SDZ.r(f.lim, 1)}`, 'red', { on: f.v });
+    }
+  });
+
+  CW.trace('sdzwave', {
+    title: 'A release walks through 16 cells',
+    sub: 'Each square is a cell, a complete small copy of the shop. The waves are 1, 1, 2, 4 and 8 cells. The fault is there from the first minute, but it needs some hours to show itself.',
+    ask: 'How long should we wait between two waves?',
+    rule: 'WAIT LONGER THAN A FAULT NEEDS TO SHOW ITSELF',
+    take: f => { const l = last(f); return l.stop ? `The fault showed itself after ${l.show} hours, and ${l.n} of 16 cells had it by then.` : `The release has reached all 16 cells after ${l.h} hours, and nothing was wrong.`; },
+    W: 660, H: 310,
+    params: [{ k: 'b', label: 'Hours after the first cell', min: 0, max: 24, v: 12 }, { k: 'w', label: 'Hours after each later wave', min: 0, max: 24, v: 4 }, { k: 's', label: 'The fault shows after hours (0 = no fault)', min: 0, max: 48, v: 6 }],
+    tips: [{ t: 'An hour between waves, the fault needs six.', set: { b: 1, w: 1, s: 6 }, play: true }, { t: 'Twelve hours after the first cell.', set: { b: 12, w: 4, s: 6 }, play: true }, { t: 'A slow leak that needs 20 hours.', set: { b: 12, w: 4, s: 20 }, play: true }, { t: 'A healthy release.', set: { b: 12, w: 4, s: 0 }, play: true }],
+    frames(p) {
+      const W = [1, 1, 2, 4, 8], fr = []; let n = 0, h = 0;
+      for (let i = 0; i < 5; i++) {
+        const from = n, wait = i ? p.w : p.b; n += W[i];
+        fr.push({ n, from, h, show: p.s, say: `Hour ${h}. Wave ${i + 1} brings the release to ${pl(W[i], 'more cell').replace('1 more', 'one more')}.`, calc: `hour ${h}: ${n} of 16` });
+        if (p.s && h + wait >= p.s) { fr.push({ n, from: 0, h: Math.max(h, p.s), show: p.s, stop: true, say: `Hour ${Math.max(h, p.s)}. The alarm of the first cell rings. The release stops, and ${n === 1 ? 'one cell goes' : n + ' cells go'} back.`, calc: `hour ${Math.max(h, p.s)}: stop, ${n} go back` }); break; }
+        h += wait;
+        if (i === 4) fr.push({ n, from: 16, h, show: p.s, say: p.s ? `Hour ${h}. We looked away too early. The fault will show itself in all 16 cells.` : `Hour ${h}. The last wave stayed calm. The release is finished.`, calc: `hour ${h}: done` });
+      }
+      const l = last(fr); if (p.s && !l.stop) fr.push({ ...l, h: p.s, stop: true, say: `Hour ${p.s}. Now it rings everywhere at once.`, calc: `hour ${p.s}: 16 of 16 are ill` });
+      return fr;
+    },
+    paint(z, f) {
+      for (let i = 0; i < 16; i++) { const x = 40 + (i % 8) * 74, y = 34 + (i >> 3) * 84, has = i < f.n; cell(z, x, y, 64, 70, `cell ${i + 1}`, has ? f.stop ? 'red' : 'green' : '', { on: has && i >= f.from && !f.stop }); }
+      t(z, `Hour ${f.h}`, 40, 226, { b: true, s: 16 }); t(z, f.stop ? 'the alarm rings' : 'all looks well', 620, 226, { a: 'right', b: true, s: 14, c: f.stop ? 'red' : 'green' });
+      SDZ.bar(z, 40, 248, 580, 26, f.n / 16, { col: f.stop ? 'red' : 'green' }); t(z, `${f.n} of 16 cells have the release`, 330, 292, { a: 'center', s: 12.5, c: 'ink2' });
+    }
+  });
+
+  CW.trace('sdzflag', {
+    title: 'The dial of a flag',
+    sub: 'Twenty users. Each has a fixed number from 0 to 99, computed from the name of the flag and the user. A user is on if the number is below the dial.',
+    ask: 'We turn the dial from 5 to 25 percent. Who is on now, and does anybody lose the new page?',
+    rule: 'ON IF NUMBER(FLAG, USER) < DIAL',
+    take: f => { const l = last(f); return l.d ? 'The dial only ever adds people when it goes up. Nobody is thrown back and forth between two pages.' : 'Zero switches the function off for everybody. No server had to start again.'; },
+    W: 660, H: 310,
+    params: [{ k: 'd', label: 'Positions of the dial', type: 'text', v: '5 25 50 100' }],
+    tips: [{ t: 'Step by step to everybody.', set: { d: '5 25 50 100' }, play: true }, { t: 'Trouble at 50, so back to 0.', set: { d: '5 25 50 0' }, play: true }],
+    frames(p) {
+      const N = [62, 3, 47, 88, 21, 95, 34, 12, 71, 56, 8, 40, 99, 27, 66, 80, 1, 51, 18, 74]; let o = 0;
+      return nums(p.d, 0, 100, 'Dial', 8).map((d, i) => { const on = N.filter(x => x < d).length, was = N.filter(x => x < o).length, f = { N, d, o, on, say: d >= o ? `The dial goes to ${d}. ${on - was} more people get the new page, and nobody loses it.` : `The dial goes back to ${d}. ${was - on} people see the old page again, at once.`, calc: `dial ${d}: ${on} of 20 are on` }; o = d; return f; });
+    },
+    paint(z, f) {
+      f.N.forEach((n, i) => { const x = 24 + (i % 10) * 62, y = 24 + (i >> 1 >= 5 ? 74 : 0), on = n < f.d; cell(z, x, y, 54, 46, n, on ? 'green' : '', { on: on && n >= f.o, s: 15 }); t(z, 'user ' + (i + 1), x + 27, y + 58, { a: 'center', s: 10.5, c: 'ink2' }); });
+      MLZ.D.line(z.g, 40, 220, 620, 220, z.col.line, 3); const X = v => 40 + 5.8 * v; if (f.d) MLZ.D.line(z.g, 40, 220, X(f.d), 220, FDZ.col(z, 'green'), 7);
+      f.N.forEach(n => MLZ.rr(z.g, X(n) - 3, 217, 6, 6, 3, { fill: FDZ.col(z, n < f.d ? 'green' : 'ink2') }));
+      MLZ.D.arrow(z.g, X(f.d), 254, X(f.d), 228, z.col.ink, 2.4); t(z, `dial ${f.d} %`, Math.max(60, Math.min(600, X(f.d))), 268, { a: 'center', b: true, s: 14 });
+      t(z, `${f.on} of 20 users see the new page`, 330, 294, { a: 'center', s: 12.5, c: 'ink2' });
+    }
+  });
+
+  const FILES = { good: ['A good file, 120 rules', 1, 1, 1], syntax: ['A file that cannot be read', 0, 0, 0], big: ['A file with 240 rules, room for 200', 1, 0, 0], wrong: ['Fits, but blocks good customers', 1, 1, 0] };
+  CW.trace('sdzgate', {
+    title: 'A settings file on its way to 1,000 servers',
+    sub: 'Choose a file and the protections on its way. The numbers are invented, the kinds of faults are not.',
+    ask: 'Nobody changed the program. Can a file of settings bring down 1,000 servers?',
+    rule: 'CHECK IT, SEND IT IN STEPS, KEEP THE LAST GOOD ONE',
+    take: f => { const l = last(f); return l.res; },
+    W: 660, H: 320,
+    params: [{ k: 'f', label: 'The file', type: 'select', v: 'big', opts: Object.entries(FILES).map(([k, v]) => [k, v[0]]) },
+      { k: 'p', label: 'Protections', type: 'select', v: 'form', opts: [['none', 'None'], ['form', 'A check of the form only'], ['keep', 'Form, and servers keep the last good file'], ['steps', 'Real code as check, steps, last good file']] }],
+    tips: [{ t: 'Too many rules, only the form is checked.', set: { f: 'big', p: 'form' }, play: true }, { t: 'Servers keep the last good file.', set: { f: 'big', p: 'keep' }, play: true }, { t: 'All protections.', set: { f: 'big', p: 'steps' }, play: true }, { t: 'A file that fits and is still wrong.', set: { f: 'wrong', p: 'steps' }, play: true }],
+    frames(p) {
+      const [name, form, fits, right] = FILES[p.f], fr = [], c = { name, p: p.p, at: 0, got: 0, down: 0, gate: '' }, go = (say, calc, o) => { Object.assign(c, o); fr.push({ ...c, say, calc }); };
+      go('A tool has made a new file and wants to send it.', 'new file', {});
+      if (p.p !== 'none') {
+        const ok = p.p === 'steps' ? form && fits : form;
+        go(ok ? p.p === 'steps' ? 'The check runs the same code that the servers use. The file passes.' : 'The check looks at the form. The file is well formed and passes.' : p.p === 'steps' ? 'The check runs the same code that the servers use, and it fails here, on one machine.' : 'The check cannot read the file and throws it away.', ok ? 'check ✓' : 'check ✗', { at: 1, gate: ok ? 'passed' : 'refused' });
+        if (!ok) { go('Nothing is sent. All servers go on with the file of yesterday.', '0 of 1,000 reached', { res: 'The file was stopped at the gate, before any customer could notice.' }); return fr; }
+      }
+      const eat = (n, all) => { const crash = !fits || !form, keep = p.p === 'keep' || p.p === 'steps', bad = crash ? !keep : !right; return { got: n, down: bad ? n : 0, crash, keep }; };
+      if (p.p === 'steps') {
+        const e = eat(10); go(e.down ? 'Ten servers get it first. The number of refused customers jumps there.' : 'Ten servers get it first. Their numbers stay normal.', `10 of 1,000`, { at: 2, ...e });
+        if (e.down) { go('The step stops, and the ten go back to the last good file.', 'back', { got: 10, down: 0, res: 'No check could know that this file is wrong. The first step noticed it with 10 servers in place of 1,000.' }); return fr; }
+        go('Then 100 servers, then all.', '1,000 of 1,000', { at: 3, ...eat(1000), res: 'A good file takes some minutes longer. That is the whole price.' }); return fr;
+      }
+      const e = eat(1000);
+      go('The file goes to all servers within seconds.', '1,000 of 1,000', { at: 2, got: 1000, down: 0 });
+      go(e.crash ? e.keep ? 'The servers cannot use it. They raise an alarm and keep the last good file.' : 'Each server reads it and stops, because it does not know what to do.' : right ? 'Each server reads it and goes on.' : 'Each server reads it and turns good customers away.', e.down ? '1,000 down ✗' : e.crash ? 'alarm, 0 down ✓' : '0 down ✓',
+        { at: 3, ...e, res: e.down ? 'All servers fell in the same second. A second copy of a server is no help against a file that reaches both.' : e.crash ? 'The file was useless everywhere, and no customer noticed. Now somebody has time to look for the cause.' : 'A good file does no harm in any case. This is why missing protections are noticed so late.' });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, f.name, 330, 22, { a: 'center', b: true, s: 13.5 });
+      const L = [['made', ''], [f.p === 'none' ? 'no check' : f.p === 'steps' ? 'real code' : 'form check', f.gate], [f.p === 'steps' ? '10 servers' : 'sent', ''], ['1,000 servers', '']];
+      L.forEach(([n, g], i) => { const x = 14 + i * 162, on = f.at >= i && !(f.gate === 'refused' && i > 1), c = i === 1 && f.p === 'none' ? '' : on ? i === 1 && g === 'refused' ? 'red' : i > 1 && f.down ? 'red' : 'green' : ''; cell(z, x, 48, 146, 54, n, c, { on: f.at === i, dash: c ? undefined : [4, 4], s: 13 }); if (i < 3) MLZ.D.arrow(z.g, x + 147, 75, x + 161, 75, z.col.ink2, 1.6); });
+      for (let i = 0; i < 100; i++) { const x = 80 + (i % 25) * 20, y = 130 + Math.floor(i / 25) * 26, got = i < f.got / 10; MLZ.rr(z.g, x, y, 16, 20, 3, { fill: got ? FDZ.tint(z, f.down ? 'red' : 'green', 0.6) : z.col.surf, stroke: got ? FDZ.col(z, f.down ? 'red' : 'green') : z.col.line, w: 1 }); }
+      t(z, 'Each small box stands for ten servers.', 330, 246, { a: 'center', s: 11, c: 'ink2' });
+      cell(z, 60, 264, 260, 38, `got the file: ${f.got.toLocaleString('en')}`, f.got ? 'accent' : '', { s: 13 }); cell(z, 340, 264, 260, 38, `harm customers: ${f.down.toLocaleString('en')}`, f.down ? 'red' : 'green', { s: 13, on: f.down > 0 });
+    }
+  });
+})();
+
+/* ================================================================ 7.4 data migrations */
+(() => {
+  const { t, cell, nums, pl, last } = PRZ;
+
+  /* rows: [name in the old column, name in the new column]. '' is an empty cell */
+  const PH = ['Start', 'Add the column', 'Write both', 'Copy old rows', 'Read the new one', 'Write only the new one', 'Drop the old column'];
+  CW.trace('sdzphase', {
+    title: 'How far can we go back?',
+    sub: 'A column name becomes full_name in six steps, and one customer arrives after each step. Then a fault is found and we want the oldest program back, the one that knows only name.',
+    ask: 'After which step is the way back closed?',
+    rule: 'AS LONG AS THE OLD PLACE IS COMPLETE, YOU CAN GO BACK',
+    take: f => { const l = last(f); return l.miss === 0 ? 'The old column was complete, so the old program found every name.' : l.gone ? 'The old column does not exist any more. Only a backup or a new copy in the other direction helps.' : `The old program would miss ${pl(l.miss, 'name')}. From the moment at which the old column is no longer written, each new customer makes the way back worse.`; },
+    W: 660, H: 330,
+    params: [{ k: 's', label: 'The fault is found after step', type: 'select', v: '4', opts: PH.slice(1).map((n, i) => [String(i + 1), `${i + 1}: ${n}`]) }],
+    tips: [{ t: 'Found while reading the new column.', set: { s: '4' }, play: true }, { t: 'Found when only the new one is written.', set: { s: '5' }, play: true }, { t: 'Found after the old column is gone.', set: { s: '6' }, play: true }],
+    frames(p) {
+      const R = [['Asha', null], ['Ben', null]], NEW = ['Chen', 'Dina', 'Emil', 'Fay', 'Gita', 'Hari'], fr = [], S = +p.s; let hasNew = false, hasOld = true;
+      const go = (i, say, calc, o = {}) => fr.push({ i, rows: R.map(r => r.slice()), hasNew, hasOld, say, calc, ...o });
+      go(0, 'The table has a column name. All programs read and write it.', 'start');
+      for (let i = 1; i <= S; i++) {
+        if (i === 1) { hasNew = true; R.forEach(r => { r[1] = ''; }); }
+        if (i === 3) R.forEach(r => { if (!r[1]) r[1] = r[0]; });
+        if (i === 6) hasOld = false;
+        const n = NEW[i - 1]; R.push([i < 5 ? n : '', i < 2 ? '' : n]);
+        go(i, ['', `The new column is there and empty. ${n} is written only to the old one.`, `New programs write both columns. ${n} is in both.`, `The empty cells are filled. ${n} is in both as usual.`, `Programs read the new column and still write both. ${n} is in both.`, `Programs write only the new column. The old cell of ${n} stays empty.`, `The old column is dropped. ${n} is only in the new one.`][i], `step ${i} ✓`);
+      }
+      const miss = hasOld ? R.filter(r => !r[0]).length : R.length;
+      go(S, !hasOld ? 'A fault! The old program asks for the column name, and there is none.' : miss ? `A fault! The old program comes back and finds ${pl(miss, 'empty cell')}.` : 'A fault! The old program comes back and finds every name.', miss ? 'way back: closed ✗' : 'way back: open ✓', { back: true, miss, gone: !hasOld });
+      return fr;
+    },
+    paint(z, f) {
+      PH.slice(1).forEach((n, i) => cell(z, 12, 12 + i * 50, 196, 40, `${i + 1}  ${n}`, i < f.i ? 'accent' : '', { on: i === f.i - 1, s: 12 }));
+      const hx = [250, 450]; ['name', 'full_name'].forEach((n, k) => t(z, n, hx[k] + 80, 22, { a: 'center', b: true, c: f.back && k === 0 ? 'red' : 'ink' }));
+      f.rows.forEach((r, i) => { const y = 38 + i * 30; [0, 1].forEach(k => { const has = k ? f.hasNew : f.hasOld; if (has) cell(z, hx[k], y, 160, 25, r[k] || 'empty', r[k] ? 'green' : 'orange', { on: f.back && k === 0 && !r[k] }); else if (!i) t(z, k ? 'not there yet' : 'dropped', hx[k] + 80, y + 14, { a: 'center', s: 12, c: 'ink2' }); }); });
+      if (f.back) cell(z, 230, 286, 416, 34, f.miss ? 'the old program is lost' : 'the old program works again', f.miss ? 'red' : 'green', { on: true, s: 14 });
+    }
+  });
+
+  CW.trace('sdzqueue', {
+    title: 'The queue in front of a table',
+    sub: 'A report reads the table. After 10 seconds our change arrives. Then a customer comes every 5 seconds and only wants to read. The change itself needs almost no time.',
+    ask: 'Readers do not disturb each other. Why does the whole shop stand still?',
+    rule: 'WHO COMES LATER WAITS BEHIND THE ONE WHO IS WAITING',
+    take: f => { const l = last(f); return l.lim ? 'The change gave up its place each time, and nobody had to wait long. It got its turn when the report was finished.' : `${pl(l.wait, 'customer')} had to wait, although the change took no time. They waited for the report, because the change stood in between.`; },
+    W: 660, H: 330,
+    params: [{ k: 'r', label: 'The report lasts, seconds', min: 15, max: 50, step: 5, v: 40 }, { k: 'l', label: 'Patience of the change', type: 'select', v: '0', opts: [['0', 'waits without a limit'], ['1', 'lock_timeout of 1 second, then again']] }],
+    tips: [{ t: 'The change waits without a limit.', set: { r: 40, l: '0' }, play: true }, { t: 'The change gives up after a second and tries again.', set: { r: 40, l: '1' }, play: true }, { t: 'A short report.', set: { r: 15, l: '0' }, play: true }],
+    frames(p) {
+      const lim = p.l === '1', fr = [], q = [], served = []; let wait = 0, tries = 0, k = 0;
+      const go = (s, say, calc, o = {}) => fr.push({ s, q: q.slice(), served: served.slice(), wait, lim, tries, rep: s < p.r, say, calc, ...o });
+      go(0, 'The report begins. It holds the weak lock of a reader.', '0 s: report reads');
+      go(5, 'A customer reads too. Two readers fit together.', '5 s: customer reads', { side: 'customer' });
+      for (let s = 10; s <= p.r; s += 5) {
+        if (s === p.r) {
+          if (!lim) { go(s, 'The report ends. Now the change gets the table and is done at once.', `${s} s: change ✓`, { chg: true }); served.push(...q.filter(x => x !== 'change')); q.length = 0; go(s, `All ${wait} customers get their answers at the same moment.`, `${s} s: ${wait} served together`); }
+          else { tries++; go(s, 'The report ends. The next try of the change finds the table free.', `${s} s: change ✓, try ${tries}`, { chg: true }); }
+          break;
+        }
+        if (s === 10 && !lim) { q.push('change'); go(s, 'The change needs the table for itself. It has to wait for the report, and it stands in the queue.', '10 s: change waits'); continue; }
+        if (lim && s % 10 === 0) { tries++; go(s, 'The change waits for one second, gives up and leaves the queue.', `${s} s: try ${tries} given up`, { gave: true }); continue; }
+        k++;
+        if (lim) { go(s, 'A customer reads beside the report. Nobody stands in between.', `${s} s: customer reads`, { side: 'customer' }); served.push('customer ' + k); }
+        else { q.push('customer ' + k); wait++; go(s, 'A customer wants to read. He would fit to the report, but the change is in front of him.', `${s} s: ${pl(wait, 'customer')} waiting`); }
+      }
+      return fr;
+    },
+    paint(z, f) {
+      t(z, `${f.s} seconds`, 330, 20, { a: 'center', b: true, s: 15 });
+      cell(z, 14, 46, 260, 130, '', 'cv'); t(z, 'Inside: allowed to use the table', 144, 64, { a: 'center', b: true, s: 12 });
+      if (f.rep) cell(z, 28, 84, 110, 64, 'report', 'accent', { on: true, s: 13 }); if (f.side) cell(z, 150, 84, 110, 64, f.side, 'green', { s: 13 }); if (f.chg) cell(z, 28, 84, 232, 64, 'change, alone', 'orange', { on: true, s: 14 });
+      if (!f.rep && !f.chg) t(z, 'free', 144, 116, { a: 'center', c: 'ink2', s: 13 });
+      t(z, 'The queue, first one on the left', 300, 64, { b: true, s: 12 });
+      f.q.forEach((x, i) => cell(z, 300 + (i % 4) * 88, 84 + (i >> 2) * 44, 82, 36, x, x === 'change' ? 'orange' : 'red', { on: x === 'change' })); if (!f.q.length) t(z, f.gave ? 'the change has left again' : 'empty', 300, 104, { c: f.gave ? 'orange' : 'ink2', s: 13 });
+      cell(z, 14, 214, 200, 44, `customers waiting: ${f.q.filter(x => x !== 'change').length}`, f.q.length > 1 ? 'red' : 'green', { s: 13 }); cell(z, 230, 214, 200, 44, `had to wait so far: ${f.wait}`, f.wait ? 'red' : 'green', { s: 13 }); cell(z, 446, 214, 200, 44, f.lim ? `tries of the change: ${f.tries}` : 'one long wait', 'orange', { s: 13 });
+      t(z, 'Readers share the table. The change needs it alone, for one moment.', 330, 294, { a: 'center', s: 12, c: 'ink2', w: 640 });
+    }
+  });
+
+  CW.trace('sdzfill', {
+    title: 'Filling 24 rows, in one go or in portions',
+    sub: 'Each square is a row, and filling one takes a second. A customer wants to change one of them. He comes in second 3. A red square is a row that the copying job has locked.',
+    ask: 'The work is the same. Why does it matter how we cut it?',
+    rule: 'A LOCK LASTS UNTIL THE COMMIT, NOT UNTIL THE ROW IS DONE',
+    take: f => `The customer waited ${pl(last(f).w, 'second')}. ${last(f).w > 8 ? 'His row had been finished long before, but the lock stays until the whole transaction ends.' : 'Each commit sets a few rows free, so nobody waits longer than one portion.'}`,
+    W: 660, H: 320,
+    params: [{ k: 'b', label: 'Rows in a portion', type: 'select', v: '24', opts: [['24', '24, all in one go'], ['8', '8'], ['4', '4'], ['2', '2']] }, { k: 'c', label: 'Row that the customer wants', min: 1, max: 24, v: 2 }],
+    tips: [{ t: 'Everything in one transaction.', set: { b: '24', c: 2 }, play: true }, { t: 'Portions of four.', set: { b: '4', c: 2 }, play: true }, { t: 'A row that is not yet touched.', set: { b: '4', c: 20 }, play: true }],
+    frames(p) {
+      const b = +p.b, fr = []; let w = 0, done = false;
+      for (let s = 0; s <= 24; s++) {
+        const com = Math.floor(s / b) * b, locked = p.c > com && p.c <= s, here = s >= 3; if (here && !done) { if (locked) w++; else done = true; }
+        const key = s === 0 || s === 3 || s % b === 0 || s === 24 || (b === 24 && s % 4 === 0) || s === p.c;
+        if (key) fr.push({ s, com, c: p.c, here, wait: here && !done, w, done, b, say: s === 0 ? `The job begins with portions of ${b}.` : here && !done ? `Second ${s}. The customer wants row ${p.c}, but the job still holds it.` : s === 24 ? 'All rows are filled, and the last lock is gone.' : s % b === 0 ? `Second ${s}. Commit. ${here ? 'The rows of this portion are free, and the customer is served.' : 'These rows are free again.'}` : here ? `Second ${s}. The customer has changed row ${p.c}. It was free.` : `Second ${s}. The rows are filled one after another, and each stays locked.`, calc: `${s} s: filled ${s}, locked ${s - com}` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      for (let i = 1; i <= 24; i++) { const x = 28 + ((i - 1) % 8) * 77, y = 16 + ((i - 1) >> 3) * 60, fl = i <= f.s, lk = i > f.com && i <= f.s; cell(z, x, y, 66, 48, i === f.c && f.here ? `${i} ←` : i, fl ? lk ? 'red' : 'green' : '', { on: lk || (i === f.c && f.here), s: 14 }); }
+      cell(z, 28, 212, 190, 42, `filled: ${f.s} of 24`, 'green', { s: 13 }); cell(z, 235, 212, 190, 42, `locked: ${f.s - f.com}`, f.s > f.com ? 'red' : 'green', { s: 13 }); cell(z, 442, 212, 190, 42, !f.here ? 'no customer yet' : f.wait ? `customer waits: ${f.w} s` : `served, waited ${f.w} s`, f.wait ? 'red' : f.here ? 'green' : '', { s: 13, on: f.wait });
+      t(z, 'Green: filled and free. Red: filled, but locked until the commit. The arrow marks the row of the customer.', 330, 288, { a: 'center', s: 11.5, c: 'ink2', w: 640 });
+    }
+  });
+
+  const PLAY = { calm: ['A old', 'A new', 'B old', 'B new'], cross: ['A old', 'B old', 'B new', 'A new'], crash: ['A old', 'stop'] };
+  CW.trace('sdztwo', {
+    title: 'Two stores and two customers',
+    sub: 'A sets the price to 10, and B sets it to 20. The program has to bring both changes to the old store and to the new one.',
+    ask: 'Every write succeeded. Why do the two stores say different things?',
+    rule: 'TWO WRITERS NEED ONE ORDER, AND ONE PLACE THAT DECIDES IT',
+    take: f => { const l = last(f); return l.cdc ? 'The old store decided the order, wrote it down, and the copy followed the diary. It is a little late and never crooked.' : l.o === l.n ? 'This time the order was the same in both stores. It was luck, and nobody guarantees it.' : 'Both stores are content with themselves, and they disagree for ever. Only a comparison will find it.'; },
+    W: 660, H: 320,
+    params: [{ k: 'w', label: 'The way', type: 'select', v: 'dual', opts: [['dual', 'The program writes both'], ['cdc', 'Copy from the diary of the old store']] }, { k: 'o', label: 'What happens', type: 'select', v: 'cross', opts: [['calm', 'One after the other'], ['cross', 'A is overtaken'], ['crash', 'The program dies in the middle']] }],
+    tips: [{ t: 'A is overtaken between its two writes.', set: { w: 'dual', o: 'cross' }, play: true }, { t: 'The program dies in the middle.', set: { w: 'dual', o: 'crash' }, play: true }, { t: 'The same race, copied from the diary.', set: { w: 'cdc', o: 'cross' }, play: true }],
+    frames(p) {
+      const V = { A: 10, B: 20 }, s = { o: 5, n: 5, log: [], hot: '', dead: false }, fr = [], cdc = p.w === 'cdc', go = (say, calc, o) => { Object.assign(s, { hot: '' }, o); fr.push({ ...s, log: s.log.slice(), cdc, say, calc }); };
+      go('Both stores know the price 5.', 'old 5, new 5', {});
+      for (const x of PLAY[p.o]) {
+        if (x === 'stop') { go(cdc ? 'The program dies. It has nothing left to do for the new store.' : 'The program dies before its second write. Nobody will ever repeat it.', 'program dies', { dead: true }); continue; }
+        const [who, where] = x.split(' ');
+        if (where === 'old') { s.log.push(who + ' ' + V[who]); go(`${who} writes ${V[who]} into the old store.${cdc ? ' The store notes it in its diary.' : ''}`, `old ← ${V[who]}`, { o: V[who], hot: who + 'o' }); }
+        else if (!cdc) go(`${who} writes ${V[who]} into the new store.${p.o === 'cross' && who === 'A' ? ' It comes late and covers the newer value of B.' : ''}`, `new ← ${V[who]}`, { n: V[who], hot: who + 'n' });
+      }
+      if (cdc) s.log.slice().forEach((e, i) => go(`The copier reads entry ${i + 1} and writes ${e.split(' ')[1]} into the new store.`, `new ← ${e.split(' ')[1]}`, { n: +e.split(' ')[1], hot: 'c', read: i + 1 }));
+      go(s.o === s.n ? 'Both stores say the same.' : `The old store says ${s.o} and the new one says ${s.n}. There was no error message.`, `old ${s.o}, new ${s.n} ${s.o === s.n ? '✓' : '✗'}`, { end: true });
+      return fr;
+    },
+    paint(z, f) {
+      const N = (x, y, w, h, a, b, on, c) => FDZ.node(z, x, y, w, h, a, b, { on, col: c }), bad = f.end && f.o !== f.n;
+      const A = N(14, 30, 130, 60, 'Program for A', 'wants 10', f.hot[0] === 'A', f.dead ? 'red' : 'accent'), B = N(14, 190, 130, 60, 'Program for B', 'wants 20', f.hot[0] === 'B', 'purple');
+      const O = N(490, 30, 156, 66, 'Old store', `price ${f.o}`, f.hot.endsWith('o'), bad ? 'red' : 'green'), M = N(490, 190, 156, 66, 'New store', `price ${f.n}`, f.hot.endsWith('n') || f.hot === 'c', bad ? 'red' : 'green');
+      FDZ.link(z, A, O, '', { col: 'accent' }); FDZ.link(z, B, O, '', { col: 'purple' });
+      if (!f.cdc) { FDZ.link(z, A, M, '', { col: 'accent' }); FDZ.link(z, B, M, '', { col: 'purple' }); }
+      else { MLZ.D.arrow(z.g, 568, 98, 568, 188, FDZ.col(z, 'orange'), 2.4); t(z, 'diary: ' + (f.log.join(', ') || 'empty'), 558, 143, { a: 'right', b: true, s: 12.5, c: 'orange' }); }
+      t(z, f.dead ? 'the program for A has died' : f.end ? bad ? 'the two stores disagree' : 'the two stores agree' : ' ', 330, 296, { a: 'center', b: true, s: 14, c: bad ? 'red' : 'ink' });
+    }
+  });
+
+  CW.trace('sdzdrill', {
+    title: 'Finding the one crooked row',
+    sub: 'Two copies of a table with 16 rows. Type which rows differ. We compare one short sum for a whole range and look closer only where the sums differ.',
+    ask: 'Do we have to send all rows over the network to find the wrong one?',
+    rule: 'SAME SUM: LEAVE IT. DIFFERENT SUM: CUT IT IN HALF',
+    take: f => { const l = last(f); return `${l.k} sums were compared for 16 rows. With a million rows and one difference it would be about 41.`; },
+    W: 660, H: 320,
+    params: [{ k: 'd', label: 'Rows that differ (1 to 16)', type: 'text', v: '6' }],
+    tips: [{ t: 'One crooked row.', set: { d: '6' }, play: true }, { t: 'Two neighbours.', set: { d: '6 7' }, play: true }, { t: 'Four rows, far apart.', set: { d: '2 6 11 15' }, play: true }],
+    frames(p) {
+      const D = new Set(nums(p.d, 1, 16, 'Rows', 8)), fr = [], seen = []; let q = [[1, 16]];
+      while (q.length) { const nx = []; for (const [a, b] of q) { const bad = [...D].some(x => x >= a && x <= b); seen.push([a, b, bad]); const m = (a + b) >> 1; if (bad && a < b) nx.push([a, m], [m + 1, b]); fr.push({ seen: seen.slice(), k: seen.length, say: bad ? a === b ? `Row ${a} is different. We have found one.` : `Rows ${a} to ${b} have different sums. We cut the range in half.` : `${a === b ? `Row ${a} has` : `Rows ${a} to ${b} have`} the same sum. We need not look inside.`, calc: `${a === b ? a : a + ' to ' + b}: ${bad ? 'different' : 'same ✓'}` }); } q = nx; }
+      return fr;
+    },
+    paint(z, f) {
+      const X = i => 18 + (i - 1) * 39; f.seen.forEach(([a, b, bad], i) => { const d = Math.round(Math.log2(16 / (b - a + 1))); cell(z, X(a), 14 + d * 50, (b - a + 1) * 39 - 5, 40, b - a > 1 ? `${a} to ${b}` : a === b ? a : `${a}, ${b}`, bad ? 'red' : 'green', { on: i === f.seen.length - 1, s: 12 }); });
+      t(z, `sums compared: ${f.k}`, 330, 284, { a: 'center', b: true, s: 14 }); t(z, 'Green ranges are equal in both copies. Red ones hide a difference.', 330, 306, { a: 'center', s: 11.5, c: 'ink2' });
+    }
+  });
+})();

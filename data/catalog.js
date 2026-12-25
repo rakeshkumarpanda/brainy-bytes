@@ -22245,6 +22245,43 @@ function sdProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-deploy-safety", title: "Changing code and settings safely", emoji: "7.3", page: "content/system-design/sd-deploy-safety.html",
+        summary: "Rolling updates, blue green, canaries with the maths, waves, automatic return, feature flags, and settings treated like code, with Knight, CrowdStrike, Google Cloud and Cloudflare from their own reports.",
+        keywords: ["canary", "rolling update", "blue green", "feature flag", "rollback", "bake time", "config push", "blast radius"],
+        minutes: 160, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "change", title: "Why most nights are ruined by a change", emoji: "", group: "Lesson", keywords: ["change", "blast radius", "deploy vs release", "batch size", "time to restore", "change failure rate"] },
+        { id: "ways", title: "All at once, rolling, blue green", emoji: "", group: "Lesson", keywords: ["rolling update", "blue green", "big bang", "draining", "readiness", "surge", "version skew", "rollback"] },
+        { id: "canary", title: "The canary: a small group and an honest comparison", emoji: "", group: "Lesson", keywords: ["canary", "control group", "baseline", "statistical significance", "traffic share", "metrics", "automated canary analysis", "shadow traffic"] },
+        { id: "waves", title: "Waves, waiting and the way back", emoji: "", group: "Lesson", keywords: ["wave", "cell", "bake time", "one box", "automatic rollback", "rollback safety", "prepare and activate", "two phase deployment", "roll forward"] },
+        { id: "flags", title: "Feature flags: a switch in the code", emoji: "", group: "Lesson", keywords: ["feature flag", "feature toggle", "kill switch", "release flag", "experiment", "percentage rollout", "hash bucket", "flag debt", "trunk based development"] },
+        { id: "config", title: "A settings push is a deploy", emoji: "", group: "Lesson", keywords: ["configuration", "config push", "last known good", "validation", "fail open", "fail closed", "staged rollout", "dynamic config", "global replication"] },
+        { id: "casebook", title: "Four bad mornings, read from the reports", emoji: "", group: "Lesson", keywords: ["Knight Capital", "CrowdStrike", "Google Cloud June 2025", "Cloudflare November 2025", "case study", "global config", "crash loop", "thundering herd", "Code Orange"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-data-migrations", title: "Changing data while the system runs", emoji: "7.4", page: "content/system-design/sd-data-migrations.html",
+        summary: "Expand and contract with a way back, lock queues and cheap or costly changes measured on real Postgres, batched backfills, dual writes against CDC, and a proven switch to another server.",
+        keywords: ["data migration", "expand and contract", "ALTER TABLE lock", "backfill", "dual write", "logical replication", "zero downtime", "cutover"],
+        minutes: 160, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "back", title: "Code can be taken back, data cannot", emoji: "", group: "Lesson", keywords: ["expand and contract", "parallel change", "point of no return", "reversible", "migration plan", "version skew", "rename column"] },
+        { id: "queue", title: "The change that took a millisecond and stopped the shop", emoji: "", group: "Lesson", keywords: ["ACCESS EXCLUSIVE", "lock queue", "lock_timeout", "pg_locks", "pg_blocking_pids", "long transaction", "ALTER TABLE", "idle in transaction"] },
+        { id: "ddl", title: "Which changes are cheap: thirteen commands on a million rows", emoji: "", group: "Lesson", keywords: ["DDL", "table rewrite", "NOT VALID", "VALIDATE CONSTRAINT", "CREATE INDEX CONCURRENTLY", "volatile default", "online schema change", "gh-ost", "foreign key"] },
+        { id: "backfill", title: "Filling a million old rows", emoji: "", group: "Lesson", keywords: ["backfill", "batch size", "keyset pagination", "checkpoint", "throttle", "replica lag", "dead rows", "lost update", "idempotent"] },
+        { id: "two", title: "Two homes at the same time: write twice, or copy the diary", emoji: "", group: "Lesson", keywords: ["dual write", "CDC", "logical replication", "publication", "subscription", "race condition", "sequence", "cutover", "replication slot", "version number"] },
+        { id: "proof", title: "Compare, switch, and be able to return", emoji: "", group: "Lesson", keywords: ["verification", "checksum", "shadow read", "cutover", "reverse replication", "Stripe", "Scientist", "Merkle tree", "migration files", "rollback plan"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
