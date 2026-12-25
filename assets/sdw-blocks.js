@@ -559,3 +559,237 @@ def write(key, value):
     }
   });
 })();
+
+/* =====================================================================================================
+   2.3  One copy at the edge, second by second: fresh, stale while revalidate, stale if error, gone
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdcdnfresh', {
+    title: 'The life of one copy at the edge',
+    sub: 'One reader asks every 10 seconds. The page changes at the origin at second 50. You set the three times that the origin writes into its answer, and when the origin is down.',
+    ask: 'The origin says that a page may be kept for 60 seconds. What does the reader at second 70 get, and what if the origin is down at that moment?',
+    rule: 'FRESH: ANSWER AT ONCE.   A LITTLE OLD: ANSWER AT ONCE AND RENEW BEHIND THE SCENES.   TOO OLD: ASK FIRST',
+    take: f => { const l = f[f.length - 1]; return `The origin was asked ${l.org} times for ${l.log.length} readers. ${l.wait} of them had to wait for it, ${l.old} got a page that was no longer the newest, and ${l.err} saw an error.`; },
+    W: 660, H: 370,
+    params: [
+      { k: 'max', label: 'max-age (s)', min: 0, max: 120, step: 10, v: 60 },
+      { k: 'swr', label: 'stale-while-revalidate (s)', min: 0, max: 120, step: 10, v: 0 },
+      { k: 'sie', label: 'stale-if-error (s)', min: 0, max: 200, step: 10, v: 0 },
+      { k: 'down', label: 'Origin is down from second', min: 0, max: 200, step: 10, v: 130 }
+    ],
+    tips: [
+      { t: 'Only max-age. The reader at the end of each life waits, and errors come when the origin is down.', set: { max: 60, swr: 0, sie: 0, down: 130 }, play: true },
+      { t: 'Add 30 seconds of stale-while-revalidate. Nobody waits after the first reader.', set: { max: 60, swr: 30, sie: 0, down: 130 }, play: true },
+      { t: 'The outage begins earlier, at second 100. The old copy runs out and errors come back.', set: { max: 60, swr: 30, sie: 0, down: 100 }, play: true },
+      { t: 'The same outage with stale-if-error. No reader sees an error.', set: { max: 60, swr: 30, sie: 200, down: 100 }, play: true },
+      { t: 'max-age 0. Every reader pays the long way.', set: { max: 0, swr: 0, sie: 0, down: 130 }, play: true }
+    ],
+    code: {
+      python: `def answer(copy, now):
+@age     age = now - copy.time if copy else None
+@fresh     if copy and age < MAX_AGE:
+@fresh2         return copy
+@swr     if copy and age < MAX_AGE + SWR:
+@swr2         renew_in_background()
+@swr3         return copy
+@ask     new = ask_origin()
+@ok     if new.ok: store(new); return new
+@sie     if copy and age < MAX_AGE + STALE_IF_ERROR:
+@sie2         return copy
+@err     return error`
+    },
+    frames(p) {
+      let copy = null, org = 0, wait = 0, old = 0, err = 0; const log = [], fr = [];
+      const ver = t => t >= 50 ? 2 : 1;
+      for (let t = 0; t <= 190; t += 10) {
+        const up = t < p.down, age = copy ? t - copy.t : null; let kind, say, line, shown = copy && copy.v;
+        if (copy && age < p.max) { kind = 'fresh'; say = `The copy is ${age} seconds old, and up to ${p.max} are allowed. The edge answers at once.`; line = ['age', 'fresh', 'fresh2']; }
+        else if (copy && age < p.max + p.swr) {
+          kind = 'swr'; org++; line = ['age', 'swr', 'swr2', 'swr3'];
+          if (up) { say = `The copy is ${age} seconds old, a little too old. The reader gets it at once, and the edge fetches a new one behind the scenes.`; copy = { t, v: ver(t) }; }
+          else say = `The copy is ${age} seconds old. The reader gets it at once. The renewal behind the scenes fails, because the origin is down.`;
+        } else {
+          org++;
+          if (up) { wait++; kind = 'wait'; copy = { t, v: ver(t) }; shown = copy.v; say = age === null ? 'There is no copy yet. The first reader waits for the origin, and the edge keeps the answer.' : `The copy is ${age} seconds old, too old to use. This reader waits while the edge asks the origin.`; line = ['age', 'ask', 'ok']; }
+          else if (copy && age < p.max + p.sie) { kind = 'sie'; say = `The copy is ${age} seconds old, and the origin does not answer. The rule stale-if-error allows the old copy, so the reader sees a page.`; line = ['age', 'ask', 'sie', 'sie2']; }
+          else { kind = 'err'; err++; shown = 0; say = 'The origin does not answer, and no copy may be used. The reader sees an error.'; line = ['age', 'ask', 'err']; }
+        }
+        if (shown && shown !== ver(t)) { old++; say += ' The page has already changed at the origin, so this is the old version.'; }
+        log.push({ t, kind, shown, isOld: shown && shown !== ver(t), up, asked: kind !== 'fresh' });
+        fr.push({ t, kind, say, line, calc: `second ${t}: ${{ fresh: 'fresh copy', swr: 'old copy, renewed behind', wait: 'waits for the origin', sie: 'old copy, origin down', err: 'error' }[kind]}`, log: log.slice(), org, wait, old, err });
+      }
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, n = 20, X0 = 96, w = (z.W - X0 - 12) / n, W = w - 4;
+      const C = { fresh: 'green', swr: 'accent', wait: 'orange', sie: 'purple', err: 'red' };
+      [['reader', 34], ['version', 82], ['origin', 130]].forEach(([t, y]) => D.text(z.g, t, 14, y + 18, { s: 12, b: true, c: c.ink }));
+      for (let i = 0; i < n; i++) { const r = f.log[i], x = X0 + i * w; if (i % 2 === 0) D.text(z.g, String(i * 10), x + W / 2, 24, { a: 'center', s: 10, c: c.ink2 }); if (!r) continue;
+        MLZ.rr(z.g, x, 34, W, 30, 5, { fill: FDZ.col(z, C[r.kind]), stroke: i === f.log.length - 1 ? c.ink : undefined, w: 2 });
+        SBZ.chip(z, x, 82, W, 30, r.shown ? 'v' + r.shown : 'x', { col: r.isOld ? 'orange' : r.shown ? 'green' : 'red', s: 11 });
+        MLZ.rr(z.g, x, 130, W, 30, 5, { fill: r.up ? (r.asked ? FDZ.col(z, 'teal') : c.surf) : FDZ.tint(z, 'red', 0.45), stroke: c.line, w: 1 });
+        if (r.asked) D.text(z.g, 'ask', x + W / 2, 146, { a: 'center', bl: 'middle', s: MLZ.fit(z.g, 'ask', W - 2, 10, { b: true }), b: true, c: r.up ? '#fff' : c.ink });
+      }
+      const L = [['green', 'fresh copy'], ['accent', 'old copy, renewed'], ['orange', 'waits'], ['purple', 'old copy, origin down'], ['red', 'error']];
+      let lx = 14; L.forEach(([k, t]) => { MLZ.rr(z.g, lx, 180, 11, 11, 3, { fill: FDZ.col(z, k) }); D.text(z.g, t, lx + 16, 190, { s: 11, c: c.ink2 }); lx += MLZ.tw(z.g, t, { s: 11 }) + 34; });
+      D.text(z.g, 'orange version = the page has changed at the origin,  red origin = down', 14, 214, { s: 11, c: c.ink2 });
+      const bw = (z.W - 28 - 36) / 4;
+      [['Origin asked', f.org, 'teal'], ['Readers waited', f.wait, 'orange'], ['Saw an old page', f.old, 'accent'], ['Saw an error', f.err, 'red']].forEach(([t, v, k], i) => FDZ.node(z, 14 + i * (bw + 12), 232, bw, 54, t, String(v), { col: v ? k : undefined, on: !!v, s: 14 }));
+      if (f.fin) FDZ.banner(z, f.err ? `${f.err} readers saw an error` : 'Nobody saw an error', !f.err);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.3  The cache key: too long and nothing hits, too short and one user sees the page of another
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  const RQ = [
+    { who: 'Asha', url: '/shoes?c=red&s=42', lang: 'en', body: 'red shoes, en' },
+    { who: 'Ben', url: '/shoes?s=42&c=red', lang: 'en', body: 'red shoes, en' },
+    { who: 'Chen', url: '/shoes?c=red&s=42&utm=mail', lang: 'en', body: 'red shoes, en' },
+    { who: 'Dina', url: '/shoes?c=red&s=42', lang: 'de', body: 'red shoes, de' },
+    { who: 'Emil', url: '/shoes?c=red&s=42&utm=ad', lang: 'de', body: 'red shoes, de' },
+    { who: 'Asha', url: '/orders', lang: 'en', body: 'orders of Asha', priv: true },
+    { who: 'Ben', url: '/orders', lang: 'en', body: 'orders of Ben', priv: true },
+    { who: 'Fay', url: '/shoes?s=42&c=red&utm=x', lang: 'en', body: 'red shoes, en' }
+  ];
+  const NAMES = { long: 'whole address and every cookie', short: 'path only', good: 'clean address and language, private pages never stored' };
+  CW.trace('sdcdnkey', {
+    title: 'What belongs into the name of a copy',
+    sub: 'Eight requests reach the edge. The rule decides under which name a copy is stored and looked up. Watch how many copies are made, and who gets what.',
+    ask: 'Ben opens his orders and sees the orders of Asha. The server did nothing wrong. How did her page get to him?',
+    rule: 'EVERYTHING THAT CHANGES THE ANSWER BELONGS INTO THE KEY, AND NOTHING ELSE',
+    take: f => { const l = f[f.length - 1]; return l.wrong ? `${l.wrong} visitors got a page that was not made for them, because the key left out something that changes the answer. A wrong hit is far worse than a miss.` : l.hits ? `${l.hits} of ${RQ.length} requests were hits and nobody got a wrong page. The key holds what changes the answer and nothing more.` : 'Not one hit. The key holds things that do not change the answer, so every visitor gets a private copy.'; },
+    W: 660, H: 400,
+    params: [{ k: 'rule', label: 'The key is made of', type: 'select', v: 'long', opts: Object.entries(NAMES) }],
+    tips: [
+      { t: 'The whole address with all cookies. Safe, and useless.', set: { rule: 'long' }, play: true },
+      { t: 'The path only. Many hits, and look at who gets what.', set: { rule: 'short' }, play: true },
+      { t: 'The careful key.', set: { rule: 'good' }, play: true }
+    ],
+    code: {
+      python: `def handle(request):
+@priv     if is_private(request):
+@priv2         return ask_origin(request)      # never stored
+@key     key = make_key(request)
+@hit     if key in store:
+@hit2         return store[key]
+@miss     answer = ask_origin(request)
+@put     store[key] = answer
+@ret     return answer`
+    },
+    frames(p) {
+      const store = new Map(), log = [], fr = []; let hits = 0, wrong = 0;
+      const key = r => {
+        const [path, q] = r.url.split('?');
+        if (p.rule === 'long') return `${r.url} + ${r.who}`;
+        if (p.rule === 'short') return path;
+        return (q ? path + '?' + q.split('&').filter(x => !x.startsWith('utm')).sort().join('&') : path) + ' ' + r.lang;
+      };
+      fr.push({ i: -1, say: `The edge is empty. The key is made of: ${NAMES[p.rule]}.`, calc: 'no copies', line: 'key', log: [], keys: [], hits, wrong });
+      RQ.forEach((r, i) => {
+        let res, got, say, line; const k = key(r);
+        if (p.rule === 'good' && r.priv) { res = 'pass'; got = r.body; say = `${r.who} asks for a private page. The edge passes the request on and stores nothing.`; line = ['priv', 'priv2']; }
+        else if (store.has(k)) { hits++; got = store.get(k); res = got === r.body ? 'hit' : 'wrong'; line = ['key', 'hit', 'hit2']; if (res === 'wrong') { wrong++; say = `${r.who} gets a copy that was made for somebody else: ${got}. The key does not contain what makes the two pages different.`; } else say = `${r.who} gets the stored copy. The name is the same, and the page is the right one.`; }
+        else { store.set(k, r.body); res = 'miss'; got = r.body; say = `${r.who} asks for ${r.url}. There is no copy with this name, so the edge asks the origin and stores the answer.`; line = ['key', 'miss', 'put', 'ret']; }
+        log.push({ ...r, res, got });
+        fr.push({ i, say, line, calc: `${r.who}: ${res === 'wrong' ? 'WRONG hit' : res}, key ${res === 'pass' ? 'none' : k}`, log: log.slice(), keys: [...store.keys()], cur: res === 'pass' ? null : k, hits, wrong });
+      });
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, h = 34, w = 376;
+      D.text(z.g, 'visitor, address, language', 14, 18, { s: 11.5, b: true, c: c.ink2 });
+      RQ.forEach((r, i) => {
+        const y = 26 + i * (h + 4), l = f.log[i], on = i === f.i;
+        const col = !l ? undefined : { hit: 'green', miss: 'orange', wrong: 'red', pass: 'accent' }[l.res];
+        MLZ.rr(z.g, 14, y, w, h, 7, { fill: col ? FDZ.tint(z, col, 0.22) : c.surf, stroke: on ? FDZ.col(z, col) : c.line, w: on ? 2.4 : 1 });
+        D.text(z.g, r.who, 22, y + 21, { s: 12, b: true, c: l ? c.ink : c.ink2 });
+        const t = `${r.url}  ${r.lang}`; D.text(z.g, t, 66, y + 21, { s: MLZ.fit(z.g, t, 218, 11.5), c: l ? c.ink : c.ink2 });
+        if (l) D.text(z.g, { hit: 'hit', miss: 'miss', wrong: 'WRONG PAGE', pass: 'passed on' }[l.res], w + 6, y + 21, { a: 'right', s: 11, b: true, c: FDZ.col(z, col) });
+      });
+      const X = 404, W = z.W - X - 14;
+      D.text(z.g, `copies at the edge: ${f.keys.length}`, X, 18, { s: 11.5, b: true, c: c.ink2 });
+      f.keys.forEach((k, i) => SBZ.chip(z, X, 26 + i * 32, W, 27, k, { on: k === f.cur, col: k === f.cur ? 'accent' : undefined, s: 11 }));
+      D.text(z.g, `hits ${f.hits}, wrong pages ${f.wrong}`, 14, 346, { s: 13, b: true, c: f.wrong ? c.red : c.ink });
+      if (f.fin) FDZ.banner(z, f.wrong ? `${f.wrong} visitors saw a wrong page` : `${f.hits} hits, no wrong page`, !f.wrong && f.hits > 0);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   2.3  Tiers: many cities miss on their own, a shield in the middle asks the origin once
+   ===================================================================================================== */
+(() => {
+  const { D } = MLZ;
+  CW.trace('sdcdntier', {
+    title: 'Twelve cities, one origin',
+    sub: 'Each Step is one reader in some city who wants the same page. A city that has no copy must fetch one. With a shield the cities ask a middle cache and not the origin.',
+    ask: 'Ten thousand people read the page, and the hit rate is excellent. A new version is released, and the small origin server falls over. Who asked it all those questions?',
+    rule: 'WITHOUT A SHIELD THE ORIGIN IS ASKED ONCE PER CITY.   WITH ONE, ONCE',
+    take: f => { const l = f[f.length - 1]; return `${l.log.length} readers in ${new Set(l.log).size} cities caused ${l.org} question${l.org > 1 ? 's' : ''} at the origin. ${l.p.shield ? 'The shield answered all other cities.' : 'Each city misses on its own, because the caches do not know each other.'}`; },
+    W: 660, H: 400,
+    params: [
+      { k: 'shield', label: 'Shield between the cities and the origin', type: 'check', v: false },
+      { k: 'n', label: 'Readers', min: 6, max: 40, v: 20 },
+      { k: 'purge', label: 'New version after this many readers (0 = never)', min: 0, max: 40, v: 0 }
+    ],
+    tips: [
+      { t: 'No shield. Each new city goes all the way to the origin.', set: { shield: false, n: 20, purge: 0 }, play: true },
+      { t: 'With a shield. One long way, and then only short ones.', set: { shield: true, n: 20, purge: 0 }, play: true },
+      { t: 'No shield, and a new version empties all cities after 15 readers.', set: { shield: false, n: 36, purge: 15 }, play: true }
+    ],
+    code: {
+      python: `def read(city):
+@hit     if city.has_copy():
+@hit2         return city.copy
+@sh     if SHIELD:
+@sh2         if not shield.has_copy():
+@sh3             shield.copy = origin.fetch()
+@sh4         city.copy = shield.copy
+@no     else:
+@no2         city.copy = origin.fetch()
+@ret     return city.copy`
+    },
+    frames(p) {
+      const rnd = SBZ.rng(11); let has = Array(12).fill(false), mid = false, org = 0, hits = 0; const log = [], fr = [];
+      fr.push({ city: -1, has: has.slice(), mid, org, hits, log: [], say: 'All twelve cities are empty, and the page exists only at the origin.', calc: 'origin asked: 0', line: 'hit' });
+      for (let i = 0; i < p.n; i++) {
+        let pre = '';
+        if (p.purge && i === p.purge) { has = Array(12).fill(false); mid = false; pre = 'A new version is out, and every copy was removed. '; }
+        const c = Math.floor(rnd() * 12); let way, say, line;
+        if (has[c]) { hits++; way = 'edge'; say = `The reader in city ${c + 1} is served there. The answer comes from nearby.`; line = ['hit', 'hit2']; }
+        else if (p.shield && mid) { way = 'shield'; has[c] = true; say = `City ${c + 1} has no copy and asks the shield. The shield has one, so the origin hears nothing.`; line = ['sh', 'sh4', 'ret']; }
+        else if (p.shield) { way = 'origin'; org++; mid = true; has[c] = true; say = `City ${c + 1} asks the shield, and the shield is empty too. It asks the origin, and now both have a copy.`; line = ['sh', 'sh2', 'sh3', 'sh4', 'ret']; }
+        else { way = 'origin'; org++; has[c] = true; say = `City ${c + 1} has no copy, so it asks the origin.`; line = ['no', 'no2', 'ret']; }
+        log.push(c);
+        fr.push({ city: c, way, has: has.slice(), mid, org, hits, log: log.slice(), say: pre + say, calc: `reader ${i + 1}, city ${c + 1}: ${way}, origin asked ${org}`, line });
+      }
+      fr[fr.length - 1].fin = true;
+      return fr.map(f => Object.assign(f, { p: { ...p } }));
+    },
+    paint(z, f) {
+      const c = z.col, cw = 96, ch = 40, x0 = 14, y0 = 20, step = (z.W - 28 - cw) / 5;
+      const pos = i => i < 6 ? [x0 + i * step, y0] : [x0 + (i - 6) * step, y0 + 50];
+      const orgB = FDZ.node(z, z.W / 2 - 100, 270, 200, 54, 'Origin', `asked ${f.org} time${f.org === 1 ? '' : 's'}`, { col: 'purple', on: f.way === 'origin', s: 14 });
+      const mid = f.p.shield ? FDZ.node(z, z.W / 2 - 90, 178, 180, 48, 'Shield', f.mid ? 'has a copy' : 'empty', { col: f.mid ? 'green' : undefined, on: f.way === 'shield' || f.way === 'origin' }) : null;
+      if (f.city >= 0 && f.way !== 'edge') {
+        const [x, y] = pos(f.city), a = { x, y: y + (f.city < 6 ? 0 : 0), w: cw, h: ch };
+        const from = f.city < 6 ? { x: x + cw / 2 - 1 + (f.city < 3 ? 50 : -50), y: 110, w: 2, h: 0 } : { x: a.x, y: a.y, w: cw, h: ch };
+        if (f.city < 6) D.line(z.g, x + cw / 2, y + ch, from.x + 1, 110, FDZ.col(z, 'orange'), 2);
+        const to = mid || orgB;
+        D.arrow(z.g, from.x + from.w / 2, from.y + from.h, to.x + to.w / 2, to.y, FDZ.col(z, 'orange'), 2.2);
+        if (mid && f.way === 'origin') D.arrow(z.g, mid.x + mid.w / 2, mid.y + mid.h, orgB.x + orgB.w / 2, orgB.y, FDZ.col(z, 'orange'), 2.2);
+      }
+      for (let i = 0; i < 12; i++) { const [x, y] = pos(i); SBZ.chip(z, x, y, cw, ch, 'city ' + (i + 1) + (f.has[i] ? ', copy' : ''), { col: i === f.city ? (f.way === 'edge' ? 'green' : 'orange') : f.has[i] ? 'green' : undefined, on: i === f.city, s: 11.5, dim: !f.has[i] }); }
+      D.text(z.g, `readers ${f.log.length}`, 14, 292, { s: 13, b: true, c: c.ink });
+      D.text(z.g, `served nearby ${f.hits}`, 14, 314, { s: 13, b: true, c: c.ink });
+      if (f.fin) FDZ.banner(z, `Origin asked ${f.org} times for ${f.log.length} readers`, f.org <= 2);
+    }
+  });
+})();

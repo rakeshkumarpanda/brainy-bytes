@@ -21591,6 +21591,25 @@ function sdBlocksModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-cdn-edge", title: "CDNs and the edge", emoji: "2.3", page: "content/system-design/sd-cdn-edge.html",
+        summary: "From the speed of light to the shield: labels, keys, purges, tiers, edge code and the outages of 2019 and 2021, with a working edge server.",
+        keywords: ["CDN", "edge", "Cache-Control", "ETag", "cache key", "purge", "origin shield", "edge computing"],
+        minutes: 115, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "near", title: "Why distance cannot be repaired", emoji: "", group: "Lesson", keywords: ["CDN", "edge", "point of presence", "origin", "round trip", "speed of light", "latency", "anycast", "DDoS"] },
+        { id: "headers", title: "The label on the package: Cache-Control", emoji: "", group: "Lesson", keywords: ["Cache-Control", "max-age", "s-maxage", "no-cache", "no-store", "private", "ETag", "304", "stale-while-revalidate", "stale-if-error", "Age"] },
+        { id: "key", title: "The name of a copy: cache keys", emoji: "", group: "Lesson", keywords: ["cache key", "Vary", "normalisation", "query parameters", "cache deception", "cache poisoning", "privacy", "cookies"] },
+        { id: "purge", title: "Changing what is already everywhere", emoji: "", group: "Lesson", keywords: ["purge", "cache tags", "surrogate keys", "fingerprint", "versioned files", "immutable", "release order", "soft purge"] },
+        { id: "shield", title: "A hundred cities, a hundred misses: the shield", emoji: "", group: "Lesson", keywords: ["origin shield", "tiered cache", "upper tier", "long tail", "request collapsing", "coalescing", "hit ratio", "origin offload"] },
+        { id: "compute", title: "Running code at the edge", emoji: "", group: "Lesson", keywords: ["edge computing", "isolates", "edge functions", "WAF", "key value store at the edge", "data locality", "A/B test", "cold start"] },
+        { id: "fail", title: "When the edge itself breaks", emoji: "", group: "Lesson", keywords: ["Cloudflare 2019", "Fastly 2021", "regular expression", "backtracking", "staged rollout", "multi CDN", "configuration change", "correlated failure"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
