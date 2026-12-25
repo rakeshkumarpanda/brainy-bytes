@@ -21464,6 +21464,25 @@ function sdFoundModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "sd-interview-method", title: "The design interview method", emoji: "1.5", page: "content/system-design/sd-interview-method.html",
+        summary: "Seven steps from an unclear task to a defended design, shown on one parcel tracking service, with the clock, the levels and the design document used at work.",
+        keywords: ["interview", "method", "clarify", "deep dive", "design document", "estimation", "levels"],
+        minutes: 110, counts: {"lessons": 8, "problems": 7, "quiz": 12, "assign": 2},
+        added: "2026-12-25",
+        sections: [
+        { id: "clarify", title: "Clarify before you draw", emoji: "", group: "Lesson", keywords: ["interview", "clarify", "scope", "requirements", "assumption", "method", "parcel tracking"] },
+        { id: "estimate", title: "Estimate only what changes the design", emoji: "", group: "Lesson", keywords: ["estimation", "peak", "average", "QPS", "storage", "read heavy", "write heavy", "back of the envelope"] },
+        { id: "apidata", title: "The API and the data", emoji: "", group: "Lesson", keywords: ["API", "access pattern", "primary key", "idempotent", "event id", "pagination", "partitioning", "Postgres", "202 Accepted"] },
+        { id: "sketch", title: "The sketch and one request through it", emoji: "", group: "Lesson", keywords: ["high level design", "sketch", "queue", "replica", "load balancer", "worker", "request flow", "boxes and arrows"] },
+        { id: "deep", title: "The deep dive", emoji: "", group: "Lesson", keywords: ["deep dive", "bottleneck", "out of order", "duplicate", "event time", "queue", "backlog", "burst", "trade off"] },
+        { id: "wrap", title: "Wrap up, and the same method at work", emoji: "", group: "Lesson", keywords: ["wrap up", "design document", "non goals", "alternatives considered", "rollout", "monitoring", "review", "risk"] },
+        { id: "levels", title: "The clock, the levels and how to practise", emoji: "", group: "Lesson", keywords: ["timing", "junior", "senior", "staff", "levels", "practice", "interview clock", "communication"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
