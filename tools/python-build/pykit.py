@@ -9,6 +9,7 @@
                                is off, because the browser's Python cannot reach a database server
     show(title, src, notes)    a listing that is not run here (a Django project file, a tkinter window, a shell command).
                                notes = {line number: what this line does}
+    fill(text, name=box)       lesson text with [[name]] where the box goes. Easier than an f-string, no doubled braces
     lines(src, notes)          a Line by line list under a program that runs. notes = [(text on the line, what it does)]
     spread(K, seed)            shuffles the quiz options, so you can write the right answer first
     term(lines)                a terminal session: commands and what they print
@@ -91,6 +92,21 @@ def gui(key, src, notes=None, img='', caption=''):
 
 def gui_files():
     return dict(STATE['gui'])
+
+
+def fill(text, **parts):
+    """Put boxes into lesson text: [[name]] becomes parts['name']. The text is a plain string, so { } need no doubling.
+    The build stops when a name has no part or a part is never used."""
+    import re
+    used = set()
+
+    def put(m):
+        used.add(m.group(1))
+        return parts[m.group(1)]
+    out = re.sub(r'\[\[(\w+)\]\]', put, text)
+    if set(parts) - used:
+        raise SystemExit(f'{STATE["slug"]}: boxes never placed in the text: {sorted(set(parts) - used)}')
+    return out
 
 
 def lines(src, notes, title='Line by line'):

@@ -1,6 +1,15 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pyprefix": ["The driver reads the building, the porter the floor, the neighbour the room. How does an API put an address together?",
+    "full path = outer prefix + inner prefix + path of the endpoint",
+    "Prefixes and checks add up from the outside in, and a check on the router covers every endpoint inside it."],
+  "pysettings": ["Four notes on the fridge say four different things. Which one do you follow?",
+    "argument, then environment, then .env, then default: the first value wins and is then checked",
+    "The search stops at the first value. If that value is wrong, the app refuses to start."],
+  "pylife": ["The pool is filled before the doors open and drained after the last swimmer. What does a web service do at its start and its end?",
+    "open, yield, close. Readiness steers traffic, liveness decides about a restart",
+    "Never let the liveness check ask the database, or a short database problem restarts every process."],
   "pyreqflow": ["A parcel goes through the front door, the post room and a desk before anyone opens it. What does a request pass through in FastAPI?",
     "In through middleware, router, dependencies, body check and endpoint, out the same way",
     "Every layer can stop the request, and every error comes back in one shape from its handler."],

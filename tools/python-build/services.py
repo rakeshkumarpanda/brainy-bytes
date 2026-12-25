@@ -10,8 +10,8 @@ How a run works (see PROD.md for the commands):
      as it is, so a normal build needs no database at all.
   2. On a miss (or with --refresh) the build needs the servers. BB_PG=host:port and BB_REDIS=host:port say where
      they are (default 127.0.0.1:5661 and 127.0.0.1:6661). If nothing answers there and the host is this machine, the
-     build starts its own server with its data under /tmp and stops it again at the end. Each program gets a new empty database bb_<key> and an empty Redis (FLUSHALL), twice: once for the
-     plain run that gives the output, and once for the line by line recording (tools/py-build/pytrace.py).
+     build starts its own server with its data under /tmp and stops it again at the end. Each program gets a new empty database bb_<key> and an empty Redis (FLUSHALL). There is no
+     line by line recording: tracing slows the event loop down and made one program hang.
   3. needs may also hold 'http': the program then gets APP_PORT, a free port from BB_HTTP_PORTS (default 8661-8669),
      for a real uvicorn server it starts and stops itself. The page shows port 8000, the reader's default.
   4. The program reads DATABASE_URL (SQLAlchemy async URL, postgresql+asyncpg://...), PG_DSN (plain libpq URL for
@@ -27,6 +27,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -42,6 +43,7 @@ PKGS = {'fastapi': 'fastapi', 'starlette': 'fastapi|starlette', 'pydantic': 'fas
         'pytest': 'pytest', 'pytest-asyncio': 'pytest', 'celery': 'celery', 'kombu': 'celery', 'redis': r'\bredis\b',
         'django': 'django', 'django-tasks-db': 'django_tasks', 'pyjwt': r'\bjwt\b', 'uvicorn': 'uvicorn', 'asgi-lifespan': 'asgi_lifespan',
         'aiosqlite': 'aiosqlite'}
+NO_STEPS = {'steps': [], 'err': None, 'cut': False}      # no line by line recording: tracing changes the timing, and some programs hang
 REFRESH = False          # set by build.py --refresh: run every server program again
 READER_PG = 'postgres:postgres@localhost:5432/bookshop'
 READER_REDIS = 'localhost:6379'
@@ -65,6 +67,7 @@ def mark(chs):
                 T['codes'][key]['slug'] = T['slug']
 
 
+signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))          # so that atexit stops our servers when the build is killed
 DEFAULT = {'BB_PG': '127.0.0.1:5661', 'BB_REDIS': '127.0.0.1:6661'}
 PG_BIN = os.environ.get('BB_PG_BIN', '/usr/lib/postgresql/16/bin')
 _READY = set()
@@ -192,41 +195,34 @@ def cache_key(c):
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
-def run_once(key, c, tracer=None):
-    """Run one program against fresh servers. With tracer (pytrace.py) returns the recording, else what it printed."""
-    needs = c['server']
+def run_once(key, c):
+    """Run one program against fresh servers and return what it printed."""
     with tempfile.TemporaryDirectory() as d:
-        src, sin = os.path.join(d, 'main.py'), os.path.join(d, 'stdin.txt')
+        src = os.path.join(d, 'main.py')
         open(src, 'w', encoding='utf-8').write(c['src'] + '\n')
-        open(sin, 'w', encoding='utf-8').write(c['stdin'])
-        env, back = _fresh(needs, key)
-        r = _run([tracer, src, sin], env, None, d) if tracer else _run([src], env, c['stdin'], d)
-        if 'pg' in needs:
+        env, back = _fresh(c['server'], key)
+        r = _run([src], env, c['stdin'], d)
+        if 'pg' in c['server']:
             _psql(*_where('BB_PG'), f'DROP DATABASE IF EXISTS {_dbname(key)} WITH (FORCE)')
     if r.returncode:
-        raise SystemExit(f'{"recording" if tracer else "server program"} {key} failed:\n{r.stdout[-2000:]}\n{r.stderr[-4000:]}')
-    if not tracer:
-        return _scrub(r.stdout.rstrip('\n'), back)
-    rec = json.loads(_scrub(r.stdout, back))
-    if rec['err']:
-        raise SystemExit(f'server program {key} raised while recording:\n{rec["err"]}')
-    return rec
+        raise SystemExit(f'server program {key} failed:\n{r.stdout[-2000:]}\n{r.stderr[-4000:]}')
+    return _scrub(r.stdout.rstrip('\n'), back)
 
 
-def run_server_code(key, c, tracer):
+def run_server_code(key, c):
     h = cache_key(c)
     path = os.path.join(CACHE, c['slug'], key + '.json')
     if not REFRESH and os.path.exists(path):
         got = json.load(open(path, encoding='utf-8'))
         if got.get('hash') == h:
-            return got['out'], got['rec']
+            return got['out'], NO_STEPS
     t0 = time.time()
-    out, rec = run_once(key, c), run_once(key, c, tracer)
+    out = run_once(key, c)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump({'hash': h, 'out': out, 'rec': rec, 'ran': time.strftime('%Y-%m-%d'), 'seconds': round(time.time() - t0, 1),
+    json.dump({'hash': h, 'out': out, 'ran': time.strftime('%Y-%m-%d'), 'seconds': round(time.time() - t0, 1),
                'servers': _server_versions(c['server']), 'versions': versions(c['src'])}, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print(f'  ran {key} on the build machine ({", ".join(c["server"])}) in {time.time() - t0:.1f} s, cached in {os.path.relpath(path)}')
-    return out, rec
+    return out, NO_STEPS
 
 
 def install(B):
@@ -237,7 +233,7 @@ def install(B):
 
     def run_code(key, c):
         if c.get('server'):
-            return run_server_code(key, c, B.TRACER)
+            return run_server_code(key, c)
         return plain_run(key, c)
 
     def chapters():
