@@ -9,6 +9,8 @@
                                is off, because the browser's Python cannot reach a database server
     show(title, src, notes)    a listing that is not run here (a Django project file, a tkinter window, a shell command).
                                notes = {line number: what this line does}
+    lines(src, notes)          a Line by line list under a program that runs. notes = [(text on the line, what it does)]
+    spread(K, seed)            shuffles the quiz options, so you can write the right answer first
     term(lines)                a terminal session: commands and what they print
     lc(num, title, slug, level, pattern, hint, solution, tests)
                                one LeetCode problem. The page shows the number, title, link, level, pattern and a hint.
@@ -89,6 +91,29 @@ def gui(key, src, notes=None, img='', caption=''):
 
 def gui_files():
     return dict(STATE['gui'])
+
+
+def lines(src, notes, title='Line by line'):
+    """Notes for lines of a program that is shown above. notes = [(text that occurs on the line, what it does), ...].
+    The line number is looked up, so it stays right when the program changes. The build stops when a text is missing."""
+    rows = src.strip('\n').split('\n')
+    out = []
+    for want, what in notes:
+        n = next((i for i, t in enumerate(rows, 1) if want in t), None)
+        if n is None:
+            raise SystemExit(f'{STATE["slug"]}: no line of the program has {want!r}')
+        out.append(f'<li><b>Line {n}</b> <code>{_h.escape(want)}</code> {what}</li>')
+    return f'<div class="pl"><div class="pl-h"><span>{title}</span></div><ol class="pl-notes">{"".join(out)}</ol></div>'
+
+
+def spread(K, seed):
+    """Move the right quiz answers away from the first place. Write every question with the right answer first (a = 0)."""
+    import random
+    r = random.Random(seed)
+    for q in K.quizzes:
+        good = q['o'][q['a']]
+        r.shuffle(q['o'])
+        q['a'] = q['o'].index(good)
 
 
 def term(lines, title='Terminal'):

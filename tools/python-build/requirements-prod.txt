@@ -20,3 +20,5 @@ django-tasks-db==0.13.0
 pyjwt==2.15.1
 uvicorn==0.58.0
 python-multipart==0.0.37
+asgi-lifespan==2.1.0
+aiosqlite==0.22.1
