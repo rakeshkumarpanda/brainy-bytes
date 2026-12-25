@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first Spring Boot 4.2 app · Java</title>
+<meta name="description" content="Spring Boot 4.2.1 from zero: install JDK 25 and Maven on Windows, macOS and Linux, start.spring.io, a real app built with mvn package and started with java -jar, curl requests, starters and the dependency tree, dependency management and version properties, auto configuration with @ConditionalOnClass and @ConditionalOnMissingBean, the conditions evaluation report, the executable jar with JarLauncher, and settings from application.yaml, the command line and environment variables.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 32 of 32</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🍃</span><div><h1>Your first Spring Boot 4.2 app</h1><p class="lead">Spring Boot is a fitted kitchen for Java services: you bring your classes, it brings a web server, JSON, logging and settings. This chapter builds a real Spring Boot 4.2.1 app with Maven, starts it, calls it with curl, opens its starters and its executable jar, and reads the conditions report that explains every choice Boot made.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 35 min read</span><span class="chip">📚 8 parts</span><span class="chip">🎬 2 animations</span><span class="chip">🍃 6 Spring Boot apps really started</span><span class="chip">▶ 0 examples run on a real JDK</span><span class="chip">👣 0 line by line replays</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 8 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every Spring Boot app below was built with Maven from the files shown (Spring Boot 4.2.1) and started on openjdk version &quot;25.0.5.1&quot; 2026-11-17 when this page was built. The requests were sent with curl to the running app, so every response and log line is real. The build ran each app on a free port and the page shows 8080, the port your own app uses. Log lines are shown without their date and process id.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#why"><span>🍽️</span>Spring Boot in one picture</a><a href="#setup"><span>🧰</span>Install the tools and make a project</a><a href="#first"><span>👋</span>Your first app: build, start, call</a><a href="#starters"><span>🧺</span>Starters and dependency management</a><a href="#autoconfig"><span>⚙️</span>Auto configuration and the conditions report</a><a href="#jar"><span>📦</span>The executable jar</a><a href="#config"><span>🎛️</span>Settings from the yaml, the command line and the environment</a><a href="#lab"><span>🧪</span>Hands on lab and assignments</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="why" data-say="why"><div class="sec-num">Part 1</div><h2><span class="sec-em">🍽️</span><span>Spring Boot in one picture</span></h2>
+<p>Imagine you want to open a restaurant. You could build everything yourself: wire the kitchen, buy the stove, design the menu cards, hire a door keeper. Or you could take a <b>franchise kit</b>. The kitchen is already fitted, the ovens work, the menu cards have a standard layout, and you only bring your own recipes. If you want a different oven, you swap it, and the kit adapts.</p>
+<p><b>Spring Boot</b> is that kit for Java services. Your recipes are your classes. Boot brings a web server (Tomcat), JSON handling (Jackson), logging, settings, health checks and sensible defaults for all of them. The <b>Spring Framework</b> underneath is the building itself: a container that creates your objects and connects them. Boot sits on top and fits out the kitchen for you.</p>
+<div class="viz" data-viz="flow" data-k="startup"></div>
+<p>Some dates help you place the version on this page. Spring Framework 7.0 became generally available on <a href="https://spring.io/blog/2025/11/13/spring-framework-7-0-general-availability">13 November 2025</a>, with a Java 17 baseline, Java 25 as the newest LTS, Jakarta EE 11 (Servlet 6.1, Bean Validation 3.1) and Jackson 3. <a href="https://spring.io/blog/2025/11/20/spring-boot-4-0-0-available-now">Spring Boot 4.0.0 followed on 20 November 2025</a>, with smaller modular jars, null safety through JSpecify and built in API versioning. This chapter uses <a href="https://spring.io/blog/2026/12/17/spring-boot-4-2-1-available-now/">Spring Boot 4.2.1, released on 17 December 2026</a> with 78 fixes. It brings Spring Framework 7.1.1, Tomcat 11.0.30 and Jackson 3.1.9.</p>
+<div class="tw"><table class="jt"><tr><th>Plain Java (chapter 26)</th><th>With Spring Boot</th></tr>
+<tr><td>You start an HttpServer and parse requests yourself</td><td>Tomcat starts by itself, Spring MVC routes requests to your methods</td></tr>
+<tr><td>You write JSON by hand or call a library</td><td>Return a record, Jackson writes the JSON</td></tr>
+<tr><td>You call <code>new</code> for every object and pass them around</td><td>The container creates objects and passes them in (chapter 2)</td></tr>
+<tr><td>You read settings files yourself</td><td>application.yaml, arguments and environment variables are merged for you</td></tr>
+<tr><td>You pick versions of many libraries</td><td>You pick one Boot version, the rest come tested together</td></tr></table></div>
+<p>If you have not built a project with Maven yet, read <a href="./java-build-tools.html">Maven and Gradle</a> first. It explains the pom.xml, phases and the local repository that this chapter uses all the time.</p>
+</section>
+<section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 2</div><h2><span class="sec-em">🧰</span><span>Install the tools and make a project</span></h2>
+<p>You need three things: a JDK (Java 17 or newer, this page uses 25), Maven, and curl to send requests. An editor such as IntelliJ IDEA or VS Code with the Java extensions helps, but the terminal is enough.</p>
+<div class="steps-os">
+<div><h4>Windows</h4><pre>winget install EclipseAdoptium.Temurin.25.JDK
+java -version
+curl --version</pre><p>curl comes with Windows 10 and 11. For Maven, use the <code>mvnw.cmd</code> wrapper inside every project from start.spring.io, or unzip Maven from maven.apache.org and add its bin folder to PATH.</p></div>
+<div><h4>macOS</h4><pre>brew install --cask temurin@25
+brew install maven
+java -version
+mvn -v</pre><p>curl is already installed on macOS.</p></div>
+<div><h4>Linux (Ubuntu, Debian)</h4><pre>sudo apt install openjdk-25-jdk-headless maven curl
+java -version
+mvn -v</pre><p>This page was built with exactly this: OpenJDK 25.0.5 from apt and Maven 3.9.11.</p></div>
+</div>
+<p>To start a project, open <a href="https://start.spring.io">start.spring.io</a> (the Spring Initializr). Choose Maven, Java, Spring Boot 4.2.1, group <code>com.example</code>, artifact <code>hello</code>, Java 25, and add the dependency <b>Spring Web</b>. Press Generate, unzip, and you have this layout:</p>
+<div class="codewrap" data-k="layout"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The project from start.spring.io · A folder listing</span><button type="button" class="copy">Copy</button></div><pre class="src">hello/
+├── pom.xml                         the build: parent, starters, plugin
+├── mvnw, mvnw.cmd                  the Maven Wrapper
+├── src/main/java/com/example/hello/
+│   └── HelloApplication.java       the main class with @SpringBootApplication
+├── src/main/resources/
+│   └── application.yaml            settings (start.spring.io gives application.properties, both work)
+└── src/test/java/com/example/hello/
+    └── HelloApplicationTests.java  a test that starts the whole app once</pre></div>
+<p>The project also holds <code>mvnw</code> and <code>mvnw.cmd</code>, the Maven Wrapper. They download the right Maven version on first use, so <code>./mvnw package</code> works even where Maven is not installed. They take the same arguments as <code>mvn</code>, which this page uses.</p>
+</section>
+<section class="card reveal jsec" id="first" data-say="first"><div class="sec-num">Part 3</div><h2><span class="sec-em">👋</span><span>Your first app: build, start, call</span></h2>
+<p>Here is the whole app. Three Java and YAML files and one pom.xml. Read the line notes under each file, then look at what really happened when the build ran these commands: Maven made the jar, <code>java -jar</code> started it, and curl sent three requests to it.</p>
+<div class="codewrap tests boot" data-k="first"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Your first Spring Boot app: build it, start it, call it · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 pom.xml</div><pre class="src" data-file="pom.xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;<span class="k">project</span> <span class="a">xmlns</span>=<span class="s">"http://maven.apache.org/POM/4.0.0"</span>&gt;
+  &lt;<span class="k">modelVersion</span>&gt;4.0.0&lt;/<span class="k">modelVersion</span>&gt;
+  &lt;<span class="k">parent</span>&gt;
+    &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+    &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-parent&lt;/<span class="k">artifactId</span>&gt;
+    &lt;<span class="k">version</span>&gt;4.2.1&lt;/<span class="k">version</span>&gt;
+  &lt;/<span class="k">parent</span>&gt;
+  &lt;<span class="k">groupId</span>&gt;com.example&lt;/<span class="k">groupId</span>&gt;
+  &lt;<span class="k">artifactId</span>&gt;hello&lt;/<span class="k">artifactId</span>&gt;
+  &lt;<span class="k">version</span>&gt;1.0.0&lt;/<span class="k">version</span>&gt;
+  &lt;<span class="k">name</span>&gt;hello&lt;/<span class="k">name</span>&gt;
+  &lt;<span class="k">properties</span>&gt;
+    &lt;<span class="k">java</span><span class="a">.version</span>&gt;25&lt;/<span class="k">java</span><span class="a">.version</span>&gt;
+  &lt;/<span class="k">properties</span>&gt;
+  &lt;<span class="k">dependencies</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-webmvc&lt;/<span class="k">artifactId</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+    &lt;<span class="k">dependency</span>&gt;
+      &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+      &lt;<span class="k">artifactId</span>&gt;spring-boot-starter-webmvc-test&lt;/<span class="k">artifactId</span>&gt;
+      &lt;<span class="k">scope</span>&gt;test&lt;/<span class="k">scope</span>&gt;
+    &lt;/<span class="k">dependency</span>&gt;
+  &lt;/<span class="k">dependencies</span>&gt;
+  &lt;<span class="k">build</span>&gt;
+    &lt;<span class="k">plugins</span>&gt;
+      &lt;<span class="k">plugin</span>&gt;
+        &lt;<span class="k">groupId</span>&gt;org.springframework.boot&lt;/<span class="k">groupId</span>&gt;
+        &lt;<span class="k">artifactId</span>&gt;spring-boot-maven-plugin&lt;/<span class="k">artifactId</span>&gt;
+      &lt;/<span class="k">plugin</span>&gt;
+    &lt;/<span class="k">plugins</span>&gt;
+  &lt;/<span class="k">build</span>&gt;
+&lt;/<span class="k">project</span>&gt;</pre><details class="lnotes" open><summary>Line notes for pom.xml</summary><ol><li><b>Line 4</b> <code>&lt;parent&gt;</code><span>The parent POM is spring-boot-starter-parent. It brings Boot's dependency management, so you never write a version for the libraries Boot knows.</span></li><li><b>Line 7</b> <code>&lt;version&gt;4.2.1&lt;/version&gt;</code><span>The one version you choose. Spring Framework 7.1.1, Tomcat 11.0.30 and Jackson 3.1.9 all follow from it.</span></li><li><b>Line 14</b> <code>&lt;java.version&gt;25&lt;/java.version&gt;</code><span>Compile for Java 25, the current LTS. Boot 4 needs Java 17 or newer.</span></li><li><b>Line 19</b> <code>&lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;</code><span>One starter for a web app: Spring MVC, an embedded Tomcat, Jackson for JSON and logging. In Boot 3 this starter was called spring-boot-starter-web.</span></li><li><b>Line 23</b> <code>&lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;</code><span>Test tools (JUnit, AssertJ, Mockito, MockMvc), only on the classpath while tests run. Chapter 8 of this module uses them.</span></li><li><b>Line 31</b> <code>&lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;</code><span>Turns the normal jar into an executable jar that holds every library, so java -jar is all you need.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/hello/HelloApplication.java</div><pre class="src" data-file="src/main/java/com/example/hello/HelloApplication.java"><span class="k">package</span> com.example.hello;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">SpringApplication</span>;
+<span class="k">import</span> org.springframework.boot.autoconfigure.<span class="t">SpringBootApplication</span>;
+
+<span class="a">@SpringBootApplication</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">HelloApplication</span> {
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(<span class="t">String</span>[] args) {
+        <span class="t">SpringApplication</span>.run(<span class="t">HelloApplication</span>.<span class="k">class</span>, args);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/hello/HelloApplication.java</summary><ol><li><b>Line 6</b> <code>@SpringBootApplication</code><span>Three switches in one: this class is configuration, scan this package and the ones below it for components, and turn on auto configuration.</span></li><li><b>Line 10</b> <code>SpringApplication.run(HelloApplication.class, args);</code><span>Starts Spring: reads the settings, creates the container and its beans, starts Tomcat and waits for requests.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/hello/HelloController.java</div><pre class="src" data-file="src/main/java/com/example/hello/HelloController.java"><span class="k">package</span> com.example.hello;
+
+<span class="k">import</span> java.util.<span class="t">List</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">GetMapping</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">PathVariable</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">RestController</span>;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">HelloController</span> {
+
+    <span class="k">record</span> <span class="t">Dish</span>(<span class="t">String</span> name, <span class="k">int</span> price, <span class="k">boolean</span> veg) {}
+
+    <span class="a">@GetMapping</span>(<span class="s">"/hello/{name}"</span>)
+    <span class="k">public</span> <span class="t">String</span> hello(<span class="a">@PathVariable</span> <span class="t">String</span> name) {
+        <span class="k">return</span> <span class="s">"Hello, "</span> + name + <span class="s">"! Your table is ready."</span>;
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/menu"</span>)
+    <span class="k">public</span> <span class="t">List</span>&lt;<span class="t">Dish</span>&gt; menu() {
+        <span class="k">return</span> <span class="t">List</span>.of(<span class="k">new</span> <span class="t">Dish</span>(<span class="s">"Masala dosa"</span>, <span class="n">120</span>, <span class="k">true</span>), <span class="k">new</span> <span class="t">Dish</span>(<span class="s">"Butter chicken"</span>, <span class="n">280</span>, <span class="k">false</span>));
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/hello/HelloController.java</summary><ol><li><b>Line 8</b> <code>@RestController</code><span>Marks a class that answers HTTP requests. What a method returns is written into the response body.</span></li><li><b>Line 11</b> <code>record Dish(String name, int price, boolean veg) {}</code><span>A record is a small data class. Jackson turns it into JSON with one key per component.</span></li><li><b>Line 13</b> <code>@GetMapping(&quot;/hello/{name}&quot;)</code><span>This method answers GET requests to /hello/ and something. The part in braces is a path variable.</span></li><li><b>Line 14</b> <code>public String hello(@PathVariable String name) {</code><span>Spring copies the {name} part of the path into this parameter.</span></li><li><b>Line 20</b> <code>return List.of(new Dish(&quot;Masala dosa&quot;, 120, true), new Dish(&quot;Butter chicken&quot;, 280, false));</code><span>A list of records comes back. Jackson writes it as a JSON array, you write no JSON yourself.</span></li></ol></details><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">spring:
+  application:
+    name: hello</pre><details class="lnotes" open><summary>Line notes for src/main/resources/application.yaml</summary><ol><li><b>Line 3</b> <code>name: hello</code><span>The application name. Boot prints it in every log line and uses it in metrics and traces.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ du -h target/hello-1.0.0.jar</pre></div><div class="out"><span>Terminal output</span><pre>20M	target/hello-1.0.0.jar</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/hello-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>
+  .   ____          _            __ _ _
+ /\\ / ___&#x27;_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | &#x27;_ | &#x27;_| | &#x27;_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  &#x27;  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.1)
+
+INFO  [main] com.example.hello.HelloApplication : Starting HelloApplication v1.0.0 using Java 25.0.5.1 with PID 4242 (target/hello-1.0.0.jar started by you in /home/you/app
+INFO  [main] com.example.hello.HelloApplication : No active profile set, falling back to 1 default profile: &quot;default&quot;
+INFO  [main] o.s.boot.tomcat.TomcatWebServer : Tomcat initialized with port 8080 (http)
+INFO  [main] o.apache.catalina.core.StandardService : Starting service [Tomcat]
+INFO  [main] o.apache.catalina.core.StandardEngine : Starting Servlet engine: [Apache Tomcat/11.0.30]
+INFO  [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1713 ms
+INFO  [main] o.s.boot.tomcat.TomcatWebServer : Tomcat started on port 8080 (http) with context path &#x27;/&#x27;
+INFO  [main] com.example.hello.HelloApplication : Started HelloApplication in 3.362 seconds (process running for 4.097)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/hello/Asha</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 200 
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 33
+Date: Fri, 25 Dec 2026 00:36:32 GMT
+
+Hello, Asha! Your table is ready.</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/menu</pre></div><div class="out"><span>Response</span><pre>[{&quot;name&quot;:&quot;Masala dosa&quot;,&quot;price&quot;:120,&quot;veg&quot;:true},{&quot;name&quot;:&quot;Butter chicken&quot;,&quot;price&quot;:280,&quot;veg&quot;:false}]</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/nothing-here</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 404 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Fri, 25 Dec 2026 00:36:33 GMT
+
+{&quot;timestamp&quot;:&quot;2026-12-25T00:36:33.247Z&quot;,&quot;status&quot;:404,&quot;error&quot;:&quot;Not Found&quot;,&quot;path&quot;:&quot;/nothing-here&quot;}</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="out"><span>App log after Ctrl+C</span><pre>INFO  [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] : Initializing Spring DispatcherServlet &#x27;dispatcherServlet&#x27;
+INFO  [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet : Initializing Servlet &#x27;dispatcherServlet&#x27;
+INFO  [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet : Completed initialization in 1 ms
+INFO  [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown : Commencing graceful shutdown. Waiting for active requests to complete
+INFO  [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown : Graceful shutdown complete</pre></div></div>
+<p>Read the log from the top. Boot printed its banner and version, then "Tomcat initialized with port 8080", then "Started HelloApplication" after a few seconds. The first request made Spring set up the <b>DispatcherServlet</b>, the front desk of every Spring MVC app (chapter 3 follows a request through it). The menu came back as JSON without one line of JSON code. The path nobody mapped answered <b>404</b> with a small JSON error body that Boot writes for you. Ctrl+C started a <b>graceful shutdown</b>: Tomcat stopped taking new requests and let running ones finish.</p>
+<div class="tip">Leave the app running in one terminal and send requests from a second terminal. On Windows, write <code>curl.exe</code> in PowerShell, because <code>curl</code> there can mean a different PowerShell command.</div>
+</section>
+<section class="card reveal jsec" id="starters" data-say="starters"><div class="sec-num">Part 4</div><h2><span class="sec-em">🧺</span><span>Starters and dependency management</span></h2>
+<p>A <b>starter</b> is a shopping basket that someone packed for one job. You ask for <code>spring-boot-starter-webmvc</code> and get Spring MVC, an embedded Tomcat, Jackson and logging, in versions that were tested together. The real tree below is what Maven resolved for the hello app:</p>
+<div class="codewrap tests boot" data-k="tree"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">What one starter brings in · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn dependency:tree</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------&lt; com.example:hello &gt;--------------------------
+[INFO] Building hello 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.11.0:tree (default-cli) @ hello ---
+[INFO] com.example:hello:jar:1.0.0
+[INFO] +- org.springframework.boot:spring-boot-starter-webmvc:jar:4.2.1:compile
+[INFO] |  +- org.springframework.boot:spring-boot-starter:jar:4.2.1:compile
+[INFO] |  |  +- org.springframework.boot:spring-boot-starter-logging:jar:4.2.1:compile
+[INFO] |  |  |  +- ch.qos.logback:logback-classic:jar:1.6.8:compile
+[INFO] |  |  |  |  \- ch.qos.logback:logback-core:jar:1.6.8:compile
+[INFO] |  |  |  +- org.apache.logging.log4j:log4j-to-slf4j:jar:2.26.1:compile
+[INFO] |  |  |  |  \- org.apache.logging.log4j:log4j-api:jar:2.26.1:compile
+[INFO] |  |  |  \- org.slf4j:jul-to-slf4j:jar:2.0.20:compile
+[INFO] |  |  +- org.springframework.boot:spring-boot-autoconfigure:jar:4.2.1:compile
+[INFO] |  |  +- jakarta.annotation:jakarta.annotation-api:jar:3.0.0:compile
+[INFO] |  |  \- org.yaml:snakeyaml:jar:2.7:compile
+[INFO] |  +- org.springframework.boot:spring-boot-starter-jackson:jar:4.2.1:compile
+[INFO] |  |  \- org.springframework.boot:spring-boot-jackson:jar:4.2.1:compile
+[INFO] |  |     \- tools.jackson.core:jackson-databind:jar:3.1.9:compile
+[INFO] |  |        +- com.fasterxml.jackson.core:jackson-annotations:jar:2.21:compile
+[INFO] |  |        \- tools.jackson.core:jackson-core:jar:3.1.9:compile
+[INFO] |  +- org.springframework.boot:spring-boot-starter-tomcat:jar:4.2.1:compile
+[INFO] |  |  +- org.springframework.boot:spring-boot-starter-tomcat-runtime:jar:4.2.1:compile
+[INFO] |  |  |  +- org.apache.tomcat.embed:tomcat-embed-core:jar:11.0.30:compile
+[INFO] |  |  |  +- org.apache.tomcat.embed:tomcat-embed-el:jar:11.0.30:compile
+[INFO] |  |  |  \- org.apache.tomcat.embed:tomcat-embed-websocket:jar:11.0.30:compile
+[INFO] |  |  \- org.springframework.boot:spring-boot-tomcat:jar:4.2.1:compile
+[INFO] |  +- org.springframework.boot:spring-boot-http-converter:jar:4.2.1:compile
+[INFO] |  |  +- org.springframework.boot:spring-boot:jar:4.2.1:compile
+[INFO] |  |  |  \- org.springframework:spring-context:jar:7.1.1:compile
+[INFO] |  |  \- org.springframework:spring-web:jar:7.1.1:compile
+[INFO] |  |     +- org.springframework:spring-beans:jar:7.1.1:compile
+[INFO] |  |     \- io.micrometer:micrometer-observation:jar:1.18.1:compile
+[INFO] |  |        \- io.micrometer:micrometer-commons:jar:1.18.1:compile
+[INFO] |  \- org.springframework.boot:spring-boot-webmvc:jar:4.2.1:compile
+[INFO] |     +- org.springframework.boot:spring-boot-servlet:jar:4.2.1:compile
+[INFO] |     \- org.springframework:spring-webmvc:jar:7.1.1:compile
+[INFO] |        +- org.springframework:spring-aop:jar:7.1.1:compile
+[INFO] |        \- org.springframework:spring-expression:jar:7.1.1:compile
+[INFO] \- org.springframework.boot:spring-boot-starter-webmvc-test:jar:4.2.1:test
+[INFO]    +- org.springframework.boot:spring-boot-starter-jackson-test:jar:4.2.1:test
+[INFO]    +- org.springframework.boot:spring-boot-starter-test:jar:4.2.1:test
+[INFO]    |  +- org.springframework.boot:spring-boot-test:jar:4.2.1:test
+[INFO]    |  +- org.springframework.boot:spring-boot-test-autoconfigure:jar:4.2.1:test
+[INFO]    |  +- com.jayway.jsonpath:json-path:jar:3.0.0:test
+[INFO]    |  |  \- org.slf4j:slf4j-api:jar:2.0.20:compile
+[INFO]    |  +- jakarta.xml.bind:jakarta.xml.bind-api:jar:4.0.5:test
+[INFO]    |  |  \- jakarta.activation:jakarta.activation-api:jar:2.1.4:test
+[INFO]    |  +- net.minidev:json-smart:jar:2.6.1:test
+[INFO]    |  |  \- net.minidev:accessors-smart:jar:2.6.1:test
+[INFO]    |  |     \- org.ow2.asm:asm:jar:9.11.1:test
+[INFO]    |  +- org.assertj:assertj-core:jar:3.27.7:test
+[INFO]    |  |  \- net.bytebuddy:byte-buddy:jar:1.18.17:test
+[INFO]    |  +- org.awaitility:awaitility:jar:4.3.0:test
+[INFO]    |  +- org.hamcrest:hamcrest:jar:3.0:test
+[INFO]    |  +- org.junit.jupiter:junit-jupiter:jar:6.1.3:test
+[INFO]    |  |  +- org.junit.jupiter:junit-jupiter-api:jar:6.1.3:test
+[INFO]    |  |  |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+[INFO]    |  |  |  +- org.junit.platform:junit-platform-commons:jar:6.1.3:test
+[INFO]    |  |  |  \- org.apiguardian:apiguardian-api:jar:1.1.2:test
+[INFO]    |  |  +- org.junit.jupiter:junit-jupiter-params:jar:6.1.3:test
+[INFO]    |  |  \- org.junit.jupiter:junit-jupiter-engine:jar:6.1.3:test
+[INFO]    |  |     \- org.junit.platform:junit-platform-engine:jar:6.1.3:test
+[INFO]    |  +- org.mockito:mockito-core:jar:5.24.0:test
+[INFO]    |  |  +- net.bytebuddy:byte-buddy-agent:jar:1.18.17:test
+[INFO]    |  |  \- org.objenesis:objenesis:jar:3.3:test
+[INFO]    |  +- org.mockito:mockito-junit-jupiter:jar:5.24.0:test
+[INFO]    |  +- org.skyscreamer:jsonassert:jar:1.5.3:test
+[INFO]    |  |  \- com.vaadin.external.google:android-json:jar:0.0.20131108.vaadin1:test
+[INFO]    |  +- org.springframework:spring-core:jar:7.1.1:compile
+[INFO]    |  |  +- commons-logging:commons-logging:jar:1.4.0:compile
+[INFO]    |  |  \- org.jspecify:jspecify:jar:1.0.1:compile
+[INFO]    |  +- org.springframework:spring-test:jar:7.1.1:test
+[INFO]    |  \- org.xmlunit:xmlunit-core:jar:2.14.0:test
+[INFO]    +- org.springframework.boot:spring-boot-webmvc-test:jar:4.2.1:test
+[INFO]    |  \- org.springframework.boot:spring-boot-web-server:jar:4.2.1:compile
+[INFO]    \- org.springframework.boot:spring-boot-resttestclient:jar:4.2.1:test
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.808 s
+[INFO] Finished at: 2026-12-25T00:36:26Z
+[INFO] ------------------------------------------------------------------------</pre></div></div>
+<p>Notice the names. Jackson 3 moved to the group <code>tools.jackson</code> (the annotations stay in <code>com.fasterxml.jackson.annotation</code>, version 2.21). Boot 4 split itself into small modules such as <code>spring-boot-tomcat</code>, <code>spring-boot-jackson</code> and <code>spring-boot-http-converter</code>, so an app only carries the auto configuration for what it uses.</p>
+<p>The parent POM holds a <b>bill of materials</b>: one list of hundreds of library versions that Boot manages. That is why the pom.xml has no version on the starters. When you must move one library early, you set one property instead of fighting the whole tree.</p>
+<div class="scenario"><b>A real event</b>On 10 December 2021 the Log4Shell flaw (CVE-2021-44228) in log4j-core shook the Java world. The <a href="https://spring.io/blog/2021/12/10/log4j2-vulnerability-and-spring-boot">Spring Boot team wrote the same day</a> that Boot users were only affected if they had switched the default logging to Log4J2, because spring-boot-starter-logging uses Logback and the log4j-to-slf4j and log4j-api jars it includes cannot be exploited on their own. For teams that had switched, the fix was one line: set the <code>log4j2.version</code> property in the pom.xml, then check it with <code>mvn dependency:list</code>.</div>
+<div class="codewrap" data-k="override"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Overriding one version Boot manages (the fix teams used in December 2021) · Not run on this page</span><button type="button" class="copy">Copy</button></div><pre class="src">&lt;<span class="k">properties</span>&gt;
+  &lt;<span class="k">java</span><span class="a">.version</span>&gt;25&lt;/<span class="k">java</span><span class="a">.version</span>&gt;
+  <span class="c">&lt;!-- move one managed library to a newer version, everything else stays as Boot chose --&gt;</span>
+  &lt;<span class="k">log4j2</span><span class="a">.version</span>&gt;2.17.1&lt;/<span class="k">log4j2</span><span class="a">.version</span>&gt;
+&lt;/<span class="k">properties</span>&gt;</pre><div class="note-out"><span>What happens</span><p>Run mvn dependency:list | grep log4j to check that the new version is the one on the classpath.</p></div></div>
+<div class="tw"><table class="jt"><tr><th>Starter</th><th>What it brings</th><th>Chapter</th></tr>
+<tr><td>spring-boot-starter-webmvc</td><td>Spring MVC, Tomcat, Jackson, logging</td><td>this one and 3</td></tr>
+<tr><td>spring-boot-starter-validation</td><td>Hibernate Validator for Bean Validation</td><td>4</td></tr>
+<tr><td>spring-boot-starter-data-jpa, -jdbc</td><td>JPA with Hibernate, JdbcClient, HikariCP pool</td><td>5</td></tr>
+<tr><td>spring-boot-starter-security</td><td>Spring Security filter chain</td><td>7</td></tr>
+<tr><td>spring-boot-starter-actuator</td><td>health, metrics and info endpoints</td><td>9</td></tr>
+<tr><td>spring-boot-starter-webmvc-test</td><td>JUnit, AssertJ, Mockito, MockMvc for tests</td><td>8</td></tr></table></div>
+</section>
+<section class="card reveal jsec" id="autoconfig" data-say="autoconfig"><div class="sec-num">Part 5</div><h2><span class="sec-em">⚙️</span><span>Auto configuration and the conditions report</span></h2>
+<p>How does Boot know to start Tomcat? It does not guess. It carries a list of <b>auto configuration</b> classes, and each one has <b>conditions</b>. "Only if the class DispatcherServlet is on the classpath." "Only if you did not make your own JsonMapper." "Only if this setting is true." Boot checks every condition at start up and keeps the classes whose conditions match. It is like a kit that checks the room before fitting it: if you already brought your own oven, it does not install a second one.</p>
+<div class="viz" data-viz="jboot"></div>
+<p>You never have to wonder what Boot did. Start the app with <code>--debug</code> and it prints the <b>CONDITIONS EVALUATION REPORT</b>, every positive and negative match with its reason. The real report of the hello app is long, so here are the entries this chapter talks about:</p>
+<div class="codewrap tests boot" data-k="debug"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The conditions report of the hello app, the parts that matter here · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/hello-1.0.0.jar --debug</pre></div><div class="out"><span>App log</span><pre>Positive matches:
+-----------------
+
+   DispatcherServletAutoConfiguration matched:
+      - @ConditionalOnClass found required class &#x27;org.springframework.web.servlet.DispatcherServlet&#x27; (OnClassCondition)
+      - found &#x27;session&#x27; scope (OnWebApplicationCondition)
+
+   ErrorMvcAutoConfiguration.WhitelabelErrorViewConfiguration matched:
+      - @ConditionalOnBooleanProperty (spring.web.error.whitelabel.enabled=true) matched (OnPropertyCondition)
+      - ErrorTemplate Missing did not find error template view (ErrorMvcAutoConfiguration.ErrorTemplateMissingCondition)
+
+   JacksonAutoConfiguration#jacksonJsonMapper matched:
+      - @ConditionalOnMissingBean (types: tools.jackson.databind.json.JsonMapper; SearchStrategy: all) did not find any beans (OnBeanCondition)
+
+   TomcatServletWebServerAutoConfiguration matched:
+      - @ConditionalOnClass found required classes &#x27;jakarta.servlet.ServletRequest&#x27;, &#x27;org.apache.catalina.startup.Tomcat&#x27;, &#x27;org.apache.coyote.UpgradeProtocol&#x27;, &#x27;org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory&#x27; (OnClassCondition)
+      - found &#x27;session&#x27; scope (OnWebApplicationCondition)
+
+Negative matches:
+-----------------
+
+   AopAutoConfiguration.AspectJAutoProxyingConfiguration:
+      Did not match:
+         - @ConditionalOnClass did not find required class &#x27;org.aspectj.weaver.Advice&#x27; (OnClassCondition)</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ grep -c &#x27; matched:$&#x27; app.log</pre></div><div class="out"><span>Terminal output</span><pre>53</pre></div><div class="note-out"><span>What you see</span><p>The same run, saved with <code>java -jar target/hello-1.0.0.jar --debug &gt; app.log</code>: the number of positive matches in the full report.</p></div><div class="cmd"><span>Terminal</span><pre>$ grep -c &#x27;Did not match:&#x27; app.log</pre></div><div class="out"><span>Terminal output</span><pre>39</pre></div><div class="note-out"><span>What you see</span><p>And the number of negative matches.</p></div></div>
+<p>Now the most useful rule of all, <b>Boot backs off</b>. When you define a bean yourself, the auto configuration that would make the same kind of bean steps aside, because of <code>@ConditionalOnMissingBean</code>. Here the app makes its own JsonMapper with pretty printing switched on. The report moves Boot's mapper to the negative matches, and the menu really comes out indented:</p>
+<div class="codewrap tests boot" data-k="backoff"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Your own bean wins: Boot backs off · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/hello/JsonConfig.java</div><pre class="src" data-file="src/main/java/com/example/hello/JsonConfig.java"><span class="k">package</span> com.example.hello;
+
+<span class="k">import</span> org.springframework.context.annotation.<span class="t">Bean</span>;
+<span class="k">import</span> org.springframework.context.annotation.<span class="t">Configuration</span>;
+<span class="k">import</span> tools.jackson.databind.<span class="t">SerializationFeature</span>;
+<span class="k">import</span> tools.jackson.databind.json.<span class="t">JsonMapper</span>;
+
+<span class="a">@Configuration</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">JsonConfig</span> {
+
+    <span class="a">@Bean</span>
+    <span class="k">public</span> <span class="t">JsonMapper</span> jsonMapper() {
+        <span class="k">return</span> <span class="t">JsonMapper</span>.builder()
+                .enable(<span class="t">SerializationFeature</span>.<span class="t">INDENT_OUTPUT</span>)
+                .build();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/hello/JsonConfig.java</summary><ol><li><b>Line 8</b> <code>@Configuration</code><span>A configuration class holds @Bean methods. Component scan finds it because it sits in the same package as the main class.</span></li><li><b>Line 11</b> <code>@Bean</code><span>What the method returns becomes a bean named jsonMapper, of type JsonMapper.</span></li><li><b>Line 14</b> <code>.enable(SerializationFeature.INDENT_OUTPUT)</code><span>A Jackson 3 setting that prints JSON on several lines, so you can see that your mapper is the one in use.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/hello-1.0.0.jar --debug</pre></div><div class="out"><span>App log</span><pre>Negative matches:
+-----------------
+
+   JacksonAutoConfiguration#jacksonJsonMapper:
+      Did not match:
+         - @ConditionalOnMissingBean (types: tools.jackson.databind.json.JsonMapper; SearchStrategy: all) found beans of type &#x27;tools.jackson.databind.json.JsonMapper&#x27; jsonMapper (OnBeanCondition)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/menu</pre></div><div class="out"><span>Response</span><pre>[ {
+  &quot;name&quot; : &quot;Masala dosa&quot;,
+  &quot;price&quot; : 120,
+  &quot;veg&quot; : true
+}, {
+  &quot;name&quot; : &quot;Butter chicken&quot;,
+  &quot;price&quot; : 280,
+  &quot;veg&quot; : false
+} ]</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<div class="tw"><table class="jt"><tr><th>Condition</th><th>Matches when</th></tr>
+<tr><td><code>@ConditionalOnClass</code></td><td>a class is on the classpath (a jar is present)</td></tr>
+<tr><td><code>@ConditionalOnMissingBean</code></td><td>you have not defined a bean of that type yourself</td></tr>
+<tr><td><code>@ConditionalOnBean</code></td><td>some other bean already exists</td></tr>
+<tr><td><code>@ConditionalOnProperty</code>, <code>@ConditionalOnBooleanProperty</code></td><td>a setting has a given value</td></tr>
+<tr><td><code>@ConditionalOnWebApplication</code></td><td>the app is a web app</td></tr></table></div>
+<div class="tip">To switch off one auto configuration completely, name it: <code>@SpringBootApplication(exclude = ...class)</code>, or the setting <code>spring.autoconfigure.exclude</code>. Do this only after reading the report, so you know what you remove.</div>
+</section>
+<section class="card reveal jsec" id="jar" data-say="jar"><div class="sec-num">Part 6</div><h2><span class="sec-em">📦</span><span>The executable jar</span></h2>
+<p>A normal jar holds only your classes. A Spring Boot jar is a lunch box with everything inside: your classes in <code>BOOT-INF/classes</code>, every library as a jar inside the jar in <code>BOOT-INF/lib</code>, and a small launcher from Spring that knows how to read jars inside a jar. The real listing:</p>
+<div class="codewrap tests boot" data-k="jar"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Inside the executable jar · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ jar tf target/hello-1.0.0.jar | head -n 25</pre></div><div class="out"><span>Terminal output</span><pre>META-INF/
+META-INF/MANIFEST.MF
+META-INF/services/
+META-INF/services/java.nio.file.spi.FileSystemProvider
+org/
+org/springframework/
+org/springframework/boot/
+org/springframework/boot/loader/
+org/springframework/boot/loader/jar/
+org/springframework/boot/loader/jar/JarEntriesStream$InputStreamSupplier.class
+org/springframework/boot/loader/jar/JarEntriesStream.class
+org/springframework/boot/loader/jar/ManifestInfo.class
+org/springframework/boot/loader/jar/MetaInfVersionsInfo.class
+org/springframework/boot/loader/jar/NestedJarFile$JarEntriesEnumeration.class
+org/springframework/boot/loader/jar/NestedJarFile$JarEntryInflaterInputStream.class
+org/springframework/boot/loader/jar/NestedJarFile$JarEntryInputStream.class
+org/springframework/boot/loader/jar/NestedJarFile$NestedJarEntry.class
+org/springframework/boot/loader/jar/NestedJarFile$RawZipDataInputStream.class
+org/springframework/boot/loader/jar/NestedJarFile$ZipContentEntriesSpliterator.class
+org/springframework/boot/loader/jar/NestedJarFile.class
+org/springframework/boot/loader/jar/NestedJarFileResources.class
+org/springframework/boot/loader/jar/SecurityInfo.class
+org/springframework/boot/loader/jar/ZipInflaterInputStream.class
+org/springframework/boot/loader/jarmode/
+org/springframework/boot/loader/jarmode/JarMode.class</pre></div><div class="cmd"><span>Terminal</span><pre>$ unzip -p target/hello-1.0.0.jar META-INF/MANIFEST.MF</pre></div><div class="out"><span>Terminal output</span><pre>Manifest-Version: 1.0
+Created-By: Maven JAR Plugin 3.5.1
+Java-Version: 25
+Build-Jdk-Spec: 25
+Implementation-Title: hello
+Implementation-Version: 1.0.0
+Main-Class: org.springframework.boot.loader.launch.JarLauncher
+Start-Class: com.example.hello.HelloApplication
+Spring-Boot-Version: 4.2.1
+Spring-Boot-Classes: BOOT-INF/classes/
+Spring-Boot-Lib: BOOT-INF/lib/
+Spring-Boot-Classpath-Index: BOOT-INF/classpath.idx
+Spring-Boot-Layers-Index: BOOT-INF/layers.idx</pre></div><div class="cmd"><span>Terminal</span><pre>$ jar tf target/hello-1.0.0.jar | grep -c &#x27;^BOOT-INF/lib/.*jar$&#x27;</pre></div><div class="out"><span>Terminal output</span><pre>34</pre></div></div>
+<p>The manifest tells the story. <code>Main-Class</code> is Spring's <code>JarLauncher</code>, not your class. The launcher builds a class loader over the nested jars and then calls your <code>Start-Class</code>. The file also lists the layers index, which chapter 14 uses to build small container images. The hello jar is about 20 MB and holds 34 library jars.</p>
+<div class="scenario"><b>A real event</b>On 31 March 2022 the Spring team <a href="https://spring.io/blog/2022/03/31/spring-framework-rce-early-announcement">announced CVE-2022-22965</a>, later called Spring4Shell, a data binding flaw in Spring MVC and WebFlux on JDK 9 and newer. The known exploit needed the app to be packaged as a traditional WAR on a separate servlet container. An app deployed as a Spring Boot executable jar, the default, was not vulnerable to that exploit, though the team warned that other ways in might exist. The fix shipped the same day in Spring Framework 5.3.18 and 5.2.20, with Spring Boot 2.6.6 and 2.5.12. Keep your Boot version current, and bind requests to small records with only the fields you expect (chapter 4).</div>
+</section>
+<section class="card reveal jsec" id="config" data-say="config"><div class="sec-num">Part 7</div><h2><span class="sec-em">🎛️</span><span>Settings from the yaml, the command line and the environment</span></h2>
+<p>A restaurant has a printed menu, but the manager can put a sign on the door that says "today only". Spring settings work the same way. The value in <code>application.yaml</code> is the printed menu, packed inside the jar. A command line argument or an environment variable is the sign on the door, and it wins. The same jar can run on your laptop, in testing and in production with different settings, and you never rebuild it.</p>
+<div class="codewrap tests boot" data-k="config"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One setting, three places to set it · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/hello/GreetingController.java</div><pre class="src" data-file="src/main/java/com/example/hello/GreetingController.java"><span class="k">package</span> com.example.hello;
+
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">GetMapping</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">RestController</span>;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">GreetingController</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">String</span> greeting;
+    <span class="k">private</span> <span class="k">final</span> <span class="k">int</span> tables;
+
+    <span class="k">public</span> <span class="t">GreetingController</span>(<span class="a">@Value</span>(<span class="s">"${app.greeting}"</span>) <span class="t">String</span> greeting,
+                              <span class="a">@Value</span>(<span class="s">"${app.tables:10}"</span>) <span class="k">int</span> tables) {
+        <span class="k">this</span>.greeting = greeting;
+        <span class="k">this</span>.tables = tables;
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/greeting"</span>)
+    <span class="k">public</span> <span class="t">String</span> greeting() {
+        <span class="k">return</span> greeting + <span class="s">". We have "</span> + tables + <span class="s">" tables today."</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/hello/GreetingController.java</summary><ol><li><b>Line 13</b> <code>public GreetingController(@Value(&quot;${app.greeting}&quot;) String greeting,</code><span>Asks Spring for the setting app.greeting. If no source has it, the app fails to start, which is what you want for a required setting.</span></li><li><b>Line 14</b> <code>@Value(&quot;${app.tables:10}&quot;) int tables) {</code><span>After the colon comes a default, used when nobody sets app.tables. Spring also converts the text to an int.</span></li></ol></details><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">spring:
+  application:
+    name: hello
+app:
+  greeting: Hello from application.yaml</pre><details class="lnotes" open><summary>Line notes for src/main/resources/application.yaml</summary><ol><li><b>Line 5</b> <code>greeting: Hello from application.yaml</code><span>The value packed inside the jar. Anything outside the jar can override it.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/hello-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.hello.HelloApplication : Started HelloApplication in 1.564 seconds (process running for 1.944)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/greeting</pre></div><div class="out"><span>Response</span><pre>Hello from application.yaml. We have 10 tables today.</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/hello-1.0.0.jar --app.greeting=Namaste --app.tables=24</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.hello.HelloApplication : Started HelloApplication in 2.637 seconds (process running for 3.215)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/greeting</pre></div><div class="out"><span>Response</span><pre>Namaste. We have 24 tables today.</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ APP_GREETING=Vanakkam from an environment variable java -jar target/hello-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.hello.HelloApplication : Started HelloApplication in 2.661 seconds (process running for 3.314)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/greeting</pre></div><div class="out"><span>Response</span><pre>Vanakkam from an environment variable. We have 10 tables today.</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>The second run passed <code>--app.greeting=Namaste</code> on the command line. The third set the environment variable <code>APP_GREETING</code>: Spring's <b>relaxed binding</b> turns <code>APP_GREETING</code> into <code>app.greeting</code> (upper case, underscores for dots). This is how containers and cloud platforms pass settings. The <code>app.tables</code> default of 10 came from the <code>:10</code> in the code.</p>
+<div class="tw"><table class="jt"><tr><th>Source, strongest first</th><th>Example</th></tr>
+<tr><td>Command line argument</td><td><code>--server.port=9090</code></td></tr>
+<tr><td>Java system property</td><td><code>java -Dserver.port=9090 -jar app.jar</code></td></tr>
+<tr><td>Environment variable</td><td><code>SERVER_PORT=9090</code></td></tr>
+<tr><td>application.yaml outside the jar (in ./config or next to it)</td><td><code>./config/application.yaml</code></td></tr>
+<tr><td>application.yaml inside the jar</td><td><code>src/main/resources/application.yaml</code></td></tr></table></div>
+<div class="warn">Never put a password or an API key in application.yaml inside the jar. Anyone with the jar can read it. Pass secrets as environment variables or from a secret store. Chapter 9 covers profiles, typed <code>@ConfigurationProperties</code> and secrets in depth.</div>
+</section>
+<section class="card reveal jsec" id="lab" data-say="lab"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧪</span><span>Hands on lab and assignments</span></h2>
+<div class="lab"><p><b>Lab: your own menu service.</b> About 30 minutes. You need the tools from the setup part.</p>
+<ol>
+<li>Generate a project at start.spring.io with Spring Web, artifact <code>menu</code>, Java 25. Unzip it and open a terminal in the folder.</li>
+<li>Run <code>./mvnw -q package</code> (Windows: <code>mvnw.cmd -q package</code>) and check that <code>target/menu-0.0.1-SNAPSHOT.jar</code> exists.</li>
+<li>Copy the HelloController from this page, change the dishes to your favourite ones, rebuild and start with <code>java -jar target/menu-0.0.1-SNAPSHOT.jar</code>.</li>
+<li>In a second terminal: <code>curl -i localhost:8080/menu</code>. Check the status line is <code>HTTP/1.1 200</code> and the body is a JSON array.</li>
+<li>Stop the app with Ctrl+C. Start it again with <code>--server.port=9090 --debug</code>. Find DispatcherServletAutoConfiguration in the report.</li>
+<li>Add the JsonConfig class from the auto configuration part, rebuild, and confirm in the report that Boot backed off.</li>
+<li>Run <code>jar tf target/menu-0.0.1-SNAPSHOT.jar | grep BOOT-INF/lib | wc -l</code> (PowerShell: <code>(jar tf target\menu-0.0.1-SNAPSHOT.jar | Select-String BOOT-INF/lib).Count</code>) and count the libraries.</li>
+</ol></div>
+<div class="assign">
+<div><b class="lv">Easy</b>Add <code>GET /hello</code> with a request parameter: <code>@RequestParam(defaultValue = "guest") String name</code>. Call it with and without <code>?name=Ravi</code>.</div>
+<div><b class="lv">Medium</b>Add <code>app.currency</code> to application.yaml and show prices with it. Override it with an environment variable without rebuilding.</div>
+<div><b class="lv">Medium</b>Add spring-boot-starter-actuator to the pom.xml, rebuild, and call <code>/actuator/health</code>. Find which new auto configurations matched in the report.</div>
+<div><b class="lv">Hard</b>Make your own <code>ServletWebServerFactory</code> bean that sets the port to 7070 and prove with the report that the Tomcat factory from Boot backed off.</div>
+<div><b class="lv">Hard</b>Measure start up: run the jar five times and read "Started ... in N seconds". Then add <code>spring.main.lazy-initialization=true</code> and compare. Write down why lazy start up can hide errors until the first request.</div>
+</div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-design-patterns.html" data-topic="java-design-patterns"><small>← Previous chapter</small><b>🧩 Design patterns</b></a><span></span></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/springviz.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "Spring Boot is a fitted kitchen", "panels": [{"s": [["e", "🧺"], ["t", "spring-boot-starter-webmvc", {"b": 1, "size": 10}]], "h": "Starters", "t": "One basket per job.", "more": "Versions tested together."}, {"s": [["e", "⚙️"], ["t", "@ConditionalOnClass", {"b": 1, "size": 10}]], "h": "Auto configuration", "t": "Conditions decide.", "more": "Your own bean wins."}, {"s": [["e", "📦"], ["t", "java -jar hello.jar", {"b": 1, "size": 10}]], "h": "One jar", "t": "Every library inside.", "more": "Tomcat starts with it."}, {"s": [["e", "🎛️"], ["t", "--app.greeting=Namaste", {"b": 1, "size": 10}]], "h": "Settings", "t": "yaml inside, arguments outside.", "more": "Outside wins."}], "remember": "A starter brings a tested set of libraries, auto configuration adds beans only when its conditions match and backs off when you define your own, --debug prints the conditions report, the executable jar holds everything, and settings from arguments and environment variables beat application.yaml."}, "real": [["🪵", "Log4Shell, 10 December 2021", "The Spring Boot team said the same day that Boot apps on the default Logback logging were not affected, and showed the one property that moved Log4J2 for apps that had switched."], ["🛡️", "Spring4Shell, 31 March 2022", "The known exploit needed a WAR on a separate servlet container. Executable jars, the Boot default, were not vulnerable to it, and fixed releases came out the same day."], ["🚀", "Spring Boot 4.2.1, 17 December 2026", "A patch release with 78 fixes and CVE fixes. With the parent POM, moving to it is a change of one version number in the pom.xml."]], "quiz": [{"lv": "e", "q": "What does a Spring Boot starter give you?", "o": ["A tested set of libraries for one job, in matching versions", "A running database", "A copy of the JDK", "A web page builder"], "a": 0, "hint": "A packed basket.", "why": "spring-boot-starter-webmvc brings Spring MVC, Tomcat, Jackson and logging."}, {"lv": "e", "q": "Which command starts a built Spring Boot app?", "o": ["java -jar target/hello-1.0.0.jar", "mvn start", "spring run hello", "javac HelloApplication.java"], "a": 0, "hint": "One jar holds everything.", "why": "The executable jar has Tomcat and all libraries inside."}, {"lv": "e", "q": "Which annotation goes on the main class?", "o": ["@SpringBootApplication", "@RestController", "@Bean", "@Main"], "a": 0, "hint": "Three switches in one.", "why": "It means configuration, component scan and auto configuration."}, {"lv": "e", "q": "Which port does a Boot web app use when you set nothing?", "o": ["8080", "80", "443", "3000"], "a": 0, "hint": "Tomcat initialized with port ...", "why": "Change it with server.port."}, {"lv": "m", "q": "The app defines its own JsonMapper bean. What does JacksonAutoConfiguration do?", "o": ["Backs off, because @ConditionalOnMissingBean finds your bean", "Makes a second JsonMapper", "Stops the app with an error", "Deletes your bean"], "a": 0, "hint": "Your own bean wins.", "why": "The report lists it under negative matches with \"found beans of type\"."}, {"lv": "m", "q": "How do you see which auto configurations matched and why?", "o": ["Start the app with --debug and read the CONDITIONS EVALUATION REPORT", "Read the pom.xml", "Run javap on the jar", "It cannot be seen"], "a": 0, "hint": "A report.", "why": "Actuator also offers it at /actuator/conditions when exposed."}, {"lv": "m", "q": "application.yaml says app.greeting is Hello, and the app starts with --app.greeting=Namaste. Which value does the code get?", "o": ["Namaste", "Hello", "Both joined", "The app fails"], "a": 0, "hint": "Outside the jar wins.", "why": "Command line arguments are among the strongest property sources."}, {"lv": "m", "q": "Which environment variable sets app.greeting through relaxed binding?", "o": ["APP_GREETING", "app-greeting", "AppGreeting", "GREETING_APP"], "a": 0, "hint": "Upper case, dots become underscores.", "why": "SERVER_PORT sets server.port the same way."}, {"lv": "h", "q": "In the manifest of a Boot jar, what is Main-Class?", "o": ["org.springframework.boot.loader.launch.JarLauncher", "com.example.hello.HelloApplication", "org.apache.catalina.startup.Tomcat", "java.lang.Main"], "a": 0, "hint": "Your class is Start-Class.", "why": "The launcher sets up a class loader over the nested jars, then calls Start-Class."}, {"lv": "h", "q": "Why does the pom.xml have no version on spring-boot-starter-webmvc?", "o": ["The parent POM manages the version through its bill of materials", "Maven picks the newest one", "Starters have no versions", "It is a mistake"], "a": 0, "hint": "Dependency management.", "why": "You set one Boot version, the rest follow."}, {"lv": "h", "q": "In Boot 4, why does DataSourceAutoConfiguration not appear in the report of an app without the JDBC starter?", "o": ["It lives in the spring-boot-jdbc module, which is not on the classpath", "Boot 4 has no JDBC support", "It always matches silently", "The report hides database entries"], "a": 0, "hint": "Boot 4 is modular.", "why": "Each technology brings its own auto configuration module."}, {"lv": "h", "q": "On 31 March 2022, why was a Boot executable jar not vulnerable to the known Spring4Shell exploit?", "o": ["The exploit needed a WAR deployed on a separate servlet container", "Boot jars have no Spring MVC", "Jars are encrypted", "Boot used JDK 8 only"], "a": 0, "hint": "Read the announcement.", "why": "The team still said other ways in might exist, so everyone upgraded."}], "calc": [{"lv": "e", "q": "The hello jar holds 34 library jars and is about 20 MB. On average, how many MB is one library? Round to one decimal.", "ans": "0.6", "hint": "Divide.", "steps": ["<span class=\"eq\">20 ÷ 34 ≈ 0.59<\/span>", "About 0.6 MB each, a rough average because Tomcat is much bigger than most."]}, {"lv": "e", "q": "Suppose the log says Started HelloApplication in 2.491 seconds. How many milliseconds is that?", "ans": "2491", "hint": "Times 1000.", "steps": ["<span class=\"eq\">2.491 × 1000 = 2491 ms<\/span>"]}, {"lv": "m", "q": "You run 4 copies of the service and restart them one at a time. Each takes 2.5 s to start and 10 s to warm up before it takes traffic. How many seconds does the whole rolling restart take?", "ans": "50", "hint": "One after another.", "steps": ["<span class=\"eq\">2.5 + 10 = 12.5 s<\/span> per copy", "<span class=\"eq\">4 × 12.5 = 50 s<\/span>"]}, {"lv": "m", "q": "A 20 MB jar is copied to 30 servers for every release. How many MB move per release?", "ans": "600", "hint": "Multiply.", "steps": ["<span class=\"eq\">20 × 30 = 600 MB<\/span>", "Chapter 14 uses layered jars so only the changed layer moves."]}, {"lv": "m", "q": "The page shows 4 positive entries of the hello report. Use the real count printed by grep under the report. How many positive entries were left out?", "ans": "49", "hint": "Subtract the 4 shown.", "steps": ["grep counted 53 positive matches.", "<span class=\"eq\">53 − 4 = 49<\/span>"]}, {"lv": "h", "q": "A graceful shutdown waits up to 30 s for running requests. Requests take 200 ms on average and 120 arrive per second. About how many requests are in flight when Ctrl+C arrives?", "ans": "24", "hint": "Little's law: in flight = rate × time.", "steps": ["<span class=\"eq\">120 × 0.2 = 24<\/span>", "Little's law is explained in the FDE system design chapter."]}, {"lv": "h", "q": "Suppose your laptop starts the app in 2.5 s and a container with half the CPU takes 1.8 times as long. How many seconds is that?", "ans": "4.5", "hint": "Multiply.", "steps": ["<span class=\"eq\">2.5 × 1.8 = 4.5 s<\/span>", "Set start up probes with this in mind (chapter 14)."]}, {"lv": "x", "q": "Suppose a report has 150 entries and checking one takes 0.2 ms. How many milliseconds does checking take?", "ans": "30", "hint": "Multiply.", "steps": ["<span class=\"eq\">150 × 0.2 = 30 ms<\/span>", "Checking is cheap. Creating the beans that match is where start up time goes."]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome to your first Spring Boot app. Every app on this page was really built, started and called with curl.", "hi": "आपके पहले Spring Boot app में स्वागत है। इस page का हर app सच में build हुआ, चला और curl से बुलाया गया।", "kn": "ನಿಮ್ಮ ಮೊದಲ Spring Boot app ಗೆ ಸ್ವಾಗತ. ಈ page ನ ಪ್ರತಿ app ನಿಜವಾಗಿ ಓಡಿದೆ.", "or": "ଆପଣଙ୍କ ପ୍ରଥମ Spring Boot app କୁ ସ୍ୱାଗତ। ଏହି page ର ପ୍ରତି app ସତରେ ଚାଲିଛି।", "ar": "مرحبًا بك في أول تطبيق Spring Boot لك. كل تطبيق في هذه الصفحة بُني وشُغّل واستُدعي فعلًا.", "de": "Willkommen zu deiner ersten Spring Boot App. Jede App auf dieser Seite wurde wirklich gebaut, gestartet und mit curl aufgerufen."}, {"id": "why", "h": "Why Boot", "en": "Spring Boot is a fitted kitchen for Java services. It brings Tomcat, JSON, logging and settings, and you bring your own classes.", "hi": "Spring Boot Java services के लिए तैयार रसोई है। यह Tomcat, JSON, logging और settings लाता है, आप अपनी classes लाते हैं।", "kn": "Spring Boot ಸಿದ್ಧ ಅಡುಗೆಮನೆ ಇದ್ದಂತೆ.", "or": "Spring Boot ପ୍ରସ୍ତୁତ ରୋଷେଇ ଘର ପରି।", "ar": "Spring Boot مطبخ مجهز لخدمات Java، يجلب Tomcat وJSON والسجلات والإعدادات وأنت تجلب أصنافك.", "de": "Spring Boot ist eine eingerichtete Küche für Java-Dienste. Es bringt Tomcat, JSON, Logging und Einstellungen mit."}, {"id": "setup", "h": "Setup", "en": "Install a JDK, Maven and curl, then make a project at start dot spring dot io with Spring Web.", "hi": "JDK, Maven और curl install करें, फिर start dot spring dot io पर Spring Web के साथ project बनाएँ।", "kn": "JDK, Maven, curl install ಮಾಡಿ.", "or": "JDK, Maven, curl install କରନ୍ତୁ।", "ar": "ثبّت JDK وMaven وcurl، ثم أنشئ مشروعًا من start.spring.io مع Spring Web.", "de": "Installiere ein JDK, Maven und curl und erstelle ein Projekt auf start.spring.io mit Spring Web."}, {"id": "first", "h": "First app", "en": "Maven builds the jar, java dash jar starts it, and curl calls it. A record comes back as JSON, an unknown path gives 404.", "hi": "Maven jar बनाता है, java dash jar उसे चलाता है और curl उसे बुलाता है। Record JSON बनकर लौटता है।", "kn": "Maven jar ಮಾಡುತ್ತದೆ, curl ಕರೆಯುತ್ತದೆ.", "or": "Maven jar ବନାଏ, curl ଡାକେ।", "ar": "يبني Maven ملف jar ويشغّله java -jar ويستدعيه curl، ويعود السجل بصيغة JSON.", "de": "Maven baut das Jar, java -jar startet es und curl ruft es auf. Ein Record kommt als JSON zurück."}, {"id": "starters", "h": "Starters", "en": "A starter is a packed basket of libraries in tested versions. The parent POM manages the versions, and one property can move one library.", "hi": "Starter libraries की तैयार टोकरी है। Parent POM versions संभालता है।", "kn": "Starter ಗ್ರಂಥಾಲಯಗಳ ಬುಟ್ಟಿ.", "or": "Starter library ର ଟୋକେଇ।", "ar": "المُشغِّل سلة مكتبات جاهزة بإصدارات مختبرة، ويدير الـ POM الأب الإصدارات.", "de": "Ein Starter ist ein gepackter Korb von Bibliotheken in getesteten Versionen."}, {"id": "autoconfig", "h": "Auto configuration", "en": "Each auto configuration has conditions. Boot keeps the ones that match, backs off when you define your own bean, and dash dash debug prints the report.", "hi": "हर auto configuration की शर्तें होती हैं। आपका अपना bean हो तो Boot पीछे हट जाता है।", "kn": "Auto configuration ಗೆ ಷರತ್ತುಗಳಿವೆ.", "or": "Auto configuration ର ସର୍ତ୍ତ ଅଛି।", "ar": "لكل إعداد تلقائي شروط، ويتراجع Boot إذا عرّفت كائنك الخاص، ويطبع الخيار debug التقرير.", "de": "Jede Autokonfiguration hat Bedingungen. Boot weicht zurück, wenn du eine eigene Bean definierst."}, {"id": "jar", "h": "Executable jar", "en": "The executable jar holds your classes and every library. The JarLauncher reads the nested jars and starts your main class.", "hi": "Executable jar में आपकी classes और हर library है। JarLauncher आपकी main class चलाता है।", "kn": "Jar ನಲ್ಲಿ ಎಲ್ಲವೂ ಇದೆ.", "or": "Jar ରେ ସବୁ ଅଛି।", "ar": "يحوي ملف jar التنفيذي أصنافك وكل مكتبة، ويقرأ JarLauncher الملفات المتداخلة ثم يشغّل صنفك.", "de": "Das ausführbare Jar enthält deine Klassen und jede Bibliothek. Der JarLauncher startet deine Hauptklasse."}, {"id": "config", "h": "Settings", "en": "application yaml is the printed menu. Command line arguments and environment variables are the sign on the door, and they win.", "hi": "application yaml छपा हुआ menu है। Command line और environment variables दरवाज़े की तख्ती हैं, और वे जीतते हैं।", "kn": "Command line ಮತ್ತು environment ಗೆಲ್ಲುತ್ತವೆ.", "or": "Command line ଏବଂ environment ଜିତେ।", "ar": "ملف application.yaml هو القائمة المطبوعة، ومعاملات سطر الأوامر ومتغيرات البيئة هي اللافتة على الباب وهي الأقوى.", "de": "application.yaml ist die gedruckte Karte. Kommandozeile und Umgebungsvariablen gewinnen."}, {"id": "lab", "h": "Lab", "en": "Build your own menu service, read its conditions report, and try the assignments from easy to hard.", "hi": "अपनी menu service बनाइए, उसकी conditions report पढ़िए और assignments आज़माइए।", "kn": "ನಿಮ್ಮ menu service ಮಾಡಿ.", "or": "ନିଜ menu service ବନାନ୍ତୁ।", "ar": "ابنِ خدمة القائمة الخاصة بك، واقرأ تقرير الشروط، وجرّب التمارين.", "de": "Baue deinen eigenen Menü-Dienst, lies den Bedingungsbericht und probiere die Aufgaben."}], "dg": {"startup": {"t": "What SpringApplication.run does", "w": 900, "h": 330, "mw": 640, "n": [["main", 20, 30, 170, 56, "main()", {"c": 1, "sub": "SpringApplication.run"}], ["env", 230, 30, 190, 56, "Environment", {"c": 2, "sub": "yaml, args, env vars"}], ["ctx", 460, 30, 190, 56, "ApplicationContext", {"c": 2, "sub": "the bean container"}], ["scan", 690, 30, 190, 56, "Component scan", {"c": 4, "sub": "your @Component classes"}], ["auto", 690, 150, 190, 56, "Auto configuration", {"c": 3, "sub": "conditions decide"}], ["beans", 460, 150, 190, 56, "Create beans", {"c": 4, "sub": "and wire them"}], ["tomcat", 230, 150, 190, 56, "Tomcat starts", {"c": 3, "sub": "port 8080"}], ["ready", 20, 150, 170, 56, "Started", {"c": 1, "sub": "in about 2.5 s"}], ["stop", 230, 260, 420, 56, "Ctrl+C: graceful shutdown", {"c": 2, "sub": "finish requests, close beans"}]], "e": [["main", "env", {"id": "a"}], ["env", "ctx", {"id": "b"}], ["ctx", "scan", {"id": "c"}], ["scan", "auto", {"id": "d"}], ["auto", "beans", {"id": "e"}], ["beans", "tomcat", {"id": "f"}], ["tomcat", "ready", {"id": "g"}], ["ready", "stop", {"id": "h"}]], "st": [[["main"], "Your main method calls SpringApplication.run. Everything after this line is Spring at work."], [["env", "a"], "Spring reads every setting first. application.yaml, command line arguments and environment variables all go into one Environment."], [["ctx", "b"], "It creates the ApplicationContext. This is the container that will hold every object Spring manages."], [["scan", "c"], "Component scan looks through your package for classes marked @Component, @Service, @RestController and so on."], [["auto", "d"], "Auto configuration adds beans for what is on the classpath. Each auto configuration has conditions, and Boot skips the ones that do not match."], [["beans", "e"], "The container creates the singleton beans, each one after the beans it needs, and passes them in through constructors."], [["tomcat", "f"], "The embedded Tomcat starts and listens on port 8080. Your app is now a web server."], [["ready", "g"], "The log says Started HelloApplication. Requests can come in."], [["stop", "h"], "Ctrl+C sends a stop signal. Boot shuts down gracefully: it lets running requests finish, then closes the beans."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "Your first Spring Boot 4.2 app" });
+</script>
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 1 of 1 · Professional"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>
