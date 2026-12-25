@@ -21382,9 +21382,6 @@ function fdGrowModules() {
 /* ===== end of fd-grow-build ===== */
 
 /* placeholder until the first chapter of this section is built by tools/sd-build/build.py */
-function sdDataModules() { return []; }
-
-/* placeholder until the first chapter of this section is built by tools/sd-build/build.py */
 function sdDistModules() { return []; }
 
 /* placeholder until the first chapter of this section is built by tools/sd-build/build.py */
