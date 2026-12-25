@@ -158,3 +158,93 @@ const GSV = (() => {
     }
   });
 })();
+
+/* ================================================================ 1.2 middleware and auth */
+(() => {
+  const { t, cell, last, D } = GSV;
+
+  /* the checks of the jwt parser, in the order of golang-jwt v5.4.0 parser.go and validator.go */
+  CW.trace('gsvjwt', {
+    title: 'A token passes the checks, one by one',
+    sub: 'Build a token with its faults, and watch at which check it is stopped. The parser has the options from the lesson.',
+    ask: 'A guard gets a stamped ticket. What does he look at first, the stamp or the words on the ticket?',
+    rule: 'METHOD, THEN SIGNATURE, THEN THE CLAIMS',
+    take: f => last(f).ok ? 'Only a token that passes every check gives you a user. Everything written in it was protected by the signature.' : 'Nothing in the token is believed before the signature fits, and one failed check is enough for 401.',
+    W: 400, H: 290,
+    params: [
+      { k: 'alg', label: 'Method in the header', type: 'select', v: 'HS256', opts: [['HS256', 'HS256'], ['none', 'none'], ['HS512', 'HS512']] },
+      { k: 'sig', label: 'Signed with', type: 'select', v: 'ok', opts: [['ok', 'the right key'], ['bad', 'a guessed key'], ['mod', 'right key, claims changed later']] },
+      { k: 'age', label: 'Seconds since it expired (minus: still valid)', type: 'range', v: -300, min: -900, max: 120, step: 10 },
+      { k: 'aud', label: 'Made for', type: 'select', v: 'orders-api', opts: [['orders-api', 'orders-api'], ['photos-api', 'photos-api']] }
+    ],
+    tips: [{ t: 'A good token.', set: { alg: 'HS256', sig: 'ok', age: -300, aud: 'orders-api' }, play: true }, { t: 'Expired 20 seconds ago: the leeway of 30 seconds saves it.', set: { alg: 'HS256', sig: 'ok', age: 20, aud: 'orders-api' }, play: true }, { t: 'Somebody changed the role afterwards.', set: { alg: 'HS256', sig: 'mod', age: -300, aud: 'orders-api' }, play: true }, { t: 'A real token, made for another service.', set: { alg: 'HS256', sig: 'ok', age: -300, aud: 'photos-api' }, play: true }],
+    code: { go: 'jwt.NewParser(\n@alg   WithValidMethods("HS256"),\n@exp   WithExpirationRequired(),\n@exp   WithLeeway(30*time.Second),\n@aud   WithAudience("orders-api"),\n)\n@sig // then the key checks the signature\n@ok c.Set("user", claims.Subject)' },
+    frames(p) {
+      const age = +p.age, fr = [], st = ['', '', '', ''], S = o => fr.push({ p: { ...p }, st: st.slice(), ...o });
+      S({ say: 'The middleware cuts the token out of the Authorization header. So far it is only text from a stranger.', calc: 'user = unknown' });
+      const C = [
+        [p.alg === 'HS256', 'alg', p.alg === 'HS256' ? 'The header names HS256. This is the one method that we allow.' : `The header names ${p.alg}. Our list holds only HS256, so the token is refused before any key is used.`, `alg ${p.alg}`],
+        [p.sig === 'ok', 'sig', p.sig === 'ok' ? 'The signature is computed again with our key, and both are equal. The words are the ones that we signed.' : p.sig === 'bad' ? 'The signature is computed again with our key. It differs, because the token was signed with another key.' : 'The signature is computed over the changed words. It no longer fits, so the change is discovered.', 'signature'],
+        [age < 30, 'exp', age <= 0 ? `The token is valid for ${-age} more seconds.` : age < 30 ? `The token expired ${age} seconds ago. The leeway allows 30 seconds, so it passes.` : `The token expired ${age} seconds ago. The leeway of 30 seconds is over.`, `${age} < 30`],
+        [p.aud === 'orders-api', 'aud', p.aud === 'orders-api' ? 'The token was made for orders-api, and that is us.' : 'The token is real, but it was made for photos-api. A ticket for another cinema does not open this door.', `aud ${p.aud}`]];
+      for (let i = 0; i < 4; i++) {
+        const [ok, line, say, calc] = C[i]; st[i] = ok ? 'ok' : 'bad';
+        S({ line, say, calc: `${calc} ${ok ? '✓' : '✗'}` });
+        if (!ok) { S({ done: true, say: 'The middleware writes 401 and returns. The handler never runs, and the user stays unknown.', calc: 'status 401' }); return fr; }
+      }
+      S({ done: true, ok: true, line: 'ok', say: 'All checks passed. The name and the role go into the Context, and the chain moves on.', calc: 'user = ravi, role = user' });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'the token', 8, 16, { b: true, c: 'ink2' });
+      [['header', f.p.alg], ['claims', 'sub, role, exp'], ['signature', f.p.sig === 'bad' ? 'other key' : 'our key']].forEach(([n, s], i) => cell(z, 8 + i * 130, 28, 124, 48, n, ['cv', 'orange', 'green'][i], { sub: s }));
+      const N = ['is the method allowed', 'does the signature fit', 'is it still valid', 'was it made for us'];
+      N.forEach((n, i) => { const s = f.st[i]; cell(z, 8, 92 + i * 38, 290, 32, n, s === 'ok' ? 'green' : s === 'bad' ? 'red' : '', { on: !!s }); if (s) t(z, s === 'ok' ? 'yes' : 'no', 350, 108 + i * 38, { a: 'center', b: true, c: s === 'ok' ? 'green' : 'red' }); });
+      if (f.done) cell(z, 8, 250, 384, 34, f.ok ? 'the handler runs for ravi' : '401 Unauthorized', f.ok ? 'green' : 'red', { on: true });
+    }
+  });
+
+  /* who decides in CORS: the server names what it allows, the browser obeys */
+  CW.trace('gsvcors', {
+    title: 'The browser asks before it sends',
+    sub: 'The API allows the site shop.example.com with GET, POST and DELETE. Choose who calls and how.',
+    ask: 'A child wants to play at a neighbour\'s house and asks at the door first. Who enforces the answer, the neighbour or the parent?',
+    rule: 'THE SERVER STATES THE RULES, THE BROWSER ENFORCES THEM',
+    take: f => last(f).curl ? 'A program outside a browser never asks. CORS does not protect your API, only the people who use browsers.' : last(f).ok ? 'The page may read the reply because the server named its origin.' : 'The browser stopped the page. The rule protects the person in front of the screen.',
+    W: 400, H: 290,
+    params: [
+      { k: 'who', label: 'Who calls', type: 'select', v: 'shop', opts: [['shop', 'a page of shop.example.com'], ['evil', 'a page of evil.example.net'], ['curl', 'curl, without a browser']] },
+      { k: 'm', label: 'Method', type: 'select', v: 'DELETE', opts: [['GET', 'GET'], ['POST', 'POST with JSON'], ['DELETE', 'DELETE'], ['PATCH', 'PATCH']] }
+    ],
+    tips: [{ t: 'DELETE from the shop: question first, then the request.', set: { who: 'shop', m: 'DELETE' }, play: true }, { t: 'A plain GET is sent without a question.', set: { who: 'shop', m: 'GET' }, play: true }, { t: 'PATCH is not on the list: it is never sent.', set: { who: 'shop', m: 'PATCH' }, play: true }, { t: 'curl does not care.', set: { who: 'curl', m: 'DELETE' }, play: true }],
+    code: { go: 'cors.New(cors.Config{\n@org   AllowOrigins: {"https://shop.example.com"},\n@met   AllowMethods: {"GET", "POST", "DELETE"},\n@hdr   AllowHeaders: {"Authorization",\n@hdr                  "Content-Type"},\n})' },
+    frames(p) {
+      const w = p.who, m = p.m, fr = [], ar = [], S = o => fr.push({ w, m, ar: ar.slice(), ...o });
+      const O = w === 'shop' ? 'shop.example.com' : 'evil.example.net';
+      if (w === 'curl') {
+        S({ say: 'curl is an ordinary program. It has no page, no origin and no person to protect.', calc: 'no Origin header' });
+        ar.push([1, m + ' /api/cart', 'cv']); S({ line: 'org', say: `It sends ${m} at once. The middleware sees no Origin header and lets the request pass.`, calc: m + ' sent' });
+        ar.push([0, 'answer', 'green']); S({ ok: true, curl: true, say: 'The answer arrives. If this request should have been refused, only a login check could have done it.', calc: 'CORS checks: 0' });
+        return fr;
+      }
+      S({ say: `A script on ${O} wants to call the API on another address. The browser takes over from here.`, calc: 'Origin: ' + O });
+      if (m === 'GET') S({ say: 'A plain GET is something that any link could do as well. The browser sends it without asking first.', calc: 'no preflight' });
+      else {
+        ar.push([1, 'OPTIONS: may I use ' + m, 'orange']); S({ line: 'met', say: `${m === 'POST' ? 'A POST with JSON' : m} is more than a simple link can do. So the browser asks first, with an OPTIONS request called preflight.`, calc: 'preflight sent' });
+        if (w === 'evil') { ar.push([0, '403', 'red']); S({ line: 'org', bad: true, say: 'The origin is not on the list, so the middleware answers 403. The browser never sends the real request.', calc: m + ' not sent' }); return fr; }
+        ar.push([0, '204: GET, POST, DELETE', 'green']); S({ line: ['met', 'hdr'], say: 'The middleware answers with its lists. It does not decide anything, it only states what is allowed.', calc: 'allowed: GET, POST, DELETE' });
+        if (m === 'PATCH') { S({ bad: true, say: 'The browser compares. PATCH is not in the list, so it stops here and the script gets an error.', calc: 'PATCH not sent' }); return fr; }
+      }
+      ar.push([1, m + ' /api/cart', 'cv']); S({ line: 'org', say: `The browser sends the real ${m}. It adds the Origin header, and no script can change that header.`, calc: m + ' sent' });
+      if (w === 'evil') { ar.push([0, '403', 'red']); S({ line: 'org', bad: true, say: 'This middleware refuses the unknown origin with 403. Even with a 200 the browser would hide the reply from the script.', calc: 'reply not readable' }); return fr; }
+      ar.push([0, 'answer for ' + O, 'green']); S({ ok: true, line: 'org', say: 'The reply names the origin in Access-Control-Allow-Origin. The browser hands the content to the script.', calc: 'reply readable ✓' });
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 10, 120, 44, f.w === 'curl' ? 'curl' : 'browser', f.bad ? 'red' : f.ok ? 'green' : 'cv', { on: true, sub: f.w === 'curl' ? 'no page' : f.w === 'shop' ? 'page of the shop' : 'page of evil' });
+      cell(z, 272, 10, 120, 44, 'API', 'cv', { sub: 'api.example.com' });
+      D.line(z.g, 68, 54, 68, 280, z.col.line, 1.5); D.line(z.g, 332, 54, 332, 280, z.col.line, 1.5);
+      f.ar.forEach(([d, s, c], i) => { const y = 88 + i * 52; t(z, s, 200, y - 12, { a: 'center', b: true, w: 250 }); D.arrow(z.g, d ? 72 : 328, y, d ? 328 : 72, y, z.col[c], 2.4); });
+    }
+  });
+})();
