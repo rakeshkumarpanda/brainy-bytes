@@ -48,7 +48,8 @@ PARTS = [
     {'part': 'conc', 'part_name': 'Concurrency', 'topics': 'conc-topics', 'func': 'goConcModules'},
     {'part': 'std', 'part_name': 'Standard library and tools', 'topics': 'std-topics', 'func': 'goStdModules'},
     {'part': 'web', 'part_name': 'Building real systems', 'topics': 'web-topics', 'func': 'goWebModules'},
-    {'part': 'svc', 'part_name': 'Go services', 'topics': 'svc-topics', 'func': 'goSvcModules'},
+    {'part': 'svc', 'part_name': 'Go services', 'topics': 'svc-topics', 'func': 'goSvcModules',
+     'css': BASE['css'] + ['clearwhy.css'], 'widgets': WIDGETS + ['clearwhy.js', 'gosvcviz.js']},
     {'part': 'pro', 'part_name': 'Under the hood and career', 'topics': 'pro-topics', 'func': 'goProModules'},
 ]
 COMPACT_MAX = 14

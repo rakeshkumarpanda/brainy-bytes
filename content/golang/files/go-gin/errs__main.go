@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -35,6 +36,8 @@ func Errors() gin.HandlerFunc {
 			p.Status, p.Title, p.Detail = http.StatusNotFound, "Not Found", err.Error()
 		case errors.Is(err, ErrConflict):
 			p.Status, p.Title, p.Detail = http.StatusConflict, "Conflict", err.Error()
+		default:
+			log.Printf("%s %s: %v", c.Request.Method, c.FullPath(), err)
 		}
 		c.Header("Content-Type", "application/problem+json")
 		c.JSON(p.Status, p)
