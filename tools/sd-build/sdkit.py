@@ -339,12 +339,14 @@ def real(key, src, notes=None, title=None, needs=(), why='', kind='python'):
     out = _load()[k]
     ext = 'sql' if kind == 'sql' else 'py'
     REAL.setdefault(slug, {})[f'{key}.{ext}'] = src
-    what = ' and '.join(NEEDS[n] for n in needs) or 'your own computer'
+    what = ' and '.join(NEEDS[n] for n in needs) or 'plain Python'
+    # a program without needs only does too much work to be recorded line by line in the browser
+    need = f'It needs {what}, which a browser tab cannot give' if needs else 'It does a lot of work'
     lang = 'SQL' if kind == 'sql' else 'Python'
     run_cmd = f'psql -X -a -f {key}.sql' if kind == 'sql' else f'python3 {key}.py'
     return (show(title or f'{key}.{ext}', src, notes, lang) +
             f'<div class="sd-out"><b>Output (recorded from a real run on {what} when this page was built)</b><pre>{_h.escape(out)}</pre></div>'
-            f'<div class="py-local"><b>Run this one on your own computer.</b> {why} It needs {what}, which a browser tab cannot give, '
+            f'<div class="py-local"><b>Run this one on your own computer.</b> {why} {need}, '
             f'so the page shows the output of a real run instead of a Run button.</div>'
             f'<div class="py-dlrow"><a class="py-dl" href="./files/{slug}/{key}.{ext}" download>Download this program (.{ext})</a>'
             f'<span>Run it with <code>{run_cmd}</code>.</span></div>')
