@@ -141,7 +141,7 @@ def mvn(d, args, java_home):
     return p.returncode, NOISE.sub('', p.stdout + p.stderr)
 
 
-LOGLINE = re.compile(r'^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d)\s+(\w+)\s+\d+\s+---\s+(?:\[[^\]]*\]\s+)?\[\s*([^\]]*?)\]\s+(\S+)\s*:\s?(.*)$')
+LOGLINE = re.compile(r'^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d)\s+(\w+)\s+\d+\s+---\s+(?:\[[^\]]*\]\s+)?\[\s*([^\]]*?)\]\s+(?:\[\s*([\w-]*)\s*\]\s+)?(\S+)\s*:\s?(.*)$')
 
 
 def tidy_log(text, d, port):
@@ -150,7 +150,8 @@ def tidy_log(text, d, port):
     for ln in text.replace('\r\n', '\n').split('\n'):
         m = LOGLINE.match(ln)
         if m:
-            ln = f'{m.group(1):5} [{m.group(2)}] {m.group(3)} : {m.group(4)}'
+            ids = f' [{m.group(3)}]' if m.group(3) else ''  # trace and span, printed when the project has tracing
+            ln = f'{m.group(1):5} [{m.group(2)}]{ids} {m.group(4)} : {m.group(5)}'
         out.append(ln)
     s = '\n'.join(out)
     return clean_text(s, d, port)

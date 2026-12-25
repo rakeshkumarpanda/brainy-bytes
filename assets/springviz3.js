@@ -5,6 +5,12 @@
    <div class="viz" data-viz="jtactor"></div>    a mock knows the lines it was given: green tests over a broken controller
    <div class="viz" data-viz="jtflush"></div>    a change in memory, the flush, and the rollback at the end of a test
    <div class="viz" data-viz="jtcache"></div>    the wardrobe of started contexts: which test class shares one
+   <div class="viz" data-viz="jobind"></div>     text from a setting becomes a number, a time or a size, or stops the start
+   <div class="viz" data-viz="joprof"></div>     layers of settings: base, a document for a profile, a file for a profile
+   <div class="viz" data-viz="johealth"></div>   liveness and readiness: what the platform does with a sick copy
+   <div class="viz" data-viz="jocard"></div>     tags multiply: how many series one counter makes
+   <div class="viz" data-viz="jolat"></div>      average, median and p99 of the same requests
+   <div class="viz" data-viz="jotrace"></div>    the spans of one request as bars, one after the other or side by side
    The words around each animation (question, rule, takeaway) are in assets/why/java.js.
    Most widgets use stage(): inputs at the top, a build function that returns the steps, a list as the picture. */
 (() => {
@@ -147,6 +153,123 @@
         out.push({ rows: dirty ? show(k) + li('bad', 'thrown away after ' + n, 'the next class with this setup has to start again') : rows, m, res: `${many(starts, 'start')}, ${box.length} kept open` });
       });
       out.push({ rows: show(''), m: `Five classes needed <mark>${many(starts, 'start')}</mark>. The ${box.length} that are kept can hold up to ${box.length * 10} connections to the database.`, res: `${many(starts, 'start')}, ${box.length} kept open`, bad: starts > 3 });
+      return out;
+    } });
+
+  /* ---------- jobind: from text to a typed value ---------- */
+  W.jobind = el => stage(el, {
+    title: 'From a line of text to a value', sub: 'Everything in a settings file is text. Change the names and the values, then press Play and see what the record gets.',
+    top: `${row(inp('k1', 'desk.tables', 'First name', 150), inp('v1', '24', 'First value', 70) + ' <span class="jv-lbl">int, 1 to 200, default 10</span>')} ${row(inp('k2', 'desk.stay', 'Second name', 150), inp('v2', '90', 'Second value', 70) + ' <span class="jv-lbl">Duration, default 90m</span>')} ${row(inp('k3', 'DESK_PHOTOLIMIT', 'Third name', 190), inp('v3', '500KB', 'Third value', 70) + ' <span class="jv-lbl">DataSize, default 2MB</span>')}`,
+    empty: 'no setting read yet', res: 'not started yet',
+    build: b => {
+      const same = x => x.toLowerCase().replace(/[-_.]/g, ''), rows = [], out = []; let stop = '';
+      const DU = { ns: 1e-6, us: 1e-3, ms: 1, s: 1e3, m: 6e4, h: 36e5, d: 864e5, '': 1 }, SZ = { B: 1, KB: 1024, MB: 1048576, GB: 1073741824, TB: 1099511627776, '': 1 };
+      const long = ms => ms < 1000 ? ms + ' ms' : ms < 6e4 ? ms / 1000 + ' s' : +(ms / 6e4).toFixed(1) + ' minutes';
+      const F = [['desk.tables', 'tables', '10', v => /^[+-]?\d+$/.test(v) ? (+v < 1 ? ['', 'must be greater than or equal to 1'] : +v > 200 ? ['', 'must be less than or equal to 200'] : [String(+v)]) : ['', 'cannot be turned into an int']],
+        ['desk.stay', 'stay', '90m', v => { const m = /^([+-]?\d+)(ns|us|ms|s|m|h|d)?$/i.exec(v), p = /^PT(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i.exec(v); return m ? [long(+m[1] * DU[(m[2] || '').toLowerCase()]), '', m[2] ? '' : 'no unit, so Boot takes milliseconds'] : p ? [long((+p[1] || 0) * 36e5 + (+p[2] || 0) * 6e4 + (+p[3] || 0) * 1e3)] : ['', 'is no valid duration']; }],
+        ['desk.photo-limit', 'photoLimit', '2MB', v => { const m = /^([+-]?\d+)(B|KB|MB|GB|TB)?$/.exec(v); return m ? [num(+m[1] * SZ[m[2] || '']) + ' bytes'] : ['', 'is no valid data size']; }]];
+      const given = [1, 2, 3].map(i => [val(b, 'k' + i), val(b, 'v' + i)]).filter(x => x[0]);
+      const push = (m, res, bad) => out.push({ rows: rows.join(''), m, res, bad });
+      push('Boot has collected all settings. For the record it asks for three names, one after the other, and ignores dashes, underscores and capital letters when it compares.');
+      F.forEach(([full, f, d, conv]) => {
+        const hit = given.find(x => same(x[0]) === same(full)), raw = hit ? hit[1] : d, [v, err, warn] = conv(raw);
+        rows.push(li(err ? 'bad' : hit ? (warn ? 'on' : 'ok') : 'dim', `${f} = ${err ? '?' : v}`, hit ? `from ${esc(hit[0])}: "${esc(raw)}"${err ? ', ' + err : warn ? ', ' + warn : ''}` : `nobody set it, default ${d}`));
+        if (err) stop = stop || `${full}: ${err}`;
+        push(!hit ? `Nobody has set <code>${full}</code>, so the default ${d} is used.` : err ? `The text "${esc(raw)}" ${err}. Boot remembers this for the report.` : warn ? `"${esc(raw)}" has no unit. <mark>Boot takes milliseconds</mark> and says nothing.` : `The text "${esc(raw)}" becomes ${v}.`);
+      });
+      const lost = given.filter(x => !F.some(y => same(y[0]) === same(x[0])));
+      if (lost.length) { lost.forEach(x => rows.push(li('dim', esc(x[0]), 'fits no field and is ignored'))); push(`${lost.map(x => `<code>${esc(x[0])}</code>`).join(' and ')} fits no field. <mark>There is no message about it.</mark>`); }
+      push(stop ? 'At least one value could not be used, so the application does not start. The report names the setting, the value and where it came from.' : 'The record is complete, and the application starts.', stop ? 'does not start' : 'started', !!stop);
+      return out;
+    } });
+
+  /* ---------- joprof: which layer wins ---------- */
+  W.joprof = el => stage(el, {
+    title: 'Which layer decides', sub: 'Fill in the number of tables in each layer or leave it empty. Then choose the active profiles and press Play.',
+    top: `${row('spring.profiles.active', sel('p', 'Active profiles', [['', 'none'], ['prod', 'prod'], ['night', 'night'], ['prod,night', 'prod,night'], ['night,prod', 'night,prod'], ['prodd', 'prodd, a typing mistake']], 'night,prod'))} ${row('application.yaml, no condition', inp('b', '24', 'Base', 60))} ${row('application.yaml, on-profile: prod', inp('d', '40', 'Document prod', 60))} ${row('application-prod.yaml', inp('fp', '', 'File prod', 60))} ${row('application-night.yaml', inp('fn', '5', 'File night', 60))} ${row('--desk.tables', inp('c', '', 'Command line', 60))}`,
+    empty: 'no layer yet', res: 'desk.tables is open',
+    build: b => {
+      const act = val(b, 'p').split(',').filter(Boolean), rows = [], out = []; let cur = '', from = 'the default in the record';
+      const layer = (name, on, v, why) => {
+        const use = on && v !== ''; if (use) { cur = v; from = name; }
+        for (let i = 0; i < rows.length; i++) if (use) rows[i][0] = rows[i][0] === 'on' ? '' : rows[i][0];
+        rows.push([on ? (use ? 'on' : '') : 'dim', name, on ? (use ? `says ${v}` : 'says nothing about tables') : 'not read']);
+        out.push({ rows: rows.map(r => li(...r)).join(''), m: use ? `${why} It says ${v} and <mark>covers what was below</mark>.` : on ? `${why} It says nothing about the tables, so the value from below stays visible.` : why, res: cur ? `desk.tables = ${cur}` : 'desk.tables is open' });
+      };
+      layer('application.yaml, no condition', true, val(b, 'b'), 'The lowest layer is always there.');
+      layer('application.yaml, on-profile: prod', act.includes('prod'), val(b, 'd'), act.includes('prod') ? 'The profile prod is active, so this document counts.' : 'This document asks for prod, and prod is not active. It is skipped.');
+      const F = { prod: 'fp', night: 'fn' };
+      act.filter(x => F[x]).forEach(x => layer(`application-${x}.yaml`, true, val(b, F[x]), `Files for a profile lie above everything in application.yaml, in the order of the active profiles.`));
+      ['prod', 'night'].filter(x => !act.includes(x)).forEach(x => layer(`application-${x}.yaml`, false, '', `The profile ${x} is not active, so its file is not read.`));
+      if (act.includes('prodd')) out[out.length - 1].m += ' Nobody knows a profile prodd, and nobody complains.';
+      layer('command line', true, val(b, 'c'), 'The command line lies on top of everything.');
+      out.push({ rows: rows.map(r => li(...r)).join(''), m: `The desk gets <mark>${cur || '10'} tables</mark>, from ${from}.`, res: `desk.tables = ${cur || '10'}` });
+      return out;
+    } });
+
+  /* ---------- johealth: what the platform does ---------- */
+  W.johealth = el => stage(el, {
+    title: 'Two questions to each copy', sub: 'Choose what is wrong and what the two probes look at. Then press Play. Three copies of the service share one database.',
+    top: `${row('What happens', sel('w', 'What happens', [['db', 'the database is away for 2 minutes'], ['hang', 'copy 2 hangs and never recovers'], ['start', 'copy 3 is still warming up'], ['ok', 'nothing']], 'db'))} ${row('The database is part of', chips('g', [['live', 'liveness', 1], ['ready', 'readiness', 0]]))}`,
+    empty: 'nobody has asked yet', res: 'guests are served',
+    build: b => {
+      const w = val(b, 'w'), L = isOn(b, 'g', 'live'), R = isOn(b, 'g', 'ready'), db = w === 'db', out = [];
+      const live = i => !(db && L) && !(w === 'hang' && i === 2), ready = i => !(db && R) && live(i) && !(w === 'start' && i === 3);
+      const show = (f) => [1, 2, 3].map(i => li(...f(i))).join('') + li(db ? 'bad' : 'ok', 'database', db ? 'does not answer' : 'answers');
+      const push = (f, m, res, bad) => out.push({ rows: show(f), m, res, bad });
+      push(i => ['', `copy ${i}`, 'not asked yet'], { db: 'The database stops answering. The three copies themselves are healthy.', hang: 'Copy 2 has all its threads stuck. It will never answer again by itself.', start: 'Copy 3 was started a moment ago and is still loading.', ok: 'Everything works.' }[w]);
+      push(i => [live(i) ? 'ok' : 'bad', `copy ${i}`, `liveness: ${live(i) ? 'UP' : 'DOWN'}`], 'The platform asks each copy the first question: <mark>are you alive, or should I restart you</mark>.');
+      const dead = [1, 2, 3].filter(i => !live(i)), un = [1, 2, 3].filter(i => !ready(i) && live(i)), up = [1, 2, 3].filter(ready);
+      push(i => [live(i) ? 'ok' : 'bad', `copy ${i}`, live(i) ? 'keeps running' : 'is stopped and started again'], dead.length === 3 ? 'All three say no, so <mark>all three are restarted at the same time</mark>. The database is still away. After the restart they say no again.' : dead.length ? `Copy ${dead[0]} is restarted, and that is the only thing that helps it.` : 'Everybody is alive. Nobody is restarted.', dead.length === 3 ? 'no guest is served' : '', dead.length === 3);
+      push(i => [ready(i) ? 'ok' : 'on', `copy ${i}`, `readiness: ${ready(i) ? 'UP' : 'DOWN'}, ${ready(i) ? 'gets requests' : 'gets no requests'}`], `The second question: <mark>may I send you guests</mark>. ${up.length === 3 ? 'All three may.' : up.length ? `Only ${up.length} of 3 get requests. ${w === 'start' ? 'Copy 3 gets its share when it is ready.' : ''}` : 'Nobody gets requests, so each guest gets an error from the platform itself.'}`, up.length ? `${up.length} of 3 copies serve` : 'no guest is served', !up.length);
+      push(i => [ready(i) ? 'ok' : live(i) ? 'on' : 'bad', `copy ${i}`, ready(i) ? 'serves' : live(i) ? 'waits' : 'starts again'], db ? (L ? 'When the database comes back, all copies are cold, and all guests arrive at once. <mark>A small trouble became a big one.</mark> Take the database out of liveness.' : R ? 'When the database comes back, the copies are taken in again within seconds, and nobody had to start. But pages that need no database were gone too.' : 'The copies answer as well as they can. The menu from the cache works, an order gets a clear 503.') : w === 'hang' ? 'The other two carried the load in the meantime. This is what the probes are for.' : w === 'start' ? 'No guest met a copy that was not ready.' : 'Both questions cost next to nothing, and most of the time the answer is yes.', up.length ? `${up.length} of 3 copies serve` : 'no guest is served', !up.length);
+      return out;
+    } });
+
+  /* ---------- jocard: tags multiply ---------- */
+  const TAGS = { m: ['method', 3], s: ['status', 6], u: ['uri as a pattern', 25], c: ['copy of the service', 8], g: ['name of the guest', 50000] };
+  W.jocard = el => stage(el, {
+    title: 'How many rows does one counter make', sub: 'Choose the tags and the number of guests, then press Play. Each combination of values that occurs gets a row of its own, for ever.',
+    top: `${row('Tags', chips('t', Object.entries(TAGS).map(([k, v]) => [k, v[0], k === 'm' || k === 's' || k === 'u' ? 1 : 0])))} ${row('Number of guests', inp('n', 50000, 'Number of guests', 80))}`,
+    empty: 'one counter, one row', res: '1 row', speed: 1300,
+    build: b => {
+      const n = int(b, 'n', 1, 1e8, 50000), rows = [], out = [{ rows: li('ok', 'desk.requests', '1 row'), m: 'A counter without tags is one single number. It says how many, and nothing else.', res: '1 row' }]; let t = 1;
+      Object.entries(TAGS).filter(([k]) => isOn(b, 't', k)).forEach(([k, [name, v]]) => {
+        const x = k === 'g' ? n : v, old = t; t *= x;
+        rows.push(li(t > 1e5 ? 'bad' : t > 1e4 ? 'on' : 'ok', name, `${num(x)} different values, ${num(old)} × ${num(x)} = ${num(t)}`));
+        out.push({ rows: rows.join(''), m: `The tag <b>${name}</b> has ${num(x)} values. Each row from before is divided into ${num(x)}. ${k === 'g' ? '<mark>This tag grows with your success.</mark>' : ''}`, res: `up to ${num(t)} rows`, bad: t > 1e5 });
+      });
+      out.push({ rows: rows.join('') || li('ok', 'desk.requests', '1 row'), m: t > 1e5 ? `Up to ${num(t)} rows, each one kept in the memory of your service and sent again every few seconds. <mark>Put the guest into the log and not into a tag.</mark>` : `At most ${num(t)} rows. Not every combination really occurs, so it will be fewer. That is fine.`, res: `up to ${num(t)} rows`, bad: t > 1e5 });
+      return out;
+    } });
+
+  /* ---------- jolat: average, median, p99 ---------- */
+  W.jolat = el => stage(el, {
+    title: 'What did the guests feel', sub: 'Write the times of some requests in milliseconds, with commas. Press Play and compare the average with the other numbers.',
+    top: row('Times in ms', inp('t', '5, 5, 6, 5, 7, 5, 6, 5, 6, 400', 'Times in milliseconds', 260)),
+    empty: 'nothing measured yet', res: 'no number yet',
+    build: b => {
+      let T = val(b, 't').split(/[,\s]+/).map(Number).filter(x => Number.isFinite(x) && x >= 0).slice(0, 20); if (!T.length) T = [5];
+      const S = [...T].sort((x, y) => x - y), n = S.length, avg = T.reduce((x, y) => x + y, 0) / n, at = p => Math.min(n, Math.max(1, Math.ceil(p * n))), p50 = S[at(.5) - 1], p99 = S[at(.99) - 1], max = S[n - 1] || 1, f = x => +x.toFixed(1);
+      const L = (A, hot) => A.map((x, i) => bar(`${i + 1}`, [[x / max * 100, hot === i ? HOT : OK]], `${x} ms`)).join(''), near = T.filter(x => Math.abs(x - avg) <= avg * .3).length;
+      return [{ rows: L(T, -1), m: `${n} requests in the order in which they came.` },
+        { rows: L(T, -1), m: `The average is the sum divided by ${n}: <mark>${f(avg)} ms</mark>. ${near ? `${many(near, 'request')} really took about that long.` : 'Not a single request took about that long.'}`, res: `average ${f(avg)} ms` },
+        { rows: L(S, -1), m: 'Now sort them, the fastest first.', res: `average ${f(avg)} ms` },
+        { rows: L(S, at(.5) - 1), m: `The median, p50, is the value in the middle, place ${at(.5)}. Half of the guests waited ${p50} ms or less.`, res: `p50 ${p50} ms, average ${f(avg)} ms` },
+        { rows: L(S, at(.99) - 1), m: `For p99 go to place 0.99 × ${n}, rounded up, which is place ${at(.99)}. 99 of 100 guests waited ${p99} ms or less. <mark>The slow ones become visible here.</mark>`, res: `p50 ${p50} ms, p99 ${p99} ms, average ${f(avg)} ms`, bad: p99 > 5 * p50 }];
+    } });
+
+  /* ---------- jotrace: one request as bars ---------- */
+  W.jotrace = el => stage(el, {
+    title: 'Where did the time go', sub: 'An order asks three services. Set the times, and decide whether they are asked one after the other. Each bar is a span.',
+    top: `${row('kitchen, ms', inp('a', 120, 'Kitchen', 60))} ${row('payment, ms', inp('c', 300, 'Payment', 60))} ${row('guest card, ms', inp('d', 80, 'Guest card', 60))} ${row('own work of the desk, ms', inp('o', 20, 'Own work', 60))} ${row('Way of asking', chips('p', [['par', 'all three at the same time', 0]]))}`,
+    empty: 'no span yet', res: 'no trace yet',
+    build: b => {
+      const A = [['kitchen', int(b, 'a', 0, 1e5, 120)], ['payment', int(b, 'c', 0, 1e5, 300)], ['guest card', int(b, 'd', 0, 1e5, 80)]], own = int(b, 'o', 0, 1e5, 20), par = isOn(b, 'p', 'par');
+      const inner = par ? Math.max(...A.map(x => x[1])) : A.reduce((s, x) => s + x[1], 0), all = Math.max(1, own + inner), pc = x => x / all * 100, half = own / 2, slow = A.reduce((x, y) => y[1] > x[1] ? y : x);
+      const top = bar('POST /orders, at the desk', [[100, OK]], `0 to ${all} ms, no parent`); let at = half; const rows = [top], out = [{ rows: top, m: `The first span covers the whole request, ${all} ms. It has no parent. If you only measured this, you would know that it is slow and not why.` }];
+      A.forEach(([n, d]) => { rows.push(bar(`call to ${n}`, [[pc(at), GAP], [pc(d), n === slow[0] ? HOT : OK]], `${at} to ${at + d} ms, parent: POST /orders`)); out.push({ rows: rows.join(''), m: `The desk calls the ${n} and sends the number of the trace along. The new span begins at ${at} ms and takes ${d} ms.` }); if (!par) at += d; });
+      out.push({ rows: rows.join(''), m: `The longest part is <mark>${slow[0]} with ${slow[1]} ms</mark>, ${Math.round(slow[1] / all * 100)} percent of the whole. ${par ? 'The bars lie over each other, so only the longest one counts.' : `The bars form stairs, so each one waits for the one before. Side by side it would take ${own + Math.max(...A.map(x => x[1]))} ms.`}`, res: `${all} ms, of which ${slow[0]} ${slow[1]} ms` });
       return out;
     } });
 })();
