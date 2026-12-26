@@ -584,3 +584,32 @@ FULL_MAIN = SESSION_MAIN.replace('mod error;\nmod password;', 'mod error;\nmod l
         .route("/loans/{id}", get(loans::one))
         .layer(CsrfLayer''') \
   .replace('Passwords::new(2) }', 'Passwords::new(2), limiter: Limiter::default() }')
+
+FULL_LIB = FULL_MAIN.split('#[tokio::main]')[0].replace('mod session;', 'mod session;\n').replace('#[derive(Clone, FromRef)]\nstruct App', '#[derive(Clone, FromRef)]\npub struct App') + '''/// The whole service. The caller brings the database.
+pub fn app(db: PgPool) -> Router {
+    Router::new()
+        .route("/members", post(register))
+        .route("/login", post(login))
+        .route("/logout", post(logout))
+        .route("/me", get(me))
+        .route("/books", post(loans::add_book))
+        .route("/books/{id}/loans", post(loans::lend))
+        .route("/loans/{id}", get(loans::one))
+        .layer(CsrfLayer::new())
+        .with_state(App { db, passwords: Passwords::new(2), limiter: Limiter::default() })
+}
+'''
+FULL_LIB = FULL_LIB.replace('mod error;', 'mod error;', 1)
+LIB_MAIN = '''
+use sqlx::PgPool;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    tracing_subscriber::fmt().without_time().with_target(false).init();
+    let db = PgPool::connect(&std::env::var("DATABASE_URL")?).await?;
+    sqlx::migrate!().run(&db).await?;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
+    axum::serve(listener, library::app(db)).await?;
+    Ok(())
+}
+'''

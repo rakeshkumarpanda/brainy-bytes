@@ -7,7 +7,7 @@ from coreaikit import recap
 from pykit import grow
 from rskit import RKit, chapter, files, show, lab, see
 from axumkit import prog, story, fill, spread, at
-from axumlib import ERR, FULL_MAIN, LIMIT, LOANS, MEMBER, MIG, PASSWORD, SESSION
+from axumlib import ERR, FULL_LIB, LIB_MAIN, LIMIT, LOANS, MEMBER, MIG, PASSWORD, SESSION
 
 chapter('rs-axum-test')
 K = RKit()
@@ -276,35 +276,6 @@ async fn a_mail_service_that_hangs_is_502_after_3_seconds() {
     let r = post(&app(mail), "/reminders", json!({ "member": "asha", "title": "Dune", "days": 3 })).await;
     assert_eq!(r.status, 502);
     assert_eq!(start.elapsed().as_secs(), 3);
-}
-'''
-
-FULL_LIB = FULL_MAIN.split('#[tokio::main]')[0].replace('mod session;', 'mod session;\n').replace('#[derive(Clone, FromRef)]\nstruct App', '#[derive(Clone, FromRef)]\npub struct App') + '''/// The whole service. The caller brings the database.
-pub fn app(db: PgPool) -> Router {
-    Router::new()
-        .route("/members", post(register))
-        .route("/login", post(login))
-        .route("/logout", post(logout))
-        .route("/me", get(me))
-        .route("/books", post(loans::add_book))
-        .route("/books/{id}/loans", post(loans::lend))
-        .route("/loans/{id}", get(loans::one))
-        .layer(CsrfLayer::new())
-        .with_state(App { db, passwords: Passwords::new(2), limiter: Limiter::default() })
-}
-'''
-FULL_LIB = FULL_LIB.replace('mod error;', 'mod error;', 1)
-LIB_MAIN = '''
-use sqlx::PgPool;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    tracing_subscriber::fmt().without_time().with_target(false).init();
-    let db = PgPool::connect(&std::env::var("DATABASE_URL")?).await?;
-    sqlx::migrate!().run(&db).await?;
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
-    axum::serve(listener, library::app(db)).await?;
-    Ok(())
 }
 '''
 

@@ -798,3 +798,175 @@ const AXV = (() => {
     }
   });
 })();
+
+/* ================================================================ A.5 production */
+(() => {
+  const { t, cell, last, pl, yes } = AXV;
+
+  CW.trace('axvtrace', {
+    title: 'Where did the time go',
+    sub: 'One request asks for a page with loans. Choose how long each part takes and how the book titles are fetched, then read the spans.',
+    ask: 'Your parcel took nine days. Would you like to know on which table it lay for seven of them?',
+    rule: 'A TRACE SHOWS THE PARTS, A LOG LINE ONLY THE SUM',
+    take: f => { const l = last(f); return `The longest part is ${l.big}, with ${l.bigMs} of ${l.total} ms. Work on that one first.`; },
+    W: 400, H: 290,
+    params: [
+      { k: 'auth', label: 'Check the session, ms', type: 'range', v: 5, min: 1, max: 40 },
+      { k: 'n', label: 'Loans on the page', type: 'range', v: 6, min: 1, max: 8 },
+      { k: 'q', label: 'One query, ms', type: 'range', v: 10, min: 2, max: 30 },
+      { k: 'one', label: 'All titles in one query', type: 'check', v: false }
+    ],
+    tips: [{ t: 'A query for each title.', set: { auth: 5, n: 6, q: 10, one: false }, play: true }, { t: 'All titles at once.', set: { auth: 5, n: 6, q: 10, one: true }, play: true }, { t: 'A slow session check.', set: { auth: 40, n: 2, q: 5, one: true }, play: true }],
+    code: { rust: '@req info_span!("request", method, route)\n@auth #[instrument] async fn session(..)\n@list #[instrument] async fn loans(..)\n@tit #[instrument] async fn title(id)\n@done info!(ms, "done"); // one line' },
+    frames(p) {
+      const spans = [], fr = []; let now = 0; const add = (name, ms, k) => { spans.push({ name, from: now, ms, k }); now += ms; };
+      const n = +p.n, q = +p.q; add('session', +p.auth, 'auth'); add('loans', q, 'list'); if (yes(p.one)) add('titles', q, 'tit'); else for (let i = 0; i < n; i++) add('title ' + (i + 1), q, 'tit');
+      const total = now, sum = k => spans.filter(s => s.k === k).reduce((a, s) => a + s.ms, 0), parts = [['the session', sum('auth')], ['the list of loans', sum('list')], [yes(p.one) ? 'the query for all titles' : 'the titles together', sum('tit')]].sort((a, b) => b[1] - a[1]);
+      const S = o => fr.push({ total, spans, big: parts[0][0], bigMs: parts[0][1], ...o });
+      S({ upto: 0, line: 'req', say: 'The request arrives and the outer span begins.', calc: '0 ms' });
+      spans.forEach((s, i) => S({ upto: i + 1, line: s.k, say: `The span ${s.name} runs from ${s.from} to ${s.from + s.ms} ms.`, calc: `${s.from} + ${s.ms} = ${s.from + s.ms} ms` }));
+      S({ upto: spans.length, end: true, line: 'done', say: `The answer is ready after ${total} ms. The log line says only this number.`, calc: `total ${total} ms` });
+      return fr;
+    },
+    paint(z, f) {
+      const X = ms => 90 + 302 * ms / f.total, row = (y, name, a, b, c, on) => { t(z, name, 8, y + 10, { c: 'ink2' }); cell(z, X(a), y, Math.max(6, X(b) - X(a)), 20, '', c, { on }); };
+      const now = f.upto ? f.spans[f.upto - 1].from + f.spans[f.upto - 1].ms : 0;
+      row(10, 'request', 0, Math.max(1, now), 'cv', f.end);
+      f.spans.slice(0, f.upto).forEach((s, i) => row(34 + i * 21, s.name, s.from, s.from + s.ms, s.k === 'tit' ? 'orange' : 'green', i === f.upto - 1 && !f.end));
+      cell(z, 8, 250, 384, 34, f.end ? f.total + ' ms in all' : now + ' ms so far', f.end ? 'cv' : '', { on: f.end });
+    }
+  });
+
+  CW.trace('axvhist', {
+    title: 'The average hides the slow ones',
+    sub: 'A hundred requests come in. Most are fast. Choose how many are slow and how slow they are.',
+    ask: 'One guest has eaten two chickens and the other none. On average everybody had one. Who is hungry?',
+    rule: 'LOOK AT THE SLOWEST PERCENT, NOT AT THE MEAN',
+    take: f => { const l = last(f); return `The mean is ${l.mean} ms. But ${pl(l.slow, 'visitor')} of 100 waited ${l.ms} ms, and the mean does not tell you.`; },
+    W: 400, H: 290,
+    params: [
+      { k: 'slow', label: 'Slow ones of 100', type: 'range', v: 5, min: 0, max: 40 },
+      { k: 'ms', label: 'A slow one takes, ms', type: 'range', v: 900, min: 100, max: 3000, step: 100 },
+      { k: 'p', label: 'Percentile', type: 'select', v: '99', opts: [['50', 'p50'], ['90', 'p90'], ['95', 'p95'], ['99', 'p99']] }
+    ],
+    tips: [{ t: 'Five slow ones, and p99.', set: { slow: 5, ms: 900, p: '99' }, play: true }, { t: 'The same with p50.', set: { slow: 5, ms: 900, p: '50' }, play: true }, { t: 'Twenty very slow ones.', set: { slow: 20, ms: 3000, p: '90' }, play: true }],
+    code: { rust: '@rec histogram!("http_seconds").record(t);\n@buc // buckets: 0.05, 0.25, 1.0, more\n@mean // mean = sum / count\n@pct // p99: 99 of 100 were not slower' },
+    frames(p) {
+      const slow = +p.slow, ms = +p.ms, q = +p.p, fast = 20, b = [0, 0, 0, 0], fr = [], idx = v => v <= 50 ? 0 : v <= 250 ? 1 : v <= 1000 ? 2 : 3;
+      const mean = Math.round(((100 - slow) * fast + slow * ms) / 100), S = o => fr.push({ slow, ms, mean, b: b.slice(), ...o });
+      S({ line: 'rec', say: 'Each request writes down its time when it ends.', calc: '0 requests' });
+      b[0] += 100 - slow; S({ at: 0, line: 'buc', say: `${pl(100 - slow, 'request')} took ${fast} ms and ${100 - slow === 1 ? 'falls' : 'fall'} into the first bucket.`, calc: `${100 - slow} × ${fast} ms` });
+      if (slow) { b[idx(ms)] += slow; S({ at: idx(ms), line: 'buc', say: `${pl(slow, 'request')} took ${ms} ms.`, calc: `${slow} × ${ms} ms` }); }
+      S({ show: 'mean ' + mean + ' ms', line: 'mean', say: `The mean is ${mean} ms.`, calc: `(${100 - slow} × ${fast} + ${slow} × ${ms}) / 100 = ${mean}` });
+      const v = q <= 100 - slow ? fast : ms;
+      S({ show: `p${q} = ${v} ms`, hot: v !== fast, line: 'pct', say: `Sorted by time, number ${q} of 100 took ${v} ms. So p${q} is ${v} ms.`, calc: `${100 - slow} fast, number ${q} → ${v} ms` });
+      return fr;
+    },
+    paint(z, f) {
+      ['to 50 ms', 'to 250 ms', 'to 1 s', 'more'].forEach((n, i) => { const x = 8 + i * 97, h = 130 * f.b[i] / 100; cell(z, x, 12, 91, 134, '', '', { dash: [4, 3] }); if (h) cell(z, x, 12 + 134 - Math.max(4, h), 91, Math.max(4, h), '', i ? 'orange' : 'green', { on: f.at === i }); t(z, String(f.b[i]), x + 45, 162, { b: true, a: 'center' }); t(z, n, x + 45, 182, { a: 'center', c: 'ink2' }); });
+      cell(z, 8, 212, 384, 60, f.show || 'no number yet', f.show ? (f.hot ? 'red' : 'cv') : '', { on: !!f.show });
+    }
+  });
+
+  CW.trace('axvqueue', {
+    title: 'Jobs in a table, workers that do not collide',
+    sub: 'Each job takes one second. A job that fails is tried again after 2 seconds, and after 3 attempts it is put aside.',
+    ask: 'Three people wash dishes from the same pile. How do they avoid grabbing the same plate?',
+    rule: 'LOCK ONE, SKIP WHAT IS LOCKED',
+    take: f => last(f).dead ? 'The broken job did not stop the others. It waits as dead, until a person looks at it.' : 'No job was done twice at the same time, and none was forgotten.',
+    W: 400, H: 290,
+    params: [
+      { k: 'jobs', label: 'Jobs', type: 'range', v: 5, min: 1, max: 6 },
+      { k: 'w', label: 'Workers', type: 'range', v: 2, min: 1, max: 3 },
+      { k: 'bad', label: 'Job 1 fails', type: 'select', v: 'always', opts: [['no', 'never'], ['once', 'once'], ['always', 'always']] }
+    ],
+    tips: [{ t: 'Two workers, one hopeless job.', set: { jobs: 5, w: 2, bad: 'always' }, play: true }, { t: 'It works at the second attempt.', set: { jobs: 5, w: 2, bad: 'once' }, play: true }, { t: 'A single worker.', set: { jobs: 6, w: 1, bad: 'no' }, play: true }],
+    code: { rust: '@get SELECT ... WHERE run_at <= now()\n@get   LIMIT 1 FOR UPDATE SKIP LOCKED\n@ok state = \'done\'\n@err attempts + 1, run_at = later\n@dead state = \'dead\' after 3 attempts' },
+    frames(p) {
+      const J = Array.from({ length: +p.jobs }, (_, i) => ({ s: 'waiting', at: 0, n: 0, i })), w = +p.w, fr = []; let now = 0;
+      const S = o => fr.push({ now, w, j: J.map(x => ({ ...x })), hold: [], dead: J.some(x => x.s === 'dead'), ...o });
+      S({ say: `${pl(J.length, 'job')} ${J.length === 1 ? 'waits' : 'wait'} in the table.`, calc: `waiting: ${J.length}` });
+      while (J.some(x => x.s === 'waiting') && now < 20) {
+        const take = J.filter(x => x.s === 'waiting' && x.at <= now).sort((a, b) => a.at - b.at || a.i - b.i).slice(0, w);
+        if (!take.length) { now++; continue; }
+        S({ hold: take.map(x => x.i), line: 'get', say: `Second ${now}: ${take.map((x, k) => `worker ${k + 1} locks job ${x.i + 1}`).join(', ')}.`, calc: `locked: ${take.map(x => x.i + 1).join(', ')}` });
+        now++; const msg = [], ln = new Set();
+        take.forEach(x => { x.n++; const bad = x.i === 0 && (p.bad === 'always' || (p.bad === 'once' && x.n === 1)); if (!bad) { x.s = 'done'; ln.add('ok'); msg.push(`job ${x.i + 1} is done`); } else if (x.n >= 3) { x.s = 'dead'; ln.add('dead'); msg.push(`job ${x.i + 1} failed for the third time and is dead`); } else { x.at = now + 2; ln.add('err'); msg.push(`job ${x.i + 1} failed and waits until second ${x.at}`); } });
+        S({ line: [...ln], say: `Second ${now}: ${msg.join(', ')}.`, calc: `done: ${J.filter(x => x.s === 'done').length} of ${J.length}` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'the table jobs', 8, 14, { b: true, c: 'ink2' }); t(z, 'second ' + f.now, 392, 14, { a: 'right', b: true });
+      f.j.forEach((x, i) => { const h = f.hold.includes(i); cell(z, 8 + (i % 3) * 130, 28 + Math.floor(i / 3) * 70, 124, 62, 'job ' + (i + 1), h ? 'cv' : x.s === 'done' ? 'green' : x.s === 'dead' ? 'red' : '', { on: h, sub: h ? 'locked' : x.s === 'waiting' && x.at > f.now ? 'again at ' + x.at : x.s }); });
+      t(z, 'the workers', 8, 188, { b: true, c: 'ink2' });
+      const W = (384 - 6 * (f.w - 1)) / f.w;
+      for (let k = 0; k < f.w; k++) { const h = f.hold[k]; cell(z, 8 + k * (W + 6), 202, W, 66, 'worker ' + (k + 1), h === undefined ? '' : 'cv', { on: h !== undefined, sub: h === undefined ? 'free' : 'has job ' + (h + 1) }); }
+    }
+  });
+
+  CW.trace('axvstop', {
+    title: 'How to leave without dropping anybody',
+    sub: 'The server is asked to stop at second 0. One long request is running. The load balancer looks at /ready every 2 seconds, and a visitor comes in at second 1.',
+    ask: 'A shop closes at six. What happens to the people who are still inside, and to the one with a hand on the door?',
+    rule: 'SAY IT, WAIT, CLOSE THE DOOR, FINISH, LEAVE',
+    take: f => last(f).lost ? `${pl(last(f).lost, 'visitor')} got an error during a release that was meant to be harmless.` : 'Nobody noticed that the server was replaced.',
+    W: 400, H: 290,
+    params: [
+      { k: 'how', label: 'The program', type: 'select', v: 'good', opts: [['good', 'waits, then closes'], ['fast', 'closes at once, finishes requests'], ['none', 'does not listen to SIGTERM']] },
+      { k: 'len', label: 'The request needs, s', type: 'range', v: 5, min: 1, max: 14 },
+      { k: 'max', label: 'Patience of the platform, s', type: 'range', v: 10, min: 4, max: 15 }
+    ],
+    tips: [{ t: 'The polite way.', set: { how: 'good', len: 5, max: 10 }, play: true }, { t: 'The door closes at once.', set: { how: 'fast', len: 5, max: 10 }, play: true }, { t: 'A request that is longer than the patience.', set: { how: 'good', len: 14, max: 10 }, play: true }, { t: 'No handler for the signal.', set: { how: 'none', len: 5, max: 10 }, play: true }],
+    code: { rust: '@sig term.recv().await; // SIGTERM\n@rdy leaving.store(true) // /ready: 503\n@wait sleep(notice).await;\n@close // graceful shutdown: no new ones\n@bye server.await; tasks.wait().await;' },
+    frames(p) {
+      const len = +p.len, max = +p.max, fr = []; let lost = 0; const S = o => fr.push({ lost, max, len, door: 'open', req: 'running', newc: 'on the way', ...o });
+      S({ now: 0, line: 'sig', say: 'The platform sends SIGTERM and starts to count.', calc: `patience: ${max} s` });
+      if (p.how === 'none') { lost = 2; S({ now: 0, door: 'gone', req: 'cut off', newc: 'refused', line: 'sig', say: 'The program does not handle the signal, so it ends at once. The running request is cut off, and the next visitor finds nobody.', calc: 'lost: 2' }); return fr; }
+      let door = 'open';
+      if (p.how === 'good') { S({ now: 0, line: 'rdy', say: 'The address /ready now says 503. The program goes on answering.', calc: '/ready: 503' }); S({ now: 1, newc: 'answered', line: 'wait', say: 'The load balancer does not know yet and sends a visitor. He is served.', calc: 'second 1: 200' }); S({ now: 3, newc: 'answered', door: 'closed', line: 'close', say: 'By now the load balancer has looked and sends nobody any more. The door closes.', calc: 'waited 3 s' }); }
+      else { S({ now: 0, door: 'closed', line: 'close', say: 'The door closes at once. The running request may finish.', calc: 'no new ones' }); lost = 1; S({ now: 1, door: 'closed', newc: 'refused', line: 'close', say: 'The load balancer does not know yet and sends a visitor. He gets an error.', calc: 'lost: 1' }); }
+      door = 'closed'; const newc = p.how === 'good' ? 'answered' : 'refused';
+      if (len > max) { lost++; S({ now: max, door: 'gone', req: 'cut off', newc, line: 'bye', say: `At second ${max} the patience ends, and the platform sends SIGKILL. The request needed ${len} seconds.`, calc: `${len} > ${max} ✗` }); }
+      else { const e = Math.max(len, p.how === 'good' ? 3 : 1); S({ now: e, door: 'gone', req: 'answered', newc, line: 'bye', say: `The long request is answered at second ${len}. The program ends by itself.`, calc: `${e} ≤ ${max} ✓` }); }
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 14, 384, 60, f.door === 'open' ? 'the door is open' : f.door === 'closed' ? 'no new visitors' : 'the program has ended', f.door === 'open' ? 'green' : f.door === 'closed' ? 'orange' : '', { on: true });
+      cell(z, 8, 92, 186, 74, 'the long request', f.req === 'cut off' ? 'red' : f.req === 'answered' ? 'green' : 'cv', { sub: f.req }); cell(z, 206, 92, 186, 74, 'the next visitor', f.newc === 'refused' ? 'red' : f.newc === 'answered' ? 'green' : '', { sub: f.newc });
+      cell(z, 8, 194, 384, 30, '', ''); cell(z, 8, 194, Math.max(8, 384 * Math.min(1, f.now / f.max)), 30, '', 'orange', { on: true });
+      t(z, `second ${f.now} of ${f.max}`, 200, 250, { b: true, a: 'center' });
+    }
+  });
+
+  CW.trace('axvshed', {
+    title: 'Too many visitors at once',
+    sub: 'All requests arrive together. A place works on one request at a time. Choose how many may wait, and how long a visitor stays.',
+    ask: 'A queue of two hours stands in front of a small ice cream shop. What would an honest sign say?',
+    rule: 'SAY NO EARLY, OR WORK FOR PEOPLE WHO HAVE LEFT',
+    take: f => last(f).waste ? `${pl(last(f).waste, 'answer')} ${last(f).waste === 1 ? 'was' : 'were'} made for somebody who had already left. That work was wasted.` : 'Everybody who was let in got an answer in time, and the others knew at once.',
+    W: 400, H: 290,
+    params: [
+      { k: 'n', label: 'Requests', type: 'range', v: 40, min: 4, max: 80, step: 4 },
+      { k: 'c', label: 'Places at work', type: 'range', v: 4, min: 1, max: 8 },
+      { k: 'lim', label: 'May be inside', type: 'select', v: 'all', opts: [['all', 'everybody'], ['12', '12'], ['24', '24']] },
+      { k: 'pat', label: 'Patience, ms', type: 'range', v: 1000, min: 200, max: 3000, step: 200 }
+    ],
+    tips: [{ t: 'Everybody may come in.', set: { n: 40, c: 4, lim: 'all', pat: 1000 }, play: true }, { t: 'Only 12 inside.', set: { n: 40, c: 4, lim: '12', pat: 1000 }, play: true }, { t: 'Twice as many places.', set: { n: 40, c: 8, lim: 'all', pat: 1000 }, play: true }],
+    code: { rust: '@shed .layer(LoadShedLayer::new())\n@lim .layer(GlobalConcurrencyLimitLayer\n@lim     ::new(inside))\n@run let _place = places.acquire().await;\n@run query().await // 200 ms' },
+    frames(p) {
+      const n = +p.n, c = +p.c, ins = p.lim === 'all' ? n : Math.min(n, +p.lim), pat = +p.pat, no = n - ins, fr = []; let ok = 0, waste = 0;
+      const S = o => fr.push({ n, c, no, ok, waste, inn: ins, ...o });
+      S({ now: 0, no: 0, inn: n, line: 'shed', say: `${n} requests arrive at the same moment. ${pl(c, 'place')} can work.`, calc: `${n} requests` });
+      if (no) S({ now: 0, line: ['shed', 'lim'], say: `${ins} may come in. ${no} get 503 at once and can try again later.`, calc: `${n} − ${ins} = ${no} × 503` });
+      const r = Math.ceil(ins / c);
+      for (let i = 1; i <= r; i++) { const k = Math.min(c, ins - (i - 1) * c), t1 = i * 200; if (t1 <= pat) ok += k; else waste += k; if (i <= 2 || i === r || i % Math.ceil(r / 5) === 0) S({ now: t1, inn: ins - ok - waste, line: 'run', say: `After ${t1} ms ${pl(ok + waste, 'request')} ${ok + waste === 1 ? 'is' : 'are'} finished.${t1 > pat ? ` The visitors left after ${pat} ms.` : ''}`, calc: `${t1} ms: in time ${ok}, too late ${waste}` }); }
+      return fr;
+    },
+    paint(z, f) {
+      const bar = (y, name, v, c) => { t(z, name, 8, y + 18, { c: 'ink2' }); cell(z, 130, y, 262, 36, '', '', { dash: [4, 3] }); if (v) cell(z, 130, y, Math.max(10, 262 * v / f.n), 36, '', c, { on: true }); t(z, String(v), 384, y + 18, { a: 'right', b: true }); };
+      bar(12, 'inside, waiting', f.inn, 'cv'); bar(58, 'answered in time', f.ok, 'green'); bar(104, 'answered too late', f.waste, 'red'); bar(150, 'told no at once', f.no, 'orange');
+      cell(z, 8, 212, 384, 60, f.now + ' ms', '', { on: true });
+    }
+  });
+})();

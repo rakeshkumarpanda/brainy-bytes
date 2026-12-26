@@ -22025,6 +22025,26 @@ function rsAxumModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-axum-ship", title: "Axum on a server: settings, logs, metrics, jobs, a clean stop and limits", emoji: "A.5", page: "content/rust/rs-axum-ship.html",
+        summary: "Settings, logs, traces, metrics, a job queue, graceful shutdown, load shedding and the release build.",
+        keywords: ["production", "tracing", "metrics", "job queue", "graceful shutdown", "load shedding", "Docker"],
+        minutes: 100, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "config", title: "Settings that are checked before the doors open", emoji: "", group: "Lesson", keywords: ["configuration", "environment variable", "Config", "Secret", "Debug", "secrecy", ".env", "exit code", "fail fast", "feature flag"] },
+        { id: "logs", title: "Logs that a machine can search, and a thread through the maze", emoji: "", group: "Lesson", keywords: ["tracing", "structured logging", "JSON", "span", "instrument", "OpenTelemetry", "traceparent", "OTLP", "RUST_LOG", "EnvFilter", "log level", "sampling"] },
+        { id: "metrics", title: "Numbers that tell you before the visitors do", emoji: "", group: "Lesson", keywords: ["metrics", "Prometheus", "counter", "gauge", "histogram", "percentile", "p99", "MatchedPath", "cardinality", "alert", "Knight Capital", "Slack"] },
+        { id: "jobs", title: "Work that can wait goes into a queue", emoji: "", group: "Lesson", keywords: ["job queue", "SKIP LOCKED", "worker", "outbox", "retry", "backoff", "at least once", "idempotent", "dead letter", "tokio::spawn", "RabbitMQ", "Kafka"] },
+        { id: "stop", title: "Leave politely when you are asked to", emoji: "", group: "Lesson", keywords: ["graceful shutdown", "SIGTERM", "SIGKILL", "with_graceful_shutdown", "readiness", "liveness", "CancellationToken", "TaskTracker", "load balancer", "Kubernetes", "Docker", "rolling deploy"] },
+        { id: "limits", title: "Say no early on a bad day", emoji: "", group: "Lesson", keywords: ["load shedding", "LoadShedLayer", "GlobalConcurrencyLimitLayer", "HandleErrorLayer", "503", "Retry-After", "overload", "Little", "deadline", "circuit breaker", "retry storm", "load test"] },
+        { id: "release", title: "Build it small, ship it, and keep it fresh", emoji: "", group: "Lesson", keywords: ["release build", "lto", "codegen-units", "strip", "Docker", "multi stage", "distroless", "0.0.0.0", "rollback", "cargo audit", "cargo update", "axum 0.8 upgrade", "changelog", "overflow"] },
+        { id: "levels", title: "Practice: put your library on a server", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "runbook"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
