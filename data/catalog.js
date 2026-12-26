@@ -16229,6 +16229,25 @@ function goSvcModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-chi-echo", title: "chi and Echo: the same Go service on net/http, chi, Echo v5 and Gin", emoji: "3.3", page: "content/golang/go-chi-echo.html",
+        summary: "One bank behind four routers, one contract test, and a safe way to move from one router to the next.",
+        keywords: ["chi", "Echo", "net/http", "router comparison", "Echo v5 migration", "contract test", "strangler pattern"],
+        minutes: 95, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "One kitchen, several counters", emoji: "", group: "Lesson", keywords: ["chi", "Echo", "Gin", "net/http", "router comparison", "http.Handler", "contract test", "hexagonal", "Gorilla mux", "interface"] },
+        { id: "std", title: "The counter that comes with Go", emoji: "", group: "Lesson", keywords: ["ServeMux", "Go 1.22 routing", "PathValue", "pattern precedence", "middleware", "http.HandlerFunc", "405", "Allow", "MaxBytesReader", "JSON helpers"] },
+        { id: "chi", title: "chi: a better router and nothing else", emoji: "", group: "Lesson", keywords: ["chi", "chi.NewRouter", "Route", "Group", "With", "Mount", "radix tree", "chi middleware", "RealIP", "PathValue", "regular expression pattern"] },
+        { id: "echo", title: "Echo: handlers that return their errors", emoji: "", group: "Lesson", keywords: ["Echo", "echo.Context", "HTTPErrorHandler", "NewHTTPError", "Bind", "PathParam", "StartConfig", "GracefulTimeout", "WrapMiddleware", "central error handling"] },
+        { id: "v5", title: "Echo v4 to v5: what a big version change really means", emoji: "", group: "Lesson", keywords: ["Echo v5", "Echo v4", "migration", "major version", "import path", "echo.StatusCode", "errors.As", "type assertion", "breaking changes", "slog"] },
+        { id: "compare", title: "Where the four differ, and what speed is worth", emoji: "", group: "Lesson", keywords: ["benchmark", "router performance", "Gin vs Echo vs chi", "405", "trailing slash", "HEAD", "Content-Type", "HandleMethodNotAllowed", "AutoHandleHEAD", "nanoseconds"] },
+        { id: "choose", title: "Choosing one, and moving without closing the shop", emoji: "", group: "Lesson", keywords: ["choose a router", "strangler pattern", "Mount", "migration", "adapter", "chi in front of Gin", "rollback", "foreign key 23503", "check violation 23514"] },
+        { id: "levels", title: "Practice: exchange the counter", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "middleware chain", "pattern matching", "jsonErrors"] },
+        { id: "recap", title: "Chapter summary, and the end of the module", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

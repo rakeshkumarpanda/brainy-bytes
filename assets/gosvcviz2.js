@@ -20,7 +20,7 @@
       { k: 'amt', label: 'Rupees', type: 'range', v: 30, min: 1, max: 90 }
     ],
     tips: [{ t: 'Commit first, crash after it: the money moved and nobody was told.', set: { way: 'commit', at: 'mid' }, play: true }, { t: 'Mail first, crash after it: a mail about a transfer that never happened.', set: { way: 'mail', at: 'mid' }, play: true }, { t: 'The outbox survives the same crash.', set: { way: 'box', at: 'mid' }, play: true }, { t: 'The outbox and a crash right after the mail: it goes out twice.', set: { way: 'box', at: 'late' }, play: true }],
-    code: { go: '@begin tx, _ := pool.Begin(ctx)\n@save tx.Exec(ctx, insertTransfer)\n@box  tx.Exec(ctx, insertOutbox)\n@commit tx.Commit(ctx)\n@mail send(message)\n@mark pool.Exec(ctx, markAsSent)' },
+    code: { go: '@begin tx, _ := pool.Begin(ctx)\n@save tx.Exec(ctx, insertTransfer)\n@box tx.Exec(ctx, insertOutbox)\n@commit tx.Commit(ctx)\n@mail send(message)\n@mark pool.Exec(ctx, markAsSent)' },
     frames(p) {
       const a = +p.amt, w = p.way, at = p.at, fr = [];
       const st = { tr: '', box: '', mails: 0 }, S = o => fr.push({ way: w, a, ...st, ...o });
@@ -324,7 +324,7 @@
       { k: 'par', label: 'Read and check', type: 'select', v: 'seq', opts: [['seq', 'one after the other'], ['par', 'at the same time']] }
     ],
     tips: [{ t: 'The fraud check is the widest bar.', set: { db: 20, fr: 120, wr: 10, par: 'seq' }, play: true }, { t: 'Read and check side by side: the read costs nothing any more.', set: { db: 100, fr: 120, wr: 10, par: 'par' }, play: true }, { t: 'A slow query instead.', set: { db: 200, fr: 30, wr: 10, par: 'seq' }, play: true }],
-    code: { go: '@req ctx, span := tracer.Start(ctx, "POST")\n@db acc := readAccounts(ctx)\n@fr ok := fraud.Check(ctx, acc)\n@wr writeTransfer(ctx)\n@end span.End()' },
+    code: { go: '@req ctx, sp := tr.Start(ctx, "POST")\n@db acc := readAccounts(ctx)\n@fr ok := fraud.Check(ctx, acc)\n@wr writeTransfer(ctx)\n@end sp.End()' },
     frames(p) {
       const db = +p.db, f0 = +p.fr, wr = +p.wr, par = p.par === 'par', own = 4, fr = [], a = par ? 2 : 2 + db, m = par ? 2 + Math.max(db, f0) : 2 + db + f0, tot = m + wr + 2;
       const R = [['read accounts', 2, db, 'cv'], ['fraud check', a, f0, 'orange'], ['write transfer', m, wr, 'green']], S = (k, o) => fr.push({ tot, par, R: R.slice(0, k), open: k < 4, ...o });
@@ -395,7 +395,7 @@
       { k: 'rps', label: 'Requests per second for this server', type: 'range', v: 20, min: 1, max: 100 }
     ],
     tips: [{ t: 'Close at once: requests are lost.', set: { per: 5, fail: 1, wait: 0, rps: 20 }, play: true }, { t: 'Wait 6 seconds: none is lost.', set: { per: 5, fail: 1, wait: 6, rps: 20 }, play: true }, { t: 'Three bad answers are needed: 6 seconds are too short.', set: { per: 5, fail: 3, wait: 6, rps: 20 }, play: true }],
-    code: { go: '@sig <-ctx.Done()        // SIGTERM\n@no closing.Store(true) // readyz: 503\n@wait time.Sleep(drainDelay)\n@close server.Shutdown(ctx)' },
+    code: { go: '@sig <-ctx.Done() // SIGTERM\n@no closing.Store(true) // 503\n@wait time.Sleep(drainDelay)\n@close server.Shutdown(ctx)' },
     frames(p) {
       const per = +p.per, k = +p.fail, w = +p.wait, rps = +p.rps, know = per * k, lost = Math.max(0, know - w) * rps, fr = [], S = (now, o) => fr.push({ now, know, w, max: Math.max(know, w, 1) + 2, lost: 0, bal: true, srv: 'open', ...o });
       S(0, { line: 'sig', say: `SIGTERM arrives. The balancer asked a moment ago and heard yes. It sends ${pl(rps, 'request')} in each second.`, calc: `next question in ${per} s` });
@@ -418,6 +418,157 @@
       cell(z, 20, 120, 360, 30, '', ''); if (f.now) cell(z, 20, 120, Math.max(6, X(f.now) - 20), 30, '', 'cv', { on: true });
       [[f.know, 'cv', `balancer knows, ${f.know} s`, 174], [f.w, 'red', `door closes, ${f.w} s`, 200]].forEach(([s, c, n, y]) => { D.line(z.g, X(s), 116, X(s), y - 9, z.col[c], 2); t(z, n, Math.max(74, Math.min(X(s), 326)), y, { a: 'center', b: true, c }); });
       cell(z, 8, 226, 384, 52, f.lost ? `${f.lost} requests lost` : 'no request lost' + (f.now >= Math.max(f.know, f.w) && f.srv === 'closed' ? '' : ' so far'), f.lost ? 'red' : 'green', { on: true });
+    }
+  });
+})();
+
+/* ================================================================ 3.3 one bank, several routers */
+(() => {
+  const { t, cell, pl, last, D } = GSV;
+
+  /* which pattern of the standard mux wins */
+  const PATS = [['GET', '/accounts/{id}', 1], ['GET', '/accounts/me', 2], ['POST', '/transfers', 1], ['GET', '/files/{path...}', 1], ['', '/', 0]];
+  const fits = (pat, path) => {
+    const a = pat.split('/').slice(1), b = path.split('/').slice(1);
+    if (pat === '/') return true;
+    for (let i = 0; i < a.length; i++) { if (a[i].endsWith('...}')) return b.length > i; if (b[i] == null || (a[i][0] !== '{' && a[i] !== b[i])) return false; }
+    return a.length === b.length;
+  };
+  CW.trace('gsvmux', {
+    title: 'Which pattern gets the request',
+    sub: 'The mux of the standard library holds a few patterns. Choose a request and see who is left at the end.',
+    ask: 'A letter is addressed to Asha, third floor. One box says third floor, one says Asha. Into which box does it go?',
+    rule: 'THE MOST EXACT PATTERN WINS, THE ORDER DOES NOT MATTER',
+    take: f => last(f).code === 200 ? 'All patterns that fit are compared, and the most exact one gets the request. You can register them in any order.' : last(f).code === 405 ? 'The path was known and the method was not. The mux says 405 and lists the methods that would work.' : 'No pattern fits the path, so the answer is 404.',
+    W: 400, H: 290,
+    params: [
+      { k: 'm', label: 'Method', type: 'select', v: 'GET', opts: [['GET', 'GET'], ['HEAD', 'HEAD'], ['POST', 'POST'], ['DELETE', 'DELETE']] },
+      { k: 'path', label: 'Path', type: 'select', v: '/accounts/me', opts: ['/accounts/me', '/accounts/7', '/accounts/7/notes', '/transfers', '/files/2026/a.pdf'].map(x => [x, x]) },
+      { k: 'all', label: 'The pattern / is registered', type: 'select', v: 'no', opts: [['no', 'no'], ['yes', 'yes']] }
+    ],
+    tips: [{ t: 'Two patterns fit, and the exact one wins.', set: { m: 'GET', path: '/accounts/me', all: 'no' }, play: true }, { t: 'A known path with a wrong method: 405.', set: { m: 'DELETE', path: '/accounts/7', all: 'no' }, play: true }, { t: 'The same request when / catches everything.', set: { m: 'DELETE', path: '/accounts/7', all: 'yes' }, play: true }, { t: 'One part too many: 404.', set: { m: 'GET', path: '/accounts/7/notes', all: 'no' }, play: true }],
+    code: { go: '@path 1. does the path fit?\n@method 2. does the method fit?\n@win 3. the most exact one wins\n@none nobody left: 405 or 404' },
+    frames(p) {
+      const ps = PATS.filter(x => x[1] !== '/' || p.all === 'yes'), st = ps.map(() => ''), fr = [];
+      const S = o => fr.push({ req: `${p.m} ${p.path}`, ps, st: [...st], code: 0, ...o });
+      S({ line: 'path', say: `The request ${p.m} ${p.path} arrives. The mux holds ${pl(ps.length, 'pattern')}.`, calc: `${ps.length} in the race` });
+      const A = ps.map((x, i) => i).filter(i => fits(ps[i][1], p.path)); st.forEach((_, i) => { st[i] = A.includes(i) ? 'path' : 'out'; });
+      S({ line: 'path', say: A.length ? `The path fits ${pl(A.length, 'pattern')}. A name in braces stands for one part of the path, and three dots for all the rest.` : 'The path fits none of the patterns. Each part must have a partner.', calc: `path fits: ${A.length}` });
+      if (!A.length) { S({ line: 'none', code: 404, say: 'Nobody knows this path, so the answer is 404 Not Found.', calc: '404' }); return fr; }
+      const ok = (m) => !m || m === p.m || (m === 'GET' && p.m === 'HEAD'), B = A.filter(i => ok(ps[i][0])); A.forEach(i => { if (!B.includes(i)) st[i] = 'method'; });
+      S({ line: 'method', say: B.length ? `The method fits ${B.length} of these.${p.m === 'HEAD' && B.some(i => ps[i][0] === 'GET') ? ' A pattern with GET also takes HEAD.' : ''}` : `The path is known, but not with ${p.m}.`, calc: `path and method fit: ${B.length}` });
+      if (!B.length) { const al = [...new Set(A.map(i => ps[i][0]))].flatMap(m => m === 'GET' ? ['GET', 'HEAD'] : [m]).join(', '); S({ line: 'none', code: 405, say: `The mux answers 405 Method Not Allowed and says what would work: ${al}.`, calc: `405, Allow: ${al}` }); return fr; }
+      const w = B.reduce((a, b) => ps[b][2] > ps[a][2] ? b : a); B.forEach(i => { st[i] = i === w ? 'win' : 'less'; });
+      S({ line: 'win', code: 200, say: B.length > 1 ? `Of the ${B.length} that are left, ${ps[w][1]} is the most exact. It gets the request.` : `Only ${ps[w][1]} is left. It gets the request.`, calc: `${(ps[w][0] + ' ' + ps[w][1]).trim()} ✓` });
+      return fr;
+    },
+    paint(z, f) {
+      const N = { '': 'in the race', out: 'path differs', path: 'path fits', method: 'wrong method', less: 'less exact', win: 'gets the request' }, C = { '': '', out: '', path: 'orange', method: 'red', less: 'orange', win: 'green' };
+      cell(z, 8, 10, 384, 40, f.req, f.code >= 400 ? 'red' : 'cv', { on: true });
+      f.ps.forEach((x, i) => { const y = 60 + i * 38; cell(z, 8, y, 244, 32, (x[0] + ' ' + x[1]).trim(), C[f.st[i]], { on: f.st[i] === 'win', dash: f.st[i] === 'out' ? [4, 4] : undefined }); t(z, N[f.st[i]], 264, y + 16, { b: f.st[i] === 'win', c: C[f.st[i]] || 'ink2', w: 130 }); });
+      if (f.code >= 400) t(z, f.code === 404 ? 'answer: 404 Not Found' : 'answer: 405 Method Not Allowed', 200, 270, { a: 'center', b: true, c: 'red' });
+    }
+  });
+
+  /* the path of an error in Echo */
+  CW.trace('gsvecho', {
+    title: 'An error on its way to the client',
+    sub: 'In Echo a handler returns its error. One function turns it into a reply. Choose what went wrong and how this function looks for the status.',
+    ask: 'In a shop every complaint goes to one desk. What if the desk only reads letters in blue envelopes?',
+    rule: 'ASK THE WHOLE CHAIN OF THE ERROR FOR ITS STATUS',
+    take: f => last(f).wrong ? 'The status was inside the error all the time. A type assertion only looks at the outside, so the client got a 500.' : last(f).code === 500 ? 'Nobody gave this error a status. It is a fault of ours, so 500 is right, and the text goes into the log only.' : 'The desk opened the envelope and found the status inside.',
+    W: 400, H: 290,
+    params: [
+      { k: 'e', label: 'What goes wrong', type: 'select', v: 'none', opts: [['own', 'the handler: 400, bad id'], ['wrap', 'the same error, wrapped in text'], ['none', 'the router: no such page'], ['funds', 'the bank: too little money'], ['bug', 'the disk is full']] },
+      { k: 'h', label: 'The error handler uses', type: 'select', v: 'new', opts: [['old', 'err.(*echo.HTTPError)'], ['new', 'errors.As and StatusCode']] }
+    ],
+    tips: [{ t: 'No such page, asked in the new way: 404.', set: { e: 'none', h: 'new' }, play: true }, { t: 'No such page, asked in the old way: 500.', set: { e: 'none', h: 'old' }, play: true }, { t: 'One more envelope around the error, old way.', set: { e: 'wrap', h: 'old' }, play: true }, { t: 'A real fault stays a 500.', set: { e: 'bug', h: 'new' }, play: true }],
+    code: { go: '@ret return err\n@mw next(c) // middleware\n@old he, ok := err.(*echo.HTTPError)\n@bank status, _ := statusOf(err)\n@new errors.As(err, &he)\n@new echo.StatusCode(err)\n@out c.JSON(status, problem)' },
+    frames(p) {
+      const E = { own: ['HTTPError 400', 400, 'handler'], wrap: ['text(HTTPError 400)', 400, 'handler'], none: ['ErrNotFound', 404, 'router'], funds: ['ErrFunds', 422, 'handler'], bug: ['disk full', 0, 'handler'] }[p.e], old = p.h === 'old', fr = [];
+      const S = o => fr.push({ err: E[0], from: E[2], at: 0, code: 0, h: p.h, ...o }), want = E[1] || 500, got = old ? (p.e === 'own' ? 400 : 500) : want;
+      S({ at: 0, line: 'ret', say: E[2] === 'router' ? 'No route fits. The router itself makes an error, and no handler of yours runs.' : 'The handler cannot go on. It writes nothing and returns the error.', calc: E[0] });
+      S({ at: 1, line: 'mw', say: 'The error travels back through the middleware, as a normal return value. The one for the log can look at it.', calc: 'nothing sent yet' });
+      if (old) S({ at: 2, line: 'old', say: p.e === 'own' ? 'The handler asks: are you exactly an HTTPError. Yes, it is.' : `The handler asks: are you exactly an HTTPError. The answer is no${p.e === 'wrap' ? ', because there is a text around it' : ''}.`, calc: p.e === 'own' ? 'ok = true, code 400' : 'ok = false' });
+      else S({ at: 2, line: p.e === 'funds' ? 'bank' : 'new', say: p.e === 'funds' ? 'statusOf knows the errors of the bank. Too little money means 422.' : E[1] ? 'errors.As and StatusCode open one envelope after the other until something inside has a status.' : 'All envelopes are opened. Nothing inside has a status.', calc: E[1] ? `status ${E[1]}` : 'no status: 500' });
+      S({ at: 3, code: got, wrong: got !== want, line: 'out', say: got !== want ? `The client gets ${got}, as if our server were broken. Right would have been ${want}.` : `The client gets ${got}.${got === 500 ? ' The reason stands in the log and not in the reply.' : ''}`, calc: `${got} ${got !== want ? '✗' : '✓'}` });
+      return fr;
+    },
+    paint(z, f) {
+      [[f.from, 'makes the error'], ['middleware', 'lets it pass'], ['error handler', f.h === 'old' ? 'looks at the outside' : 'opens every envelope'], ['client', f.code ? 'gets ' + f.code : 'waits']].forEach(([n, s], i) => {
+        const y = 10 + i * 70, on = f.at === i; cell(z, 8, y, 200, 52, n, on ? (i === 3 ? (f.wrong || f.code === 500 ? 'red' : 'green') : 'cv') : '', { on, sub: s }); if (i < 3) D.arrow(z.g, 108, y + 54, 108, y + 68, z.col[f.at > i ? 'cv' : 'ink2'], f.at > i ? 3 : 1.5);
+      });
+      if (f.at < 3) { cell(z, 222, 10 + f.at * 70, 170, 52, f.err, 'orange', { on: true }); } else cell(z, 222, 220, 170, 52, 'status ' + f.code, f.wrong ? 'red' : f.code === 500 ? 'orange' : 'green', { on: true, sub: f.wrong ? 'misleading' : 'correct' });
+    }
+  });
+
+  /* what part of a request is the router */
+  CW.trace('gsvcost', {
+    title: 'How much does a faster router save',
+    sub: 'Set the time of the router and the time of the database. The numbers at the start come from our own runs.',
+    ask: 'You drive for an hour to a shop. Is it worth looking for a faster door handle?',
+    rule: 'MAKE THE BIGGEST PART SMALLER, NOT THE EASIEST ONE',
+    take: f => last(f).pct < 5 ? 'The router is too small a part of the request to matter. A single saved query is worth more than all routers together.' : 'Here the router is a real part of the time. This happens when an answer comes from memory.',
+    W: 400, H: 290,
+    params: [
+      { k: 'r', label: 'Router and JSON (ns)', type: 'range', v: 1000, min: 100, max: 5000, step: 100 },
+      { k: 'n', label: 'Queries for each request', type: 'range', v: 1, min: 0, max: 10 },
+      { k: 'd', label: 'One query takes (µs)', type: 'range', v: 60, min: 10, max: 5000, step: 10 }
+    ],
+    tips: [{ t: 'Our run: one quick query on the same machine.', set: { r: 1000, n: 1, d: 60 }, play: true }, { t: 'A database on another machine, 1 ms away.', set: { r: 1000, n: 1, d: 1000 }, play: true }, { t: 'Everything comes from memory.', set: { r: 1000, n: 0, d: 60 }, play: true }],
+    code: { go: '@r router // ns\n@d bank.Account(ctx, id) // µs\n@sum total := router + n*query\n@half total - router/2' },
+    frames(p) {
+      const r = +p.r / 1000, n = +p.n, d = n * +p.d, tot = r + d, pct = r / tot * 100, F = x => (x >= 100 ? Math.round(x) : +x.toFixed(2)).toLocaleString('en-US'), U = x => F(x) + (F(x) === '1' ? ' microsecond' : ' microseconds'), P = x => x >= 10 ? Math.round(x) : x < 0.01 ? 'under 0.01' : +x.toFixed(2), fr = [];
+      const S = o => fr.push({ r, d, tot, pct, n, show: 0, F, P, ...o });
+      S({ show: 1, line: 'r', say: `The router finds the handler, and the reply is turned into JSON. This takes ${U(r)}.`, calc: `${p.r} ns = ${F(r)} µs` });
+      S({ show: 2, line: 'd', say: n ? `The handler asks the database ${n === 1 ? 'once' : n + ' times'} and waits for ${U(d)}.` : 'The answer is already in memory. The handler asks nobody.', calc: `${n} × ${p.d} = ${F(d)} µs` });
+      S({ show: 3, line: 'sum', say: `Together that is ${U(tot)}. The router has ${P(pct)} percent of it.`, calc: `${F(r)} / ${F(tot)} = ${P(pct)} %` });
+      S({ show: 4, line: 'half', say: `Now take a router that is twice as fast. The request gets ${P(pct / 2)} percent shorter.`, calc: `${F(tot)} → ${F(tot - r / 2)} µs` });
+      return fr;
+    },
+    paint(z, f) {
+      const w = 384, wr = Math.max(2, f.r / f.tot * w);
+      t(z, 'one request', 8, 18, { b: true }); cell(z, 8, 32, w, 46, '', '', {});
+      if (f.show > 0) cell(z, 8, 32, wr, 46, '', 'orange', { on: true }); if (f.show > 1 && f.d) cell(z, 8 + wr, 32, w - wr, 46, '', 'cv', { on: true });
+      t(z, `router and JSON: ${f.F(f.r)} µs`, 8, 98, { b: true, c: 'orange' }); if (f.show > 1) t(z, `${pl(f.n, 'query', 'queries')}: ${f.F(f.d)} µs`, 392, 98, { a: 'right', b: true, c: 'cv' });
+      cell(z, 8, 124, w, 56, f.show > 2 ? `the router is ${f.P(f.pct)} percent` : 'the share of the router', f.show > 2 ? 'orange' : '', { on: f.show > 2 });
+      cell(z, 8, 196, w, 56, f.show > 3 ? `router twice as fast: ${f.P(f.pct / 2)} percent saved` : 'the gain of a faster router', f.show > 3 ? 'green' : '', { on: f.show > 3 });
+    }
+  });
+
+  /* moving to another router, one route after the other */
+  const RT = ['/accounts', '/transfers', '/reports', '/admin'];
+  CW.trace('gsvmove', {
+    title: 'Move one door at a time',
+    sub: 'The new router stands in front. It answers the routes that have moved and hands everything else to the old one.',
+    ask: 'A shop moves to a new building. Would you close for a month, or carry over one department after the other?',
+    rule: 'ONE ROUTE, ONE DEPLOY, ONE WAY BACK',
+    take: f => last(f).bug ? 'Only one route was wrong, and one deleted line brought the old handler back. The others never noticed.' : last(f).left ? 'The service worked in every step, although it had two routers for a while.' : 'All routes have moved. Now the old router and its dependency can be deleted.',
+    W: 400, H: 290,
+    params: [
+      { k: 'k', label: 'Routes that move', type: 'range', v: 2, min: 0, max: 4 },
+      { k: 'q', label: 'A request comes for', type: 'select', v: '/reports', opts: RT.map(x => [x, x]) },
+      { k: 'bug', label: 'The last move', type: 'select', v: 'ok', opts: [['ok', 'passes the contract test'], ['bad', 'has a mistake']] }
+    ],
+    tips: [{ t: 'Two routes have moved, and /reports has not.', set: { k: 2, q: '/reports', bug: 'ok' }, play: true }, { t: 'A mistake in the last move, and the way back.', set: { k: 3, q: '/reports', bug: 'bad' }, play: true }, { t: 'All four: the old router can go.', set: { k: 4, q: '/admin', bug: 'ok' }, play: true }],
+    code: { go: '@mount front.Mount("/", old)\n@move front.Mount("/accounts", a)\n@test go test -run TestContract\n@back // delete the line again\n@req front.ServeHTTP(w, r)' },
+    frames(p) {
+      const k = +p.k, bad = p.bug === 'bad' && k > 0, o = RT.map(() => 'old'), fr = [], S = x => fr.push({ o: [...o], q: '', hit: -1, ...x });
+      S({ line: 'mount', say: 'The new router is set in front and hands on everything. For the clients nothing has changed.', calc: 'moved 0 of 4' });
+      for (let i = 0; i < k; i++) {
+        const b = bad && i === k - 1; o[i] = b ? 'bad' : 'new';
+        S({ line: ['move', 'test'], say: b ? `${RT[i]} moves, and the contract test fails. The new handler gives another answer than the old one.` : `${RT[i]} moves. The contract test passes with the new router in front.`, calc: `moved ${b ? i : i + 1} of 4${b ? ' ✗' : ''}` });
+        if (b) { o[i] = 'old'; S({ bug: true, line: 'back', say: `The line for ${RT[i]} is taken out again. The old handler, which was never deleted, answers as before.`, calc: `moved ${i} of 4` }); }
+      }
+      const i = RT.indexOf(p.q), n = o[i] === 'new', left = o.filter(x => x === 'old').length;
+      S({ q: p.q, hit: i, bug: bad, left, line: 'req', say: `A request for ${p.q} arrives. The front ${n ? 'has a route for it and answers it itself.' : 'has no route for it and hands it to the old router.'}`, calc: `${p.q} → ${n ? 'new' : 'old'} ✓` });
+      if (!left) { S({ q: p.q, hit: i, bug: bad, left, gone: true, line: 'mount', say: 'No route is left in the old router. Delete the last line, the old code and the entry in go.mod.', calc: 'moved 4 of 4 ✓' }); }
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 100, 8, 200, 42, f.q ? 'GET ' + f.q : 'the new router in front', f.q ? 'cv' : '', { on: !!f.q });
+      t(z, 'new router', 100, 72, { a: 'center', b: true, c: 'green' }); t(z, f.gone ? 'deleted' : 'old router', 300, 72, { a: 'center', b: true, c: f.gone ? 'ink2' : 'orange' });
+      RT.forEach((r, i) => { const y = 88 + i * 48, s = f.o[i], hit = f.hit === i; cell(z, s === 'old' ? 204 : 8, y, 188, 40, r, s === 'bad' ? 'red' : s === 'new' ? 'green' : 'orange', { on: hit || s === 'bad', sub: hit ? 'answers' : undefined }); cell(z, s === 'old' ? 8 : 204, y, 188, 40, '', '', { dash: [4, 4] }); });
     }
   });
 })();
