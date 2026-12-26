@@ -11,10 +11,9 @@ Six sections, each a tab on the learning path (see 'parts' of the subject in dat
                                             macros
   Real world Rust           apps-topics/    command line tools, files and serde, web APIs, databases, WebAssembly,
                                             the Cargo toolchain
-  Axum in production        axum-topics/    an Axum service for real: extractors, state, errors and tower layers, sqlx with
-                                            Postgres, auth (more chapters later: testing and shipping). Every example is
-                                            a real Cargo project that is compiled, started and sent real requests at build
-                                            time (axumkit.py, read AXUM.md)
+  Axum in production        axum-topics/    one library service from the first route to production: extractors, state, errors
+                                            and layers, sqlx with Postgres, logins, tests, shipping. Every example is a real
+                                            Cargo project that runs at build time (axumkit.py, read AXUM.md)
   Pro level and careers     pro-topics/     performance, idiomatic design, no_std and embedded, what is new,
                                             careers and revision
 
@@ -66,7 +65,8 @@ PARTS = [
     {'part': 'abs', 'part_name': 'Building abstractions', 'topics': 'abs-topics', 'func': 'rsAbsModules'},
     {'part': 'sys', 'part_name': 'Memory and concurrency', 'topics': 'sys-topics', 'func': 'rsSysModules'},
     {'part': 'apps', 'part_name': 'Real world Rust', 'topics': 'apps-topics', 'func': 'rsAppsModules'},
-    {'part': 'axum', 'part_name': 'Axum in production', 'topics': 'axum-topics', 'func': 'rsAxumModules'},
+    {'part': 'axum', 'part_name': 'Axum in production', 'topics': 'axum-topics', 'func': 'rsAxumModules',
+     'css': BASE['css'] + ['clearwhy.css'], 'widgets': WIDGETS + ['clearwhy.js', 'axumviz.js']},
     {'part': 'pro', 'part_name': 'Pro level and careers', 'topics': 'pro-topics', 'func': 'rsProModules'},
 ]
 COMPACT_MAX = 14
@@ -129,15 +129,6 @@ def compile_run(src, c):
 def run_code(key, c):
     global RUSTC
     RUSTC = RUSTC or version()
-    if c.get('app') is not None:
-        import axumkit
-        cf = os.path.join(CACHE, 'run', 'app-' + axumkit.cache_key(c['slug'], key, dict(c, rustc=RUSTC)) + '.json')
-        if os.path.exists(cf):
-            return tuple(json.load(open(cf)))
-        out, rec = axumkit.run_app(c['slug'], key, c)
-        os.makedirs(os.path.dirname(cf), exist_ok=True)
-        json.dump([out, rec], open(cf, 'w'))
-        return out, rec
     h = hashlib.sha1(json.dumps([STAMP, RUSTC, c['src'], c['stdin'], c.get('fail'), c.get('panic'), c.get('deps'),
                                  c.get('trace', True), c.get('flags'), c.get('args')] + (['stderr'] if 'dbg!' in c['src'] or 'eprint' in c['src'] else [])).encode()).hexdigest()
     cf = os.path.join(CACHE, 'run', h + '.json')
@@ -262,14 +253,6 @@ def drop_placeholder(fn):
 
 
 def main():
-    try:
-        _main()
-    finally:
-        if 'axumkit' in sys.modules:
-            sys.modules['axumkit'].pg_down()   # only stops a Postgres that the build itself started
-
-
-def _main():
     v = re.search(r'rustc 1\.(\d+)', version())
     if not v or int(v.group(1)) < 100:
         raise SystemExit(f'{version() or "no rustc"}: the pages need rustc 1.100 or newer, see tools/rust-build/AXUM.md')
@@ -289,7 +272,11 @@ def _main():
         B.CFG.clear()
         B.CFG.update(BASE)
         B.CFG.update(P, topics=folder, marker='rs-' + P['part'] + '-build')
-        if (only and P['part'] != only) or (args and not any(a in ' '.join(os.listdir(folder)) for a in args)):
+        skip = (only and P['part'] != only) or (args and not any(a in ' '.join(os.listdir(folder)) for a in args))
+        if P['part'] == 'axum':
+            import axumkit
+            axumkit.ACTIVE = set() if skip else set(args) or None   # only run the programs of the pages that are written
+        if skip:
             chs = B.chapters()
             for T in chs:
                 T['part'], T['part_name'] = P['part'], P['part_name']
