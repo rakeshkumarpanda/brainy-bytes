@@ -302,6 +302,7 @@
       </header>
       <ol class="lp-steps">${steps.map(stepHtml).join('')}</ol>
       ${extra.map(m => `<div class="lp-extra"><h3>${esc(m.title)}</h3><p class="lede">${esc(m.blurb || '')}</p><ol class="lp-topics">${m.topics.filter(t => !t.soon).map(topicRow).join('')}</ol></div>`).join('')}
+      ${subj.next ? `<div class="lp-extra"><h3>${esc(subj.next.title)}</h3><p class="lede">${esc(subj.next.text)}</p><ul class="lp-next">${subj.next.items.map(x => `<li><a href="subject.html?s=${encodeURIComponent(x.s)}&amp;t=${encodeURIComponent(x.t)}"><b>${esc(x.title)}</b><span>${esc(x.text)}</span></a></li>`).join('')}</ul></div>` : ''}
     </div>`;
     main.querySelectorAll('[data-part]').forEach(a => a.addEventListener('click', e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
