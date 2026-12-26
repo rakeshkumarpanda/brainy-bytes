@@ -1,6 +1,18 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pystatichash": ["You repaint a door but leave the old photo in the catalogue. Which colour does the customer expect?",
+    "new content = new name. same name = the browser may use its old copy",
+    "Put a hash of the content into the name, let browsers keep it for ever, and keep the last release for open pages."],
+  "pycspgate": ["A party has a guest list at the door. What good is it if a stranger can write his own name on it?",
+    "a script runs only if its address or its nonce is on the list in the header",
+    "Allow your own files and scripts with a nonce. unsafe-inline takes the protection away again."],
+  "pymiglock": ["One slow customer at the counter, one who wants to close it for a second. Why does the whole queue stand still?",
+    "waiting time of visitors = until the lock is granted or lock_timeout is over",
+    "A quick change can stop a site while it waits. Give every migration a lock_timeout and repeat it."],
+  "pydeploysteps": ["You take down a road sign while half of the drivers still follow the old map. Who gets lost?",
+    "every state of the table must fit every version that is running",
+    "Add first, change the code, remove much later. A default in the table helps the version that does not know the column."],
   "pyfetchmodes": ["You are at the shop and call home: is there milk? Do you call again for each thing on the list?",
     "FETCH_ONE: 1 + n queries. FETCH_PEERS: 2. select_related: 1. FETCH_RAISE: an error",
     "FETCH_PEERS asks once for the whole list. FETCH_RAISE turns a forgotten relation into an error you can see."],

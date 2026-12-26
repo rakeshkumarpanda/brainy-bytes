@@ -23301,6 +23301,26 @@ function pyProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-django-ship", title: "Django 6 in production: settings, static files, CSP, migrations", emoji: "3.2", page: "content/python/py-django-ship.html",
+        summary: "Safe settings, HTTPS behind a proxy, static files with hashes, Content Security Policy, migrations without downtime, release order and upgrades.",
+        keywords: ["Django", "Django 6.1", "deployment", "check --deploy", "static files", "WhiteNoise", "CSP", "zero downtime migrations", "db_default", "upgrade"],
+        minutes: 135, counts: {"lessons": 9, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "settings", title: "Settings that refuse to start", emoji: "", group: "Lesson", keywords: ["settings", "DEBUG", "SECRET_KEY", "SECRET_KEY_FALLBACKS", "ImproperlyConfigured", "environment variable", "check --deploy", "SILENCED_SYSTEM_CHECKS", "ALLOWED_HOSTS", "BadSignature"] },
+        { id: "https", title: "Behind the proxy: HTTPS, hosts and forms", emoji: "", group: "Lesson", keywords: ["SECURE_PROXY_SSL_HEADER", "X-Forwarded-Proto", "SECURE_SSL_REDIRECT", "redirect loop", "too many redirects", "CSRF", "403", "CSRF_TRUSTED_ORIGINS", "HSTS", "preload", "SESSION_COOKIE_SECURE", "ALLOWED_HOSTS", "health check", "gunicorn"] },
+        { id: "static", title: "Static files with a fingerprint in the name", emoji: "", group: "Lesson", keywords: ["static files", "collectstatic", "STATIC_ROOT", "manifest", "hash", "fingerprint", "cache busting", "Cache-Control", "immutable", "WhiteNoise", "CDN", "media files", "STORAGES"] },
+        { id: "csp", title: "A guest list for scripts: Content Security Policy", emoji: "", group: "Lesson", keywords: ["CSP", "Content Security Policy", "nonce", "unsafe-inline", "script-src", "connect-src", "form-action", "XSS", "report-only", "SECURE_CSP", "csp_override", "W027", "British Airways", "Magecart"] },
+        { id: "migrate", title: "A migration on a table that is in use", emoji: "", group: "Lesson", keywords: ["migration", "sqlmigrate", "lock_timeout", "AddIndexConcurrently", "CREATE INDEX CONCURRENTLY", "atomic = False", "RunPython", "backfill", "PGOPTIONS", "db_default", "ACCESS EXCLUSIVE", "lock queue", "GoCardless"] },
+        { id: "versions", title: "Two versions of the code, one table", emoji: "", group: "Lesson", keywords: ["zero downtime", "expand and contract", "db_default", "SeparateDatabaseAndState", "RemoveField", "RenameField", "db_column", "rolling deploy", "rollback", "IntegrityError", "backward compatible", "RunSQL"] },
+        { id: "release", title: "The order of a release, and the next Django", emoji: "", group: "Lesson", keywords: ["release", "deploy order", "makemigrations --check", "migrate", "backup", "pg_dump", "restore", "upgrade", "deprecated", "RemovedInDjango2028Warning", "MAILERS", "LTS", "CalVer", "Django 6.2", "Django 2028", "release notes"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "PostgreSQL", "WhiteNoise", "gunicorn", "lab", "LeetCode"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

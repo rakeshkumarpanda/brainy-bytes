@@ -682,3 +682,175 @@ PPV.cards('pyconnuse', {
     return fr;
   }
 });
+
+/* =====================================================================================================
+   Production 3.2  a changed CSS file and the memory of a browser
+   ===================================================================================================== */
+PPV.cards('pystatichash', {
+  title: 'The new page with the old colours',
+  sub: 'A visitor has been here before, and her browser remembers the CSS file. You change the colour from navy to teal and deploy. Choose how the file is named, how long browsers may keep it, and when she comes back.',
+  params: [
+    { k: 'way', label: 'Name of the file', type: 'select', v: 'plain', opts: [['plain', 'shop.css, always the same'], ['hash', 'with a hash of the content']] },
+    { k: 'm', label: 'Browsers may keep it for (days)', min: 0, max: 30, v: 7 },
+    { k: 'd', label: 'She comes back after (days)', min: 1, max: 30, v: 3 },
+    { k: 'keep', label: 'Keep the files of the last release', type: 'check', v: true }
+  ],
+  tips: [
+    { t: 'Same name, long memory: she sees the old colour.', set: { way: 'plain', m: 7, d: 3 }, play: true },
+    { t: 'Same name, no memory: right, and loaded again each time.', set: { way: 'plain', m: 0, d: 3 }, play: true },
+    { t: 'A new name for a new content: right and quick.', set: { way: 'hash', m: 30, d: 3, keep: true }, play: true },
+    { t: 'The old file is gone, and an open page needs it.', set: { way: 'hash', m: 30, d: 3, keep: false }, play: true }
+  ],
+  H: 340,
+  frames(p) {
+    const hash = p.way === 'hash', m = +p.m, d = +p.d, fr = [], A = hash ? 'shop.e4d1.css' : 'shop.css', B = hash ? 'shop.6b7d.css' : 'shop.css';
+    let srv = [{ t: A, s: 'navy' }], br = [], see = [{ t: 'nothing yet', k: 'dim' }], loads = 0;
+    const snap = (say, ex = {}) => fr.push({ say, cols: [{ h: 'On the server', w: 1, items: srv.map(x => ({ ...x })) }, { h: 'In her browser', w: 1, items: br.length ? br.map(x => ({ ...x })) : [{ t: 'empty', k: 'dim' }] }, { h: 'She sees', w: 0.9, items: see.map(x => ({ ...x })) }], ...ex });
+    snap(`<b>Release 1 is online.</b> The page asks for ${A}.`);
+    br = [{ t: A, s: `navy, good for ${m} ${m === 1 ? 'day' : 'days'}`, k: 'on' }]; see = [{ t: 'navy', s: 'correct', k: 'good' }]; loads = 1;
+    snap(`<b>Her first visit loads the file.</b> The header Cache-Control allows the browser to keep it for ${m} ${m === 1 ? 'day' : 'days'}.`);
+    br[0].k = ''; srv = hash ? [...(p.keep ? [{ t: A, s: 'navy, from release 1' }] : []), { t: B, s: 'teal', k: 'on' }] : [{ t: B, s: 'teal', k: 'on' }];
+    snap(hash ? `<b>Release 2 is online.</b> The content is different, so the name is different. ${p.keep ? 'The old file stays for pages that are still open.' : 'The old file was thrown away.'}` : '<b>Release 2 is online under the same name.</b> Nobody tells her browser that the content has changed.');
+    srv.forEach(x => { x.k = ''; });
+    if (hash) { see = p.keep ? [{ t: 'open tab: navy', s: 'old page, old file, both fit', k: 'good' }] : [{ t: 'open tab: no style', s: '404 for the old file', k: 'bad' }];
+      snap(p.keep ? '<b>A tab from yesterday loads the old file once more and gets it.</b> Old page and old file fit together.' : '<b>A tab from yesterday, or an old server during the deploy, still asks for the old name.</b> The answer is 404, and the page has no style.'); }
+    const stale = !hash && d < m, ask = hash ? B : A;
+    snap(`<b>After ${d} ${d === 1 ? 'day' : 'days'} she opens the shop again.</b> The new page asks for ${ask}. ${hash ? 'Her browser does not know this name.' : stale ? 'Her browser has a file with this name, and it is still allowed to use it.' : 'Her copy is too old, so the browser asks the server.'}`);
+    if (!stale) { loads++; br = hash ? [{ t: A, s: 'navy, no longer used', k: 'dim' }, { t: B, s: 'teal', k: 'on' }] : [{ t: B, s: 'teal', k: 'on' }]; }
+    see = [{ t: stale ? 'navy' : 'teal', s: stale ? 'the new page with old colours' : 'correct', k: stale ? 'bad' : 'good' }];
+    const bad = stale || hash && !p.keep;
+    snap(stale ? `<b>She sees the old colour for up to ${m - d} more ${m - d === 1 ? 'day' : 'days'}.</b> You see teal on your computer and do not understand the complaint.` : hash ? `<b>She sees the new colour at once.</b> And as long as nothing changes, the file is never loaded again.` : '<b>She sees the new colour.</b> The price is that a file with a short life is asked for again and again.', { foot: stale ? 'New page, old file' : bad ? 'Right for her, broken for open pages' : 'Page and file fit together', fk: bad ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 3.2  which script may run under a Content Security Policy
+   ===================================================================================================== */
+PPV.cards('pycspgate', {
+  title: 'The guest list for scripts',
+  sub: 'Five scripts are in one page. Two of them came in through a comment of an attacker. Choose the policy, and the browser decides for each script whether it may run.',
+  params: [
+    { k: 'way', label: 'script-src', type: 'select', v: 'nonce', opts: [['none', 'no policy at all'], ['self', "'self'"], ['nonce', "'self' and a nonce"], ['inline', "'self' and 'unsafe-inline'"]] },
+    { k: 'ro', label: 'Only report, do not block', type: 'check', v: false }
+  ],
+  tips: [
+    { t: 'No policy: everything runs, also the foreign ones.', set: { way: 'none', ro: false }, play: true },
+    { t: 'The nonce lets your own inline script in.', set: { way: 'nonce', ro: false }, play: true },
+    { t: 'unsafe-inline opens the door for the comment too.', set: { way: 'inline', ro: false }, play: true },
+    { t: 'Test mode: nothing is stopped, and you read what would be.', set: { way: 'nonce', ro: true }, play: true }
+  ],
+  H: 400,
+  frames(p) {
+    const S = [
+      { t: '/static/shop.js', s: 'your file', bad: false, self: 1 }, { t: 'startShop()', s: 'your inline script, has the nonce', bad: false, nonce: 1, inl: 1 },
+      { t: 'sendCookiesAway()', s: 'inline, from the comment', bad: true, inl: 1 }, { t: 'evil.example/x.js', s: 'foreign file, from the comment', bad: true }, { t: 'onclick="buy()"', s: 'your button, old style', bad: false, inl: 1 }];
+    const w = p.way, ok = x => w === 'none' || !!x.self || w === 'nonce' && !!x.nonce || w === 'inline' && !!x.inl, st = [], fr = [], ro = p.ro && w !== 'none';
+    const rule = { none: ['no header'], self: ["'self'"], nonce: ["'self'", "'nonce-r4nd0m'"], inline: ["'self'", "'unsafe-inline'"] }[w];
+    const snap = (say, i, ex = {}) => fr.push({ say, cols: [
+      { h: 'Scripts in the page', w: 1.15, items: S.map((x, j) => ({ t: x.t, s: x.s, k: j === i ? 'on' : j < st.length ? '' : 'dim' })) },
+      { h: 'The list', w: 0.75, items: rule.map(t => ({ t, mono: true })).concat(ro ? [{ t: 'report only', k: 'wait' }] : []) },
+      { h: 'The browser', w: 0.85, items: st.length ? st.map(x => ({ ...x })) : [{ t: 'has not decided', k: 'dim' }] }], ...ex });
+    snap(w === 'none' ? '<b>The page arrives without a policy.</b> The browser has no way to know what belongs to you.' : '<b>The page arrives with a policy in its header.</b> The header comes from your server. The comment cannot change it.', -1);
+    S.forEach((x, i) => {
+      const yes = ok(x), run = yes || ro;
+      st.push({ t: yes ? 'runs' : ro ? 'runs, reported' : 'blocked', s: x.bad ? 'from the attacker' : 'from you', k: x.bad ? (run ? 'bad' : 'good') : run ? 'good' : 'wait' });
+      const why = w === 'none' ? 'Without a list everybody may enter.' : x.self ? 'It comes from your own address.' : x.inl ? (w === 'nonce' ? (x.nonce ? 'It carries the number that stands in the header of this answer.' : x.bad ? 'It has no nonce, and the attacker cannot know it.' : 'An attribute cannot carry a nonce, so it must move into a file.') : w === 'inline' ? 'unsafe-inline allows every script that stands inside the page, whoever wrote it.' : 'Scripts inside the page are not on the list.') : 'Its address is not on the list.';
+      snap(`<b>${x.t} ${yes ? 'may run' : ro ? 'would be blocked' : 'is blocked'}.</b> ${why}${ro && !yes ? ' In test mode it runs all the same, and a report is sent.' : ''}`, i);
+    });
+    const evil = S.filter(x => x.bad && (ok(x) || ro)).length, own = S.filter(x => !x.bad && !ok(x) && !ro).length;
+    snap(evil ? `<b>${evil} of the 2 foreign scripts ran.</b> ${ro ? 'Test mode protects nobody. It shows you what to repair before you switch on.' : 'They can do everything that your own code can do on this page.'}` : `<b>None of the foreign scripts ran.</b> ${own ? `${own} of your own ${own === 1 ? 'was' : 'were'} stopped too, and you have to ${w === 'nonce' ? 'move it into a file' : `move ${own === 1 ? 'it' : 'them'} into a file${w === 'self' ? ' or use a nonce' : ''}`}.` : ''}`, -1, { foot: evil ? `Foreign scripts that ran: ${evil} of 2` : `Foreign scripts: 0 of 2, your own to repair: ${own}`, fk: evil ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 3.2  a quick migration that waits for a slow report
+   ===================================================================================================== */
+PPV.lanes('pymiglock', {
+  title: 'One slow reader, one quick change, and everybody behind it',
+  sub: 'A report has begun to read the table. A migration wants to change the table, which takes no time. Visitors arrive every second. Choose how long the report still needs and how long the migration may wait.',
+  params: [
+    { k: 'r', label: 'The report ends at (s)', min: 2, max: 10, v: 7 },
+    { k: 'lt', label: 'lock_timeout (s), 0 = none', min: 0, max: 4, v: 0 },
+    { k: 'n', label: 'Visitors', min: 1, max: 4, v: 4 }
+  ],
+  tips: [
+    { t: 'Without a limit the whole site waits for the report.', set: { r: 9, lt: 0, n: 4 }, play: true },
+    { t: 'The migration gives up after a second.', set: { r: 9, lt: 1, n: 4 }, play: true },
+    { t: 'Without a report nobody would have noticed.', set: { r: 2, lt: 0, n: 4 }, play: true }
+  ],
+  H: 420,
+  frames(p) {
+    const r = +p.r, lt = +p.lt, n = +p.n, m = 1, gives = lt > 0 && m + lt < r, free = gives ? m + lt : r, fr = [];
+    const V = Array.from({ length: n }, (_, i) => { const a = 1.5 + i; return { a, b: Math.max(a, free) }; });
+    const max = Math.max(r, ...V.map(v => v.b), free) + 1.5;
+    const bar = (a, b, now, k, t, kd) => a > now ? [] : [{ a, b: Math.max(a + 0.12, Math.min(b, now)), k: now >= b ? kd || k : k, t: Math.min(b, now) - a > 1.1 ? t : '' }];
+    const view = now => [{ n: 'report', bars: bar(0, r, now, 'on', 'reads') }, { n: 'migration', bars: bar(m, free, now, 'wait', 'waits'), marks: now >= free ? [{ x: free + 0.15, t: gives ? 'gave up' : 'done', k: gives ? 'bad' : 'good' }] : [] },
+      ...V.map((v, i) => ({ n: `visitor ${i + 1}`, bars: v.b > v.a ? bar(v.a, v.b, now, 'bad', 'waits') : [], marks: now >= v.b && now >= v.a ? [{ x: v.b + 0.15, t: 'ok', k: 'good' }] : [] }))];
+    const push = (say, now, ex = {}) => fr.push({ say, now, max, lanes: view(now), ...ex });
+    push('<b>The report reads the table.</b> Others can read and write at the same time. Nobody notices it.', 0.6);
+    push(`<b>At 1 s the migration asks for the table for itself alone.</b> It has to wait until the report is finished. ${lt ? `It has permission to wait ${lt} s.` : 'It will wait as long as it takes.'}`, m + 0.05);
+    const ev = [...V.map((v, i) => ({ t: v.a, i })), { t: free, end: 1 }].sort((a, b) => a.t - b.t || (a.end ? -1 : 1));
+    for (const e of ev) {
+      if (e.end) push(gives ? `<b>At ${free} s the migration gives up.</b> The way is free again, and all who stood behind it go on. The deploy reports an error and tries again later.` : `<b>At ${free} s the report is finished, and the migration gets the table.</b> It needs a few milliseconds. Then all the others go on.`, free + 0.2);
+      else { const v = V[e.i], w = v.b > v.a; push(w ? `<b>Visitor ${e.i + 1} only wants to read, and he has to wait.</b> The report would not disturb him. The migration stands before him in the queue.` : `<b>Visitor ${e.i + 1} is served at once.</b> Nothing stands in his way.`, v.a + 0.1); }
+    }
+    const worst = Math.max(...V.map(v => v.b - v.a)), cnt = V.filter(v => v.b > v.a).length, f = x => Math.round(x * 10) / 10;
+    push(cnt ? `<b>${cnt} ${cnt === 1 ? 'visitor' : 'visitors'} waited, the longest ${f(worst)} s.</b> ${gives ? 'Without the limit it would have been until the report ended.' : 'The migration itself was quick. Waiting for its turn stopped the site.'}` : '<b>Nobody had to wait.</b>', max - 0.05, { foot: gives ? `Longest wait ${f(worst)} s, migration must be repeated` : `Longest wait ${f(worst)} s, migration done`, fk: worst > 2 ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 3.2  the old and the new code on the same table
+   ===================================================================================================== */
+PPV.cards('pydeploysteps', {
+  title: 'Two versions, one table',
+  sub: 'While a deploy runs, both versions of the code work on the same table. Choose the change and the way, and watch whether both can live with every state of the table.',
+  params: [
+    { k: 'ch', label: 'The change', type: 'select', v: 'del', opts: [['add', 'add the column pages, not empty'], ['del', 'remove the column blurb'], ['ren', 'rename blurb to summary']] },
+    { k: 'way', label: 'The way', type: 'select', v: 'once', opts: [['once', 'one migration, then the code'], ['steps', 'in small steps']] }
+  ],
+  tips: [
+    { t: 'Remove at once: the old code asks for a column that is gone.', set: { ch: 'del', way: 'once' }, play: true },
+    { t: 'Remove in steps: first from the code, much later from the table.', set: { ch: 'del', way: 'steps' }, play: true },
+    { t: 'Add with default only: the old code cannot write any more.', set: { ch: 'add', way: 'once' }, play: true },
+    { t: 'A rename is an add, a copy and a removal.', set: { ch: 'ren', way: 'steps' }, play: true }
+  ],
+  H: 340,
+  frames(p) {
+    const off = { t: 'not running', k: 'dim' }, ok = s => ({ t: 'works', s, k: 'good' }), no = s => ({ t: 'breaks', s, k: 'bad' }), B = ['id', 'title', 'blurb'];
+    const X = {
+      'add once': [[['id', 'title'], ok('writes title'), off, 'Version 1 is running.', 'The table fits its code.'],
+        [['id', 'title', 'pages, no default'], no('writes a row without pages'), off, 'The migration adds the column with default=0.', 'Django gives the old rows a 0 and then takes the default away from the table. Version 1 does not send pages, and the database refuses.'],
+        [['id', 'title', 'pages, no default'], off, ok('writes pages'), 'Now version 2 is running everywhere.', 'All is well again. In between nobody could save a book.']],
+      'add steps': [[['id', 'title'], ok('writes title'), off, 'Version 1 is running.', 'The table fits its code.'],
+        [['id', 'title', 'pages, default 0'], ok('the table fills in 0'), off, 'The migration adds the column with db_default=0.', 'The default stays in the table, so a row without pages gets a 0.'],
+        [['id', 'title', 'pages, default 0'], ok('the table fills in 0'), ok('writes pages'), 'Both versions run side by side.', 'Each of them can read and write.'],
+        [['id', 'title', 'pages, default 0'], off, ok('writes pages'), 'Version 1 is gone.', 'Nothing has to be cleaned up. The default may stay.']],
+      'del once': [[B, ok('uses blurb'), off, 'Version 1 is running.', 'It reads all columns by name, also those that no page shows.'],
+        [['id', 'title'], no('SELECT ... blurb'), off, 'The migration drops the column.', 'Version 1 is still running, and each of its queries names blurb. Every page with books fails.'],
+        [['id', 'title'], off, ok('does not know blurb'), 'Now version 2 is running everywhere.', 'The errors stop when the last old copy is gone.']],
+      'del steps': [[B, ok('uses blurb'), off, 'Version 1 is running.', 'It reads all columns by name.'],
+        [['id', 'title', 'blurb, default empty'], ok('uses blurb'), off, 'Release A gives the column a default in the table.', 'Nobody needs it yet. The next version will.'],
+        [['id', 'title', 'blurb, default empty'], ok('uses blurb'), ok('does not send blurb'), 'Release B removes the field from the code only.', 'SeparateDatabaseAndState tells Django that it is gone and leaves the table alone. Both versions work.'],
+        [['id', 'title', 'blurb, default empty'], off, ok('does not send blurb'), 'Version 1 is gone.', 'Wait some days. As long as the column is there, you can go back.'],
+        [['id', 'title'], off, ok('does not miss it'), 'Release C drops the column.', 'Nobody asks for it any more.']],
+      'ren once': [[B, ok('uses blurb'), off, 'Version 1 is running.', 'It knows the name blurb.'],
+        [['id', 'title', 'summary'], no('blurb does not exist'), off, 'The migration renames the column.', 'For version 1 it is as if the column had been deleted.'],
+        [['id', 'title', 'summary'], off, ok('uses summary'), 'Now version 2 is running everywhere.', 'The errors stop with the last old copy.']],
+      'ren steps': [[B, ok('uses blurb'), off, 'Version 1 is running.', 'It knows the name blurb.'],
+        [['id', 'title', 'blurb', 'summary, default'], ok('uses blurb'), off, 'Release A adds the new column beside the old one.', 'With a default in the table, so that version 1 can go on writing.'],
+        [['id', 'title', 'blurb', 'summary, default'], ok('uses blurb'), ok('writes both, reads blurb'), 'Version 2 writes into both and still reads the old one.', 'What version 1 writes is only in blurb, so nobody may trust summary yet.'],
+        [['id', 'title', 'blurb', 'summary, filled'], off, ok('writes both, reads blurb'), 'Version 1 is gone, and a job copies the old rows.', 'In groups of some thousand. Afterwards both columns are equal.'],
+        [['id', 'title', 'blurb', 'summary, filled'], off, ok('then reads summary'), 'Release B reads the new column, and release C stops writing the old one.', 'Each of them can live with the one before.'],
+        [['id', 'title', 'summary, filled'], off, ok('uses summary'), 'Release D drops the old column.', 'Four releases for a better name. Often the old name is good enough, with db_column in the model.']]
+    }[`${p.ch} ${p.way}`];
+    const fr = X.map(([tb, a, b, h, t], i) => ({ say: `<b>${h}</b> ${t}`, cols: [
+      { h: 'Columns of the table', w: 1.1, items: tb.map(c => ({ t: c, k: i && !X[i - 1][0].includes(c) ? 'on' : '' })) }, { h: 'Version 1', w: 1, items: [a] }, { h: p.way === 'steps' ? 'Newer version' : 'Version 2', w: 1, items: [b] }] }));
+    const bad = X.some(x => x[1].k === 'bad' || x[2].k === 'bad'), l = fr[fr.length - 1];
+    fr.push({ ...l, say: bad ? '<b>Everything works at the end, and in the middle the site was broken.</b> A test at the end would find nothing.' : '<b>At no moment did a running version meet a table that it could not use.</b>', foot: bad ? 'Broken while the deploy was running' : 'Every state fits every running version', fk: bad ? 'bad' : 'good' });
+    return fr;
+  }
+});

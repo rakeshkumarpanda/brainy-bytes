@@ -76,7 +76,7 @@ def case(title, command, visits):
     print(title)
     for path, n in visits:
         seconds, threads = asyncio.run(visit(path, n))
-        print(f"   {n:2} x {path:10} {seconds:4.1f} s   threads: {'under 10' if threads < 10 else 'one for each visitor' if threads >= n else threads}")
+        print(f"   {n:2} x {path:10} {seconds:4.1f} s   threads: {'a few' if threads < 20 else 'one for each visitor' if threads >= n else threads}")
     server.send_signal(signal.SIGTERM)
     server.wait(timeout=15)
 
