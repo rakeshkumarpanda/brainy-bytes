@@ -1,6 +1,15 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pyfixture": ["You set the table for each guest and clear it after each guest. Which things stay on the table all evening?",
+    "build what the test names, remove it in the reverse order, even after a failure",
+    "Give expensive things the scope session, and anything a test can change the scope function."],
+  "pyoverride": ["In a fire drill nobody lights a fire. How does a test use the real app without the real bank?",
+    "the app looks in dependency_overrides first, then calls the real function",
+    "Replace what lies outside your service, and take every stand-in away after the test."],
+  "pysuite": ["Four cooks chop faster than one, but the roast still needs its hour. When is dinner ready?",
+    "time = setup + tests per worker &times; (clean up + test) + the slow test",
+    "Make each test cheap first, then add workers."],
   "pyrace": ["Two people read the same shopping list, and each crosses off one apple on a copy. How many apples does the list say?",
     "read, think, write loses changes. Lock, change in one statement, or check a version",
     "Never write back a number that you worked out from an old copy."],

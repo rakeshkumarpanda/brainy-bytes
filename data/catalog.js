@@ -23159,6 +23159,26 @@ function pyProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-fastapi-testing", title: "Testing a FastAPI service on a real database", emoji: "1.3", page: "content/python/py-fastapi-testing.html",
+        summary: "A real test database, async client and lifespan, rollback per test, overrides and fakes, factories, race and migration tests, speed and CI.",
+        keywords: ["pytest", "pytest-asyncio", "httpx", "FastAPI testing", "dependency_overrides", "fixture", "rollback", "SAVEPOINT", "factory", "CI"],
+        minutes: 130, counts: {"lessons": 9, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-25",
+        sections: [
+        { id: "real", title: "Why tests need the real database", emoji: "", group: "Lesson", keywords: ["SQLite", "PostgreSQL", "foreign key", "STRICT", "ilike", "unit test", "integration test", "mock", "FOR UPDATE", "aiosqlite"] },
+        { id: "first", title: "The first async tests, and one event loop", emoji: "", group: "Lesson", keywords: ["pytest-asyncio", "httpx", "AsyncClient", "ASGITransport", "LifespanManager", "TestClient", "event loop", "attached to a different loop", "asyncio_mode", "raise_app_exceptions"] },
+        { id: "rollback", title: "A clean database for every test, by never committing", emoji: "", group: "Lesson", keywords: ["fixture", "rollback", "SAVEPOINT", "create_savepoint", "join_transaction_mode", "flaky test", "test isolation", "sequence", "now()", "IntegrityError"] },
+        { id: "fakes", title: "Replace what lies outside: dependency overrides", emoji: "", group: "Lesson", keywords: ["dependency_overrides", "MockTransport", "fake", "mock", "stand-in", "payment", "Idempotency-Key", "timeout", "clock", "contract", "current_user"] },
+        { id: "suite", title: "Factories, fixtures and a complete suite", emoji: "", group: "Lesson", keywords: ["factory", "fixture", "conftest.py", "scope", "parametrize", "autouse", "test data", "coverage", "edge case"] },
+        { id: "beyond", title: "What a rollback cannot test: races, migrations, queries", emoji: "", group: "Lesson", keywords: ["race condition", "TRUNCATE", "concurrency test", "query count", "N + 1", "compare_metadata", "alembic check", "migration test", "pytest.mark", "load test"] },
+        { id: "speed", title: "Fast enough to run all day, and in CI", emoji: "", group: "Lesson", keywords: ["CI", "GitHub Actions", "service container", "pytest-xdist", "worker_id", "template database", "durations", "flaky", "coverage", "TRUNCATE", "rollback"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "pytest", "lab", "LeetCode", "stack", "conftest.py"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

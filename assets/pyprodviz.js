@@ -381,3 +381,135 @@ PPV.cards('pyexpand', {
     return fr;
   }
 });
+
+/* =====================================================================================================
+   Production 1.3  the order in which pytest builds and removes fixtures
+   ===================================================================================================== */
+PPV.cards('pyfixture', {
+  title: 'When fixtures are built and removed',
+  sub: 'The test asks for client, client needs session, and session needs tables. Choose how many tests run, how long the tables live, and which test fails.',
+  params: [
+    { k: 'n', label: 'Tests', min: 1, max: 4, v: 2 },
+    { k: 'scope', label: 'Scope of the fixture tables', type: 'select', v: 'session', opts: [['session', 'session: once for the run'], ['function', 'function: for every test']] },
+    { k: 'bad', label: 'Test that fails (0 = none)', min: 0, max: 4, v: 0 }
+  ],
+  tips: [
+    { t: 'The tables are built once and shared.', set: { n: 3, scope: 'session', bad: 0 }, play: true },
+    { t: 'Everything is built again for every test.', set: { n: 3, scope: 'function', bad: 0 }, play: true },
+    { t: 'A failing test is cleaned up like the others.', set: { n: 2, scope: 'session', bad: 1 }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const n = +p.n, fr = [], S = { tables: 'dim', session: 'dim', client: 'dim' }, note = { tables: 'not built', session: 'not built', client: 'not built' };
+    const T = Array.from({ length: n }, (_, i) => ({ t: `test ${i + 1}`, s: 'waits', k: 'dim' }));
+    let builds = 0, undone = 0;
+    const snap = (say, hot, ex = {}) => fr.push({ say, cols: [
+      { h: 'Fixtures', w: 1.4, items: ['tables', 'session', 'client'].map(f => ({ t: f, s: note[f], k: hot === f ? 'on' : S[f] })) },
+      { h: 'Tests', w: 1, items: T.map(x => ({ ...x })) },
+      { h: 'Counted', w: 0.9, items: [{ t: `${builds} built`, s: 'code before yield' }, { t: `${undone} removed`, s: 'code after yield' }] }], ...ex });
+    const up = (f, why) => { builds++; S[f] = 'good'; note[f] = 'ready'; snap(`<b>${f} is built.</b> ${why}`, f); };
+    const down = (f, why) => { undone++; S[f] = 'dim'; note[f] = 'removed'; snap(`<b>${f} is removed.</b> ${why}`, f); };
+    for (let i = 0; i < n; i++) {
+      if (S.tables === 'dim') up('tables', p.scope === 'session' ? 'Its scope is session, so this happens once, before the first test that needs it.' : 'Its scope is function, so every test pays for new tables.');
+      else snap('<b>tables is still there.</b> The next test uses the same one, and nothing is built.', 'tables');
+      up('session', 'It opens a connection and begins the transaction of this test.');
+      up('client', 'It puts the override in place, so that the app uses this session.');
+      const bad = +p.bad === i + 1;
+      T[i] = { t: `test ${i + 1}`, s: bad ? 'failed' : 'passed', k: bad ? 'bad' : 'good' };
+      snap(bad ? `<b>Test ${i + 1} fails.</b> pytest writes down the error and goes on with the clean up as if nothing had happened.` : `<b>Test ${i + 1} runs and passes.</b> It got everything that it named in its arguments.`, null);
+      down('client', 'What was built last is removed first. The override is taken away.');
+      down('session', 'The transaction is rolled back, and the connection returns to the pool.');
+      if (p.scope === 'function') down('tables', 'The tables are dropped after every single test.');
+    }
+    if (p.scope === 'session') down('tables', 'The last test is over, so the tables go too.');
+    const f = fr[fr.length - 1];
+    f.foot = `${n} ${n === 1 ? 'test' : 'tests'}: ${builds} times built, ${undone} times removed`; f.fk = 'good';
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 1.3  dependency_overrides: what is real in a test, and what stays behind
+   ===================================================================================================== */
+PPV.cards('pyoverride', {
+  title: 'Which function does the app really call?',
+  sub: 'Test A pays an order. Test B runs next, without a login, and expects 401. Choose the stand-ins that test A puts in place, and whether they are taken away afterwards.',
+  params: [
+    { k: 'user', label: 'current_user in test A', type: 'select', v: 'fake', opts: [['real', 'the real check, no token sent'], ['fake', 'stand-in: a logged in customer']] },
+    { k: 'pay', label: 'Payment service in test A', type: 'select', v: 'ok', opts: [['real', 'the real address'], ['ok', 'stand-in: answers 201'], ['no', 'stand-in: answers 402'], ['slow', 'stand-in: never answers']] },
+    { k: 'clear', label: 'Clear the overrides after the test', type: 'check', v: true }
+  ],
+  tips: [
+    { t: 'Both replaced: fast, and no money moves.', set: { user: 'fake', pay: 'ok', clear: true }, play: true },
+    { t: 'The card is declined, on command.', set: { user: 'fake', pay: 'no', clear: true }, play: true },
+    { t: 'Nothing is cleared: test B is logged in by accident.', set: { user: 'fake', pay: 'ok', clear: false }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const fr = [], O = {};
+    const res = [{ t: 'test A', s: 'pays order 7', k: 'dim' }, { t: 'test B', s: 'no login, wants 401', k: 'dim' }];
+    const snap = (say, hot, k = 'on', ex = {}) => fr.push({ say, cols: [
+      { h: 'The endpoint asks for', w: 1, items: [{ t: 'current_user', s: 'who is calling', k: hot === 'u' ? k : '' }, { t: 'pay_http', s: 'client of the service', k: hot === 'p' ? k : '' }] },
+      { h: 'dependency_overrides', w: 1.2, items: Object.keys(O).length ? Object.entries(O).map(([a, b]) => ({ t: a, s: `replaced: ${b}`, k: 'wait' })) : [{ t: '(empty)', s: 'the real functions run', k: 'dim' }] },
+      { h: 'Tests', w: 1, items: res.map(x => ({ ...x })) }], ...ex });
+    snap('<b>Before the test the dictionary is empty.</b> FastAPI would call the real functions.', null);
+    if (p.user === 'fake') O.current_user = 'a customer';
+    if (p.pay !== 'real') O.pay_http = { ok: 'answers 201', no: 'answers 402', slow: 'times out' }[p.pay];
+    res[0].k = 'on';
+    snap(Object.keys(O).length ? `<b>The fixture of test A writes ${Object.keys(O).length === 1 ? 'one stand-in' : 'two stand-ins'} into the dictionary.</b> The code of the app is not changed.` : '<b>Test A replaces nothing.</b> It runs against the real functions.', null);
+    let a;
+    if (p.user === 'real') { snap('<b>current_user is not in the dictionary, so the real check runs.</b> There is no token in the request.', 'u', 'bad'); a = [401, 'bad', 'The test never reached the payment code.']; }
+    else {
+      snap('<b>current_user is found in the dictionary.</b> The stand-in returns a customer, and no token is needed.', 'u', 'good');
+      if (p.pay === 'real') { snap('<b>pay_http is not in the dictionary.</b> The test would send a real request over the internet to the payment service.', 'p', 'bad'); a = ['network!', 'bad', 'It is slow, it fails when the service is down, and with a live key it moves money.']; }
+      else { snap(`<b>pay_http is found in the dictionary.</b> The stand-in ${{ ok: 'answers 201 at once', no: 'answers 402, as for a declined card', slow: 'raises a timeout at once, without any waiting' }[p.pay]}.`, 'p', 'good'); a = { ok: [200, 'good', 'The normal way works.'], no: [402, 'good', 'The app passed the refusal on.'], slow: [504, 'good', 'The app survived a silent partner.'] }[p.pay]; }
+    }
+    res[0] = { t: `test A: ${a[0]}`, s: a[1] === 'good' ? 'what the test wants' : 'not what was planned', k: a[1] };
+    snap(`<b>Test A ends with ${a[0] === 'network!' ? 'a real network call' : a[0]}.</b> ${a[2]}`, null);
+    if (p.clear) { for (const k of Object.keys(O)) delete O[k]; snap('<b>The fixture clears the dictionary.</b> The next test starts with the real functions again.', null); }
+    else snap('<b>Nobody clears the dictionary.</b> It belongs to the app object, and that lives as long as the test run.', null);
+    const leak = !!O.current_user;
+    res[1] = { t: `test B: ${leak ? 200 : 401}`, s: leak ? 'logged in by accident' : 'refused, as it should be', k: leak ? 'bad' : 'good' };
+    snap(leak ? '<b>Test B is let in, although it sent no token.</b> The stand-in of test A is still there. Run alone, test B passes, and that makes the mistake hard to find.' : '<b>Test B gets 401 from the real check.</b> This is the test that proves that the door is locked.', 'u', leak ? 'bad' : 'good',
+      { foot: leak ? 'A stand-in leaked into the next test' : a[1] === 'good' ? 'Both tests check what they claim to check' : 'Test B is fine, test A needs a stand-in', fk: leak || a[1] !== 'good' ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 1.3  how long the whole suite takes, with several workers
+   ===================================================================================================== */
+PPV.lanes('pysuite', {
+  title: 'How long does the whole suite take?',
+  sub: 'Each worker first makes its own database, which takes 2 s here. Then the tests are shared out. One slow test comes last, on worker 1. The clean up times are close to the measurement above.',
+  params: [
+    { k: 'n', label: 'Number of tests', min: 100, max: 2000, step: 100, v: 800 },
+    { k: 'way', label: 'Clean up for each test', type: 'select', v: '28', opts: [['1', 'rollback, 1 ms'], ['28', 'TRUNCATE, 28 ms'], ['42', 'new tables, 42 ms']] },
+    { k: 'body', label: 'The test itself (ms)', min: 5, max: 50, step: 5, v: 10 },
+    { k: 'w', label: 'Workers', min: 1, max: 6, v: 1 },
+    { k: 'slow', label: 'One slow test (s)', min: 0, max: 10, v: 0 }
+  ],
+  tips: [
+    { t: 'One worker and TRUNCATE.', set: { n: 800, way: '28', body: 10, w: 1, slow: 0 }, play: true },
+    { t: 'Rollback instead: nearly as good as four workers.', set: { n: 800, way: '1', body: 10, w: 1, slow: 0 }, play: true },
+    { t: 'One slow test decides when everybody can go home.', set: { n: 800, way: '1', body: 10, w: 4, slow: 10 }, play: true }
+  ],
+  H: 400,
+  frames(p) {
+    const n = +p.n, w = +p.w, each = (+p.way + +p.body) / 1000, slow = +p.slow, r = x => Math.round(x * 10) / 10, setup = 2;
+    const share = Array.from({ length: w }, (_, i) => Math.floor(n / w) + (i < n % w ? 1 : 0)), end = share.map((s, i) => setup + s * each + (i === 0 ? slow : 0));
+    const total = Math.max(...end), max = Math.max(4, total * 1.05), fr = [];
+    const lanes = now => share.map((s, i) => { const bars = [{ a: 0, b: setup, t: 'db', k: 'wait' }], e = setup + s * each;
+      if (now > setup) bars.push({ a: setup, b: Math.min(now, e), t: now >= e ? `${s} tests` : 'tests', k: 'on' });
+      if (i === 0 && slow && now > e) bars.push({ a: e, b: Math.min(now, e + slow), t: 'slow test', k: 'bad' });
+      return { n: `worker ${i + 1}`, bars }; });
+    fr.push({ say: `<b>${w === 1 ? 'The worker makes its' : `Each of the ${w} workers makes its own`} database.</b> ${w === 1 ? 'This is paid once.' : 'They must not share one, or they would empty each other’s tables.'}`, now: setup, max, lanes: lanes(setup) });
+    const mid = setup + share[0] * each / 2;
+    fr.push({ say: `<b>One test costs ${Math.round(each * 1000)} ms.</b> Of this, ${p.way} ms are clean up and ${p.body} ms are the test itself.`, now: mid, max, lanes: lanes(mid) });
+    const plain = setup + share[0] * each;
+    fr.push({ say: `<b>After ${r(plain)} s the ordinary tests are done.</b> That is ${setup} s for the database and ${share[0]} times ${Math.round(each * 1000)} ms on the fullest worker.`, now: plain, max, lanes: lanes(plain) });
+    if (slow) fr.push({ say: `<b>One worker is busy ${slow} s longer with a single test.</b> ${w > 1 ? 'The others are finished and wait. More workers would not help.' : 'Everything waits for it.'}`, now: total, max, lanes: lanes(total) });
+    const f = fr[fr.length - 1]; f.foot = `${n} tests in ${r(total)} s`; f.fk = total <= 15 ? 'good' : 'bad';
+    return fr;
+  }
+});
