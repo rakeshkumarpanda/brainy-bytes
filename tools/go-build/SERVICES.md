@@ -1,6 +1,6 @@
 # Go services: guide for the next writer
 
-Module "Go services", topic files in `svc-topics/`: `01-go-gin`, `02-go-gin-middleware`, `03-go-svc-data`, `04-go-svc-test` are written in depth. Chapters 5 to 7 (go-svc-jobs, go-svc-ops, go-chi-echo) follow. Every program on these pages really ran on the build machine: a real server, real requests, real PostgreSQL 16.
+Module "Go services", topic files in `svc-topics/`: `01-go-gin`, `02-go-gin-middleware`, `03-go-svc-data`, `04-go-svc-test`, `05-go-svc-jobs`, `06-go-svc-ops`, `07-go-chi-echo`. All seven chapters are written in depth, so the module is complete. Every program on these pages really ran on the build machine: a real server, real requests, real PostgreSQL 16.
 
 ## Set up once
 
@@ -18,7 +18,7 @@ python3 /mnt/project-files/system-design-course/prose.py content/golang/go-gin.h
 node tools/why-build/check.js golang ; node tools/why-build/check.js golang --width 390
 ```
 
-Every topic file is loaded even when you build one slug, so a broken one stops all builds. Move it away while you work on another. A build also renumbers other pages. Restore those with `git checkout` before you commit. Results are cached in `.cache/s*.json` by files, commands and Go version. Texts (notes, title, only, sub) are not part of the key, so you can edit them without a new run.
+Every topic file is loaded even when you build one slug, so a broken one stops all builds. Move it away while you work on another. The link to the next chapter is only right after a build of the whole part, so end with `--part svc --fast` without a slug, and keep the page before yours. A build also renumbers other pages. Restore those with `git checkout` before you commit. Results are cached in `.cache/s*.json` by files, commands and Go version. Texts (notes, title, only, sub) are not part of the key, so you can edit them without a new run.
 
 ## The helpers (svckit.py, all arguments in its docstring)
 
@@ -43,8 +43,9 @@ Copy `03-go-svc-data.py`. Order: header comment with the versions that were chec
 
 ## Animations
 
-They live in `assets/gosvcviz.js`, on `CW.trace`, names start with `gsv`. Older ones (`gintree`, `ginonion`, `pgxtx`, `gofake` ...) are in `assets/gowidgets.js` with their words in `assets/why/golang.js`. A new one carries its words itself (`ask`, `rule`, `take`), so no other file changes.
+They live in `assets/gosvcviz.js` (chapters 1 to 4) and `assets/gosvcviz2.js` (chapters 5 to 7), on `CW.trace`, names start with `gsv`. Older ones (`gintree`, `ginonion`, `pgxtx`, `gofake` ...) are in `assets/gowidgets.js` with their words in `assets/why/golang.js`. A new one carries its words itself (`ask`, `rule`, `take`), so no other file changes.
 
+- Keep each code line to at most 33 characters, or it is cut at 1280 beside the picture. `check.js` does not see this, only a screenshot does.
 - `W: 400` and `H` near 290 keep the picture readable on a phone. Do not go wider.
 - `GSV` has `t` (text), `cell` (box with a label and `sub`), `pl` (plural), `last`, `D` (line, arrow). Colours: cv, orange, green, red, ink2.
 - `frames(p)` returns steps with `say`, `calc` and `line` (the `@name` marks in `code`). Throw an `Error` with a friendly text for settings that make no sense.
@@ -52,7 +53,7 @@ They live in `assets/gosvcviz.js`, on `CW.trace`, names start with `gsv`. Older 
 
 ## State of the module
 
-The bank (chapter 3) has `accounts` and `transfers`, `Server.Transfer`, `statusOf`. The books API (chapter 4) has `NewRouter(store)`, `memStore`, `PGStore`, `newTestPool`. Chapter 3 promises that the jobs chapter builds an outbox and an idempotency key. Chapter 4 names background jobs as the next chapter. Promised for later in chapters 1 to 4: clean stop and metrics (ops), the same service in chi and Echo.
+The bank (chapter 3) has `accounts` and `transfers`, `Server.Transfer`, `statusOf`. The books API (chapter 4) has `NewRouter(store)`, `memStore`, `PGStore`, `newTestPool`. Chapter 5 adds the outbox, River and the idempotency key, chapter 6 the settings, logs, metrics, traces and the clean stop. `bank_files()` in `svcbank.py` gives the bank with its jobs. Chapter 7 puts it behind a small interface `Bank` (`Account`, `Transfer`), with `newStd`, `newChi`, `newEcho`, `newGin` and one contract test. All promises of chapters 1 to 4 are kept.
 
 ## Facts that surprised me
 
@@ -66,3 +67,8 @@ The bank (chapter 3) has `accounts` and `transfers`, `Server.Transfer`, `statusO
 - Results with races (lost updates, deadlocks, coverage of goroutines) differ in each run. Write "in our run" or avoid the number.
 - go.dev is not reachable from here. Versions come from `proxy.golang.org/<module>/@latest`, claims from the module source in `/tmp/<task>-gomodcache`.
 - `testing/synctest` makes time limits testable, but not with a real network or database inside.
+- The router errors of Echo v5 (`echo.ErrNotFound`) are not `*echo.HTTPError` any more. Use `echo.StatusCode(err)`, or a 404 becomes a 500.
+- `:id` as the last part of an Echo v5 pattern also takes `/accounts/1/notes`, with the id `1/notes`.
+- `c.Bind` of Echo believes the Content-Type. The label that `curl -d` sends gives an empty struct and no error.
+- `Use` after a route panics in chi. In Gin it is silently ignored for that route.
+- Benchmarks are cached too. Delete the cache file only if you also read the prose about the numbers again.

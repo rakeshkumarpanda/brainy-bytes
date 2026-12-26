@@ -16190,6 +16190,65 @@ function goSvcModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "go-s3v", title: "Jobs and operation", emoji: "3", step: 3, part: "svc", level: "Advanced", blurb: "Background work that survives a crash, and a service you can look into.", topics: [
+      { id: "go-svc-jobs", title: "Background jobs in Go: outbox, SKIP LOCKED, River, idempotency keys and draining", emoji: "3.1", page: "content/golang/go-svc-jobs.html",
+        summary: "An outbox, River workers, retries, idempotency keys and a clean stop for a Go service on PostgreSQL.",
+        keywords: ["River", "background jobs", "outbox", "SKIP LOCKED", "idempotency key", "retry", "graceful shutdown"],
+        minutes: 95, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "Work that the guest should not wait for", emoji: "", group: "Lesson", keywords: ["background jobs", "worker", "queue", "goroutine lost", "deploy", "job queue", "Redis", "River install"] },
+        { id: "outbox", title: "The outbox: one commit for the fact and the message", emoji: "", group: "Lesson", keywords: ["outbox", "dual write", "relay", "at least once", "at most once", "exactly once", "NOTIFY", "LISTEN", "polling", "partial index"] },
+        { id: "skip", title: "Many workers, and no message taken twice", emoji: "", group: "Lesson", keywords: ["SKIP LOCKED", "FOR UPDATE", "row lock", "worker pool", "competing consumers", "ordering", "PostgreSQL queue"] },
+        { id: "river", title: "River: the same idea as a finished library", emoji: "", group: "Lesson", keywords: ["River", "riverqueue", "JobArgs", "Kind", "Worker", "InsertTx", "river_job", "rivermigrate", "MaxWorkers", "leader", "Subscribe"] },
+        { id: "retry", title: "Failing well: pauses, limits and giving up", emoji: "", group: "Lesson", keywords: ["retry", "backoff", "jitter", "MaxAttempts", "JobCancel", "JobSnooze", "NextRetry", "Timeout", "discarded", "panic in a job", "JobRetry", "dead letter"] },
+        { id: "key", title: "Doing it twice without doing harm", emoji: "", group: "Lesson", keywords: ["idempotency key", "Idempotency-Key", "idempotent", "ON CONFLICT DO NOTHING", "UNIQUE", "retry safe", "JobCompleteTx", "Stripe", "duplicate request"] },
+        { id: "drain", title: "Closing time: stop without dropping anything", emoji: "", group: "Lesson", keywords: ["graceful shutdown", "drain", "SIGTERM", "SIGKILL", "SoftStopTimeout", "StopAndCancel", "RescueStuckJobsAfter", "queues", "priority", "periodic jobs", "cron"] },
+        { id: "levels", title: "Practice: a back room for your service", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "UniqueOpts", "pause task", "key task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-svc-ops", title: "Operating a Go service: config, slog, Prometheus, OpenTelemetry, pprof and shutdown", emoji: "3.2", page: "content/golang/go-svc-ops.html",
+        summary: "Checked settings, logs, metrics, traces, profiles, health checks and a clean goodbye for a Go service.",
+        keywords: ["observability", "slog", "Prometheus", "OpenTelemetry", "pprof", "readiness", "graceful shutdown"],
+        minutes: 100, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "What you want to know at three in the morning", emoji: "", group: "Lesson", keywords: ["observability", "metrics", "logs", "traces", "profiles", "golden signals", "Prometheus", "OpenTelemetry", "saturation"] },
+        { id: "config", title: "Settings that are checked before the door opens", emoji: "", group: "Lesson", keywords: ["configuration", "environment variables", "os.Getenv", "errors.Join", "fail fast", "secrets", "LogValue", "twelve factor", "LOG_LEVEL"] },
+        { id: "logs", title: "Logs that can be searched", emoji: "", group: "Lesson", keywords: ["structured logging", "slog", "request ID", "canonical log line", "log levels", "JSON logs", "context logger", "log injection", "privacy"] },
+        { id: "metrics", title: "Metrics: counting instead of writing", emoji: "", group: "Lesson", keywords: ["Prometheus", "counter", "gauge", "histogram", "p95", "percentile", "buckets", "labels", "cardinality", "scrape", "PromQL", "histogram_quantile", "GaugeFunc", "alert"] },
+        { id: "traces", title: "Traces: following one request through everything", emoji: "", group: "Lesson", keywords: ["tracing", "span", "trace ID", "traceparent", "OpenTelemetry", "otelgin", "otelpgx", "waterfall", "sampling", "exporter", "OTLP", "context propagation"] },
+        { id: "pprof", title: "Profiles: which function burns the time", emoji: "", group: "Lesson", keywords: ["pprof", "CPU profile", "flat", "cum", "flame graph", "net/http/pprof", "goroutine profile", "heap profile", "admin port", "mallocgc", "sampling profiler"] },
+        { id: "health", title: "Alive, ready, and a quiet goodbye", emoji: "", group: "Lesson", keywords: ["liveness", "readiness", "livez", "readyz", "health check", "graceful shutdown", "load balancer", "drain delay", "terminationGracePeriodSeconds", "WithoutCancel", "Kubernetes probes"] },
+        { id: "levels", title: "Practice: look into your own service", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "p95 task", "config task", "SLO"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-chi-echo", title: "chi and Echo: the same Go service on net/http, chi, Echo v5 and Gin", emoji: "3.3", page: "content/golang/go-chi-echo.html",
+        summary: "One bank behind four routers, one contract test, and a safe way to move from one router to the next.",
+        keywords: ["chi", "Echo", "net/http", "router comparison", "Echo v5 migration", "contract test", "strangler pattern"],
+        minutes: 95, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "One kitchen, several counters", emoji: "", group: "Lesson", keywords: ["chi", "Echo", "Gin", "net/http", "router comparison", "http.Handler", "contract test", "hexagonal", "Gorilla mux", "interface"] },
+        { id: "std", title: "The counter that comes with Go", emoji: "", group: "Lesson", keywords: ["ServeMux", "Go 1.22 routing", "PathValue", "pattern precedence", "middleware", "http.HandlerFunc", "405", "Allow", "MaxBytesReader", "JSON helpers"] },
+        { id: "chi", title: "chi: a better router and nothing else", emoji: "", group: "Lesson", keywords: ["chi", "chi.NewRouter", "Route", "Group", "With", "Mount", "radix tree", "chi middleware", "RealIP", "PathValue", "regular expression pattern"] },
+        { id: "echo", title: "Echo: handlers that return their errors", emoji: "", group: "Lesson", keywords: ["Echo", "echo.Context", "HTTPErrorHandler", "NewHTTPError", "Bind", "PathParam", "StartConfig", "GracefulTimeout", "WrapMiddleware", "central error handling"] },
+        { id: "v5", title: "Echo v4 to v5: what a big version change really means", emoji: "", group: "Lesson", keywords: ["Echo v5", "Echo v4", "migration", "major version", "import path", "echo.StatusCode", "errors.As", "type assertion", "breaking changes", "slog"] },
+        { id: "compare", title: "Where the four differ, and what speed is worth", emoji: "", group: "Lesson", keywords: ["benchmark", "router performance", "Gin vs Echo vs chi", "405", "trailing slash", "HEAD", "Content-Type", "HandleMethodNotAllowed", "AutoHandleHEAD", "nanoseconds"] },
+        { id: "choose", title: "Choosing one, and moving without closing the shop", emoji: "", group: "Lesson", keywords: ["choose a router", "strangler pattern", "Mount", "migration", "adapter", "chi in front of Gin", "rollback", "foreign key 23503", "check violation 23514"] },
+        { id: "levels", title: "Practice: exchange the counter", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "middleware chain", "pattern matching", "jsonErrors"] },
+        { id: "recap", title: "Chapter summary, and the end of the module", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

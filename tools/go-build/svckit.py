@@ -17,6 +17,7 @@ that builds the page, record what really happened, and show it with a clear "Run
         value with {ADMIN} in it gets that value (the curl line shows $ADMIN). Then it sends SIGINT to the process group (graceful shutdown) and kills it after 10 s.
         The page shows each request as a curl line with the real status, chosen headers and body, then the server's
         own log. setup=[cmd, ...] runs before the server starts (sqlc generate, goose up).
+    env={'ADMIN_PORT': '{PORT2}'} gives goserve a second free port in that variable. Calls with 'admin': True go there. The page shows it as 6060.
     only=['main.go']    show only these files on the page. The folder list still names all of them, and each stays downloadable.
     sub=[(regex, text)] change the recorded output before it is shown, for values that differ in each run
     pg_url(db)  the URL of a fresh database on the task's Postgres (starts that Postgres if it is not running)
@@ -285,8 +286,10 @@ def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=Fals
             f'{made}{_badge("pg" if pg else "")}</div>')
 
 
-def _free_port():
+def _free_port(skip=0):
     for p in range(PORT_FROM, PORT_FROM + PORTS):
+        if p == skip:
+            continue
         with socket.socket() as s:
             try:
                 s.bind(('127.0.0.1', p))
@@ -313,7 +316,7 @@ def _curl(c):
     parts = ['curl -i']
     if c.get('m', 'GET') != 'GET':
         parts.append('-X ' + c['m'])
-    url = 'localhost:8080' + c['path']
+    url = ('localhost:6060' if c.get('admin') else 'localhost:8080') + c['path']
     parts.append(f"'{url}'" if re.search(r'[?&*\[\]]', url) else url)
     for k, v in (c.get('h') or {}).items():
         v = re.sub(r'\{([A-Z_]+)\}', r'$\1', v)
@@ -387,7 +390,8 @@ def _serve(key, files, calls, pg, env, setup):
     with tempfile.TemporaryDirectory(prefix=TASK + '-') as d:
         _write(d, files)
         port = _free_port()
-        e = _env(dict(env or {}, PORT=str(port)))
+        second = _free_port(port) if '{PORT2}' in (env or {}).values() else port
+        e = _env(dict({k: str(second) if v == '{PORT2}' else v for k, v in (env or {}).items()}, PORT=str(port)))
         if pg:
             e['DATABASE_URL'] = pg_url(f'{STATE["slug"]}_{key}')
         done = []
@@ -417,7 +421,7 @@ def _serve(key, files, calls, pg, env, setup):
                 c2 = json.loads(json.dumps(c))
                 for name, val in saved.items():
                     c2['h'] = {k: v.replace('{' + name + '}', val) for k, v in (c2.get('h') or {}).items()}
-                r = _call(port, c2)
+                r = _call(second if c.get('admin') else port, c2)
                 for name, field in (c.get('save') or {}).items():
                     saved[name] = str(json.loads(r['body'])[field])
                 out.append(r)
@@ -438,7 +442,10 @@ def _serve(key, files, calls, pg, env, setup):
             if r:
                 r['body'] = _scrub(r['body'], d, port)
                 r['heads'] = [_scrub(h, d, port) for h in r['heads']]
-        return {'calls': out, 'log': _scrub(text, d, port), 'setup': done}
+        text = _scrub(text, d, port)
+        if second != port:
+            text = text.replace(f':{second}', ':6060')
+        return {'calls': out, 'log': text, 'setup': done}
 
 
 # serve.go: the same small file in every server of this part. It reads PORT (8080 when unset), serves the handler and
