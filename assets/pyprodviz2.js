@@ -205,3 +205,157 @@ PPV.cards('pyfanout', {
     return fr;
   }
 });
+
+/* =====================================================================================================
+   Production 2.2  log lines of several requests mixed together, then filtered by the request id
+   ===================================================================================================== */
+PPV.cards('pylogfilter', {
+  title: 'Whose line is this?',
+  sub: 'Several requests run in one process and write into one log. One of them fails. Choose how many run together, which one fails, and whether each line carries the id of its request.',
+  params: [
+    { k: 'n', label: 'Requests at the same moment', min: 1, max: 3, v: 3 },
+    { k: 'bad', label: 'The one that fails', min: 1, max: 3, v: 2 },
+    { k: 'id', label: 'Each line carries the request id', type: 'check', v: true }
+  ],
+  tips: [
+    { t: 'One request at a time: even a poor log can be read.', set: { n: 1, bad: 1, id: false }, play: true },
+    { t: 'Three together without an id.', set: { n: 3, bad: 2, id: false }, play: true },
+    { t: 'Three together with an id, then a filter.', set: { n: 3, bad: 2, id: true }, play: true }
+  ],
+  H: 470,
+  frames(p) {
+    const n = +p.n, bad = Math.min(+p.bad, n), ids = ['a1', 'b2', 'c3'], fr = [], log = [];
+    const text = [['order received'], ['charging'], ['payment done', 'ERROR payment failed']];
+    let state = Array(n).fill('starts'), filter = false;
+    const snap = (say, i, ex = {}) => fr.push({ say, cols: [
+      { h: 'Requests', w: 0.8, items: state.map((s, j) => ({ t: `Request ${j + 1}`, s, k: j === i ? 'on' : s === 'failed' ? 'bad' : s === 'done' ? 'good' : '' })) },
+      { h: filter ? 'Log, filtered by the id' : 'Log', w: 1.6, items: log.length ? log.filter(l => !filter || l.r === bad - 1).map(l => ({ t: (p.id ? `${ids[l.r]}  ` : '') + l.t, mono: true, k: l.t.startsWith('ERROR') ? 'bad' : l.r === i ? 'on' : '' })) : [{ t: 'empty', k: 'dim' }] }], ...ex });
+    snap(`<b>${n} ${n === 1 ? 'request arrives' : 'requests arrive together'}.</b> ${n === 1 ? 'Its lines will stand one below the other.' : 'At each await the event loop changes to another one, so their lines will mix.'}`, -1);
+    for (let s = 0; s < 3; s++) for (let r = 0; r < n; r++) {
+      const err = s === 2 && r === bad - 1, t = err ? text[2][1] : text[s][0];
+      log.push({ r, t }); state[r] = s < 2 ? 'waits' : err ? 'failed' : 'done';
+      snap(err ? `<b>One payment failed.</b> ${p.id ? `The line says it was request ${ids[r]}.` : n > 1 ? `The line does not say whose payment it was. ${n} orders could be meant.` : 'With one request there is no doubt whose it was.'}` : `<b>Request ${r + 1} writes "${t}".</b> ${s < 2 ? 'Then it waits, and another one may go on.' : 'It is finished.'}`, r);
+    }
+    if (p.id) { filter = true; snap(`<b>You search for request_id = ${ids[bad - 1]}.</b> Three lines remain, in order: the complete story of the request that failed.`, bad - 1, { foot: 'One id, one story', fk: 'good' }); }
+    else snap(n > 1 ? `<b>You want to know which order failed.</b> The lines give no answer, and tomorrow there are not nine but nine million.` : '<b>With one request at a time the log is clear.</b> A real service is never in this position.', -1, { foot: n > 1 ? `The failure belongs to one of ${n} requests` : 'Clear, because nobody else was there', fk: n > 1 ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 2.2  a histogram: counting into buckets and reading a percentile from them
+   ===================================================================================================== */
+PPV.cards('pybuckets', {
+  title: 'From buckets to a percentile',
+  sub: 'Each request falls into the first bucket that is large enough. Type the times in milliseconds, set the limits of the buckets, and choose the percentile.',
+  params: [
+    { k: 'times', label: 'Times in ms, with commas', type: 'text', v: '12, 18, 20, 22, 24, 30, 45, 48, 90, 900' },
+    { k: 'lim', label: 'Bucket limits in ms, growing', type: 'text', v: '25, 50, 100, 1000' },
+    { k: 'q', label: 'Percentile', type: 'select', v: '50', opts: [['50', 'p50, half are faster'], ['90', 'p90'], ['95', 'p95']] }
+  ],
+  tips: [
+    { t: 'Half of the requests: a fair estimate.', set: { q: '50', lim: '25, 50, 100, 1000' }, play: true },
+    { t: 'p95 falls into a very wide bucket, so the estimate is poor.', set: { q: '95', lim: '25, 50, 100, 1000' }, play: true },
+    { t: 'More limits where it matters.', set: { q: '95', lim: '25, 50, 100, 800, 1000' }, play: true }
+  ],
+  H: 420,
+  frames(p) {
+    const nums = s => String(s).split(',').map(x => x.trim()).filter(Boolean).map(Number);
+    const T = nums(p.times), L = nums(p.lim), q = +p.q / 100, fr = [];
+    if (!T.length || T.length > 12 || T.some(x => !(x > 0))) throw new Error('Type 1 to 12 times, each larger than 0, with commas between them.');
+    if (!L.length || L.length > 6 || L.some((x, i) => !(x > 0) || (i && x <= L[i - 1]))) throw new Error('Type 1 to 6 limits, each larger than the one before.');
+    if (Math.max(...T) > L.at(-1)) throw new Error(`${Math.max(...T)} ms is larger than the last limit. Prometheus would only know "more than ${L.at(-1)}", so add a limit.`);
+    const cnt = L.map(() => 0);
+    const snap = (say, b, k, right, ex = {}) => fr.push({ say, cols: [
+      { h: 'Bucket, up to', w: 1, items: L.map((x, i) => ({ t: `${x} ms`, s: `${cnt[i]} here, ${cnt.slice(0, i + 1).reduce((a, c) => a + c, 0)} up to here`, k: i === b ? k : '' })) },
+      { h: 'What happens', w: 1.1, items: right }], ...ex });
+    snap(`<b>The histogram is empty.</b> It has ${L.length} counters and will never store a single time.`, -1, '', [{ t: `${T.length} requests will come`, k: 'dim' }]);
+    T.forEach((x, i) => { const b = L.findIndex(l => x <= l); cnt[b]++; snap(`<b>${x} ms goes into the bucket up to ${L[b]} ms.</b> One counter goes up by one, and the exact time is forgotten.`, b, 'on', [{ t: `${x} ms`, s: `request ${i + 1} of ${T.length}`, k: 'on', mono: true }]); });
+    const want = q * T.length;
+    snap(`<b>Now we look for p${p.q}.</b> ${p.q} percent of ${T.length} requests are ${+want.toFixed(2)}. We walk through the buckets until we have counted that many.`, -1, '', [{ t: `${p.q}% of ${T.length} = ${+want.toFixed(2)}`, k: 'on', mono: true }]);
+    let below = 0, b = 0;
+    while (below + cnt[b] < want) { below += cnt[b]; b++; }
+    const low = b ? L[b - 1] : 0, est = low + (L[b] - low) * (want - below) / cnt[b], S = [...T].sort((a, c) => a - c), exact = S[Math.max(0, Math.ceil(want) - 1)];
+    snap(`<b>The answer lies in the bucket from ${low} to ${L[b]} ms.</b> Before it there are ${below}, and in it ${cnt[b]}.`, b, 'on', [{ t: `${below} before it`, s: `need ${+(want - below).toFixed(2)} of the ${cnt[b]} in it`, mono: true }]);
+    const off = Math.abs(est - exact) / exact;
+    snap(`<b>We go ${+((want - below) / cnt[b] * 100).toFixed(0)} percent of the way through the bucket and get ${Math.round(est)} ms.</b> The real value was ${exact} ms. ${off > 0.2 ? 'The bucket is wide, so the estimate is far off.' : 'The bucket is narrow enough.'}`, b, off > 0.2 ? 'bad' : 'good', [{ t: `estimate ${Math.round(est)} ms`, s: 'from the counters', k: off > 0.2 ? 'bad' : 'good', mono: true }, { t: `exact ${exact} ms`, s: 'nobody has stored it', mono: true }],
+      { foot: `p${p.q} about ${Math.round(est)} ms, really ${exact} ms`, fk: off > 0.2 ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 2.2  a trace as a waterfall: one after another, one query per row, or together
+   ===================================================================================================== */
+PPV.lanes('pywaterfall', {
+  title: 'Read the picture of one request',
+  sub: 'The request loads a list, then something for each row, then asks another service. Each unit is 10 ms. Change the numbers and the way the code is written, and look at the shape.',
+  params: [
+    { k: 'rows', label: 'Rows in the list', min: 1, max: 6, v: 4 },
+    { k: 'q', label: 'One query takes (x 10 ms)', min: 1, max: 3, v: 1 },
+    { k: 'svc', label: 'The other service takes (x 10 ms)', min: 1, max: 12, v: 6 },
+    { k: 'way', label: 'The code', type: 'select', v: 'loop', opts: [['loop', 'a query for each row, then the service'], ['one', 'one query for all rows, then the service'], ['both', 'one query, and the service at the same time']] }
+  ],
+  tips: [
+    { t: 'A staircase of equal bars: N + 1.', set: { way: 'loop', rows: 6 }, play: true },
+    { t: 'The staircase is gone.', set: { way: 'one', rows: 6 }, play: true },
+    { t: 'Two things that do not need each other run together.', set: { way: 'both', rows: 6 }, play: true }
+  ],
+  H: 400,
+  frames(p) {
+    const r = +p.rows, q = +p.q, s = +p.svc, fr = [], L = [];
+    let t = 0;
+    const add = (n, d, k, at = t) => { L.push({ n, a: at, b: at + d, k }); };
+    add('list', q, 'on'); t = q;
+    if (p.way === 'loop') { for (let i = 1; i <= r; i++) { add(`row ${i}`, q, 'bad'); t += q; } } else { add('all rows', q, 'good'); if (p.way === 'one') t += q; }
+    add('service', s, 'wait', t);
+    const end = Math.max(...L.map(x => x.b)), max = end * 1.08 + 0.3;
+    const view = k => [{ n: 'whole request', bars: [{ a: 0, b: k >= L.length ? end : Math.max(0.1, ...L.slice(0, k).map(x => x.b)), k: 'on', t: k >= L.length ? `${end * 10} ms` : '' }] }]
+      .concat(L.map((x, i) => ({ n: x.n, bars: i < k ? [{ a: x.a, b: x.b, k: x.k, t: `${(x.b - x.a) * 10}` }] : [] })));
+    const push = (say, k, ex = {}) => fr.push({ say, now: k ? Math.max(...L.slice(0, k).map(x => x.b)) : 0, max, unit: 'x 10 ms', lanes: view(k), ...ex });
+    push('<b>The request arrives and the first span begins.</b> A span is one bar: a name, a start and an end.', 0);
+    L.forEach((x, i) => push(x.n === 'list' ? `<b>The first query loads the list.</b> It needs ${q * 10} ms and lies inside the bar of the request.` : x.n.startsWith('row') ? `<b>Query number ${i + 1} loads one row.</b> It starts only when the one before is done, so the bars form a staircase.` : x.n === 'all rows' ? `<b>One query loads what all ${r} rows need.</b> One bar instead of ${r}.` : p.way === 'both' ? `<b>The other service is asked at the same time.</b> Its bar begins where the second query begins, at ${x.a * 10} ms.` : `<b>Now the other service is asked, for ${s * 10} ms.</b> It had to wait until all queries were done.`, i + 1));
+    const base = q + r * q + s;
+    push(p.way === 'loop' ? `<b>The request took ${end * 10} ms, and ${r * q * 10} of them were the staircase.</b> Each query alone looks quick. Only the picture shows the mistake.` : end < base ? `<b>The request took ${end * 10} ms instead of ${base * 10}.</b> ${p.way === 'both' ? 'The longer of the two bars decides now, not their sum.' : 'What is left is the other service, and that is where to look next.'}` : `<b>The request took ${end * 10} ms.</b> With so few rows nothing was gained.`, L.length, { foot: `${end * 10} ms, with one query per row ${base * 10} ms`, fk: p.way === 'loop' && r > 1 ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 2.2  an error budget that is used up day by day
+   ===================================================================================================== */
+PPV.lanes('pybudget', {
+  title: 'How long does the budget last?',
+  sub: 'The goal says how much may fail in 30 days. Set the goal and the normal share of errors, then add a bad day, and see on which day the budget is gone.',
+  params: [
+    { k: 'goal', label: 'Goal', type: 'select', v: '99.9', opts: [['99', '99 percent'], ['99.5', '99.5 percent'], ['99.9', '99.9 percent']] },
+    { k: 'base', label: 'Normal errors, per 10,000 requests', min: 0, max: 20, v: 4 },
+    { k: 'day', label: 'Bad day', min: 2, max: 28, v: 10 },
+    { k: 'bad', label: 'Errors on the bad day, in percent', min: 0, max: 10, v: 1 }
+  ],
+  tips: [
+    { t: 'A quiet month with one bad day.', set: { goal: '99.9', base: 4, day: 10, bad: 1 }, play: true },
+    { t: 'The same month with a worse day.', set: { goal: '99.9', base: 4, day: 10, bad: 5 }, play: true },
+    { t: 'A slow leak, without any bad day.', set: { goal: '99.9', base: 15, day: 10, bad: 0 }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const per = 10000, budget = Math.round(30 * per * (100 - +p.goal) / 100), fr = [], used = [];
+    let sum = 0, out = 0;
+    for (let d = 1; d <= 30; d++) { sum += d === +p.day ? Math.max(+p.base, per * +p.bad / 100) : +p.base; used.push(sum); if (!out && sum > budget) out = d; }
+    const pct = d => used[d - 1] / budget * 100;
+    const view = d => [
+      { n: 'days', bars: d ? [{ a: 0, b: d, k: out && d >= out ? 'bad' : 'good', t: `day ${d}` }] : [] },
+      { n: 'should be used', bars: d ? [{ a: 0, b: d, k: 'on', t: `${Math.round(d / 30 * 100)}%` }] : [] },
+      { n: 'really used', bars: d ? [{ a: 0, b: Math.min(30, pct(d) * 0.3), k: pct(d) > 100 ? 'bad' : pct(d) > d / 30 * 100 ? 'wait' : 'good', t: `${Math.round(pct(d))}%` }] : [] }];
+    const push = (say, d, ex = {}) => fr.push({ say, now: d, max: 31, unit: 'days', lanes: view(d), ...ex });
+    push(`<b>${(30 * per).toLocaleString('en-US')} requests in 30 days, and ${budget.toLocaleString('en-US')} of them may fail.</b> That is the budget. A full bar means it is empty.`, 0);
+    const stops = [...new Set([1, 5, +p.day - 1, +p.day, 15, 20, 25, 30, out].filter(d => d >= 1 && d <= 30))].sort((a, b) => a - b);
+    for (const d of stops) {
+      const u = Math.round(pct(d)), s = Math.round(d / 30 * 100);
+      push(d === out ? `<b>On day ${d} the budget is used up.</b> The promise for this month is broken, ${30 - d} days before its end. Most teams now stop new features and repair.` : d === +p.day && +p.bad * 100 > +p.base ? `<b>Day ${d} is the bad day: ${p.bad} percent fail.</b> It costs ${Math.round(per * +p.bad / 100 / budget * 100)} percent of the budget of the whole month.` : `<b>Day ${d}: ${u} percent are used, and ${s} percent of the month is over.</b> ${u > s ? 'It burns faster than it should.' : 'There is room for a risk, such as a large deploy.'}`, d);
+    }
+    push(out ? `<b>The month ends with ${Math.round(pct(30))} percent used.</b> ${out === +p.day ? 'One day decided it.' : 'It was the sum of many small losses.'}` : `<b>The month ends with ${Math.round(pct(30))} percent used.</b> The goal was kept, although ${used[29].toLocaleString('en-US')} requests failed.`, 30, { foot: out ? `Budget gone on day ${out}` : `Goal kept, ${100 - Math.round(pct(30))} percent left`, fk: out ? 'bad' : 'good' });
+    return fr;
+  }
+});

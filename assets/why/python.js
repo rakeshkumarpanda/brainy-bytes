@@ -1,6 +1,18 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pylogfilter": ["A family writes into one notebook and nobody signs. Who wrote that it hurts?",
+    "every line carries the id of its request",
+    "Without an id a log is a crowd talking at once. With an id one search gives you one story."],
+  "pybuckets": ["You count cars by size and never write down a number plate. Can you still say how big the middle one was?",
+    "find the bucket of the wanted request, then go a straight way through it",
+    "Percentiles from buckets are estimates, and they are good only where your limits stand close together."],
+  "pywaterfall": ["The parcel took nine days. Which stamp on the box shows you where it was lying?",
+    "a bar that starts when the last one ends had to wait for it",
+    "A staircase of equal bars is a query per row. Bars that do not need each other can start together."],
+  "pybudget": ["You get pocket money for a month. How do you notice on day five that you spend too fast?",
+    "budget = requests &times; (1 minus goal). used faster than time passes = trouble",
+    "One bad day or a small leak can both empty the budget, so watch how fast it burns."],
   "pystreamtime": ["One friend tells a story while he thinks, another says wait and reads it to you at the end. Whom would you rather listen to?",
     "total time is the same, first word after one step instead of after all steps",
     "Stream when an answer takes seconds, and check that no proxy collects your pieces again."],

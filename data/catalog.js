@@ -23241,6 +23241,25 @@ function pyProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-web-observe", title: "Observability for Python web services: logs, metrics, traces, load", emoji: "2.2", page: "content/python/py-web-observe.html",
+        summary: "JSON logs with request ids, Prometheus metrics, OpenTelemetry traces across services, sampling, error budgets and honest load tests.",
+        keywords: ["observability", "logging", "Prometheus", "OpenTelemetry", "tracing", "metrics", "SLO", "error budget", "load testing", "FastAPI"],
+        minutes: 130, counts: {"lessons": 8, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "logs", title: "Logs that can answer a question", emoji: "", group: "Lesson", keywords: ["structured logging", "JSON logs", "request id", "X-Request-ID", "contextvars", "ContextVar", "log level", "traceback", "redaction", "access log", "stdout"] },
+        { id: "metrics", title: "Metrics: count everything, store almost nothing", emoji: "", group: "Lesson", keywords: ["metrics", "Prometheus", "counter", "gauge", "histogram", "bucket", "label", "cardinality", "percentile", "p99", "mean", "/metrics", "prometheus-client"] },
+        { id: "traces", title: "Traces: where did the time go", emoji: "", group: "Lesson", keywords: ["trace", "span", "OpenTelemetry", "traceparent", "W3C Trace Context", "waterfall", "instrumentation", "collector", "OTLP", "BatchSpanProcessor", "N + 1", "FASTAPI_OTEL_AUTO_CONFIGURE"] },
+        { id: "together", title: "One question, three tools, and what to keep", emoji: "", group: "Lesson", keywords: ["trace id", "exemplar", "sampling", "head sampling", "tail sampling", "error tracking", "dashboard", "retention", "collector", "correlation"] },
+        { id: "slo", title: "When to wake somebody: goals and budgets", emoji: "", group: "Lesson", keywords: ["SLI", "SLO", "SLA", "error budget", "burn rate", "alert", "runbook", "synthetic check", "false alarm", "14.4", "availability"] },
+        { id: "load", title: "Load tests that tell the truth", emoji: "", group: "Lesson", keywords: ["load test", "open model", "closed model", "coordinated omission", "throughput", "k6", "Locust", "requests per second", "saturation", "capacity", "warm up"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "Grafana", "Docker", "OTEL_EXPORTER_OTLP_ENDPOINT", "lab", "LeetCode"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
