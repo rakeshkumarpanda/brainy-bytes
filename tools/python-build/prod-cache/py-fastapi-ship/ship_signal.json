@@ -1,0 +1,15 @@
+{
+"hash": "bd07a63b9f2b702bca28cbae815f4b005d5b01a9722c2a4ed96edc5036af2fa1",
+"out": "start.sh:  uvicorn main:app; echo \"done\"\n   the request that was running: finished\n   is the server still there one second later: yes, nobody told it to stop\n   the server said: (nothing)\nstart.sh:  exec uvicorn main:app\n   the request that was running: finished\n   is the server still there one second later: no\n   the server said: lifespan: pool closed",
+"ran": "2026-12-26",
+"seconds": 3.8,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

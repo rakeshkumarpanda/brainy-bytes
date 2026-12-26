@@ -359,3 +359,161 @@ PPV.lanes('pybudget', {
     return fr;
   }
 });
+
+/* =====================================================================================================
+   Production 2.3  the event loop with a blocking call, a thread pool, or an await
+   ===================================================================================================== */
+PPV.lanes('pyloopblock', {
+  title: 'Who has to wait for whom?',
+  sub: 'All requests arrive at second 0, and a health check right after them. Each request waits for a slow partner. Choose how the endpoint is written.',
+  params: [
+    { k: 'n', label: 'Requests', min: 1, max: 6, v: 4 },
+    { k: 'd', label: 'Seconds the partner needs', min: 1, max: 3, v: 1 },
+    { k: 'way', label: 'The endpoint', type: 'select', v: 'block', opts: [['block', 'async def with a blocking call'], ['def', 'def, runs in a thread'], ['await', 'async def with await']] },
+    { k: 't', label: 'Threads in the pool', min: 1, max: 6, v: 2 }
+  ],
+  tips: [
+    { t: 'One blocking line, and even the health check waits.', set: { way: 'block', n: 5 }, play: true },
+    { t: 'Threads: as many at once as the pool allows.', set: { way: 'def', n: 6, t: 3 }, play: true },
+    { t: 'With await all of them wait at the same time.', set: { way: 'await', n: 6 }, play: true }
+  ],
+  H: 440,
+  frames(p) {
+    const n = +p.n, d = +p.d, T = +p.t, fr = [], plan = [], free = Array(T).fill(0);
+    for (let i = 0; i < n; i++) {
+      if (p.way === 'block') plan.push({ a: i * d, k: 'bad', t: 'loop stands' });
+      else if (p.way === 'await') plan.push({ a: 0, k: 'on', t: 'waits' });
+      else { const c = free.indexOf(Math.min(...free)); plan.push({ a: free[c], k: 'on', t: `thread ${c + 1}` }); free[c] += d; }
+    }
+    const end = Math.max(...plan.map(x => x.a + d)), hc = p.way === 'block' ? n * d : 0.05, max = end + 0.6;
+    const view = now => plan.map((x, i) => ({ n: `request ${i + 1}`, bars: [...(x.a > 0 ? [{ a: 0, b: Math.max(0.1, Math.min(now, x.a)), k: 'wait', t: now >= x.a ? 'waits' : '' }] : []), ...(x.a <= now ? [{ a: x.a, b: x.a + d, k: x.k, t: x.t }] : [])] }))
+      .concat([{ n: 'health check', bars: hc > 1 ? [{ a: 0, b: Math.max(0.1, Math.min(now, hc)), k: 'wait', t: 'waits' }] : [], marks: now >= hc ? [{ x: hc, t: 'ok', k: hc > 1 ? 'bad' : 'good' }] : [] }]);
+    const push = (say, now, ex = {}) => fr.push({ say, now, max, lanes: view(now), ...ex });
+    const times = [...new Set(plan.map(x => x.a))].sort((a, b) => a - b);
+    for (const t of times) {
+      const c = plan.filter(x => x.a === t).length, i = plan.findIndex(x => x.a === t) + 1;
+      push(p.way === 'block' ? `<b>At ${t} s request ${i} calls its partner and blocks.</b> The loop is one thread, and it stands inside this call. ${i < n ? 'Nothing else can move.' : 'It is the last one.'}`
+        : p.way === 'await' ? `<b>All ${n} send their question and say await.</b> The loop is free at once, and it answers the health check in between.`
+          : t === 0 ? `<b>${c} ${c === 1 ? 'request gets' : 'requests get'} a thread.</b> The threads wait for the partner, and the loop stays free for the health check.` : `<b>At ${t} s ${c} ${c === 1 ? 'thread is' : 'threads are'} free again.</b> The next ${c === 1 ? 'request takes it' : 'requests take them'}.`, t);
+    }
+    push(p.way === 'block' ? `<b>All are done after ${end} s, one after the other.</b> The health check was answered at ${hc} s. A platform that waits less than that would call this healthy process dead.` : `<b>All are done after ${end} s.</b> ${p.way === 'await' ? 'It took as long as one of them.' : end > d ? `More than ${T} at once was not possible, because the pool has ${T} ${T === 1 ? 'thread' : 'threads'}.` : 'There was a thread for each.'}`, end,
+      { foot: `${n} requests in ${end} s, health check ${hc > 1 || p.way === 'block' ? `after ${hc} s` : 'at once'}`, fk: p.way === 'block' && n > 1 ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 2.3  how many processes: memory and database connections set the limit
+   ===================================================================================================== */
+PPV.cards('pyworkersize', {
+  title: 'How many workers fit?',
+  sub: 'Each worker is a full copy of the app, with its own memory and its own connection pool. Change the numbers and see which limit is reached first.',
+  params: [
+    { k: 'c', label: 'Containers', min: 1, max: 12, v: 4 },
+    { k: 'w', label: 'Workers in each', min: 1, max: 8, v: 4 },
+    { k: 'mb', label: 'MB per worker', min: 100, max: 600, step: 50, v: 200 },
+    { k: 'ram', label: 'MB allowed per container', min: 256, max: 2048, step: 256, v: 1024 },
+    { k: 'pool', label: 'Connections per worker, pool and overflow', min: 2, max: 20, v: 10 }
+  ],
+  tips: [
+    { t: 'The default pool of 5 plus 10, and the database says no.', set: { c: 4, w: 4, pool: 15 }, play: true },
+    { t: 'Too many workers for the memory.', set: { w: 8, mb: 200, ram: 1024 }, play: true },
+    { t: 'One worker per container, small pools.', set: { c: 12, w: 1, pool: 5, mb: 200, ram: 512 }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const c = +p.c, w = +p.w, mb = +p.mb, ram = +p.ram, pool = +p.pool, fr = [], top = 100, keep = 10;
+    const need = w * mb, conn = c * w * pool, dep = (c + 1) * w * pool, R = [];
+    const inp = [{ t: `${c} containers`, s: 'one more during a deploy' }, { t: `${w} ${w === 1 ? 'worker' : 'workers'} each`, s: `${mb} MB and ${pool} connections` }, { t: `${ram} MB`, s: 'limit of a container' }, { t: `${top} connections`, s: 'default of PostgreSQL' }];
+    const snap = (say, i, ex = {}) => fr.push({ say, cols: [{ h: 'Given', w: 1, items: inp.map((x, j) => ({ ...x, k: i.includes(j) ? 'on' : '' })) }, { h: 'Worked out', w: 1.3, items: R.length ? R.map(x => ({ ...x })) : [{ t: 'nothing yet', k: 'dim' }] }], ...ex });
+    snap(`<b>${c * w} ${c * w === 1 ? 'process' : 'processes'} will run your app.</b> They share nothing. Each has loaded all modules and opens its own connections.`, [0, 1]);
+    R.push({ t: `${w} x ${mb} = ${need} MB`, s: need > ram ? `more than ${ram}: killed` : `fits into ${ram} MB`, k: need > ram ? 'bad' : 'good' });
+    snap(need > ram ? `<b>The workers of one container need ${need} MB, and ${ram} are allowed.</b> The kernel kills one, the supervisor starts it again, and this goes on all day.` : `<b>The workers of one container need ${need} MB.</b> That is ${Math.round(need / ram * 100)} percent of what is allowed.`, [1, 2]);
+    R.push({ t: `${c * w} x ${pool} = ${conn}`, s: 'connections on a busy day', k: conn > top - keep ? 'bad' : 'good' });
+    snap(`<b>All pools together can open ${conn} connections.</b> PostgreSQL allows ${top}, and about ${keep} should stay free for you and for migrations.`, [0, 1, 3]);
+    R.push({ t: `${(c + 1) * w} x ${pool} = ${dep}`, s: 'while old and new run together', k: dep > top - keep ? 'bad' : 'good' });
+    snap(`<b>During a deploy one more container runs, so it can be ${dep}.</b> This is the number that counts, because deploys happen on busy days too.`, [0, 3]);
+    const bad = need > ram || dep > top - keep, fit = Math.floor((top - keep) / ((c + 1) * w));
+    snap(!bad ? '<b>Both limits are kept, also during a deploy.</b>' : dep > top - keep ? (fit >= 1 ? `<b>Too many connections.</b> With ${fit} per worker it would fit. The other ways are fewer workers or a pooler such as PgBouncer.` : '<b>Too many connections, even with one per worker.</b> Take fewer workers or put a pooler such as PgBouncer in between.') : `<b>Too little memory.</b> ${Math.floor(ram / mb)} ${Math.floor(ram / mb) === 1 ? 'worker fits' : 'workers fit'} into one container.`, [],
+      { foot: bad ? (need > ram ? 'Killed for too much memory' : 'FATAL: sorry, too many clients already') : 'It fits', fk: bad ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 2.3  the stop signal in a container
+   ===================================================================================================== */
+PPV.lanes('pystopsignal', {
+  title: 'Ten seconds to say goodbye',
+  sub: 'The platform wants to stop the container. It sends SIGTERM to the first process, waits, and then uses SIGKILL. Choose how the server was started and how long its last request takes.',
+  params: [
+    { k: 'way', label: 'Started with', type: 'select', v: 'exec', opts: [['exec', 'CMD ["uvicorn", ...] or exec'], ['shell', 'a shell script without exec']] },
+    { k: 'last', label: 'Last request needs (s)', min: 1, max: 14, v: 4 },
+    { k: 'grace', label: 'Platform waits (s)', min: 5, max: 30, step: 5, v: 10 }
+  ],
+  tips: [
+    { t: 'The signal reaches the server, and it finishes.', set: { way: 'exec', last: 4, grace: 10 }, play: true },
+    { t: 'The shell is in the way: nobody stops.', set: { way: 'shell', last: 4, grace: 10 }, play: true },
+    { t: 'A request that is longer than the patience.', set: { way: 'exec', last: 14, grace: 10 }, play: true }
+  ],
+  H: 340,
+  frames(p) {
+    const s = 3, last = +p.last, g = +p.grace, kill = s + g, ex = p.way === 'exec', done = s + last, ok = ex && last < g, fr = [], max = Math.max(kill, done) + 2;
+    const L = { first: [], srv: [], req: [], mk: [] };
+    const snap = (say, now, o = {}) => fr.push({ say, now, max, lanes: [{ n: 'signal', marks: L.mk.map(x => ({ ...x })) }, { n: 'process 1', bars: L.first.map(x => ({ ...x })) }, { n: 'uvicorn', bars: L.srv.map(x => ({ ...x })) }, { n: 'last request', bars: L.req.map(x => ({ ...x })) }], ...o });
+    L.first.push({ a: 0, b: s, k: 'on', t: ex ? 'uvicorn' : 'sh' }); L.srv.push({ a: 0, b: s, k: 'good', t: 'serves' });
+    snap(ex ? '<b>uvicorn itself is process number 1.</b> Whatever the platform sends goes to it.' : '<b>Process number 1 is the shell, and uvicorn is its child.</b> The platform knows only the shell.', 0);
+    L.req.push({ a: s - 0.4, b: Math.min(done, max), k: 'on', t: `${last} s` }); L.mk.push({ x: s, t: 'SIGTERM', k: 'wait' });
+    snap(`<b>At ${s} s the platform sends SIGTERM.</b> One request has just begun and will need ${last} s.`, s);
+    if (ex) {
+      const e = ok ? done : kill;
+      L.srv.push({ a: s, b: e, k: 'wait', t: 'finishes' }); L.first.push({ a: s, b: e, k: 'on', t: '' });
+      snap('<b>uvicorn takes no new requests and waits for the running one.</b> The load balancer has other copies for the rest.', s + 1);
+      if (ok) { L.srv.push({ a: done, b: done + 0.8, k: 'good', t: '' }); snap(`<b>At ${done} s the answer is sent, the lifespan closes the pool and the process ends.</b> ${g - last} s of patience were left.`, done, { foot: 'Nobody noticed the stop', fk: 'good' }); return fr; }
+    } else { L.srv.push({ a: s, b: kill, k: 'bad', t: 'knows nothing, serves' }); L.first.push({ a: s, b: kill, k: 'wait', t: 'sh ignores it' }); snap('<b>The shell does not pass the signal on.</b> As process number 1 it is also not ended by it. uvicorn takes new requests as if nothing had happened.', s + 1); }
+    L.mk.push({ x: kill, t: 'SIGKILL', k: 'bad' }); L.req[0].b = Math.min(L.req[0].b, kill); if (!ex || last >= g) L.req[0].k = !ex && done <= kill ? 'on' : 'bad';
+    snap(`<b>At ${kill} s the patience is over and SIGKILL comes.</b> No program can handle it. ${ex ? 'The request is cut off in the middle.' : 'Every request that runs now is cut off, and the lifespan never closes anything.'}`, kill,
+      { foot: ex ? `The request needed ${last} s, the platform gave ${g}` : `${g} s wasted, then a hard end`, fk: 'bad' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 2.3  replacing a version: the balancer learns late
+   ===================================================================================================== */
+PPV.lanes('pyrollout', {
+  title: 'The moment of the change',
+  sub: 'One old copy is replaced by a new one. The load balancer hears about each change a little late. Choose the order, how late it is, and how long the old copy keeps serving after the stop signal.',
+  params: [
+    { k: 'boot', label: 'The new copy starts in (s)', min: 1, max: 5, v: 2 },
+    { k: 'late', label: 'The balancer learns after (s)', min: 0, max: 4, v: 2 },
+    { k: 'duck', label: 'The old copy serves on for (s)', min: 0, max: 6, v: 0 },
+    { k: 'first', label: 'Start the new one before stopping the old one', type: 'check', v: true }
+  ],
+  tips: [
+    { t: 'Stop first: nobody serves while the new one starts.', set: { first: false, duck: 0 }, play: true },
+    { t: 'New one first, but the old one is gone before the balancer knows.', set: { first: true, late: 2, duck: 0 }, play: true },
+    { t: 'The old one serves a little longer.', set: { first: true, late: 2, duck: 3 }, play: true }
+  ],
+  H: 340,
+  frames(p) {
+    const boot = +p.boot, late = +p.late, duck = +p.duck, s = 1, fr = [];
+    const stop = p.first ? s + boot : s, ready = p.first ? s + boot : s + boot, closed = stop + duck, moved = Math.max(stop, ready) + late;
+    const max = Math.max(moved, closed, ready) + 2.5, gapA = closed, gapB = moved, gap = Math.max(0, gapB - gapA);
+    const L = { old: [{ a: 0, b: stop, k: 'good', t: 'serves' }], nw: [], lb: [{ a: 0, b: moved, k: 'on', t: 'to the old one' }], u: [] };
+    const cut = (bars, now) => bars.filter(b => b.a <= now).map(b => ({ ...b, b: Math.max(b.a + 0.08, Math.min(b.b, Math.max(now, b.a + 0.08))) })).map(b => b.b - b.a < 0.9 ? { ...b, t: '' } : b);
+    if (duck) L.old.push({ a: stop, b: closed, k: 'wait', t: 'still serves' });
+    L.nw.push({ a: p.first ? s : s, b: ready, k: 'wait', t: 'starts' }, { a: ready, b: max, k: 'good', t: 'serves' });
+    L.lb.push({ a: moved, b: max, k: 'good', t: 'to the new one' });
+    if (gap) L.u.push({ a: 0, b: gapA, k: 'good', t: 'fine' }, { a: gapA, b: gapB, k: 'bad', t: 'errors' }, { a: gapB, b: max, k: 'good', t: 'fine' }); else L.u.push({ a: 0, b: max, k: 'good', t: 'fine' });
+    const snap = (say, now, o = {}) => fr.push({ say, now, max, lanes: [{ n: 'old copy', bars: cut(L.old, now) }, { n: 'new copy', bars: cut(L.nw, now) }, { n: 'balancer sends', bars: cut(L.lb, now) }, { n: 'users see', bars: cut(L.u, now) }], ...o });
+    snap('<b>One copy serves, and the balancer sends everything to it.</b> A new version has just been built.', 0.9);
+    if (!p.first) snap('<b>The old copy gets the stop signal first.</b> Its place will be taken by the new one, which only begins to start.', stop);
+    snap(`<b>At ${ready} s the new copy answers its readiness check.</b> ${p.first ? 'Only now may the old one be stopped.' : duck >= boot ? 'The old one still served, so by luck there was no hole.' : `For ${boot - duck} s nobody was there.`}`, ready);
+    if (p.first) snap(duck ? `<b>The old copy gets SIGTERM and goes on serving for ${duck} s.</b> It closes each connection after its answer, so that clients come back over the balancer.` : '<b>The old copy gets SIGTERM and closes its port.</b> The balancer does not know that yet.', stop + 0.1);
+    if (late) snap(`<b>For ${late} s the balancer still works with its old list.</b> ${gap ? 'Requests go to a closed port.' : 'That is harmless, since the old copy is still there.'}`, Math.max(stop, ready) + late * 0.6);
+    snap(`<b>At ${moved} s everything goes to the new copy.</b>`, moved + 0.5);
+    snap(gap ? `<b>Users saw errors for ${gap} s.</b> ${p.first ? `${late} s of serving on would have closed the gap.` : late ? 'The order was wrong, and the late balancer made it longer.' : 'The order was wrong.'}` : '<b>No request was lost.</b> At every moment the place to which the balancer sent was open.', max, { foot: gap ? `${gap} s of errors` : 'Not a single error', fk: gap ? 'bad' : 'good' });
+    return fr;
+  }
+});

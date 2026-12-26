@@ -1,0 +1,15 @@
+{
+"hash": "cd6a65fe3eba916b897eb4b0d80d7d87bca581da3eab4d12cbac9c78c49ada14",
+"out": "40 visits in total, the largest number any visitor was told: far below 40\n300 requests at 40 a time: the busiest worker got more than its quarter\nworkers before the kill: 4, after: 4, new ones among them: 1\n1,000 requests while SIGHUP replaced the workers, failed: 0 to 5   all workers new: True\n/compute: 4 workers are clearly faster than 1 worker\n/wait: 4 workers are about as fast as 1 worker\nan app that cannot start: exit code 3",
+"ran": "2026-12-26",
+"seconds": 23.9,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

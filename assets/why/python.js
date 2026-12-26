@@ -1,6 +1,18 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pyloopblock": ["One cook watches ten pots. What happens to the other nine while he stares into one?",
+    "blocking in async def: times add up. with await or in threads: they overlap",
+    "One blocking line in an async endpoint stops everybody in this process, also the health check."],
+  "pyworkersize": ["You hire four more cooks. Is the kitchen large enough, and are there enough knives?",
+    "memory = workers &times; one copy. connections = containers &times; workers &times; pool",
+    "Work out memory and connections for the busiest minute of a deploy, not for a quiet one."],
+  "pystopsignal": ["You call into a house that the shop closes in ten minutes. What if the person at the door tells nobody?",
+    "SIGTERM goes to process 1 only, and SIGKILL follows after the waiting time",
+    "Start the server with the list form of CMD or with exec, and keep requests shorter than the patience of the platform."],
+  "pyrollout": ["A shop moves next door. How long should somebody still stand at the old counter?",
+    "old copy must serve on at least as long as the balancer needs to hear of it",
+    "First the new one is ready, then the old one is told to stop, and it serves until the news has arrived everywhere."],
   "pylogfilter": ["A family writes into one notebook and nobody signs. Who wrote that it hurts?",
     "every line carries the id of its request",
     "Without an id a log is a crowd talking at once. With an id one search gives you one story."],

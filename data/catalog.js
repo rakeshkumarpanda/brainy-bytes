@@ -23260,6 +23260,25 @@ function pyProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-fastapi-ship", title: "Shipping FastAPI: workers, containers, proxies, zero downtime", emoji: "2.3", page: "content/python/py-fastapi-ship.html",
+        summary: "The event loop, workers, Docker with uv, stop signals, proxy headers, rolling deploys without errors and load shedding.",
+        keywords: ["uvicorn", "workers", "Docker", "deployment", "zero downtime", "SIGTERM", "reverse proxy", "load shedding", "rolling deploy", "FastAPI"],
+        minutes: 130, counts: {"lessons": 8, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "block", title: "One blocking line stops everybody", emoji: "", group: "Lesson", keywords: ["event loop", "blocking", "async def", "def", "thread pool", "run_in_threadpool", "PYTHONASYNCIODEBUG", "health check", "ProcessPoolExecutor", "GIL", "loop delay"] },
+        { id: "workers", title: "More than one process", emoji: "", group: "Lesson", keywords: ["worker", "--workers", "supervisor", "process", "SIGHUP", "connection pool", "max_connections", "memory", "exit code 3", "--limit-max-requests", "jitter", "gunicorn", "load balancer"] },
+        { id: "container", title: "A container that stops when it is asked", emoji: "", group: "Lesson", keywords: ["Docker", "Dockerfile", "image", "multi-stage build", "layer", "uv sync --locked", "non-root", "SIGTERM", "SIGKILL", "PID 1", "exec", "CMD", "readiness", "liveness", "--timeout-graceful-shutdown"] },
+        { id: "proxy", title: "Behind a proxy: who is really calling", emoji: "", group: "Lesson", keywords: ["reverse proxy", "nginx", "X-Forwarded-For", "X-Forwarded-Proto", "--forwarded-allow-ips", "root_path", "keep-alive", "502", "504", "client IP", "HTTPS", "spoofing"] },
+        { id: "rolling", title: "Replacing it while people use it", emoji: "", group: "Lesson", keywords: ["rolling deploy", "zero downtime", "readiness", "load balancer", "--timeout-lame-duck", "preStop", "canary", "rollback", "Knight Capital", "Connection: close", "migration"] },
+        { id: "limits", title: "Too many guests, and the settings that matter", emoji: "", group: "Lesson", keywords: ["load shedding", "overload", "503", "--limit-concurrency", "uvicorn options", "timeouts", "uvloop", "HTTP/2", "fastapi run", "checklist", "2026"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "Docker", "WSL", "docker build", "docker stop", ".dockerignore", "lab", "LeetCode"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
