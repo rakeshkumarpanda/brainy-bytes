@@ -1,4 +1,4 @@
-// A.2 sqlx with Postgres: checked queries, migrations and transactions
+// A.2 sqlx with PostgreSQL: checked queries, migrations and transactions
 // Model answers for the assignments.
 // From the Brainy Bytes Rust subject. Run it with: rustc main.rs && ./main  (or cargo run in a Cargo project)
 #![allow(unused, dead_code)]
@@ -41,7 +41,7 @@ fn borrow(copies: i32, loans: i32, fail_at: u8) -> (i32, i32, u16) {
         return (copies, loans, 500);
     }
     l += 1;
-    (c, l, 200)                             // commit
+    (c, l, 200)                               // commit
 }
 
 fn main() {

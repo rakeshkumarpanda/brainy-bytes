@@ -1,4 +1,4 @@
-// A.2 sqlx with Postgres: checked queries, migrations and transactions
+// A.2 sqlx with PostgreSQL: checked queries, migrations and transactions
 // Assignments with starter code. Replace each todo!() and run the file.
 // From the Brainy Bytes Rust subject. Run it with: rustc main.rs && ./main  (or cargo run in a Cargo project)
 #![allow(unused, dead_code)]

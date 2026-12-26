@@ -241,3 +241,206 @@ const AXV = (() => {
     }
   });
 })();
+
+/* ================================================================ A.2 the database */
+(() => {
+  const { t, cell, last, arrow, pl, yes, esc } = AXV;
+
+  CW.trace('axvpool', {
+    title: 'A few connections, many handlers',
+    sub: 'All handlers want the database at the same moment. Choose the size of the pool, how long a query takes, and how long a handler is willing to wait.',
+    ask: 'Three boats, twelve people, and each trip takes ten minutes. When does the last one get on the water?',
+    rule: 'ROUNDS = QUERIES / CONNECTIONS, ROUNDED UP',
+    take: f => last(f).late ? 'The late ones got the error PoolTimedOut. An honest no after a short time is better than a queue without end.' : 'The queries took turns. The last one waited longer than its own work took.',
+    W: 400, H: 290,
+    params: [
+      { k: 'n', label: 'Handlers at once', type: 'range', v: 6, min: 1, max: 12 },
+      { k: 'c', label: 'max_connections', type: 'range', v: 3, min: 1, max: 6 },
+      { k: 'ms', label: 'One query, ms', type: 'range', v: 200, min: 50, max: 400, step: 50 },
+      { k: 'lim', label: 'acquire_timeout, ms', type: 'range', v: 500, min: 100, max: 1000, step: 100 }
+    ],
+    tips: [{ t: 'The run of the lesson.', set: { n: 6, c: 3, ms: 200, lim: 500 }, play: true }, { t: 'Slow queries: the last ones give up.', set: { n: 12, c: 3, ms: 300, lim: 500 }, play: true }, { t: 'A single connection: all in a row.', set: { n: 4, c: 1, ms: 100, lim: 1000 }, play: true }],
+    code: { rust: 'PgPoolOptions::new()\n@size   .max_connections(c)\n@wait   .acquire_timeout(limit)\n@q sqlx::query(sql).execute(&db).await\n@back // done: the connection goes back' },
+    frames(p) {
+      const n = +p.n, c = +p.c, ms = +p.ms, lim = +p.lim, w = Math.ceil(n / c), fr = [], done = [];
+      const S = o => fr.push({ n, c, run: [], gone: [], done: done.slice(), ...o });
+      S({ now: 0, line: 'size', say: `${pl(n, 'handler')} need${n === 1 ? 's' : ''} the database. The pool may open ${pl(c, 'connection')}.`, calc: `${n} / ${c} → ${pl(w, 'round')}` });
+      for (let i = 0; i < w; i++) {
+        const ids = []; for (let k = i * c; k < Math.min(n, (i + 1) * c); k++) ids.push(k);
+        if (i && i * ms > lim) { const g = []; for (let k = i * c; k < n; k++) g.push(k); S({ now: lim, gone: g, late: g.length, line: 'wait', say: `At ${lim} ms the patience ends. ${pl(g.length, 'handler')} get${g.length === 1 ? 's' : ''} the error PoolTimedOut.`, calc: `${g.length} gave up at ${lim} ms` }); return fr; }
+        const rest = Math.max(0, n - (i + 1) * c);
+        S({ now: i * ms, run: ids, line: 'q', say: `At ${i * ms} ms, ${ids.length === 1 ? 'one query runs' : ids.length + ' queries run'}. ${rest ? pl(rest, 'handler') + (rest === 1 ? ' waits' : ' wait') + ' inside our program.' : 'Nobody waits any more.'}`, calc: `round ${i + 1}: ${i * ms} to ${(i + 1) * ms} ms` });
+        done.push(...ids);
+      }
+      S({ now: w * ms, line: 'back', say: `At ${w * ms} ms the last connection comes back to the pool. It stays open for the next query.`, calc: `${w} × ${ms} = ${w * ms} ms` });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'the pool', 8, 14, { b: true, c: 'ink2' });
+      const w = (384 - 6 * (f.c - 1)) / f.c;
+      for (let i = 0; i < f.c; i++) cell(z, 8 + i * (w + 6), 26, w, 50, f.run[i] === undefined ? 'free' : (f.c > 4 ? '' : 'handler ') + (f.run[i] + 1), f.run[i] === undefined ? '' : 'cv', { on: f.run[i] !== undefined });
+      t(z, 'the handlers', 8, 104, { b: true, c: 'ink2' });
+      for (let i = 0; i < f.n; i++) { const s = f.gone.includes(i) ? 'red' : f.done.includes(i) ? 'green' : f.run.includes(i) ? 'cv' : ''; cell(z, 8 + (i % 6) * 65, 118 + Math.floor(i / 6) * 50, 59, 42, i + 1, s, { on: s === 'cv' || s === 'red', dash: s ? undefined : [4, 3] }); }
+      cell(z, 8, 234, 384, 42, f.now + ' ms on the clock', 'orange');
+    }
+  });
+
+  const COL = { id: ['int8', 'i64', false], title: ['text', 'String', false], copies: ['int4', 'i32', false] };
+  CW.trace('axvcheck', {
+    title: 'The compiler asks the database',
+    sub: 'The table books has id, title and copies. Choose a column and what the Rust code expects, then watch the macro at work while the program compiles.',
+    ask: 'You order curtains. Do you find out that they are too short when they hang, or when the tailor calls you before cutting?',
+    rule: 'WRONG NAMES AND TYPES STOP THE BUILD, NOT THE SERVICE',
+    take: f => last(f).bad ? 'The mistake was found on your desk, before the program existed. No customer ever sees it.' : 'The macro wrote Rust types that fit the table, and the finished program does not repeat the check.',
+    W: 400, H: 290,
+    params: [
+      { k: 'col', label: 'SELECT ... FROM books', type: 'text', v: 'title' },
+      { k: 'ty', label: 'The code expects', type: 'select', v: 'String', opts: ['String', 'i64', 'i32'].map(x => [x, x]) },
+      { k: 'src', label: 'The facts come from', type: 'select', v: 'db', opts: [['db', 'the database'], ['off', 'the folder .sqlx']] }
+    ],
+    tips: [{ t: 'Everything fits.', set: { col: 'title', ty: 'String' }, play: true }, { t: 'A typing mistake in the column.', set: { col: 'titel', ty: 'String', src: 'db' }, play: true }, { t: 'The wrong Rust type.', set: { col: 'copies', ty: 'String' }, play: true }, { t: 'A count can look empty: try count(*).', set: { col: 'count(*)', ty: 'i64' }, play: true }],
+    code: { rust: '@q let x: T = sqlx::query_scalar!(\n@q   "SELECT ... FROM books")\n@ask // compiling: ask for the columns\n@ty // compiling: write the types\n@run   .fetch_one(&db).await?; // at run time' },
+    frames(p) {
+      const col = String(p.col).trim(), off = p.src === 'off', fr = [], S = o => fr.push({ col, off, st: 0, ...o });
+      if (!/^[\w()* ]{1,20}$/.test(col)) throw new Error('Write one column of the table, for example title, copies or count(*).');
+      S({ line: 'q', say: 'cargo build reaches the macro. The program does not exist yet.', calc: `SELECT ${esc(col)} FROM books` });
+      S({ st: 1, line: 'ask', say: off ? 'The macro looks for this exact text in the folder .sqlx. No database is asked.' : 'The macro sends the text to PostgreSQL and asks what would come back. The query itself does not run.', calc: off ? 'read .sqlx/query-….json' : 'PostgreSQL: describe' });
+      const cnt = /^count\(\*\)$/i.test(col), c = cnt ? ['int8', 'i64', true] : COL[col.toLowerCase()];
+      if (!c) { S({ st: 2, bad: true, ans: off ? 'not in .sqlx' : 'no such column', line: 'ask', say: off ? 'Nobody has prepared this query. The build stops.' : `PostgreSQL answers that column "${esc(col)}" does not exist. The build stops here.`, calc: 'error: build stopped ✗' }); return fr; }
+      const rt = c[2] ? `Option<${c[1]}>` : c[1];
+      S({ st: 2, ans: c[0] + (c[2] ? ', maybe null' : ', not null'), line: 'ty', say: `The answer is ${c[0]}${c[2] ? ', and nobody can promise that it is never empty' : ' and never empty'}. The macro writes the Rust type ${esc(rt)}.`, calc: `${c[0]} → ${esc(rt)}` });
+      const ok = rt === p.ty;
+      S({ st: 3, ans: c[0], rt, bad: !ok, good: ok, line: 'ty', say: ok ? 'The type is what the code expects. The build goes on.' : `The code expects ${p.ty} and gets ${esc(rt)}. rustc reports mismatched types.${c[2] && p.ty === c[1] ? ' Write AS "n!" to promise that it is never empty.' : ''}`, calc: `${esc(rt)} ${ok ? '=' : '≠'} ${p.ty} ${ok ? '✓' : '✗'}` });
+      if (ok) S({ st: 4, ans: c[0], rt, good: true, line: 'run', say: 'Later the finished program sends the query with its values. The check is not repeated.', calc: 'program built' });
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 12, 384, 46, 'SELECT ' + f.col + ' FROM books', f.st === 0 ? 'cv' : '', { on: f.st === 0, mono: true });
+      arrow(z, 200, 60, 200, 80, f.st ? 'cv' : 'line');
+      cell(z, 60, 84, 280, 54, f.off ? 'the folder .sqlx' : 'PostgreSQL', f.st === 2 && f.bad ? 'red' : f.st >= 1 ? 'orange' : '', { on: f.st === 1 || f.st === 2, sub: f.ans ? 'says: ' + f.ans : f.st ? 'is asked' : 'waits' });
+      arrow(z, 200, 140, 200, 160, f.st >= 2 && !(f.st === 2 && f.bad) ? 'cv' : 'line');
+      cell(z, 60, 164, 280, 46, f.rt || 'the Rust type', f.rt ? (f.bad ? 'red' : 'green') : '', { mono: true, on: f.st === 3, dash: f.rt ? undefined : [4, 3] });
+      cell(z, 8, 228, 384, 48, f.bad ? 'the build stops' : f.st === 4 ? 'the program runs' : f.good ? 'the build goes on' : 'compiling', f.bad ? 'red' : f.good ? 'green' : '', { on: f.bad || f.st === 4 });
+    }
+  });
+
+  CW.trace('axvmig', {
+    title: 'A new column while the old program still runs',
+    sub: 'Old and new release run side by side during a deploy. Choose how the required column language is added.',
+    ask: 'The door of a shop gets a new lock. In which order do you change the lock and hand out the new keys?',
+    rule: 'ADD, FILL, THEN DEMAND',
+    take: f => last(f).broke ? 'A change that the old program cannot live with breaks it at once. Split such a change over several releases.' : 'The old program never noticed the change, and at the end the rule is in place.',
+    W: 400, H: 290,
+    params: [
+      { k: 'way', label: 'The plan', type: 'select', v: 'good', opts: [['good', 'expand, switch, fill, contract'], ['early', 'expand, fill, contract, switch'], ['once', 'one step: NOT NULL at once']] },
+      { k: 'rows', label: 'Rows in the table', type: 'range', v: 2, min: 0, max: 4 }
+    ],
+    tips: [{ t: 'The patient plan.', set: { way: 'good', rows: 2 }, play: true }, { t: 'The rule comes before the old program is gone.', set: { way: 'early', rows: 2 }, play: true }, { t: 'All in one step, on an empty table: it even succeeds.', set: { way: 'once', rows: 0 }, play: true }],
+    code: { rust: '@exp ADD COLUMN language text\n@sw  -- deploy: the new release writes it\n@fill UPDATE books SET language = \'en\'\n@fill   WHERE language IS NULL\n@con ALTER COLUMN language SET NOT NULL' },
+    frames(p) {
+      const n0 = +p.rows, rows = Array(n0).fill('–'), fr = []; let col = false, nn = false, oldOn = true, broke = 0;
+      const S = o => fr.push({ rows: rows.slice(), col, nn, oldOn, broke, ...o });
+      const old = () => { if (!oldOn) return; if (nn) { broke++; S({ line: 'con', op: 'old: INSERT', bad: true, say: 'The old release inserts a book without a language. The database refuses it, and customers see errors.', calc: 'old insert ✗' }); } else { if (rows.length < 6) rows.push(col ? 'null' : '–'); S({ op: 'old: INSERT', say: col ? 'The old release inserts a book. It does not know the column, so the field is empty.' : 'The old release inserts a book.', calc: 'old insert ✓' }); } };
+      S({ say: `The table has ${pl(n0, 'book')}. The old release is running.`, calc: `rows: ${n0}` });
+      if (p.way === 'once') {
+        if (n0) { S({ line: 'con', op: 'ADD ... NOT NULL', bad: true, broke: 1, say: 'The rows that exist have no language, so the database refuses the change. The deploy stops.', calc: 'contains null values ✗' }); return fr; }
+        col = true; nn = true; S({ line: 'con', op: 'ADD ... NOT NULL', say: 'The table is empty, so nothing contradicts the rule and the change succeeds.', calc: 'NOT NULL ✓' }); old(); return fr;
+      }
+      col = true; rows.fill('null'); S({ line: 'exp', op: 'expand', say: 'The column is added and may be empty. This takes a moment, however many rows there are.', calc: 'column added ✓' }); old();
+      const sw = () => { oldOn = false; S({ line: 'sw', op: 'switch', say: 'The new release runs everywhere and writes the language. The old one is switched off.', calc: 'old release: off' }); };
+      const fill = () => { const k = rows.filter(x => x === 'null').length; rows.forEach((x, i) => { if (x === 'null') rows[i] = 'en'; }); S({ line: 'fill', op: 'fill', say: `${pl(k, 'empty field')} ${k === 1 ? 'is' : 'are'} filled.`, calc: `filled: ${k}` }); };
+      const con = () => { if (rows.includes('null')) { broke = 1; S({ line: 'con', op: 'contract', bad: true, say: 'The old release had written one more empty field after the fill. The database refuses the rule.', calc: 'contains null values ✗' }); return; } nn = true; S({ line: 'con', op: 'contract', say: 'All fields are filled, so the rule can be switched on.', calc: 'NOT NULL ✓' }); };
+      if (p.way === 'good') { sw(); fill(); con(); } else { fill(); old(); con(); if (!broke) sw(); }
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 12, 186, 50, 'old release', f.oldOn ? (f.bad && f.op === 'old: INSERT' ? 'red' : 'cv') : '', { sub: f.oldOn ? 'running' : 'switched off', on: f.op === 'old: INSERT', dash: f.oldOn ? undefined : [4, 3] });
+      cell(z, 206, 12, 186, 50, 'new release', f.oldOn ? '' : 'green', { sub: f.oldOn ? 'not yet' : 'running', dash: f.oldOn ? [4, 3] : undefined });
+      t(z, 'column language', 8, 86, { b: true, c: 'ink2' }); t(z, f.col ? (f.nn ? 'NOT NULL' : 'may be empty') : 'does not exist', 392, 86, { a: 'right', c: 'ink2' });
+      for (let i = 0; i < 6; i++) { const v = f.rows[i]; cell(z, 8 + i * 65, 100, 59, 48, v === undefined ? '' : v === '–' ? 'book' : v, v === undefined ? '' : v === 'null' ? 'orange' : v === 'en' ? 'green' : 'cv', { dash: v === undefined ? [4, 3] : undefined, mono: v === 'null' || v === 'en' }); }
+      cell(z, 8, 176, 384, 48, f.op || 'before the change', f.bad ? 'red' : f.op ? 'cv' : '', { on: !!f.op });
+      cell(z, 8, 238, 384, 40, f.bad ? 'the database says no' : 'the database says yes', f.bad ? 'red' : 'green');
+    }
+  });
+
+  CW.trace('axvtx', {
+    title: 'Two writes, both or none',
+    sub: 'A loan takes one copy off the shelf and writes one row. Choose where it breaks, and whether a transaction is around it.',
+    ask: 'The phone rings after the book left the shelf and before the card was written. Who has the book?',
+    rule: 'NO COMMIT, NO CHANGE',
+    take: f => last(f).lost ? 'One copy is gone and nobody has it. The sum tells you, and no error message does.' : 'Copies and loans together are the same number as before. Nothing got lost.',
+    W: 400, H: 290,
+    params: [
+      { k: 'c', label: 'Copies on the shelf', type: 'range', v: 3, min: 1, max: 5 },
+      { k: 'fail', label: 'What goes wrong', type: 'select', v: 'mid', opts: [['none', 'nothing'], ['mid', 'the second write fails'], ['com', 'commit() is forgotten']] },
+      { k: 'tx', label: 'With a transaction', type: 'check', v: true }
+    ],
+    tips: [{ t: 'The second write fails inside a transaction.', set: { fail: 'mid', tx: true }, play: true }, { t: 'The same without one.', set: { fail: 'mid', tx: false }, play: true }, { t: 'All goes well.', set: { fail: 'none', tx: true }, play: true }, { t: 'Everything right, but commit is missing.', set: { fail: 'com', tx: true }, play: true }],
+    code: { rust: '@beg let mut tx = db.begin().await?;\n@upd UPDATE books ... execute(&mut *tx)\n@ins INSERT INTO loans ... (&mut *tx)\n@com tx.commit().await?;\n@drop } // tx is dropped: ROLLBACK' },
+    frames(p) {
+      const c = +p.c, tx = yes(p.tx), fr = []; let pub = [c, 0], mine = null;
+      const S = o => fr.push({ c, tx, pub: pub.slice(), mine: mine && mine.slice(), ...o });
+      S({ say: `There are ${pl(c, 'copy', 'copies')} and no loans. The sum is ${c}.`, calc: `${c} + 0 = ${c}` });
+      if (tx) { mine = pub.slice(); S({ line: 'beg', say: 'begin opens a transaction. From now on our changes are visible only to us.', calc: 'BEGIN' }); }
+      (mine || pub)[0]--; S({ line: 'upd', say: tx ? 'The first write takes a copy. Everybody else still sees the old number.' : 'The first write takes a copy. It counts at once, for everybody.', calc: `copies = ${c - 1}` });
+      if (p.fail === 'mid') {
+        S({ line: 'ins', bad: true, say: 'The second write fails, because the name of the member is missing. The question mark leaves the function.', calc: 'INSERT ✗' });
+        if (tx) { mine = null; S({ line: 'drop', say: 'tx is dropped without a commit, and the database takes the first write back.', calc: `ROLLBACK: ${c} + 0 = ${c} ✓` }); }
+        else S({ lost: true, say: 'Nobody takes the first write back. The shelf has one copy less and there is no loan.', calc: `${c - 1} + 0 = ${c - 1}, not ${c} ✗` });
+        return fr;
+      }
+      (mine || pub)[1]++; S({ line: 'ins', say: 'The second write adds the loan.', calc: 'loans = 1' });
+      if (!tx) { S({ say: 'Both writes worked, so the sum is right. This time.', calc: `${c - 1} + 1 = ${c} ✓` }); return fr; }
+      if (p.fail === 'com') { mine = null; S({ line: 'drop', say: 'The function ends and tx is dropped. All changes disappear, and there is no error.', calc: `ROLLBACK: ${c} + 0 = ${c}` }); return fr; }
+      pub = mine; mine = null; S({ line: 'com', say: 'commit makes both changes visible in the same instant.', calc: `COMMIT: ${c - 1} + 1 = ${c} ✓` });
+      return fr;
+    },
+    paint(z, f) {
+      const row = (y, name, v, col) => { t(z, name, 8, y, { b: true, c: 'ink2' }); cell(z, 8, y + 12, 186, 56, v ? v[0] : '', v ? col : '', { sub: v ? 'on the shelf' : undefined, dash: v ? undefined : [4, 3] }); cell(z, 206, y + 12, 186, 56, v ? v[1] : '', v ? col : '', { sub: v ? 'lent' : undefined, dash: v ? undefined : [4, 3] }); };
+      row(14, 'what everybody sees', f.pub, f.lost ? 'red' : 'green'); row(106, f.tx ? 'what only our transaction sees' : 'no transaction', f.mine, 'orange');
+      cell(z, 8, 212, 384, 62, f.bad ? 'the second write fails' : f.lost ? 'one copy is missing' : 'sum for everybody: ' + (f.pub[0] + f.pub[1]), f.bad || f.lost ? 'red' : 'cv', { on: true });
+    }
+  });
+
+  CW.trace('axvrace', {
+    title: 'Two people and the last copy',
+    sub: 'Two loans run at the same moment. Choose how each of them takes a copy.',
+    ask: 'Two friends read on the fridge that one egg is left. Both plan an omelette. Who is wrong?',
+    rule: 'LOOK AND CHANGE IN ONE STEP, OR LOCK FIRST',
+    take: f => last(f).lent > last(f).c ? 'Both read the same old number, and both wrote the same new one. The database saw two correct transactions.' : 'The second one saw what the first had done, so no copy was lent twice.',
+    W: 400, H: 290,
+    params: [
+      { k: 'c', label: 'Copies', type: 'range', v: 1, min: 1, max: 3 },
+      { k: 'how', label: 'The way', type: 'select', v: 'rw', opts: [['rw', 'read, then write'], ['fu', 'read FOR UPDATE, then write'], ['one', 'one statement']] }
+    ],
+    tips: [{ t: 'Read, then write: one copy, two loans.', set: { c: 1, how: 'rw' }, play: true }, { t: 'With a lock the second one waits.', set: { c: 1, how: 'fu' }, play: true }, { t: 'One statement does both.', set: { c: 1, how: 'one' }, play: true }],
+    code: { rust: '@r SELECT copies ... [FOR UPDATE]\n@if if copies == 0 { return Ok(false) }\n@w UPDATE books SET copies = $1\n@c tx.commit().await?;\n@one UPDATE ... SET copies = copies - 1\n@one   WHERE id = 1 AND copies > 0' },
+    frames(p) {
+      const c = +p.c, fr = []; let db = c, lent = 0; const A = { s: 'starts' }, B = { s: 'starts' };
+      const S = o => fr.push({ c, db, lent, a: A.s, b: B.s, ...o });
+      S({ say: `The shelf shows ${c}. Two requests arrive together.`, calc: `copies = ${c}` });
+      if (p.how === 'rw') {
+        A.s = 'read ' + c; S({ on: 'a', line: 'r', say: `The first reads ${c}.`, calc: `A reads ${c}` });
+        B.s = 'read ' + c; S({ on: 'b', line: 'r', say: `The second reads ${c} as well, since nothing has changed yet.`, calc: `B reads ${c}` });
+        db = c - 1; lent = 1; A.s = 'wrote ' + db; S({ on: 'a', line: ['w', 'c'], say: `The first writes ${db} and commits.`, calc: `A writes ${c} − 1 = ${db}` });
+        lent = 2; B.s = 'wrote ' + db; S({ on: 'b', line: ['w', 'c'], bad: true, say: `The second also writes ${c} − 1 = ${db}. The number on the shelf does not move.`, calc: `B writes ${c} − 1 = ${db}` });
+      } else if (p.how === 'fu') {
+        A.s = 'lock, read ' + c; S({ on: 'a', lock: 'A', line: 'r', say: `The first locks the row and reads ${c}.`, calc: `A locks, reads ${c}` });
+        B.s = 'waits'; S({ on: 'b', lock: 'A', line: 'r', say: 'The second wants the lock too and has to wait.', calc: 'B waits' });
+        db--; lent++; A.s = 'done'; S({ on: 'a', line: ['w', 'c'], say: `The first writes ${db} and commits. The lock is free.`, calc: `A writes ${db}` });
+        B.s = 'read ' + db; S({ on: 'b', lock: 'B', line: 'r', say: `Now the second gets the lock and reads the new number, ${db}.`, calc: `B reads ${db}` });
+        if (db > 0) { db--; lent++; B.s = 'done'; S({ on: 'b', line: ['w', 'c'], say: `It writes ${db} and commits.`, calc: `B writes ${db}` }); } else { B.s = '409'; S({ on: 'b', line: 'if', say: 'Zero copies, so it answers 409.', calc: 'B: 409' }); }
+      } else {
+        db--; lent++; A.s = '1 row'; S({ on: 'a', line: 'one', say: `The first statement checks and subtracts in one step. The shelf shows ${db}.`, calc: `A: 1 row, copies ${db}` });
+        if (db > 0) { db--; lent++; B.s = '1 row'; S({ on: 'b', line: 'one', say: `The second does the same with the new number. The shelf shows ${db}.`, calc: `B: 1 row, copies ${db}` }); } else { B.s = '0 rows'; S({ on: 'b', line: 'one', say: 'The second finds no row with copies above zero. It changed 0 rows, so it answers 409.', calc: 'B: 0 rows → 409' }); }
+      }
+      S({ end: true, bad: lent > c || db !== c - lent, say: `${pl(lent, 'loan')} for ${pl(c, 'copy', 'copies')}, and the shelf shows ${db}.`, calc: `${c} − ${lent} = ${c - lent}${db === c - lent ? ' ✓' : `, shelf ${db} ✗`}` });
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 120, 12, 160, 62, f.db + (f.db === 1 ? ' copy' : ' copies'), f.end && f.bad ? 'red' : 'cv', { on: true, sub: f.lock ? 'locked by ' + (f.lock === 'A' ? 'the first' : 'the second') : 'the row in the table' });
+      [['a', 'first', 8], ['b', 'second', 206]].forEach(([k, n, x]) => { cell(z, x, 118, 186, 62, 'the ' + n, f.on === k ? 'orange' : f[k] === '409' || f[k] === '0 rows' ? 'red' : '', { on: f.on === k, sub: f[k] }); if (f.on === k) arrow(z, x + 93, 116, 200 + (k === 'a' ? -30 : 30), 78, 'orange'); });
+      cell(z, 8, 212, 384, 62, pl(f.lent, 'person', 'people') + ' with a book', f.lent > f.c ? 'red' : f.end ? 'green' : '', { on: f.end, sub: 'there were ' + f.c });
+    }
+  });
+})();
