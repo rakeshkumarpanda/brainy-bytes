@@ -16170,6 +16170,25 @@ function goSvcModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-svc-test", title: "Testing Go services: httptest, table tests, fakes and real Postgres", emoji: "2.2", page: "content/golang/go-svc-test.html",
+        summary: "httptest, table tests, fakes by interface and real Postgres tests for a Gin service.",
+        keywords: ["httptest", "table tests", "fakes", "integration tests", "PostgreSQL", "go test", "race detector"],
+        minutes: 90, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-25",
+        sections: [
+        { id: "why", title: "Which test finds which mistake", emoji: "", group: "Lesson", keywords: ["test pyramid", "levels of tests", "handler tests", "integration tests", "end to end", "dependency injection", "NewRouter"] },
+        { id: "recorder", title: "Call a handler without a network", emoji: "", group: "Lesson", keywords: ["httptest", "NewRecorder", "NewRequest", "ServeHTTP", "rec.Result", "rec.Header", "NewServer", "gin.TestMode", "headers too late"] },
+        { id: "table", title: "One table for many cases", emoji: "", group: "Lesson", keywords: ["table test", "t.Run", "t.Parallel", "t.Helper", "t.Fatal", "t.Error", "edge cases", "off by one", "subtests", "failure message"] },
+        { id: "fakes", title: "A stand in for the database", emoji: "", group: "Lesson", keywords: ["fake", "interface", "stub", "spy", "mock", "BookStore", "failing store", "error path", "small interfaces", "test double"] },
+        { id: "contract", title: "Keep the fake honest", emoji: "", group: "Lesson", keywords: ["contract test", "fake drift", "ErrNotFound", "same checks for both stores", "time precision", "checkStore"] },
+        { id: "real", title: "Clean ground for every test", emoji: "", group: "Lesson", keywords: ["test isolation", "schema per test", "search_path", "t.Cleanup", "t.Skip", "rollback per test", "Testcontainers", "template database", "SQLite"] },
+        { id: "ci", title: "Red must mean broken", emoji: "", group: "Lesson", keywords: ["flaky test", "race detector", "-race", "testing/synctest", "fake clock", "-shuffle", "-count=1", "coverage", "-short", "CI", "data race"] },
+        { id: "levels", title: "Practice: a suite for your own service", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "table task", "fake task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

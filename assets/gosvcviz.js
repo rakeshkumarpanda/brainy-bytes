@@ -392,3 +392,119 @@ const GSV = (() => {
     }
   });
 })();
+
+/* ================================================================ 2.2 testing services */
+(() => {
+  const { t, cell, pl, last } = GSV;
+
+  /* what a recorder keeps, and what a client would get */
+  CW.trace('gsvrec', {
+    title: 'What the recorder keeps',
+    sub: 'A handler writes a header and a body. Choose the order and see what a client receives.',
+    ask: 'You put a letter into the mailbox and then remember one more line. Where does the new line go?',
+    rule: 'THE FIRST BYTE OF THE BODY SENDS THE HEADERS',
+    take: f => last(f).late ? 'rec.Header() is the note pad of the handler. rec.Result() shows what really left.' : 'With headers first, the note pad and the reply are equal.',
+    W: 400, H: 290,
+    params: [
+      { k: 'ord', label: 'Order in the handler', type: 'select', v: 'late', opts: [['late', 'body first, header after'], ['good', 'header first, then body']] },
+      { k: 'code', label: 'Status', type: 'select', v: '200', opts: [['200', '200 OK'], ['201', '201 Created'], ['404', '404 Not Found']] },
+      { k: 'n', label: 'X-Total', type: 'range', v: 2, min: 0, max: 50 }
+    ],
+    tips: [{ t: 'The mistake of the lesson: the header comes too late.', set: { ord: 'late', code: '200', n: 2 }, play: true }, { t: 'The right order.', set: { ord: 'good', code: '201', n: 1 }, play: true }],
+    code: { go: '@head c.Header("X-Total", n)\n@body c.JSON(status, books)\n@test rec.Header()        // note pad\n@test rec.Result().Header // sent' },
+    frames(p) {
+      const late = p.ord === 'late', fr = [], s = { pad: '', sent: '', st: '', body: '' };
+      const S = o => fr.push({ ...s, late, ...o });
+      S({ say: 'The recorder is empty. The handler has a note pad for headers, and nothing has been sent yet.', calc: 'nothing sent' });
+      const H = () => { s.pad = 'X-Total: ' + p.n; S({ line: 'head', on: 'pad', say: late ? `Now the handler notes X-Total ${p.n}. The note pad takes it without complaint, but the headers have left already.` : `The handler notes X-Total ${p.n} on the pad. Nothing is sent yet.`, calc: `pad: X-Total ${p.n}` }); };
+      const B = () => { s.st = p.code; s.sent = s.pad || 'no X-Total'; s.body = '["Learning Go", ...]'; S({ line: 'body', on: 'sent', say: `c.JSON writes the status ${p.code} and the body. At the first byte the pad is copied and sent.`, calc: `sent: ${p.code}, ${s.sent}` }); };
+      if (late) { B(); H(); } else { H(); B(); }
+      S({ line: 'test', bad: late, on: 'cmp', say: late ? `A test with rec.Header() finds ${p.n} and is green. A real client finds nothing. rec.Result() tells the truth.` : 'Both ways of asking give the same answer.', calc: late ? 'pad ≠ sent' : 'pad = sent ✓' });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'note pad: rec.Header()', 8, 18, { b: true, c: 'ink2' });
+      cell(z, 8, 30, 384, 50, f.pad || 'empty', f.pad ? (f.bad ? 'red' : 'orange') : '', { on: f.on === 'pad' || f.on === 'cmp' });
+      t(z, 'sent: rec.Result()', 8, 116, { b: true, c: 'ink2' });
+      cell(z, 8, 128, 384, 44, f.st ? 'status ' + f.st : 'no status yet', f.st ? 'cv' : '', { on: f.on === 'sent' });
+      cell(z, 8, 178, 384, 44, f.sent || 'no headers yet', f.sent ? (f.bad ? 'red' : 'green') : '', { on: f.on === 'cmp' });
+      cell(z, 8, 228, 384, 44, f.body || 'no body yet', f.body ? 'cv' : '');
+    }
+  });
+
+  /* tests that run together on one database */
+  CW.trace('gsviso', {
+    title: 'Tests that share a table',
+    sub: 'Each test adds its rows and then counts them. All run at the same time on one database.',
+    ask: 'Three cooks season the same pot, each tastes it at the end. What does each of them taste?',
+    rule: 'EVERY TEST STARTS FROM A STATE THAT IT KNOWS',
+    take: f => last(f).bad ? 'Every test was right on its own. Together they counted the rows of the others.' : 'Each test saw only its own rows, so the order and the number of tests do not matter.',
+    W: 400, H: 290,
+    params: [
+      { k: 'n', label: 'Tests', type: 'range', v: 3, min: 1, max: 4 },
+      { k: 'r', label: 'Rows added by each', type: 'range', v: 2, min: 1, max: 9 },
+      { k: 'how', label: 'Isolation', type: 'select', v: 'one', opts: [['one', 'one table for all'], ['schema', 'a schema for each test'], ['tx', 'a transaction, rolled back']] }
+    ],
+    tips: [{ t: 'One table: the tests disturb each other.', set: { n: 3, how: 'one' }, play: true }, { t: 'A schema for each test, as in our project.', set: { n: 3, how: 'schema' }, play: true }, { t: 'A single test hides the problem.', set: { n: 1, how: 'one' }, play: true }],
+    code: { go: '@prep pool := newTestPool(t)\n@add store.Create(ctx, book) // r times\n@count n := count(ctx)\n@count if n != r { t.Fatal(n) }\n@clean t.Cleanup(...)' },
+    frames(p) {
+      const n = +p.n, r = +p.r, one = p.how === 'one', tx = p.how === 'tx', fr = [], st = Array(n).fill(''), rows = Array(n).fill(0);
+      const S = o => fr.push({ n, how: p.how, st: st.slice(), rows: rows.slice(), ...o });
+      S({ line: 'prep', say: one ? 'All tests use the table books in the same place.' : tx ? 'Each test opens a transaction and will never commit it.' : 'Each test makes a schema of its own, a folder for tables, with an empty table books.', calc: `want ${r} in each test` });
+      for (let i = 0; i < n; i++) { rows[i] = r; st[i] = 'added ' + r; S({ line: 'add', at: i, say: `Test ${i + 1} adds ${pl(r, 'row')}.${tx ? ' Only its own transaction can see them.' : ''}`, calc: `test ${i + 1}: + ${r}` }); }
+      let bad = 0;
+      for (let i = 0; i < n; i++) { const got = one ? n * r : r, ok = got === r; if (!ok) bad++; st[i] = ok ? 'PASS' : 'FAIL'; S({ line: 'count', at: i, say: `Test ${i + 1} counts ${got} and wanted ${r}. ${ok ? 'It passes.' : 'It fails, and its own code has no mistake.'}`, calc: `test ${i + 1}: got ${got}, want ${r}` }); }
+      if (!one) { rows.fill(0); S({ line: 'clean', say: tx ? 'Each test rolls back. The table was never changed for anybody else.' : 'Cleanup drops the schemas. The database is as empty as before.', calc: 'rows left: 0' }); }
+      else S({ line: 'clean', bad, say: `Nobody cleans up. ${n * r} rows stay in the table, and the next run starts with them.${n === 1 ? ' So even this single test will fail tomorrow.' : ''}`, calc: `rows left: ${n * r}` });
+      if (one && n === 1) fr[fr.length - 1].bad = 1;
+      return fr;
+    },
+    paint(z, f) {
+      const w = (384 - 8 * (f.n - 1)) / f.n, one = f.how === 'one';
+      for (let i = 0; i < f.n; i++) {
+        const x = 8 + i * (w + 8), s = f.st[i];
+        cell(z, x, 14, w, 64, 'test ' + (i + 1), s === 'PASS' ? 'green' : s === 'FAIL' ? 'red' : s ? 'cv' : '', { on: f.at === i, sub: s || 'ready' });
+        if (!one) cell(z, x, 150, w, 74, f.rows[i] + (f.rows[i] === 1 ? ' row' : ' rows'), f.rows[i] ? 'orange' : '', { on: f.at === i, dash: f.how === 'tx' ? [5, 4] : undefined });
+      }
+      const sum = f.rows.reduce((a, b) => a + b, 0);
+      t(z, one ? 'one table books' : f.how === 'tx' ? 'visible only inside each transaction' : 'one schema for each test', 200, 130, { a: 'center', b: true, c: 'ink2', w: 384 });
+      if (one) cell(z, 8, 150, 384, 74, sum + (sum === 1 ? ' row' : ' rows'), sum ? 'orange' : '', { on: true, s: 18 });
+      t(z, one ? 'every test counts all of them' : 'nobody counts the rows of the others', 200, 256, { a: 'center', c: 'ink2', w: 384 });
+    }
+  });
+
+  /* a few flaky tests spoil the whole build */
+  CW.trace('gsvflaky', {
+    title: 'A few unreliable tests',
+    sub: 'Each unreliable test fails now and then without a reason. The build is green only when all of them pass.',
+    ask: 'A chain has five links, and each breaks on one day in twenty. How often does the whole chain hold?',
+    rule: 'GREEN = (1 − FAILURE RATE) MULTIPLIED ONCE FOR EACH TEST',
+    take: f => `Out of 20 builds about ${Math.round(20 * (1 - last(f).g))} are red although nothing is broken. After a week nobody believes a red build any more.`,
+    W: 400, H: 290,
+    params: [
+      { k: 'n', label: 'Unreliable tests', type: 'range', v: 5, min: 1, max: 10 },
+      { k: 'p', label: 'Each fails in % of its runs', type: 'range', v: 5, min: 1, max: 30 }
+    ],
+    tips: [{ t: 'Five tests, each fails in 5 % of its runs.', set: { n: 5, p: 5 }, play: true }, { t: 'Ten tests with 10 %: most builds are red.', set: { n: 10, p: 10 }, play: true }, { t: 'Repair all but one.', set: { n: 1, p: 5 }, play: true }],
+    code: { bash: '@run go test ./...\n@many go test -race -count=50 -run TestName .\n@many go test -shuffle=on ./...' },
+    frames(p) {
+      const n = +p.n, q = 1 - p.p / 100, fr = []; let g = 1; const f1 = x => (x * 100).toFixed(1).replace(/\.0$/, '') + ' %';
+      const S = o => fr.push({ n, g, i: 0, ...o });
+      S({ line: 'run', say: `Without unreliable tests every build is green. Each of the ${n} passes in ${f1(q)} of its runs.`, calc: `one test: 100 − ${p.p} = ${f1(q)}` });
+      for (let i = 1; i <= n; i++) { const b = g; g *= q; S({ i, line: 'run', say: `Test ${i} has to pass as well. The chance of a green build falls to ${f1(g)}.`, calc: `${f1(b)} × ${f1(q)} = ${f1(g)}` }); }
+      const red = Math.round(20 * (1 - g));
+      S({ i: n, line: 'many', end: true, say: `With 20 builds a day, about ${red} ${red === 1 ? 'is' : 'are'} red for no reason. Repeat a suspicious test many times to catch it.`, calc: `20 × ${f1(1 - g)} ≈ ${red}` });
+      return fr;
+    },
+    paint(z, f) {
+      const w = (384 - 4 * (f.n - 1)) / f.n;
+      t(z, 'the unreliable tests', 8, 16, { b: true, c: 'ink2' });
+      for (let i = 0; i < f.n; i++) cell(z, 8 + i * (w + 4), 28, w, 48, i + 1, i < f.i ? 'orange' : '', { on: i + 1 === f.i && !f.end });
+      t(z, `chance of a green build: ${(f.g * 100).toFixed(1).replace(/\.0$/, '')} %`, 8, 108, { b: true });
+      cell(z, 8, 120, 384, 34, '', ''); if (f.g * 384 > 6) cell(z, 8, 120, 384 * f.g, 34, '', 'green', { on: true });
+      t(z, '20 builds', 8, 184, { b: true, c: 'ink2' });
+      const red = Math.round(20 * (1 - f.g));
+      for (let i = 0; i < 20; i++) cell(z, 8 + (i % 10) * 38.6, 196 + Math.floor(i / 10) * 42, 36, 36, i >= 20 - red ? '✗' : '✓', i >= 20 - red ? 'red' : 'green');
+    }
+  });
+})();
