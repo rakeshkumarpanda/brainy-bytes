@@ -2062,3 +2062,574 @@ const GOZ = (() => {
     }
   });
 })();
+
+/* =====================================================================================================
+   Go services 1.1  the Gin router: a radix tree that matches a path one piece at a time
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const esc = CVZ.esc;
+  /* the tree Gin builds for the GET routes of the lesson. kind: s static, p :param, c *catch all. row and col place it */
+  const T = { p: '/', k: 's', h: 'home', col: 0, row: 0, kids: [
+    { p: 'api/v1/', k: 's', col: 1, row: 0, kids: [
+      { p: 'users', k: 's', h: 'listUsers', col: 2, row: 0, kids: [
+        { p: '/', k: 's', col: 3, row: 0, kids: [
+          { p: ':id', k: 'p', h: 'getUser', col: 4, row: 0, kids: [
+            { p: '/orders', k: 's', h: 'userOrders', col: 5, row: 0, kids: [] }] }] }] },
+      { p: 'posts', k: 's', h: 'listPosts', col: 2, row: 1, kids: [] }] },
+    { p: 'static/', k: 's', col: 1, row: 2, kids: [
+      { p: '*filepath', k: 'c', h: 'serveFile', col: 2, row: 2, kids: [] }] },
+    { p: 'health', k: 's', h: 'health', col: 1, row: 3, kids: [] }] };
+  const all = []; (function walk(n, par) { n.par = par; all.push(n); n.kids.forEach(k => walk(k, n)); })(T, null);
+  /* returns the frames of a match, Gin style: static children first, then the :param child, then *catch all */
+  function match(path, fr, params) {
+    let n = T, rest = path;
+    for (;;) {
+      if (n.k === 's') {
+        if (!rest.startsWith(n.p)) { fr.push({ cur: n, bad: true, rest, params: { ...params }, say: `Node <code>${esc(n.p)}</code> does not match the start of <code>${esc(rest) || '(empty)'}</code>. This branch is a dead end.` }); return null; }
+        rest = rest.slice(n.p.length);
+        fr.push({ cur: n, rest, params: { ...params }, say: `Node <code>${esc(n.p)}</code> matches, so those ${n.p.length} characters are eaten. Left to match: <code>${esc(rest) || '(nothing)'}</code>.` });
+      } else if (n.k === 'p') {
+        const i = rest.indexOf('/'), v = i < 0 ? rest : rest.slice(0, i);
+        if (!v) { fr.push({ cur: n, bad: true, rest, params: { ...params }, say: 'A <code>:id</code> parameter needs at least one character before the next slash.' }); return null; }
+        params[n.p.slice(1)] = v; rest = i < 0 ? '' : rest.slice(i);
+        fr.push({ cur: n, rest, params: { ...params }, say: `Parameter node <code>${n.p}</code> takes everything up to the next slash: <code>${n.p.slice(1)} = "${esc(v)}"</code>.` });
+      } else {
+        params[n.p.slice(1)] = '/' + rest; rest = '';
+        fr.push({ cur: n, rest, params: { ...params }, say: `Catch all node <code>${n.p}</code> takes the whole rest: <code>${n.p.slice(1)} = "${esc(params[n.p.slice(1)])}"</code>.` });
+      }
+      if (!rest) return n.h ? n : (fr.push({ cur: n, bad: true, rest, params: { ...params }, say: 'The path ends here, but this node has no handler.' }), null);
+      const st = n.kids.find(k => k.k === 's' && rest.startsWith(k.p)) || n.kids.find(k => k.k === 's' && k.p[0] === rest[0]);
+      const wild = n.kids.find(k => k.k !== 's');
+      const next = st || wild;
+      if (!next) { fr.push({ cur: n, bad: true, rest, params: { ...params }, say: `No child of <code>${esc(n.p)}</code> starts with <code>${esc(rest[0])}</code>. Nothing can match the rest.` }); return null; }
+      fr.push({ cur: n, look: next, rest, params: { ...params }, say: `Pick the child to try next. ${st ? `The static child <code>${esc(st.p)}</code> starts with the same character, and static children are always tried first.` : `There is no static child for <code>${esc(rest[0])}</code>, so the wildcard child <code>${next.p}</code> is tried.`}` });
+      n = next;
+    }
+  }
+  trace('gintree', {
+    title: 'How Gin finds the handler for a path',
+    sub: 'Gin keeps one radix tree per HTTP method. Shared prefixes are stored once. Type a path and watch the router walk the tree, piece by piece.',
+    W: 620, H: 330,
+    params: [
+      { k: 'path', label: 'Request path (GET)', type: 'text', v: '/api/v1/users/42/orders' },
+      { k: 'slash', label: 'RedirectTrailingSlash (Gin default: on)', type: 'check', v: true }
+    ],
+    tips: [
+      { t: 'Play it: the router eats /, then api/v1/, then users, then /, then 42 as :id, then /orders.', play: true },
+      { t: 'A catch all route: everything after static/ becomes filepath.', set: { path: '/static/css/site.css' }, play: true },
+      { t: 'A trailing slash: Gin answers 301 and points to the path without it.', set: { path: '/api/v1/posts/' }, play: true },
+      { t: 'No such route: Gin answers 404 Not Found.', set: { path: '/api/v2/users' }, play: true }
+    ],
+    frames(p) {
+      let path = String(p.path).trim();
+      if (!path.startsWith('/')) throw new Error('A path starts with a slash, for example /api/v1/users/42.');
+      if (/\s/.test(path) || path.length > 60) throw new Error('Use a path with no spaces, at most 60 characters.');
+      path = path.split('?')[0];
+      const fr = [{ cur: null, rest: path, params: {}, say: `A request arrives: <code>GET ${esc(path)}</code>. The router takes the tree for GET and starts at its root.` }];
+      const hit = match(path, fr, {});
+      if (hit) {
+        const ps = Object.entries(fr[fr.length - 1].params).map(([k, v]) => `c.Param("${k}") = "${esc(v)}"`).join(', ');
+        fr.push({ cur: hit, ok: true, rest: '', params: fr[fr.length - 1].params, done: true, code: 200, say: `The whole path is eaten at a node with a handler, so Gin calls <b>${hit.h}</b>. ${ps ? 'Inside it, ' + ps + '.' : 'There are no path parameters.'} The cost depended on the length of the path, not on how many routes exist.` });
+        return fr;
+      }
+      const alt = path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path + '/';
+      const tmp = [];
+      if (p.slash && match(alt, tmp, {})) {
+        fr.push({ cur: null, rest: '', params: {}, done: true, code: 301, say: `No handler for <code>${esc(path)}</code>, but <code>${esc(alt)}</code> has one. With RedirectTrailingSlash on, Gin answers <b>301 Moved Permanently</b> with Location: ${esc(alt)} (307 for methods other than GET).` });
+        return fr;
+      }
+      fr.push({ cur: null, rest: '', params: {}, done: true, code: 404, say: 'No route matches, so Gin answers <b>404 Not Found</b>. Every route was ruled out without testing them one by one.' });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, cw = 98, X = col => 12 + col * (cw + 3), Y = row => 18 + row * 58;
+      all.forEach(n => {
+        if (n.par) { const a = n.par; D.line(z.g, X(a.col) + (a.row === n.row ? cw : cw / 2), Y(a.row) + (a.row === n.row ? 17 : 34), X(n.col) + (a.row === n.row ? 0 : 4), Y(n.row) + 17, c.ink2, 1.2); }
+      });
+      all.forEach(n => {
+        const on = f.cur === n, look = f.look === n;
+        const fill = on ? tint(z, f.bad ? c.red : f.ok ? c.green : c.cv, 0.3) : look ? tint(z, c.cv, 0.12) : n.k !== 's' ? tint(z, c.orange || c.cv, 0.12) : c.surf;
+        box(z, X(n.col), Y(n.row), cw, 34, n.p, { mono: true, s: 12.5, b: on, fill, stroke: on || look ? c.cv : c.line, w: on ? 2.4 : 1.2, dash: look ? [5, 3] : undefined });
+        if (n.h) D.text(z.g, n.h, X(n.col) + cw / 2, Y(n.row) + 47, { a: 'center', s: 10.5, c: c.ink2 });
+      });
+      const ps = Object.entries(f.params || {}).map(([k, v]) => `${k} = "${v}"`);
+      panel(z, 12, 248, 596, 74, 'router state', [
+        { t: 'left to match: ' + (f.rest === '' ? '(nothing)' : f.rest) },
+        { t: 'params: ' + (ps.length ? ps.join(', ') : '(none)') + (f.code ? '     status ' + f.code : ''), b: !!f.code, c: f.code ? (f.code === 200 ? c.green : f.code === 301 ? c.cv : c.red) : c.ink }]);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Go services 1.1  binding and validation: ShouldBindJSON, then the binding tags, field by field
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const esc = CVZ.esc;
+  const RULES = [
+    { f: 'Name', j: 'name', tag: 'required,min=2,max=40' },
+    { f: 'Email', j: 'email', tag: 'required,email' },
+    { f: 'Age', j: 'age', tag: 'gte=13,lte=130' },
+    { f: 'Plan', j: 'plan', tag: 'required,oneof=free pro team' }
+  ];
+  function check(r, v) {
+    const has = v !== undefined && v !== null && v !== '' && v !== 0;
+    for (const t of r.tag.split(',')) {
+      const [k, a] = t.split('=');
+      if (k === 'required' && !has) return ['required', 'is required'];
+      if (!has) return null;
+      if (k === 'min' && String(v).length < +a) return [t, `must be at least ${a} characters`];
+      if (k === 'max' && String(v).length > +a) return [t, `must be at most ${a} characters`];
+      if (k === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v))) return ['email', 'must be an email address'];
+      if (k === 'gte' && !(+v >= +a)) return [t, `must be ${a} or more`];
+      if (k === 'lte' && !(+v <= +a)) return [t, `must be ${a} or less`];
+      if (k === 'oneof' && !a.split(' ').includes(String(v))) return [t, `must be one of ${a.split(' ').join(', ')}`];
+    }
+    return null;
+  }
+  trace('ginbind', {
+    title: 'ShouldBindJSON and binding tags, one field at a time',
+    sub: 'The handler binds the body into a SignUp struct. First the JSON is decoded, then the validator checks each binding tag. Edit the body and watch which rule stops it.',
+    W: 620, H: 300,
+    params: [{ k: 'body', label: 'JSON body', type: 'area', v: '{"name": "Asha", "email": "asha@example.com", "age": 29, "plan": "pro"}' }],
+    tips: [
+      { t: 'Play it: every rule passes, so the handler answers 201 Created.', play: true },
+      { t: 'Broken JSON: decoding fails before any rule is checked, so 400.', set: { body: '{"name": "Asha", "email": }' }, play: true },
+      { t: 'Two broken rules: the validator reports both fields, and the API answers 422 with a list.', set: { body: '{"name": "A", "email": "not-an-email", "age": 29, "plan": "pro"}' }, play: true },
+      { t: 'A plan that is not in oneof: 422 for plan only.', set: { body: '{"name": "Ravi", "email": "ravi@example.com", "age": 40, "plan": "gold"}' }, play: true }
+    ],
+    frames(p) {
+      const st = RULES.map(() => ''), errs = [];
+      const fr = [{ st: st.slice(), errs: [], say: 'The handler calls <code>c.ShouldBindJSON(&amp;in)</code>. Gin reads the body and decodes it into the struct.' }];
+      let v;
+      try { v = JSON.parse(p.body); } catch (e) {
+        fr.push({ st: st.slice(), errs: [], code: 400, say: 'Decoding fails, because the body is not valid JSON. No rule is checked. The handler answers <b>400 Bad Request</b>.', res: '{"error":"body is not valid JSON"}' });
+        return fr;
+      }
+      if (typeof v !== 'object' || Array.isArray(v) || v === null) { fr.push({ st, errs, code: 400, say: 'The body must be a JSON object, so the handler answers <b>400</b>.', res: '{"error":"body must be an object"}' }); return fr; }
+      fr.push({ st: st.slice(), errs: [], say: 'Decoding works. Missing fields keep their zero value: an empty string or 0.' });
+      RULES.forEach((r, i) => {
+        const bad = check(r, v[r.j]);
+        st[i] = bad ? 'bad' : 'ok';
+        if (bad) errs.push({ field: r.j, rule: bad[0], msg: bad[1] });
+        fr.push({ st: st.slice(), errs: errs.slice(), say: `${bad ? 'A rule fails.' : 'All rules pass.'} Field <code>${r.f}</code> has value <code>${esc(JSON.stringify(v[r.j] ?? null))}</code> and tag <code>binding:"${r.tag}"</code>${bad ? `: it ${bad[1]} (rule <code>${esc(bad[0])}</code>).` : '.'}` });
+      });
+      if (errs.length) fr.push({ st, errs, code: 422, say: `The validator returns <code>validator.ValidationErrors</code> with ${errs.length} field error${errs.length > 1 ? 's' : ''}. The handler turns them into <b>422 Unprocessable Content</b> with one entry per field.`, res: JSON.stringify({ errors: errs.map(e => ({ field: e.field, rule: e.rule })) }) });
+      else fr.push({ st, errs, code: 201, say: 'Every rule passes. The handler saves the sign up and answers <b>201 Created</b>.', res: JSON.stringify({ name: v.name, plan: v.plan }) });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      RULES.forEach((r, i) => {
+        const y = 14 + i * 44, s = f.st[i];
+        box(z, 14, y, 120, 36, r.f, { b: true, mono: true, fill: s === 'bad' ? tint(z, c.red, 0.25) : s === 'ok' ? tint(z, c.green, 0.22) : c.surf });
+        D.text(z.g, `binding:"${r.tag}"`, 146, y + 23, { s: 12.5, mono: true, c: c.ink });
+        if (s) D.text(z.g, s === 'ok' ? 'pass' : 'fail', 604, y + 23, { a: 'right', s: 12.5, b: true, c: s === 'ok' ? c.green : c.red });
+      });
+      if (f.code) panel(z, 14, 196, 592, 96, 'response', [{ t: 'HTTP ' + f.code, b: true, c: f.code === 201 ? c.green : c.red }, { t: f.res || '', s: 11.5 }]);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Go services 1.2  the middleware onion: c.Next() goes in, c.Abort() stops the way in, the way out still runs
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, rr, tint } = GOZ;
+  const CH = [
+    ['RequestID', 'set X-Request-Id', 'nothing more to do'],
+    ['Logger', 'start := time.Now()', 'log status and time'],
+    ['Recovery', 'defer recover()', 'write 500 if it panicked'],
+    ['Auth', 'check the JWT', 'nothing more to do'],
+    ['RequireRole', 'role == "admin"?', 'nothing more to do'],
+    ['handler', 'delete the order', '']
+  ];
+  trace('ginonion', {
+    title: 'The Gin middleware chain: c.Next() and c.Abort()',
+    sub: 'A route group has the chain RequestID, Logger, Recovery, Auth, RequireRole("admin") and the handler. Gin keeps an index into this list. c.Next() moves it forward. c.Abort() makes it jump to the end.',
+    W: 620, H: 330,
+    params: [
+      { k: 'tok', label: 'Authorization header', type: 'select', v: 'admin', opts: [['admin', 'valid token, role admin'], ['user', 'valid token, role user'], ['none', 'no token'], ['exp', 'expired token']] },
+      { k: 'panic', label: 'The handler panics', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: an admin goes all the way in, then the way out runs in reverse.', play: true },
+      { t: 'A normal user: RequireRole calls c.AbortWithStatusJSON(403). The handler never runs, but Logger still logs.', set: { tok: 'user', panic: false }, play: true },
+      { t: 'No token: Auth aborts with 401 before RequireRole runs.', set: { tok: 'none', panic: false }, play: true },
+      { t: 'A panic in the handler: Recovery turns it into 500 and the server keeps running.', set: { tok: 'admin', panic: true }, play: true }
+    ],
+    frames(p) {
+      const fr = [], open = [];
+      let code = 0;
+      const go = (i, say, o = {}) => { fr.push({ i, open: open.slice(), code, say, ...o }); };
+      go(-1, 'A request <code>DELETE /admin/orders/7</code> arrives. Gin finds the route and its chain of 6 handlers. The index starts at 0.');
+      for (let i = 0; i < 5; i++) {
+        const [n, before] = CH[i];
+        if (i === 3 && (p.tok === 'none' || p.tok === 'exp')) {
+          code = 401; open.push(i);
+          go(i, `${n} runs: ${p.tok === 'none' ? 'there is no Bearer token' : 'the token signature is fine but exp is in the past'}. It calls <code>c.AbortWithStatusJSON(401, ...)</code> and returns. Abort sets the index past the end, so nothing deeper runs.`, { abort: true });
+          break;
+        }
+        if (i === 4 && p.tok === 'user') {
+          code = 403; open.push(i);
+          go(i, `${n} runs: the token is valid but its role claim is "user", not "admin". It calls <code>c.AbortWithStatusJSON(403, ...)</code>. Authenticated, but not allowed.`, { abort: true });
+          break;
+        }
+        open.push(i);
+        go(i, `${n} runs its code before <code>c.Next()</code>: ${before}. Then <code>c.Next()</code> moves the index to ${i + 1} and calls the next handler.`);
+      }
+      if (open.length === 5) {
+        open.push(5);
+        if (p.panic) { go(5, 'The handler panics with a nil map write. The panic unwinds the stack through every middleware above it.', { bad: true }); }
+        else { code = 204; go(5, 'The handler runs: it deletes order 7 and writes <b>204 No Content</b>. It does not call c.Next(), the chain is over.'); }
+      }
+      for (let k = open.length - 1; k >= 0; k--) {
+        const i = open[k], [n, , after] = CH[i];
+        if (i === 5) { open.pop(); continue; }
+        if (i === 2 && p.panic && !code) { code = 500; go(i, 'Recovery catches it. Its deferred <code>recover()</code> stops the panic, logs the stack and writes <b>500 Internal Server Error</b>. The server keeps serving other requests.', { out: true }); }
+        else if (p.panic && !code) { go(i, `The panic passes through ${n}. Its code after <code>c.Next()</code> does not run, because the stack is unwinding.`, { out: true, bad: true }); }
+        else go(i, `Back in ${n}, after <code>c.Next()</code> returned: ${after}.${i === 1 ? ` It logs status ${code}${code === 401 || code === 403 ? ', even though the request was aborted' : code === 500 ? ' with the request id, because Recovery sits inside Logger' : ''}.` : ''}`, { out: true });
+        open.pop();
+      }
+      fr.push({ i: -1, open: [], code, done: true, say: `The client gets <b>${code}</b>. Order in: ${CH.slice(0, Math.max(...fr.map(f => f.i)) + 1).map(x => x[0]).join(', ')}. Order out: the reverse. ${p.panic ? "Below Recovery, the code after c.Next() was skipped by the panic. Above it, everything ran normally." : "Code after c.Next() runs for every middleware that was entered, even after an abort."}` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      CH.forEach(([n, before, after], i) => {
+        const x = 10 + i * 30, y = 10 + i * 26, w = 600 - i * 60, h = 290 - i * 46;
+        const on = f.i === i, open = f.open.includes(i);
+        const col = on && (f.abort || f.bad) ? c.red : on ? c.cv : c.cv;
+        rr(z.g, x, y, w, h, 12, { fill: on ? tint(z, col, 0.28) : open ? tint(z, c.cv, 0.1) : c.surf, stroke: on ? col : c.line, w: on ? 2.4 : 1.1 });
+        D.text(z.g, `${i}  ${n}`, x + 10, y + 18, { s: 12.5, b: true, mono: true, c: open || on ? c.ink : c.ink2 });
+        if (on && i < 5) D.text(z.g, f.out ? 'after c.Next()' : f.abort ? 'c.Abort()' : 'c.Next()', x + w - 10, y + 18, { a: 'right', s: 12, b: true, mono: true, c: f.abort ? c.red : c.ink });
+      });
+      if (f.code) D.text(z.g, 'status ' + f.code, 310, 322, { a: 'center', s: 13.5, b: true, c: f.code < 400 ? c.green : c.red });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Go services 1.2  rate limiting with a token bucket (golang.org/x/time/rate)
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint } = GOZ;
+  trace('ginbucket', {
+    title: 'A token bucket rate limiter, request by request',
+    sub: 'rate.NewLimiter(r, b) fills a bucket with r tokens per second, up to b. Each request takes one token. An empty bucket means 429 Too Many Requests.',
+    W: 620, H: 300,
+    params: [
+      { k: 'r', label: 'Tokens per second (r)', type: 'range', v: 2, min: 1, max: 10 },
+      { k: 'b', label: 'Bucket size (burst b)', type: 'range', v: 3, min: 1, max: 8 },
+      { k: 't', label: 'Request times in seconds', type: 'text', v: '0 0 0 0 0.2 0.6 1.5 1.5' }
+    ],
+    tips: [
+      { t: 'Play it: 3 tokens allow a burst of 3, the 4th request at the same moment gets 429.', play: true },
+      { t: 'A bigger bucket lets a bigger burst through.', set: { b: 6 }, play: true },
+      { t: 'Steady traffic below the rate never sees a 429.', set: { r: 2, b: 1, t: '0 0.5 1 1.5 2 2.5' }, play: true }
+    ],
+    frames(p) {
+      const r = +p.r, b = +p.b;
+      const ts = String(p.t).trim().split(/[\s,]+/).filter(Boolean).map(Number);
+      if (!ts.length || ts.some(x => isNaN(x) || x < 0)) throw new Error('Type times in seconds, for example 0 0 0.5 1.');
+      if (ts.length > 16) throw new Error('Use at most 16 requests.');
+      for (let i = 1; i < ts.length; i++) if (ts[i] < ts[i - 1]) throw new Error('Times must not go backwards.');
+      let tok = b, last = 0;
+      const rows = [];
+      const fr = [{ rows: [], tok, t: 0, say: `The bucket starts full with ${b} token${b > 1 ? 's' : ''}. It refills at ${r} per second and never holds more than ${b}.` }];
+      ts.forEach((t, i) => {
+        const add = (t - last) * r;
+        tok = Math.min(b, tok + add); last = t;
+        const ok = tok >= 1 - 1e-9;
+        const before = tok;
+        if (ok) tok -= 1;
+        const wait = ok ? 0 : (1 - before) / r;
+        rows.push({ t, ok, left: tok });
+        fr.push({ rows: rows.slice(), tok, t, say: `${ok ? 'Allowed.' : 'Refused.'} Request ${i + 1} comes at ${t} s. ${add > 0 ? `The bucket refilled by ${(Math.round(add * 100) / 100)} to ${Math.round(before * 100) / 100}. ` : ''}${ok ? `It takes one token, ${Math.round(tok * 100) / 100} left, and the handler runs.` : `Less than one token is there, so the middleware answers <b>429</b> with Retry-After of about ${Math.ceil(wait)} s (a token is back in ${Math.round(wait * 100) / 100} s).`}` });
+      });
+      const n = rows.filter(x => x.ok).length;
+      fr.push({ rows, tok, t: last, done: true, say: `${n} of ${rows.length} requests were allowed. Over a long time the limiter lets through about r per second, plus one burst of b.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col, b = +z.p.b;
+      D.text(z.g, 'bucket', 14, 22, { s: 12, b: true, c: c.ink2 });
+      for (let i = 0; i < b; i++) {
+        const fill = Math.max(0, Math.min(1, f.tok - i));
+        box(z, 14 + i * 44, 32, 38, 38, '', { fill: fill > 0.99 ? tint(z, c.cv, 0.5) : fill > 0 ? tint(z, c.cv, 0.2) : c.surf });
+      }
+      D.text(z.g, `${Math.round(f.tok * 100) / 100} tokens at ${f.t} s`, 14 + b * 44 + 10, 56, { s: 12.5, c: c.ink, mono: true });
+      f.rows.forEach((row, i) => {
+        const x = 14 + (i % 8) * 74, y = 100 + Math.floor(i / 8) * 90;
+        box(z, x, y, 68, 40, row.ok ? '200' : '429', { b: true, mono: true, fill: tint(z, row.ok ? c.green : c.red, 0.25) });
+        D.text(z.g, row.t + ' s', x + 34, y + 56, { a: 'center', s: 11, c: c.ink2, mono: true });
+      });
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Go services 2.1  a pgx pool lends a connection, a transaction commits or rolls back
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  trace('pgxtx', {
+    title: 'pgxpool and a money transfer inside one transaction',
+    sub: 'Requests borrow a connection from the pool. Request 1 moves money from account A to account B with BEGIN, two UPDATEs and COMMIT. Any error means ROLLBACK, and nobody ever sees half a transfer.',
+    W: 620, H: 330,
+    params: [
+      { k: 'max', label: 'pool MaxConns', type: 'range', v: 2, min: 1, max: 4 },
+      { k: 'req', label: 'Requests at the same moment', type: 'range', v: 3, min: 1, max: 6 },
+      { k: 'bal', label: 'Balance of A', type: 'range', v: 100, min: 0, max: 200, step: 10 },
+      { k: 'amt', label: 'Amount to move', type: 'range', v: 30, min: 10, max: 250, step: 10 },
+      { k: 'fail', label: 'Something goes wrong', type: 'select', v: 'none', opts: [['none', 'nothing'], ['app', 'an error after the first UPDATE'], ['cancel', 'the client gives up (context cancelled)']] }
+    ],
+    tips: [
+      { t: 'Play it: the transfer commits and both rows change together.', play: true },
+      { t: 'Move more than A has: the CHECK (balance >= 0) constraint fails and everything rolls back.', set: { amt: 150, fail: 'none' }, play: true },
+      { t: 'An error between the two UPDATEs: the deferred Rollback undoes the first one.', set: { amt: 30, fail: 'app' }, play: true },
+      { t: 'One connection only: every other request waits until request 1 releases it.', set: { max: 1, req: 4, fail: 'none', amt: 30 }, play: true }
+    ],
+    frames(p) {
+      const N = +p.max, R = +p.req, A0 = +p.bal, B0 = 50, amt = +p.amt;
+      const S = (o) => Object.assign({ N, R, held: Math.min(N, R), ca: A0, cb: B0, ta: null, tb: null, tx: '' }, o);
+      const fr = [S({ held: 0, say: `${R} request${R > 1 ? 's' : ''} call <code>pool.Begin(ctx)</code> or <code>pool.Query(ctx)</code> at once. The pool has room for ${N} connection${N > 1 ? 's' : ''}.` })];
+      fr.push(S({ say: `${Math.min(N, R)} request${Math.min(N, R) > 1 ? 's get' : ' gets'} a connection.${R > N ? ` ${R - N} wait${R - N > 1 ? '' : 's'} inside Acquire until one comes back.` : ''} Request 1 holds connection 1.` }));
+      fr.push(S({ tx: 'BEGIN', ta: A0, tb: B0, say: '<code>tx, err := pool.Begin(ctx)</code> sends BEGIN. From now on, request 1 sees its own changes. Everyone else still sees the committed rows.' }));
+      fr.push(S({ tx: 'BEGIN', ta: A0, tb: B0, say: '<code>defer tx.Rollback(ctx)</code> is written straight away. If the function returns early, the transaction is undone. After Commit it does nothing.' }));
+      if (A0 - amt < 0) {
+        fr.push(S({ tx: 'ERROR', ta: A0, tb: B0, bad: true, say: `The first UPDATE fails. A would be ${A0} - ${amt} = ${A0 - amt}, which breaks <code>CHECK (balance &gt;= 0)</code>. Postgres returns SQLSTATE 23514, and pgx returns it as a *pgconn.PgError.` }));
+        return end(fr, S, 'the check failed', A0, B0, R, N);
+      }
+      fr.push(S({ tx: 'UPDATE A', ta: A0 - amt, tb: B0, say: `<code>UPDATE accounts SET balance = balance - ${amt} WHERE id = 'A'</code>. Inside the transaction A is now ${A0 - amt}. Other connections still read ${A0}.` }));
+      if (p.fail !== 'none') {
+        fr.push(S({ tx: 'ERROR', ta: A0 - amt, tb: B0, bad: true, say: p.fail === 'app' ? 'The Go code returns an error before the second UPDATE, for example a fraud check said no.' : 'The client hangs up. The request context is cancelled, so pgx stops the next query and returns context.Canceled.' }));
+        return end(fr, S, p.fail === 'app' ? 'the function returned an error' : 'the context was cancelled', A0, B0, R, N);
+      }
+      fr.push(S({ tx: 'UPDATE B', ta: A0 - amt, tb: B0 + amt, say: `<code>UPDATE accounts SET balance = balance + ${amt} WHERE id = 'B'</code>. Inside the transaction B is ${B0 + amt}. The total is still ${A0 + B0}.` }));
+      fr.push(S({ tx: 'COMMIT', ca: A0 - amt, cb: B0 + amt, ta: null, tb: null, ok: true, say: `<code>tx.Commit(ctx)</code>. Both changes become visible together: A = ${A0 - amt}, B = ${B0 + amt}. The deferred Rollback later does nothing.` }));
+      fr.push(S({ held: Math.min(N, R) - 1, ca: A0 - amt, cb: B0 + amt, done: true, ok: true, say: release(R, N) }));
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      D.text(z.g, `pool (MaxConns ${f.N})`, 14, 20, { s: 12, b: true, c: c.ink2 });
+      for (let i = 0; i < f.N; i++) {
+        const busy = i < f.held;
+        box(z, 14 + i * 76, 30, 70, 36, i === 0 && busy ? 'conn 1: req 1' : busy ? `conn ${i + 1}: busy` : `conn ${i + 1}: idle`, { s: 11, mono: true, fill: busy ? tint(z, i === 0 ? c.cv : c.ink2, 0.25) : c.surf });
+      }
+      const wait = Math.max(0, f.R - f.N);
+      D.text(z.g, wait ? `${wait} waiting in Acquire` : 'nobody waits', 14, 86, { s: 12, c: wait ? c.red : c.ink2 });
+      const tbl = (x, title, a, b, hl) => {
+        D.text(z.g, title, x, 116, { s: 12, b: true, c: c.ink2 });
+        box(z, x, 124, 130, 30, 'id', { s: 12, b: true, fill: c.bg }); box(z, x + 130, 124, 130, 30, 'balance', { s: 12, b: true, fill: c.bg });
+        [['A', a], ['B', b]].forEach(([id, v], k) => {
+          box(z, x, 154 + k * 30, 130, 30, id, { mono: true, s: 12.5 });
+          box(z, x + 130, 154 + k * 30, 130, 30, v === null ? '-' : String(v), { mono: true, s: 12.5, b: hl, fill: hl ? tint(z, f.bad ? c.red : c.cv, 0.18) : c.surf });
+        });
+      };
+      tbl(14, 'committed rows (what everyone sees)', f.ca, f.cb, f.ok);
+      tbl(330, 'inside the transaction of request 1', f.ta, f.tb, f.ta !== null);
+      if (f.tx) box(z, 14, 236, 592, 36, 'last statement: ' + f.tx, { mono: true, s: 12.5, b: true, fill: tint(z, f.bad ? c.red : f.ok ? c.green : c.cv, 0.18) });
+      panel(z, 14, 282, 592, 40, '', [{ t: `total money: ${f.ca + f.cb} committed`, s: 12 }]);
+    }
+  });
+  function release(R, N) {
+    return `Request 1 returns and its connection goes back to the pool.${R > N ? ' The first waiting request takes it at once.' : ''}`;
+  }
+  function end(fr, S, why, A0, B0, R, N) {
+    fr.push(S({ tx: 'ROLLBACK', ta: null, tb: null, ca: A0, cb: B0, say: `The deferred <code>tx.Rollback(ctx)</code> runs because ${why}. Postgres throws away every change of the transaction. A is still ${A0}, B is still ${B0}.` }));
+    fr.push(S({ held: Math.min(N, R) - 1, ca: A0, cb: B0, done: true, say: release(R, N) + ' The handler answers with an error, and no money was lost or made.' }));
+    return fr;
+  }
+})();
+
+/* =====================================================================================================
+   Go services 2.1  goose migrations: up and down, one file at a time, each in its own transaction
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const M = [
+    ['00001_create_accounts.sql', 'CREATE TABLE accounts', 'DROP TABLE accounts'],
+    ['00002_add_email.sql', 'ADD COLUMN email text', 'DROP COLUMN email'],
+    ['00003_index_email.sql', 'CREATE UNIQUE INDEX', 'DROP INDEX'],
+    ['00004_add_balance_check.sql', 'ADD CHECK (balance >= 0)', 'DROP CONSTRAINT']
+  ];
+  trace('goosemig', {
+    title: 'goose up and goose down',
+    sub: 'goose keeps the applied version in a table called goose_db_version. up applies every newer file in order. down undoes the newest one. Each file runs in its own transaction.',
+    W: 620, H: 300,
+    params: [
+      { k: 'cur', label: 'Version the database is at', type: 'range', v: 1, min: 0, max: 4 },
+      { k: 'cmd', label: 'Command', type: 'select', v: 'up', opts: [['up', 'goose up'], ['down', 'goose down'], ['to2', 'goose up-to 2'], ['reset', 'goose reset']] },
+      { k: 'bad', label: 'File 00004 fails (old rows have a negative balance)', type: 'check', v: false }
+    ],
+    tips: [
+      { t: 'Play it: from version 1, goose up applies 2, 3 and 4.', play: true },
+      { t: 'A failing file: 00004 rolls back by itself and goose stops at version 3.', set: { cur: 1, cmd: 'up', bad: true }, play: true },
+      { t: 'goose down undoes only the newest migration.', set: { cur: 4, cmd: 'down', bad: false }, play: true }
+    ],
+    frames(p) {
+      let v = +p.cur;
+      const fr = [{ v, run: -1, say: `<code>goose_db_version</code> says the database is at version ${v}. goose reads the migrations folder and compares.` }];
+      const up = to => {
+        if (v >= to) { fr.push({ v, run: -1, done: true, say: `Nothing to do. The database is already at version ${v}.` }); return; }
+        while (v < to) {
+          const i = v;
+          if (i === 3 && p.bad) {
+            fr.push({ v, run: i, bad: true, say: `Running ${M[i][0]}: ${M[i][1]} fails, because an old row breaks the check. Its transaction rolls back, so the table is exactly as before.` });
+            fr.push({ v, run: -1, done: true, bad: true, say: `goose stops with an error and the version stays ${v}. Fix the data with a new migration first, then run up again. Never edit a migration that already ran somewhere else.` });
+            return;
+          }
+          fr.push({ v, run: i, say: `Running ${M[i][0]} inside BEGIN and COMMIT: ${M[i][1]}.` });
+          v++;
+          fr.push({ v, run: -1, say: `It worked. goose writes version ${v} into goose_db_version in the same transaction.` });
+        }
+        fr.push({ v, run: -1, done: true, say: `Done. The database is at version ${v}. Running up again does nothing, so it is safe in every deploy.` });
+      };
+      const down = to => {
+        if (v <= to) { fr.push({ v, run: -1, done: true, say: 'Nothing to undo.' }); return; }
+        while (v > to) {
+          const i = v - 1;
+          fr.push({ v, run: i, down: true, say: `Running the Down part of ${M[i][0]}: ${M[i][2]}.` });
+          v--;
+          fr.push({ v, run: -1, say: `Version ${v + 1} is removed from goose_db_version. The database is at version ${v}.` });
+        }
+        fr.push({ v, run: -1, done: true, say: `Done at version ${v}. A Down that drops a table or column also drops its data, so in production teams often roll forward with a new fix instead.` });
+      };
+      if (p.cmd === 'up') up(4); else if (p.cmd === 'to2') { if (v > 2) { fr.push({ v, run: -1, done: true, say: 'up-to only goes forward. The database is already past version 2, so nothing happens.' }); } else up(2); }
+      else if (p.cmd === 'down') down(v - 1); else down(0);
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      M.forEach((m, i) => {
+        const y = 14 + i * 48, applied = i < f.v, on = f.run === i;
+        box(z, 14, y, 250, 40, m[0], { mono: true, s: 12, b: on, fill: on ? tint(z, f.bad ? c.red : f.down ? c.orange || c.cv : c.cv, 0.3) : applied ? tint(z, c.green, 0.2) : c.surf, dash: applied || on ? undefined : [5, 3] });
+        D.text(z.g, on ? (f.down ? m[2] : m[1]) : applied ? 'applied' : 'pending', 278, y + 25, { s: 12.5, mono: on, b: on, c: on ? c.ink : applied ? c.green : c.ink2 });
+      });
+      panel(z, 14, 212, 592, 80, 'goose_db_version', [{ t: `current version: ${f.v}`, b: true }, { t: f.v ? `rows for versions 1 to ${f.v}, each with is_applied = true` : 'only the row for version 0' }]);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Go services 2.2  a table test, run case by case with t.Run
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel } = GOZ;
+  const esc = CVZ.esc;
+  const CASES = [
+    ['good book', '{"title":"Go","year":2015}', 201],
+    ['empty title', '{"title":"","year":2015}', 422],
+    ['year too old', '{"title":"Old","year":1400}', 422],
+    ['year 1450 is fine', '{"title":"Bible","year":1450}', 201],
+    ['broken JSON', '{"title":', 400],
+    ['missing year', '{"title":"No year"}', 422]
+  ];
+  const real = (bug, body) => {
+    let v;
+    try { v = JSON.parse(body); } catch (e) { return 400; }
+    if (!v.title && bug !== 'title') return 422;
+    const y = v.year || 0;
+    if (bug === 'edge' ? y <= 1450 : y < 1450) return 422;
+    if (y > 2026) return 422;
+    return 201;
+  };
+  trace('gosvctable', {
+    title: 'A table test, case by case',
+    sub: 'TestCreateBook has one table of cases. A loop calls t.Run for each one, sends the body to the handler with httptest, and compares the status with the want column.',
+    W: 620, H: 330,
+    params: [
+      { k: 'bug', label: 'Put a bug in the handler', type: 'select', v: 'none', opts: [['none', 'no bug'], ['edge', 'year check also refuses 1450 (off by one)'], ['title', 'forgot to check the title']] },
+      { k: 'run', label: 'go test -run (pattern, empty = all)', type: 'text', v: '' }
+    ],
+    tips: [
+      { t: 'Play it: six cases, six passes.', play: true },
+      { t: 'An off by one bug: only the edge case at exactly 1450 catches it.', set: { bug: 'edge', run: '' }, play: true },
+      { t: 'Run only some cases, as with go test -run TestCreateBook/year.', set: { bug: 'none', run: 'year' }, play: true }
+    ],
+    frames(p) {
+      const pat = String(p.run).trim();
+      let re = null;
+      try { re = pat ? new RegExp(pat.replace(/ /g, '_')) : null; } catch (e) { throw new Error('The -run pattern is a regular expression. Check its brackets.'); }
+      const rows = CASES.map(([n, b, w]) => ({ n, b, w, got: null, st: '' }));
+      const fr = [{ rows: rows.map(r => ({ ...r })), cur: -1, say: `The table has ${rows.length} cases. Each row is a name, a request body and the status we want.` }];
+      let pass = 0, fail = 0, skip = 0;
+      rows.forEach((r, i) => {
+        const name = r.n.replace(/ /g, '_');
+        if (re && !re.test(name)) { r.st = 'skip'; skip++; fr.push({ rows: rows.map(x => ({ ...x })), cur: i, say: `Skipped. <code>${esc(name)}</code> does not match <code>-run ${esc(pat)}</code>, so t.Run does not run it.` }); return; }
+        r.got = real(p.bug, r.b);
+        r.st = r.got === r.w ? 'ok' : 'bad';
+        if (r.st === 'ok') pass++; else fail++;
+        fr.push({ rows: rows.map(x => ({ ...x })), cur: i, say: `${r.st === 'ok' ? 'PASS.' : 'FAIL.'} <code>t.Run("${esc(name)}")</code> posts <code>${esc(r.b)}</code>. Got ${r.got}, want ${r.w}.${r.st === 'bad' ? ` It prints <code>got ${r.got}, want ${r.w}</code> and carries on with the next case.` : ''}` });
+      });
+      fr.push({ rows: rows.map(x => ({ ...x })), cur: -1, done: true, fail, say: fail ? `<b>FAIL</b>: ${fail} case${fail > 1 ? 's' : ''} failed, ${pass} passed${skip ? `, ${skip} skipped` : ''}. Each failure names its case, so you know exactly which input broke.` : `<b>ok</b>: ${pass} passed${skip ? `, ${skip} skipped by -run` : ''}. Adding a new case is one new line in the table.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      const cols = [['name', 150], ['body', 250], ['want', 60], ['got', 60], ['', 72]];
+      let x = 14;
+      cols.forEach(([h, w]) => { box(z, x, 10, w, 28, h, { b: true, s: 12, fill: c.bg }); x += w; });
+      f.rows.forEach((r, i) => {
+        const y = 38 + i * 34, on = f.cur === i;
+        let xx = 14;
+        const fill = on ? tint(z, c.cv, 0.18) : c.surf;
+        [r.n, r.b, String(r.w), r.got === null ? '' : String(r.got)].forEach((t, k) => { box(z, xx, y, cols[k][1], 34, t, { mono: k > 0, s: 12, fill: k === 3 && r.st === 'bad' ? tint(z, c.red, 0.25) : fill }); xx += cols[k][1]; });
+        box(z, xx, y, 72, 34, r.st === 'ok' ? 'PASS' : r.st === 'bad' ? 'FAIL' : r.st === 'skip' ? 'skip' : '', { b: true, s: 12, fill: r.st === 'ok' ? tint(z, c.green, 0.25) : r.st === 'bad' ? tint(z, c.red, 0.25) : fill, c: r.st === 'skip' ? c.ink2 : c.ink });
+      });
+      if (f.done) panel(z, 14, 256, 592, 64, 'go test', [{ t: f.fail ? '--- FAIL: TestCreateBook' : 'ok  example.com/books', b: true, c: f.fail ? c.red : c.green }]);
+    }
+  });
+})();
+
+/* =====================================================================================================
+   Go services 2.2  fakes by interface: the handler talks to a Store, the test chooses which one
+   ===================================================================================================== */
+(() => {
+  const { trace } = MLZ;
+  const { D, box, tint, panel, flow } = GOZ;
+  trace('gofake', {
+    title: 'One handler, three stores behind one interface',
+    sub: 'The handler only knows the BookStore interface. A test can plug in a fake that keeps books in a map, a fake that always fails, or the real Postgres store.',
+    W: 620, H: 300,
+    params: [
+      { k: 'store', label: 'Store the test plugs in', type: 'select', v: 'map', opts: [['map', 'memFake: a map in memory'], ['err', 'failFake: always returns an error'], ['pg', 'PGStore: real Postgres']] },
+      { k: 'n', label: 'How many handler tests use it', type: 'range', v: 200, min: 10, max: 2000, step: 10 }
+    ],
+    tips: [
+      { t: 'Play it: the map fake is quick and needs nothing installed.', play: true },
+      { t: 'The failing fake tests the error path, which is hard to cause with a real database.', set: { store: 'err' }, play: true },
+      { t: 'The real store proves the SQL works, but every test needs a database.', set: { store: 'pg' }, play: true }
+    ],
+    frames(p) {
+      const s = p.store, n = +p.n;
+      const fr = [{ st: ['cur', '', ''], say: 'The test builds the router with <code>NewRouter(store)</code>. The handler holds a <code>BookStore</code>, which is an interface with Create and Get.' }];
+      fr.push({ st: ['ok', 'cur', ''], say: 'The test sends <code>POST /books</code> through httptest. The handler decodes and validates, then calls <code>store.Create(ctx, b)</code>.' });
+      if (s === 'map') fr.push({ st: ['ok', 'ok', 'ok'], code: 201, say: 'memFake puts the book in a map under a mutex and returns id 1. No network, no disk.' });
+      else if (s === 'err') fr.push({ st: ['ok', 'ok', 'bad'], code: 500, say: 'failFake returns <code>errors.New("disk full")</code>. Now the test can check that the handler answers 500 and does not leak the message.' });
+      else fr.push({ st: ['ok', 'ok', 'ok'], code: 201, say: 'PGStore runs a real INSERT on Postgres. If the SQL has a typo or a constraint is wrong, this test fails, and a fake never would.' });
+      fr.push({ st: ['ok', 'ok', s === 'err' ? 'bad' : 'ok'], code: s === 'err' ? 500 : 201, done: true, say: s === 'pg' ? `The real store found real bugs, but each of the ${n} tests now needs a running Postgres and a clean table. Keep these tests fewer and focused on the SQL.` : `A fake has no network and no disk, so all ${n} tests can run in parallel in well under a second. Use fakes for handler logic and a smaller set of tests on the real store.` });
+      return fr;
+    },
+    paint(z, f) {
+      const c = z.col;
+      flow(z, ['test\n(httptest)', 'handler', 'BookStore\ninterface'], 24, f.st, { w: 592, h: 60 });
+      const which = z.p.store;
+      [['map', 'memFake'], ['err', 'failFake'], ['pg', 'PGStore']].forEach(([k, t], i) => {
+        const on = which === k;
+        box(z, 14 + i * 202, 130, 188, 50, t, { b: on, mono: true, fill: on ? tint(z, k === 'err' ? c.red : c.cv, 0.25) : c.surf, dash: on ? undefined : [5, 3] });
+      });
+      if (f.code) panel(z, 14, 206, 592, 80, 'what the test sees', [{ t: 'status ' + f.code, b: true, c: f.code === 201 ? c.green : c.red }]);
+    }
+  });
+})();

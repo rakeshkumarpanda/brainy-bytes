@@ -1,0 +1,15 @@
+{
+"hash": "7cdbec22e442e62296963860047bc2ecde95cf8e5cf16cc41b2e1e649520356d",
+"out": "1. stop the old, start the new               350 requests, failed: more than 10, last answer from v2\n2. new one first, old one stops at once      350 requests, failed: more than 10, last answer from v2\n3. new one first, old one serves 1 s longer  350 requests, failed: 0, last answer from v2",
+"ran": "2026-12-26",
+"seconds": 26.4,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

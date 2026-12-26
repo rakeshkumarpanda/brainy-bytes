@@ -1,0 +1,15 @@
+{
+"hash": "bc5238aff1584fde3ed1c89c81f894a20b602626a61dafbba301c774e80ca49a",
+"out": "worker ping: ok\nsent 3 jobs, the web request could answer now. States: ['PENDING', 'PENDING', 'PENDING']\n  order 1: charged 20 after 1 call(s) (done at 0 s)\n  order 2: charged 35 after 3 call(s) (done at 3 s)\n  order 1: skipped, key order-1 was already used (done at 3 s)\nledger: ['order 1 charged 20', 'order 2 charged 35']\nbank calls for order 2: 3\n  worker log: 'order 1: charged 20 after 1 call(s)'\n  worker log: 'order 1: skipped, key order-1 was already used'\n  worker log: Retry in 1s: FlakyBank('bank timeout on try 1')\n  worker log: Retry in 2s: FlakyBank('bank timeout on try 2')\n  worker log: 'order 2: charged 35 after 3 call(s)'\nworker exit code: 0",
+"ran": "2026-12-26",
+"seconds": 6.5,
+"servers": {
+"redis": "7.0.15"
+},
+"versions": {
+"python": "3.14.6",
+"celery": "5.7.0",
+"kombu": "5.7.0",
+"redis": "8.2.1"
+}
+}

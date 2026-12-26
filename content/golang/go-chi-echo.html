@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chi and Echo: the same Go service on net/http, chi, Echo v5 and Gin · Go Programming</title>
+<meta name="description" content="Go router comparison tutorial: net/http ServeMux Go 1.22 patterns PathValue, chi Route Group With Mount middleware, Echo v5 handler returns error HTTPErrorHandler StatusCode Bind StartConfig, Echo v4 to v5 migration, Gin vs Echo vs chi benchmark, contract test for APIs, strangler pattern migration, adapter for PostgreSQL">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+<link rel="stylesheet" href="../../assets/clearwhy.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=svc">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=svc" target="_top">Go Programming</a><span>›</span><span>Go services</span><span>›</span><span>Step 3: Jobs and operation</span><span>›</span><span>chi and Echo</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 3 of 3 · Advanced</div>
+    <h1>chi and Echo: the same Go service on net/http, chi, Echo v5 and Gin</h1>
+    <p class="lead">Build one web layer four times and let a single contract test prove that all four keep the same promises. You learn the patterns of the standard mux, groups in chi, returned errors in Echo v5, the traps of a move from Echo v4, what router speed is really worth, and how to move a running service from one router to another without closing it.</p>
+    <div class="cv-chips"><span class="cv-chip">About 95 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">4 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-chi-echo" data-topic="cheatsheet" data-h="go-chi-echo">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">One kitchen, several counters</span></a></li><li><a href="#std" data-l="std"><span class="n">2</span><span class="t">The counter that comes with Go</span></a></li><li><a href="#chi" data-l="chi"><span class="n">3</span><span class="t">chi: a better router and nothing else</span></a></li><li><a href="#echo" data-l="echo"><span class="n">4</span><span class="t">Echo: handlers that return their errors</span></a></li><li><a href="#v5" data-l="v5"><span class="n">5</span><span class="t">Echo v4 to v5: what a big version change really means</span></a></li><li><a href="#compare" data-l="compare"><span class="n">6</span><span class="t">Where the four differ, and what speed is worth</span></a></li><li><a href="#choose" data-l="choose"><span class="n">7</span><span class="t">Choosing one, and moving without closing the shop</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">Practice: exchange the counter</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary, and the end of the module</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>One kitchen, several counters</h2>
+<p>A good restaurant has one kitchen. In front of it there is a counter for guests who sit down, a window for people who take the food home, and a phone for orders. The three look different, and each has its own habits. The soup is the same soup. If the owner replaces the window, no cook has to learn anything new.</p>
+<p>Our bank has a kitchen as well. It moves money, checks keys and writes jobs. In front of it stands a counter, and until now this counter was always Gin. In this chapter we build the same counter four times: with the standard library alone, with <b>chi</b>, with <b>Echo</b> and with Gin. A counter in this sense is a <b>router</b>, the part that looks at the method and the path of a request and calls the right function. A <b>framework</b> is a router that brings more along, such as reading JSON, writing replies and handling errors.</p>
+<p>In one respect the picture is too kind. A real window does not change how the soup tastes. A router has small habits that reach the client, for example what it says to a wrong method. We measure these habits later in the chapter.</p>
+<h3>Why you should know more than one</h3>
+<p>There is no single router for Go, as there is Rails for Ruby. You will meet Gin in one company, chi in the next one and plain <code>net/http</code> in a third. Somebody who knows only the words of Gin feels lost there. Somebody who has seen that all of them do the same five things needs an afternoon.</p>
+<p>The second reason is the length of life. A service often lives for ten years, and a library sometimes does not. The next story is about a router that very many Go programs once used.</p>
+<div class="go-story"><div class="go-sh"><b>The router that lost its last keeper</b><small>December 2021 to July 2023, Gorilla</small></div><div><p>For years <code>gorilla/mux</code> was the usual choice for Go programs that needed more than the simple mux of that time. On 12 December 2021 its last maintainer, Matt Silverlock, wrote to the Go mailing list. He no longer had the time to look after the project and asked for people who would take over. If nobody came within about six months, he would probably archive the code, which means that it stays readable and nobody repairs it any more.</p><p>On 17 July 2023 <a href="https://gorilla.github.io/blog/2023-07-17-project-status-update" target="_blank" rel="noopener">a new group announced</a> that the project was alive again. The new keepers all worked at Red Hat, and they said clearly that the company was not taking it over. Services with Gorilla had kept running in all that time. What their owners could not know was who would close the next security hole. The Go project itself added methods and names in patterns to its own mux in version 1.22, in February 2024, so many programs need no outside router for this today.</p></div><a href="https://groups.google.com/g/golang-nuts/c/ocHDmSQfNeM" target="_blank" rel="noopener">Read the source</a></div>
+<p>Nobody did anything wrong in this story. Free software depends on people who have time, and lives change. What you can decide is how much of your code would have to change. If the word Gin stands in every file, a move is a new project. If it stands in one file, it is a week.</p>
+<h3>The kitchen without a word about HTTP</h3>
+<p>So we first cut the bank free. The file below has the types, the errors and one <b>interface</b> called <code>Bank</code>. It asks for only two abilities, read an account and make a transfer. There is no request in it, no JSON writing and no router. The file also holds a small bank in memory for tests, and one function that translates errors into status codes.</p>
+<div class="go-run go-proj go-svc" data-k="contract"><div class="pl-h"><span>contract: nine promises, four routers</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>chi.go
+contract_test.go
+core.go
+echo.go
+gin.go
+go.mod
+main.go
+std.go</pre></div><div class="go-mf"><div class="pl-h"><span>core.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Account struct {</span>
+<span class="ln">	ID      int64  `json:&quot;id&quot;`</span>
+<span class="ln">	Owner   string `json:&quot;owner&quot;`</span>
+<span class="ln">	Balance int64  `json:&quot;balance&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type Transfer struct {</span>
+<span class="ln">	ID     int64 `json:&quot;id&quot;`</span>
+<span class="ln">	From   int64 `json:&quot;from&quot;`</span>
+<span class="ln">	To     int64 `json:&quot;to&quot;`</span>
+<span class="ln">	Amount int64 `json:&quot;amount&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">var (</span>
+<span class="ln">	ErrNotFound  = errors.New(&quot;account not found&quot;)</span>
+<span class="ln">	ErrFunds     = errors.New(&quot;insufficient funds&quot;)</span>
+<span class="ln">	ErrKeyReused = errors.New(&quot;this key was used for another transfer&quot;)</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// Bank is everything that the web layer may ask for. It knows nothing about HTTP.</span>
+<span class="ln">type Bank interface {</span>
+<span class="ln">	Account(ctx context.Context, id int64) (Account, error)</span>
+<span class="ln">	Transfer(ctx context.Context, key string, t Transfer) (done Transfer, replay bool, err error)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// problem checks a transfer before the bank sees it.</span>
+<span class="ln">func (t Transfer) problem() string {</span>
+<span class="ln">	if t.From &lt;= 0 || t.To &lt;= 0 || t.Amount &lt;= 0 || t.From == t.To {</span>
+<span class="ln">		return &quot;from, to and a positive amount are required&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return &quot;&quot;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// statusOf is the only place that knows which error means which status.</span>
+<span class="ln">func statusOf(err error) (int, string) {</span>
+<span class="ln">	switch {</span>
+<span class="ln">	case errors.Is(err, ErrNotFound):</span>
+<span class="ln">		return http.StatusNotFound, err.Error()</span>
+<span class="ln">	case errors.Is(err, ErrFunds), errors.Is(err, ErrKeyReused):</span>
+<span class="ln">		return http.StatusUnprocessableEntity, err.Error()</span>
+<span class="ln">	}</span>
+<span class="ln">	return http.StatusInternalServerError, &quot;internal error&quot;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// memBank keeps the money in memory, for tests and for this page.</span>
+<span class="ln">type memBank struct {</span>
+<span class="ln">	mu    sync.Mutex</span>
+<span class="ln">	money map[int64]*Account</span>
+<span class="ln">	done  map[string]Transfer</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func newMemBank() *memBank {</span>
+<span class="ln">	return &amp;memBank{done: map[string]Transfer{}, money: map[int64]*Account{1: {1, &quot;asha&quot;, 100}, 2: {2, &quot;ravi&quot;, 50}}}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (b *memBank) Account(_ context.Context, id int64) (Account, error) {</span>
+<span class="ln">	b.mu.Lock()</span>
+<span class="ln">	defer b.mu.Unlock()</span>
+<span class="ln">	if a, ok := b.money[id]; ok {</span>
+<span class="ln">		return *a, nil</span>
+<span class="ln">	}</span>
+<span class="ln">	return Account{}, ErrNotFound</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (b *memBank) Transfer(_ context.Context, key string, t Transfer) (Transfer, bool, error) {</span>
+<span class="ln">	b.mu.Lock()</span>
+<span class="ln">	defer b.mu.Unlock()</span>
+<span class="ln">	if old, ok := b.done[key]; ok {</span>
+<span class="ln">		t.ID = old.ID</span>
+<span class="ln">		if t != old {</span>
+<span class="ln">			return Transfer{}, false, ErrKeyReused</span>
+<span class="ln">		}</span>
+<span class="ln">		return old, true, nil</span>
+<span class="ln">	}</span>
+<span class="ln">	from, to := b.money[t.From], b.money[t.To]</span>
+<span class="ln">	if from == nil || to == nil {</span>
+<span class="ln">		return Transfer{}, false, ErrNotFound</span>
+<span class="ln">	}</span>
+<span class="ln">	if from.Balance &lt; t.Amount {</span>
+<span class="ln">		return Transfer{}, false, ErrFunds</span>
+<span class="ln">	}</span>
+<span class="ln">	from.Balance -= t.Amount</span>
+<span class="ln">	to.Balance += t.Amount</span>
+<span class="ln">	t.ID = int64(len(b.done) + 1)</span>
+<span class="ln">	b.done[key] = t</span>
+<span class="ln">	return t, false, nil</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 30</b> The whole kitchen, as the web layer sees it.</li><li><b>Line 44</b> The only place that knows errors and status codes.</li><li><b>Line 55</b> A bank for tests. The real one with PostgreSQL comes in the last lesson.</li></ol></div><div class="go-mf"><div class="pl-h"><span>contract_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;reflect&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var routers = []struct {</span>
+<span class="ln">	name string</span>
+<span class="ln">	make func(Bank) http.Handler</span>
+<span class="ln">}{{&quot;stdlib&quot;, newStd}, {&quot;chi&quot;, newChi}, {&quot;echo&quot;, newEcho}, {&quot;gin&quot;, newGin}}</span>
+<span class="ln"></span>
+<span class="ln">// The promises of our API. They name no router.</span>
+<span class="ln">var contract = []struct {</span>
+<span class="ln">	name, method, path, key, body string</span>
+<span class="ln">	status                        int</span>
+<span class="ln">	want                          string</span>
+<span class="ln">}{</span>
+<span class="ln">	{&quot;an account&quot;, &quot;GET&quot;, &quot;/accounts/1&quot;, &quot;&quot;, &quot;&quot;, 200, `{&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:100}`},</span>
+<span class="ln">	{&quot;no such account&quot;, &quot;GET&quot;, &quot;/accounts/9&quot;, &quot;&quot;, &quot;&quot;, 404, `{&quot;error&quot;:&quot;account not found&quot;}`},</span>
+<span class="ln">	{&quot;no key&quot;, &quot;POST&quot;, &quot;/transfers&quot;, &quot;&quot;, `{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}`, 400, `{&quot;error&quot;:&quot;send an Idempotency-Key header&quot;}`},</span>
+<span class="ln">	{&quot;broken JSON&quot;, &quot;POST&quot;, &quot;/transfers&quot;, &quot;k0&quot;, `{&quot;from&quot;:`, 400, `{&quot;error&quot;:&quot;the body is not readable JSON&quot;}`},</span>
+<span class="ln">	{&quot;amount zero&quot;, &quot;POST&quot;, &quot;/transfers&quot;, &quot;k0&quot;, `{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:0}`, 422, `{&quot;error&quot;:&quot;from, to and a positive amount are required&quot;}`},</span>
+<span class="ln">	{&quot;a transfer&quot;, &quot;POST&quot;, &quot;/transfers&quot;, &quot;k1&quot;, `{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}`, 201, `{&quot;id&quot;:1,&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}`},</span>
+<span class="ln">	{&quot;the same again&quot;, &quot;POST&quot;, &quot;/transfers&quot;, &quot;k1&quot;, `{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}`, 201, `{&quot;id&quot;:1,&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}`},</span>
+<span class="ln">	{&quot;moved only once&quot;, &quot;GET&quot;, &quot;/accounts/1&quot;, &quot;&quot;, &quot;&quot;, 200, `{&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:70}`},</span>
+<span class="ln">	{&quot;too much&quot;, &quot;POST&quot;, &quot;/transfers&quot;, &quot;k2&quot;, `{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:500}`, 422, `{&quot;error&quot;:&quot;insufficient funds&quot;}`},</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestContract(t *testing.T) {</span>
+<span class="ln">	for _, r := range routers {</span>
+<span class="ln">		t.Run(r.name, func(t *testing.T) {</span>
+<span class="ln">			h := r.make(newMemBank()) // one bank for all steps, they build on each other</span>
+<span class="ln">			for _, c := range contract {</span>
+<span class="ln">				req := httptest.NewRequest(c.method, c.path, strings.NewReader(c.body))</span>
+<span class="ln">				req.Header.Set(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="ln">				if c.key != &quot;&quot; {</span>
+<span class="ln">					req.Header.Set(&quot;Idempotency-Key&quot;, c.key)</span>
+<span class="ln">				}</span>
+<span class="ln">				rec := httptest.NewRecorder()</span>
+<span class="ln">				h.ServeHTTP(rec, req)</span>
+<span class="ln">				if rec.Code != c.status || !sameJSON(rec.Body.String(), c.want) {</span>
+<span class="ln">					t.Errorf(&quot;%s: got %d %s, want %d %s&quot;, c.name, rec.Code, rec.Body, c.status, c.want)</span>
+<span class="ln">				}</span>
+<span class="ln">				if rec.Result().Header.Get(&quot;X-Request-ID&quot;) == &quot;&quot; {</span>
+<span class="ln">					t.Errorf(&quot;%s: no X-Request-ID&quot;, c.name)</span>
+<span class="ln">				}</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func sameJSON(a, b string) bool {</span>
+<span class="ln">	var x, y any</span>
+<span class="ln">	return json.Unmarshal([]byte(a), &amp;x) == nil &amp;&amp; json.Unmarshal([]byte(b), &amp;y) == nil &amp;&amp; reflect.DeepEqual(x, y)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> Four functions with the same shape: a bank goes in, an http.Handler comes out.</li><li><b>Line 18</b> The promises. No router is named.</li><li><b>Line 37</b> Each router gets its own fresh bank.</li><li><b>Line 45</b> The common socket of all four.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go vet . &amp;&amp; go test -v -count=1 .
+=== RUN   TestContract
+=== RUN   TestContract/stdlib
+=== RUN   TestContract/chi
+=== RUN   TestContract/echo
+=== RUN   TestContract/gin
+--- PASS: TestContract (0.00s)
+    --- PASS: TestContract/stdlib (0.00s)
+    --- PASS: TestContract/chi (0.00s)
+    --- PASS: TestContract/echo (0.00s)
+    --- PASS: TestContract/gin (0.00s)
+PASS
+ok  	example.com/web	0.005s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Read the interface once more. <code>Account</code> takes a context and a number and returns an account or an error. It does not return a 404. A kitchen does not know that the guest at the window hears the word 404. The function <code>statusOf</code> does this translation, and all four counters call it. When a new error appears, you change one place.</p>
+<p>One line in <code>core.go</code> imports <code>net/http</code>, for the names of the status codes. In a bigger project <code>statusOf</code> would live in a package for the web layer, and the kitchen would import nothing of the web at all. For one page of code, a single file is easier to follow.</p>
+<h3>The promise is a table</h3>
+<p>The second file is a test, and it is the heart of the chapter. It lists nine requests with the answers that our clients expect. This list is the <b>contract</b> of the API. No router is named in it. The test builds each of the four counters, gives each a fresh bank and plays the nine requests in order. The steps build on each other. The transfer is sent twice with the same key, and then the balance must be 70 and not 40, which is the promise from the chapter about jobs.</p>
+<p>All four pass. This is possible because each of the four fits into the same socket. The standard library defines an interface <code>http.Handler</code> with one method, <code>ServeHTTP</code>. A chi router is such a handler, an Echo is one, and a Gin engine is one too. The test does not need to know more. The same socket is the reason why you can put one router inside another, and we will use this to move.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>The job</th><th>Standard library</th><th>chi</th><th>Echo</th><th>Gin</th></tr></thead><tbody><tr><td>Find the function</td><td>ServeMux</td><td>chi.Mux</td><td>its own router</td><td>its own router</td></tr><tr><td>Form of a handler</td><td>(w, r)</td><td>(w, r)</td><td>(c) error</td><td>(c)</td></tr><tr><td>Read JSON</td><td>by hand</td><td>by hand</td><td>c.Bind</td><td>c.ShouldBindJSON</td></tr><tr><td>Group of routes</td><td>by hand</td><td>Route, Group</td><td>Group</td><td>Group</td></tr><tr><td>Where errors go</td><td>you write the reply</td><td>you write the reply</td><td>one error handler</td><td>you write the reply, or c.Error</td></tr></tbody></table></div>
+<h3>What this separation costs</h3>
+<p>You write an interface and a few lines that translate. For a tool with three routes that you will delete next year this is too much. Put the query into the handler and be happy. The line between kitchen and counter pays when several people work on the service, when tests should run without a database, or when something other than HTTP must reach the bank too, for example a worker or a command line tool.</p>
+<p>A common belief is that you should hide the framework behind your own interface, with your own <code>Context</code> and your own <code>Router</code> type, so that it can be exchanged with one switch. Such a layer copies all abilities of the framework and is worse than the original at each of them. Do not hide the router. Keep it thin. The handlers may use Gin or Echo openly, as long as they only read, call the bank and write.</p>
+<p>To keep in mind: the rules of the bank belong into code that knows no HTTP, and the promises to the clients belong into a test that knows no router.</p>
+<div class="ga-setup"><b>Set it up: what you need for this chapter</b><ol><li><b>Windows</b> Go 1.27 from the earlier chapters. PostgreSQL is needed only for the last lesson.</li><li><b>macOS</b> Nothing new. <code>brew upgrade go</code> if your Go is older than 1.25.</li><li><b>Linux</b> Nothing new. Check with <code>go version</code>. Echo v5.5.0 asks for Go 1.25 or later, chi v5.5.0 for Go 1.24.</li><li><b>Libraries</b> <code>go get github.com/go-chi/chi/v5@v5.5.0 github.com/labstack/echo/v5@v5.5.0 github.com/gin-gonic/gin@v1.12.0</code>. Mind the <code>/v5</code> at the end of the two paths.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Gin: routing, binding, validation and errors</b><span>The first counter of the bank, with all the words of Gin.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-gin" target="_top">Open that chapter</a></div><div class="ml-link ga-see"><div><b>HTTP servers with net/http</b><span>Handlers and the mux from the beginning. Optional.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-http" target="_top">Open that chapter</a></div><div class="ml-link ga-see"><div><b>Interfaces</b><span>Why four different types fit into one socket. Optional.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-interfaces" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="std" data-l="std" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>The counter that comes with Go</h2>
+<p>When you rent a flat, there is a stove in it. It has four plates and an oven. Many people buy a bigger one at once, because a serious cook needs a serious stove. After a year they have used two plates. Others begin to cook, and buy something only when they notice what is missing.</p>
+<p>The stove of Go is the package <code>net/http</code>. Its router is called <b>ServeMux</b>, or mux for short. For a long time it had only one plate. It could compare the beginning of a path and nothing else, so everybody needed a library for <code>/accounts/7</code>. Since Go 1.22 the mux knows methods and names inside a path. The picture is weak in one respect. A stove that you leave behind costs nothing, while code that you write around the mux stays with you and must be kept.</p>
+<h3>What a pattern can say</h3>
+<p>A pattern is a text such as <code>GET /accounts/{id}</code>. The method comes first, then a space, then the path. A name in braces stands for exactly one part between two slashes. In the handler you read it with <code>r.PathValue("id")</code>. Two special forms exist. <code>{path...}</code> at the end takes all the rest, and <code>{$}</code> means that the path ends here. You need the second one because a pattern that ends with a slash fits everything below it. The pattern <code>/</code> is therefore a net that catches every request that nobody else wanted.</p>
+<div class="cvz" data-viz="gsvmux"></div>
+<p>The animation shows the order of the questions. First the path, then the method, and among those that are left the most exact one wins. Try the DELETE on a known path. Without the pattern <code>/</code> the mux says 405, and the header <code>Allow</code> tells which methods would work. With the pattern <code>/</code> this service is gone, because the net catches the DELETE as well. This is a small trap when somebody adds a page for everything unknown.</p>
+<p>Now the real mux. The program registers six patterns and asks it who would get six requests. Then it registers one more pattern that does not go together with the others.</p>
+<div class="go-run go-proj go-svc" data-k="mux"><div class="pl-h"><span>mux: who gets the request</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/mux</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	page := func(w http.ResponseWriter, r *http.Request) {}</span>
+<span class="ln">	for _, p := range []string{</span>
+<span class="ln">		&quot;GET /accounts/{id}&quot;,</span>
+<span class="ln">		&quot;GET /accounts/me&quot;,</span>
+<span class="ln">		&quot;POST /accounts&quot;,</span>
+<span class="ln">		&quot;GET /files/{path...}&quot;,</span>
+<span class="ln">		&quot;GET /{$}&quot;,</span>
+<span class="ln">		&quot;/&quot;,</span>
+<span class="ln">	} {</span>
+<span class="ln">		mux.HandleFunc(p, page)</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, q := range [][2]string{</span>
+<span class="ln">		{&quot;GET&quot;, &quot;/accounts/7&quot;}, {&quot;GET&quot;, &quot;/accounts/me&quot;}, {&quot;DELETE&quot;, &quot;/accounts/7&quot;}, {&quot;GET&quot;, &quot;/files/2026/dec/a.pdf&quot;}, {&quot;GET&quot;, &quot;/&quot;}, {&quot;GET&quot;, &quot;/other&quot;},</span>
+<span class="ln">	} {</span>
+<span class="ln">		_, pattern := mux.Handler(httptest.NewRequest(q[0], q[1], nil))</span>
+<span class="ln">		fmt.Printf(&quot;%-6s %-22s goes to %s\n&quot;, q[0], q[1], pattern)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	defer func() { fmt.Println(&quot;panic:&quot;, recover()) }()</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /{kind}/me&quot;, page)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 17</b> Only the front page itself.</li><li><b>Line 18</b> A net for everything else, with any method.</li><li><b>Line 25</b> Asks the mux without running the handler.</li><li><b>Line 30</b> Overlaps with /files/{path...}, and neither is more exact.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+GET    /accounts/7            goes to GET /accounts/{id}
+GET    /accounts/me           goes to GET /accounts/me
+DELETE /accounts/7            goes to /
+GET    /files/2026/dec/a.pdf  goes to GET /files/{path...}
+GET    /                      goes to GET /{$}
+GET    /other                 goes to /
+panic: pattern &quot;GET /{kind}/me&quot; (registered at main.go:30) conflicts with pattern &quot;GET /files/{path...}&quot; (registered at main.go:20):
+GET /{kind}/me and GET /files/{path...} both match some paths, like &quot;/files/me&quot;.
+But neither is more specific than the other.
+GET /{kind}/me matches &quot;/kind/me&quot;, but GET /files/{path...} doesn&#x27;t.
+GET /files/{path...} matches &quot;/files/&quot;, but GET /{kind}/me doesn&#x27;t.</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The request for <code>/accounts/me</code> fits two patterns and goes to the exact one, although the general one was registered first. In the mux the order never matters. The DELETE went to <code>/</code>, as in the animation. The last lines are the interesting ones. <code>GET /{kind}/me</code> and <code>GET /files/{path...}</code> both fit the path <code>/files/me</code>, and neither is more exact than the other. A silent choice would be a mistake that you find in production. The mux stops the program at the start and explains the reason in four lines.</p>
+<h3>The parts that you write yourself</h3>
+<p>A mux only finds the function. Reading a body, writing JSON and answering with an error are your work. In our bank this is about twenty lines, and you write them once.</p>
+<div class="go-run go-proj go-svc" data-k="cstdlib"><div class="pl-h"><span>std.go: the whole web layer without a library</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>chi.go
+contract_test.go
+core.go
+echo.go
+gin.go
+go.mod
+main.go
+std.go</pre></div><div class="go-mf"><div class="pl-h"><span>std.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;crypto/rand&quot;</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func writeJSON(w http.ResponseWriter, status int, v any) {</span>
+<span class="ln">	w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="ln">	w.WriteHeader(status)</span>
+<span class="ln">	if err := json.NewEncoder(w).Encode(v); err != nil {</span>
+<span class="ln">		slog.Warn(&quot;reply not written&quot;, &quot;err&quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func writeProblem(w http.ResponseWriter, status int, text string) {</span>
+<span class="ln">	writeJSON(w, status, map[string]string{&quot;error&quot;: text})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {</span>
+<span class="ln">	r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20)</span>
+<span class="ln">	if err := json.NewDecoder(r.Body).Decode(v); err != nil {</span>
+<span class="ln">		writeProblem(w, http.StatusBadRequest, &quot;the body is not readable JSON&quot;)</span>
+<span class="ln">		return false</span>
+<span class="ln">	}</span>
+<span class="ln">	return true</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// api has the handlers in the form of the standard library.</span>
+<span class="ln">type api struct{ bank Bank }</span>
+<span class="ln"></span>
+<span class="ln">func (a api) getAccount(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">	id, err := strconv.ParseInt(r.PathValue(&quot;id&quot;), 10, 64)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		writeProblem(w, http.StatusBadRequest, &quot;id must be a number&quot;)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	acc, err := a.bank.Account(r.Context(), id)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		status, text := statusOf(err)</span>
+<span class="ln">		writeProblem(w, status, text)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	writeJSON(w, http.StatusOK, acc)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (a api) postTransfer(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">	key := r.Header.Get(&quot;Idempotency-Key&quot;)</span>
+<span class="ln">	if key == &quot;&quot; {</span>
+<span class="ln">		writeProblem(w, http.StatusBadRequest, &quot;send an Idempotency-Key header&quot;)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	var in Transfer</span>
+<span class="ln">	if !readJSON(w, r, &amp;in) {</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	if p := in.problem(); p != &quot;&quot; {</span>
+<span class="ln">		writeProblem(w, http.StatusUnprocessableEntity, p)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	t, replay, err := a.bank.Transfer(r.Context(), key, in)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		status, text := statusOf(err)</span>
+<span class="ln">		writeProblem(w, status, text)</span>
+<span class="ln">		return</span>
+<span class="ln">	}</span>
+<span class="ln">	if replay {</span>
+<span class="ln">		w.Header().Set(&quot;Idempotent-Replayed&quot;, &quot;true&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	writeJSON(w, http.StatusCreated, t)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// requestID and recoverer are middleware in the standard form: a handler goes in and a handler comes out.</span>
+<span class="ln">func requestID(next http.Handler) http.Handler {</span>
+<span class="ln">	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		id := r.Header.Get(&quot;X-Request-ID&quot;)</span>
+<span class="ln">		if id == &quot;&quot; {</span>
+<span class="ln">			id = rand.Text()</span>
+<span class="ln">		}</span>
+<span class="ln">		w.Header().Set(&quot;X-Request-ID&quot;, id)</span>
+<span class="ln">		next.ServeHTTP(w, r)</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func recoverer(next http.Handler) http.Handler {</span>
+<span class="ln">	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		defer func() {</span>
+<span class="ln">			if v := recover(); v != nil {</span>
+<span class="ln">				slog.Error(&quot;panic&quot;, &quot;value&quot;, v)</span>
+<span class="ln">				writeProblem(w, http.StatusInternalServerError, &quot;internal error&quot;)</span>
+<span class="ln">			}</span>
+<span class="ln">		}()</span>
+<span class="ln">		next.ServeHTTP(w, r)</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func newStd(bank Bank) http.Handler {</span>
+<span class="ln">	a := api{bank}</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /accounts/{id}&quot;, a.getAccount)</span>
+<span class="ln">	mux.HandleFunc(&quot;POST /transfers&quot;, a.postTransfer)</span>
+<span class="ln">	return requestID(recoverer(mux))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> Header, status, body, in this order.</li><li><b>Line 24</b> A body above 1 MB is refused.</li><li><b>Line 36</b> The part of the path with the name id.</li><li><b>Line 77</b> Middleware: a handler goes in, a handler comes out.</li><li><b>Line 105</b> The first one is outside.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 -run &#x27;TestContract/stdlib&#x27; .
+=== RUN   TestContract
+=== RUN   TestContract/stdlib
+--- PASS: TestContract (0.00s)
+    --- PASS: TestContract/stdlib (0.00s)
+PASS
+ok  	example.com/web	0.004s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Go through <code>getAccount</code> slowly. The number is taken from the path as text and turned into an integer. If this fails, the handler writes a problem and returns. The <code>return</code> is important, since writing a reply does not end the function. Then the bank is asked, with the context of the request, so that the query stops when the client leaves. If the bank returns an error, <code>statusOf</code> translates it. At the end the account goes out as JSON.</p>
+<p>In <code>writeJSON</code> the order of the three steps matters. First the headers, then the status, then the body. After <code>WriteHeader</code> the headers are on their way, and later changes are ignored without a word. In <code>readJSON</code> the first line limits the body to one megabyte. Without it a client could send a gigabyte, and the program would try to read all of it.</p>
+<h3>Middleware is a function around a function</h3>
+<p>Middleware in Gin was a function that called <code>c.Next()</code>. The standard form looks different and does the same. A function receives the next handler and returns a new one. The new one does something, calls the next one, and does something afterwards. Look at <code>requestID</code>. It sets a header and then calls <code>next.ServeHTTP</code>. If it did not call it, the request would end here, and this is how a check for a login refuses somebody.</p>
+<p>The last line of <code>newStd</code> puts the parts together: <code>requestID(recoverer(mux))</code>. You read it from outside to inside. The request passes requestID first, then recoverer, then the mux. The answer comes back in the other order. For three pieces this is clear. For ten pieces a small helper that takes a list is easier to read, and you write one in the practice part.</p>
+<p>Follow one request by hand. <code>GET /accounts/9</code> arrives without an ID. First requestID makes a new one and puts it into the reply headers. Then recoverer sets its safety net and calls the mux. The mux finds that <code>GET /accounts/{id}</code> fits and stores <code>9</code> under the name <code>id</code>. The handler turns the text into the number 9 and asks the bank, which has only the accounts 1 and 2 and returns <code>ErrNotFound</code>. <code>statusOf</code> makes 404 of it, and <code>writeProblem</code> sends the text <code>account not found</code>. Now the functions end from inside to outside. The recoverer finds no panic and does nothing. This is the second line of the contract, and the ID is in the reply although the handler knows nothing about it.</p>
+<p>The form <code>func(http.Handler) http.Handler</code> is a common standard in the Go world. Libraries for tracing, compression, CORS and logins offer it. All of them fit here and in chi without any change.</p>
+<h3>What is missing, honestly</h3>
+<p>The mux has no groups, so a check for all routes under <code>/admin</code> needs a second mux or a wrapper for each route. Its own answers for 404 and 405 are plain text and not JSON. The model solution at the end of this chapter repairs this in about twenty-five lines. There is no check of the values, so you call a method such as <code>problem()</code>. And it cannot say in a pattern that the id must be a number.</p>
+<p>In return there is nothing to update. The promise of Go 1 says that code for the standard library continues to compile, and security repairs come with Go itself.</p>
+<p>Many people believe that the standard mux is only for examples and that a real service needs a framework. The nine promises of our bank say something else. The file is longer than the one for Gin, but every line in it is plain Go, and a new colleague has nothing to look up.</p>
+<p>To keep in mind: method, path and names are built in since Go 1.22, the most exact pattern wins, conflicts stop the program at the start, and about twenty lines of helpers belong to you.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="chi" data-l="chi" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>chi: a better router and nothing else</h2>
+<p>Some people keep an old kitchen and replace only the drawers. The stove stays, the plates stay, the recipes stay. But now each drawer has compartments, and you find the spoon without looking. Guests notice nothing. The cook notices it every day.</p>
+<p>chi is such a set of drawers. It is a router for the standard library. It adds groups, nested routes and patterns with rules, and it leaves everything else as it was. A handler has the form <code>(w, r)</code>, and middleware has the form from the last lesson. The comparison hides one thing. Drawers cannot be combined freely with other furniture, while a chi router is an ordinary <code>http.Handler</code> and fits anywhere where a handler fits.</p>
+<h3>The smallest change that is possible</h3>
+<p>In our bank the move from the mux to chi is one function. The handlers, the helpers and the middleware in <code>std.go</code> are not touched at all.</p>
+<div class="go-run go-proj go-svc" data-k="cchi"><div class="pl-h"><span>chi.go: the same handlers behind another router</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>chi.go
+contract_test.go
+core.go
+echo.go
+gin.go
+go.mod
+main.go
+std.go</pre></div><div class="go-mf"><div class="pl-h"><span>chi.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/go-chi/chi/v5&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// newChi uses the same handlers and the same middleware as newStd. Only the router is another one.</span>
+<span class="ln">func newChi(bank Bank) http.Handler {</span>
+<span class="ln">	a := api{bank}</span>
+<span class="ln">	r := chi.NewRouter()</span>
+<span class="ln">	r.Use(requestID, recoverer)</span>
+<span class="ln">	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {</span>
+<span class="ln">		writeProblem(w, http.StatusNotFound, &quot;no such page&quot;)</span>
+<span class="ln">	})</span>
+<span class="ln">	r.Get(&quot;/accounts/{id:[0-9]+}&quot;, a.getAccount)</span>
+<span class="ln">	r.Route(&quot;/transfers&quot;, func(r chi.Router) {</span>
+<span class="ln">		r.Post(&quot;/&quot;, a.postTransfer)</span>
+<span class="ln">	})</span>
+<span class="ln">	return r</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 13</b> The middleware of the last lesson, unchanged.</li><li><b>Line 14</b> Our own answer for unknown pages, in JSON.</li><li><b>Line 17</b> Only digits fit. Anything else is a 404.</li><li><b>Line 18</b> A nested router with a prefix.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 -run &#x27;TestContract/chi&#x27; .
+=== RUN   TestContract
+=== RUN   TestContract/chi
+--- PASS: TestContract (0.00s)
+    --- PASS: TestContract/chi (0.00s)
+PASS
+ok  	example.com/web	0.005s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Compare it with <code>newStd</code>. <code>Use</code> takes the middleware as a list, and the first one is the outer one. <code>NotFound</code> sets the answer for unknown pages, so our 404 is JSON now. <code>r.Get</code> and <code>r.Post</code> have the method in their name. The pattern <code>{id:[0-9]+}</code> has a rule after the colon, a regular expression. A path such as <code>/accounts/abc</code> does not fit, and the client gets a 404 before any handler runs.</p>
+<p>The handler still calls <code>r.PathValue("id")</code>, a method of the standard library. chi writes the values it found into the request, so the same function works behind both routers. In older code you will see <code>chi.URLParam(r, "id")</code>. It does the same and ties the handler to chi, so for new code prefer <code>PathValue</code>.</p>
+<h3>Three ways to give middleware to some routes</h3>
+<p>The real reason to take chi is the next program. A bank has open pages, pages for staff, and one page here or there with a special rule. The program has a guard that asks for a key and lays it around some routes.</p>
+<div class="go-run go-proj go-svc" data-k="order"><div class="pl-h"><span>order: a guard for some doors</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/order</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/go-chi/chi/v5 v5.5.0</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/go-chi/chi/v5&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func guard(next http.Handler) http.Handler {</span>
+<span class="ln">	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		if r.Header.Get(&quot;X-Key&quot;) != &quot;staff&quot; {</span>
+<span class="ln">			http.Error(w, &quot;staff only&quot;, http.StatusUnauthorized)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		next.ServeHTTP(w, r)</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func ok(text string) http.HandlerFunc {</span>
+<span class="ln">	return func(w http.ResponseWriter, r *http.Request) { fmt.Fprintf(w, &quot;%s, id=%s&quot;, text, r.PathValue(&quot;id&quot;)) }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func ask(h http.Handler, path, key string) {</span>
+<span class="ln">	req := httptest.NewRequest(&quot;GET&quot;, path, nil)</span>
+<span class="ln">	req.Header.Set(&quot;X-Key&quot;, key)</span>
+<span class="ln">	rec := httptest.NewRecorder()</span>
+<span class="ln">	h.ServeHTTP(rec, req)</span>
+<span class="ln">	fmt.Printf(&quot;GET %-22s key=%-6q %d %q\n&quot;, path, key, rec.Code, rec.Body.String())</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := chi.NewRouter()</span>
+<span class="ln">	r.Get(&quot;/accounts/{id}&quot;, ok(&quot;account&quot;))</span>
+<span class="ln">	r.Group(func(r chi.Router) { // a corridor without a prefix</span>
+<span class="ln">		r.Use(guard)</span>
+<span class="ln">		r.Get(&quot;/reports/{id}&quot;, ok(&quot;report&quot;))</span>
+<span class="ln">	})</span>
+<span class="ln">	r.With(guard).Get(&quot;/accounts/{id}/notes&quot;, ok(&quot;notes&quot;)) // for one route</span>
+<span class="ln">	ask(r, &quot;/accounts/7&quot;, &quot;&quot;)</span>
+<span class="ln">	ask(r, &quot;/reports/3&quot;, &quot;&quot;)</span>
+<span class="ln">	ask(r, &quot;/reports/3&quot;, &quot;staff&quot;)</span>
+<span class="ln">	ask(r, &quot;/accounts/7/notes&quot;, &quot;&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(&quot;and now Use after a route:&quot;)</span>
+<span class="ln">	defer func() { fmt.Println(&quot;panic:&quot;, recover()) }()</span>
+<span class="ln">	late := chi.NewRouter()</span>
+<span class="ln">	late.Get(&quot;/report&quot;, ok(&quot;report&quot;))</span>
+<span class="ln">	late.Use(guard)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 36</b> The r inside hides the r outside. Routes on it pass the guard.</li><li><b>Line 40</b> The guard for this one route.</li><li><b>Line 50</b> Too late. chi panics at the start.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+GET /accounts/7            key=&quot;&quot;     200 &quot;account, id=7&quot;
+GET /reports/3             key=&quot;&quot;     401 &quot;staff only\n&quot;
+GET /reports/3             key=&quot;staff&quot; 200 &quot;report, id=3&quot;
+GET /accounts/7/notes      key=&quot;&quot;     401 &quot;staff only\n&quot;
+and now Use after a route:
+panic: chi: all middlewares must be defined before routes on a mux</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p><code>Group</code> opens a corridor without a prefix. Everything that is registered inside it passes the guard, and the account page outside does not. That is why <code>/accounts/7</code> answered 200 without a key and <code>/reports/3</code> answered 401. <code>Route</code>, which you saw in the file above, is the same with a prefix. <code>With</code> is for one single route. The notes of the account are protected, while the account itself is open, although one path begins with the other.</p>
+<p>Look at the last line of the output. The program tried to add the guard after a route was registered, and chi stopped with a panic. In the chapter about Gin middleware you saw the other behaviour. There a route that was registered before <code>Use</code> kept its old list, and it stayed open without any warning. chi prefers a crash at the start. For a rule that protects something this is the better choice, because a program that does not start is noticed and an open door is not.</p>
+<p>It has a consequence for how you write the file. All <code>Use</code> lines stand at the top, before the first route. If a middleware is only for some routes, open a group.</p>
+<h3>How the search works</h3>
+<p>Imagine a list of 200 routes. To compare each request with 200 patterns would work and would be slow. chi keeps the routes in a tree in which common beginnings are stored once. The router walks down along the letters of the path and leaves out all branches that cannot fit. This kind of tree is called a <b>radix tree</b>, and Gin and Echo use one too. So the time depends on the length of the path much more than on the number of routes.</p>
+<p>Take the three routes of the last program and the request <code>/reports/3</code>. All routes begin with a slash, so the slash is stored once, at the top. Below it there are two branches, <code>accounts/</code> and <code>reports/</code>. The next letter of the request is an r, so the branch with the accounts is left out with one look, together with both routes in it. The rest of the word fits, and what remains is <code>3</code>. A name in braces takes it, and <code>id</code> is now 3. The path is used up and the method GET is known here, so the handler is found. With 100 more routes under <code>/accounts</code> this search would have taken exactly the same steps.</p>
+<p>For each request chi needs a small object that holds the values from the path. It takes the object from a pool and gives it back afterwards, so little new memory is needed. It also hangs this object into the context of the request, and for that the request is copied once. You will see this copy in the measurement later.</p>
+<h3>What comes in the box</h3>
+<p>The package <code>chi/middleware</code> has ready pieces: a request ID, a recoverer, a time limit, compression, a throttle. They are in the standard form, so you can use them with the mux as well. The module itself needs no other module, and this makes a review of its code possible. The router is less than two thousand lines long.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Word</th><th>What it opens</th><th>Use it for</th></tr></thead><tbody><tr><td>r.Use(mw)</td><td>Middleware for all routes of this router</td><td>Request ID, recoverer, logs</td></tr><tr><td>r.Group(func(r))</td><td>A corridor without a prefix</td><td>All routes that need a login</td></tr><tr><td>r.Route("/admin", func(r))</td><td>A corridor with a prefix</td><td>One area of the API</td></tr><tr><td>r.With(mw).Get(...)</td><td>One door</td><td>A stricter limit for one route</td></tr><tr><td>r.Mount("/old", h)</td><td>Any http.Handler under a prefix</td><td>Another router, a file server, pprof</td></tr></tbody></table></div>
+<p>Read the documentation of a piece before you add it. One of them, <code>RealIP</code>, is marked as outdated. It believed headers in which the client itself can write any address. If you count failed logins by address, a person who tries passwords could wear a new address for each try. The newer functions with <code>ClientIP</code> in their name want to know which of your own machines set the header, and they leave the request unchanged.</p>
+<h3>When chi is not enough or too much</h3>
+<p>chi does not read JSON, does not check values and does not know what an error is. You keep the helpers from the last lesson. If your team writes fifty handlers a month, you may miss the comfort of <code>c.Bind</code>. On the other side, a service with six routes and one middleware for all gains nothing from chi. The mux does it.</p>
+<p>People sometimes say that chi is a framework for beginners who will later need a real one. It is the other way round in many teams. They leave a framework for chi because they want to see each step in plain Go, and they accept a few more lines for it.</p>
+<p>To keep in mind: chi changes how routes are arranged and nothing about how handlers are written. Use before routes, Group for a rule, Route for a prefix, With for a single door.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="echo" data-l="echo" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>Echo: handlers that return their errors</h2>
+<p>In some shops every seller settles complaints alone. One gives the money back, one offers a voucher, one shrugs. In other shops the seller says: please come to the desk at the door. At the desk one person knows the rules, writes everything down and treats all people alike. The sellers have an easier day as well.</p>
+<p>Echo is a shop with a desk. In the standard library and in Gin each handler writes its own error reply. In Echo a handler has the form <code>func(c *echo.Context) error</code>. If something goes wrong, it returns the error and is finished. One function, the <b>error handler</b>, turns every error into a reply. A desk needs a person who can be ill. The function is always there, but it must be written carefully, since every mistake in it touches all routes at once.</p>
+<h3>The mistake that this form prevents</h3>
+<p>Remember the most common mistake with Gin. A handler writes a 400 with <code>c.JSON</code> and forgets the <code>return</code>. The function runs on, and the money moves although the client saw an error. The compiler cannot help, because the code is correct Go.</p>
+<p>With Echo the natural way to report a problem is <code>return echo.NewHTTPError(400, "...")</code>. The return is part of the sentence, so it cannot be forgotten. And a function that promises an error must return something on every path, which the compiler does check.</p>
+<h3>The bank with Echo</h3>
+<p>The next file is the same web layer in this form, and the contract test runs against it again. While you read, count how often a handler writes an error reply. The number is zero.</p>
+<div class="go-run go-proj go-svc" data-k="cecho"><div class="pl-h"><span>echo.go: errors go to one desk</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>chi.go
+contract_test.go
+core.go
+echo.go
+gin.go
+go.mod
+main.go
+std.go</pre></div><div class="go-mf"><div class="pl-h"><span>echo.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/labstack/echo/v5&quot;</span>
+<span class="ln">	&quot;github.com/labstack/echo/v5/middleware&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type echoAPI struct{ bank Bank }</span>
+<span class="ln"></span>
+<span class="ln">func (a echoAPI) getAccount(c *echo.Context) error {</span>
+<span class="ln">	id, err := echo.PathParam[int64](c, &quot;id&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return echo.NewHTTPError(http.StatusBadRequest, &quot;id must be a number&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	acc, err := a.bank.Account(c.Request().Context(), id)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return err // the error handler below knows what to do</span>
+<span class="ln">	}</span>
+<span class="ln">	return c.JSON(http.StatusOK, acc)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (a echoAPI) postTransfer(c *echo.Context) error {</span>
+<span class="ln">	key := c.Request().Header.Get(&quot;Idempotency-Key&quot;)</span>
+<span class="ln">	if key == &quot;&quot; {</span>
+<span class="ln">		return echo.NewHTTPError(http.StatusBadRequest, &quot;send an Idempotency-Key header&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	var in Transfer</span>
+<span class="ln">	if err := c.Bind(&amp;in); err != nil {</span>
+<span class="ln">		return echo.NewHTTPError(http.StatusBadRequest, &quot;the body is not readable JSON&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	if p := in.problem(); p != &quot;&quot; {</span>
+<span class="ln">		return echo.NewHTTPError(http.StatusUnprocessableEntity, p)</span>
+<span class="ln">	}</span>
+<span class="ln">	t, replay, err := a.bank.Transfer(c.Request().Context(), key, in)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	if replay {</span>
+<span class="ln">		c.Response().Header().Set(&quot;Idempotent-Replayed&quot;, &quot;true&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return c.JSON(http.StatusCreated, t)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// onError is the only place where an error becomes a reply.</span>
+<span class="ln">func onError(c *echo.Context, err error) {</span>
+<span class="ln">	if r, _ := echo.UnwrapResponse(c.Response()); r != nil &amp;&amp; r.Committed {</span>
+<span class="ln">		return // the reply has begun, nothing can be changed any more</span>
+<span class="ln">	}</span>
+<span class="ln">	status, text := statusOf(err) // errors of the bank</span>
+<span class="ln">	var he *echo.HTTPError</span>
+<span class="ln">	if errors.As(err, &amp;he) { // errors that a handler made</span>
+<span class="ln">		status, text = he.Code, he.Message</span>
+<span class="ln">	} else if code := echo.StatusCode(err); code != 0 { // errors of the router, such as 404 and 405</span>
+<span class="ln">		status, text = code, http.StatusText(code)</span>
+<span class="ln">	}</span>
+<span class="ln">	if status == http.StatusInternalServerError {</span>
+<span class="ln">		slog.Error(&quot;request failed&quot;, &quot;err&quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	c.JSON(status, map[string]string{&quot;error&quot;: text})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func newEcho(bank Bank) http.Handler {</span>
+<span class="ln">	a := echoAPI{bank}</span>
+<span class="ln">	e := echo.New()</span>
+<span class="ln">	e.HTTPErrorHandler = onError</span>
+<span class="ln">	e.Use(middleware.RequestID(), middleware.Recover(), middleware.BodyLimit(1&lt;&lt;20))</span>
+<span class="ln">	e.GET(&quot;/accounts/:id&quot;, a.getAccount)</span>
+<span class="ln">	e.POST(&quot;/transfers&quot;, a.postTransfer)</span>
+<span class="ln">	return e</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Text from the path, already as a number.</li><li><b>Line 21</b> No status here. The desk decides.</li><li><b>Line 32</b> Looks at Content-Type to choose how to read.</li><li><b>Line 49</b> The desk. Every error of every route ends here.</li><li><b>Line 50</b> A reply that has begun cannot be replaced.</li><li><b>Line 55</b> Finds the HTTPError inside other errors too.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 -run &#x27;TestContract/echo&#x27; .
+=== RUN   TestContract
+=== RUN   TestContract/echo
+--- PASS: TestContract (0.00s)
+    --- PASS: TestContract/echo (0.00s)
+PASS
+ok  	example.com/web	0.005s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Compare <code>getAccount</code> with the one from the standard library. <code>echo.PathParam[int64]</code> takes the text and turns it into a number in one step. The type stands in brackets, and a wrong text gives an error. Then the bank is asked. If it fails, the handler says <code>return err</code> and nothing more. It does not know which status this will be, and it does not need to.</p>
+<p>In <code>postTransfer</code> the method <code>c.Bind</code> fills the struct from the request. It uses the tags of the struct and looks at the header <code>Content-Type</code> to find out how the body is written. We will see in a later lesson that this second part surprises people who test with curl.</p>
+<h3>At the desk</h3>
+<p>The function <code>onError</code> has four parts. First it asks if a reply has already begun. A handler may have sent half a file before its disk failed. The status 200 is then on its way, and a second reply would only add rubbish to the end of the file. So the function leaves.</p>
+<p>Then it looks for the meaning of the error. The errors of the bank go through <code>statusOf</code>, as in all counters. An error that a handler made with <code>NewHTTPError</code> carries its own status and text. And errors of the router, such as an unknown page, carry a status too, which <code>echo.StatusCode</code> finds. Everything else is a fault of ours. It becomes a 500, its text goes to the log, and the client reads only <code>internal error</code>. A text such as <code>connection to 10.0.0.7 refused</code> helps nobody outside except somebody who looks for a way in.</p>
+<div class="cvz" data-viz="gsvecho"></div>
+<p>Take the case with the unknown page in the animation. No handler of yours runs. The router makes the error, and it travels the same road as all others, so your 404 has the same form as your 400. This is a real advantage of the desk. In the standard library you need extra code for it.</p>
+<p>Now switch the error handler to the old way. It uses a <b>type assertion</b>, the form <code>err.(*echo.HTTPError)</code>, which looks only at the outermost error. When somebody has put a text around the error with <code>%w</code>, the assertion says no, and the client gets a 500 for a mistake of his own. <code>errors.As</code> opens one envelope after the other. The next lesson shows this with a real program.</p>
+<h3>Middleware in Echo</h3>
+<p>Echo has its own form for middleware too. A function takes the next handler and returns a new one, just like in the standard form, but the handler is Echo's. The pattern is <code>func(next echo.HandlerFunc) echo.HandlerFunc</code>. Inside you call <code>err := next(c)</code>, and now you hold the error of the handler in your hand before any reply was sent. A middleware for logs or traces can look at it.</p>
+<p>The box of Echo is large. We used three pieces, for the request ID, for panics and for the size of the body. There are also CORS, CSRF, a rate limiter, a proxy and secure headers. And if you own middleware in the standard form, <code>echo.WrapMiddleware</code> turns it into one for Echo. <code>echo.WrapHandler</code> does the same for a handler, for example the one for <code>/metrics</code>.</p>
+<h3>Starting and stopping</h3>
+<p>Echo can start its own server. The struct <code>StartConfig</code> takes the address, and <code>Start</code> takes a context. When the context ends, Echo stops accepting new requests and waits for the running ones.</p>
+<div class="go-run go-proj go-svc" data-k="echomain"><div class="pl-h"><span>echomain: a server with a clean stop</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>core.go
+echo.go
+go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;os/signal&quot;</span>
+<span class="ln">	&quot;syscall&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/labstack/echo/v5&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
+<span class="ln">	defer stop()</span>
+<span class="ln"></span>
+<span class="ln">	e := newEcho(newMemBank())</span>
+<span class="ln">	sc := echo.StartConfig{</span>
+<span class="ln">		Address:         &quot;:&quot; + os.Getenv(&quot;PORT&quot;),</span>
+<span class="ln">		HideBanner:      true,</span>
+<span class="ln">		GracefulTimeout: 5 * time.Second,</span>
+<span class="ln">		BeforeServeFunc: func(s *http.Server) error {</span>
+<span class="ln">			s.ReadHeaderTimeout = 5 * time.Second</span>
+<span class="ln">			return nil</span>
+<span class="ln">		},</span>
+<span class="ln">	}</span>
+<span class="ln">	if err := sc.Start(ctx, e); err != nil {</span>
+<span class="ln">		slog.Error(&quot;server&quot;, &quot;err&quot;, err)</span>
+<span class="ln">		os.Exit(1)</span>
+<span class="ln">	}</span>
+<span class="ln">	slog.Info(&quot;stopped cleanly&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 23</b> How long running requests may take after the signal.</li><li><b>Line 24</b> The real http.Server, for all other settings.</li><li><b>Line 29</b> Returns when ctx has ended and the requests are done.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/accounts/1</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json
+X-Request-Id: milGbxmnielibnUspPkPLCodafzaDtHp
+
+{&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:100}</pre></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/nothing</pre><pre class="go-resp">HTTP/1.1 404 Not Found
+Content-Type: application/json
+X-Request-Id: wBXTcKxserckRkdOhqlykYnsqrUiUaxu
+
+{&quot;error&quot;:&quot;Not Found&quot;}</pre><p class="go-cn">The error comes from the router, and the reply from our desk.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>{&quot;time&quot;:&quot;2026-12-26T00:44:03.483885969Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;http(s) server started&quot;,&quot;address&quot;:&quot;0.0.0.0:8080&quot;}
+2026/12/26 00:44:03 INFO stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The server answered, and after the signal it wrote that it stopped cleanly. The unknown page came back as JSON with the text <code>Not Found</code>, made by our desk. Without <code>GracefulTimeout</code> Echo waits up to 10 seconds. It also sets a limit of 30 seconds for reading a request. We add our stricter limit for the headers in <code>BeforeServeFunc</code>, where you get the real <code>http.Server</code> and can change everything.</p>
+<h3>The price</h3>
+<p>Your handlers now speak Echo. A function with <code>*echo.Context</code> runs nowhere else, so moving away means to write each handler again. That is why ours are so thin. The error road has a price as well. When you read a handler, you do not see what the client will get. You must know the desk. For a new colleague, one look at <code>onError</code> has to come first.</p>
+<p>A widespread belief is that returning errors makes error handling automatic. It makes the road automatic. What each error means is still a decision, and the function that decides is yours. The standard one of Echo does not know that <code>insufficient funds</code> is a 422, and it would send a 500.</p>
+<p>To keep in mind: return the error, never write it in the handler, and let one function with <code>errors.As</code> and <code>echo.StatusCode</code> decide what the client sees.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="v5" data-l="v5" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>Echo v4 to v5: what a big version change really means</h2>
+<p>A town renames its streets. The post office publishes a list, and for most letters this is enough. The letters with a street that no longer exists come back at once, and you correct them. The dangerous ones are the letters with a name that still exists and now means another street. They arrive, at the wrong house.</p>
+<p>A change from one big version of a library to the next is like this. Most differences are found by the compiler, and they are only work. A few are not found by it, because the old code still compiles and does something else. The picture is a little unfair to the compiler. A post office cannot check every letter in one minute, and the compiler does exactly that.</p>
+<h3>Why you will meet both versions</h3>
+<p>Echo v5.0.0 was released on 18 January 2026. Before that v4 was the current version for years, so most examples on the internet, most books and most services show v4. The project says that v4 receives bug fixes until the end of 2026 and security fixes until the end of 2027. So there is time to move and also a date at which you should be done.</p>
+<p>In Go a new big version has another import path, <code>github.com/labstack/echo/v5</code>. For the compiler v4 and v5 are two different libraries. This has a good side. No update can push you into v5 by accident, and both can live in one program while you move. It has a tiring side too. The path stands in every file that uses Echo.</p>
+<h3>What the compiler finds</h3>
+<p>The next program is written in the style of v4. Only the path was changed. We build it and read what the compiler says.</p>
+<div class="go-run go-proj go-svc" data-k="v4"><div class="pl-h"><span>v4: old code with the new import path</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/v4</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/labstack/echo/v5 v5.5.0</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/labstack/echo/v5&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// This is how handlers looked for Echo v4. Only the import path was changed.</span>
+<span class="ln">func hello(c echo.Context) error {</span>
+<span class="ln">	c.Logger().Infof(&quot;hello %s&quot;, c.Param(&quot;name&quot;))</span>
+<span class="ln">	return c.JSON(http.StatusOK, map[string]string{&quot;hello&quot;: c.Param(&quot;name&quot;)})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	e := echo.New()</span>
+<span class="ln">	e.HTTPErrorHandler = func(err error, c echo.Context) {</span>
+<span class="ln">		c.String(http.StatusInternalServerError, err.Error())</span>
+<span class="ln">	}</span>
+<span class="ln">	e.GET(&quot;/hello/:name&quot;, hello)</span>
+<span class="ln">	e.Logger.Fatal(e.Start(&quot;:8080&quot;))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> v5 wants *echo.Context.</li><li><b>Line 17</b> v5 wants the context first.</li><li><b>Line 21</b> The logger is an slog.Logger now, and that has no Fatal.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go build .
+# example.com/v4
+./main.go:11:13: c.Logger().Infof undefined (type *slog.Logger has no field or method Infof)
+./main.go:17:23: cannot use func(err error, c echo.Context) {…} (value of type func(err error, c echo.Context)) as echo.HTTPErrorHandler value in assignment
+./main.go:20:24: cannot use hello (value of type func(c echo.Context) error) as echo.HandlerFunc value in argument to e.GET
+./main.go:21:11: e.Logger.Fatal undefined (type *slog.Logger has no field or method Fatal)</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>There are four complaints for a program of twenty lines, and each stands for a decision of the authors.</p>
+<p>The first one says that <code>Infof</code> does not exist. In v4 the logger was an interface of Echo. In v5 it is the <code>*slog.Logger</code> of the standard library, so you write <code>c.Logger().Info("hello", "name", name)</code>. All that you learned about slog in the last chapter works here.</p>
+<p>The second one is about the error handler. The order of the two parameters was swapped. The context comes first now, as in most Go functions. The third one is the change that touches the most lines. <code>echo.Context</code> was an interface and is now a struct, so every handler takes the pointer <code>*echo.Context</code>. A search for <code>echo.Context</code> and a replacement do most of this work. Take care not to put a second star where one is already.</p>
+<p>The fourth one is again the logger. An slog logger has no <code>Fatal</code>. You write the error and call <code>os.Exit(1)</code>, or you use <code>StartConfig</code> from the last lesson.</p>
+<p>When you ask why an interface became a struct, the reason is growth. If a public interface gets a new method, every type of other people that implements it stops compiling. A struct can get new methods at any time. The price is that you can no longer put your own context type in its place. Code that did this needs another way, for example <code>c.Set</code> and <code>c.Get</code> or the context of the request.</p>
+<h3>What the compiler does not find</h3>
+<p>Now the letter that arrives at the wrong house. In v4 every error of the router was of the type <code>*echo.HTTPError</code>. So many services have an error handler that asks for exactly this type. In v5 the ready errors such as <code>echo.ErrNotFound</code> have another type inside. The old question still compiles after you have swapped the parameters. It just gets another answer.</p>
+<div class="go-run go-proj go-svc" data-k="trap"><div class="pl-h"><span>trap: compiles, and answers 500</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/trap</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/labstack/echo/v5 v5.5.0</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/labstack/echo/v5&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// oldStyle was right in v4, where every error of the router was an *echo.HTTPError.</span>
+<span class="ln">func oldStyle(c *echo.Context, err error) {</span>
+<span class="ln">	code := http.StatusInternalServerError</span>
+<span class="ln">	if he, ok := err.(*echo.HTTPError); ok {</span>
+<span class="ln">		code = he.Code</span>
+<span class="ln">	}</span>
+<span class="ln">	c.String(code, http.StatusText(code))</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func newStyle(c *echo.Context, err error) {</span>
+<span class="ln">	code := echo.StatusCode(err) // works for every error that carries a status</span>
+<span class="ln">	if code == 0 {</span>
+<span class="ln">		code = http.StatusInternalServerError</span>
+<span class="ln">	}</span>
+<span class="ln">	c.String(code, http.StatusText(code))</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for _, h := range []struct {</span>
+<span class="ln">		name string</span>
+<span class="ln">		f    echo.HTTPErrorHandler</span>
+<span class="ln">	}{{&quot;old style&quot;, oldStyle}, {&quot;new style&quot;, newStyle}} {</span>
+<span class="ln">		e := echo.New()</span>
+<span class="ln">		e.HTTPErrorHandler = h.f</span>
+<span class="ln">		e.GET(&quot;/own&quot;, func(c *echo.Context) error { return echo.NewHTTPError(http.StatusTeapot, &quot;tea only&quot;) })</span>
+<span class="ln">		e.GET(&quot;/wrapped&quot;, func(c *echo.Context) error {</span>
+<span class="ln">			return fmt.Errorf(&quot;while making tea: %w&quot;, echo.NewHTTPError(http.StatusTeapot, &quot;tea only&quot;))</span>
+<span class="ln">		})</span>
+<span class="ln">		e.GET(&quot;/bug&quot;, func(c *echo.Context) error { return errors.New(&quot;disk full&quot;) })</span>
+<span class="ln">		for _, path := range []string{&quot;/own&quot;, &quot;/wrapped&quot;, &quot;/no-such-page&quot;, &quot;/bug&quot;} {</span>
+<span class="ln">			rec := httptest.NewRecorder()</span>
+<span class="ln">			e.ServeHTTP(rec, httptest.NewRequest(&quot;GET&quot;, path, nil))</span>
+<span class="ln">			fmt.Printf(&quot;%-10s %-14s %d\n&quot;, h.name, path, rec.Code)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Looks only at the outermost error, and only for this one type.</li><li><b>Line 22</b> Looks through all wrapped errors for anything with a status.</li><li><b>Line 38</b> An envelope around the error.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+old style  /own           418
+old style  /wrapped       500
+old style  /no-such-page  500
+old style  /bug           500
+new style  /own           418
+new style  /wrapped       418
+new style  /no-such-page  404
+new style  /bug           500</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Read the two halves next to each other. With the old style an unknown page gives a 500. Nothing in the program is broken, and still each stranger who tries a wrong address makes your error numbers rise. Somebody gets woken by the alarm from the last chapter. With <code>echo.StatusCode</code> the same request gives a 404.</p>
+<p>Follow the unknown page through both functions. The router finds no route and returns <code>echo.ErrNotFound</code>. The old function asks if this is an <code>*echo.HTTPError</code>. In v5 it is a smaller private type that holds only the number 404, so <code>ok</code> is false. The variable <code>code</code> keeps its first value, 500, and this goes out. The new function does not ask for a type. It asks if anything in the error has a method <code>StatusCode</code>, the small type has one, and it says 404.</p>
+<p>The second row of each half is a mistake that is older than v5. An error that was wrapped with <code>%w</code> was never found by the type assertion. The new style finds it. The last row is the same in both halves and should be. A full disk is our fault, and 500 is the right answer.</p>
+<h3>How to do such a move</h3>
+<p>The order matters more than the tools. First write the contract test from the first lesson against the old version, and add requests for unknown pages, wrong methods and broken bodies. These are the cases that nobody thinks about, because no handler of yours is involved. Then change the import path, swap and replace until the compiler is quiet, and run the test. What is red now is the list of streets that changed their meaning.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>v4</th><th>v5</th><th>Who finds it</th></tr></thead><tbody><tr><td>func(c echo.Context) error</td><td>func(c *echo.Context) error</td><td>The compiler</td></tr><tr><td>HTTPErrorHandler: (err, c)</td><td>(c, err)</td><td>The compiler</td></tr><tr><td>c.Logger().Infof(...)</td><td>slog: c.Logger().Info(msg, "key", value)</td><td>The compiler</td></tr><tr><td>err.(*echo.HTTPError) finds a 404</td><td>echo.StatusCode(err)</td><td>Only a test</td></tr><tr><td>e.Shutdown(ctx) by hand</td><td>StartConfig with a context</td><td>The compiler</td></tr></tbody></table></div>
+<p>Read the file <code>API_CHANGES_V5.md</code> in the project once from top to bottom before you begin. It is long, and half an hour with it is shorter than one night with a surprise. And check each middleware from other people. A package that was written for v4 does not fit v5, and it needs a version of its own.</p>
+<h3>When you should wait</h3>
+<p>If a service will be switched off next summer, leave it on v4, which gets security fixes until the end of 2027. If a middleware that you need has no version for v5 yet, wait or write it yourself when it is small. For a new service there is nothing to think about. Take v5.</p>
+<p>It is often said that a program that compiles after an upgrade is upgraded. The compiler checks shapes. It cannot know what your error handler means. The old handler above has the correct shape and gives the wrong answer, and only a test that asks for an unknown page can see it.</p>
+<p>To keep in mind: write the tests before the move, let the compiler find the renamed things, and let the contract find the things that kept their name and changed their meaning.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="compare" data-l="compare" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>Where the four differ, and what speed is worth</h2>
+<p>Four people learn the same recipe from the same book. The cake looks alike on all four tables. Then you ask what they do if the oven is too hot or an egg is missing, and each has another habit. The book did not say anything about it. As a guest you notice such habits only on a bad day.</p>
+<p>Our contract is the book. It has nine lines, and all four routers keep them. But clients also send requests that nobody wrote down. They use a wrong method, add a slash at the end, or forget a header. Then the habit of the router decides. Unlike a cook, a router has the same habit every time, so we can simply ask it.</p>
+<h3>Eight questions that nobody wrote down</h3>
+<p>The program sends eight requests that are not in the contract to all four routers. For each one it prints the status, the body and the headers <code>Allow</code> and <code>Location</code>. Every router stands in front of the same bank, so each difference that you see comes from the web layer.</p>
+<div class="go-run go-proj go-svc" data-k="edges"><div class="pl-h"><span>edges: eight unwritten questions</span><small>7 files</small></div><div class="go-tree"><b>Folder</b><pre>chi.go
+core.go
+echo.go
+gin.go
+go.mod
+main.go
+std.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	gin.SetMode(gin.ReleaseMode)</span>
+<span class="ln">	routers := []struct {</span>
+<span class="ln">		name string</span>
+<span class="ln">		h    http.Handler</span>
+<span class="ln">	}{{&quot;stdlib&quot;, newStd(newMemBank())}, {&quot;chi&quot;, newChi(newMemBank())}, {&quot;echo&quot;, newEcho(newMemBank())}, {&quot;gin&quot;, newGin(newMemBank())}}</span>
+<span class="ln"></span>
+<span class="ln">	for _, q := range [][2]string{{&quot;GET&quot;, &quot;/nothing&quot;}, {&quot;DELETE&quot;, &quot;/transfers&quot;}, {&quot;GET&quot;, &quot;/accounts/1/&quot;}, {&quot;GET&quot;, &quot;/accounts/1/notes&quot;}, {&quot;HEAD&quot;, &quot;/accounts/1&quot;}, {&quot;GET&quot;, &quot;/accounts/abc&quot;}, {&quot;GET&quot;, &quot;//accounts/1&quot;}} {</span>
+<span class="ln">		fmt.Println(q[0], q[1])</span>
+<span class="ln">		for _, r := range routers {</span>
+<span class="ln">			rec := httptest.NewRecorder()</span>
+<span class="ln">			r.h.ServeHTTP(rec, httptest.NewRequest(q[0], &quot;http://bank.test&quot;+q[1], nil))</span>
+<span class="ln">			res := rec.Result()</span>
+<span class="ln">			extra := &quot;&quot;</span>
+<span class="ln">			for _, k := range []string{&quot;Allow&quot;, &quot;Location&quot;} {</span>
+<span class="ln">				if v := res.Header.Get(k); v != &quot;&quot; {</span>
+<span class="ln">					extra += &quot; &quot; + k + &quot;: &quot; + v</span>
+<span class="ln">				}</span>
+<span class="ln">			}</span>
+<span class="ln">			fmt.Printf(&quot;  %-7s %d %s%s\n&quot;, r.name, rec.Code, strings.TrimSpace(rec.Body.String()), extra)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(&quot;POST /transfers with JSON, but without saying so&quot;)</span>
+<span class="ln">	for _, r := range routers {</span>
+<span class="ln">		req := httptest.NewRequest(&quot;POST&quot;, &quot;/transfers&quot;, strings.NewReader(`{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}`))</span>
+<span class="ln">		req.Header.Set(&quot;Content-Type&quot;, &quot;application/x-www-form-urlencoded&quot;) // what curl -d sends</span>
+<span class="ln">		req.Header.Set(&quot;Idempotency-Key&quot;, &quot;k9&quot;)</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		r.h.ServeHTTP(rec, req)</span>
+<span class="ln">		fmt.Printf(&quot;  %-7s %d %s\n&quot;, r.name, rec.Code, strings.TrimSpace(rec.Body.String()))</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 26</b> The two headers that explain a 405 and a redirect.</li><li><b>Line 38</b> The label that curl -d puts on every body.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+GET /nothing
+  stdlib  404 404 page not found
+  chi     404 {&quot;error&quot;:&quot;no such page&quot;}
+  echo    404 {&quot;error&quot;:&quot;Not Found&quot;}
+  gin     404 404 page not found
+DELETE /transfers
+  stdlib  405 Method Not Allowed Allow: POST
+  chi     405  Allow: POST
+  echo    405 {&quot;error&quot;:&quot;Method Not Allowed&quot;} Allow: OPTIONS, POST
+  gin     404 404 page not found
+GET /accounts/1/
+  stdlib  404 404 page not found
+  chi     404 {&quot;error&quot;:&quot;no such page&quot;}
+  echo    400 {&quot;error&quot;:&quot;id must be a number&quot;}
+  gin     301 &lt;a href=&quot;http://bank.test/accounts/1&quot;&gt;Moved Permanently&lt;/a&gt;. Location: http://bank.test/accounts/1
+GET /accounts/1/notes
+  stdlib  404 404 page not found
+  chi     404 {&quot;error&quot;:&quot;no such page&quot;}
+  echo    400 {&quot;error&quot;:&quot;id must be a number&quot;}
+  gin     404 404 page not found
+HEAD /accounts/1
+  stdlib  200 {&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:100}
+  chi     405  Allow: GET
+  echo    405 {&quot;error&quot;:&quot;Method Not Allowed&quot;} Allow: OPTIONS, GET
+  gin     404 404 page not found
+GET /accounts/abc
+  stdlib  400 {&quot;error&quot;:&quot;id must be a number&quot;}
+  chi     404 {&quot;error&quot;:&quot;no such page&quot;}
+  echo    400 {&quot;error&quot;:&quot;id must be a number&quot;}
+  gin     400 {&quot;error&quot;:&quot;id must be a number&quot;}
+GET //accounts/1
+  stdlib  307 &lt;a href=&quot;/accounts/1&quot;&gt;Temporary Redirect&lt;/a&gt;. Location: /accounts/1
+  chi     404 {&quot;error&quot;:&quot;no such page&quot;}
+  echo    404 {&quot;error&quot;:&quot;Not Found&quot;}
+  gin     404 404 page not found
+POST /transfers with JSON, but without saying so
+  stdlib  201 {&quot;id&quot;:1,&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}
+  chi     201 {&quot;id&quot;:1,&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}
+  echo    422 {&quot;error&quot;:&quot;from, to and a positive amount are required&quot;}
+  gin     201 {&quot;id&quot;:1,&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Take the DELETE first. The path exists and the method is wrong. The right answer in HTTP is 405 with a list of methods that work. Three of the four give it. Gin says 404 as long as you do not set <code>HandleMethodNotAllowed</code> to true, and a client who reads 404 believes that the address is wrong.</p>
+<p>Then the slash at the end. The standard library and chi say that <code>/accounts/1/</code> is another path and answer 404. Gin sends the client to the address without the slash. That is friendly for a person in a browser, but a program may not follow it. Echo gives the last name in a pattern everything that is left, so the id was <code>1/</code>, and our check for a number refused it with 400. If the id had been a text, this slash would have reached the bank. The next request shows the same. <code>/accounts/1/notes</code> is no route of ours, and three routers say 404. In Echo it reached the handler for one account, with the id <code>1/notes</code>, and only the check for a number stopped it. So with Echo, always check the last value of a path.</p>
+<p>HEAD is the question of a program that wants only the headers, for example a link checker or some balancers. The standard mux lets GET patterns answer it. The recorder in our test shows the body, and a real server drops it. The other three refuse, with 405 or 404. If a health check of your platform uses HEAD, this difference switches your service off on the day of the move. chi and Echo have a switch for it.</p>
+<div class="go-run go-proj go-svc" data-k="head"><div class="pl-h"><span>head: the switch for HEAD</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/head</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/go-chi/chi/v5 v5.5.0</span>
+<span class="ln">	github.com/labstack/echo/v5 v5.5.0</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;io&quot;</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/go-chi/chi/v5&quot;</span>
+<span class="ln">	&quot;github.com/go-chi/chi/v5/middleware&quot;</span>
+<span class="ln">	&quot;github.com/labstack/echo/v5&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := chi.NewRouter()</span>
+<span class="ln">	r.Use(middleware.GetHead)</span>
+<span class="ln">	r.Get(&quot;/accounts/{id}&quot;, func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, &quot;asha&quot;) })</span>
+<span class="ln"></span>
+<span class="ln">	e := echo.NewWithConfig(echo.Config{Router: echo.NewRouter(echo.RouterConfig{AutoHandleHEAD: true}), Logger: slog.Default()})</span>
+<span class="ln">	e.GET(&quot;/accounts/:id&quot;, func(c *echo.Context) error { return c.String(http.StatusOK, &quot;asha&quot;) })</span>
+<span class="ln"></span>
+<span class="ln">	for _, s := range []struct {</span>
+<span class="ln">		name string</span>
+<span class="ln">		h    http.Handler</span>
+<span class="ln">	}{{&quot;chi&quot;, r}, {&quot;echo&quot;, e}} {</span>
+<span class="ln">		srv := httptest.NewServer(s.h) // a real server, because it also cuts the body of a HEAD reply</span>
+<span class="ln">		res, err := http.Head(srv.URL + &quot;/accounts/1&quot;)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			panic(err)</span>
+<span class="ln">		}</span>
+<span class="ln">		body, _ := io.ReadAll(res.Body)</span>
+<span class="ln">		fmt.Printf(&quot;%-5s HEAD %d, Content-Length %s, body of %d bytes\n&quot;, s.name, res.StatusCode, res.Header.Get(&quot;Content-Length&quot;), len(body))</span>
+<span class="ln">		res.Body.Close()</span>
+<span class="ln">		srv.Close()</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 17</b> chi: a HEAD without its own route goes to the GET route.</li><li><b>Line 20</b> Echo: the same as a setting of the router.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+chi   HEAD 200, Content-Length 4, body of 0 bytes
+echo  HEAD 200, Content-Length 4, body of 0 bytes</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Two small ones follow. The path <code>/accounts/abc</code> gives 404 with chi, because our pattern there allows only digits, and 400 with the others, because their handler complains. And for two slashes at the beginning the standard mux tidies the path and sends the client to the clean address with a 307. The other three do not know such a page.</p>
+<p>The last question comes from daily life. When you type <code>curl -d '{...}'</code>, curl labels the body as a form and not as JSON. Three routers do not care, because our code reads JSON from the body without looking at the label. Echo believes the label, reads a form, finds no fields and leaves the struct empty. The client gets the message that an amount is required, although he sent one. Neither side is wrong. Send <code>-H 'Content-Type: application/json'</code>, and in a move from Gin to Echo look at what your clients really send.</p>
+<p>None of these habits is a reason to choose or refuse a router. They are a reason to put the ones that your clients use into the contract before you move.</p>
+<h3>The race that everybody asks about</h3>
+<p>Comparisons of Go frameworks often begin with a chart of requests per second. We make our own. The same request for one account goes through all four, with the bank in memory, so only router, middleware and JSON are measured.</p>
+<div class="go-run go-proj go-svc" data-k="bench"><div class="pl-h"><span>bench: four routers, one request</span><small>9 files</small></div><div class="go-tree"><b>Folder</b><pre>bench_test.go
+chi.go
+contract_test.go
+core.go
+echo.go
+gin.go
+go.mod
+main.go
+std.go</pre></div><div class="go-mf"><div class="pl-h"><span>bench_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func init() { gin.SetMode(gin.ReleaseMode) }</span>
+<span class="ln"></span>
+<span class="ln">type nullWriter struct{ h http.Header }</span>
+<span class="ln"></span>
+<span class="ln">func (w *nullWriter) Header() http.Header         { return w.h }</span>
+<span class="ln">func (w *nullWriter) Write(p []byte) (int, error) { return len(p), nil }</span>
+<span class="ln">func (w *nullWriter) WriteHeader(int)             {}</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkGetAccount(b *testing.B) {</span>
+<span class="ln">	for _, r := range routers {</span>
+<span class="ln">		b.Run(r.name, func(b *testing.B) {</span>
+<span class="ln">			h := r.make(newMemBank())</span>
+<span class="ln">			req := httptest.NewRequestWithContext(context.Background(), &quot;GET&quot;, &quot;/accounts/1&quot;, nil)</span>
+<span class="ln">			req.Header.Set(&quot;X-Request-ID&quot;, &quot;bench&quot;)</span>
+<span class="ln">			w := &amp;nullWriter{h: http.Header{}}</span>
+<span class="ln">			b.ReportAllocs()</span>
+<span class="ln">			for b.Loop() {</span>
+<span class="ln">				h.ServeHTTP(w, req)</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 14</b> Throws the reply away, so that no recorder is measured.</li><li><b>Line 28</b> Go chooses how often, until the time is stable.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -run=NONE -bench=. .
+goos: linux
+goarch: amd64
+pkg: example.com/web
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkGetAccount/stdlib-4         	 1890150	       635.1 ns/op	     144 B/op	       7 allocs/op
+BenchmarkGetAccount/chi-4            	 1000000	      1008 ns/op	     832 B/op	      10 allocs/op
+BenchmarkGetAccount/echo-4           	 2040980	       587.9 ns/op	     152 B/op	       5 allocs/op
+BenchmarkGetAccount/gin-4            	 1952305	       605.4 ns/op	     176 B/op	       7 allocs/op
+PASS
+ok  	example.com/web	4.677s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The second column is the number of runs, the third is the time for one request in nanoseconds. All four are close to a microsecond or below, and a microsecond is a millionth of a second. In our run chi was the slowest with about 1,000 ns. It copies the request once to put its values into the context, and you can see this in the bytes. Repeat the run on your machine, and the order of the first three may change, because their distance is smaller than the noise.</p>
+<p>Now the same handler with the real bank from the last lesson. The database runs on the same machine, so this is the best case for it. There is no network between them.</p>
+<div class="go-run go-proj go-svc" data-k="dbcost"><div class="pl-h"><span>dbcost: memory against PostgreSQL</span><small>15 files</small></div><div class="go-tree"><b>Folder</b><pre>chi.go
+core.go
+db_test.go
+go.mod
+jobs.go
+main.go
+migrations/00001_accounts.sql
+migrations/00002_transfers.sql
+migrations/00003_idempotency.sql
+pgbank.go
+query/queries.sql
+serve.go
+sqlc.yaml
+std.go
+transfer.go</pre></div><div class="go-mf"><div class="pl-h"><span>db_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;log/slog&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;example.com/bank/db&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func BenchmarkGetAccount(b *testing.B) {</span>
+<span class="ln">	slog.SetLogLoggerLevel(slog.LevelError)</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		b.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	if err := migrate(ctx, pool); err != nil {</span>
+<span class="ln">		b.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	q := db.New(pool)</span>
+<span class="ln">	q.CreateAccount(ctx, db.CreateAccountParams{Owner: &quot;asha&quot;, Balance: 100})</span>
+<span class="ln"></span>
+<span class="ln">	for _, c := range []struct {</span>
+<span class="ln">		name string</span>
+<span class="ln">		bank Bank</span>
+<span class="ln">	}{{&quot;memory&quot;, newMemBank()}, {&quot;postgres&quot;, pgBank{&amp;Server{pool: pool, q: q}}}} {</span>
+<span class="ln">		b.Run(c.name, func(b *testing.B) {</span>
+<span class="ln">			h := newChi(c.bank)</span>
+<span class="ln">			for b.Loop() {</span>
+<span class="ln">				rec := httptest.NewRecorder()</span>
+<span class="ln">				h.ServeHTTP(rec, httptest.NewRequest(&quot;GET&quot;, &quot;/accounts/1&quot;, nil))</span>
+<span class="ln">				if rec.Code != 200 {</span>
+<span class="ln">					b.Fatal(rec.Code, rec.Body)</span>
+<span class="ln">				}</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 31</b> The adapter comes in the next lesson.</li><li><b>Line 33</b> The same router for both banks.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ sqlc generate
+$ go test -run=NONE -bench=. .
+goos: linux
+goarch: amd64
+pkg: example.com/bank
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkGetAccount/memory-4         	  309106	      3915 ns/op
+BenchmarkGetAccount/postgres-4       	   19964	     60246 ns/op
+PASS
+ok  	example.com/bank	2.438s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>With the bank in memory the request took about 4 microseconds, more than before, because this test makes a new request and a recorder in each round. With PostgreSQL it took about 60. The whole difference between the slowest and the fastest router was about 0.4 microseconds. That is less than one percent of this request, and the query was as short as a query can be.</p>
+<div class="cvz" data-viz="gsvcost"></div>
+<p>Move the time of a query to 1,000 microseconds, which is one millisecond and normal for a database on another machine. The router falls to a tenth of a percent. Then set the queries to 0. Now the router is everything, and in this case speed would matter. Such services exist, for example a small cache or a counter for clicks.</p>
+<h3>How to read other people's numbers</h3>
+<p>Charts on the web often measure a handler that writes a short text and does nothing else. The result is true and answers a question that you do not have. Before you believe a chart, look for three things. Which versions were measured, did the handler do any real work, and did the author publish the code. Then compare the winner's lead with the time of one of your own queries.</p>
+<p>One more number is worth a look, the column with the allocations. Each one is a piece of memory that the garbage collector has to clean up later. Between 5 and 10 pieces per request there is no practical difference. If your own handler makes 500, look there.</p>
+<p>The common belief is that a fast framework makes a fast service. A service is slow because of a missing index, a query in a loop or a wait for another service. The trace from the last chapter shows you which. Changing the router for speed is like buying light shoelaces for a long walk with a full backpack.</p>
+<p>To keep in mind: compare habits before speed. The habits reach your clients, and the speed difference is lost in the first query.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="choose" data-l="choose" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>Choosing one, and moving without closing the shop</h2>
+<p>A bakery wants to move to the other side of the street. It could close for a month, carry everything over and hope that the new ovens work. The clever owner rents the new shop, puts a table in front and sells the bread there first. The cakes still come from the old side. Each week one thing moves. If the new oven burns the rolls, they come from the old one again tomorrow.</p>
+<p>You can move a service like this, because every router is an <code>http.Handler</code>. In programming the method has a name, the <b>strangler pattern</b>, after a kind of fig tree that grows around an old tree until it stands alone. The bakery has one trouble that you do not have. It pays two rents, while two routers in one program cost a few megabytes in the file and nothing else that a guest would notice.</p>
+<h3>First the question whether to move at all</h3>
+<p>If your service runs well on Gin, stay. The last lesson showed that you gain no speed. A move costs days, and the clients get nothing for it. Good reasons are different ones. The library is no longer maintained. A security problem is not repaired. Your team keeps five services in three styles and wants one. Or half of your handlers fight against the framework.</p>
+<p>For a new service the choice is open, and four questions settle it in most cases.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>If this is true</th><th>Then take</th><th>Because</th></tr></thead><tbody><tr><td>Few routes, a small team, a long life</td><td>net/http</td><td>Nothing to update, and everybody can read it</td></tr><tr><td>Many routes with different rules, plain handlers</td><td>chi</td><td>Groups and nesting, and all handlers stay standard</td></tr><tr><td>Many JSON handlers, one form for all errors</td><td>Echo v5</td><td>Handlers return errors, large box of middleware</td></tr><tr><td>The team knows Gin, or you need its rules for fields</td><td>Gin</td><td>Binding with checks in the tags, many examples</td></tr></tbody></table></div>
+<p>If you still hesitate after the table, begin with the standard library. Moving from there to chi takes minutes, as you saw. A move to Echo or Gin later is not harder than starting with them, as long as the handlers are thin. And ask your colleagues. A router that three of them know already is better than one with a nicer page.</p>
+<h3>One route at a time</h3>
+<p>The new router stands in front. It has routes for everything that has moved, and one last line gives all other requests to the old router. Here chi stands in front of a Gin engine.</p>
+<div class="go-run go-proj go-svc" data-k="move"><div class="pl-h"><span>move: chi in front, Gin behind</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/move</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
+<span class="ln">	github.com/go-chi/chi/v5 v5.5.0</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">	&quot;github.com/go-chi/chi/v5&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func old() http.Handler { // the service as it is today</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	for _, p := range []string{&quot;/accounts/:id&quot;, &quot;/transfers/:id&quot;, &quot;/reports/:id&quot;} {</span>
+<span class="ln">		r.GET(p, func(c *gin.Context) { c.String(http.StatusOK, &quot;gin  answers &quot;+c.Request.URL.Path) })</span>
+<span class="ln">	}</span>
+<span class="ln">	return r</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	gin.SetMode(gin.ReleaseMode)</span>
+<span class="ln">	front := chi.NewRouter()</span>
+<span class="ln">	// routes that have moved already</span>
+<span class="ln">	front.Get(&quot;/accounts/{id}&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		fmt.Fprint(w, &quot;chi  answers &quot;+r.URL.Path)</span>
+<span class="ln">	})</span>
+<span class="ln">	// everything else goes to the old router</span>
+<span class="ln">	front.Mount(&quot;/&quot;, old())</span>
+<span class="ln"></span>
+<span class="ln">	for _, path := range []string{&quot;/accounts/1&quot;, &quot;/transfers/1&quot;, &quot;/reports/1&quot;, &quot;/nothing&quot;} {</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		front.ServeHTTP(rec, httptest.NewRequest(&quot;GET&quot;, path, nil))</span>
+<span class="ln">		fmt.Println(rec.Code, rec.Body)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> The old service. Nothing in it is changed.</li><li><b>Line 28</b> Everything without a route of its own goes there.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+200 chi  answers /accounts/1
+200 gin  answers /transfers/1
+200 gin  answers /reports/1
+404 404 page not found</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The account was answered by chi, transfers and reports by Gin, and the unknown page by Gin as well. <code>Mount("/", old())</code> is the table in front of the shop. It takes any handler. The path in the request is not changed by it, so the old router sees the same address as before. To move the next route you add one line above. To take it back you delete this line.</p>
+<div class="cvz" data-viz="gsvmove"></div>
+<p>Try the case with a mistake in the last move. The contract test finds it, one line disappears, and the old handler answers again. This is only possible because the old code was not deleted in the same step. Keep it until the new route has run for a week.</p>
+<p>Three things need attention while two routers live together. Middleware can run twice, for example two loggers for each request, so move the common pieces to the front first and take them out behind. Rules for a login must exist on both sides, or a door is open for a while. And the metrics by route must keep their names, otherwise your curves break. A line in the contract test for a request without a login is worth more than all care.</p>
+<h3>The real bank behind chi</h3>
+<p>Until now the four counters stood in front of a bank in memory. The real one from the last two chapters has PostgreSQL, the outbox and the workers. Its method <code>Transfer</code> has another shape, and it returns errors of the database. A small type in between makes it fit. Such a piece is called an <b>adapter</b>, like the plug that you take on a journey.</p>
+<div class="go-run go-proj go-svc" data-k="real"><div class="pl-h"><span>real: PostgreSQL, jobs and chi</span><small>14 files</small></div><div class="go-tree"><b>Folder</b><pre>chi.go
+core.go
+go.mod
+jobs.go
+main.go
+migrations/00001_accounts.sql
+migrations/00002_transfers.sql
+migrations/00003_idempotency.sql
+pgbank.go
+query/queries.sql
+serve.go
+sqlc.yaml
+std.go
+transfer.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;embed&quot;</span>
+<span class="ln">	&quot;io/fs&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;example.com/bank/db&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/stdlib&quot;</span>
+<span class="ln">	&quot;github.com/pressly/goose/v3&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">//go:embed migrations/*.sql</span>
+<span class="ln">var migrations embed.FS</span>
+<span class="ln"></span>
+<span class="ln">func migrate(ctx context.Context, pool *pgxpool.Pool) error {</span>
+<span class="ln">	sub, err := fs.Sub(migrations, &quot;migrations&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	p, err := goose.NewProvider(goose.DialectPostgres, stdlib.OpenDBFromPool(pool), sub)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	_, err = p.Up(ctx)</span>
+<span class="ln">	return err</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	if err := migrate(ctx, pool); err != nil {</span>
+<span class="ln">		log.Fatal(&quot;migrations: &quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	q := db.New(pool)</span>
+<span class="ln">	jobs, err := newJobs(ctx, pool, &amp;ReceiptWorker{q: q, send: logMail})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(&quot;jobs: &quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, a := range []db.CreateAccountParams{{Owner: &quot;asha&quot;, Balance: 100}, {Owner: &quot;ravi&quot;, Balance: 50}} {</span>
+<span class="ln">		if _, err := q.CreateAccount(ctx, a); err != nil {</span>
+<span class="ln">			log.Print(&quot;account: &quot;, err) // exists already from an earlier start</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	if err := jobs.Start(ctx); err != nil {</span>
+<span class="ln">		log.Fatal(&quot;jobs: &quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	serve(newChi(pgBank{&amp;Server{pool: pool, q: q, jobs: jobs}})) // newStd or newEcho would fit as well</span>
+<span class="ln"></span>
+<span class="ln">	stop, cancel := context.WithTimeout(context.Background(), 10*time.Second)</span>
+<span class="ln">	defer cancel()</span>
+<span class="ln">	if err := jobs.Stop(stop); err != nil {</span>
+<span class="ln">		log.Print(&quot;jobs: &quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 57</b> The only line that knows which router is used.</li></ol></div><div class="go-mf"><div class="pl-h"><span>pgbank.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgconn&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// pgBank gives the bank of the last chapters the shape that the web layer asks for.</span>
+<span class="ln">type pgBank struct{ s *Server }</span>
+<span class="ln"></span>
+<span class="ln">func (b pgBank) Account(ctx context.Context, id int64) (Account, error) {</span>
+<span class="ln">	a, err := b.s.q.GetAccount(ctx, id)</span>
+<span class="ln">	return Account{ID: a.ID, Owner: a.Owner, Balance: a.Balance}, plain(err)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (b pgBank) Transfer(ctx context.Context, key string, t Transfer) (Transfer, bool, error) {</span>
+<span class="ln">	d, replay, err := b.s.Transfer(ctx, key, t.From, t.To, t.Amount)</span>
+<span class="ln">	return Transfer{ID: d.ID, From: d.FromID, To: d.ToID, Amount: d.Amount}, replay, plain(err)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// plain turns the errors of the database into the errors of the bank.</span>
+<span class="ln">func plain(err error) error {</span>
+<span class="ln">	var pg *pgconn.PgError</span>
+<span class="ln">	switch {</span>
+<span class="ln">	case errors.Is(err, pgx.ErrNoRows):</span>
+<span class="ln">		return ErrNotFound</span>
+<span class="ln">	case errors.Is(err, errKeyReused):</span>
+<span class="ln">		return ErrKeyReused</span>
+<span class="ln">	case errors.As(err, &amp;pg) &amp;&amp; pg.Code == &quot;23503&quot;: // a foreign key without its row</span>
+<span class="ln">		return ErrNotFound</span>
+<span class="ln">	case errors.As(err, &amp;pg) &amp;&amp; pg.Code == &quot;23514&quot;: // CHECK (balance &gt;= 0)</span>
+<span class="ln">		return ErrFunds</span>
+<span class="ln">	}</span>
+<span class="ln">	return err</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 12</b> The plug between the real bank and the web layer.</li><li><b>Line 25</b> No code of PostgreSQL gets past this function.</li></ol></div><div class="go-out"><b>Before the server starts</b><pre>$ sqlc generate</pre></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: 8f14e45f&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json
+X-Request-Id: KQGUCZXJR7ADACSITRFHVNSVOB
+
+{&quot;id&quot;:1,&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: 8f14e45f&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json
+Idempotent-Replayed: true
+X-Request-Id: MMGNRNMIEOUJK2S733Y4EGLHZQ
+
+{&quot;id&quot;:1,&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}</pre><p class="go-cn">The same key. The old answer comes back.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: c9f0f895&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:99,&quot;amount&quot;:30}&#x27;</pre><pre class="go-resp">HTTP/1.1 404 Not Found
+Content-Type: application/json
+X-Request-Id: BK6K7HF6XH4YXNTYKFGEXYW4TV
+
+{&quot;error&quot;:&quot;account not found&quot;}</pre><p class="go-cn">PostgreSQL said 23503, the adapter said ErrNotFound.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: 45c48cce&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:500}&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json
+X-Request-Id: PRHLMGRO57NAR2HLG73KWJDXBJ
+
+{&quot;error&quot;:&quot;insufficient funds&quot;}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/accounts/1</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json
+X-Request-Id: 63ZIJSE6FJMZRJXM5XCPNKYVLV
+
+{&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:70}</pre></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/26 00:41:51 listening on :8080
+2026/12/26 00:41:52 mail receipt-1: asha sent 30 to ravi
+2026/12/26 00:41:52 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules, a network port and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first two requests carry the same key. The answers are the same, and the second one has the header <code>Idempotent-Replayed</code>. In the end Asha has 70 rupees, so the money moved once. A transfer to account 99 gives a 404, and 500 rupees give a 422. In the log you find the mail, sent by the worker once. All this is the behaviour of the earlier chapters, and no line of the bank was changed for it.</p>
+<p>Look at the function <code>plain</code>. It translates four errors. PostgreSQL reports a missing account as code 23503, a foreign key without its row. It reports too little money as 23514, a broken CHECK. The web layer should know neither of these numbers, so the adapter turns them into <code>ErrNotFound</code> and <code>ErrFunds</code>. Everything unknown passes through unchanged and becomes a 500.</p>
+<p>In <code>main</code> one line decides about the router: <code>serve(newChi(...))</code>. Write <code>newStd</code> or <code>newEcho</code> there, and the bank runs behind another counter.</p>
+<h3>The limits of the method</h3>
+<p>This works inside one program. If the old service is written in another language, the front must be a proxy that sends requests over the network, and then two programs share one database. The method also needs an end. A half finished move is worse than none, because every newcomer must learn two styles. Write a date next to the last line, and delete the old router when nothing passes through it. A counter in the metrics tells you when this is so.</p>
+<p>Many believe that a rewrite from scratch is cleaner and quicker than such a slow move. It looks quicker because you see only the routes that you remember. The old code contains a hundred small decisions that somebody made for a reason. When you move one route at a time, you meet them one at a time.</p>
+<p>To keep in mind: choose by habits, people and upkeep. Put the new router in front, move one route per step, keep the way back until it is boring, and then finish the job.</p>
+<div class="ml-link ga-see"><div><b>Background jobs</b><span>The outbox and the key that this bank still uses.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-svc-jobs" target="_top">Open that chapter</a></div><div class="ml-link ga-see"><div><b>gRPC services</b><span>A counter of another kind for the same kitchen. Optional.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-grpc" target="_top">Open that chapter</a></div><p>The System Design course has a chapter about the design of APIs and one about data migrations, where the slow move is described for whole systems and their tables. You can read them later. Nothing here depends on them.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>Practice: exchange the counter</h2>
+<p>The ladder shows the subject at four depths. The two tasks run in the browser. In the first you write the helper that puts middleware together, in the second the comparison of a pattern with a path. The lab moves a service of your own.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write a handler with net/http and read a number from the path.</p></div><div class="ld-p" data-ld="college" hidden><p>Build the same API with two routers and prove with one test that both keep the promises.</p></div><div class="ld-p" data-ld="masters" hidden><p>Move a running service from one router to another, route by route, with a way back.</p></div><div class="ld-p" data-ld="research" hidden><p>Choose for several teams, write down why, watch the health of the libraries you depend on, and keep the cost of leaving small.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>One router, handlers that do everything.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>A core without HTTP and a contract test.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Several services that can change their web layer without fear.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: A list of middleware</b></div><div class="go-task-t"><p>Complete <code>chain</code>. The first middleware in the list must be the outer one. The program must print <code>id log auth page auth log id</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>id log auth page auth log id</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type handler func()</span>
+<span class="ln"></span>
+<span class="ln">func mw(name string) func(handler) handler {</span>
+<span class="ln">	return func(next handler) handler {</span>
+<span class="ln">		return func() {</span>
+<span class="ln">			fmt.Print(name, &quot; &quot;)</span>
+<span class="ln">			next()</span>
+<span class="ln">			fmt.Print(&quot; &quot;, name)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func chain(h handler, list ...func(handler) handler) handler {</span>
+<span class="ln">	for _, m := range list {</span>
+<span class="ln">		h = m(h)</span>
+<span class="ln">	}</span>
+<span class="ln">	return h</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	page := func() { fmt.Print(&quot;page&quot;) }</span>
+<span class="ln">	chain(page, mw(&quot;id&quot;), mw(&quot;log&quot;), mw(&quot;auth&quot;))()</span>
+<span class="ln">	fmt.Println()</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> What is wrapped last is outside. So begin with the end of the list. Echo does the same in its function applyMiddleware.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type handler func()</span>
+<span class="ln"></span>
+<span class="ln">func mw(name string) func(handler) handler {</span>
+<span class="ln">	return func(next handler) handler {</span>
+<span class="ln">		return func() {</span>
+<span class="ln">			fmt.Print(name, &quot; &quot;)</span>
+<span class="ln">			next()</span>
+<span class="ln">			fmt.Print(&quot; &quot;, name)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func chain(h handler, list ...func(handler) handler) handler {</span>
+<span class="ln">	for i := len(list) - 1; i &gt;= 0; i-- {</span>
+<span class="ln">		h = list[i](h)</span>
+<span class="ln">	}</span>
+<span class="ln">	return h</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	page := func() { fmt.Print(&quot;page&quot;) }</span>
+<span class="ln">	chain(page, mw(&quot;id&quot;), mw(&quot;log&quot;), mw(&quot;auth&quot;))()</span>
+<span class="ln">	fmt.Println()</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: A pattern and a path</b></div><div class="go-task-t"><p>Complete <code>match</code>. It returns the values of the names in braces and whether the path fits. The program must print <code>true 7</code>, <code>false </code> and <code>false </code> on three lines.</p></div><div class="go-want"><b>When it works, it prints</b><pre>true 7
+false 
+false </pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func match(pattern, path string) (map[string]string, bool) {</span>
+<span class="ln">	a := strings.Split(pattern, &quot;/&quot;)</span>
+<span class="ln">	b := strings.Split(path, &quot;/&quot;)</span>
+<span class="ln">	vals := map[string]string{}</span>
+<span class="ln">	for i := range a {</span>
+<span class="ln">		if i &lt; len(b) &amp;&amp; strings.HasPrefix(a[i], &quot;{&quot;) {</span>
+<span class="ln">			vals[strings.Trim(a[i], &quot;{}&quot;)] = b[i]</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return vals, true</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for _, path := range []string{&quot;/accounts/7&quot;, &quot;/accounts/7/notes&quot;, &quot;/reports/7&quot;} {</span>
+<span class="ln">		vals, ok := match(&quot;/accounts/{id}&quot;, path)</span>
+<span class="ln">		fmt.Println(ok, vals[&quot;id&quot;])</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Both must have the same number of parts, and each fixed part must be equal. Reading from a nil map is allowed in Go and gives the empty text.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func match(pattern, path string) (map[string]string, bool) {</span>
+<span class="ln">	a := strings.Split(pattern, &quot;/&quot;)</span>
+<span class="ln">	b := strings.Split(path, &quot;/&quot;)</span>
+<span class="ln">	if len(a) != len(b) {</span>
+<span class="ln">		return nil, false</span>
+<span class="ln">	}</span>
+<span class="ln">	vals := map[string]string{}</span>
+<span class="ln">	for i := range a {</span>
+<span class="ln">		if strings.HasPrefix(a[i], &quot;{&quot;) {</span>
+<span class="ln">			vals[strings.Trim(a[i], &quot;{}&quot;)] = b[i]</span>
+<span class="ln">		} else if a[i] != b[i] {</span>
+<span class="ln">			return nil, false</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return vals, true</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for _, path := range []string{&quot;/accounts/7&quot;, &quot;/accounts/7/notes&quot;, &quot;/reports/7&quot;} {</span>
+<span class="ln">		vals, ok := match(&quot;/accounts/{id}&quot;, path)</span>
+<span class="ln">		fmt.Println(ok, vals[&quot;id&quot;])</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<div class="ga-lab"><b>Hands on lab: move your books to chi</b><div><ol><li>Take the books API from the chapter about tests. Write down eight requests with their answers, among them an unknown page, a wrong method and a broken body.</li><li>Turn the list into a contract test and run it against Gin.</li><li>Put a chi router in front with <code>Mount("/", old)</code>. Run the test. Everything must still be green.</li><li>Move <code>GET /books/{id}</code>. Run the test again.</li><li>Move the rest one by one and commit after each route.</li><li>Look at the answers for the unknown page and the wrong method. Decide which form your clients need, and set <code>NotFound</code> and <code>MethodNotAllowed</code>.</li><li>Delete the last line with the old router, run <code>go mod tidy</code> and look at how many lines leave <code>go.sum</code>.</li></ol></div></div>
+<h3>Assignments</h3>
+<ol class="go-assign">
+<li><b>Easy.</b> The mux of the standard library answers 404 and 405 in plain text. Write a wrapper <code>jsonErrors(mux)</code> that answers in JSON and keeps the header Allow. A model solution is below.</li>
+<li><b>Medium.</b> Run the contract test against the real bank too. Make the function that creates the bank a second list, so that each of the four routers is tested with memory and with PostgreSQL. Each run needs empty tables.</li>
+<li><b>Hard.</b> Move the bank with settings, metrics and traces from the last chapter to Echo v5. The names of the metrics and the route labels must stay the same. Write a test that compares the labels before and after.</li>
+</ol>
+<details class="go-sol"><summary>Show the model solution for the easy task</summary><div><p>The method <code>mux.Handler</code> tells which pattern would get a request. When the pattern is empty, nobody fits, and the handler that comes back is the one that would write the 404 or 405. We let it write into a probe that keeps only the status and the headers, and then we send our own reply.</p><div class="go-run go-proj go-svc" data-k="jsonerr"><div class="pl-h"><span>jsonerr: JSON for 404 and 405</span><small>5 files</small></div><div class="go-tree"><b>Folder</b><pre>core.go
+go.mod
+jsonerr_test.go
+main.go
+std.go</pre></div><div class="go-mf"><div class="pl-h"><span>jsonerr_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// probe is a ResponseWriter that keeps the status and the headers and drops the text.</span>
+<span class="ln">type probe struct {</span>
+<span class="ln">	head   http.Header</span>
+<span class="ln">	status int</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (p *probe) Header() http.Header         { return p.head }</span>
+<span class="ln">func (p *probe) Write(b []byte) (int, error) { return len(b), nil }</span>
+<span class="ln">func (p *probe) WriteHeader(status int)      { p.status = status }</span>
+<span class="ln"></span>
+<span class="ln">// jsonErrors answers in JSON when no pattern of the mux fits.</span>
+<span class="ln">func jsonErrors(mux *http.ServeMux) http.Handler {</span>
+<span class="ln">	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		h, pattern := mux.Handler(r)</span>
+<span class="ln">		if pattern != &quot;&quot; {</span>
+<span class="ln">			mux.ServeHTTP(w, r)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		p := &amp;probe{head: http.Header{}}</span>
+<span class="ln">		h.ServeHTTP(p, r) // the mux knows if it is a 404 or a 405</span>
+<span class="ln">		if allow := p.head.Get(&quot;Allow&quot;); allow != &quot;&quot; {</span>
+<span class="ln">			w.Header().Set(&quot;Allow&quot;, allow)</span>
+<span class="ln">		}</span>
+<span class="ln">		writeProblem(w, p.status, strings.ToLower(http.StatusText(p.status)))</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestJSONErrors(t *testing.T) {</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.HandleFunc(&quot;GET /accounts/{id}&quot;, api{newMemBank()}.getAccount)</span>
+<span class="ln">	h := jsonErrors(mux)</span>
+<span class="ln">	for _, c := range []struct{ method, path, want, allow string }{</span>
+<span class="ln">		{&quot;GET&quot;, &quot;/accounts/1&quot;, `200 {&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:100}`, &quot;&quot;},</span>
+<span class="ln">		{&quot;GET&quot;, &quot;/nothing&quot;, `404 {&quot;error&quot;:&quot;not found&quot;}`, &quot;&quot;},</span>
+<span class="ln">		{&quot;DELETE&quot;, &quot;/accounts/1&quot;, `405 {&quot;error&quot;:&quot;method not allowed&quot;}`, &quot;GET, HEAD&quot;},</span>
+<span class="ln">	} {</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		h.ServeHTTP(rec, httptest.NewRequest(c.method, c.path, nil))</span>
+<span class="ln">		got := fmt.Sprintf(&quot;%d %s&quot;, rec.Code, strings.TrimSpace(rec.Body.String()))</span>
+<span class="ln">		if got != c.want || rec.Header().Get(&quot;Allow&quot;) != c.allow {</span>
+<span class="ln">			t.Errorf(&quot;%s %s: got %s, Allow %q&quot;, c.method, c.path, got, rec.Header().Get(&quot;Allow&quot;))</span>
+<span class="ln">		}</span>
+<span class="ln">		t.Log(c.method, c.path, got, rec.Header().Get(&quot;Allow&quot;))</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 .
+=== RUN   TestJSONErrors
+    jsonerr_test.go:53: GET /accounts/1 200 {&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:100} 
+    jsonerr_test.go:53: GET /nothing 404 {&quot;error&quot;:&quot;not found&quot;} 
+    jsonerr_test.go:53: DELETE /accounts/1 405 {&quot;error&quot;:&quot;method not allowed&quot;} GET, HEAD
+--- PASS: TestJSONErrors (0.00s)
+PASS
+ok  	example.com/web	0.003s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div><p>The list in Allow comes from the mux itself, so it is right even when you add a route later. In a real project the wrapper stands in <code>std.go</code> and not in the test file.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 9 of 9</div><h2>Chapter summary, and the end of the module</h2>
+<p>The bank began this module as a few routes in Gin. It got middleware, a database with safe transfers, tests, jobs that survive a crash, and a panel for the night. In this chapter it lost its dependence on one router. Four counters keep the same nine promises, and a small test proves it on each change.</p>
+<p>If you take only one habit from the seven chapters, take this order: first the rule in plain Go, then the promise in a test, and the library at the very end.</p>
+<ol class="rc"><li><b>Core</b>: an interface without HTTP, and one function that knows which error is which status.</li><li><b>net/http</b>: methods and names in patterns, the most exact one wins, conflicts panic at the start.</li><li><b>chi</b>: standard handlers with Route, Group, With and Mount. Use must come before routes.</li><li><b>Echo</b>: handlers return errors, one error handler replies. Use <code>errors.As</code> and <code>echo.StatusCode</code>.</li><li><b>v4 to v5</b>: the compiler finds new shapes, only a test finds new meanings.</li><li><b>Habits</b>: 405, slash at the end, HEAD and Content-Type differ between routers. The speed hardly matters next to one query.</li><li><b>Moving</b>: the new router in front, one route per step, and a date for the end.</li></ol><p class="rc-next"><b>Next:</b> You have finished Go services. A good next step is to build a small service of your own from the empty folder, with your own contract.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-svc-ops.html" data-topic="go-svc-ops"><small>Previous topic</small><b>Operate a service</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-chi-echo", "topic": "go-chi-echo", "subject": "golang", "title": "chi and Echo: the same Go service on net/http, chi, Echo v5 and Gin", "codes": {}, "quiz": [{"lv": "e", "q": "What do chi, Echo and Gin routers have in common with the mux of the standard library?", "o": ["All of them have the same handler form", "All of them are an http.Handler", "All of them read JSON for you", "All of them return errors from handlers"], "a": 1, "hint": "The common socket.", "why": "Each has a method ServeHTTP(w, r). That is why one test can drive all four, and why one can be mounted in another. The form of the handlers differs."}, {"lv": "e", "q": "How do you read id from GET /accounts/{id} with the standard library?", "o": ["r.URL.Query().Get(\"id\")", "c.Param(\"id\")", "r.PathValue(\"id\")", "mux.Vars(r)[\"id\"]"], "a": 2, "hint": "Since Go 1.22.", "why": "PathValue is a method of the request. Query reads what stands after the question mark, c.Param is Gin or Echo, and mux.Vars is Gorilla."}, {"lv": "e", "q": "What does a handler in Echo do when the bank reports an error?", "o": ["It writes a 500 and goes on", "It returns the error", "It calls panic", "It writes the error to the log and returns nil"], "a": 1, "hint": "The desk at the door.", "why": "The central error handler turns it into a reply. If the handler returned nil, the client would get an empty 200."}, {"lv": "e", "q": "Where should the rule stand that a transfer needs enough money?", "o": ["In the bank, which knows nothing about HTTP", "In the middleware", "In each handler", "In the pattern of the route"], "a": 0, "hint": "The kitchen.", "why": "Then every counter and every worker gets the same rule. The handler only translates the answer into a status."}, {"lv": "m", "q": "The mux has GET /accounts/{id} first and GET /accounts/me second. Who gets GET /accounts/me?", "o": ["/accounts/{id}, because it was registered first", "Both, one after the other", "/accounts/me, because it is more exact", "Nobody, the program panics"], "a": 2, "hint": "The order does not matter.", "why": "The mux compares how exact the patterns are. It panics only when two patterns overlap and neither is more exact."}, {"lv": "m", "q": "In chi you call Use after the first route. What happens?", "o": ["The route stays without the middleware and nobody is told", "The middleware is added to all routes", "The program panics at the start", "The middleware runs twice"], "a": 2, "hint": "A crash is better than an open door.", "why": "chi refuses. The silent gap is what Gin does. For a rule that protects a route, the panic is the safer behaviour."}, {"lv": "m", "q": "You want a guard for one single route in chi. What do you write?", "o": ["r.Use(guard) before all routes", "r.With(guard).Get(...)", "r.Mount(guard)", "guard(r)"], "a": 1, "hint": "One door.", "why": "With gives an inline router with one more middleware. Use would protect every route of this router, and guard(r) would wrap everything."}, {"lv": "m", "q": "curl -d with JSON works with the Gin service and gives 422 with the Echo service. Why?", "o": ["curl labels the body as a form, and Bind believes the label", "Echo cannot read JSON", "The key is missing", "Echo refuses requests from curl"], "a": 0, "hint": "Look at Content-Type.", "why": "Bind chooses the reader by Content-Type. The form has no matching fields, so the struct stays empty and our check complains. Send application/json."}, {"lv": "h", "q": "After the move to Echo v5 unknown pages give 500 instead of 404, and everything compiled. What is the likely cause?", "o": ["The router lost its routes", "v5 has no 404", "The recover middleware is missing", "The error handler still asks for the type *echo.HTTPError"], "a": 3, "hint": "Same name, new meaning.", "why": "The ready errors of the router have another type in v5. echo.StatusCode finds the status in all of them, also inside wrapped errors."}, {"lv": "h", "q": "A router needs 500 ns more than another one. Your request takes 2 ms. How much do you gain by changing?", "o": ["2.5 percent", "25 percent", "0.025 percent", "Half of the time"], "a": 2, "hint": "Nanoseconds and milliseconds.", "why": "2 ms are 2,000,000 ns. 500 of them are 0.025 percent. One saved query is worth far more."}, {"lv": "h", "q": "chi stands in front of Gin with Mount(\"/\", old). You find a mistake in a route that moved yesterday. What is the quickest safe step?", "o": ["Restore the whole service from last month", "Delete the line of this route, so that Gin answers again", "Move the remaining routes quickly", "Switch off the contract test"], "a": 1, "hint": "The way back.", "why": "The old handler is still there and takes over at the next deploy. All other routes stay where they are."}, {"lv": "x", "q": "Interview: how do you choose a router for a new Go service that should live for ten years?", "o": ["Start from the needs: groups, binding, what the team knows and how well it is maintained. Keep handlers thin and promises in a test, so that the choice can be changed", "Take the winner of the newest benchmark", "Write your own router, then nobody can abandon it", "Hide a framework behind your own interfaces for Router and Context"], "a": 0, "hint": "The choice matters less than the cost of changing it.", "why": "Speed hardly differs next to a database. A router of your own must be maintained by you. A layer that copies a whole framework costs more than a later move."}], "calc": [{"lv": "e", "q": "A router needs 800 ns, and a request does 3 queries of 400 microseconds each. How many microseconds does the request take?", "ans": "1200.8", "hint": "Turn ns into microseconds.", "steps": ["800 ns = 0.8 microseconds.", "3 &times; 400 = 1,200 microseconds.", "<span class=\"eq\">1,200 + 0.8 = 1,200.8<\/span>"]}, {"lv": "e", "q": "A contract has 9 requests. You test 4 routers with 2 kinds of bank. How many requests does the test send?", "ans": "72", "hint": "Multiply all.", "steps": ["4 routers with 2 banks are 8 combinations.", "Each combination plays all 9 requests.", "<span class=\"eq\">8 &times; 9 = 72<\/span>"]}, {"lv": "m", "q": "Router A needs 1,000 ns, router B 600 ns. A request takes 80 microseconds with A. How many percent shorter is it with B?", "ans": "0.5", "hint": "First the difference.", "steps": ["1,000 - 600 = 400 ns = 0.4 microseconds.", "Divide by the whole request.", "<span class=\"eq\">0.4 / 80 = 0.005 = 0.5 percent<\/span>"]}, {"lv": "m", "q": "A service has 24 routes. The team moves 3 routes a week and keeps the old handler of a route for 1 week more. After how many weeks can the old router be deleted?", "ans": "9", "hint": "The last route also waits.", "steps": ["24 / 3 = 8 weeks until all routes have moved.", "The last ones stay for 1 more week.", "<span class=\"eq\">8 + 1 = 9<\/span>"]}, {"lv": "h", "q": "An endpoint without a database takes 5 microseconds of processor time, of which the router has 1. A new router takes 0.5. How many more requests per second does one processor core handle? (Round to a whole number.)", "ans": "22222", "hint": "Requests per second before and after.", "steps": ["Before: 1,000,000 / 5 = 200,000.", "After: 1,000,000 / 4.5 = 222,222.", "<span class=\"eq\">222,222 - 200,000 = 22,222<\/span>"]}, {"lv": "h", "q": "A shop gets 50,000 requests a day. 2 percent have a slash at the end. After a move these get 404, and each client tries 2 more times. How many failed requests appear a day?", "ans": "3000", "hint": "Each one fails three times.", "steps": ["50,000 &times; 0.02 = 1,000 requests with a slash.", "Each is sent 1 + 2 = 3 times.", "<span class=\"eq\">1,000 &times; 3 = 3,000<\/span>"]}], "assign": [], "must": [["ServeMux", "\"GET /accounts/{id}\", r.PathValue(\"id\"), \"/files/{path...}\", \"GET /{$}\". The most exact pattern wins. GET also takes HEAD. Overlap without a winner panics."], ["Standard middleware", "func(next http.Handler) http.Handler. Call next.ServeHTTP(w, r), or do not and refuse. Works in net/http and chi, in Echo through echo.WrapMiddleware."], ["chi", "chi.NewRouter(), Use first, then routes. Route(prefix, fn), Group(fn), With(mw).Get, Mount(prefix, handler), NotFound, MethodNotAllowed."], ["Echo v5", "func(c *echo.Context) error. echo.PathParam[int64](c, \"id\"), c.Bind(&v), c.JSON, echo.NewHTTPError(code, text), e.HTTPErrorHandler = func(c, err)."], ["Error handler", "If r.Committed return. errors.As for *echo.HTTPError, echo.StatusCode(err) for all others, 0 means 500. Text of a 500 only into the log."], ["Move", "Contract test first. New router in front, front.Mount(\"/\", old). One route per deploy. Keep the old handler for a while. Set a date for the end."]], "summary": "<p>Keep the rules free of HTTP and the promises in a test. Then the router is a small choice: the standard library for few routes, chi for groups, Echo or Gin for comfort, and a move is one route at a time.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/clearwhy.js"></script>
+<script src="../../assets/gosvcviz.js"></script>
+<script src="../../assets/gosvcviz2.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

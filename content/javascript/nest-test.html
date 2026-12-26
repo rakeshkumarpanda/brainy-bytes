@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing a NestJS service: Vitest, TestingModule, supertest and a real PostgreSQL · JavaScript</title>
+<meta name="description" content="Testing NestJS 12 with Vitest 5: plain unit tests and boundary values, TestingModule with overridden providers, CapturingLogger, contract tests for a fake and a real repository, HTTP tests with supertest and one configure function, a PostgreSQL database for each worker from a template, global guards with useExisting, fake clocks for tokens, races, shuffled tests and a pipeline.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🚂 Node backends: Express and NestJS</span><span>›</span><span>Chapter 41 of 47</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">🧪</span><div><h1>Testing a NestJS service: Vitest, TestingModule, supertest and a real PostgreSQL</h1><p class="lead">The restaurant service has a menu, orders and locks on its doors, and until now you have checked it by hand. In this chapter programs do it. You will see a discount that is wrong for exactly one bill, a dish for minus 80 rupees that gets through because the test built another house, a stand-in that lies, a replaced guard that nobody asks, and ten guests who buy the same five portions.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 80 min read</span><span class="chip">📚 10 parts</span><span class="chip">🎬 4 animations</span><span class="chip">🖥️ 14 real server runs</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 6 calculations</span><span class="chip">🧪 8 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="qa-intro"><b>🧪 For QA engineers</b><p>This whole chapter is about checking software. If you test for a living, read the parts on contracts, the real database and flaky tests first. They show which mistakes a green suite can hide.</p></div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#setup"><span>💻</span>What you need</a><a href="#plain" class="qa"><span>🥄</span>A spoon before the plate: testing one class</a><a href="#module" class="qa"><span>🎭</span>The understudy: exchanging one part of the module</a><a href="#contract" class="qa"><span>🤝</span>A stand-in that tells the truth</a><a href="#http" class="qa"><span>📞</span>Through the front door: tests over HTTP</a><a href="#database" class="qa"><span>🐘</span>A real PostgreSQL for the repositories</a><a href="#guards" class="qa"><span>⏰</span>The guard and the clock</a><a href="#trust" class="qa"><span>🎲</span>Tests that you can believe</a><a href="#lab" class="qa"><span>🧰</span>Hands on lab and assignments</a><a href="#recap"><span>📌</span>The chapter in one walk</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#practice">🏋️ Hands-on</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a><button type="button" class="qa-toggle" id="qaOnly" aria-pressed="false">🧪 Show the QA path only</button></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="setup" data-say="setup"><div class="sec-num">Part 1</div><h2><span class="sec-em">💻</span><span>What you need</span></h2>
+
+<p>You need the service from the last chapters and four packages that are only used during development. <b>Vitest</b> runs the tests, <code>@nestjs/testing</code> builds an app for them, and <b>supertest</b> sends requests to it. Vitest itself is explained in chapter 23, with the words test, assertion and mock. New projects made with the tool of Nest 12 use it by default when they are written as ES modules.</p>
+<div class="codewrap" data-k="setup"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The packages and the commands · Commands to type on your own computer</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="k">npm</span> install --save-dev @nestjs/testing@<span class="n">12.7</span>.<span class="n">6</span> vitest@<span class="n">5.1</span>.<span class="n">2</span> supertest@<span class="n">7.3</span>.<span class="n">2</span> @types/supertest@<span class="n">7.2</span>.<span class="n">1</span>
+
+<span class="k">npx</span> vitest                 <span class="c"># stays open and repeats the tests that belong to a changed file</span>
+<span class="k">npx</span> vitest run             <span class="c"># runs all of them once, for the pipeline</span>
+<span class="k">npx</span> vitest run menu        <span class="c"># only the files with menu in their name</span>
+<span class="k">npx</span> vitest run -t refuses  <span class="c"># only the tests with refuses in their name</span>
+
+<span class="c"># the address of a PostgreSQL that holds nothing you need. macOS and Linux</span>
+<span class="k">export</span> DATABASE_URL=<span class="s">"postgres://postgres:secret@localhost:5432/postgres"</span>
+<span class="c"># the same in PowerShell on Windows</span>
+$env:DATABASE_URL = <span class="s">"postgres://postgres:secret@localhost:5432/postgres"</span></pre><div class="note-out"><span>What happens</span><p>The commands are the same on Windows, macOS and Linux. PostgreSQL was installed in the chapter on Express with Postgres.</p></div></div>
+<p>For the part on the database you need the PostgreSQL from chapter 34. The tests create databases and delete them again, so give them a server that holds nothing you would miss.</p>
+</section>
+<section class="card reveal jsec qa-part" id="plain" data-say="plain"><div class="sec-num">Part 2</div><h2><span class="sec-em">🥄</span><span>A spoon before the plate: testing one class</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">For each limit in a rule, test the value before it, the limit and the value after it. Mistakes at limits are frequent, and no other value finds them.</span></div>
+<p>A cook tastes the soup with a spoon while it is still in the pot. It takes two seconds. If salt is missing, he knows which pot, and he knows it now. Later the plate goes through the hands of the waiter to table 4, and the guest says that something is wrong with the menu. Now nobody knows if it was the soup, the bread or the noise in the room. Both are ways to find a mistake. The spoon is a hundred times cheaper, and the guest is the only one who tells you about the whole evening.</p>
+<p>A <b>unit test</b> is the spoon. It calls one class with values that you choose, and compares the result with what you expect. An <b>end to end test</b> is the guest. It sends a real request to the whole app. In between stand tests that join a few real parts, for example a repository and a real database. You need all three, many of the first kind and few of the last. The comparison stops at one point. A cook tastes and decides by feeling. A test has to know the right answer before it looks.</p>
+<h3>What happens without them</h3>
+<p>In the last chapters we tested by sending requests with a small client and reading the output. That works for a page like this one. Now imagine the restaurant with 60 routes. Someone changes the calculation of the bill, starts the server, logs in, orders two dishes, looks at the sum and is satisfied. That takes three minutes for one case. There are at least five cases for this rule alone, and he will not try them all on a Friday. He will also not try them again next month, when another person changes the same line.</p>
+<h3>The cheapest test of all</h3>
+<p>A provider in Nest is an ordinary class. You need no Nest and no server to test it. <code>new BillService()</code> is enough. The rule says that a guest gets 10 percent off from 1,000 rupees on. Read the code before you look at the output and see if you find the mistake.</p>
+<div class="codewrap tests boot" data-k="plain"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Five small tests for one rule · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/bill.service.ts</div><pre class="src" data-file="src/bill.service.ts"><span class="k">export</span> <span class="k">interface</span> <span class="t">Line</span> { price: <span class="k">number</span>; count: <span class="k">number</span> }                 <span class="c">// price in whole rupees</span>
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">BillService</span> {
+  <span class="c">/** From 1,000 rupees on, the guest gets 10 percent off. Paise are dropped. */</span>
+  total(lines: <span class="t">Line</span>[]) {
+    <span class="k">const</span> sum = lines.reduce((s, line) =&gt; s + line.price * line.count, <span class="n">0</span>);
+    <span class="k">return</span> sum &gt; <span class="n">1000</span> ? <span class="t">Math</span>.floor(sum * <span class="n">0.9</span>) : sum;
+  }
+}</pre><div class="fname">📄 src/bill.service.spec.ts</div><pre class="src" data-file="src/bill.service.spec.ts"><span class="k">import</span> { describe, expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { <span class="t">BillService</span> } <span class="k">from</span> <span class="s">"./bill.service.js"</span>;
+
+describe(<span class="s">"the bill"</span>, () =&gt; {
+  <span class="k">const</span> bill = <span class="k">new</span> <span class="t">BillService</span>();                                        <span class="c">// no Nest, no server, one plain object</span>
+
+  it(<span class="s">"adds up price times count"</span>, () =&gt; {
+    expect(bill.total([{ price: <span class="n">120</span>, count: <span class="n">2</span> }, { price: <span class="n">60</span>, count: <span class="n">1</span> }])).toBe(<span class="n">300</span>);
+  });
+  it(<span class="s">"is zero for an empty table"</span>, () =&gt; expect(bill.total([])).toBe(<span class="n">0</span>));
+
+  it.each([
+    [<span class="n">999</span>, <span class="n">999</span>],                                                          <span class="c">// just below the line</span>
+    [<span class="n">1000</span>, <span class="n">900</span>],                                                         <span class="c">// on the line</span>
+    [<span class="n">1001</span>, <span class="n">900</span>],                                                         <span class="c">// just above it, 900.9 without the paise</span>
+  ])(<span class="s">"a sum of %i costs %i"</span>, (price, wanted) =&gt; {
+    expect(bill.total([{ price, count: <span class="n">1</span> }])).toBe(wanted);
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="err"><span>Terminal output</span><pre>
+
+ ✓ src/bill.service.spec.ts &gt; the bill &gt; adds up price times count
+ ✓ src/bill.service.spec.ts &gt; the bill &gt; is zero for an empty table
+ ✓ src/bill.service.spec.ts &gt; the bill &gt; a sum of 999 costs 999
+ × src/bill.service.spec.ts &gt; the bill &gt; a sum of 1000 costs 900
+   → expected 1000 to be 900 // Object.is equality
+ ✓ src/bill.service.spec.ts &gt; the bill &gt; a sum of 1001 costs 900
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bill.service.spec.ts &gt; the bill &gt; a sum of 1000 costs 900
+AssertionError: expected 1000 to be 900 // Object.is equality
+
+- Expected
++ Received
+
+- 900
++ 1000</pre></div></div>
+<h3>Reading a red test</h3>
+<p>The list shows five lines. Four have a tick and one has a cross. The name of each test is written as a sentence, so the line with the cross already says what is broken: a sum of 1000 should cost 900. Below it, Vitest shows both values. It expected 900 and received 1000. The guest with a bill of exactly 1,000 rupees gets no discount. The code says <code>sum &gt; 1000</code>, and the rule means at least 1,000. With <code>&gt;=</code> the test is green.</p>
+<p>The test with 999 is right, and the one with 1001 is right too. Only the value on the line shows the mistake. This is so common that it has a name. Such values are called <b>boundary values</b>, and for each limit in a rule you test three of them, the last one before it, the limit itself, and the first one after it. <code>it.each</code> makes one test from each row of a small table, so three cases cost three lines.</p>
+<div class="viz" data-viz="ndboundary"></div>
+<p>The animation begins with a comfortable number, 1,200. The code is wrong and the test is green. Move the slider to 1,000 and it turns red. Between 900 and 1,200 there are 301 whole sums, and exactly one of them shows this mistake. Somebody who tests with round and pleasant numbers has a chance of one in three hundred. Somebody who tests at the line finds it at once.</p>
+<h3>By hand</h3>
+<p>Take the third row, 1001. Ten percent off leaves 900.9 rupees. The rule says that paise are dropped, so <code>Math.floor</code> gives 900. Now look at what would happen with <code>Math.round</code>. It would give 901, and the test with 1001 would be red. With 1,010 rupees, 909 comes out in both cases, and nobody would notice the difference. So this row does two jobs. It stands next to the limit, and it needs the rounding. Choose test values that would come out differently if the code were wrong. That is the whole art.</p>
+<h3>What a unit test sees and what it does not</h3>
+<p>These five tests ran in a few milliseconds, since nothing had to start. You can have thousands of them, and Vitest repeats the right ones each time you save a file. When one is red, the place of the mistake is a class with ten lines. This is the great strength.</p>
+<p>The weakness follows from the same fact. The test does not know if anybody calls <code>total</code>, if the prices from the database are numbers or text, or if the route is protected. All single parts can be perfect while the whole does not work. In 1999, NASA lost the Mars Climate Orbiter. One ground program gave its results in pound-seconds, and the other expected newton-seconds, which differ by a factor of 4.45. The <a href="https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf" target="_blank" rel="noopener">report of the investigation</a> lists that a test of this program from one end to the other did not appear to have been done. Each side calculated correctly in its own unit.</p>
+<h3>When to leave it out</h3>
+<p>Do not write a unit test for a method that only passes a value on. A test that a controller calls the service with the same id says nothing that you could not see. It will break at every change and find nothing. Spend the time on code that decides something, with an <code>if</code>, a calculation, a limit or an order of steps.</p>
+<p>It also helps to move such decisions out of the classes that talk to the outside. The rule of the discount needs no database, so it should not stand between two queries. Many people think that code is hard to test because they do not know the tools. Mostly the code is hard to test because it does three things at once.</p>
+</section>
+<section class="card reveal jsec qa-part" id="module" data-say="module"><div class="sec-num">Part 3</div><h2><span class="sec-em">🎭</span><span>The understudy: exchanging one part of the module</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Let every outside service fail once in a test. The success path is tried by everybody, and the place after a failed payment is where money is lost.</span></div>
+<p>A theatre rehearses a fight on a staircase. The leading actor is expensive and could break his leg, so an understudy plays his part today. He has the same costume and stands on the same marks. All the others play as they will in the evening. The director wants to see if the others fall in the right direction, and for this question the understudy is good enough. If you want to know whether the leading actor knows his text, this rehearsal tells you nothing.</p>
+<p>Our <code>OrdersService</code> needs two other parts. It asks the menu for the price, and it asks the bank for money. In a test you do not want to charge a real card. So the bank gets an understudy, an object with the same method <code>charge</code> that gives an answer you have chosen. The general word is <b>test double</b>. A <b>fake</b> is a small thing that really works, such as a menu in memory. A <b>mock</b> also writes down how it was called, so that you can ask it afterwards.</p>
+<h3>Why the constructor makes this possible</h3>
+<p>Think of a service that writes <code>new PaymentGateway()</code> in the middle of its method. There is no place where a test could put something else. In chapter 36 you learned to ask for parts in the constructor and to let the container bring them. At that time it looked like a matter of order. Here is the profit. Whoever brings the parts can bring different ones.</p>
+<p>You could write <code>new OrdersService(menu, payments)</code>, and for two parts I would do that. With <code>Test.createTestingModule</code> you go one step further. You take the real module, with all its providers and settings, and exchange only what is dangerous or slow. So the test also checks that the module fits together. A provider that somebody has forgotten makes the test red.</p>
+<div class="codewrap tests boot" data-k="module"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The real module, with two parts exchanged · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/menu.repository.ts</div><pre class="src" data-file="src/menu.repository.ts"><span class="k">import</span> { <span class="t">Injectable</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">export</span> <span class="k">interface</span> <span class="t">Dish</span> { id: <span class="k">number</span>; name: <span class="k">string</span>; price: <span class="k">number</span> }
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">MenuRepository</span> {                                            <span class="c">// stands for the real one, with SQL inside</span>
+  <span class="k">async</span> byId(id: <span class="k">number</span>): <span class="t">Promise</span>&lt;<span class="t">Dish</span> | <span class="k">null</span>&gt; { <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">`no database in this test, dish ${id}`</span>); }
+}</pre><div class="fname">📄 src/payment.gateway.ts</div><pre class="src" data-file="src/payment.gateway.ts"><span class="k">import</span> { <span class="t">Injectable</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">PaymentGateway</span> {                                            <span class="c">// talks to the bank and costs real money</span>
+  <span class="k">async</span> charge(guest: <span class="k">string</span>, rupees: <span class="k">number</span>): <span class="t">Promise</span>&lt;{ receipt: <span class="k">string</span> }&gt; {
+    <span class="k">throw</span> <span class="k">new</span> <span class="t">Error</span>(<span class="s">`the real bank was asked for ${rupees} rupees of ${guest}`</span>);
+  }
+}</pre><div class="fname">📄 src/orders.service.ts</div><pre class="src" data-file="src/orders.service.ts"><span class="k">import</span> { <span class="t">Injectable</span>, <span class="t">Logger</span>, <span class="t">NotFoundException</span>, <span class="t">ServiceUnavailableException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">MenuRepository</span> } <span class="k">from</span> <span class="s">"./menu.repository.js"</span>;
+<span class="k">import</span> { <span class="t">PaymentGateway</span> } <span class="k">from</span> <span class="s">"./payment.gateway.js"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersService</span> {
+  <span class="k">private</span> <span class="k">readonly</span> log = <span class="k">new</span> <span class="t">Logger</span>(<span class="t">OrdersService</span>.name);
+  <span class="k">readonly</span> kitchen: <span class="k">string</span>[] = [];                                       <span class="c">// the slips that the cook sees</span>
+
+  constructor(<span class="k">private</span> <span class="k">readonly</span> menu: <span class="t">MenuRepository</span>, <span class="k">private</span> <span class="k">readonly</span> payments: <span class="t">PaymentGateway</span>) {}
+
+  <span class="k">async</span> order(guest: <span class="k">string</span>, dishId: <span class="k">number</span>, count: <span class="k">number</span>) {
+    <span class="k">const</span> dish = <span class="k">await</span> <span class="k">this</span>.menu.byId(dishId);
+    <span class="k">if</span> (!dish) <span class="k">throw</span> <span class="k">new</span> <span class="t">NotFoundException</span>(<span class="s">`Dish ${dishId} is not on the menu`</span>);
+    <span class="k">try</span> {
+      <span class="k">const</span> { receipt } = <span class="k">await</span> <span class="k">this</span>.payments.charge(guest, dish.price * count);
+      <span class="k">this</span>.kitchen.push(<span class="s">`${count} x ${dish.name}`</span>);
+      <span class="k">return</span> { dish: dish.name, count, receipt };
+    } <span class="k">catch</span> (error) {
+      <span class="k">this</span>.log.warn(<span class="s">"payment failed"</span>, { guest, dishId });
+      <span class="k">throw</span> <span class="k">new</span> <span class="t">ServiceUnavailableException</span>(<span class="s">"The payment did not work, nothing was ordered"</span>, { cause: error });
+    }
+  }
+}</pre><div class="fname">📄 src/orders.module.ts</div><pre class="src" data-file="src/orders.module.ts"><span class="k">import</span> { <span class="t">Module</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">MenuRepository</span> } <span class="k">from</span> <span class="s">"./menu.repository.js"</span>;
+<span class="k">import</span> { <span class="t">OrdersService</span> } <span class="k">from</span> <span class="s">"./orders.service.js"</span>;
+<span class="k">import</span> { <span class="t">PaymentGateway</span> } <span class="k">from</span> <span class="s">"./payment.gateway.js"</span>;
+
+<span class="a">@Module</span>({ providers: [<span class="t">OrdersService</span>, <span class="t">MenuRepository</span>, <span class="t">PaymentGateway</span>] })
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersModule</span> {}</pre><div class="fname">📄 src/orders.service.spec.ts</div><pre class="src" data-file="src/orders.service.spec.ts"><span class="k">import</span> { <span class="t">CapturingLogger</span>, <span class="t">Test</span> } <span class="k">from</span> <span class="s">"@nestjs/testing"</span>;
+<span class="k">import</span> { beforeEach, describe, expect, it, vi } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { <span class="t">MenuRepository</span> } <span class="k">from</span> <span class="s">"./menu.repository.js"</span>;
+<span class="k">import</span> { <span class="t">OrdersModule</span> } <span class="k">from</span> <span class="s">"./orders.module.js"</span>;
+<span class="k">import</span> { <span class="t">OrdersService</span> } <span class="k">from</span> <span class="s">"./orders.service.js"</span>;
+<span class="k">import</span> { <span class="t">PaymentGateway</span> } <span class="k">from</span> <span class="s">"./payment.gateway.js"</span>;
+
+describe(<span class="s">"ordering"</span>, () =&gt; {
+  <span class="k">const</span> menu = { byId: <span class="k">async</span> (id: <span class="k">number</span>) =&gt; id === <span class="n">1</span> ? { id, name: <span class="s">"Idli"</span>, price: <span class="n">60</span> } : <span class="k">null</span> };
+  <span class="k">const</span> payments = { charge: vi.fn&lt;<span class="t">PaymentGateway</span>[<span class="s">"charge"</span>]&gt;() };
+  <span class="k">const</span> logs = <span class="k">new</span> <span class="t">CapturingLogger</span>();
+  <span class="k">let</span> orders: <span class="t">OrdersService</span>;
+
+  beforeEach(<span class="k">async</span> () =&gt; {
+    payments.charge.mockReset().mockResolvedValue({ receipt: <span class="s">"R-1"</span> });
+    logs.clear();
+    <span class="k">const</span> app = <span class="k">await</span> <span class="t">Test</span>.createTestingModule({ imports: [<span class="t">OrdersModule</span>] })
+      .overrideProvider(<span class="t">MenuRepository</span>).useValue(menu)
+      .overrideProvider(<span class="t">PaymentGateway</span>).useValue(payments)
+      .setLogger(logs).compile();
+    orders = app.<span class="k">get</span>(<span class="t">OrdersService</span>);                                     <span class="c">// a fresh one for every test</span>
+  });
+
+  it(<span class="s">"charges the price times the count and tells the kitchen"</span>, <span class="k">async</span> () =&gt; {
+    expect(<span class="k">await</span> orders.order(<span class="s">"Ravi"</span>, <span class="n">1</span>, <span class="n">3</span>)).toEqual({ dish: <span class="s">"Idli"</span>, count: <span class="n">3</span>, receipt: <span class="s">"R-1"</span> });
+    expect(payments.charge).toHaveBeenCalledExactlyOnceWith(<span class="s">"Ravi"</span>, <span class="n">180</span>);
+    expect(orders.kitchen).toEqual([<span class="s">"3 x Idli"</span>]);
+  });
+  it(<span class="s">"cooks nothing when the bank says no"</span>, <span class="k">async</span> () =&gt; {
+    payments.charge.mockRejectedValue(<span class="k">new</span> <span class="t">Error</span>(<span class="s">"card refused"</span>));
+    <span class="k">await</span> expect(orders.order(<span class="s">"Ravi"</span>, <span class="n">1</span>, <span class="n">3</span>)).rejects.toMatchObject({ status: <span class="n">503</span> });
+    expect(orders.kitchen).toEqual([]);
+    logs.assertLogged({ level: <span class="s">"warn"</span>, context: <span class="s">"OrdersService"</span>, message: /payment failed/ });
+  });
+  it(<span class="s">"asks for no money when the dish does not exist"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> expect(orders.order(<span class="s">"Ravi"</span>, <span class="n">9</span>, <span class="n">1</span>)).rejects.toMatchObject({ status: <span class="n">404</span> });
+    expect(payments.charge).not.toHaveBeenCalled();
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="out"><span>Terminal output</span><pre>
+
+ ✓ src/orders.service.spec.ts &gt; ordering &gt; charges the price times the count and tells the kitchen
+ ✓ src/orders.service.spec.ts &gt; ordering &gt; cooks nothing when the bank says no
+ ✓ src/orders.service.spec.ts &gt; ordering &gt; asks for no money when the dish does not exist
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)</pre></div></div>
+<h3>Reading the test</h3>
+<p><code>createTestingModule</code> imports the real <code>OrdersModule</code>. Then <code>overrideProvider(PaymentGateway).useValue(payments)</code> says that everybody who asks for the bank gets this object. <code>compile()</code> builds the container, and it is asynchronous, so there is an <code>await</code>. <code>app.get(OrdersService)</code> takes the finished service out. All this happens in <code>beforeEach</code>, so each test starts with a new service and an empty kitchen.</p>
+<p>The first test looks at three things. The answer is right. The bank was asked exactly once, for Ravi and for 180 rupees, which is 60 times 3. And the kitchen has one slip. The second test lets the bank refuse. The guest gets 503, and the important line is the one after it. <code>orders.kitchen</code> is empty, so nobody cooks food that is not paid for. The third test orders a dish that does not exist and makes sure that no money was asked for.</p>
+<p>Notice what these tests are about. They check the order of things that happen between the parts. If a colleague moves the line for the kitchen above the line for the bank, the first and the third test stay green. The second one turns red. This is the mistake that would cost the restaurant money, and it is nearly impossible to find by clicking, because your own card always works.</p>
+<h3>The log is a result too</h3>
+<p>The last line of the second test asks the log. <code>CapturingLogger</code> comes with <code>@nestjs/testing</code>. It collects what the service writes, instead of printing it. When a payment fails at night, this line in the log is all you have. So it is fair to test that it is there. Do not test the exact text of all lines, or you will change tests whenever you change a word.</p>
+<h3>A line in tsconfig.json that you should not lose</h3>
+<p>Nest finds out what a constructor needs by reading types that the compiler has written down. You know this from chapter 36. Vitest compiles your files by itself, and it reads <code>tsconfig.json</code> to know how. Here are the same three tests after somebody has tidied up that file and removed <code>emitDecoratorMetadata</code>.</p>
+<div class="codewrap tests boot" data-k="nometa"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same tests with one line less in tsconfig.json · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 tsconfig.json</div><pre class="src" data-file="tsconfig.json">{
+  <span class="s">"compilerOptions"</span>: {
+    <span class="s">"target"</span>: <span class="s">"es2024"</span>,
+    <span class="s">"module"</span>: <span class="s">"nodenext"</span>,
+    <span class="s">"moduleResolution"</span>: <span class="s">"nodenext"</span>,
+    <span class="s">"strict"</span>: <span class="k">true</span>,
+    <span class="s">"experimentalDecorators"</span>: <span class="k">true</span>,
+    <span class="s">"skipLibCheck"</span>: <span class="k">true</span>,
+    <span class="s">"outDir"</span>: <span class="s">"dist"</span>,
+    <span class="s">"rootDir"</span>: <span class="s">"src"</span>,
+    <span class="s">"types"</span>: [
+      <span class="s">"node"</span>
+    ]
+  },
+  <span class="s">"include"</span>: [
+    <span class="s">"src"</span>
+  ]
+}</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="err"><span>Terminal output</span><pre> × src/orders.service.spec.ts &gt; ordering &gt; charges the price times the count and tells the kitchen
+ × src/orders.service.spec.ts &gt; ordering &gt; cooks nothing when the bank says no
+   → expected TypeError: Cannot read properties of unde… to match object { status: 503 }
+ × src/orders.service.spec.ts &gt; ordering &gt; asks for no money when the dish does not exist
+   → expected TypeError: Cannot read properties of unde… to match object { status: 404 }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading &#x27;byId&#x27;)
+AssertionError: expected TypeError: Cannot read properties of unde… to match object { status: 503 }
++ TypeError {
+AssertionError: expected TypeError: Cannot read properties of unde… to match object { status: 404 }
++ TypeError {
+      Tests  3 failed (3)</pre></div></div>
+<p>The message does not mention the real reason. It says that <code>byId</code> was read from undefined. The container built the service without a complaint and passed nothing into the constructor. I had expected an error from Nest at this point, and there was none. If all injected parts are undefined in your tests and the app itself works, look at the compiler settings first. Many instructions, also those of Nest, tell you to add the plugin <code>unplugin-swc</code>, which writes the types as well. With the versions on this page the tests run without it.</p>
+<h3>More that can be exchanged</h3>
+<p>Besides <code>useValue</code> there are <code>useClass</code> and <code>useFactory</code>, with the same meaning as in a module. There is <code>overrideGuard</code>, <code>overridePipe</code>, <code>overrideInterceptor</code> and <code>overrideFilter</code> for things that stand at a route, and <code>overrideModule</code> for a whole box. And <code>useMocker</code> calls a function of yours for each part that is missing. That last one saves typing, and it hides that a class asks for nine things. Nine parts are a message about the class. I would read the message before I silence it.</p>
+<h3>What it costs</h3>
+<p>Building the module takes a few milliseconds more than a plain <code>new</code>. That is not the real price. The real price is that a test with understudies believes you. You wrote that the bank answers with a receipt, and so it does, in the test. If the real bank calls the field <code>receiptId</code>, all three tests stay green. The more parts you exchange, the more the test describes your idea of the world. So exchange as little as possible, the bank, the mail, the clock, and leave the rest real.</p>
+<p>A widespread belief is that every class must be tested alone, with everything around it replaced. Then a harmless change inside, for example splitting a service in two, breaks thirty tests although nothing changed for the guest. Test what goes in and what comes out of a group of classes that belong together. Our three tests would survive such a split.</p>
+</section>
+<section class="card reveal jsec qa-part" id="contract" data-say="contract"><div class="sec-num">Part 4</div><h2><span class="sec-em">🤝</span><span>A stand-in that tells the truth</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Ask of every fake in the project where it is compared with the real thing. If the answer is nowhere, its rules are a guess.</span></div>
+<p>A driving school has a simulator. You sit in a chair, turn a wheel and see a street on a screen. It is cheap, and nobody gets hurt. One day somebody notices that the car in the simulator stops within ten metres on wet leaves. The pupils have practised for weeks, and they have learned something that is wrong. A simulator is useful as long as someone takes it out on the road from time to time and compares it with a real car.</p>
+<p>The simulator is our fake. For the tests of all the other classes, a menu in memory is wonderful. It needs no database and it is fast. But it was written by a person, on an afternoon, from memory. The real menu is a table in PostgreSQL with its own opinions about order, about upper case, about names that exist twice. The unpleasant thing is that a fake that is wrong does not turn anything red. It makes other tests green that should not be.</p>
+<h3>One list of promises for both</h3>
+<p>So we need a list of what we expect from a menu, no matter who keeps it. A new dish gets an id. The cheapest comes first. A dish that costs exactly the maximum belongs to the list. The same name twice is refused. Such a list is called a <b>contract</b>. We write it once as tests, and let it run against the fake and against the real thing. Where they differ, one of the two is wrong, and we find out before anybody has built on it.</p>
+<p>In TypeScript the interface <code>MenuStore</code> says which methods there are and which types go in and out. That is the shape. The compiler checks it for both classes, and it is satisfied with both. It cannot know that a list should be sorted. The tests hold the part of the promise that types cannot express.</p>
+<div class="codewrap tests boot" data-k="contract"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One list of promises, two stores · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/menu.store.ts</div><pre class="src" data-file="src/menu.store.ts"><span class="k">import</span> { <span class="t">ConflictException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="k">export</span> <span class="k">interface</span> <span class="t">Dish</span> { id: <span class="k">number</span>; name: <span class="k">string</span>; price: <span class="k">number</span> }
+<span class="k">export</span> <span class="k">interface</span> <span class="t">MenuStore</span> {
+  add(name: <span class="k">string</span>, price: <span class="k">number</span>): <span class="t">Promise</span>&lt;<span class="t">Dish</span>&gt;;
+  cheap(max: <span class="k">number</span>): <span class="t">Promise</span>&lt;<span class="t">Dish</span>[]&gt;;                                   <span class="c">// the cheapest first</span>
+}
+<span class="k">export</span> <span class="k">class</span> <span class="t">PgMenu</span> <span class="k">implements</span> <span class="t">MenuStore</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> db: <span class="t">Pool</span>) {}
+  <span class="k">async</span> add(name: <span class="k">string</span>, price: <span class="k">number</span>) {
+    <span class="k">try</span> { <span class="k">return</span> (<span class="k">await</span> <span class="k">this</span>.db.query(<span class="s">"insert into dishes (name, price) values ($1, $2) returning id, name, price"</span>, [name, price])).rows[<span class="n">0</span>]; }
+    <span class="k">catch</span> (e) { <span class="k">if</span> ((e <span class="k">as</span> { code?: <span class="k">string</span> }).code === <span class="s">"23505"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">ConflictException</span>(<span class="s">`${name} is on the menu already`</span>); <span class="k">throw</span> e; }
+  }
+  <span class="k">async</span> cheap(max: <span class="k">number</span>) { <span class="k">return</span> (<span class="k">await</span> <span class="k">this</span>.db.query(<span class="s">"select id, name, price from dishes where price &lt;= $1 order by price, id"</span>, [max])).rows; }
+}</pre><div class="fname">📄 src/fake.menu.ts</div><pre class="src" data-file="src/fake.menu.ts"><span class="k">import</span> <span class="k">type</span> { <span class="t">Dish</span>, <span class="t">MenuStore</span> } <span class="k">from</span> <span class="s">"./menu.store.js"</span>;
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">FakeMenu</span> <span class="k">implements</span> <span class="t">MenuStore</span> {                             <span class="c">// for the fast tests of all other classes</span>
+  <span class="k">private</span> <span class="k">readonly</span> dishes: <span class="t">Dish</span>[] = [];
+  <span class="k">async</span> add(name: <span class="k">string</span>, price: <span class="k">number</span>) {
+    <span class="k">const</span> dish = { id: <span class="k">this</span>.dishes.length + <span class="n">1</span>, name, price };
+    <span class="k">this</span>.dishes.push(dish);
+    <span class="k">return</span> dish;
+  }
+  <span class="k">async</span> cheap(max: <span class="k">number</span>) { <span class="k">return</span> <span class="k">this</span>.dishes.filter(d =&gt; d.price &lt; max).sort((a, b) =&gt; a.price - b.price); }
+}</pre><div class="fname">📄 src/menu.store.spec.ts</div><pre class="src" data-file="src/menu.store.spec.ts"><span class="k">import</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { readFileSync } <span class="k">from</span> <span class="s">"node:fs"</span>;
+<span class="k">import</span> { afterAll, beforeAll, beforeEach, describe, expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { <span class="t">FakeMenu</span> } <span class="k">from</span> <span class="s">"./fake.menu.js"</span>;
+<span class="k">import</span> { <span class="k">type</span> <span class="t">MenuStore</span>, <span class="t">PgMenu</span> } <span class="k">from</span> <span class="s">"./menu.store.js"</span>;
+
+<span class="k">const</span> db = <span class="k">new</span> <span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> });
+beforeAll(<span class="k">async</span> () =&gt; { <span class="k">await</span> db.query(readFileSync(<span class="s">"schema.sql"</span>, <span class="s">"utf8"</span>)); });
+afterAll(() =&gt; db.end());
+
+describe.each([
+  [<span class="s">"the fake"</span>, <span class="k">async</span> () =&gt; <span class="k">new</span> <span class="t">FakeMenu</span>()],
+  [<span class="s">"PostgreSQL"</span>, <span class="k">async</span> () =&gt; { <span class="k">await</span> db.query(<span class="s">"truncate dishes restart identity"</span>); <span class="k">return</span> <span class="k">new</span> <span class="t">PgMenu</span>(db); }],
+] <span class="k">as</span> [<span class="k">string</span>, () =&gt; <span class="t">Promise</span>&lt;<span class="t">MenuStore</span>&gt;][])(<span class="s">"a menu store, %s"</span>, (_, make) =&gt; {
+  <span class="k">let</span> menu: <span class="t">MenuStore</span>;
+  beforeEach(<span class="k">async</span> () =&gt; { menu = <span class="k">await</span> make(); });
+
+  it(<span class="s">"gives a new dish an id"</span>, <span class="k">async</span> () =&gt; expect(<span class="k">await</span> menu.add(<span class="s">"Idli"</span>, <span class="n">60</span>)).toEqual({ id: <span class="n">1</span>, name: <span class="s">"Idli"</span>, price: <span class="n">60</span> }));
+  it(<span class="s">"lists the cheapest first"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> menu.add(<span class="s">"Dosa"</span>, <span class="n">120</span>); <span class="k">await</span> menu.add(<span class="s">"Idli"</span>, <span class="n">60</span>);
+    expect((<span class="k">await</span> menu.cheap(<span class="n">500</span>)).map(d =&gt; d.name)).toEqual([<span class="s">"Idli"</span>, <span class="s">"Dosa"</span>]);
+  });
+  it(<span class="s">"includes a dish that costs exactly the maximum"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> menu.add(<span class="s">"Idli"</span>, <span class="n">60</span>);
+    expect(<span class="k">await</span> menu.cheap(<span class="n">60</span>)).toHaveLength(<span class="n">1</span>);
+  });
+  it(<span class="s">"refuses the same name twice"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> menu.add(<span class="s">"Idli"</span>, <span class="n">60</span>);
+    <span class="k">await</span> expect(menu.add(<span class="s">"Idli"</span>, <span class="n">70</span>)).rejects.toMatchObject({ status: <span class="n">409</span> });
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="err"><span>Terminal output</span><pre> ✓ src/menu.store.spec.ts &gt; a menu store, the fake &gt; gives a new dish an id
+ ✓ src/menu.store.spec.ts &gt; a menu store, the fake &gt; lists the cheapest first
+ × src/menu.store.spec.ts &gt; a menu store, the fake &gt; includes a dish that costs exactly the maximum
+ × src/menu.store.spec.ts &gt; a menu store, the fake &gt; refuses the same name twice
+ ✓ src/menu.store.spec.ts &gt; a menu store, PostgreSQL &gt; gives a new dish an id
+ ✓ src/menu.store.spec.ts &gt; a menu store, PostgreSQL &gt; lists the cheapest first
+ ✓ src/menu.store.spec.ts &gt; a menu store, PostgreSQL &gt; includes a dish that costs exactly the maximum
+ ✓ src/menu.store.spec.ts &gt; a menu store, PostgreSQL &gt; refuses the same name twice
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 6 passed (8)</pre></div></div>
+<h3>Two crosses, and what they mean</h3>
+<p>Each promise appears twice in the output, once for the fake and once for PostgreSQL. All four are kept by the real one. The fake breaks two. It leaves out the dish that costs exactly 60, because its author wrote <code>&lt;</code> where the SQL says <code>&lt;=</code>. You met this kind of mistake two parts ago. And it takes <code>Idli</code> a second time without a word, since it has no rule against it. The table has <code>unique</code>, and the class turns the error of the database into a 409.</p>
+<p>Think about the consequences of the second cross. Somebody writes a service that imports a list of dishes, and tests it with the fake. The list has a dish twice, the fake accepts it, and the test is green. In the evening the import runs against the real table and stops in the middle with a 409. The programmer says that he had a test. He is right. He tested against a world without rules.</p>
+<h3>How the test is built</h3>
+<p><code>describe.each</code> gets a table with two rows, a name and a function that makes a fresh store. For PostgreSQL the function empties the table first and lets the ids start again at 1. The four tests below do not know which store they have. This is important. As soon as a test contains the question whether this is the fake, it is no longer one contract.</p>
+<p>Now repair the fake. Change <code>&lt;</code> to <code>&lt;=</code>, and add a line that throws the same <code>ConflictException</code> when the name is there already. Eight ticks are the result. From then on, each new promise goes into this file first. If the fake cannot keep it with a few lines, that is a hint to use the real store in the tests of this feature.</p>
+<h3>Following the fake by hand</h3>
+<p>Take the third promise. The store holds one dish, Idli for 60. We call <code>cheap(60)</code>. The fake asks if 60 is less than 60. It is not, so the list is empty and its length is 0. PostgreSQL asks if 60 is less than or equal to 60. It is, and the length is 1. A test with <code>cheap(500)</code>, as in the second promise, gives the same answer in both. Once more, only the value on the line tells them apart.</p>
+<h3>Which stand-ins need this</h3>
+<p>You will not write a contract for everything. An object with one method that always returns a receipt has no behaviour that could be wrong. A contract pays off when the stand-in has rules of its own, such as sorting, searching, counting or refusing. If you notice that your fake has grown to a hundred lines and now supports transactions, stop. You are writing a database. There is a real one which starts in a few seconds, and the next part but one uses it.</p>
+<p>What about the bank. You cannot run your tests against the real bank fifty times a day. Most payment companies have a test system for this. Run the contract against it once a night, and not at every save. When it turns red, the bank has changed something, and you know it before your guests do.</p>
+<h3>The price, and a wrong belief</h3>
+<p>The contract costs one more file and a database for the half of it that needs one. In return, a hundred fast tests stand on something solid.</p>
+<p>People often say that mocks make tests independent and therefore better. Independent of what is the question to ask. A test should be independent of the weather, of the network and of other tests. It should not be independent of the truth. If a mock can say something that the real part would never say, the test is about a service that does not exist.</p>
+</section>
+<section class="card reveal jsec qa-part" id="http" data-say="http"><div class="sec-num">Part 5</div><h2><span class="sec-em">📞</span><span>Through the front door: tests over HTTP</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Check that the tests use the same function as main.ts to set up the app. If a test registers pipes or guards on its own, it tests something that nobody will ever run.</span></div>
+<p>A hotel wants to know if its service is good. The manager can ask the cook, the porter and the maid, and each one says that everything works. Or she can send a friend who books a room, arrives at night, and asks for a second pillow. The friend does not know how the hotel works inside. He meets the bell that does not ring and the sign that points to the wrong stairs. Nobody had these on a list, because they belong to nobody.</p>
+<p>In a Nest app, a request passes middleware, guards, interceptors and pipes before it reaches the method, as you saw in chapter 37. A unit test of the controller calls the method directly. All this furniture is skipped. The schema at <code>@Body</code> does nothing, the guard is not asked, and a wrong route name is not noticed. For these things you need the friend, a real request over HTTP.</p>
+<h3>Supertest and an app without a port</h3>
+<p><code>createNestApplication()</code> makes a complete app from the testing module, and <code>app.init()</code> starts everything except the listening. Then <code>request(app.getHttpServer())</code> hands the server to supertest. It opens it on a free port, sends the request, and gives you the answer. You never choose a number, so two test files cannot want the same port. The request is real. It travels through the network code of Node.js, and the JSON is really turned into text and back.</p>
+<h3>The test that built another house</h3>
+<p>Here is a small app with a schema, a <code>main.ts</code> and two tests. The app works. In <code>main.ts</code> the prefix <code>/api</code> is set and the pipe for schemas is registered. Both tests are red.</p>
+<div class="codewrap tests boot" data-k="bare"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A test that builds another app than main.ts · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">Body</span>, <span class="t">Controller</span>, <span class="t">Get</span>, <span class="t">Module</span>, <span class="t">Param</span>, <span class="t">ParseIntPipe</span>, <span class="t">Post</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { z } <span class="k">from</span> <span class="s">"zod"</span>;
+
+<span class="k">const</span> <span class="t">NewDish</span> = z.strictObject({ name: z.<span class="k">string</span>().trim().min(<span class="n">2</span>).max(<span class="n">40</span>), price: z.int().min(<span class="n">1</span>) });
+
+<span class="a">@Controller</span>(<span class="s">"menu"</span>)
+<span class="k">class</span> <span class="t">MenuController</span> {
+  <span class="k">private</span> <span class="k">readonly</span> dishes = [{ id: <span class="n">1</span>, name: <span class="s">"Idli"</span>, price: <span class="n">60</span> }];
+  <span class="a">@Get</span>(<span class="s">":id"</span>) one(<span class="a">@Param</span>(<span class="s">"id"</span>, <span class="t">ParseIntPipe</span>) id: <span class="k">number</span>) { <span class="k">return</span> <span class="k">this</span>.dishes.find(d =&gt; d.id === id) ?? <span class="k">null</span>; }
+  <span class="a">@Post</span>() add(<span class="a">@Body</span>({ schema: <span class="t">NewDish</span> }) dish: z.output&lt;<span class="k">typeof</span> <span class="t">NewDish</span>&gt;) {
+    <span class="k">const</span> saved = { id: <span class="k">this</span>.dishes.length + <span class="n">1</span>, ...dish };
+    <span class="k">this</span>.dishes.push(saved);
+    <span class="k">return</span> saved;
+  }
+}
+<span class="a">@Module</span>({ controllers: [<span class="t">MenuController</span>] })
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}</pre><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">StandardSchemaValidationPipe</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">AppModule</span> } <span class="k">from</span> <span class="s">"./app.module.js"</span>;
+
+<span class="k">const</span> app = <span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>);
+app.setGlobalPrefix(<span class="s">"api"</span>);
+app.useGlobalPipes(<span class="k">new</span> <span class="t">StandardSchemaValidationPipe</span>());
+<span class="k">await</span> app.listen(<span class="n">3000</span>);</pre><div class="fname">📄 src/menu.e2e.spec.ts</div><pre class="src" data-file="src/menu.e2e.spec.ts"><span class="k">import</span> <span class="k">type</span> { <span class="t">INestApplication</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">Test</span> } <span class="k">from</span> <span class="s">"@nestjs/testing"</span>;
+<span class="k">import</span> request <span class="k">from</span> <span class="s">"supertest"</span>;
+<span class="k">import</span> { afterAll, beforeAll, expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { <span class="t">AppModule</span> } <span class="k">from</span> <span class="s">"./app.module.js"</span>;
+
+<span class="k">let</span> app: <span class="t">INestApplication</span>;
+beforeAll(<span class="k">async</span> () =&gt; {
+  app = (<span class="k">await</span> <span class="t">Test</span>.createTestingModule({ imports: [<span class="t">AppModule</span>] }).compile()).createNestApplication();
+  <span class="k">await</span> app.init();
+});
+afterAll(() =&gt; app.close());
+
+it(<span class="s">"adds a dish"</span>, <span class="k">async</span> () =&gt; { <span class="k">await</span> request(app.getHttpServer()).post(<span class="s">"/api/menu"</span>).send({ name: <span class="s">"Vada"</span>, price: <span class="n">80</span> }).expect(<span class="n">201</span>); });
+it(<span class="s">"refuses a negative price"</span>, <span class="k">async</span> () =&gt; { <span class="k">await</span> request(app.getHttpServer()).post(<span class="s">"/menu"</span>).send({ name: <span class="s">"Vada"</span>, price: -<span class="n">80</span> }).expect(<span class="n">400</span>); });</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="err"><span>Terminal output</span><pre> × src/menu.e2e.spec.ts &gt; adds a dish
+ × src/menu.e2e.spec.ts &gt; refuses a negative price
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: expected 201 &quot;Created&quot;, got 404 &quot;Not Found&quot;
+Error: expected 400 &quot;Bad Request&quot;, got 201 &quot;Created&quot;
+      Tests  2 failed (2)</pre></div></div>
+<p>The first test gets 404 for <code>/api/menu</code>. The second leaves the prefix out, and it gets 201 for a dish that costs minus 80 rupees. That should worry you. The reason is simple. The test imports <code>AppModule</code> and builds its own app. It never reads <code>main.ts</code>, and it cannot, because that file starts a server as soon as it is imported. So the tested app has no prefix and no pipe. It is a different house with the same address on the letter.</p>
+<p>Imagine that the author had written only the happy test, without the prefix. It would have been green. For a year, everybody would have believed that the schema was tested. The mistake also exists in the other direction. The test is dressed with a pipe that <code>main.ts</code> does not have. Then the tests are green and the real door is open. In chapter 40 exactly this pipe was missing in a program, and there was no warning.</p>
+<h3>Dress the app in one place</h3>
+<p>The repair is a function. Everything that <code>main.ts</code> did to the app moves into <code>configure(app)</code>, and both sides call it. What is left in <code>main.ts</code> is one line that cannot be wrong in many ways. The other way is to register these things inside the module with <code>APP_PIPE</code> and its relatives. Then they come along with <code>AppModule</code> by themselves. I prefer the module for pipes, guards and filters, and the function for the rest, such as the prefix, CORS and headers.</p>
+<div class="codewrap tests boot" data-k="http"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One function that dresses the app, for main.ts and for the tests · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/configure.ts</div><pre class="src" data-file="src/configure.ts"><span class="k">import</span> { <span class="k">type</span> <span class="t">INestApplication</span>, <span class="t">StandardSchemaValidationPipe</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+
+<span class="k">export</span> <span class="k">function</span> configure(app: <span class="t">INestApplication</span>) {                       <span class="c">// everything that main.ts used to say</span>
+  app.setGlobalPrefix(<span class="s">"api"</span>);
+  app.useGlobalPipes(<span class="k">new</span> <span class="t">StandardSchemaValidationPipe</span>());
+  <span class="k">return</span> app;
+}</pre><div class="fname">📄 src/main.ts</div><pre class="src" data-file="src/main.ts"><span class="k">import</span> <span class="s">"reflect-metadata"</span>;
+<span class="k">import</span> { <span class="t">NestFactory</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">AppModule</span> } <span class="k">from</span> <span class="s">"./app.module.js"</span>;
+<span class="k">import</span> { configure } <span class="k">from</span> <span class="s">"./configure.js"</span>;
+
+<span class="k">await</span> configure(<span class="k">await</span> <span class="t">NestFactory</span>.create(<span class="t">AppModule</span>)).listen(<span class="n">3000</span>);</pre><div class="fname">📄 src/menu.e2e.spec.ts</div><pre class="src" data-file="src/menu.e2e.spec.ts"><span class="k">import</span> <span class="k">type</span> { <span class="t">INestApplication</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">Test</span> } <span class="k">from</span> <span class="s">"@nestjs/testing"</span>;
+<span class="k">import</span> request <span class="k">from</span> <span class="s">"supertest"</span>;
+<span class="k">import</span> { afterAll, beforeAll, describe, expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { <span class="t">AppModule</span> } <span class="k">from</span> <span class="s">"./app.module.js"</span>;
+<span class="k">import</span> { configure } <span class="k">from</span> <span class="s">"./configure.js"</span>;
+
+describe(<span class="s">"the menu over HTTP"</span>, () =&gt; {
+  <span class="k">let</span> app: <span class="t">INestApplication</span>;
+  beforeAll(<span class="k">async</span> () =&gt; {
+    app = configure((<span class="k">await</span> <span class="t">Test</span>.createTestingModule({ imports: [<span class="t">AppModule</span>] }).compile()).createNestApplication());
+    <span class="k">await</span> app.init();                                                    <span class="c">// no fixed port, supertest takes a free one</span>
+  });
+  afterAll(() =&gt; app.close());
+  <span class="k">const</span> http = () =&gt; request(app.getHttpServer());
+
+  it(<span class="s">"adds a dish and finds it again"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> { body, headers } = <span class="k">await</span> http().post(<span class="s">"/api/menu"</span>).send({ name: <span class="s">"  Vada "</span>, price: <span class="n">80</span> }).expect(<span class="n">201</span>);
+    expect(body).toEqual({ id: <span class="n">2</span>, name: <span class="s">"Vada"</span>, price: <span class="n">80</span> });
+    expect(headers[<span class="s">"content-type"</span>]).toMatch(/json/);
+    <span class="k">await</span> http().<span class="k">get</span>(<span class="s">`/api/menu/${body.id}`</span>).expect(<span class="n">200</span>, body);
+  });
+  it.each([
+    [<span class="s">"a negative price"</span>, { name: <span class="s">"Vada"</span>, price: -<span class="n">80</span> }],
+    [<span class="s">"a price as text"</span>, { name: <span class="s">"Vada"</span>, price: <span class="s">"80"</span> }],
+    [<span class="s">"a field that nobody knows"</span>, { name: <span class="s">"Vada"</span>, price: <span class="n">80</span>, discount: <span class="n">100</span> }],
+  ])(<span class="s">"refuses %s"</span>, <span class="k">async</span> (_, body) =&gt; { <span class="k">await</span> http().post(<span class="s">"/api/menu"</span>).send(body).expect(<span class="n">400</span>); });
+
+  it(<span class="s">"refuses text that is not JSON"</span>, <span class="k">async</span> () =&gt; { <span class="k">await</span> http().post(<span class="s">"/api/menu"</span>).<span class="k">set</span>(<span class="s">"content-type"</span>, <span class="s">"application/json"</span>).send(<span class="s">"{ price: "</span>).expect(<span class="n">400</span>); });
+  it(<span class="s">"answers 404 without the prefix"</span>, <span class="k">async</span> () =&gt; { <span class="k">await</span> http().<span class="k">get</span>(<span class="s">"/menu/1"</span>).expect(<span class="n">404</span>); });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="out"><span>Terminal output</span><pre>
+
+ ✓ src/menu.e2e.spec.ts &gt; the menu over HTTP &gt; adds a dish and finds it again
+ ✓ src/menu.e2e.spec.ts &gt; the menu over HTTP &gt; refuses a negative price
+ ✓ src/menu.e2e.spec.ts &gt; the menu over HTTP &gt; refuses a price as text
+ ✓ src/menu.e2e.spec.ts &gt; the menu over HTTP &gt; refuses a field that nobody knows
+ ✓ src/menu.e2e.spec.ts &gt; the menu over HTTP &gt; refuses text that is not JSON
+ ✓ src/menu.e2e.spec.ts &gt; the menu over HTTP &gt; answers 404 without the prefix
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)</pre></div></div>
+<p>All six are green now. The first one shows how much a single request can check. The name arrived with blanks around it and was stored without them, so the schema has really changed the value. The answer has the right header. And the second request finds the dish under its new id. The three rows of <code>it.each</code> send three kinds of nonsense, and each one gets 400. The last but one sends text that is no JSON at all. It never reaches your code, since the parser of the platform refuses it, and even so it is good to know that the answer is 400 and not 500.</p>
+<h3>How many of these you need</h3>
+<p>Calculate it for one route with a body of four fields. If each field can be wrong in three ways, you could write twelve requests. You do not need them. The schema is a plain object, and you can test its rules without HTTP, a hundred in a few milliseconds. Over HTTP you need one good request and one bad one, to prove that the schema is connected at all. The same holds for guards. Test the logic of the rights once in a unit test, and over HTTP only that this door has a lock.</p>
+<p>As a rule of thumb, each route gets one test for success and one for each different way in which it can say no. That is mostly three or four. With 60 routes you have about 200 tests, and at ten milliseconds each they need two seconds.</p>
+<h3>What it costs</h3>
+<p>Starting the app is the slow part, because every module is built and every connection is opened. Do it once for a file in <code>beforeAll</code>, and not before each test. Always close the app in <code>afterAll</code>. A pool of connections that stays open keeps the process alive, and then your pipeline waits until somebody stops it. A test that hangs at the end has nearly always forgotten <code>app.close()</code>.</p>
+<p>When such a test is red, it tells you less than a unit test. A 500 can come from ten places. During the tests, let Nest print its errors, as it does by default, and look there first. A useful habit is to write a small unit test for the reason when you have found it. Next time you hear about it earlier.</p>
+<p>The wrong belief is that end to end tests are the only honest ones, so one should write only those. They are honest and slow, and they are bad at details. No one tries 301 different bills over HTTP. The friend in the hotel is a good idea for the bell and the stairs. For the salt in the soup, take the spoon.</p>
+</section>
+<section class="card reveal jsec qa-part" id="database" data-say="database"><div class="sec-num">Part 6</div><h2><span class="sec-em">🐘</span><span>A real PostgreSQL for the repositories</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Order more than there is and then look into the tables, not only at the status. A 409 with a stored order is the kind of mistake that is found by the accountant in March.</span></div>
+<p>A swimming teacher can explain the strokes on dry land. The pupils lie on a bench and move their arms, and it looks right. Then they get into the water, and it turns out that water carries, pushes and gets into the nose. Nobody would say that somebody can swim because he was good on the bench.</p>
+<p>In chapter 39 you saw a transaction that used the wrong connection, a price that went back in time, and a rule that a migration had lost. No mock would have found these. They happen in the water. That chapter promised tests against a real Postgres, and here they are. In one respect it is better than swimming. When something goes wrong, you throw the pool away and get a new one in a moment.</p>
+<h3>The problem is the second test</h3>
+<p>One test against a database is easy. The second one meets what the first has left behind. Suppose the first adds Idli and the second expects an empty menu. Alone, each is green. Together, the second is red. And if you run everything twice, the first is red too, since Idli is there already and the name has to be unique. A test needs a known beginning, and a database is made to remember.</p>
+<p>So we have to clean. The obvious way is to empty all tables before each test. This works well while one test runs at a time. But Vitest runs several files at once, in separate workers, because that is faster. Now file B empties the table while file A is counting. The result is a red test that is green when you look at it again.</p>
+<div class="viz" data-viz="ndclean"></div>
+<p>Go through the four ways, first with one file after the other and then with both at once. Emptying the tables fails only in the second case. Doing nothing fails in both. The last way, a database for each worker, is the only one that is clean in both and has no blind spot. It sounds expensive. PostgreSQL has a trick that makes it cheap.</p>
+<h3>A template for new databases</h3>
+<p>Each new database in PostgreSQL is a copy of another one, the <b>template</b>. Normally it is an empty one called <code>template1</code>. You may name your own. We build one database with all tables, once, before all tests. In a real project this is where the migrations run. After that, <code>create database ... template menu_template</code> copies the finished files. It does not matter if you have three migrations or three hundred.</p>
+<div class="codewrap tests boot" data-k="pg"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Every file with its own real database · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 schema.sql</div><pre class="src" data-file="schema.sql">create table stock (dish text primary key, portions integer not <span class="k">null</span> check (portions &gt;= <span class="n">0</span>));
+create table orders (id integer generated always <span class="k">as</span> identity primary key, guest text not <span class="k">null</span>,
+  dish text not <span class="k">null</span> references stock deferrable initially deferred, count integer not <span class="k">null</span>);</pre><div class="fname">📄 vitest.config.mjs</div><pre class="src" data-file="vitest.config.mjs"><span class="k">import</span> { defineConfig } <span class="k">from</span> <span class="s">"vitest/config"</span>;
+
+<span class="k">export</span> <span class="k">default</span> defineConfig({ test: { include: [<span class="s">"src/**/*.spec.ts"</span>], globalSetup: [<span class="s">"./src/global.setup.ts"</span>] } });</pre><div class="fname">📄 src/global.setup.ts</div><pre class="src" data-file="src/global.setup.ts"><span class="k">import</span> { readFileSync } <span class="k">from</span> <span class="s">"node:fs"</span>;
+<span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="c">// Runs once, before all test files: one database with all tables and no rows.</span>
+<span class="k">export</span> <span class="k">default</span> <span class="k">async</span> <span class="k">function</span> setup() {
+  <span class="k">const</span> admin = <span class="k">new</span> pg.<span class="t">Client</span>(process.env.<span class="t">DATABASE_URL</span>);
+  <span class="k">await</span> admin.connect();
+  <span class="k">await</span> admin.query(<span class="s">"drop database if exists menu_template with (force)"</span>);
+  <span class="k">await</span> admin.query(<span class="s">"create database menu_template"</span>);
+  <span class="k">const</span> url = <span class="k">new</span> <span class="t">URL</span>(process.env.<span class="t">DATABASE_URL</span>!); url.pathname = <span class="s">"/menu_template"</span>;
+  <span class="k">const</span> template = <span class="k">new</span> pg.<span class="t">Client</span>(url.href);
+  <span class="k">await</span> template.connect();
+  <span class="k">await</span> template.query(readFileSync(<span class="s">"schema.sql"</span>, <span class="s">"utf8"</span>));              <span class="c">// here a real project runs its migrations</span>
+  <span class="k">await</span> template.end();
+  <span class="k">return</span> <span class="k">async</span> () =&gt; {                                                     <span class="c">// and this runs once, after all files</span>
+    <span class="k">const</span> { rows } = <span class="k">await</span> admin.query(<span class="t">String</span>.raw<span class="s">`select datname from pg_database where datname like 'menu\_%'`</span>);
+    <span class="k">for</span> (<span class="k">const</span> { datname } <span class="k">of</span> rows) <span class="k">await</span> admin.query(<span class="s">`drop database ${datname} with (force)`</span>);
+    <span class="k">await</span> admin.end();
+  };
+}</pre><div class="fname">📄 src/test.db.ts</div><pre class="src" data-file="src/test.db.ts"><span class="k">import</span> { <span class="t">Pool</span>, <span class="t">Client</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { afterAll, beforeEach } <span class="k">from</span> <span class="s">"vitest"</span>;
+
+<span class="k">const</span> name = <span class="s">`menu_test_${process.env.VITEST_POOL_ID}`</span>;                   <span class="c">// every worker has a number, so no file meets another</span>
+<span class="k">const</span> admin = <span class="k">new</span> <span class="t">Client</span>(process.env.<span class="t">DATABASE_URL</span>);
+<span class="k">await</span> admin.connect();
+<span class="k">await</span> admin.query(<span class="s">`drop database if exists ${name} with (force)`</span>);
+<span class="k">await</span> admin.query(<span class="s">`create database ${name} template menu_template`</span>);      <span class="c">// copies files and runs no SQL</span>
+<span class="k">const</span> url = <span class="k">new</span> <span class="t">URL</span>(process.env.<span class="t">DATABASE_URL</span>!); url.pathname = <span class="s">`/${name}`</span>;
+<span class="k">export</span> <span class="k">const</span> db = <span class="k">new</span> <span class="t">Pool</span>({ connectionString: url.href, max: <span class="n">10</span> });
+
+beforeEach(<span class="k">async</span> () =&gt; { <span class="k">await</span> db.query(<span class="s">"truncate orders, stock restart identity"</span>); });
+afterAll(<span class="k">async</span> () =&gt; { <span class="k">await</span> db.end(); <span class="k">await</span> admin.end(); });</pre><div class="fname">📄 src/orders.repository.ts</div><pre class="src" data-file="src/orders.repository.ts"><span class="k">import</span> { <span class="t">ConflictException</span>, <span class="t">NotFoundException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> <span class="k">type</span> { <span class="t">Pool</span>, <span class="t">PoolClient</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">OrdersRepository</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> db: <span class="t">Pool</span>) {}
+
+  <span class="k">async</span> place(guest: <span class="k">string</span>, dish: <span class="k">string</span>, count: <span class="k">number</span>): <span class="t">Promise</span>&lt;{ id: <span class="k">number</span> }&gt; {
+    <span class="k">return</span> <span class="k">this</span>.inTransaction(<span class="k">async</span> tx =&gt; {
+      <span class="k">const</span> { rows } = <span class="k">await</span> tx.query(<span class="s">"insert into orders (guest, dish, count) values ($1, $2, $3) returning id"</span>, [guest, dish, count]);
+      <span class="k">await</span> tx.query(<span class="s">"update stock set portions = portions - $2 where dish = $1"</span>, [dish, count]);
+      <span class="k">return</span> rows[<span class="n">0</span>];
+    });
+  }
+  <span class="k">private</span> <span class="k">async</span> inTransaction&lt;<span class="t">T</span>&gt;(work: (tx: <span class="t">PoolClient</span>) =&gt; <span class="t">Promise</span>&lt;<span class="t">T</span>&gt;): <span class="t">Promise</span>&lt;<span class="t">T</span>&gt; {
+    <span class="k">const</span> tx = <span class="k">await</span> <span class="k">this</span>.db.connect();
+    <span class="k">try</span> {
+      <span class="k">await</span> tx.query(<span class="s">"begin"</span>);
+      <span class="k">const</span> result = <span class="k">await</span> work(tx);
+      <span class="k">await</span> tx.query(<span class="s">"commit"</span>);
+      <span class="k">return</span> result;
+    } <span class="k">catch</span> (e) {
+      <span class="k">await</span> tx.query(<span class="s">"rollback"</span>);
+      <span class="k">const</span> code = (e <span class="k">as</span> { code?: <span class="k">string</span> }).code;
+      <span class="k">if</span> (code === <span class="s">"23514"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">ConflictException</span>(<span class="s">`Not enough ${dish(e)} left`</span>);
+      <span class="k">if</span> (code === <span class="s">"23503"</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">NotFoundException</span>(<span class="s">"There is no such dish"</span>);
+      <span class="k">throw</span> e;
+    } <span class="k">finally</span> { tx.release(); }
+  }
+}
+<span class="k">const</span> dish = (e: <span class="k">unknown</span>) =&gt; /\((\w+), /.exec((e <span class="k">as</span> { detail?: <span class="k">string</span> }).detail ?? <span class="s">""</span>)?.[<span class="n">1</span>] ?? <span class="s">"of it"</span>;</pre><div class="fname">📄 src/orders.repository.spec.ts</div><pre class="src" data-file="src/orders.repository.spec.ts"><span class="k">import</span> { beforeEach, describe, expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { db } <span class="k">from</span> <span class="s">"./test.db.js"</span>;
+<span class="k">import</span> { <span class="t">OrdersRepository</span> } <span class="k">from</span> <span class="s">"./orders.repository.js"</span>;
+
+describe(<span class="s">"orders in PostgreSQL"</span>, () =&gt; {
+  <span class="k">const</span> orders = <span class="k">new</span> <span class="t">OrdersRepository</span>(db);
+  <span class="k">const</span> portions = <span class="k">async</span> () =&gt; (<span class="k">await</span> db.query(<span class="s">"select portions from stock where dish = 'Vada'"</span>)).rows[<span class="n">0</span>].portions;
+  <span class="k">const</span> count = <span class="k">async</span> () =&gt; (<span class="k">await</span> db.query(<span class="s">"select count(*)::int as n from orders"</span>)).rows[<span class="n">0</span>].n;
+  beforeEach(<span class="k">async</span> () =&gt; { <span class="k">await</span> db.query(<span class="s">"insert into stock values ('Vada', 5)"</span>); });
+
+  it(<span class="s">"writes the order and takes the portions"</span>, <span class="k">async</span> () =&gt; {
+    expect(<span class="k">await</span> orders.place(<span class="s">"Ravi"</span>, <span class="s">"Vada"</span>, <span class="n">2</span>)).toEqual({ id: <span class="n">1</span> });
+    expect([<span class="k">await</span> portions(), <span class="k">await</span> count()]).toEqual([<span class="n">3</span>, <span class="n">1</span>]);
+  });
+  it(<span class="s">"undoes the order when the portions are not enough"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> expect(orders.place(<span class="s">"Ravi"</span>, <span class="s">"Vada"</span>, <span class="n">9</span>)).rejects.toMatchObject({ status: <span class="n">409</span>, message: <span class="s">"Not enough Vada left"</span> });
+    expect([<span class="k">await</span> portions(), <span class="k">await</span> count()]).toEqual([<span class="n">5</span>, <span class="n">0</span>]);
+  });
+  it(<span class="s">"refuses a dish that does not exist"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> expect(orders.place(<span class="s">"Ravi"</span>, <span class="s">"Pizza"</span>, <span class="n">1</span>)).rejects.toMatchObject({ status: <span class="n">404</span> });
+  });
+  it(<span class="s">"sells five portions to ten guests who come at once"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> results = <span class="k">await</span> <span class="t">Promise</span>.allSettled(<span class="t">Array</span>.<span class="k">from</span>({ length: <span class="n">10</span> }, (_, i) =&gt; orders.place(<span class="s">`guest ${i}`</span>, <span class="s">"Vada"</span>, <span class="n">1</span>)));
+    expect(results.filter(r =&gt; r.status === <span class="s">"fulfilled"</span>)).toHaveLength(<span class="n">5</span>);
+    expect([<span class="k">await</span> portions(), <span class="k">await</span> count()]).toEqual([<span class="n">0</span>, <span class="n">5</span>]);
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="out"><span>Terminal output</span><pre> ✓ src/stock.spec.ts &gt; a second file starts with empty tables too
+ ✓ src/stock.spec.ts &gt; no dish can have less than zero portions
+ ✓ src/orders.repository.spec.ts &gt; orders in PostgreSQL &gt; writes the order and takes the portions
+ ✓ src/orders.repository.spec.ts &gt; orders in PostgreSQL &gt; undoes the order when the portions are not enough
+ ✓ src/orders.repository.spec.ts &gt; orders in PostgreSQL &gt; refuses a dish that does not exist
+ ✓ src/orders.repository.spec.ts &gt; orders in PostgreSQL &gt; sells five portions to ten guests who come at once
+ Test Files  2 passed (2)
+      Tests  6 passed (6)</pre></div></div>
+<h3>How the pieces play together</h3>
+<p><code>global.setup.ts</code> runs once. It makes the template, and the function that it returns runs after all files and deletes everything. <code>test.db.ts</code> is imported by every test file that needs a database. Vitest gives each worker a number in <code>VITEST_POOL_ID</code>, so one file gets <code>menu_test_1</code> and the other <code>menu_test_2</code>. Before each test the tables are emptied, within its own database. The word <code>restart identity</code> lets the ids start at 1 again, and that is why the first test may expect <code>{ id: 1 }</code>.</p>
+<p>The six tests are about things that only a database can answer. The second one orders nine portions of five. The code writes the order first and takes the portions afterwards. The rule <code>portions &gt;= 0</code> refuses, and the test checks not only the 409 but also the tables. Five portions and no order. So the rollback has really happened. If somebody uses the pool instead of <code>tx</code> for the first statement, this test turns red.</p>
+<p>The fourth test is my favourite. Ten guests order at the same moment, and there are five portions. Exactly five succeed, and the stock is 0 and not minus 5. We come back to this kind of test at the end of the chapter.</p>
+<h3>The tempting way: roll everything back</h3>
+<p>There is a well known trick. Open a transaction before the test and roll it back afterwards. Nothing is ever stored, no cleaning is needed, and it is very fast. Many frameworks offer it, and for simple reads it is fine. But look at the table for orders. The link to the stock is <code>deferrable initially deferred</code>. This means that PostgreSQL checks it at the commit, and not at the insert.</p>
+<div class="codewrap tests boot" data-k="rollback"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A rule that is checked at the commit · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/rollback.spec.ts</div><pre class="src" data-file="src/rollback.spec.ts"><span class="k">import</span> { readFileSync } <span class="k">from</span> <span class="s">"node:fs"</span>;
+<span class="k">import</span> pg <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { afterAll, beforeAll, describe, expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+
+<span class="k">const</span> db = <span class="k">new</span> pg.<span class="t">Client</span>(process.env.<span class="t">DATABASE_URL</span>);
+beforeAll(<span class="k">async</span> () =&gt; { <span class="k">await</span> db.connect(); <span class="k">await</span> db.query(readFileSync(<span class="s">"schema.sql"</span>, <span class="s">"utf8"</span>)); });
+afterAll(() =&gt; db.end());
+<span class="k">const</span> orderPizza = () =&gt; db.query(<span class="s">"insert into orders (guest, dish, count) values ('Ravi', 'Pizza', 1)"</span>);     <span class="c">// not in stock</span>
+
+describe(<span class="s">"the same mistake, tested in two ways"</span>, () =&gt; {
+  it(<span class="s">"inside a transaction that is rolled back"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> db.query(<span class="s">"begin"</span>);
+    <span class="k">try</span> { <span class="k">await</span> expect(orderPizza()).rejects.toMatchObject({ code: <span class="s">"23503"</span> }); }
+    <span class="k">finally</span> { <span class="k">await</span> db.query(<span class="s">"rollback"</span>); }                              <span class="c">// the test cleans up like this</span>
+  });
+  it(<span class="s">"with a real commit"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">await</span> expect(orderPizza()).rejects.toMatchObject({ code: <span class="s">"23503"</span> });
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="err"><span>Terminal output</span><pre> × src/rollback.spec.ts &gt; the same mistake, tested in two ways &gt; inside a transaction that is rolled back
+   → promise resolved &quot;Result{ command: &#x27;INSERT&#x27;, …(9) }&quot; instead of rejecting
+ ✓ src/rollback.spec.ts &gt; the same mistake, tested in two ways &gt; with a real commit
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)</pre></div></div>
+<p>Ravi orders a pizza, and there is no pizza. With a real commit, the order is refused, as it should be. Inside the transaction that will be rolled back, the insert succeeds and the test is red, because it waited for an error that never comes. This time we are lucky, and the test complains. Turn it around. A test that says that this order works would be green, and in the real service it fails for every guest. A test that never commits knows nothing about commits. It also cannot show you two connections that meet, since everything happens on one.</p>
+<h3>Under the surface</h3>
+<p>How long does the copy take. PostgreSQL copies the files of the template or writes them through its log, a few megabytes. On the machine that built this page, both files together, with setup, databases and all six tests, needed well under a second. While somebody is connected to the template, PostgreSQL refuses to copy it. That is why the setup closes its connection before the tests begin.</p>
+<p>If no PostgreSQL is installed, for example at a colleague's or in the pipeline, there is <b>Testcontainers</b>. It is a library that starts a real PostgreSQL in Docker from within the test and stops it at the end. The tests stay the same, only the address comes from the container. In a pipeline you can also let the platform start it, as you will see in the last part.</p>
+<h3>What it costs, and what people believe</h3>
+<p>These tests need a running server, and they are perhaps ten times slower than a plain unit test. So test here what the database does, the rules, the transactions, the order of a list and the queries themselves. The discount does not belong here.</p>
+<p>Some teams use SQLite in memory for tests and PostgreSQL in production, since it starts faster. It is a simulator that nobody compares with the road. It has other types, other locks and another idea of what happens when two people write. You then have to write SQL that runs in both, and you give up the best parts of PostgreSQL in order to have weaker tests. A real one is a minute of setup, once.</p>
+</section>
+<section class="card reveal jsec qa-part" id="guards" data-say="guards"><div class="sec-num">Part 7</div><h2><span class="sec-em">⏰</span><span>The guard and the clock</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Test a limited token one second before its end and at its end. And keep at least one test per route that passes the real guard.</span></div>
+<p>A bank wants to test the lock of its vault. It opens only at eight in the morning. Nobody would stand there all night with a cup of coffee. The technician has a panel where she can set the time of the lock, and so she sees within a minute what happens at 7:59, at 8:00 and at 8:01. For another test, of the shelves behind the door, she wants the door simply open. She has a key for this too. Both helpers are useful, and both must not exist on an ordinary evening.</p>
+<p>In our service the lock is the guard from chapter 40, and the clock is in the token, which lives ten minutes. For tests of a route you often want to be past the guard. For tests of the guard you want to turn the clock. Unlike the lock in the bank, a program has more than one clock, and we have to choose which one we turn.</p>
+<h3>A replacement that nobody uses</h3>
+<p>The way to open the door seems clear after the second part. <code>overrideProvider(AuthGuard)</code> with an object that always says yes. The next program has two versions of the module that differ in one word, and three tests.</p>
+<div class="codewrap tests boot" data-k="guard"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A guard that cannot be exchanged, one that can, and ten minutes in no time · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/app.module.ts</div><pre class="src" data-file="src/app.module.ts"><span class="k">import</span> { <span class="t">CanActivate</span>, <span class="t">Controller</span>, <span class="t">ExecutionContext</span>, <span class="t">Get</span>, <span class="t">Injectable</span>, <span class="t">Module</span>, <span class="t">UnauthorizedException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">APP_GUARD</span> } <span class="k">from</span> <span class="s">"@nestjs/core"</span>;
+<span class="k">import</span> { <span class="t">JwtModule</span>, <span class="t">JwtService</span> } <span class="k">from</span> <span class="s">"@nestjs/jwt"</span>;
+
+<span class="a">@Injectable</span>()
+<span class="k">export</span> <span class="k">class</span> <span class="t">AuthGuard</span> <span class="k">implements</span> <span class="t">CanActivate</span> {
+  constructor(<span class="k">private</span> <span class="k">readonly</span> jwt: <span class="t">JwtService</span>) {}
+  <span class="k">async</span> canActivate(context: <span class="t">ExecutionContext</span>) {
+    <span class="k">const</span> req = context.switchToHttp().getRequest(), [scheme, token] = (req.headers.authorization ?? <span class="s">""</span>).split(<span class="s">" "</span>);
+    <span class="k">try</span> { req.user = <span class="k">await</span> <span class="k">this</span>.jwt.verifyAsync(scheme === <span class="s">"Bearer"</span> ? token : <span class="s">""</span>); <span class="k">return</span> <span class="k">true</span>; }
+    <span class="k">catch</span> { <span class="k">throw</span> <span class="k">new</span> <span class="t">UnauthorizedException</span>(); }
+  }
+}
+<span class="a">@Controller</span>() <span class="k">class</span> <span class="t">MeController</span> { <span class="a">@Get</span>(<span class="s">"me"</span>) me() { <span class="k">return</span> { ok: <span class="k">true</span> }; } }
+
+<span class="k">const</span> jwt = <span class="t">JwtModule</span>.register({ secret: <span class="s">"only-for-tests-0123456789abcdef-0123"</span>, signOptions: { expiresIn: <span class="s">"10m"</span> } });
+
+<span class="a">@Module</span>({ imports: [jwt], controllers: [<span class="t">MeController</span>], providers: [{ provide: <span class="t">APP_GUARD</span>, useClass: <span class="t">AuthGuard</span> }] })
+<span class="k">export</span> <span class="k">class</span> <span class="t">ClosedModule</span> {}                                             <span class="c">// nobody outside can reach this guard</span>
+
+<span class="a">@Module</span>({ imports: [jwt], controllers: [<span class="t">MeController</span>], providers: [<span class="t">AuthGuard</span>, { provide: <span class="t">APP_GUARD</span>, useExisting: <span class="t">AuthGuard</span> }] })
+<span class="k">export</span> <span class="k">class</span> <span class="t">AppModule</span> {}                                                <span class="c">// the guard is a provider with a name</span></pre><div class="fname">📄 src/guard.e2e.spec.ts</div><pre class="src" data-file="src/guard.e2e.spec.ts"><span class="k">import</span> <span class="k">type</span> { <span class="t">INestApplication</span>, <span class="t">Type</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+<span class="k">import</span> { <span class="t">JwtService</span> } <span class="k">from</span> <span class="s">"@nestjs/jwt"</span>;
+<span class="k">import</span> { <span class="t">Test</span> } <span class="k">from</span> <span class="s">"@nestjs/testing"</span>;
+<span class="k">import</span> request <span class="k">from</span> <span class="s">"supertest"</span>;
+<span class="k">import</span> { afterEach, expect, it, vi } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { <span class="t">AppModule</span>, <span class="t">AuthGuard</span>, <span class="t">ClosedModule</span> } <span class="k">from</span> <span class="s">"./app.module.js"</span>;
+
+<span class="k">let</span> app: <span class="t">INestApplication</span>;
+afterEach(<span class="k">async</span> () =&gt; { vi.useRealTimers(); <span class="k">await</span> app.close(); });
+
+<span class="k">async</span> <span class="k">function</span> start(module: <span class="t">Type</span>, open: <span class="k">boolean</span>) {
+  <span class="k">const</span> builder = <span class="t">Test</span>.createTestingModule({ imports: [module] });
+  <span class="k">if</span> (open) builder.overrideProvider(<span class="t">AuthGuard</span>).useValue({ canActivate: () =&gt; <span class="k">true</span> });
+  app = (<span class="k">await</span> builder.compile()).createNestApplication();
+  <span class="k">await</span> app.init();
+}
+<span class="k">const</span> status = <span class="k">async</span> (token?: <span class="k">string</span>) =&gt; {
+  <span class="k">const</span> req = request(app.getHttpServer()).<span class="k">get</span>(<span class="s">"/me"</span>);
+  <span class="k">return</span> (<span class="k">await</span> (token ? req.<span class="k">set</span>(<span class="s">"authorization"</span>, <span class="s">`Bearer ${token}`</span>) : req)).status;
+};
+
+it(<span class="s">"useClass: the replacement is ignored, and nobody says so"</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">await</span> start(<span class="t">ClosedModule</span>, <span class="k">true</span>);
+  expect(<span class="k">await</span> status()).toBe(<span class="n">401</span>);
+});
+it(<span class="s">"useExisting: the replacement counts"</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">await</span> start(<span class="t">AppModule</span>, <span class="k">true</span>);
+  expect(<span class="k">await</span> status()).toBe(<span class="n">200</span>);
+});
+it(<span class="s">"the real guard, and a token on a clock that we turn"</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">await</span> start(<span class="t">AppModule</span>, <span class="k">false</span>);
+  vi.useFakeTimers({ toFake: [<span class="s">"Date"</span>], now: <span class="k">new</span> <span class="t">Date</span>(<span class="s">"2026-12-24T20:00:00Z"</span>) });      <span class="c">// only the date, timers go on</span>
+  <span class="k">const</span> token = <span class="k">await</span> app.<span class="k">get</span>(<span class="t">JwtService</span>).signAsync({ sub: <span class="s">"7"</span> });
+  expect(<span class="k">await</span> status(token)).toBe(<span class="n">200</span>);
+  vi.setSystemTime(<span class="k">new</span> <span class="t">Date</span>(<span class="s">"2026-12-24T20:09:59Z"</span>));
+  expect(<span class="k">await</span> status(token)).toBe(<span class="n">200</span>);
+  vi.setSystemTime(<span class="k">new</span> <span class="t">Date</span>(<span class="s">"2026-12-24T20:10:00Z"</span>));
+  expect(<span class="k">await</span> status(token)).toBe(<span class="n">401</span>);
+  expect(<span class="k">await</span> status()).toBe(<span class="n">401</span>);
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="out"><span>Terminal output</span><pre>
+
+ ✓ src/guard.e2e.spec.ts &gt; useClass: the replacement is ignored, and nobody says so
+ ✓ src/guard.e2e.spec.ts &gt; useExisting: the replacement counts
+ ✓ src/guard.e2e.spec.ts &gt; the real guard, and a token on a clock that we turn
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)</pre></div></div>
+<p>Look at the first test. It expects 401 <i>although</i> the guard was replaced. It is green because the replacement had no effect. I wrote it like this so that you can see the trap in a test that runs. In your project you would expect 200, get 401, and start to search in your token.</p>
+<h3>Names in the container</h3>
+<p>To understand it, think of the container as a cupboard with labels. The usual registration says <code>{ provide: APP_GUARD, useClass: AuthGuard }</code>. Nest makes a guard and puts it on the shelf with the label <code>APP_GUARD</code>. There is no shelf with the label <code>AuthGuard</code>. The test says to replace what is on the shelf <code>AuthGuard</code>. There is none, so nothing is done, and Nest does not say a word.</p>
+<div class="viz" data-viz="ndswap"></div>
+<p>With <code>useExisting</code> there are two shelves. <code>AuthGuard</code> is a normal provider and stands on its own shelf. On the shelf <code>APP_GUARD</code> lies a note that says to look under <code>AuthGuard</code>. Now the test finds the name and can replace the guard. This is the way that the <a href="https://docs.nestjs.com/fundamentals/testing" target="_blank" rel="noopener">documentation of Nest</a> describes. It costs one word in the module and changes nothing in the running app. Write all global guards, pipes, interceptors and filters like this from the first day.</p>
+<h3>Better than an open door</h3>
+<p>Before you open the guard in all tests, think about a different way. You can also give the test a real token. The third test takes the <code>JwtService</code> out of the app and signs one. It is a single line, and then the real guard runs in every test. If somebody breaks it, fifty tests are red and not one. With the open door, all fifty stay green while the service lets everybody in.</p>
+<p>So my advice is a small function <code>tokenFor("admin")</code> for the tests, and an open guard only where a real login would be hard, for example when an outside company checks the person. The guard needs a secret. Give the tests one of their own. A secret from production has no place in a file that everybody can read.</p>
+<h3>Ten minutes in no time</h3>
+<p>Now the clock. <code>vi.useFakeTimers</code> replaces the clock of JavaScript with one that stands still until you move it. The option <code>toFake: ["Date"]</code> is important. It replaces only the question what time it is. The timers, which wait for something, stay real. A request over HTTP uses timers inside Node.js. If you stop these too, the request may wait for ever, and the test ends with a timeout that looks mysterious.</p>
+<p>The token is made at 20:00:00 and lives ten minutes. At 20:09:59 it is good. At 20:10:00 it is not. Here you see the line again, tested from both sides. Write the numbers down by hand. The token contains <code>iat</code>, the second when it was made, and <code>exp</code>, which is <code>iat + 600</code>. The check says no as soon as the current second is equal to or greater than <code>exp</code>. At 20:09:59 the difference is one second, so it is still allowed. A real test of this would need ten minutes. This one needs a few milliseconds, and because of that it will be run.</p>
+<p>In <code>afterEach</code> the real clock is put back. If you forget this, the next test in the file lives on Christmas Eve 2026, and things fail that have nothing to do with it.</p>
+<h3>A clock of your own</h3>
+<p>There is a second way to handle time, and for rules of the business it is the cleaner one. If the kitchen closes at 22:00, the service should not call <code>new Date()</code> in the middle of a method. Give it a small provider <code>Clock</code> with one method <code>now()</code>. In a test you override it like the bank, with <code>{ now: () => new Date("2026-12-24T21:59:00Z") }</code>. The code then says openly that it depends on the time. Fake timers are for code that you did not write, such as the check of the token. The same thought helps with random numbers and with new ids.</p>
+<p>Take care with time zones when you do this. The Z at the end means world time. In Bengaluru it is five and a half hours later. A test without the Z is read in the zone of the computer, so it can be green on your laptop and red in the pipeline, which mostly runs on world time.</p>
+<h3>The price, and a wrong belief</h3>
+<p>A clock that you turn is a stand-in like any other. It does not go on by itself, so code that measures how long something took gets zero. And it says nothing about the clock of the database. If a row has <code>default now()</code>, PostgreSQL asks its own clock, and that one shows today. A test that mixes both will surprise you. Decide who gives the time, the app or the database, and then stay with it.</p>
+<p>Many people believe that waiting with <code>setTimeout</code> for two seconds is a simple and honest way to test time. It is slow, and it is not reliable. On a busy machine two seconds become two and a half. A test should wait for an event or turn the clock, and never hope that a certain time is enough.</p>
+</section>
+<section class="card reveal jsec qa-part" id="trust" data-say="trust"><div class="sec-num">Part 8</div><h2><span class="sec-em">🎲</span><span>Tests that you can believe</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Run the whole suite in random order, and send at least one group of simultaneous requests to each place where something can run out.</span></div>
+<p>In an office the fire alarm goes off every other week because someone makes toast. The first time all people stand in the yard. The fifth time a few stay at their desks. The tenth time nobody gets up. The alarm still works perfectly. What is broken is the belief in it, and this cannot be repaired by making it louder.</p>
+<p>A test that is sometimes red and sometimes green, with the same code, is called <b>flaky</b>. Google wrote about this in 2016. About 1.5 percent of all its test runs gave a flaky result, and almost 16 percent of its tests had some flakiness. The sentence that I find most important in <a href="https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html" target="_blank" rel="noopener">this report</a> is another one. When a test changed from green to red, a flaky test was involved in about 84 percent of the cases. So most red lights were toast.</p>
+<h3>Small chances add up</h3>
+<p>Each single test looks harmless. It fails by chance in 2 of 1,000 runs. You have 300 of them, and all have to be green in the same run. The chance for this is 0.998 multiplied by itself 300 times, and that is about 0.55. So 45 of 100 runs are red although nothing is broken.</p>
+<div class="viz" data-viz="ndflaky"></div>
+<p>Play with the numbers. With 1 in 1,000 and 100 tests, about 10 of 100 runs are red. A second try brings the number near zero, and it looks like a good solution. The last step in the animation says what is wrong with it. A mistake that happens rarely in the service also looks like a flaky test. The second try hides both.</p>
+<h3>Reason one: tests that lean on each other</h3>
+<p>The most frequent reasons are few, and the first is shared state. The next file has four tests and one basket for all of them. Vitest runs the tests of a file from top to bottom, so everything is green. Then I let it run in a random order.</p>
+<div class="codewrap tests boot" data-k="shuffle"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Green in one order, red in another · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/basket.spec.ts</div><pre class="src" data-file="src/basket.spec.ts"><span class="k">import</span> { expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+
+<span class="k">const</span> basket: <span class="k">string</span>[] = [];                                             <span class="c">// shared by all tests of this file</span>
+
+it(<span class="s">"starts empty"</span>, () =&gt; expect(basket).toEqual([]));
+it(<span class="s">"takes an idli"</span>, () =&gt; { basket.push(<span class="s">"Idli"</span>); expect(basket).toHaveLength(<span class="n">1</span>); });
+it(<span class="s">"takes a vada"</span>, () =&gt; { basket.push(<span class="s">"Vada"</span>); expect(basket).toEqual([<span class="s">"Idli"</span>, <span class="s">"Vada"</span>]); });
+it(<span class="s">"can be emptied"</span>, () =&gt; { basket.length = <span class="n">0</span>; expect(basket).toEqual([]); });</pre><div class="cmd"><span>Terminal</span><pre>$ npx vitest run --reporter=verbose
+$ npx vitest run --reporter=verbose --sequence.shuffle.tests --sequence.seed=7</pre></div><div class="err"><span>Terminal output</span><pre> ✓ src/basket.spec.ts &gt; starts empty
+ ✓ src/basket.spec.ts &gt; takes an idli
+ ✓ src/basket.spec.ts &gt; takes a vada
+ ✓ src/basket.spec.ts &gt; can be emptied
+      Tests  4 passed (4)
+--- shuffled
+ × src/basket.spec.ts &gt; takes a vada
+   → expected [ &#x27;Vada&#x27; ] to deeply equal [ &#x27;Idli&#x27;, &#x27;Vada&#x27; ]
+ × src/basket.spec.ts &gt; starts empty
+   → expected [ &#x27;Vada&#x27; ] to deeply equal []
+ × src/basket.spec.ts &gt; takes an idli
+   → expected [ &#x27;Vada&#x27;, &#x27;Idli&#x27; ] to have a length of 1 but got 2
+ ✓ src/basket.spec.ts &gt; can be emptied
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 1 passed (4)</pre></div></div>
+<p>Three of four are red. Nothing in the code has changed, only the order. <code>takes a vada</code> expected two things in the basket, and one of them was the work of another test. As long as nobody touches the file, this goes well. Then somebody deletes a test in the middle, or runs a single one with <code>-t</code>, and wonders. The repair is a new basket in <code>beforeEach</code>. The option <code>--sequence.shuffle.tests</code> belongs into the pipeline, so that such threads are found on the day when they are spun. Vitest prints the seed of the order, and with the same seed you get the same order again. I used 7.</p>
+<h3>Reason two: not waiting, or waiting for the clock</h3>
+<p>A missing <code>await</code> before <code>expect(...).rejects</code> lets the test end before the check is made. The test is green, whatever happens. The opposite is a fixed pause. A test that sleeps for 500 milliseconds and hopes that the mail has been sent by then fails on a slow day. Wait for the thing itself. <code>vi.waitFor</code> asks again and again until a check is true or a limit is reached. It is fast on good days and patient on bad ones.</p>
+<p>I met the third reason while writing this page. The first version of the file <code>test.db.ts</code> deleted its database right after the pool was closed. In some runs, all six tests had a tick and Vitest ended with an error all the same. A few connections were not quite closed when the database was taken from under them. I moved the deleting to the very end, after all files. It took me five runs in a row to see it and five more to believe that it was gone. A test suite is a program as well, and it can have races.</p>
+<h3>A race that you want to find</h3>
+<p>Now the good use of chance. Some mistakes only appear when two requests meet, as you know from chapter 34. An ordinary test sends one after the other and never sees them. So let ten come at once. Here are two ways to sell a portion. The first one reads the number, thinks, and writes. The second is one UPDATE with a condition.</p>
+<div class="codewrap tests boot" data-k="race"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Ten guests and five portions, two ways to sell · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/stock.race.spec.ts</div><pre class="src" data-file="src/stock.race.spec.ts"><span class="k">import</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { afterAll, beforeAll, beforeEach, describe, expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+
+<span class="k">const</span> db = <span class="k">new</span> <span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span>, max: <span class="n">10</span> });
+beforeAll(<span class="k">async</span> () =&gt; {
+  <span class="k">await</span> db.query(<span class="s">"create table stock (dish text primary key, portions integer not null)"</span>);
+  <span class="k">await</span> <span class="t">Promise</span>.all(<span class="t">Array</span>.<span class="k">from</span>({ length: <span class="n">10</span> }, () =&gt; db.query(<span class="s">"select pg_sleep(0.05)"</span>)));       <span class="c">// open all ten connections</span>
+});
+beforeEach(() =&gt; db.query(<span class="s">"insert into stock values ('Vada', 5) on conflict (dish) do update set portions = 5"</span>));
+afterAll(() =&gt; db.end());
+
+<span class="k">async</span> <span class="k">function</span> readThenWrite() {
+  <span class="k">const</span> { rows: [{ portions }] } = <span class="k">await</span> db.query(<span class="s">"select portions from stock where dish = 'Vada'"</span>);
+  <span class="k">if</span> (portions &lt; <span class="n">1</span>) <span class="k">return</span> <span class="k">false</span>;
+  <span class="k">await</span> db.query(<span class="s">"update stock set portions = $1 where dish = 'Vada'"</span>, [portions - <span class="n">1</span>]);
+  <span class="k">return</span> <span class="k">true</span>;
+}
+<span class="k">const</span> oneStatement = <span class="k">async</span> () =&gt;
+  (<span class="k">await</span> db.query(<span class="s">"update stock set portions = portions - 1 where dish = 'Vada' and portions &gt; 0"</span>)).rowCount === <span class="n">1</span>;
+
+describe.each([[<span class="s">"read, then write"</span>, readThenWrite], [<span class="s">"one statement"</span>, oneStatement]])(<span class="s">"%s"</span>, (_, sell) =&gt; {
+  it(<span class="s">"sells one portion"</span>, <span class="k">async</span> () =&gt; expect(<span class="k">await</span> sell()).toBe(<span class="k">true</span>));
+  it(<span class="s">"sells nothing when all are gone"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; <span class="n">5</span>; i++) <span class="k">await</span> sell();
+    expect(<span class="k">await</span> sell()).toBe(<span class="k">false</span>);
+  });
+  it(<span class="s">"sells five of five to ten guests at once"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> sold = <span class="k">await</span> <span class="t">Promise</span>.all(<span class="t">Array</span>.<span class="k">from</span>({ length: <span class="n">10</span> }, sell));
+    expect(sold.filter(<span class="t">Boolean</span>)).toHaveLength(<span class="n">5</span>);
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="err"><span>Terminal output</span><pre> ✓ src/stock.race.spec.ts &gt; read, then write &gt; sells one portion
+ ✓ src/stock.race.spec.ts &gt; read, then write &gt; sells nothing when all are gone
+ × src/stock.race.spec.ts &gt; read, then write &gt; sells five of five to ten guests at once
+   → expected [ true, true, true, true, true, …(5) ] to have a length of 5 but got 10
+ ✓ src/stock.race.spec.ts &gt; one statement &gt; sells one portion
+ ✓ src/stock.race.spec.ts &gt; one statement &gt; sells nothing when all are gone
+ ✓ src/stock.race.spec.ts &gt; one statement &gt; sells five of five to ten guests at once
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)</pre></div></div>
+<p>The first two tests are green for both ways. One portion is sold, and after five sales nothing is left. Most projects would stop here. The third test sends ten guests at the same time. The version that reads first sells ten portions of five. All ten have read the number 5 before the first one wrote. The version with one statement sells exactly five.</p>
+<p>Notice the preparation in <code>beforeAll</code>. The pool opens its ten connections first. Without this, opening them would take longer than the queries, the requests would come one after the other, and the race might not show. When you write such a test, first see it red with the bad code. A race test that has never been red proves nothing.</p>
+<h3>The machine that is not yours</h3>
+<p>Tests that run only when somebody remembers are a hobby. A <b>pipeline</b> runs them on a fresh machine for each push, and nobody can merge while it is red. This is called continuous integration. Here is a complete file for GitHub Actions.</p>
+<div class="codewrap" data-k="ci"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The same tests on a machine that is not yours · Shown, not run on this page</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c"># .github/workflows/test.yml</span>
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: <span class="n">10</span>                      <span class="c"># a test that hangs must not hang for six hours</span>
+    services:
+      postgres:
+        image: postgres:<span class="n">16</span>
+        env: { POSTGRES_PASSWORD: secret }
+        ports: [<span class="s">"5432:5432"</span>]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries <span class="n">20</span>
+    env:
+      DATABASE_URL: postgres://postgres:secret@localhost:<span class="n">5432</span>/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: <span class="n">26</span>, cache: npm }
+      - run: npm ci
+      - run: npx tsc -p . --noEmit
+      - run: npx vitest run --sequence.shuffle.tests</pre><div class="note-out"><span>What happens</span><p>GitHub starts an empty machine with a real PostgreSQL 16 for every push. The tests run in a random order, and Vitest prints the seed, so that a red order can be repeated.</p></div></div>
+<p>Read it from top to bottom. It starts a real PostgreSQL 16 beside the job and waits until it answers. It installs exactly the versions from the lock file with <code>npm ci</code>, checks the types, and runs the tests in a random order. The time limit of ten minutes is there for the forgotten <code>app.close()</code>.</p>
+<h3>How much is enough</h3>
+<p>Vitest can count which lines were run by the tests, the <b>coverage</b>. A line that no test has touched is surely not tested. A line that was touched is only touched. A test without any <code>expect</code> gives you coverage, too. So use the number to find forgotten corners, and do not make it a goal. If a team must reach 90 percent, it will get there with tests that check nothing.</p>
+<p>A better question is whether a test would notice if you broke the code. You can simply try it, and the second assignment does so with a small script. For a start, write a test for each mistake that reaches your users, before you repair it. It is red, then you repair it, and it is green. After a year you have a collection of the mistakes that your service really makes.</p>
+<p>The last wrong belief is that more tests always make a project safer. Tests cost time to read and to change. Ten that you trust are worth more than a hundred that you click away. Delete a test that has cried wolf three times and that nobody can repair, and write down what is no longer checked.</p>
+</section>
+<section class="card reveal jsec qa-part" id="lab" data-say="lab"><div class="sec-num">Part 9</div><h2><span class="sec-em">🧰</span><span>Hands on lab and assignments</span></h2>
+<div class="qa-tag"><span class="qa-badge">🧪 QA essential</span><span class="qa-why">Breaking the code on purpose is the quickest way to find out what a green suite is worth.</span></div>
+<p>Give the notes service its safety net. Plan three hours. You will find at least one mistake in it, and if you do not, look at the limits again.</p>
+<div class="lab"><p><b>Lab: notes that can be changed without fear.</b></p>
+<ol><li>Install the packages and write one test for a plain function of the service. Break the function and see the test turn red.</li>
+<li>Test the service class with a fake repository. Let the repository fail once and check what the caller sees.</li>
+<li>Move everything from <code>main.ts</code> into <code>configure(app)</code>. Send one good and one bad request with supertest.</li>
+<li>Build the template database with your real migrations, and test the repository against it.</li>
+<li>Run the tests of the fake against the repository as well, as one contract.</li>
+<li>Register the guard with <code>useExisting</code>. Write <code>tokenFor(user)</code> and test that the second user cannot read the note of the first.</li>
+<li>Run everything ten times with <code>--sequence.shuffle.tests</code>. Repair what is red even once.</li>
+<li>Put it into a pipeline, and try to merge something broken.</li></ol></div>
+<h3>Assignments</h3>
+<p>Each solution was run for this page.</p>
+<div class="assign">
+<div><b class="lv">Medium</b>In chapter 39 a list of 50 orders needed 51 queries, and no test noticed. Write a test that turns red as soon as the number of queries grows with the number of orders.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="budget"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A test that counts queries · 🖥️ Runs on real Node.js and Postgres</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/orders.list.ts</div><pre class="src" data-file="src/orders.list.ts"><span class="k">import</span> <span class="k">type</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> listOrders(db: <span class="t">Pick</span>&lt;<span class="t">Pool</span>, <span class="s">"query"</span>&gt;) {
+  <span class="k">const</span> { rows: orders } = <span class="k">await</span> db.query(<span class="s">"select id, guest from orders order by id"</span>);
+  <span class="k">for</span> (<span class="k">const</span> order <span class="k">of</span> orders) {
+    order.items = (<span class="k">await</span> db.query(<span class="s">"select dish, count from items where order_id = $1 order by dish"</span>, [order.id])).rows;
+  }
+  <span class="k">return</span> orders;
+}
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> listOrdersInTwo(db: <span class="t">Pick</span>&lt;<span class="t">Pool</span>, <span class="s">"query"</span>&gt;) {
+  <span class="k">const</span> { rows: orders } = <span class="k">await</span> db.query(<span class="s">"select id, guest from orders order by id"</span>);
+  <span class="k">const</span> { rows: items } = <span class="k">await</span> db.query(<span class="s">"select order_id, dish, count from items where order_id = any($1) order by dish"</span>, [orders.map(o =&gt; o.id)]);
+  <span class="k">const</span> byOrder = <span class="t">Map</span>.groupBy(items, item =&gt; item.order_id);
+  <span class="k">return</span> orders.map(o =&gt; ({ ...o, items: (byOrder.<span class="k">get</span>(o.id) ?? []).map(({ dish, count }) =&gt; ({ dish, count })) }));
+}</pre><div class="fname">📄 src/orders.list.spec.ts</div><pre class="src" data-file="src/orders.list.spec.ts"><span class="k">import</span> { <span class="t">Pool</span> } <span class="k">from</span> <span class="s">"pg"</span>;
+<span class="k">import</span> { afterAll, beforeAll, describe, expect, it, vi } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { listOrders, listOrdersInTwo } <span class="k">from</span> <span class="s">"./orders.list.js"</span>;
+
+<span class="k">const</span> db = <span class="k">new</span> <span class="t">Pool</span>({ connectionString: process.env.<span class="t">DATABASE_URL</span> });
+beforeAll(<span class="k">async</span> () =&gt; {
+  <span class="k">await</span> db.query(<span class="s">`create table orders (id integer primary key, guest text not null);
+    create table items (order_id integer not null references orders, dish text not null, count integer not null)`</span>);
+});
+afterAll(() =&gt; db.end());
+
+<span class="k">async</span> <span class="k">function</span> fill(n: <span class="k">number</span>) {
+  <span class="k">await</span> db.query(<span class="s">"truncate orders, items"</span>);
+  <span class="k">await</span> db.query(<span class="s">"insert into orders select n, 'guest ' || n from generate_series(1, $1::int) n"</span>, [n]);
+  <span class="k">await</span> db.query(<span class="s">"insert into items select n, dish, 1 from generate_series(1, $1::int) n, unnest(array['Idli', 'Vada']) dish"</span>, [n]);
+}
+describe.each([[<span class="s">"a loop"</span>, listOrders], [<span class="s">"two queries"</span>, listOrdersInTwo]])(<span class="s">"%s"</span>, (_, list) =&gt; {
+  it(<span class="s">"needs the same number of queries for 2 and for 20 orders"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> spy = vi.spyOn(db, <span class="s">"query"</span>), used: <span class="k">number</span>[] = [];
+    <span class="k">for</span> (<span class="k">const</span> n <span class="k">of</span> [<span class="n">2</span>, <span class="n">20</span>]) {
+      <span class="k">await</span> fill(n);
+      spy.mockClear();
+      expect(<span class="k">await</span> list(db)).toHaveLength(n);
+      used.push(spy.mock.calls.length);
+    }
+    spy.mockRestore();
+    expect(used[<span class="n">1</span>]).toBe(used[<span class="n">0</span>]);
+  });
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="err"><span>Terminal output</span><pre> × src/orders.list.spec.ts &gt; a loop &gt; needs the same number of queries for 2 and for 20 orders
+   → expected 21 to be 3 // Object.is equality
+ ✓ src/orders.list.spec.ts &gt; two queries &gt; needs the same number of queries for 2 and for 20 orders
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)</pre></div></div><p>The test asks for the list twice, once with 2 orders and once with 20, and counts the calls of <code>db.query</code> each time. The loop needed 3 and then 21, so the test is red. The version with two queries needs 2 in both cases. The test does not say which number is right. It says that the number must not depend on the data, and so it will survive when you add a third query one day. <code>vi.spyOn</code> puts a counter in front of the real method and still calls it, so the queries really run. A test with a fixed number, such as at most five, is also good, and it is easier to read for a colleague.</p></details></div>
+<div><b class="lv">Medium</b>A function has three tests, and every line of it is run by them. Find out if the tests would notice a mistake, by making five mistakes on purpose.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="mutants"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Break the code on purpose, five times · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/bill.ts</div><pre class="src" data-file="src/bill.ts"><span class="k">export</span> <span class="k">function</span> total(sum: <span class="k">number</span>, member: <span class="k">boolean</span>) {
+  <span class="k">if</span> (sum &lt; <span class="n">0</span>) <span class="k">throw</span> <span class="k">new</span> <span class="t">RangeError</span>(<span class="s">"a bill cannot be negative"</span>);
+  <span class="k">const</span> off = sum &gt;= <span class="n">1000</span> ? <span class="n">10</span> : member ? <span class="n">5</span> : <span class="n">0</span>;
+  <span class="k">return</span> <span class="t">Math</span>.floor(sum * (<span class="n">100</span> - off) / <span class="n">100</span>);
+}</pre><div class="fname">📄 src/bill.spec.ts</div><pre class="src" data-file="src/bill.spec.ts"><span class="k">import</span> { expect, it } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { total } <span class="k">from</span> <span class="s">"./bill.js"</span>;
+
+it(<span class="s">"gives 10 percent off a large bill"</span>, () =&gt; expect(total(<span class="n">2000</span>, <span class="k">false</span>)).toBe(<span class="n">1800</span>));
+it(<span class="s">"gives members 5 percent off"</span>, () =&gt; expect(total(<span class="n">200</span>, <span class="k">true</span>)).toBe(<span class="n">190</span>));
+it(<span class="s">"gives nothing off to others"</span>, () =&gt; expect(total(<span class="n">200</span>, <span class="k">false</span>)).toBe(<span class="n">200</span>));</pre><div class="fname">📄 mutants.mjs</div><pre class="src" data-file="mutants.mjs"><span class="k">import</span> { spawnSync } <span class="k">from</span> <span class="s">"node:child_process"</span>;
+<span class="k">import</span> { readFileSync, writeFileSync } <span class="k">from</span> <span class="s">"node:fs"</span>;
+
+<span class="k">const</span> file = <span class="s">"src/bill.ts"</span>, source = readFileSync(file, <span class="s">"utf8"</span>);
+<span class="k">const</span> mutants = [[<span class="s">"sum &gt;= 1000"</span>, <span class="s">"sum &gt; 1000"</span>], [<span class="s">"sum &lt; 0"</span>, <span class="s">"sum &lt; -1000"</span>], [<span class="s">"10 : member"</span>, <span class="s">"15 : member"</span>], [<span class="s">"? 5 : 0"</span>, <span class="s">"? 0 : 5"</span>], [<span class="s">"Math.floor"</span>, <span class="s">"Math.ceil"</span>]];
+<span class="k">let</span> alive = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> [<span class="k">from</span>, to] <span class="k">of</span> mutants) {
+  writeFileSync(file, source.replace(<span class="k">from</span>, to));                         <span class="c">// break one thing</span>
+  <span class="k">const</span> green = spawnSync(<span class="s">"npx"</span>, [<span class="s">"vitest"</span>, <span class="s">"run"</span>]).status === <span class="n">0</span>;
+  <span class="k">if</span> (green) alive++;
+  console.log(<span class="s">`${from}  becomes  ${to}`</span>.padEnd(<span class="n">42</span>), green ? <span class="s">"STILL GREEN, no test noticed"</span> : <span class="s">"caught"</span>);
+}
+writeFileSync(file, source);
+console.log(<span class="s">`${mutants.length - alive} of ${mutants.length} caught`</span>);</pre><div class="cmd"><span>Terminal</span><pre>$ node mutants.mjs</pre></div><div class="out"><span>Terminal output</span><pre>sum &gt;= 1000  becomes  sum &gt; 1000           STILL GREEN, no test noticed
+sum &lt; 0  becomes  sum &lt; -1000              STILL GREEN, no test noticed
+10 : member  becomes  15 : member          caught
+? 5 : 0  becomes  ? 0 : 5                  caught
+Math.floor  becomes  Math.ceil             STILL GREEN, no test noticed
+2 of 5 caught</pre></div></div><p>The script changes one place, runs all tests, writes down the result and puts the file back. A changed program is called a <b>mutant</b>, and the tests should kill it. Here three of five survive. Nobody tested the bill of exactly 1,000, nobody tested the negative sum, and in all tests the result is a whole number, so the rounding was never needed. Three more tests are enough to catch all five. Every line was covered before, and still more than half of the mistakes went through. This is the difference between running a line and checking it. The tool Stryker does the same with hundreds of changes, and it is worth running for code that handles money.</p></details></div>
+<div><b class="lv">Hard</b>The bank must answer within five seconds, or the guest gets a 503. Test the limit without waiting five seconds, and test that nothing is left behind.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="slow"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Five seconds of waiting, tested in a moment · 🖥️ Runs on real Node.js</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/payments.ts</div><pre class="src" data-file="src/payments.ts"><span class="k">import</span> { <span class="t">ServiceUnavailableException</span> } <span class="k">from</span> <span class="s">"@nestjs/common"</span>;
+
+<span class="k">export</span> <span class="k">async</span> <span class="k">function</span> chargeInTime&lt;<span class="t">T</span>&gt;(charge: (signal: <span class="t">AbortSignal</span>) =&gt; <span class="t">Promise</span>&lt;<span class="t">T</span>&gt;, ms: <span class="k">number</span>): <span class="t">Promise</span>&lt;<span class="t">T</span>&gt; {
+  <span class="k">const</span> stop = <span class="k">new</span> <span class="t">AbortController</span>();
+  <span class="k">let</span> timer: <span class="t">NodeJS</span>.<span class="t">Timeout</span> | <span class="k">undefined</span>;
+  <span class="k">const</span> late = <span class="k">new</span> <span class="t">Promise</span>&lt;<span class="k">never</span>&gt;((_, reject) =&gt; {
+    timer = setTimeout(() =&gt; { stop.abort(); reject(<span class="k">new</span> <span class="t">ServiceUnavailableException</span>(<span class="s">"The bank is too slow"</span>)); }, ms);
+  });
+  <span class="k">try</span> { <span class="k">return</span> <span class="k">await</span> <span class="t">Promise</span>.race([charge(stop.signal), late]); }
+  <span class="k">finally</span> { clearTimeout(timer); }
+}</pre><div class="fname">📄 src/payments.spec.ts</div><pre class="src" data-file="src/payments.spec.ts"><span class="k">import</span> { afterEach, beforeEach, expect, it, vi } <span class="k">from</span> <span class="s">"vitest"</span>;
+<span class="k">import</span> { chargeInTime } <span class="k">from</span> <span class="s">"./payments.js"</span>;
+
+beforeEach(() =&gt; { vi.useFakeTimers(); });
+afterEach(() =&gt; { vi.useRealTimers(); });
+
+it(<span class="s">"gives up after 5 seconds and tells the bank"</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">let</span> signal: <span class="t">AbortSignal</span> | <span class="k">undefined</span>;
+  <span class="k">const</span> silentBank = (s: <span class="t">AbortSignal</span>) =&gt; { signal = s; <span class="k">return</span> <span class="k">new</span> <span class="t">Promise</span>&lt;<span class="k">string</span>&gt;(() =&gt; {}); };      <span class="c">// never answers</span>
+  <span class="k">const</span> result = chargeInTime(silentBank, <span class="n">5000</span>);
+  <span class="k">const</span> check = expect(result).rejects.toMatchObject({ status: <span class="n">503</span> });    <span class="c">// listen first, then turn the clock</span>
+  <span class="k">await</span> vi.advanceTimersByTimeAsync(<span class="n">4999</span>);
+  expect(signal!.aborted).toBe(<span class="k">false</span>);
+  <span class="k">await</span> vi.advanceTimersByTimeAsync(<span class="n">1</span>);
+  <span class="k">await</span> check;
+  expect(signal!.aborted).toBe(<span class="k">true</span>);
+});
+it(<span class="s">"leaves no timer behind when the bank is quick"</span>, <span class="k">async</span> () =&gt; {
+  expect(<span class="k">await</span> chargeInTime(<span class="k">async</span> () =&gt; <span class="s">"R-1"</span>, <span class="n">5000</span>)).toBe(<span class="s">"R-1"</span>);
+  expect(vi.getTimerCount()).toBe(<span class="n">0</span>);
+});</pre><div class="cmd"><span>Terminal</span><pre>$ npx tsc -p . --noEmit
+$ npx vitest run --reporter=verbose</pre></div><div class="out"><span>Terminal output</span><pre>
+
+ ✓ src/payments.spec.ts &gt; gives up after 5 seconds and tells the bank
+ ✓ src/payments.spec.ts &gt; leaves no timer behind when the bank is quick
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)</pre></div></div><p>All timers are replaced here, since no real request is sent. The bank is a promise that never ends. After 4,999 milliseconds the signal is still quiet, and after one more it is set. Look at the order in the first test. <code>expect(...).rejects</code> is called before the clock is turned and awaited afterwards. If you turned the clock first, the promise would fail while nobody was listening, and Node.js would report an unhandled rejection. The second test asks how many timers are waiting after a quick answer. Without the <code>clearTimeout</code> it would be one, and in production each payment would keep a timer alive for five seconds. The <code>AbortSignal</code> tells the bank client to close its connection, which <code>Promise.race</code> alone does not do.</p></details></div>
+</div>
+</section>
+<section class="card reveal jsec" id="recap" data-say="recap"><div class="sec-num">Part 10</div><h2><span class="sec-em">📌</span><span>The chapter in one walk</span></h2>
+
+<p>A plain class is tested with <code>new</code>, at the limits of its rules. For a group of classes, take the real module and exchange the bank, the mail and the clock. A stand-in with rules of its own has to pass the same contract as the real thing. Over HTTP you prove that everything is connected, with an app that is dressed by the same function as in <code>main.ts</code>. Repositories meet a real PostgreSQL, one database per worker, copied from a template. Guards are registered with <code>useExisting</code>, and time is turned and not waited for. And the whole suite runs in random order on a machine that is not yours.</p>
+<div class="tw"><table class="jt"><tr><th>When you see this</th><th>Look here first</th></tr>
+<tr><td>injected parts are undefined, only in tests</td><td><code>emitDecoratorMetadata</code> in tsconfig.json</td></tr>
+<tr><td>a wrong body gets 201 in the test</td><td>the pipe is only registered in main.ts</td></tr>
+<tr><td>a replaced guard still says 401</td><td><code>useClass</code> behind <code>APP_GUARD</code></td></tr>
+<tr><td>red together, green alone</td><td>shared data, in memory or in a table</td></tr>
+<tr><td>the test run does not end</td><td>a missing <code>app.close()</code> or <code>pool.end()</code></td></tr>
+<tr><td>a request in a test waits for ever</td><td>fake timers that also stopped the timers of Node.js</td></tr>
+<tr><td>green tests, and the insert fails for users</td><td>a fake without the rules of the table, or a test that never commits</td></tr></table></div>
+<p>The restaurant can now be changed without fear. In the next chapter it learns not to let its guests wait. Mails, receipts and reports move behind the counter into a queue, and there it becomes important what happens when something is done twice.</p>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="practice" data-say="practice"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./nest-auth.html" data-topic="nest-auth"><small>← Previous chapter</small><b>🔐 NestJS login and rights</b></a><a class="next" href="./nest-queues.html" data-topic="nest-queues"><small>Next chapter →</small><b>🧾 NestJS queues</b></a></nav>
+</div>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/nodeviz.js"></script>
+<script src="../../assets/nodeviz3.js"></script>
+<script src="../../assets/jsplay.js"></script>
+<script>
+const PAGE = {"info": {"title": "From the spoon to the guest", "panels": [{"s": [["e", "🥄"], ["t", "999, 1000, 1001", {"b": 1, "size": 11}]], "h": "The spoon", "t": "One class, tested with new.", "more": "Mistakes sit on the limit."}, {"s": [["e", "🎭"], ["t", ".overrideProvider(Bank)", {"b": 1, "size": 11}]], "h": "The understudy", "t": "The real module, one part exchanged.", "more": "Let the bank say no."}, {"s": [["e", "🐘"], ["t", "template menu_template", {"b": 1, "size": 11}]], "h": "The water", "t": "A real database for each worker.", "more": "Ten guests, five portions."}, {"s": [["e", "🎲"], ["t", "--sequence.shuffle.tests", {"b": 1, "size": 11}]], "h": "The alarm", "t": "A red light must mean something.", "more": "Random order, every day."}], "remember": "Test at the limits. Exchange as little as possible, and compare every stand-in with the real thing. Dress the app in one function, use a real PostgreSQL, turn the clock, and repair a test that cries wolf on the day you hear it."}, "real": [["🛰️", "Two units, one missing test", "The <a href=\"https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf\" target=\"_blank\" rel=\"noopener\">report on the Mars Climate Orbiter<\/a> names a file with values in pound-seconds where newton-seconds were expected. An end to end test of this software did not appear to have been done."], ["🎲", "Toast in the office", "In 2016 Google wrote that <a href=\"https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html\" target=\"_blank\" rel=\"noopener\">about 84 percent of the changes from green to red<\/a> involved a flaky test."], ["📘", "One word for global guards", "The <a href=\"https://docs.nestjs.com/fundamentals/testing\" target=\"_blank\" rel=\"noopener\">documentation of Nest<\/a> explains why a global guard has to be registered with useExisting before a test can replace it."]], "quiz": [{"lv": "e", "q": "The rule says that delivery is free from 500 rupees on. Which three sums do you test first?", "o": ["100, 500 and 1000", "499, 500 and 501", "1, 2 and 3", "500, 600 and 700"], "a": 1, "hint": "Where would a wrong sign show up?", "why": "A mistake between greater and greater or equal shows only at 500 itself, and the neighbours prove that the line is in the right place. Round numbers far away agree with both versions."}, {"lv": "e", "q": "Which test finds out that somebody forgot to register the validation pipe?", "o": ["A unit test of the schema", "A call of the controller method with a wrong object", "A check of the types with tsc", "A request over HTTP with a wrong body"], "a": 3, "hint": "Who runs the pipe?", "why": "The pipe works only when a request passes through the app. The schema can be perfect and still not be connected, and a direct call skips the pipe."}, {"lv": "e", "q": "What is a mock, compared with a simple fake?", "o": ["It also remembers how it was called", "It is faster", "It uses a real database", "It is made by Nest"], "a": 0, "hint": "What did we ask the bank object after the order?", "why": "With vi.fn the test could ask how often charge was called and with which values. A fake just works in a small way, such as a menu in memory."}, {"lv": "m", "q": "<code>overrideProvider(AuthGuard)<\/code> has no effect, and requests still get 401. What is the likely reason?", "o": ["The token has run out", "compile() was not awaited", "The guard was registered with useClass behind APP_GUARD", "The guard is asynchronous"], "a": 2, "hint": "Under which name does the guard stand in the container?", "why": "With useClass, the only name is APP_GUARD, so AuthGuard is not found and nothing is replaced. An expired token does not matter to a guard that was replaced."}, {"lv": "m", "q": "The tests are green. In production, a new dish with an existing name gives an error that no test has shown. The tests use a menu in memory. What helps?", "o": ["Write more tests with the fake", "Use a faster fake", "Run the same contract tests against the fake and the real repository", "Catch all errors in the controller"], "a": 2, "hint": "What does the fake not know?", "why": "The fake has no unique rule, so more tests with it repeat the same mistake. The contract shows the difference on the first day."}, {"lv": "m", "q": "Each test runs in a transaction that is rolled back. Which mistake can it not find?", "o": ["A rule that PostgreSQL checks only at the commit", "A wrong column name", "A missing WHERE", "A wrong order of a list"], "a": 0, "hint": "What never happens in such a test?", "why": "A deferred rule is checked at the commit, and there is none. The other three show up as soon as the statement runs."}, {"lv": "m", "q": "Two test files are green alone. Together, one of them is sometimes red. What do you look for first?", "o": ["A slow computer", "A bug in Vitest", "A missing type", "Data that both of them use"], "a": 3, "hint": "What do two files share?", "why": "Most often it is a table or a file on the disk. One of them empties or fills it while the other one is counting. Give each worker its own database."}, {"lv": "m", "q": "Why does the test for the token use <code>toFake: [\"Date\"]<\/code>?", "o": ["Dates are faster than timers", "Real requests need the timers of Node.js", "JWT does not use dates", "Vitest can only replace dates"], "a": 1, "hint": "What would happen to a request if all timers stood still?", "why": "Only the question what time it is should get a different answer. If the timers stop as well, a request may never end."}, {"lv": "h", "q": "A test for a race is written, and it is green at the first run. What should you do before you trust it?", "o": ["Run it a hundred times", "Run it against code that has the race, and see it red", "Add a second try", "Make it slower"], "a": 1, "hint": "What would a test show that cannot find anything?", "why": "Perhaps the requests never met, for example because connections were still being opened. A test that has been red with the bad code has proved that it can see."}, {"lv": "h", "q": "Coverage says 100 percent, and a script that changes the code finds that 3 of 5 changes are not noticed. How is this possible?", "o": ["The script is wrong", "Coverage counts only files", "The tests ran in the wrong order", "The lines were run, but their results were not checked"], "a": 3, "hint": "What does coverage count?", "why": "It counts which lines were touched. Whether an expect would complain about a wrong result is a different question."}, {"lv": "h", "q": "400 tests each fail by chance once in 1,000 runs. About how many of 100 runs are red without any mistake?", "o": ["33", "4", "0", "100"], "a": 0, "hint": "Multiply 0.999 by itself 400 times.", "why": "0.999 to the power of 400 is about 0.67, so 33 of 100 runs are red. Adding up 400 times 0.1 percent gives 40, which is near, but it counts runs with two false alarms twice."}, {"lv": "x", "q": "All injected parts are <code>undefined<\/code> in the tests, and the app itself works. What is different in the tests?", "o": ["compile() is slower", "The decorators are ignored by Node.js", "The files are compiled without emitDecoratorMetadata", "The providers have the wrong scope"], "a": 2, "hint": "Who compiles the files in a test, and with which settings?", "why": "The app was compiled with tsc, and the test by Vitest. If its settings do not write the constructor types, Nest does not know what to bring, and in our run it did not complain."}], "calc": [{"lv": "e", "q": "A route has 4 fields, and each can be wrong in 3 ways. How many different single mistakes are there?", "ans": "12", "hint": "Fields times ways.", "steps": ["<span class=\"eq\">4 × 3 = 12<\/span>", "Test them with the schema alone. Over HTTP one of them is enough."]}, {"lv": "e", "q": "The suite has 250 tests over HTTP, each takes 12 ms. How many seconds do they need one after the other?", "ans": "3", "hint": "First in milliseconds.", "steps": ["<span class=\"eq\">250 × 12 = 3000<\/span> ms, that is 3 seconds"]}, {"lv": "m", "q": "Migrating an empty database takes 4 seconds, copying the template 0.1 seconds. 30 test files each need a database. How many seconds do you save when only the template is migrated?", "ans": "113", "hint": "Compare 30 migrations with one migration and 30 copies.", "steps": ["<span class=\"eq\">30 × 4 = 120<\/span>", "<span class=\"eq\">4 + 30 × 0.1 = 7<\/span>", "<span class=\"eq\">120 − 7 = 113<\/span>"]}, {"lv": "m", "q": "A test fails by chance in 1 of 50 runs. It may try again once. In how many of 10,000 runs is it still red by chance?", "ans": "4", "hint": "It has to fail twice in a row.", "steps": ["<span class=\"eq\">1/50 × 1/50 = 1/2500<\/span>", "<span class=\"eq\">10000 / 2500 = 4<\/span>"]}, {"lv": "h", "q": "All 3 tests of a set are each green in 90 percent of the runs, independently. In how many of 1,000 runs are all three green?", "ans": "729", "hint": "Multiply the chances.", "steps": ["<span class=\"eq\">0.9 × 0.9 × 0.9 = 0.729<\/span>", "That is 729 of 1,000. More than a quarter of the runs is red."]}, {"lv": "h", "q": "A token is made at 11:55:30 and lives 10 minutes. The check refuses from the second <code>exp<\/code> on. What is the last second at which it is good? Write it as HHMMSS.", "ans": "120529", "hint": "Find the end, then go one second back.", "steps": ["The end is 12:05:30.", "One second before it is 12:05:29."]}], "say": [{"id": "top", "h": "Welcome", "en": "The restaurant can be changed every day. In this chapter it gets a safety net, so that nobody is afraid of it.", "hi": "Restaurant रोज़ बदल सकता है। इस chapter में उसे safety net मिलता है, ताकि कोई डरे नहीं।", "kn": "Restaurant ಅನ್ನು ಪ್ರತಿದಿನ ಬದಲಿಸಬಹುದು. ಈ chapter ನಲ್ಲಿ ಅದಕ್ಕೆ ರಕ್ಷಣಾ ಬಲೆ ಸಿಗುತ್ತದೆ, ಯಾರೂ ಹೆದರಬೇಕಿಲ್ಲ.", "or": "Restaurant ପ୍ରତିଦିନ ବଦଳିପାରେ। ଏହି chapter ରେ ତାକୁ ସୁରକ୍ଷା ଜାଲ ମିଳେ, ଯାହାଫଳରେ କେହି ଡରିବେ ନାହିଁ।", "ar": "يمكن تغيير المطعم كل يوم. في هذا الفصل يحصل على شبكة أمان حتى لا يخاف أحد.", "de": "Das Restaurant kann jeden Tag verändert werden. In diesem Kapitel bekommt es ein Sicherheitsnetz, damit niemand Angst davor hat."}, {"id": "setup", "h": "Setup", "en": "You need Vitest, the testing package of Nest, supertest, and a PostgreSQL that holds nothing important.", "hi": "आपको Vitest, Nest का testing package, supertest और एक PostgreSQL चाहिए जिसमें कुछ ज़रूरी न हो।", "kn": "Vitest, Nest ನ testing package, supertest ಮತ್ತು ಮುಖ್ಯವಾದದ್ದು ಏನೂ ಇಲ್ಲದ PostgreSQL ಬೇಕು.", "or": "Vitest, Nest ର testing package, supertest ଓ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ କିଛି ନଥିବା PostgreSQL ଦରକାର।", "ar": "تحتاج إلى Vitest وحزمة الاختبار من Nest و supertest وقاعدة PostgreSQL لا تحوي شيئاً مهماً.", "de": "Du brauchst Vitest, das Testpaket von Nest, supertest und ein PostgreSQL, in dem nichts Wichtiges liegt."}, {"id": "plain", "h": "One class", "en": "Taste the soup with a spoon before the plate goes out. And test the value that stands exactly on the limit.", "hi": "Plate जाने से पहले soup चम्मच से चखें। और ठीक सीमा वाली value को test करें।", "kn": "Plate ಹೋಗುವ ಮೊದಲು ಚಮಚದಿಂದ soup ರುಚಿ ನೋಡಿ. ಮಿತಿಯ ಮೇಲೆ ನಿಖರವಾಗಿ ಇರುವ ಮೌಲ್ಯವನ್ನು ಪರೀಕ್ಷಿಸಿ.", "or": "Plate ଯିବା ପୂର୍ବରୁ ଚାମଚରେ soup ଚାଖନ୍ତୁ। ଏବଂ ଠିକ ସୀମାରେ ଥିବା ମୂଲ୍ୟକୁ ପରୀକ୍ଷା କରନ୍ତୁ।", "ar": "تذوق الحساء بالملعقة قبل أن يخرج الطبق. واختبر القيمة الواقعة على الحد تماماً.", "de": "Koste die Suppe mit dem Löffel, bevor der Teller hinausgeht. Und teste den Wert, der genau auf der Grenze liegt."}, {"id": "module", "h": "The understudy", "en": "An understudy plays the bank in the rehearsal. Let him refuse the card once, and see that the kitchen cooks nothing.", "hi": "Rehearsal में bank की जगह एक stand-in खेलता है। उसे एक बार card मना करने दें और देखें कि kitchen कुछ न पकाए।", "kn": "Rehearsal ನಲ್ಲಿ bank ಬದಲು ಬದಲಿ ನಟ ಆಡುತ್ತಾನೆ. ಒಮ್ಮೆ card ನಿರಾಕರಿಸಲಿ, kitchen ಏನೂ ಬೇಯಿಸಬಾರದು.", "or": "Rehearsal ରେ bank ବଦଳରେ ଜଣେ ବଦଳି ଖେଳେ। ଥରେ card ମନା କରୁ, ଏବଂ ଦେଖନ୍ତୁ kitchen କିଛି ରାନ୍ଧୁନାହିଁ।", "ar": "يمثل البديل دور البنك في التدريب. دعه يرفض البطاقة مرة، وتأكد أن المطبخ لا يطبخ شيئاً.", "de": "Eine Zweitbesetzung spielt in der Probe die Bank. Lass sie die Karte einmal ablehnen und sieh nach, dass die Küche nichts kocht."}, {"id": "contract", "h": "The contract", "en": "A simulator is useful only if someone compares it with a real car. Run the same tests against the fake and the real store.", "hi": "Simulator तभी काम का है जब कोई उसे असली car से मिलाए। Fake और असली store पर वही tests चलाएँ।", "kn": "ನಿಜವಾದ car ಜೊತೆ ಹೋಲಿಸಿದರೆ ಮಾತ್ರ simulator ಉಪಯುಕ್ತ. Fake ಮತ್ತು ನಿಜವಾದ store ಮೇಲೆ ಒಂದೇ tests ನಡೆಸಿ.", "or": "ଅସଲି car ସହ ତୁଳନା କଲେ ହିଁ simulator କାମର। Fake ଓ ଅସଲି store ଉପରେ ସେହି tests ଚଳାନ୍ତୁ।", "ar": "المحاكي مفيد فقط إذا قارنه أحد بسيارة حقيقية. شغّل الاختبارات نفسها على البديل وعلى المخزن الحقيقي.", "de": "Ein Simulator nützt nur, wenn ihn jemand mit einem echten Auto vergleicht. Lass dieselben Tests gegen die Attrappe und den echten Speicher laufen."}, {"id": "http", "h": "The front door", "en": "Send a friend to the front door. Dress the app in one function, so that the tested house is the real one.", "hi": "एक दोस्त को सामने के दरवाज़े से भेजें। App को एक ही function में सजाएँ, ताकि जाँचा गया घर असली हो।", "kn": "ಗೆಳೆಯನನ್ನು ಮುಂಬಾಗಿಲಿಗೆ ಕಳುಹಿಸಿ. App ಅನ್ನು ಒಂದೇ function ನಲ್ಲಿ ಸಜ್ಜುಗೊಳಿಸಿ, ಪರೀಕ್ಷಿಸಿದ ಮನೆ ನಿಜವಾದದ್ದಾಗಿರಲಿ.", "or": "ଜଣେ ସାଙ୍ଗକୁ ସାମ୍ନା ଦ୍ୱାରକୁ ପଠାନ୍ତୁ। App କୁ ଗୋଟିଏ function ରେ ସଜାନ୍ତୁ, ଯାହାଫଳରେ ପରୀକ୍ଷା ହୋଇଥିବା ଘର ଅସଲି ହେବ।", "ar": "أرسل صديقاً إلى الباب الأمامي. جهّز التطبيق في دالة واحدة حتى يكون البيت المختبر هو البيت الحقيقي.", "de": "Schick einen Freund zur Vordertür. Kleide die App in einer Funktion ein, damit das geprüfte Haus das echte ist."}, {"id": "database", "h": "The real database", "en": "You learn to swim in the water. Copy a ready database for each worker, and never trust a test that does not commit.", "hi": "तैरना पानी में ही सीखते हैं। हर worker के लिए तैयार database की copy बनाएँ, और बिना commit वाले test पर भरोसा न करें।", "kn": "ಈಜುವುದನ್ನು ನೀರಿನಲ್ಲಿ ಕಲಿಯುತ್ತೇವೆ. ಪ್ರತಿ worker ಗೆ ಸಿದ್ಧ database ನಕಲು ಮಾಡಿ, commit ಇಲ್ಲದ test ನಂಬಬೇಡಿ.", "or": "ପହଁରିବା ପାଣିରେ ଶିଖାଯାଏ। ପ୍ରତି worker ପାଇଁ ପ୍ରସ୍ତୁତ database ର ନକଲ କରନ୍ତୁ, commit ନଥିବା test କୁ ବିଶ୍ୱାସ କରନ୍ତୁ ନାହିଁ।", "ar": "نتعلم السباحة في الماء. انسخ قاعدة بيانات جاهزة لكل عامل، ولا تثق باختبار لا ينفذ commit.", "de": "Schwimmen lernt man im Wasser. Kopiere für jeden Worker eine fertige Datenbank und traue keinem Test, der nie einen Commit macht."}, {"id": "guards", "h": "Guard and clock", "en": "Give the guard a name, so that a test can replace it. And turn the clock forward and do not wait for it.", "hi": "Guard को नाम दें ताकि test उसे बदल सके। और घड़ी आगे घुमाएँ, उसका इंतज़ार न करें।", "kn": "Guard ಗೆ ಹೆಸರು ಕೊಡಿ, test ಅದನ್ನು ಬದಲಿಸಬಹುದು. ಗಡಿಯಾರವನ್ನು ಮುಂದೆ ತಿರುಗಿಸಿ, ಕಾಯಬೇಡಿ.", "or": "Guard କୁ ନାମ ଦିଅନ୍ତୁ, ଯାହାଫଳରେ test ତାକୁ ବଦଳାଇପାରିବ। ଘଣ୍ଟାକୁ ଆଗକୁ ଘୁରାନ୍ତୁ, ଅପେକ୍ଷା କରନ୍ତୁ ନାହିଁ।", "ar": "أعط الحارس اسماً حتى يستطيع الاختبار استبداله. وقدّم الساعة ولا تنتظرها.", "de": "Gib dem Wächter einen Namen, damit ein Test ihn ersetzen kann. Und stell die Uhr vor, statt auf sie zu warten."}, {"id": "trust", "h": "Trust", "en": "An alarm that rings for toast is ignored when it burns. Repair a test that fails by chance on the same day.", "hi": "जो alarm toast पर बजता है, उसे आग लगने पर कोई नहीं सुनता। संयोग से fail होने वाला test उसी दिन ठीक करें।", "kn": "Toast ಗೆ ಬಾರಿಸುವ alarm ಅನ್ನು ಬೆಂಕಿ ಬಿದ್ದಾಗ ಯಾರೂ ಕೇಳುವುದಿಲ್ಲ. ಆಕಸ್ಮಿಕವಾಗಿ ವಿಫಲವಾಗುವ test ಅದೇ ದಿನ ಸರಿಪಡಿಸಿ.", "or": "Toast ପାଇଁ ବାଜୁଥିବା alarm କୁ ନିଆଁ ଲାଗିଲେ କେହି ଶୁଣନ୍ତି ନାହିଁ। ଅଚାନକ ବିଫଳ ହେଉଥିବା test କୁ ସେହି ଦିନ ସଜାଡ଼ନ୍ତୁ।", "ar": "الإنذار الذي يرن بسبب الخبز المحمص يُهمل عند الحريق. أصلح الاختبار الذي يفشل بالصدفة في اليوم نفسه.", "de": "Ein Alarm, der bei Toast läutet, wird beim Brand überhört. Repariere einen Test, der zufällig scheitert, noch am selben Tag."}, {"id": "lab", "h": "Lab", "en": "Give your notes service a safety net. Then break the code on purpose and count what the tests notice.", "hi": "अपनी notes service को safety net दें। फिर जानबूझकर code तोड़ें और गिनें कि tests क्या पकड़ते हैं।", "kn": "Notes service ಗೆ ರಕ್ಷಣಾ ಬಲೆ ಕೊಡಿ. ನಂತರ ಬೇಕೆಂದೇ code ಮುರಿದು tests ಏನು ಗಮನಿಸುತ್ತವೆ ಎಂದು ಎಣಿಸಿ.", "or": "Notes service କୁ ସୁରକ୍ଷା ଜାଲ ଦିଅନ୍ତୁ। ତାପରେ ଜାଣିଶୁଣି code ଭାଙ୍ଗି ଗଣନ୍ତୁ tests କଣ ଧରନ୍ତି।", "ar": "أعط خدمة الملاحظات شبكة أمان. ثم اكسر الشيفرة عمداً وعدّ ما تلاحظه الاختبارات.", "de": "Gib deinem Notizdienst ein Sicherheitsnetz. Mach dann den Code absichtlich kaputt und zähle, was die Tests bemerken."}, {"id": "recap", "h": "Recap", "en": "The spoon, the understudy, the front door, the water and the clock. Each test answers a different question.", "hi": "चम्मच, stand-in, सामने का दरवाज़ा, पानी और घड़ी। हर test अलग सवाल का जवाब देता है।", "kn": "ಚಮಚ, ಬದಲಿ ನಟ, ಮುಂಬಾಗಿಲು, ನೀರು ಮತ್ತು ಗಡಿಯಾರ. ಪ್ರತಿ test ಬೇರೆ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸುತ್ತದೆ.", "or": "ଚାମଚ, ବଦଳି, ସାମ୍ନା ଦ୍ୱାର, ପାଣି ଓ ଘଣ୍ଟା। ପ୍ରତି test ଅଲଗା ପ୍ରଶ୍ନର ଉତ୍ତର ଦିଏ।", "ar": "الملعقة والبديل والباب الأمامي والماء والساعة. كل اختبار يجيب عن سؤال مختلف.", "de": "Der Löffel, die Zweitbesetzung, die Vordertür, das Wasser und die Uhr. Jeder Test beantwortet eine andere Frage."}, {"id": "practice", "h": "Practice", "en": "Write a small mock, a clock that you can turn, a list of boundary values and a fake that keeps its promises.", "hi": "एक छोटा mock, घुमाई जा सकने वाली घड़ी, boundary values की list और वादे निभाने वाला fake लिखें।", "kn": "ಚಿಕ್ಕ mock, ತಿರುಗಿಸಬಹುದಾದ ಗಡಿಯಾರ, boundary values ಪಟ್ಟಿ ಮತ್ತು ಮಾತು ಉಳಿಸುವ fake ಬರೆಯಿರಿ.", "or": "ଛୋଟ mock, ଘୁରାଯାଇପାରୁଥିବା ଘଣ୍ଟା, boundary values ର ତାଲିକା ଓ କଥା ରଖୁଥିବା fake ଲେଖନ୍ତୁ।", "ar": "اكتب بديلاً صغيراً يسجل النداءات، وساعة يمكنك تدويرها، وقائمة قيم الحدود، وبديلاً يفي بوعوده.", "de": "Schreibe einen kleinen Mock, eine Uhr zum Drehen, eine Liste von Grenzwerten und eine Attrappe, die ihre Versprechen hält."}], "ex": [{"id": "limits", "lv": "e", "title": "Values on the line", "task": "<p>Write <code>limits(low, high)<\/code> for a rule that allows whole numbers from <code>low<\/code> to <code>high<\/code>, both included. Return the six values to test, the one before, the limit and the one after, for each end, sorted, without doubles.<\/p>", "starter": "function limits(low, high) {\n  \n}", "tests": [{"call": "limits(1, 50)", "want": [0, 1, 2, 49, 50, 51]}, {"call": "limits(1, 2)", "want": [0, 1, 2, 3]}, {"call": "limits(5, 5)", "want": [4, 5, 6]}], "solution": "function limits(low, high) {\n  const all = [low - 1, low, low + 1, high - 1, high, high + 1];\n  return [...new Set(all)].sort((a, b) => a - b);\n}", "hint": "Put all six into a Set.", "why": "A mistake at a limit shows only here. sort without a function would put 10 before 9."}, {"id": "spy", "lv": "m", "title": "A mock in ten lines", "task": "<p>Write <code>makeSpy(answer)<\/code>. It returns a function that always gives back <code>answer<\/code> and keeps every call as a list of its arguments in the property <code>calls<\/code>. If <code>answer<\/code> is an <code>Error<\/code>, it is thrown, and the call is kept all the same.<\/p>", "starter": "function makeSpy(answer) {\n  \n}", "tests": [{"call": "(() => { const s = makeSpy(\"R-1\"); return [s(\"Ravi\", 180), s(\"Asha\", 60), s.calls]; })()", "want": ["R-1", "R-1", [["Ravi", 180], ["Asha", 60]]]}, {"call": "(() => { const s = makeSpy(new Error(\"card refused\")); let m; try { s(1); } catch (e) { m = e.message; } return [m, s.calls]; })()", "want": ["card refused", [[1]]]}, {"call": "makeSpy(1).calls", "want": []}], "solution": "function makeSpy(answer) {\n  const spy = (...args) => {\n    spy.calls.push(args);\n    if (answer instanceof Error) throw answer;\n    return answer;\n  };\n  spy.calls = [];\n  return spy;\n}", "hint": "A function is an object and can have properties.", "why": "vi.fn does the same and offers more ways to set the answer."}, {"id": "clock", "lv": "h", "title": "A clock that you can turn", "task": "<p>Write <code>makeClock()<\/code> with three methods. <code>now()<\/code> starts at 0. <code>after(ms, fn)<\/code> plans a function. <code>turn(ms)<\/code> moves the time forward and calls all functions that are due, in the order of their time. While a function runs, <code>now()<\/code> shows the time for which it was planned. A function may plan another one, and if that one is due within the same turn, it runs as well.<\/p>", "starter": "function makeClock() {\n  \n}", "tests": [{"call": "(() => { const c = makeClock(), log = []; c.after(500, () => log.push([\"b\", c.now()])); c.after(200, () => log.push([\"a\", c.now()])); c.turn(499); const early = log.length; c.turn(1); return [early, log, c.now()]; })()", "want": [1, [["a", 200], ["b", 500]], 500]}, {"call": "(() => { const c = makeClock(), log = []; const tick = () => { log.push(c.now()); c.after(100, tick); }; c.after(100, tick); c.turn(350); return [log, c.now()]; })()", "want": [[100, 200, 300], 350]}], "solution": "function makeClock() {\n  let time = 0;\n  let plans = [];\n  return {\n    now: () => time,\n    after(ms, fn) { plans.push({ at: time + ms, fn }); },\n    turn(ms) {\n      const end = time + ms;\n      for (;;) {\n        const next = plans.filter(p => p.at <= end).sort((a, b) => a.at - b.at)[0];\n        if (!next) break;\n        plans = plans.filter(p => p !== next);\n        time = next.at;\n        next.fn();\n      }\n      time = end;\n    },\n  };\n}", "hint": "Look for the next due plan again after each call, because the list may have changed.", "why": "This is how fake timers let five seconds pass in no time."}, {"id": "promises", "lv": "x", "title": "A fake that keeps its word", "task": "<p>Write <code>makeMenu()<\/code> with <code>add(name, price)<\/code> and <code>cheap(max)<\/code>. It must keep the four promises of the contract. Ids start at 1. A name that exists already throws an error with <code>status<\/code> 409. The list includes dishes at exactly <code>max<\/code>, sorted by price and then by id. And nobody may change the store through an object that it has given out.<\/p>", "starter": "function makeMenu() {\n  \n}", "tests": [{"call": "(() => { const m = makeMenu(); m.add(\"Dosa\", 120); m.add(\"Idli\", 60); m.add(\"Vada\", 60); return m.cheap(120).map(d => d.name); })()", "want": ["Idli", "Vada", "Dosa"]}, {"call": "(() => { const m = makeMenu(); m.add(\"Idli\", 60); let s; try { m.add(\"Idli\", 70); } catch (e) { s = e.status; } return [s, m.cheap(60), m.cheap(59)]; })()", "want": [409, [{"id": 1, "name": "Idli", "price": 60}], []]}, {"call": "(() => { const m = makeMenu(); const d = m.add(\"Idli\", 60); d.price = 1; m.cheap(100)[0].price = 2; return m.cheap(100)[0].price; })()", "want": 60}], "solution": "function makeMenu() {\n  const dishes = [];\n  return {\n    add(name, price) {\n      if (dishes.some(d => d.name === name)) throw Object.assign(new Error(`${name} is on the menu already`), { status: 409 });\n      const dish = { id: dishes.length + 1, name, price };\n      dishes.push(dish);\n      return { ...dish };\n    },\n    cheap(max) {\n      return dishes.filter(d => d.price <= max).sort((a, b) => a.price - b.price || a.id - b.id).map(d => ({ ...d }));\n    },\n  };\n}", "hint": "Give out copies with { ...dish }.", "why": "A database always gives copies. A fake that hands out its own objects lets tests pass that change them by accident."}], "dg": {}, "lanes": {}, "play": {}};
+JSPLAY.page({ title: "Testing a NestJS service: Vitest, TestingModule, supertest and a real PostgreSQL", subject: "javascript" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 9 · Topic 9 of 13 · Professional" data-sheet="./cheatsheet.html#nest-test"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+</body>
+</html>

@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Background jobs in Go: outbox, SKIP LOCKED, River, idempotency keys and draining · Go Programming</title>
+<meta name="description" content="Go background jobs tutorial: River queue PostgreSQL riverqueue InsertTx, transactional outbox pattern, SELECT FOR UPDATE SKIP LOCKED worker pool, retries exponential backoff jitter JobCancel JobSnooze MaxAttempts, idempotency key ON CONFLICT DO NOTHING unique constraint, at least once delivery, graceful shutdown drain workers SIGTERM SoftStopTimeout, periodic unique jobs">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+<link rel="stylesheet" href="../../assets/clearwhy.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=svc">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=svc" target="_top">Go Programming</a><span>›</span><span>Go services</span><span>›</span><span>Step 3: Jobs and operation</span><span>›</span><span>Background jobs</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 3 · Topic 1 of 3 · Advanced</div>
+    <h1>Background jobs in Go: outbox, SKIP LOCKED, River, idempotency keys and draining</h1>
+    <p class="lead">Move slow work out of your handlers without losing any of it: an outbox in the same transaction, a queue on PostgreSQL with SKIP LOCKED, River with retries and limits, idempotency keys that make a second request and a second try harmless, and a clean stop on every deploy.</p>
+    <div class="cv-chips"><span class="cv-chip">About 95 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">5 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-svc-jobs" data-topic="cheatsheet" data-h="go-svc-jobs">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Work that the guest should not wait for</span></a></li><li><a href="#outbox" data-l="outbox"><span class="n">2</span><span class="t">The outbox: one commit for the fact and the message</span></a></li><li><a href="#skip" data-l="skip"><span class="n">3</span><span class="t">Many workers, and no message taken twice</span></a></li><li><a href="#river" data-l="river"><span class="n">4</span><span class="t">River: the same idea as a finished library</span></a></li><li><a href="#retry" data-l="retry"><span class="n">5</span><span class="t">Failing well: pauses, limits and giving up</span></a></li><li><a href="#key" data-l="key"><span class="n">6</span><span class="t">Doing it twice without doing harm</span></a></li><li><a href="#drain" data-l="drain"><span class="n">7</span><span class="t">Closing time: stop without dropping anything</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">Practice: a back room for your service</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>Work that the guest should not wait for</h2>
+<p>You bring a coat to the cleaner. The woman at the counter writes a slip, tears it in two, gives you one half and pins the other half to the coat. This takes one minute. The cleaning takes a day, and nobody expects you to stand at the counter for a day. You leave, the coat hangs in a row with others, and in the back room somebody takes one coat after the other. If a machine breaks, the coat waits a little longer. You do not even hear about it.</p>
+<p>A web service has a counter and a back room as well. The counter is the handler. It should do the part that the guest needs now, and hand over the rest on a slip. The slip is called a <b>job</b>, the row of coats is a <b>queue</b>, and the person in the back room is a <b>worker</b>, which in Go is a goroutine that takes jobs in a loop. The picture is wrong in one respect. A coat exists only once, so it cannot be cleaned twice by mistake. A job is a piece of data, and it can very well be done twice. Lesson 6 is about that.</p>
+<h3>What a slow handler costs</h3>
+<p>Think of the bank from the data chapter. After each transfer it should send a mail with the receipt. Suppose the transfer takes 5 ms in the database and the mail service answers after 300 ms. If the handler does both, the guest waits 305 ms, and almost all of this is the mail. A server that can handle 100 requests at the same moment manages 100 divided by 0.305, which is about 330 transfers in a second. Without the mail the same places would be enough for 20,000.</p>
+<p>The bigger trouble is not the speed. On some afternoon the mail service is down. Now every transfer waits for it, runs into a time limit and gives the guest an error, although his money has moved. A small helper has stopped the whole bank. The rule that follows is simple. The answer to the guest may depend only on things that the answer is about.</p>
+<h3>The tempting two letters</h3>
+<p>Go makes it very easy to push work aside. You write <code>go</code> in front of the call, and the handler returns at once. The program below does it for five orders. Each receipt needs 300 ms more than the one before, so that you can see the order. After 0.75 seconds somebody stops the program, just like a deploy does several times a day.</p>
+<div class="go-run go-proj go-svc" data-k="lost"><div class="pl-h"><span>lost: receipts in goroutines, and a deploy</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// sendReceipt stands for a call to a mail service. Each one takes a little longer here, so that the order is clear.</span>
+<span class="ln">func sendReceipt(order int) {</span>
+<span class="ln">	time.Sleep(time.Duration(order) * 300 * time.Millisecond)</span>
+<span class="ln">	fmt.Println(&quot;receipt for order&quot;, order, &quot;sent&quot;)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	for order := 1; order &lt;= 5; order++ {</span>
+<span class="ln">		go sendReceipt(order) // the handler does not wait</span>
+<span class="ln">		fmt.Println(&quot;order&quot;, order, &quot;answered: 201 Created&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	time.Sleep(time.Hour) // the server would now wait for the next requests</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 16</b> The handler goes on at once. Nobody holds the end of this goroutine.</li><li><b>Line 19</b> Stands for the server that waits for requests.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go build -o shop . &amp;&amp; timeout -s TERM 0.75 ./shop || echo &quot;(the program was stopped after 0.75 s)&quot;
+order 1 answered: 201 Created
+order 2 answered: 201 Created
+order 3 answered: 201 Created
+order 4 answered: 201 Created
+order 5 answered: 201 Created
+receipt for order 1 sent
+receipt for order 2 sent
+(the program was stopped after 0.75 s)</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>All five guests read 201 Created. The receipts of order 1 and order 2 went out, after 300 and 600 ms. Receipt 3 was due at 900 ms, and at this time the program no longer existed. Three receipts are missing, and look at what is not there either: no error, no line in a log, no row in a table. The only place that knew about these receipts was the memory of the process. With the process the knowledge disappeared.</p>
+<p>A goroutine has other weak points as a back room. If the mail service answers with an error, nobody tries again. If a thousand orders arrive in one minute, a thousand goroutines call the mail service at the same time, and it may shut the door on you. And a panic in a goroutine ends the whole server, because the recovery middleware of Gin only guards the goroutine of the request.</p>
+<h3>What a real back room needs</h3>
+<p>So we can write down what we are looking for, and each point answers one of the troubles above.</p>
+<ul><li>A job must survive the end of the program. It has to be stored outside of the memory before the guest gets his answer.</li><li>A failed job must be tried again, later and not forever.</li><li>The number of workers must be limited, whatever the number of guests.</li><li>Somebody must be able to look: how many jobs wait, how old the oldest is, which ones failed.</li></ul>
+<p>For the storage you could use a separate system such as Redis, RabbitMQ or Kafka. Our service has a PostgreSQL already, with backups and with transactions, and PostgreSQL can play the queue too. That turns out to be more than a way to save one server. In the next lesson you will see that a queue inside the same database solves a problem which two separate systems cannot solve.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Place for the job</th><th>Survives a restart</th><th>Good for</th></tr></thead><tbody><tr><td>A goroutine</td><td>No</td><td>Work that may get lost, such as counting views</td></tr><tr><td>A table in your own database</td><td>Yes</td><td>Most services, up to thousands of jobs in a second</td></tr><tr><td>Redis with a library</td><td>Yes, if Redis saves to disk</td><td>Very many tiny jobs, when Redis is there anyway</td></tr><tr><td>A broker such as RabbitMQ or Kafka</td><td>Yes</td><td>Many services that listen to the same messages</td></tr></tbody></table></div>
+<h3>When go is good enough</h3>
+<p>Not every task needs a slip. If you count page views and lose ten of them in a deploy, nobody is hurt. For such work a goroutine is fine, as long as you limit how many run and catch panics inside. The question to ask is what happens when this work silently does not take place. If the answer is that a person will miss something, the work belongs into a queue.</p>
+<p>A second common belief is that a queue makes things faster. The mail still needs its 300 ms. Only the waiting moved from the guest to the back room. If jobs arrive faster than the workers can finish them, day after day, the row of coats grows without end. A queue helps with a rush at noon. It does not help when the workers are too few all day long.</p>
+<p>The next story shows how a row of waiting jobs can bring down a well known company.</p>
+<div class="go-story"><div class="go-sh"><b>When the queue had no room to empty itself</b><small>December 2017, Slack Engineering</small></div><div><p>Slack wrote that about a year earlier it had a significant outage because of its job queue. The database had become slow, so the jobs took longer, and more and more of them piled up in Redis, until Redis reached its memory limit. Now no new job could be added. The bitter part came next. Taking a job out needed a little free memory in Redis too. So the queue stayed locked even after the database was well again, and people had to repair it by hand.</p><p>At that time the system handled more than 1.4 billion jobs on its busiest days. The lesson fits small systems as well: watch the length of the queue, and know what happens when it is full.</p></div><a href="https://slack.engineering/scaling-slacks-job-queue/" target="_blank" rel="noopener">Read the source</a></div>
+<p>To keep in mind: answer the guest with what he needs now, write everything else down in a safe place before you answer, and let workers do it. The memory of a process is not a safe place.</p>
+<div class="ga-setup"><b>Set it up: what you need for this chapter</b><ol><li><b>Windows</b> Go 1.27 and the PostgreSQL from the data chapter. In PowerShell set the address with <code>$env:DATABASE_URL="postgres://postgres:yourpassword@localhost:5432/bank?sslmode=disable"</code>.</li><li><b>macOS</b> The same. <code>brew services start postgresql@16</code>, then <code>export DATABASE_URL="postgres://localhost:5432/bank?sslmode=disable"</code>.</li><li><b>Linux</b> The same. <code>sudo systemctl start postgresql</code>, then <code>export DATABASE_URL=...</code> as on macOS.</li><li><b>River</b> <code>go get github.com/riverqueue/river@v0.51.3 github.com/riverqueue/river/riverdriver/riverpgxv5@v0.51.3</code>. River is a library, so there is no server to install.</li><li><b>sqlc</b> The bank of the last lessons needs the sqlc program from the data chapter. Run <code>sqlc generate</code> before <code>go run .</code></li></ol></div>
+<div class="ml-link ga-see"><div><b>The data layer</b><span>The bank, its transactions and its migrations. This chapter builds on it.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-svc-data" target="_top">Open that chapter</a></div><p>The general theory of queues and of delivery is told in the System Design course, in the chapters about message queues and about delivery guarantees. You can read them later. Everything needed here is explained here.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="outbox" data-l="outbox" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>The outbox: one commit for the fact and the message</h2>
+<p>An old rule in a law office says that no letter leaves the house directly. The clerk who closes a case puts two things into the same folder, the signed decision and the finished letter, and then the folder goes into the cabinet. Twice a day the messenger opens the cabinet, takes the letters that are not stamped yet, brings them to the post and stamps the copies. If the clerk faints before the folder is in the cabinet, there is neither a decision nor a letter. If the messenger is ill, the letters wait. No case is ever closed without its letter.</p>
+<p>The cabinet is your database, putting the folder into it is the <b>commit</b>, and the tray with the letters is a table named <b>outbox</b>. The messenger is a worker, often called a <b>relay</b>. The comparison is weak where the messenger is concerned. A human remembers that he was at the post already, even if he forgot the stamp. A program that crashes remembers nothing.</p>
+<h3>Two steps, and a gap between them</h3>
+<p>A transfer now has two effects. A row must appear in our database, and a message must reach a mail service that belongs to somebody else. One transaction covers one database. It cannot include a foreign server. So there are two steps, and one of them comes first. This is known as the <b>dual write</b> problem.</p>
+<p>Whichever order you choose, there is a gap in the middle, perhaps one millisecond wide. The machine can lose power in this gap, the process can be killed, or the network can break. A millisecond sounds like nothing. With 100,000 transfers a day the gaps add up to 100 seconds a day, and deploys do not look at the clock. Try both orders in the animation, then the outbox with the same crash.</p>
+<div class="cvz" data-viz="gsvout"></div>
+<p>With the mail first, Ravi read about money that never came. With the commit first, the money came and nobody told him. The outbox was calm in both cases, because there was only one step that counted. The two rows became visible together. After that moment a crash could delay the mail and no longer lose it. In the last tip you also saw the price: the mail went out and the machine died before the row was marked, so it went out again.</p>
+<h3>The same three ways in Go</h3>
+<p>The program plays all three ways, each once without and once with a crash. The crash is played by a <code>return</code> between the steps, which has the same effect, since nothing after it runs. After each round the relay starts, as it would after a restart, and then we count.</p>
+<div class="go-run go-proj go-svc" data-k="dual"><div class="pl-h"><span>dual: three ways, with and without a crash</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var errCrash = errors.New(&quot;the machine lost power&quot;)</span>
+<span class="ln"></span>
+<span class="ln">var sent []string // what the mail service has received</span>
+<span class="ln"></span>
+<span class="ln">func send(text string) { sent = append(sent, text) }</span>
+<span class="ln"></span>
+<span class="ln">// Each way saves a transfer and announces it. With crash=true the program dies between the two steps.</span>
+<span class="ln">func mailFirst(ctx context.Context, pool *pgxpool.Pool, crash bool) error {</span>
+<span class="ln">	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {</span>
+<span class="ln">		if _, err := tx.Exec(ctx, &quot;INSERT INTO transfers (amount) VALUES (30)&quot;); err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln">		send(&quot;30 rupees moved&quot;)</span>
+<span class="ln">		if crash {</span>
+<span class="ln">			return errCrash // no commit any more</span>
+<span class="ln">		}</span>
+<span class="ln">		return nil</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func commitFirst(ctx context.Context, pool *pgxpool.Pool, crash bool) error {</span>
+<span class="ln">	if _, err := pool.Exec(ctx, &quot;INSERT INTO transfers (amount) VALUES (30)&quot;); err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	if crash {</span>
+<span class="ln">		return errCrash // nobody remembers the mail</span>
+<span class="ln">	}</span>
+<span class="ln">	send(&quot;30 rupees moved&quot;)</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func withOutbox(ctx context.Context, pool *pgxpool.Pool, crash bool) error {</span>
+<span class="ln">	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {</span>
+<span class="ln">		if _, err := tx.Exec(ctx, &quot;INSERT INTO transfers (amount) VALUES (30)&quot;); err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln">		if crash {</span>
+<span class="ln">			return errCrash</span>
+<span class="ln">		}</span>
+<span class="ln">		_, err := tx.Exec(ctx, &quot;INSERT INTO outbox (body) VALUES (&#x27;30 rupees moved&#x27;)&quot;)</span>
+<span class="ln">		return err</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// relay sends what waits in the outbox, oldest first, and marks it.</span>
+<span class="ln">func relay(ctx context.Context, pool *pgxpool.Pool) error {</span>
+<span class="ln">	rows, err := pool.Query(ctx, &quot;SELECT id, body FROM outbox WHERE sent_at IS NULL ORDER BY id&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	type message struct {</span>
+<span class="ln">		ID   int64</span>
+<span class="ln">		Body string</span>
+<span class="ln">	}</span>
+<span class="ln">	list, err := pgx.CollectRows(rows, pgx.RowToStructByName[message])</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		return err</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, m := range list {</span>
+<span class="ln">		send(m.Body)</span>
+<span class="ln">		if _, err := pool.Exec(ctx, &quot;UPDATE outbox SET sent_at = now() WHERE id = $1&quot;, m.ID); err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	pool.Exec(ctx, &quot;CREATE TABLE transfers (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, amount bigint NOT NULL)&quot;)</span>
+<span class="ln">	pool.Exec(ctx, &quot;CREATE TABLE outbox (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, body text NOT NULL, sent_at timestamptz)&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	ways := []struct {</span>
+<span class="ln">		name string</span>
+<span class="ln">		do   func(context.Context, *pgxpool.Pool, bool) error</span>
+<span class="ln">	}{{&quot;mail, then commit&quot;, mailFirst}, {&quot;commit, then mail&quot;, commitFirst}, {&quot;outbox&quot;, withOutbox}}</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(&quot;way                 crash   transfers  mails&quot;)</span>
+<span class="ln">	for _, w := range ways {</span>
+<span class="ln">		for _, crash := range []bool{false, true} {</span>
+<span class="ln">			pool.Exec(ctx, &quot;TRUNCATE transfers, outbox&quot;)</span>
+<span class="ln">			sent = nil</span>
+<span class="ln">			w.do(ctx, pool, crash)</span>
+<span class="ln">			if err := relay(ctx, pool); err != nil { // the relay runs after every restart</span>
+<span class="ln">				log.Fatal(err)</span>
+<span class="ln">			}</span>
+<span class="ln">			var n int</span>
+<span class="ln">			pool.QueryRow(ctx, &quot;SELECT count(*) FROM transfers&quot;).Scan(&amp;n)</span>
+<span class="ln">			verdict := &quot;ok&quot;</span>
+<span class="ln">			if n != len(sent) {</span>
+<span class="ln">				verdict = &quot;WRONG&quot;</span>
+<span class="ln">			}</span>
+<span class="ln">			fmt.Printf(&quot;%-19s %-7v %-10d %-6d %s\n&quot;, w.name, crash, n, len(sent), verdict)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 28</b> BeginFunc sees the error and rolls back. The mail is already on its way.</li><li><b>Line 39</b> The transfer is final. The next line would have been the mail.</li><li><b>Line 53</b> The message is a row, in the same transaction as the transfer.</li><li><b>Line 60</b> Everything that is not stamped yet.</li><li><b>Line 74</b> The stamp. A crash just before this line sends the message again.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+way                 crash   transfers  mails
+mail, then commit   false   1          1      ok
+mail, then commit   true    0          1      WRONG
+commit, then mail   false   1          1      ok
+commit, then mail   true    1          0      WRONG
+outbox              false   1          1      ok
+outbox              true    0          0      ok</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Read the column with the mails next to the one with the transfers. They should always be equal. In the rows without a crash all three ways are right, and this is why a test on your laptop will never complain. The two rows marked WRONG are the gap. For the mail first it is 0 transfers and 1 mail, for the commit first 1 transfer and 0 mails. The outbox shows 0 and 0 after its crash. That is a correct result. The guest got an error, nothing happened, and he can try again.</p>
+<p>Look at <code>withOutbox</code> once more. There is nothing clever in it. It is the ordinary transaction from the data chapter with one more insert. The whole trick is that the message became a row, and rows are something that a transaction can protect.</p>
+<h3>What to write into the message</h3>
+<p>Our toy stores a finished text. In real life store a small set of facts, such as the kind of the message and the number of the transfer. The worker reads the rest fresh when it runs. This keeps private data out of a second table. It has one catch that you should decide on purpose. If somebody changes his address between the transfer and the mail, a fresh read finds the new address. For a mail that is good. For a message such as <i>the price was 30</i> it would be wrong, so there the value itself belongs into the message.</p>
+<h3>How the relay finds its work</h3>
+<p>The simplest relay asks the table once a second. This is called <b>polling</b>. It is boring and it cannot miss anything. PostgreSQL can also ring a bell. With <code>NOTIFY</code> in the transaction and <code>LISTEN</code> in the worker, the worker wakes up a moment after the commit. The bell does not store anything, though. If the worker is just restarting, it does not hear it. So good relays do both, they listen to the bell and still look into the table now and then.</p>
+<p>A partial index keeps the search quick when the table is large, <code>CREATE INDEX ON outbox (id) WHERE sent_at IS NULL</code>. It contains only the rows that still wait. And sent rows must be deleted at some time, for example after a week, otherwise the outbox becomes the largest table of your database.</p>
+<h3>The price, and a wrong hope</h3>
+<p>You pay with one more insert in each transaction and with a delay of some milliseconds. In return the message is bound to the fact. If a lost message does not matter, leave the outbox out.</p>
+<p>Many people hope that somewhere there is a setting for exactly once. They search for it in the queue product. But the gap between sending and marking exists in every system that talks to somebody else. You can only choose on which side you want to fall. If you mark first and send afterwards, a message may get lost, and this is called <b>at most once</b>. If you send first and mark afterwards, a message may come twice, <b>at least once</b>. The outbox chooses the second. Lesson 6 makes the second copy harmless.</p>
+<p>To keep in mind: when a change in your database must be told to somebody, write the message into the same transaction, and let a worker deliver it later. The message can come twice, and it cannot vanish.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="skip" data-l="skip" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>Many workers, and no message taken twice</h2>
+<p>In the kitchen of a busy canteen the orders hang on a rail. Three cooks work there. The easy rule would be that each cook makes the oldest order. But all three look up at the same second, see the same slip, and three plates of the same soup arrive at one table. A better rule has two halves. Take the slip off the rail and put it in front of you, so that nobody else can take it. And if a slip is in somebody's hand, do not wait for him, take the next one.</p>
+<p>Each cook is a worker, the rail is the outbox table, and holding a slip means to hold a <b>row lock</b>. You know row locks from the data chapter, where two transfers changed the same account. The difference to the canteen is what happens when a cook drops dead. In the kitchen his slip lies on the floor. In PostgreSQL the lock belongs to his connection, and when the connection ends, the slip is back on the rail by itself.</p>
+<h3>Why more than one worker</h3>
+<p>Our relay from the last lesson sent one message after the other. If a mail takes 50 ms, it manages 20 in a second. When 60 transfers arrive in a second, 40 more are waiting after each second. So we need several workers, perhaps on several machines, because the service runs in several copies anyway. All of them look into the same table.</p>
+<p>The animation shows three rules. Begin with no lock, then <code>FOR UPDATE</code>, then the full rule.</p>
+<div class="cvz" data-viz="gsvskip"></div>
+<p>Without a lock the workers were busy and useless at the same time, since all of them had the same message. With <code>FOR UPDATE</code> the result was right, but two of three workers stood still. Only the last rule was right and quick. Notice that the workers never talked to each other. The lock in the table was all the agreement they needed.</p>
+<h3>The words at the end of the query</h3>
+<p>A plain <code>SELECT</code> takes no row lock. With <code>FOR UPDATE</code> at its end the query says: I am going to change these rows, so hold them for me until my transaction ends. A second transaction that wants the same row waits. This is right for a bank account, where the second one really needs this one row.</p>
+<p>A worker is different. He does not need this message, any message will do. <code>SKIP LOCKED</code> tells PostgreSQL to act as if locked rows were not there. The query below runs in three versions with three workers and twelve messages. Sending is played by a sleep of 50 ms.</p>
+<div class="go-run go-proj go-svc" data-k="queue"><div class="pl-h"><span>queue: three workers and twelve messages</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// next takes one message, works on it for 50 ms and marks it. It reports false when nothing is left.</span>
+<span class="ln">func next(ctx context.Context, pool *pgxpool.Pool, lock string, work func(id int64)) (bool, error) {</span>
+<span class="ln">	var id int64</span>
+<span class="ln">	err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {</span>
+<span class="ln">		err := tx.QueryRow(ctx, &quot;SELECT id FROM outbox WHERE sent_at IS NULL ORDER BY id LIMIT 1 &quot;+lock).Scan(&amp;id)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln">		work(id)</span>
+<span class="ln">		_, err = tx.Exec(ctx, &quot;UPDATE outbox SET sent_at = now() WHERE id = $1&quot;, id)</span>
+<span class="ln">		return err</span>
+<span class="ln">	})</span>
+<span class="ln">	if errors.Is(err, pgx.ErrNoRows) {</span>
+<span class="ln">		return false, nil</span>
+<span class="ln">	}</span>
+<span class="ln">	return err == nil, err</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func run(ctx context.Context, pool *pgxpool.Pool, name, lock string) {</span>
+<span class="ln">	pool.Exec(ctx, &quot;TRUNCATE outbox RESTART IDENTITY&quot;)</span>
+<span class="ln">	pool.Exec(ctx, &quot;INSERT INTO outbox (body) SELECT &#x27;message &#x27; || n FROM generate_series(1, 12) n&quot;)</span>
+<span class="ln">	times := map[int64]int{} // how often each message was sent</span>
+<span class="ln">	var mu sync.Mutex</span>
+<span class="ln">	work := func(id int64) {</span>
+<span class="ln">		time.Sleep(50 * time.Millisecond) // the mail service answers</span>
+<span class="ln">		mu.Lock()</span>
+<span class="ln">		times[id]++</span>
+<span class="ln">		mu.Unlock()</span>
+<span class="ln">	}</span>
+<span class="ln">	start := time.Now()</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	for range 3 {</span>
+<span class="ln">		wg.Go(func() {</span>
+<span class="ln">			for {</span>
+<span class="ln">				more, err := next(ctx, pool, lock, work)</span>
+<span class="ln">				if err != nil {</span>
+<span class="ln">					log.Print(err)</span>
+<span class="ln">				}</span>
+<span class="ln">				if !more {</span>
+<span class="ln">					return</span>
+<span class="ln">				}</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln">	took := time.Since(start)</span>
+<span class="ln">	twice := 0</span>
+<span class="ln">	for _, n := range times {</span>
+<span class="ln">		if n &gt; 1 {</span>
+<span class="ln">			twice++</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Printf(&quot;%-24s %2d messages, %2d of them sent more than once, about %.1f s\n&quot;, name, len(times), twice, took.Seconds())</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	pool.Exec(ctx, &quot;CREATE TABLE outbox (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, body text NOT NULL, sent_at timestamptz)&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	run(ctx, pool, &quot;no lock&quot;, &quot;&quot;)</span>
+<span class="ln">	run(ctx, pool, &quot;FOR UPDATE&quot;, &quot;FOR UPDATE&quot;)</span>
+<span class="ln">	run(ctx, pool, &quot;FOR UPDATE SKIP LOCKED&quot;, &quot;FOR UPDATE SKIP LOCKED&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	// a worker dies in the middle of its message</span>
+<span class="ln">	pool.Exec(ctx, &quot;TRUNCATE outbox RESTART IDENTITY&quot;)</span>
+<span class="ln">	pool.Exec(ctx, &quot;INSERT INTO outbox (body) VALUES (&#x27;message 1&#x27;), (&#x27;message 2&#x27;)&quot;)</span>
+<span class="ln">	take := func(tx pgx.Tx) (id int64) {</span>
+<span class="ln">		tx.QueryRow(ctx, &quot;SELECT id FROM outbox WHERE sent_at IS NULL ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED&quot;).Scan(&amp;id)</span>
+<span class="ln">		return id</span>
+<span class="ln">	}</span>
+<span class="ln">	conn, err := pgx.Connect(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	a, _ := conn.Begin(ctx)</span>
+<span class="ln">	fmt.Println(&quot;worker A takes message&quot;, take(a))</span>
+<span class="ln">	b, _ := pool.Begin(ctx)</span>
+<span class="ln">	fmt.Println(&quot;worker B takes message&quot;, take(b))</span>
+<span class="ln">	b.Rollback(ctx)</span>
+<span class="ln">	conn.Close(ctx) // the process of worker A is gone, it never said a word about it</span>
+<span class="ln">	time.Sleep(50 * time.Millisecond)</span>
+<span class="ln">	c, _ := pool.Begin(ctx)</span>
+<span class="ln">	fmt.Println(&quot;A is dead, worker C takes message&quot;, take(c))</span>
+<span class="ln">	c.Rollback(ctx)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 20</b> The three versions differ only in these last words.</li><li><b>Line 28</b> Nothing is left that this worker could take.</li><li><b>Line 47</b> Three workers. They could just as well stand on three machines.</li><li><b>Line 100</b> No commit and no rollback. The connection simply ends.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+no lock                  12 messages, 12 of them sent more than once, about 0.6 s
+FOR UPDATE               12 messages,  0 of them sent more than once, about 0.6 s
+FOR UPDATE SKIP LOCKED   12 messages,  0 of them sent more than once, about 0.2 s
+worker A takes message 1
+worker B takes message 2
+A is dead, worker C takes message 1</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Take the times first. Twelve messages of 50 ms are 600 ms of work. With three workers side by side that is 200 ms, and the last version reaches it, about 0.2 seconds. The version with <code>FOR UPDATE</code> also had three workers and needed 0.6 seconds, exactly as long as one worker alone. You could start fifty workers there, and nothing would change.</p>
+<p>The version without a lock is the worst of all. It took just as long, and in our run all 12 messages were sent more than once. A colleague who sees that the queue is slow may add workers, and then every customer gets even more copies of the same mail.</p>
+<h3>A worker dies in the middle</h3>
+<p>The last three lines of the output show the scene that makes this design so pleasant. Worker A takes message 1 and has not finished. Worker B asks and gets message 2, because message 1 is locked. Then the connection of A ends without a commit. Nobody had to notice this and nobody had to clean up. PostgreSQL rolled the transaction back, the lock was gone, and worker C received message 1.</p>
+<p>Under the surface a row lock is a small mark inside the row itself, with the number of the transaction that holds it. Whoever meets the mark checks if this transaction is still running. If it is not, the mark means nothing any more. So there is no list of locks that could be left over after a crash.</p>
+<h3>The price of holding a lock while you work</h3>
+<p>Our little queue has a flaw that you should find by yourself if you remember the data chapter. There we said that nobody should wait for a slow service inside an open transaction. Here the worker does exactly this, it keeps the transaction open while the mail service answers. For 50 ms and three workers this is acceptable. For a video that takes ten minutes it is not. Each worker occupies a connection all the time, and the database cannot clean up old row versions as long as the transaction is open.</p>
+<p>Large queues therefore take the slip in a short transaction. They lock the row, write <i>running</i> into it, commit, and work without any lock. After the work a second short transaction writes <i>completed</i>. Now the connection is free in between. The price moves to another place. If the worker dies, the row says running forever, and somebody has to notice that. So such a queue needs a helper that looks for jobs which have been running for too long. River from the next lesson works like this, and now you know why.</p>
+<div class="tw"><table class="cvt "><thead><tr><th></th><th>Lock held while working</th><th>State written, then work</th></tr></thead><tbody><tr><td>Connection during the work</td><td>Occupied</td><td>Free</td></tr><tr><td>A worker dies</td><td>The row is free at once</td><td>The row says running until a helper finds it</td></tr><tr><td>Good for</td><td>Jobs of milliseconds, a table of your own</td><td>Jobs of any length</td></tr><tr><td>Example</td><td>The program above</td><td>River</td></tr></tbody></table></div>
+<h3>The order is no longer fixed</h3>
+<p>With several workers message 2 can be finished before message 1. For receipts this is harmless. For the messages <i>account opened</i> and <i>account closed</i> it is not. If the order matters, let one single worker do all messages of the same account, or put a number into each message, so that the receiver can ignore an old one.</p>
+<p>It is a common belief that a database is the wrong tool for a queue. Twenty years ago this was good advice, because <code>FOR UPDATE</code> was all we had, and you have just seen how it behaves. <code>SKIP LOCKED</code> came with PostgreSQL 9.5 and was made for this use.</p>
+<p>To keep in mind: <code>SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1</code> gives each worker its own row without waiting. When a worker dies, the lock dies with it.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="river" data-l="river" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>River: the same idea as a finished library</h2>
+<p>You can build a shelf from boards, and after the last lesson you could. For one row of books that is fine. When the whole library needs shelves, with ladders, labels and a rule about how much each board may carry, you buy a system, and you choose it well because you have built one yourself. You know what to look for.</p>
+<p>Our own queue lacks many things. It has no second try, no pause between tries, no jobs for tomorrow, no time limit and no list of failed jobs. <b>River</b> is a Go library that has them. It stores its jobs in your PostgreSQL and is made for pgx. The comparison with a shelf ends at one point. A bought shelf hides nothing from you, while a library can do surprising things under the surface, so this lesson also looks into the table behind it.</p>
+<h3>Three pieces of a job</h3>
+<p>A job in River has three parts. The first is a struct with the facts that the worker needs, the <b>arguments</b>. It is stored as JSON. The second is a method <code>Kind</code>, which gives the job a fixed name. The third is a <b>worker</b>, a type with a method <code>Work</code>. A <b>client</b> connects everything. The same client inserts jobs and runs the workers.</p>
+<p>The name from <code>Kind</code> is stored in the table, not the name of your Go type. So you may rename the struct as often as you like. If you change the text in <code>Kind</code>, the jobs that already wait carry the old name, and no worker feels responsible for them.</p>
+<h3>The first program</h3>
+<p>The program creates the tables of River, then pays three times. Each payment is one transaction with two inserts, the transfer and the job. The second payment is over a limit and returns an error after the job was inserted. Try to say in advance how many jobs will be in the table.</p>
+<div class="go-run go-proj go-svc" data-k="river"><div class="pl-h"><span>river: two inserts, one commit</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/riverdriver/riverpgxv5&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/rivermigrate&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// ReceiptArgs is what the job must know. It is stored as JSON.</span>
+<span class="ln">type ReceiptArgs struct {</span>
+<span class="ln">	TransferID int64 `json:&quot;transfer_id&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (ReceiptArgs) Kind() string { return &quot;receipt&quot; }</span>
+<span class="ln"></span>
+<span class="ln">type ReceiptWorker struct {</span>
+<span class="ln">	river.WorkerDefaults[ReceiptArgs]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (w *ReceiptWorker) Work(ctx context.Context, job *river.Job[ReceiptArgs]) error {</span>
+<span class="ln">	fmt.Println(&quot;  worker: receipt for transfer&quot;, job.Args.TransferID)</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln"></span>
+<span class="ln">	// River brings its own tables</span>
+<span class="ln">	m, err := rivermigrate.New(riverpgxv5.New(pool), nil)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	res, err := m.Migrate(ctx, rivermigrate.DirectionUp, nil)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;river migrations applied:&quot;, len(res.Versions))</span>
+<span class="ln">	pool.Exec(ctx, &quot;CREATE TABLE transfers (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, amount bigint NOT NULL)&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	workers := river.NewWorkers()</span>
+<span class="ln">	river.AddWorker(workers, &amp;ReceiptWorker{})</span>
+<span class="ln">	client, err := river.NewClient(riverpgxv5.New(pool), &amp;river.Config{</span>
+<span class="ln">		Queues:  map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 1}},</span>
+<span class="ln">		Workers: workers,</span>
+<span class="ln">	})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	// the transfer and its job, in one transaction</span>
+<span class="ln">	pay := func(amount int64) error {</span>
+<span class="ln">		return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {</span>
+<span class="ln">			var id int64</span>
+<span class="ln">			if err := tx.QueryRow(ctx, &quot;INSERT INTO transfers (amount) VALUES ($1) RETURNING id&quot;, amount).Scan(&amp;id); err != nil {</span>
+<span class="ln">				return err</span>
+<span class="ln">			}</span>
+<span class="ln">			if _, err := client.InsertTx(ctx, tx, ReceiptArgs{TransferID: id}, nil); err != nil {</span>
+<span class="ln">				return err</span>
+<span class="ln">			}</span>
+<span class="ln">			if amount &gt; 100 {</span>
+<span class="ln">				return fmt.Errorf(&quot;%d is over the limit&quot;, amount)</span>
+<span class="ln">			}</span>
+<span class="ln">			return nil</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">	show := func(when string) {</span>
+<span class="ln">		rows, _ := pool.Query(ctx, &quot;SELECT id || &#x27; &#x27; || kind || &#x27; &#x27; || args::text || &#x27; &#x27; || state FROM river_job ORDER BY id&quot;)</span>
+<span class="ln">		list, _ := pgx.CollectRows(rows, pgx.RowTo[string])</span>
+<span class="ln">		fmt.Println(when)</span>
+<span class="ln">		for _, s := range list {</span>
+<span class="ln">			fmt.Println(&quot;  job&quot;, s)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(&quot;pay 30: &quot;, pay(30))</span>
+<span class="ln">	fmt.Println(&quot;pay 500:&quot;, pay(500))</span>
+<span class="ln">	fmt.Println(&quot;pay 40: &quot;, pay(40))</span>
+<span class="ln">	show(&quot;before any worker runs:&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	done, cancel := client.Subscribe(river.EventKindJobCompleted)</span>
+<span class="ln">	defer cancel()</span>
+<span class="ln">	if err := client.Start(ctx); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	&lt;-done</span>
+<span class="ln">	&lt;-done</span>
+<span class="ln">	if err := client.Stop(ctx); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	show(&quot;after the workers ran:&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 17</b> Only the number. The worker can read the rest from the database.</li><li><b>Line 21</b> The name in the table. Never change it while jobs wait.</li><li><b>Line 24</b> Gives you standard answers for the time limit and the pauses. Only Work is left to write.</li><li><b>Line 41</b> River has its own numbered migrations, like goose for your tables.</li><li><b>Line 55</b> One job at a time here, so that the output has a fixed order.</li><li><b>Line 69</b> The job is part of your transaction.</li><li><b>Line 73</b> The job was inserted already. The rollback removes it.</li><li><b>Line 91</b> A channel with news about finished jobs, used here to wait for two of them.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+river migrations applied: 8
+pay 30:  &lt;nil&gt;
+pay 500: 500 is over the limit
+pay 40:  &lt;nil&gt;
+before any worker runs:
+  job 1 receipt {&quot;transfer_id&quot;: 1} available
+  job 3 receipt {&quot;transfer_id&quot;: 3} available
+  worker: receipt for transfer 1
+  worker: receipt for transfer 3
+after the workers ran:
+  job 1 receipt {&quot;transfer_id&quot;: 1} completed
+  job 3 receipt {&quot;transfer_id&quot;: 3} completed</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>There are two jobs, number 1 and number 3. The second payment was rolled back, and its job went with it. This is the outbox from lesson 2. The table <code>river_job</code> is the outbox, and <code>InsertTx</code> writes into it with your transaction. The number 2 is missing in the list. Numbers from an identity column are handed out once and never go back, even after a rollback, so a gap is normal.</p>
+<p>Before the client started, both jobs said <code>available</code>. No worker existed at that time, and still nothing was lost. That is the difference to the goroutines from lesson 1. Then <code>client.Start</code> began to fetch. The worker ran for transfer 1 and transfer 3, and at the end both say <code>completed</code>.</p>
+<h3>A deliberate choice: Insert or InsertTx</h3>
+<p>The client has a method <code>Insert</code> too. It uses the pool, which means its own connection and its own small transaction. If you write <code>Insert</code> inside a transaction by mistake, two things can go wrong. The job stays although the transfer is rolled back. Or the worker is so quick that it starts before your commit, looks for the transfer and does not find it. This second mistake is nasty, because it happens only now and then. As a rule, use <code>InsertTx</code> whenever the job belongs to a change in the database. Use <code>Insert</code> when there is no such change.</p>
+<h3>What happens inside</h3>
+<p>River takes jobs with the query from the last lesson. In its source you find <code>FOR UPDATE SKIP LOCKED</code>, and in the same statement the state becomes <code>running</code> and the number of tries goes up by one. Then the lock is gone and your worker runs without an open transaction.</p>
+<p>When a job is inserted, River rings the bell with <code>NOTIFY</code>, so a waiting client usually starts within milliseconds. As a safety net it also looks into the table once a second. Finished jobs stay for 24 hours, so that you can look at them, and are then deleted. Failed ones that were given up stay for seven days.</p>
+<p>Some duties must be done by one program only, such as deleting old jobs or starting the daily ones. If your service runs in five copies, the five clients choose a leader through a row in the database. When the leader leaves, another one takes over. You do not have to set this up.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Setting</th><th>Without it River takes</th><th>Think about it when</th></tr></thead><tbody><tr><td><code>Queues</code> with <code>MaxWorkers</code></td><td>nothing, the client only inserts</td><td>always</td></tr><tr><td><code>MaxAttempts</code></td><td>25</td><td>a late job is useless, such as a login code</td></tr><tr><td><code>JobTimeout</code></td><td>1 minute</td><td>a job is a long calculation</td></tr><tr><td><code>RescueStuckJobsAfter</code></td><td>1 hour</td><td>a dead worker must be noticed sooner</td></tr><tr><td><code>SoftStopTimeout</code></td><td>no limit</td><td>always, see lesson 7</td></tr><tr><td><code>Logger</code></td><td>warnings on standard output</td><td>your service logs with slog</td></tr></tbody></table></div>
+<h3>How many workers</h3>
+<p><code>MaxWorkers</code> is the number of jobs that this process does at the same moment. For jobs that mostly wait for a network, such as mails, 50 or 100 is fine. For jobs that calculate, such as resizing pictures, more workers than processor cores only fight for the cores.</p>
+<p>A small calculation tells you the need. If 20 jobs arrive in a second and each takes 0.3 seconds, then 20 × 0.3 = 6 workers are busy all the time. Plan for more, since the arrivals come in waves. And remember the pool. Workers that use the database borrow from the same connections as your handlers. If 100 workers share a pool of 15 with the web requests, the guests wait. Give the workers a pool of their own when that begins to hurt.</p>
+<h3>When River is the wrong tool</h3>
+<p>River is for Go and mainly for PostgreSQL. If a service in another language must do the work, a broker that both can speak to is the better bridge. If you need hundreds of thousands of tiny jobs in a second, each of them costs several writes in your main database, and a system made for streams will be cheaper. And before you start with a library, ask whether a small outbox table with one worker is all you need. For a single kind of message it often is.</p>
+<p>People sometimes think that such a client must run as a separate program. It can, and for heavy work this is wise, because then the workers cannot take the processor away from the web requests. You start the same binary with another setting. For our bank one process does both, which is the easiest start.</p>
+<p>To keep in mind: arguments, a kind and a worker make a job. <code>InsertTx</code> puts it into your transaction. The row in <code>river_job</code> is the truth, and you can always read it with SQL.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="retry" data-l="retry" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>Failing well: pauses, limits and giving up</h2>
+<p>The postman has a parcel for you and nobody opens. A bad postman would ring every second for an hour. The next bad one would throw the parcel away after the first ring. A sensible one comes back tomorrow, then in three days, and at last he leaves the parcel at the post office with a note. And if the house was torn down last year, he does not come back at all, he writes <i>address unknown</i> on it right away.</p>
+<p>Your worker is the postman, each visit is a <b>try</b>, and the parcel at the post office is a job in the state <code>discarded</code>. It is not deleted. It waits for a person. The comparison holds very well in one more point: a postman who comes back does not know whether you got the first note. The worker does not know this either, and we return to it in the next lesson.</p>
+<h3>Why the pause must grow</h3>
+<p>Suppose the mail service is overloaded and answers <i>busy</i> to everybody. A thousand jobs fail. If each of them tries again after one second, the service gets the same thousand requests again, and new ones on top. It stays on the floor because everybody keeps kicking. If the pause grows after each failure, the crowd becomes thinner and the service can stand up. This growing pause is called <b>backoff</b>.</p>
+<p>River waits n × n × n × n seconds after failure number n. It also adds or removes up to ten percent by chance, which is called <b>jitter</b>. Without it a thousand jobs that failed together would also come back together. The program prints the pauses without the jitter.</p>
+<div class="go-run" data-k="backoff"><div class="pl-h"><span>backoff.go: how long 25 tries take</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	total := time.Duration(0)</span>
+<span class="ln">	for n := 1; n &lt;= 24; n++ {</span>
+<span class="ln">		wait := time.Duration(n*n*n*n) * time.Second</span>
+<span class="ln">		total += wait</span>
+<span class="ln">		if n &lt;= 6 || n == 10 || n == 24 {</span>
+<span class="ln">			fmt.Printf(&quot;after failure %2d wait %-10v all together %v\n&quot;, n, wait, total)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Printf(&quot;25 tries end after %.1f days\n&quot;, total.Hours()/24)</span>
+<span class="ln">}</span>
+</pre><div class="go-out"><b>Output from <code>go run</code> (Go 1.27.4)</b><pre>after failure  1 wait 1s         all together 1s
+after failure  2 wait 16s        all together 17s
+after failure  3 wait 1m21s      all together 1m38s
+after failure  4 wait 4m16s      all together 5m54s
+after failure  5 wait 10m25s     all together 16m19s
+after failure  6 wait 21m36s     all together 37m55s
+after failure 10 wait 2h46m40s   all together 7h2m13s
+after failure 24 wait 92h9m36s   all together 489h43m40s
+25 tries end after 20.4 days</pre></div><pre class="go-tr" hidden>{&quot;t&quot;:[{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;total&quot;,&quot;0s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;0&quot;,&quot;&quot;],[&quot;total&quot;,&quot;0s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;total&quot;,&quot;0s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;0s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;total&quot;,&quot;0s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:0,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;1&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:49,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;2&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;17s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:99,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;3&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1m38s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:151,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;4&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;5m54s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10m25s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10m25s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:203,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10m25s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10m25s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10m25s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;5&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10m25s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16m19s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;21m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;21m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:256,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;21m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;21m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;21m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;6&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;7&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;7&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;21m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;7&quot;,&quot;&quot;],[&quot;total&quot;,&quot;37m55s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;40m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;7&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1h17m56s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;40m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;7&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1h17m56s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;40m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;7&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1h17m56s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;8&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1h17m56s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;8&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1h17m56s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;40m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;8&quot;,&quot;&quot;],[&quot;total&quot;,&quot;1h17m56s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h8m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;8&quot;,&quot;&quot;],[&quot;total&quot;,&quot;2h26m12s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h8m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;8&quot;,&quot;&quot;],[&quot;total&quot;,&quot;2h26m12s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h8m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;8&quot;,&quot;&quot;],[&quot;total&quot;,&quot;2h26m12s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;9&quot;,&quot;&quot;],[&quot;total&quot;,&quot;2h26m12s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;9&quot;,&quot;&quot;],[&quot;total&quot;,&quot;2h26m12s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h8m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;9&quot;,&quot;&quot;],[&quot;total&quot;,&quot;2h26m12s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h49m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;9&quot;,&quot;&quot;],[&quot;total&quot;,&quot;4h15m33s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h49m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;9&quot;,&quot;&quot;],[&quot;total&quot;,&quot;4h15m33s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h49m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;9&quot;,&quot;&quot;],[&quot;total&quot;,&quot;4h15m33s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;4h15m33s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;4h15m33s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;1h49m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;4h15m33s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;2h46m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;2h46m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:309,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;2h46m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;2h46m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;2h46m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;10&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;11&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;11&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;2h46m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;11&quot;,&quot;&quot;],[&quot;total&quot;,&quot;7h2m13s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4h4m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;11&quot;,&quot;&quot;],[&quot;total&quot;,&quot;11h6m14s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4h4m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;11&quot;,&quot;&quot;],[&quot;total&quot;,&quot;11h6m14s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4h4m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;11&quot;,&quot;&quot;],[&quot;total&quot;,&quot;11h6m14s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;12&quot;,&quot;&quot;],[&quot;total&quot;,&quot;11h6m14s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;12&quot;,&quot;&quot;],[&quot;total&quot;,&quot;11h6m14s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;4h4m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;12&quot;,&quot;&quot;],[&quot;total&quot;,&quot;11h6m14s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;5h45m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;12&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16h51m50s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;5h45m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;12&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16h51m50s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;5h45m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;12&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16h51m50s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;13&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16h51m50s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;13&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16h51m50s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;5h45m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;13&quot;,&quot;&quot;],[&quot;total&quot;,&quot;16h51m50s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;7h56m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;13&quot;,&quot;&quot;],[&quot;total&quot;,&quot;24h47m51s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;7h56m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;13&quot;,&quot;&quot;],[&quot;total&quot;,&quot;24h47m51s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;7h56m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;13&quot;,&quot;&quot;],[&quot;total&quot;,&quot;24h47m51s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;14&quot;,&quot;&quot;],[&quot;total&quot;,&quot;24h47m51s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;14&quot;,&quot;&quot;],[&quot;total&quot;,&quot;24h47m51s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;7h56m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;14&quot;,&quot;&quot;],[&quot;total&quot;,&quot;24h47m51s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10h40m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;14&quot;,&quot;&quot;],[&quot;total&quot;,&quot;35h28m7s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10h40m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;14&quot;,&quot;&quot;],[&quot;total&quot;,&quot;35h28m7s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10h40m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;14&quot;,&quot;&quot;],[&quot;total&quot;,&quot;35h28m7s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;15&quot;,&quot;&quot;],[&quot;total&quot;,&quot;35h28m7s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;15&quot;,&quot;&quot;],[&quot;total&quot;,&quot;35h28m7s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;10h40m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;15&quot;,&quot;&quot;],[&quot;total&quot;,&quot;35h28m7s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;14h3m45s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;15&quot;,&quot;&quot;],[&quot;total&quot;,&quot;49h31m52s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;14h3m45s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;15&quot;,&quot;&quot;],[&quot;total&quot;,&quot;49h31m52s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;14h3m45s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;15&quot;,&quot;&quot;],[&quot;total&quot;,&quot;49h31m52s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;16&quot;,&quot;&quot;],[&quot;total&quot;,&quot;49h31m52s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;16&quot;,&quot;&quot;],[&quot;total&quot;,&quot;49h31m52s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;14h3m45s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;16&quot;,&quot;&quot;],[&quot;total&quot;,&quot;49h31m52s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;18h12m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;16&quot;,&quot;&quot;],[&quot;total&quot;,&quot;67h44m8s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;18h12m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;16&quot;,&quot;&quot;],[&quot;total&quot;,&quot;67h44m8s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;18h12m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;16&quot;,&quot;&quot;],[&quot;total&quot;,&quot;67h44m8s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;17&quot;,&quot;&quot;],[&quot;total&quot;,&quot;67h44m8s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;17&quot;,&quot;&quot;],[&quot;total&quot;,&quot;67h44m8s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;18h12m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;17&quot;,&quot;&quot;],[&quot;total&quot;,&quot;67h44m8s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;23h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;17&quot;,&quot;&quot;],[&quot;total&quot;,&quot;90h56m9s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;23h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;17&quot;,&quot;&quot;],[&quot;total&quot;,&quot;90h56m9s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;23h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;17&quot;,&quot;&quot;],[&quot;total&quot;,&quot;90h56m9s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;18&quot;,&quot;&quot;],[&quot;total&quot;,&quot;90h56m9s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;18&quot;,&quot;&quot;],[&quot;total&quot;,&quot;90h56m9s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;23h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;18&quot;,&quot;&quot;],[&quot;total&quot;,&quot;90h56m9s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;29h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;18&quot;,&quot;&quot;],[&quot;total&quot;,&quot;120h5m45s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;29h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;18&quot;,&quot;&quot;],[&quot;total&quot;,&quot;120h5m45s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;29h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;18&quot;,&quot;&quot;],[&quot;total&quot;,&quot;120h5m45s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;19&quot;,&quot;&quot;],[&quot;total&quot;,&quot;120h5m45s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;19&quot;,&quot;&quot;],[&quot;total&quot;,&quot;120h5m45s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;29h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;19&quot;,&quot;&quot;],[&quot;total&quot;,&quot;120h5m45s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;36h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;19&quot;,&quot;&quot;],[&quot;total&quot;,&quot;156h17m46s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;36h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;19&quot;,&quot;&quot;],[&quot;total&quot;,&quot;156h17m46s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;36h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;19&quot;,&quot;&quot;],[&quot;total&quot;,&quot;156h17m46s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;20&quot;,&quot;&quot;],[&quot;total&quot;,&quot;156h17m46s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;20&quot;,&quot;&quot;],[&quot;total&quot;,&quot;156h17m46s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;36h12m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;20&quot;,&quot;&quot;],[&quot;total&quot;,&quot;156h17m46s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;44h26m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;20&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200h44m26s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;44h26m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;20&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200h44m26s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;44h26m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;20&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200h44m26s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;21&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200h44m26s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;21&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200h44m26s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;44h26m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;21&quot;,&quot;&quot;],[&quot;total&quot;,&quot;200h44m26s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;54h1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;21&quot;,&quot;&quot;],[&quot;total&quot;,&quot;254h45m47s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;54h1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;21&quot;,&quot;&quot;],[&quot;total&quot;,&quot;254h45m47s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;54h1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;21&quot;,&quot;&quot;],[&quot;total&quot;,&quot;254h45m47s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;22&quot;,&quot;&quot;],[&quot;total&quot;,&quot;254h45m47s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;22&quot;,&quot;&quot;],[&quot;total&quot;,&quot;254h45m47s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;54h1m21s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;22&quot;,&quot;&quot;],[&quot;total&quot;,&quot;254h45m47s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;65h4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;22&quot;,&quot;&quot;],[&quot;total&quot;,&quot;319h50m3s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;65h4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;22&quot;,&quot;&quot;],[&quot;total&quot;,&quot;319h50m3s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;65h4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;22&quot;,&quot;&quot;],[&quot;total&quot;,&quot;319h50m3s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;23&quot;,&quot;&quot;],[&quot;total&quot;,&quot;319h50m3s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;23&quot;,&quot;&quot;],[&quot;total&quot;,&quot;319h50m3s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;65h4m16s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;23&quot;,&quot;&quot;],[&quot;total&quot;,&quot;319h50m3s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;77h44m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;23&quot;,&quot;&quot;],[&quot;total&quot;,&quot;397h34m4s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;77h44m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;23&quot;,&quot;&quot;],[&quot;total&quot;,&quot;397h34m4s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;77h44m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;23&quot;,&quot;&quot;],[&quot;total&quot;,&quot;397h34m4s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;397h34m4s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:11,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:11,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;397h34m4s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;77h44m1s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:12,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:12,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;397h34m4s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;92h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;92h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:363,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;92h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:14,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:420,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:14,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;92h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:13,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:420,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:13,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;92h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:10,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:420,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:10,&quot;vars&quot;:[[&quot;n&quot;,&quot;24&quot;,&quot;&quot;],[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:9,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:420,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:9,&quot;vars&quot;:[[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;line&quot;,&quot;out&quot;:420,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;n&quot;,&quot;25&quot;,&quot;&quot;],[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;92h9m36s&quot;,&quot;&quot;]]}]},{&quot;line&quot;:17,&quot;ev&quot;:&quot;end&quot;,&quot;out&quot;:449,&quot;stack&quot;:[{&quot;fn&quot;:&quot;main&quot;,&quot;line&quot;:17,&quot;vars&quot;:[[&quot;n&quot;,&quot;25&quot;,&quot;&quot;],[&quot;total&quot;,&quot;489h43m40s&quot;,&quot;&quot;],[&quot;wait&quot;,&quot;92h9m36s&quot;,&quot;&quot;]]}]}],&quot;o&quot;:&quot;after failure  1 wait 1s         all together 1s\nafter failure  2 wait 16s        all together 17s\nafter failure  3 wait 1m21s      all together 1m38s\nafter failure  4 wait 4m16s      all together 5m54s\nafter failure  5 wait 10m25s     all together 16m19s\nafter failure  6 wait 21m36s     all together 37m55s\nafter failure 10 wait 2h46m40s   all together 7h2m13s\nafter failure 24 wait 92h9m36s   all together 489h43m40s\n25 tries end after 20.4 days\n&quot;,&quot;s&quot;:&quot;&quot;}</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-svc-jobs/backoff.go" download>Download backoff.go</a><span>Run it with <code>go run backoff.go</code></span></div></div>
+<p>The first pause is one second. A short hiccup costs almost nothing. After five failures about 16 minutes have passed, after ten failures seven hours. With the standard 25 tries the job lives for more than 20 days. This surprises many people. For a receipt this is generous. A login code that arrives after three hours is worse than none, so such a job should have perhaps 4 tries.</p>
+<div class="cvz" data-viz="gsvretry"></div>
+<p>In the first run the mail service was broken for 60 seconds, and the fourth try after 98 seconds worked. In the second one the trouble lasted 15 minutes. Five tries end after about 6 minutes, so the job was given up although the service would have come back. The third run cancelled after a single try, because an address that does not exist will not exist tomorrow either.</p>
+<h3>Four ways to end a try</h3>
+<p>All this is steered by what <code>Work</code> returns. A nil means done. An error means try again later. The special error <code>river.JobCancel</code> means stop for good. And <code>river.JobSnooze</code> means that nothing went wrong, but it is too early, for example because a report is not ready yet. A snooze does not count as a failed try.</p>
+<p>The next program sends five mails, and each has another fate. The limit is three tries. So that the page does not take minutes, the worker has its own <code>NextRetry</code> with short pauses.</p>
+<div class="go-run go-proj go-svc" data-k="retry"><div class="pl-h"><span>retry: five mails with five fates</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+quiet.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/riverdriver/riverpgxv5&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/rivermigrate&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type MailArgs struct {</span>
+<span class="ln">	To string `json:&quot;to&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (MailArgs) Kind() string { return &quot;mail&quot; }</span>
+<span class="ln"></span>
+<span class="ln">type MailWorker struct {</span>
+<span class="ln">	river.WorkerDefaults[MailArgs]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// NextRetry replaces the long default pauses, so that this page does not have to wait for minutes.</span>
+<span class="ln">func (w *MailWorker) NextRetry(job *river.Job[MailArgs]) time.Time {</span>
+<span class="ln">	return time.Now().Add(time.Duration(job.Attempt) * 200 * time.Millisecond)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (w *MailWorker) Timeout(job *river.Job[MailArgs]) time.Duration { return 300 * time.Millisecond }</span>
+<span class="ln"></span>
+<span class="ln">func (w *MailWorker) Work(ctx context.Context, job *river.Job[MailArgs]) error {</span>
+<span class="ln">	switch {</span>
+<span class="ln">	case job.Args.To == &quot;asha&quot; &amp;&amp; job.Attempt &lt; 3:</span>
+<span class="ln">		return errors.New(&quot;mail service: 503 busy&quot;) // a passing trouble</span>
+<span class="ln">	case job.Args.To == &quot;nobody&quot;:</span>
+<span class="ln">		return river.JobCancel(errors.New(&quot;this address does not exist&quot;)) // will never work</span>
+<span class="ln">	case job.Args.To == &quot;ravi&quot;:</span>
+<span class="ln">		panic(&quot;nil map in the template&quot;) // a bug of ours</span>
+<span class="ln">	case job.Args.To == &quot;slow&quot;:</span>
+<span class="ln">		select { // a call that hangs, but listens to the context</span>
+<span class="ln">		case &lt;-time.After(time.Hour):</span>
+<span class="ln">		case &lt;-ctx.Done():</span>
+<span class="ln">			return ctx.Err()</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	m, err := rivermigrate.New(riverpgxv5.New(pool), nil)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := m.Migrate(ctx, rivermigrate.DirectionUp, nil); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	workers := river.NewWorkers()</span>
+<span class="ln">	river.AddWorker(workers, &amp;MailWorker{})</span>
+<span class="ln">	client, err := river.NewClient(riverpgxv5.New(pool), &amp;river.Config{</span>
+<span class="ln">		Queues:      map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 5}},</span>
+<span class="ln">		Workers:     workers,</span>
+<span class="ln">		MaxAttempts: 3,</span>
+<span class="ln">		Logger:      quiet,</span>
+<span class="ln">	})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, to := range []string{&quot;mina&quot;, &quot;asha&quot;, &quot;nobody&quot;, &quot;ravi&quot;, &quot;slow&quot;} {</span>
+<span class="ln">		if _, err := client.Insert(ctx, MailArgs{To: to}, nil); err != nil {</span>
+<span class="ln">			log.Fatal(err)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	events, cancel := client.Subscribe(river.EventKindJobCompleted, river.EventKindJobCancelled, river.EventKindJobFailed)</span>
+<span class="ln">	defer cancel()</span>
+<span class="ln">	if err := client.Start(ctx); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for left := 5; left &gt; 0; {</span>
+<span class="ln">		if e := &lt;-events; e.Job.FinalizedAt != nil { // no further try will follow</span>
+<span class="ln">			left--</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	client.Stop(ctx)</span>
+<span class="ln"></span>
+<span class="ln">	rows, err := pool.Query(ctx, `SELECT args-&gt;&gt;&#x27;to&#x27;, state::text, attempt, coalesce(errors[array_length(errors, 1)]-&gt;&gt;&#x27;error&#x27;, &#x27;&#x27;)</span>
+<span class="ln">        FROM river_job ORDER BY id`)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer rows.Close()</span>
+<span class="ln">	for rows.Next() {</span>
+<span class="ln">		var to, state, last string</span>
+<span class="ln">		var tries int</span>
+<span class="ln">		rows.Scan(&amp;to, &amp;state, &amp;tries, &amp;last)</span>
+<span class="ln">		fmt.Printf(&quot;%-7s %-10s tries: %d  %s\n&quot;, to, state, tries, last)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 28</b> Your own pauses for this kind of job: 200 ms, then 400 ms.</li><li><b>Line 32</b> Your own time limit for this kind of job.</li><li><b>Line 39</b> Do not try again, whatever the limit says.</li><li><b>Line 41</b> A bug. River catches it.</li><li><b>Line 45</b> The only way in which the time limit can reach your code.</li><li><b>Line 72</b> For all jobs of this client. A single job can have its own number.</li><li><b>Line 89</b> The job is completed, cancelled or discarded.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+mina    completed  tries: 1  
+asha    completed  tries: 3  mail service: 503 busy
+nobody  cancelled  tries: 1  JobCancelError: this address does not exist
+ravi    discarded  tries: 3  nil map in the template
+slow    discarded  tries: 3  context deadline exceeded</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Mina needed one try. Asha was unlucky twice and her third try worked. The old error is still in the table, which is useful, because the job tells its own history. The address <i>nobody</i> was cancelled after one try. For Ravi the worker had a bug and panicked. Look at what did not happen: the program did not end. River catches a panic in a worker and treats it as an error, so one bad job cannot take down the others. After three tries it was discarded.</p>
+<p>The job <i>slow</i> shows the time limit. Its call would have hung for an hour. The context ended after 300 ms, and the worker gave up with <code>context deadline exceeded</code>. This works only because the worker listens to <code>ctx.Done()</code>. Go cannot stop a goroutine from outside. A worker that ignores its context stays forever, keeps its place among the workers, and one day all places are taken. So give the <code>ctx</code> of the job to every query and to every HTTP call.</p>
+<h3>Which errors deserve a second try</h3>
+<p>Ask whether time alone could repair the problem. A timeout, a broken connection, the status 503 or 429: yes. A status 400, a missing address, a transfer that does not exist: no. Many workers return every error as it is, and then a wrong address is tried 25 times during 20 days. This does no visible harm at first. After a year half of your queue consists of hopeless jobs.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>The worker met</th><th>Return</th><th>Reason</th></tr></thead><tbody><tr><td>A timeout, a 503, a broken connection</td><td>the error itself</td><td>Time can repair it</td></tr><tr><td>A 429 with Retry-After: 60</td><td><code>river.JobSnooze(60 * time.Second)</code></td><td>The service told you when to come back</td></tr><tr><td>A 400, a wrong address</td><td><code>river.JobCancel(err)</code></td><td>It will fail in the same way forever</td></tr><tr><td>The row was deleted in the meantime</td><td><code>nil</code></td><td>There is nothing left to do</td></tr></tbody></table></div>
+<h3>Somebody must look at the discarded ones</h3>
+<p>A discarded job is a promise that you broke. River deletes it after seven days, so within this time a person should see it. Two numbers are worth an alarm. The first is the count of discarded jobs. The second is the age of the oldest job that is ready to run and still waits. The length of the queue alone says little, since a thousand quick jobs may be gone in ten seconds. An age of ten minutes says clearly that the workers do not keep up.</p>
+<p>Both numbers come from one query, and you can run it from any tool that speaks SQL.</p><pre class="go-src go-plain" data-no-try="1">SELECT count(*) FILTER (WHERE state = 'discarded')                          AS discarded,
+       now() - min(scheduled_at) FILTER (WHERE state = 'available') AS oldest_wait
+FROM river_job;</pre>
+<p>When the bug is repaired, call <code>client.JobRetry(ctx, id)</code>. The job becomes available again with its old arguments, and this even works for discarded and cancelled ones.</p>
+<p>A widespread belief says that more tries make a system safer. Tries help against short troubles of others. Against your own bugs they do nothing, and against a service that is overloaded they can be part of the problem. Few tries with growing pauses, a clear end and a person who looks are safer than a hundred tries.</p>
+<p>To keep in mind: return an error when time can help, cancel when it cannot, listen to the context, and watch the age of the oldest waiting job.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="key" data-l="key" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>Doing it twice without doing harm</h2>
+<p>You press the button of a lift, nothing seems to happen, and you press again. The lift comes once. Now you stand at a ticket machine, press <i>buy</i>, nothing seems to happen, and you press again. Perhaps you now own two tickets. The two buttons look alike, but the first one says <i>I want the lift to be here</i> and the second one says <i>one more ticket, please</i>.</p>
+<p>An action that has the same result when it is done once or several times is called <b>idempotent</b>. The lift button is idempotent, the ticket button is not. In our bank, setting an address is like the lift, and moving 30 rupees is like the ticket. The comparison helps with one more thing. Nobody could make people press only once. So we must build buttons that forgive.</p>
+<h3>The answer that got lost</h3>
+<p>A phone sends a transfer of 30 rupees. The bank moves the money and answers. At this moment the train enters a tunnel, and the answer never arrives. The phone now knows nothing. Perhaps the request got lost on the way there, then it must send again. Perhaps only the answer got lost, then it must not. From the outside both look exactly the same. If it sends again, Asha may pay 60.</p>
+<p>The server cannot decide this either. Two equal requests may be a mistake, or Asha may really want to send 30 twice. The only one who knows is the phone, when the person presses the button. So the phone makes up a random name for this one wish and sends the name along each time. This is the <b>idempotency key</b>. Same key, same wish. New key, new wish.</p>
+<p>By custom it travels in a header named <code>Idempotency-Key</code>. The payment company Stripe, for example, accepts it for all POST requests, keeps the keys for at least 24 hours, and refuses a known key that comes with different content. We follow these rules in our bank, except that we keep the keys as long as the transfers.</p>
+<div class="cvz" data-viz="gsvkey"></div>
+<p>In the first run the second request found its key in the table and only got the old answer. In the second run both arrived together, and PostgreSQL let the second one wait until the first was finished. Without a key the money moved twice, and with a new key as well, because a new key means a new wish. In the last run the first transfer failed. Its key vanished with the rollback, so a later try is a real try.</p>
+<h3>The key is a column with a UNIQUE rule</h3>
+<p>The simple idea would be to look first whether the key exists, and to insert if not. You know from the data chapter why this breaks. Two requests can look at the same moment, both find nothing, and both go on. The rule must be in the database. One migration adds the column.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>File</th><th>What it adds</th></tr></thead><tbody><tr><td><code>migrations/00003_idempotency.sql</code></td><td><code>ALTER TABLE transfers ADD COLUMN idem_key text UNIQUE</code>. Old transfers keep an empty key, and a UNIQUE rule allows many empty ones.</td></tr></tbody></table></div>
+<p>The query that uses it is <code>INSERT ... ON CONFLICT (idem_key) DO NOTHING RETURNING *</code>. If the key is free, the row goes in and comes back. If the key is taken, nothing is inserted and no row comes back, and there is no error. If another open transaction has just inserted the same key, PostgreSQL waits to see how that one ends. So this single statement answers the question and claims the key in one step.</p>
+<p>Here is the new <code>Transfer</code> of the bank. The order of its three parts matters. The key is claimed before any money moves.</p>
+<div class="go-run go-proj go-svc" data-k="bank"><div class="pl-h"><span>bank: a transfer with a key and a job</span><small>11 files</small></div><div class="go-tree"><b>Folder</b><pre>errors.go
+go.mod
+jobs.go
+main.go
+migrations/00001_accounts.sql
+migrations/00002_transfers.sql
+migrations/00003_idempotency.sql
+query/queries.sql
+serve.go
+sqlc.yaml
+transfer.go</pre></div><div class="go-mf"><div class="pl-h"><span>transfer.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;example.com/bank/db&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">var errKeyReused = errors.New(&quot;this key was used for another transfer&quot;)</span>
+<span class="ln"></span>
+<span class="ln">type Server struct {</span>
+<span class="ln">	pool *pgxpool.Pool</span>
+<span class="ln">	q    *db.Queries</span>
+<span class="ln">	jobs *river.Client[pgx.Tx]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// Transfer moves money once for each key. The bool says that the transfer had already happened before.</span>
+<span class="ln">func (s *Server) Transfer(ctx context.Context, key string, from, to, amount int64) (db.Transfer, bool, error) {</span>
+<span class="ln">	var t db.Transfer</span>
+<span class="ln">	replay := false</span>
+<span class="ln">	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {</span>
+<span class="ln">		q := s.q.WithTx(tx)</span>
+<span class="ln"></span>
+<span class="ln">		// 1. claim the key. A second request with the same key waits here until the first one has ended.</span>
+<span class="ln">		var err error</span>
+<span class="ln">		t, err = q.ClaimTransfer(ctx, db.ClaimTransferParams{FromID: from, ToID: to, Amount: amount, IdemKey: key})</span>
+<span class="ln">		if errors.Is(err, pgx.ErrNoRows) {</span>
+<span class="ln">			replay = true</span>
+<span class="ln">			if t, err = q.GetTransferByKey(ctx, key); err != nil {</span>
+<span class="ln">				return err</span>
+<span class="ln">			}</span>
+<span class="ln">			if t.FromID != from || t.ToID != to || t.Amount != amount {</span>
+<span class="ln">				return errKeyReused</span>
+<span class="ln">			}</span>
+<span class="ln">			return nil</span>
+<span class="ln">		}</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln"></span>
+<span class="ln">		// 2. move the money, lower id first, as in the chapter about the data layer</span>
+<span class="ln">		first, second := db.AddBalanceParams{ID: from, Amount: -amount}, db.AddBalanceParams{ID: to, Amount: amount}</span>
+<span class="ln">		if to &lt; from {</span>
+<span class="ln">			first, second = second, first</span>
+<span class="ln">		}</span>
+<span class="ln">		if _, err := q.AddBalance(ctx, first); err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln">		if _, err := q.AddBalance(ctx, second); err != nil {</span>
+<span class="ln">			return err</span>
+<span class="ln">		}</span>
+<span class="ln"></span>
+<span class="ln">		// 3. write down the job. It counts only if the money moved.</span>
+<span class="ln">		_, err = s.jobs.InsertTx(ctx, tx, ReceiptArgs{TransferID: t.ID}, nil)</span>
+<span class="ln">		return err</span>
+<span class="ln">	})</span>
+<span class="ln">	return t, replay, err</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 30</b> INSERT ... ON CONFLICT (idem_key) DO NOTHING RETURNING *. No row back means that the key is taken.</li><li><b>Line 33</b> The first request has ended by now, so its row is visible.</li><li><b>Line 37</b> The same key with other content is a mistake of the client.</li><li><b>Line 58</b> The outbox: the receipt is part of the transfer.</li><li><b>Line 61</b> After BeginFunc has committed. With an error everything is undone, the key too.</li></ol></div><div class="go-out"><b>Before the server starts</b><pre>$ sqlc generate</pre></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/accounts -d &#x27;{&quot;owner&quot;:&quot;asha&quot;,&quot;balance&quot;:100}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{&quot;balance&quot;:100,&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/accounts -d &#x27;{&quot;owner&quot;:&quot;ravi&quot;,&quot;balance&quot;:50}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{&quot;balance&quot;:50,&quot;id&quot;:2,&quot;owner&quot;:&quot;ravi&quot;}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: 8f14e45f&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{&quot;amount&quot;:30,&quot;from&quot;:1,&quot;id&quot;:1,&quot;to&quot;:2}</pre><p class="go-cn">A new key, so the money moves.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: 8f14e45f&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Idempotent-Replayed: true
+
+{&quot;amount&quot;:30,&quot;from&quot;:1,&quot;id&quot;:1,&quot;to&quot;:2}</pre><p class="go-cn">The same key and the same content: the old answer.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: 8f14e45f&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:99}&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;this key was used for another transfer&quot;}</pre><p class="go-cn">The same key with another amount is a mistake of the client.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:30}&#x27;</pre><pre class="go-resp">HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;send an Idempotency-Key header with 1 to 255 characters&quot;}</pre><p class="go-cn">Without a key nothing happens.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/transfers -H &#x27;Idempotency-Key: c9f0f895&#x27; -d &#x27;{&quot;from&quot;:1,&quot;to&quot;:2,&quot;amount&quot;:500}&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;insufficient funds or bad amount&quot;}</pre><p class="go-cn">The rollback also frees this key.</p></div><div class="go-call go-wait">(the client waits 1.5 s)</div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/accounts</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+[{&quot;balance&quot;:70,&quot;id&quot;:1,&quot;owner&quot;:&quot;asha&quot;},{&quot;balance&quot;:80,&quot;id&quot;:2,&quot;owner&quot;:&quot;ravi&quot;}]</pre><p class="go-cn">30 moved once.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/26 00:26:57 listening on :8080
+2026/12/26 00:26:57 mail receipt-1: asha sent 30 to ravi
+2026/12/26 00:26:58 stopped cleanly
+2026/12/26 00:26:58 workers stopped</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules, a network port and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Follow the answers. The first transfer gets status 201 and the number 1. The second request is equal, has the same key and gets the same answer, once more with number 1. The header <code>Idempotent-Replayed</code> is only a friendly hint. The third request uses the key for another amount, and this is refused with 422. It would be wrong to answer it with the old transfer, since the client would believe that 99 had been moved. Without a key we answer 400, so that no client can forget it. The last transfer is larger than the balance.</p>
+<p>At the end Asha has 70 and Ravi 80. Of five requests one moved money. In the log you find exactly one mail, <code>receipt-1</code>, for exactly one transfer.</p>
+<h3>Ten at the same moment</h3>
+<p>One request after the other proves little. The test below starts ten goroutines with the same key against a real PostgreSQL. This is the kind of test from the last chapter.</p>
+<div class="go-run go-proj go-svc" data-k="onekey"><div class="pl-h"><span>onekey: ten equal requests at once</span><small>12 files</small></div><div class="go-tree"><b>Folder</b><pre>errors.go
+go.mod
+jobs.go
+main.go
+migrations/00001_accounts.sql
+migrations/00002_transfers.sql
+migrations/00003_idempotency.sql
+query/queries.sql
+serve.go
+sqlc.yaml
+transfer.go
+transfer_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>transfer_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;example.com/bank/db&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func TestTenRequestsWithOneKey(t *testing.T) {</span>
+<span class="ln">	url := os.Getenv(&quot;DATABASE_URL&quot;)</span>
+<span class="ln">	if url == &quot;&quot; {</span>
+<span class="ln">		t.Skip(&quot;DATABASE_URL is not set&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	ctx := t.Context()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, url)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	t.Cleanup(pool.Close)</span>
+<span class="ln">	if err := migrate(ctx, pool); err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	q := db.New(pool)</span>
+<span class="ln">	jobs, err := newJobs(ctx, pool, &amp;ReceiptWorker{q: q, send: logMail}) // not started, so the jobs stay in the table</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	s := &amp;Server{pool: pool, q: q, jobs: jobs}</span>
+<span class="ln">	a, err := q.CreateAccount(ctx, db.CreateAccountParams{Owner: &quot;asha&quot;, Balance: 100})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	b, err := q.CreateAccount(ctx, db.CreateAccountParams{Owner: &quot;ravi&quot;, Balance: 0})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	var mu sync.Mutex</span>
+<span class="ln">	first, repeats := 0, 0</span>
+<span class="ln">	for range 10 {</span>
+<span class="ln">		wg.Go(func() {</span>
+<span class="ln">			_, replay, err := s.Transfer(ctx, &quot;key-1&quot;, a.ID, b.ID, 30)</span>
+<span class="ln">			mu.Lock()</span>
+<span class="ln">			defer mu.Unlock()</span>
+<span class="ln">			switch {</span>
+<span class="ln">			case err != nil:</span>
+<span class="ln">				t.Error(err)</span>
+<span class="ln">			case replay:</span>
+<span class="ln">				repeats++</span>
+<span class="ln">			default:</span>
+<span class="ln">				first++</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln"></span>
+<span class="ln">	got, _ := q.GetAccount(ctx, a.ID)</span>
+<span class="ln">	n := count(ctx, pool)</span>
+<span class="ln">	t.Logf(&quot;really moved: %d, repeated answers: %d, asha has %d, jobs in the table: %d&quot;, first, repeats, got.Balance, n)</span>
+<span class="ln">	if first != 1 || repeats != 9 || got.Balance != 70 || n != 1 {</span>
+<span class="ln">		t.Fatal(&quot;want 1 transfer, 9 repeats, 70 left and 1 job&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func count(ctx context.Context, pool *pgxpool.Pool) (n int) {</span>
+<span class="ln">	pool.QueryRow(ctx, &quot;SELECT count(*) FROM river_job&quot;).Scan(&amp;n)</span>
+<span class="ln">	return n</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 28</b> No worker runs in this test, so we can count the jobs.</li><li><b>Line 47</b> All ten use the same key.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ sqlc generate
+$ go test -race -v -count=1 -run TestTenRequests .
+=== RUN   TestTenRequestsWithOneKey
+    transfer_test.go:64: really moved: 1, repeated answers: 9, asha has 70, jobs in the table: 1
+--- PASS: TestTenRequestsWithOneKey (0.06s)
+PASS
+ok  	example.com/bank	1.075s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>One really moved the money, nine got the repeated answer, and Asha has 70. The table holds one job. The nine others did not even come to the line that inserts a job.</p>
+<h3>The other side: a job that runs twice</h3>
+<p>The same thing happens at the back door. The worker sends the mail, the mail service accepts it, and then the connection breaks before the answer. For the worker this is an error, so River runs the job again. The next program plays this with and without a key.</p>
+<div class="go-run go-proj go-svc" data-k="twice"><div class="pl-h"><span>twice: one job, two tries</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+quiet.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/riverdriver/riverpgxv5&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/rivermigrate&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// mailService is somebody else&#x27;s server. It remembers the keys that it has seen.</span>
+<span class="ln">type mailService struct {</span>
+<span class="ln">	delivered int</span>
+<span class="ln">	seen      map[string]bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (m *mailService) send(key, text string) {</span>
+<span class="ln">	if key != &quot;&quot; &amp;&amp; m.seen[key] {</span>
+<span class="ln">		return // the same letter again, so do nothing and say yes</span>
+<span class="ln">	}</span>
+<span class="ln">	m.seen[key] = true</span>
+<span class="ln">	m.delivered++</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type ReceiptArgs struct {</span>
+<span class="ln">	TransferID int64 `json:&quot;transfer_id&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (ReceiptArgs) Kind() string { return &quot;receipt&quot; }</span>
+<span class="ln"></span>
+<span class="ln">type ReceiptWorker struct {</span>
+<span class="ln">	river.WorkerDefaults[ReceiptArgs]</span>
+<span class="ln">	mail   *mailService</span>
+<span class="ln">	useKey bool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (w *ReceiptWorker) NextRetry(*river.Job[ReceiptArgs]) time.Time { return time.Now() }</span>
+<span class="ln"></span>
+<span class="ln">func (w *ReceiptWorker) Work(ctx context.Context, job *river.Job[ReceiptArgs]) error {</span>
+<span class="ln">	key := &quot;&quot;</span>
+<span class="ln">	if w.useKey {</span>
+<span class="ln">		key = fmt.Sprintf(&quot;receipt-%d&quot;, job.Args.TransferID)</span>
+<span class="ln">	}</span>
+<span class="ln">	w.mail.send(key, &quot;30 rupees moved&quot;)</span>
+<span class="ln">	if job.Attempt == 1 {</span>
+<span class="ln">		return errors.New(&quot;connection reset by peer&quot;) // the mail went out, only the answer got lost</span>
+<span class="ln">	}</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	m, err := rivermigrate.New(riverpgxv5.New(pool), nil)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := m.Migrate(ctx, rivermigrate.DirectionUp, nil); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, useKey := range []bool{false, true} {</span>
+<span class="ln">		mail := &amp;mailService{seen: map[string]bool{}}</span>
+<span class="ln">		workers := river.NewWorkers()</span>
+<span class="ln">		river.AddWorker(workers, &amp;ReceiptWorker{mail: mail, useKey: useKey})</span>
+<span class="ln">		client, err := river.NewClient(riverpgxv5.New(pool), &amp;river.Config{</span>
+<span class="ln">			Queues:  map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 1}},</span>
+<span class="ln">			Workers: workers,</span>
+<span class="ln">			Logger:  quiet,</span>
+<span class="ln">		})</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			log.Fatal(err)</span>
+<span class="ln">		}</span>
+<span class="ln">		done, cancel := client.Subscribe(river.EventKindJobCompleted)</span>
+<span class="ln">		client.Insert(ctx, ReceiptArgs{TransferID: 7}, nil)</span>
+<span class="ln">		if err := client.Start(ctx); err != nil {</span>
+<span class="ln">			log.Fatal(err)</span>
+<span class="ln">		}</span>
+<span class="ln">		e := &lt;-done</span>
+<span class="ln">		cancel()</span>
+<span class="ln">		client.Stop(ctx)</span>
+<span class="ln">		fmt.Printf(&quot;with a key: %-5v job tries: %d, mails delivered: %d\n&quot;, useKey, e.Job.Attempt, mail.delivered)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 24</b> What a mail or payment service does with a known key.</li><li><b>Line 48</b> Made from the arguments, so it is equal in every try.</li><li><b>Line 52</b> The mail is out. Only the answer got lost.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+with a key: false job tries: 2, mails delivered: 2
+with a key: true  job tries: 2, mails delivered: 1</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>In both cases the job had two tries. Without a key two mails were delivered. With the key the mail service recognised the second one. The key is built from the job itself, <code>receipt-7</code>, so it is the same in every try. A random key made inside <code>Work</code> would be a new one each time and would protect nothing. This is the most frequent mistake with keys.</p>
+<p>If the other side does not know keys, you have three choices. You can ask it first whether the thing exists already. You can accept a second mail now and then, which is often the honest answer. Or, if the work of the job is only a change in your own database, you do not need the other side at all. Do the change and the end of the job in one transaction with <code>river.JobCompleteTx</code>. Then both count or none.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>The job</th><th>How to make a second run harmless</th></tr></thead><tbody><tr><td>Calls a service that knows keys</td><td>Send a key made from the arguments</td></tr><tr><td>Changes only your own database</td><td><code>river.JobCompleteTx</code> in the same transaction</td></tr><tr><td>Sets a value</td><td>Nothing to do, setting it twice is the same</td></tr><tr><td>Adds to a value</td><td>Note the job in a table with a UNIQUE rule, in the same transaction</td></tr></tbody></table></div>
+<h3>Details that hurt later</h3>
+<p>A key belongs to a user. In our small bank nobody logs in. In a real one the rule must be <code>UNIQUE (user_id, idem_key)</code>, otherwise a stranger who sends the same key would read the transfer of somebody else. Keep the keys for longer than the longest time a client keeps trying. And do not store a failed try as an answer when a new try could succeed.</p>
+<p>It is a common belief that this problem belongs to banks only. Every form that a nervous person sends twice has it, and so has every client library that repeats requests by itself.</p>
+<p>To keep in mind: the one who has the wish makes the key, the database keeps it unique, and the work happens behind the claimed key. For jobs, build the key from the arguments.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="drain" data-l="drain" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>Closing time: stop without dropping anything</h2>
+<p>A bakery closes at six. At half past five the door is still open, and two cakes are in the oven. The baker does not tear them out at six sharp. First he locks the door, so that nobody brings new orders. Then he waits for the cakes. If one of them needs three more hours, he takes it out, puts the dough into the fridge and leaves a note for tomorrow. He is home at seven and no order was lost.</p>
+<p>Your program closes several times a day, because every deploy ends the old program and starts a new one. The locked door is the web server that accepts nothing new. The cakes are the running jobs, the fridge is the table <code>river_job</code>. Letting the running work end while no new work starts is called <b>draining</b>. The comparison has one gap. The baker decides when he goes home. A program gets a time limit from outside, and after it somebody switches the light off.</p>
+<h3>The signal and the limit</h3>
+<p>When a platform such as Kubernetes wants to stop a program, it sends the signal <b>SIGTERM</b>. This is a polite request that the program can hear. If the program is still there after a time, by default 30 seconds in Kubernetes, it sends <b>SIGKILL</b>. The program cannot hear that one. It simply stops to exist in the middle of a line.</p>
+<p>So there is a budget of 30 seconds, and we divide it. In the animation job A and job B are running, and job C waits in the table. Try a job that is too long, and then a patience that is longer than the one of the platform.</p>
+<div class="cvz" data-viz="gsvdrain"></div>
+<p>In the first run job A finished. Job B was told to stop after 10 seconds and went back to the table. Job C had never left it. In the last run we were more patient than the platform. The plug was pulled, and job B stayed in the table as <code>running</code>, although no program was running it any more. River finds such jobs, but by default only after an hour, because it cannot know whether the job is dead or merely long.</p>
+<h3>Three ways to stop River</h3>
+<p><code>client.Stop</code> fetches nothing new and waits for the running jobs. If a job takes an hour, it waits an hour. <code>client.StopAndCancel</code> cancels the context of all running jobs at once. Between the two lies the setting <code>SoftStopTimeout</code>. With it <code>Stop</code> waits politely for this time and then cancels what is left. This is the one to use.</p>
+<p>The program has two workers and three jobs. One needs 400 ms, one needs a minute, the third waits. The patience is one second.</p>
+<div class="go-run go-proj go-svc" data-k="drain"><div class="pl-h"><span>drain: three jobs and a deploy</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+quiet.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/riverdriver/riverpgxv5&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/rivermigrate&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type ReportArgs struct {</span>
+<span class="ln">	Name string        `json:&quot;name&quot;`</span>
+<span class="ln">	Need time.Duration `json:&quot;need&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (ReportArgs) Kind() string { return &quot;report&quot; }</span>
+<span class="ln"></span>
+<span class="ln">type ReportWorker struct {</span>
+<span class="ln">	river.WorkerDefaults[ReportArgs]</span>
+<span class="ln">	begun chan string</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (w *ReportWorker) Work(ctx context.Context, job *river.Job[ReportArgs]) error {</span>
+<span class="ln">	w.begun &lt;- job.Args.Name</span>
+<span class="ln">	select {</span>
+<span class="ln">	case &lt;-time.After(job.Args.Need):</span>
+<span class="ln">		fmt.Println(&quot;  &quot;, job.Args.Name, &quot;finished&quot;)</span>
+<span class="ln">		return nil</span>
+<span class="ln">	case &lt;-ctx.Done():</span>
+<span class="ln">		fmt.Println(&quot;  &quot;, job.Args.Name, &quot;was told to stop&quot;)</span>
+<span class="ln">		return errors.New(&quot;stopped before the end&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	m, err := rivermigrate.New(riverpgxv5.New(pool), nil)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := m.Migrate(ctx, rivermigrate.DirectionUp, nil); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	w := &amp;ReportWorker{begun: make(chan string, 9)}</span>
+<span class="ln">	workers := river.NewWorkers()</span>
+<span class="ln">	river.AddWorker(workers, w)</span>
+<span class="ln">	client, err := river.NewClient(riverpgxv5.New(pool), &amp;river.Config{</span>
+<span class="ln">		Queues:          map[string]river.QueueConfig{river.QueueDefault: {MaxWorkers: 2}},</span>
+<span class="ln">		Workers:         workers,</span>
+<span class="ln">		SoftStopTimeout: time.Second,</span>
+<span class="ln">		Logger:          quiet,</span>
+<span class="ln">	})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, a := range []ReportArgs{{&quot;short&quot;, 400 * time.Millisecond}, {&quot;long&quot;, time.Minute}, {&quot;waiting&quot;, 100 * time.Millisecond}} {</span>
+<span class="ln">		client.Insert(ctx, a, nil)</span>
+<span class="ln">	}</span>
+<span class="ln">	if err := client.Start(ctx); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	&lt;-w.begun</span>
+<span class="ln">	&lt;-w.begun // two workers are busy, the third job waits in the table</span>
+<span class="ln"></span>
+<span class="ln">	fmt.Println(&quot;the deploy begins, Stop is called&quot;)</span>
+<span class="ln">	start := time.Now()</span>
+<span class="ln">	err = client.Stop(ctx)</span>
+<span class="ln">	fmt.Printf(&quot;Stop returned after about %.1f s, error: %v\n&quot;, time.Since(start).Seconds(), err)</span>
+<span class="ln"></span>
+<span class="ln">	rows, err := pool.Query(ctx, &quot;SELECT args-&gt;&gt;&#x27;name&#x27;, state::text FROM river_job ORDER BY id&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer rows.Close()</span>
+<span class="ln">	for rows.Next() {</span>
+<span class="ln">		var name, state string</span>
+<span class="ln">		rows.Scan(&amp;name, &amp;state)</span>
+<span class="ln">		fmt.Printf(&quot;%-8s %s\n&quot;, name, state)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 35</b> The worker hears that it should stop.</li><li><b>Line 61</b> Wait one second, then cancel the rest.</li><li><b>Line 74</b> Go on only when both workers are busy.</li><li><b>Line 78</b> Returns when no job is running any more.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+the deploy begins, Stop is called
+   short finished
+   long was told to stop
+Stop returned after about 1.0 s, error: &lt;nil&gt;
+short    completed
+long     available
+waiting  available</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The short job finished during the wait. After one second the long one was told to stop. It listened to its context and returned an error, so River put it back, and <code>Stop</code> returned without an error. At the end one job is completed and two are available. The next program will take both. Nothing depends on the program that has just ended.</p>
+<p>A cancelled job has used up one of its tries, since it returned an error. Usually that is fine. If a job is long and deploys are frequent, it may never reach its end, because it starts from the beginning each time. Cut such work into small jobs. One job for a thousand customers becomes a thousand jobs for one customer each. Then each of them is short, a failure concerns one customer only, and you can see the progress in the table.</p>
+<h3>The order in main</h3>
+<p>Now we can read the end of the <code>main</code> function of our bank. The order of the lines is the order of the bakery.</p>
+<pre class="go-src go-plain" data-no-try="1">if err := jobs.Start(ctx); err != nil {
+	log.Fatal("jobs: ", err)
+}
+serve(r) // comes back after Ctrl+C or SIGTERM, when the open requests are done
+
+stop, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+if err := jobs.Stop(stop); err != nil {
+	log.Print("jobs: ", err)
+}
+log.Print("workers stopped")</pre><p>You saw its effect in the last lesson. The log of the bank ended with <i>stopped cleanly</i> from the web server, followed by <i>workers stopped</i>.</p>
+<p>First <code>serve</code> returns. It has stopped to accept requests and given the open ones up to five seconds. Only then the workers stop. If it were the other way round, a last request could still insert a job. That would not even be a disaster, since the job would wait in the table. But a handler that needs a stopped helper is a strange thing to debug. The pool is closed last, by the <code>defer</code> at the top, because both the handlers and the workers need it.</p>
+<p>Add up the times: 5 seconds for the requests, 5 for the jobs, and a little for the rest. The worst case is far below 30. Check this sum whenever somebody changes one of the numbers.</p>
+<h3>Slow and quick work side by side</h3>
+<p>One more thing can block the back room, and it has nothing to do with stopping. Suppose 500 yearly statements arrive at once and each takes ten seconds. With ten workers all of them are busy for more than eight minutes. The receipt of a small transfer waits behind all of it, although it needs only a moment.</p>
+<p>The cure is a second queue. River lets you give a kind of job its own queue with its own number of workers, for example ten for the quick jobs and two for the slow ones. The statements take longer then, and nobody minds. Inside one queue a job can have a priority from 1 to 4, where 1 goes first. Prefer separate queues, because with priorities a long job still occupies the worker once it has started.</p>
+<p>Repeated work, such as a report each morning, is a list named <code>PeriodicJobs</code> in the settings. The leader inserts the job when the time has come, so five copies of your service do not send five reports. Its clock lives in the memory of the leader. After a restart it begins to count anew, so for a daily job use a schedule with a fixed hour and not an interval of 24 hours.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>You want</th><th>In River</th></tr></thead><tbody><tr><td>Slow jobs that do not block quick ones</td><td>A queue of its own with few workers</td></tr><tr><td>A job for later</td><td><code>ScheduledAt</code> in <code>InsertOpts</code></td></tr><tr><td>The same job at most once in a time</td><td><code>UniqueOpts</code> with <code>ByArgs</code> and <code>ByPeriod</code></td></tr><tr><td>A job each morning</td><td><code>PeriodicJobs</code> with a schedule</td></tr><tr><td>Look at jobs in a browser</td><td>River UI, a separate program from the same authors</td></tr></tbody></table></div>
+<h3>The cost of being polite</h3>
+<p>Draining makes each deploy some seconds longer, and it needs workers that listen. It cannot protect you from a power failure. For that you have everything else from this chapter: the row in the table, the second try and the key. A clean stop is a kindness to your numbers, and the safety comes from the table. A program that is safe only when it is stopped politely is not safe.</p>
+<p>To keep in mind: close the door, let the work end, cancel what is too long, close the pool. The sum of all limits must be smaller than the patience of the platform.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>Practice: a back room for your service</h2>
+<p>The ladder shows the subject at four depths. The two small tasks run in the browser and train the pause and the key. The lab gives your own service a back room.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Move one slow call out of a handler and into a job.</p></div><div class="ld-p" data-ld="college" hidden><p>Insert the job with InsertTx in the same transaction, set the tries and the time limit, and cancel hopeless jobs.</p></div><div class="ld-p" data-ld="masters" hidden><p>Add idempotency keys on both sides, prove them with a parallel test, drain on SIGTERM, and raise an alarm for the age of the oldest job.</p></div><div class="ld-p" data-ld="research" hidden><p>Separate queues and pools by kind of work, plan the number of workers from arrivals and duration, and write down what happens to waiting jobs when their arguments change in a release.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>One goroutine that may get lost.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Jobs in a table, with tries and a clean stop.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Several queues, keys everywhere, and alarms on their age.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: How long until the third try</b></div><div class="go-task-t"><p>Write <code>pause</code>. It returns n × n × n × n seconds. The program must print <code>1 16 81</code> and then <code>98</code>, the seconds that pass before the fourth try.</p></div><div class="go-want"><b>When it works, it prints</b><pre>1 16 81
+98</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func pause(n int) int { return 1 }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	total := 0</span>
+<span class="ln">	for n := 1; n &lt;= 3; n++ {</span>
+<span class="ln">		total += pause(n)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(pause(1), pause(2), pause(3))</span>
+<span class="ln">	fmt.Println(total)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Go has no operator for powers. Multiply four times.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func pause(n int) int { return n * n * n * n }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	total := 0</span>
+<span class="ln">	for n := 1; n &lt;= 3; n++ {</span>
+<span class="ln">		total += pause(n)</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Println(pause(1), pause(2), pause(3))</span>
+<span class="ln">	fmt.Println(total)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: A bank that forgives</b></div><div class="go-task-t"><p>Make <code>move</code> safe for repeated requests. A known key must change nothing and return the old number. The same key with another amount returns 0. The program must print <code>1 1 2 0 40</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>1 1 2 0 40</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type transfer struct{ id, amount int }</span>
+<span class="ln"></span>
+<span class="ln">type bank struct {</span>
+<span class="ln">	balance int</span>
+<span class="ln">	next    int</span>
+<span class="ln">	byKey   map[string]transfer</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (b *bank) move(key string, amount int) int {</span>
+<span class="ln">	b.balance -= amount</span>
+<span class="ln">	b.next++</span>
+<span class="ln">	return b.next</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	b := &amp;bank{balance: 100, byKey: map[string]transfer{}}</span>
+<span class="ln">	fmt.Println(b.move(&quot;k1&quot;, 30), b.move(&quot;k1&quot;, 30), b.move(&quot;k2&quot;, 30), b.move(&quot;k1&quot;, 99), b.balance)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Look into byKey first. Store the transfer after the money has moved. A map is enough here because only one goroutine runs.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">type transfer struct{ id, amount int }</span>
+<span class="ln"></span>
+<span class="ln">type bank struct {</span>
+<span class="ln">	balance int</span>
+<span class="ln">	next    int</span>
+<span class="ln">	byKey   map[string]transfer</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (b *bank) move(key string, amount int) int {</span>
+<span class="ln">	if old, ok := b.byKey[key]; ok {</span>
+<span class="ln">		if old.amount != amount {</span>
+<span class="ln">			return 0</span>
+<span class="ln">		}</span>
+<span class="ln">		return old.id</span>
+<span class="ln">	}</span>
+<span class="ln">	b.balance -= amount</span>
+<span class="ln">	b.next++</span>
+<span class="ln">	b.byKey[key] = transfer{b.next, amount}</span>
+<span class="ln">	return b.next</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	b := &amp;bank{balance: 100, byKey: map[string]transfer{}}</span>
+<span class="ln">	fmt.Println(b.move(&quot;k1&quot;, 30), b.move(&quot;k1&quot;, 30), b.move(&quot;k2&quot;, 30), b.move(&quot;k1&quot;, 99), b.balance)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<div class="ga-lab"><b>Hands on lab: a back room for your bank</b><div><ol><li>Download the files of the bank from this chapter, run <code>sqlc generate</code>, set <code>DATABASE_URL</code> and start it with <code>go run .</code></li><li>Send a transfer with a key, then the same one again. Look at both answers and at the balances.</li><li>Open psql and read the table: <code>SELECT id, kind, args, state, attempt FROM river_job;</code></li><li>Let <code>logMail</code> return an error for amounts over 50. Send such a transfer and watch <code>attempt</code> and <code>scheduled_at</code> grow.</li><li>Let the worker sleep for 3 seconds, send a transfer and press Ctrl+C at once. Read the log and the state of the job.</li><li>Do it again with <code>kill -9</code>. Now the job says running. Set <code>RescueStuckJobsAfter</code> to 1 minute and <code>JobTimeout</code> to 10 seconds, start again and wait until it is rescued.</li></ol></div></div>
+<h3>Assignments</h3>
+<ol class="go-assign">
+<li><b>Easy.</b> Add a second kind of job, a statement. It may exist only once a day for each owner, however often the button is pressed, and it runs in a queue of its own with a single worker. Prove that a receipt which was inserted last is still finished first. A model solution is below.</li>
+<li><b>Medium.</b> Write the relay of lesson 2 with <code>SKIP LOCKED</code> and a column <code>attempts</code>. A failed message gets a time <code>next_try</code> in the future, and after 5 failures it is left alone. Test it with a fake mail service that fails twice.</li>
+<li><b>Hard.</b> Change the arguments of a job in a release. <code>ReceiptArgs</code> gets a field <code>Language</code>. Jobs of the old program still wait in the table when the new program starts, and for some minutes both programs run. Write down in which order you release what, and prove with a test that a worker accepts a job without the new field.</li>
+</ol>
+<details class="go-sol"><summary>Show the model solution for the easy task</summary><div><p>The settings stand in a method <code>InsertOpts</code> of the arguments, so every place that inserts a statement gets them. <code>UniqueOpts</code> with <code>ByArgs</code> and <code>ByPeriod</code> stores a fingerprint of kind, arguments and day in the table, with a UNIQUE rule. This is the idempotency key again, made by the library.</p><div class="go-run go-proj go-svc" data-k="opts"><div class="pl-h"><span>opts: unique jobs and a slow queue</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/riverdriver/riverpgxv5&quot;</span>
+<span class="ln">	&quot;github.com/riverqueue/river/rivermigrate&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type StatementArgs struct {</span>
+<span class="ln">	Owner string `json:&quot;owner&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (StatementArgs) Kind() string { return &quot;statement&quot; }</span>
+<span class="ln"></span>
+<span class="ln">// InsertOpts are the settings of every statement job, wherever it is inserted.</span>
+<span class="ln">func (StatementArgs) InsertOpts() river.InsertOpts {</span>
+<span class="ln">	return river.InsertOpts{</span>
+<span class="ln">		Queue:      &quot;slow&quot;,</span>
+<span class="ln">		UniqueOpts: river.UniqueOpts{ByArgs: true, ByPeriod: 24 * time.Hour},</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type ReceiptArgs struct {</span>
+<span class="ln">	TransferID int64 `json:&quot;transfer_id&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (ReceiptArgs) Kind() string { return &quot;receipt&quot; }</span>
+<span class="ln"></span>
+<span class="ln">type StatementWorker struct {</span>
+<span class="ln">	river.WorkerDefaults[StatementArgs]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (*StatementWorker) Work(ctx context.Context, job *river.Job[StatementArgs]) error {</span>
+<span class="ln">	time.Sleep(300 * time.Millisecond) // a statement is slow work</span>
+<span class="ln">	return nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type ReceiptWorker struct {</span>
+<span class="ln">	river.WorkerDefaults[ReceiptArgs]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (*ReceiptWorker) Work(ctx context.Context, job *river.Job[ReceiptArgs]) error { return nil }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	ctx := context.Background()</span>
+<span class="ln">	pool, err := pgxpool.New(ctx, os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer pool.Close()</span>
+<span class="ln">	m, err := rivermigrate.New(riverpgxv5.New(pool), nil)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := m.Migrate(ctx, rivermigrate.DirectionUp, nil); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	workers := river.NewWorkers()</span>
+<span class="ln">	river.AddWorker(workers, &amp;StatementWorker{})</span>
+<span class="ln">	river.AddWorker(workers, &amp;ReceiptWorker{})</span>
+<span class="ln">	client, err := river.NewClient(riverpgxv5.New(pool), &amp;river.Config{</span>
+<span class="ln">		Queues: map[string]river.QueueConfig{</span>
+<span class="ln">			river.QueueDefault: {MaxWorkers: 5}, // quick mails</span>
+<span class="ln">			&quot;slow&quot;:             {MaxWorkers: 1}, // statements never take more than one worker</span>
+<span class="ln">		},</span>
+<span class="ln">		Workers: workers,</span>
+<span class="ln">	})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, owner := range []string{&quot;asha&quot;, &quot;asha&quot;, &quot;ravi&quot;, &quot;mina&quot;} {</span>
+<span class="ln">		res, err := client.Insert(ctx, StatementArgs{Owner: owner}, nil)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			log.Fatal(err)</span>
+<span class="ln">		}</span>
+<span class="ln">		fmt.Printf(&quot;statement for %s: skipped as a duplicate: %t\n&quot;, owner, res.UniqueSkippedAsDuplicate)</span>
+<span class="ln">	}</span>
+<span class="ln">	client.Insert(ctx, ReceiptArgs{TransferID: 1}, nil) // inserted last</span>
+<span class="ln"></span>
+<span class="ln">	done, cancel := client.Subscribe(river.EventKindJobCompleted)</span>
+<span class="ln">	defer cancel()</span>
+<span class="ln">	if err := client.Start(ctx); err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	for range 4 {</span>
+<span class="ln">		e := &lt;-done</span>
+<span class="ln">		fmt.Println(&quot;done:&quot;, e.Job.Kind, &quot;from queue&quot;, e.Job.Queue)</span>
+<span class="ln">	}</span>
+<span class="ln">	client.Stop(ctx)</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+statement for asha: skipped as a duplicate: false
+statement for asha: skipped as a duplicate: true
+statement for ravi: skipped as a duplicate: false
+statement for mina: skipped as a duplicate: false
+done: receipt from queue default
+done: statement from queue slow
+done: statement from queue slow
+done: statement from queue slow</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div><p>The second statement for Asha was skipped, and the program learned it from <code>UniqueSkippedAsDuplicate</code>. The receipt was inserted last and finished first, because the slow queue has a worker of its own. With one queue and one worker it would have waited for three statements of 300 ms.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 9 of 9</div><h2>Chapter summary</h2>
+<p>One thought runs through the whole chapter. Every process can end at any line, so whatever must not be forgotten has to be a row in the database before the line is reached. The transfer, the wish of the client and the letter to be sent became rows, and one commit binds them together. The rest is patience: try again with growing pauses, accept that things happen twice, and make the second time harmless.</p>
+<ol class="rc"><li><b>Goroutines forget</b>: with the process the work is gone. Store a job before you answer.</li><li><b>Outbox</b>: the message is a row in the same transaction as the fact. A worker sends it later, at least once.</li><li><b>SKIP LOCKED</b>: each worker takes its own row and nobody waits. When a worker dies, its lock is gone.</li><li><b>River</b>: arguments, <code>Kind</code>, <code>Work</code>, and <code>InsertTx</code> inside your transaction.</li><li><b>Failing</b>: an error tries again after n<sup>4</sup> seconds, <code>JobCancel</code> ends it, and a person looks at the discarded ones.</li><li><b>Keys</b>: the client makes one for each wish, a UNIQUE rule guards it, and jobs build theirs from the arguments.</li><li><b>Draining</b>: web server first, then <code>Stop</code> with <code>SoftStopTimeout</code>, then the pool.</li></ol><p class="rc-next"><b>Next:</b> Operating the service: settings, metrics, traces, profiles and health checks.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-svc-test.html" data-topic="go-svc-test"><small>Previous topic</small><b>Testing services</b></a><a class="next" href="./go-svc-ops.html" data-topic="go-svc-ops"><small>Next topic</small><b>Operate a service</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-svc-jobs", "topic": "go-svc-jobs", "subject": "golang", "title": "Background jobs in Go: outbox, SKIP LOCKED, River, idempotency keys and draining", "codes": {}, "quiz": [{"lv": "e", "q": "A handler starts go sendMail() and answers 201. Then the program is stopped by a deploy. What happens to the mail?", "o": ["The next program sends it", "It is lost, and nothing tells you", "Go finishes all goroutines before the end", "The client gets an error"], "a": 1, "hint": "Receipts 3, 4 and 5.", "why": "The work lived only in the memory of the process. Go does not wait for goroutines when main ends, and the client has had its 201 for a long time."}, {"lv": "e", "q": "What does an outbox table hold?", "o": ["Mails that came in", "Copies of all SQL queries", "Messages that were saved together with the change they tell about", "Sessions of users"], "a": 2, "hint": "The folder in the cabinet.", "why": "The row is written in the same transaction as the fact. A worker reads it later and sends the message."}, {"lv": "e", "q": "Which River method puts a job into your own transaction?", "o": ["Insert", "InsertTx", "Start", "Subscribe"], "a": 1, "hint": "Two letters more.", "why": "Insert uses the pool, so the job stays even when your transaction is rolled back, and it may start before your commit."}, {"lv": "e", "q": "What does SKIP LOCKED do in a query?", "o": ["It ignores rows that another transaction holds", "It breaks the locks of others", "It waits until all locks are gone", "It turns locking off for the table"], "a": 0, "hint": "The next slip on the rail.", "why": "The own rows are still locked by FOR UPDATE. Waiting is what plain FOR UPDATE does, and nobody can break the lock of another transaction."}, {"lv": "m", "q": "Three workers use FOR UPDATE without SKIP LOCKED. Each message takes 50 ms. How long do 12 messages take?", "o": ["About 200 ms", "About 50 ms", "About 600 ms, as with one worker", "They are all sent three times"], "a": 2, "hint": "Everybody wants the oldest row.", "why": "All workers wait for the same first row, so only one of them works at a time. Sending things several times is the danger without any lock."}, {"lv": "m", "q": "A worker gets the status 400 with the text invalid address. What should Work return?", "o": ["The error as it is", "nil", "river.JobCancel(err)", "river.JobSnooze(time.Hour)"], "a": 2, "hint": "The house was torn down.", "why": "The address stays wrong, so further tries are wasted. A nil would mark the job as completed, and nobody would learn that the mail never went out."}, {"lv": "m", "q": "A client repeats a transfer because the answer got lost. Which key must it send?", "o": ["A new random key", "The same key as the first time", "The number of the transfer", "No key, because it is a repeat"], "a": 1, "hint": "One key for one wish.", "why": "A new key means a new wish, and the money would move twice. The number of the transfer is not known to the client, since the answer got lost."}, {"lv": "m", "q": "Why is the key claimed with INSERT before the balances change?", "o": ["A second request with the same key then waits or stops before it can move money", "Inserts are faster than updates", "goose demands this order", "The balance would be negative otherwise"], "a": 0, "hint": "Step 1 in Transfer.", "why": "If the money moved first, two parallel requests could both change balances. One would fail at the end and be undone, but it would have held locks for nothing, and with a check instead of a claim both could succeed."}, {"lv": "h", "q": "A worker creates its key with uuid.New() inside Work. What is wrong?", "o": ["UUIDs are too long for a header", "Two jobs could get the same key", "River forbids random values", "Each try gets a new key, so the other side cannot see that it is a repeat"], "a": 3, "hint": "receipt-7 in every try.", "why": "The key must be equal in all tries of one job, so build it from the arguments or from the id of the job. Two equal random UUIDs are not a realistic danger."}, {"lv": "h", "q": "After a kill -9 a job stands in the table as running, and no worker has it. What happens with River?", "o": ["It is free at once, because the lock is gone", "It is deleted", "It is rescued after RescueStuckJobsAfter, by default one hour", "It runs until MaxAttempts is reached"], "a": 2, "hint": "The plug was pulled.", "why": "River writes the state and holds no lock during the work, so the end of the connection changes nothing. The rescuer finds it later. Set the time shorter if your jobs are short, but always longer than JobTimeout."}, {"lv": "h", "q": "The queue holds 5,000 jobs. Which number tells you best whether that is a problem?", "o": ["The number of workers", "The age of the oldest job that is ready to run", "The size of the table on disk", "The number of completed jobs of the last month"], "a": 1, "hint": "Ten seconds or ten minutes.", "why": "5,000 quick jobs can be gone in seconds. If the oldest one has waited for 20 minutes, the workers do not keep up, and somebody is waiting for a mail."}, {"lv": "x", "q": "Interview: your service must charge a card and save the order. How do you build it so that a crash at any line does no harm?", "o": ["Save the order and a charge job in one transaction, and let the job call the payment service with a key made from the order", "Charge first and save the order afterwards", "Do both inside one database transaction, with the payment call in the middle", "Save first and charge in a goroutine"], "a": 0, "hint": "Outbox and key together.", "why": "After the commit the charge cannot be forgotten, and with the key a second try does not charge twice. Charging first can take money without an order. A call inside the transaction holds locks and still leaves a gap before the commit. A goroutine forgets."}], "calc": [{"lv": "e", "q": "10 workers send mails, and each mail takes 200 ms. How many mails do they send in one second?", "ans": "50", "hint": "One worker first.", "steps": ["One worker: 1000 / 200 = 5 in a second.", "10 workers.", "<span class=\"eq\">10 &times; 5 = 50<\/span>"]}, {"lv": "e", "q": "A job failed twice. River waits n<sup>4<\/sup> seconds after failure n. How many seconds is the pause after the second failure?", "ans": "16", "hint": "Two, four times.", "steps": ["n = 2.", "2 &times; 2 = 4, and 4 &times; 2 = 8.", "<span class=\"eq\">2 &times; 2 &times; 2 &times; 2 = 16<\/span>"]}, {"lv": "m", "q": "20 jobs arrive in each second and each takes 0.5 s. How many workers are busy on average?", "ans": "10", "hint": "Arrivals times duration.", "steps": ["In one second 20 jobs arrive.", "Each keeps a worker busy for 0.5 s.", "<span class=\"eq\">20 &times; 0.5 = 10 workers<\/span>"]}, {"lv": "m", "q": "For 10 minutes 50 jobs arrive per second, and the workers finish 40 per second. How many jobs wait at the end?", "ans": "6000", "hint": "The queue grows by the difference.", "steps": ["50 - 40 = 10 more in each second.", "10 minutes are 600 seconds.", "<span class=\"eq\">10 &times; 600 = 6000<\/span>"]}, {"lv": "h", "q": "Then the rush is over and only 25 jobs arrive per second. The workers still finish 40. How many seconds until the 6000 waiting jobs are gone?", "ans": "400", "hint": "Again the difference counts.", "steps": ["40 - 25 = 15 fewer in each second.", "6000 jobs wait.", "<span class=\"eq\">6000 / 15 = 400 s<\/span>"]}, {"lv": "h", "q": "The platform kills after 30 s. The web server may take 8 s to close, and you keep 4 s for the rest. What is the longest SoftStopTimeout in seconds?", "ans": "18", "hint": "A budget.", "steps": ["30 s in all.", "8 s and 4 s are taken.", "<span class=\"eq\">30 - 8 - 4 = 18 s<\/span>"]}], "assign": [], "must": [["Outbox", "pgx.BeginFunc(ctx, pool, func(tx){ change, then client.InsertTx(ctx, tx, args, nil) }). Fact and message share one commit. Delivery is at least once."], ["Own queue", "SELECT id FROM outbox WHERE sent_at IS NULL ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED, work, UPDATE, commit. Short jobs only."], ["River job", "type XArgs struct + Kind() string, type XWorker struct{ river.WorkerDefaults[XArgs] } + Work(ctx, job) error, river.AddWorker, river.NewClient(riverpgxv5.New(pool), &river.Config{Queues, Workers}), Start, Stop."], ["Ends of a try", "nil: completed. error: again after attempt^4 s, 25 tries, then discarded. river.JobCancel(err): never again. river.JobSnooze(d): later, not a failure."], ["Idempotency key", "Column idem_key UNIQUE. INSERT ... ON CONFLICT (idem_key) DO NOTHING RETURNING *. No row: read the old one, compare, answer again. Key per user. Jobs: key from the arguments."], ["Stop", "serve(r) returns, jobs.Stop(ctx) with SoftStopTimeout, pool.Close(). The sum stays below the grace period (30 s in Kubernetes by default)."]], "summary": "<p>Store the job in the same transaction as the change, let workers take rows with SKIP LOCKED, retry with growing pauses, make repeats harmless with keys, and drain on SIGTERM.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/clearwhy.js"></script>
+<script src="../../assets/gosvcviz.js"></script>
+<script src="../../assets/gosvcviz2.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

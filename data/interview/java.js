@@ -45,6 +45,21 @@ IQ_SETS["java"] = {
     "🧪",
     "Java for testers",
     "Coding rounds ask for string, array and map programs, and framework rounds ask where you used OOP in Selenium."
+   ],
+   [
+    "🍃",
+    "Spring Boot core",
+    "Starters and auto configuration, constructor injection, the proxy and its self call trap, validation, test slices and the move to Boot 4."
+   ],
+   [
+    "🔐",
+    "Spring data and security",
+    "N + 1 queries, when a transaction rolls back, lost updates, column renames without downtime, rule order and owner checks."
+   ],
+   [
+    "🚢",
+    "Spring in production",
+    "Timeouts and retries, caching, @Async and the outbox, virtual threads, health checks and a clean shutdown."
    ]
   ],
   "key": "java-interview"
@@ -725,6 +740,296 @@ IQ_SETS["java"] = {
    "hint": "Swap the how without touching the caller.",
    "answer": "Strategy puts each way of doing a job behind one interface, and the caller holds that interface. A shop checkout can take a DiscountStrategy: none, festival sale or member price. Adding a new discount means adding a class, not editing the checkout, which is the Open Closed principle. In modern Java a strategy is often just a lambda for a functional interface.",
    "explain": "<p>Related patterns to mention: Observer for event listeners, Decorator for adding behaviour like logging around an object, and Builder for objects with many optional fields.</p>"
+  },
+  {
+   "id": "spring-starter-auto",
+   "topic": "Spring Boot core",
+   "lv": "e",
+   "q": "What is the difference between a Spring Boot starter and auto configuration, and how do you find out why Boot created a certain bean?",
+   "hint": "One is about which jars you get, the other about what is done with them.",
+   "answer": "A starter is a list of libraries for one job, in versions that were tested together, so <code>spring-boot-starter-webmvc</code> brings Spring MVC, Tomcat and JSON support. It starts nothing. Auto configuration is the second step: when the app starts, Boot looks at the jars, the settings and the beans you defined, and creates what is still missing. If you define your own <code>JsonMapper</code>, Boot steps back and makes none. To see why something was created, start the app with <code>--debug</code> and read the conditions evaluation report.",
+   "explain": "<p>The two ideas are linked by the classpath. A starter puts a jar there, and conditions such as <code>@ConditionalOnClass</code> and <code>@ConditionalOnMissingBean</code> react to it. That is also why the app sometimes grows a part that nobody ordered. Someone adds a small helper library, it drags a database module along, and the next start fails because no database address was set.</p><p>The tempting wrong answer is that a negative match in the report is an error. It only means that a condition was not true. In the hello app of the course 39 entries were negative and the app worked perfectly.</p>",
+   "points": [
+    "Starter: a tested list of dependencies",
+    "Auto configuration: beans created under conditions",
+    "Your own bean wins over the one Boot would make",
+    "--debug prints the reasons"
+   ],
+   "follow": [
+    "Why does the starter have no version in the pom.xml?",
+    "How do you switch off one auto configuration?"
+   ]
+  },
+  {
+   "id": "spring-constructor-injection",
+   "topic": "Spring Boot core",
+   "lv": "e",
+   "q": "Why do teams prefer constructor injection over <code>@Autowired</code> on a field?",
+   "hint": "Think about a unit test that does not start Spring.",
+   "answer": "With constructor injection an object that exists is complete. Everything the class needs stands in one place, the fields can be <code>final</code>, and a test can create the class with <code>new</code> and hand in simple stand ins, without Spring. With field injection the needs are hidden, the fields cannot be final, and a plain <code>new</code> gives you an object full of nulls.",
+   "explain": "<p>It also makes design problems visible. A constructor with nine parameters tells you that the class does too much, while nine annotated fields look harmless. And when two beans need each other, constructor injection stops the start with a clear message about the circle. The real cure is a third bean that both of them use.</p><p>Do not say that field injection is slower or no longer works. The speed is the same and old code is full of it. The reasons are completeness, safety and tests.</p>",
+   "follow": [
+    "Two classes implement the interface you ask for. What happens at the start?",
+    "What does a constructor that asks for List&lt;PaymentGateway&gt; receive?"
+   ]
+  },
+  {
+   "id": "spring-self-call",
+   "topic": "Spring Boot core",
+   "lv": "h",
+   "q": "This plain Java program works like the proxy that Spring puts in front of a bean with <code>@Transactional</code>. What does it print, and what does that mean for your service?",
+   "hint": "Ask for each call whether it enters through the proxy or starts inside the real object.",
+   "answer": "It prints a begin and a commit around <code>place</code>, but none around the <code>audit</code> that <code>place</code> calls. Only the last call to <code>audit</code>, which comes from outside, gets its own pair. The proxy can only add work to calls that pass through it. Inside <code>place</code> the word <code>this</code> means the real object, so the call to <code>audit</code> never meets the proxy.",
+   "explain": "<p>In Spring the same rule decides about <code>@Transactional</code>, <code>@Async</code>, <code>@Cacheable</code>, <code>@Retryable</code> and <code>@PreAuthorize</code>. If a method without the annotation calls an annotated method of the same class, the annotation has no effect. There is no error and no warning, and for a security rule this means that the door is open.</p><p>The best cure is to move the inner method into another bean, because a call from bean to bean passes a proxy. Making the method <code>public</code> is a common guess and changes nothing. A <code>final</code> or private method cannot be repaired either, since the proxy is a subclass and has to override the method.</p>",
+   "kind": "Output",
+   "code": "import java.lang.reflect.Proxy;\n\npublic class Main {\n    public static void main(String[] args) {\n        Desk real = new RealDesk();\n        Desk desk = (Desk) Proxy.newProxyInstance(Desk.class.getClassLoader(), new Class<?>[] { Desk.class },\n            (proxy, method, values) -> {\n                System.out.println(\"begin \" + method.getName());\n                Object result = method.invoke(real, values);\n                System.out.println(\"commit \" + method.getName());\n                return result;\n            });\n        desk.place();\n        desk.audit();\n    }\n}\n\ninterface Desk {\n    void place();\n    void audit();\n}\n\nclass RealDesk implements Desk {\n    public void place() {\n        System.out.println(\"  place\");\n        this.audit();\n    }\n    public void audit() {\n        System.out.println(\"  audit\");\n    }\n}",
+   "acode": "begin place\n  place\n  audit\ncommit place\nbegin audit\n  audit\ncommit audit"
+  },
+  {
+   "id": "spring-singleton-user",
+   "topic": "Spring Boot core",
+   "lv": "m",
+   "q": "Now and then a customer sees the name of another customer on the order page. The service stores the logged in user in a private field at the beginning of each request. Explain the fault and the repair.",
+   "hint": "Count how many objects of this service exist while 50 requests are running.",
+   "answer": "A Spring bean is a singleton by default, so there is one service object for all requests, and Tomcat runs those requests on many threads at once. The second request writes its user into the same field while the first is still working, and the first then reads the wrong name. I would remove the field and pass the user as a method parameter, because parameters and local variables belong to one call.",
+   "explain": "<p>The rule is that a singleton may keep its helpers and its settings, which do not change after the start. Whatever belongs to one request travels through parameters. This kind of fault does not show up on a laptop, since there is only one user, and that is why it reaches production.</p><p>Two repairs are tempting. Making the bean a prototype does not help, because it is injected once into the singleton that uses it, so there is still only one object. Adding <code>synchronized</code> to each method does not protect the time between two calls, and it makes all users wait for one another.</p>",
+   "kind": "Scenario",
+   "points": [
+    "One bean object serves all requests",
+    "A field in a singleton is shared by all threads",
+    "Keep request data in parameters"
+   ]
+  },
+  {
+   "id": "spring-valid-nested",
+   "topic": "Spring Boot core",
+   "lv": "m",
+   "q": "An order request has a list of lines, and each line says <code>@Min(1) int quantity</code>. The controller has <code>@Valid</code> on the body, but a line with quantity 0 is stored. Why?",
+   "hint": "Validation goes down one level only when you ask it to.",
+   "answer": "<code>@Valid</code> on the controller parameter checks the order record itself and stops there. The lines are one level deeper, so the list needs its own mark, <code>List&lt;@Valid Line&gt;</code>. With <code>@Valid</code> inside the angle brackets each line is checked against its rules, and the request with quantity 0 gets a 400.",
+   "explain": "<p>It helps to read the type from left to right. In <code>@NotEmpty List&lt;@Valid Line&gt;</code> the first word is about the list and the second about each element. Constraints are only labels, and nothing happens until a validator is told to read them.</p><p>Another gap belongs in the same answer. Almost all constraints accept <code>null</code>, so a field that has only <code>@Email</code> may be left out. If it must be present, add <code>@NotBlank</code>. Checking the form in the app or in the browser is no replacement, because anybody can send a request without them.</p>",
+   "kind": "Scenario",
+   "acode": "public record NewOrder(\n    @NotBlank String guest,\n    @NotEmpty List<@Valid Line> lines) {}\n\npublic record Line(\n    @NotBlank String dish,\n    @Min(1) int quantity) {}"
+  },
+  {
+   "id": "spring-test-slices",
+   "topic": "Spring Boot core",
+   "lv": "m",
+   "q": "When do you use a plain unit test, <code>@WebMvcTest</code>, <code>@DataJpaTest</code> and <code>@SpringBootTest</code>?",
+   "hint": "Start as little of Spring as the question of the test needs.",
+   "answer": "For a rule or a calculation I create the class with <code>new</code> and use no Spring at all. For routes, status codes, JSON and validation I use <code>@WebMvcTest</code>, which starts the web layer and one controller, with the service replaced by <code>@MockitoBean</code>. For queries and mappings I use <code>@DataJpaTest</code> with the same database as in production. A few <code>@SpringBootTest</code> tests then go through the whole application, to prove that the parts are connected.",
+   "explain": "<p>The reason is time. Spring keeps a started context and uses it again when the next test class has the same setup. Ten plain <code>@SpringBootTest</code> classes share one start, but each different set of mocks needs another one, together with its own connection pool. That is how a build becomes slow and later fails with too many clients at the database.</p><p>Know one trap by heart. A repository test rolls back at the end, so there is no commit, and Hibernate may never send the update. In the course a test set a price to 0, which the table forbids, and it stayed green. After <code>em.flush()</code> the statement was sent and the database refused it.</p>",
+   "follow": [
+    "Why does a rollback in the test not undo what a request over HTTP has stored?",
+    "What can a mock that accepts any argument not find?"
+   ]
+  },
+  {
+   "id": "spring-boot4-upgrade",
+   "topic": "Spring Boot core",
+   "lv": "h",
+   "q": "You raise the version from Spring Boot 3.5 to 4.x, the code compiles and all tests are green. Why is that not enough to release?",
+   "hint": "Ask what the tests look at, and what a caller of the API looks at.",
+   "answer": "Some changes in this move are silent. The compiler does not see them and a test finds them only if it looks at that exact place. I would record real answers of the old version and compare them with the answers of the new one. I would also run the OpenRewrite recipe for Boot 4, add <code>spring-boot-properties-migrator</code> during the move, and go first to the last 3.5 release, because it marks what will disappear.",
+   "explain": "<p>The course moved a small shop this way. One test was green and all four answers had changed. A method with <code>javax.annotation.PostConstruct</code> was not called any more, since Framework 7 looks only for the <code>jakarta</code> package, so every price was 0. Jackson 3 wrote an enum with <code>toString()</code>, so <code>OPEN</code> became <code>open</code>. A missing <code>int</code> gave a 400 and no longer a 0. And a renamed setting was ignored, so an error text vanished.</p><p>The tempting answer is that high coverage protects you. The test in that run was a good one, but it had replaced the price list with a mock, so it could not see that the real list was empty.</p>",
+   "kind": "Scenario",
+   "points": [
+    "Upgrade to the last 3.5.x first",
+    "Compare real answers of both versions",
+    "javax annotations are skipped in silence",
+    "Unknown settings are ignored, not refused"
+   ]
+  },
+  {
+   "id": "spring-jpa-nplus1",
+   "topic": "Spring data and security",
+   "lv": "m",
+   "q": "A page that lists 100 orders with their lines is slow, although each query in the log takes a millisecond. What do you suspect and how do you repair it?",
+   "hint": "Count the statements, do not time them.",
+   "answer": "I suspect the N + 1 problem. One statement loads the 100 orders, and then each access to a lazy list sends one more, so there are 101 trips to the database. I would switch on the SQL log for this page to prove it. Then I would load the orders and lines together with an entity graph or a fetch join, and if the page only shows names and sums, I would use a projection that lets SQL do the adding.",
+   "explain": "<p>In the measurement of the course 200 orders cost 201 statements with lazy lines, one statement with an entity graph, and one statement with a summary query. The summary query was the fastest, because no entity objects had to be built and watched. That run had the database on the same machine. With a network in between each of the 201 trips costs far more.</p><p>Two answers are tempting. An index makes each small query a little faster and leaves all 101 of them. Setting the relation to eager moves the same cost to every other place that loads an order.</p>",
+   "kind": "Scenario",
+   "follow": [
+    "Why does a list of slow queries not show this problem?",
+    "What is a LazyInitializationException and how is it related?"
+   ]
+  },
+  {
+   "id": "spring-tx-checked",
+   "topic": "Spring data and security",
+   "lv": "h",
+   "q": "A method with <code>@Transactional</code> saves a sale and then throws an <code>IOException</code> because the printer has no paper. Is the sale in the table afterwards?",
+   "hint": "Spring treats two families of exceptions differently.",
+   "answer": "Yes, by default the sale is stored. Spring rolls back for a <code>RuntimeException</code> and for an <code>Error</code>, but it commits when a checked exception leaves the method. If the sale must not stay without its receipt, I write <code>@Transactional(rollbackFor = Exception.class)</code>, or I throw an unchecked exception.",
+   "explain": "<p>The idea behind the default is that a checked exception was once meant as a second kind of result that the caller expects. Most people do not expect a commit after an exception, so this is one of the most asked questions about Spring.</p><p>The rollback also stays away in two more cases. When you catch the exception inside the method, the proxy sees a normal return and commits. When the method is called from the same class, there is no proxy and so no transaction at all. In a review I look at these three together, because each of them leaves half finished data without any message.</p>",
+   "points": [
+    "RuntimeException and Error: rollback",
+    "Checked exception: commit",
+    "rollbackFor changes the rule",
+    "A caught exception is invisible to the proxy"
+   ],
+   "follow": [
+    "The inner method throws, the outer one catches. Why does the commit then fail with UnexpectedRollbackException?"
+   ]
+  },
+  {
+   "id": "spring-lost-update",
+   "topic": "Spring data and security",
+   "lv": "h",
+   "q": "Two customers book seats on the same tour at the same moment. Write a repository method that never sells more seats than there are, and say when you would use <code>@Version</code> instead.",
+   "hint": "Let the database do the subtraction and the check in one statement.",
+   "answer": "I write one update that subtracts the seats and has the condition in its <code>where</code> part. It returns the number of changed rows, and 0 means that there were not enough seats. The first update locks the row, the second waits, and then PostgreSQL checks the condition again with the new number. When a person edits a form for some minutes between reading and saving, I use <code>@Version</code>, because then the program can notice that somebody was faster.",
+   "explain": "<p>Reading the number, subtracting in Java and saving looks correct and even has a transaction around it. Still both requests can read 10, and the second write covers the first. The course ran this with two bookings of 6 seats, and the simple way sold 12 seats out of 10. No log line showed it.</p><p>With <code>@Version</code> the loser gets an <code>ObjectOptimisticLockingFailureException</code>. A machine can read again and retry, a person should get a 409 with the new state. The tempting answer is <code>synchronized</code>. It works in one process and fails on the day when a second copy of the service runs.</p>",
+   "kind": "Coding",
+   "acode": "public interface TourRepository extends JpaRepository<Tour, Long> {\n\n    @Modifying\n    @Query(\"update Tour t set t.seats = t.seats - :count where t.id = :id and t.seats >= :count\")\n    int take(@Param(\"id\") long id, @Param(\"count\") int count);\n}\n\n@Transactional\npublic void book(long tourId, int count) {\n    if (tours.take(tourId, count) == 0) {\n        throw new NotEnoughSeats(tourId);   // answered with 409\n    }\n    bookings.save(new Booking(tourId, count));\n}",
+   "follow": [
+    "Why does @Transactional alone not prevent the lost update?",
+    "When is a pessimistic lock the better choice?"
+   ]
+  },
+  {
+   "id": "spring-rename-column",
+   "topic": "Spring data and security",
+   "lv": "h",
+   "q": "You want to rename a column, and the service runs in several copies that are replaced one after the other. How do you do it without failed requests?",
+   "hint": "During the rollout old and new code use the same table.",
+   "answer": "I use expand and contract. First a migration adds the new column and allows it to be empty. The next release writes both columns and still reads the old one. When no older copy is running, I fill the gaps in the new column. Then a release reads the new column but keeps writing the old one, and the release after that stops writing it. Only when nobody uses the old column any more do I drop it.",
+   "explain": "<p>Each step waits for the same question to be answered, namely which releases are still running. If I fill the gaps while an old copy is alive, it keeps inserting rows without the new value, and the hole shows up weeks later. The drop comes some days after the last switch, since from that moment the previous release cannot come back.</p><p>A single <code>ALTER TABLE ... RENAME</code> is tempting, as it is fast and passes every test. But the old copies ask for a column that is gone. The course worked it out for a rollout of 4 minutes at 50 requests a second, and about 6,000 requests would fail. I would also set a <code>lock_timeout</code>, because even a quick <code>ALTER</code> can wait behind a long query while everybody else queues behind it.</p>",
+   "kind": "Scenario",
+   "points": [
+    "Add",
+    "Write both",
+    "Fill",
+    "Read the new one",
+    "Stop writing the old one",
+    "Drop"
+   ]
+  },
+  {
+   "id": "spring-security-order",
+   "topic": "Spring data and security",
+   "lv": "m",
+   "q": "Write the security rules for a small service: everybody may read the menu, only managers may delete a dish, and everything that is not mentioned is closed. Then say what goes wrong if the first rule is <code>\"/menu/**\"</code>.",
+   "hint": "Spring reads the rules from top to bottom and stops at the first one that fits.",
+   "answer": "I write narrow rules with the HTTP method first, and I end with <code>anyRequest().denyAll()</code>. If the first rule were <code>\"/menu/**\"</code> with <code>permitAll</code>, a <code>DELETE /menu/Idli</code> from a stranger would fit it at once. The rule for managers below would never be read, so anybody could delete dishes.",
+   "explain": "<p>There is no warning for this at the start, and every normal page works, so nobody reports it. That is why a test for security must expect a refusal. One test sends the DELETE without a login and wants 401, another sends it as a waiter and wants 403.</p><p>The two status codes are worth a sentence. 401 says that we do not know who you are. 403 says that we know you and the answer is no. Switching off the CSRF check, as below, is right only because no browser sends a session cookie to this service. With a login in a cookie the check has to stay on.</p>",
+   "kind": "Coding",
+   "acode": "@Bean\nSecurityFilterChain rules(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(a -> a\n            .requestMatchers(HttpMethod.GET, \"/menu\").permitAll()\n            .requestMatchers(HttpMethod.DELETE, \"/menu/*\").hasRole(\"MANAGER\")\n            .requestMatchers(\"/orders\").authenticated()\n            .anyRequest().denyAll())\n        .httpBasic(Customizer.withDefaults())\n        .csrf(AbstractHttpConfigurer::disable)\n        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n        .build();\n}"
+  },
+  {
+   "id": "spring-owner-check",
+   "topic": "Spring data and security",
+   "lv": "m",
+   "q": "Every address of your order service needs a login. A tester logs in as Ravi, calls <code>GET /orders/2</code> and reads an order of Asha. What is missing, and which status should Ravi get?",
+   "hint": "The rule for an address knows the address, but not who owns row 2.",
+   "answer": "The check that the order belongs to the caller is missing. The filter chain only proved that Ravi is logged in. I would ask the database for the id and the owner together, with <code>findByIdAndGuest(id, principal.getName())</code>, and answer 404 when nothing is found. A 404 also hides from Ravi that order 2 exists.",
+   "explain": "<p>Putting the owner into the query is better than loading the order and comparing in Java, since a forgotten <code>if</code> leaks data and a query without a match cannot. For changes the same condition goes into the update, and 0 changed rows again means 404.</p><p>Longer or random ids are a tempting answer. They make guessing harder and still give the order to everybody who has the number. A role check does not help either, because Ravi and Asha are both ordinary guests.</p>",
+   "kind": "Scenario",
+   "follow": [
+    "Why would a 403 tell the caller too much?",
+    "How long is a JWT still accepted after the user was dismissed?"
+   ]
+  },
+  {
+   "id": "spring-client-retry",
+   "topic": "Spring in production",
+   "lv": "h",
+   "q": "Your service calls a bank to take a payment. The call runs into a timeout, and a colleague adds <code>@Retryable</code>. What must be true before a retry is safe?",
+   "hint": "Think about what a timeout tells you, and what it does not.",
+   "answer": "A timeout tells me nothing about the payment. The request may have been lost, or the bank has booked it and only the answer was lost. So the bank needs to recognise a repetition. I create an idempotency key once for the order, before the method that is repeated, store it, and send the same key with each attempt. Then a retry with a few attempts, growing pauses and some jitter is safe.",
+   "explain": "<p>In the run of the course the guest paid twice when the key was missing. The log of the shop showed one timeout and one success, and both sides had done what they were told. A frequent mistake is to create the key inside the retried method. Then each attempt has a new key and the bank sees two different payments.</p><p>I would mention two more points. A <code>RestClient</code> has no timeout unless you set one, so a silent partner can hold all your threads. And only one layer should retry. If five services in a row make up to 3 calls each, one click can become 243 calls to a system that is already in trouble.</p>",
+   "kind": "Scenario",
+   "points": [
+    "A timeout means unknown, not failed",
+    "One key per order, made before the retry",
+    "maxRetries = 3 means up to 4 calls",
+    "Retry in one layer only"
+   ]
+  },
+  {
+   "id": "spring-cache-key",
+   "topic": "Spring in production",
+   "lv": "h",
+   "q": "A price is cached with <code>@Cacheable(\"prices\")</code> on <code>price(String dish)</code>. The method <code>change(String dish, int rupees)</code> has <code>@CacheEvict(\"prices\")</code>. After a change guests still see the old price. Why?",
+   "hint": "Work out which key each of the two methods uses.",
+   "answer": "Without a <code>key</code> Spring builds the key from all parameters. The read uses the dish alone, and the change uses the dish and the rupees together. No entry has that second key, so nothing is removed and nobody is told. I would write <code>@CacheEvict(cacheNames = \"prices\", key = \"#dish\")</code>, and I would give every entry a lifetime as a safety net.",
+   "explain": "<p>The lifetime matters because an annotation only sees changes that pass through your method. A price that is corrected with SQL never reaches it. There is also a small gap that annotations cannot close. A reader may fetch the old price just before the commit and store it just after the eviction. The cache cannot always equal the table, so you decide how long the two may differ.</p><p>Two related traps are often asked next. The cache is not part of the transaction, so by default <code>@CachePut</code> keeps a price that was rolled back in the database. And a cached method that reads the logged in user from the security context gives one user the answer of another, since the user is not in the key.</p>",
+   "kind": "Scenario"
+  },
+  {
+   "id": "spring-async-queue",
+   "topic": "Spring in production",
+   "lv": "m",
+   "q": "Boot gives <code>@Async</code> a pool with 8 core threads and a queue without a limit. A colleague sets the maximum to 50 for a busy day. This program does the same in plain Java. What does it print?",
+   "hint": "A pool hires more threads only when its queue is full.",
+   "answer": "It prints <code>threads 8, waiting 92</code>. The pool starts 8 threads and then puts every further task into the queue. It would hire more threads only when the queue refuses a task, and a queue without a limit never does. So the 50 has no effect. To make it count, the queue needs a limit too.",
+   "explain": "<p>The order is core threads first, then the queue, then more threads up to the maximum, and then a refusal. Most people expect the extra threads before the waiting.</p><p>The long queue is also a risk of its own, because it lives only in memory. In the course 20 mails were waiting when the process was killed with <code>kill -9</code>, and all 20 were lost, although every guest had read that the order was taken. A caller of an <code>@Async</code> method does not hear about an exception either, there is only a line in the log. So I use <code>@Async</code> for work that may be lost, and a table or a queue for the rest.</p>",
+   "kind": "Output",
+   "code": "import java.util.concurrent.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        var pool = new ThreadPoolExecutor(8, 50, 60, TimeUnit.SECONDS, new LinkedBlockingQueue<>());\n        var door = new CountDownLatch(1);\n        for (int i = 0; i < 100; i++) {\n            pool.submit(() -> { door.await(); return null; });\n        }\n        System.out.println(\"threads \" + pool.getPoolSize() + \", waiting \" + pool.getQueue().size());\n        door.countDown();\n        pool.shutdown();\n    }\n}",
+   "acode": "threads 8, waiting 92"
+  },
+  {
+   "id": "spring-outbox",
+   "topic": "Spring in production",
+   "lv": "x",
+   "q": "Design how an order service tells the kitchen about each new order, so that no order is forgotten even if the process is killed at the worst moment.",
+   "hint": "Two systems cannot commit together, but two rows in one database can.",
+   "answer": "I use a transactional outbox. The order and a row in an <code>outbox</code> table are written in the same transaction, so both exist or neither does. A relay reads the open rows, delivers them to the kitchen and then marks them as sent. If the relay dies after the delivery and before the mark, it sends the message again, so the kitchen stores the message id and ignores what it has already seen. With several relays I select the rows with <code>for update skip locked</code>, so they share the work and do not wait for one another.",
+   "explain": "<p>Start with the simple versions and say where they break. Calling the kitchen inside the transaction can cook a meal for an order that is rolled back afterwards, and it holds a database connection while it waits. An <code>@TransactionalEventListener</code> runs after the commit, which is better, but a crash in this small gap loses the event without a trace.</p><p>Say clearly that the outbox gives at least once and not exactly once. The receiver has to recognise repetitions. Then speak about operation. A growing backlog causes no error anywhere, so I would watch the age of the oldest open row, give each message a limited number of attempts with growing pauses, and keep the failed ones for a person to look at. If a lost message harms nobody, such as counting a page view, all this is too much and an event after the commit is enough.</p>",
+   "kind": "Design",
+   "points": [
+    "Order and message in one transaction",
+    "Relay delivers, then marks",
+    "At least once, so the receiver removes doubles",
+    "Alarm on the age of the oldest open row"
+   ],
+   "follow": [
+    "What changes if the relay marks the row before it delivers?",
+    "When would you add Kafka?"
+   ]
+  },
+  {
+   "id": "spring-virtual-threads",
+   "topic": "Spring in production",
+   "lv": "m",
+   "q": "What changes in a Spring Boot service when you set <code>spring.threads.virtual.enabled=true</code>, and what can go wrong?",
+   "hint": "Separate waiting from computing, and look for the limit that disappears.",
+   "answer": "Each request then runs on its own virtual thread, so many more requests can wait at the same time for a database or a partner. In a test with only 10 Tomcat threads, 40 requests of half a second took about 2 seconds before and 540 milliseconds after. A single request does not get faster, and work that keeps a core busy gains nothing.",
+   "explain": "<p>The trouble comes from the limit that is gone. The pool of 200 threads had also limited how many calls reached the database or a slow partner. Without it thousands of requests arrive there at once. The limit now belongs at the scarce place, with the size of the connection pool or with <code>@ConcurrencyLimit</code> on the call.</p><p>Shutdown changes as well. In the course 20 <code>@Async</code> mails were running when the program was stopped in an orderly way. With platform threads all of them went out. With virtual threads none did, until <code>spring.task.execution.shutdown.await-termination</code> was set. The setting suits services that mostly wait and run on Java 24 or later, where almost all cases of pinning are gone. Calling them faster threads is the answer that shows a misunderstanding.</p>",
+   "follow": [
+    "What is pinning?",
+    "How do virtual threads compare with WebFlux?"
+   ]
+  },
+  {
+   "id": "spring-liveness-db",
+   "topic": "Spring in production",
+   "lv": "m",
+   "q": "Should the liveness check of a service ask the database?",
+   "hint": "Liveness leads to a restart, readiness only takes the copy out of the traffic.",
+   "answer": "No. Liveness asks whether this process is broken and needs a restart. If the database is away for a minute and liveness depends on it, the platform restarts all copies at the same time. The restart does not repair the database, and afterwards cold copies meet all the waiting users at once. A shared dependency belongs in readiness at most, and even there I think about it first.",
+   "explain": "<p>It sounds reasonable that a service without a database is sick, and that is why this mistake is so common. But the question of a check should be what the platform will do with the answer. A restart helps a process that hangs, and nothing else.</p><p>With the database in readiness all copies leave the traffic together, because they share the same database. If the service can still do something useful, such as showing a menu from memory, it is better to stay in and answer with a clear error where the data is missing. Since Boot 4 both checks are on by default at <code>/actuator/health/liveness</code> and <code>/actuator/health/readiness</code>, and neither includes the database.</p>",
+   "points": [
+    "Liveness: restart me",
+    "Readiness: send me no requests now",
+    "Shared systems never belong in liveness"
+   ]
+  },
+  {
+   "id": "spring-release-502",
+   "topic": "Spring in production",
+   "lv": "h",
+   "q": "Graceful shutdown is on, and still some users get a 502 at every release. In addition one copy sometimes ends with exit code 137. Explain both.",
+   "hint": "The first is about timing between two machines, the second about a signal number.",
+   "answer": "The 502 comes from a gap. When a copy is stopped, the load balancer needs a moment to hear about it, and until then it sends requests to a door that is already closed. So the copy must leave the list, go on serving for some seconds, for example in a <code>preStop</code> wait, and only then receive SIGTERM. Exit code 137 is 128 plus 9, so the process was ended by SIGKILL, mostly because the container used more memory than its limit or because the grace period was over.",
+   "explain": "<p>The course measured the first part with 1,000 requests during a release. A hard stop gave 36 errors, a graceful stop alone still gave 10, and taking the copy off the list first gave 0. The numbers have to fit together. If <code>preStop</code> waits 15 seconds and the longest request takes 20, a <code>terminationGracePeriodSeconds</code> of 30 is too short.</p><p>For the memory it is tempting to raise <code>MaxRAMPercentage</code> to 90. But a Java process also needs room for threads, classes and compiled code beside the heap, so a larger heap makes the kill more likely. If a stop always takes the full 30 seconds although nothing is running, I check whether a shell script stands in front of Java and swallows the signal. Writing <code>exec java</code> cures that.</p>",
+   "kind": "Scenario",
+   "points": [
+    "Off the list, wait, then stop",
+    "Grace period longer than wait plus longest request",
+    "137 = 128 + 9 = SIGKILL",
+    "The heap is not the whole memory"
+   ]
   }
  ]
 };

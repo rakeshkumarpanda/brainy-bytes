@@ -41,9 +41,9 @@ import cheatsheet  # noqa: E402
 SUBJECTS = {
     'dsa': {'name': 'Data Structures and Algorithms', 'dir': 'dsa', 'badge': 'DSA', 'code': False, 'compact_max': 12},
     'manual-testing': {'name': 'Manual Testing', 'dir': 'manual-testing', 'badge': 'MT', 'code': False, 'compact_max': 8},
-    'java': {'name': 'Java', 'dir': 'java', 'badge': 'JAVA', 'code': True, 'compact_max': 12},
+    'java': {'name': 'Java', 'dir': 'java', 'badge': 'JAVA', 'code': True, 'compact_max': 14},
     'testng': {'name': 'TestNG', 'dir': 'testng', 'badge': 'TNG', 'code': True},
-    'javascript': {'name': 'JavaScript and TypeScript', 'dir': 'javascript', 'badge': 'JS', 'code': True, 'compact_max': 12},
+    'javascript': {'name': 'JavaScript and TypeScript', 'dir': 'javascript', 'badge': 'JS', 'code': True, 'compact_max': 14},
     'master-claude': {'name': 'Master the Claude', 'dir': 'claude', 'badge': 'AI', 'code': True, 'compact_max': 8},
     'playwright': {'name': 'Playwright', 'dir': 'playwright', 'badge': 'PW', 'code': True, 'sheet': False, 'sheet_link': './cheatsheet.html'},
     'api-manual-testing': {'name': 'Manual API Testing', 'dir': 'api-testing', 'badge': 'API', 'code': False},

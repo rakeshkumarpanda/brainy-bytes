@@ -1,0 +1,15 @@
+{
+"hash": "953cfcb5a58b7d4e68634cfad1f35c1ad89e17b134e9574bf28e9c2699fa2aee",
+"out": "task              started  work done   result\nearly                   1          0   LOST\nlate                    1          0   LOST\nlate_reject             2          1   done once\ncharge_then_die         2          2   DONE TWICE\nkey_first               2          0   LOST\nkey_with_work           2          1   done once",
+"ran": "2026-12-26",
+"seconds": 18.1,
+"servers": {
+"redis": "7.0.15"
+},
+"versions": {
+"python": "3.14.6",
+"celery": "5.7.0",
+"kombu": "5.7.0",
+"redis": "8.2.1"
+}
+}

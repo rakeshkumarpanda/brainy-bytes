@@ -1,0 +1,15 @@
+{
+"hash": "cab3294126209ba8265b919d81a978d11e5408780ec869430be274f3f3476eb5",
+"out": " 10 x /async-blocking  done after  2.0 s   /healthz meanwhile: 2.0 s\n 10 x /def-blocking    done after  0.2 s   /healthz meanwhile: quick\n 10 x /async-waiting   done after  0.2 s   /healthz meanwhile: quick\n100 x /def-blocking    done after  0.7 s   /healthz meanwhile: quick\n100 x /async-waiting   done after  0.2 s   /healthz meanwhile: quick\nin debug mode the loop complained 1 time about 1 blocking and 1 waiting request:\n   Executing <Task ...> took 0.2.. seconds",
+"ran": "2026-12-26",
+"seconds": 4.9,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

@@ -176,7 +176,7 @@
     const usesInput = RS ? !!c.stdin : /\binput\(/.test(c.src);
     const canStep = !c.fail && REC[box.dataset.k] && REC[box.dataset.k].steps.length;
     const cap = c.fail ? (RS ? RSPLAY.failCap : 'Error') : 'Output';
-    box.innerHTML = `<div class="cc-bar"><span class="lbl">${RS ? 'Rust' : 'Python'}</span>${canStep || !RS ? '<button type="button" class="b-step">Run line by line</button>' : ''}${box.dataset.local ? '' : '<button type="button" class="b-edit">Edit and run</button>'}<button type="button" class="b-copy">Copy</button></div>
+    box.innerHTML = `<div class="cc-bar"><span class="lbl">${RS ? 'Rust' : 'Python'}</span>${canStep || !(RS || box.dataset.server) ? '<button type="button" class="b-step">Run line by line</button>' : ''}${box.dataset.local ? '' : '<button type="button" class="b-edit">Edit and run</button>'}<button type="button" class="b-copy">Copy</button></div>
       <pre class="cc-src">${hl(c.src)}</pre>
       <div class="cc-cap">${cap}${usesInput ? ` with the sample input ${esc(JSON.stringify(c.stdin.replace(/\n$/, '')))}` : ''}</div><pre class="cc-out${c.fail ? ' cc-fail' : ''}">${esc(c.out)}</pre>
       <div class="cc-live"></div>`;

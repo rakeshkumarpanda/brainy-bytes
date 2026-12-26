@@ -45,6 +45,16 @@ IQ_SETS["golang"] = {
     "8",
     "Design and scenarios",
     "Idiomatic design, security, and system design answers."
+   ],
+   [
+    "9",
+    "Gin, chi and Echo",
+    "The Gin context, binding, middleware order, returned errors and how to choose a router."
+   ],
+   [
+    "10",
+    "pgx, River and operations",
+    "Leaked rows, transactions, lock order, jobs that may run twice, fakes with a contract, and a release without errors."
    ]
   ],
   "key": "golang-interview"
@@ -519,6 +529,157 @@ IQ_SETS["golang"] = {
    "hint": "Key value pairs, levels and handlers.",
    "answer": "slog writes structured logs: a message plus key value attributes such as <code>slog.Info(\"order paid\", \"id\", 42)</code>. It has levels (Debug, Info, Warn, Error) and handlers, so the same calls can print text for a developer or JSON for a log system. Calling logger.With adds fields like a request id once, and every later line carries them.",
    "explain": "<p>A LevelVar lets you switch to Debug while the service runs without a restart. Never log secrets: implement LogValuer on a type to hide them.</p>"
+  },
+  {
+   "id": "gin-or-stdlib",
+   "topic": "Gin, chi and Echo",
+   "lv": "e",
+   "q": "You start a small Go service. When is the router of the standard library enough, and what do Gin, chi and Echo add?",
+   "hint": "Since Go 1.22 the standard mux knows methods and path parameters.",
+   "answer": "For a few routes with simple input the standard library is enough, because <code>mux.HandleFunc(\"GET /accounts/{id}\", h)</code> already handles the method and <code>r.PathValue(\"id\")</code> reads the parameter. chi adds groups and middleware for a part of the routes and keeps the normal handler form. Echo and Gin bring their own context, read JSON into structs and collect errors in one place, and Gin also checks rules in struct tags. I choose by the number of routes, how rich the input is and what the team knows.",
+   "explain": "<p>All four are an <code>http.Handler</code> in the end. One test can therefore drive any of them, and one can be mounted inside another during a move.</p><p>Speed is the tempting argument and it hardly counts. If a router needs 500 nanoseconds more and the request takes 2 milliseconds, the gain is 0.025 percent. The honest cost of a framework is what comes with it. The small Gin server in the course pulled in 19 modules of other authors, and each of them has releases and possible security notices that you have to follow.</p>",
+   "points": [
+    "Standard mux: methods and names since 1.22",
+    "chi: groups, normal handlers",
+    "Gin and Echo: context, binding, central errors",
+    "All are http.Handler"
+   ]
+  },
+  {
+   "id": "gin-group-copy",
+   "topic": "Gin, chi and Echo",
+   "lv": "m",
+   "q": "In Gin a route copies the middleware list of its group at the moment it is registered. This plain program does the same. What does it print, and why is this a security question?",
+   "hint": "Look at which line comes first, the route or Use.",
+   "answer": "It prints <code>/report [logger]</code> and <code>/users [logger guard]</code>. The report was registered before <code>Use</code>, so its copy of the list has no guard. In Gin this means that <code>/report</code> is open to everybody, although it stands in the admin group.",
+   "explain": "<p>There is no error and no warning. The debug log shows the number of handlers for each route, and that is the only hint. So I call <code>Use</code> directly after creating the group and before the first route, and I write a test that asks each protected route without a token and expects 401.</p><p>The natural belief is that a group is a live object and that <code>Use</code> covers everything in it. chi took the other way. There <code>Use</code> after the first route panics at the start. For a rule that protects something, a program that does not start is better than a door that stays open.</p>",
+   "kind": "Output",
+   "code": "package main\n\nimport \"fmt\"\n\ntype group struct{ handlers []string }\n\nfunc (g *group) Use(h string) { g.handlers = append(g.handlers, h) }\n\nfunc (g *group) GET(path string, routes map[string][]string) {\n\troutes[path] = append([]string(nil), g.handlers...) // a copy\n}\n\nfunc main() {\n\troutes := map[string][]string{}\n\tadmin := &group{handlers: []string{\"logger\"}}\n\n\tadmin.GET(\"/report\", routes)\n\tadmin.Use(\"guard\")\n\tadmin.GET(\"/users\", routes)\n\n\tfmt.Println(\"/report\", routes[\"/report\"])\n\tfmt.Println(\"/users\", routes[\"/users\"])\n}\n",
+   "acode": "/report [logger]\n/users [logger guard]"
+  },
+  {
+   "id": "gin-context-goroutine",
+   "topic": "Gin, chi and Echo",
+   "lv": "h",
+   "q": "A Gin handler starts a goroutine that prepares a receipt and calls <code>c.Param(\"id\")</code> in it. Once in a while a customer gets the receipt of another one. Explain the fault and give two repairs.",
+   "hint": "Gin does not make a new Context for each request.",
+   "answer": "Gin keeps used <code>Context</code> objects in a <code>sync.Pool</code>. When the handler returns, the object goes back, and the next request writes its own values into it. My goroutine still holds the pointer and reads the id of the other order. I either take the value into a plain variable before I start the goroutine, or I pass <code>c.Copy()</code> to it.",
+   "explain": "<p>The fault needs two requests close together, so it never appears on a laptop. In the recorded run the goroutine for order 1 printed 2 without the copy and 1 with it.</p><p>It is tempting to blame the closure or the loop variable, because that was a famous trap before Go 1.22. Here the variable is right and the object behind it has changed. While I am in this code I would mention two more points. A panic in this goroutine is not caught by the <code>Recovery</code> middleware and ends the whole program. And work that must not get lost does not belong in a bare goroutine at all, because a deploy ends the process and nobody hears about the missing receipt.</p>",
+   "kind": "Scenario",
+   "acode": "func (s *Server) order(c *gin.Context) {\n\tid := c.Param(\"id\") // a plain string, safe to keep\n\tgo func() {\n\t\tdefer func() {\n\t\t\tif r := recover(); r != nil {\n\t\t\t\tslog.Error(\"receipt\", \"id\", id, \"panic\", r)\n\t\t\t}\n\t\t}()\n\t\ts.prepareReceipt(id)\n\t}()\n\tc.Status(http.StatusAccepted)\n}"
+  },
+  {
+   "id": "gin-required-zero",
+   "topic": "Gin, chi and Echo",
+   "lv": "m",
+   "q": "A field is declared as <code>Price int</code> with the tag <code>binding:\"required,gte=0\"</code>. A client sends a price of 0 and is refused. Why, and how do you allow free items?",
+   "hint": "After decoding, a missing number and a 0 look the same in an int.",
+   "answer": "For a plain <code>int</code> the rule <code>required</code> means not the zero value. A field that is missing and a field that was sent as 0 both end up as 0, so both are refused, and <code>gte=0</code> does not help because all rules must pass. I use a pointer, <code>Price *int</code> with the same tag. Then <code>nil</code> means missing, and a pointer to 0 is a real price.",
+   "explain": "<p>The same thing happens with <code>false</code> for a bool and with an empty string. Removing <code>required</code> looks like the quick repair, but then a client that forgets the price sells everything for nothing.</p><p>I would also speak about the answer. <code>ShouldBindJSON</code> returns the error to me, so I can write it in the shape of my API, while <code>BindJSON</code> sends a 400 by itself. For text that is not valid JSON I answer 400. For JSON that can be read but breaks a rule I answer 422, because then the client knows which of the two it has to repair.</p>",
+   "kind": "Scenario",
+   "acode": "type NewItem struct {\n\tName  string `json:\"name\" binding:\"required,min=2,max=40\"`\n\tPrice *int   `json:\"price\" binding:\"required,gte=0\"`\n}"
+  },
+  {
+   "id": "errors-status",
+   "topic": "Gin, chi and Echo",
+   "lv": "m",
+   "q": "A central function turns errors into status codes, as the error middleware of a Gin service or the error handler of Echo does. What does this print?",
+   "hint": "Two verbs, the same text, but only one keeps the error inside.",
+   "answer": "It prints <code>item 7: not found 404</code> and then <code>item 7: not found 500</code>. Both errors have the same text. With <code>%w</code> the original error stays inside, and <code>errors.Is</code> finds it. With <code>%v</code> only its words were copied, so the function does not recognise it and falls back to 500.",
+   "explain": "<p>In the log both lines look alike, which makes this mistake hard to find. The client gets a 500 for a missing item, retries, and your error rate goes up for no reason. So a test should send a request for something that does not exist and look at the status.</p><p>Comparing the text with <code>strings.Contains</code> is the tempting repair. It breaks on the day when somebody improves the wording. The good design keeps the handlers free of status codes. They return the error, and one place knows that <code>ErrNotFound</code> means 404 and that everything unknown means 500 with a general text and a request id.</p>",
+   "kind": "Output",
+   "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc status(err error) int {\n\tif errors.Is(err, ErrNotFound) {\n\t\treturn 404\n\t}\n\treturn 500\n}\n\nfunc main() {\n\ta := fmt.Errorf(\"item %d: %w\", 7, ErrNotFound)\n\tb := fmt.Errorf(\"item %d: %v\", 7, ErrNotFound)\n\tfmt.Println(a, status(a))\n\tfmt.Println(b, status(b))\n}\n",
+   "acode": "item 7: not found 404\nitem 7: not found 500"
+  },
+  {
+   "id": "pgx-rows-leak",
+   "topic": "pgx, River and operations",
+   "lv": "h",
+   "q": "A Go service with <code>pgxpool</code> works all morning. In the evening every query ends with <code>context deadline exceeded</code>, and a restart helps until the next day. What do you suspect and how do you prove it?",
+   "hint": "Something is borrowed and in one branch never given back.",
+   "answer": "I suspect a branch that leaves the function without closing its <code>rows</code>. Each run of this branch keeps one connection. When the last one is gone, all queries wait in vain, also the innocent ones. I watch <code>pool.Stat().AcquiredConns()</code>. If it only goes up and never comes back while the traffic is low, there is a leak. The repair is <code>defer rows.Close()</code> directly after the error check, or <code>pgx.CollectRows</code>, which closes the rows for me.",
+   "explain": "<p>The slow growth is the clue. A wrong password or a missing table would fail from the first minute, and a slow query would keep the database busy. Here the database has nothing to do.</p><p>A larger pool is the usual first reaction. It turns one bad day into two good ones and one bad night. A good test is a pool with a single connection. In the course a function is called three times with such a pool, and if it leaks, the second call already fails. The same view in the metrics gives you a warning hours before the customers notice.</p>",
+   "kind": "Scenario",
+   "acode": "rows, err := pool.Query(ctx, \"SELECT id, owner, balance FROM accounts WHERE balance >= $1\", min)\nif err != nil {\n\treturn nil, err\n}\nreturn pgx.CollectRows(rows, pgx.RowToStructByName[Account]) // reads all and closes the rows"
+  },
+  {
+   "id": "pgx-transfer",
+   "topic": "pgx, River and operations",
+   "lv": "h",
+   "q": "Write a money transfer between two accounts with pgx. It must be all or nothing, two transfers in opposite directions must not block each other for ever, and no money may get lost.",
+   "hint": "Three rules: one deferred line, the sum in SQL, and the same order of rows for everybody.",
+   "answer": "I begin a transaction and defer the rollback at once, so every early return undoes the work, and after a commit the rollback does nothing. I let SQL do the arithmetic with <code>balance = balance + $1</code>, so no update can cover another. And I always change the row with the lower id first, whatever the direction. The second transfer then waits at the beginning, when it holds nothing, and no circle can form.",
+   "explain": "<p>The course measured this with 20 transfers in both directions at once. Without a fixed order 7 were committed and 13 were stopped by PostgreSQL with the code 40P01. With the lower id first all 20 went through. The total was right in both cases, because a stopped transaction leaves nothing behind.</p><p>Two answers sound good and are wrong. A transaction alone does not prevent a lost update when the balance is read into Go, changed there and written back, since plain reading takes no lock. And <code>defer tx.Commit(ctx)</code> would save half finished work after an error. The rule that a balance never goes below zero belongs in the table as a <code>CHECK</code>. I would still be ready to repeat a transaction that was ended with 40P01.</p>",
+   "kind": "Coding",
+   "acode": "func move(ctx context.Context, pool *pgxpool.Pool, from, to, amount int64) error {\n\tif from == to || amount <= 0 {\n\t\treturn ErrInvalid\n\t}\n\ttx, err := pool.Begin(ctx)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer tx.Rollback(ctx) // does nothing after a commit\n\n\tdelta := map[int64]int64{from: -amount, to: amount}\n\tfor _, id := range []int64{min(from, to), max(from, to)} {\n\t\ttag, err := tx.Exec(ctx,\n\t\t\t\"UPDATE accounts SET balance = balance + $1 WHERE id = $2\", delta[id], id)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif tag.RowsAffected() == 0 {\n\t\t\treturn ErrNotFound\n\t\t}\n\t}\n\treturn tx.Commit(ctx)\n}",
+   "follow": [
+    "What happens to other pages when you call a payment service inside this transaction?",
+    "Which isolation level does PostgreSQL use by default?"
+   ]
+  },
+  {
+   "id": "river-inserttx",
+   "topic": "pgx, River and operations",
+   "lv": "m",
+   "q": "A handler saves a transfer and then writes <code>go sendMail()</code>. What is wrong with it, and how does River solve it? Say why <code>InsertTx</code> matters.",
+   "hint": "Follow the mail through a deploy that happens one second later.",
+   "answer": "The goroutine lives only in the memory of the process. If a deploy stops the program, the mail is lost, and the client has had its 201 for a long time. With River I insert a job with <code>InsertTx</code> into the same transaction as the transfer. Then both are saved or neither is, and a worker sends the mail later, also after a restart. The job is a row in PostgreSQL, so I need no second system.",
+   "explain": "<p>The method <code>Insert</code> looks almost the same and is the trap. It uses the pool and so its own transaction. The job then stays although the transfer was rolled back, or the worker is so fast that it starts before the commit and does not find the transfer. The second mistake appears only now and then. In the course a payment was rolled back, and with <code>InsertTx</code> its job disappeared with it.</p><p>The arguments of the job should hold the id of the transfer and not a copy of it, since a copy grows old while it waits. For a mail that nobody would miss a goroutine can be fine, but I would say that openly and not by accident.</p>",
+   "kind": "Scenario",
+   "acode": "tx, err := pool.Begin(ctx)\nif err != nil {\n\treturn err\n}\ndefer tx.Rollback(ctx)\n\nid, err := saveTransfer(ctx, tx, t)\nif err != nil {\n\treturn err\n}\nif _, err := jobs.InsertTx(ctx, tx, ReceiptArgs{TransferID: id}, nil); err != nil {\n\treturn err\n}\nreturn tx.Commit(ctx)"
+  },
+  {
+   "id": "river-retry-key",
+   "topic": "pgx, River and operations",
+   "lv": "h",
+   "q": "A River worker charges a card through another service. The process is killed with <code>kill -9</code> in the middle of a job. What happens to the job, and how do you make sure that the card is charged only once?",
+   "hint": "The next try must be recognisable as the same wish.",
+   "answer": "The row of the job still says running, because River holds no lock during the work. A rescuer finds it after <code>RescueStuckJobsAfter</code>, one hour by default, and the job runs again. The first try may already have charged the card. So I send an idempotency key that is the same in all tries, made from the id of the order or of the job, and the payment service answers the second call without charging again.",
+   "explain": "<p>Creating the key with <code>uuid.New()</code> inside <code>Work</code> is the classic mistake. It looks careful, but each try gets a new key, so the other side sees two different payments. Waiting for exactly once from the queue is the other one. The charge and the note that it is done are in two systems, and a crash fits between them.</p><p>I would also set the times. The rescue can be shorter than an hour for short jobs, but it must stay longer than <code>JobTimeout</code>, otherwise a second worker starts while the first is still busy. And when the answer is that the card number is invalid, <code>river.JobCancel(err)</code> ends the job, because more tries would change nothing.</p>",
+   "kind": "Scenario",
+   "points": [
+    "The job stays in running until it is rescued",
+    "At least once, never exactly once",
+    "Key from the arguments, not a new one for each try",
+    "Rescue time longer than JobTimeout"
+   ]
+  },
+  {
+   "id": "go-fake-contract",
+   "topic": "pgx, River and operations",
+   "lv": "m",
+   "q": "All handler tests are green with a fake store. In production an empty title gives a 500. What did the tests miss, and how do you use fakes safely?",
+   "hint": "The fake is kinder than PostgreSQL.",
+   "answer": "The fake is a map in memory and accepted the empty title, while the table refuses it. The handler had no check and did not know the error of the database. I write the promises of the store as one list of checks and run it against the fake and against the real store. A difference between them then turns a test red. I keep the fake for what is hard to get from a real database, such as a store that fails on command.",
+   "explain": "<p>Coverage does not help here, because every line did run. The tests were worse than silent. They claimed that the case works.</p><p>Deleting the fake and testing everything against PostgreSQL is a tempting reaction. The handler tests would become slower, and you could hardly test what the user sees when the database breaks. So I use both. The handler takes a small interface, the fake is used for edge cases and failures, and the store itself is tested with a real PostgreSQL and one schema for each test. The cleanup of that schema uses <code>context.Background()</code>, since <code>t.Context()</code> is already cancelled when the cleanup runs.</p>",
+   "kind": "Scenario",
+   "acode": "func testStore(t *testing.T, s BookStore) {\n\tt.Run(\"empty title is refused\", func(t *testing.T) {\n\t\t_, err := s.Create(t.Context(), Book{Title: \"\", Year: 2015})\n\t\tif !errors.Is(err, ErrInvalid) {\n\t\t\tt.Fatalf(\"got %v, want ErrInvalid\", err)\n\t\t}\n\t})\n}\n\nfunc TestFake(t *testing.T)     { testStore(t, newFakeStore()) }\nfunc TestPostgres(t *testing.T) { testStore(t, newTestPGStore(t)) }"
+  },
+  {
+   "id": "go-metrics-average",
+   "topic": "pgx, River and operations",
+   "lv": "m",
+   "q": "The average response time of your service is 82 ms and the team is content. Users still complain. Which numbers do you look at, and which labels do you put on them?",
+   "hint": "92 requests take 20 ms and 8 take 800 ms. Calculate the average.",
+   "answer": "The average of these 100 requests is 82 ms, and nobody waited 82 ms. Most waited 20, and 8 percent waited almost a second. So I look at percentiles such as p95 and p99 from a histogram, at the error rate and at the number of requests, split by route pattern, method and status. An account number is never a label, because each value creates new series without an end.",
+   "explain": "<p>The account number belongs in the log line and in the trace, where one more value costs nothing. For the same reason the label is the pattern <code>/accounts/:id</code> and not the address that was called.</p><p>From there I follow a path. The metrics tell me since when and on which route, a trace of a slow request shows which step took the time, and the log explains that one request. A CPU profile is the tempting first step for a Go developer. It helps only when the service computes. If it waits for the database, the profile is almost empty, and I read a trace or the goroutine profile. One more warning belongs here. The p95 values of several copies cannot be averaged. Their buckets have to be added first.</p>",
+   "kind": "Scenario"
+  },
+  {
+   "id": "go-release-design",
+   "topic": "pgx, River and operations",
+   "lv": "x",
+   "q": "Design the stop of a Go service that serves HTTP and also runs River workers, so that a deploy loses no request and no job. The load balancer asks for readiness every 10 seconds and needs 3 bad answers.",
+   "hint": "Calculate how long the balancer keeps sending requests after the signal.",
+   "answer": "On SIGTERM I first make <code>/readyz</code> answer 503 and keep serving. The balancer needs up to 30 seconds to believe it, so I wait a little longer than that, or I let it ask more often. Then I call <code>Shutdown</code> on the HTTP server and <code>Stop</code> on the River client, each with a time limit, close the traces and at the end the pool. The platform must wait longer than all of this together before it sends SIGKILL. Jobs that did not finish are still rows in the table, and another copy takes them.",
+   "explain": "<p>The common version calls <code>Shutdown</code> at once. It is polite to the requests inside and closes the door for those who are still being sent. In the course this cost a small number of requests out of a few hundred, and none with the pause. These errors never appear in your own log, because the process that could write them is gone.</p><p>Some details show experience. The context from <code>signal.NotifyContext</code> must not be the context of the workers, otherwise the signal cancels all running jobs. <code>main</code> should return an error from a function <code>run</code>, because <code>log.Fatal</code> skips every <code>defer</code> and the last traces are lost. And <code>/livez</code> asks nobody. If it asked the database, one bad minute there would restart all copies at once.</p>",
+   "kind": "Design",
+   "points": [
+    "Not ready, wait, Shutdown and Stop, traces, pool",
+    "Wait longer than interval × failures",
+    "Grace period longer than the sum",
+    "Liveness never asks the database"
+   ]
   }
  ]
 };
