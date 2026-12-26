@@ -39,10 +39,11 @@ CACHE = os.path.join(HERE, 'prod-cache')
 # package: a pattern that means "this program uses it". Only the versions of used packages go into the cache key, so a
 # new package for a new chapter does not make the programs of older chapters run again.
 PKGS = {'fastapi': 'fastapi', 'starlette': 'fastapi|starlette', 'pydantic': 'fastapi|pydantic', 'pydantic-settings': 'pydantic_settings',
-        'sqlalchemy': 'sqlalchemy', 'alembic': 'alembic', 'asyncpg': 'asyncpg', 'psycopg': 'psycopg', 'httpx': 'httpx',
+        'sqlalchemy': 'sqlalchemy', 'alembic': 'alembic', 'asyncpg': 'asyncpg', 'psycopg': 'psycopg', 'psycopg-pool': 'psycopg_pool|"pool"', 'httpx': 'httpx',
         'pytest': 'pytest', 'pytest-asyncio': 'pytest', 'celery': 'celery', 'kombu': 'celery', 'redis': r'\bredis\b',
         'django': 'django', 'django-tasks-db': 'django_tasks', 'pyjwt': r'\bjwt\b', 'uvicorn': 'uvicorn', 'asgi-lifespan': 'asgi_lifespan',
-        'aiosqlite': 'aiosqlite'}
+        'aiosqlite': 'aiosqlite', 'websockets': 'websockets', 'prometheus-client': 'prometheus_client', 'opentelemetry-sdk': 'opentelemetry',
+        'gunicorn': 'gunicorn', 'whitenoise': 'whitenoise'}
 NO_STEPS = {'steps': [], 'err': None, 'cut': False}      # no line by line recording: tracing changes the timing, and some programs hang
 REFRESH = False          # set by build.py --refresh: run every server program again
 READER_PG = 'postgres:postgres@localhost:5432/bookshop'

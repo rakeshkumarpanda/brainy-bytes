@@ -26,6 +26,8 @@ The prose rules of the CV builder apply: no em dashes, en dashes, semicolons or 
 """
 import html as _h
 
+import os
+
 from cvkit import code, table, note
 
 STATE = {'slug': None, 'leet': [], 'local': set(), 'gui': {}}
@@ -57,7 +59,10 @@ def server(key, why='', needs=('pg',)):
     """A program that needs a real database, Redis or a real uvicorn server. needs holds 'pg', 'redis' and 'http'."""
     STATE['local'].add(key)
     what = ' and '.join(NEED[n] for n in needs)
-    env = ' and '.join({'pg': '<code>DATABASE_URL</code>', 'redis': '<code>REDIS_URL</code>', 'http': '<code>APP_PORT</code>'}[n] for n in needs)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prod-topics', 'src', key + '.py')
+    text = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+    db = [v for v in ('DATABASE_URL', 'PG_DSN') if v in text] or ['DATABASE_URL']      # the name that this program really reads
+    env = ' and '.join({'pg': ' or '.join(f'<code>{v}</code>' for v in db), 'redis': '<code>REDIS_URL</code>', 'http': '<code>APP_PORT</code>'}[n] for n in needs)
     fresh = [w for n, w in (('pg', 'a new empty database'), ('redis', 'an empty Redis'), ('http', 'a free port')) if n in needs]
     box = code(key).replace('"></div>', f'" data-local="1" data-server="{",".join(needs)}"></div>', 1)
     return (box + f'<div class="py-local py-srv"><b>Ran on the build machine with a real {what}.</b> {why} The Python inside this page cannot '

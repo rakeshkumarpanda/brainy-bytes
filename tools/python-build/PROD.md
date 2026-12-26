@@ -1,6 +1,6 @@
 # Production web backends (Python): guide for the next writer
 
-Part `prod` of the Python subject. Topic files: `tools/python-build/prod-topics/NN-<slug>.py`. Programs: `prod-topics/src/<key>.py`. Chapters 1 to 4 are written (py-fastapi-project, py-sqlalchemy-async, py-fastapi-testing, py-web-jobs). Chapters 5 to 9 are planned: py-fastapi-stream, py-web-observe, py-fastapi-ship, py-django-async-perf, py-django-ship.
+Part `prod` of the Python subject. Topic files: `tools/python-build/prod-topics/NN-<slug>.py`. Programs: `prod-topics/src/<key>.py`. All 9 chapters are written: step 1 py-fastapi-project, py-sqlalchemy-async, py-fastapi-testing, py-web-jobs; step 2 py-fastapi-stream, py-web-observe, py-fastapi-ship; step 3 py-django-async-perf, py-django-ship.
 
 ## Set up once
 
@@ -35,7 +35,7 @@ Commit after every chapter. Without `--fast` the build also writes both cheatshe
 | Programs | `prod-topics/src/<key>.py`, one file per program, start with a comment that says what it shows and what to install |
 | Recorded output | `prod-cache/<slug>/<key>.json`, commit it. A new build reuses it until the source or a named package version changes |
 | Packages | pin in `requirements-prod.txt`, and add a line to `PKGS` in `services.py` |
-| Animations | `assets/pyprodviz.js` (one file for the whole part) |
+| Animations | `assets/pyprodviz.js` (chapters 1 to 4 and the engine), `assets/pyprodviz2.js` (chapters 5 to 9) |
 | Question, rule and takeaway of each animation | `assets/why/python.js` |
 
 ## Program boxes (pykit.py)
@@ -54,7 +54,7 @@ Commit after every chapter. Without `--fast` the build also writes both cheatshe
 ## Rules the build enforces, and some it does not
 
 - 10 calc problems with 3 steps each, 12 quiz questions, 3 assignments whose solutions pass, LeetCode numbers that no other Python chapter uses. Taken in this part: see `lc(` in the topic files. Call `spread(K, seed)` after the quiz, so that the right answer (written first) moves.
-- `step=(1, ...)` must be the same text in all chapters of a step. For chapters 5 to 9 start step 2 (streaming, observing, shipping) and step 3 (Django), id `py-p2` and `py-p3`.
+- `step=(1, ...)` must be the same text in all chapters of a step. Step 2 is `py-p2`, step 3 is `py-p3`.
 - `desc` is escaped, so no HTML entities in it. Text in lessons needs `&lt;` and no dashes, semicolons, hashtags or rhetorical questions.
 - Look at every lesson at 390 wide. Long words in inline code break by themselves (`assets/python.css`), long lines in boxes scroll.
 
@@ -66,7 +66,10 @@ Commit after every chapter. Without `--fast` the build also writes both cheatshe
 - Celery: `acks_late` alone still loses the job of a killed child. `task_reject_on_worker_lost` is needed too, and the worker notices a dead child only after about 10 s.
 - Django 6: the Tasks framework has no worker. `django-tasks-db` 0.13.0 has one, without automatic retries.
 - Line by line recording is off for server programs, because tracing made one hang.
-
-## Planned
-
-5 py-fastapi-stream (SSE, WebSockets, uploads, streaming), 6 py-web-observe (logs, metrics, traces, load tests), 7 py-fastapi-ship (containers, workers, zero downtime deploys), 8 py-django-async-perf (async views, ORM speed, caching), 9 py-django-ship (settings, static files, checks, deploy). Chapters 1 to 4 already explain: health checks and SIGTERM (1.1), N + 1, pools and live migrations (1.2), CI with a PostgreSQL service (1.3), queues, outbox and beat (1.4). Point back to them in a sentence.
+- Models in one file: `class Shop(AppConfig): name, label, path = __name__, "shop", "."` with `INSTALLED_APPS=[__name__ + ".Shop"]`. With only `app_label` in Meta the reverse relations are missing.
+- Django ORM in async code: `gather` over ORM calls in one request runs them one after the other, on one connection. Under ASGI each request gets a thread, so nothing limits the connections.
+- Django migrations: `default=` is dropped from the table right after ADD COLUMN, `db_default=` stays. So old code cannot insert after a plain `default=`. Removing a field from the state only needs a `db_default` first, or the new code cannot insert.
+- Django 6.1: `RemovedInDjango2028Warning` is a `PendingDeprecationWarning`, so `-W error::DeprecationWarning` does not catch it. The order of the warnings differs from run to run, sort them.
+- docs.djangoproject.com may be blocked. The same texts are at raw.githubusercontent.com/django/django/stable/6.1.x/docs/.
+- `try.py` several times in a row can meet a Redis that is still shutting down (connection refused). Wait a second between the runs.
+- After a new chapter build the whole part once, or the older pages keep an old "Topic 2 of 2" and an old Next link.

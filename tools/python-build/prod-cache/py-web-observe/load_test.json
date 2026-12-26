@@ -1,0 +1,15 @@
+{
+"hash": "1699ea4bebbc73382d2d91f925230c736780f1dd46d8d46ff34540bf496351ca",
+"out": "requests arrive at a fixed rate for 5 s:\n   20 per second   half are done in 0.05 s   99 of 100 in 0.05 s\n   60 per second   half are done in 0.05 s   99 of 100 in 0.05 s\n   76 per second   half are done in 0.05 s   99 of 100 in 0.05 s\n  120 per second   half are done in 1.5 s   99 of 100 in 2.5 s\nthe server freezes for 1 s in the middle of 5 s:\n  4 users in a loop     slow requests: only 4   95 of 100 in 0.05 s\n  40 arrive per second  slow requests: about 70   95 of 100 in 1.0 s",
+"ran": "2026-12-26",
+"seconds": 34.2,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

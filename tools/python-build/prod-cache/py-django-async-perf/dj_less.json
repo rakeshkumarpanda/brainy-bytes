@@ -1,0 +1,14 @@
+{
+"hash": "77d7969b07000f9980129ee26e9eb988f90e88072f2976f3c786211d82aed747",
+"out": "is there an unpaid order?\n  if len(orders) > 0                            1 queries   peak memory more than 30 MB\n  orders.exists()                               1 queries   peak memory under 1 MB\nthe sum of all orders\n  sum(o.cents for o in orders)                  1 queries   peak memory more than 30 MB\n  aggregate(Sum('cents'))                       1 queries   peak memory under 1 MB\n  same answer: True\nwrite a file with all amounts\n  for o in orders                               1 queries   peak memory more than 30 MB\n  values_list('id', 'cents')                    1 queries   peak memory 1 to 10 MB\n  the same with .iterator()                     1 queries   peak memory under 1 MB\ngive 1,000 orders a discount of 10 cents\n  a loop with save()                         1001 queries   peak memory 1 to 10 MB\n  bulk_update in groups of 500                  4 queries   peak memory 1 to 10 MB\n  update(cents=F('cents') - 10)                 1 queries   peak memory under 1 MB\nfind the 10 orders of one customer\n  without an index: Seq Scan\n  with an index:    Bitmap Heap Scan   more than 10 times as fast: True",
+"ran": "2026-12-26",
+"seconds": 5.7,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"psycopg": "3.3.11",
+"django": "6.1.4"
+}
+}

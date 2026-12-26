@@ -1,0 +1,14 @@
+{
+"hash": "df5e73d9118a5db02d6e7f34ed7744b7b4559a9c2724140c20aa5e8690602704",
+"out": "50 books, print the author of each\n  FETCH_ONE, the default                      51 queries\n  FETCH_PEERS                                  2 queries\n  FETCH_RAISE                                  1 queries  then FieldFetchBlocked: Fetching of Book.author blocked.\n  FETCH_RAISE with select_related              1 queries\nthe second query of FETCH_PEERS: ... WHERE (\"shop_author\".\"id\") IN ((1), (2), (3), (...\none step further, the city of the author\n  FETCH_ONE                                  101 queries\n  FETCH_PEERS                                  3 queries\n  select_related('author__city')               1 queries\na field left out with defer\n  FETCH_ONE                                   51 queries\n  FETCH_PEERS                                  2 queries\na list behind each row: author.books.all()\n  FETCH_PEERS does not help here              11 queries\n  prefetch_related does                        2 queries\nonly one book is used, the rest is thrown away\n  FETCH_PEERS                                  2 queries",
+"ran": "2026-12-26",
+"seconds": 0.4,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"psycopg": "3.3.11",
+"django": "6.1.4"
+}
+}
