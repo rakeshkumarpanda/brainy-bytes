@@ -16190,6 +16190,27 @@ function goSvcModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "go-s3v", title: "Jobs and operation", emoji: "3", step: 3, part: "svc", level: "Advanced", blurb: "Background work that survives a crash, and a service you can look into.", topics: [
+      { id: "go-svc-jobs", title: "Background jobs in Go: outbox, SKIP LOCKED, River, idempotency keys and draining", emoji: "3.1", page: "content/golang/go-svc-jobs.html",
+        summary: "An outbox, River workers, retries, idempotency keys and a clean stop for a Go service on PostgreSQL.",
+        keywords: ["River", "background jobs", "outbox", "SKIP LOCKED", "idempotency key", "retry", "graceful shutdown"],
+        minutes: 95, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "Work that the guest should not wait for", emoji: "", group: "Lesson", keywords: ["background jobs", "worker", "queue", "goroutine lost", "deploy", "job queue", "Redis", "River install"] },
+        { id: "outbox", title: "The outbox: one commit for the fact and the message", emoji: "", group: "Lesson", keywords: ["outbox", "dual write", "relay", "at least once", "at most once", "exactly once", "NOTIFY", "LISTEN", "polling", "partial index"] },
+        { id: "skip", title: "Many workers, and no message taken twice", emoji: "", group: "Lesson", keywords: ["SKIP LOCKED", "FOR UPDATE", "row lock", "worker pool", "competing consumers", "ordering", "PostgreSQL queue"] },
+        { id: "river", title: "River: the same idea as a finished library", emoji: "", group: "Lesson", keywords: ["River", "riverqueue", "JobArgs", "Kind", "Worker", "InsertTx", "river_job", "rivermigrate", "MaxWorkers", "leader", "Subscribe"] },
+        { id: "retry", title: "Failing well: pauses, limits and giving up", emoji: "", group: "Lesson", keywords: ["retry", "backoff", "jitter", "MaxAttempts", "JobCancel", "JobSnooze", "NextRetry", "Timeout", "discarded", "panic in a job", "JobRetry", "dead letter"] },
+        { id: "key", title: "Doing it twice without doing harm", emoji: "", group: "Lesson", keywords: ["idempotency key", "Idempotency-Key", "idempotent", "ON CONFLICT DO NOTHING", "UNIQUE", "retry safe", "JobCompleteTx", "Stripe", "duplicate request"] },
+        { id: "drain", title: "Closing time: stop without dropping anything", emoji: "", group: "Lesson", keywords: ["graceful shutdown", "drain", "SIGTERM", "SIGKILL", "SoftStopTimeout", "StopAndCancel", "RescueStuckJobsAfter", "queues", "priority", "periodic jobs", "cron"] },
+        { id: "levels", title: "Practice: a back room for your service", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "UniqueOpts", "pause task", "key task"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
