@@ -1,0 +1,14 @@
+{
+"hash": "9f6a92a52ea6fcda9b489a66f74dedcfcc5c7e29524222a4c080742a6af50838",
+"out": "1. plain a.books (lazy load)         MissingGreenlet: greenlet_spawn has not been called; can't call await_\n2. await a.awaitable_attrs.books     20 authors, 60 books, 21 SQL statements,   8.4 ms\n3. selectinload(Author.books)        20 authors, 60 books,  2 SQL statements,   2.5 ms\n      sent: SELECT author.id, author.name FROM author ORDER BY author.id\n      sent: SELECT book.author_id, book.id, book.title FROM book WHERE book.author_id IN ($1::IN...\n4. joinedload(Author.books)          20 authors, 60 books,  1 SQL statements,   2.8 ms\n      sent: SELECT author.id, author.name, book_1.id AS id_1, book_1.title, book_1.author_id FRO...\n5. raiseload('*'), then a.books      InvalidRequestError: 'Author.books' is not available due to lazy='raise'",
+"ran": "2026-12-25",
+"seconds": 0.5,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0"
+}
+}

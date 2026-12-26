@@ -1,14 +1,14 @@
 # SQLAlchemy in a FastAPI project: one AsyncSession per request, a repository, commit or roll back,
 # and database errors turned into clean API answers. Needs a running PostgreSQL.
-# pip install "fastapi[standard]" "sqlalchemy[asyncio]" asyncpg httpx
+# pip install "fastapi[standard]" "sqlalchemy[asyncio]" asyncpg httpx asgi-lifespan
 import asyncio
 import os
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from typing import Annotated
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Request
+from asgi_lifespan import LifespanManager
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import CheckConstraint, String, select
 from sqlalchemy.exc import IntegrityError
@@ -45,18 +45,19 @@ class BookOut(BookIn):
 
 
 # ---------- app/db/session.py ----------
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+async def open_sessions() -> AsyncIterator[async_sessionmaker]:
     engine = create_async_engine(DATABASE_URL, pool_size=5, pool_pre_ping=True)
     async with engine.begin() as conn:                          # a project runs Alembic instead
         await conn.run_sync(Base.metadata.create_all)
-    app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
-    yield
+    yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()
 
 
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
-    async with request.app.state.sessions() as session:
+Sessions = Annotated[async_sessionmaker, Depends(open_sessions, scope="lifespan")]   # once per app
+
+
+async def get_session(sessions: Sessions) -> AsyncIterator[AsyncSession]:            # once per request
+    async with sessions() as session:
         try:
             yield session                                       # the endpoint runs here
             await session.commit()                              # one commit per request, after the work
@@ -65,7 +66,7 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
             raise
 
 
-DB = Annotated[AsyncSession, Depends(get_session)]
+DB = Annotated[AsyncSession, Depends(get_session, scope="function")]    # commit BEFORE the answer is sent
 
 
 # ---------- app/repositories/books.py: the only place that writes SQL for books ----------
@@ -87,7 +88,7 @@ class BookRepo:
 
 
 Repo = Annotated[BookRepo, Depends()]
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
 
 
 @app.post("/books", response_model=BookOut, status_code=201)
@@ -109,8 +110,8 @@ async def sell(book_id: int, qty: int, repo: Repo):
 
 
 async def main():
-    async with app.router.lifespan_context(app):
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as c:
+    async with LifespanManager(app) as manager:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=manager.app), base_url="http://test") as c:
             for label, url, kw in [
                 ("add Dune", "/books", {"json": {"isbn": "9780441013593", "title": "Dune", "stock": 3}}),
                 ("same isbn again", "/books", {"json": {"isbn": "9780441013593", "title": "Copy"}}),
@@ -120,8 +121,10 @@ async def main():
             ]:
                 r = await c.post(url, **kw)
                 print(f"{label:22} {r.status_code} {r.json()}")
-        async with app.state.sessions() as s:                  # what is really in the table now
-            print("in the database:", [(b.id, b.title, b.stock) for b in await s.scalars(select(Book))])
+    engine = create_async_engine(DATABASE_URL)
+    async with AsyncSession(engine) as s:                       # look with a connection of our own
+        print("in the database:", [(b.id, b.title, b.stock) for b in await s.scalars(select(Book))])
+    await engine.dispose()
 
 
 asyncio.run(main())

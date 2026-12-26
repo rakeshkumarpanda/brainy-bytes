@@ -1,0 +1,15 @@
+{
+"hash": "95f4d1bf950479250da16a5af7ede7c2e70e815aa08b351389269af087364e5f",
+"out": "GET /healthz -> 200 {'status': 'ok'} | server header: uvicorn\nGET /docs    -> 200 (Swagger UI)\nexit code -15 (a negative code means: ended by that signal, 15 is SIGTERM)\n  server: INFO:     Waiting for application startup.\n  server: lifespan: open pools, load settings\n  server: INFO:     Application startup complete.\n  server: INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\n  server: INFO:     Shutting down\n  server: INFO:     Waiting for application shutdown.\n  server: lifespan: close pools\n  server: INFO:     Application shutdown complete.",
+"ran": "2026-12-25",
+"seconds": 0.5,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

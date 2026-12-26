@@ -1,0 +1,15 @@
+{
+"hash": "a70e0982c0f9aba4f3875b710060f0ddea15d1b7040f673ea191f2403863e2a4",
+"out": "check           SQLite                PostgreSQL\nlong_name       stored                refused: StringDataRightTruncationError\nmissing_author  stored                refused: ForeignKeyViolationError\ntext_as_number  stored                refused: InvalidTextRepresentationError\nsearch          1 found               0 found\nlock            no lock, no warning   lock sent",
+"ran": "2026-12-26",
+"seconds": 0.8,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"aiosqlite": "0.22.1"
+}
+}

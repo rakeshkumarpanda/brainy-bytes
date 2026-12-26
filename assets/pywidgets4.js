@@ -24,27 +24,27 @@ const PYP = (() => {
     ['ServerErrorMiddleware', 'Starlette, the last net for 500s'],
     ['request_id middleware', 'added last, so it runs first'],
     ['timing middleware', 'adds Server-Timing'],
-    ['Body limit (max_body_size)', 'FastAPI 0.168, 413 when too big'],
     ['Router /api/v1 then /books', 'include_router prefixes'],
+    ['Body read (max_body_size)', '413 when it is too big'],
     ['Dependencies', 'settings, session, current_user'],
     ['Pydantic body check', 'BookIn, 422 when wrong'],
     ['Endpoint function', 'your code'],
   ];
   const CASES = {
     ok: { label: 'GET /api/v1/me/books with a token', stop: 8, status: 200, body: '["Dune", "Emma"]' },
-    bad: { label: 'POST /api/v1/books with year 3000', stop: 7, status: 422, body: 'problem+json: year must be <= 2100' },
+    bad: { label: 'POST /api/v1/books with year 3000', stop: 7, status: 422, body: 'problem+json: Your request has invalid fields' },
     noauth: { label: 'GET /api/v1/me/books, no token', stop: 6, status: 401, body: 'problem+json: Not authenticated' },
-    big: { label: 'POST a 5 MB body', stop: 4, status: 413, body: 'Content Too Large' },
+    big: { label: 'POST a 5 MB body', stop: 5, status: 413, body: 'Content Too Large' },
     crash: { label: 'An endpoint with a KeyError bug', stop: 8, status: 500, body: 'problem+json: Something went wrong' },
-    missing: { label: 'GET /api/v2/books (no such route)', stop: 5, status: 404, body: 'problem+json: Not Found' }
+    missing: { label: 'GET /api/v2/books (no such route)', stop: 4, status: 404, body: 'problem+json: Not Found' }
   };
   const SAY_IN = [
     'The client sends the request. It goes through every layer from the outside in, like a parcel through the doors of a building.',
     'The outermost layer is Starlette&#39;s <b>ServerErrorMiddleware</b>. It does nothing now, but it will catch any crash on the way back.',
     'The request id middleware was added last with @app.middleware, so it wraps all the others and runs first. It stores an id in request.state.',
     'The timing middleware starts a clock. It sits inside request_id because it was added before it.',
-    'FastAPI 0.168 checks the body size against <b>max_body_size</b> before any of your code reads it.',
     'The router matches the path. The app included /api/v1, which included the books router, so the prefixes join up.',
+    'FastAPI reads the body and counts its bytes against <b>max_body_size</b>. No dependency and no endpoint has run yet.',
     'FastAPI calls the <b>dependencies</b> of the route and of every router above it: settings, a database session and the current user.',
     'Pydantic checks the JSON body against the model of the endpoint.',
     'Only now does the endpoint function run, with every value already checked and typed.'
@@ -61,7 +61,7 @@ const PYP = (() => {
       { t: 'A good request reaches the endpoint and comes back 200.', set: { case: 'ok' }, play: true },
       { t: 'Bad JSON stops at Pydantic: 422, the endpoint never runs.', set: { case: 'bad' }, play: true },
       { t: 'A crash: the handler writes a 500 problem answer.', set: { case: 'crash' }, play: true },
-      { t: 'Too big: 413 before any of your code runs.', set: { case: 'big' }, play: true }
+      { t: 'Too big: 413 before any dependency or endpoint runs.', set: { case: 'big' }, play: true }
     ],
     frames(p) {
       const C = CASES[p.case];
@@ -84,6 +84,7 @@ const PYP = (() => {
         fr.push({ idx, at: k, dir: 'in', say, bad: i === C.stop && err, hit: i === C.stop });
       }
       const handled = C.status === 500 ? 'The KeyError flies out through the timing and request_id middleware, which never see an answer. ServerErrorMiddleware catches it and calls your <b>Exception handler</b>, which writes a 500 problem answer and logs the details with the request id.'
+        : C.status === 413 ? 'The limiter around the whole app answers by itself. It sends the plain text <b>Content Too Large</b>, so your problem+json handler does not shape this answer.'
         : err ? `Your exception handler for this error type turns it into one answer shape: <b>${C.status}</b> with media type application/problem+json.` : 'The endpoint returns a value. FastAPI checks it against response_model and turns it into JSON.';
       fr.push({ idx, at: stopAt, dir: 'turn', say: handled, bad: err, hit: true });
       for (let k = stopAt - 1; k >= 0; k--) {
@@ -91,14 +92,16 @@ const PYP = (() => {
         if (C.status === 500 && i >= 2) continue;
         let say = {
           0: `The client gets <b>${C.status}</b>: ${C.body}.`,
-          1: C.status === 500 ? 'The 500 answer starts here, outside your middleware, so it has <b>no X-Request-ID header</b>. Put the id in the body, or use a pure ASGI middleware.' : 'The answer passes the outermost layer untouched.',
+          1: C.status === 500 ? 'The 500 answer starts here, outside your middleware, so it has <b>no X-Request-ID header</b>. Let the exception handler set the header itself.' : 'The answer passes the outermost layer untouched.',
           2: 'On the way out the request_id middleware adds the <b>X-Request-ID</b> header, so the client and the logs share one id.',
           3: 'The timing middleware stops its clock and adds a <b>Server-Timing</b> header.',
-          4: 'The body limit has nothing to do on the way out.',
-          5: 'The answer leaves the routers.',
-          6: 'Dependencies with yield run their clean up now: the session commits or rolls back and closes.',
+          4: 'The answer leaves the routers.',
+          5: 'The body has been read already, so nothing happens here on the way out.',
+          6: 'A dependency with scope="function" has just run its clean up, for example the commit. One with the default scope waits until the answer is sent.',
           7: 'Pydantic is not used on the way out, response_model already shaped the data.'
         }[i];
+        if (C.status === 413 && i === 2) say = 'The middleware sees a 413 pass by and adds its header. The outer limiter then sends its own short answer instead, so this header <b>does not reach the client</b>.';
+        if (C.status === 413 && i === 3) say = 'The timing middleware stops its clock. Its header is lost too, because the outer limiter writes the final answer.';
         fr.push({ idx, at: k, dir: 'out', say, bad: err && i === 0, hit: false });
       }
       return fr.map(f => ({ ...f, C, status: C.status }));

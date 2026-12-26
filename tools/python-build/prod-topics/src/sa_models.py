@@ -2,6 +2,7 @@
 # Needs a running PostgreSQL. pip install "sqlalchemy[asyncio]" asyncpg
 import asyncio
 import os
+import textwrap
 
 from sqlalchemy import ForeignKey, String, event, func, select
 from sqlalchemy.ext.asyncio import AsyncAttrs, async_sessionmaker, create_async_engine
@@ -33,7 +34,7 @@ class Book(Base):
 engine = create_async_engine(DATABASE_URL)
 SQL = []
 event.listen(engine.sync_engine, "before_cursor_execute",
-             lambda conn, cursor, statement, *rest: SQL.append(" ".join(statement.split())[:90]))
+             lambda conn, cursor, statement, *rest: SQL.append(textwrap.shorten(statement, 84, placeholder=" ...")))
 Session = async_sessionmaker(engine, expire_on_commit=False)
 
 
