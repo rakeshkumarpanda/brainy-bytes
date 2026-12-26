@@ -20,7 +20,7 @@ The pages use the same layout, checks and tabs as the Artificial Intelligence su
 settings in tools/cv-build/build.py and runs it once per section. Topic files use the same kit
 (tools/cv-build/cvkit.py and tools/ai-build/coreaikit.py) plus pykit.py (download links, listings that need your
 own computer, LeetCode tables). The animations live in assets/pywidgets.js, assets/pywidgets2.js,
-assets/pywidgets3.js and, for the last section, assets/pywidgets4.js and assets/pyprodviz.js on top of assets/cvviz.js. Every animation starts empty and adds one step each time Step is
+assets/pywidgets3.js and, for the last section, assets/pywidgets4.js and assets/pyprodviz.js and assets/pyprodviz2.js on top of assets/cvviz.js. Every animation starts empty and adds one step each time Step is
 pressed, with a plain English line for that step.
 
 Downloads (written by pyfiles.py into content/python/files/<slug>/):
@@ -57,7 +57,7 @@ PARTS = [
     {'part': 'advanced', 'part_name': 'Advanced Python', 'topics': os.path.join(HERE, 'adv-topics'), 'func': 'pyAdvModules', 'marker': 'python-adv-build'},
     {'part': 'web', 'part_name': 'Web and APIs', 'topics': os.path.join(HERE, 'web-topics'), 'func': 'pyWebModules', 'marker': 'python-web-build'},
     {'part': 'prod', 'part_name': 'Production web backends', 'topics': os.path.join(HERE, 'prod-topics'), 'func': 'pyProdModules',
-     'marker': 'python-prod-build', 'widgets': WIDGETS + ['pywidgets4.js', 'pyprodviz.js']},
+     'marker': 'python-prod-build', 'widgets': WIDGETS + ['pywidgets4.js', 'pyprodviz.js', 'pyprodviz2.js']},
 ]
 # one compact sheet covers all three sections
 SHEET = dict(BASE, compact_max=16)

@@ -42,7 +42,8 @@ PKGS = {'fastapi': 'fastapi', 'starlette': 'fastapi|starlette', 'pydantic': 'fas
         'sqlalchemy': 'sqlalchemy', 'alembic': 'alembic', 'asyncpg': 'asyncpg', 'psycopg': 'psycopg', 'httpx': 'httpx',
         'pytest': 'pytest', 'pytest-asyncio': 'pytest', 'celery': 'celery', 'kombu': 'celery', 'redis': r'\bredis\b',
         'django': 'django', 'django-tasks-db': 'django_tasks', 'pyjwt': r'\bjwt\b', 'uvicorn': 'uvicorn', 'asgi-lifespan': 'asgi_lifespan',
-        'aiosqlite': 'aiosqlite'}
+        'aiosqlite': 'aiosqlite', 'websockets': 'websockets', 'prometheus-client': 'prometheus_client', 'opentelemetry-sdk': 'opentelemetry',
+        'gunicorn': 'gunicorn', 'whitenoise': 'whitenoise'}
 NO_STEPS = {'steps': [], 'err': None, 'cut': False}      # no line by line recording: tracing changes the timing, and some programs hang
 REFRESH = False          # set by build.py --refresh: run every server program again
 READER_PG = 'postgres:postgres@localhost:5432/bookshop'

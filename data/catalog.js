@@ -23221,6 +23221,27 @@ function pyProdModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "py-p2", title: "Stream, observe and ship", emoji: "2", step: 2, part: "prod", level: "Advanced", blurb: "Send answers piece by piece with streams, Server-Sent Events and WebSockets, see what a running service does with logs, metrics, traces and load tests, then serve it with several workers in a container and replace it without losing a request.", topics: [
+      { id: "py-fastapi-stream", title: "Streaming, Server-Sent Events and WebSockets in FastAPI", emoji: "2.1", page: "content/python/py-fastapi-stream.html",
+        summary: "Streaming with yield, Server-Sent Events that resume, WebSockets, slow readers and queues, Redis between processes, large files in pieces.",
+        keywords: ["streaming", "Server-Sent Events", "WebSocket", "StreamingResponse", "EventSourceResponse", "backpressure", "Redis pub/sub", "UploadFile", "LLM", "FastAPI"],
+        minutes: 130, counts: {"lessons": 8, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "stream", title: "Send the first word before the last one exists", emoji: "", group: "Lesson", keywords: ["streaming", "StreamingResponse", "yield", "chunked", "Transfer-Encoding", "time to first token", "CancelledError", "cancellation", "X-Accel-Buffering", "nginx", "async generator"] },
+        { id: "sse", title: "Server-Sent Events: a stream that survives a tunnel", emoji: "", group: "Lesson", keywords: ["Server-Sent Events", "SSE", "EventSource", "EventSourceResponse", "ServerSentEvent", "Last-Event-ID", "retry", "text/event-stream", "keep alive", "ping", "reconnect"] },
+        { id: "ws", title: "WebSockets: a line that is open in both directions", emoji: "", group: "Lesson", keywords: ["WebSocket", "handshake", "101", "Upgrade", "WebSocketDisconnect", "WebSocketException", "Origin", "close code", "1008", "ping", "ticket", "polling"] },
+        { id: "slow", title: "One slow reader must not stop the room", emoji: "", group: "Lesson", keywords: ["backpressure", "slow consumer", "asyncio.Queue", "maxsize", "broadcast", "buffer", "drop oldest", "fan out", "timeout"] },
+        { id: "many", title: "Two processes, one room", emoji: "", group: "Lesson", keywords: ["Redis", "pub/sub", "publish", "subscribe", "Redis stream", "XADD", "XRANGE", "sticky session", "several processes", "LISTEN NOTIFY", "1001", "scale out"] },
+        { id: "files", title: "Large files in small bites", emoji: "", group: "Lesson", keywords: ["UploadFile", "multipart", "request.stream", "413", "CSV export", "cursor", "yield_per", "partitions", "FileResponse", "presigned URL", "memory", "object store"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "curl", "websockets", "EventSource", "lab", "LeetCode", "deque"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

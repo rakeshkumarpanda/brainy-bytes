@@ -1,6 +1,18 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pystreamtime": ["One friend tells a story while he thinks, another says wait and reads it to you at the end. Whom would you rather listen to?",
+    "total time is the same, first word after one step instead of after all steps",
+    "Stream when an answer takes seconds, and check that no proxy collects your pieces again."],
+  "pyssecut": ["Your train is in a tunnel while two goals fall. How do you find out about them?",
+    "send me everything with an id larger than the last one I have",
+    "A number on each message and a table that keeps them turn a cut line into a short pause."],
+  "pyslowreader": ["A teacher dictates and one child writes slowly. Who should pay for that?",
+    "each reader gets a small queue, and a full queue needs a rule",
+    "Drop the oldest when only the newest counts. Otherwise close, and let him come back with his last id."],
+  "pyfanout": ["You leave a message at the north desk of a hotel, and your brother asks at the south desk. What does he hear?",
+    "publish once, each process sends to its own sockets",
+    "Memory belongs to one process. What all should hear goes through Redis, and what must stay goes into a table."],
   "pybgtask": ["A waiter promises to bring the cake later, and then his shift ends. Who remembers the cake?",
     "work in memory ends with the process, work in a queue does not",
     "Use BackgroundTasks for short things that may be lost, and a queue for the rest."],

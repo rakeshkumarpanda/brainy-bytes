@@ -1,0 +1,19 @@
+{
+"hash": "eca7b7118faef97fd1c48b2509d313f1e65582a7413b315190a7ac2d56aebb52",
+"out": "upload 60 MB, whole          200, 60 MB stored                memory grew by more than 50 MB\nupload 60 MB, in pieces      200, 60 MB stored                memory grew by less than 20 MB\nupload 100 MB, in pieces     413, At most 80 MB               memory grew by less than 20 MB\nCSV of 300,000 rows, whole   200, 300,000 lines               memory grew by more than 100 MB\nCSV of 300,000 rows, pieces  200, 300,000 lines               memory grew by less than 20 MB",
+"ran": "2026-12-26",
+"seconds": 4.7,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}
