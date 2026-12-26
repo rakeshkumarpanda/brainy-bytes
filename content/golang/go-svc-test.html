@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing Go services: httptest, table tests, fakes and real Postgres · Go Programming</title>
+<meta name="description" content="Go testing web services tutorial: httptest NewRecorder NewRequest NewServer, Gin TestMode ServeHTTP, table driven tests t.Run t.Parallel edge cases, fakes stubs interfaces, failing fake error path, integration tests real PostgreSQL schema per test search_path t.Cleanup t.Skip, Testcontainers, go test -race -count=1 -run -short -cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/cv.css">
+<link rel="stylesheet" href="../../assets/ai.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<link rel="stylesheet" href="../../assets/ml.css">
+<link rel="stylesheet" href="../../assets/genai.css">
+<link rel="stylesheet" href="../../assets/golang.css">
+<link rel="stylesheet" href="../../assets/clearwhy.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+</head>
+<body class="cvp aip caip pyp mlp gap gop">
+<header class="cv-top"><a class="cv-brand" href="../../index.html">Brainy Bytes</a><a class="cv-home" href="../../subject.html?s=golang&amp;p=svc">Go Programming learning path</a><span class="grow"></span><button type="button" class="cv-theme" id="cvTheme">Dark mode</button></header>
+<div class="cv-wrap">
+  <div class="cv-crumb"><a class="home-link" href="../../subject.html?s=golang&amp;p=svc" target="_top">Go Programming</a><span>›</span><span>Go services</span><span>›</span><span>Step 2: Data and tests</span><span>›</span><span>Testing services</span></div>
+  <header class="cv-hero">
+    <div class="cv-kicker">Step 2 · Topic 2 of 2 · Advanced</div>
+    <h1>Testing Go services: httptest, table tests, fakes and real Postgres</h1>
+    <p class="lead">Test a Gin service the way teams do: handler tests through httptest with table driven cases and edge rows, fakes behind small interfaces including a failing one, store tests on a real PostgreSQL with one schema per test, an end to end test on a real port, and the go test flags that belong in CI.</p>
+    <div class="cv-chips"><span class="cv-chip">About 90 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">5 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-svc-test" data-topic="cheatsheet" data-h="go-svc-test">This chapter on the cheatsheet</a></div>
+  </header>
+  <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
+  <section class="cv-pane" data-pane="learn" role="tabpanel">
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">Which test finds which mistake</span></a></li><li><a href="#recorder" data-l="recorder"><span class="n">2</span><span class="t">Call a handler without a network</span></a></li><li><a href="#table" data-l="table"><span class="n">3</span><span class="t">One table for many cases</span></a></li><li><a href="#fakes" data-l="fakes"><span class="n">4</span><span class="t">A stand in for the database</span></a></li><li><a href="#contract" data-l="contract"><span class="n">5</span><span class="t">Keep the fake honest</span></a></li><li><a href="#real" data-l="real"><span class="n">6</span><span class="t">Clean ground for every test</span></a></li><li><a href="#ci" data-l="ci"><span class="n">7</span><span class="t">Red must mean broken</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">Practice: a suite for your own service</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>Which test finds which mistake</h2>
+<p>A bakery tries things at three moments. The baker tastes the dough, which costs him a second and happens for every bowl. Before the oven is filled, one roll is baked alone. And in the morning the first customer gets a warm roll and is asked how it is. Nobody would ask ten customers to find out whether the salt is missing. Nobody would open a shop after tasting only dough either.</p>
+<p>Tests of a service work at three moments as well. Some call a function or a handler directly, thousands of times a day. Some talk to a real database. A few play a whole visit from the outside. The comparison fails in one point. A baker has a tongue that knows what is good, while a test only knows what you wrote down. It never finds a mistake in a wish that you did not express.</p>
+<h3>Why clicking is not enough</h3>
+<p>Imagine that you change the check of the year in the books API. You start the program, send one book with curl, and see 201. All fine. What you did not try is a book without a title, a year at the edge, broken JSON and a database that has gone away. Trying them all by hand takes ten minutes, and you would have to do it after every change, for ever. So nobody does it, and the mistakes are found by users.</p>
+<p>In the worst case the trouble is silent. A reply with the wrong status does not crash anything. The mobile app shows an empty page, and you hear about it a week later in a review.</p>
+<h3>A fast test and a true test</h3>
+<p>There is a tension between two wishes. A test should be fast and simple, so that you run it all the time. And it should be true, which means it fails when the real thing would fail. A test that replaces the database is fast and less true. A test with a real database is truer and slower. How large the difference is can be measured. The next program sends 2000 books through the same router, first with a store in memory and then with PostgreSQL on the same machine.</p>
+<div class="go-run go-proj go-svc" data-k="speed"><div class="pl-h"><span>speed: the same handler with two stores</span><small>9 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+speed_test.go
+store.go</pre></div><div class="go-mf"><div class="pl-h"><span>speed_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func TestSpeed(t *testing.T) {</span>
+<span class="ln">	measure := func(name string, s BookStore) {</span>
+<span class="ln">		r := NewRouter(s)</span>
+<span class="ln">		start := time.Now()</span>
+<span class="ln">		for range 2000 {</span>
+<span class="ln">			req := httptest.NewRequest(&quot;POST&quot;, &quot;/books&quot;, strings.NewReader(`{&quot;title&quot;:&quot;Go&quot;,&quot;year&quot;:2015}`))</span>
+<span class="ln">			rec := httptest.NewRecorder()</span>
+<span class="ln">			r.ServeHTTP(rec, req)</span>
+<span class="ln">			if rec.Code != 201 {</span>
+<span class="ln">				t.Fatal(rec.Code, rec.Body)</span>
+<span class="ln">			}</span>
+<span class="ln">		}</span>
+<span class="ln">		fmt.Printf(&quot;%s: %d microseconds for one call\n&quot;, name, time.Since(start).Microseconds()/2000)</span>
+<span class="ln">	}</span>
+<span class="ln">	measure(&quot;memory fake&quot;, newMemStore())</span>
+<span class="ln">	measure(&quot;PostgreSQL &quot;, &amp;PGStore{pool: newTestPool(t)})</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Many calls, so that the average is steady.</li><li><b>Line 25</b> A map in memory.</li><li><b>Line 26</b> An empty place in a real PostgreSQL. You will see how it works below.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 -run TestSpeed .
+memory fake: 5 microseconds for one call
+PostgreSQL : 143 microseconds for one call
+--- PASS: TestSpeed (0.31s)
+PASS
+ok  	example.com/books	0.315s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The memory needed about 5 microseconds for a call, and PostgreSQL about 143. That is nearly thirty times slower, and still quick. A thousand calls to the real database take a seventh of a second. So the speed of the queries is not the reason to avoid a database. The reason is the preparation: a server has to run, each test needs a clean table, and your colleague on the train needs both as well. With a database in another city each trip would cost milliseconds and the calculation changes again.</p>
+<h3>Four levels</h3>
+<p>From this follows a division of work that most teams arrive at sooner or later.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Level</th><th>What runs</th><th>Finds</th><th>How many</th></tr></thead><tbody><tr><td>A function</td><td>A check, a calculation</td><td>Mistakes in rules</td><td>Many</td></tr><tr><td>The router with a store in memory</td><td>Routes, binding, checks, replies</td><td>Wrong status, missing checks, leaked errors</td><td>Many</td></tr><tr><td>The store with PostgreSQL</td><td>SQL, rules of the tables, transactions</td><td>Typing errors in SQL, missing rules, wrong types</td><td>A few for each query</td></tr><tr><td>The whole service from outside</td><td>The started program, a real client</td><td>Wrong wiring, settings, start and stop</td><td>A handful</td></tr></tbody></table></div>
+<p>Read the third column as advice. A wrong SQL statement can never be found on the second level, because there is no SQL. A forgotten check of the title could be found on every level, and it is cheapest on the second. So test each promise on the lowest level where it can break. Then a red test also tells you where to look, and that is worth as much as the red colour itself.</p>
+<h3>The service needs a door for tests</h3>
+<p>One decision in the code makes all of this possible, and it is easy at the beginning and annoying later. The function that builds the routes must not open the database itself. It gets the store from outside. In the project of this chapter the line is <code>func NewRouter(store BookStore) *gin.Engine</code>. In <code>main</code> we hand over the real store, and in a test whatever we like.</p>
+<p>Passing in what a piece of code needs is called <b>dependency injection</b>. The name sounds like a framework, but in Go it is a parameter. If your handlers reach for a global variable named <code>db</code>, all tests share it, and you can never run two at once. Changing this is usually the first step when you add tests to an old service.</p>
+<h3>A test has three parts</h3>
+<p>Whatever the level, a readable test has the same three parts. First it prepares: it makes a store and puts a book in. Then it does one thing, the thing that it is about. Then it compares. If you find a second action after the comparison, there are usually two tests hiding in one. The name of the test says what is promised and not which function is called. <code>TestStoreErrorIsHidden</code> tells you more than <code>TestCreate3</code>, above all at six in the evening when it is red.</p>
+<p>There is one more habit that costs a second. When you write a test for a mistake, let it fail first. Run it against the broken code and read the message. Only then repair the code. A test that has never been red may be testing nothing, for example because its name does not begin with <code>Test</code> and Go never calls it.</p>
+<h3>What tests cost</h3>
+<p>Tests are code. They have to be read, and they have to be changed when the program changes. A suite that checks each internal step breaks at each rewrite, even when the behaviour stayed the same, and then people begin to hate it. So check what a user of the API can see: status, body, headers, and what is stored afterwards. How the handler got there is its own business.</p>
+<p>You can leave out tests for a script that you run once and look at. For code that will be thrown away after a demonstration they are a waste too, as long as it really is thrown away.</p>
+<p>A common belief says that tests prove that a program is correct. They prove that some cases worked. Their real value lies in the future. They let you change something in half a year, when you have forgotten the details, and tell you within seconds what you broke.</p>
+<p>To keep in mind: many quick tests with a store in memory, some with the real database, a few from the outside. Each promise is tested at the lowest level where it can break. And the router receives its store as a parameter.</p>
+<h3>Set it up</h3>
+<p>The tests need only Go. The ones with PostgreSQL skip themselves until you tell them where the database is, so you can start at once.</p>
+<div class="ga-setup"><b>Set it up: tests with and without a database</b><ol><li><b>Every system</b> Put the files of the project below into one folder. Then <code>go mod tidy</code> and <code>go test ./...</code>.</li><li><b>Windows</b> With PostgreSQL from the last chapter, in PowerShell: <code>$env:DATABASE_URL="postgres://postgres:yourpassword@localhost:5432/books?sslmode=disable"</code>. The race detector needs a C compiler, for example MinGW-w64 in PATH.</li><li><b>macOS</b> <code>createdb books</code>, then <code>export DATABASE_URL="postgres://localhost:5432/books?sslmode=disable"</code>. The race detector works with the Xcode command line tools.</li><li><b>Linux</b> <code>sudo -u postgres createdb books</code>, then export the address with your user and password. The race detector needs <code>gcc</code>.</li></ol></div>
+<div class="ml-link ga-see"><div><b>Testing, tables and benchmarks</b><span>go test, subtests, helpers and benchmarks from the beginning. This chapter uses them on a service.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-testing" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recorder" data-l="recorder" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>Call a handler without a network</h2>
+<p>An actor who learns a part does not need a theatre. A friend sits on the sofa, reads the other lines and writes down what the actor says. Afterwards they compare the notes with the script. The lights, the tickets and the audience are missing, and for learning the text nobody misses them.</p>
+<p>Go brings such a friend in the package <code>net/http/httptest</code>. It has two parts. <code>NewRequest</code> makes a request as if somebody had sent it. <code>NewRecorder</code> is the note taker. The handler believes that it writes to a client, while the recorder keeps the status, the headers and the body for you. The picture has a gap that we will fall into on purpose in a moment. The friend writes down also what the actor mumbles after the curtain has fallen, and the audience never hears that.</p>
+<h3>Why this is possible at all</h3>
+<p>If you had to start the server for each test, you would need a free port, you would wait until it listens, and you would have to stop it. Two tests on the same port would fight. All of this works, but it is slow and breaks for reasons that have nothing to do with your code.</p>
+<p>In Go a handler is only a function with two arguments, a writer and a request. The whole Gin engine is one as well, through its method <code>ServeHTTP</code>. The server of the standard library calls this method for each request that arrives on a port. So a test can call it too. Everything runs, the search for the route, all middleware, the binding, the handler. Only the port is missing.</p>
+<p>The pattern is four lines: make the request, make the recorder, call <code>ServeHTTP</code>, look at the result. In our project a small helper named <code>do</code> holds them.</p>
+<h3>The note pad and the letter</h3>
+<p>Now to the gap. A handler has a place where it collects headers, and it may change them until the first byte of the body leaves. After that a change has no effect for the client. Look at the order in the animation, first with the mistake, then without.</p>
+<div class="cvz" data-viz="gsvrec"></div>
+<p>In the first run the value was on the note pad and never in the letter. The test and the client saw different things. The next program shows the same with real code. The handler writes the list and adds the header one line too late. Then we ask in three ways.</p>
+<div class="go-run go-proj go-svc" data-k="record"><div class="pl-h"><span>record: three ways to ask for one header</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func router() *gin.Engine {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.GET(&quot;/books&quot;, func(c *gin.Context) {</span>
+<span class="ln">		c.JSON(http.StatusOK, []string{&quot;Learning Go&quot;, &quot;Go in Action&quot;})</span>
+<span class="ln">		c.Header(&quot;X-Total&quot;, &quot;2&quot;) // too late, the reply is on its way</span>
+<span class="ln">	})</span>
+<span class="ln">	return r</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	// a call without any network</span>
+<span class="ln">	req := httptest.NewRequest(&quot;GET&quot;, &quot;/books&quot;, nil)</span>
+<span class="ln">	rec := httptest.NewRecorder()</span>
+<span class="ln">	router().ServeHTTP(rec, req)</span>
+<span class="ln">	fmt.Println(&quot;status and body:&quot;, rec.Code, rec.Body)</span>
+<span class="ln">	fmt.Printf(&quot;rec.Header():          X-Total = %q\n&quot;, rec.Header().Get(&quot;X-Total&quot;))</span>
+<span class="ln">	fmt.Printf(&quot;rec.Result().Header:   X-Total = %q\n&quot;, rec.Result().Header.Get(&quot;X-Total&quot;))</span>
+<span class="ln"></span>
+<span class="ln">	// the same router behind a real port</span>
+<span class="ln">	srv := httptest.NewServer(router())</span>
+<span class="ln">	defer srv.Close()</span>
+<span class="ln">	res, err := http.Get(srv.URL + &quot;/books&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		log.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer res.Body.Close()</span>
+<span class="ln">	fmt.Printf(&quot;a client on the port:  X-Total = %q\n&quot;, res.Header.Get(&quot;X-Total&quot;))</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 16</b> One line too late. c.JSON has already sent the headers.</li><li><b>Line 23</b> A request without a network.</li><li><b>Line 28</b> The headers as they were when the first byte left.</li><li><b>Line 31</b> A real server on a free port of this machine.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+status and body: 200 [&quot;Learning Go&quot;,&quot;Go in Action&quot;]
+rec.Header():          X-Total = &quot;2&quot;
+rec.Result().Header:   X-Total = &quot;&quot;
+a client on the port:  X-Total = &quot;&quot;</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first line is what we expect, 200 and the list. <code>rec.Header()</code> finds the value 2. <code>rec.Result().Header</code> finds nothing, and the real client behind a port finds nothing either. A test that uses the first way is green while every user misses the header. This happens in real projects with paging, where the total number of rows is often sent like this.</p>
+<p>The reason lies inside the recorder. <code>rec.Header()</code> returns the map of the handler itself, live, with everything that was ever put in. <code>rec.Result()</code> returns the copy that was made at the moment of the first byte. So make it a rule: for headers ask <code>rec.Result().Header</code>. For the status and the body <code>rec.Code</code> and <code>rec.Body</code> are fine.</p>
+<h3>When you want the port after all</h3>
+<p>Some things exist only with a real connection. Time limits of the server, a client that hangs up, large uploads, streams, the header <code>Content-Length</code>, all of this is the work of the HTTP server and not of your handler. For these, <code>httptest.NewServer</code> starts a real server on a free port of your own machine and gives you its address in <code>srv.URL</code>. It costs a little more, still far below a second. Always write <code>defer srv.Close()</code> next to it.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Question</th><th>Recorder</th><th>NewServer</th></tr></thead><tbody><tr><td>Is the status right, is the body right</td><td>yes</td><td>yes, but not needed</td></tr><tr><td>Does the middleware refuse</td><td>yes</td><td>yes, but not needed</td></tr><tr><td>Does the client see this header</td><td>yes, with <code>rec.Result()</code></td><td>yes</td></tr><tr><td>What happens when the client hangs up</td><td>no</td><td>yes</td></tr><tr><td>Do redirects and cookies work over several steps</td><td>by hand</td><td>yes, with a client that has a cookie jar</td></tr></tbody></table></div>
+<p>Our project uses both. Nearly all tests go through the recorder, and a single one, <code>TestOverHTTP</code>, starts a server. It proves that the router really works behind a port and that the <code>Content-Type</code> arrives as we think. One such test is enough, because it answers a question about the wiring, and the wiring is the same for all routes.</p>
+<p>A request with a login needs one line more. Put the token into the header with <code>req.Header.Set("Authorization", "Bearer "+token)</code>. Make the token in the test with the same function that the login uses, and give it a secret that exists only in tests. So you can also produce a token that ended an hour ago, which no real login would ever give you.</p>
+<h3>Look at the reply like a client</h3>
+<p>When you compare a body, there are two ways. Comparing the text letter by letter is strict and simple, and it fails when a new field appears. Reading the JSON into a struct and comparing the fields is more relaxed. For normal replies take the second. For error replies the strict one is often better, since there you want to be sure that nothing else is in the text. You remember the refusal in the middleware chapter with the salaries behind it. Only a test of the full body finds that.</p>
+<p>Do not forget to set <code>Content-Type</code> on the request when the handler decides by it. Gin's <code>ShouldBindJSON</code> does not look at it, but <code>ShouldBind</code> does. And a request from <code>NewRequest</code> comes from the address 192.0.2.1, which is reserved for examples. This is useful to know when you test a rate limit for each address.</p>
+<p>Gin itself talks a lot while a program starts. In tests the line <code>gin.SetMode(gin.TestMode)</code> makes it quiet.</p>
+<h3>What it costs and what it hides</h3>
+<p>A test with a recorder costs almost nothing, and that is its power. What it hides is everything around the handler: the settings of the server, the encryption, the proxy in front. It also hides a panic in a surprising way. In a real server a panic ends one request. In a test without the Recovery middleware it ends the whole test program. That is good, since you see it at once.</p>
+<p>Many people think that a handler test is a cheap copy of a real test, something for the lazy. It is the same code on the same path, minus the network. For ninety of a hundred questions about an API the network does not matter.</p>
+<p>To keep in mind: request, recorder, <code>ServeHTTP</code>, compare. Ask <code>rec.Result()</code> for headers. Take <code>NewServer</code> when the connection itself is part of the question.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="table" data-l="table" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>One table for many cases</h2>
+<p>A driving examiner does not invent new questions for each person. He has a sheet with a list: parking, turning left, stopping on a hill. For each line he makes a tick or a cross. If a crash shows that nobody practises braking on ice, the sheet gets one line more, and from then on everybody is tested on it.</p>
+<p>A <b>table test</b> is this sheet. Each row is a case with a name, an input and the wanted result, and one loop goes through all rows. The comparison is weak only in that the examiner gets tired and is kind on Fridays. The loop treats row 1 and row 100 exactly alike.</p>
+<h3>Copies that drift apart</h3>
+<p>The first test of a handler has twelve lines. The second one, for a missing title, is a copy with two changes. After ten cases there are a hundred and twenty lines, and nobody can say what is tested and what is not. Then the address changes from <code>/books</code> to <code>/v1/books</code>, and you edit ten places.</p>
+<p>In a table only the differences remain. Each case is one line, and you read down the column to see what is covered. Adding a case costs ten seconds, so you do add it.</p>
+<h3>Where to look for cases</h3>
+<p>The hard question is which rows to write. Typical values rarely fail, since the author had them in mind. Mistakes sit at the borders. If the rule allows the years 1450 to 2026, there are four interesting numbers: 1449, 1450, 2026 and 2027, one on each side of each border. After the borders comes the empty input, then the missing one, then the kind of nonsense that real clients send.</p>
+<p>In the animation a handler is tested with six cases. First everything passes. Then put a small mistake into the handler and see how many rows notice it.</p>
+<div class="cvz" data-viz="gosvctable"></div>
+<p>The mistake at the border was found by exactly one row. Without this row the suite would be green and the mistake would travel to production. The field for the pattern shows how to run only some rows, which is handy while you work on one of them.</p>
+<h3>The table in our project</h3>
+<p>Here are the handler, the test file and the run. Look first at the column of names in <code>TestCreateBook</code>. They are written as short sentences, because they will appear in the output when something breaks.</p>
+<div class="go-run go-proj go-svc" data-k="tests"><div class="pl-h"><span>tests: the books API and its table</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+store.go</pre></div><div class="go-mf"><div class="pl-h"><span>api.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;strconv&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type bookIn struct {</span>
+<span class="ln">	Title string `json:&quot;title&quot;`</span>
+<span class="ln">	Year  int    `json:&quot;year&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (in bookIn) problem() string {</span>
+<span class="ln">	switch {</span>
+<span class="ln">	case strings.TrimSpace(in.Title) == &quot;&quot;:</span>
+<span class="ln">		return &quot;title is required&quot;</span>
+<span class="ln">	case in.Year &lt; 1450 || in.Year &gt; 2026:</span>
+<span class="ln">		return &quot;year must be between 1450 and 2026&quot;</span>
+<span class="ln">	}</span>
+<span class="ln">	return &quot;&quot;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// NewRouter builds the whole HTTP API on top of any BookStore.</span>
+<span class="ln">func NewRouter(store BookStore) *gin.Engine {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.Use(gin.Recovery())</span>
+<span class="ln">	r.POST(&quot;/books&quot;, func(c *gin.Context) {</span>
+<span class="ln">		var in bookIn</span>
+<span class="ln">		if err := c.ShouldBindJSON(&amp;in); err != nil {</span>
+<span class="ln">			c.JSON(http.StatusBadRequest, gin.H{&quot;error&quot;: &quot;bad JSON&quot;})</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		if p := in.problem(); p != &quot;&quot; {</span>
+<span class="ln">			c.JSON(http.StatusUnprocessableEntity, gin.H{&quot;error&quot;: p})</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		b, err := store.Create(c.Request.Context(), Book{Title: in.Title, Year: in.Year})</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			log.Printf(&quot;create book: %v&quot;, err)</span>
+<span class="ln">			c.JSON(http.StatusInternalServerError, gin.H{&quot;error&quot;: &quot;internal error&quot;})</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		c.Header(&quot;Location&quot;, &quot;/books/&quot;+strconv.FormatInt(b.ID, 10))</span>
+<span class="ln">		c.JSON(http.StatusCreated, b)</span>
+<span class="ln">	})</span>
+<span class="ln">	r.GET(&quot;/books/:id&quot;, func(c *gin.Context) {</span>
+<span class="ln">		id, err := strconv.ParseInt(c.Param(&quot;id&quot;), 10, 64)</span>
+<span class="ln">		if err != nil {</span>
+<span class="ln">			c.JSON(http.StatusBadRequest, gin.H{&quot;error&quot;: &quot;id must be a number&quot;})</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		b, err := store.Get(c.Request.Context(), id)</span>
+<span class="ln">		switch {</span>
+<span class="ln">		case errors.Is(err, ErrNotFound):</span>
+<span class="ln">			c.JSON(http.StatusNotFound, gin.H{&quot;error&quot;: &quot;not found&quot;})</span>
+<span class="ln">		case err != nil:</span>
+<span class="ln">			log.Printf(&quot;get book: %v&quot;, err)</span>
+<span class="ln">			c.JSON(http.StatusInternalServerError, gin.H{&quot;error&quot;: &quot;internal error&quot;})</span>
+<span class="ln">		default:</span>
+<span class="ln">			c.JSON(http.StatusOK, b)</span>
+<span class="ln">		}</span>
+<span class="ln">	})</span>
+<span class="ln">	return r</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 18</b> The rules in one place, easy to test alone too.</li><li><b>Line 29</b> The store comes from outside, so a test can choose it.</li><li><b>Line 44</b> The details go to the log, the client gets two words.</li></ol></div><div class="go-mf"><div class="pl-h"><span>api_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func init() { gin.SetMode(gin.TestMode) }</span>
+<span class="ln"></span>
+<span class="ln">// do sends one request to the router and returns the recorded reply.</span>
+<span class="ln">func do(t *testing.T, h http.Handler, method, path, body string) *httptest.ResponseRecorder {</span>
+<span class="ln">	t.Helper()</span>
+<span class="ln">	req := httptest.NewRequest(method, path, strings.NewReader(body))</span>
+<span class="ln">	req.Header.Set(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="ln">	rec := httptest.NewRecorder()</span>
+<span class="ln">	h.ServeHTTP(rec, req)</span>
+<span class="ln">	return rec</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestCreateBook(t *testing.T) {</span>
+<span class="ln">	tests := []struct {</span>
+<span class="ln">		name string</span>
+<span class="ln">		body string</span>
+<span class="ln">		want int</span>
+<span class="ln">	}{</span>
+<span class="ln">		{&quot;good book&quot;, `{&quot;title&quot;:&quot;Go&quot;,&quot;year&quot;:2015}`, http.StatusCreated},</span>
+<span class="ln">		{&quot;empty title&quot;, `{&quot;title&quot;:&quot;&quot;,&quot;year&quot;:2015}`, http.StatusUnprocessableEntity},</span>
+<span class="ln">		{&quot;spaces only title&quot;, `{&quot;title&quot;:&quot;   &quot;,&quot;year&quot;:2015}`, http.StatusUnprocessableEntity},</span>
+<span class="ln">		{&quot;year too old&quot;, `{&quot;title&quot;:&quot;Old&quot;,&quot;year&quot;:1400}`, http.StatusUnprocessableEntity},</span>
+<span class="ln">		{&quot;year 1450 is the first allowed&quot;, `{&quot;title&quot;:&quot;Bible&quot;,&quot;year&quot;:1450}`, http.StatusCreated},</span>
+<span class="ln">		{&quot;year 2027 is in the future&quot;, `{&quot;title&quot;:&quot;Soon&quot;,&quot;year&quot;:2027}`, http.StatusUnprocessableEntity},</span>
+<span class="ln">		{&quot;missing year&quot;, `{&quot;title&quot;:&quot;No year&quot;}`, http.StatusUnprocessableEntity},</span>
+<span class="ln">		{&quot;broken JSON&quot;, `{&quot;title&quot;:`, http.StatusBadRequest},</span>
+<span class="ln">	}</span>
+<span class="ln">	for _, tc := range tests {</span>
+<span class="ln">		t.Run(tc.name, func(t *testing.T) {</span>
+<span class="ln">			t.Parallel()</span>
+<span class="ln">			rec := do(t, NewRouter(newMemStore()), &quot;POST&quot;, &quot;/books&quot;, tc.body)</span>
+<span class="ln">			if rec.Code != tc.want {</span>
+<span class="ln">				t.Fatalf(&quot;got %d, want %d, body %s&quot;, rec.Code, tc.want, rec.Body)</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestCreateThenGet(t *testing.T) {</span>
+<span class="ln">	r := NewRouter(newMemStore())</span>
+<span class="ln">	rec := do(t, r, &quot;POST&quot;, &quot;/books&quot;, `{&quot;title&quot;:&quot;Learning Go&quot;,&quot;year&quot;:2021}`)</span>
+<span class="ln">	if got := rec.Header().Get(&quot;Location&quot;); got != &quot;/books/1&quot; {</span>
+<span class="ln">		t.Fatalf(&quot;Location = %q, want /books/1&quot;, got)</span>
+<span class="ln">	}</span>
+<span class="ln">	rec = do(t, r, &quot;GET&quot;, &quot;/books/1&quot;, &quot;&quot;)</span>
+<span class="ln">	var b Book</span>
+<span class="ln">	if err := json.Unmarshal(rec.Body.Bytes(), &amp;b); err != nil || b.Title != &quot;Learning Go&quot; {</span>
+<span class="ln">		t.Fatalf(&quot;got %d %s&quot;, rec.Code, rec.Body)</span>
+<span class="ln">	}</span>
+<span class="ln">	if rec := do(t, r, &quot;GET&quot;, &quot;/books/2&quot;, &quot;&quot;); rec.Code != http.StatusNotFound {</span>
+<span class="ln">		t.Fatalf(&quot;missing book: got %d, want 404&quot;, rec.Code)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// failStore is a fake that always fails, to test the error path.</span>
+<span class="ln">type failStore struct{}</span>
+<span class="ln"></span>
+<span class="ln">func (failStore) Create(context.Context, Book) (Book, error) {</span>
+<span class="ln">	return Book{}, errors.New(&quot;dial tcp 10.0.0.5:5432: connection refused&quot;)</span>
+<span class="ln">}</span>
+<span class="ln">func (failStore) Get(context.Context, int64) (Book, error) { return Book{}, errors.New(&quot;timeout&quot;) }</span>
+<span class="ln"></span>
+<span class="ln">func TestStoreErrorIsHidden(t *testing.T) {</span>
+<span class="ln">	rec := do(t, NewRouter(failStore{}), &quot;POST&quot;, &quot;/books&quot;, `{&quot;title&quot;:&quot;Go&quot;,&quot;year&quot;:2015}`)</span>
+<span class="ln">	if rec.Code != http.StatusInternalServerError {</span>
+<span class="ln">		t.Fatalf(&quot;got %d, want 500&quot;, rec.Code)</span>
+<span class="ln">	}</span>
+<span class="ln">	if strings.Contains(rec.Body.String(), &quot;10.0.0.5&quot;) {</span>
+<span class="ln">		t.Fatalf(&quot;the reply leaks the database address: %s&quot;, rec.Body)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// TestOverHTTP starts a real HTTP server on a free local port and uses a real client.</span>
+<span class="ln">func TestOverHTTP(t *testing.T) {</span>
+<span class="ln">	srv := httptest.NewServer(NewRouter(newMemStore()))</span>
+<span class="ln">	defer srv.Close()</span>
+<span class="ln">	res, err := http.Post(srv.URL+&quot;/books&quot;, &quot;application/json&quot;, strings.NewReader(`{&quot;title&quot;:&quot;Go&quot;,&quot;year&quot;:2015}`))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer res.Body.Close()</span>
+<span class="ln">	if res.StatusCode != http.StatusCreated || res.Header.Get(&quot;Content-Type&quot;) != &quot;application/json; charset=utf-8&quot; {</span>
+<span class="ln">		t.Fatalf(&quot;got %d %q&quot;, res.StatusCode, res.Header.Get(&quot;Content-Type&quot;))</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Keeps Gin quiet.</li><li><b>Line 19</b> A failure is reported at the line that called do.</li><li><b>Line 22</b> Keeps the status, headers and body.</li><li><b>Line 28</b> The table. Each row is one case.</li><li><b>Line 43</b> Each row is a test of its own, with a name.</li><li><b>Line 44</b> Rows run at the same time. Each has its own store.</li><li><b>Line 70</b> A store that always fails. See the next lesson.</li><li><b>Line 89</b> A real port and a real client.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go vet ./...
+$ go test -v -race -count=1 -run TestCreate|TestStoreError|TestOverHTTP .
+--- PASS: TestCreateBook (0.00s)
+    --- PASS: TestCreateBook/empty_title (0.00s)
+    --- PASS: TestCreateBook/year_2027_is_in_the_future (0.00s)
+    --- PASS: TestCreateBook/year_1450_is_the_first_allowed (0.00s)
+    --- PASS: TestCreateBook/missing_year (0.00s)
+    --- PASS: TestCreateBook/good_book (0.00s)
+    --- PASS: TestCreateBook/spaces_only_title (0.00s)
+    --- PASS: TestCreateBook/year_too_old (0.00s)
+    --- PASS: TestCreateBook/broken_JSON (0.00s)
+--- PASS: TestCreateThenGet (0.00s)
+2026/12/25 23:56:43 create book: dial tcp 10.0.0.5:5432: connection refused
+--- PASS: TestStoreErrorIsHidden (0.00s)
+--- PASS: TestOverHTTP (0.00s)
+PASS
+ok  	example.com/books	1.016s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Each row has its own line in the output, with the spaces turned into underscores. The order of the lines is mixed, because <code>t.Parallel()</code> lets the rows run at the same time. That is safe here for one reason only. Every row builds its own router with its own store, so they share nothing. We left out the lines that only say when a test started or paused.</p>
+<p>In the middle you find a log line about a refused connection. It belongs to a test that makes the store fail on purpose. The next lesson explains it. The last test, <code>TestOverHTTP</code>, uses a real port, one of the handful from outside.</p>
+<h3>A real failure</h3>
+<p>Now somebody changes one character in the handler. Instead of less than 1450 it says less than or equal. It looks harmless in a review. This is what the suite says.</p>
+<div class="go-run go-proj go-svc" data-k="buggy"><div class="pl-h"><span>buggy: one character changed, one row fails</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+store.go</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -count=1 .
+--- FAIL: TestCreateBook (0.00s)
+    --- FAIL: TestCreateBook/year_1450_is_the_first_allowed (0.00s)
+        api_test.go:47: got 422, want 201, body {&quot;error&quot;:&quot;year must be between 1450 and 2026&quot;}
+2026/12/25 23:56:45 create book: dial tcp 10.0.0.5:5432: connection refused
+FAIL
+FAIL	example.com/books	0.006s
+FAIL</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Read such a message from the inside to the outside. The name of the row says what the case was. Then comes what we got, 422, what we wanted, 201, and the body with the reason. You know the mistake without opening the test. Seven other rows passed, among them two with wrong years.</p>
+<p>A good failure message is written before the failure. <code>t.Fatalf("got %d, want %d, body %s", ...)</code> takes no longer than <code>t.Fatal("wrong status")</code>, and it saves the reader from running the test again with more output. The helper <code>do</code> calls <code>t.Helper()</code>, so that Go reports the line of the test and not a line inside the helper.</p>
+<p>Now a short experiment in your head. Remove the row with 1450 from the table. The suite is green, and the change goes out on Friday. On Monday a library writes that it cannot enter its Gutenberg Bible. You search the log and find a 422, which looks like a mistake of the client. An hour passes until somebody compares the rule with the code. One line in a table would have taken ten seconds.</p>
+<h3>Fatal and Error</h3>
+<p>There are two ways to fail. <code>t.Error</code> notes the failure and goes on, <code>t.Fatal</code> stops this test. Use Fatal when the rest makes no sense, for example when the request itself failed. Use Error for several independent checks, so that you see all of them in one run. Never call Fatal from another goroutine. It only ends the goroutine in which it stands, and the test runs on.</p>
+<div class="go-story"><div class="go-sh"><b>Twenty fields expected, twenty-one sent</b><small>19 July 2024, CrowdStrike</small></div><div><p>The security company CrowdStrike sent an update with new detection rules to Windows computers all over the world. The rules had 21 input fields, while the program on the computers expected 20. When it read the last one, it reached into memory that did not belong to it, and Windows crashed. Airlines, hospitals and banks stood still, and by 29 July about 99 percent of the machines were back.</p><p>In its report the company lists what it changed: a check of the number of fields before an update is built, a check of the bounds in the program itself, more automated tests, and a rollout in rings, so that a few machines try an update first. Twenty and twenty-one are the two sides of a border.</p></div><a href="https://crowdstrike.com/wp-content/uploads/2024/08/Executive-Summary_Root-Cause-Analysis_Channel-File-291.pdf" target="_blank" rel="noopener">Read the source</a></div>
+<h3>When a table is too much</h3>
+<p>A table is good when all cases go the same way and differ only in values. If the rows need fields such as <code>skipLogin</code> or <code>setupFunc</code>, and the loop is full of <code>if</code>, the cases are different stories. Then write separate tests with clear names. <code>TestCreateThenGet</code> in our file is one of these. It has two steps, and as a row it would be ugly.</p>
+<p>Many people count the rows and feel safe with fifty. Fifty years between 1500 and 1550 test the same thing fifty times. Four numbers at the borders tell more. Ask of each new row which mistake only this row can find.</p>
+<p>To keep in mind: a name, an input, a wanted result, one loop with <code>t.Run</code>. Both sides of each border, then empty, missing and broken. And a message that explains the failure without the code.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fakes" data-l="fakes" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>A stand in for the database</h2>
+<p>Before a fire drill the school does not set the kitchen on fire. Somebody presses the button, and everybody behaves as if it burned. The drill shows whether the doors open and whether the children know the way. With a real fire you could try this only once, and you could not choose the day.</p>
+<p>A <b>fake</b> is something that behaves like the real store as far as the handler can tell, but is much simpler inside. It lets you choose the day of the fire. A database that refuses connections, a row that is missing, a disk that is full, you can have all of them in one line, as often as you like. The picture shows the limit as well. A drill never proves that the fire engine starts. For this somebody must try the real one.</p>
+<h3>How a handler can be fooled</h3>
+<p>If a handler holds a <code>*PGStore</code>, it accepts exactly this type and nothing else. Our handler holds an <b>interface</b> instead, named <code>BookStore</code>, with two methods. An interface is a list of abilities. Every type that has these methods fits, without saying so anywhere. Neither the real store nor the fake mentions the word BookStore.</p>
+<p>In the animation the test chooses what stands behind the interface. The first two boxes never change.</p>
+<div class="cvz" data-viz="gofake"></div>
+<p>With the map the handler answered 201, with the failing store 500. The handler was the same in both cases, and it could not know the difference. This is the point where a design decision pays off. You need no special library and no trick with the running program.</p>
+<h3>Two fakes for our store</h3>
+<p>The first one is a map with a lock around it. It really stores books and finds them again, so a test can create a book and ask for it afterwards. The second one always fails. You have seen its log line in the last output.</p>
+<div class="go-run go-file"><div class="pl-h"><span>store.go: the interface and the fake in memory</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Book struct {</span>
+<span class="ln">	ID    int64  `json:&quot;id&quot;`</span>
+<span class="ln">	Title string `json:&quot;title&quot;`</span>
+<span class="ln">	Year  int    `json:&quot;year&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">var ErrNotFound = errors.New(&quot;book not found&quot;)</span>
+<span class="ln"></span>
+<span class="ln">// BookStore is all the handlers know about storage. Tests plug in a fake, main plugs in Postgres.</span>
+<span class="ln">type BookStore interface {</span>
+<span class="ln">	Create(ctx context.Context, b Book) (Book, error)</span>
+<span class="ln">	Get(ctx context.Context, id int64) (Book, error)</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// memStore is a fake: a map behind a mutex. Good for handler tests.</span>
+<span class="ln">type memStore struct {</span>
+<span class="ln">	mu    sync.Mutex</span>
+<span class="ln">	books map[int64]Book</span>
+<span class="ln">	next  int64</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func newMemStore() *memStore { return &amp;memStore{books: map[int64]Book{}} }</span>
+<span class="ln"></span>
+<span class="ln">func (m *memStore) Create(_ context.Context, b Book) (Book, error) {</span>
+<span class="ln">	m.mu.Lock()</span>
+<span class="ln">	defer m.mu.Unlock()</span>
+<span class="ln">	if b.Title == &quot;&quot; || b.Year &lt; 1450 || b.Year &gt; 2026 {</span>
+<span class="ln">		return Book{}, errors.New(&quot;the book breaks a rule of the table&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	m.next++</span>
+<span class="ln">	b.ID = m.next</span>
+<span class="ln">	m.books[b.ID] = b</span>
+<span class="ln">	return b, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (m *memStore) Get(_ context.Context, id int64) (Book, error) {</span>
+<span class="ln">	m.mu.Lock()</span>
+<span class="ln">	defer m.mu.Unlock()</span>
+<span class="ln">	b, ok := m.books[id]</span>
+<span class="ln">	if !ok {</span>
+<span class="ln">		return Book{}, ErrNotFound</span>
+<span class="ln">	}</span>
+<span class="ln">	return b, nil</span>
+<span class="ln">}</span>
+</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-svc-test/store.go" download>Download store.go</a></div></div>
+<p>What the failing one is good for shows the test <code>TestStoreErrorIsHidden</code>. The fake returns an error whose text contains the address of the database, 10.0.0.5. The test expects a 500, and then it looks into the body for this address. If a colleague ever writes <code>err.Error()</code> into the reply, this test fails. With a real database you would have to pull a cable to see the case.</p>
+<p>The lock in the first fake is needed although it is only a test. Handlers run in several goroutines, and a Go map that is written by two at once ends the program.</p>
+<h3>Keep the interface small</h3>
+<p>The interface stands next to the handlers that use it, and it contains only what they call. This is different from other languages, where the author of the database code writes a large interface next to his class. In Go the user decides. If the handlers for reports need one method, give them an interface with one method. Then its fake is four lines long.</p>
+<p>A large interface is a warning. With twenty methods each fake needs twenty methods too, most of them empty. People then reach for a tool that generates them, and the tests become harder to read.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Name</th><th>What it does</th><th>Good for</th></tr></thead><tbody><tr><td>Fake</td><td>Works, in a simpler way, such as a map</td><td>Most tests of handlers</td></tr><tr><td>Stub</td><td>Always gives the same answer or error</td><td>Error paths, rare cases</td></tr><tr><td>Spy</td><td>Remembers how it was called</td><td>An email went out once</td></tr><tr><td>Mock</td><td>Checks a script of expected calls</td><td>Seldom, when the calls are the promise</td></tr><tr><td>The real thing</td><td>PostgreSQL itself</td><td>SQL, rules, transactions</td></tr></tbody></table></div>
+<h3>Be careful with mocks</h3>
+<p>A generated <b>mock</b> works with a script. You write down that <code>Create</code> must be called once with these values, and that <code>Get</code> must not be called at all. The test then checks the inside of the handler. If you later rewrite it so that it asks once more, nothing changes for the user, and still ten tests turn red. After the third time people repair such tests without reading them, and then they protect nobody.</p>
+<p>With a fake you check the result instead: the book is in the store, the status is 201. Use a mock or a spy when the call itself is the result, such as an email that must go out exactly once.</p>
+<h3>Write the fake by hand</h3>
+<p>A question that comes up in each team is where the fakes should live. Put them into the test file when only one package uses them. Our map stands in <code>store.go</code>, since the service can also run with it when you try something out and have no database. If several packages need it, make a small package such as <code>storetest</code>, and keep the contract from the next lesson in the same place.</p>
+<p>And write them by hand as long as you can. A fake of twenty lines is read in a minute. If you want to know what a test means, you need nothing but these lines and the test. With a generated one you have to learn the language of a tool first.</p>
+<h3>What else can be replaced</h3>
+<p>The same idea works for everything that is slow, costs money or changes by itself. A payment service, the sending of emails, a random number, the time. Put a small interface or a function in front of it. For an HTTP service of somebody else there is an even simpler way: start an <code>httptest.NewServer</code> that answers like the real one, and give your client its address.</p>
+<p>Do not wrap everything, though. A function that calculates a price from two numbers needs no interface, call it directly. Each interface is one more step for the reader who wants to know what really happens. If there is only one implementation and no test needs another, leave it out.</p>
+<p>The price of a fake is that it can lie. It does what you believed about the database on the day when you wrote it. Our map would happily take a book without a title if nobody told it otherwise. A widespread belief is that a green suite with fakes means a working service. It means that the handlers work with your idea of a database. How to keep this idea honest is the subject of the next lesson.</p>
+<p>To keep in mind: a small interface next to its user, a fake that works in memory, a second one that fails on purpose. Check results and not calls.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="contract" data-l="contract" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>Keep the fake honest</h2>
+<p>A museum shows a copy of an old vase, because the original is too precious for the light. Every few years an expert puts both side by side and compares height, colours and cracks. Without this visit the copy would slowly become the truth. A restorer would paint a leaf on it that the original never had, and in fifty years nobody would know.</p>
+<p>Your fake is the copy. It was right on the day when it was written. Since then the real table has got a new rule, and nobody told the map. The expert with the two vases is a test that asks both stores the same questions. The comparison has a small flaw. A copy of a vase should be equal in everything, while a fake needs to be equal only in what the handlers rely on.</p>
+<h3>A green suite and a broken evening</h3>
+<p>Think of a colleague who removes the check of the title from the handler, because the database refuses empty titles anyway. All tests with the fake stay green. The map stores the book without a title and the handler says 201. In production PostgreSQL refuses, the handler does not know this error, and the user gets a 500. The tests did not only miss the mistake. They claimed that everything works.</p>
+<h3>One list of promises, two stores</h3>
+<p>The way out is short. Write down what every store must do, as a function that takes a <code>BookStore</code>. Then call it twice. Such a test is often called a <b>contract test</b>, because both sides signed the same paper. Here is the function, first with the simple fake from before somebody thought about rules.</p>
+<div class="go-run go-proj go-svc" data-k="contract"><div class="pl-h"><span>contract: the simple fake breaks a promise</span><small>9 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+contract_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+store.go</pre></div><div class="go-mf"><div class="pl-h"><span>contract_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// checkStore holds the promises that every BookStore must keep.</span>
+<span class="ln">func checkStore(t *testing.T, s BookStore) {</span>
+<span class="ln">	ctx := t.Context()</span>
+<span class="ln">	b, err := s.Create(ctx, Book{Title: &quot;Learning Go&quot;, Year: 2021})</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if got, err := s.Get(ctx, b.ID); err != nil || got != b {</span>
+<span class="ln">		t.Errorf(&quot;Get after Create: got %+v, %v&quot;, got, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := s.Get(ctx, b.ID+1); !errors.Is(err, ErrNotFound) {</span>
+<span class="ln">		t.Errorf(&quot;unknown id: got %v, want ErrNotFound&quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := s.Create(ctx, Book{Title: &quot;&quot;, Year: 2021}); err == nil {</span>
+<span class="ln">		t.Error(&quot;a book without a title was accepted&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestStores(t *testing.T) {</span>
+<span class="ln">	t.Run(&quot;memory&quot;, func(t *testing.T) { checkStore(t, newMemStore()) })</span>
+<span class="ln">	t.Run(&quot;postgres&quot;, func(t *testing.T) { checkStore(t, &amp;PGStore{pool: newTestPool(t)}) })</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> Takes any store. It does not know which one it is.</li><li><b>Line 18</b> Handlers rely on exactly this error.</li><li><b>Line 27</b> The same checks for both.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -count=1 -run TestStores .
+--- FAIL: TestStores (0.01s)
+    --- FAIL: TestStores/memory (0.00s)
+        contract_test.go:22: a book without a title was accepted
+FAIL
+FAIL	example.com/books	0.016s
+FAIL</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>PostgreSQL kept all promises and the memory did not. It accepted a book without a title. Notice how precise this is. The message names the store and the promise. Now we have to decide who is right. Here the table is right, so the fake gets the same rule. In the project of this chapter it has three lines more for this, which you may have noticed in the last lesson.</p>
+<div class="go-run go-proj go-svc" data-k="contract2"><div class="pl-h"><span>contract2: the same checks after the fake learned the rule</span><small>9 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+contract_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+store.go</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 -run TestStores .
+--- PASS: TestStores (0.01s)
+    --- PASS: TestStores/memory (0.00s)
+    --- PASS: TestStores/postgres (0.01s)
+PASS
+ok  	example.com/books	0.017s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Now both pass. From today on, whoever changes a rule in the table and adds a line to the contract gets a red test for the fake, and has to repair it. The handler tests can be trusted again, because the store below them is known to behave.</p>
+<h3>What belongs into the contract</h3>
+<p>Only the things that a handler relies on. In our case there are four of them. What was created can be found. The id is new. An unknown id gives <code>ErrNotFound</code> and not some other error. A book that breaks a rule is refused. The third one is the most valuable. The real store translates <code>pgx.ErrNoRows</code> into <code>ErrNotFound</code>, and if somebody forgets the translation, the handler answers 500 instead of 404. A fake alone would never show it.</p>
+<p>What does not belong there: the exact text of an error, the speed, and the number of the first id. Our contract asks for the id after the last one, <code>b.ID+1</code>, and not for the number 2. So it also works on a table that has seen other tests before.</p>
+<p>A contract grows from accidents. Each time the real store surprises you, write the surprise down as one more check. After a year it is the best description of your store, better than any comment, since it is tried out several times a day.</p>
+<h3>A little trap in Go</h3>
+<p>The contract compares two books with <code>got != b</code>. This works because the struct has only simple fields. As soon as a time is inside, this comparison becomes dangerous. PostgreSQL stores microseconds, while Go counts nanoseconds, so a time comes back slightly shorter than you sent it. The same moment may also carry another time zone. Then compare with <code>Equal</code>, and cut the time with <code>Truncate(time.Microsecond)</code> before you store it. The fake with its map would never show this difference, and that is one more reason to ask the real store.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Difference</th><th>In the map</th><th>In PostgreSQL</th></tr></thead><tbody><tr><td>Time</td><td>Nanoseconds and the zone stay</td><td>Microseconds, and the zone may change</td></tr><tr><td>Order of a list</td><td>Random in a Go map</td><td>Undefined without ORDER BY, often looks sorted</td></tr><tr><td>Text with a zero byte</td><td>Is stored</td><td>Is refused</td></tr><tr><td>Ids after a failed insert</td><td>Go on without a gap</td><td>May have a gap</td></tr><tr><td>Two writers at once</td><td>One lock for all</td><td>Locks for rows, and transactions</td></tr></tbody></table></div>
+<h3>Do you still need the fake</h3>
+<p>This is a fair question. If the real database is there anyway, all handler tests could use it. Some teams do that, and with a good helper it works well. The times that we measured allow it. Two reasons speak for the fake. The tests run without any preparation, also on a train. And only a fake can fail on command.</p>
+<p>A sensible middle way is this. Error paths and checks of the input use fakes. The most important paths, such as creating and reading a book, run with both. When a fake becomes longer than a hundred lines, because it imitates sorting, searching and paging, throw it away and use the database. You would be writing a second database, and nobody tests that one.</p>
+<h3>The same idea between two services</h3>
+<p>Contracts help also where two teams meet. Your service calls the one of the payment team, and in your tests you use a fake of it. The payment team changes a field, their tests are green, your tests are green, and together nothing works. Both teams can agree on a file with example requests and replies. Your tests use it as the fake, and theirs check that the real service still answers like this. There are tools for it, but a folder with JSON files is a good start.</p>
+<p>The cost is a second run of the same checks, and the discipline to add a line when a handler begins to rely on something new. You can do without a contract as long as the fake is only a stub that fails. It makes no promise, so it cannot break one.</p>
+<p>Some people believe that a fake must be complete. It may refuse what it does not know. A fake that says loudly, this is not supported, is much better than one that quietly gives a wrong answer.</p>
+<p>To keep in mind: write the promises once and check every store with them. When the two disagree, decide who is right and repair the other. And when a fake grows large, use the real thing.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="real" data-l="real" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>Clean ground for every test</h2>
+<p>In a shared kitchen of a students' home everybody cooks well. Yet every evening somebody complains. One finds the pan full of onions, another one cannot find the salt, and a third throws away something that he took for leftovers. No recipe is wrong. The trouble is that each of them assumes an empty and clean kitchen, and nobody has one.</p>
+<p>Tests on a database are such cooks. Each one is right alone, and they fail together. Most teams that gave up on database tests did not give up because of the speed. They gave up because the tests failed on some days, and nobody could say why. The comparison is too friendly in one respect. Students can talk to each other, while tests do not even know that the others exist.</p>
+<h3>Green, and a minute later red</h3>
+<p>The next program has two tests and one table. The first says that a new shop has no books. The second adds a book. We run the same command twice and change nothing in between.</p>
+<div class="go-run go-proj go-svc" data-k="shared"><div class="pl-h"><span>shared: the same command, twice</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+shared_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>shared_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// one table for all tests, and nobody cleans up</span>
+<span class="ln">func open(t *testing.T) *pgxpool.Pool {</span>
+<span class="ln">	pool, err := pgxpool.New(t.Context(), os.Getenv(&quot;DATABASE_URL&quot;))</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	t.Cleanup(pool.Close)</span>
+<span class="ln">	pool.Exec(t.Context(), &quot;CREATE TABLE IF NOT EXISTS books (title text)&quot;)</span>
+<span class="ln">	return pool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestShopStartsEmpty(t *testing.T) {</span>
+<span class="ln">	var n int</span>
+<span class="ln">	open(t).QueryRow(t.Context(), &quot;SELECT count(*) FROM books&quot;).Scan(&amp;n)</span>
+<span class="ln">	if n != 0 {</span>
+<span class="ln">		t.Fatalf(&quot;got %d books, want 0&quot;, n)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestAddBook(t *testing.T) {</span>
+<span class="ln">	if _, err := open(t).Exec(t.Context(), &quot;INSERT INTO books VALUES (&#x27;Learning Go&#x27;)&quot;); err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 17</b> Both tests, and every later run, meet in this table.</li><li><b>Line 24</b> True only on a fresh database.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -count=1 .
+ok  	example.com/shared	0.013s
+$ go test -count=1 .
+--- FAIL: TestShopStartsEmpty (0.00s)
+    shared_test.go:25: got 1 books, want 0
+FAIL
+FAIL	example.com/shared	0.009s
+FAIL</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first run is green. The second fails with one book where none was expected. It is the book that the second test left behind in the first run. On the computer of a colleague with a fresh database it is green again. He says that it works for him, and he is right. This kind of failure can eat a whole afternoon.</p>
+<p>When tests run at the same time, it gets worse, because now they disturb each other within one run. Try it in the animation. Look first at what several tests do in one table, then give each its own place.</p>
+<div class="cvz" data-viz="gsviso"></div>
+<p>With one table each test counted the rows of all others. With a schema for each test all were right, no matter how many ran. Look also at the case of a single test in one table. It passes today and leaves its rows for tomorrow.</p>
+<h3>Three ways to clean ground</h3>
+<p>The first way is a <b>schema</b> for each test. In PostgreSQL a schema is a folder for tables inside a database. Two schemas may both have a table named books. The setting <code>search_path</code> tells a connection in which folder to look. So the code of the store does not change at all, it says <code>books</code> and gets the one of its test.</p>
+<p>The second way is a transaction that is never committed. The test begins one, gives it to the store, and rolls back at the end. This is very fast, since nothing has to be created. It fails when the code under test commits by itself, as the transfer of our bank does.</p>
+<p>The third way is to empty all tables before each test. It is easy to understand, and it forbids running tests at the same time.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Way</th><th>Good</th><th>Bad</th></tr></thead><tbody><tr><td>A schema for each test</td><td>At the same time, and the code may commit</td><td>A few milliseconds for each test</td></tr><tr><td>A transaction, rolled back</td><td>The fastest</td><td>Not for code that commits or needs two connections</td></tr><tr><td>Empty the tables before each test</td><td>Easy</td><td>One test after the other</td></tr><tr><td>A database for each test, from a template</td><td>Complete separation, real migrations</td><td>Slower than a schema</td></tr></tbody></table></div>
+<h3>The helper</h3>
+<p>Our project takes the first way. All of it is in one function, <code>newTestPool</code>. It makes a schema with a new name, opens a pool whose connections look into this schema, creates the table, and arranges the cleaning. A test only says what it needs and gets a pool to an empty place.</p>
+<div class="go-run go-proj go-svc" data-k="pgtests"><div class="pl-h"><span>pgtests: three tests at once on a real PostgreSQL</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+store.go</pre></div><div class="go-mf"><div class="pl-h"><span>pgstore.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">const schema = `CREATE TABLE IF NOT EXISTS books (</span>
+<span class="ln">    id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,</span>
+<span class="ln">    title text NOT NULL CHECK (title &lt;&gt; &#x27;&#x27;),</span>
+<span class="ln">    year  int  NOT NULL CHECK (year BETWEEN 1450 AND 2026)</span>
+<span class="ln">)`</span>
+<span class="ln"></span>
+<span class="ln">// PGStore keeps books in PostgreSQL.</span>
+<span class="ln">type PGStore struct{ pool *pgxpool.Pool }</span>
+<span class="ln"></span>
+<span class="ln">func (s *PGStore) Create(ctx context.Context, b Book) (Book, error) {</span>
+<span class="ln">	err := s.pool.QueryRow(ctx, &quot;INSERT INTO books (title, year) VALUES ($1, $2) RETURNING id&quot;, b.Title, b.Year).Scan(&amp;b.ID)</span>
+<span class="ln">	return b, err</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func (s *PGStore) Get(ctx context.Context, id int64) (Book, error) {</span>
+<span class="ln">	var b Book</span>
+<span class="ln">	err := s.pool.QueryRow(ctx, &quot;SELECT id, title, year FROM books WHERE id = $1&quot;, id).Scan(&amp;b.ID, &amp;b.Title, &amp;b.Year)</span>
+<span class="ln">	if errors.Is(err, pgx.ErrNoRows) {</span>
+<span class="ln">		return Book{}, ErrNotFound</span>
+<span class="ln">	}</span>
+<span class="ln">	return b, err</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 14</b> The same rule as in the handler, for all other writers.</li><li><b>Line 29</b> The translation that the contract checks.</li></ol></div><div class="go-mf"><div class="pl-h"><span>pg_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;os&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5&quot;</span>
+<span class="ln">	&quot;github.com/jackc/pgx/v5/pgxpool&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// newTestPool gives each test its own empty schema on the real database, and drops it at the end.</span>
+<span class="ln">func newTestPool(t *testing.T) *pgxpool.Pool {</span>
+<span class="ln">	t.Helper()</span>
+<span class="ln">	url := os.Getenv(&quot;DATABASE_URL&quot;)</span>
+<span class="ln">	if url == &quot;&quot; || testing.Short() {</span>
+<span class="ln">		t.Skip(&quot;needs DATABASE_URL, and not -short&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	ctx := t.Context()</span>
+<span class="ln">	admin, err := pgx.Connect(ctx, url)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	defer admin.Close(ctx)</span>
+<span class="ln">	name := fmt.Sprintf(&quot;test_%d&quot;, time.Now().UnixNano())</span>
+<span class="ln">	if _, err := admin.Exec(ctx, &quot;CREATE SCHEMA &quot;+name); err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln"></span>
+<span class="ln">	cfg, err := pgxpool.ParseConfig(url)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	cfg.ConnConfig.RuntimeParams[&quot;search_path&quot;] = name</span>
+<span class="ln">	pool, err := pgxpool.NewWithConfig(ctx, cfg)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	t.Cleanup(func() {</span>
+<span class="ln">		pool.Close()</span>
+<span class="ln">		c, err := pgx.Connect(context.Background(), url)</span>
+<span class="ln">		if err == nil {</span>
+<span class="ln">			c.Exec(context.Background(), &quot;DROP SCHEMA &quot;+name+&quot; CASCADE&quot;)</span>
+<span class="ln">			c.Close(context.Background())</span>
+<span class="ln">		}</span>
+<span class="ln">	})</span>
+<span class="ln">	if _, err := pool.Exec(ctx, schema); err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	return pool</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestPGStore(t *testing.T) {</span>
+<span class="ln">	t.Parallel()</span>
+<span class="ln">	s := &amp;PGStore{pool: newTestPool(t)}</span>
+<span class="ln">	ctx := t.Context()</span>
+<span class="ln">	b, err := s.Create(ctx, Book{Title: &quot;Learning Go&quot;, Year: 2021})</span>
+<span class="ln">	if err != nil || b.ID != 1 {</span>
+<span class="ln">		t.Fatalf(&quot;create: %v %+v&quot;, err, b)</span>
+<span class="ln">	}</span>
+<span class="ln">	got, err := s.Get(ctx, b.ID)</span>
+<span class="ln">	if err != nil || got != b {</span>
+<span class="ln">		t.Fatalf(&quot;get: %v %+v&quot;, err, got)</span>
+<span class="ln">	}</span>
+<span class="ln">	if _, err := s.Get(ctx, 42); !errors.Is(err, ErrNotFound) {</span>
+<span class="ln">		t.Fatalf(&quot;missing: got %v, want ErrNotFound&quot;, err)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestPGCheckConstraint(t *testing.T) {</span>
+<span class="ln">	t.Parallel()</span>
+<span class="ln">	s := &amp;PGStore{pool: newTestPool(t)}</span>
+<span class="ln">	// the handler checks the year, but the database must refuse it too, in case another caller forgets</span>
+<span class="ln">	if _, err := s.Create(t.Context(), Book{Title: &quot;Old&quot;, Year: 1400}); err == nil {</span>
+<span class="ln">		t.Fatal(&quot;the database accepted year 1400&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestAPIWithPostgres(t *testing.T) {</span>
+<span class="ln">	t.Parallel()</span>
+<span class="ln">	r := NewRouter(&amp;PGStore{pool: newTestPool(t)})</span>
+<span class="ln">	if rec := do(t, r, &quot;POST&quot;, &quot;/books&quot;, `{&quot;title&quot;:&quot;Go&quot;,&quot;year&quot;:2015}`); rec.Code != http.StatusCreated {</span>
+<span class="ln">		t.Fatalf(&quot;got %d %s&quot;, rec.Code, rec.Body)</span>
+<span class="ln">	}</span>
+<span class="ln">	if rec := do(t, r, &quot;GET&quot;, &quot;/books/1&quot;, &quot;&quot;); rec.Code != http.StatusOK {</span>
+<span class="ln">		t.Fatalf(&quot;got %d %s&quot;, rec.Code, rec.Body)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 21</b> Says why it did not run.</li><li><b>Line 30</b> A folder of its own for each test.</li><li><b>Line 38</b> Every connection of this pool looks there first.</li><li><b>Line 43</b> Runs after the test, also after a failure.</li><li><b>Line 45</b> t.Context() is cancelled already at this point.</li><li><b>Line 74</b> The rule of the table is tested without the handler.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -race -count=1 -run TestPG|TestAPI .
+--- PASS: TestPGCheckConstraint (0.02s)
+--- PASS: TestAPIWithPostgres (0.02s)
+--- PASS: TestPGStore (0.02s)
+PASS
+ok  	example.com/books	1.034s
+$ go test -count=1 .
+ok  	example.com/books	0.023s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>All three tests ran at the same time, with the race detector watching, and none saw the rows of another. In <code>TestPGStore</code> the id is compared with 1. This is possible only because the table is really new. <code>TestPGCheckConstraint</code> goes around the handler on purpose and asks the database itself to refuse the year 1400. If somebody drops the rule in a migration, this is the test that notices.</p>
+<p>The second command runs everything again, with the handler tests, and is green as well. You can repeat it a hundred times.</p>
+<h3>Three details that are easy to miss</h3>
+<p>The cleaning stands in <code>t.Cleanup</code>, which runs after the test, also when it failed. It uses <code>context.Background()</code>. With <code>t.Context()</code> it would not work, because this context is cancelled just before the cleanup functions run. The drop would fail quietly, and after a month your database has ten thousand schemas.</p>
+<p>The second detail is the skip. Without <code>DATABASE_URL</code> the test calls <code>t.Skip</code> with a reason. Somebody without a database still gets a useful run. But a skipped test looks almost like a passed one. So on the build server a missing address must be an error, or one day a typing mistake in the settings turns off all database tests and everybody is happy.</p>
+<p>And never let tests point to a database with real data. A helper that drops things should refuse to work when the name of the database does not contain the word test. Two lines of code are enough for it.</p>
+<h3>Use the same database as in production</h3>
+<p>SQLite needs no server, and it is tempting to use it only for the tests. But it has other types, other locks and other error codes. The test for the year would need other code than the real service. Then you test a service that you do not run. Take PostgreSQL, and take the same main version as in production.</p>
+<p>If you do not want to install it, <b>Testcontainers</b> starts one in a container for the time of the tests. The file below shows how. It needs Docker. The machine that built this page has none, so this file was checked by eye against the source of the library and did not run here.</p>
+<div class="go-run go-file"><div class="pl-h"><span>containers_test.go: shown only, it needs Docker</span><small>go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">//go:build containers</span>
+<span class="ln"></span>
+<span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;context&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/testcontainers/testcontainers-go/modules/postgres&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">// Run with: go test -tags containers ./...   (needs Docker)</span>
+<span class="ln">func TestWithContainer(t *testing.T) {</span>
+<span class="ln">	ctx := t.Context()</span>
+<span class="ln">	pg, err := postgres.Run(ctx, &quot;postgres:16-alpine&quot;,</span>
+<span class="ln">		postgres.WithDatabase(&quot;books&quot;),</span>
+<span class="ln">		postgres.BasicWaitStrategies(),</span>
+<span class="ln">	)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	t.Cleanup(func() { pg.Terminate(context.Background()) }) // ctx is cancelled by then</span>
+<span class="ln">	url, err := pg.ConnectionString(ctx, &quot;sslmode=disable&quot;)</span>
+<span class="ln">	if err != nil {</span>
+<span class="ln">		t.Fatal(err)</span>
+<span class="ln">	}</span>
+<span class="ln">	t.Setenv(&quot;DATABASE_URL&quot;, url)</span>
+<span class="ln">	// ... the same tests as pg_test.go</span>
+<span class="ln">}</span>
+</pre><div class="py-dlrow"><a class="py-dl" href="./files/go-svc-test/containers_test.go" download>Download containers_test.go</a></div></div>
+<h3>Test the migrations too</h3>
+<p>The project keeps its table in a constant, to stay small. In a real service, let the helper run your goose files. Then each test run also proves that the migrations work from the first to the last. When there are many of them and this becomes slow, run them once into a template and copy it with <code>CREATE DATABASE test_7 TEMPLATE tmpl</code>. PostgreSQL then copies files instead of running statements.</p>
+<p>The cost of all this is a helper of forty lines and a database on each machine that runs the tests. You can leave it out as long as your SQL is one or two trivial statements. The wrong belief here is that tests on a database are unreliable by nature. They are as reliable as the ground on which they start.</p>
+<p>To keep in mind: every test makes its own place, fills it itself and cleans it up. It never relies on another test or on the order. The same database as in production, and never the one with real data.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ci" data-l="ci" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>Red must mean broken</h2>
+<p>In an office the fire alarm rings twice a week. The first time everybody ran out. The second time half of them did. After a month people close the door so that they can work in peace. The alarm is still loud and still correct on the day when it burns. It has only lost the one thing that made it useful, that somebody believes it.</p>
+<p>A test that fails now and then without a reason is called <b>flaky</b>, and it does the same to your team. At first somebody looks into it. Later they press the button for another run. One day the red light was real, and they pressed the button anyway. The comparison is a little unfair to the tests. A fire alarm rings because of a toaster, while a flaky test nearly always has a real cause, and quite often it is a mistake in your program.</p>
+<h3>Small rates add up</h3>
+<p>One test that fails in five of a hundred runs seems harmless. See in the animation what happens when there are several of them.</p>
+<div class="cvz" data-viz="gsvflaky"></div>
+<p>Five such tests leave the build green in about 77 of 100 runs. With twenty builds a day, four or five are red for nothing. So the question is never whether one flaky test matters. The question is what to do with it today: repair it, or take it out and write down who repairs it until when. A test that stays and is ignored is worse than none.</p>
+<h3>Cause one: two goroutines, one variable</h3>
+<p>The next program counts the visits of a page. The counter is a simple variable, and the handler adds one to it. The test sends 50 requests at the same time and checks that each gets a 200. It runs twice, the second time with the <b>race detector</b>.</p>
+<div class="go-run go-proj go-svc" data-k="flaky"><div class="pl-h"><span>flaky: green, and wrong</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>flaky_test.go
+go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>flaky_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;sync&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func router() *gin.Engine {</span>
+<span class="ln">	hits := 0</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.GET(&quot;/hello&quot;, func(c *gin.Context) {</span>
+<span class="ln">		hits++ // every request runs in its own goroutine</span>
+<span class="ln">		c.JSON(http.StatusOK, gin.H{&quot;hits&quot;: hits})</span>
+<span class="ln">	})</span>
+<span class="ln">	return r</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestManyGuests(t *testing.T) {</span>
+<span class="ln">	gin.SetMode(gin.TestMode)</span>
+<span class="ln">	r := router()</span>
+<span class="ln">	var wg sync.WaitGroup</span>
+<span class="ln">	for range 50 {</span>
+<span class="ln">		wg.Go(func() {</span>
+<span class="ln">			rec := httptest.NewRecorder()</span>
+<span class="ln">			r.ServeHTTP(rec, httptest.NewRequest(&quot;GET&quot;, &quot;/hello&quot;, nil))</span>
+<span class="ln">			if rec.Code != http.StatusOK {</span>
+<span class="ln">				t.Errorf(&quot;got %d&quot;, rec.Code)</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">	wg.Wait()</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 16</b> Read, add, write. Two requests can do it at the same moment.</li><li><b>Line 26</b> Fifty guests at once.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -count=1 .
+ok  	example.com/flaky	0.004s
+$ go test -race -count=1 .
+==================
+WARNING: DATA RACE
+Read at 0x00c000... by goroutine 36:
+  example.com/flaky.router.func1()
+      flaky_test.go:16 +0x33
+  example.com/flaky.TestManyGuests.func1()
+      flaky_test.go:29 +0x173
+
+Previous write at 0x00c000... by goroutine 56:
+  example.com/flaky.router.func1()
+      flaky_test.go:16 +0x45
+  example.com/flaky.TestManyGuests.func1()
+      flaky_test.go:29 +0x173
+==================
+(shortened: more reports of the same kind follow)
+--- FAIL: TestManyGuests (0.00s)
+    testing.go:1867: race detected during execution of test
+FAIL
+FAIL	example.com/flaky	0.012s
+FAIL</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first run was green. The second one reports a data race. We cut out the lines inside of Gin and the later reports. Read it from the top. It names two goroutines, and both were in <code>flaky_test.go:16</code>, the line with <code>hits++</code>. One was reading while the other was writing. Adding one is three steps for the machine: read, add, write. When two do it at the same moment, one visit is lost. You know this from the deposits in the last chapter, only without a database.</p>
+<p>The green run was not luck, the test simply did not look at the counter. The detector does not need a wrong result. It watches every access to memory and reports two that were not ordered by a lock. The repair is <code>atomic.Int64</code> or a mutex. Gin runs each request in its own goroutine, so every variable outside of a handler is in danger. A run with <code>-race</code> takes several times longer and needs more memory. That is fine for tests and too much for production.</p>
+<h3>Cause two: the clock</h3>
+<p>Suppose a login should end after 15 minutes. A test cannot wait that long. So somebody sets the time to 50 ms, sleeps for 60 ms and checks. On a busy build server the sleep takes 200 ms, another check comes too late, and the test is flaky. Since Go 1.25 there is a clean solution, the package <code>testing/synctest</code>.</p>
+<div class="go-run go-proj go-svc" data-k="clock"><div class="pl-h"><span>clock: fifteen minutes in no time</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>clock_test.go
+go.mod</pre></div><div class="go-mf"><div class="pl-h"><span>clock_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">	&quot;testing/synctest&quot;</span>
+<span class="ln">	&quot;time&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type session struct{ until time.Time }</span>
+<span class="ln"></span>
+<span class="ln">func newSession(d time.Duration) session { return session{time.Now().Add(d)} }</span>
+<span class="ln">func (s session) valid() bool            { return time.Now().Before(s.until) }</span>
+<span class="ln"></span>
+<span class="ln">func TestSessionEnds(t *testing.T) {</span>
+<span class="ln">	synctest.Test(t, func(t *testing.T) {</span>
+<span class="ln">		start := time.Now()</span>
+<span class="ln">		s := newSession(15 * time.Minute)</span>
+<span class="ln">		time.Sleep(14 * time.Minute)</span>
+<span class="ln">		if !s.valid() {</span>
+<span class="ln">			t.Error(&quot;ended too early&quot;)</span>
+<span class="ln">		}</span>
+<span class="ln">		time.Sleep(time.Minute)</span>
+<span class="ln">		if s.valid() {</span>
+<span class="ln">			t.Error(&quot;still valid after 15 minutes&quot;)</span>
+<span class="ln">		}</span>
+<span class="ln">		t.Log(&quot;time that passed for this test:&quot;, time.Since(start))</span>
+<span class="ln">	})</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 15</b> Inside this function the clock is a fake one.</li><li><b>Line 18</b> Returns at once, and the fake clock is 14 minutes further.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 .
+=== RUN   TestSessionEnds
+    clock_test.go:26: time that passed for this test: 15m0s
+--- PASS: TestSessionEnds (0.00s)
+PASS
+ok  	example.com/clock	0.001s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The log line says that 15 minutes have passed, and the whole test took no measurable time. Inside of <code>synctest.Test</code> the clock is a fake one. It stands still while your code works, and when all goroutines in there are waiting, it jumps to the next moment at which something happens. <code>time.Sleep</code>, timers and time limits all use it, and the code under test does not have to be changed. It has one limit. Everything must stay inside, so it cannot wait for a real network or a real database.</p>
+<h3>Cause three: order</h3>
+<p>A test that needs the rows of the test before it works only in this order. <code>go test -shuffle=on</code> mixes the order and prints the number with which you can repeat it. And when you suspect a test, let it run many times in a row, with <code>-race -count=50 -run TestName</code>. If it fails once in ten runs, you will see it about five times.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Command</th><th>When</th></tr></thead><tbody><tr><td><code>go test -short ./...</code></td><td>All the time while you write</td></tr><tr><td><code>go test -run TestCreateBook/year ./...</code></td><td>You work on some rows. The pattern matches parts of names, with underscores for spaces</td></tr><tr><td><code>go test -race -count=1 ./...</code></td><td>Before you share your work, and on the build server</td></tr><tr><td><code>go test -race -count=50 -run TestName .</code></td><td>You suspect one test</td></tr><tr><td><code>go test -shuffle=on ./...</code></td><td>To find tests that need each other</td></tr><tr><td><code>go test -coverprofile=c.out ./...</code>, then <code>go tool cover -html=c.out</code></td><td>To see the dark places</td></tr></tbody></table></div>
+<h3>Coverage shows where nobody was</h3>
+<p>Go can count which statements ran during the tests. We do this twice with our project, once with the database and once with <code>-short</code>, which makes the database tests skip themselves.</p>
+<div class="go-run go-proj go-svc" data-k="cover"><div class="pl-h"><span>cover: with and without the database tests</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+store.go</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -cover -count=1 .
+ok  	example.com/books	0.026s	coverage: 63.3% of statements
+$ go test -short -cover -count=1 .
+ok  	example.com/books	0.007s	coverage: 54.4% of statements</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a real database. It ran for real with go1.27.5 and PostgreSQL 16.16 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The number falls from 63.3 to 54.4 percent, because the code of the real store was never touched in the second run. The rest that is missing even in the first run is mainly <code>main</code>, the start and stop of the server, and some branches for a broken database. No test comes there. This is the right way to use the number. Do not ask whether it is high enough. Look at what is missing, with <code>go tool cover -html</code>, and decide whether you can live with that.</p>
+<p>The statements that did run are not proven right. A test that calls everything and compares nothing gives a high number too. If a team gets a target of 90 percent, it will write tests for simple getters, and the difficult error path stays dark.</p>
+<h3>What runs when</h3>
+<p>While you write, run the fast ones with <code>-short</code>. Before you share your work, run everything once. On the build server run <code>go vet</code>, then all tests with <code>-race</code> and <code>-count=1</code>, with a PostgreSQL next to them. The count switches off the memory of <code>go test</code>. Without it Go repeats an old green result when no file has changed, and it cannot know that the database is different today. In GitHub Actions a <code>services</code> entry with the image <code>postgres:16</code> starts one for the job.</p>
+<p>Whether you stop a release because of a red test should not be a discussion. If red means broken, the answer is always yes. All the work of this lesson serves this one sentence. It costs time each week, and the return is that people trust the light. For a program that only you use, you can leave out the build server and still keep <code>-race</code>, since it finds what no reader sees.</p>
+<p>To keep in mind: an unreliable test is a mistake somewhere, so find it or remove it. Race detector always on, a fake clock for time, no order between tests, and coverage as a map of dark places.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>Practice: a suite for your own service</h2>
+<p>The ladder shows the subject at four depths. In the first task you find the rows for a border, in the second you write a store that fails on purpose. The lab gives your books API a complete suite, with a database and without.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Test one handler with httptest.NewRecorder and check the status code.</p></div><div class="ld-p" data-ld="college" hidden><p>Write a table test per endpoint with edge cases, fakes behind small interfaces, a failing fake for the error path, and -race in CI.</p></div><div class="ld-p" data-ld="masters" hidden><p>Test the real store on PostgreSQL with one schema or transaction per test, run migrations in tests, use httptest.NewServer for end to end checks.</p></div><div class="ld-p" data-ld="research" hidden><p>Run contract tests between services, fuzz request parsing, test migrations up and down, and roll out in stages so production is the last test, not the first.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>One handler test.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>A test suite for one service.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Testing across services and releases.</div></div></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Your own table</b></div><div class="go-task-t"><p>Complete the table so the loop tests <code>valid</code> on years 1449, 1450, 2026 and 2027. It must print <code>4 cases, 2 valid</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>4 cases, 2 valid</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func valid(year int) bool { return year &gt;= 1450 &amp;&amp; year &lt;= 2026 }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	cases := []struct {</span>
+<span class="ln">		year int</span>
+<span class="ln">		want bool</span>
+<span class="ln">	}{</span>
+<span class="ln">		{1450, true},</span>
+<span class="ln">	}</span>
+<span class="ln">	n, ok := 0, 0</span>
+<span class="ln">	for _, c := range cases {</span>
+<span class="ln">		n++</span>
+<span class="ln">		if valid(c.year) {</span>
+<span class="ln">			ok++</span>
+<span class="ln">		}</span>
+<span class="ln">		if valid(c.year) != c.want {</span>
+<span class="ln">			fmt.Println(&quot;FAIL&quot;, c.year)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Printf(&quot;%d cases, %d valid\n&quot;, n, ok)</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> One row just outside and one just inside each edge.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">func valid(year int) bool { return year &gt;= 1450 &amp;&amp; year &lt;= 2026 }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	cases := []struct {</span>
+<span class="ln">		year int</span>
+<span class="ln">		want bool</span>
+<span class="ln">	}{</span>
+<span class="ln">		{1449, false},</span>
+<span class="ln">		{1450, true},</span>
+<span class="ln">		{2026, true},</span>
+<span class="ln">		{2027, false},</span>
+<span class="ln">	}</span>
+<span class="ln">	n, ok := 0, 0</span>
+<span class="ln">	for _, c := range cases {</span>
+<span class="ln">		n++</span>
+<span class="ln">		if valid(c.year) {</span>
+<span class="ln">			ok++</span>
+<span class="ln">		}</span>
+<span class="ln">		if valid(c.year) != c.want {</span>
+<span class="ln">			fmt.Println(&quot;FAIL&quot;, c.year)</span>
+<span class="ln">		}</span>
+<span class="ln">	}</span>
+<span class="ln">	fmt.Printf(&quot;%d cases, %d valid\n&quot;, n, ok)</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-m">Medium</span><b>Practice: A fake behind an interface</b></div><div class="go-task-t"><p>Write <code>failing</code>, a type whose <code>Get</code> always returns an error, so that <code>status</code> prints <code>200 500</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>200 500</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Store interface{ Get(id int) (string, error) }</span>
+<span class="ln"></span>
+<span class="ln">type mem map[int]string</span>
+<span class="ln"></span>
+<span class="ln">func (m mem) Get(id int) (string, error) {</span>
+<span class="ln">	v, ok := m[id]</span>
+<span class="ln">	if !ok {</span>
+<span class="ln">		return &quot;&quot;, errors.New(&quot;missing&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return v, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type failing struct{}</span>
+<span class="ln"></span>
+<span class="ln">func status(s Store) int {</span>
+<span class="ln">	if _, err := s.Get(1); err != nil {</span>
+<span class="ln">		return 500</span>
+<span class="ln">	}</span>
+<span class="ln">	return 200</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	// change the second store to failing{}</span>
+<span class="ln">	fmt.Println(status(mem{1: &quot;Go&quot;}), status(mem{1: &quot;Go&quot;}))</span>
+<span class="ln">}</span>
+</pre></div><p class="go-hint"><b>Hint.</b> Give failing a Get method with the same signature as the interface, then pass failing{} to status.</p><details class="go-sol"><summary>Show a model solution</summary><div class="go-run"><pre class="src go-src"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;errors&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type Store interface{ Get(id int) (string, error) }</span>
+<span class="ln"></span>
+<span class="ln">type mem map[int]string</span>
+<span class="ln"></span>
+<span class="ln">func (m mem) Get(id int) (string, error) {</span>
+<span class="ln">	v, ok := m[id]</span>
+<span class="ln">	if !ok {</span>
+<span class="ln">		return &quot;&quot;, errors.New(&quot;missing&quot;)</span>
+<span class="ln">	}</span>
+<span class="ln">	return v, nil</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">type failing struct{}</span>
+<span class="ln"></span>
+<span class="ln">func (failing) Get(int) (string, error) { return &quot;&quot;, errors.New(&quot;disk full&quot;) }</span>
+<span class="ln"></span>
+<span class="ln">func status(s Store) int {</span>
+<span class="ln">	if _, err := s.Get(1); err != nil {</span>
+<span class="ln">		return 500</span>
+<span class="ln">	}</span>
+<span class="ln">	return 200</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	fmt.Println(status(mem{1: &quot;Go&quot;}), status(failing{}))</span>
+<span class="ln">}</span>
+</pre></div></details></div>
+<div class="ga-lab"><b>Hands on lab: a test suite for your books API</b><div><ol><li>Add <code>NewRouter(store)</code> to the books API from the earlier labs, if it does not have one yet.</li><li>Write one table test per endpoint, with at least two edge cases each. Use a memory fake.</li><li>Add a failing fake and prove that every 500 reply hides the real error.</li><li>Test the Postgres store with one schema per test, and run the same Create and Get checks against both stores.</li><li>Add a test for the Auth middleware from the middleware chapter: no token, expired token, wrong role, right role.</li><li>Run <code>go test -race -cover -count=1 ./...</code> and write down the coverage. Find one uncovered line that matters and test it.</li></ol></div></div>
+<h3>Assignments</h3>
+<ol class="go-assign">
+<li><b>Easy.</b> A title may have at most 200 characters, not bytes. Add three rows to <code>TestCreateBook</code>: a title of 200 characters, one of 201, and a body that is a list instead of an object. Use a letter with an accent, so that counting bytes would fail. Then change the handler until all pass. A model solution is below.</li>
+<li><b>Medium.</b> Add <code>List(ctx, limit)</code> to <code>BookStore</code>, to the fake and to the real store. Write the promises into the contract first: newest book first, never more than the limit, an empty list and not nil when there is nothing.</li>
+<li><b>Hard.</b> Write a fuzz test named <code>FuzzCreateBook</code>. It sends random bodies to the router and accepts only the statuses 201, 400 and 422. Run it for a minute with <code>go test -fuzz=FuzzCreateBook -fuzztime=60s</code>. Then build a mistake into the handler: read <code>in.Title[0]</code> before the check for an empty title. See how long the fuzz test needs to find it, and look at the file that it stores.</li>
+</ol>
+<details class="go-sol"><summary>Show the model solution for the easy task</summary><div><p>The handler gets one more case. It counts with <code>len([]rune(title))</code>, since <code>len(title)</code> counts bytes and an accent takes two of them. Both sides of the border are rows of their own.</p><div class="go-run go-proj go-svc" data-k="longtitle"><div class="pl-h"><span>longtitle: three rows more</span><small>8 files</small></div><div class="go-tree"><b>Folder</b><pre>api.go
+api_test.go
+go.mod
+main.go
+pg_test.go
+pgstore.go
+serve.go
+store.go</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test -v -count=1 -run TestCreateBook .
+--- PASS: TestCreateBook (0.00s)
+    --- PASS: TestCreateBook/broken_JSON (0.00s)
+    --- PASS: TestCreateBook/good_book (0.00s)
+    --- PASS: TestCreateBook/year_1450_is_the_first_allowed (0.00s)
+    --- PASS: TestCreateBook/year_2027_is_in_the_future (0.00s)
+    --- PASS: TestCreateBook/spaces_only_title (0.00s)
+    --- PASS: TestCreateBook/title_of_201_characters (0.00s)
+    --- PASS: TestCreateBook/a_list_instead_of_an_object (0.00s)
+    --- PASS: TestCreateBook/missing_year (0.00s)
+    --- PASS: TestCreateBook/empty_title (0.00s)
+    --- PASS: TestCreateBook/year_too_old (0.00s)
+    --- PASS: TestCreateBook/title_of_200_characters (0.00s)
+PASS
+ok  	example.com/books	0.006s</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div><p>All eleven rows pass. The list became a 400, because it cannot be read into the struct at all.</p></div></details>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 9 of 9</div><h2>Chapter summary</h2>
+<p>The router receives its store from outside, and from this one decision everything else follows. Most tests use a store in memory and take microseconds. A few ask the real database, each on its own clean ground. One list of promises keeps the two equal. And when a test turns red, it means that something is broken, because nothing else is allowed to make it red.</p>
+<ol class="rc"><li><b>Levels</b>: test each promise at the lowest level where it can break.</li><li><b>Recorder</b>: <code>NewRequest</code>, <code>NewRecorder</code>, <code>ServeHTTP</code>. Ask <code>rec.Result()</code> for headers. <code>NewServer</code> when the connection matters.</li><li><b>Table</b>: name, input, wanted result. Both sides of each border, then empty, missing, broken.</li><li><b>Fakes</b>: a small interface, a store in memory, a store that fails. Check results and not calls.</li><li><b>Contract</b>: the same checks for the fake and for PostgreSQL.</li><li><b>Clean ground</b>: a schema for each test, <code>t.Cleanup</code> with its own context, <code>t.Skip</code> with a reason.</li><li><b>Trust</b>: <code>-race -count=1</code>, a fake clock from <code>testing/synctest</code>, no flaky test stays.</li></ol><p class="rc-next"><b>Next:</b> Background jobs: workers, retries and an outbox.</p>
+<nav class="cv-lnav"></nav></article>
+  </section>
+  <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
+  <nav class="cv-pager"><a class="prev" href="./go-svc-data.html" data-topic="go-svc-data"><small>Previous topic</small><b>Data layer</b></a><a class="next" href="./interview-questions.html" data-topic="interview-questions"><small>Next</small><b>Interview Questions</b></a></nav>
+</div>
+<script type="application/json" id="cvdata">{"slug": "go-svc-test", "topic": "go-svc-test", "subject": "golang", "title": "Testing Go services: httptest, table tests, fakes and real Postgres", "codes": {}, "quiz": [{"lv": "e", "q": "What does httptest.NewRecorder() give you?", "o": ["A server on a free port", "A writer that keeps status, headers and body", "A video of the test", "A copy of the database"], "a": 1, "hint": "The friend on the sofa.", "why": "The handler believes that it writes to a client. No port is opened. For a real port there is httptest.NewServer."}, {"lv": "e", "q": "What is one row of a table test?", "o": ["One row of the database", "One goroutine", "One case with a name, an input and the wanted result", "One line of the log"], "a": 2, "hint": "The sheet of the examiner.", "why": "The loop runs t.Run for each row. The word table has nothing to do with the database here."}, {"lv": "e", "q": "Why does NewRouter receive the store as a parameter?", "o": ["Because Gin demands it", "So that a test can pass a fake one", "To save memory", "To make requests faster"], "a": 1, "hint": "The door for tests.", "why": "With a global variable all tests would share one store. Gin knows nothing about stores, and the speed is the same."}, {"lv": "e", "q": "What does go test -race find?", "o": ["Two goroutines that use the same memory without order", "Slow tests", "Tests that depend on their order", "Queries without an index"], "a": 0, "hint": "hits++ in our counter.", "why": "The detector watches each access to memory. For the order of tests there is -shuffle=on."}, {"lv": "m", "q": "The years 1450 to 2026 are allowed. Which rows find a mistake at the lower border?", "o": ["1500 and 1600", "0 and 9999", "1449 and 1450", "2026 and 2027"], "a": 2, "hint": "One on each side.", "why": "1449 must be refused and 1450 accepted. The numbers 0 and 9999 are far away, so < and <= behave the same there. 2026 and 2027 belong to the upper border."}, {"lv": "m", "q": "A handler calls c.JSON and then c.Header(\"X-Total\", \"2\"). Which check finds the mistake?", "o": ["rec.Header().Get(\"X-Total\")", "rec.Code", "rec.Result().Header.Get(\"X-Total\")", "rec.Body.Len()"], "a": 2, "hint": "Note pad or letter.", "why": "rec.Header() is the live map of the handler and contains the late value. rec.Result() has the copy from the moment of the first byte. Status and body are right in both cases."}, {"lv": "m", "q": "What can a failing fake show that a real database can hardly show?", "o": ["Whether the SQL is right", "How the handler behaves when the store breaks", "Whether an index is used", "How fast a query is"], "a": 1, "hint": "The fire drill.", "why": "With a fake the error comes on command, and you can check that the reply hides the details. The other three need the real PostgreSQL."}, {"lv": "m", "q": "A test is green on a fresh database and red in the second run. What is the likely cause?", "o": ["It meets rows that an earlier run left behind", "PostgreSQL is too slow", "The race detector is off", "The interface is too small"], "a": 0, "hint": "One book where none was expected.", "why": "The test assumes an empty table and nobody cleans up. Give each test its own schema or roll its transaction back."}, {"lv": "h", "q": "Why does the cleanup function use context.Background() and not t.Context()?", "o": ["context.Background() is faster", "t.Context() works only in subtests", "pgx accepts no other context", "t.Context() is cancelled just before the cleanup runs"], "a": 3, "hint": "Who ends first.", "why": "With the cancelled context the DROP SCHEMA would fail, and without a check of the error nobody would notice. The schemas would pile up."}, {"lv": "h", "q": "All handler tests are green with the fake, and in production an empty title gives a 500. What was missing?", "o": ["More rows with typical titles", "A higher coverage", "The same checks for the fake and for the real store", "A mock with a script of calls"], "a": 2, "hint": "The copy of the vase.", "why": "The fake accepted what PostgreSQL refuses. A contract test shows this. Coverage was perhaps 100 percent already, since every line did run."}, {"lv": "h", "q": "A session must end after 15 minutes. What is a reliable test?", "o": ["time.Sleep(15 * time.Minute)", "testing/synctest with its fake clock", "A limit of 50 ms and a sleep of 60 ms", "No test, time cannot be tested"], "a": 1, "hint": "Fifteen minutes in no time.", "why": "The fake clock jumps when everybody waits, so nothing depends on the speed of the machine. Short real times are what makes such tests flaky on a busy server."}, {"lv": "x", "q": "Interview: a build is red in one of five runs, always because of another test. The team presses the button again. What do you do?", "o": ["Treat each such test as a bug: repeat it with -race -count, repair it, or take it out with a date", "Add an automatic second run and go on", "Delete all tests with a database", "Raise the coverage target"], "a": 0, "hint": "What red has to mean.", "why": "A second run hides real mistakes that happen seldom, such as a data race that also hits users. Deleting the database tests removes the symptom and also the only proof of the SQL."}], "calc": [{"lv": "e", "q": "A table has 8 rows. One row fails. How many PASS lines for rows does go test -v print?", "ans": "7", "hint": "All but one.", "steps": ["8 rows run.", "1 fails.", "<span class=\"eq\">8 - 1 = 7<\/span>"]}, {"lv": "e", "q": "A rule allows years 1450 to 2026. You test one value just outside and one just inside each edge. How many rows?", "ans": "4", "hint": "Two per edge.", "steps": ["Low edge: 1449 and 1450.", "High edge: 2026 and 2027.", "<span class=\"eq\">2 + 2 = 4<\/span>"]}, {"lv": "m", "q": "300 handler tests take 0.05 ms each with fakes. How many ms in total?", "ans": "15", "hint": "Count times time.", "steps": ["300 tests.", "0.05 ms each.", "<span class=\"eq\">300 &times; 0.05 = 15 ms<\/span>"]}, {"lv": "m", "q": "6 tests run with t.Parallel on a machine with 4 CPUs (GOMAXPROCS 4) and each takes 100 ms of CPU. About how many ms for all of them?", "ans": "200", "hint": "Two rounds.", "steps": ["4 run at once.", "6 tests need 2 rounds.", "<span class=\"eq\">2 &times; 100 = 200 ms<\/span>"]}, {"lv": "h", "q": "Code has 400 statements and the tests run 340 of them. What is the coverage in percent?", "ans": "85", "hint": "Run over total.", "steps": ["340 / 400 = 0.85.", "Times 100.", "<span class=\"eq\">85 percent<\/span>"]}, {"lv": "h", "q": "A flaky test fails 1 time in 10. With -count=20, about how many failures do you expect?", "ans": "2", "hint": "Rate times runs.", "steps": ["1 in 10 is 0.1.", "20 runs.", "<span class=\"eq\">0.1 &times; 20 = 2<\/span>"]}], "assign": [], "must": [["httptest", "req := httptest.NewRequest(m, path, body), rec := httptest.NewRecorder(), router.ServeHTTP(rec, req), check rec.Code, rec.Header(), rec.Body. NewServer for a real port."], ["Tables", "tests := []struct{name, body string, want int}, for each: t.Run(tc.name, func(t){t.Parallel() ...}). Edge rows on both sides of each limit."], ["Fakes", "Small interface where it is used (BookStore). memStore fake, failStore for errors, the same checks against the real store."], ["Real database", "Skip without DATABASE_URL or with -short. A schema or transaction per test, t.Cleanup. Same engine as production. Testcontainers needs Docker."], ["Commands", "go vet ./..., go test -race -count=1 ./..., -run Test/row_name, -short, -cover, -coverprofile, -shuffle=on."]], "summary": "<p>Test handlers fast with fakes and tables, test the store on the real database with isolation per test, and run everything with -race in CI.<\/p>"}</script>
+<script type="application/json" id="cvtrace">{}</script>
+<script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
+
+The same file runs in two places:
+  at build time:  python3.14 pytrace.py main.py [stdin file]  ->  prints the recording as JSON
+  in the browser: assets/pyplay.js loads this source into Pyodide and calls record(source, stdin_text)
+
+A recording is {"steps": [...], "tail": text, "err": traceback text or null, "cut": bool}. Each step is
+{"l": line, "ev": "line" | "call" | "return", "s": call stack labels, "d": {name: repr or null}, "o": new output}.
+s, d and o appear only when something changed, to keep pages small. "tail" is output printed after the last step.
+"""
+import io
+import json
+import linecache
+import sys
+import traceback
+import types
+
+FILE = 'main.py'
+MAX_STEPS = 600
+
+
+def fmt(v, depth=0):
+    try:
+        if isinstance(v, (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType)):
+            return '<' + type(v).__name__ + ' ' + getattr(v, '__name__', '?') + '>'
+        r = repr(v)
+    except Exception as e:  # a broken __repr__ must not stop the recording
+        r = '<' + type(v).__name__ + ' (repr failed: ' + type(e).__name__ + ')>'
+    return r if len(r) <= 90 else r[:87] + '...'
+
+
+def visible(name, v):
+    if name.startswith('__') or name in ('_record_',):
+        return False
+    return not issubclass(type(v), types.ModuleType)   # type(), because isinstance() wakes lazy objects such as Django settings
+
+
+def record(src, stdin_text=''):
+    steps, out = [], io.StringIO()
+    state = {'vars': {}, 'stack': None, 'olen': 0, 'cut': False}
+
+    def label(f):
+        return 'module' if f.f_code.co_name == '<module>' else f.f_code.co_name + '()'
+
+    def snap(frame, event):
+        if len(steps) >= MAX_STEPS:
+            state['cut'] = True
+            raise KeyboardInterrupt
+        frames, f = [], frame
+        while f is not None:
+            if f.f_code.co_filename == FILE:
+                frames.append(f)
+            f = f.f_back
+        frames.reverse()
+        st = {'l': frame.f_lineno, 'ev': event}
+        stack = [label(f) for f in frames]
+        if stack != state['stack']:
+            st['s'] = stack
+            state['stack'] = stack
+        cur = {}
+        for k, v in list(frames[0].f_globals.items()):
+            if visible(k, v):
+                cur['G.' + k] = fmt(v)
+        top = frames[-1]
+        if top.f_code.co_name != '<module>':
+            for k, v in list(top.f_locals.items()):
+                if visible(k, v):
+                    cur['L.' + k] = fmt(v)
+        d = {k: v for k, v in cur.items() if state['vars'].get(k) != v}
+        for k in state['vars']:
+            if k not in cur:
+                d[k] = None
+        if d:
+            st['d'] = d
+        state['vars'] = cur
+        o = out.getvalue()
+        if len(o) > state['olen']:
+            st['o'] = o[state['olen']:]
+            state['olen'] = len(o)
+        steps.append(st)
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != FILE:
+            return None
+        if event in ('line', 'call', 'return') and not (event == 'call' and frame.f_code.co_name == '<module>'):
+            snap(frame, event)
+        return tracer
+
+    err = None
+    real_out, real_in = sys.stdout, sys.stdin
+    sys.stdout, sys.stdin = out, io.StringIO(stdin_text)
+    # Tracebacks read source lines through linecache, so give it the program text.
+    linecache.cache[FILE] = (len(src), None, src.splitlines(True), FILE)
+    try:
+        code = compile(src, FILE, 'exec')
+        sys.settrace(tracer)
+        try:
+            # A real __main__ module, so pickle, doctest and unittest can find what the program defines.
+            main = types.ModuleType('__main__')
+            saved_main = sys.modules.get('__main__')
+            sys.modules['__main__'] = main
+            try:
+                exec(code, main.__dict__)
+            finally:
+                sys.modules['__main__'] = saved_main
+        finally:
+            sys.settrace(None)
+    except KeyboardInterrupt:
+        pass
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != FILE:
+            tb = tb.tb_next
+        err = ''.join(traceback.format_exception(type(e), e, tb)).rstrip()
+    finally:
+        sys.stdout, sys.stdin = real_out, real_in
+    o = out.getvalue()
+    return {'steps': steps, 'tail': o[state['olen']:], 'err': err, 'cut': state['cut']}
+
+
+if __name__ == '__main__':
+    source = open(sys.argv[1], encoding='utf-8').read()
+    given = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
+    print(json.dumps(record(source, given), ensure_ascii=False))
+</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/pyplay.js"></script>
+<script src="../../assets/cvviz.js"></script>
+<script src="../../assets/aiwidgets.js"></script>
+<script src="../../assets/mlwidgets.js"></script>
+<script src="../../assets/gostep.js"></script>
+<script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/clearwhy.js"></script>
+<script src="../../assets/gosvcviz.js"></script>
+<script src="../../assets/voiceteach.js"></script>
+<script src="../../assets/cv.js"></script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+</body>
+</html>

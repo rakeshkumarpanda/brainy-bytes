@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../../assets/ml.css">
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/golang.css">
+<link rel="stylesheet" href="../../assets/clearwhy.css">
 
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
@@ -27,66 +28,78 @@
     <div class="cv-kicker">Step 1 · Topic 2 of 2 · Advanced</div>
     <h1>Gin middleware and auth: recovery, request IDs, JWT, roles, CORS and rate limits</h1>
     <p class="lead">Write Gin middleware the right way: the chain with c.Next() and c.Abort(), request ids, JSON logs and recovery, JWT authentication with golang-jwt v5, roles and owner checks, CORS for browser clients, and a token bucket rate limiter, all in a deliberate order.</p>
-    <div class="cv-chips"><span class="cv-chip">About 75 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-gin-middleware" data-topic="cheatsheet" data-h="go-gin-middleware">This chapter on the cheatsheet</a></div>
+    <div class="cv-chips"><span class="cv-chip">About 75 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">4 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-gin-middleware" data-topic="cheatsheet" data-h="go-gin-middleware">This chapter on the cheatsheet</a></div>
   </header>
   <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
   <section class="cv-pane" data-pane="learn" role="tabpanel">
-    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#onion" data-l="onion"><span class="n">1</span><span class="t">Middleware, c.Next() and c.Abort()</span></a></li><li><a href="#basics" data-l="basics"><span class="n">2</span><span class="t">Request IDs, logging and recovery</span></a></li><li><a href="#jwt" data-l="jwt"><span class="n">3</span><span class="t">JWT authentication</span></a></li><li><a href="#roles" data-l="roles"><span class="n">4</span><span class="t">Roles and owner checks</span></a></li><li><a href="#cors" data-l="cors"><span class="n">5</span><span class="t">CORS for browser clients</span></a></li><li><a href="#limit" data-l="limit"><span class="n">6</span><span class="t">Rate limiting</span></a></li><li><a href="#order" data-l="order"><span class="n">7</span><span class="t">Putting the chain in order</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary</span></a></li></ol>
-    <article class="cv-lesson" id="onion" data-l="onion" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>Middleware, c.Next() and c.Abort()</h2>
-<div class="vt-talk" hidden>Think of an office building with guards at each door, one inside the other. The first guard writes your name in a book, the next checks your badge, the next checks that your badge opens this floor. Middleware in Gin is the same idea. Each one is a gin dot HandlerFunc that does some work, calls c dot Next to let the request go one door deeper, and when the inner doors are done, it gets control back and can do more work on the way out. A guard who says no calls c dot Abort, or AbortWithStatusJSON, and returns. Nothing deeper runs, but the guards outside still finish their work on the way out. That is why a logger placed outside still logs a request that was refused.</div>
-<div class="ml-link ga-see"><div><b>HTTP servers with net/http</b><span>Middleware as func(http.Handler) http.Handler in the standard library. Gin keeps a list and an index instead.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-http" target="_top">Open that chapter</a></div>
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#onion" data-l="onion"><span class="n">1</span><span class="t">Middleware: work around the handler</span></a></li><li><a href="#basics" data-l="basics"><span class="n">2</span><span class="t">Request ids, logs and a net for crashes</span></a></li><li><a href="#jwt" data-l="jwt"><span class="n">3</span><span class="t">Who are you: signed tokens</span></a></li><li><a href="#roles" data-l="roles"><span class="n">4</span><span class="t">What may you do: roles and owners</span></a></li><li><a href="#cors" data-l="cors"><span class="n">5</span><span class="t">CORS: a rule for browsers</span></a></li><li><a href="#limit" data-l="limit"><span class="n">6</span><span class="t">Rate limits: a bucket of tokens</span></a></li><li><a href="#order" data-l="order"><span class="n">7</span><span class="t">The order of the chain is a decision</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">Practice: from one function to a safe chain</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="onion" data-l="onion" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>Middleware: work around the handler</h2>
+<p>To reach an office on the top floor you pass several people. The porter writes your name and the time into a book. One floor up somebody checks your badge. In front of the last door a third person asks whether this badge is good for this room. Then you have your meeting, and on the way out you pass the same people in the opposite order. The porter sees you last and writes down when you left. If the second person had sent you away, the meeting would never have happened, and still the porter would have noted your visit.</p>
+<p>These people are <b>middleware</b>. In Gin a middleware is a function that runs before the handler, after it, or both. The meeting is your handler. The way in and the way out matter equally, and this is the part that beginners miss. A log line needs the final status, and the status is known only on the way out. The picture has one flaw. The people in the building are different persons who work at the same time, while middleware functions run one after the other in a single goroutine.</p>
+<h3>What it saves you</h3>
+<p>Think of twenty handlers. Each should check the login, write a log line and survive a crash. Without middleware each handler begins with the same fifteen lines. On the day when you add a header to all replies, you edit twenty places and forget one. The forgotten one is the interesting one, because it could be the check of the login.</p>
+<p>So we pull the common lines out into functions of their own. Now the question is how such a function can do something before and after the handler. It needs a way to say, let the others work now, and come back to me. In Gin that is the call <code>c.Next()</code>. And it needs a way to say, nobody after me shall run. That is <code>c.Abort()</code>, or the more practical <code>c.AbortWithStatusJSON</code>, which writes a reply as well.</p>
+<h3>Watch the way in and the way out</h3>
+<p>The animation has a chain of five middleware functions and a handler that deletes an order. Play it first with a valid admin token. Then choose a normal user and watch two things: how deep the request gets, and who still works on the way back.</p>
 <div class="cvz" data-viz="ginonion"></div>
-<div class="tw"><table class="cvt "><thead><tr><th>Call</th><th>What happens</th><th>Typical use</th></tr></thead><tbody><tr><td><code>c.Next()</code></td><td>Runs the rest of the chain now, then comes back here</td><td>Logger, metrics, timing, anything that needs the status</td></tr><tr><td>return without c.Next()</td><td>Gin moves on to the next handler by itself after this one returns</td><td>Middleware that only sets something up</td></tr><tr><td><code>c.Abort()</code></td><td>Jumps the index past the end. Handlers further in do not run</td><td>Stop the request after you wrote a reply</td></tr><tr><td><code>c.AbortWithStatusJSON(code, v)</code></td><td>Writes the reply and aborts</td><td>Auth failures, rate limits, bad input</td></tr><tr><td><code>c.IsAborted()</code></td><td>Tells outer middleware that someone stopped the chain</td><td>Logs and metrics</td></tr></tbody></table></div>
-<div class="note note-warn"><b>Common mistake</b><div>c.Abort() does not stop the current function. Always <code>return</code> right after it, or the code below still runs.</div></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="basics" data-l="basics" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>Request IDs, logging and recovery</h2>
-<div class="vt-talk" hidden>When a customer calls support and says my order failed, the first question is which request. A request id is a short random string attached to every request. It goes into the reply header, into every log line, and into calls to other services, so one search finds the whole story. The RequestID middleware below keeps an id that a caller sent, if it looks safe, and makes a new one otherwise. Logger writes one JSON line after the handlers ran, with the route pattern and the status. Recovery catches a panic, logs it once with the same id, and answers 500. The order matters: RequestID first, then Logger, then Recovery, so even a panicking request gets a log line with its id.</div>
+<p>With the admin token all six boxes opened, and then they closed from the inside to the outside. With the normal user the fifth function said no. The handler stayed closed, but the logger still wrote its line with 403, because it was waiting inside its call to <code>c.Next()</code>. This is why a logger stands outside. It sees everything that happens further in, good or bad.</p>
+<h3>A counter and a list</h3>
+<p>How does Gin do it. The list of functions of a route is a slice, as you saw when we looked at groups. The Context holds a number called the index, which starts at minus one. <code>Next</code> adds one to it and calls the function at that place, in a loop, until the end of the list is reached. When a middleware calls <code>c.Next()</code> itself, the rest of the list runs inside this call. That is the whole trick, and in the practice lesson you will write it in eight lines.</p>
+<p>Two consequences follow. A middleware that does nothing after the handler need not call <code>c.Next()</code> at all, since the loop goes on by itself when the function returns. And <code>c.Abort()</code> is only a number. It sets the index to 63, which lies behind every possible list, so the loop ends. It does not jump out of your function. Go has no way for one function to end the function that called it.</p>
+<h3>The missing return</h3>
+<p>This last sentence sounds like a detail for experts. See what it does in practice. The handler below shows salaries to the boss only. It checks a role and refuses all others. One line is missing.</p>
+<div class="go-run go-proj go-svc" data-k="noreturn"><div class="pl-h"><span>noreturn: a refusal that goes on talking</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func salaries(c *gin.Context) {</span>
+<span class="ln">	if c.GetHeader(&quot;X-Role&quot;) != &quot;boss&quot; {</span>
+<span class="ln">		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{&quot;error&quot;: &quot;only for the boss&quot;})</span>
+<span class="ln">		// the return is missing here</span>
+<span class="ln">	}</span>
+<span class="ln">	c.JSON(http.StatusOK, gin.H{&quot;asha&quot;: 90000, &quot;ravi&quot;: 85000})</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.GET(&quot;/salaries&quot;, salaries)</span>
+<span class="ln">	serve(r)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> Writes the refusal and moves the index to the end. It does not leave this function.</li><li><b>Line 14</b> Runs for everybody. The status was already chosen, so only the body grows.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/salaries</pre><pre class="go-resp">HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;only for the boss&quot;}{&quot;asha&quot;:90000,&quot;ravi&quot;:85000}</pre><p class="go-cn">Status 403, and yet the salaries are in the body.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:42:41 listening on :8080
+2026/12/25 23:42:41 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Read the reply twice. The status is 403 Forbidden, and the first half of the body says only for the boss. Directly behind it stand the salaries of Asha and Ravi. The refusal was written, then the function simply went on and wrote the secret after it. A test that checks only the status would be green. In a browser the user would see the message and never notice, but anyone who looks at the raw reply gets it all.</p>
+<p>So make it one habit with two words: abort, return. In a middleware the damage is of another kind. There the code after the check might store the user or count a payment, although the request was refused. Some teams use a linter for this, a program that searches code for known mistakes. A test that compares the whole body finds it as well.</p>
+<h3>Passing notes along the chain</h3>
+<p>Middleware often learns something that the handler needs, such as the name of the user. The Context carries a small map for this. <code>c.Set("user", name)</code> puts a note in, and <code>c.GetString("user")</code> reads it. If nobody stored it, you get empty text and no error. This is convenient and a little dangerous, since a spelling mistake in the key looks like an anonymous user. Use constants for the keys. And treat the empty value as not logged in, never as allowed.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Call</th><th>What happens</th><th>Typical use</th></tr></thead><tbody><tr><td><code>c.Next()</code></td><td>Runs the rest of the chain now, then comes back here</td><td>Logs, metrics, timing, anything that needs the status</td></tr><tr><td>return without <code>c.Next()</code></td><td>Gin goes on with the next function by itself</td><td>Middleware that only prepares something</td></tr><tr><td><code>c.Abort()</code></td><td>Moves the index past the end. Functions further in do not run</td><td>Stop after you wrote a reply yourself</td></tr><tr><td><code>c.AbortWithStatusJSON(code, v)</code></td><td>Writes the reply and aborts</td><td>Failed login, rate limits, bad input</td></tr><tr><td><code>c.IsAborted()</code></td><td>Tells an outer function that somebody stopped the chain</td><td>Logs and metrics</td></tr></tbody></table></div>
+<p>To choose between them, ask when your code has to work. Before and after: call <code>c.Next()</code> in the middle. Only before: just return. Refuse: abort with a reply, then return.</p>
+<h3>What it costs</h3>
+<p>A middleware function costs almost nothing in time, a function call and what you do inside. The real costs are for the reader. Someone who opens a handler cannot see that five other functions take part. If the chain changes data in silence, a mistake takes hours to find. So keep middleware for things that are true for many routes and that have nothing to do with the business: identity, logs, limits, safety. A rule such as an order over 500 needs a second signature belongs into the handler, or better into the code below it, where it can be read and tested.</p>
+<p>Many people picture the chain as a line of filters through which a request falls once. The better picture is an onion, or the building from the start. Each layer is passed twice, and whoever stands outside sees more.</p>
+<p>To keep in mind: middleware wraps the handler, <code>c.Next()</code> goes one layer deeper and comes back, <code>c.Abort</code> stops the way in and never your own function. So always write <code>return</code> behind it.</p>
+<div class="ml-link ga-see"><div><b>HTTP servers with net/http</b><span>Middleware as func(http.Handler) http.Handler in the standard library. Gin keeps a list and an index instead.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-http" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="basics" data-l="basics" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>Request ids, logs and a net for crashes</h2>
+<p>You send a parcel, and it does not arrive. At the post office you say that it was brown and that you brought it on Tuesday. Nobody can help you. Then you find the receipt with a number on it. The clerk types it in and sees each station: accepted at 10:12, sorted at 14:30, and since then lying in the wrong depot. The parcel is the same as before. The number made the difference.</p>
+<p>A request in your service is such a parcel. A customer writes that the order failed around noon. At noon there were four thousand requests in the log. A <b>request id</b> is the number on the receipt, a short random text that belongs to exactly one request. It stands in every log line of this request, and the customer sees it in the reply. The comparison fails in one point: the post office needs the number to deliver, while your service works without it and only you suffer on the bad day.</p>
+<h3>Three helpers that belong together</h3>
+<p>First, <b>RequestID</b> gives the number. If the caller has sent one already, perhaps another service of your company, we keep it, so that the logs of both can be read side by side. But the text comes from outside, and it will be written into our log. Someone could send a line break and a faked entry. So we accept only letters, digits and dashes, from 8 to 64 of them, and make a new id otherwise.</p>
+<p>Second, <b>Logger</b> writes one line for each request, on the way out, when the status is known. It writes JSON with the package <code>log/slog</code>, because log programs can search fields much better than sentences. One field deserves attention. We log <code>c.FullPath()</code>, which is the pattern of the route, <code>/orders/:id</code>, and not the path that was sent. Ten thousand orders then count as one route, and you can ask how slow this route is. Raw paths would give you ten thousand groups of one.</p>
+<p>Third, <b>Recovery</b>. In Go a serious programming error, such as writing to a map that was never created, causes a <b>panic</b>. It ends the running function, then the one that called it, and so on upwards. The standard server catches a panic in a handler, so the program survives, but it only closes the connection. The client sees a network error and no answer. Our middleware catches it earlier with <code>recover</code>, logs it and sends a proper 500 with the request id.</p>
+<h3>Read it in action</h3>
+<p>We send five requests: a normal one, one with a good id from outside, one with a dangerous id, one to a handler that panics, and one more to prove that the server is still alive.</p>
 <div class="go-run go-proj go-svc" data-k="basics"><div class="pl-h"><span>basics: request id, JSON log and recovery</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 main.go
 mw.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/basics</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
-<span class="ln"></span>
-<span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
-<span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>mw.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>mw.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;crypto/rand&quot;</span>
@@ -145,7 +158,7 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">		})</span>
 <span class="ln">	})</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 17</b> Only letters, digits and dashes, 8 to 64 characters.</li><li><b>Line 25</b> 8 random bytes from crypto/rand, written as 16 hex characters.</li><li><b>Line 28</b> Values in the context live for this request only.</li><li><b>Line 42</b> The route pattern, such as /orders/:id. Logs and metrics group well by it, unlike raw paths.</li><li><b>Line 43</b> The status the inner handlers wrote. Known only after c.Next() returns.</li><li><b>Line 51</b> Our own reply and one log line, instead of Gin’s stack dump.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+</pre><ol class="pl-notes"><li><b>Line 17</b> Only letters, digits and dashes, 8 to 64 characters.</li><li><b>Line 25</b> 8 random bytes from crypto/rand, written as 16 characters.</li><li><b>Line 28</b> A note in the Context, for this request only.</li><li><b>Line 42</b> The pattern of the route, such as /orders/:id.</li><li><b>Line 43</b> The status that the inner functions wrote. Known only after c.Next() returned.</li><li><b>Line 51</b> Our own reply and one log line, instead of the long stack that Gin prints.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;log/slog&quot;</span>
@@ -170,87 +183,105 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	})</span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 15</b> Order matters: outermost first.</li><li><b>Line 22</b> A real bug: a write to a nil map panics.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/orders/7</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 15</b> Outermost first.</li><li><b>Line 22</b> A real bug: a write to a nil map panics.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/orders/7</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
-X-Request-Id: 631360d121c7c833
+X-Request-Id: 72e3603521adf38c
 
-{&quot;order&quot;:&quot;7&quot;,&quot;request_id&quot;:&quot;631360d121c7c833&quot;}</pre><p class="go-cn">A new id was made and sent back in X-Request-Id.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/orders/7 -H &#x27;X-Request-Id: checkout-7f3a9c21&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+{&quot;order&quot;:&quot;7&quot;,&quot;request_id&quot;:&quot;72e3603521adf38c&quot;}</pre><p class="go-cn">A new id was made and sent back in X-Request-Id.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/orders/7 -H &#x27;X-Request-Id: checkout-7f3a9c21&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 X-Request-Id: checkout-7f3a9c21
 
 {&quot;order&quot;:&quot;7&quot;,&quot;request_id&quot;:&quot;checkout-7f3a9c21&quot;}</pre><p class="go-cn">A caller that already has an id keeps it, so the logs of both services line up.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/orders/7 -H &#x27;X-Request-Id: x&quot;&gt;&lt;script&gt;&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
-X-Request-Id: a4369dc64b021143
+X-Request-Id: ea395f296b4440b3
 
-{&quot;order&quot;:&quot;7&quot;,&quot;request_id&quot;:&quot;a4369dc64b021143&quot;}</pre><p class="go-cn">An id that does not match the safe pattern is replaced, so nobody can inject text into your logs.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/boom</pre><pre class="go-resp">HTTP/1.1 500 Internal Server Error
+{&quot;order&quot;:&quot;7&quot;,&quot;request_id&quot;:&quot;ea395f296b4440b3&quot;}</pre><p class="go-cn">An id that does not match the safe pattern is replaced.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/boom</pre><pre class="go-resp">HTTP/1.1 500 Internal Server Error
 Content-Type: application/json; charset=utf-8
-X-Request-Id: 6b035d978b114da2
+X-Request-Id: 445027553d415eb2
 
-{&quot;request_id&quot;:&quot;6b035d978b114da2&quot;,&quot;status&quot;:500,&quot;title&quot;:&quot;Internal Server Error&quot;}</pre><p class="go-cn">The handler panicked. Recovery answered 500 with the id the support team needs.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/orders/8</pre><pre class="go-resp">HTTP/1.1 200 OK
+{&quot;request_id&quot;:&quot;445027553d415eb2&quot;,&quot;status&quot;:500,&quot;title&quot;:&quot;Internal Server Error&quot;}</pre><p class="go-cn">The handler panicked. Recovery answered 500 with the id that support needs.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/orders/8</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
-X-Request-Id: 919820ba4de7dac4
+X-Request-Id: 12077e389fe8016b
 
-{&quot;order&quot;:&quot;8&quot;,&quot;request_id&quot;:&quot;919820ba4de7dac4&quot;}</pre><p class="go-cn">The server is still up after the panic.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:36:16 listening on :8080
-{&quot;time&quot;:&quot;2026-12-25T00:36:16.568870353Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;631360d121c7c833&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;51.366µs&quot;}
-{&quot;time&quot;:&quot;2026-12-25T00:36:16.569464924Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;checkout-7f3a9c21&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;96.481µs&quot;}
-{&quot;time&quot;:&quot;2026-12-25T00:36:16.570089562Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;a4369dc64b021143&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;32.331µs&quot;}
-{&quot;time&quot;:&quot;2026-12-25T00:36:16.570799768Z&quot;,&quot;level&quot;:&quot;ERROR&quot;,&quot;msg&quot;:&quot;panic&quot;,&quot;id&quot;:&quot;6b035d978b114da2&quot;,&quot;error&quot;:&quot;assignment to entry in nil map&quot;}
-{&quot;time&quot;:&quot;2026-12-25T00:36:16.570826908Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;6b035d978b114da2&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/boom&quot;,&quot;status&quot;:500,&quot;took&quot;:&quot;412.091µs&quot;}
-{&quot;time&quot;:&quot;2026-12-25T00:36:16.57152554Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;919820ba4de7dac4&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;21.746µs&quot;}
-2026/12/25 00:36:16 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<p>Look at the log. Each line has the request id. The panic line and the request line of <code>/boom</code> share the same id, which is exactly what you search for during an incident.</p>
-<div class="go-story"><div class="go-sh"><b>One panic in a proxy, a large part of the web down</b><small>18 November 2025, Cloudflare</small></div><div><p>A database permissions change made a query return duplicate rows, and the feature file for Cloudflare’s bot management roughly doubled in size. The new proxy (FL2) had a limit of 200 features, against about 60 in use, and its Rust code called <code>unwrap()</code> on the error. That panic made the proxy answer with 5xx errors. Errors began at 11:28 UTC, the main impact ended at 14:30 and everything was normal at 17:06.</p><p>Two lessons fit this chapter. A recovery layer keeps one bad request from killing a process, but it cannot fix a bad input that every request hits. And a limit check should fail in a way you planned, with a clear error and an alert, instead of a crash.</p></div><a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">Read the source</a></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="jwt" data-l="jwt" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>JWT authentication</h2>
-<div class="vt-talk" hidden>A cinema stamps your hand when you pay, and the staff inside only look at the stamp. A JSON Web Token is a signed stamp. The login route checks the password once and hands out a token with your name, your role and an expiry time, signed with a secret key. Every later request sends it in the Authorization header as Bearer and the token. The Auth middleware checks the signature and the claims and puts the user into the context. Read the parser options closely. They are the security of the whole thing: only the HS256 method, the right issuer, the right audience, an expiry that must be present, and 30 seconds of leeway for clocks that differ a little.</div>
-<div class="ml-link ga-see"><div><b>JSON Web Tokens</b><span>How a JWT is built, signed and checked, and the attacks against weak checks. This lesson only wires it into Gin.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-jwt" target="_top">Open that chapter</a></div>
-<div class="go-run go-proj go-svc" data-k="auth"><div class="pl-h"><span>auth: login, Auth middleware and the attacks it refuses</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>auth.go
-go.mod
-main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/auth</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">	github.com/golang-jwt/jwt/v5 v5.4.0</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+{&quot;order&quot;:&quot;8&quot;,&quot;request_id&quot;:&quot;12077e389fe8016b&quot;}</pre><p class="go-cn">The server is still up after the panic.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:39:13 listening on :8080
+{&quot;time&quot;:&quot;2026-12-25T23:39:13.343477144Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;72e3603521adf38c&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;31.052µs&quot;}
+{&quot;time&quot;:&quot;2026-12-25T23:39:13.34398756Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;checkout-7f3a9c21&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;90.442µs&quot;}
+{&quot;time&quot;:&quot;2026-12-25T23:39:13.344335145Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;ea395f296b4440b3&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;25.183µs&quot;}
+{&quot;time&quot;:&quot;2026-12-25T23:39:13.34491072Z&quot;,&quot;level&quot;:&quot;ERROR&quot;,&quot;msg&quot;:&quot;panic&quot;,&quot;id&quot;:&quot;445027553d415eb2&quot;,&quot;error&quot;:&quot;assignment to entry in nil map&quot;}
+{&quot;time&quot;:&quot;2026-12-25T23:39:13.344951459Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;445027553d415eb2&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/boom&quot;,&quot;status&quot;:500,&quot;took&quot;:&quot;322.616µs&quot;}
+{&quot;time&quot;:&quot;2026-12-25T23:39:13.345259897Z&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;request&quot;,&quot;id&quot;:&quot;12077e389fe8016b&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;route&quot;:&quot;/orders/:id&quot;,&quot;status&quot;:200,&quot;took&quot;:&quot;23.078µs&quot;}
+2026/12/25 23:39:13 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>In the first reply the id appears twice, in the header <code>X-Request-Id</code> and in the body. It has 16 characters, because it was made of 8 random bytes and each byte takes two characters in this notation. The second request kept its own id, <code>checkout-7f3a9c21</code>. The third tried to send a quotation mark and a script tag, and it got a fresh id instead.</p>
+<p>Now the interesting pair. The handler for <code>/boom</code> writes to a map that does not exist. The client received a 500 with a title and an id, and nothing about maps. In the log you find two lines with this same id. One has the level ERROR and the true reason, <code>assignment to entry in nil map</code>. The other is the ordinary line of the request with status 500. If a customer reads you the id over the telephone, you find both within seconds. The last request was answered as if nothing had happened.</p>
+<h3>Why this order</h3>
+<p>The line <code>r.Use(RequestID(), Logger(log), Recovery(log))</code> has an order that can be explained step by step. The id must exist before anyone writes a log line, so it comes first. Recovery stands inside the logger. A panic runs outwards through the calls until somebody catches it. If Logger stood inside Recovery, the panic would run through the middle of Logger, and the code after its <code>c.Next()</code> would be skipped. You would have the error without the request line, and your count of failed requests would be too low.</p>
+<p>There is something that Recovery cannot do, and it surprises even experienced people. It catches panics only in its own goroutine. If your handler starts a goroutine and that one panics, no middleware is above it. The whole program ends, with all requests in it. A goroutine that you start yourself needs its own <code>recover</code> at the top.</p>
+<h3>What to log, and what never</h3>
+<p>Log the method, the route, the status, the time and the id. Do not log bodies, passwords, tokens or full card numbers. A log is copied to more places than any database, it is kept for months and many people may read it. Be careful with the query as well, because some clients put secrets there. The default logger of Gin prints the whole path with the query, and this is a good reason to write your own.</p>
+<p>The price of logging grows with the traffic. One line of about 200 bytes for each request sounds like nothing. At 1,000 requests a second that is 200 kilobytes a second, and a day has 86,400 seconds, so you store about 17 gigabytes a day. Many teams keep all errors and only a part of the good requests.</p>
+<div class="go-story"><div class="go-sh"><b>One panic in a proxy, a large part of the web down</b><small>18 November 2025, Cloudflare</small></div><div><p>A change of permissions in a database made a query return double rows, and a file of features for the bot detection roughly doubled in size. The software that read it had a limit of 200 features, against about 60 in use, and it panicked when the limit was passed. Visitors saw 5xx errors. The impact began at 11:28 UTC, most of it was over at 14:30 and everything was normal at 17:06.</p><p>A net for crashes keeps one bad request from ending a process. It cannot help when a bad input reaches every request. A limit needs a planned answer, such as keeping the last good file, and an alarm.</p></div><a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">Read the source</a></div>
+<h3>When the caller is another service</h3>
+<p>An id helps only if it travels. When your handler calls another service, put the id into the header of that call. The modern form of this idea is called tracing. It uses a standard header named <code>traceparent</code> and records how long each step took. The chapter on operating a service shows it. A plain request id is the first step, and it already solves most questions of a support team.</p>
+<p>One wrong belief is that Recovery makes panics harmless. It keeps the server alive, but the work of that request was cut at an unknown place. Perhaps the money was taken and the order was not saved. So treat each panic in the log as a bug to repair today, and use transactions for steps that belong together.</p>
+<p>To keep in mind: give each request an id, log one line on the way out with the pattern of the route, and catch panics inside the logger. The client gets the id, and the log gets the reason.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="jwt" data-l="jwt" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>Who are you: signed tokens</h2>
+<p>At a festival you show your ticket and your passport once, at the gate. You get a wristband. For the rest of the day the people at the stages look only at the band. They do not telephone the gate, and they do not ask for your name. The band is hard to copy, it has a colour that shows where you may go, and tomorrow it is worth nothing.</p>
+<p>A login works in the same way. Checking a password is slow on purpose and needs the database, so we want to do it once and not for each request. After the login the server hands out a wristband, and the client shows it with each request. The usual form of this band is the <b>JSON Web Token</b>, short JWT. The picture has one weak spot, and it is important. A real band can be cut off at the exit. A token cannot be taken back so easily. It stays valid until its time is over, so the time should be short.</p>
+<h3>What is inside a token</h3>
+<p>A JWT is three pieces of text with dots between them. The first is a small header that names the method of signing. The second holds the <b>claims</b>, which are statements such as this is ravi, his role is user, valid until 12:15. The third is the <b>signature</b>. The server computes it from the first two pieces and a secret key. Whoever changes a single letter in the claims would need the key to compute the new signature.</p>
+<p>The first two pieces look like nonsense, and many people conclude that they are secret. Let us look inside without any key. Then we play a bad guest, turn user into admin and keep the old signature.</p>
+<div class="go-run go-proj go-svc" data-k="peek"><div class="pl-h"><span>peek: read a token, change it, and get caught</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
+<span class="ln">	&quot;encoding/base64&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/golang-jwt/jwt/v5&quot;</span>
 <span class="ln">)</span>
 <span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
+<span class="ln">func main() {</span>
+<span class="ln">	key := []byte(&quot;dev-only-secret-not-for-production-1234&quot;)</span>
+<span class="ln">	tok, _ := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{&quot;sub&quot;: &quot;ravi&quot;, &quot;role&quot;: &quot;user&quot;}).SignedString(key)</span>
+<span class="ln">	parts := strings.Split(tok, &quot;.&quot;)</span>
+<span class="ln">	fmt.Println(&quot;the token has&quot;, len(parts), &quot;parts&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	// anybody can read it, no key is needed</span>
+<span class="ln">	head, _ := base64.RawURLEncoding.DecodeString(parts[0])</span>
+<span class="ln">	body, _ := base64.RawURLEncoding.DecodeString(parts[1])</span>
+<span class="ln">	fmt.Println(&quot;header:&quot;, string(head))</span>
+<span class="ln">	fmt.Println(&quot;claims:&quot;, string(body))</span>
+<span class="ln"></span>
+<span class="ln">	// change one word and keep the old signature</span>
+<span class="ln">	forged := strings.Replace(string(body), &quot;user&quot;, &quot;admin&quot;, 1)</span>
+<span class="ln">	parts[1] = base64.RawURLEncoding.EncodeToString([]byte(forged))</span>
+<span class="ln">	fmt.Println(&quot;changed to:&quot;, forged)</span>
+<span class="ln"></span>
+<span class="ln">	give := func(*jwt.Token) (any, error) { return key, nil }</span>
+<span class="ln">	for _, t := range []string{tok, strings.Join(parts, &quot;.&quot;)} {</span>
+<span class="ln">		_, err := jwt.Parse(t, give, jwt.WithValidMethods([]string{&quot;HS256&quot;}))</span>
+<span class="ln">		fmt.Println(&quot;check:&quot;, err)</span>
 <span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
 <span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>auth.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+</pre><ol class="pl-notes"><li><b>Line 13</b> Compute the signature and join the three pieces.</li><li><b>Line 18</b> Turn the alphabet back into plain text. No key is involved.</li><li><b>Line 24</b> The bad guest changes his role.</li><li><b>Line 30</b> Check the signature with the key. An error of nil means that it fits.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+the token has 3 parts
+header: {&quot;alg&quot;:&quot;HS256&quot;,&quot;typ&quot;:&quot;JWT&quot;}
+claims: {&quot;role&quot;:&quot;user&quot;,&quot;sub&quot;:&quot;ravi&quot;}
+changed to: {&quot;role&quot;:&quot;admin&quot;,&quot;sub&quot;:&quot;ravi&quot;}
+check: &lt;nil&gt;
+check: token signature is invalid: signature is invalid</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The claims were readable for everybody. They are written in base64, which is an alphabet and no lock. So never put anything into a token that the user may not read. The second half of the output shows what the token is good for. The untouched token passed, <code>nil</code> means no error. The changed one failed with signature is invalid. A token hides nothing and proves who wrote it.</p>
+<h3>The checks, in their order</h3>
+<p>A good signature is still not enough. The token may be too old, or it may be a real token for another service of the same company. In the animation you can build tokens with single faults and see which check stops them. Try the token that expired 20 seconds ago, too.</p>
+<div class="cvz" data-viz="gsvjwt"></div>
+<p>First the method. The header of the token says how it was signed, and the header comes from the stranger. There is even an official method named <code>none</code>, which means no signature at all. If a server believed the header, everyone could write their own tokens. So we state which method we accept. Then the signature, and only then the claims, because before that moment nothing in the token can be believed. The 20 seconds were forgiven, since clocks on two machines never agree exactly. This small allowance is called <b>leeway</b>.</p>
+<h3>The middleware</h3>
+<p>Now the full program. <code>Login</code> checks the password and signs a token for 15 minutes. <code>Auth</code> is the middleware that reads the header, lets the library check the token and puts the user into the Context. We send good requests and five bad ones.</p>
+<div class="go-run go-proj go-svc" data-k="auth"><div class="pl-h"><span>auth: login, the Auth middleware and five bad requests</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>auth.go
+go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>auth.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;crypto/subtle&quot;</span>
@@ -363,7 +394,7 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">		c.Next()</span>
 <span class="ln">	}</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 24</b> Refuse to start without a real secret. An empty key would sign and accept anything.</li><li><b>Line 31</b> sub, iss, aud, exp, iat and friends, with their checks.</li><li><b>Line 50</b> Compare secrets in constant time. Real systems compare password hashes.</li><li><b>Line 60</b> Short lived access tokens limit the damage of a stolen one.</li><li><b>Line 71</b> Accept only HS256. This blocks alg none and algorithm confusion.</li><li><b>Line 74</b> A token without exp is refused, not trusted forever.</li><li><b>Line 82</b> Refuse huge headers before parsing them at all.</li><li><b>Line 91</b> v5 errors can be tested with errors.Is.</li><li><b>Line 99</b> Later middleware and handlers read the role from the context.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+</pre><ol class="pl-notes"><li><b>Line 24</b> Refuse to start without a real secret.</li><li><b>Line 31</b> The standard claims: subject, issuer, audience, expiry and the time of issue.</li><li><b>Line 50</b> Compares in a time that does not depend on how many letters are right. Real systems compare password hashes.</li><li><b>Line 60</b> A short life limits the damage of a stolen token.</li><li><b>Line 71</b> Accept only HS256.</li><li><b>Line 74</b> A token without an end is refused.</li><li><b>Line 82</b> Refuse huge headers before looking at them.</li><li><b>Line 91</b> The one reason that we tell the client.</li><li><b>Line 99</b> Later functions read the role from the Context.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;net/http&quot;</span>
@@ -397,24 +428,24 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 </pre></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;asha&quot;, &quot;pass&quot;: &quot;asha-pass&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJhc2hhIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiZXhwIjoxNzk4MTU5ODc4LCJpYXQiOjE3OTgxNTg5Nzh9.6j4PFseeK7cCEvMv5iSlDJoJtVvTik_GAhvvhgY8BUw&quot;}</pre><p class="go-cn">Asha is an admin. The token is saved as $ADMIN for the next requests.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;ravi&quot;, &quot;pass&quot;: &quot;ravi-pass&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJhc2hhIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiZXhwIjoxNzk4MjQyODU0LCJpYXQiOjE3OTgyNDE5NTR9.ntNqO1lIhSFgti5DLm-fZFZM6I3xsxS4IcR6a-xvJUk&quot;}</pre><p class="go-cn">Asha is an admin. The token is saved as $ADMIN.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;ravi&quot;, &quot;pass&quot;: &quot;ravi-pass&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoidXNlciIsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsInN1YiI6InJhdmkiLCJhdWQiOlsib3JkZXJzLWFwaSJdLCJleHAiOjE3OTgxNTk4NzgsImlhdCI6MTc5ODE1ODk3OH0.5QZuZ6qTDEUkjDRItw87JvrS8p2GeBk4v0Vc0kS7Pus&quot;}</pre><p class="go-cn">Ravi is a normal user, saved as $USER.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;ravi&quot;, &quot;pass&quot;: &quot;guess&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
+{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoidXNlciIsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsInN1YiI6InJhdmkiLCJhdWQiOlsib3JkZXJzLWFwaSJdLCJleHAiOjE3OTgyNDI4NTQsImlhdCI6MTc5ODI0MTk1NH0.KwZot7VIcra7SGv6ZB60bshImXpZSeoMIMFpQ0r3fvk&quot;}</pre><p class="go-cn">Ravi is a normal user, saved as $USER.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;ravi&quot;, &quot;pass&quot;: &quot;guess&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
 Content-Type: application/json; charset=utf-8
 
-{&quot;error&quot;:&quot;wrong user or password&quot;}</pre><p class="go-cn">The same reply for a wrong user and a wrong password, so nobody can find out which users exist.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/me</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
+{&quot;error&quot;:&quot;wrong user or password&quot;}</pre><p class="go-cn">The same reply for a wrong user and a wrong password.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/me</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
 Content-Type: application/json; charset=utf-8
 Www-Authenticate: Bearer realm=&quot;orders-api&quot;
 
 {&quot;error&quot;:&quot;missing bearer token&quot;}</pre><p class="go-cn">No token: 401 and a WWW-Authenticate header, as RFC 6750 asks.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/me -H &quot;Authorization: Bearer $USER&quot;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;role&quot;:&quot;user&quot;,&quot;user&quot;:&quot;ravi&quot;}</pre><p class="go-cn">A valid token. Auth put the user and role into the context.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/me -H &#x27;Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJzdWIiOiJhc2hhIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmV4YW1wbGUuY29tIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDA5MDB9.SGp6BPcI8sEiVwsGwbvE9jRcb31JRr7nluIA1L3w0Ec&#x27;</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
+{&quot;role&quot;:&quot;user&quot;,&quot;user&quot;:&quot;ravi&quot;}</pre><p class="go-cn">A valid token. Auth put the user and the role into the Context.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/me -H &#x27;Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJzdWIiOiJhc2hhIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmV4YW1wbGUuY29tIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDA5MDB9.SGp6BPcI8sEiVwsGwbvE9jRcb31JRr7nluIA1L3w0Ec&#x27;</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
 Content-Type: application/json; charset=utf-8
 Www-Authenticate: Bearer error=&quot;invalid_token&quot;
 
-{&quot;error&quot;:&quot;token expired&quot;}</pre><p class="go-cn">A token that expired in November 2023, made with the right key. errors.Is found ErrTokenExpired.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/me -H &#x27;Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJzdWIiOiJhc2hhIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmV4YW1wbGUuY29tIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjQxMDI0NDQ4MDB9.wNVLk-pW0cOAOo3mxK2xMGMCd2lpxiqyWZBpK6TFGss&#x27;</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
+{&quot;error&quot;:&quot;token expired&quot;}</pre><p class="go-cn">A token that expired in November 2023, made with the right key.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/me -H &#x27;Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJzdWIiOiJhc2hhIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmV4YW1wbGUuY29tIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjQxMDI0NDQ4MDB9.wNVLk-pW0cOAOo3mxK2xMGMCd2lpxiqyWZBpK6TFGss&#x27;</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
 Content-Type: application/json; charset=utf-8
 Www-Authenticate: Bearer error=&quot;invalid_token&quot;
 
@@ -422,173 +453,33 @@ Www-Authenticate: Bearer error=&quot;invalid_token&quot;
 Content-Type: application/json; charset=utf-8
 Www-Authenticate: Bearer error=&quot;invalid_token&quot;
 
-{&quot;error&quot;:&quot;invalid token&quot;}</pre><p class="go-cn">alg none and no signature. WithValidMethods refuses it before anything else.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:36:18 listening on :8080
-2026/12/25 00:36:18 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="go-story"><div class="go-sh"><b>A header full of dots</b><small>21 March 2025, golang-jwt advisory</small></div><div><p>The golang-jwt project published advisory GHSA-mh63-6h87-95cp (CVE-2025-30204). Its token parsing split untrusted input on dots, so an Authorization header of Bearer followed by very many dots made memory use grow with the length of the header. It was rated High. Versions v5.2.2 and v4.5.2 fixed it, and the original v3 line got no fix.</p><p>The habits that help: keep the library current (this chapter uses v5.4.0), let <code>http.Server</code> limit header size (1 MB by default, set <code>MaxHeaderBytes</code> lower if you like), and check the length of a token before you parse it, as the Auth middleware does.</p></div><a href="https://github.com/advisories/GHSA-mh63-6h87-95cp" target="_blank" rel="noopener">Read the source</a></div>
-<details class="deep"><summary>Going deeper: HS256 or RS256 and where tokens come from</summary><div class="deep-b"><p>HS256 uses one shared secret to sign and to check, so every service that checks tokens can also make them. That is fine for one service. When many services check tokens issued by one login service, use an asymmetric method such as RS256 or EdDSA: the issuer keeps the private key and services fetch the public keys from a JWKS address. In real systems the tokens usually come from an identity provider through OAuth 2.0 and OpenID Connect, and your Gin service only checks them.</p></div></details>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="roles" data-l="roles" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>Roles and owner checks</h2>
-<div class="vt-talk" hidden>A hotel key card has two separate questions behind it. Who are you, that is authentication, and which doors may you open, that is authorization. A missing or broken token is 401 Unauthorized. A good token that is not allowed here is 403 Forbidden. Roles answer the broad question: only admins may delete orders. Owner checks answer the narrow one: Ravi may read his own orders, not Asha’s. Forgetting the owner check is the number one risk on the OWASP API Security list, called broken object level authorization.</div>
+{&quot;error&quot;:&quot;invalid token&quot;}</pre><p class="go-cn">Method none and no signature. WithValidMethods refuses it.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:39:14 listening on :8080
+2026/12/25 23:39:14 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Both logins gave a token. The wrong password got 401 with the words wrong user or password. The message does not say which of the two was wrong, otherwise strangers could find out who has an account. The request without a token received 401 too, with a header <code>WWW-Authenticate</code> that tells the client which kind of proof is expected.</p>
+<p>With his real token Ravi is known by name and role. After that come the three bad guests. The first token was signed with the right key but ended in November 2023, and the reply says token expired, so that an honest app knows it has to log in again. The second was signed with a guessed key, the third used the method none. Both get only invalid token. A guest who tries things out does not deserve hints.</p>
+<p>Look at the parser at the top of the file once more. The options are the security of the whole chapter. Without <code>WithValidMethods</code> the token takes part in choosing its own check. Without <code>WithExpirationRequired</code> a token that has no end would be good for ever, since the library checks the time only when it is there. Without <code>WithAudience</code> a token made for the photo service would open the order service. And the program refuses to start when the secret is shorter than 32 bytes. With an empty key it would happily sign and accept everything.</p>
+<h3>What this program leaves out</h3>
+<p>The users with their passwords stand in the code. This is only for the example. Real passwords are stored as a slow hash, made with Argon2id or bcrypt, so that a stolen table is of little use. There is a second, finer point. The program answers a little faster for an unknown user than for a known one with a wrong password, because the comparison is skipped. With a slow hash this difference becomes large enough to measure. The remedy is to compute a hash also for unknown users.</p>
+<div class="go-story"><div class="go-sh"><b>A header full of dots</b><small>21 March 2025, advisory for golang-jwt</small></div><div><p>The library that we use here published the advisory GHSA-mh63-6h87-95cp. It split a token at its dots without a limit. A request with the word Bearer and very many dots made it reserve a large amount of memory, growing with the length of the header. The severity was rated high. The versions 5.2.2 and 4.5.2 repaired it.</p><p>Three habits help against this kind of problem. Keep the library up to date, this page uses v5.4.0. Look at the length of a token before you parse it, as our middleware does. And let <code>http.Server</code> limit the size of all headers, which it does at about one megabyte unless you set <code>MaxHeaderBytes</code> lower.</p></div><a href="https://github.com/advisories/GHSA-mh63-6h87-95cp" target="_blank" rel="noopener">Read the source</a></div>
+<h3>The price of a wristband</h3>
+<p>The advantage of a token is that no database is needed to check it. The cost is the other side of the same coin. If you block Ravi at 12:01, his token from 12:00 works until 12:15. This is why access tokens live for minutes. A second token, the <b>refresh token</b>, lives longer, is stored in the database and can be deleted. The client uses it to fetch a new short token. If blocking has to work at once, for example in a bank, use plain sessions in a database or in Redis, and pay one lookup for each request.</p>
+<p>The secret is the other cost. With HS256 the same key signs and checks. Each service that can check tokens can also create them. One service alone is fine. With ten services one careless team can forge tokens for all. Then you sign with a private key and give the others only the public key, with a method such as RS256 or EdDSA. In most companies a separate login product issues the tokens, through the standards OAuth 2.0 and OpenID Connect, and your Gin service only checks them with a public key.</p>
+<p>A frequent mistake in conversations is the sentence, our tokens are encrypted, so we can put the salary inside. You have seen that five lines of Go read them. The word signed means that nobody can change it. It says nothing about who can read it.</p>
+<p>To keep in mind: a token is readable and signed. State the method, demand an end, check for whom it was made, and keep its life short. The middleware turns it into a user in the Context, or into 401.</p>
+<div class="ml-link ga-see"><div><b>JSON Web Tokens</b><span>How a JWT is built, signed and checked, and the attacks against weak checks. An optional read with more depth.</span></div><a class="ck-nb-a" href="../../subject.html?s=zero-trust&amp;t=zt-jwt" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="roles" data-l="roles" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>What may you do: roles and owners</h2>
+<p>A hotel card answers two questions. The front desk checked who you are when you arrived. The lock on a door asks something else, whether this card opens this door. All guests are known by name, and still guest 12 cannot walk into room 14. The cleaners can open every room, but not the safe in the office.</p>
+<p>The first question is <b>authentication</b>, who are you. The last lesson answered it. The second is <b>authorization</b>, what may you do. A service needs both, and they fail in different ways. Without the first, strangers get in. Without the second, your own customers read each other’s letters. The hotel comparison holds well, except that a door exists only once, while your data can usually be reached through several routes, and each of them needs its lock.</p>
+<h3>Two kinds of locks</h3>
+<p>The simple lock is the <b>role</b>. Asha is an admin, Ravi is a user, and only admins may delete orders. A role is written in the token, so a middleware can check it without knowing anything about the order. We hang it on a group, and all admin routes are covered.</p>
+<p>Now take the route <code>/users/ravi/orders</code>. Ravi may read it, and Asha’s orders at <code>/users/asha/orders</code> he may not. Both are users, or could be. No role helps here. The answer depends on the relation between the person and the thing, on who owns it. This is the <b>owner check</b>. It needs the user from the token and the owner of the data at the same time, so it sits in the handler, or in the query to the database.</p>
+<p>Imagine the check is forgotten. Ravi logs in honestly. He sees his own name in the address, replaces it by another one and presses enter. That is all. No tool is needed and nothing looks unusual in the log. This mistake is so common that OWASP, a well known project for security on the web, puts it in first place of its list for APIs of 2023, with the name broken object level authorization.</p>
+<h3>Both locks in one program</h3>
+<p>We use the same code as before. This time we look at who gets through which door.</p>
 <div class="go-run go-proj go-svc" data-k="roles"><div class="pl-h"><span>roles: 401, 403, RequireRole and the owner check</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>auth.go
 go.mod
 main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/roles</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">	github.com/golang-jwt/jwt/v5 v5.4.0</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
-<span class="ln"></span>
-<span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
-<span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>auth.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
-<span class="ln"></span>
-<span class="ln">import (</span>
-<span class="ln">	&quot;crypto/subtle&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;strings&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
-<span class="ln"></span>
-<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
-<span class="ln">	&quot;github.com/golang-jwt/jwt/v5&quot;</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">const (</span>
-<span class="ln">	issuer   = &quot;https://auth.example.com&quot;</span>
-<span class="ln">	audience = &quot;orders-api&quot;</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">var secret = []byte(os.Getenv(&quot;JWT_SECRET&quot;))</span>
-<span class="ln"></span>
-<span class="ln">func init() {</span>
-<span class="ln">	if len(secret) &lt; 32 {</span>
-<span class="ln">		log.Fatal(&quot;JWT_SECRET must be set, at least 32 bytes&quot;)</span>
-<span class="ln">	}</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln">type Claims struct {</span>
-<span class="ln">	Role string `json:&quot;role&quot;`</span>
-<span class="ln">	jwt.RegisteredClaims</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln">// demo users only. Real passwords are stored as Argon2id or bcrypt hashes.</span>
-<span class="ln">var users = map[string]struct{ pass, role string }{</span>
-<span class="ln">	&quot;asha&quot;: {&quot;asha-pass&quot;, &quot;admin&quot;},</span>
-<span class="ln">	&quot;ravi&quot;: {&quot;ravi-pass&quot;, &quot;user&quot;},</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln">func Login(c *gin.Context) {</span>
-<span class="ln">	var in struct {</span>
-<span class="ln">		User string `json:&quot;user&quot; binding:&quot;required&quot;`</span>
-<span class="ln">		Pass string `json:&quot;pass&quot; binding:&quot;required&quot;`</span>
-<span class="ln">	}</span>
-<span class="ln">	if err := c.ShouldBindJSON(&amp;in); err != nil {</span>
-<span class="ln">		c.JSON(http.StatusBadRequest, gin.H{&quot;error&quot;: &quot;user and pass are required&quot;})</span>
-<span class="ln">		return</span>
-<span class="ln">	}</span>
-<span class="ln">	u, ok := users[in.User]</span>
-<span class="ln">	if !ok || subtle.ConstantTimeCompare([]byte(u.pass), []byte(in.Pass)) != 1 {</span>
-<span class="ln">		c.JSON(http.StatusUnauthorized, gin.H{&quot;error&quot;: &quot;wrong user or password&quot;})</span>
-<span class="ln">		return</span>
-<span class="ln">	}</span>
-<span class="ln">	now := time.Now()</span>
-<span class="ln">	claims := Claims{Role: u.role, RegisteredClaims: jwt.RegisteredClaims{</span>
-<span class="ln">		Subject:   in.User,</span>
-<span class="ln">		Issuer:    issuer,</span>
-<span class="ln">		Audience:  jwt.ClaimStrings{audience},</span>
-<span class="ln">		IssuedAt:  jwt.NewNumericDate(now),</span>
-<span class="ln">		ExpiresAt: jwt.NewNumericDate(now.Add(15 * time.Minute)),</span>
-<span class="ln">	}}</span>
-<span class="ln">	tok, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(secret)</span>
-<span class="ln">	if err != nil {</span>
-<span class="ln">		c.AbortWithStatus(http.StatusInternalServerError)</span>
-<span class="ln">		return</span>
-<span class="ln">	}</span>
-<span class="ln">	c.JSON(http.StatusOK, gin.H{&quot;token&quot;: tok, &quot;expires_in&quot;: 900})</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln">var parser = jwt.NewParser(</span>
-<span class="ln">	jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),</span>
-<span class="ln">	jwt.WithIssuer(issuer),</span>
-<span class="ln">	jwt.WithAudience(audience),</span>
-<span class="ln">	jwt.WithExpirationRequired(),</span>
-<span class="ln">	jwt.WithLeeway(30*time.Second),</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">// Auth checks the bearer token. On success the user and role go into the context.</span>
-<span class="ln">func Auth() gin.HandlerFunc {</span>
-<span class="ln">	return func(c *gin.Context) {</span>
-<span class="ln">		raw, ok := strings.CutPrefix(c.GetHeader(&quot;Authorization&quot;), &quot;Bearer &quot;)</span>
-<span class="ln">		if !ok || len(raw) &gt; 4096 {</span>
-<span class="ln">			c.Header(&quot;WWW-Authenticate&quot;, `Bearer realm=&quot;orders-api&quot;`)</span>
-<span class="ln">			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{&quot;error&quot;: &quot;missing bearer token&quot;})</span>
-<span class="ln">			return</span>
-<span class="ln">		}</span>
-<span class="ln">		var cl Claims</span>
-<span class="ln">		_, err := parser.ParseWithClaims(raw, &amp;cl, func(t *jwt.Token) (any, error) { return secret, nil })</span>
-<span class="ln">		if err != nil {</span>
-<span class="ln">			msg := &quot;invalid token&quot;</span>
-<span class="ln">			if errors.Is(err, jwt.ErrTokenExpired) {</span>
-<span class="ln">				msg = &quot;token expired&quot;</span>
-<span class="ln">			}</span>
-<span class="ln">			c.Header(&quot;WWW-Authenticate&quot;, `Bearer error=&quot;invalid_token&quot;`)</span>
-<span class="ln">			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{&quot;error&quot;: msg})</span>
-<span class="ln">			return</span>
-<span class="ln">		}</span>
-<span class="ln">		c.Set(&quot;user&quot;, cl.Subject)</span>
-<span class="ln">		c.Set(&quot;role&quot;, cl.Role)</span>
-<span class="ln">		c.Next()</span>
-<span class="ln">	}</span>
-<span class="ln">}</span>
-<span class="ln"></span>
-<span class="ln">// RequireRole lets the request through only for one role.</span>
-<span class="ln">func RequireRole(role string) gin.HandlerFunc {</span>
-<span class="ln">	return func(c *gin.Context) {</span>
-<span class="ln">		if c.GetString(&quot;role&quot;) != role {</span>
-<span class="ln">			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{&quot;error&quot;: &quot;needs role &quot; + role})</span>
-<span class="ln">			return</span>
-<span class="ln">		}</span>
-<span class="ln">		c.Next()</span>
-<span class="ln">	}</span>
-<span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;net/http&quot;</span>
@@ -619,77 +510,54 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	}</span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 14</b> Every route under /api needs a valid token. /login stays outside.</li><li><b>Line 21</b> The owner check: the id in the path must be the caller, unless the caller is admin.</li><li><b>Line 27</b> A nested group adds one more guard for admin routes.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;asha&quot;, &quot;pass&quot;: &quot;asha-pass&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 14</b> Every route under /api needs a valid token. /login stays outside.</li><li><b>Line 21</b> The owner check: the name in the path must be the caller, unless the caller is an admin.</li><li><b>Line 27</b> A group inside the group adds one more guard. Its code is in auth.go of the last lesson.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;asha&quot;, &quot;pass&quot;: &quot;asha-pass&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJhc2hhIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiZXhwIjoxNzk4MTU5ODgwLCJpYXQiOjE3OTgxNTg5ODB9.yqolfJAEU8-K94cJljqWHYrGH4UoMK9ugmfVzU_Zitc&quot;}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;ravi&quot;, &quot;pass&quot;: &quot;ravi-pass&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJzdWIiOiJhc2hhIiwiYXVkIjpbIm9yZGVycy1hcGkiXSwiZXhwIjoxNzk4MjQyODU2LCJpYXQiOjE3OTgyNDE5NTZ9.agQ0Ly3lY87Z-51X2rO9tGa1ON3qFjA9eUyT1uyNEuc&quot;}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/login -d &#x27;{&quot;user&quot;: &quot;ravi&quot;, &quot;pass&quot;: &quot;ravi-pass&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoidXNlciIsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsInN1YiI6InJhdmkiLCJhdWQiOlsib3JkZXJzLWFwaSJdLCJleHAiOjE3OTgxNTk4ODAsImlhdCI6MTc5ODE1ODk4MH0.pL7vEtUujvRINiqhi2ZPxf9naB0wXDreEyM-OBW7NJA&quot;}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/users/ravi/orders -H &quot;Authorization: Bearer $USER&quot;</pre><pre class="go-resp">HTTP/1.1 200 OK
+{&quot;expires_in&quot;:900,&quot;token&quot;:&quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoidXNlciIsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsInN1YiI6InJhdmkiLCJhdWQiOlsib3JkZXJzLWFwaSJdLCJleHAiOjE3OTgyNDI4NTYsImlhdCI6MTc5ODI0MTk1Nn0.pyVhcoX0iaZsPnqWY6_v55NJeWLlFtrHKe7YrsNERnI&quot;}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/users/ravi/orders -H &quot;Authorization: Bearer $USER&quot;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
 {&quot;orders&quot;:[7,9],&quot;owner&quot;:&quot;ravi&quot;}</pre><p class="go-cn">Ravi reads his own orders.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/users/asha/orders -H &quot;Authorization: Bearer $USER&quot;</pre><pre class="go-resp">HTTP/1.1 403 Forbidden
 Content-Type: application/json; charset=utf-8
 
-{&quot;error&quot;:&quot;not your orders&quot;}</pre><p class="go-cn">The owner check stops Ravi from reading Asha’s orders by changing the path.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/users/ravi/orders -H &quot;Authorization: Bearer $ADMIN&quot;</pre><pre class="go-resp">HTTP/1.1 200 OK
+{&quot;error&quot;:&quot;not your orders&quot;}</pre><p class="go-cn">The owner check stops Ravi from reading the orders of Asha.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/users/ravi/orders -H &quot;Authorization: Bearer $ADMIN&quot;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;orders&quot;:[7,9],&quot;owner&quot;:&quot;ravi&quot;}</pre><p class="go-cn">An admin may read anyone’s orders.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X DELETE localhost:8080/api/admin/orders/7 -H &quot;Authorization: Bearer $USER&quot;</pre><pre class="go-resp">HTTP/1.1 403 Forbidden
+{&quot;orders&quot;:[7,9],&quot;owner&quot;:&quot;ravi&quot;}</pre><p class="go-cn">An admin may read the orders of anyone.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X DELETE localhost:8080/api/admin/orders/7 -H &quot;Authorization: Bearer $USER&quot;</pre><pre class="go-resp">HTTP/1.1 403 Forbidden
 Content-Type: application/json; charset=utf-8
 
-{&quot;error&quot;:&quot;needs role admin&quot;}</pre><p class="go-cn">RequireRole("admin") on the group: 403.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X DELETE localhost:8080/api/admin/orders/7 -H &quot;Authorization: Bearer $ADMIN&quot;</pre><pre class="go-resp">HTTP/1.1 204 No Content</pre><p class="go-cn">Allowed: 204 No Content.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:36:20 listening on :8080
-2026/12/25 00:36:20 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="tw"><table class="cvt "><thead><tr><th>Status</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>401 Unauthorized</td><td>We do not know who you are</td><td>No token, expired token, bad signature</td></tr><tr><td>403 Forbidden</td><td>We know you, and you may not do this</td><td>Role user on an admin route, someone else’s orders</td></tr><tr><td>404 Not Found instead of 403</td><td>Hide that the object exists at all</td><td>Private documents, when even the id is a secret</td></tr></tbody></table></div>
-<div class="ml-link ga-see"><div><b>API security in Python</b><span>The same ideas in FastAPI: scopes, owner checks and the OWASP API list.</span></div><a class="ck-nb-a" href="../../subject.html?s=python&amp;t=py-api-security" target="_top">Open that chapter</a></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cors" data-l="cors" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>CORS for browser clients</h2>
-<div class="vt-talk" hidden>Browsers protect people with a rule called same origin. A script from shop dot example dot com may not read replies from your API at api dot example dot com, unless the API says so in special headers. That permission system is CORS. Before a request with a custom header or a method like DELETE, the browser sends a preflight: an OPTIONS request that asks may I. The gin contrib cors middleware answers it. Remember what CORS is not: it is not security for your API. Curl, scripts and other servers ignore it completely, as the last request shows. It only protects users inside a browser.</div>
+{&quot;error&quot;:&quot;needs role admin&quot;}</pre><p class="go-cn">RequireRole("admin") on the group: 403.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X DELETE localhost:8080/api/admin/orders/7 -H &quot;Authorization: Bearer $ADMIN&quot;</pre><pre class="go-resp">HTTP/1.1 204 No Content</pre><p class="go-cn">Allowed: 204 No Content.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:39:16 listening on :8080
+2026/12/25 23:39:16 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Ravi reads his own orders and gets 200. With the same token he asks for Asha’s orders, and the owner check answers 403, not your orders. The token was perfect, only the door was wrong. The admin reads Ravi’s orders without trouble, because the condition in the handler has a second half for this role. At the admin route Ravi fails at the group already, needs role admin, and Asha gets 204, done and nothing to say.</p>
+<p>Notice which part decided. In the second case the code had to look at the path. In the fourth it did not even look at the order number. This difference tells you where a check belongs: a rule that needs no data goes to the group, and a rule that needs data goes to the handler.</p>
+<h3>401, 403 or 404</h3>
+<p>The two numbers are easy to mix up, because 401 carries the name Unauthorized although it is about who you are. Think of what the client can do next. After 401 it makes sense to log in and to try again. After 403 it does not, since the same person will get the same answer.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Status</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>401 Unauthorized</td><td>We do not know who you are</td><td>No token, expired token, bad signature</td></tr><tr><td>403 Forbidden</td><td>We know you, and you may not do this</td><td>Role user on an admin route, orders of someone else</td></tr><tr><td>404 Not Found in place of 403</td><td>We do not even say that it exists</td><td>Private documents, when the number alone is a secret</td></tr></tbody></table></div>
+<p>The third row needs a word. A 403 for <code>/documents/991</code> tells a stranger that document 991 exists. If that alone is a secret, answer 404 for both cases, not there and not yours. GitHub does this for private repositories. Decide once for each kind of data and stay with it, since a mix gives the secret away again.</p>
+<h3>Put the owner into the query</h3>
+<p>There is a way to make the forgotten check much harder. Do not read the order by its number and compare afterwards. Ask the database for the order with this number and this owner, as in <code>WHERE id = $1 AND owner_id = $2</code>. If the order belongs to someone else, no row comes back, and the reply is 404 without any special code. Then give the function in the data layer a parameter for the user, so that nobody can call it without one. The compiler now reminds you of the check. The next chapter builds this layer.</p>
+<h3>How fine should the rules be</h3>
+<p>Start with few roles. Each new role multiplies the cases that you have to think about. When people ask for exceptions, roles named after jobs turn into a jungle such as admin without billing. Then it is better to give roles a list of permissions, <code>orders:delete</code> or <code>orders:read</code>, and to check the permission in the code. The mapping can change without a new release.</p>
+<p>Remember also that a role in a token is a copy from the time of the login. If Asha loses her admin rights at noon, her token still says admin for some minutes. For most actions that is acceptable. For dangerous ones, such as paying out money, read the role from the database at that moment.</p>
+<p>Test the locks as carefully as the features. For each route write down which kinds of people exist, no login, wrong role, right role but other owner, owner, admin, and what each should get. This table becomes a table test. Most teams test only the last two rows, and the holes are in the first three.</p>
+<p>A common belief is that a hidden button protects a function. The web page does not show delete to Ravi, so he cannot delete. But the page is only one client. Anyone can send the request with curl. The page may hide the button to be friendly. The server has to refuse.</p>
+<p>To keep in mind: 401 asks who you are, 403 says not for you. Roles hang on groups, owner checks sit where the data is, and the best place for them is the query itself.</p>
+<div class="ml-link ga-see"><div><b>API security in Python</b><span>The same ideas in FastAPI: scopes, owner checks and the OWASP API list. Optional.</span></div><a class="ck-nb-a" href="../../subject.html?s=python&amp;t=py-api-security" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cors" data-l="cors" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>CORS: a rule for browsers</h2>
+<p>Your child may visit the neighbours, but only those who have told you that children are welcome. You keep that list, and you check it before the child goes out. The neighbours only say what they allow. They do not stand at your door and hold the child back. And a grown up who walks past pays no attention to the list at all.</p>
+<p>In this picture you are the <b>browser</b>, the child is a script on a web page, and the neighbours are servers. The rule at home is called the <b>same origin policy</b>. An <b>origin</b> is the combination of scheme, host and port, such as <code>https://shop.example.com</code>. A script may freely read replies from its own origin. For any other origin the server has to agree. The way in which a server says so is called <b>CORS</b>, cross origin resource sharing. The grown up who walks past is <code>curl</code>, or any program that is not a browser.</p>
+<h3>Why browsers are so strict</h3>
+<p>You are logged in at your bank in one tab. In another tab you open a page with cat pictures. Your browser holds the cookie of the bank and attaches it to every request to the bank, no matter which page causes it. Without the rule, a script among the cats could ask the bank for your balance and read the reply, with your login. The script does not know your password and does not need it. So the browser lets a script send some simple requests elsewhere, but it does not let the script read the reply, unless the other server allows this origin.</p>
+<p>Now you build a shop. The page comes from <code>shop.example.com</code> and the API lives at <code>api.example.com</code>. Both belong to you, but for the browser they are two origins. The page asks for the cart and the console shows a red message about a CORS policy. Nothing is broken. Your API has simply not yet said that the shop is welcome.</p>
+<h3>Asking first</h3>
+<p>A plain GET can be caused by any image or link, so the browser sends it at once and only guards the reply. A DELETE is different. Once it is sent, the harm is done, whether anybody reads the reply or not. So for each request that a simple link could not make, the browser asks first. It sends an <code>OPTIONS</code> request with two questions in its headers: may I use this method, and may I send these headers. This is the <b>preflight</b>. JSON bodies and the Authorization header also need one, so nearly every call of a modern page is preceded by a question.</p>
+<div class="cvz" data-viz="gsvcors"></div>
+<p>Look at who made the decision. For PATCH the server answered 204, a success, with its list. The browser compared the list with its plan, found no PATCH and stopped. For <code>curl</code> there was no list, no question and no stop. The next program shows the same with real headers.</p>
 <div class="go-run go-proj go-svc" data-k="cors"><div class="pl-h"><span>cors: an allowed origin, a preflight and a refused origin</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/corsdemo</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">	github.com/gin-contrib/cors v1.7.12</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
-<span class="ln"></span>
-<span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
-<span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;net/http&quot;</span>
@@ -715,13 +583,13 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	})</span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 15</b> Exact origins, scheme and host. Never a wildcard when credentials are allowed.</li><li><b>Line 18</b> Response headers that browser scripts may read.</li><li><b>Line 19</b> Cookies and Authorization may be sent from the browser.</li><li><b>Line 20</b> How long the browser may cache a preflight answer.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/cart -H &#x27;Origin: https://shop.example.com&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 15</b> Exact origins, scheme and host.</li><li><b>Line 18</b> Response headers that scripts may read.</li><li><b>Line 19</b> Cookies may be sent from the browser. Only with exact origins.</li><li><b>Line 20</b> How long the browser may remember the answer to a preflight.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/cart -H &#x27;Origin: https://shop.example.com&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Access-Control-Allow-Credentials: true
 Access-Control-Allow-Origin: https://shop.example.com
 Content-Type: application/json; charset=utf-8
 Vary: Origin
 
-{&quot;items&quot;:2}</pre><p class="go-cn">An allowed origin: the browser may read this reply.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X OPTIONS localhost:8080/api/cart -H &#x27;Origin: https://shop.example.com&#x27; -H &#x27;Access-Control-Request-Method: DELETE&#x27; -H &#x27;Access-Control-Request-Headers: authorization&#x27;</pre><pre class="go-resp">HTTP/1.1 204 No Content
+{&quot;items&quot;:2}</pre><p class="go-cn">An allowed origin: the browser lets the script read this reply.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X OPTIONS localhost:8080/api/cart -H &#x27;Origin: https://shop.example.com&#x27; -H &#x27;Access-Control-Request-Method: DELETE&#x27; -H &#x27;Access-Control-Request-Headers: authorization&#x27;</pre><pre class="go-resp">HTTP/1.1 204 No Content
 Access-Control-Allow-Credentials: true
 Access-Control-Allow-Headers: Authorization,Content-Type
 Access-Control-Allow-Methods: GET,POST,DELETE
@@ -729,63 +597,37 @@ Access-Control-Allow-Origin: https://shop.example.com
 Access-Control-Max-Age: 600
 Vary: Origin
 Vary: Access-Control-Request-Method
-Vary: Access-Control-Request-Headers</pre><p class="go-cn">A preflight. 204 with the allowed methods and headers. Max-Age lets the browser cache the answer for 600 s.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/cart -H &#x27;Origin: https://evil.example.net&#x27;</pre><pre class="go-resp">HTTP/1.1 403 Forbidden</pre><p class="go-cn">An origin that is not on the list: this middleware answers 403.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/cart</pre><pre class="go-resp">HTTP/1.1 200 OK
+Vary: Access-Control-Request-Headers</pre><p class="go-cn">A preflight. 204 with the allowed methods and headers.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/cart -H &#x27;Origin: https://evil.example.net&#x27;</pre><pre class="go-resp">HTTP/1.1 403 Forbidden</pre><p class="go-cn">An origin that is not on the list: this middleware answers 403.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/cart</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;items&quot;:2}</pre><p class="go-cn">No Origin header, like curl or another server. No CORS check at all. Real protection is the Auth middleware.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:36:23 listening on :8080
-2026/12/25 00:36:23 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="note note-warn"><b>Common mistake</b><div><code>AllowAllOrigins: true</code> together with <code>AllowCredentials: true</code> would let any web site act as a logged in user in the browser. The cors package refuses some unsafe mixes, but the safe habit is an explicit list of origins, loaded from config.</div></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="limit" data-l="limit" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>Rate limiting</h2>
-<div class="vt-talk" hidden>A ticket counter gives each person tokens that come back slowly. You can use a few at once, then you have to wait. That is a token bucket, and golang dot org slash x slash time slash rate implements it. rate dot NewLimiter with r and b fills a bucket of size b at r tokens per second. Allow takes one token or says no. The middleware below keeps one bucket per client IP address and answers 429 Too Many Requests with a Retry-After header. Watch out for one trap. ClientIP reads X Forwarded For headers only from proxies you trust. Here SetTrustedProxies of nil means trust nobody, so a client cannot dodge the limit with a fake header, as the last request shows.</div>
+{&quot;items&quot;:2}</pre><p class="go-cn">No Origin header, like curl or another server. No CORS check at all.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:39:18 listening on :8080
+2026/12/25 23:39:19 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first reply carries <code>Access-Control-Allow-Origin</code> with the exact name of the shop. That line opens the door for the script. Beside it stands <code>Vary: Origin</code>, which tells caches that the reply depends on who asks. Without it a cache could hand the permission of one site to another.</p>
+<p>The second request is the preflight. The answer 204 has no body, only the lists of methods and headers, and <code>Access-Control-Max-Age: 600</code>. For 600 seconds the browser remembers the answer and does not ask again. Without this line it would keep the answer only for a few seconds, and nearly every click would cost two trips to the server.</p>
+<p>The third request came from an unknown origin and got 403. That is a choice of this package. The standard only demands that the permission is missing. The last request had no Origin header, and it was served in full. Let this one sink in. Everything that you call protection in CORS vanishes as soon as the caller is not a browser.</p>
+<h3>Settings that are easy to get wrong</h3>
+<p>The quickest way to silence the red message is to allow all origins. For a public API without any login, for example a list of bus stops, that is right. For an API with cookies it is a hole, because then the page with the cats is allowed again. Browsers refuse the combination of the star and credentials. So some people write code that repeats whatever origin the request names, and that is exactly the hole with a nicer face. List the origins, one by one, from your configuration.</p>
+<p>Compare names completely. A check such as ends with <code>example.com</code> also accepts <code>evilexample.com</code>, which anybody can register. And do not forget the small differences. <code>http</code> and <code>https</code> are two origins, and so are the ports 3000 and 8080 on your laptop.</p>
+<div class="note note-warn"><b>Common mistake</b><div><code>AllowAllOrigins: true</code> is fine only for public data without a login. As soon as cookies are involved, use an explicit list of origins and load it from the configuration.</div></div>
+<h3>Where it stands in the chain</h3>
+<p>A preflight carries no token. The browser asks on behalf of the page and leaves out all credentials. If your Auth middleware stands before CORS, it answers the question with 401, the browser takes that for a no, and the real request is never sent. In the log you see only failed OPTIONS requests, which looks like an attack and is only a wrong order. So CORS comes before Auth.</p>
+<p>The preflight also has a price: one more trip to the server for the first call of each address. On a phone with a delay of 200 milliseconds a user can feel it. The clean way to avoid it is to serve the page and the API from one origin. A proxy in front sends <code>/api</code> to your Go service and everything else to the files of the page. Then there is no cross origin request, no preflight and no CORS configuration at all. If you can choose, choose this.</p>
+<p>The most common wrong belief is that a strict CORS list keeps strangers away from the API. It keeps foreign web pages from using the browsers of your users. Strangers with a script are kept away by the login, by owner checks and by limits.</p>
+<p>To keep in mind: the server names origins, methods and headers, and the browser enforces the list. Name origins exactly, put CORS before Auth, and never count it as access control.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="limit" data-l="limit" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>Rate limits: a bucket of tokens</h2>
+<p>A small museum gives each school class a box with ten tickets for the lift. Every minute the guard puts one more ticket into the box, but never more than ten. A class that arrives fresh may ride ten times in a row. After that it gets one ride a minute. If the class spends half an hour at the paintings, the box is full again. Nobody has to count or to argue, and the lift is there for the other classes too.</p>
+<p>A server needs this for the same reason. One client with a bug in a loop, or somebody who tries passwords, can take up all your capacity. A <b>rate limit</b> sets how many requests one client may send in a time. The box with the tickets is an algorithm with the name <b>token bucket</b>. The one difference is that no guard walks around. The program works out how many tokens have come in since the last visit, at the moment when somebody asks.</p>
+<h3>Why not simply count per minute</h3>
+<p>The first idea is a counter: at most 60 requests a minute, back to zero at each full minute. A clever client sends 60 at 11:59:59 and 60 more at 12:00:00. That makes 120 requests within one second, and the rule was never broken. The bucket has no such edge, because tokens come back evenly.</p>
+<p>It has two settings. The rate <code>r</code> is how many tokens come in each second, and this is what a client may use in the long run. The size <code>b</code>, called <b>burst</b>, is how many may be used at once after a pause. Real people come in bursts. A page that opens sends eight requests in a moment and then nothing while somebody reads. With a burst of 1 seven of these would fail for no good reason.</p>
 <div class="cvz" data-viz="ginbucket"></div>
-<div class="go-run go-proj go-svc" data-k="limit"><div class="pl-h"><span>limit: a token bucket per client IP</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+<p>With the settings from the start, three requests at second 0 were allowed and the fourth was refused, because the bucket was empty. After 0.2 seconds only 0.4 of a token had come back, and a part of a token buys nothing. Change the list of times to a steady rhythm below the rate, and no request is ever refused.</p>
+<h3>One bucket for each client</h3>
+<p>The package <code>golang.org/x/time/rate</code>, written by the Go team, contains the bucket. What we add is a map with one bucket for each client. As name of the client we take the network address. A refused request gets the status 429, too many requests, with the header <code>Retry-After</code>, which says in how many seconds it is worth trying again.</p>
+<div class="go-run go-proj go-svc" data-k="limit"><div class="pl-h"><span>limit: a token bucket for each client address</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 limit.go
 main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/limit</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">	golang.org/x/time v0.16.0</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
-<span class="ln"></span>
-<span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
-<span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>limit.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>limit.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;math&quot;</span>
@@ -847,7 +689,7 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">		c.Next()</span>
 <span class="ln">	}</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 31</b> Forget quiet clients, or the map grows forever.</li><li><b>Line 40</b> A bucket of size b, refilled at r tokens per second.</li><li><b>Line 51</b> The client address, from headers only when the proxy is trusted.</li><li><b>Line 52</b> Take one token now, or report that there is none.</li><li><b>Line 54</b> How long until a token is back. Cancel gives the reservation back.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+</pre><ol class="pl-notes"><li><b>Line 31</b> Forget quiet clients, or the map grows for ever.</li><li><b>Line 40</b> A bucket of size b, filled with r tokens a second.</li><li><b>Line 51</b> The address of the client, from headers only when the sender is trusted.</li><li><b>Line 52</b> Take one token now, or say that there is none.</li><li><b>Line 54</b> How long until a token is back. Cancel gives the reservation back.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;net/http&quot;</span>
@@ -866,7 +708,7 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	})</span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 12</b> Trust no proxy headers. Behind a load balancer, list its addresses instead.</li><li><b>Line 13</b> 1 request a second per client, bursts of 3.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 12</b> Trust no proxy headers.</li><li><b>Line 13</b> 1 request a second for each client, bursts of 3.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
 {&quot;items&quot;:[&quot;pen&quot;,&quot;book&quot;]}</pre><p class="go-cn">Token 1 of the burst of 3.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items</pre><pre class="go-resp">HTTP/1.1 200 OK
@@ -886,18 +728,126 @@ Content-Type: application/json; charset=utf-8
 Content-Type: application/json; charset=utf-8
 Retry-After: 1
 
-{&quot;error&quot;:&quot;too many requests&quot;}</pre><p class="go-cn">A fake X-Forwarded-For does not help, because no proxy is trusted. The same bucket says no.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:36:25 listening on :8080
-2026/12/25 00:36:26 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="go-story"><div class="go-sh"><b>A flood that no app middleware could stop</b><small>28 February 2018, GitHub</small></div><div><p>GitHub was hit by a memcached amplification attack that peaked at 1.35 Tbps and 126.9 million packets per second. GitHub.com was unreachable from 17:21 to 17:26 UTC and on and off until 17:30. GitHub moved its traffic to Akamai, whose network absorbed and filtered the attack.</p><p>Know the limits of the middleware in this lesson. It protects your service from one client sending too many requests. A flood of that size never reaches your Go code, so it is stopped at the edge, by the network, a CDN or a scrubbing service. Real systems use both.</p></div><a href="https://github.blog/news-insights/company-news/ddos-incident-report/" target="_blank" rel="noopener">Read the source</a></div>
-<details class="deep"><summary>Going deeper: a limit per server or for the whole fleet</summary><div class="deep-b"><p>The limiter here lives in memory, so with 4 copies of the service a client gets about 4 times the limit. That is often fine. When it is not, keep the counters in Redis (a token bucket or a sliding window updated by a Lua script), or let the API gateway in front of the service do the limiting. The system design course covers distributed rate limiters in depth.</p></div></details>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="order" data-l="order" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>Putting the chain in order</h2>
-<div class="vt-talk" hidden>Order is a design decision, and most middleware bugs are order bugs. Things that must see every request, including refused ones, go outside: request id, logging, metrics, recovery. Cheap checks that protect the rest go next: CORS answers preflights before auth, and the rate limit stops floods before you spend time checking tokens. Auth comes after, then role checks on the groups that need them. Owner checks live in the handler, because only the handler knows which object is being read.</div>
-<div class="tw"><table class="cvt "><thead><tr><th>Position</th><th>Middleware</th><th>Why there</th></tr></thead><tbody><tr><td>1</td><td>RequestID</td><td>Every later log line and reply carries the id</td></tr><tr><td>2</td><td>Logger and metrics</td><td>They see the final status of every request, even aborted ones</td></tr><tr><td>3</td><td>Recovery</td><td>Inside Logger, so a panic still gets a log line with status 500</td></tr><tr><td>4</td><td>CORS</td><td>Preflights carry no token, so they must be answered before Auth</td></tr><tr><td>5</td><td>Rate limit</td><td>Cheap, and protects the more expensive checks behind it</td></tr><tr><td>6</td><td>Auth (on the /api group)</td><td>Public routes like /login and /healthz stay outside</td></tr><tr><td>7</td><td>RequireRole (on the /admin group)</td><td>Only where a role is needed</td></tr><tr><td>8</td><td>Owner check (in the handler)</td><td>Needs the object id and the caller together</td></tr></tbody></table></div>
-<ol class="go-assign"><li>Write each middleware as a function that returns gin.HandlerFunc, so it can take settings.</li><li>Attach global ones with r.Use, group ones with r.Group(path, mw...).</li><li>Return right after every Abort.</li><li>Test each one alone with httptest, then the whole chain. The testing chapter of this part shows how.</li></ol>
-<div class="scene"><div class="scene-h">Real world scenario: a 401 storm after a deploy</div><p>After a release, the error dashboard shows thousands of 401 replies a minute, but no log lines for them. The team finds that a refactor moved Logger below Auth, so refused requests were never logged. The real cause was found only after Logger moved back to the outside: the clocks of the new servers ran 2 minutes fast, so short lived tokens looked expired. The fix had two parts: the time sync service on every server, and a small leeway option on the parser.</p></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>From beginner to expert</h2>
-<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write a middleware with c.Next(), attach it with r.Use, and stop a request with AbortWithStatusJSON and return.</p></div><div class="ld-p" data-ld="college" hidden><p>Add request ids, JSON logs and recovery. Check JWTs with strict parser options. Use 401 and 403 correctly with roles and owner checks.</p></div><div class="ld-p" data-ld="masters" hidden><p>Configure CORS safely, rate limit per client with trusted proxies set, and order the chain on purpose. Know HS256 and RS256 with JWKS.</p></div><div class="ld-p" data-ld="research" hidden><p>Move auth to an identity provider with OAuth 2.0 and OIDC, rotate keys, limit rates across a fleet, and prove each control with tests and alerts.</p></div></div>
-<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>One middleware.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>A secure chain for one service.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Auth and limits across many services.</div></div></div>
+{&quot;error&quot;:&quot;too many requests&quot;}</pre><p class="go-cn">A made up address does not help, because no proxy is trusted.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:39:20 listening on :8080
+2026/12/25 23:39:21 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first three requests used the burst. The fourth was refused with <code>Retry-After: 1</code>. Then our client waited 1.1 seconds, one token came back, and the fifth request passed. The sixth is worth a closer look. It pretends to come from another address, with the header <code>X-Forwarded-For</code>. It was refused all the same, and the reason is one line in <code>main</code>.</p>
+<h3>Whom do you believe</h3>
+<p>In production your service usually stands behind a load balancer. Then every connection comes from the balancer, and all users would share one address. So the balancer writes the address of the real client into the header <code>X-Forwarded-For</code>. That is useful, and it is only text. Anyone can write such a header. Gin therefore asks which senders you trust. The call <code>SetTrustedProxies(nil)</code> says nobody, and Gin uses the address of the connection itself.</p>
+<p>Here is the same program without this line. Until you say otherwise, Gin trusts every sender, and prints a warning about it in debug mode.</p>
+<div class="go-run go-proj go-svc" data-k="fake"><div class="pl-h"><span>fake: the same limit, with every sender trusted</span><small>4 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+limit.go
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.Use(gin.Recovery())</span>
+<span class="ln">	r.Use(RateLimit(1, 3))</span>
+<span class="ln"></span>
+<span class="ln">	r.GET(&quot;/api/items&quot;, func(c *gin.Context) {</span>
+<span class="ln">		c.JSON(http.StatusOK, gin.H{&quot;items&quot;: []string{&quot;pen&quot;, &quot;book&quot;}})</span>
+<span class="ln">	})</span>
+<span class="ln">	serve(r)</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;items&quot;:[&quot;pen&quot;,&quot;book&quot;]}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;items&quot;:[&quot;pen&quot;,&quot;book&quot;]}</pre></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;items&quot;:[&quot;pen&quot;,&quot;book&quot;]}</pre></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/api/items</pre><pre class="go-resp">HTTP/1.1 429 Too Many Requests
+Content-Type: application/json; charset=utf-8
+Retry-After: 1
+
+{&quot;error&quot;:&quot;too many requests&quot;}</pre><p class="go-cn">The honest fourth request is refused.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items -H &#x27;X-Forwarded-For: 203.0.113.1&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;items&quot;:[&quot;pen&quot;,&quot;book&quot;]}</pre><p class="go-cn">An invented address, and the limit is gone.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/items -H &#x27;X-Forwarded-For: 203.0.113.2&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;items&quot;:[&quot;pen&quot;,&quot;book&quot;]}</pre><p class="go-cn">And again.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:42:44 listening on :8080
+2026/12/25 23:42:44 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The fourth request was refused as before. Then the client simply invented the address 203.0.113.1 and got a fresh, full bucket, and another one with 203.0.113.2. With a new number each time the limit does not exist any more. So the line is part of the limit. Without a proxy pass <code>nil</code>. Behind a balancer pass the network of the balancer, for example <code>[]string{"10.0.0.0/8"}</code>, and nothing else. The same address appears in your log and in rules for blocked addresses, so the mistake spoils more than the limit.</p>
+<h3>Under the surface</h3>
+<p>The library stores two numbers for each bucket: how many tokens there were, and when that was. When a request arrives, it multiplies the time that has passed by the rate, adds the result, cuts it at the size of the bucket and takes one off. No background job runs. A million sleeping buckets cost memory and no processor time.</p>
+<p>The memory is the part that you must watch. An attacker can come from very many addresses, and each creates an entry. Our map forgets clients that were quiet for three minutes once it holds more than 10,000. That is simple and good enough to learn from. Note that it walks through the whole map while it holds the lock, so for a very large service you would use an expiring cache.</p>
+<p>Addresses are also a rough name for a person. A whole school can share one address, and a phone changes its own. After the login use the user as the name, and keep the address for the routes before it. For the login itself add a second, strict limit by account name, otherwise somebody can try passwords for one account from a thousand addresses.</p>
+<h3>Several copies, and real floods</h3>
+<p>The map lives in one process. With four copies of the service behind a balancer, a client can use up to four times the limit. Often that does not matter, since the aim is to keep one client from doing harm. When it must be exact, for example because customers pay by the number of calls, all copies need a common count, usually in Redis, or the gateway in front counts. System Design has a full chapter about rate limiters across many machines, which you can read if you want to build one.</p>
+<div class="go-story"><div class="go-sh"><b>A flood that no middleware could stop</b><small>28 February 2018, GitHub</small></div><div><p>GitHub was hit by a flood of network traffic with a peak of 1.35 terabits and 126.9 million packets a second. The site was unreachable from 17:21 to 17:26 UTC and partly until 17:30. The engineers sent their traffic through the network of Akamai, which filtered the flood at its border.</p><p>This shows the limit of our limiter. It protects against one client that asks too often. A flood of this size fills the cable before a single line of Go runs, so it has to be stopped in front, by the network or a content delivery network. Real systems use both.</p></div><a href="https://github.blog/news-insights/company-news/ddos-incident-report/" target="_blank" rel="noopener">Read the source</a></div>
+<p>A wrong idea is that the limit should be as low as possible to be safe. Too low a limit hits your best customers first, because they use the service most. Begin by logging who would have been refused, look at the numbers for a week, and then set the limit well above normal use.</p>
+<p>To keep in mind: a bucket allows short bursts of b and r a second in the long run. Answer 429 with <code>Retry-After</code>, say exactly which proxies you trust, and clean up old buckets.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="order" data-l="order" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>The order of the chain is a decision</h2>
+<p>At an airport the baggage scale comes before the security check, and the security check comes before the gate. Imagine the opposite. You would show your boarding pass at the gate, walk to the plane, and there somebody would find that your bag is too heavy. Each station does its work well. Only the order is foolish.</p>
+<p>In this chapter you built six stations. Every one of them is correct when it stands alone. This lesson is about the order, because in real services more trouble comes from a wrong order than from wrong code. An airport is planned once and then fixed in concrete. Your chain is one line of text, and any colleague can change it on a Friday without seeing what it breaks.</p>
+<h3>A server that goes blind</h3>
+<p>The smallest example has two functions, a logger and a login check. The program below registers them twice, once in the right order and once swapped. We send each group a request without a login. Both should answer 401.</p>
+<div class="go-run go-proj go-svc" data-k="blind"><div class="pl-h"><span>blind: one swap, and refused requests vanish from the log</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func logger(c *gin.Context) {</span>
+<span class="ln">	c.Next()</span>
+<span class="ln">	log.Printf(&quot;%s %s %d&quot;, c.Request.Method, c.Request.URL.Path, c.Writer.Status())</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func auth(c *gin.Context) {</span>
+<span class="ln">	if c.GetHeader(&quot;Authorization&quot;) == &quot;&quot; {</span>
+<span class="ln">		c.AbortWithStatus(http.StatusUnauthorized)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func ok(c *gin.Context) { c.Status(http.StatusOK) }</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	good := r.Group(&quot;/good&quot;, logger, auth)</span>
+<span class="ln">	good.GET(&quot;/orders&quot;, ok)</span>
+<span class="ln">	blind := r.Group(&quot;/blind&quot;, auth, logger)</span>
+<span class="ln">	blind.GET(&quot;/orders&quot;, ok)</span>
+<span class="ln">	serve(r)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 25</b> The logger waits in c.Next() while auth refuses.</li><li><b>Line 27</b> auth aborts, and logger is never called.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/good/orders</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized</pre><p class="go-cn">Logger outside, login check inside.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/blind/orders</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized</pre><p class="go-cn">The same reply. Look for it in the log.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:42:42 listening on :8080
+2026/12/25 23:42:42 GET /good/orders 401
+2026/12/25 23:42:42 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>For the client nothing differs, 401 both times. Now read the log. There is one line, and it belongs to the good group. The request to the blind group left no trace. The login check refused it, the chain was aborted, and the logger further in was never called.</p>
+<p>In quiet times nobody notices. Then somebody tries ten thousand passwords in a night, and your log says that it was a peaceful night. Or a change breaks the login for all customers, the telephone rings, and the dashboard shows no errors, only a strange silence. This is why the first rule is so firm: what observes stands outside.</p>
+<h3>Three questions that give the order</h3>
+<p>You do not need to learn a list by heart. Ask three questions about each function, and its place follows.</p>
+<p>The first question is, must it see every request, also the refused ones. If yes, it stands far outside. This is true for the request id, for logs, for counters and for Recovery. Among these the id comes first, since the others want to write it down, and Recovery comes last, so that a panic is already a 500 when the logger looks.</p>
+<p>The second question is, does it work without knowing the user. CORS and the limit by address do. Such functions stand before the login. For CORS it is even a must, as you saw, because a preflight carries no token.</p>
+<p>The third question is, how much work does it save the others. A look into a small map takes well under a microsecond. A check of a signature takes some microseconds, a password hash is made to take many milliseconds, and a question to the database lies between them. When several checks are possible, let the cheap one go first. A flood is then turned away before it can cause expensive work.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Position</th><th>Middleware</th><th>Why there</th></tr></thead><tbody><tr><td>1</td><td>RequestID</td><td>Every later log line and reply carries the id</td></tr><tr><td>2</td><td>Logger and metrics</td><td>They see the final status of every request, also of refused ones</td></tr><tr><td>3</td><td>Recovery</td><td>Inside Logger, so a panic still gets its line with status 500</td></tr><tr><td>4</td><td>CORS</td><td>A preflight carries no token, so it must be answered before Auth</td></tr><tr><td>5</td><td>Rate limit by address</td><td>Cheap, and it protects the expensive checks behind it</td></tr><tr><td>6</td><td>Auth (on the /api group)</td><td>Public routes such as /login and /healthz stay outside</td></tr><tr><td>7</td><td>RequireRole (on the /admin group)</td><td>Only where a role is needed</td></tr><tr><td>8</td><td>Owner check (in the handler)</td><td>Needs the data and the caller together</td></tr></tbody></table></div>
+<p>Go through the table with a request in mind that has a wrong token. It gets an id, the logger starts its clock, CORS finds nothing to complain about, one token leaves the bucket, and then Auth says 401. On the way back the logger writes its line. Rows six and seven hang on groups and not on the whole engine, so that <code>/login</code> and <code>/healthz</code> stay open. Row eight is not a middleware at all.</p>
+<h3>Cases where the usual order is wrong</h3>
+<p>The table is a good start and no law. If you want to limit by user, that limiter has to stand behind Auth, because the user is unknown before. Then many services have two limiters, a generous one by address in front and an exact one by user behind the login.</p>
+<p>Should the limiter come before or after CORS. If it comes before and refuses a request, the reply 429 has no CORS headers. The page then cannot read the status and shows a vague network error. So CORS first is friendlier. The health check should not be limited at all, otherwise your balancer may be told 429 in a busy moment and take the server away just then.</p>
+<h3>How to keep it in order</h3>
+<p>Build the chain in one function and in one place, with a comment for each line that says why it stands there. Next year somebody will want to move a line, and the comment is the only thing that can stop it. Then write tests for the promises and not for the order itself: a refused request leaves a log line, a preflight without a token gets 204, a panic gives 500 with an id, a request without a token never reaches the handler. The testing chapter shows the tools.</p>
+<p>A long chain has a cost as well. When something odd happens, each function is a suspect. If a middleware has no clear reason, take it out. Things such as compression or the limit of the body size may be better placed in the proxy in front, where they work for all your services at once.</p>
+<div class="scene"><div class="scene-h">Real world scenario: 401 everywhere after a release (a made up case)</div><p>After a release the customers of a shop are logged out again and again, but the dashboard shows no failed requests. The team finds that a tidy up moved Logger behind Auth. They move it back, and now the log shows thousands of lines with 401 and token expired, all from two new servers. The clocks of these two run several minutes ahead, so fresh tokens look old to them. The repair is a time service on the servers. The search took an hour, and fifty minutes of it were spent without a log.</p></div>
+<p>A tempting belief is that order matters only for security. It decides what you can see, what a flood costs and which error a customer reads. It is part of the design, and it deserves five minutes in every review.</p>
+<p>To keep in mind: observers outside, cheap checks next, then the login, then roles on groups, and owner checks in the handler. If you change the order, name the promise that you are changing.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>Practice: from one function to a safe chain</h2>
+<p>The ladder shows how the same subject looks at four depths. The first task afterwards asks you to write the heart of Gin yourself, the function that runs a chain. The second lets you build the token bucket by hand. Then comes a lab that puts all six functions around your books API.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Write a middleware with c.Next(), attach it with r.Use, and stop a request with AbortWithStatusJSON and return.</p></div><div class="ld-p" data-ld="college" hidden><p>Add request ids, JSON logs and recovery. Check tokens with strict parser options. Use 401 and 403 correctly with roles and owner checks.</p></div><div class="ld-p" data-ld="masters" hidden><p>Configure CORS with exact origins, limit each client with trusted proxies set, and order the chain on purpose. Know when to sign with a public and private key.</p></div><div class="ld-p" data-ld="research" hidden><p>Move the login to an identity provider with OAuth 2.0 and OIDC, change keys without an outage, limit rates across many machines, and prove each protection with tests and alarms.</p></div></div>
+<div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>One middleware.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>A secure chain for one service.</div></div><div class="pg-c pg-x"><b>Expert</b><div>Login and limits across many services.</div></div></div>
 <div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Run a chain by index</b></div><div class="go-task-t"><p>Gin runs a chain with an index. Complete <code>next</code> so the program prints <code>in A, in B, handler, out B, out A</code> on one line with commas, exactly as the want box shows.</p></div><div class="go-want"><b>When it works, it prints</b><pre>in A, in B, handler, out B, out A</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
@@ -1011,18 +961,44 @@ Retry-After: 1
 <div class="ga-lab"><b>Hands on lab: secure the books API</b><div><ol><li>Take the books API from the Gin chapter lab. Add RequestID, a JSON Logger and Recovery in that order.</li><li>Add <code>POST /login</code> and an Auth middleware with the parser options from this chapter. Read the secret from <code>JWT_SECRET</code> and refuse to start when it is shorter than 32 bytes.</li><li>Only admins may create books. Every user may read.</li><li>Add a rate limit of 5 a second with a burst of 10, and CORS for one front end origin.</li><li>Prove every rule with curl: 401, 403, 429, a refused origin, and a panic that returns 500 with a request id.</li></ol></div></div>
 <h3>Assignments</h3>
 <ol class="go-assign">
-<li><b>Easy.</b> Add an <code>X-Response-Time</code> header with the time the request took. Explain why it must be set before the handler writes the body, and find a way to do it.</li>
-<li><b>Medium.</b> Change Auth to RS256: make a key pair with <code>crypto/rsa</code>, sign with the private key in Login and check with the public key in Auth. Keep <code>WithValidMethods</code> strict.</li>
-<li><b>Hard.</b> Write a middleware that limits each user id (from the token) and not each IP. Discuss what happens to logged out traffic, and where it should run in the chain.</li>
+<li><b>Easy.</b> Write a test for the <code>noreturn</code> program that fails because of the leaked salaries. Then add the missing line and watch it pass. A model solution is below.</li>
+<li><b>Medium.</b> Change Auth to RS256. Make a key pair with <code>crypto/rsa</code>, sign with the private key in Login and check with the public key in Auth. Keep <code>WithValidMethods</code> strict.</li>
+<li><b>Hard.</b> Write a limiter that counts for each user of the token and not for each address. Decide where it stands in the chain and what happens to requests without a login.</li>
 </ol>
+<details class="go-sol"><summary>Show the model solution for the easy task</summary><div><p>The test asks the router directly and compares the status and the whole body. A test of the status alone would pass and miss the leak.</p><div class="go-run go-proj go-svc" data-k="leaktest"><div class="pl-h"><span>leaktest: compare the whole body</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+main_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>main_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func TestSalariesAreClosed(t *testing.T) {</span>
+<span class="ln">	rec := httptest.NewRecorder()</span>
+<span class="ln">	router().ServeHTTP(rec, httptest.NewRequest(&quot;GET&quot;, &quot;/salaries&quot;, nil))</span>
+<span class="ln">	if rec.Code != 403 {</span>
+<span class="ln">		t.Errorf(&quot;status %d, want 403&quot;, rec.Code)</span>
+<span class="ln">	}</span>
+<span class="ln">	if got, want := rec.Body.String(), `{&quot;error&quot;:&quot;only for the boss&quot;}`; got != want {</span>
+<span class="ln">		t.Errorf(&quot;body %s&quot;, got)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test .
+--- FAIL: TestSalariesAreClosed (0.00s)
+    main_test.go:15: body {&quot;error&quot;:&quot;only for the boss&quot;}{&quot;asha&quot;:90000,&quot;ravi&quot;:85000}
+FAIL
+FAIL	example.com/leaktest	0.004s
+FAIL</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div><p>The status was right, so there is no line about it. The line about the body shows the refusal and the salaries behind it. With <code>return</code> after the abort the body ends after the first closing brace, and the test passes.</p></div></details>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 9 of 9</div><h2>Chapter summary</h2>
-<ol class="rc"><li><b>Middleware</b>: a gin.HandlerFunc. <code>c.Next()</code> runs the inner chain and returns. <code>c.Abort...</code> stops the way in, then <code>return</code>.</li><li><b>Basics</b>: RequestID, Logger and Recovery, outermost first, so every request, even a panic, gets one log line with its id.</li><li><b>JWT</b>: short expiry, strict parser (valid methods, issuer, audience, exp required, leeway), user and role in the context.</li><li><b>Authorization</b>: 401 for who are you, 403 for not allowed. Roles on groups, owner checks in handlers.</li><li><b>CORS</b>: an explicit origin list, preflights before auth. It protects browsers, not your API.</li><li><b>Rate limit</b>: token bucket per client, 429 with Retry-After, SetTrustedProxies so ClientIP cannot be faked. Floods are stopped at the edge.</li></ol><p class="rc-next"><b>Next:</b> Go services 2.1: the data layer with pgx, sqlc and goose.</p>
+<p>A request passes the same people on the way in and on the way out. The outer ones watch, the next ones turn away what is cheap to turn away, then comes the question who you are, and at the end the question whether this thing is yours. Each function is short. The care lies in the order and in the settings.</p>
+<ol class="rc"><li><b>Middleware</b>: a gin.HandlerFunc. <code>c.Next()</code> runs the inner chain and returns. After <code>c.Abort...</code> always write <code>return</code>.</li><li><b>Basics</b>: RequestID, Logger, Recovery, from the outside to the inside, so that even a panic gets one line with its id.</li><li><b>Tokens</b>: readable and signed. Fixed method, required end, issuer and audience, a short life, the user in the Context.</li><li><b>Permission</b>: 401 for who are you, 403 for not for you. Roles on groups, owner checks with the data.</li><li><b>CORS</b>: exact origins, before Auth. It protects users of browsers, not your API.</li><li><b>Limits</b>: a token bucket for each client, 429 with Retry-After, trusted proxies named. Floods are stopped in front.</li><li><b>Order</b>: observers outside, cheap checks before expensive ones.</li></ol><p class="rc-next"><b>Next:</b> The data layer: pgx, sqlc, goose and transactions on real Postgres.</p>
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
   <nav class="cv-pager"><a class="prev" href="./go-gin.html" data-topic="go-gin"><small>Previous topic</small><b>Gin</b></a><a class="next" href="./go-svc-data.html" data-topic="go-svc-data"><small>Next topic</small><b>Data layer</b></a></nav>
 </div>
-<script type="application/json" id="cvdata">{"slug": "go-gin-middleware", "topic": "go-gin-middleware", "subject": "golang", "title": "Gin middleware and auth: recovery, request IDs, JWT, roles, CORS and rate limits", "codes": {}, "quiz": [{"lv": "e", "q": "What does c.Next() do inside a middleware?", "o": ["Ends the request", "Runs the rest of the chain now and then returns to this middleware", "Skips the handler", "Starts a goroutine"], "a": 1, "hint": "In, then back out.", "why": "Code after c.Next() runs on the way out."}, {"lv": "e", "q": "Which status means the token is missing or invalid?", "o": ["403", "401", "404", "429"], "a": 1, "hint": "Who are you.", "why": "403 is for a known user who is not allowed."}, {"lv": "e", "q": "Which status does a rate limiter send when the bucket is empty?", "o": ["500", "429 Too Many Requests", "401", "204"], "a": 1, "hint": "Too many.", "why": "Add Retry-After so clients know when to try again."}, {"lv": "e", "q": "What header carries a JWT to the API?", "o": ["Cookie only", "Authorization: Bearer &lt;token&gt;", "X-JWT", "Accept"], "a": 1, "hint": "Bearer.", "why": "RFC 6750 defines the Bearer scheme."}, {"lv": "m", "q": "An Auth middleware calls c.AbortWithStatusJSON(401, ...) but forgets return. What happens?", "o": ["Nothing, Abort returns", "The code below Abort in the same function still runs", "Gin panics", "The handler runs twice"], "a": 1, "hint": "Abort only moves the index.", "why": "Always return right after it."}, {"lv": "m", "q": "Why must Logger sit outside Auth in the chain?", "o": ["Speed", "So refused requests are logged too", "Gin requires it", "For CORS"], "a": 1, "hint": "Outside sees everything.", "why": "An aborted request still returns through outer middleware."}, {"lv": "m", "q": "Why parse tokens with jwt.WithValidMethods([]string{\"HS256\"})?", "o": ["Faster parsing", "It refuses alg none and tokens signed with an unexpected method", "It sets the expiry", "It is required for HS256 to work"], "a": 1, "hint": "Pin the algorithm.", "why": "Never let the token choose how it is checked."}, {"lv": "m", "q": "Ravi changes /users/ravi/orders to /users/asha/orders and reads Asha’s data. What check was missing?", "o": ["CORS", "An owner check (broken object level authorization)", "Rate limit", "Recovery"], "a": 1, "hint": "Object level.", "why": "It is API1 on the OWASP API Security Top 10 2023."}, {"lv": "h", "q": "Why must CORS answer preflights before the Auth middleware?", "o": ["Preflights are slow", "A browser preflight carries no Authorization header, so Auth would refuse it", "Auth is optional", "CORS needs the user"], "a": 1, "hint": "No token on OPTIONS.", "why": "The real request after it carries the token."}, {"lv": "h", "q": "Behind a load balancer you leave the trusted proxies at the default and rate limit by ClientIP. What risk is there?", "o": ["None", "Clients can set X-Forwarded-For to a new address each time and dodge the limit", "The limiter crashes", "CORS breaks"], "a": 1, "hint": "Trust only your proxies.", "why": "Use SetTrustedProxies with the load balancer addresses."}, {"lv": "h", "q": "Does a correct CORS setup stop a script on a server from calling your API?", "o": ["Yes", "No, CORS is enforced only by browsers", "Only for POST", "Only with credentials"], "a": 1, "hint": "Browser rule.", "why": "Auth and rate limits protect the API itself."}, {"lv": "x", "q": "Interview: an in memory limiter allows 10 requests a second. The service runs 5 copies. What does one client get in the worst case?", "o": ["10 a second", "About 50 a second", "2 a second", "5 a second"], "a": 1, "hint": "One bucket per copy.", "why": "Use Redis or the gateway for a shared limit."}], "calc": [{"lv": "e", "q": "An access token lives 15 minutes. How many seconds is expires_in?", "ans": "900", "hint": "Minutes times 60.", "steps": ["15 minutes.", "60 seconds each.", "<span class=\"eq\">15 &times; 60 = 900<\/span>"]}, {"lv": "e", "q": "A bucket of 3 tokens starts full. 5 requests come at the same moment. How many get 429?", "ans": "2", "hint": "Only 3 tokens.", "steps": ["3 requests take the 3 tokens.", "No time passed, no refill.", "<span class=\"eq\">5 - 3 = 2<\/span>"]}, {"lv": "m", "q": "r = 2 tokens a second, bucket b = 4. A client sends steadily for 60 seconds, as fast as it can. About how many requests are allowed?", "ans": "124", "hint": "Burst plus refill.", "steps": ["The full bucket gives 4 at the start.", "Refill gives 2 &times; 60 = 120.", "<span class=\"eq\">4 + 120 = 124<\/span>"]}, {"lv": "m", "q": "A request id is 8 random bytes written in hex. How many characters long is it?", "ans": "16", "hint": "Two hex digits per byte.", "steps": ["1 byte is 2 hex characters.", "8 bytes.", "<span class=\"eq\">8 &times; 2 = 16<\/span>"]}, {"lv": "h", "q": "A token expired at 10:00:00. The parser has 30 s of leeway. Is a request at 10:00:20 accepted? Answer 1 for yes, 0 for no.", "ans": "1", "hint": "Inside the leeway.", "steps": ["The token is 20 s past exp.", "Leeway allows up to 30 s.", "<span class=\"eq\">20 &le; 30, so 1 (accepted)<\/span>"]}, {"lv": "h", "q": "An in memory limit of 5 a second per client runs on 4 copies behind a round robin load balancer. Upper bound for one client per second?", "ans": "20", "hint": "One bucket per copy.", "steps": ["Each copy allows 5.", "Round robin spreads the client over 4.", "<span class=\"eq\">5 &times; 4 = 20<\/span>"]}], "assign": [], "must": [["Chain", "gin.HandlerFunc. c.Next() in and back out. c.AbortWithStatusJSON then return. r.Use for global, r.Group(path, mw...) for groups."], ["Basics", "RequestID (safe pattern, crypto/rand, header back), Logger after c.Next() with FullPath and Writer.Status(), Recovery inside Logger."], ["JWT", "jwt.NewParser(WithValidMethods, WithIssuer, WithAudience, WithExpirationRequired, WithLeeway). errors.Is(err, jwt.ErrTokenExpired). Short expiry. Length check first."], ["Authorization", "401 unknown caller, 403 known but not allowed. RequireRole on groups. Owner checks in handlers (OWASP API1)."], ["CORS and limits", "cors.New with an origin list, credentials only with exact origins. rate.NewLimiter(r, b) per client, 429 + Retry-After, SetTrustedProxies."]], "summary": "<p>Middleware wraps the handler. Put ids, logs and recovery outside, cheap checks next, auth and roles on groups, and owner checks in handlers.<\/p>"}</script>
+<script type="application/json" id="cvdata">{"slug": "go-gin-middleware", "topic": "go-gin-middleware", "subject": "golang", "title": "Gin middleware and auth: recovery, request IDs, JWT, roles, CORS and rate limits", "codes": {}, "quiz": [{"lv": "e", "q": "What does c.Next() do inside a middleware?", "o": ["It ends the request", "It runs the rest of the chain now and then comes back", "It skips the handler", "It starts a goroutine"], "a": 1, "hint": "In, and back out.", "why": "The code after c.Next() runs on the way out, when the status is known. The chain runs in one goroutine, so nothing happens at the same time."}, {"lv": "e", "q": "Which status fits when the token is missing or expired?", "o": ["401", "403", "404", "429"], "a": 0, "hint": "What can the client do next.", "why": "401 asks who you are, and logging in helps. 403 is for a known person who may not do this. 429 is for too many requests."}, {"lv": "e", "q": "What can somebody do who finds a JWT but does not have the key?", "o": ["Change the role in it", "Nothing, it is encrypted", "Create new tokens", "Read all claims in it"], "a": 3, "hint": "Signed is not secret.", "why": "The claims are only written in base64. Changing them breaks the signature, and new tokens need the key. Used as it is, a stolen token works until it expires, which is why it should live only for minutes."}, {"lv": "e", "q": "What belongs into a reply with status 429?", "o": ["The password policy", "A new token", "A Retry-After header", "The address of another server"], "a": 2, "hint": "When to come back.", "why": "Retry-After tells a polite client how long to wait. Without it, clients guess and often try again at once."}, {"lv": "m", "q": "A handler calls c.AbortWithStatusJSON(403, ...) without return. What happens?", "o": ["Nothing, Abort leaves the function", "Gin panics", "The rest of the function runs and may add to the body", "The status becomes 200"], "a": 2, "hint": "Abort only moves a number.", "why": "Go cannot end the calling function from inside a call. The status stays 403, because it was chosen first, and the later JSON is added behind the first. That is how the salaries leaked."}, {"lv": "m", "q": "Why does the logger stand outside of Auth?", "o": ["Refused requests are logged too", "Logging is slower", "Gin demands it", "Auth needs the log"], "a": 0, "hint": "Who still works on the way back.", "why": "If Auth stands outside and aborts, the logger is never called, and an attack or a broken login leaves no trace."}, {"lv": "m", "q": "Ravi changes /users/ravi/orders to /users/asha/orders and reads her orders. Which check was missing?", "o": ["The signature check", "CORS", "The rate limit", "The owner check"], "a": 3, "hint": "His token was real.", "why": "Ravi was properly logged in, so authentication worked. What failed is the relation between the user and the data. CORS and limits do not know who owns an order."}, {"lv": "m", "q": "A page on shop.example.com calls your API and the browser reports a CORS error. curl works. Why?", "o": ["curl has a special permission", "The API is down", "Only browsers enforce CORS, and the API did not name this origin", "The token is wrong"], "a": 2, "hint": "Who checks the list.", "why": "curl never asks. The browser looks for the origin in the reply and hides the content when it is missing. A wrong token would give 401 in both."}, {"lv": "h", "q": "Why must CORS stand before Auth?", "o": ["CORS is more secure", "Auth needs the origin", "It saves memory", "A preflight carries no token, so Auth would refuse it"], "a": 3, "hint": "Look at the OPTIONS request.", "why": "The browser leaves out credentials in the preflight. If the answer is 401, the browser takes it for a no and never sends the real request."}, {"lv": "h", "q": "Behind no proxy, you limit by c.ClientIP() and never call SetTrustedProxies. What can a client do?", "o": ["Send a new X-Forwarded-For each time and get a new bucket", "Nothing, addresses cannot be faked", "Read other tokens", "Stop the server"], "a": 0, "hint": "Who wrote that header.", "why": "By default Gin trusts every sender, so the text in the header becomes the address. The address of the connection itself is hard to fake, and SetTrustedProxies(nil) tells Gin to use that one."}, {"lv": "h", "q": "A goroutine started by a handler panics. What does Recovery do?", "o": ["It answers 500", "It restarts the goroutine", "It logs the panic and goes on", "Nothing, the whole program ends"], "a": 3, "hint": "Which stack does it stand on.", "why": "recover works only in the goroutine that panics. The new goroutine has its own stack without our middleware, so it needs its own recover."}, {"lv": "x", "q": "Interview: five copies of a service each limit a client to 10 requests a second in memory. What is the worst case for one client, and what would you do?", "o": ["10 a second, the copies share memory", "2 a second for each copy", "About 50 a second. Accept it, or count in Redis or in the gateway when it must be exact", "It has no limit at all"], "a": 2, "hint": "One bucket in each copy.", "why": "Each process has its own map. For protection against overload that is often good enough. When money depends on the count, you need one common counter, and then every request pays a trip to it."}], "calc": [{"lv": "e", "q": "An access token lives 15 minutes. How many seconds is expires_in?", "ans": "900", "hint": "Minutes times 60.", "steps": ["15 minutes.", "60 seconds each.", "<span class=\"eq\">15 &times; 60 = 900<\/span>"]}, {"lv": "e", "q": "A bucket of 3 tokens starts full. 5 requests come at the same moment. How many get 429?", "ans": "2", "hint": "Only 3 tokens.", "steps": ["3 requests take the 3 tokens.", "No time passed, no refill.", "<span class=\"eq\">5 - 3 = 2<\/span>"]}, {"lv": "m", "q": "r = 2 tokens a second, bucket b = 4. A client sends steadily for 60 seconds, as fast as it can. About how many requests are allowed?", "ans": "124", "hint": "Burst plus refill.", "steps": ["The full bucket gives 4 at the start.", "Refill gives 2 &times; 60 = 120.", "<span class=\"eq\">4 + 120 = 124<\/span>"]}, {"lv": "m", "q": "A request id is 8 random bytes written in hex. How many characters long is it?", "ans": "16", "hint": "Two hex digits per byte.", "steps": ["1 byte is 2 hex characters.", "8 bytes.", "<span class=\"eq\">8 &times; 2 = 16<\/span>"]}, {"lv": "h", "q": "A token expired at 10:00:00. The parser has 30 s of leeway. Is a request at 10:00:20 accepted? Answer 1 for yes, 0 for no.", "ans": "1", "hint": "Inside the leeway.", "steps": ["The token is 20 s past exp.", "Leeway allows up to 30 s.", "<span class=\"eq\">20 &lt; 30, so 1 (accepted)<\/span>"]}, {"lv": "h", "q": "An in memory limit of 5 a second per client runs on 4 copies behind a round robin load balancer. Upper bound for one client per second?", "ans": "20", "hint": "One bucket per copy.", "steps": ["Each copy allows 5.", "Round robin spreads the client over 4.", "<span class=\"eq\">5 &times; 4 = 20<\/span>"]}], "assign": [], "must": [["Chain", "gin.HandlerFunc. c.Next() in and back out. c.AbortWithStatusJSON then return. r.Use for global, r.Group(path, mw...) for groups."], ["Basics", "RequestID (safe pattern, crypto/rand, header back), Logger after c.Next() with FullPath and Writer.Status(), Recovery inside Logger."], ["JWT", "jwt.NewParser(WithValidMethods, WithIssuer, WithAudience, WithExpirationRequired, WithLeeway). errors.Is(err, jwt.ErrTokenExpired). Short expiry. Length check first."], ["Authorization", "401 unknown caller, 403 known but not allowed. RequireRole on groups. Owner checks in handlers (OWASP API1)."], ["CORS and limits", "cors.New with an origin list, credentials only with exact origins. rate.NewLimiter(r, b) per client, 429 + Retry-After, SetTrustedProxies."]], "summary": "<p>Middleware wraps the handler. Put ids, logs and recovery outside, cheap checks next, auth and roles on groups, and owner checks in handlers.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
 <script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
 
@@ -1159,6 +1135,8 @@ if __name__ == '__main__':
 <script src="../../assets/mlwidgets.js"></script>
 <script src="../../assets/gostep.js"></script>
 <script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/clearwhy.js"></script>
+<script src="../../assets/gosvcviz.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
 

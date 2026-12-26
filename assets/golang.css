@@ -67,3 +67,8 @@
 .gop .go-story .go-sh small{color:var(--ink2)}
 .gop .go-story > div:not(.go-sh){line-height:1.6}
 .gop .go-assign li{margin:6px 0; line-height:1.55}
+
+/* long names in inline code may break, so that the page never scrolls sideways on a phone */
+.gop .cv-lesson p code, .gop .cv-lesson li code, .gop .cv-pane code, .gop .go-story code, .gop .deep code{overflow-wrap:anywhere}
+/* animations of assets/gosvcviz.js are drawn 400 wide, so the whole picture fits a phone */
+.gop .cvz[data-viz^="gsv"] canvas{min-width:0}

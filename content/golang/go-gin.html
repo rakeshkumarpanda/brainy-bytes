@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../../assets/ml.css">
 <link rel="stylesheet" href="../../assets/genai.css">
 <link rel="stylesheet" href="../../assets/golang.css">
+<link rel="stylesheet" href="../../assets/clearwhy.css">
 
 <!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
@@ -27,20 +28,91 @@
     <div class="cv-kicker">Step 1 · Topic 1 of 2 · Advanced</div>
     <h1>Gin: routing, binding, validation and errors</h1>
     <p class="lead">Build a real Gin v1.12.0 service: how its radix tree router matches paths, route groups and versions, binding JSON, query and path values with validation tags, one error middleware with problem details, and when the standard library ServeMux is the better choice.</p>
-    <div class="cv-chips"><span class="cv-chip">About 70 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">2 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-gin" data-topic="cheatsheet" data-h="go-gin">This chapter on the cheatsheet</a></div>
+    <div class="cv-chips"><span class="cv-chip">About 70 min</span><span class="cv-chip">9 lessons</span><span class="cv-chip">5 animations</span><span class="cv-chip">6 worked problems</span><span class="cv-chip">12 quiz questions</span><a class="cv-chip cv-sheet" href="./cheatsheet.html#go-gin" data-topic="cheatsheet" data-h="go-gin">This chapter on the cheatsheet</a></div>
   </header>
   <nav class="cv-tabs" role="tablist" aria-label="Parts of this chapter"><button type="button" class="cv-tab" role="tab" data-tab="learn">Learn</button><button type="button" class="cv-tab" role="tab" data-tab="formulas">Formulas</button><button type="button" class="cv-tab" role="tab" data-tab="problems">Worked problems</button><button type="button" class="cv-tab" role="tab" data-tab="quiz">Quiz</button><button type="button" class="cv-tab" role="tab" data-tab="summary">Summary</button></nav>
   <section class="cv-pane" data-pane="learn" role="tabpanel">
-    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">From ServeMux to Gin</span></a></li><li><a href="#first" data-l="first"><span class="n">2</span><span class="t">Your first Gin server, really running</span></a></li><li><a href="#router" data-l="router"><span class="n">3</span><span class="t">How the router finds a handler</span></a></li><li><a href="#groups" data-l="groups"><span class="n">4</span><span class="t">Route groups and API versions</span></a></li><li><a href="#bind" data-l="bind"><span class="n">5</span><span class="t">Binding and validation</span></a></li><li><a href="#errors" data-l="errors"><span class="n">6</span><span class="t">One way to answer errors</span></a></li><li><a href="#versus" data-l="versus"><span class="n">7</span><span class="t">Gin or the standard library</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">From beginner to expert</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary</span></a></li></ol>
-    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>From ServeMux to Gin</h2>
-<div class="vt-talk" hidden>Picture the host stand at the door of a busy restaurant. The host reads your booking, sends you to the right table, and calls a waiter. The standard library ServeMux is a good host. Gin is a host with a team: it finds the table very fast, checks your booking card against the rules, keeps a tidy log of every guest, and has one way to say sorry when something goes wrong. Gin is the most used web framework in Go. You already know the standard library way from the HTTP and REST chapters, so this chapter shows what Gin adds and when that is worth one more dependency.</div>
-<div class="ml-link ga-see"><div><b>HTTP servers with net/http</b><span>Handlers, ServeMux patterns with methods and wildcards since Go 1.22, timeouts and graceful shutdown. This chapter builds on it.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-http" target="_top">Open that chapter</a></div>
-<div class="ml-link ga-see"><div><b>REST APIs with JSON</b><span>Status codes, decode, validate, store and reply, written by hand. Here Gin does the binding and validation for you.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-rest" target="_top">Open that chapter</a></div>
+    <ol class="cv-stepper" aria-label="Lessons"><li><a href="#why" data-l="why"><span class="n">1</span><span class="t">What a web framework takes over</span></a></li><li><a href="#first" data-l="first"><span class="n">2</span><span class="t">Your first Gin server, and the tray it hands you</span></a></li><li><a href="#router" data-l="router"><span class="n">3</span><span class="t">How the router finds a handler</span></a></li><li><a href="#groups" data-l="groups"><span class="n">4</span><span class="t">Route groups, versions and the order of Use</span></a></li><li><a href="#bind" data-l="bind"><span class="n">5</span><span class="t">Binding: from strange text to a struct you can trust</span></a></li><li><a href="#errors" data-l="errors"><span class="n">6</span><span class="t">One place that answers errors</span></a></li><li><a href="#versus" data-l="versus"><span class="n">7</span><span class="t">Gin or the standard library, measured</span></a></li><li><a href="#levels" data-l="levels"><span class="n">8</span><span class="t">Practice: from the first route to a team API</span></a></li><li><a href="#recap" data-l="recap"><span class="n">9</span><span class="t">Chapter summary</span></a></li></ol>
+    <article class="cv-lesson" id="why" data-l="why" hidden><div class="cv-lno">Lesson 1 of 9</div><h2>What a web framework takes over</h2>
+<p>Picture a small restaurant on its first evening. The owner stands at the door, writes down every booking by hand, checks each one, carries the plates and also says sorry when something is burnt. With six guests this works well. A month later there are sixty guests, and the owner notices that most of the evening goes into the same few movements. Read the booking. Check that a name and a time are there. Find the table. Apologise in the same words. None of these movements has anything to do with cooking.</p>
+<p>So the owner hires a head waiter who has done all of this a thousand times. The kitchen stays exactly as it was. The head waiter stands between the door and the kitchen, checks the bookings against a list of rules, finds the table quickly and has one calm sentence for every kind of trouble.</p>
+<p>Your Go service is the restaurant. The guests are <b>HTTP requests</b>, the messages that a browser or an app sends to a server. The kitchen is your own code, the part that knows what an order or a book is. In Go each piece of code that answers one kind of request is called a <b>handler</b>. The head waiter is a <b>web framework</b>, which is code written by others that receives the request first, does the repeated work and then calls your handler. This chapter is about <b>Gin</b>, the framework that most Go teams meet first.</p>
+<p>The picture is wrong in one point, and it matters later. A head waiter thinks for himself. Gin does not. It follows the few lines that you give it, and if the rule for a field is missing, Gin lets everything through without a word.</p>
+<h3>The same work, done by hand</h3>
+<p>Go can serve HTTP without any framework. The package <code>net/http</code> in the standard library contains a complete server, and a <b>router</b> called <code>ServeMux</code>. A router is the part that looks at the path of a request, such as <code>/signups</code>, and decides which handler runs. You met both in the chapter on HTTP servers. Before we add a framework, let us feel what is missing. The program below accepts a sign up form as JSON, the text format with names and values in curly braces. It checks three fields and answers. We send one good form and two bad ones.</p>
+<div class="go-run go-proj go-svc" data-k="byhand"><div class="pl-h"><span>byhand: a sign up form with only the standard library</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;encoding/json&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">type SignUp struct {</span>
+<span class="ln">	Name  string `json:&quot;name&quot;`</span>
+<span class="ln">	Email string `json:&quot;email&quot;`</span>
+<span class="ln">	Plan  string `json:&quot;plan&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	mux := http.NewServeMux()</span>
+<span class="ln">	mux.HandleFunc(&quot;POST /signups&quot;, func(w http.ResponseWriter, r *http.Request) {</span>
+<span class="ln">		var in SignUp</span>
+<span class="ln">		if err := json.NewDecoder(r.Body).Decode(&amp;in); err != nil {</span>
+<span class="ln">			http.Error(w, &quot;the body is not valid JSON&quot;, http.StatusBadRequest)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		if in.Name == &quot;&quot; {</span>
+<span class="ln">			http.Error(w, &quot;name is required&quot;, http.StatusUnprocessableEntity)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		if !strings.Contains(in.Email, &quot;@&quot;) {</span>
+<span class="ln">			http.Error(w, &quot;email is not valid&quot;, http.StatusUnprocessableEntity)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		if in.Plan != &quot;free&quot; &amp;&amp; in.Plan != &quot;pro&quot; {</span>
+<span class="ln">			http.Error(w, &quot;plan must be free or pro&quot;, http.StatusUnprocessableEntity)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="ln">		w.WriteHeader(http.StatusCreated)</span>
+<span class="ln">		json.NewEncoder(w).Encode(map[string]string{&quot;name&quot;: in.Name, &quot;plan&quot;: in.Plan})</span>
+<span class="ln">	})</span>
+<span class="ln">	serve(mux)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 17</b> Method and path in one pattern, possible since Go 1.22.</li><li><b>Line 19</b> Read the body and fill the struct. The & lets Decode change our variable.</li><li><b>Line 23</b> The first rule. When it fails, the function returns, so the rules below never run.</li><li><b>Line 27</b> A weak rule. It is true for a lonely @ as well.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/signups -d &#x27;{&quot;name&quot;: &quot;Asha&quot;, &quot;email&quot;: &quot;asha@example.com&quot;, &quot;plan&quot;: &quot;pro&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json
+
+{&quot;name&quot;:&quot;Asha&quot;,&quot;plan&quot;:&quot;pro&quot;}</pre><p class="go-cn">A good form: 201 Created.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/signups -d &#x27;{&quot;name&quot;: &quot;&quot;, &quot;email&quot;: &quot;nobody&quot;, &quot;plan&quot;: &quot;gold&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
+Content-Type: text/plain; charset=utf-8
+
+name is required</pre><p class="go-cn">Three mistakes, and only the first one is named.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/signups -d &#x27;{&quot;name&quot;: &quot;Ravi&quot;, &quot;email&quot;: &quot;@&quot;, &quot;plan&quot;: &quot;free&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+Content-Type: application/json
+
+{&quot;name&quot;:&quot;Ravi&quot;,&quot;plan&quot;:&quot;free&quot;}</pre><p class="go-cn">A single @ passes for an email address.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:32:45 listening on :8080
+2026/12/25 23:32:45 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first answer is right. Status 201 means that something new was created. Look at the second answer now. The form had three mistakes: the name was empty, the email was the word nobody, and there is no plan called gold. The reply names only the first one. A person who fills in this form repairs the name, presses the button, gets the next complaint, repairs that and gets the third. The program stops at the first problem, because a chain of <code>if</code> statements with <code>return</code> can do nothing else.</p>
+<p>The third answer is worse. The email is a single @ sign and the server said 201 Created. The check only asks whether an @ exists somewhere. Nobody writes a weak check on purpose. It happens on the fourth form of the day, when the rules have been typed so often that nobody looks closely any more.</p>
+<p>There is a quieter flaw as well. The good answer is JSON, and the bad answers are plain text, as the header <code>Content-Type: text/plain</code> shows. A phone app that reads this API has to understand two languages, one for success and one for trouble.</p>
+<h3>What we would build next</h3>
+<p>Each flaw has a repair, and the repairs lead in one direction. We need a list of rules for each field, so we write the rules next to the fields in the struct. Now something has to read those rules and check them all, so we write a small checker. It returns a list of problems, so we need one function that turns such a list into a reply. Other handlers want the same things, so we move them into a package. Then we want a log line for each request, and a safety net for a handler that crashes. After a few weeks we own a small framework, written by us, tested by nobody else.</p>
+<p>Gin is that package, written and used by many people. It adds five things to the standard library: a router that also knows groups of routes, a step called <b>binding</b> that fills a struct from the request and checks rules, helpers that write JSON, a list of small functions called <b>middleware</b> that run around every handler, and a place where handlers can report errors. That is all. It has no database layer, no user accounts, no page templates of its own invention and no opinion about your folders.</p>
+<p>It also replaces nothing below it. A Gin server is still the server from <code>net/http</code>. The connections, the reading of headers, the timeouts and HTTP/2 all stay in the standard library, and Gin only sits in the place where <code>ServeMux</code> would sit. So all that you learned in the earlier chapters remains true, and you can leave Gin again without rewriting your business code, provided that you keep that code out of the handlers.</p>
+<h3>What it costs</h3>
+<p>Every framework has a price, and it should be on the table before the first line. Other people’s code enters your program, and you have to update it when a security problem is found. New colleagues have to learn its ways. Some habits of Gin are surprising, and this chapter points at each of them as we meet it. The last lesson measures the price in packages and in megabytes, so that you can decide with numbers.</p>
+<p>A common belief is that people choose Gin because it is fast. Its router is fast indeed. Yet a request that asks a database usually spends more time there than in any router, so the speed of the router is hardly ever what a user feels. People stay with Gin because of the binding, the groups and the many finished pieces of middleware.</p>
 <div class="tw"><table class="cvt "><thead><tr><th>You need</th><th>Standard library (net/http)</th><th>Gin v1.12.0</th></tr></thead><tbody><tr><td>Routes with methods and path values</td><td><code>mux.HandleFunc("GET /users/{id}", h)</code>, <code>r.PathValue("id")</code></td><td><code>r.GET("/users/:id", h)</code>, <code>c.Param("id")</code></td></tr><tr><td>Groups of routes with shared middleware</td><td>Write a helper that wraps handlers</td><td><code>v1 := r.Group("/v1", auth)</code></td></tr><tr><td>JSON body into a struct, then rules</td><td><code>json.NewDecoder</code> and your own checks</td><td><code>c.ShouldBindJSON(&amp;in)</code> with <code>binding:"required,email"</code> tags</td></tr><tr><td>Query and path values into a struct</td><td>Read and convert each value by hand</td><td><code>c.ShouldBindQuery(&amp;q)</code>, <code>c.ShouldBindUri(&amp;u)</code></td></tr><tr><td>Request log and panic recovery</td><td>Write two middleware</td><td><code>gin.Default()</code> adds Logger and Recovery</td></tr><tr><td>One error reply for the whole API</td><td>Your own helper</td><td><code>c.Error(err)</code> plus one error middleware</td></tr></tbody></table></div>
-<div class="note note-tip"><b>Remember</b><div>Gin is not faster in a way you will feel in most services. The database and the network take far more time than routing. Choose Gin for the binding, groups, middleware and the large community, not for speed.</div></div>
-<div class="ga-setup"><b>Set it up: Go and Gin on your computer</b><ol><li><b>Windows</b> Install Go 1.27 from go.dev/dl (the .msi file), open a new PowerShell, run <code>go version</code>. Make a folder, then <code>go mod init example.com/hello</code> and <code>go get github.com/gin-gonic/gin@v1.12.0</code>.</li><li><b>macOS</b> <code>brew install go</code> or the .pkg from go.dev/dl. Then the same <code>go mod init</code> and <code>go get github.com/gin-gonic/gin@v1.12.0</code> in Terminal.</li><li><b>Linux</b> Unpack the tarball from go.dev/dl into /usr/local and add /usr/local/go/bin to PATH, or use your package manager if it has Go 1.27. Then <code>go mod init</code> and <code>go get</code> as above.</li><li><b>Every system</b> Gin v1.12.0 needs Go 1.25 or newer. Copy <code>serve.go</code> and <code>main.go</code> from the first example, run <code>go run .</code>, and in a second terminal run the <code>curl</code> lines. Windows 10 and 11 ship <code>curl.exe</code>.</li></ol></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>Your first Gin server, really running</h2>
-<div class="vt-talk" hidden>Here is a whole Gin server. gin dot Default makes an engine with two middleware already attached: Logger, which prints one line per request, and Recovery, which turns a panic into a 500 reply instead of a crash. r dot GET adds a route. The handler gets a gin dot Context, which holds the request, the response writer and many helpers. c dot JSON writes the status, the content type and the body in one call. The small serve function in serve dot go starts the server on PORT and stops it cleanly on Control C. Every chapter in this part uses the same file.</div>
+<p>Read the table from left to right as a list of trades. In each row the standard library can do the job, and you write the glue. If only the first row matters for your service, you need no framework. If rows three and five come up in every handler, Gin pays for itself quickly.</p>
+<div class="ga-setup"><b>Set it up: Go and Gin on your computer</b><ol><li><b>Windows</b> Install Go 1.27 from go.dev/dl (the .msi file), open a new PowerShell and run <code>go version</code>. Make a folder, then run <code>go mod init example.com/hello</code> and <code>go get github.com/gin-gonic/gin@v1.12.0</code> in it.</li><li><b>macOS</b> <code>brew install go</code> or the .pkg from go.dev/dl. Then the same <code>go mod init</code> and <code>go get github.com/gin-gonic/gin@v1.12.0</code> in Terminal.</li><li><b>Linux</b> Unpack the tarball from go.dev/dl into /usr/local and add /usr/local/go/bin to PATH, or use your package manager if it has Go 1.27. Then <code>go mod init</code> and <code>go get</code> as above.</li><li><b>Every system</b> Gin v1.12.0 needs Go 1.25 or newer. Copy <code>serve.go</code> and <code>main.go</code> from the next lesson, run <code>go run .</code>, and in a second terminal run the <code>curl</code> lines. Windows 10 and 11 ship <code>curl.exe</code>. In PowerShell write <code>curl.exe</code>, because plain <code>curl</code> can mean another command there.</li></ol></div>
+<p>To keep in mind: a framework takes over the repeated work around your handlers and calls them at the right moment. Gin does this on top of the standard server, so nothing below it changes. You pay with a dependency and with habits that you have to know.</p>
+<div class="ml-link ga-see"><div><b>HTTP servers with net/http</b><span>Handlers, ServeMux patterns with methods and wildcards since Go 1.22, timeouts and graceful shutdown. This chapter builds on it.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-http" target="_top">Open that chapter</a></div><div class="ml-link ga-see"><div><b>REST APIs with JSON</b><span>Status codes, decode, validate, store and reply, written by hand.</span></div><a class="ck-nb-a" href="../../subject.html?s=golang&amp;t=go-rest" target="_top">Open that chapter</a></div>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="first" data-l="first" hidden><div class="cv-lno">Lesson 2 of 9</div><h2>Your first Gin server, and the tray it hands you</h2>
+<p>In a canteen you take a tray at the entrance. You put your soup on it, carry it to the till, pay, eat and give the tray back. Somebody wipes it, and a minute later another guest carries it with another soup. Nobody buys a new tray for each guest, because there are hundreds of guests and wiping is cheaper than buying.</p>
+<p>Gin works with such trays. For each request it takes an object called <code>gin.Context</code>, lays everything about this request on it and hands it to your handler. The request itself is on it, the pieces of the path, the tool that writes the reply and a place for notes. By custom the variable is called <code>c</code>, and nearly each line in a Gin handler begins with it. After the reply the object is wiped and used again. Remember the wiping. At the end of this lesson it will explain a bug that has cost many teams a long night.</p>
+<h3>The whole program</h3>
+<p>Here is a complete service with two routes. A <b>route</b> is a pair of method and path that belongs to a handler. The file <code>serve.go</code> starts the server and stops it politely, and every chapter of this part uses the same file, so read it once with care. The file <code>main.go</code> holds the part that is about Gin. We send four requests: the plain one, one with a name and a language, one without the language, and one with the wrong method.</p>
 <div class="go-run go-proj go-svc" data-k="hello"><div class="pl-h"><span>hello: a Gin server, go run on the build machine</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 main.go
 serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/hello</span>
@@ -86,7 +158,7 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	}</span>
 <span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 20</b> A client that sends headers too slowly is cut off. go vet style linters ask for it.</li><li><b>Line 21</b> ctx is cancelled on Ctrl+C or SIGTERM, the signal Kubernetes and Docker send.</li><li><b>Line 32</b> Stop taking new connections and wait for open requests, at most 5 seconds.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+</pre><ol class="pl-notes"><li><b>Line 20</b> A client that sends its headers too slowly is cut off.</li><li><b>Line 21</b> ctx is cancelled on Ctrl+C or SIGTERM, the signal that Kubernetes and Docker send.</li><li><b>Line 32</b> Take no new connections and wait for open requests, at most 5 seconds.</li></ol></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;net/http&quot;</span>
@@ -109,7 +181,7 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln"></span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 10</b> An engine with Logger and Recovery attached.</li><li><b>Line 12</b> Method, path and handler. A handler is func(c *gin.Context).</li><li><b>Line 17</b> The value of :name in the path.</li><li><b>Line 18</b> A query value, or the default when it is missing.</li><li><b>Line 22</b> The engine is an http.Handler, so the standard http.Server runs it.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/ping</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 10</b> An engine with Logger and Recovery attached.</li><li><b>Line 12</b> Method, path and handler. A handler is a function that takes a *gin.Context.</li><li><b>Line 17</b> The value of :name in the path.</li><li><b>Line 18</b> A query value, or the default when it is missing.</li><li><b>Line 22</b> The engine is an http.Handler, so the standard http.Server runs it.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/ping</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
 {&quot;message&quot;:&quot;pong&quot;}</pre><p class="go-cn">c.JSON wrote the status, the JSON content type and the body.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i &#x27;localhost:8080/hello/asha?lang=hi&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
@@ -129,63 +201,91 @@ Content-Type: text/plain
 
 [GIN-debug] GET    /ping                     --&gt; main.main.func1 (3 handlers)
 [GIN-debug] GET    /hello/:name              --&gt; main.main.func2 (3 handlers)
-2026/12/25 00:31:00 listening on :8080
-[GIN] 2026/12/25 - 00:31:00 | 200 | 42.602µs |       127.0.0.1 | GET      &quot;/ping&quot;
-[GIN] 2026/12/25 - 00:31:00 | 200 | 75.836µs |       127.0.0.1 | GET      &quot;/hello/asha?lang=hi&quot;
-[GIN] 2026/12/25 - 00:31:00 | 200 | 46.156µs |       127.0.0.1 | GET      &quot;/hello/ravi&quot;
-[GIN] 2026/12/25 - 00:31:00 | 404 |    273ns |       127.0.0.1 | POST     &quot;/ping&quot;
-2026/12/25 00:31:00 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<p>Read the server log at the bottom. In debug mode Gin prints every route and the number of handlers in its chain: <code>(3 handlers)</code> means Logger, Recovery and your function. Set <code>GIN_MODE=release</code> in production to turn the debug lines off.</p>
-<div class="note note-tip"><b>Remember</b><div>The engine returned by gin.Default() is a plain http.Handler. So everything you learned in the HTTP chapter still applies: timeouts on http.Server, graceful Shutdown, httptest in tests.</div></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="router" data-l="router" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>How the router finds a handler</h2>
-<div class="vt-talk" hidden>A post office sorts a letter by country, then city, then street, and never reads every address in the building. Gin does the same with paths. It keeps one radix tree per HTTP method, where shared beginnings of paths are stored only once. To find a handler it walks down the tree and eats the path piece by piece. Static pieces are tried first, then a colon parameter, which takes one segment, then a star catch all, which takes the rest. Try your own paths in the animation.</div>
-<div class="cvz" data-viz="gintree"></div>
-<div class="go-run go-proj go-svc" data-k="routes"><div class="pl-h"><span>routes: static, :param, *catch all, 301, 405 and NoRoute</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
-main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/routes</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+2026/12/25 23:33:16 listening on :8080
+[GIN] 2026/12/25 - 23:33:17 | 200 | 63.724µs |       127.0.0.1 | GET      &quot;/ping&quot;
+[GIN] 2026/12/25 - 23:33:17 | 200 | 55.053µs |       127.0.0.1 | GET      &quot;/hello/asha?lang=hi&quot;
+[GIN] 2026/12/25 - 23:33:17 | 200 | 44.673µs |       127.0.0.1 | GET      &quot;/hello/ravi&quot;
+[GIN] 2026/12/25 - 23:33:17 | 404 |    335ns |       127.0.0.1 | POST     &quot;/ping&quot;
+2026/12/25 23:33:17 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<h3>Reading the replies</h3>
+<p>The first reply shows what <code>c.JSON</code> does in one call. It wrote the status 200, it wrote the header <code>Content-Type: application/json</code> with the character set, and it turned the value into JSON. The type <code>gin.H</code> is only a short name for <code>map[string]any</code>, a map from text to anything, which is handy for small replies.</p>
+<p>In the second request the path was <code>/hello/asha</code>. The route says <code>/hello/:name</code>, and the colon marks a <b>path parameter</b>, a place where any text may stand. Gin cut out asha and stored it under name. The part after the question mark is the <b>query</b>, a list of extra settings. It carried <code>lang=hi</code>, so the reply says hi. The third request had no query at all, and <code>c.DefaultQuery</code> filled in en. If you use <code>c.Query</code> instead, a missing value comes back as empty text, and you cannot tell it from a value that was sent empty.</p>
+<p>The fourth request may surprise you. The path <code>/ping</code> exists, only the method is wrong, yet the reply is 404 not found. HTTP has a better status for this case, 405 method not allowed. Gin can send it, but the setting is off until you turn it on. We do that in the next lesson.</p>
+<h3>Reading the log</h3>
+<p>Now look at the server’s own log. In debug mode, which is the default, Gin prints each route when it is registered. At the end of such a line stands <code>(3 handlers)</code>, although we wrote only one function for each route. The other two came from <code>gin.Default()</code>. It attaches a <b>Logger</b>, which writes one line for each request with status and time, and a <b>Recovery</b>, which catches a crash in a handler and answers 500, so that the server keeps running. If you start with <code>gin.New()</code> instead, you get neither and choose for yourself.</p>
+<p>The times in the log are tiny, a few dozen microseconds, and one microsecond is a millionth of a second. The request that found no route needed even less. This is the whole cost of Gin for a request without a database, and it shows again why the speed of a framework is seldom the thing to worry about.</p>
+<p>Before you go live, set the environment variable <code>GIN_MODE=release</code>. It silences the lines about routes and the warnings. It changes nothing in how requests are answered.</p>
+<h3>Why there is a serve.go</h3>
+<p>Many examples end with <code>r.Run()</code>. It works, and it hides two things that a real service needs. The first is a limit on how long a client may take to send its headers. Without one, a client that sends a single letter every few seconds can hold a connection for as long as it likes, and a few thousand of these fill the server. The second is a clean stop. When a new version is rolled out, the platform sends the old program a signal called SIGTERM. <code>srv.Shutdown</code> then takes no new connections and waits for the open requests, here for at most five seconds. Without it the running requests are cut in the middle.</p>
+<p>Both features belong to the standard <code>http.Server</code>. We can use them because the Gin engine is an <code>http.Handler</code>, which means that it has the one method <code>ServeHTTP</code> that the standard server wants to call. Tests use the same door, as you will see two chapters further on.</p>
+<h3>The tray that comes back</h3>
+<p>Now to the bug. Suppose that a handler answers at once and leaves some slow work, perhaps a receipt by email, to a goroutine. The goroutine needs the order number, and <code>c</code> is right there, so it uses <code>c</code>. Watch in the animation where the Context is at the moment when the goroutine finally looks at it. Then switch to a copy.</p>
+<div class="cvz" data-viz="gsvctx"></div>
+<p>The Context moved on to the second request while the goroutine was still waiting. The goroutine had no data of its own, it only knew where the tray stands. When it looked, there was a stranger’s soup on it. Let us prove this with real code. The handler for order 1 starts a goroutine that waits until order 2 has been answered. It then prints the number twice, once from <code>c</code> and once from a copy.</p>
+<div class="go-run go-proj go-svc" data-k="stale"><div class="pl-h"><span>stale: a goroutine that kept c</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
 <span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
 <span class="ln">)</span>
 <span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
+<span class="ln">func main() {</span>
+<span class="ln">	later := make(chan bool)</span>
+<span class="ln">	done := make(chan bool)</span>
+<span class="ln"></span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.GET(&quot;/orders/:id&quot;, func(c *gin.Context) {</span>
+<span class="ln">		if c.Param(&quot;id&quot;) == &quot;1&quot; {</span>
+<span class="ln">			safe := c.Copy()</span>
+<span class="ln">			go func() { // work that goes on after the reply</span>
+<span class="ln">				&lt;-later</span>
+<span class="ln">				fmt.Println(&quot;c.Param in the goroutine:   &quot;, c.Param(&quot;id&quot;))</span>
+<span class="ln">				fmt.Println(&quot;copy.Param in the goroutine:&quot;, safe.Param(&quot;id&quot;))</span>
+<span class="ln">				done &lt;- true</span>
+<span class="ln">			}()</span>
 <span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
+<span class="ln">		c.Status(http.StatusAccepted)</span>
+<span class="ln">	})</span>
+<span class="ln"></span>
+<span class="ln">	for _, path := range []string{&quot;/orders/1&quot;, &quot;/orders/2&quot;} {</span>
+<span class="ln">		rec := httptest.NewRecorder()</span>
+<span class="ln">		r.ServeHTTP(rec, httptest.NewRequest(&quot;GET&quot;, path, nil))</span>
+<span class="ln">		fmt.Println(&quot;answered&quot;, path, rec.Code)</span>
 <span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
+<span class="ln">	later &lt;- true</span>
+<span class="ln">	&lt;-done</span>
 <span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+</pre><ol class="pl-notes"><li><b>Line 18</b> A new object with the values of this request, made while they are still there.</li><li><b>Line 20</b> Wait until the main function has answered the second request.</li><li><b>Line 30</b> Calls the router directly, without a network. The testing chapter explains it.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+answered /orders/1 202
+answered /orders/2 202
+c.Param in the goroutine:    2
+copy.Param in the goroutine: 1</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first line from the goroutine says 2, although this goroutine was started for order 1. There was no error and no warning. In a real shop the receipt for order 1 would show the goods of another customer, and only when two requests come close together, so it would never happen on your laptop. The second line says 1, because <code>c.Copy()</code> made a new object before the handler returned.</p>
+<h3>Under the surface</h3>
+<p>The place where the trays wait is a <code>sync.Pool</code>, a box of used objects from the standard library. The method <code>ServeHTTP</code> of Gin 1.12 has only a few lines. It gets a Context from the pool, stores the request in it, calls <code>reset</code>, finds the route, runs the handlers and puts the Context back. This saves memory that the garbage collector would have to clean up later, and with thousands of requests a second that is worth a lot. The price is the rule that you have just seen, and the documentation of <code>Copy</code> says it in plain words: use it when the context goes to a goroutine.</p>
+<p>In practice there is an even better habit. Read what you need into plain variables, such as <code>id := c.Param("id")</code>, and give only these to the goroutine. Then the function that sends the receipt does not know Gin at all, and it can be tested without a request.</p>
+<p>People often believe that Go protects them here, because each request runs in its own goroutine. Separate goroutines protect local variables. They do not protect an object that two of them point to. The race detector, which you start with <code>go run -race</code>, can find such a case, but only if the two accesses happen while it is watching.</p>
+<p>To keep in mind: one Context belongs to one request and only until the handler returns. Take values out of it, or copy it, before anything outlives the handler. And run the engine inside your own <code>http.Server</code>, so that you keep the timeouts and the clean stop.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="router" data-l="router" hidden><div class="cv-lno">Lesson 3 of 9</div><h2>How the router finds a handler</h2>
+<p>A letter arrives at the sorting office with the address India, Pune, Station Road, 42. Nobody compares it with every house in the world. One person looks at the country and puts it into a bag. In the next office somebody looks only at the city, then somebody at the street. After four short looks the letter is in the right hand, and it would still be four looks if the country had twice as many houses.</p>
+<p>A path such as <code>/api/v1/users/42</code> is an address of the same kind, read from left to right, from the general to the special. The router of Gin sorts like the post office. The bags are its memory of shared beginnings, and the hand at the end is your handler. One thing differs. Post offices are split at fixed borders such as the country. Gin splits at any letter where two routes stop being equal.</p>
+<h3>Why not a list, and why not a map</h3>
+<p>The simplest router is a list. Compare the path with the first route, then with the second, and so on. With 300 routes a request for the last one needs 300 comparisons, and so does each request for a path that does not exist, because only the end of the list can prove that. A robot that tries random addresses would then cause the most work of all.</p>
+<p>The next idea is a map from the path to the handler. It finds an entry in one step. But the key would have to be exact, and nobody can write down one key for each user from <code>/users/1</code> to <code>/users/9000000</code>. We need entries with holes in them, and a map has no holes.</p>
+<p>So we keep the idea of the post office. Write the routes below each other and look at their beginnings. Many start with <code>/api/v1/</code>. Store this piece once and hang the different endings under it. Do the same with the endings, and a tree grows. Such a tree is called a <b>radix tree</b>. Each box in it, called a <b>node</b>, holds a piece of text that all routes below it share. A place with a colon becomes a node of its own that accepts any text up to the next slash.</p>
+<h3>Walk through the tree</h3>
+<p>The animation holds seven routes. Watch the line that says what is left to match. It gets shorter with each step, and the path is never compared with a route that it cannot be. Then type a path that does not exist and see how early the search ends.</p>
+<div class="cvz" data-viz="gintree"></div>
+<p>For the path with user 42 the router ate the slash, then the shared piece, then users, and then it stood in front of two kinds of children. It always tries the fixed text first and the hole second. Only when no fixed text fits does it take <code>:id</code>. This one rule makes routes such as <code>/users/new</code> possible.</p>
+<h3>The rules in a real server</h3>
+<p>The next program has a parameter route, a fixed route at the same place, a longer route and a route with a star. The star is a <b>catch all</b>: it takes the whole rest of the path, slashes included, and is meant for files. Note that <code>/users/:id</code> is written above <code>/users/new</code>. If the order counted, new would be taken for an id. We also switch on the 405 answer and give our own reply for unknown paths.</p>
+<div class="go-run go-proj go-svc" data-k="routes"><div class="pl-h"><span>routes: static, :param, *catch all, 301, 405 and NoRoute</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;net/http&quot;</span>
@@ -198,11 +298,11 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	r.Use(gin.Recovery())</span>
 <span class="ln">	r.HandleMethodNotAllowed = true</span>
 <span class="ln"></span>
-<span class="ln">	r.GET(&quot;/users/new&quot;, func(c *gin.Context) {</span>
-<span class="ln">		c.String(http.StatusOK, &quot;the sign up form&quot;)</span>
-<span class="ln">	})</span>
 <span class="ln">	r.GET(&quot;/users/:id&quot;, func(c *gin.Context) {</span>
 <span class="ln">		c.String(http.StatusOK, &quot;user &quot;+c.Param(&quot;id&quot;))</span>
+<span class="ln">	})</span>
+<span class="ln">	r.GET(&quot;/users/new&quot;, func(c *gin.Context) {</span>
+<span class="ln">		c.String(http.StatusOK, &quot;the sign up form&quot;)</span>
 <span class="ln">	})</span>
 <span class="ln">	r.GET(&quot;/users/:id/orders&quot;, func(c *gin.Context) {</span>
 <span class="ln">		c.String(http.StatusOK, &quot;orders of user &quot;+c.Param(&quot;id&quot;))</span>
@@ -219,10 +319,10 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	}</span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 10</b> An engine with no middleware. You choose them.</li><li><b>Line 12</b> Answer 405 instead of 404 when only the method is wrong.</li><li><b>Line 14</b> A static route next to a parameter route at the same place. Gin v1.12 allows it and tries the static one first.</li><li><b>Line 23</b> A catch all must be the last part of the path.</li><li><b>Line 26</b> Your own 404 reply, in the same JSON shape as the rest of the API.</li><li><b>Line 30</b> Every route Gin knows. Handy for tests and docs.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/users/new</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 10</b> An engine with no middleware. You choose them.</li><li><b>Line 12</b> Answer 405 instead of 404 when only the method is wrong.</li><li><b>Line 17</b> A fixed route next to a parameter route at the same place.</li><li><b>Line 23</b> A catch all must be the last part of the path.</li><li><b>Line 26</b> Your own 404 reply, in the same JSON shape as the rest of the API.</li><li><b>Line 30</b> Every route Gin knows. Handy for tests and docs.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/users/new</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: text/plain; charset=utf-8
 
-the sign up form</pre><p class="go-cn">The static route wins over :id, so new is not taken as an id.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/users/42</pre><pre class="go-resp">HTTP/1.1 200 OK
+the sign up form</pre><p class="go-cn">The static route wins over :id, although it is written below it.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/users/42</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: text/plain; charset=utf-8
 
 user 42</pre><p class="go-cn">:id took one segment.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/users/42/orders</pre><pre class="go-resp">HTTP/1.1 200 OK
@@ -246,58 +346,68 @@ Content-Type: application/json; charset=utf-8
 GET /users/:id
 GET /users/:id/orders
 GET /static/*filepath
-2026/12/25 00:31:02 listening on :8080
-2026/12/25 00:31:02 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="tw"><table class="cvt "><thead><tr><th>Pattern</th><th>Matches</th><th>Does not match</th></tr></thead><tbody><tr><td><code>/users/:id</code></td><td><code>/users/42</code>, <code>/users/asha</code></td><td><code>/users</code>, <code>/users/42/x</code></td></tr><tr><td><code>/static/*filepath</code></td><td><code>/static/</code>, <code>/static/a/b.css</code></td><td><code>/static</code> (301 to <code>/static/</code>)</td></tr><tr><td><code>/users/new</code> and <code>/users/:id</code></td><td>Both, static first</td><td></td></tr><tr><td><code>/a/:x</code> and <code>/a/:y</code></td><td>Gin panics when the second is added: <code>':y' in new path '/a/:y' conflicts with existing wildcard ':x'</code></td><td></td></tr></tbody></table></div>
-<details class="deep"><summary>Going deeper: why a radix tree and not a list or a map</summary><div class="deep-b"><p>A list of routes would be checked one by one, so the cost grows with the number of routes. A map needs exact keys and cannot hold <code>:id</code>. A radix tree, also called a compressed trie, stores common prefixes once and branches only where paths differ. Finding a handler touches at most one node per piece of the path, so it costs about the length of the path. Gin took this design from httprouter. The Go 1.22 ServeMux uses a different design with precedence rules (the most specific pattern wins), and is fast enough for almost every service as well.</p></div></details>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="groups" data-l="groups" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>Route groups and API versions</h2>
-<div class="vt-talk" hidden>A school has floors, and every room on one floor shares the same stairs and the same rules. A route group is a floor. Every route in the group shares a path prefix and the middleware attached to the group. That is how teams keep slash api slash v1 and slash api slash v2 side by side while old phone apps still call version 1. The braces after a group are only a visual block, Go does not need them, but most Gin code uses them to show which routes belong together.</div>
-<div class="go-run go-proj go-svc" data-k="groups"><div class="pl-h"><span>groups: /api/v1 and /api/v2 side by side</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
-main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/groups</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+2026/12/25 23:33:18 listening on :8080
+2026/12/25 23:33:18 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first reply is the sign up form, so the order in the file did not matter. The tree has no order of lines, only the rule that fixed text comes first. The third reply shows that a route may go on after a parameter. The fourth shows what the star took: <code>/css/site.css</code>, with its leading slash. Remember this slash when you join the value to a folder name, and never join it without a check, because the text comes from a stranger.</p>
+<p>The fifth request had one slash too many, <code>/users/42/</code>. There is no such route, but Gin noticed that the path without the last slash exists. It answered 301, moved permanently, with the better address in the <code>Location</code> header. A browser follows by itself, while a small script may not. For methods other than GET the status is 307, which tells the client to send the same method and body again.</p>
+<p>The sixth request used DELETE on a path that only knows GET. Now that <code>HandleMethodNotAllowed</code> is on, the reply is 405 and the <code>Allow</code> header names the method that would work. To find this out Gin walks the trees of the other methods too, and that only happens after the first search has failed. The last request matches nothing, and the function from <code>NoRoute</code> answers in JSON like the rest of our API.</p>
+<h3>When two routes cannot live together</h3>
+<p>A tree can hold only what it can decide. If two routes would leave a doubt, Gin does not guess. It stops the program at the start. We try four pairs and catch the panic, so that all four messages are visible.</p>
+<div class="go-run go-proj go-svc" data-k="conflict"><div class="pl-h"><span>conflict: which routes can share a tree</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
 <span class="ln">)</span>
 <span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
+<span class="ln">func try(name string, paths ...string) {</span>
+<span class="ln">	defer func() {</span>
+<span class="ln">		if err := recover(); err != nil {</span>
+<span class="ln">			fmt.Printf(&quot;%s\n  panic: %v\n&quot;, name, err)</span>
 <span class="ln">		}</span>
 <span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	for _, p := range paths {</span>
+<span class="ln">		r.GET(p, func(c *gin.Context) {})</span>
 <span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
+<span class="ln">	fmt.Printf(&quot;%s\n  accepted\n&quot;, name)</span>
 <span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	try(&quot;a static name beside a parameter&quot;, &quot;/users/:id&quot;, &quot;/users/new&quot;)</span>
+<span class="ln">	try(&quot;two names for one parameter&quot;, &quot;/users/:id&quot;, &quot;/users/:name/orders&quot;)</span>
+<span class="ln">	try(&quot;the same route twice&quot;, &quot;/users&quot;, &quot;/users&quot;)</span>
+<span class="ln">	try(&quot;a catch all in the middle&quot;, &quot;/static/*path/info&quot;)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> Catch the panic, only so that all four cases can be shown in one run.</li><li><b>Line 17</b> Registering a route that leaves a doubt makes Gin panic.</li></ol></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go run .
+a static name beside a parameter
+  accepted
+two names for one parameter
+  panic: &#x27;:name&#x27; in new path &#x27;/users/:name/orders&#x27; conflicts with existing wildcard &#x27;:id&#x27; in existing prefix &#x27;/users/:id&#x27;
+the same route twice
+  panic: handlers are already registered for path &#x27;/users&#x27;
+a catch all in the middle
+  panic: catch-all routes are only allowed at the end of the path in path &#x27;/static/*path/info&#x27;</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first pair is fine, as we know. The second pair fails because one place in the tree would have two names, id and name, and Gin allows only one name for a hole at one position. Choose one word for one thing in all routes and you will never see it. The third pair is a plain double entry, often the result of copied lines. The fourth fails because a star eats everything, so nothing behind it could ever match.</p>
+<p>A panic at the start looks harsh and is kind. The mistake shows up on your screen or in the first test that builds the router, long before a customer meets it. This is also why one tiny test that only builds your router is worth having.</p>
+<h3>Under the surface</h3>
+<p>Gin keeps one tree for each HTTP method, so a GET request never looks at the DELETE routes. While routes are added, a node is split when a new route shares only a part of its text. Each node counts the routes below it, and the children with more routes are tried earlier. The design comes from an older package named httprouter. The work of a search depends on the length of the path and on the number of splits in it, and hardly on the number of routes.</p>
+<p>The standard <code>ServeMux</code> solves the same task differently since Go 1.22. There the most specific pattern wins, whatever the order, and patterns that overlap without a winner also cause a panic. For the common cases both behave in the same way.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Pattern</th><th>Matches</th><th>Does not match</th></tr></thead><tbody><tr><td><code>/users/:id</code></td><td><code>/users/42</code>, <code>/users/asha</code></td><td><code>/users</code>, <code>/users/42/x</code></td></tr><tr><td><code>/static/*filepath</code></td><td><code>/static/</code>, <code>/static/a/b.css</code></td><td><code>/static</code> (301 to <code>/static/</code>)</td></tr><tr><td><code>/users/new</code> beside <code>/users/:id</code></td><td>Both, fixed text first</td><td></td></tr><tr><td><code>/users/:id</code> beside <code>/users/:name/orders</code></td><td></td><td>Panic at the start, two names for one place</td></tr></tbody></table></div>
+<p>The table collects the patterns that you have just seen at work. When you design paths, prefer fixed words for actions and a parameter only for ids. A place that holds both an id and a fixed word works, as the first two routes show, but then no user may ever have the id new.</p>
+<p>Many people think that the first matching route wins, because it is so in some other frameworks. In Gin the order of the routes does not decide. The order of middleware does, and the next lesson shows how sharp that difference is.</p>
+<p>To keep in mind: Gin eats a path from left to right in a tree of shared beginnings, fixed text first, then a parameter, then a star. Doubtful routes stop the program at the start. The 405 answer and your own 404 are two lines that you have to write yourself.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="groups" data-l="groups" hidden><div class="cv-lno">Lesson 4 of 9</div><h2>Route groups, versions and the order of Use</h2>
+<p>Think of a school with several corridors. In the corridor of the laboratories everybody wears a coat, and a teacher stands at the entrance to check it. The rule is written once at the entrance and not on each of the ten doors. If an eleventh laboratory is built in that corridor, the rule is already there.</p>
+<p>A <b>route group</b> is a corridor for routes. It has a common beginning of the path, for example <code>/api/v1</code>, and a common list of functions that run before the handler, called <b>middleware</b>. The rule at the entrance is such a function. We only need a tiny one in this lesson, and the next chapter is all about them. In one respect the comparison deceives, and that is the most important point of this lesson. A new rule at a real entrance holds for old doors as well. In Gin it does not.</p>
+<h3>Why a service needs corridors</h3>
+<p>Say your phone app calls <code>/books</code> and gets a plain list. Now the web team wants the number of books too, so the reply has to become an object with a list and a count. If you change the reply, each app that is already installed breaks at that moment, because it expects a list. You cannot update the phones of other people. The way out is to serve both shapes for a while, the old one under <code>/api/v1/books</code> and the new one under <code>/api/v2/books</code>. This is called <b>API versioning</b>.</p>
+<p>Without groups each route would repeat its long prefix and its list of checks. With forty routes there are forty chances to forget one of them. A group writes both once.</p>
+<div class="go-run go-proj go-svc" data-k="groups"><div class="pl-h"><span>groups: /api/v1 and /api/v2 side by side</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;net/http&quot;</span>
@@ -339,62 +449,88 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 </pre><ol class="pl-notes"><li><b>Line 28</b> Every route added to api starts with /api.</li><li><b>Line 30</b> Groups nest: this one is /api/v1.</li><li><b>Line 36</b> Health checks stay outside auth, so the load balancer can always reach them.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/v1/books</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-[{&quot;id&quot;:1,&quot;title&quot;:&quot;The Go Programming Language&quot;},{&quot;id&quot;:2,&quot;title&quot;:&quot;Learning Go&quot;}]</pre><p class="go-cn">Version 1 returns a plain array.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/v2/books</pre><pre class="go-resp">HTTP/1.1 200 OK
+[{&quot;id&quot;:1,&quot;title&quot;:&quot;The Go Programming Language&quot;},{&quot;id&quot;:2,&quot;title&quot;:&quot;Learning Go&quot;}]</pre><p class="go-cn">Version 1 returns a plain list.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/api/v2/books</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;count&quot;:2,&quot;items&quot;:[{&quot;id&quot;:1,&quot;title&quot;:&quot;The Go Programming Language&quot;},{&quot;id&quot;:2,&quot;title&quot;:&quot;Learning Go&quot;}]}</pre><p class="go-cn">Version 2 wraps it with a count. Old clients keep working on v1.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/healthz</pre><pre class="go-resp">HTTP/1.1 204 No Content</pre><p class="go-cn">204 No Content: a health check for the load balancer, outside the API groups.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:31:03 listening on :8080
-2026/12/25 00:31:03 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="note note-tip"><b>Remember</b><div>Middleware given to a group runs only for that group. Put public routes, such as health checks and login, outside the group that needs a token. The next chapter does exactly that.</div></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bind" data-l="bind" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>Binding and validation</h2>
-<div class="vt-talk" hidden>A clerk at a counter does two checks. First, can I read this form at all. Second, does every box follow its rule. Gin does the same. ShouldBindJSON decodes the body into your struct, and then the validator checks the binding tags on each field: required, min and max length, email, one of a list, greater or equal. If decoding fails, the client sent broken JSON, and the honest answer is 400. If a rule fails, the JSON was fine but the values were not, and the clear answer is 422 with a list of fields. Change the body in the animation to see which rule stops it.</div>
-<div class="cvz" data-viz="ginbind"></div>
-<div class="go-run go-proj go-svc" data-k="bind"><div class="pl-h"><span>bind: JSON, query and path values with rules</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+{&quot;count&quot;:2,&quot;items&quot;:[{&quot;id&quot;:1,&quot;title&quot;:&quot;The Go Programming Language&quot;},{&quot;id&quot;:2,&quot;title&quot;:&quot;Learning Go&quot;}]}</pre><p class="go-cn">Version 2 wraps it with a count. Old clients keep working on v1.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/healthz</pre><pre class="go-resp">HTTP/1.1 204 No Content</pre><p class="go-cn">204 No Content: a health check for the load balancer, outside the API groups.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:33:19 listening on :8080
+2026/12/25 23:33:19 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>Both versions answered from the same data. Version 1 sent the bare list that old apps expect. Version 2 wrapped it into an object, and such an object can get further fields later without breaking anyone, which is why many teams never return a bare list at all. The third request went to <code>/healthz</code>. This address is for the <b>load balancer</b>, the machine that spreads requests over several copies of your service. It asks every few seconds whether this copy is alive. Status 204 means that all is well and there is nothing to read. The route stands outside the groups on purpose. If it sat behind a login, the load balancer would be refused and would take a healthy server out of service.</p>
+<p>The braces after <code>api := r.Group("/api")</code> are not part of Gin. They are an ordinary block in Go, used here only to show the eye which lines belong together.</p>
+<h3>A guard who came too late</h3>
+<p>Now the surprise. The group below holds two pages that only staff may read. The function <code>needKey</code> looks for a key in a header and refuses the request without it. The method <code>Use</code> attaches it to the group. Read the three lines in <code>main</code> slowly, and guess which pages are safe before you look at the answers.</p>
+<div class="go-run go-proj go-svc" data-k="late"><div class="pl-h"><span>late: one line in the wrong place</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/bind</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">	github.com/go-playground/validator/v10 v10.30.6</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
 <span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
 <span class="ln">)</span>
 <span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
+<span class="ln">func needKey(c *gin.Context) {</span>
+<span class="ln">	if c.GetHeader(&quot;X-Staff-Key&quot;) != &quot;open-sesame&quot; {</span>
+<span class="ln">		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{&quot;error&quot;: &quot;staff only&quot;})</span>
 <span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
 <span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">func page(name string) gin.HandlerFunc {</span>
+<span class="ln">	return func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{&quot;page&quot;: name}) }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	admin := r.Group(&quot;/admin&quot;)</span>
+<span class="ln"></span>
+<span class="ln">	admin.GET(&quot;/report&quot;, page(&quot;the sales report&quot;)) // written before Use</span>
+<span class="ln">	admin.Use(needKey)</span>
+<span class="ln">	admin.GET(&quot;/staff&quot;, page(&quot;the staff list&quot;)) // written after Use</span>
+<span class="ln"></span>
+<span class="ln">	serve(r)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 9</b> A toy guard that compares one header. The next chapter builds a real one.</li><li><b>Line 11</b> Write the reply and stop the chain, so the page handler does not run.</li><li><b>Line 23</b> Registered while the list of the group is still empty.</li><li><b>Line 24</b> From here on, new routes get the guard.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-bad"><pre class="go-req">$ curl -i localhost:8080/admin/staff</pre><pre class="go-resp">HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;staff only&quot;}</pre><p class="go-cn">No key: refused, as it should be.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/admin/staff -H &#x27;X-Staff-Key: open-sesame&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;page&quot;:&quot;the staff list&quot;}</pre><p class="go-cn">With the key the page opens.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i localhost:8080/admin/report</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;page&quot;:&quot;the sales report&quot;}</pre><p class="go-cn">No key, and the report is readable. The guard is not in the copy of this route.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>[GIN-debug] [WARNING] Running in &quot;debug&quot; mode. Switch to &quot;release&quot; mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /admin/report             --&gt; main.page.func1 (1 handlers)
+[GIN-debug] GET    /admin/staff              --&gt; main.page.func1 (2 handlers)
+2026/12/25 23:32:47 listening on :8080
+2026/12/25 23:32:48 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The staff list behaves well. Without the key the answer is 401, and with the key it is 200. The sales report is open to the whole world. The code has a guard, the group has a guard, and a quick look during a review would not find the hole. Only the log gives a hint. Gin printed <code>(1 handlers)</code> for the report and <code>(2 handlers)</code> for the staff list.</p>
+<p>Look at the same thing step by step. The animation shows the list of the group above and the lists of the routes below. Move the <code>Use</code> line to three different places and watch which lists it reaches.</p>
+<div class="cvz" data-viz="gsvgroup"></div>
+<p>The answer lies in the moment of copying. When the report was registered, the list of the group was still empty, and the route took a copy of that empty list. Later the group got its guard. The copy did not change, because it is a copy.</p>
+<h3>Under the surface</h3>
+<p>The source of Gin makes this very plain. A group is a small struct with a base path, a list of handlers and a pointer to the engine. <code>Use</code> appends to the list. <code>GET</code> calls a function named <code>combineHandlers</code>, which makes a new slice, copies the list of the group into it and adds the handler of the route. This finished slice is what the tree stores. While requests are served, no group is asked any more. A request finds its slice in the tree and runs through it from front to back.</p>
+<p>The design is good for speed, since all the work is done once at the start. It has two consequences. The first is the order of lines. The second is the same story one level up: a group made with <code>r.Group</code> copies the list of its parent at that moment, so middleware added to the parent later does not reach the child.</p>
+<p>There is a small limit too. A chain may have at most 62 functions, because Gin counts the position in one byte and keeps the number 63 as the mark for a stopped request. Nobody reaches this with sensible code. If you do, the program panics at the start with the words too many handlers.</p>
+<h3>Habits that keep the corridor safe</h3>
+<p>Give the guard in the same line that makes the group, as in <code>r.Group("/admin", needKey)</code>. Then no route can come before it. Keep public routes and protected routes in separate groups, so that a new route has to be placed in one of them on purpose. And write one test that walks through <code>r.Routes()</code> and sends a request without a login to each protected path. If one of them answers 200, the test fails. This test costs twenty lines and finds each later mistake of this kind.</p>
+<p>Versions have a price as well. Two versions mean two sets of handlers to maintain, two documents and twice the tests. Add fields to an existing reply where you can, since clients ignore fields that they do not know. Start a new version only when something has to be removed or change its meaning. Announce an end date for the old one, and watch in your logs who still calls it before you switch it off.</p>
+<p>A common belief is that <code>Use</code> switches something on for the whole group, before or after. It only adds to a list, and the list is read when a route is registered.</p>
+<p>To keep in mind: a group shares a prefix and a list of middleware. Each route copies that list when it is registered, so guards come first. Keep health checks and login outside of the protected groups.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="bind" data-l="bind" hidden><div class="cv-lno">Lesson 5 of 9</div><h2>Binding: from strange text to a struct you can trust</h2>
+<p>At the counter of a passport office two different things can go wrong with your form. The clerk may not be able to read it at all, because coffee ran over the page. Or she can read every word, and the date of birth lies in the future. In the first case she gives the paper back and says, I cannot read this. In the second she puts a finger on one box and says, this value cannot be right. Both times you have to do something, but it is not the same thing.</p>
+<p>Your handler is that clerk. Text arrives from a stranger, and before your code may use it, two questions need an answer. Can this text be read as the thing we expect. And are the values allowed. Gin calls the whole step <b>binding</b>, because it ties the values of the request to the fields of a Go struct. The second half of it is called <b>validation</b>, the check of each value against its rules.</p>
+<h3>Rules that live beside the fields</h3>
+<p>In the first lesson the rules stood in a chain of <code>if</code> statements, far away from the struct they belonged to. In Go a field can carry a <b>tag</b>, a short text in back quotes behind its type. You already know the tag <code>json:"name"</code>, which tells the JSON package what the field is called outside. Gin reads a second tag named <code>binding</code>. The rules in it are separated by commas. So <code>binding:"required,min=2,max=40"</code> says that the name must be there and must have from 2 to 40 characters. Now a reader sees the shape and the rules in one place, and no handler can use the struct with other rules by accident.</p>
+<p>The check itself is not done by Gin. It hands the filled struct to a package called <code>validator</code>, which knows a long list of rules: <code>email</code>, <code>oneof</code> for a choice from a list, <code>gte</code> and <code>lte</code> for greater or equal and less or equal, <code>uuid</code>, <code>url</code> and many more. Let us watch it work. In the animation you can edit the JSON text. First break the text itself by deleting a quotation mark. Then repair it and break one rule instead.</p>
+<div class="cvz" data-viz="ginbind"></div>
+<p>With broken text no rule was ever looked at. That makes sense, since there were no values yet. With readable text every field was checked, even after the first one had failed. This is the point where the chain of <code>if</code> statements lost. The person at the form learns about all mistakes at once.</p>
+<h3>Two answers for two kinds of trouble</h3>
+<p>HTTP has a number for each of the two cases. Status 400, bad request, says that the server could not read what you sent. Status 422, unprocessable content, says that it was readable and that the values do not make sense. Not every API makes this difference, and some use 400 for both. The difference is useful, because the first is nearly always a bug in the client program and the second is a mistake of a person. The program below keeps them apart in one small function called <code>bad</code>. It also binds two other sources, the path and the query.</p>
+<div class="go-run go-proj go-svc" data-k="bind"><div class="pl-h"><span>bind: JSON, query and path values with rules</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;errors&quot;</span>
@@ -479,7 +615,7 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	})</span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 15</b> Rules for the validator, separated by commas.</li><li><b>Line 17</b> omitempty: check the range only when age is given.</li><li><b>Line 22</b> Query value page, 1 when it is missing.</li><li><b>Line 27</b> Path value :id, converted to int.</li><li><b>Line 38</b> Rule errors come as validator.ValidationErrors. Anything else is a reading error.</li><li><b>Line 52</b> Report the json name, so clients see email and not Email.</li><li><b>Line 65</b> Should... returns the error and lets you choose the reply.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/signups -d &#x27;{&quot;name&quot;: &quot;Asha&quot;, &quot;email&quot;: &quot;asha@example.com&quot;, &quot;age&quot;: 29, &quot;plan&quot;: &quot;pro&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
+</pre><ol class="pl-notes"><li><b>Line 15</b> Rules for the validator, separated by commas.</li><li><b>Line 17</b> omitempty: check the range only when an age was given.</li><li><b>Line 22</b> Query value page, 1 when it is missing.</li><li><b>Line 27</b> Path value :id, converted to int.</li><li><b>Line 38</b> Broken rules come as validator.ValidationErrors. Anything else is a reading error.</li><li><b>Line 52</b> Report the outside name, so clients see email and not Email.</li><li><b>Line 65</b> Should... returns the error and lets you choose the reply.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/signups -d &#x27;{&quot;name&quot;: &quot;Asha&quot;, &quot;email&quot;: &quot;asha@example.com&quot;, &quot;age&quot;: 29, &quot;plan&quot;: &quot;pro&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 201 Created
 Content-Type: application/json; charset=utf-8
 
 {&quot;name&quot;:&quot;Asha&quot;,&quot;plan&quot;:&quot;pro&quot;}</pre><p class="go-cn">Every rule passes.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/signups -d &#x27;{&quot;name&quot;: &quot;A&quot;, &quot;email&quot;: &quot;not-an-email&quot;, &quot;plan&quot;: &quot;gold&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
@@ -491,68 +627,124 @@ Content-Type: application/json; charset=utf-8
 {&quot;error&quot;:&quot;the request could not be read&quot;}</pre><p class="go-cn">Broken JSON. No rule is checked, the answer is 400.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/signups -d &#x27;{&quot;name&quot;: &quot;Asha&quot;, &quot;email&quot;: &quot;asha@example.com&quot;, &quot;age&quot;: &quot;old&quot;, &quot;plan&quot;: &quot;pro&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 400 Bad Request
 Content-Type: application/json; charset=utf-8
 
-{&quot;error&quot;:&quot;the request could not be read&quot;}</pre><p class="go-cn">A string where a number belongs is a decoding error, so 400 as well.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i &#x27;localhost:8080/users/7/posts?page=2&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+{&quot;error&quot;:&quot;the request could not be read&quot;}</pre><p class="go-cn">A word where a number belongs cannot be read into an int, so 400 as well.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i &#x27;localhost:8080/users/7/posts?page=2&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
 {&quot;page&quot;:2,&quot;size&quot;:20,&quot;user&quot;:7}</pre><p class="go-cn">ShouldBindUri and ShouldBindQuery: size took its default of 20.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i &#x27;localhost:8080/users/0/posts?size=500&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
 Content-Type: application/json; charset=utf-8
 
-{&quot;errors&quot;:[{&quot;field&quot;:&quot;id&quot;,&quot;rule&quot;:&quot;required&quot;}]}</pre><p class="go-cn">id 0 fails required, not gt=0, because 0 is the zero value of int and required checks for it first. ShouldBindUri returned the error, so the bad size was never checked. Bind and check one struct at a time, or merge them into one struct if you want every error at once.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:36:13 listening on :8080
-2026/12/25 00:36:13 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>On error</th><th>Use it when</th></tr></thead><tbody><tr><td><code>c.ShouldBindJSON(&amp;v)</code></td><td>Returns the error. You write the reply</td><td>Almost always, so every error has your API’s shape</td></tr><tr><td><code>c.BindJSON(&amp;v)</code></td><td>Writes 400 with a plain text body and aborts</td><td>Quick tools where the reply shape does not matter</td></tr><tr><td><code>c.ShouldBindQuery(&amp;q)</code></td><td>Returns the error</td><td>Fields with <code>form:"name"</code> tags</td></tr><tr><td><code>c.ShouldBindUri(&amp;u)</code></td><td>Returns the error</td><td>Fields with <code>uri:"id"</code> tags</td></tr><tr><td><code>c.ShouldBindBodyWithJSON(&amp;v)</code></td><td>Returns the error, keeps the body</td><td>When the body must be read twice</td></tr></tbody></table></div>
-<div class="go-story"><div class="go-sh"><b>A regular expression that took down a network</b><small>2 July 2019, Cloudflare</small></div><div><p>A new rule for Cloudflare’s web application firewall held a regular expression that backtracked badly. When it went live at 13:42 UTC, CPU on every core that served HTTP traffic rose to nearly 100 percent and visitors saw 502 errors for 27 minutes. One of the fixes Cloudflare listed was to switch to a regex engine with run time guarantees, such as re2 or the Rust engine.</p><p>Go’s <code>regexp</code> package is built on the same RE2 ideas, so its matching time grows only with the size of the input. That matters for validation, because every rule runs on input from strangers. Still limit body sizes, and keep rules simple.</p></div><a href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019" target="_blank" rel="noopener">Read the source</a></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="errors" data-l="errors" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>One way to answer errors</h2>
-<div class="vt-talk" hidden>If every handler writes its own error reply, a big API ends up with ten different error shapes, and every client has to learn them all. A calmer design: handlers only report what went wrong, with c dot Error, and return. One middleware, placed outside the handlers, looks at c dot Errors after c dot Next returns and writes one reply in one shape. Here the shape is RFC 9457 problem details, a standard JSON format with type, title, status and detail. The database error at the end is a good example. The client gets a plain 500, and the address of the database never leaks out.</div>
-<div class="go-run go-proj go-svc" data-k="errs"><div class="pl-h"><span>errs: c.Error and one problem details middleware</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+{&quot;errors&quot;:[{&quot;field&quot;:&quot;id&quot;,&quot;rule&quot;:&quot;required&quot;}]}</pre><p class="go-cn">The id fails, and the handler returned before it looked at the size.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:39:10 listening on :8080
+2026/12/25 23:39:10 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first form was fine, 201. The second broke three rules, and the reply is a list with three entries. Each names the field and the rule. A web page can use this list to put a red line under exactly those three boxes. Notice that it says <code>email</code> in small letters, as in the JSON. By default the validator reports the name of the Go field, <code>Email</code>, which means nothing to a client. The function that we register at the start of <code>main</code> tells it to use the outside name.</p>
+<p>The third body stops in the middle, so it is unreadable, 400. The fourth is good JSON, yet the age is the word old where a number belongs. The JSON package cannot put a word into an <code>int</code>, so this is a reading problem too and gives 400. The validator never saw it.</p>
+<p>The last two requests carry no body. For <code>/users/7/posts?page=2</code> the number 7 came from the path, 2 from the query, and the size was missing, so the default of 20 stepped in. All three are real numbers in Go, already converted. In the very last request both the id and the size are wrong, and the reply complains only about the id. The two values live in two structs that are bound one after the other, and the handler returned after the first. If you want both complaints together, bind both structs first and join the errors.</p>
+<h3>The trap of the empty value</h3>
+<p>Look closely at that last reply. The id was 0, and the rule that failed is <code>required</code>, not <code>gt=0</code>. But the id was there. It was zero. Here you meet the most common surprise of this library. In Go a variable that nobody has set holds the <b>zero value</b> of its type: 0 for numbers, empty text for strings, false for booleans. After the JSON has been read, nobody can tell a field that was missing from a field that was sent as 0. So <code>required</code> means that the value must not be the zero value.</p>
+<p>For a name this is what you want. For the price of a free sample it is wrong. The next program shows the trap and the way out. It has the same rule twice, once on an <code>int</code> and once on a <code>*int</code>, a pointer to an int. A pointer has one more state than a number. It can be <code>nil</code>, which means that nothing was sent. The program also limits the size of a body, to only 64 bytes so that we can see it happen.</p>
+<div class="go-run go-proj go-svc" data-k="limits"><div class="pl-h"><span>limits: required with zero, unknown fields and a body limit</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 main.go
-serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/errs</span>
-<span class="ln"></span>
-<span class="ln">go 1.27</span>
-<span class="ln"></span>
-<span class="ln">require (</span>
-<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
-<span class="ln">)</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
 <span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
 <span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
 <span class="ln">)</span>
 <span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
+<span class="ln">type PlainPrice struct {</span>
+<span class="ln">	Price int `json:&quot;price&quot; binding:&quot;required,gte=0&quot;`</span>
 <span class="ln">}</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">type PointerPrice struct {</span>
+<span class="ln">	Price *int `json:&quot;price&quot; binding:&quot;required,gte=0&quot;`</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func reply(c *gin.Context, price int, err error) {</span>
+<span class="ln">	var big *http.MaxBytesError</span>
+<span class="ln">	switch {</span>
+<span class="ln">	case errors.As(err, &amp;big):</span>
+<span class="ln">		c.JSON(http.StatusRequestEntityTooLarge, gin.H{&quot;error&quot;: &quot;the body is too large&quot;, &quot;limit&quot;: big.Limit})</span>
+<span class="ln">	case err != nil:</span>
+<span class="ln">		c.JSON(http.StatusUnprocessableEntity, gin.H{&quot;error&quot;: err.Error()})</span>
+<span class="ln">	default:</span>
+<span class="ln">		c.JSON(http.StatusOK, gin.H{&quot;price&quot;: price})</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.Use(func(c *gin.Context) {</span>
+<span class="ln">		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 64) // 64 bytes, to see it happen</span>
+<span class="ln">	})</span>
+<span class="ln">	r.PUT(&quot;/plain&quot;, func(c *gin.Context) {</span>
+<span class="ln">		var in PlainPrice</span>
+<span class="ln">		err := c.ShouldBindJSON(&amp;in)</span>
+<span class="ln">		reply(c, in.Price, err)</span>
+<span class="ln">	})</span>
+<span class="ln">	r.PUT(&quot;/pointer&quot;, func(c *gin.Context) {</span>
+<span class="ln">		var in PointerPrice</span>
+<span class="ln">		if err := c.ShouldBindJSON(&amp;in); err != nil {</span>
+<span class="ln">			reply(c, 0, err)</span>
+<span class="ln">			return</span>
+<span class="ln">		}</span>
+<span class="ln">		reply(c, *in.Price, nil)</span>
+<span class="ln">	})</span>
+<span class="ln">	serve(r)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 11</b> A plain number. Missing and 0 look the same.</li><li><b>Line 15</b> A pointer. nil means that nothing was sent.</li><li><b>Line 21</b> The size error is still inside the binding error, so we can find it.</li><li><b>Line 33</b> After 64 bytes reading fails. In a real service write 1 << 20, one megabyte.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X PUT localhost:8080/plain -d &#x27;{&quot;price&quot;: 120}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;price&quot;:120}</pre></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X PUT localhost:8080/plain -d &#x27;{&quot;price&quot;: 0}&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;Key: &#x27;PlainPrice.Price&#x27; Error:Field validation for &#x27;Price&#x27; failed on the &#x27;required&#x27; tag&quot;}</pre><p class="go-cn">A price of 0 was sent, and required says no.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X PUT localhost:8080/pointer -d &#x27;{&quot;price&quot;: 0}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;price&quot;:0}</pre><p class="go-cn">With a pointer, 0 is a value like any other.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X PUT localhost:8080/pointer -d &#x27;{}&#x27;</pre><pre class="go-resp">HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;Key: &#x27;PointerPrice.Price&#x27; Error:Field validation for &#x27;Price&#x27; failed on the &#x27;required&#x27; tag&quot;}</pre><p class="go-cn">Nothing was sent, the pointer is nil, and required says no.</p></div><div class="go-call go-ok"><pre class="go-req">$ curl -i -X PUT localhost:8080/pointer -d &#x27;{&quot;price&quot;: 120, &quot;colour&quot;: &quot;red&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{&quot;price&quot;:120}</pre><p class="go-cn">An unknown field is ignored.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X PUT localhost:8080/pointer -d &#x27;{&quot;price&quot;: 120, &quot;note&quot;: &quot;very very very very very very very very very very very very long&quot;}&#x27;</pre><pre class="go-resp">HTTP/1.1 413 Request Entity Too Large
+Content-Type: application/json; charset=utf-8
+
+{&quot;error&quot;:&quot;the body is too large&quot;,&quot;limit&quot;:64}</pre><p class="go-cn">More than 64 bytes: 413 Content Too Large.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:32:49 listening on :8080
+2026/12/25 23:32:49 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>With the plain number, a price of 0 was refused, although the client did everything right. With the pointer, 0 was accepted, and the empty object <code>{}</code> was refused, which is exactly what we meant. The rule is short: if zero or false is a sensible value, use a pointer together with <code>required</code>. If a missing value may count as zero, leave <code>required</code> away.</p>
+<p>The fifth request sent a field called colour that the struct does not have. It was ignored without a word. This is the normal behaviour of the JSON package in Go. It helps when old servers meet new clients, and it hides spelling mistakes. When you want the strict way, set <code>binding.EnableDecoderDisallowUnknownFields = true</code> once at the start.</p>
+<p>The last body was longer than 64 bytes. <code>http.MaxBytesReader</code> stopped the reading, the binding failed with an error of type <code>*http.MaxBytesError</code>, and our function turned it into 413. Without such a limit, one client can send a body of several gigabytes and your server will patiently try to keep it in memory. Gin sets no limit for JSON bodies by itself. One megabyte is a generous choice for most APIs.</p>
+<h3>Which method to call</h3>
+<p>Gin offers the binding methods in two families. Those that begin with <code>ShouldBind</code> return the error and leave the reply to you. Those that begin with <code>Bind</code> write a 400 themselves and stop the chain. The second family looks convenient and gives you replies in a shape that you did not choose, so use the first.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>Method</th><th>On error</th><th>Use it when</th></tr></thead><tbody><tr><td><code>c.ShouldBindJSON(&amp;v)</code></td><td>Returns the error. You write the reply</td><td>Almost always, so that every error has the shape of your API</td></tr><tr><td><code>c.BindJSON(&amp;v)</code></td><td>Writes 400 and aborts</td><td>Quick tools where the reply does not matter</td></tr><tr><td><code>c.ShouldBindQuery(&amp;q)</code></td><td>Returns the error</td><td>Fields with <code>form:"name"</code> tags</td></tr><tr><td><code>c.ShouldBindUri(&amp;u)</code></td><td>Returns the error</td><td>Fields with <code>uri:"id"</code> tags</td></tr><tr><td><code>c.ShouldBindBodyWithJSON(&amp;v)</code></td><td>Returns the error, keeps the body</td><td>When the body must be read twice</td></tr></tbody></table></div>
+<p>For a new handler you need only the first, the third and the fourth row. The last row exists because a body is a stream. It can be read once, like a letter that burns after reading, and that method keeps a copy for a second reader.</p>
+<h3>What validation cannot do</h3>
+<p>The rule <code>email</code> checks the form of an address. It does not know whether the mailbox exists. Only a letter with a link can prove that. In the same way no tag can tell whether a user name is still free, because between your check and your save another request may take it. Such rules belong to the database, and the chapter on the data layer shows how to turn its refusal into a clear reply.</p>
+<p>Rules run on text from strangers, so they must also be cheap. The story below shows what one expensive rule can do.</p>
+<div class="go-story"><div class="go-sh"><b>A regular expression that took down a network</b><small>2 July 2019, Cloudflare</small></div><div><p>A new rule for the web application firewall of Cloudflare held a regular expression, a pattern for searching in text, that could need an enormous number of attempts for some inputs. When it went live at 13:42 UTC, the processors that served web traffic rose to nearly 100 percent, and visitors saw 502 errors for 27 minutes. One of the repairs that Cloudflare listed was a move to an engine for such patterns with a guaranteed run time.</p><p>The package <code>regexp</code> in Go is built on the same idea, so its matching time grows only with the length of the input. The lesson for validation stays: each rule runs on input that a stranger chose, so limit the size of the body and keep the rules simple.</p></div><a href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019" target="_blank" rel="noopener">Read the source</a></div>
+<p>To keep in mind: reading comes first and fails with 400, rules come second and fail with 422 and a full list. <code>required</code> means not zero, so use a pointer where zero is a real value. And put a limit on the size of each body.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="errors" data-l="errors" hidden><div class="cv-lno">Lesson 6 of 9</div><h2>One place that answers errors</h2>
+<p>In a good hotel the staff follow a simple custom. If a lamp is broken, a tap drips or a room was booked twice, the person who notices it does not make a speech to the guest. She tells the front desk. The desk decides what the guest hears, always in the same polite form, and writes the full story into its book. The guest learns that the room will be changed. He does not learn that the booking system ran out of disk space.</p>
+<p>A web service needs the same custom. The person who notices is a handler, the front desk is one piece of middleware, and the book is the log. The comparison is weak in one place only: at the desk people think, and our middleware can only follow a fixed table from error to status.</p>
+<h3>What happens without a front desk</h3>
+<p>Let each handler write its own replies and wait half a year. One handler sends <code>{"error": "not found"}</code>, the next sends <code>{"message": "no such item"}</code>, and a third sends plain text. The phone app now needs a special case for each. Then somebody writes the shortest possible line for the unexpected case, which is to send <code>err.Error()</code> to the client. One day the database is down, and the public can read an internal address, a user name or a piece of SQL. Such details help an attacker to plan the next step, and they help nobody else.</p>
+<p>So we want two things. Each error should have the same shape, and an error that we did not plan should say nothing. For the shape there is a standard, <b>RFC 9457</b>, with the name problem details. It is a JSON object with a <code>type</code>, a <code>title</code>, the <code>status</code> and a <code>detail</code>, and it has its own content type, <code>application/problem+json</code>. A client that sees this type knows what it is reading.</p>
+<h3>Report and return</h3>
+<p>Gin has a small mailbox for errors in each Context. A handler calls <code>c.Error(err)</code>, which only puts the error into the list <code>c.Errors</code>. It writes no reply and it does not stop the function, so a <code>return</code> has to follow. Around the handler stands our middleware. It calls <code>c.Next()</code>, which runs everything further inside, and looks into the mailbox when that call comes back.</p>
+<p>How does the middleware know which status fits. In the chapter on errors you learned to create fixed errors such as <code>ErrNotFound</code> and to wrap them with <code>%w</code>, which adds words around an error and keeps the original inside. The function <code>errors.Is</code> opens the wrapping and looks for that original. Follow one error on its way. Then change <code>%w</code> to <code>%v</code>, which copies only the text, and watch the same missing item turn into a different answer.</p>
+<div class="cvz" data-viz="gsverr"></div>
+<p>With <code>%w</code> the middleware recognised the cause and chose 404. With <code>%v</code> the words were the same, but the original error was gone, so the middleware had to treat it as unknown and sent 500. One letter in the handler decided whether the customer hears that the item does not exist or that the shop is broken.</p>
+<h3>The real thing</h3>
+<p>This is the complete program. The shop has item 1 with three pieces and item 2 with none. The handler tries to reserve a piece. We cause each kind of trouble once, and <code>?db=down</code> plays a broken database.</p>
+<div class="go-run go-proj go-svc" data-k="errs"><div class="pl-h"><span>errs: c.Error and one middleware for all errors</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main.go
+serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
 <span class="ln">	&quot;errors&quot;</span>
 <span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;log&quot;</span>
 <span class="ln">	&quot;net/http&quot;</span>
 <span class="ln">	&quot;strconv&quot;</span>
 <span class="ln"></span>
@@ -585,6 +777,8 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">			p.Status, p.Title, p.Detail = http.StatusNotFound, &quot;Not Found&quot;, err.Error()</span>
 <span class="ln">		case errors.Is(err, ErrConflict):</span>
 <span class="ln">			p.Status, p.Title, p.Detail = http.StatusConflict, &quot;Conflict&quot;, err.Error()</span>
+<span class="ln">		default:</span>
+<span class="ln">			log.Printf(&quot;%s %s: %v&quot;, c.Request.Method, c.FullPath(), err)</span>
 <span class="ln">		}</span>
 <span class="ln">		c.Header(&quot;Content-Type&quot;, &quot;application/problem+json&quot;)</span>
 <span class="ln">		c.JSON(p.Status, p)</span>
@@ -621,10 +815,10 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	r.POST(&quot;/items/:id/reserve&quot;, reserve)</span>
 <span class="ln">	serve(r)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 27</b> Run the handlers first. Look at the errors when they return.</li><li><b>Line 28</b> If a handler already replied, do not write a second reply.</li><li><b>Line 31</b> The error the handler reported with c.Error.</li><li><b>Line 34</b> Wrapped errors still match their sentinel.</li><li><b>Line 39</b> The media type of RFC 9457 problem details.</li><li><b>Line 55</b> Report and return. No reply is written here.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/items/1/reserve</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 28</b> Run the handlers first. Look at the errors when they return.</li><li><b>Line 29</b> If a handler already replied, do not write a second reply.</li><li><b>Line 32</b> The error that the handler reported with c.Error.</li><li><b>Line 35</b> Wrapped errors still match the original.</li><li><b>Line 40</b> The full text of an unknown error goes into the log, and only there.</li><li><b>Line 42</b> The content type of RFC 9457 problem details.</li><li><b>Line 58</b> Report, then return. No reply is written here.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i -X POST localhost:8080/items/1/reserve</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{&quot;item&quot;:1,&quot;left&quot;:2}</pre><p class="go-cn">Happy path: 200 and the stock goes down.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/items/9/reserve</pre><pre class="go-resp">HTTP/1.1 404 Not Found
+{&quot;item&quot;:1,&quot;left&quot;:2}</pre><p class="go-cn">The good case: 200, and two are left.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/items/9/reserve</pre><pre class="go-resp">HTTP/1.1 404 Not Found
 Content-Type: application/problem+json
 
 {&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Not Found&quot;,&quot;status&quot;:404,&quot;detail&quot;:&quot;item 9: not found&quot;}</pre><p class="go-cn">ErrNotFound became 404 problem details.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/items/2/reserve</pre><pre class="go-resp">HTTP/1.1 409 Conflict
@@ -633,55 +827,33 @@ Content-Type: application/problem+json
 {&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Conflict&quot;,&quot;status&quot;:409,&quot;detail&quot;:&quot;item 2 is sold out: conflict&quot;}</pre><p class="go-cn">ErrConflict became 409.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST &#x27;localhost:8080/items/1/reserve?db=down&#x27;</pre><pre class="go-resp">HTTP/1.1 500 Internal Server Error
 Content-Type: application/problem+json
 
-{&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Internal Server Error&quot;,&quot;status&quot;:500}</pre><p class="go-cn">An unknown error is 500 with no detail. The real cause stays in the server.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/items/abc/reserve</pre><pre class="go-resp">HTTP/1.1 400 Bad Request
+{&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Internal Server Error&quot;,&quot;status&quot;:500}</pre><p class="go-cn">An unknown error is 500 without detail. The real cause is in the log below.</p></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/items/abc/reserve</pre><pre class="go-resp">HTTP/1.1 400 Bad Request
 Content-Type: application/json; charset=utf-8
 
-{&quot;error&quot;:&quot;id must be a number&quot;}</pre><p class="go-cn">AbortWithStatusJSON wrote the reply itself, so the error middleware leaves it alone.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:31:15 listening on :8080
-2026/12/25 00:31:15 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="note note-warn"><b>Common mistake</b><div>A map like stock shared by all requests needs a mutex in a real server, because Gin runs every request in its own goroutine. It is left out here only to keep the example short. The data chapter moves it into Postgres.</div></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="versus" data-l="versus" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>Gin or the standard library</h2>
-<div class="vt-talk" hidden>Here is the hello route again, written with only the standard library. It is a few lines longer, it has no dependency, and since Go 1.22 the ServeMux understands methods and path values. Both are good choices. Teams pick Gin when they want binding and validation tags, route groups and the many ready made middleware. Teams stay with the standard library when the service is small, when they want the fewest dependencies, or when security reviews of every module are expensive.</div>
+{&quot;error&quot;:&quot;id must be a number&quot;}</pre><p class="go-cn">AbortWithStatusJSON wrote the reply itself, so the error middleware leaves it alone.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:34:37 listening on :8080
+2026/12/25 23:34:37 POST /items/:id/reserve: dial tcp 10.0.0.5:5432: connection refused
+2026/12/25 23:34:37 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first reply is the good case, and two pieces are left. Item 9 does not exist, so the reply is 404 with a detail that a person can read. Item 2 is sold out. The status 409, conflict, says that the request was fine but does not fit the present state, and that it may work later. In both cases the <code>detail</code> is the text of our own error, written by us with the client in mind.</p>
+<p>Compare the fourth reply with the log. The client reads Internal Server Error, the status 500 and nothing more. In the log stands the whole truth, with the method, the route and the address <code>10.0.0.5:5432</code>. This split is the heart of the lesson. The people who can repair the database get all the details, and strangers get none.</p>
+<p>The last reply has another shape. The id was not a number, and the handler used <code>AbortWithStatusJSON</code> to write a reply itself. The middleware saw <code>c.Writer.Written()</code> and left it alone, because a reply can be sent only once. It works, and it also shows how quickly a second shape creeps in. In your own service define an <code>ErrBadInput</code> and send it the same way as the others. One of the exercises asks for that.</p>
+<h3>Under the surface</h3>
+<p>Why does nothing explode when the handler forgets to write a reply. Gin holds the status in its own writer until the first byte of the body goes out. During this time the middleware may still choose. After the first byte the status line has left the building, and no code can call it back. You may know this from the message about superfluous headers that the standard library prints in such a case. So an error that happens in the middle of a long reply, for example while a big file is being sent, can no longer become a 500. All you can do is log it and cut the connection.</p>
+<p>The order matters here too. In the program <code>Recovery</code> is outside and <code>Errors</code> is inside. If a handler panics, the code after <code>c.Next()</code> in the error middleware does not run, because the program is already running back through the calls. Recovery catches it further out. If you want panics in the same shape, let your own recovery write the same problem object.</p>
+<h3>The price, and where people go wrong</h3>
+<p>A central table has to be fed. If a new kind of error is not in it, clients see 500 for something that was their own mistake, and your alarm goes off at night for nothing. So watch the log for unknown errors and move the ones that are not faults into the table. Do not go to the other extreme and invent forty kinds. A client can do only a handful of different things: correct the input, log in, wait and try again, or give up. The statuses 400, 401, 403, 404, 409, 422, 429 and 500 cover nearly every case.</p>
+<p>A common mistake is to call <code>c.Error</code> and forget the <code>return</code>. The handler then goes on, saves something or writes 200, and the client believes that all went well. Another is to log the same error in the store, in the service and in the handler, so that one failure looks like three. Wrap it on the way up, and log it once at the front desk.</p>
+<div class="note note-warn"><b>Common mistake</b><div>The map <code>stock</code> is shared by all requests, and Gin runs each request in its own goroutine. A real server needs a mutex around it, or a database. It is left out here to keep the example short. The chapter on the data layer moves such a number into Postgres.</div></div>
+<p>To keep in mind: handlers report with <code>c.Error</code> and return. One middleware turns known errors into statuses and unknown ones into a silent 500 with a full log line. Wrap with <code>%w</code>, or the middleware cannot see the cause.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="versus" data-l="versus" hidden><div class="cv-lno">Lesson 7 of 9</div><h2>Gin or the standard library, measured</h2>
+<p>If you hang one picture on a wall, a hammer is enough. If you furnish a whole house, you rent a van with a full tool box. The van needs fuel, a place to park and somebody who knows how to drive it. Nobody would call the hammer a worse tool. The question is only how many walls you have.</p>
+<p>So let us count the walls. In this lesson we write the hello route once more without Gin, then we measure what the van costs, and at the end you get a way to decide that does not depend on taste.</p>
+<h3>The same route without Gin</h3>
+<p>Since Go 1.22 the standard <code>ServeMux</code> understands methods and named places in a path. Before that version many teams took a framework only because of the router. That reason is gone. The next program has no dependency at all, so its <code>go.mod</code> has only the name and the Go version.</p>
 <div class="go-run go-proj go-svc" data-k="stdlib"><div class="pl-h"><span>stdlib: the same route with net/http only</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
 main.go
 serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/stdlib</span>
 <span class="ln"></span>
 <span class="ln">go 1.27</span>
-</pre></div><div class="go-mf"><div class="pl-h"><span>serve.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
-<span class="ln"></span>
-<span class="ln">import (</span>
-<span class="ln">	&quot;context&quot;</span>
-<span class="ln">	&quot;errors&quot;</span>
-<span class="ln">	&quot;log&quot;</span>
-<span class="ln">	&quot;net/http&quot;</span>
-<span class="ln">	&quot;os&quot;</span>
-<span class="ln">	&quot;os/signal&quot;</span>
-<span class="ln">	&quot;syscall&quot;</span>
-<span class="ln">	&quot;time&quot;</span>
-<span class="ln">)</span>
-<span class="ln"></span>
-<span class="ln">// serve runs h on PORT until Ctrl+C or SIGTERM, then gives open requests 5 seconds to finish.</span>
-<span class="ln">func serve(h http.Handler) {</span>
-<span class="ln">	port := os.Getenv(&quot;PORT&quot;)</span>
-<span class="ln">	if port == &quot;&quot; {</span>
-<span class="ln">		port = &quot;8080&quot;</span>
-<span class="ln">	}</span>
-<span class="ln">	srv := &amp;http.Server{Addr: &quot;:&quot; + port, Handler: h, ReadHeaderTimeout: 5 * time.Second}</span>
-<span class="ln">	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)</span>
-<span class="ln">	defer stop()</span>
-<span class="ln">	go func() {</span>
-<span class="ln">		if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {</span>
-<span class="ln">			log.Fatal(err)</span>
-<span class="ln">		}</span>
-<span class="ln">	}()</span>
-<span class="ln">	log.Printf(&quot;listening on :%s&quot;, port)</span>
-<span class="ln">	&lt;-ctx.Done()</span>
-<span class="ln">	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)</span>
-<span class="ln">	defer cancel()</span>
-<span class="ln">	if err := srv.Shutdown(shut); err != nil {</span>
-<span class="ln">		log.Printf(&quot;shutdown: %v&quot;, err)</span>
-<span class="ln">	}</span>
-<span class="ln">	log.Print(&quot;stopped cleanly&quot;)</span>
-<span class="ln">}</span>
 </pre></div><div class="go-mf"><div class="pl-h"><span>main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
 <span class="ln"></span>
 <span class="ln">import (</span>
@@ -701,20 +873,75 @@ serve.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><sma
 <span class="ln">	})</span>
 <span class="ln">	serve(mux)</span>
 <span class="ln">}</span>
-</pre><ol class="pl-notes"><li><b>Line 10</b> Method and wildcard in the pattern, Go 1.22 and newer.</li><li><b>Line 16</b> The standard library version of c.Param.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i &#x27;localhost:8080/hello/asha?lang=hi&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
+</pre><ol class="pl-notes"><li><b>Line 10</b> Method and named place in the pattern, Go 1.22 and newer.</li><li><b>Line 16</b> The standard library version of c.Param.</li></ol></div><div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, go1.27.5)</b><div class="go-call go-ok"><pre class="go-req">$ curl -i &#x27;localhost:8080/hello/asha?lang=hi&#x27;</pre><pre class="go-resp">HTTP/1.1 200 OK
 Content-Type: application/json
 
 {&quot;greeting&quot;:&quot;hello asha&quot;,&quot;lang&quot;:&quot;hi&quot;}</pre></div><div class="go-call go-bad"><pre class="go-req">$ curl -i -X POST localhost:8080/hello/asha</pre><pre class="go-resp">HTTP/1.1 405 Method Not Allowed
 Allow: GET, HEAD
 Content-Type: text/plain; charset=utf-8
 
-Method Not Allowed</pre><p class="go-cn">The Go 1.22 ServeMux answers 405 on its own, with Allow: GET, HEAD, because a GET pattern also serves HEAD.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 00:36:14 listening on :8080
-2026/12/25 00:36:14 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
-<div class="vs"><div class="vs-h">Standard library ServeMux</div><div class="tw"><table class="cvt "><thead><tr><th>No dependency, no upgrades to track</th><th>Methods and {id} wildcards, 405 for free</th><th>You write JSON helpers and validation</th><th>Middleware is func(http.Handler) http.Handler</th></tr></thead><tbody><tr><td>G</td></tr><tr><td>i</td></tr><tr><td>n</td></tr><tr><td> </td></tr><tr><td>v</td></tr><tr><td>1</td></tr><tr><td>.</td></tr><tr><td>1</td></tr><tr><td>2</td></tr><tr><td>.</td></tr><tr><td>0</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> ['About forty module paths in go.sum, counted on the build machine', 'Groups, binding tags, c.JSON, Recovery, Logger', 'gin-contrib has CORS, sessions, gzip and more', 'Its own gin.HandlerFunc, wraps net/http middleware with gin.WrapH']</p></div>
-<div class="tw"><table class="cvt "><thead><tr><th>Gin v1.12.0 changes worth knowing (from its CHANGELOG)</th><th>What it means for you</th></tr></thead><tbody><tr><td><code>c.GetError</code> and <code>c.GetErrorSlice</code></td><td>Read typed values out of the context without your own type assertion</td></tr><tr><td>Binding with <code>encoding.TextUnmarshaler</code> in uri and query</td><td>Your own types, such as a date, can bind from the query</td></tr><tr><td>Option to use the escaped path</td><td>Routes can match on <code>%2F</code> encoded paths when you turn it on</td></tr><tr><td>Recovery ignores <code>http.ErrAbortHandler</code></td><td>A deliberate abort no longer fills the log with a stack</td></tr><tr><td>Needs Go 1.25 or newer</td><td>Older toolchains must stay on an older Gin</td></tr></tbody></table></div>
-<div class="scene"><div class="scene-h">Real world scenario: picking a framework for a new team service</div><p>A payments team starts a small internal service with five routes. They pick the standard library, because their security review counts every module. A product team starts a public API with fifty routes, versioned groups and many input rules. They pick Gin, and write one error middleware on the first day. Both write handlers that take an interface for storage, so tests stay simple either way. The testing chapter of this part shows how.</p></div>
-<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>From beginner to expert</h2>
-<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Start a Gin server, add GET and POST routes, read <code>c.Param</code> and <code>c.Query</code>, reply with <code>c.JSON</code>.</p></div><div class="ld-p" data-ld="college" hidden><p>Group routes by version, bind JSON, query and path values with rules, answer 400 and 422 correctly, use one error middleware.</p></div><div class="ld-p" data-ld="masters" hidden><p>Know the radix tree and its rules (static first, one name per wildcard), 301 and 405 settings, custom validators and field names, problem details, and when the standard library is enough.</p></div><div class="ld-p" data-ld="research" hidden><p>Design the API surface for many teams: versioning policy, OpenAPI from the same structs, contract tests, dependency review of every module, and a plan for framework upgrades.</p></div></div>
+Method Not Allowed</pre><p class="go-cn">The ServeMux answers 405 on its own, with Allow: GET, HEAD.</p></div></div><div class="go-out"><b>The server's own log during the run</b><pre>2026/12/25 23:39:11 listening on :8080
+2026/12/25 23:39:11 stopped cleanly</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules and a network port. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The first reply carries the same JSON as the one from Gin. The handler needed a few more lines: it reads the query, fills in the default and sets the content type by hand. The second reply is even better than the default of Gin. The standard router answered 405 and named the allowed methods by itself. HEAD is in the list, because a GET pattern also serves HEAD, which asks for the headers without a body.</p>
+<p>For three routes this is a fine service. Now imagine the sign up form from the last lesson with four fields and nine rules, in twenty handlers. This is where the hand made version grows, and where we saw mistakes creep in.</p>
+<h3>What Gin adds to your program</h3>
+<p>Next we build two programs that do the same thing. Both answer pong on one address. One uses only the standard library and the other uses Gin. We count the packages that are compiled into each, the modules by other authors, and the size of the finished files in kilobytes.</p>
+<div class="go-run go-proj go-svc" data-k="cost"><div class="pl-h"><span>cost: packages, modules and kilobytes of two small servers</span><small>3 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+std/main.go
+withgin/main.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/cost</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>std/main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;fmt&quot;</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	http.HandleFunc(&quot;GET /ping&quot;, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, &quot;pong&quot;) })</span>
+<span class="ln">	http.ListenAndServe(&quot;:8080&quot;, nil)</span>
+<span class="ln">}</span>
+</pre><ol class="pl-notes"><li><b>Line 10</b> Short, for the measurement only. A real server sets timeouts.</li></ol></div><div class="go-mf"><div class="pl-h"><span>withgin/main.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import &quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln"></span>
+<span class="ln">func main() {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	r.GET(&quot;/ping&quot;, func(c *gin.Context) { c.String(200, &quot;pong&quot;) })</span>
+<span class="ln">	r.Run(&quot;:8080&quot;)</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go list -deps ./std | wc -l
+191
+$ go list -deps ./withgin | wc -l
+323
+$ go list -deps -f &quot;{{with .Module}}{{.Path}}{{end}}&quot; ./withgin | sort -u | grep -v example.com | grep -c .
+19
+$ CGO_ENABLED=0 go build -ldflags &quot;-s -w&quot; -o app-std ./std &amp;&amp; CGO_ENABLED=0 go build -ldflags &quot;-s -w&quot; -o app-gin ./withgin &amp;&amp; du -k app-std app-gin
+5732	app-std
+14600	app-gin</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div>
+<p>The small server consists of 191 packages, all from the Go project itself. The one with Gin has 323, so 132 more. They come from 19 modules, each with its own authors, releases and possible security notices. The finished file grew from about 5.7 to about 14.6 megabytes. For a server these nine megabytes hardly matter, since a container image has room for them. They matter for a small tool that people download, or for a function in the cloud that has to start quickly.</p>
+<p>The number to think about is 19. Each of these modules can have a security problem that has nothing to do with your code. You will hear about it from <code>govulncheck</code>, the official checker that reads your program and tells you which known problems it can really reach. Run it in your build each day. Then an update is a small task on a normal morning and no emergency. The standard library has security fixes as well, and you get them by updating Go.</p>
+<h3>What does not count</h3>
+<p>You will find many charts on the internet that rank frameworks by requests per second. They measure an empty handler. If your handler asks a database and waits one millisecond, that single wait is more than ten times as long as the 64 microseconds or less that Gin needed for a whole request in the log of lesson two. Removing the framework would make such a request faster by a few percent at best. A missing index in the database, or a query inside a loop, costs a hundred times more.</p>
+<p>The other wrong argument is that serious companies use this one or that one. Big companies have teams that maintain their own tools. Your question is what five people can understand and keep up to date.</p>
+<h3>A way to decide</h3>
+<p>Start with the standard library when the service has a handful of routes, when input is simple, when it is a tool or a library that others include, or when each new dependency has to pass a review. Take Gin when there are many routes with rich input, when the team knows it already, or when you need its finished middleware for sessions, CORS and compression. If you are unsure, begin without it. Handlers that call a separate service package can move later in an afternoon, because only the outer lines change.</p>
+<div class="vs"><div class="vs-h">Standard library ServeMux</div><div class="tw"><table class="cvt "><thead><tr><th>No dependency beside Go itself</th><th>Methods and named places, 405 for free</th><th>You write JSON helpers and validation</th><th>Middleware is func(http.Handler) http.Handler, shared by all routers</th></tr></thead><tbody><tr><td>G</td></tr><tr><td>i</td></tr><tr><td>n</td></tr><tr><td> </td></tr><tr><td>v</td></tr><tr><td>1</td></tr><tr><td>.</td></tr><tr><td>1</td></tr><tr><td>2</td></tr><tr><td>.</td></tr><tr><td>0</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> ['19 modules by other authors', 'Groups, binding tags, c.JSON, Recovery, Logger', 'gin-contrib has CORS, sessions, gzip and more', 'Middleware is gin.HandlerFunc, only for Gin']</p></div>
+<p>The two columns name the same facts from both sides. Look at the last line in each. It decides how easily a piece of middleware can be shared. The standard form works with every router in the Go world, and Gin has its own form. There are bridges, <code>gin.WrapH</code> for a whole handler and <code>gin.WrapF</code> for a function, so you can hang a standard handler into Gin. The other direction is harder, and this is the real lock.</p>
+<p>So keep the lock small. Let the handler do three things: bind, call a function that knows nothing about Gin, and write the reply. If <code>*gin.Context</code> never appears in the lower layers, a change of framework touches one folder. It also makes your tests simpler, as the testing chapter will show.</p>
+<h3>Living with a framework</h3>
+<p>Gin follows the usual version numbers. Within version 1 your code should keep compiling, and a new middle number may raise the version of Go that is needed. Version 1.12.0 of 28 February 2026 asks for Go 1.25. Read the change log before an update. The table shows what was new in this release and what it means for the code on this page.</p>
+<div class="tw"><table class="cvt "><thead><tr><th>New in Gin v1.12.0 (from its CHANGELOG)</th><th>What it means for you</th></tr></thead><tbody><tr><td><code>c.GetError</code> and <code>c.GetErrorSlice</code></td><td>Read an error out of the context without your own type assertion</td></tr><tr><td>Binding with <code>encoding.TextUnmarshaler</code> in path and query</td><td>Your own types, such as a date, can be bound from the query</td></tr><tr><td>An option to use the escaped path</td><td>Routes can match the path as it was sent, for example with <code>%2F</code> in it</td></tr><tr><td>Recovery ignores <code>http.ErrAbortHandler</code></td><td>A deliberate abort no longer fills the log like a crash</td></tr></tbody></table></div>
+<p>None of these changes forces you to rewrite anything. They are typical for a mature project: small conveniences, and many small repairs in the router and in the logger.</p>
+<p>To keep in mind: the router alone is no reason to add a framework any more. Binding, groups and finished middleware are. Count the modules, keep the framework at the edge of your code, and never decide by a chart of empty handlers.</p>
+<nav class="cv-lnav"></nav></article><article class="cv-lesson" id="levels" data-l="levels" hidden><div class="cv-lno">Lesson 8 of 9</div><h2>Practice: from the first route to a team API</h2>
+<p>You have now met every part of a Gin service once. The ladder below puts them in order of depth, so that you can see where you stand. Then come two small programs to complete in the browser, a lab for your own computer and three longer tasks.</p>
+<div class="ladder"><div class="ld-h">One idea, four depths</div><div class="ld-tabs" role="tablist"><button type="button" class="ld-t on" data-ld="school">School</button><button type="button" class="ld-t" data-ld="college">College</button><button type="button" class="ld-t" data-ld="masters">Masters</button><button type="button" class="ld-t" data-ld="research">Research</button></div><div class="ld-p" data-ld="school"><p>Start a Gin server, add GET and POST routes, read <code>c.Param</code> and <code>c.Query</code>, reply with <code>c.JSON</code>.</p></div><div class="ld-p" data-ld="college" hidden><p>Group routes by version, bind JSON, query and path values with rules, answer 400 and 422 correctly, use one error middleware.</p></div><div class="ld-p" data-ld="masters" hidden><p>Know the radix tree and its rules, the moment when a route copies its middleware, the reuse of the Context, pointers for optional values, body limits, and when the standard library is enough.</p></div><div class="ld-p" data-ld="research" hidden><p>Design the API for many teams: a policy for versions, a description made from the same structs, tests of the contract between services, a review of every module, and a plan for upgrades of the framework.</p></div></div>
 <div class="py-grow"><div class="pg-c pg-b"><b>Beginner</b><div>Routes and JSON replies.</div></div><div class="pg-c pg-m"><b>Intermediate</b><div>Binding, validation and errors for a real API.</div></div><div class="pg-c pg-x"><b>Expert</b><div>API design and framework choice for a team.</div></div></div>
 <div class="go-task"><div class="go-task-h"><span class="go-lv go-lv-e">Easy</span><b>Practice: Match a path pattern</b></div><div class="go-task-t"><p>Complete <code>match</code> so that a pattern like <code>/users/:id</code> matches a path with the same number of segments, where a segment starting with a colon matches any non empty segment. The program must print <code>true true false false</code>.</p></div><div class="go-want"><b>When it works, it prints</b><pre>true true false false</pre></div><div class="go-run"><div class="pl-h"><span>Starter code</span><small>Go</small></div><pre class="src go-src"><span class="ln">package main</span>
 <span class="ln"></span>
@@ -804,21 +1031,79 @@ Method Not Allowed</pre><p class="go-cn">The Go 1.22 ServeMux answers 405 on its
 <span class="ln">	_ = json.Unmarshal</span>
 <span class="ln">}</span>
 </pre></div></details></div>
-<div class="ga-lab"><b>Hands on lab: a small books API in Gin</b><div><ol><li>Start from the <code>groups</code> example. Add <code>POST /api/v1/books</code> that binds the fields <code>title</code> and <code>year</code> with <code>binding:"required,min=1"</code> and <code>binding:"gte=1450,lte=2026"</code>.</li><li>Answer 201 with a Location header, 400 for broken JSON and 422 with a field list.</li><li>Add <code>GET /api/v1/books/:id</code> with <code>ShouldBindUri</code> and a 404 through <code>c.Error</code> and one error middleware.</li><li>Run it with <code>go run .</code> and test every status with curl. Write the curl lines and the replies into a README.</li></ol></div></div>
+<div class="ga-lab"><b>Hands on lab: a small books API in Gin</b><div><ol><li>Start from the <code>groups</code> example. Add <code>POST /api/v1/books</code> that binds the fields <code>title</code> and <code>year</code> with <code>binding:"required,min=1"</code> and <code>binding:"gte=1450,lte=2026"</code>.</li><li>Answer 201 with a Location header, 400 for broken JSON and 422 with a list of fields.</li><li>Add <code>GET /api/v1/books/:id</code> with <code>ShouldBindUri</code> and a 404 through <code>c.Error</code> and one error middleware.</li><li>Limit every body to one megabyte and turn on the 405 answer.</li><li>Run it with <code>go run .</code> and test every status with curl. Write the curl lines and the replies into a README.</li></ol></div></div>
 <h3>Assignments</h3>
 <ol class="go-assign">
-<li><b>Easy.</b> Add <code>r.NoMethod</code> next to <code>HandleMethodNotAllowed</code> and make the 405 reply use the same JSON shape as your 404.</li>
-<li><b>Medium.</b> Register a custom validator tag <code>isbn13</code> with <code>RegisterValidation</code> and use it on a book field. Prove it with one good and one bad request.</li>
-<li><b>Hard.</b> Write the same three routes with the standard library and with Gin. Count the lines, the modules in go.sum, and list what each version does on a wrong method, a trailing slash and broken JSON.</li>
+<li><b>Easy.</b> In the <code>errs</code> program add an error <code>ErrBadInput</code>. Report the bad id with <code>c.Error</code> and map it to 400, so that all five replies have the same shape.</li>
+<li><b>Medium.</b> Write a test that walks through <code>r.Routes()</code> and fails when any route below <code>/admin</code> answers without a key. Run it against the <code>late</code> program. A model solution is below.</li>
+<li><b>Hard.</b> Write the same three routes with the standard library and with Gin. Count the lines and the modules, and list what each version does on a wrong method, a trailing slash and broken JSON.</li>
 </ol>
+<details class="go-sol"><summary>Show the model solution for the medium task</summary><div><p>The test does not name the routes. It asks the router for all of them, so a route that somebody adds next year is covered without a new line. It replaces the parameter by a real value and sends the request without the key.</p><div class="go-run go-proj go-svc" data-k="guard"><div class="pl-h"><span>guard: a test that finds the open door</span><small>2 files</small></div><div class="go-tree"><b>Folder</b><pre>go.mod
+main_test.go</pre></div><div class="go-mf"><div class="pl-h"><span>go.mod</span><small>mod</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">module example.com/guard</span>
+<span class="ln"></span>
+<span class="ln">go 1.27</span>
+<span class="ln"></span>
+<span class="ln">require (</span>
+<span class="ln">	github.com/gin-gonic/gin v1.12.0</span>
+<span class="ln">)</span>
+</pre></div><div class="go-mf"><div class="pl-h"><span>main_test.go</span><small>Go</small></div><pre class="go-src go-plain" data-no-try="1"><span class="ln">package main</span>
+<span class="ln"></span>
+<span class="ln">import (</span>
+<span class="ln">	&quot;net/http&quot;</span>
+<span class="ln">	&quot;net/http/httptest&quot;</span>
+<span class="ln">	&quot;strings&quot;</span>
+<span class="ln">	&quot;testing&quot;</span>
+<span class="ln"></span>
+<span class="ln">	&quot;github.com/gin-gonic/gin&quot;</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">func router() *gin.Engine {</span>
+<span class="ln">	r := gin.New()</span>
+<span class="ln">	ok := func(c *gin.Context) { c.Status(http.StatusOK) }</span>
+<span class="ln">	admin := r.Group(&quot;/admin&quot;)</span>
+<span class="ln">	admin.GET(&quot;/report&quot;, ok)</span>
+<span class="ln">	admin.Use(func(c *gin.Context) {</span>
+<span class="ln">		if c.GetHeader(&quot;X-Staff-Key&quot;) == &quot;&quot; {</span>
+<span class="ln">			c.AbortWithStatus(http.StatusUnauthorized)</span>
+<span class="ln">		}</span>
+<span class="ln">	})</span>
+<span class="ln">	admin.GET(&quot;/staff&quot;, ok)</span>
+<span class="ln">	admin.DELETE(&quot;/staff/:id&quot;, ok)</span>
+<span class="ln">	return r</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">func TestAdminIsClosed(t *testing.T) {</span>
+<span class="ln">	r := router()</span>
+<span class="ln">	for _, rt := range r.Routes() {</span>
+<span class="ln">		if !strings.HasPrefix(rt.Path, &quot;/admin&quot;) {</span>
+<span class="ln">			continue</span>
+<span class="ln">		}</span>
+<span class="ln">		t.Run(rt.Method+rt.Path, func(t *testing.T) {</span>
+<span class="ln">			rec := httptest.NewRecorder()</span>
+<span class="ln">			path := strings.ReplaceAll(rt.Path, &quot;:id&quot;, &quot;1&quot;)</span>
+<span class="ln">			r.ServeHTTP(rec, httptest.NewRequest(rt.Method, path, nil))</span>
+<span class="ln">			if rec.Code != http.StatusUnauthorized {</span>
+<span class="ln">				t.Errorf(&quot;without a key: got %d, want 401&quot;, rec.Code)</span>
+<span class="ln">			}</span>
+<span class="ln">		})</span>
+<span class="ln">	}</span>
+<span class="ln">}</span>
+</pre></div><div class="go-out"><b>Real run on the build machine (go1.27.5)</b><pre>$ go test .
+--- FAIL: TestAdminIsClosed (0.00s)
+    --- FAIL: TestAdminIsClosed/GET/admin/report (0.00s)
+        main_test.go:38: without a key: got 200, want 401
+FAIL
+FAIL	example.com/guard	0.005s
+FAIL</pre></div><div class="py-local go-bm"><b>Run on the build machine.</b> The browser Go runner of this site cannot run this program, because it needs third party modules. It ran for real with go1.27.5 on the machine that built this page, and the output below is copied from that run. The build used spare ports, which the page shows as 8080 for the server and 5432 for Postgres, the ports you use at home. Run it yourself with the steps in the setup box of this chapter.</div></div><p>The run fails, and that is what we want from it. It names <code>GET/admin/report</code> and says got 200, want 401. The other two routes passed, so they are not mentioned. Move the <code>Use</code> call above the first route and the test turns green.</p></div></details>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="recap" data-l="recap" hidden><div class="cv-lno">Lesson 9 of 9</div><h2>Chapter summary</h2>
-<ol class="rc"><li><b>Gin</b>: an http.Handler with fast routing, groups, binding, middleware and helpers. <code>gin.Default()</code> adds Logger and Recovery.</li><li><b>Router</b>: one radix tree per method. Static first, then <code>:param</code>, then <code>*catch all</code>. 301 for trailing slashes, 405 only when you turn it on.</li><li><b>Groups</b>: shared prefix and middleware, used for <code>/api/v1</code> and <code>/api/v2</code>.</li><li><b>Binding</b>: <code>ShouldBindJSON</code>, <code>ShouldBindQuery</code>, <code>ShouldBindUri</code> plus <code>binding</code> tags. Broken JSON 400, broken rules 422.</li><li><b>Errors</b>: handlers call <code>c.Error</code>, one middleware writes problem details. Never leak internal errors.</li><li><b>Choice</b>: the Go 1.22 ServeMux is enough for small services. Gin pays off in larger APIs.</li></ol><p class="rc-next"><b>Next:</b> Go services 1.2: middleware and auth.</p>
+<p>A request comes in through the standard server, finds its place in a tree, runs through a copied list of middleware and reaches your handler with a borrowed Context. The handler binds, calls your own code, and either replies or reports an error. Everything in this chapter has its place on that short way.</p>
+<ol class="rc"><li><b>Gin</b>: an http.Handler with fast routing, groups, binding, middleware and helpers. <code>gin.Default()</code> adds Logger and Recovery.</li><li><b>Context</b>: belongs to one request until the handler returns, then it is used again. Copy it, or take plain values, before a goroutine outlives the handler.</li><li><b>Router</b>: one radix tree per method. Fixed text first, then <code>:param</code>, then <code>*catch all</code>. 301 for a trailing slash, 405 only when you turn it on.</li><li><b>Groups</b>: a shared prefix and middleware. A route copies the list when it is registered, so <code>Use</code> comes first.</li><li><b>Binding</b>: broken JSON 400, broken rules 422 with a full list. <code>required</code> means not zero. Limit the body size.</li><li><b>Errors</b>: handlers call <code>c.Error</code> and return, one middleware writes problem details, unknown errors are logged and hidden.</li><li><b>Choice</b>: the ServeMux is enough for small services. Gin pays off with many routes and rich input.</li></ol><p class="rc-next"><b>Next:</b> Middleware and auth: request ids, tokens, roles, CORS and rate limits.</p>
 <nav class="cv-lnav"></nav></article>
   </section>
   <section class="cv-pane" data-pane="formulas" role="tabpanel" hidden></section><section class="cv-pane" data-pane="problems" role="tabpanel" hidden></section><section class="cv-pane" data-pane="quiz" role="tabpanel" hidden></section><section class="cv-pane" data-pane="summary" role="tabpanel" hidden></section>
   <nav class="cv-pager"><span></span><a class="next" href="./go-gin-middleware.html" data-topic="go-gin-middleware"><small>Next topic</small><b>Middleware and auth</b></a></nav>
 </div>
-<script type="application/json" id="cvdata">{"slug": "go-gin", "topic": "go-gin", "subject": "golang", "title": "Gin: routing, binding, validation and errors", "codes": {}, "quiz": [{"lv": "e", "q": "What does gin.Default() add that gin.New() does not?", "o": ["A database", "The Logger and Recovery middleware", "TLS", "A cache"], "a": 1, "hint": "Two middleware.", "why": "gin.New() starts with no middleware at all."}, {"lv": "e", "q": "How do you read :id from /users/:id in a Gin handler?", "o": ["c.Query(\"id\")", "c.Param(\"id\")", "r.PathValue(\"id\")", "c.Get(\"id\")"], "a": 1, "hint": "Path values are params.", "why": "r.PathValue is the standard library version."}, {"lv": "e", "q": "Which call writes status 200 and a JSON body?", "o": ["c.String(200, x)", "c.JSON(http.StatusOK, x)", "c.Status(200)", "c.Next()"], "a": 1, "hint": "The JSON helper.", "why": "It also sets Content-Type to application/json."}, {"lv": "e", "q": "What is a route group for?", "o": ["Faster JSON", "A shared path prefix and shared middleware for many routes", "Load balancing", "Logging only"], "a": 1, "hint": "Prefix plus middleware.", "why": "For example /api/v1 with auth."}, {"lv": "m", "q": "A body is valid JSON but email fails the email rule. Best status?", "o": ["400", "422 Unprocessable Content", "404", "500"], "a": 1, "hint": "Readable but wrong.", "why": "400 is for a body that cannot be read at all."}, {"lv": "m", "q": "Routes /users/new and /users/:id both exist. What does GET /users/new run?", "o": ["The :id handler with id new", "The /users/new handler, static routes are tried first", "Gin panics at start", "404"], "a": 1, "hint": "Static first.", "why": "The request below proves it on Gin v1.12.0."}, {"lv": "m", "q": "Only GET /ping exists. What does POST /ping get by default in Gin?", "o": ["405", "404, because HandleMethodNotAllowed is false by default", "200", "301"], "a": 1, "hint": "Check the default.", "why": "Set r.HandleMethodNotAllowed = true to get 405 with an Allow header."}, {"lv": "m", "q": "Why use ShouldBindJSON instead of BindJSON?", "o": ["It is faster", "It returns the error so you write the reply in your API’s own shape", "It skips validation", "It reads the body twice"], "a": 1, "hint": "Control the reply.", "why": "BindJSON writes a plain 400 and aborts."}, {"lv": "h", "q": "An error middleware calls c.Next() and then reads c.Errors. Why check c.Writer.Written() too?", "o": ["For speed", "A handler may already have written a reply, and a second reply would be wrong", "To log", "Gin requires it"], "a": 1, "hint": "One reply per request.", "why": "AbortWithStatusJSON writes the reply itself."}, {"lv": "h", "q": "Why is a request with GET /users/42/ answered with 301?", "o": ["A bug", "RedirectTrailingSlash is on by default and /users/42 exists", "Gin needs HTTPS", "The path is too long"], "a": 1, "hint": "Default setting.", "why": "Other methods get 307 so the body is kept."}, {"lv": "h", "q": "Why does the error middleware send no detail for an unknown error?", "o": ["To save bytes", "Internal messages can leak addresses, SQL and secrets to strangers", "JSON cannot hold it", "RFC 9457 forbids detail"], "a": 1, "hint": "Defensive.", "why": "Log the detail on the server with the request id instead."}, {"lv": "x", "q": "Interview: why is routing speed rarely a reason to pick Gin over the standard library?", "o": ["Gin is slower", "Database and network time are far larger than the time to match a route", "The standard library has no router", "Go is compiled"], "a": 1, "hint": "Where time goes.", "why": "Pick a framework for features, team habits and maintenance."}], "calc": [{"lv": "e", "q": "A radix tree holds /api/v1/users and /api/v1/posts. How many characters does the shared node api/v1/ hold?", "ans": "7", "hint": "Count a, p, i, slash, v, 1, slash.", "steps": ["api is 3 characters.", "Two slashes and v1 add 4.", "<span class=\"eq\">3 + 4 = 7<\/span>"]}, {"lv": "e", "q": "gin.Default() plus one handler on a route. How many handlers are in the chain?", "ans": "3", "hint": "Logger, Recovery, yours.", "steps": ["Logger is 1.", "Recovery is 2.", "<span class=\"eq\">your handler makes 3<\/span>"]}, {"lv": "m", "q": "A group /api has a group /v2 with route /books/:id. What is the full pattern length in characters?", "ans": "17", "hint": "/api/v2/books/:id.", "steps": ["/api is 4, /v2 is 3.", "/books is 6, /:id is 4.", "<span class=\"eq\">4 + 3 + 6 + 4 = 17<\/span>"]}, {"lv": "m", "q": "A sign up body breaks 3 binding rules. How many entries are in the 422 errors list?", "ans": "3", "hint": "One per failed field rule.", "steps": ["The validator checks every field.", "Each failed field gives one FieldError.", "<span class=\"eq\">3 entries<\/span>"]}, {"lv": "h", "q": "Page size defaults to 20 and is capped at 100. A client asks for 2,450 items in pages of 100. How many requests does it need?", "ans": "25", "hint": "Round up.", "steps": ["2,450 / 100 = 24.5.", "A last partial page is still a request.", "<span class=\"eq\">25 requests<\/span>"]}, {"lv": "h", "q": "A list scan checks 300 routes one by one. A tree walk for /api/v1/users/42 visits one node per piece: /, api/v1/, users, /, :id. How many fewer checks does the tree make?", "ans": "295", "hint": "300 minus 5.", "steps": ["The list may check all 300.", "The tree visits 5 nodes.", "<span class=\"eq\">300 - 5 = 295<\/span>"]}], "assign": [], "must": [["Engine", "gin.Default() = gin.New() + Logger + Recovery. The engine is an http.Handler: run it with http.Server and Shutdown."], ["Routes", "r.GET(\"/users/:id\", h), c.Param, c.Query, c.DefaultQuery. Static before :param before *catch all. HandleMethodNotAllowed is off by default."], ["Groups", "v1 := r.Group(\"/api/v1\", mw...). Health checks and login outside protected groups."], ["Binding", "ShouldBindJSON, ShouldBindQuery (form tags), ShouldBindUri (uri tags). binding:\"required,email,min=2,oneof=a b\". 400 for unreadable, 422 for rules."], ["Errors", "c.Error(err) and return. One middleware: c.Next(), check c.Errors and c.Writer.Written(), write problem details. No internal details to clients."]], "summary": "<p>Gin adds a fast tree router, groups, binding with rules and middleware on top of net/http. Answer 400 for unreadable input, 422 for broken rules, and write every error in one shape.<\/p>"}</script>
+<script type="application/json" id="cvdata">{"slug": "go-gin", "topic": "go-gin", "subject": "golang", "title": "Gin: routing, binding, validation and errors", "codes": {}, "quiz": [{"lv": "e", "q": "What does gin.Default() add that gin.New() does not?", "o": ["A database connection", "The Logger and Recovery middleware", "HTTPS", "A limit for the body size"], "a": 1, "hint": "Two functions that run around every handler.", "why": "gin.Default() is gin.New() plus a log line for each request and a net for crashes. HTTPS and timeouts belong to the http.Server, and a body limit is something you add yourself."}, {"lv": "e", "q": "How do you read :id from /users/:id in a Gin handler?", "o": ["c.Query(\"id\")", "c.Param(\"id\")", "r.PathValue(\"id\")", "c.Get(\"id\")"], "a": 1, "hint": "It is a piece of the path.", "why": "Path parameters come from c.Param. c.Query reads the part after the question mark, r.PathValue is the standard library way, and c.Get reads notes that middleware stored."}, {"lv": "e", "q": "A route is registered for GET /ping only. What does POST /ping get with default settings?", "o": ["404", "405 with an Allow header", "301", "200"], "a": 0, "hint": "One setting is off by default.", "why": "HandleMethodNotAllowed is false until you turn it on, so Gin answers 404. 405 would be the better status and needs one line. 301 is for a slash at the end."}, {"lv": "e", "q": "Why is a health check route placed outside the protected groups?", "o": ["It would be too slow inside a group", "Groups cannot hold GET routes", "Health checks need another port", "The load balancer has no login and must still reach it"], "a": 3, "hint": "Think of who calls it.", "why": "With a login in front, the load balancer would get 401 and take a healthy server out of service. Groups cost no time while requests are served, and they accept every method."}, {"lv": "m", "q": "Why use ShouldBindJSON instead of BindJSON?", "o": ["It is much faster", "It skips the rules", "It returns the error, so you write the reply in the shape of your API", "It reads the body twice"], "a": 2, "hint": "Who writes the 400.", "why": "BindJSON writes a 400 by itself and stops the chain. Both run the same rules at the same speed. Reading a body twice needs ShouldBindBodyWithJSON."}, {"lv": "m", "q": "A field is declared as Price int with binding \"required,gte=0\". A client sends a price of 0. What happens?", "o": ["It is accepted, since 0 is at least 0", "It is refused, because required means not the zero value", "It is accepted, because the field was sent", "The program panics"], "a": 1, "hint": "What does an unset int hold.", "why": "After reading the JSON, a missing number and a sent 0 look the same, and required refuses both. The answer that gte=0 allows it is tempting, but all rules must pass. A *int with required solves it."}, {"lv": "m", "q": "admin.GET(\"/report\", h) stands above admin.Use(guard). Is the report protected?", "o": ["No, the route copied the list before the guard was added", "Yes, Use covers the whole group", "Yes, but only for GET", "Gin panics at the start"], "a": 0, "hint": "When is the list copied.", "why": "A route copies the middleware of its group at the moment it is registered. Use only adds to the list for later routes, and nothing warns you. The debug line with the number of handlers is the only hint."}, {"lv": "m", "q": "A body is good JSON, but the email breaks the email rule. Which status fits best?", "o": ["400", "404", "500", "422"], "a": 3, "hint": "It could be read.", "why": "422 says that the content was readable and the values are wrong. 400 is for text that cannot be read. 500 would blame the server for a mistake in the form."}, {"lv": "h", "q": "A handler starts a goroutine that calls c.Param(\"id\") a second later. Why can it print the id of another customer?", "o": ["Goroutines cannot read path parameters", "The router changes the tree", "c.Param reads a global variable", "The Context went back to a pool and another request filled it"], "a": 3, "hint": "Who owns the tray after lunch.", "why": "After the handler returns, Gin puts the Context into a sync.Pool, and the next request writes its own values into the same object. Use c.Copy() or a plain variable taken before."}, {"lv": "h", "q": "A handler wraps ErrNotFound with fmt.Errorf(\"item %d: %v\", id, ErrNotFound). What does the client get from our middleware?", "o": ["404, because the text contains not found", "500, because %v keeps only the text", "409", "No reply at all"], "a": 1, "hint": "One letter matters.", "why": "errors.Is needs the original error inside, and only %w keeps it. The words look the same in the log, which makes this mistake hard to see. The middleware treats it as unknown and answers 500."}, {"lv": "h", "q": "Why must an error in the middle of a long streamed reply not become a 500?", "o": ["The status line was sent with the first byte and cannot be changed", "Gin forbids 500 for GET", "500 is only for panics", "The client would retry"], "a": 0, "hint": "What travels first.", "why": "HTTP sends the status before the body. Once a byte of the body is out, all that is left is to log the error and close the connection."}, {"lv": "x", "q": "Interview: when would you pick the standard ServeMux over Gin?", "o": ["Whenever speed matters, because Gin is slow", "When methods in patterns are needed, since Gin lacks them", "Never, frameworks are always better", "Few routes, simple input, and every dependency has a cost in review and updates"], "a": 3, "hint": "Count routes and modules.", "why": "Both routers are fast enough and both know methods. The honest reasons are the number of routes, how rich the input is, and 19 modules of other people that you have to keep up to date."}], "calc": [{"lv": "e", "q": "A radix tree holds /api/v1/users and /api/v1/posts. How many characters does the shared node api/v1/ hold?", "ans": "7", "hint": "Count a, p, i, slash, v, 1, slash.", "steps": ["api is 3 characters.", "Two slashes and v1 add 4.", "<span class=\"eq\">3 + 4 = 7<\/span>"]}, {"lv": "e", "q": "gin.Default() plus one handler on a route. How many handlers are in the chain?", "ans": "3", "hint": "Logger, Recovery, yours.", "steps": ["Logger is 1.", "Recovery is 2.", "<span class=\"eq\">your handler makes 3<\/span>"]}, {"lv": "m", "q": "A group /api has a group /v2 with route /books/:id. What is the full pattern length in characters?", "ans": "17", "hint": "/api/v2/books/:id.", "steps": ["/api is 4, /v2 is 3.", "/books is 6, /:id is 4.", "<span class=\"eq\">4 + 3 + 6 + 4 = 17<\/span>"]}, {"lv": "m", "q": "A sign up body breaks 3 binding rules. How many entries are in the 422 errors list?", "ans": "3", "hint": "One per failed field rule.", "steps": ["The validator checks every field.", "Each failed field gives one FieldError.", "<span class=\"eq\">3 entries<\/span>"]}, {"lv": "h", "q": "Page size defaults to 20 and is capped at 100. A client asks for 2,450 items in pages of 100. How many requests does it need?", "ans": "25", "hint": "Round up.", "steps": ["2,450 / 100 = 24.5.", "A last partial page is still a request.", "<span class=\"eq\">25 requests<\/span>"]}, {"lv": "h", "q": "A list compares 300 routes one by one. A tree walk for /api/v1/users/42 visits one node per piece: /, api/v1/, users, /, :id. How many fewer checks does the tree make?", "ans": "295", "hint": "300 minus 5.", "steps": ["The list may check all 300.", "The tree visits 5 nodes.", "<span class=\"eq\">300 - 5 = 295<\/span>"]}], "assign": [], "must": [["Engine", "gin.Default() = gin.New() + Logger + Recovery. The engine is an http.Handler: run it with http.Server and Shutdown."], ["Routes", "r.GET(\"/users/:id\", h), c.Param, c.Query, c.DefaultQuery. Static before :param before *catch all. HandleMethodNotAllowed is off by default."], ["Groups", "v1 := r.Group(\"/api/v1\", mw...). Health checks and login outside protected groups."], ["Binding", "ShouldBindJSON, ShouldBindQuery (form tags), ShouldBindUri (uri tags). binding:\"required,email,min=2,oneof=a b\". 400 for unreadable, 422 for rules."], ["Errors", "c.Error(err) and return. One middleware: c.Next(), check c.Errors and c.Writer.Written(), write problem details. No internal details to clients."]], "summary": "<p>Gin adds a fast tree router, groups, binding with rules and middleware on top of net/http. Answer 400 for unreadable input, 422 for broken rules, and write every error in one shape.<\/p>"}</script>
 <script type="application/json" id="cvtrace">{}</script>
 <script type="text/plain" id="cvtracer">"""Run one Python program and record it line by line for the "Line by line" viewer on the Python pages.
 
@@ -955,6 +1240,8 @@ if __name__ == '__main__':
 <script src="../../assets/mlwidgets.js"></script>
 <script src="../../assets/gostep.js"></script>
 <script src="../../assets/gowidgets.js"></script>
+<script src="../../assets/clearwhy.js"></script>
+<script src="../../assets/gosvcviz.js"></script>
 <script src="../../assets/voiceteach.js"></script>
 <script src="../../assets/cv.js"></script>
 

@@ -11,11 +11,11 @@ func main() {
 	r.Use(gin.Recovery())
 	r.HandleMethodNotAllowed = true
 
-	r.GET("/users/new", func(c *gin.Context) {
-		c.String(http.StatusOK, "the sign up form")
-	})
 	r.GET("/users/:id", func(c *gin.Context) {
 		c.String(http.StatusOK, "user "+c.Param("id"))
+	})
+	r.GET("/users/new", func(c *gin.Context) {
+		c.String(http.StatusOK, "the sign up form")
 	})
 	r.GET("/users/:id/orders", func(c *gin.Context) {
 		c.String(http.StatusOK, "orders of user "+c.Param("id"))

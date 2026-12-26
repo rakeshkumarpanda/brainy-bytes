@@ -4,24 +4,29 @@ The browser Go runner (yaegi in assets/playground/gorun.wasm) cannot run Gin, pg
 party module, a network port or a database. These helpers run such programs with the real Go toolchain on the machine
 that builds the page, record what really happened, and show it with a clear "Run on the build machine" label.
 
-    svcmod(key, files, cmds, notes, title, pg=False, show=(), want_error=False, env=None, pre=())
+    svcmod(key, files, cmds, notes, title, pg=False, show=(), want_error=False, env=None, pre=(), only=None, sub=())
         A module of several files. It is written to a temp folder, `go mod tidy` fills go.sum (quietly), then each
         command in cmds runs and its real output is shown (default: go run .). pg=True gives the program a fresh,
         empty Postgres database in DATABASE_URL. show=['db/query.sql.go'] also shows files that a command made
         (sqlc generate). pre=[cmd, ...] runs before go mod tidy, for code generators. The command 'sqlc' is the sqlc binary that this kit installs once with go install.
-    goserve(key, files, calls, notes, title, pg=False, env=None, setup=(), log=True, before=None)
+        A command is a list, or one string that bash runs (pipes and && work, and the page shows the string).
+    goserve(key, files, calls, notes, title, pg=False, env=None, setup=(), log=True, only=None, sub=())
         A server. `go run .` starts it with PORT set to a free port in the task's range, the kit waits until the port
         answers, sends every call as a real HTTP request (calls are dicts: m, path, body, h, show, note, save,
         or {'sleep': seconds}). save={'ADMIN': 'token'} keeps the JSON field token of that reply, and a later header
         value with {ADMIN} in it gets that value (the curl line shows $ADMIN). Then it sends SIGINT to the process group (graceful shutdown) and kills it after 10 s.
         The page shows each request as a curl line with the real status, chosen headers and body, then the server's
         own log. setup=[cmd, ...] runs before the server starts (sqlc generate, goose up).
+    only=['main.go']    show only these files on the page. The folder list still names all of them, and each stays downloadable.
+    sub=[(regex, text)] change the recorded output before it is shown, for values that differ in each run
     pg_url(db)  the URL of a fresh database on the task's Postgres (starts that Postgres if it is not running)
 
 Where things live, set by environment variables so that parallel builds do not collide (defaults in brackets):
     GO_SVC_TASK        name used in every /tmp path                  [go-svc]
     GO_SVC_PG_PORT     Postgres 16 port, data in /tmp/<task>-pg       [5505]
-    GO_SVC_PORT_FROM   first of 100 ports for the servers             [21000]
+    GO_SVC_PORT_FROM   first of the ports for the servers             [21000]
+    GO_SVC_PORTS       how many ports the servers may use              [100]
+    GO_SVC_PRINT       1 = print every output as text while a topic file loads (tools/go-build/try.py sets it)
     GOMODCACHE         /tmp/<task>-gomodcache, so module downloads are cached between builds and kept apart from
                        the default cache that the browser runner build uses
 Results are cached in .cache/ (s<hash>.json) by the files, calls and Go version, so a rebuild is quick and stable.
@@ -46,6 +51,8 @@ from gokit import STATE, CACHE, _lines, _notes, _save
 TASK = os.environ.get('GO_SVC_TASK', 'go-svc')
 PG_PORT = int(os.environ.get('GO_SVC_PG_PORT', '5505'))
 PORT_FROM = int(os.environ.get('GO_SVC_PORT_FROM', '21000'))
+PORTS = int(os.environ.get('GO_SVC_PORTS', '100'))
+PRINT = os.environ.get('GO_SVC_PRINT') == '1'
 MODCACHE = f'/tmp/{TASK}-gomodcache'
 PGDATA = f'/tmp/{TASK}-pg'
 BIN = f'/tmp/{TASK}-bin'
@@ -153,7 +160,15 @@ def _tidy(d, env):
         raise SystemExit(f'go mod tidy failed in {STATE["slug"]}:\n{r.stderr[-3000:]}')
 
 
+def _shown(c):
+    return c if isinstance(c, str) else ' '.join(c)
+
+
 def _cmd(c, d, env, timeout=600):
+    if isinstance(c, str):
+        if 'sqlc ' in c:
+            _sqlc()
+        c = ['bash', '-c', c]
     c = list(c)
     if c[0] == 'sqlc':
         c[0] = _sqlc()
@@ -206,22 +221,24 @@ def _resolve(key, name, src, notes):
     return out
 
 
-def _files_html(key, files, notes):
+def _files_html(key, files, notes, only=None):
     parts = []
     notes = {k: _resolve(key, k, files[k], v) for k, v in (notes or {}).items()}
     for k, v in files.items():
         _save(key + '__' + k.replace('/', '__'), v)
+        if only is not None and k not in only:
+            continue
         lang = 'Go' if k.endswith('.go') else k.rsplit('.', 1)[-1]
         parts.append(f'<div class="go-mf"><div class="pl-h"><span>{_h.escape(k)}</span><small>{_h.escape(lang)}</small></div>'
                      f'<pre class="go-src go-plain" data-no-try="1">{_lines(v.rstrip(chr(10)))}</pre>{_notes((notes or {}).get(k))}</div>')
     return ''.join(parts)
 
 
-def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=False, show=(), want_error=False, env=None, pre=()):
+def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=False, show=(), want_error=False, env=None, pre=(), only=None, sub=()):
     files = {k: v.strip('\n') + '\n' for k, v in files.items()}
     _check(files, key)
-    cmds = [list(c) for c in cmds]
-    pre = [list(c) for c in pre]
+    cmds = [c if isinstance(c, str) else list(c) for c in cmds]
+    pre = [c if isinstance(c, str) else list(c) for c in pre]
     path = _cached('mod', [files, cmds, pg, list(show), env or {}, pre])
     if os.path.exists(path):
         res = json.load(open(path))
@@ -234,14 +251,14 @@ def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=Fals
             out, code = '', 0
             for c in pre:  # before go mod tidy (sqlc generate), shown like the other commands
                 o, code = _cmd(c, d, e)
-                out += '$ ' + ' '.join(c) + '\n' + o
+                out += '$ ' + _shown(c) + '\n' + o
                 if code:
                     break
             if not code:
                 _tidy(d, e)
             for c in (cmds if not code else []):
                 o, code = _cmd(c, d, e)
-                out += '$ ' + ' '.join(c) + '\n' + o
+                out += '$ ' + _shown(c) + '\n' + o
                 if code:
                     break
             made = {}
@@ -251,6 +268,10 @@ def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=Fals
             res = {'out': _scrub(out, d), 'code': code, 'made': made}
         if bool(res['code']) == bool(want_error):
             json.dump(res, open(path, 'w'))
+    for a, b in sub:
+        res['out'] = re.sub(a, b, res['out'], flags=re.M)
+    if PRINT:
+        print(f'\n===== {key}\n{res["out"]}' + ''.join(f'\n--- {k}\n{v}' for k, v in res['made'].items()))
     if res['code'] and not want_error:
         raise SystemExit(f'svcmod({key}) in {STATE["slug"]} failed:\n{res["out"][-4000:]}')
     if want_error and not res['code']:
@@ -259,20 +280,20 @@ def svcmod(key, files, cmds=(('go', 'run', '.'),), notes=None, title='', pg=Fals
                    f'<pre class="go-src go-plain" data-no-try="1">{_lines(v.rstrip(chr(10)))}</pre></div>' for k, v in res['made'].items())
     tree = '\n'.join(sorted(list(files) + list(res['made'])))
     return (f'<div class="go-run go-proj go-svc" data-k="{key}"><div class="pl-h"><span>{_h.escape(title or key)}</span><small>{len(files)} files</small></div>'
-            f'<div class="go-tree"><b>Folder</b><pre>{_h.escape(tree)}</pre></div>{_files_html(key, files, notes)}'
+            f'<div class="go-tree"><b>Folder</b><pre>{_h.escape(tree)}</pre></div>{_files_html(key, files, notes, only)}'
             f'<div class="go-out"><b>Real run on the build machine ({go_version()})</b><pre>{_h.escape(res["out"].rstrip(chr(10)))}</pre></div>'
             f'{made}{_badge("pg" if pg else "")}</div>')
 
 
 def _free_port():
-    for p in range(PORT_FROM, PORT_FROM + 100):
+    for p in range(PORT_FROM, PORT_FROM + PORTS):
         with socket.socket() as s:
             try:
                 s.bind(('127.0.0.1', p))
                 return p
             except OSError:
                 continue
-    raise SystemExit(f'no free port in {PORT_FROM} to {PORT_FROM + 99}')
+    raise SystemExit(f'no free port in {PORT_FROM} to {PORT_FROM + PORTS - 1}')
 
 
 def _wait(port, proc, secs=240):
@@ -317,11 +338,11 @@ def _call(port, c):
     return {'status': r.status, 'reason': r.reason, 'heads': heads, 'body': data}
 
 
-def goserve(key, files, calls, notes=None, title='', pg=False, env=None, setup=(), log=True):
+def goserve(key, files, calls, notes=None, title='', pg=False, env=None, setup=(), log=True, only=None, sub=()):
     files = {k: v.strip('\n') + '\n' for k, v in files.items()}
     _check(files, key)
-    setup = [list(c) for c in setup]
-    path = _cached('serve', [files, calls, pg, setup, env or {}, log])
+    setup = [c if isinstance(c, str) else list(c) for c in setup]
+    path = _cached('serve', [files, [{k: v for k, v in c.items() if k != 'note'} for c in calls], pg, setup, env or {}, log])
     if os.path.exists(path):
         res = json.load(open(path))
     else:
@@ -330,6 +351,17 @@ def goserve(key, files, calls, notes=None, title='', pg=False, env=None, setup=(
             json.dump(res, open(path, 'w'))
     if res.get('fail'):
         raise SystemExit(f'goserve({key}) in {STATE["slug"]} failed: {res["fail"]}\n{res.get("log", "")[-4000:]}')
+    for a, b in sub:
+        res['log'] = re.sub(a, b, res['log'], flags=re.M)
+        for r in res['calls']:
+            if r:
+                r['body'] = re.sub(a, b, r['body'], flags=re.M)
+                r['heads'] = [re.sub(a, b, x) for x in r['heads']]
+    if PRINT:
+        print(f'\n===== {key}')
+        for c, r in zip(calls, res['calls']):
+            print(f'(wait {c["sleep"]} s)' if 'sleep' in c else f'$ {_curl(c)}\n{r["status"]} {r["heads"]}\n{r["body"]}')
+        print('--- log\n' + res['log'])
     rows = []
     for c, r in zip(calls, res['calls']):
         if 'sleep' in c:
@@ -340,13 +372,13 @@ def goserve(key, files, calls, notes=None, title='', pg=False, env=None, setup=(
         resp = f'HTTP/1.1 {r["status"]} {r["reason"]}' + ''.join('\n' + x for x in r['heads']) + ('\n\n' + r['body'].rstrip('\n') if r['body'] else '')
         rows.append(f'<div class="go-call go-{st}"><pre class="go-req">$ {_h.escape(_curl(c))}</pre>'
                     f'<pre class="go-resp">{_h.escape(resp)}</pre>{note}</div>')
-    pre = ''.join(f'$ {" ".join(c)}\n{o}' for c, o in res['setup'])
+    pre = ''.join(f'$ {_shown(c)}\n{o}' for c, o in res['setup'])
     logbox = (f'<div class="go-out"><b>The server\'s own log during the run</b><pre>{_h.escape(res["log"].rstrip(chr(10))) or "(nothing logged)"}</pre></div>'
               if log else '')
     setupbox = f'<div class="go-out"><b>Before the server starts</b><pre>{_h.escape(pre.rstrip(chr(10)))}</pre></div>' if setup else ''
     tree = '\n'.join(sorted(files))
     return (f'<div class="go-run go-proj go-svc" data-k="{key}"><div class="pl-h"><span>{_h.escape(title or key)}</span><small>{len(files)} files</small></div>'
-            f'<div class="go-tree"><b>Folder</b><pre>{_h.escape(tree)}</pre></div>{_files_html(key, files, notes)}{setupbox}'
+            f'<div class="go-tree"><b>Folder</b><pre>{_h.escape(tree)}</pre></div>{_files_html(key, files, notes, only)}{setupbox}'
             f'<div class="go-out go-calls"><b>Real requests to the running server (<code>go run .</code>, {go_version()})</b>{"".join(rows)}</div>'
             f'{logbox}{_badge("port pg" if pg else "port")}</div>')
 
@@ -363,7 +395,7 @@ def _serve(key, files, calls, pg, env, setup):
             o, code = _cmd(c, d, e)
             done.append([c, _scrub(o, d)])
             if code:
-                return {'fail': 'setup ' + ' '.join(c), 'log': o}
+                return {'fail': 'setup ' + _shown(c), 'log': o}
         _tidy(d, e)
         # build first, so the wait below is only the start of the server
         o, code = _cmd(['go', 'build', '-o', os.devnull, '.'], d, e)
@@ -463,3 +495,30 @@ def story(title, when, text, src):
         raise SystemExit(f'story "{title}": give the https link of the source')
     return (f'<div class="go-story"><div class="go-sh"><b>{title}</b><small>{when}</small></div><div>{text}</div>'
             f'<a href="{_h.escape(src)}" target="_blank" rel="noopener">Read the source</a></div>')
+
+
+def fill(text, **boxes):
+    """Put boxes (programs, animations, tables) into plain lesson text, where it says [[name]]. Unlike an f-string, the
+    text may hold braces. The build stops when a name is missing or a box is never used."""
+    names = re.findall(r'\[\[([\w-]+)\]\]', text)
+    if set(names) != set(boxes):
+        raise SystemExit(f'fill() in {STATE["slug"]}: the text wants {sorted(set(names) - set(boxes))}, not used: {sorted(set(boxes) - set(names))}')
+    return re.sub(r'\[\[([\w-]+)\]\]', lambda m: boxes[m.group(1)], text)
+
+
+def spread(K):
+    """Write every quiz question with the right answer first (index 0). This moves the right answers to other places, the same
+    way in each build. Call it once after the last K.quiz()."""
+    for i, q in enumerate(K.quizzes):
+        if q['a'] != 0:
+            raise SystemExit(f'spread(): quiz {i + 1} in {STATE["slug"]} does not have the right answer first')
+        n, right = len(q['o']), q['o'][0]
+        rest = q['o'][1:]
+        at = (i * 3 + len(STATE['slug'])) % n if i % 4 else (i // 4 + 1) % n
+        q['o'] = rest[:at] + [right] + rest[at:]
+        q['a'] = at
+
+
+def sol(title, html):
+    """A model solution behind a button."""
+    return f'<details class="go-sol"><summary>{title}</summary><div>{html}</div></details>'
