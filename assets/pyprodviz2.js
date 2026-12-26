@@ -517,3 +517,168 @@ PPV.lanes('pyrollout', {
     return fr;
   }
 });
+
+/* =====================================================================================================
+   Production 3.1  Django fetch modes: who asks the database when a relation is touched
+   ===================================================================================================== */
+PPV.cards('pyfetchmodes', {
+  title: 'One loop, three fetch modes',
+  sub: 'The loop prints the author of each book. The books were loaded without their authors. Choose how many books there are, how many different authors, and the fetch mode.',
+  params: [
+    { k: 'n', label: 'Books in the list', min: 1, max: 6, v: 4 },
+    { k: 'a', label: 'Different authors', min: 1, max: 4, v: 2 },
+    { k: 'way', label: 'The books are loaded with', type: 'select', v: 'one', opts: [['one', 'FETCH_ONE, the default'], ['peers', 'FETCH_PEERS'], ['raise', 'FETCH_RAISE'], ['join', "select_related('author')"]] }
+  ],
+  tips: [
+    { t: 'The default asks again for every book.', set: { way: 'one', n: 6, a: 2 }, play: true },
+    { t: 'The first book asks for all of them.', set: { way: 'peers', n: 6, a: 4 }, play: true },
+    { t: 'A forbidden query becomes an error.', set: { way: 'raise', n: 4 }, play: true },
+    { t: 'The JOIN brings everything at once.', set: { way: 'join', n: 6 }, play: true }
+  ],
+  H: 420,
+  frames(p) {
+    const n = +p.n, A = Math.min(+p.a, n), way = p.way, fr = [], names = ['Lem', 'Le Guin', 'Butler', 'Borges'];
+    const au = i => i % A, has = Array(n).fill(false), Q = [], out = [];
+    const snap = (say, i, ex = {}) => fr.push({ say, cols: [
+      { h: 'Books in memory', w: 1, items: has.map((h, j) => ({ t: `Book ${j + 1}, author_id ${au(j) + 1}`, s: h ? `author: ${names[au(j)]}` : 'author: not loaded', k: j === i ? 'on' : h ? 'good' : '' })) },
+      { h: `Queries: ${Q.length}`, w: 1.1, items: Q.length > 7 ? [{ t: `${Q.length - 6} earlier ones`, k: 'dim' }, ...Q.slice(-6)] : Q.length ? Q.map(x => ({ ...x })) : [{ t: 'none yet', k: 'dim' }] },
+      { h: 'Printed', w: 0.6, items: out.length ? out.map(t => ({ t })) : [{ t: 'nothing', k: 'dim' }] }], ...ex });
+    snap('<b>The loop is about to start.</b> A QuerySet sends nothing until somebody reads it.', -1);
+    Q.push({ t: way === 'join' ? 'books JOIN authors' : 'all books', s: `${n} ${n === 1 ? 'row' : 'rows'}`, k: 'on' });
+    if (way === 'join') has.fill(true);
+    snap(way === 'join' ? '<b>One query brings the books together with their authors.</b> Each row is wider, and nothing is missing.' : `<b>One query brings ${n} ${n === 1 ? 'book' : 'books'}.</b> Each one knows the number of its author, and not the name.`, -1);
+    for (let i = 0; i < n; i++) {
+      Q.forEach(q => { q.k = ''; });
+      if (!has[i]) {
+        if (way === 'raise') { Q.push({ t: 'refused', s: 'FieldFetchBlocked', k: 'bad' }); snap(`<b>Book ${i + 1} has no author loaded, and the mode forbids to fetch it.</b> The view stops with an error instead of becoming slow in silence.`, i, { foot: 'Add select_related and it works', fk: 'bad' }); return fr; }
+        if (way === 'one') { has[i] = true; Q.push({ t: `author ${au(i) + 1}`, s: `only for book ${i + 1}`, k: 'bad' }); snap(`<b>Book ${i + 1} has no author loaded, so one query fetches one author.</b> ${i >= A ? 'This author was fetched before for another book, and nobody looks there.' : 'The other books get nothing from it.'}`, i); }
+        else { has.fill(true); Q.push({ t: `authors ${Array.from({ length: A }, (_, j) => j + 1).join(', ')}`, s: 'for all books of this list', k: 'good' }); snap(`<b>Book ${i + 1} has no author loaded, and it asks for its peers as well.</b> One query fills in all ${n} books.`, i); }
+      }
+      out.push(names[au(i)]);
+      if (way !== 'one' || i === n - 1) snap(`<b>"${names[au(i)]}" is printed.</b> ${way === 'one' ? 'It was fetched a moment ago.' : 'It was in memory already.'}`, i);
+    }
+    snap(way === 'one' ? `<b>${n + 1} queries for ${n} ${n === 1 ? 'book' : 'books'}.</b> With 200 books it would be 201.` : way === 'peers' ? '<b>Two queries, however long the list is.</b> Nobody had to write down which relation is needed.' : '<b>One query.</b> You had to know in advance that the author is needed.', -1, { foot: `${Q.length} ${Q.length === 1 ? 'query' : 'queries'} for ${n} ${n === 1 ? 'book' : 'books'}`, fk: way === 'one' && n > 1 ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 3.1  a cached value runs out while many people want it
+   ===================================================================================================== */
+PPV.lanes('pycacheherd', {
+  title: 'The moment the value runs out',
+  sub: 'A popular value has just expired. Several visitors arrive one after the other. Choose how many, how long it takes to build the value again, and what the code does.',
+  params: [
+    { k: 'n', label: 'Visitors', min: 2, max: 6, v: 5 },
+    { k: 'd', label: 'Seconds to build the value', min: 1, max: 5, v: 3 },
+    { k: 'way', label: 'When the value is not fresh', type: 'select', v: 'plain', opts: [['plain', 'everybody builds it'], ['lock', 'one builds, the others wait'], ['old', 'one builds, the others get the old one']] }
+  ],
+  tips: [
+    { t: 'Everybody builds the same thing.', set: { way: 'plain', n: 6, d: 4 }, play: true },
+    { t: 'A lock protects the database, not the patience.', set: { way: 'lock', n: 6, d: 4 }, play: true },
+    { t: 'The old value is good enough for a moment.', set: { way: 'old', n: 6, d: 4 }, play: true }
+  ],
+  H: 440,
+  frames(p) {
+    const n = +p.n, d = +p.d, way = p.way, gap = 0.5, fr = [], at = i => i * gap;
+    const V = Array.from({ length: n }, (_, i) => {
+      const a = at(i);
+      if (way === 'plain') return a >= d ? { a, b: a, k: 'hit' } : { a, b: a + d, k: 'build' };
+      if (i === 0) return { a, b: d, k: 'build' };
+      if (a >= d) return { a, b: a, k: 'hit' };
+      return way === 'lock' ? { a, b: d, k: 'wait' } : { a, b: a, k: 'old' };
+    });
+    const max = Math.max(...V.map(v => v.b), at(n - 1)) + 1, builds = V.filter(v => v.k === 'build').length;
+    const view = now => V.map((v, i) => ({ n: `visitor ${i + 1}`,
+      bars: v.a <= now && v.b > v.a ? [{ a: v.a, b: Math.max(v.a + 0.15, Math.min(now, v.b)), k: v.k === 'build' ? 'bad' : 'wait', t: now - v.a > 0.9 ? (v.k === 'build' ? 'builds it' : 'waits') : '' }] : [],
+      marks: now >= v.b && v.a <= now ? [{ x: v.b + (v.b > v.a ? 0.15 : 0), t: v.k === 'old' ? 'old value' : 'has it', k: v.k === 'old' ? 'wait' : 'good' }] : [] }));
+    const load = now => V.filter(v => v.k === 'build' && v.a <= now && now < v.b).length;
+    const push = (say, now, ex = {}) => fr.push({ say, now, max, lanes: view(now), foot: `The database builds it ${load(now)} ${load(now) === 1 ? 'time' : 'times'} at this moment`, fk: load(now) > 1 ? 'bad' : 'good', ...ex });
+    V.forEach((v, i) => push(v.k === 'build' ? (i === 0 ? `<b>Visitor 1 finds nothing fresh and starts to build.</b> It will take ${d} s. ${way === 'plain' ? 'Nobody else knows about it.' : 'It has set a mark in the cache: I am on it.'}` : `<b>Visitor ${i + 1} finds nothing either and starts the same work.</b> The database now does it ${load(v.a)} times at once, and in real life each one gets slower by that.`)
+      : v.k === 'wait' ? `<b>Visitor ${i + 1} sees the mark and waits.</b> The database is spared. The visitor is not.`
+        : v.k === 'old' ? `<b>Visitor ${i + 1} sees the mark and takes the old value.</b> It is a little out of date, and it is there at once.` : `<b>Visitor ${i + 1} finds the new value in the cache.</b>`, v.a + 0.02));
+    push(`<b>At ${d} s the new value is in the cache.</b> ${way === 'plain' && builds > 1 ? `The other ${builds - 1} ${builds === 2 ? 'goes' : 'go'} on building something that already exists.` : way === 'lock' && n > 1 ? 'All who waited read it now.' : 'The next visitor will get it.'}`, d + 0.02);
+    const worst = Math.max(...V.map(v => v.b - v.a)), waits = V.filter(v => v.b > v.a).length;
+    push(way === 'plain' ? `<b>The value was built ${builds} times and is needed once.</b> With 500 visitors in ${d} s the database would get 500 of these.` : way === 'lock' ? `<b>Built once, and ${waits} ${waits === 1 ? 'visitor' : 'visitors'} had to wait up to ${worst} s.</b>` : '<b>Built once, and only the first visitor waited.</b> A background job could spare even him.', max - 0.02,
+      { foot: `Built ${builds} ${builds === 1 ? 'time' : 'times'}, ${waits} of ${n} had to wait`, fk: builds > 1 ? 'bad' : 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 3.1  three calls to partners in one async view
+   ===================================================================================================== */
+PPV.lanes('pygather', {
+  title: 'Three letters, one afternoon',
+  sub: 'The view needs answers from three partners. Choose how long each one takes and how the view asks. In the third way the price can only be asked when the stock is known.',
+  params: [
+    { k: 'a', label: 'Stock answers after (s)', min: 1, max: 5, v: 2 },
+    { k: 'b', label: 'Price answers after (s)', min: 1, max: 5, v: 3 },
+    { k: 'c', label: 'Rating answers after (s)', min: 1, max: 5, v: 1 },
+    { k: 'way', label: 'The view', type: 'select', v: 'one', opts: [['one', 'await, await, await'], ['all', 'asyncio.gather of all three'], ['dep', 'price needs stock, rating beside them']] },
+    { k: 'lim', label: 'Gives up on the rating after (s), 6 = never', min: 1, max: 6, v: 6 }
+  ],
+  tips: [
+    { t: 'Three times await: the times add up.', set: { way: 'one', a: 2, b: 3, c: 4, lim: 6 }, play: true },
+    { t: 'gather: only the slowest one counts.', set: { way: 'all', a: 2, b: 3, c: 4, lim: 6 }, play: true },
+    { t: 'A chain inside: two steps cannot be shortened.', set: { way: 'dep', a: 2, b: 3, c: 4, lim: 6 }, play: true },
+    { t: 'The rating is slow and not important, so leave without it.', set: { way: 'all', a: 1, b: 2, c: 5, lim: 2 }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const T = [+p.a, +p.b, +p.c], N = ['stock', 'price', 'rating'], way = p.way, lim = +p.lim, cut = lim < 6 && lim < T[2], fr = [];
+    const S = way === 'one' ? [0, T[0], T[0] + T[1]] : way === 'all' ? [0, 0, 0] : [0, T[0], 0], E = S.map((s, i) => s + (i === 2 && cut ? lim : T[i]));
+    const end = Math.max(...E), max = end + 1, sum = T[0] + T[1] + (cut ? lim : T[2]);
+    const view = now => [...N.map((x, i) => ({ n: x, bars: S[i] <= now ? [{ a: S[i], b: Math.max(S[i] + 0.1, Math.min(now, E[i])), k: i === 2 && cut && now >= E[i] ? 'bad' : now >= E[i] ? 'good' : 'on', t: now - S[i] > 0.7 ? (now >= E[i] ? (i === 2 && cut ? 'given up' : 'answer') : 'waits') : '' }] : [] })),
+      { n: 'visitor', bars: [{ a: 0, b: Math.max(0.1, now), k: now >= end ? 'good' : 'wait', t: now > 1 ? (now >= end ? 'has the page' : 'waits') : '' }] }];
+    const push = (say, now, ex = {}) => fr.push({ say, now, max, lanes: view(now), ...ex });
+    push(way === 'one' ? '<b>The view asks for the stock and waits.</b> The other two questions have not been sent yet.' : way === 'all' ? '<b>The view sends all three questions at once.</b> Then it waits for the answers together.' : '<b>The view asks for stock and rating at once.</b> The question for the price needs the answer about the stock.', 0.05);
+    [...new Set(E)].sort((x, y) => x - y).forEach(t => {
+      const done = N.filter((_, i) => E[i] === t), next = N.filter((_, i) => S[i] === t && t > 0), quit = cut && E[2] === t, got = done.filter(x => !(quit && x === 'rating'));
+      push(`<b>At ${t} s ${got.length ? `${got.join(' and ')} ${got.length === 1 ? 'has' : 'have'} answered` : 'the time for the rating is over'}.</b> ${quit && got.length ? 'The time for the rating is over, and the page will be shown without it. ' : ''}${next.length ? `Now the view asks for the ${next.join(' and ')}.` : t === end ? 'Nothing is open any more.' : 'The view waits for the rest.'}`, t);
+    });
+    push(end < sum ? `<b>The page was ready after ${end} s instead of ${sum} s.</b> The partners were not faster. They only worked at the same time.` : `<b>The page was ready after ${end} s, the sum of all three.</b> ${way === 'one' ? 'The view was async and still did one thing after the other.' : ''}`, end + 0.5,
+      { foot: `${end} s for the visitor, ${sum} s of waiting in total`, fk: end < sum ? 'good' : 'bad' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 3.1  opening, keeping and sharing database connections
+   ===================================================================================================== */
+PPV.cards('pyconnuse', {
+  title: 'Who opens the line to the database?',
+  sub: 'Requests come in groups. Each needs a connection for a moment. Choose the setting, how many requests run together, and see how many connections are opened and how many exist at the same time.',
+  params: [
+    { k: 'g', label: 'Requests at the same time', min: 1, max: 6, v: 4 },
+    { k: 'r', label: 'Groups, one after the other', min: 1, max: 4, v: 3 },
+    { k: 'way', label: 'Setting', type: 'select', v: 'none', opts: [['none', 'nothing set, close after each request'], ['age', 'WSGI threads with CONN_MAX_AGE'], ['pool', 'a pool with at most 3']] }
+  ],
+  tips: [
+    { t: 'Nothing set: a new connection for each request.', set: { way: 'none', g: 4, r: 3 }, play: true },
+    { t: 'Each thread keeps its own.', set: { way: 'age', g: 4, r: 3 }, play: true },
+    { t: 'A pool: more requests than connections.', set: { way: 'pool', g: 6, r: 3 }, play: true }
+  ],
+  H: 420,
+  frames(p) {
+    const g = +p.g, r = +p.r, way = p.way, lim = way === 'pool' ? 3 : 99, fr = []; let opened = 0, most = 0, con = [], req = [];
+    const snap = (say, ex = {}) => fr.push({ say, cols: [
+      { h: 'Requests now', w: 1, items: req.length ? req.map(x => ({ ...x })) : [{ t: 'quiet', k: 'dim' }] },
+      { h: 'Open connections', w: 1, items: con.length ? con.map(x => ({ t: `connection ${x.id}`, s: x.busy ? 'in use' : 'open, waiting for work', k: x.busy ? 'on' : 'good' })) : [{ t: 'none', k: 'dim' }] },
+      { h: 'Counted', w: 0.9, items: [{ t: `${opened} opened so far`, s: 'each costs a handshake and a login', k: opened > 6 ? 'bad' : '' }, { t: `${most} at the same time`, s: 'PostgreSQL allows 100' }] }], ...ex });
+    snap('<b>Nobody is there, and Django has no connection.</b> It opens one when the first query is sent.');
+    for (let k = 1; k <= r; k++) {
+      let fresh = 0; const use = Math.min(g, lim);
+      for (let i = 0; i < use; i++) if (con[i]) con[i].busy = true; else { con.push({ id: ++opened, busy: true }); fresh++; }
+      most = Math.max(most, con.length);
+      req = Array.from({ length: g }, (_, i) => ({ t: `request ${(k - 1) * g + i + 1}`, s: i < use ? 'runs its query' : 'waits for a connection', k: i < use ? 'on' : 'wait' }));
+      snap(`<b>Group ${k}: ${g} ${g === 1 ? 'request needs' : 'requests need'} the database.</b> ${fresh ? `${fresh} new ${fresh === 1 ? 'connection is' : 'connections are'} opened.` : 'All of them find a connection that is already open.'}${g > use ? ` ${g - use} must wait a moment for one of the 3.` : ''}`);
+      if (g > use) { req = req.map((x, i) => i < use ? { t: x.t, s: 'done, gave it back', k: 'good' } : { t: x.t, s: 'runs its query', k: 'on' }); con.forEach((c, i) => { c.busy = i < g - use; }); snap('<b>The first ones give their connection back, and the others take it.</b> No new one was opened.'); }
+      req = []; if (way === 'none') con = []; else con.forEach(c => { c.busy = false; });
+      snap(way === 'none' ? '<b>The requests are done, and all connections are closed.</b> The next group starts from zero.' : `<b>The requests are done, and ${con.length} ${con.length === 1 ? 'connection stays' : 'connections stay'} open.</b> ${way === 'age' ? 'Each belongs to one thread of the server.' : 'They belong to the pool, and anyone may borrow them.'}`);
+    }
+    snap(way === 'none' ? `<b>${opened} connections for ${g * r} requests.</b> A short query can take less time than opening the line.` : `<b>${opened} ${opened === 1 ? 'connection' : 'connections'} for ${g * r} requests.</b> ${way === 'pool' ? 'And never more than 3, whatever happens.' : 'The number of threads is the upper limit. Under ASGI there is no such limit.'}`,
+      { foot: `${opened} opened, at most ${most} at once`, fk: way === 'none' && r > 1 ? 'bad' : 'good' });
+    return fr;
+  }
+});

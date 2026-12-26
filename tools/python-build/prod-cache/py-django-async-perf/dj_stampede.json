@@ -1,0 +1,14 @@
+{
+"hash": "b380031e70c1d6e7c2ddb7470af014b3281f154203646feff377dff0092a2ea5",
+"out": "1. every request builds it         the report was built 50 times,  0 of 50 did not have to wait\n2. one builds, the others wait     the report was built  1 times,  0 of 50 did not have to wait\n3. one builds, the others get old  the report was built  1 times, 49 of 50 did not have to wait\n   afterwards the cache holds: report 1",
+"ran": "2026-12-26",
+"seconds": 1.5,
+"servers": {
+"redis": "7.0.15"
+},
+"versions": {
+"python": "3.14.6",
+"redis": "8.2.1",
+"django": "6.1.4"
+}
+}

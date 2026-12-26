@@ -1,6 +1,18 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pyfetchmodes": ["You are at the shop and call home: is there milk? Do you call again for each thing on the list?",
+    "FETCH_ONE: 1 + n queries. FETCH_PEERS: 2. select_related: 1. FETCH_RAISE: an error",
+    "FETCH_PEERS asks once for the whole list. FETCH_RAISE turns a forgotten relation into an error you can see."],
+  "pycacheherd": ["The bread is sold out and fifty people want some. Do all fifty go into the kitchen to bake?",
+    "one request rebuilds the value, the others wait or take the old one",
+    "Let one request build, and give the others the old value while it is still good enough."],
+  "pygather": ["You need three answers by post. Do you send the second letter only when the first reply is here?",
+    "one after the other: the sum. together: the slowest one",
+    "async saves time only when you ask together. Questions that depend on each other stay in a row."],
+  "pyconnuse": ["You call your bank ten times a day. Do you hang up and dial again for each question?",
+    "connections opened: one for each request, one for each thread, or as many as the pool allows",
+    "Keep connections open: CONN_MAX_AGE with WSGI threads, a pool under ASGI, and always with a known maximum."],
   "pyloopblock": ["One cook watches ten pots. What happens to the other nine while he stares into one?",
     "blocking in async def: times add up. with await or in threads: they overlap",
     "One blocking line in an async endpoint stops everybody in this process, also the health check."],

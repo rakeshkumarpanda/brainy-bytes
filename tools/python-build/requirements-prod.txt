@@ -32,4 +32,5 @@ opentelemetry-instrumentation-fastapi==0.67b2
 opentelemetry-instrumentation-httpx==0.67b2
 opentelemetry-instrumentation-sqlalchemy==0.67b2
 gunicorn==27.0.1
+psycopg-pool==3.3.4
 whitenoise==6.12.0

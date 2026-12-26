@@ -23280,6 +23280,28 @@ function pyProdModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "py-p3", title: "Django in production", emoji: "3", step: 3, part: "prod", level: "Advanced", blurb: "Make a Django project fast with query budgets, fetch modes, indexes and a cache that stays right, use async views where they help, then bring it to production with safe settings, static files, a Content Security Policy and migrations that do not stop the site.", topics: [
+      { id: "py-django-async-perf", title: "Fast and async Django: queries, fetch modes, cache, ASGI", emoji: "3.1", page: "content/python/py-django-async-perf.html",
+        summary: "Query budgets, Django 6.1 fetch modes, less work for Python, a cache that stays right, stampedes, async views, the async ORM and connection pools.",
+        keywords: ["Django", "Django 6.1", "fetch modes", "N+1", "cache", "Redis", "async views", "ASGI", "connection pool", "performance"],
+        minutes: 135, counts: {"lessons": 9, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "budget", title: "Count the queries before you change anything", emoji: "", group: "Lesson", keywords: ["query budget", "N+1", "execute_wrapper", "middleware", "assertNumQueries", "CaptureQueriesContext", "django-debug-toolbar", "connection.queries", "select_related", "annotate", "template"] },
+        { id: "fetch", title: "Fetch modes: a new answer to an old problem", emoji: "", group: "Lesson", keywords: ["fetch mode", "FETCH_ONE", "FETCH_PEERS", "FETCH_RAISE", "FieldFetchBlocked", "Django 6.1", "peers", "select_related", "prefetch_related", "defer", "manager", "weak reference"] },
+        { id: "less", title: "Let the database do the work", emoji: "", group: "Lesson", keywords: ["exists", "count", "aggregate", "values_list", "only", "iterator", "server-side cursor", "bulk_update", "bulk_create", "F expression", "explain", "index", "Seq Scan", "OFFSET", "pagination", "memory"] },
+        { id: "cache", title: "The cache framework, and three ways to be wrong", emoji: "", group: "Lesson", keywords: ["cache", "Redis", "CACHES", "get_or_set", "timeout", "invalidation", "post_save", "on_commit", "None", "sentinel", "KEY_PREFIX", "VERSION", "cache_page", "Vary", "vary_on_cookie", "get_many", "Steam"] },
+        { id: "stampede", title: "When everybody wants the value that just ran out", emoji: "", group: "Lesson", keywords: ["cache stampede", "thundering herd", "lock", "cache.add", "stale while revalidate", "double check", "jitter", "timeout", "Facebook", "cold cache"] },
+        { id: "asgi", title: "Async views: what they give and what they do not", emoji: "", group: "Lesson", keywords: ["async view", "ASGI", "WSGI", "gunicorn", "uvicorn", "asyncio.gather", "asyncio.timeout", "thread", "middleware", "streaming", "django.request"] },
+        { id: "orm", title: "The ORM in async code, and its connections", emoji: "", group: "Lesson", keywords: ["SynchronousOnlyOperation", "aget", "async for", "sync_to_async", "thread_sensitive", "transaction.atomic", "connection", "CONN_MAX_AGE", "CONN_HEALTH_CHECKS", "connection pool", "psycopg_pool", "PgBouncer", "pg_stat_activity", "too many clients"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "PostgreSQL", "Redis", "WSL", "psycopg pool", "django-debug-toolbar", "lab", "LeetCode"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }
