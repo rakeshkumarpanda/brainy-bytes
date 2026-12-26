@@ -522,6 +522,11 @@ def serve(key, files, calls, notes=None, title='', pg=False, only=None, env=None
 
 
 # ---------- text helpers ----------
+def at(src, notes):
+    """Notes for show() by a piece of the line instead of its number: show(name, src, at(src, {'let x': '...'}))"""
+    return _resolve('show', 'the text', src, notes)
+
+
 def story(title, when, text, src):
     if not src.startswith('https://'):
         raise SystemExit(f'story "{title}": give the https link of the source')

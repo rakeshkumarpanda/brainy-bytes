@@ -21983,6 +21983,26 @@ function rsAxumModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "rs-axum-auth", title: "Logins in Axum: passwords, sessions, tokens and permissions", emoji: "A.3", page: "content/rust/rs-axum-auth.html",
+        summary: "Argon2id, sessions, signed tokens, extractors for members and roles, and a limit on guesses.",
+        keywords: ["authentication", "Argon2", "session", "JWT", "CSRF", "roles", "rate limit"],
+        minutes: 100, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "Who are you, and may you do this", emoji: "", group: "Lesson", keywords: ["authentication", "authorization", "password", "session", "passkey", "Facebook", "Debug", "logs", "members table"] },
+        { id: "hash", title: "Keep a password without knowing it", emoji: "", group: "Lesson", keywords: ["hash", "SHA-256", "salt", "Argon2id", "PHC string", "spawn_blocking", "Semaphore", "OWASP", "password length"] },
+        { id: "login", title: "A login that does not gossip", emoji: "", group: "Lesson", keywords: ["401", "user enumeration", "timing attack", "constant time", "dummy hash", "fetch_optional", "forgotten password", "registration"] },
+        { id: "session", title: "A cloakroom ticket for the browser", emoji: "", group: "Lesson", keywords: ["session", "cookie", "token", "HttpOnly", "Secure", "SameSite", "__Host-", "CSRF", "CsrfLayer", "Origin", "Sec-Fetch-Site", "logout", "getrandom"] },
+        { id: "jwt", title: "Signed tokens, and what they cannot do", emoji: "", group: "Lesson", keywords: ["JWT", "signature", "claims", "exp", "aud", "leeway", "HS256", "algorithm none", "refresh token", "access token", "jsonwebtoken", "Validation", "localStorage"] },
+        { id: "extractor", title: "A handler that strangers cannot reach", emoji: "", group: "Lesson", keywords: ["extractor", "FromRequestParts", "Member", "Librarian", "401", "403", "404", "role", "IDOR", "broken access control", "owner check", "UUID", "middleware"] },
+        { id: "limit", title: "Slow down whoever keeps guessing", emoji: "", group: "Lesson", keywords: ["rate limit", "429", "Retry-After", "brute force", "credential stuffing", "X-Forwarded-For", "secrets", "environment", "cargo audit", "account lockout"] },
+        { id: "levels", title: "Practice: lock your own library", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "refresh token rotation"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

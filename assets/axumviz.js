@@ -444,3 +444,187 @@ const AXV = (() => {
     }
   });
 })();
+
+/* ================================================================ A.3 logins */
+(() => {
+  const { t, cell, last, arrow, yes, esc } = AXV;
+  // a toy, only to show equal and different results. It protects nothing
+  const toy = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, '0'); };
+
+  CW.trace('axvhash', {
+    title: 'What a thief sees in the table',
+    sub: 'Three members choose passwords. Decide how the service stores them, then look at the table with the eyes of somebody who stole it. The short codes come from a toy function, real ones are longer.',
+    ask: 'Two people have the same key ring. Must everybody see that?',
+    rule: 'STORE A SLOW HASH WITH ITS OWN SALT',
+    take: f => last(f).open === 3 ? 'Every password lies open. The thief can try them on the mail accounts of the members as well.' : last(f).open ? 'Equal passwords have equal codes, so one good guess opens several accounts.' : 'Each row has to be attacked on its own, and each guess is slow.',
+    W: 400, H: 290,
+    params: [
+      { k: 'a', label: 'Password of asha', type: 'text', v: 'dune1965' },
+      { k: 'b', label: 'Password of ravi', type: 'text', v: 'dune1965' },
+      { k: 'c', label: 'Password of zoe', type: 'text', v: 'tea and rain' },
+      { k: 'how', label: 'Stored as', type: 'select', v: 'fast', opts: [['plain', 'the password itself'], ['fast', 'a fast hash, no salt'], ['slow', 'Argon2id with a salt']] }
+    ],
+    tips: [{ t: 'The password itself.', set: { how: 'plain' }, play: true }, { t: 'A hash without salt: look for equal rows.', set: { how: 'fast' }, play: true }, { t: 'With a salt the equal passwords look different.', set: { how: 'slow' }, play: true }],
+    code: { rust: '@in let password = login.password;\n@salt // 16 random bytes, new for each member\n@hash let text = argon.hash_password(&bytes)?;\n@save INSERT INTO members (name, password)\n@look -- somebody steals the table' },
+    frames(p) {
+      const pw = [p.a, p.b, p.c].map(x => String(x).slice(0, 14)), who = ['asha', 'ravi', 'zoe'], salts = ['k7', '3f', 'q9'], fr = [], rows = ['', '', ''];
+      if (pw.some(x => !x)) throw new Error('Give each member a password.');
+      const S = o => fr.push({ rows: rows.slice(), how: p.how, eq: [], ...o });
+      S({ line: 'in', say: 'The table is empty. Three members choose their passwords.', calc: 'members: 3' });
+      pw.forEach((x, i) => {
+        rows[i] = p.how === 'plain' ? x : p.how === 'fast' ? toy(x) : salts[i] + ' + ' + toy(salts[i] + x);
+        S({ at: i, line: p.how === 'plain' ? 'save' : p.how === 'fast' ? ['hash', 'save'] : ['salt', 'hash', 'save'], say: p.how === 'plain' ? `The password of ${who[i]} goes into the table as it is.` : p.how === 'fast' ? `The password of ${who[i]} becomes a code. The same password always gives the same code.` : `${who[i]} gets the salt ${salts[i]}. It is mixed with the password before the hash and stored beside it.`, calc: `${who[i]} → ${esc(rows[i])}` });
+      });
+      const same = [0, 1, 2].filter(i => rows.some((r, k) => k !== i && r === rows[i]));
+      if (p.how === 'plain') S({ open: 3, eq: [0, 1, 2], line: 'look', say: 'The thief reads all three passwords. No work was needed.', calc: 'open at once: 3 of 3' });
+      else if (p.how === 'fast') S({ open: same.length, eq: same, line: 'look', say: same.length ? 'Equal codes mean equal passwords. With one common guess the thief opens all of these at once.' : 'All codes differ here. But the thief can compare all rows with one long prepared list of common passwords.', calc: same.length ? `equal rows: ${same.length}` : '1 guess tests 3 rows' });
+      else S({ open: 0, line: 'look', say: 'No two rows are equal, even when the passwords are. One guess tests one row only, and it takes milliseconds instead of nanoseconds.', calc: '1 guess tests 1 row' });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'name', 8, 14, { b: true, c: 'ink2' }); t(z, 'column password', 106, 14, { b: true, c: 'ink2' });
+      ['asha', 'ravi', 'zoe'].forEach((n, i) => { const y = 26 + i * 60; cell(z, 8, y, 90, 50, n, '', { on: f.at === i }); cell(z, 106, y, 286, 50, f.rows[i], f.eq.includes(i) ? 'red' : f.rows[i] ? 'cv' : '', { mono: true, on: f.at === i || f.eq.includes(i), dash: f.rows[i] ? undefined : [4, 3] }); });
+      cell(z, 8, 218, 384, 56, f.open === undefined ? 'nobody is looking' : f.open ? 'the thief knows something' : 'the thief has to guess row by row', f.open === undefined ? '' : f.open ? 'red' : 'green', { on: f.open !== undefined });
+    }
+  });
+
+  CW.trace('axvlogin', {
+    title: 'What the time of an answer gives away',
+    sub: 'Only asha is a member. Choose who tries to log in and how the handler is written, then look at the clock.',
+    ask: 'You ring at a door. No answer after one second or after ten. What do you learn about the people inside?',
+    rule: 'SAME WORDS, SAME WORK, SAME TIME',
+    take: f => last(f).leak ? 'The words were careful and the clock was not. Somebody can find out who is a member without knowing one password.' : 'Words and time say the same for every name that fails.',
+    W: 400, H: 290,
+    params: [
+      { k: 'who', label: 'Name', type: 'select', v: 'zoe', opts: [['asha', 'asha, a member'], ['zoe', 'zoe, unknown']] },
+      { k: 'ok', label: 'The password is right', type: 'check', v: false },
+      { k: 'way', label: 'The handler', type: 'select', v: 'hasty', opts: [['hasty', 'leaves early'], ['even', 'always checks a hash']] }
+    ],
+    tips: [{ t: 'An unknown name, and a handler that leaves early.', set: { who: 'zoe', ok: false, way: 'hasty' }, play: true }, { t: 'A known name with a wrong password.', set: { who: 'asha', ok: false, way: 'hasty' }, play: true }, { t: 'The even handler for the unknown name.', set: { who: 'zoe', ok: false, way: 'even' }, play: true }],
+    code: { rust: '@find let stored = members.get(name);\n@none // unknown: leave, or take the dummy\n@hash let ok = verify(password, stored);\n@end if ok && known { open_session() }\n@end else { Err(WrongLogin) }' },
+    frames(p) {
+      const known = p.who === 'asha', ok = known && yes(p.ok), even = p.way === 'even', fr = []; let ms = 0;
+      const S = o => fr.push({ ms, who: p.who, st: 0, ...o });
+      S({ line: 'find', say: `The handler looks for ${p.who} in the table.`, calc: '0 ms' });
+      ms = 1; S({ st: 1, known, line: 'none', say: known ? 'The row is there, with an Argon2 text.' : even ? 'There is no such row. The handler takes the hash of a password that nobody has.' : 'There is no such row. The handler sees no reason to go on.', calc: '1 ms' });
+      if (known || even) { ms += 15; S({ st: 2, known, line: 'hash', say: `Argon2 calculates for about 15 ms. The result: ${ok ? 'it fits' : 'it does not fit'}.`, calc: `1 + 15 = ${ms} ms` }); }
+      S({ st: 3, known, ok, leak: !known && !even, line: 'end', say: ok ? 'The session is opened.' : `The answer is 401, name or password is wrong. It took ${ms} ms.${!known && !even ? ' For a member it takes 16.' : ''}`, calc: ok ? '204 ✓' : `401 after ${ms} ms` });
+      return fr;
+    },
+    paint(z, f) {
+      const s = ['look for the name', f.st >= 1 ? (f.known ? 'found' : 'not found') : 'found or not', 'Argon2, 15 ms'];
+      s.forEach((x, i) => { cell(z, 8 + i * 130, 14, 124, 60, x, f.st === i ? 'cv' : i === 2 && f.st === 3 && f.ms < 5 ? '' : f.st > i ? 'green' : '', { on: f.st === i, dash: i === 2 && f.st === 3 && f.ms < 5 ? [4, 3] : undefined }); });
+      t(z, 'the clock', 8, 102, { b: true, c: 'ink2' });
+      cell(z, 8, 114, 384, 40, '', '');
+      cell(z, 8, 114, Math.max(14, 384 * f.ms / 20), 40, '', f.leak ? 'red' : 'orange', { on: true });
+      t(z, f.ms + ' ms', 200, 172, { b: true });
+      cell(z, 8, 200, 384, 72, f.st < 3 ? 'no answer yet' : f.ok ? '204, welcome' : '401, name or password is wrong', f.st < 3 ? '' : f.ok ? 'green' : f.leak ? 'red' : 'cv', { on: f.st === 3, sub: f.st < 3 ? undefined : f.leak ? 'too fast: this name does not exist' : f.ok ? undefined : 'as slow as for every other name' });
+    }
+  });
+
+  CW.trace('axvsess', {
+    title: 'A token in the browser, a row in the table',
+    sub: 'Asha logs in, uses the service and logs out. Choose what happens afterwards.',
+    ask: 'You give the cloakroom ticket back and get your coat. What is a photo of the ticket worth now?',
+    rule: 'THE TICKET IS WORTH WHAT THE TABLE SAYS',
+    take: f => last(f).in ? 'As long as the row is there and not too old, whoever holds the token is Asha.' : 'Without a good row the token is only a long number. The server decides, and it decides at once.',
+    W: 400, H: 290,
+    params: [
+      { k: 'then', label: 'Then', type: 'select', v: 'out', opts: [['use', 'she comes back'], ['out', 'she logs out, the old cookie is sent again'], ['old', 'she comes back much later'], ['db', 'somebody sends the hash from the table']] },
+      { k: 'days', label: 'Days later', type: 'range', v: 3, min: 1, max: 30 }
+    ],
+    tips: [{ t: 'Back after three days.', set: { then: 'use', days: 3 }, play: true }, { t: 'A copy of the cookie after the logout.', set: { then: 'out' }, play: true }, { t: 'Back after twenty days.', set: { then: 'old', days: 20 }, play: true }, { t: 'A thief with a copy of the table.', set: { then: 'db' }, play: true }],
+    code: { rust: '@new let token = new_token()?;\n@ins INSERT INTO sessions (hash(token), ...)\n@set jar.add(cookie) // to the browser\n@ask WHERE token_hash = $1\n@ask   AND expires_at > now()\n@del DELETE FROM sessions WHERE ...' },
+    frames(p) {
+      const tk = 'c151f7', h = '9ab04e', d = +p.days, fr = []; let cook = '', row = '';
+      const S = o => fr.push({ cook, row, ...o });
+      S({ line: 'new', say: 'Name and password are right. The server makes a random token of 32 bytes. We show only the first letters.', calc: `token ${tk}…` });
+      row = h; S({ on: 'r', line: 'ins', say: 'The table gets the SHA-256 of the token, the member and an end date in 14 days.', calc: `SHA-256(${tk}…) = ${h}…` });
+      cook = tk; S({ on: 'c', line: 'set', say: 'The browser gets the token as a cookie and will send it with every request.', calc: `cookie: ${tk}…` });
+      if (p.then === 'out') { row = ''; cook = ''; S({ on: 'r', line: 'del', say: 'Asha logs out. The row is deleted and the browser forgets the cookie.', calc: 'DELETE: 1 row' }); }
+      const send = p.then === 'db' ? h : tk, day = p.then === 'out' || p.then === 'db' ? 1 : d, seen = p.then === 'db' ? '5d2c81' : h;
+      S({ on: 'q', send, line: 'ask', say: p.then === 'out' ? 'A copy of the old cookie arrives.' : p.then === 'db' ? 'The thief knows the text in the table and sends it as a cookie.' : `After ${day} ${day === 1 ? 'day' : 'days'} a request with the cookie arrives.`, calc: `SHA-256(${send}…) = ${seen}…` });
+      const good = row && seen === row && day < 14;
+      S({ on: 'r', send, end: true, in: !!good, line: 'ask', say: good ? `The row is there and ${14 - day} ${14 - day === 1 ? 'day is' : 'days are'} left. The request belongs to Asha.` : !row ? 'There is no such row any more. The answer is 401.' : seen !== row ? 'The hash of the hash is something else, so no row fits. The answer is 401.' : `The row ended after 14 days, and it is day ${day}. The answer is 401.`, calc: good ? `day ${day} of 14 ✓` : '401 ✗' });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'the browser', 8, 14, { b: true, c: 'ink2' }); t(z, 'the table sessions', 392, 14, { b: true, c: 'ink2', a: 'right' });
+      cell(z, 8, 26, 160, 66, f.cook ? f.cook + '…' : 'no cookie', f.cook ? 'cv' : '', { on: f.on === 'c', mono: !!f.cook, sub: f.cook ? 'the token' : undefined, dash: f.cook ? undefined : [4, 3] });
+      cell(z, 232, 26, 160, 66, f.row ? f.row + '…' : 'no row', f.row ? 'orange' : '', { on: f.on === 'r', mono: !!f.row, sub: f.row ? 'asha, 14 days' : undefined, dash: f.row ? undefined : [4, 3] });
+      cell(z, 60, 124, 280, 54, f.send ? 'cookie: ' + f.send + '…' : 'no request yet', f.send ? 'cv' : '', { on: f.on === 'q', mono: !!f.send, dash: f.send ? undefined : [4, 3] });
+      if (f.send) arrow(z, 300, 122, 312, 96, 'cv');
+      cell(z, 8, 210, 384, 62, !f.end ? 'the server decides later' : f.in ? 'this is asha' : '401, please log in', !f.end ? '' : f.in ? 'green' : 'red', { on: f.end });
+    }
+  });
+
+  CW.trace('axvjwt', {
+    title: 'Four questions to a signed token',
+    sub: 'A token was made for member 7. Change something about it and see which question stops it.',
+    ask: 'A letter has a wax seal. You change one word inside. What does the seal say now?',
+    rule: 'THE SERVER CHOOSES THE ALGORITHM, NEVER THE TOKEN',
+    take: f => last(f).ok ? 'All four answers were yes. Nothing was looked up in a table, and so nobody could have taken this token back.' : 'One no is enough. The handler never sees what the token says.',
+    W: 400, H: 290,
+    params: [
+      { k: 'alg', label: 'The head says', type: 'select', v: 'HS256', opts: [['HS256', 'HS256'], ['none', 'none'], ['HS512', 'HS512']] },
+      { k: 'role', label: 'Role in the body', type: 'select', v: 'member', opts: [['member', 'member, as it was made'], ['librarian', 'librarian, changed later']] },
+      { k: 'age', label: 'Age in minutes', type: 'range', v: 5, min: 0, max: 30 },
+      { k: 'aud', label: 'Made for', type: 'select', v: 'library', opts: [['library', 'library'], ['cafe', 'cafe']] }
+    ],
+    tips: [{ t: 'An untouched token.', set: { alg: 'HS256', role: 'member', age: 5, aud: 'library' }, play: true }, { t: 'A member makes himself a librarian.', set: { alg: 'HS256', role: 'librarian', age: 5, aud: 'library' }, play: true }, { t: 'The head asks to skip the signature.', set: { alg: 'none', role: 'librarian', age: 5, aud: 'library' }, play: true }, { t: 'Twenty minutes old.', set: { alg: 'HS256', role: 'member', age: 20, aud: 'library' }, play: true }],
+    code: { rust: '@alg let mut rules = Validation::new(HS256);\n@aud rules.set_audience(&["library"]);\n@sig decode::<Claims>(token, &key, &rules)?\n@exp // exp is checked as well, by default' },
+    frames(p) {
+      const fr = [], ans = [], age = +p.age, S = o => fr.push({ alg: p.alg, role: p.role, age, aud: p.aud, ans: ans.slice(), ...o });
+      S({ line: 'alg', say: 'The token arrives. Everybody can read it, so nothing in it is believed yet.', calc: `role = ${p.role} ?` });
+      const q = [['alg', p.alg === 'HS256', `The head says ${p.alg}. We accept only HS256.`, `${p.alg} ${p.alg === 'HS256' ? '=' : '≠'} HS256`],
+        ['sig', p.role === 'member', p.role === 'member' ? 'We sign head and body again with our secret and get the same signature.' : 'We sign head and body again with our secret and get another signature. Somebody changed the text.', p.role === 'member' ? 'signature =' : 'signature ≠'],
+        ['exp', age <= 15, `The token is ${age} minutes old, and it was good for 15.`, `${age} ${age <= 15 ? '≤' : '>'} 15`],
+        ['aud', p.aud === 'library', `The token was made for ${p.aud}.`, `${p.aud} ${p.aud === 'library' ? '=' : '≠'} library`]];
+      for (const [k, ok, say, calc] of q) { ans.push(ok); S({ line: k, say: say + (ok ? '' : ' The answer is 401.'), calc: calc + (ok ? ' ✓' : ' ✗'), bad: !ok }); if (!ok) return fr; }
+      S({ ok: true, line: 'sig', say: 'Now the handler may believe the body: member 7, role member.', calc: 'member 7 ✓' });
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 12, 120, 60, f.alg, 'cv', { sub: 'head' }); cell(z, 134, 12, 132, 60, f.role, f.role === 'member' ? 'orange' : 'red', { sub: 'body' }); cell(z, 272, 12, 120, 60, '9LmyaW…', '', { sub: 'signature', mono: true });
+      ['algorithm', 'signature', 'time', 'made for us'].forEach((n, i) => { const a = f.ans[i]; cell(z, 8 + i * 97, 100, 91, 76, n, a === undefined ? '' : a ? 'green' : 'red', { on: i === f.ans.length - 1, sub: a === undefined ? '?' : a ? 'yes' : 'no', dash: a === undefined ? [4, 3] : undefined }); });
+      cell(z, 8, 206, 384, 66, f.ok ? 'member 7, role member' : f.bad ? '401, the token is refused' : 'nothing is believed yet', f.ok ? 'green' : f.bad ? 'red' : '', { on: f.ok || f.bad });
+    }
+  });
+
+  CW.trace('axvguard', {
+    title: 'Three questions before the handler works',
+    sub: 'Loan 1 belongs to asha. Choose who comes and what that person wants.',
+    ask: 'A ticket gets you into the theatre. Does it also get you behind the stage?',
+    rule: 'WHO ARE YOU, MAY YOU DO THIS, IS IT YOURS',
+    take: f => last(f).code >= 400 ? `The answer ${last(f).code} came before anything was read or changed for this person.` : 'All questions that this route asks were answered with yes.',
+    W: 400, H: 290,
+    params: [
+      { k: 'who', label: 'Who comes', type: 'select', v: 'ravi', opts: [['stranger', 'somebody without a cookie'], ['asha', 'asha, member'], ['ravi', 'ravi, member'], ['meera', 'meera, librarian']] },
+      { k: 'do', label: 'The request', type: 'select', v: 'read', opts: [['add', 'POST /books'], ['read', 'GET /loans/1'], ['lend', 'POST /books/1/loans']] }
+    ],
+    tips: [{ t: 'Ravi asks for the loan of asha.', set: { who: 'ravi', do: 'read' }, play: true }, { t: 'Asha wants to add a book.', set: { who: 'asha', do: 'add' }, play: true }, { t: 'Nobody is logged in.', set: { who: 'stranger', do: 'lend' }, play: true }, { t: 'The librarian may read every loan.', set: { who: 'meera', do: 'read' }, play: true }],
+    code: { rust: '@who async fn one(me: Member, ...)\n@role async fn add_book(who: Librarian, ...)\n@own WHERE l.id = $1\n@own   AND (l.member = $2 OR $3)\n@ok Ok(Json(loan))' },
+    frames(p) {
+      const fr = [], ans = ['', '', ''], S = o => fr.push({ who: p.who, do: p.do, ans: ans.slice(), ...o }), lib = p.who === 'meera';
+      S({ line: 'who', say: 'The request arrives. The extractor in the arguments of the handler goes first.', calc: p.do === 'add' ? 'POST /books' : p.do === 'read' ? 'GET /loans/1' : 'POST /books/1/loans' });
+      if (p.who === 'stranger') { ans[0] = 'no'; S({ at: 0, code: 401, line: 'who', say: 'There is no session. The answer is 401, please log in.', calc: '401 ✗' }); return fr; }
+      ans[0] = 'yes'; S({ at: 0, line: 'who', say: `The session belongs to ${p.who}, role ${lib ? 'librarian' : 'member'}.`, calc: `${p.who} ✓` });
+      if (p.do === 'add') {
+        ans[1] = lib ? 'yes' : 'no'; S({ at: 1, code: lib ? undefined : 403, line: 'role', say: lib ? 'The route wants a librarian, and Meera is one.' : `The route wants a librarian. We know ${p.who}, and the answer is still no: 403.`, calc: lib ? 'librarian ✓' : '403 ✗' });
+        if (!lib) return fr; ans[2] = 'not asked';
+      } else if (p.do === 'read') {
+        ans[1] = 'all members'; const own = p.who === 'asha' || lib; ans[2] = own ? 'yes' : 'no';
+        S({ at: 2, code: own ? undefined : 404, line: 'own', say: p.who === 'asha' ? 'The query finds the loan, because it belongs to her.' : lib ? 'A librarian may see every loan, so the query finds it.' : 'The query asks for loan 1 of ravi. There is none, so the answer is 404, the same as for a loan that does not exist.', calc: own ? '1 row ✓' : '0 rows → 404 ✗' });
+        if (!own) return fr;
+      } else { ans[1] = 'all members'; ans[2] = 'from the session'; S({ at: 2, line: 'own', say: `The form has no field for the name. The loan is written for ${p.who}, whatever the body says.`, calc: `member = ${p.who}` }); }
+      S({ code: p.do === 'read' ? 200 : 201, line: 'ok', say: 'The handler does its work and answers.', calc: p.do === 'read' ? '200 ✓' : '201 ✓' });
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 12, 186, 54, f.who, 'cv', { sub: f.who === 'meera' ? 'librarian' : f.who === 'stranger' ? 'no cookie' : 'member' });
+      cell(z, 206, 12, 186, 54, f.do === 'add' ? 'add a book' : f.do === 'read' ? 'read loan 1' : 'borrow book 1', '', { sub: 'the wish' });
+      ['Who are you?', 'May you?', 'Is it yours?'].forEach((n, i) => { const a = f.ans[i]; cell(z, 8 + i * 130, 96, 124, 78, n, a === 'no' ? 'red' : a === 'yes' ? 'green' : '', { on: f.at === i, sub: a || '...', dash: a ? undefined : [4, 3] }); });
+      cell(z, 8, 206, 384, 66, f.code ? String(f.code) : 'no answer yet', f.code ? (f.code >= 400 ? 'red' : 'green') : '', { on: !!f.code, sub: f.code ? { 401: 'please log in', 403: 'you may not do this', 404: 'not found', 200: 'here is the loan', 201: 'done' }[f.code] : undefined });
+    }
+  });
+})();
