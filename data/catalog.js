@@ -16210,6 +16210,25 @@ function goSvcModules() {
         { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "go-svc-ops", title: "Operating a Go service: config, slog, Prometheus, OpenTelemetry, pprof and shutdown", emoji: "3.2", page: "content/golang/go-svc-ops.html",
+        summary: "Checked settings, logs, metrics, traces, profiles, health checks and a clean goodbye for a Go service.",
+        keywords: ["observability", "slog", "Prometheus", "OpenTelemetry", "pprof", "readiness", "graceful shutdown"],
+        minutes: 100, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 0},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "What you want to know at three in the morning", emoji: "", group: "Lesson", keywords: ["observability", "metrics", "logs", "traces", "profiles", "golden signals", "Prometheus", "OpenTelemetry", "saturation"] },
+        { id: "config", title: "Settings that are checked before the door opens", emoji: "", group: "Lesson", keywords: ["configuration", "environment variables", "os.Getenv", "errors.Join", "fail fast", "secrets", "LogValue", "twelve factor", "LOG_LEVEL"] },
+        { id: "logs", title: "Logs that can be searched", emoji: "", group: "Lesson", keywords: ["structured logging", "slog", "request ID", "canonical log line", "log levels", "JSON logs", "context logger", "log injection", "privacy"] },
+        { id: "metrics", title: "Metrics: counting instead of writing", emoji: "", group: "Lesson", keywords: ["Prometheus", "counter", "gauge", "histogram", "p95", "percentile", "buckets", "labels", "cardinality", "scrape", "PromQL", "histogram_quantile", "GaugeFunc", "alert"] },
+        { id: "traces", title: "Traces: following one request through everything", emoji: "", group: "Lesson", keywords: ["tracing", "span", "trace ID", "traceparent", "OpenTelemetry", "otelgin", "otelpgx", "waterfall", "sampling", "exporter", "OTLP", "context propagation"] },
+        { id: "pprof", title: "Profiles: which function burns the time", emoji: "", group: "Lesson", keywords: ["pprof", "CPU profile", "flat", "cum", "flame graph", "net/http/pprof", "goroutine profile", "heap profile", "admin port", "mallocgc", "sampling profiler"] },
+        { id: "health", title: "Alive, ready, and a quiet goodbye", emoji: "", group: "Lesson", keywords: ["liveness", "readiness", "livez", "readyz", "health check", "graceful shutdown", "load balancer", "drain delay", "terminationGracePeriodSeconds", "WithoutCancel", "Kubernetes probes"] },
+        { id: "levels", title: "Practice: look into your own service", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "p95 task", "config task", "SLO"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];

@@ -233,3 +233,191 @@
     }
   });
 })();
+
+/* ================================================================ 3.2 operating a service */
+(() => {
+  const { t, cell, pl, last, D } = GSV;
+
+  /* 100 requests fall into buckets, then a percentile is read from the counts */
+  CW.trace('gsvhist', {
+    title: 'What a histogram knows about 100 requests',
+    sub: 'Most requests are quick and some are slow. Watch how the times become counts, and how the 95 percent line is read from them.',
+    ask: 'A post office only notes how many people waited less than 1, 5 or 10 minutes. Can it still say how long the unlucky ones waited?',
+    rule: 'THE AVERAGE HIDES THE SLOW ONES, THE P95 SHOWS THEM',
+    take: f => last(f).inf ? 'Above the last border the histogram knows nothing. Choose borders around the times that you promise.' : last(f).p95 > last(f).avg * 1.5 ? 'The average looks harmless while one in twenty guests waits much longer. So watch the p95.' : last(f).avg > 99 ? 'Here the average is high too, because so many requests are slow.' : 'With few slow requests the p95 stays low. A p99 would still find them.',
+    W: 400, H: 290,
+    params: [
+      { k: 'slow', label: 'Slow requests of 100', type: 'range', v: 8, min: 0, max: 50 },
+      { k: 'ms', label: 'Time of a slow one (ms)', type: 'range', v: 800, min: 100, max: 3000, step: 100 },
+      { k: 'fast', label: 'Time of a quick one (ms)', type: 'range', v: 20, min: 5, max: 90, step: 5 }
+    ],
+    tips: [{ t: '8 slow ones: the average is 82 ms, the p95 lies above half a second.', set: { slow: 8, ms: 800, fast: 20 }, play: true }, { t: 'Only 3 slow ones: the p95 does not see them.', set: { slow: 3, ms: 800, fast: 20 }, play: true }, { t: '3 seconds: above the last border.', set: { slow: 8, ms: 3000, fast: 20 }, play: true }],
+    code: { go: 'Buckets: []float64{\n@fill   0.01, 0.05, 0.1, 0.5, 1}\n@fill h.Observe(seconds)\n@sum // cumulative counts\n@avg avg = sum / count\n@p histogram_quantile(0.95, ...)' },
+    frames(p) {
+      const s = +p.slow, ms = +p.ms, q = +p.fast, B = [10, 50, 100, 500, 1000, Infinity], n = Array(6).fill(0), fr = [];
+      const at = x => B.findIndex(b => x <= b), N = i => B[i] === Infinity ? 'above 1000 ms' : `up to ${B[i]} ms`;
+      const S = o => fr.push({ n: n.slice(), avg: 0, p95: 0, ...o });
+      S({ say: 'The histogram has five borders and six empty counters. It never stores a single time.', calc: '6 counters' });
+      n[at(q)] += 100 - s; S({ hi: at(q), line: 'fill', say: `${pl(100 - s, 'quick request')} of ${q} ms fall${100 - s === 1 ? 's' : ''} into the counter ${N(at(q))}.`, calc: `${N(at(q))}: ${100 - s}` });
+      if (s) { n[at(ms)] += s; S({ hi: at(ms), line: 'fill', say: `${pl(s, 'slow request')} of ${ms} ms fall${s === 1 ? 's' : ''} into the counter ${N(at(ms))}.`, calc: `${N(at(ms))}: ${n[at(ms)]}` }); }
+      const avg = Math.round(((100 - s) * q + s * ms) / 100);
+      S({ avg, line: 'avg', say: `The average is (${100 - s} × ${q} + ${s} × ${ms}) / 100 = ${avg} ms. ${s && ms > avg * 2 ? 'Nobody really waited so long, it is a mix of two groups.' : 'It describes the crowd, not the unlucky ones.'}`, calc: `average ${avg} ms` });
+      let c = 0, i = 0; while (c + n[i] < 95) c += n[i++];
+      const inf = B[i] === Infinity, lo = i ? B[i - 1] : 0, v = inf ? 1000 : Math.round(lo + (B[i] - lo) * (95 - c) / n[i]);
+      S({ avg, hi: i, line: ['sum', 'p'], say: `Count from the left until 95 requests are reached. That happens in the counter ${N(i)}.`, calc: `${c} before, ${n[i]} inside` });
+      S({ avg, hi: i, p95: v, inf, line: 'p', say: inf ? 'This counter has no upper border. All we can say is more than 1000 ms, and Prometheus answers with the last border.' : `Inside the counter the value is only estimated: ${lo} + ${B[i] - lo} × ${95 - c} / ${n[i]} = ${v} ms.`, calc: `p95 ${inf ? 'above' : 'about'} ${v} ms` });
+      return fr;
+    },
+    paint(z, f) {
+      const L = ['10', '50', '100', '500', '1000', 'more'];
+      f.n.forEach((n, i) => { const x = 8 + i * 65, h = n * 1.5; MLZ.rr(z.g, x, 180 - h, 58, Math.max(h, 2), 4, { fill: z.col[f.hi === i ? 'orange' : 'cv'], stroke: z.col.line }); t(z, n, x + 29, 170 - h, { a: 'center', b: true }); t(z, L[i], x + 29, 196, { a: 'center', c: 'ink2' }); });
+      t(z, 'the upper border of each counter in ms', 200, 216, { a: 'center', c: 'ink2' });
+      cell(z, 8, 234, 188, 48, f.avg ? f.avg + ' ms' : 'average', f.avg ? 'cv' : '', { sub: f.avg ? 'average' : 'not yet' });
+      cell(z, 204, 234, 188, 48, f.p95 ? (f.inf ? 'more than ' : 'about ') + f.p95 + ' ms' : 'p95', f.p95 ? (f.p95 > 500 || f.inf ? 'red' : 'green') : '', { on: !!f.p95, sub: f.p95 ? '95 of 100 are quicker' : 'not yet' });
+    }
+  });
+
+  /* labels multiply */
+  CW.trace('gsvcard', {
+    title: 'How many series one metric makes',
+    sub: 'Each new combination of label values is a series of its own that must be stored. Choose the labels.',
+    ask: 'A shop counts its sales by day. What happens to the list when it also notes the name of each customer?',
+    rule: 'SERIES = THE PRODUCT OF ALL LABEL VALUES',
+    take: f => last(f).total > 100000 ? 'A label with a user or an order number has no end. Such details belong into logs and traces.' : 'Labels with a few fixed values are cheap, and they answer most questions.',
+    W: 400, H: 290,
+    params: [
+      { k: 'r', label: 'Routes', type: 'range', v: 20, min: 1, max: 60 },
+      { k: 's', label: 'Status codes', type: 'range', v: 5, min: 1, max: 12 },
+      { k: 'b', label: 'Kind', type: 'select', v: 'h', opts: [['c', 'counter (1 series)'], ['h', 'histogram, 5 borders (8 series)']] },
+      { k: 'u', label: 'One more label', type: 'select', v: '1', opts: [['1', 'none'], ['3', 'copy of the service (3)'], ['10000', 'user id (10,000 users)']] }
+    ],
+    tips: [{ t: 'A histogram by route and status.', set: { r: 20, s: 5, b: 'h', u: '1' }, play: true }, { t: 'The same with the user id: millions.', set: { r: 20, s: 5, b: 'h', u: '10000' }, play: true }, { t: 'A plain counter stays small.', set: { r: 20, s: 5, b: 'c', u: '3' }, play: true }],
+    code: { go: 'prometheus.NewHistogramVec(opts,\n@r   []string{"route",\n@s   "status",\n@u   "user"})\n@b // each has 5 borders + Inf,\n@b // a sum and a count' },
+    frames(p) {
+      const r = +p.r, s = +p.s, b = p.b === 'h' ? 8 : 1, u = +p.u, F = n => n.toLocaleString('en-US'), fr = []; let tot = 1; const on = [];
+      const S = o => fr.push({ total: tot, on: on.slice(), F, ...o });
+      on.push(['routes', r]); tot = r; S({ line: 'r', say: `The label route has ${pl(r, 'value')}. So there ${r === 1 ? 'is one combination' : `are ${r} combinations`} so far.`, calc: `${r}` });
+      on.push(['status codes', s]); S({ total: tot *= s, line: 's', say: `Every route can answer with ${pl(s, 'status code')}. The numbers are multiplied.`, calc: `${r} × ${s} = ${F(tot)}` });
+      if (u > 1) { const old = tot; on.push([u === 3 ? 'copies' : 'users', u]); S({ total: tot *= u, line: 'u', say: u === 3 ? 'Three copies of the service report their own numbers.' : `Each of the ${F(u)} users makes combinations of his own. The product explodes.`, calc: `${F(old)} × ${F(u)} = ${F(tot)}` }); }
+      const old = tot; on.push(['series each', b]); S({ total: tot *= b, line: 'b', say: b === 8 ? 'A histogram with 5 borders keeps 8 series for each combination: 6 counters, a sum and a count.' : 'A counter keeps one single number for each combination.', calc: `${F(old)} × ${b} = ${F(tot)}` });
+      S({ say: `Prometheus reads all of them every 15 seconds. That is 5760 times a day, so this one metric stores ${F(tot * 5760)} values in a day.`, calc: `${F(tot)} × 5760 a day` });
+      return fr;
+    },
+    paint(z, f) {
+      f.on.forEach(([n, v], i) => { const y = 12 + i * 48; cell(z, 8, y, 384, 42, `× ${f.F(v)} ${n}`, v >= 1000 ? 'red' : ['cv', 'green', 'orange', 'cv'][i], { on: i === f.on.length - 1 }); });
+      cell(z, 8, 216, 384, 62, f.F(f.total), f.total > 100000 ? 'red' : 'green', { on: true, s: 20, sub: 'series to store' });
+    }
+  });
+
+  /* a waterfall: parents, children and the time of their own */
+  CW.trace('gsvtrace', {
+    title: 'One request, drawn as a waterfall',
+    sub: 'A request asks the database and a fraud service, and then writes. Change the times and look for the part that decides.',
+    ask: 'Dinner took two hours. Was it the cooking, the shopping, or the waiting for the oven?',
+    rule: 'OWN TIME = SPAN MINUS THE CHILDREN THAT IT WAITS FOR',
+    take: f => last(f).par ? 'Side by side only the longer part counts. A trace shows at once what could run in parallel.' : 'One after the other every part adds to the total. Shorten the widest bar first.',
+    W: 400, H: 290,
+    params: [
+      { k: 'db', label: 'Read accounts (ms)', type: 'range', v: 20, min: 5, max: 200, step: 5 },
+      { k: 'fr', label: 'Fraud check (ms)', type: 'range', v: 120, min: 10, max: 300, step: 10 },
+      { k: 'wr', label: 'Write transfer (ms)', type: 'range', v: 10, min: 5, max: 100, step: 5 },
+      { k: 'par', label: 'Read and check', type: 'select', v: 'seq', opts: [['seq', 'one after the other'], ['par', 'at the same time']] }
+    ],
+    tips: [{ t: 'The fraud check is the widest bar.', set: { db: 20, fr: 120, wr: 10, par: 'seq' }, play: true }, { t: 'Read and check side by side: the read costs nothing any more.', set: { db: 100, fr: 120, wr: 10, par: 'par' }, play: true }, { t: 'A slow query instead.', set: { db: 200, fr: 30, wr: 10, par: 'seq' }, play: true }],
+    code: { go: '@req ctx, span := tracer.Start(ctx, "POST")\n@db acc := readAccounts(ctx)\n@fr ok := fraud.Check(ctx, acc)\n@wr writeTransfer(ctx)\n@end span.End()' },
+    frames(p) {
+      const db = +p.db, f0 = +p.fr, wr = +p.wr, par = p.par === 'par', own = 4, fr = [], a = par ? 2 : 2 + db, m = par ? 2 + Math.max(db, f0) : 2 + db + f0, tot = m + wr + 2;
+      const R = [['read accounts', 2, db, 'cv'], ['fraud check', a, f0, 'orange'], ['write transfer', m, wr, 'green']], S = (k, o) => fr.push({ tot, par, R: R.slice(0, k), open: k < 4, ...o });
+      S(0, { line: 'req', say: 'The middleware starts a span for the whole request and puts it into the context.', calc: 'trace 4bf9, span POST' });
+      S(1, { line: 'db', say: `The query gets the context, so its span becomes a child. It takes ${db} ms.`, calc: `2 to ${2 + db} ms` });
+      S(2, { line: 'fr', say: par ? `The fraud check starts at the same moment and takes ${f0} ms. The request waits for the longer one.` : `The fraud check starts when the query is done. It takes ${f0} ms.`, calc: `${a} to ${a + f0} ms` });
+      S(3, { line: 'wr', say: `The transfer is written. This takes ${wr} ms.`, calc: `${m} to ${m + wr} ms` });
+      S(4, { line: 'end', say: `The span ends. ${par ? `The longer of ${db} and ${f0}, plus ${wr}, plus ${own} of its own, is ${tot} ms.` : `${db} + ${f0} + ${wr}, plus ${own} of its own, is ${tot} ms.`}`, calc: `total ${tot} ms` });
+      const w = R.slice().sort((x, y) => y[2] - x[2])[0];
+      S(4, { hi: w[0], say: `The widest bar is ${w[0]} with ${w[2]} ms. Making it half as long saves ${par && w[0] !== 'write transfer' ? 'up to ' : ''}${w[2] / 2} ms. Start there.`, calc: `${w[0]}: ${Math.round(100 * w[2] / tot)} percent` });
+      return fr;
+    },
+    paint(z, f) {
+      const X = s => 8 + s / f.tot * 384;
+      t(z, 'POST /transfers', 8, 16, { b: true }); if (!f.open) t(z, f.tot + ' ms', 392, 16, { a: 'right', b: true });
+      MLZ.rr(z.g, 8, 28, 384, 34, 6, { fill: z.col.surf, stroke: z.col.cv, w: 2, dash: f.open ? [5, 4] : undefined });
+      f.R.forEach(([n, s, d, c], i) => { const y = 76 + i * 62; t(z, `${n}, ${d} ms`, 20, y + 8, { b: true, c: f.hi === n ? 'red' : 'ink' }); cell(z, X(s), y + 20, Math.max(5, X(s + d) - X(s)), 30, '', f.hi === n ? 'red' : c, { on: true }); });
+      t(z, '0 ms', 8, 274, { c: 'ink2' }); t(z, f.open ? '' : f.tot + ' ms', 392, 274, { a: 'right', c: 'ink2' });
+    }
+  });
+
+  /* a CPU profile is a pile of samples */
+  CW.trace('gsvprof', {
+    title: 'A profile looks 100 times in a second',
+    sub: 'The profiler interrupts the program again and again and notes where it stands. Choose what the program does.',
+    ask: 'You want to know what your neighbour does all day. Do you follow him, or do you look out of the window now and then?',
+    rule: 'SHARE OF THE SAMPLES = SHARE OF THE PROCESSOR TIME',
+    take: f => last(f).wait > 80 ? 'A CPU profile sees only work. A program that waits looks idle here, so take a trace or a goroutine profile.' : last(f).n <= 70 ? 'A few samples only give a rough guess. Profile for longer, and under real load.' : 'Enough samples show the truth without slowing the program down much.',
+    W: 400, H: 290,
+    params: [
+      { k: 'a', label: 'Time in regexp.Compile (%)', type: 'range', v: 40, min: 0, max: 50 },
+      { k: 'w', label: 'Time spent waiting (%)', type: 'range', v: 30, min: 0, max: 50 },
+      { k: 's', label: 'Seconds of the profile', type: 'range', v: 3, min: 1, max: 30 }
+    ],
+    tips: [{ t: '3 seconds of a busy program.', set: { a: 40, w: 30, s: 3 }, play: true }, { t: 'The program mostly waits: few samples.', set: { a: 10, w: 50, s: 1 }, play: true }, { t: '30 seconds, the usual length.', set: { a: 40, w: 30, s: 30 }, play: true }],
+    code: { go: '@go go tool pprof -top \\\n@go  http://localhost:6060/debug/\\\n@go  pprof/profile?seconds=30\n@flat flat: samples in this function\n@cum cum:  here and in what it calls' },
+    frames(p) {
+      const a = +p.a, w = +p.w, s = +p.s, all = s * 100, A = Math.round(all * a / 100), W = Math.round(all * w / 100), O = all - A - W, n = A + O, fr = [];
+      const S = o => fr.push({ A: 0, O: 0, W: 0, n: 0, wait: 0, ...o });
+      S({ line: 'go', say: `The profiler sets an alarm that rings 100 times for each second of processor time. We listen for ${pl(s, 'second')}.`, calc: `at most ${all} samples on one core` });
+      S({ A: Math.round(A / 3), O: Math.round(O / 3), n: Math.round(n / 3), line: 'go', say: 'At each alarm it writes down which function runs and who called it. Then the program goes on.', calc: `${Math.round(n / 3)} samples so far` });
+      S({ A, O, W, n, wait: w, line: 'flat', say: w ? `While the program waits for the network or for the database, the alarm does not ring. So ${W} of ${all} samples are missing.` : 'The program never waits, so no sample is missing.', calc: `${n} samples` });
+      const sh = Math.round(100 * A / n); S({ A, O, W, n, sh, wait: w, line: 'cum', say: a ? `${A} of ${n} samples were inside regexp.Compile. That is ${sh} percent of the processor time.` : 'No sample was inside regexp.Compile. It costs nothing here.', calc: `${A} / ${n} = ${sh} %` });
+      const gain = a ? (100 / (100 - sh)).toFixed(1) : '1.0'; S({ A, O, W, n, sh, wait: w, say: sh >= 100 ? 'Everything the processor did was this one function.' : `Without it the same processor could answer about ${gain} times as many requests. More than this is not possible here.`, calc: sh >= 100 ? 'all of it' : `100 / (100 - ${sh}) = ${gain}` });
+      return fr;
+    },
+    paint(z, f) {
+      const tot = Math.max(1, f.n), B = [['regexp.Compile', f.A, 'red'], ['everything else', f.O, 'cv']];
+      t(z, 'samples', 8, 16, { b: true, c: 'ink2' }); t(z, f.n, 392, 16, { a: 'right', b: true });
+      B.forEach(([n, v, c], i) => { const y = 34 + i * 74; t(z, n, 8, y + 6, { b: true }); t(z, v, 392, y + 6, { a: 'right', b: true }); cell(z, 8, y + 18, 384, 34, '', ''); if (v) cell(z, 8, y + 18, Math.max(6, 384 * v / tot), 34, '', c, { on: true }); });
+      cell(z, 8, 186, 384, 40, f.W ? `${f.W} looks found the program waiting` : 'time spent waiting is not counted', '', { dash: [4, 3] });
+      cell(z, 8, 236, 384, 44, f.sh !== undefined ? `regexp.Compile: ${f.sh} percent` : 'the share comes at the end', f.sh > 20 ? 'red' : f.sh !== undefined ? 'green' : '', { on: f.sh !== undefined });
+    }
+  });
+
+  /* readiness, the balancer and the closing server */
+  CW.trace('gsvready', {
+    title: 'The door must close before the light goes out',
+    sub: 'A balancer asks each server now and then if it is ready. One server gets SIGTERM just after such a question.',
+    ask: 'A shop closes, but the sign at the corner still points to it. What happens to the people who follow the sign?',
+    rule: 'FIRST SAY NO, THEN WAIT, THEN CLOSE',
+    take: f => last(f).lost ? 'The balancer still believed the old answer. Wait longer than the balancer needs to notice.' : 'The server kept working until the balancer had learned the news, so no request was lost.',
+    W: 400, H: 290,
+    params: [
+      { k: 'per', label: 'The balancer asks every (s)', type: 'range', v: 5, min: 1, max: 15 },
+      { k: 'fail', label: 'Bad answers before it believes', type: 'range', v: 1, min: 1, max: 3 },
+      { k: 'wait', label: 'The server waits before it closes (s)', type: 'range', v: 0, min: 0, max: 45 },
+      { k: 'rps', label: 'Requests per second for this server', type: 'range', v: 20, min: 1, max: 100 }
+    ],
+    tips: [{ t: 'Close at once: requests are lost.', set: { per: 5, fail: 1, wait: 0, rps: 20 }, play: true }, { t: 'Wait 6 seconds: none is lost.', set: { per: 5, fail: 1, wait: 6, rps: 20 }, play: true }, { t: 'Three bad answers are needed: 6 seconds are too short.', set: { per: 5, fail: 3, wait: 6, rps: 20 }, play: true }],
+    code: { go: '@sig <-ctx.Done()        // SIGTERM\n@no closing.Store(true) // readyz: 503\n@wait time.Sleep(drainDelay)\n@close server.Shutdown(ctx)' },
+    frames(p) {
+      const per = +p.per, k = +p.fail, w = +p.wait, rps = +p.rps, know = per * k, lost = Math.max(0, know - w) * rps, fr = [], S = (now, o) => fr.push({ now, know, w, max: Math.max(know, w, 1) + 2, lost: 0, bal: true, srv: 'open', ...o });
+      S(0, { line: 'sig', say: `SIGTERM arrives. The balancer asked a moment ago and heard yes. It sends ${pl(rps, 'request')} in each second.`, calc: `next question in ${per} s` });
+      S(0, { srv: 'no', line: 'no', say: 'From now on /readyz answers 503. The balancer does not know it yet, because it has not asked again.', calc: 'readyz = 503' });
+      const seen = `After ${pl(know, 'second')} the balancer has heard ${k === 1 ? 'no' : `no ${k} times`} and sends the requests to the other servers.`;
+      if (w >= know) {
+        S(know, { srv: 'no', bal: false, line: 'wait', say: seen + ' Until now this server has answered everything.', calc: `${know} s: no new requests` });
+        S(w, { srv: 'closed', bal: false, line: 'close', say: `After ${pl(w, 'second')} the server closes. Nobody is on the way to it.`, calc: 'lost: 0 ✓' });
+      } else {
+        S(w, { srv: 'closed', line: 'close', say: w ? `After ${pl(w, 'second')} the server closes its door. The balancer still sends requests.` : 'The server closes its door at once. The balancer still sends requests.', calc: `${know - w} s too early` });
+        S(know, { srv: 'closed', bal: false, lost, line: 'close', say: `${seen} In the meantime ${pl(lost, 'request')} hit a closed door.`, calc: `${know - w} × ${rps} = ${lost} lost ✗` });
+      }
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 12, 150, 62, 'balancer', f.bal ? 'cv' : 'green', { on: true, sub: f.bal ? 'believes: ready' : 'knows: closing' });
+      cell(z, 242, 12, 150, 62, 'server', f.srv === 'open' ? 'green' : f.srv === 'no' ? 'orange' : 'red', { on: true, sub: f.srv === 'open' ? 'ready' : f.srv === 'no' ? 'not ready, works' : 'closed' });
+      if (f.bal) D.arrow(z.g, 162, 43, 238, 43, z.col[f.srv === 'closed' ? 'red' : 'cv'], 3); else t(z, 'nothing', 200, 43, { a: 'center', c: 'ink2' });
+      const X = s => 20 + s / f.max * 360; t(z, 'seconds after SIGTERM', 8, 104, { b: true, c: 'ink2' });
+      cell(z, 20, 120, 360, 30, '', ''); if (f.now) cell(z, 20, 120, Math.max(6, X(f.now) - 20), 30, '', 'cv', { on: true });
+      [[f.know, 'cv', `balancer knows, ${f.know} s`, 174], [f.w, 'red', `door closes, ${f.w} s`, 200]].forEach(([s, c, n, y]) => { D.line(z.g, X(s), 116, X(s), y - 9, z.col[c], 2); t(z, n, Math.max(74, Math.min(X(s), 326)), y, { a: 'center', b: true, c }); });
+      cell(z, 8, 226, 384, 52, f.lost ? `${f.lost} requests lost` : 'no request lost' + (f.now >= Math.max(f.know, f.w) && f.srv === 'closed' ? '' : ' so far'), f.lost ? 'red' : 'green', { on: true });
+    }
+  });
+})();
