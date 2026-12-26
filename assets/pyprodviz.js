@@ -513,3 +513,156 @@ PPV.lanes('pysuite', {
     return fr;
   }
 });
+
+/* =====================================================================================================
+   Production 1.4  a background task and a deploy
+   ===================================================================================================== */
+PPV.lanes('pybgtask', {
+  title: 'A deploy arrives while the work is running',
+  sub: 'The request is answered at once, and the rest of the work goes on. Choose how long the work takes, when the deploy stops the old process, how patient it is, and who does the work.',
+  params: [
+    { k: 'len', label: 'The work takes (s)', min: 1, max: 9, v: 6 },
+    { k: 'at', label: 'Deploy at second', min: 1, max: 6, v: 3 },
+    { k: 'grace', label: 'Patience of the old process (s)', min: 0, max: 5, v: 2 },
+    { k: 'who', label: 'Who does the work', type: 'select', v: 'web', opts: [['web', 'BackgroundTasks in the web process'], ['queue', 'a worker with a queue']] }
+  ],
+  tips: [
+    { t: 'A short e-mail survives the deploy.', set: { len: 1, at: 3, grace: 2, who: 'web' }, play: true },
+    { t: 'A long report is cut off and forgotten.', set: { len: 6, at: 3, grace: 2, who: 'web' }, play: true },
+    { t: 'With a queue the job starts again.', set: { len: 6, at: 3, grace: 2, who: 'queue' }, play: true }
+  ],
+  H: 340,
+  frames(p) {
+    const L = +p.len, at = +p.at, cut = at + +p.grace, q = p.who === 'queue', s = q ? 0.5 : 0.2, end = s + L, fr = [], max = 18;
+    const old = q ? 'old worker' : 'old process', nw = q ? 'new worker' : 'new process', B = { c: [], o: [], n: [], w: [] };
+    const snap = (say, now, ex = {}) => fr.push({ say, now, max, lanes: [{ n: 'client', bars: B.c.map(b => ({ ...b })) }, { n: old, bars: B.o.map(b => ({ ...b })) }, { n: nw, bars: B.n.map(b => ({ ...b })) }, { n: 'the work', bars: B.w.map(b => ({ ...b })) }], ...ex });
+    const late = end > at, lost = end > cut;
+    B.c.push({ a: 0, b: 0.2, k: 'good' }); B.o.push({ a: 0, b: at, t: 'runs', k: 'on' });
+    snap(q ? '<b>The client has its answer after 0.2 s.</b> The endpoint wrote a job into the queue and was done.' : '<b>The client has its answer after 0.2 s.</b> The task starts now, in the same process that serves requests.', 0.2);
+    B.w.push({ a: s, b: Math.min(end, at), t: 'runs', k: late ? 'on' : 'good' });
+    if (!late) { snap(`<b>The work is done at ${Math.round(end * 10) / 10} s.</b> The deploy has not come yet.`, end); }
+    B.n.push({ a: at, b: max, t: 'new version', k: 'good' });
+    if (!late) { snap(`<b>At ${at} s the old process is asked to stop.</b> It has nothing left to do and ends at once.`, at, { foot: 'Finished before the deploy', fk: 'good' }); return fr; }
+    snap(`<b>At ${at} s the deploy sends SIGTERM.</b> The work is not finished, and the old process may use ${p.grace} more ${+p.grace === 1 ? 'second' : 'seconds'}.`, at);
+    B.o.push({ a: at, b: lost ? cut : end, t: 'waits', k: 'wait' });
+    B.w[0].b = lost ? cut : end;
+    if (!lost) { B.w[0].k = 'good'; snap(`<b>The work ends at ${Math.round(end * 10) / 10} s, within the time allowed.</b> The old process stops afterwards. The deploy took a little longer.`, end, { foot: 'Finished during the grace period', fk: 'good' }); return fr; }
+    B.w[0].k = 'bad'; B.w[0].t = 'cut off';
+    if (!q) { snap(`<b>At ${cut} s the old process is ended, and the work with it.</b> The new process knows nothing about it, because the task existed only in memory.`, cut, { foot: 'Lost. The client was told that all is well', fk: 'bad' }); return fr; }
+    snap(`<b>At ${cut} s the old worker gives up and hands the job back.</b> The job was still written in the queue, because it is acknowledged only after the work.`, cut);
+    B.w.push({ a: cut + 0.5, b: cut + 0.5 + L > max ? max : cut + 0.5 + L, t: 'from the start', k: 'good' });
+    snap(`<b>The new worker takes the job and does it from the start.</b> It is done at ${Math.min(max, cut + 0.5 + L)} s. The first ${Math.round((cut - s) * 10) / 10} s of work were done twice, so the job must bear that.`, Math.min(max, cut + 0.5 + L), { foot: 'Later, but done', fk: 'good' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 1.4  acknowledge early or late, a crash, and the key that keeps a second run harmless
+   ===================================================================================================== */
+PPV.cards('pyacks', {
+  title: 'A worker is killed. What happens to the job?',
+  sub: 'The job charges order 7 once. Choose when Celery takes the message off the list, where the child process is killed, and how the task protects itself against a second run.',
+  params: [
+    { k: 'ack', label: 'Setting', type: 'select', v: 'reject', opts: [['early', 'default: acknowledge before the work'], ['late', 'acks_late'], ['reject', 'acks_late and reject_on_worker_lost']] },
+    { k: 'die', label: 'Killed', type: 'select', v: 'after', opts: [['no', 'never'], ['before', 'just before the charge'], ['after', 'just after the charge']] },
+    { k: 'key', label: 'Protection', type: 'select', v: 'no', opts: [['no', 'none'], ['first', 'mark the key first, then charge'], ['with', 'key and charge in one step']] }
+  ],
+  tips: [
+    { t: 'The default loses the job.', set: { ack: 'early', die: 'before', key: 'no' }, play: true },
+    { t: 'Late, and killed after the charge: charged twice.', set: { ack: 'reject', die: 'after', key: 'no' }, play: true },
+    { t: 'A key that is marked too early loses the charge.', set: { ack: 'reject', die: 'before', key: 'first' }, play: true },
+    { t: 'Key and charge together: right in every case.', set: { ack: 'reject', die: 'after', key: 'with' }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const fr = [], S = { q: 'waits in the queue', qk: 'on', w: 'free', wk: '', n: 0, key: false };
+    const snap = (say, hot, ex = {}) => fr.push({ say, cols: [
+      { h: 'Message', items: [{ t: 'charge order 7', s: S.q, k: S.qk }] },
+      { h: 'Child process', items: [{ t: S.w, s: S.wk === 'bad' ? 'killed' : 'of the worker', k: hot === 'w' && S.wk !== 'bad' ? 'on' : S.wk }] },
+      { h: 'Lasting effects', items: [{ t: `charged ${S.n} ${S.n === 1 ? 'time' : 'times'}`, s: 'at the bank', k: S.n > 1 ? 'bad' : S.n ? 'good' : '' }, { t: S.key ? 'key order-7: used' : 'key order-7: free', s: p.key === 'no' ? 'nobody looks at it' : 'checked at the start', k: p.key === 'no' ? 'dim' : S.key ? 'wait' : '' }] }], ...ex });
+    snap('<b>One job waits in the queue.</b> Nothing has been charged.', 'q');
+    let run = 0, go = true;
+    while (go) {
+      run++; go = false;
+      S.w = `run ${run}`; S.wk = '';
+      if (p.ack === 'early') { S.q = 'acknowledged, gone'; S.qk = 'dim'; snap('<b>The worker takes the job and acknowledges it at once.</b> From now on the job exists only in the memory of this process.', 'w'); }
+      else { S.q = 'taken, not acknowledged'; S.qk = 'wait'; snap(`<b>${run > 1 ? 'A new child takes the job again.' : 'The worker takes the job but does not acknowledge it yet.'}</b> Redis keeps a copy in a list of open messages.`, 'w'); }
+      if (p.key !== 'no' && S.key) { S.w = 'skips'; snap(`<b>The key is already used, so the task stops.</b> ${S.n ? 'The charge had been made, and this is right.' : 'But nobody has made the charge. The key said more than was true.'}`, 'w'); }
+      else {
+        if (p.key === 'first') { S.key = true; snap('<b>The task marks the key as used.</b> The charge has not been made yet.', 'w'); }
+        const kill = when => run === 1 && p.die === when;
+        const dead = () => {
+          S.w = 'dead'; S.wk = 'bad'; snap(`<b>The child process is killed${p.die === 'after' ? ' right after the charge' : ' before the charge'}.</b> No line of Python runs any more, also no except and no finally.`, 'w');
+          if (p.ack === 'early') { S.w = 'new child'; S.wk = ''; snap('<b>The worker starts a new child, but there is no job for it.</b> The message was acknowledged at the start.', 'w'); }
+          else if (p.ack === 'late') { S.q = 'acknowledged, gone'; S.qk = 'dim'; S.w = 'new child'; S.wk = ''; snap('<b>After about 10 s the worker notices the dead child and acknowledges the job all the same.</b> This is the default, to avoid a job that kills one child after the other.', 'w'); }
+          else { S.q = 'back in the queue'; S.qk = 'on'; S.w = 'new child'; S.wk = ''; snap('<b>After about 10 s the worker notices the dead child and puts the job back.</b> It will run from the start.', 'q'); go = true; }
+        };
+        if (kill('before')) { dead(); continue; }
+        S.n++; if (p.key === 'with') S.key = true;
+        snap(`<b>Order 7 is charged${S.n > 1 ? ' a second time' : ''}.</b> ${p.key === 'with' ? 'The key is written in the same step, so both exist or none.' : S.n > 1 ? 'The task had no way to know about the first run.' : 'The money is on its way.'}`, 'w');
+        if (kill('after')) { dead(); continue; }
+      }
+      if (p.ack !== 'early') { S.q = 'acknowledged, gone'; S.qk = 'dim'; }
+      S.w = 'free'; snap(p.ack === 'early' ? '<b>The task ends.</b> The child is free for the next job.' : '<b>The task ends, and only now the worker acknowledges the job.</b> It leaves the list of open messages.', 'w');
+    }
+    const ok = S.n === 1;
+    snap(ok ? '<b>Charged exactly once.</b> Now try another place for the crash with the same settings.' : S.n ? '<b>The customer paid twice.</b> Running again is right, but the task was not made for it.' : '<b>The charge was never made, and no error is left in the queue.</b> Somebody finds it at the end of the month.', '', { foot: ok ? 'Charged once' : S.n ? 'Charged twice' : 'Never charged', fk: ok ? 'good' : 'bad' });
+    return fr;
+  }
+});
+
+/* =====================================================================================================
+   Production 1.4  a database and a queue, and a crash between them
+   ===================================================================================================== */
+PPV.cards('pyoutbox', {
+  title: 'Save the order and send the job',
+  sub: 'Two systems must agree: the database and the queue. Choose the order of the steps, and after which step the process is killed.',
+  params: [
+    { k: 'way', label: 'Way', type: 'select', v: 'commit', opts: [['queue', 'send the job, then commit'], ['commit', 'commit, then send the job'], ['outbox', 'outbox table and relay']] },
+    { k: 'die', label: 'Killed after step (0 = never)', min: 0, max: 4, v: 2 }
+  ],
+  tips: [
+    { t: 'Job first: a job for an order that does not exist.', set: { way: 'queue', die: 2 }, play: true },
+    { t: 'Commit first: an order that nobody works on.', set: { way: 'commit', die: 2 }, play: true },
+    { t: 'Outbox: the relay finishes what is left.', set: { way: 'outbox', die: 2 }, play: true },
+    { t: 'Outbox, killed between sending and deleting.', set: { way: 'outbox', die: 3 }, play: true }
+  ],
+  H: 330,
+  frames(p) {
+    const W = { queue: ['INSERT the order', 'send the job to Redis', 'COMMIT'], commit: ['INSERT the order', 'COMMIT', 'send the job to Redis'], outbox: ['INSERT order and outbox row', 'COMMIT', 'relay: send the job', 'relay: delete the row'] }[p.way];
+    const fr = [], S = { order: 0, box: 0, jobs: 0 }; let at = -1, dead = -1;
+    const st = v => ({ 0: ['none', 'dim'], 1: ['not visible yet', 'wait'], 2: ['saved', 'good'] }[v]);
+    const snap = (say, ex = {}) => fr.push({ say, cols: [
+      { h: 'Steps', w: 1.4, items: W.map((t, i) => ({ t: `${i + 1}. ${t}`, k: i === at ? 'on' : i > at ? 'dim' : '' })) },
+      { h: 'PostgreSQL', items: [{ t: 'order', s: st(S.order)[0], k: st(S.order)[1] }, ...(p.way === 'outbox' ? [{ t: 'outbox row', s: st(S.box)[0], k: st(S.box)[1] }] : [])] },
+      { h: 'Redis', items: [{ t: `${S.jobs} ${S.jobs === 1 ? 'job' : 'jobs'}`, s: S.jobs ? 'a worker may start' : 'nothing to do', k: S.jobs > 1 ? 'wait' : S.jobs ? 'good' : 'dim' }] }], ...ex });
+    const T = {
+      'INSERT the order': ['The order is written inside an open transaction.', 'Nobody else can see it yet.', () => { S.order = 1; }],
+      'INSERT order and outbox row': ['The order and a note about the job are written in one transaction.', 'The note is an ordinary row in a table called outbox.', () => { S.order = 1; S.box = 1; }],
+      'send the job to Redis': ['The job is in the queue.', '', () => { S.jobs++; }],
+      COMMIT: ['The transaction is committed.', '', () => { S.order = 2; if (S.box) S.box = 2; }],
+      'relay: send the job': ['The relay, a small process of its own, reads the note and sends the job.', 'The note is still in the table.', () => { S.jobs++; }],
+      'relay: delete the row': ['The relay deletes the note.', 'Order and job are both there, and nothing is left to do.', () => { S.box = 0; }]
+    };
+    for (let i = 0; i < W.length; i++) {
+      at = i; const [a, b, f] = T[W[i]]; f();
+      const extra = W[i] === 'send the job to Redis' && p.way === 'queue' ? 'A quick worker looks for the order now and does not find it.' : W[i] === 'COMMIT' && p.way === 'outbox' ? 'Order and note became visible in the same moment.' : b;
+      snap(`<b>${a}</b> ${extra}`);
+      if (+p.die === i + 1 && i < W.length - 1) {
+        dead = i;
+        if (S.order === 1) { S.order = 0; S.box = 0; }
+        snap(`<b>The process is killed here.</b> ${i === 0 ? 'The open transaction is rolled back, and nothing remains.' : p.way === 'queue' ? 'The order is rolled back, but Redis knows nothing of a rollback.' : p.way === 'commit' ? 'The order is saved, and nobody will send the job.' : 'Everything that is needed to go on is in the table.'}`);
+        if (p.way === 'outbox' && i >= 1) {
+          S.jobs++; at = 2; snap(`<b>The relay starts again and finds the note.</b> ${i === 2 ? 'It cannot know that it has sent the job already, so it sends it once more.' : 'It sends the job.'}`);
+          S.box = 0; at = 3; snap('<b>Then it deletes the note.</b> The work is complete, only later than usual.');
+        }
+        break;
+      }
+    }
+    const ok = (S.order === 2) === (S.jobs > 0);
+    const f = fr[fr.length - 1];
+    f.foot = !ok ? (S.order ? 'An order without a job' : 'A job without an order') : S.jobs > 1 ? 'Sent twice: the key in the job makes that harmless' : S.order ? 'Order and job agree' : 'Nothing happened, and that is consistent';
+    f.fk = ok ? 'good' : 'bad';
+    return fr;
+  }
+});

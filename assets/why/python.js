@@ -1,6 +1,15 @@
 /* The question, the rule and the takeaway around each animation of this subject. Shown by assets/whypanels.js.
    key: [question, rule, takeaway], all HTML. Check with: node tools/why-build/check.js python */
 WHY.add({
+  "pybgtask": ["A waiter promises to bring the cake later, and then his shift ends. Who remembers the cake?",
+    "work in memory ends with the process, work in a queue does not",
+    "Use BackgroundTasks for short things that may be lost, and a queue for the rest."],
+  "pyacks": ["You tick off a task on the list, begin with it, and fall ill. Should you tick before or after the work?",
+    "acknowledge late + put back after a crash + key and work in one step = done once",
+    "A job that can be repeated is safe. A job that must not be repeated needs its key written together with the work."],
+  "pyoutbox": ["You note an appointment in two calendars, and the phone rings after the first. Which one is right?",
+    "write the note about the job in the same transaction as the data",
+    "Two systems cannot commit together, so write to one and let a relay carry it over."],
   "pyfixture": ["You set the table for each guest and clear it after each guest. Which things stay on the table all evening?",
     "build what the test names, remove it in the reverse order, even after a failure",
     "Give expensive things the scope session, and anything a test can change the scope function."],

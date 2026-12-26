@@ -1,0 +1,16 @@
+{
+"hash": "1d1d0d2eb6dd34b63e56ff31902a60ec324be89ead36df5e0352e71baad30f61",
+"out": "1. queue first, commit later\n      a quick worker looks for the order before the commit: NOT FOUND\n   ok                       orders 1  jobs 1  OK\n      a quick worker looks for the order before the commit: NOT FOUND\n   error, rolled back       orders 0  jobs 1  job without an order\n2. commit first, queue later\n   ok                       orders 1  jobs 1  OK\n   error, rolled back       orders 0  jobs 0  OK\n   crash after the commit   orders 1  jobs 0  order without a job\n3. outbox: the job is a row in the same transaction\n   ok                       orders 1  jobs 1  OK  (relay moved 1)\n   error, rolled back       orders 0  jobs 0  OK\n   crash after the commit   orders 1  jobs 1  OK  (relay moved 1)",
+"ran": "2026-12-26",
+"seconds": 0.5,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+"redis": "7.0.15"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"redis": "8.2.1"
+}
+}

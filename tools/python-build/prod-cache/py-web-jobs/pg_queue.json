@@ -1,0 +1,13 @@
+{
+"hash": "fe199ff8c377db860f844b0484dcb261f3a10ec311721551ee184655ca751a60",
+"out": "enqueue welcome:ann  -> queued\nenqueue welcome:ben  -> queued\nenqueue welcome:ann  -> duplicate, ignored\nenqueue welcome:cy   -> queued\nenqueue welcome:dee  -> queued\nw1: took welcome:ann and CRASHED (the lease runs out in 1 s)\nw2: welcome:ben done on attempt 1\nw2: welcome:cy failed on attempt 1, retry in 0.4 s\nw3: welcome:dee done on attempt 1\nw3: welcome:cy failed on attempt 2, retry in 0.8 s\nw2: welcome:ann done on attempt 2\nw3: welcome:cy done on attempt 3\njobs: [('welcome:ann', 'done', 2), ('welcome:ben', 'done', 1), ('welcome:cy', 'done', 3), ('welcome:dee', 'done', 1)]\nemails sent: 4 for 4 jobs",
+"ran": "2026-12-26",
+"seconds": 3.7,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"asyncpg": "0.32.0"
+}
+}

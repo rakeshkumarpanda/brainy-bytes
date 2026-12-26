@@ -23179,6 +23179,26 @@ function pyProdModules() {
         { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] },
+      { id: "py-web-jobs", title: "Background jobs: BackgroundTasks, Celery and Django Tasks", emoji: "1.4", page: "content/python/py-web-jobs.html",
+        summary: "BackgroundTasks and their limits, a queue in PostgreSQL, Celery and Redis, crashes and second runs, the outbox, Django 6 Tasks, sizing and watching workers.",
+        keywords: ["BackgroundTasks", "Celery", "Redis", "job queue", "SKIP LOCKED", "idempotency", "acks_late", "outbox", "Django Tasks", "celery beat"],
+        minutes: 140, counts: {"lessons": 9, "problems": 10, "quiz": 12, "assign": 3},
+        added: "2026-12-25",
+        sections: [
+        { id: "after", title: "Work after the answer, and what BackgroundTasks forget", emoji: "", group: "Lesson", keywords: ["BackgroundTasks", "202", "SIGTERM", "graceful shutdown", "deploy", "asyncio.create_task", "uvicorn", "lost work"] },
+        { id: "queue", title: "A job queue in one table", emoji: "", group: "Lesson", keywords: ["queue", "worker", "SKIP LOCKED", "lease", "backoff", "idempotency key", "dead letter", "at least once", "heartbeat", "LISTEN NOTIFY"] },
+        { id: "celery", title: "Celery: a ready made queue with Redis", emoji: "", group: "Lesson", keywords: ["Celery", "Redis", "broker", "result backend", "delay", "autoretry_for", "retry_backoff", "jitter", "prefetch", "warm shutdown", "pickle", "PENDING"] },
+        { id: "crash", title: "Killed in the middle: lost, twice, or exactly right", emoji: "", group: "Lesson", keywords: ["acks_late", "reject_on_worker_lost", "SIGKILL", "acknowledge", "idempotent", "visibility timeout", "WorkerLostError", "MULTI EXEC", "soft shutdown", "out of memory"] },
+        { id: "outbox", title: "Save the order and send the job, both or neither", emoji: "", group: "Lesson", keywords: ["transactional outbox", "relay", "on_commit", "delay_on_commit", "dual write", "at least once", "SKIP LOCKED", "consistency"] },
+        { id: "django", title: "Django Tasks: the same ideas, built into the framework", emoji: "", group: "Lesson", keywords: ["Django Tasks", "django.tasks", "enqueue", "ImmediateBackend", "DummyBackend", "django-tasks-db", "db_worker", "on_commit", "priority", "JSON"] },
+        { id: "operate", title: "How many workers, and how to see that they keep up", emoji: "", group: "Lesson", keywords: ["Little", "load", "utilisation", "concurrency", "celery beat", "crontab", "queue length", "oldest job", "dead letter", "expires", "monitoring", "time limit"] },
+        { id: "practice", title: "Lab, project files and LeetCode", emoji: "", group: "Lesson", keywords: ["setup", "Celery", "Redis", "WSL", "lab", "LeetCode", "heap"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
     ] }
   ];
