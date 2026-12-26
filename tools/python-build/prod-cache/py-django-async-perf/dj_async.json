@@ -1,6 +1,6 @@
 {
-"hash": "55ba50ce494ab2acc7474970c7fe8cc4062fff93ecc9fae078ce986ace5ccf9f",
-"out": "gunicorn, WSGI, 1 process with 4 threads\n    1 x /one/       0.6 s   threads: under 10\n    1 x /together/  0.2 s   threads: under 10\n   40 x /sync/      2.0 s   threads: under 10\n   40 x /together/  2.0 s   threads: 10\nuvicorn, ASGI, 1 process\n    1 x /together/  0.2 s   threads: under 10\n   40 x /together/  0.2 s   threads: one for each visitor\n   40 x /sync/      0.2 s   threads: one for each visitor",
+"hash": "27966c7b0075322d4bb83893305af0901c11e6bb4c8d03c089ef4d473cd3acf6",
+"out": "gunicorn, WSGI, 1 process with 4 threads\n    1 x /one/       0.6 s   threads: a few\n    1 x /together/  0.2 s   threads: a few\n   40 x /sync/      2.0 s   threads: a few\n   40 x /together/  2.0 s   threads: a few\nuvicorn, ASGI, 1 process\n    1 x /together/  0.2 s   threads: a few\n   40 x /together/  0.2 s   threads: one for each visitor\n   40 x /sync/      0.2 s   threads: one for each visitor",
 "ran": "2026-12-26",
 "seconds": 6.9,
 "servers": {},
