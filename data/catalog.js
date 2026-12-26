@@ -22004,6 +22004,28 @@ function rsAxumModules() {
         { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] }
+    ] },
+    { id: "rs-ax2", title: "Prove it and ship it", emoji: "2", step: 2, part: "axum", level: "Advanced", blurb: "Tests that find real mistakes, and everything a service needs on a server.", topics: [
+      { id: "rs-axum-test", title: "Testing an Axum service: requests, a real database, races and time", emoji: "A.4", page: "content/rust/rs-axum-test.html",
+        summary: "oneshot, table tests, fakes, sqlx::test, a stopped clock, and CI.",
+        keywords: ["testing", "oneshot", "sqlx::test", "fixtures", "start_paused", "CI", "flaky"],
+        minutes: 95, counts: {"lessons": 9, "problems": 6, "quiz": 12, "assign": 3},
+        added: "2026-12-26",
+        sections: [
+        { id: "why", title: "Which test sees which mistake", emoji: "", group: "Lesson", keywords: ["test", "cargo test", "test pyramid", "unit test", "integration test", "end to end", "flaky", "coverage", "behaviour"] },
+        { id: "oneshot", title: "Send a request without a network", emoji: "", group: "Lesson", keywords: ["oneshot", "ServiceExt", "lib.rs", "main.rs", "tests folder", "tokio::test", "multi_thread", "port 0", "ConnectInfo", "MockConnectInfo", "http-body-util"] },
+        { id: "cases", title: "Look for mistakes at the edges", emoji: "", group: "Lesson", keywords: ["table test", "boundary", "edge case", "assert", "regression test", "red green", "proptest", "property"] },
+        { id: "fake", title: "Stand-ins for what you cannot call", emoji: "", group: "Lesson", keywords: ["fake", "mock", "stub", "trait", "generic", "Mailer", "async fn in trait", "async-trait", "mockall", "wiremock", "502", "timeout", "ignore"] },
+        { id: "db", title: "A fresh database for every test", emoji: "", group: "Lesson", keywords: ["sqlx::test", "fixture", "isolation", "PgPool", "migrations in tests", "rollback", "SQLite", "testcontainers", "race test", "test-threads", "too many clients"] },
+        { id: "time", title: "Turn the clock yourself", emoji: "", group: "Lesson", keywords: ["tokio::time", "start_paused", "advance", "test-util", "Instant", "sleep", "retry", "backoff", "flaky", "clock", "expires_at"] },
+        { id: "ci", title: "Break it on purpose, then let a machine watch", emoji: "", group: "Lesson", keywords: ["mutation testing", "cargo mutants", "continuous integration", "CI", "GitHub Actions", "clippy", "cargo fmt", "service container", "SQLX_OFFLINE", "nextest", "rust-cache"] },
+        { id: "levels", title: "Practice: a net under your library", emoji: "", group: "Lesson", keywords: ["beginner", "expert", "lab", "assignments", "psql", "commit test"] },
+        { id: "recap", title: "Chapter summary", emoji: "", group: "Lesson", keywords: ["summary", "recap"] },
+        { id: 'formulas', title: 'Formulas', emoji: '', group: 'Check yourself' },
+        { id: 'problems', title: 'Worked problems', emoji: '', group: 'Check yourself' },
+        { id: 'quiz', title: 'Quiz', emoji: '', group: 'Check yourself' },
+        { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
+      ] }
     ] }
   ];
 }

@@ -517,7 +517,7 @@ const AXV = (() => {
       t(z, 'the clock', 8, 102, { b: true, c: 'ink2' });
       cell(z, 8, 114, 384, 40, '', '');
       cell(z, 8, 114, Math.max(14, 384 * f.ms / 20), 40, '', f.leak ? 'red' : 'orange', { on: true });
-      t(z, f.ms + ' ms', 200, 172, { b: true });
+      t(z, f.ms + ' ms', 200, 172, { b: true, a: 'center' });
       cell(z, 8, 200, 384, 72, f.st < 3 ? 'no answer yet' : f.ok ? '204, welcome' : '401, name or password is wrong', f.st < 3 ? '' : f.ok ? 'green' : f.leak ? 'red' : 'cv', { on: f.st === 3, sub: f.st < 3 ? undefined : f.leak ? 'too fast: this name does not exist' : f.ok ? undefined : 'as slow as for every other name' });
     }
   });
@@ -625,6 +625,176 @@ const AXV = (() => {
       cell(z, 206, 12, 186, 54, f.do === 'add' ? 'add a book' : f.do === 'read' ? 'read loan 1' : 'borrow book 1', '', { sub: 'the wish' });
       ['Who are you?', 'May you?', 'Is it yours?'].forEach((n, i) => { const a = f.ans[i]; cell(z, 8 + i * 130, 96, 124, 78, n, a === 'no' ? 'red' : a === 'yes' ? 'green' : '', { on: f.at === i, sub: a || '...', dash: a ? undefined : [4, 3] }); });
       cell(z, 8, 206, 384, 66, f.code ? String(f.code) : 'no answer yet', f.code ? (f.code >= 400 ? 'red' : 'green') : '', { on: !!f.code, sub: f.code ? { 401: 'please log in', 403: 'you may not do this', 404: 'not found', 200: 'here is the loan', 201: 'done' }[f.code] : undefined });
+    }
+  });
+})();
+
+/* ================================================================ A.4 tests */
+(() => {
+  const { t, cell, last, arrow, pl, yes } = AXV;
+
+  const LEVELS = [['fn', 'one function', 1], ['shot', 'the router, no network', 5], ['db', 'router and database', 120], ['all', 'the whole system', 9000]];
+  const BUGS = {
+    calc: ['the fine is off by one day', 0], status: ['a wrong day count gives 500, not 422', 1], sql: ['the query forgets the owner', 2], race: ['two people get the last copy', 2], proxy: ['the proxy cuts off a header', 3]
+  };
+  CW.trace('axvlevel', {
+    title: 'Which test finds which mistake',
+    sub: 'Pick a mistake in the library and the test you start with. The tests go from small to large. The times are typical ones for a project like ours.',
+    ask: 'Water drips from the ceiling. Do you look at the pipe above it first, or at the waterworks?',
+    rule: 'THE SMALLEST TEST THAT CAN SEE THE MISTAKE',
+    take: f => last(f).found ? 'A smaller test could not see this mistake. A larger one could, but it is slower and tells you less about the place.' : 'None of these tests saw it.',
+    W: 400, H: 290,
+    params: [
+      { k: 'bug', label: 'The mistake', type: 'select', v: 'sql', opts: Object.entries(BUGS).map(([k, v]) => [k, v[0]]) },
+      { k: 'from', label: 'Start with', type: 'select', v: '0', opts: LEVELS.map((l, i) => [String(i), l[1]]) }
+    ],
+    tips: [{ t: 'A mistake in the query.', set: { bug: 'sql', from: '0' }, play: true }, { t: 'A mistake in a calculation.', set: { bug: 'calc', from: '0' }, play: true }, { t: 'The same one, found by the largest test.', set: { bug: 'calc', from: '3' }, play: true }],
+    code: { rust: '@fn assert_eq!(fine(3), 60);\n@shot app(shelf).oneshot(request).await\n@db #[sqlx::test] async fn t(db: PgPool)\n@all curl https://test.library.example' },
+    frames(p) {
+      const need = BUGS[p.bug][1], from = +p.from, fr = []; let ms = 0; const res = {};
+      fr.push({ res: {}, ms, say: `The mistake: ${BUGS[p.bug][0]}. Nobody knows about it yet.`, calc: '0 ms' });
+      for (let i = from; i < 4; i++) {
+        ms += LEVELS[i][2]; const hit = i >= need; res[i] = hit;
+        fr.push({ res: { ...res }, at: i, ms, found: hit, line: LEVELS[i][0], say: hit ? `The test of ${LEVELS[i][1]} turns red. ${i === need ? 'The place is close to the mistake.' : 'It says that something is wrong, and the search for the place begins.'}` : `The test of ${LEVELS[i][1]} is green. It cannot see this mistake.`, calc: `${LEVELS[i][2]} ms, together ${ms} ms${hit ? ' ✗' : ''}` });
+        if (hit) break;
+      }
+      return fr;
+    },
+    paint(z, f) {
+      LEVELS.forEach((l, i) => { const y = 12 + i * 52, w = 180 + i * 68; cell(z, 200 - w / 2, y, w, 44, l[1], f.res[i] === undefined ? '' : f.res[i] ? 'red' : 'green', { on: f.at === i, sub: f.res[i] === undefined ? undefined : f.res[i] ? 'red: found' : 'green: not seen' }); });
+      cell(z, 8, 226, 384, 50, f.ms + ' ms of testing', f.found ? 'orange' : '', { on: f.found });
+    }
+  });
+
+  CW.trace('axvshot', {
+    title: 'A request that never touches the network',
+    sub: 'The same request, once through a real port and once straight into the router. Book 1 has one copy.',
+    ask: 'You want to know whether the soup is good. Must you open the restaurant for that?',
+    rule: 'A ROUTER IS A FUNCTION FROM REQUEST TO RESPONSE',
+    take: f => last(f).net ? 'It works too. But the port can be taken, the server has to be ready, and all of that is not what you wanted to test.' : 'Layers, extractors, handler and error answers all ran for real. Only the port was missing.',
+    W: 400, H: 290,
+    params: [
+      { k: 'way', label: 'The way', type: 'select', v: 'shot', opts: [['shot', 'oneshot'], ['net', 'through a port']] },
+      { k: 'id', label: 'Book', type: 'range', v: 1, min: 1, max: 2 },
+      { k: 'days', label: 'Days', type: 'range', v: 14, min: 0, max: 40 }
+    ],
+    tips: [{ t: 'A good loan.', set: { way: 'shot', id: 1, days: 14 }, play: true }, { t: 'Too many days.', set: { way: 'shot', id: 1, days: 30 }, play: true }, { t: 'With a port there is one more step.', set: { way: 'net', id: 1, days: 14 }, play: true }],
+    code: { rust: '@app let app = app(shelf);\n@bind // TcpListener::bind, serve, connect\n@req let req = Request::post(path).body(..);\n@shot let res = app.oneshot(req).await?;\n@ass assert_eq!(res.status(), 201);' },
+    frames(p) {
+      const net = p.way === 'net', id = +p.id, d = +p.days, fr = [], S = o => fr.push({ net, ...o });
+      S({ st: 0, line: 'app', say: 'The test builds the service with app(). It is a value like any other.', calc: 'app: Router' });
+      if (net) S({ st: 0, port: true, line: 'bind', say: 'A port is opened, a server task is started, and a client connects to it.', calc: 'port, task, client' });
+      S({ st: 1, port: net, line: 'req', say: `The request is built: book ${id}, ${pl(d, 'day')}.`, calc: `POST /books/${id}/loans` });
+      const code = d < 1 || d > 28 ? 422 : id !== 1 ? 404 : 201;
+      S({ st: 2, port: net, line: 'shot', say: `${net ? 'The bytes travel through the port, and then the' : 'The'} router finds the route and the extractors read path and body.`, calc: `id = ${id}, days = ${d}` });
+      S({ st: 3, port: net, code, line: 'shot', say: code === 422 ? `The handler refuses ${pl(d, 'day')}.` : code === 404 ? 'The handler finds no such book.' : 'The handler takes the copy off the shelf.', calc: String(code) });
+      S({ st: 4, port: net, code, line: 'ass', say: `The test looks at the response. ${code === 201 ? 'It is the 201 it wanted.' : `It wanted 201 and got ${code}, so it is red. For this request that is the wrong expectation.`}`, calc: `${code} ${code === 201 ? '= 201 ✓' : '≠ 201 ✗'}` });
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 14, 110, 70, 'the test', f.st === 1 || f.st === 4 ? 'cv' : '', { on: f.st === 1 || f.st === 4 });
+      cell(z, 145, 14, 110, 70, 'port 3000', f.port ? 'orange' : '', { dash: f.port ? undefined : [4, 3], sub: f.port ? 'open' : 'not used' });
+      cell(z, 282, 14, 110, 70, 'router', f.st >= 2 ? 'cv' : '', { on: f.st === 2, sub: 'and layers' });
+      cell(z, 282, 124, 110, 70, 'handler', f.st >= 3 ? 'cv' : '', { on: f.st === 3 }); if (f.st >= 2) arrow(z, 337, 86, 337, 120, 'cv');
+      if (f.st >= 1) arrow(z, 120, 49, 142, 49, 'cv'); if (f.st >= 2) arrow(z, 257, 49, 279, 49, 'cv');
+      cell(z, 8, 124, 247, 70, f.code ? 'status ' + f.code : 'no response yet', f.code ? (f.code < 400 ? 'green' : 'red') : '', { on: !!f.code }); if (f.code) arrow(z, 280, 159, 258, 159, 'cv');
+      cell(z, 8, 222, 384, 52, f.st < 4 ? 'not checked yet' : f.code === 201 ? 'the test is green' : 'the test is red', f.st < 4 ? '' : f.code === 201 ? 'green' : 'red', { on: f.st === 4 });
+    }
+  });
+
+  CW.trace('axvcases', {
+    title: 'Mistakes live at the edges',
+    sub: 'A loan may last from 1 to 28 days. Somebody has written the check wrongly. Choose the mistake and the days you test.',
+    ask: 'A fence has a hole. Do you look in the middle of the meadow or along the fence?',
+    rule: 'TEST THE LAST GOOD AND THE FIRST BAD VALUE',
+    take: f => last(f).hits ? 'The case beside the border found it. The ones in the middle were green with and without the mistake.' : last(f).bug === 'ok' ? 'The check is right, and all cases agree.' : 'All green, and the mistake is still there. More cases from the middle would not have helped.',
+    W: 400, H: 290,
+    params: [
+      { k: 'bug', label: 'The check in the code', type: 'select', v: 'lt', opts: [['ok', '1 <= days && days <= 28'], ['lt', '1 <= days && days < 28'], ['zero', '0 <= days && days <= 28'], ['none', '1 <= days']] },
+      { k: 'set', label: 'Tested days', type: 'select', v: 'mid', opts: [['mid', '7, 14, 21'], ['edge', '0, 1, 28, 29']] }
+    ],
+    tips: [{ t: 'Three cases from the middle.', set: { bug: 'lt', set: 'mid' }, play: true }, { t: 'The same mistake, tested at the edges.', set: { bug: 'lt', set: 'edge' }, play: true }, { t: 'No upper limit at all.', set: { bug: 'none', set: 'edge' }, play: true }],
+    code: { rust: '@c let cases = [(28, 201), (29, 422), ...];\n@go for (days, want) in cases {\n@go     let got = post(&app, days).await;\n@eq     if got != want { wrong.push(...) }\n@end assert!(wrong.is_empty());' },
+    frames(p) {
+      const days = p.set === 'mid' ? [7, 14, 21] : [0, 1, 28, 29], ok = d => d >= 1 && d <= 28, code = { ok, lt: d => d >= 1 && d < 28, zero: d => d >= 0 && d <= 28, none: d => d >= 1 }[p.bug], res = [], fr = [];
+      const S = o => fr.push({ days, res: res.slice(), bug: p.bug, hits: res.filter(r => !r.ok).length, ...o });
+      S({ line: 'c', say: `There are ${days.length} cases. For each one we know what should happen.`, calc: `cases: ${days.length}` });
+      days.forEach((d, i) => { const w = ok(d) ? 201 : 422, g = code(d) ? 201 : 422; res.push({ g, w, ok: g === w }); S({ at: i, line: ['go', 'eq'], say: `${pl(d, 'day')}: wanted ${w}, got ${g}.${g === w ? '' : ' That is the mistake.'}`, calc: `${d}: ${g} ${g === w ? '= ' + w + ' ✓' : '≠ ' + w + ' ✗'}` }); });
+      const h = res.filter(r => !r.ok).length;
+      S({ end: true, line: 'end', say: h ? `${pl(h, 'case is', 'cases are')} wrong, so the test is red and names the days.` : 'No case is wrong, so the test is green.', calc: `wrong: ${h}` });
+      return fr;
+    },
+    paint(z, f) {
+      t(z, 'days', 8, 14, { b: true, c: 'ink2' });
+      const n = f.days.length, w = (384 - 8 * (n - 1)) / n;
+      f.days.forEach((d, i) => { const r = f.res[i], x = 8 + i * (w + 8); cell(z, x, 26, w, 52, d, 'cv', { on: f.at === i }); cell(z, x, 90, w, 72, r ? r.g : '', r ? (r.ok ? 'green' : 'red') : '', { on: f.at === i, sub: r ? 'wanted ' + r.w : undefined, dash: r ? undefined : [4, 3] }); });
+      cell(z, 8, 196, 384, 70, f.end ? (f.hits ? 'the test is red' : 'the test is green') : 'the test is running', f.end ? (f.hits ? 'red' : 'green') : '', { on: f.end, sub: f.end && !f.hits && f.bug !== 'ok' ? 'and the check is wrong' : undefined });
+    }
+  });
+
+  CW.trace('axviso', {
+    title: 'One database for all tests, or one for each',
+    sub: 'Two tests run at the same time. Each one adds books and then counts them. Choose whether they share a database.',
+    ask: 'Two cooks season the same pot, each after his own recipe. How does the soup taste?',
+    rule: 'EACH TEST STARTS WITH ITS OWN CLEAN DATABASE',
+    take: f => last(f).bad ? 'Nothing is wrong with the service. The tests disturbed each other, and tomorrow the order may be another one.' : 'Neither test could see the other, in whatever order the steps came.',
+    W: 400, H: 290,
+    params: [
+      { k: 'own', label: 'Each test has its own database', type: 'check', v: false },
+      { k: 'a', label: 'Books of test A', type: 'range', v: 2, min: 1, max: 4 },
+      { k: 'b', label: 'Books of test B', type: 'range', v: 1, min: 1, max: 4 },
+      { k: 'ord', label: 'The order', type: 'select', v: 'mix', opts: [['mix', 'steps mixed'], ['seq', 'A first, then B']] }
+    ],
+    tips: [{ t: 'Shared, with mixed steps.', set: { own: false, ord: 'mix' }, play: true }, { t: 'Shared, one after the other: B still fails.', set: { own: false, ord: 'seq' }, play: true }, { t: 'A database for each.', set: { own: true, ord: 'mix' }, play: true }],
+    code: { rust: '@new #[sqlx::test] // a new database\n@ins INSERT INTO books ...\n@cnt let n = SELECT count(*) FROM books;\n@cnt assert_eq!(n, mine);\n@del // green: the database is dropped' },
+    frames(p) {
+      const own = yes(p.own), N = [+p.a, +p.b], db = [0, 0], res = [null, null], fr = [], ix = i => own ? i : 0, nm = 'AB';
+      const S = o => fr.push({ own, db: db.slice(), res: res.slice(), ...o });
+      S({ line: own ? 'new' : undefined, say: own ? 'sqlx makes a new database for each test and runs the migrations in it.' : 'Both tests use the database library_test. It is empty.', calc: own ? 'databases: 2' : 'databases: 1' });
+      const ins = i => { db[ix(i)] += N[i]; S({ at: i, line: 'ins', say: `Test ${nm[i]} adds ${pl(N[i], 'book')}.`, calc: `${own ? 'database ' + nm[i] : 'library_test'}: ${db[ix(i)]}` }); };
+      const cnt = i => { const g = db[ix(i)]; res[i] = g === N[i]; S({ at: i, line: 'cnt', bad: res.includes(false), say: `Test ${nm[i]} counts ${g} and wanted ${N[i]}.${g === N[i] ? ' Green.' : ' Red, although the service did nothing wrong.'}`, calc: `${g} ${g === N[i] ? '=' : '≠'} ${N[i]} ${g === N[i] ? '✓' : '✗'}` }); };
+      (p.ord === 'mix' ? [[ins, 0], [ins, 1], [cnt, 0], [cnt, 1]] : [[ins, 0], [cnt, 0], [ins, 1], [cnt, 1]]).forEach(([f, i]) => f(i));
+      return fr;
+    },
+    paint(z, f) {
+      [0, 1].forEach(i => { const r = f.res[i]; cell(z, 8 + i * 198, 14, 186, 70, 'test ' + 'AB'[i], r === null ? 'cv' : r ? 'green' : 'red', { on: f.at === i, sub: r === null ? undefined : r ? 'green' : 'red' }); });
+      if (f.own) [0, 1].forEach(i => { cell(z, 8 + i * 198, 140, 186, 80, pl(f.db[i], 'book'), 'orange', { sub: 'database ' + 'AB'[i], on: f.at === i }); if (f.at === i) arrow(z, 101 + i * 198, 88, 101 + i * 198, 136, 'cv'); });
+      else { cell(z, 60, 140, 280, 80, pl(f.db[0], 'book'), 'orange', { sub: 'library_test', on: f.at !== undefined }); if (f.at !== undefined) arrow(z, 101 + f.at * 198, 88, 150 + f.at * 100, 136, 'cv'); }
+      t(z, f.own ? 'nothing is shared' : 'everything is shared', 200, 252, { b: true, c: 'ink2', a: 'center' });
+    }
+  });
+
+  CW.trace('axvclock', {
+    title: 'A clock that the test can turn',
+    sub: 'A call fails some times, and the program waits longer after each failure. Compare the time inside the program with the time on your wall.',
+    ask: 'In a film ten years pass between two scenes. How long did you sit in the cinema?',
+    rule: 'WHEN EVERYBODY SLEEPS, JUMP TO THE NEXT ALARM',
+    take: f => last(f).paused ? 'The program believes that all these seconds have passed. The test took no time and gives the same result every day.' : 'The test is right and slow. With a hundred tests like this nobody will run them.',
+    W: 400, H: 290,
+    params: [
+      { k: 'fail', label: 'Failures before it works', type: 'range', v: 3, min: 0, max: 5 },
+      { k: 'first', label: 'First pause, seconds', type: 'range', v: 1, min: 1, max: 5 },
+      { k: 'paused', label: 'start_paused = true', type: 'check', v: true }
+    ],
+    tips: [{ t: 'Three failures with a stopped clock.', set: { fail: 3, first: 1, paused: true }, play: true }, { t: 'The same with the real clock.', set: { fail: 3, first: 1, paused: false }, play: true }, { t: 'Five failures, first pause 5 seconds.', set: { fail: 5, first: 5, paused: true }, play: true }],
+    code: { rust: '@t #[tokio::test(start_paused = true)]\n@call if let Ok(v) = f().await { return v }\n@sleep tokio::time::sleep(pause).await;\n@dbl pause *= 2;' },
+    frames(p) {
+      const n = +p.fail, paused = yes(p.paused), fr = [], tries = []; let now = 0, pause = +p.first;
+      const S = o => fr.push({ now, wall: paused ? 0 : now, paused, tries: tries.slice(), ...o });
+      S({ line: 't', say: paused ? 'The test starts with a stopped clock.' : 'The test uses the normal clock.', calc: '0 s' });
+      for (let i = 0; i <= n; i++) {
+        const ok = i === n; tries.push([now, ok]);
+        S({ at: i, line: 'call', say: `Attempt ${i + 1} at second ${now}: ${ok ? 'it works.' : 'it fails.'}`, calc: `second ${now} ${ok ? '✓' : '✗'}` });
+        if (ok) break;
+        now += pause; S({ line: ['sleep', 'dbl'], say: `The program sleeps for ${pl(pause, 'second')}.${paused ? ' Nobody else has work, so Tokio turns the clock forward at once.' : ' The test sleeps too.'}`, calc: `${now - pause} + ${pause} = ${now} s` }); pause *= 2;
+      }
+      return fr;
+    },
+    paint(z, f) {
+      cell(z, 8, 14, 186, 78, f.now + ' s', 'cv', { sub: 'inside the program', on: true }); cell(z, 206, 14, 186, 78, f.wall + ' s', f.wall ? 'red' : 'green', { sub: 'on your wall', on: true });
+      t(z, 'attempts, with their second', 8, 120, { b: true, c: 'ink2' });
+      for (let i = 0; i < 6; i++) { const a = f.tries[i]; cell(z, 8 + i * 65, 134, 59, 60, a ? a[0] : '', a ? (a[1] ? 'green' : 'orange') : '', { on: f.at === i, dash: a ? undefined : [4, 3], sub: a ? (a[1] ? 'works' : 'fails') : undefined }); }
+      cell(z, 8, 224, 384, 50, f.paused ? 'the clock is turned by Tokio' : 'the clock runs by itself', '');
     }
   });
 })();
