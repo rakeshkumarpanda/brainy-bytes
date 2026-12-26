@@ -33,7 +33,7 @@ window.LH_SEARCH_MANIFEST = {
  "rust": "1a0c1537f2",
  "selenium": "a4829dbe40",
  "sql": "55e735a4fb",
- "system-design": "3a07652021",
+ "system-design": "5eaf90acb5",
  "testng": "2b7fcd8b82",
  "zero-trust": "debfdaebca"
 };
