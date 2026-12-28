@@ -172,7 +172,7 @@ K.lesson('clean', 'Cleaning and structure', f'''
 <p>The TypeScript program goes through a page and remembers the headings for each section. The result is not only &ldquo;Paid within 7 days&rdquo;, but &ldquo;Help > Refunds | Paid within 7 days&rdquo;. Such a path is like the signs in a department store: floor, department, shelf.</p>
 <p>If you put this path in front of the text before you calculate the vector, you improve the search noticeably, and it costs nothing. The question &ldquo;how long do refunds take&rdquo; now finds this section, although the word refund does not appear in its text.</p>
 {note('Tables flattened into one long line lose their meaning. Keep them as Markdown tables, or write one sentence per row, such as XJ-4471 battery: two days.', 'warn')}
-<p>For tables there is a simple trick: write one sentence per row. From a row with XJ-4471, 2 days, 199 euros, you get &ldquo;The XJ-4471 has a battery life of 2 days and costs 199 euros.&rdquo; It is longer, but every sentence can stand on its own and be found on its own.</p>
+<p>For tables there is a simple trick: write one sentence per row. From a row with XJ-4471, 2 days, 14,999 rupees, you get &ldquo;The XJ-4471 has a battery life of 2 days and costs 14,999 rupees.&rdquo; It is longer, but every sentence can stand on its own and be found on its own.</p>
 ''', kw=['cleaning', 'boilerplate removal', 'headers and footers', 'hyphenation', 'heading path', 'tables', 'Markdown'])
 
 K.lesson('sync', 'Metadata and keeping in sync', f'''
