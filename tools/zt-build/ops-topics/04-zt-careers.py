@@ -59,6 +59,12 @@ K.lesson('roles', 'The main roles', f'''
 <p>The animation shows a ladder with four rungs for each role, and each rung takes about one to three years. Click through them. The first rung is the most interesting. It is rarely called &ldquo;identity&rdquo;. It is called help desk, junior administrator or web developer. Look for these words when you search for positions, and ask in the interview who looks after the accounts there.</p>
 <h3>Moving sideways is allowed</h3>
 <p>Nobody has to climb one ladder all their life. Many of the best people have changed: from the help desk to the engineer, from there to the analyst, and from there to the architect. Each change makes you better, because you know how the other side thinks. If you do not know yet what suits you, take the position in which you will see the most different things.</p>
+<h3>How a job interview goes</h3>
+<p>You will be asked questions of three kinds. Here is one of each, with what the other side wants to hear.</p>
+<p>&ldquo;What happens when you click on Sign in with Google?&rdquo; They want to see whether you know the order and can explain it calmly. Begin with one sentence for a layperson, then go through the steps. If you mention the code, PKCE and the checking of the ID token, you are well on your way.</p>
+<p>&ldquo;A user says that they cannot log in. What do you do?&rdquo; Here nobody wants a list of solutions. They want to see how you search. Since when? Only this person? Which message? What does the log say? Whoever asks questions first wins.</p>
+<p>&ldquo;Tell me about a mistake that you made.&rdquo; This is about whether you take responsibility. The answer has three parts: what happened, how I noticed, what I have done differently since.</p>
+<p>And have a question of your own ready. A good one is: &ldquo;What happens here on the last day of an employee?&rdquo; From the face of the person opposite you will learn more about the company than from its website.</p>
 ''', kw=['IAM engineer', 'PAM engineer', 'zero trust architect', 'identity threat analyst', 'CIAM developer', 'workload identity engineer'])
 
 K.lesson('certs', 'Certifications worth knowing', f'''
@@ -105,6 +111,11 @@ console.log("learn next:", missing.join(", "));
 """)}
 <p>A job advertisement often lists fifteen requirements, and most people close the page after the sixth. The program does something better. It compares what is wanted with what is there. Three out of six: 50 percent. And then it says what comes next: saml, scim, conditional access. Three topics, and each of them has a chapter in this course.</p>
 <p>Write such a list for a position that you really want. The requirements in an advertisement describe a dream candidate who usually does not apply. If you fulfil 60 or 70 percent and can show that you are learning the rest, then apply. The worst thing that can happen is an e-mail with a friendly no.</p>
+<h3>Learning with half an hour a day</h3>
+<p>Most people do not fail an examination because of its difficulty. They fail because they never sit down to it. Here is a method that needs half an hour a day.</p>
+<p>Ten minutes: repeat. Take five cards with questions from the last weeks and answer them aloud, without looking. What you did not know goes to the front. Fifteen minutes: something new, one single topic, such as &ldquo;What is in a SAML assertion?&rdquo;. Five minutes: write down in your own words what you have understood, as if you had to explain it to your brother.</p>
+<p>The last part is the one that people leave out, and it is the most effective. If you cannot write it down in three sentences, then you have not understood it yet, and you know now and not during the examination.</p>
+<p>After eight weeks that makes 28 hours. Take a practice test after four weeks and not only at the end. It will turn out badly, and this is its purpose: it shows you where the next four weeks belong.</p>
 ''', kw=['certifications', 'CIDPRO', 'IDPro', 'SC-300', 'Okta certification', 'CCZT', 'CyberArk', 'SailPoint', 'CISSP', 'CCSP'])
 
 K.lesson('portfolio', 'Building proof: labs and a portfolio', f'''
