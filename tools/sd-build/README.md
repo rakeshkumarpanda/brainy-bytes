@@ -87,3 +87,15 @@ of the part, so always finish with a build of the whole part.
 - A small HTTP server that writes headers and body separately can show delays of about 40 ms (Nagle with delayed
   acknowledgements). Set `wbufsize = -1` in the handler.
 - `steps(title, items)` hides its items until the reader clicks. Use it for worked examples and never for the main idea.
+
+## Programs in every language
+
+The topic files hold the Python programs. The same programs in Java, JavaScript, TypeScript, Go and Rust lie in `langs/<slug>/`, with what each one printed in `langs/<slug>/out.json`. `langkit.py` explains the files and marks, `langrun.py` runs and records them:
+
+    bash tools/sd-build/langs/_env/setup.sh                            # packages of the five languages in /tmp/sdl
+    /tmp/sd-env/bin/python tools/sd-build/langrun.py --todo            # what is missing
+    /tmp/sd-env/bin/python tools/sd-build/langrun.py --show <slug> <key>
+    /tmp/sd-env/bin/python tools/sd-build/langrun.py <slug>            # run and record what changed
+    node tools/sd-build/langs/_env/ts2js.js <slug>/<key>.ts            # the JavaScript version of a TypeScript program
+
+After a change in a Python program, change the other versions too and run langrun.py for the chapter with `--all`. `build.py` reads the recorded results, writes the downloads and `files/<slug>/langs.js`, and names every program that is not recorded yet. On the page `assets/sdlang.js` shows the language that the reader picked (localStorage `pk-lang`, shared with the animations and the DSA subject), and `assets/sdrun.js` runs programs and assignments in the browser. Links to other subjects follow the choice through `TOPICS` and `CHAPTER` in `langkit.py`. The code beside the animations in the other languages lies in `langs/_widgets/`.

@@ -121,6 +121,7 @@ def main():
         only, args = args[1], args[2:]
         if only not in [P['part'] for P in PARTS]:
             raise SystemExit(f'--part must be one of {[P["part"] for P in PARTS]}')
+    import langkit
     import pyfiles
     pyfiles.header = header
     lock = open(LOCK, 'w')
@@ -163,6 +164,7 @@ def main():
             mine_chs = [T for T in chs if not args or T['slug'] in args]
             pyfiles.write_all(mine_chs, os.path.join(B.ROOT, 'content', SUBJECT, 'files'))
             write_real(mine_chs)
+            langkit.write(mine_chs, os.path.join(B.ROOT, 'content', SUBJECT))
         every += chs
     for t in tmp:
         shutil.rmtree(t, ignore_errors=True)

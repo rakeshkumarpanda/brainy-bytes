@@ -1,0 +1,140 @@
+{
+"as:lruhits": {
+"go": {
+"sha": "228a22e62be434f2",
+"wants": [
+"2",
+"3",
+"0",
+"0"
+],
+"run": true
+},
+"java": {
+"sha": "204f6437b8978746",
+"wants": [
+"2",
+"3",
+"0",
+"0"
+],
+"run": true
+},
+"javascript": {
+"sha": "c21c64db37b4bb53",
+"wants": [
+"2",
+"3",
+"0",
+"0"
+],
+"run": true
+},
+"rust": {
+"sha": "d537c050c47a8558",
+"wants": [
+"2",
+"3",
+"0",
+"0"
+],
+"run": true
+},
+"typescript": {
+"sha": "77c4bd4346b19c76",
+"wants": [
+"2",
+"3",
+"0",
+"0"
+],
+"run": true
+}
+},
+"aside": {
+"go": {
+"sha": "bc8c2ff9b787c562",
+"out": "read 1 {\"name\":\"teapot\",\"price\":450} miss\nread 1 {\"name\":\"teapot\",\"price\":450} hit\nread 2 {\"name\":\"cup\",\"price\":120} miss\nread 1 {\"name\":\"teapot\",\"price\":450} hit\nseconds the copy may still live: 60\nprice changed in the database, copy deleted\nread 1 {\"name\":\"teapot\",\"price\":500} miss\nread 1 {\"name\":\"teapot\",\"price\":500} hit\nread 99 null miss\nread 99 null hit\nreads: 8, queries at the database: 4"
+},
+"java": {
+"sha": "28cfd777ffd9194f",
+"out": "read 1 Product[name=teapot, price=450] miss\nread 1 Product[name=teapot, price=450] hit\nread 2 Product[name=cup, price=120] miss\nread 1 Product[name=teapot, price=450] hit\nseconds the copy may still live: 60\nprice changed in the database, copy deleted\nread 1 Product[name=teapot, price=500] miss\nread 1 Product[name=teapot, price=500] hit\nread 99 null miss\nread 99 null hit\nreads: 8, queries at the database: 4"
+},
+"javascript": {
+"sha": "9781731755d7f0b9",
+"out": "read 1 { name: 'teapot', price: 450 } miss\nread 1 { name: 'teapot', price: 450 } hit\nread 2 { name: 'cup', price: 120 } miss\nread 1 { name: 'teapot', price: 450 } hit\nseconds the copy may still live: 60\nprice changed in the database, copy deleted\nread 1 { name: 'teapot', price: 500 } miss\nread 1 { name: 'teapot', price: 500 } hit\nread 99 null miss\nread 99 null hit\nreads: 8, queries at the database: 4"
+},
+"rust": {
+"sha": "869d2a0f81a34f98",
+"out": "read 1 {\"name\":\"teapot\",\"price\":450} miss\nread 1 {\"name\":\"teapot\",\"price\":450} hit\nread 2 {\"name\":\"cup\",\"price\":120} miss\nread 1 {\"name\":\"teapot\",\"price\":450} hit\nseconds the copy may still live: 60\nprice changed in the database, copy deleted\nread 1 {\"name\":\"teapot\",\"price\":500} miss\nread 1 {\"name\":\"teapot\",\"price\":500} hit\nread 99 null miss\nread 99 null hit\nreads: 8, queries at the database: 4"
+},
+"typescript": {
+"sha": "b3675d61ac4867c6",
+"out": "read 1 { name: 'teapot', price: 450 } miss\nread 1 { name: 'teapot', price: 450 } hit\nread 2 { name: 'cup', price: 120 } miss\nread 1 { name: 'teapot', price: 450 } hit\nseconds the copy may still live: 60\nprice changed in the database, copy deleted\nread 1 { name: 'teapot', price: 500 } miss\nread 1 { name: 'teapot', price: 500 } hit\nread 99 null miss\nread 99 null hit\nreads: 8, queries at the database: 4"
+}
+},
+"hitrate": {
+"go": {
+"sha": "948e7d5eb9d66b13",
+"out": "hit rate   average time   queries per second at the database\n   0%       21.0 ms       10,000\n  50%       11.0 ms        5,000\n  80%        5.0 ms        2,000\n  90%        3.0 ms        1,000\n  95%        2.0 ms          500\n  99%        1.2 ms          100",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "0ed0715edbd729c6",
+"out": "hit rate   average time   queries per second at the database\n   0%       21.0 ms       10,000\n  50%       11.0 ms        5,000\n  80%        5.0 ms        2,000\n  90%        3.0 ms        1,000\n  95%        2.0 ms          500\n  99%        1.2 ms          100",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "de470d213ced7c62",
+"out": "hit rate   average time   queries per second at the database\n   0%       21.0 ms       10,000\n  50%       11.0 ms        5,000\n  80%        5.0 ms        2,000\n  90%        3.0 ms        1,000\n  95%        2.0 ms          500\n  99%        1.2 ms          100",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "1b098d6ae82bea82",
+"out": "hit rate   average time   queries per second at the database\n   0%       21.0 ms       10,000\n  50%       11.0 ms        5,000\n  80%        5.0 ms        2,000\n  90%        3.0 ms        1,000\n  95%        2.0 ms          500\n  99%        1.2 ms          100",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "420c7f6057e520e1",
+"out": "hit rate   average time   queries per second at the database\n   0%       21.0 ms       10,000\n  50%       11.0 ms        5,000\n  80%        5.0 ms        2,000\n  90%        3.0 ms        1,000\n  95%        2.0 ms          500\n  99%        1.2 ms          100",
+"run": true,
+"step": true
+}
+},
+"lru": {
+"go": {
+"sha": "7b4cf260897cdf22",
+"out": "A miss   throws out nothing   now A\nB miss   throws out nothing   now A B\nC miss   throws out nothing   now A B C\nA hit                      now B C A\nD miss   throws out B   now C A D\nE miss   throws out C   now A D E\nA hit                      now D E A",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "86851fb7d59ab1c5",
+"out": "A miss   throws out nothing   now A\nB miss   throws out nothing   now A B\nC miss   throws out nothing   now A B C\nA hit                      now B C A\nD miss   throws out B   now C A D\nE miss   throws out C   now A D E\nA hit                      now D E A",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4ea4d1d429f9ef59",
+"out": "A miss   throws out nothing   now A\nB miss   throws out nothing   now A B\nC miss   throws out nothing   now A B C\nA hit                      now B C A\nD miss   throws out B   now C A D\nE miss   throws out C   now A D E\nA hit                      now D E A",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "b341f12c63c5e41b",
+"out": "A miss   throws out nothing   now A\nB miss   throws out nothing   now A B\nC miss   throws out nothing   now A B C\nA hit                      now B C A\nD miss   throws out B   now C A D\nE miss   throws out C   now A D E\nA hit                      now D E A",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "7b62725b6e5148fb",
+"out": "A miss   throws out nothing   now A\nB miss   throws out nothing   now A B\nC miss   throws out nothing   now A B C\nA hit                      now B C A\nD miss   throws out B   now C A D\nE miss   throws out C   now A D E\nA hit                      now D E A",
+"run": true,
+"step": true
+}
+}
+}

@@ -79,6 +79,8 @@ _pairs = None
 _cache = None
 # downloads of the real() programs: {slug: {key: src}}, written by build.py
 REAL = {}
+# the servers of each real() program, for the same program in other languages: {slug: {key: (kind, needs, output)}}
+META = {}
 
 # every chapter of the plan (final.md): links to them are allowed before they are built
 PLANNED = {'sd-' + s for s in (
@@ -352,14 +354,17 @@ NEEDS = {'pgs': 'real Postgres 16 servers of its own', 'pg': 'a real Postgres 16
          'kafka': 'a real Apache Kafka broker', 'kafkas': 'three real Apache Kafka servers of its own'}
 
 
-def _execute(kind, src, needs, beside=()):
+def _execute(kind, src, needs, beside=(), cmd=None):
+    """cmd = (command, folder) runs a program of another language with the same servers (see langrun.py)"""
     env = dict(os.environ)
     db = None
     try:
         if 'pg' in needs:
             db = SERVICES.fresh_db()
             env.update(PGHOST='127.0.0.1', PGPORT=str(SERVICES.pg_port), PGUSER='postgres', PGDATABASE=db,
-                       SD_PG_DSN=f'host=127.0.0.1 port={SERVICES.pg_port} user=postgres dbname={db}')
+                       SD_PG_DSN=f'host=127.0.0.1 port={SERVICES.pg_port} user=postgres dbname={db}',
+                       SD_PG_URL=f'postgres://postgres@127.0.0.1:{SERVICES.pg_port}/{db}',
+                       SD_PG_JDBC=f'jdbc:postgresql://127.0.0.1:{SERVICES.pg_port}/{db}?user=postgres')
         if 'redis' in needs:
             SERVICES.redis()
             env['SD_REDIS_URL'] = f'redis://127.0.0.1:{SERVICES.redis_port}/0'
@@ -374,7 +379,11 @@ def _execute(kind, src, needs, beside=()):
             SERVICES.check_kafka()
             env.update(SD_KAFKA_PORTS=' '.join(str(SERVICES.kafka_port + i) for i in range(2, 8)), SD_KAFKA_HOME=SERVICES.kafka_home)
         with tempfile.TemporaryDirectory() as d:
-            if kind == 'sql':
+            if cmd:
+                env.pop('JAVA_TOOL_OPTIONS', None)
+                env.pop('_JAVA_OPTIONS', None)
+                r = subprocess.run(cmd[0], env=env, cwd=cmd[1], capture_output=True, text=True, timeout=180)
+            elif kind == 'sql':
                 f = os.path.join(d, 'main.sql')
                 open(f, 'w', encoding='utf-8').write(src + '\n')
                 r = subprocess.run(['psql', '-X', '-q', '-a', '-v', 'ON_ERROR_STOP=1', '-f', f], env=env, capture_output=True,
@@ -435,17 +444,20 @@ def real(key, src, notes=None, title=None, needs=(), why='', kind='python', uses
         _save(k, _execute(kind, src, needs, beside))
     out = _load()[k]
     REAL.setdefault(slug, {})[f'{key}.{ext}'] = src
+    META.setdefault(slug, {})[key] = (kind, tuple(needs), out)
     what = ' and '.join(NEEDS[n] for n in needs) or 'plain Python'
     # a program without needs only does too much work to be recorded line by line in the browser
     need = f'It needs {what}, which a browser tab cannot give' if needs else 'It does a lot of work'
     lang = 'SQL' if kind == 'sql' else 'Python'
     run_cmd = f'psql -X -a -f {key}.sql' if kind == 'sql' else f'python3 {key}.py'
-    return (show(title or f'{key}.{ext}', src, notes, lang) +
+    body = (show(title or f'{key}.{ext}', src, notes, lang) +
             f'<div class="sd-out"><b>Output (recorded from a real run on {what} when this page was built)</b><pre>{_h.escape(out)}</pre></div>'
             f'<div class="py-local"><b>Run this one on your own computer.</b> {why} {need}, '
             f'so the page shows the output of a real run instead of a Run button.</div>'
             f'<div class="py-dlrow"><a class="py-dl" href="./files/{slug}/{key}.{ext}" download>Download this program (.{ext})</a>'
             f'<span>Run it with <code>{run_cmd}</code>.{" Save it beside " + " and ".join(f"<code>{u}.py</code>" for u in uses) + "." if uses else ""}</span></div>')
+    # assets/sdlang.js shows the same program in the language that the reader picks
+    return body if kind == 'sql' else f'<div class="sdl-real" data-k="{key}">{body}</div>'
 
 
 def pg(key, src, notes=None, title=None, why=''):

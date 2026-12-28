@@ -358,6 +358,7 @@
         case 'HashMap': case 'TreeMap': case 'LinkedHashMap': case 'Map': case 'Dictionary': case 'SortedDictionary': case 'SortedList': case 'IDictionary': case 'map': case 'unordered_map': case 'multimap':
           v = newMap(I, n === 'Map' ? 'HashMap' : n === 'IDictionary' ? 'Dictionary' : n, a0, a1, typeof args[0] === 'number' ? args[0] : 0);
           if (n === 'TreeMap' && args[0] instanceof Fn) v.cmp = args[0];
+          if (n === 'LinkedHashMap' && args[2] === true) v.acc = true; /* access order: a key that is used moves to the back */
           if (args[0] && args[0].$lib && args[0].m) { for (const e of args[0].ents(I)) v.put(I, e.k, e.v); }
           break;
         case 'HashSet': case 'TreeSet': case 'LinkedHashSet': case 'Set': case 'SortedSet': case 'set': case 'unordered_set': case 'multiset':
@@ -1900,12 +1901,14 @@
     }
     return NONE;
   }
+  const USES = new Set(['get', 'getOrDefault', 'put', 'putIfAbsent', 'merge', 'compute', 'computeIfAbsent', 'computeIfPresent']);
   function mapMethod(I, m, id, args, tys, refs, n, recvRef) {
     const lang = I.lang;
     const a0 = args[0], a1 = args[1];
     const K = v => I.conv(v, m.kt), V = v => I.conv(v, m.vt);
     const immut = () => { if (m.immutable) throw I.ex('UnsupportedOperationException', null); };
     if (lang === 'java') {
+      if (m.acc && USES.has(id)) { const k = keyOf(I, a0), r = m.m.get(k); if (r) { m.m.delete(k); m.m.set(k, r); } }
       switch (id) {
         case 'put': { immut(); const old = m.put(I, K(a0), V(a1)); return R(old === undefined ? null : old, m.vt); }
         case 'get': { const r = m.get(I, a0); return R(r ? r.v : null, m.vt); }

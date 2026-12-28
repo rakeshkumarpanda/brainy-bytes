@@ -11,3 +11,33 @@
 .sdp .sd-out{margin:-6px 0 10px; border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; padding:8px 12px; background:var(--surface2)}
 .sdp .sd-out b{display:block; font-size:12.5px; color:var(--ink2); margin-bottom:4px}
 .sdp .sd-out pre{margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:500 13px/1.55 var(--font-mono); color:var(--ink)}
+
+/* the language choice (assets/sdlang.js) */
+.sdl-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 14px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--surface)}
+.sdl-bar[hidden]{display:none}
+.sdl-bar > b{font-size:15px}
+.sdl-bar > span{flex-basis:100%; font-size:13.5px; color:var(--ink2)}
+.sdl-tabs{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.sdl-tabs > span{font-size:13px; color:var(--ink2)}
+.sdl-tabs button{border:1px solid var(--line); background:var(--surface2); color:var(--ink); border-radius:999px; padding:5px 13px; min-height:32px; font:inherit; font-size:13px; font-weight:700; cursor:pointer}
+.sdl-tabs button[aria-pressed="true"]{background:var(--ink); color:var(--surface); border-color:var(--ink)}
+.sdl-tabs button:focus-visible{outline:3px solid var(--cv); outline-offset:2px}
+.sdl{margin:16px 0}
+.sdl > .sdl-tabs{margin-bottom:8px}
+.sdl .cv-code, .sdl .pl{margin:0}
+.sdl .sdl-py > .cv-code + .py-dlrow{margin-top:10px}
+.sdl-real .sd-out{margin-top:0}
+.sdl-x > .pl-notes{margin:10px 0}
+.sdl-x > .py-dlrow{margin-top:10px}
+.sdl-note{margin:0 0 10px; padding:10px 14px; border-left:4px solid var(--cv); background:var(--surface2); border-radius:0 10px 10px 0; font-size:15px}
+.sdl-x > .cv-code ~ .sdl-note{margin-top:10px}
+.sdl-wait{padding:14px; color:var(--ink2)}
+.as-item > .sdl-tabs{margin:10px 0}
+.sdl-also{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:8px}
+.sdl-also small{color:var(--ink2); font-size:13px}
+.sdl-also a{border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:13px; font-weight:700; text-decoration:none; color:var(--ink); background:var(--surface2)}
+@media print{ .sdl-bar, .sdl-tabs{display:none} }
+.sdl-kit{display:grid; gap:8px; min-width:min(100%, 300px)}
+.sdl-kit > div{display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center}
+.sdl-kit span{flex-basis:100%; font-size:14px; font-weight:700}
+.sdl-kit a{border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:13px; font-weight:700; text-decoration:none; color:var(--ink); background:var(--surface)}
