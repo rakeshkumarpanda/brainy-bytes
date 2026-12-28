@@ -66,6 +66,12 @@ K.lesson('models', 'RBAC, ABAC and ReBAC', f'''
 <h3>Which one is right</h3>
 <p>Begin with roles. For a company with 100 people a dozen roles are usually enough. But look out for the point at which it tips over. Somebody says: &ldquo;We need teacher, but only for Year 9.&rdquo; Then: &ldquo;Teacher for Year 9, but without the marks.&rdquo; After three years there are 400 roles for 300 people, and nobody knows what &ldquo;teacher_9_new_v2&rdquo; may do. This is called role explosion.</p>
 <p>At this point you should not create the 401st role but mix. The role says roughly what somebody does. Attributes refine it: which device, which department, what time. And if your application itself is about sharing, like folders, projects or groups, then connections are the natural way.</p>
+<h3>The same rule in three languages</h3>
+<p>Take one sentence: &ldquo;Teachers may read the examination papers of their own year, but only at school.&rdquo; How does each model express it?</p>
+<p>With roles you need a role for each year: teacher-7, teacher-8, teacher-9. That is manageable. But &ldquo;at school&rdquo; cannot be said at all, because a role knows nothing about places. You would have to do this somewhere else.</p>
+<p>With attributes it is one rule: the person has the property teacher, the year of the person is the same as the year of the paper, and the network is that of the school. One sentence for all years. In exchange every person and every paper must carry the right year. If somebody forgets to enter it, access does not work, and the reason is not in the rule but in the data.</p>
+<p>With connections you draw a line from Ana to the folder Year 9. &ldquo;At school&rdquo; is missing here as well, and you would add it as a condition.</p>
+<p>You see that no model can do everything. When you compare products, do not ask which model they use. Bring three real sentences from your company and have them shown to you.</p>
 ''', kw=['RBAC', 'ABAC', 'ReBAC', 'NIST SP 800-162', 'Zanzibar', 'OpenFGA', 'roles', 'attributes', 'relationships', 'role explosion'])
 
 K.lesson('policy', 'Policies as code', f'''
@@ -143,6 +149,11 @@ for (const [action, res, ctx] of cases) {
 <h3>Why the last line is the most important</h3>
 <p>This last line is called default deny. Imagine that it were the other way round: everything is allowed that is not forbidden. Then somebody adds a new kind of document next month and forgets to write a rule. From this moment everybody can read it, and nobody notices. With default deny the opposite happens: nobody can read it, somebody complains after ten minutes, and the rule is added. A mistake that gets noticed is better than one that does not.</p>
 <p>Also have the reason returned, as the program does. &ldquo;deny: unmanaged device&rdquo; helps the person at the help desk within a second. A plain &ldquo;no&rdquo; costs an hour.</p>
+<h3>Writing a rule so that one can test it</h3>
+<p>Here is a rule in ordinary words: &ldquo;Managers can approve invoices.&rdquo; It sounds clear. Now ask a few questions. Up to what amount? Their own too? Those of other departments? On holiday, from a hotel computer?</p>
+<p>After ten minutes with the head of the finance department it reads: &ldquo;A manager may approve invoices of their own department up to 5,000, but never one that they submitted themselves, and only from a managed device.&rdquo; This is a sentence from which you can make tests.</p>
+<p>Write a yes and a no for every part. Manager, own department, 4,000, submitted by somebody else, managed device: yes. The same with 5,001: no. With another department: no. Submitted by themselves: no. Private laptop: no. That is five tests for one rule, and four of them expect a no.</p>
+<p>This proportion is right. With ordinary programs one mostly tests that something works. With rights the dangerous mistake is a yes too many, and it is found only by somebody who asks for something that should not be allowed.</p>
 ''', kw=['policy as code', 'Open Policy Agent', 'OPA', 'Rego', 'Cedar', 'Amazon Verified Permissions', 'PDP', 'PEP', 'default deny'])
 
 K.lesson('jit', 'Least privilege in time: just in time access', f'''
