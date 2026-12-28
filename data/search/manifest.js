@@ -36,5 +36,5 @@ window.LH_SEARCH_MANIFEST = {
  "sql": "27e93d08f4",
  "system-design": "37834f61cd",
  "testng": "45da990753",
- "zero-trust": "e54d859524"
+ "zero-trust": "5b558c5f3f"
 };
