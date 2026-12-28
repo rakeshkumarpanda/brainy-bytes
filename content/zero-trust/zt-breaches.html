@@ -45,6 +45,10 @@
 <h3>How to read a report</h3>
 <p>You will read many such reports in your career. Four questions help. How did they get in? What did they do then? When was it noticed, and by what? And which single step, if it had been different, would have ended the story?</p>
 <p>Then ask the fifth question, the uncomfortable one: what would this look like with us? Do not answer it from memory. Look it up.</p>
+<h3>Filling in the four questions once</h3>
+<p>Let us practise with a case that is not among the six, and an invented one at that. A small travel agency reports: &ldquo;On 4 March customer data were stolen by way of the account of a former intern.&rdquo;</p>
+<p>How did they get in? With the account of the intern, who had left in September. The password was also used at a game forum that had been broken into. What did they do then? They opened the customer list and exported it, 12,000 rows. When was it noticed, and by what? On 19 March, because a customer received a strange e-mail. So 15 days, and not by the company itself. Which single step would have ended the story? Removing the account in September. A second factor would also have been enough. And so would a message for the export of 12,000 rows.</p>
+<p>You see that three different steps would have helped, and they belong to three different chapters. This is why the question &ldquo;Whose fault was it?&rdquo; does not lead anywhere, while &ldquo;At which places could it have ended?&rdquo; leads to a list that one can work through.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="cases" data-l="cases" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Six cases, step by step</h2>
 <h3>One picture, six times</h3>
 <div class="cvz" data-viz="ztbreach"></div>
@@ -62,6 +66,10 @@
 <p>Change Healthcare is the case of the page that somebody overlooked. Because so many others were connected to this company, pharmacies that had never heard its name were suddenly unable to settle prescriptions. Your own weak point can be somebody else&rsquo;s emergency.</p>
 <div class="zt-case"><div class="zt-case-h"><b>Real incident: Snowflake customer accounts</b><span>Mandiant report 10 June 2024</span></div><div class="zt-case-b">Passwords stolen by infostealer malware, some years old, on accounts without MFA or network allow lists. Data was stolen at about 165 organisations.</div><div class="zt-case-l"><b>The identity lesson</b> MFA and network policy on data platforms, and rotation of credentials seen in infostealer logs.</div></div>
 <p>And with Snowflake it was the old password. Some had been stolen years before. Nobody had told the companies, and nobody had asked. A stolen password does not become harmless with time. It waits.</p>
+<h3>What the six have in common after the first step</h3>
+<p>People often talk only about the way in. But look at the second box in the animation as well. In nearly all the cases the attackers were able to do much more once inside than the account should have been able to do. The intern sees everything. The script contains the master password. The network has no doors. The help desk can reset administrators.</p>
+<p>So each of these cases has two causes: a door that was open, and a house without inner doors. The first one is in every newspaper article. The second one decides whether it becomes a small message or a front page.</p>
+<p>Imagine Uber without the script. Somebody would have got into the account of an external employee, would have been able to read a few chat messages, and would have been thrown out the next morning. It would not have been in this chapter. You will never be able to prevent every first step. How far somebody can go after it is in your hands.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="dwell" data-l="dwell" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Time inside: why detection speed matters</h2>
 <h3>Nine days</h3>
 <p>A burglar breaks in on Monday. The alarm goes off only the next week on Wednesday, when they are already carrying out the piano. In between they slept in the guest room.</p>
@@ -110,6 +118,10 @@ caught on day 9: 0 days of warning left</pre><div class="py-dlrow"><a class="py-
 <p>There are five opportunities. It is enough to use one of them. This is good news. The attacker has to do everything right for nine days, and you need to pay attention once.</p>
 <p>That turns the usual saying round. One often hears that the attacker has to be successful only once and the defender always. That is true at the front door. As soon as they are inside, it is the other way round.</p>
 <p>So measure two times: how long does it take until we notice something, and how long from then until it is over? You do not need a real attack for this. The exercise with the test account from the previous chapter gives you both numbers.</p>
+<h3>How one shortens the time</h3>
+<p>There are three levers. The first: have something to look at. Without logs from the directory, the servers and the network one is blind, and in many reports there is the sentence &ldquo;The logs for this period no longer existed.&rdquo;</p>
+<p>The second: lay out things that nobody should ever touch. An account called &ldquo;backup-admin&rdquo; with a tempting name, a file &ldquo;passwords-2026.xlsx&rdquo; in a shared folder. Nobody has any business there. If somebody opens the file or tries the account, it is either a very curious colleague or an intruder. This is called a honeytoken. It costs nothing, and there are practically no false alarms.</p>
+<p>The third: somebody has to react at night and at weekends. Attackers know the calendar. A great many encryptions begin on a Friday evening or before a public holiday. If nobody in your company can do this, buy it as a service. An alarm that is read on Monday is a diary and not an alarm.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="fixes" data-l="fixes" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>The fixes, ranked</h2>
 <h3>The same six sentences</h3>
 <p>If you put the remedies side by side, the list is astonishingly short.</p>
