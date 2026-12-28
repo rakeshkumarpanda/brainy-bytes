@@ -1,0 +1,275 @@
+{
+"as:cross": {
+"go": {
+"sha": "69a64cfd91280aae",
+"wants": [
+"15",
+"2",
+"45",
+"null"
+],
+"run": true
+},
+"java": {
+"sha": "714e72ed58eff16c",
+"wants": [
+"15",
+"2",
+"45",
+"null"
+],
+"run": true
+},
+"javascript": {
+"sha": "50327d60fda1baf3",
+"wants": [
+"15",
+"2",
+"45",
+"null"
+],
+"run": true
+},
+"rust": {
+"sha": "2630b80fbad9dc33",
+"wants": [
+"\"15\"",
+"\"2\"",
+"\"45\"",
+"\"None\""
+],
+"run": true
+},
+"typescript": {
+"sha": "c281f2ce0670dc61",
+"wants": [
+"15",
+"2",
+"45",
+"null"
+],
+"run": true
+}
+},
+"as:workers": {
+"go": {
+"sha": "52f122db80669248",
+"wants": [
+"15",
+"9",
+"50",
+"2",
+"11"
+],
+"run": true
+},
+"java": {
+"sha": "65e1e76ae4f771df",
+"wants": [
+"15",
+"9",
+"50",
+"2",
+"11"
+],
+"run": true
+},
+"javascript": {
+"sha": "75303055e7e3fb11",
+"wants": [
+"15",
+"9",
+"50",
+"2",
+"11"
+],
+"run": true
+},
+"rust": {
+"sha": "f9a8a27dc607ebed",
+"wants": [
+"15",
+"9",
+"50",
+"2",
+"11"
+],
+"run": true
+},
+"typescript": {
+"sha": "8442c5ce41dd0c5c",
+"wants": [
+"15",
+"9",
+"50",
+"2",
+"11"
+],
+"run": true
+}
+},
+"bill": {
+"go": {
+"sha": "e370cf43fcf96166",
+"out": "  0.1 per second: function    0.49, 2 containers  72.08, cheaper: function\n    1 per second: function    4.91, 2 containers  72.08, cheaper: function\n   10 per second: function   49.06, 2 containers  72.08, cheaper: function\n   15 per second: function   73.58, 2 containers  72.08, cheaper: containers\n  100 per second: function  490.56, 2 containers  72.08, cheaper: containers\n2 GB, busy all month: function 87.60, one container 36.04\nequal when the function is busy 41% of the time",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "13f96221a65cf009",
+"out": "  0.1 per second: function    0.49, 2 containers  72.08, cheaper: function\n    1 per second: function    4.91, 2 containers  72.08, cheaper: function\n   10 per second: function   49.06, 2 containers  72.08, cheaper: function\n   15 per second: function   73.58, 2 containers  72.08, cheaper: containers\n  100 per second: function  490.56, 2 containers  72.08, cheaper: containers\n2 GB, busy all month: function 87.60, one container 36.04\nequal when the function is busy 41% of the time",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0ee1dca141d1ec79",
+"out": "  0.1 per second: function    0.49, 2 containers  72.08, cheaper: function\n    1 per second: function    4.91, 2 containers  72.08, cheaper: function\n   10 per second: function   49.06, 2 containers  72.08, cheaper: function\n   15 per second: function   73.58, 2 containers  72.08, cheaper: containers\n  100 per second: function  490.56, 2 containers  72.08, cheaper: containers\n2 GB, busy all month: function 87.60, one container 36.04\nequal when the function is busy 41% of the time",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "d7364fffa06c95f5",
+"out": "  0.1 per second: function    0.49, 2 containers  72.08, cheaper: function\n    1 per second: function    4.91, 2 containers  72.08, cheaper: function\n   10 per second: function   49.06, 2 containers  72.08, cheaper: function\n   15 per second: function   73.58, 2 containers  72.08, cheaper: containers\n  100 per second: function  490.56, 2 containers  72.08, cheaper: containers\n2 GB, busy all month: function 87.60, one container 36.04\nequal when the function is busy 41% of the time",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "669b785194d205e5",
+"out": "  0.1 per second: function    0.49, 2 containers  72.08, cheaper: function\n    1 per second: function    4.91, 2 containers  72.08, cheaper: function\n   10 per second: function   49.06, 2 containers  72.08, cheaper: function\n   15 per second: function   73.58, 2 containers  72.08, cheaper: containers\n  100 per second: function  490.56, 2 containers  72.08, cheaper: containers\n2 GB, busy all month: function 87.60, one container 36.04\nequal when the function is busy 41% of the time",
+"run": true,
+"step": true
+}
+},
+"blind": {
+"go": {
+"sha": "300248e9e3cc20df",
+"out": "room for 40 requests per second\n20 per second: processor below 25%, longest wait under 0.1 s, most requests inside at once: under 10\n60 per second: processor below 25%, longest wait about 2 s, most requests inside at once: about 70"
+},
+"java": {
+"sha": "414e46d0cee90165",
+"out": "room for 40 requests per second\n20 per second: processor below 25%, longest wait under 0.1 s, most requests inside at once: under 10\n60 per second: processor below 25%, longest wait about 2 s, most requests inside at once: about 70"
+},
+"javascript": {
+"sha": "ca66ba373ae70833",
+"out": "room for 40 requests per second\n20 per second: processor below 25%, longest wait under 0.1 s, most requests inside at once: under 10\n60 per second: processor below 25%, longest wait about 2 s, most requests inside at once: about 70"
+},
+"rust": {
+"sha": "b9627d71062511e4",
+"out": "room for 40 requests per second\n20 per second: processor below 25%, longest wait under 0.1 s, most requests inside at once: under 10\n60 per second: processor below 25%, longest wait about 2 s, most requests inside at once: about 70"
+},
+"typescript": {
+"sha": "4887a028628de8a1",
+"out": "room for 40 requests per second\n20 per second: processor below 25%, longest wait under 0.1 s, most requests inside at once: under 10\n60 per second: processor below 25%, longest wait about 2 s, most requests inside at once: about 70"
+}
+},
+"bytes": {
+"go": {
+"sha": "379a371bdaa4339b",
+"out": "everything, plain: about 4.4 KB, 222 GB per month, to the internet 20 dollars\neverything, gzip: about 0.4 KB, 21 GB per month, to the internet 2 dollars\ntwo fields, gzip: about 0.2 KB, 11 GB per month, to the internet 1 dollars\nthe plain one through a NAT gateway and between two zones as well: 34 dollars",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "0e65389cd624caad",
+"out": "everything, plain: about 4.9 KB, 246 GB per month, to the internet 22 dollars\neverything, gzip: about 0.4 KB, 21 GB per month, to the internet 2 dollars\ntwo fields, gzip: about 0.2 KB, 11 GB per month, to the internet 1 dollars\nthe plain one through a NAT gateway and between two zones as well: 38 dollars"
+},
+"javascript": {
+"sha": "0c304b9232ce257b",
+"out": "everything, plain: about 4.4 KB, 222 GB per month, to the internet 20 dollars\neverything, gzip: about 0.4 KB, 21 GB per month, to the internet 2 dollars\ntwo fields, gzip: about 0.2 KB, 10 GB per month, to the internet 1 dollars\nthe plain one through a NAT gateway and between two zones as well: 34 dollars"
+},
+"rust": {
+"sha": "b371e977c4122514",
+"out": "everything, plain: about 4.9 KB, 246 GB per month, to the internet 22 dollars\neverything, gzip: about 0.4 KB, 21 GB per month, to the internet 2 dollars\ntwo fields, gzip: about 0.2 KB, 11 GB per month, to the internet 1 dollars\nthe plain one through a NAT gateway and between two zones as well: 38 dollars"
+},
+"typescript": {
+"sha": "0c304b9232ce257b",
+"out": "everything, plain: about 4.4 KB, 222 GB per month, to the internet 20 dollars\neverything, gzip: about 0.4 KB, 21 GB per month, to the internet 2 dollars\ntwo fields, gzip: about 0.2 KB, 10 GB per month, to the internet 1 dollars\nthe plain one through a NAT gateway and between two zones as well: 34 dollars"
+}
+},
+"functions": {
+"go": {
+"sha": "019400e80afd0fd6",
+"out": "0 processes were started beforehand\n   a first visitor       cold starts: 1, slowest answer above 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 3, slowest answer above 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6\n4 processes were started beforehand\n   a first visitor       cold starts: 0, slowest answer below 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 0, slowest answer below 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6"
+},
+"java": {
+"sha": "678ffb9c3f91cb26",
+"out": "0 processes were started beforehand\n   a first visitor       cold starts: 1, slowest answer above 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 3, slowest answer above 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6\n4 processes were started beforehand\n   a first visitor       cold starts: 0, slowest answer below 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 0, slowest answer below 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6"
+},
+"javascript": {
+"sha": "2f7d1c7d4c91efcc",
+"out": "0 processes were started beforehand\n   a first visitor       cold starts: 1, slowest answer above 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 3, slowest answer above 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6\n4 processes were started beforehand\n   a first visitor       cold starts: 0, slowest answer below 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 0, slowest answer below 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6"
+},
+"rust": {
+"sha": "1df685f7009bac4f",
+"out": "0 processes were started beforehand\n   a first visitor       cold starts: 1, slowest answer above 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 3, slowest answer above 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6\n4 processes were started beforehand\n   a first visitor       cold starts: 0, slowest answer below 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 0, slowest answer below 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6"
+},
+"typescript": {
+"sha": "3dd4673496b672e3",
+"out": "0 processes were started beforehand\n   a first visitor       cold starts: 1, slowest answer above 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 3, slowest answer above 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6\n4 processes were started beforehand\n   a first visitor       cold starts: 0, slowest answer below 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 0, slowest answer below 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6"
+}
+},
+"promise": {
+"go": {
+"sha": "e4257ff4b4240033",
+"out": "a promised machine must work more than 66% of the time\npromise  0:  17.94 per day, machine number 0 works 100% of the time\npromise  3:  15.49 per day, machine number 3 works 100% of the time\npromise  5:  14.86 per day, machine number 5 works 75% of the time\npromise  7:  15.23 per day, machine number 7 works 58% of the time\npromise  9:  16.22 per day, machine number 9 works 42% of the time\npromise 12:  19.20 per day, machine number 12 works 17% of the time\nbest: 5 machines, 17% saved",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "faa2fd21ad651618",
+"out": "a promised machine must work more than 66% of the time\npromise  0:  17.94 per day, machine number 0 works 100% of the time\npromise  3:  15.49 per day, machine number 3 works 100% of the time\npromise  5:  14.86 per day, machine number 5 works 75% of the time\npromise  7:  15.23 per day, machine number 7 works 58% of the time\npromise  9:  16.22 per day, machine number 9 works 42% of the time\npromise 12:  19.20 per day, machine number 12 works 17% of the time\nbest: 5 machines, 17% saved",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "22047667d1fa36e1",
+"out": "a promised machine must work more than 66% of the time\npromise  0:  17.94 per day, machine number 0 works 100% of the time\npromise  3:  15.49 per day, machine number 3 works 100% of the time\npromise  5:  14.86 per day, machine number 5 works 75% of the time\npromise  7:  15.23 per day, machine number 7 works 58% of the time\npromise  9:  16.22 per day, machine number 9 works 42% of the time\npromise 12:  19.20 per day, machine number 12 works 17% of the time\nbest: 5 machines, 17% saved",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "157d0b9a75d17f9a",
+"out": "a promised machine must work more than 66% of the time\npromise  0:  17.94 per day, machine number 0 works 100% of the time\npromise  3:  15.49 per day, machine number 3 works 100% of the time\npromise  5:  14.86 per day, machine number 5 works 75% of the time\npromise  7:  15.23 per day, machine number 7 works 58% of the time\npromise  9:  16.22 per day, machine number 9 works 42% of the time\npromise 12:  19.20 per day, machine number 12 works 17% of the time\nbest: 5 machines, 17% saved",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "1b8267244eafe1d6",
+"out": "a promised machine must work more than 66% of the time\npromise  0:  17.94 per day, machine number 0 works 100% of the time\npromise  3:  15.49 per day, machine number 3 works 100% of the time\npromise  5:  14.86 per day, machine number 5 works 75% of the time\npromise  7:  15.23 per day, machine number 7 works 58% of the time\npromise  9:  16.22 per day, machine number 9 works 42% of the time\npromise 12:  19.20 per day, machine number 12 works 17% of the time\nbest: 5 machines, 17% saved",
+"run": true,
+"step": true
+}
+},
+"unit": {
+"go": {
+"sha": "c427f827d436399a",
+"out": "May: 16000 dollars, 400000 orders, 4.00 cents per order\nJune: 18000 dollars, 520000 orders, 3.46 cents per order\nwithout a tag: 9% of the bill\norders: 9100 + 922 shared = 10022\nsearch: 2600 + 264 shared = 2864\nphotos: 3100 + 314 shared = 3414",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "ea6734cbc49a9408",
+"out": "May: 16000 dollars, 400000 orders, 4.00 cents per order\nJune: 18000 dollars, 520000 orders, 3.46 cents per order\nwithout a tag: 9% of the bill\norders: 9100 + 922 shared = 10022\nsearch: 2600 + 264 shared = 2864\nphotos: 3100 + 314 shared = 3414",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "27db4e6dd41f12b8",
+"out": "May: 16000 dollars, 400000 orders, 4.00 cents per order\nJune: 18000 dollars, 520000 orders, 3.46 cents per order\nwithout a tag: 9% of the bill\norders: 9100 + 922 shared = 10022\nsearch: 2600 + 264 shared = 2864\nphotos: 3100 + 314 shared = 3414",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "87be8019e92a59b5",
+"out": "May: 16000 dollars, 400000 orders, 4.00 cents per order\nJune: 18000 dollars, 520000 orders, 3.46 cents per order\nwithout a tag: 9% of the bill\norders: 9100 + 922 shared = 10022\nsearch: 2600 + 264 shared = 2864\nphotos: 3100 + 314 shared = 3414",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "8642cd7ea02c503e",
+"out": "May: 16000 dollars, 400000 orders, 4.00 cents per order\nJune: 18000 dollars, 520000 orders, 3.46 cents per order\nwithout a tag: 9% of the bill\norders: 9100 + 922 shared = 10022\nsearch: 2600 + 264 shared = 2864\nphotos: 3100 + 314 shared = 3414",
+"run": true,
+"step": true
+}
+}
+}
