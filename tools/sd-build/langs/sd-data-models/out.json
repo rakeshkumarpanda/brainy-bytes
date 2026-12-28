@@ -205,7 +205,7 @@
 "step": true
 },
 "javascript": {
-"sha": "dd870a5cdd26ad56",
+"sha": "085b14bd03c77139",
 "out": "newest two of family on day 1: [[12,\"lunch is ready\"],[11,\"a late message\"]]\nmachine 1 holds {}\nmachine 2 holds {('family', 1): 3}\nmachine 3 holds {('work', 1): 1, ('family', 2): 1}\nwho wrote 'lunch is ready'? no key given, so all 5 rows on all 3 machines must be read",
 "run": true,
 "step": true

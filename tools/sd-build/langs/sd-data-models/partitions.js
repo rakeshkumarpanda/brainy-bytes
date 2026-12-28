@@ -3,7 +3,7 @@
 
 const MACHINES = 3;
 
-function machineOf(key) {        // a simple hash, so that every run gives the same result
+function machineOf(key) {                        // a simple hash, so that every run gives the same result
   let h = 7;
   for (const letter of key) h = (h * 31 + letter.charCodeAt(0)) % 9973;
   return h % MACHINES;

@@ -9,7 +9,7 @@ import pg from "pg";
 const connectionString = process.env.SD_PG_URL ?? "postgres://postgres@127.0.0.1:5432/postgres";
 const path = join(await mkdtemp(join(tmpdir(), "shop-")), "stock.json");
 
-let letGo = null;       // wakes the assistant who came first
+let letGo = null;                            // wakes the assistant who came first
 
 //@ This is a barrier, a meeting point. The first one waits, and the second one wakes the first. Then both go on.
 function bothAreHere() {

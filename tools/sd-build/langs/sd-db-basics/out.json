@@ -253,7 +253,7 @@
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 },
 "javascript": {
-"sha": "adc964175a6e62c7",
+"sha": "1b538cf681b1887d",
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 },
 "rust": {
