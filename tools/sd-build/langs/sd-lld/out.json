@@ -1,0 +1,246 @@
+{
+"as:liftway": {
+"go": {
+"sha": "fd8640c0c10d738d",
+"wants": [
+"[[2,1,5,8],9]",
+"[[5,7,1],9]",
+"[[5,4,6],3]",
+"[[],0]"
+],
+"run": true
+},
+"java": {
+"sha": "1d3411e8e53fa2da",
+"wants": [
+"[[2, 1, 5, 8], 9]",
+"[[5, 7, 1], 9]",
+"[[5, 4, 6], 3]",
+"[[], 0]"
+],
+"run": true
+},
+"javascript": {
+"sha": "1905cd962f7bfb0f",
+"wants": [
+"[[2,1,5,8],9]",
+"[[5,7,1],9]",
+"[[5,4,6],3]",
+"[[],0]"
+],
+"run": true
+},
+"rust": {
+"sha": "8c358244e3887b05",
+"wants": [
+"([2, 1, 5, 8], 9)",
+"([5, 7, 1], 9)",
+"([5, 4, 6], 3)",
+"([], 0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "ad51583c38dba391",
+"wants": [
+"[[2,1,5,8],9]",
+"[[5,7,1],9]",
+"[[5,4,6],3]",
+"[[],0]"
+],
+"run": true
+}
+},
+"as:settle": {
+"go": {
+"sha": "dec86e1f4cc28f00",
+"wants": [
+"[[\"Ben\",\"Ana\",3000],[\"Cem\",\"Ana\",3000]]",
+"[[\"Cem\",\"Ana\",433],[\"Ben\",\"Ana\",233]]",
+"[]",
+"[[\"Cem\",\"Ana\",500]]"
+],
+"run": true
+},
+"java": {
+"sha": "263b1e52c97c721e",
+"wants": [
+"[[Ben, Ana, 3000], [Cem, Ana, 3000]]",
+"[[Cem, Ana, 433], [Ben, Ana, 233]]",
+"[]",
+"[[Cem, Ana, 500]]"
+],
+"run": true
+},
+"javascript": {
+"sha": "16ac22341f7517b6",
+"wants": [
+"[[\"Ben\",\"Ana\",3000],[\"Cem\",\"Ana\",3000]]",
+"[[\"Cem\",\"Ana\",433],[\"Ben\",\"Ana\",233]]",
+"[]",
+"[[\"Cem\",\"Ana\",500]]"
+],
+"run": true
+},
+"rust": {
+"sha": "ef9df68c05800ae2",
+"wants": [
+"[(\"Ben\", \"Ana\", 3000), (\"Cem\", \"Ana\", 3000)]",
+"[(\"Cem\", \"Ana\", 433), (\"Ben\", \"Ana\", 233)]",
+"[]",
+"[(\"Cem\", \"Ana\", 500)]"
+],
+"run": true
+},
+"typescript": {
+"sha": "58b284cbd4af1c49",
+"wants": [
+"[[\"Ben\",\"Ana\",3000],[\"Cem\",\"Ana\",3000]]",
+"[[\"Cem\",\"Ana\",433],[\"Ben\",\"Ana\",233]]",
+"[]",
+"[[\"Cem\",\"Ana\",500]]"
+],
+"run": true
+}
+},
+"dead": {
+"go": {
+"sha": "58ba62a64bc423ac",
+"out": "each his own order:  at least one gave up\nalways north first: both done north 800 south 1200"
+},
+"java": {
+"sha": "09c47f206d3b88ae",
+"out": "each his own order:  at least one gave up\nalways north first: both done north 800 south 1200"
+},
+"javascript": {
+"sha": "06c6bbf927ff2f9f",
+"out": "each his own order:  at least one gave up \nalways north first: both done north 800 south 1200"
+},
+"rust": {
+"sha": "290ca75b0d11face",
+"out": "each his own order:  at least one gave up\nalways north first: both done north 800 south 1200"
+},
+"typescript": {
+"sha": "d77a1f30ce323743",
+"out": "each his own order:  at least one gave up \nalways north first: both done north 800 south 1200"
+}
+},
+"fees": {
+"go": {
+"sha": "42ba27c32cc20863",
+"out": "minutes              8    60    61   300\nplain              300   300   500  1100\nfree start           0   300   500  1100\nresident             0   150   250   550\nresident Sunday      0   150   250   400",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "ace3a57abb544317",
+"out": "minutes              8    60    61   300\nplain              300   300   500  1100\nfree start           0   300   500  1100\nresident             0   150   250   550\nresident Sunday      0   150   250   400",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "5396ca60ef118ec5",
+"out": "minutes              8    60    61   300\nplain              300   300   500  1100\nfree start           0   300   500  1100\nresident             0   150   250   550\nresident Sunday      0   150   250   400",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8d0dd41b8adc320d",
+"out": "minutes              8    60    61   300\nplain              300   300   500  1100\nfree start           0   300   500  1100\nresident             0   150   250   550\nresident Sunday      0   150   250   400",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "3d11b4badd1a9503",
+"out": "minutes              8    60    61   300\nplain              300   300   500  1100\nfree start           0   300   500  1100\nresident             0   150   250   550\nresident Sunday      0   150   250   400",
+"run": true,
+"step": true
+}
+},
+"invariant": {
+"go": {
+"sha": "7f4b21ec2b5f383d",
+"out": "Lot           1000 steps without a fault\nForgetfulLot  step 4, enter B: a spot is lost",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "52594ac898fd5aa7",
+"out": "Lot           1000 steps without a fault\nForgetfulLot  step 4, enter C: a spot is lost",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "07d22a446d1c16cc",
+"out": "Lot           1000 steps without a fault\nForgetfulLot  step 4, enter A: a spot is lost",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "cb3cc2ebfbf67b96",
+"out": "Lot           1000 steps without a fault\nForgetfulLot  step 7, enter A: a spot is lost",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "ed2990f29dbc95cc",
+"out": "Lot           1000 steps without a fault\nForgetfulLot  step 4, enter A: a spot is lost",
+"run": true,
+"step": true
+}
+},
+"lift": {
+"go": {
+"sha": "c4914aa3148b4bb3",
+"out": "floor 12: no\nstops: 2@1 1@3 5@8 6@10 8@13\nfloors moved: 9 and now idle",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "1b74c096fb1635e2",
+"out": "floor 12: no\nstops: 2@1 1@3 5@8 6@10 8@13\nfloors moved: 9 and now idle",
+"run": true,
+"step": false
+}
+},
+"owe": {
+"go": {
+"sha": "2f2efceac53e0145",
+"out": "wrong sum: no\nbalances: Ana 4166 Ben 1167 Cem -2333 Dia -3000\nsum: 0\nDia gives Ana 3000\nCem gives Ben 1167\nCem gives Ana 1166",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "7250875ec188acdd",
+"out": "wrong sum: no\nbalances: Ana 4166 Ben 1167 Cem -2333 Dia -3000\nsum: 0\nDia gives Ana 3000\nCem gives Ben 1167\nCem gives Ana 1166",
+"run": true,
+"step": false
+}
+},
+"park": {
+"go": {
+"sha": "8c08d9e8eab943e8",
+"out": "B7 bike: spot S1\nC1 car: spot M1\nC2 car: spot M2\nC3 car: spot L1\nV9 van: no\nC1 car: no\nC3 pays 500\nC3 again: no\nV9 van: spot L1\nV9 pays 2500"
+},
+"rust": {
+"sha": "a1c0b64b8a61101c",
+"out": "B7 bike: spot S1\nC1 car: spot M1\nC2 car: spot M2\nC3 car: spot L1\nV9 van: no\nC1 car: no\nC3 pays 500\nC3 again: no\nV9 van: spot L1\nV9 pays 2500",
+"run": true,
+"step": false
+}
+},
+"race": {
+"go": {
+"sha": "7f12ac6f3161e494",
+"out": "without: 8 of 8 cars got the last spot\nwith a lock: 1 of 8 cars got the last spot",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "1ede3be7e11fc864",
+"out": "without: 8 of 8 cars got the last spot\nwith a lock: 1 of 8 cars got the last spot",
+"run": true,
+"step": false
+}
+}
+}

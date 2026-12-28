@@ -1,0 +1,36 @@
+// The interviewer changes his mind three times. The lot is never opened, only the fee is put together anew.
+
+class HourlyFee {
+  cents(minutes) {
+    const m = Math.max(minutes, 1), days = Math.floor(m / 1440), hours = Math.ceil((m % 1440) / 60);
+    return days * 2000 + (hours === 0 ? 0 : Math.min(2000, 300 + 200 * (hours - 1)));
+  }
+}
+
+class FreeStart {                   // "the first ten minutes should be free"
+  constructor(inner, minutes) { this.inner = inner; this.minutes = minutes; }
+  cents(minutes) { return minutes <= this.minutes ? 0 : this.inner.cents(minutes); }
+}
+
+class Resident {                    // "people who live here pay half"
+  constructor(inner) { this.inner = inner; }
+  cents(minutes) { return Math.floor(this.inner.cents(minutes) / 2); }
+}
+
+class AtMost {                      // "but on Sundays never more than 4.00"
+  constructor(inner, limit) { this.inner = inner; this.limit = limit; }
+  cents(minutes) { return Math.min(this.limit, this.inner.cents(minutes)); }
+}
+
+const plain = new HourlyFee();
+const rules = {
+  "plain": plain,
+  "free start": new FreeStart(plain, 10),
+  "resident": new Resident(new FreeStart(plain, 10)),
+  "resident Sunday": new AtMost(new Resident(new FreeStart(plain, 10)), 400),
+};
+const stays = [8, 60, 61, 300];
+const row = (name, numbers) => console.log(name.padEnd(16), ...numbers.map((n) => String(n).padStart(5)));
+
+row("minutes", stays);
+for (const [name, fee] of Object.entries(rules)) row(name, stays.map((m) => fee.cents(m)));
