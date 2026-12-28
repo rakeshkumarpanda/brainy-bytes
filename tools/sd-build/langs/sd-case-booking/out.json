@@ -1,0 +1,200 @@
+{
+"as:line": {
+"go": {
+"sha": "51c961c1893eea6c",
+"wants": [
+"[true,2]",
+"[false,0]",
+"[true,4]",
+"[false,0]"
+],
+"run": true
+},
+"java": {
+"sha": "2543a451d03bc053",
+"wants": [
+"(true, 2)",
+"(false, 0)",
+"(true, 4)",
+"(false, 0)"
+],
+"run": true
+},
+"javascript": {
+"sha": "fc58c7e5614623c3",
+"wants": [
+"[true,2]",
+"[false,0]",
+"[true,4]",
+"[false,0]"
+],
+"run": true
+},
+"rust": {
+"sha": "2b8e21c24e1a7fb9",
+"wants": [
+"(true, 2)",
+"(false, 0)",
+"(true, 4)",
+"(false, 0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "2d9fa3a000b635e5",
+"wants": [
+"[true,2]",
+"[false,0]",
+"[true,4]",
+"[false,0]"
+],
+"run": true
+}
+},
+"as:seats": {
+"go": {
+"sha": "9538d78575744811",
+"wants": [
+"[true,false,true,false]",
+"[true,true,false,true]",
+"[true,false]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "40221841ac9de437",
+"wants": [
+"[true, false, true, false]",
+"[true, true, false, true]",
+"[true, false]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "37727b65895ff058",
+"wants": [
+"[true,false,true,false]",
+"[true,true,false,true]",
+"[true,false]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "9a401510b0a5c83e",
+"wants": [
+"[true, false, true, false]",
+"[true, true, false, true]",
+"[true, false]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "c2e356afb7b5cfd4",
+"wants": [
+"[true,false,true,false]",
+"[true,true,false,true]",
+"[true,false]",
+"[]"
+],
+"run": true
+}
+},
+"flash": {
+"go": {
+"sha": "4ad7540e7dd0b357",
+"out": "careless: more than 100 phones sold? true   stock below zero? true\nscript:   sold 100   stock 0   answers: yes 100 and sold out 5100   different buyers 100\nasked again: already\nthe first order waits in the stream: true and 100 orders are ready for the workers"
+},
+"javascript": {
+"sha": "3214883f45d4b473",
+"out": "careless: more than 100 phones sold? true   stock below zero? true\nscript:   sold 100   stock 0   answers: { yes: 100, 'sold out': 5100 }   different buyers 100\nasked again: already\nthe first order waits in the stream: true and 100 orders are ready for the workers"
+},
+"rust": {
+"sha": "45bbc09452875a4a",
+"out": "careless: more than 100 phones sold? true   stock below zero? true\nscript:   sold 100   stock 0   answers: yes 100, sold out 5100   different buyers 100\nasked again: already\nthe first order waits in the stream: true and 100 orders are ready for the workers"
+},
+"typescript": {
+"sha": "42cc70468f99164f",
+"out": "careless: more than 100 phones sold? true   stock below zero? true\nscript:   sold 100   stock 0   answers: { yes: 100, 'sold out': 5100 }   different buyers 100\nasked again: already\nthe first order waits in the stream: true and 100 orders are ready for the workers"
+}
+},
+"hold": {
+"go": {
+"sha": "ff52d6152072454e",
+"out": "   0 s  Asha holds A1 A2             yes   A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  60 s  Bela wants A2 A3             no    A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  90 s  Bela holds A3 A4             yes   A1:held by Asha A2:held by Asha A3:held by Bela A4:held by Bela A5:free\n 300 s  Asha pays                    yes   A1:sold A2:sold A3:held by Bela A4:held by Bela A5:free\n 700 s  Chen holds A3, Bela is late  yes   A1:sold A2:sold A3:held by Chen A4:run out A5:free\n 705 s  Bela's money arrives         no    A1:sold A2:sold A3:held by Chen A4:run out A5:free"
+},
+"java": {
+"sha": "51f7590c46657d68",
+"out": "   0 s  Asha holds A1 A2             yes   A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  60 s  Bela wants A2 A3             no    A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  90 s  Bela holds A3 A4             yes   A1:held by Asha A2:held by Asha A3:held by Bela A4:held by Bela A5:free\n 300 s  Asha pays                    yes   A1:sold A2:sold A3:held by Bela A4:held by Bela A5:free\n 700 s  Chen holds A3, Bela is late  yes   A1:sold A2:sold A3:held by Chen A4:run out A5:free\n 705 s  Bela's money arrives         no    A1:sold A2:sold A3:held by Chen A4:run out A5:free"
+},
+"javascript": {
+"sha": "94b2494edca37d55",
+"out": "   0 s  Asha holds A1 A2             yes   A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  60 s  Bela wants A2 A3             no    A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  90 s  Bela holds A3 A4             yes   A1:held by Asha A2:held by Asha A3:held by Bela A4:held by Bela A5:free\n 300 s  Asha pays                    yes   A1:sold A2:sold A3:held by Bela A4:held by Bela A5:free\n 700 s  Chen holds A3, Bela is late  yes   A1:sold A2:sold A3:held by Chen A4:run out A5:free\n 705 s  Bela's money arrives         no    A1:sold A2:sold A3:held by Chen A4:run out A5:free"
+},
+"rust": {
+"sha": "27afdb859bf58359",
+"out": "   0 s  Asha holds A1 A2             yes   A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  60 s  Bela wants A2 A3             no    A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  90 s  Bela holds A3 A4             yes   A1:held by Asha A2:held by Asha A3:held by Bela A4:held by Bela A5:free\n 300 s  Asha pays                    yes   A1:sold A2:sold A3:held by Bela A4:held by Bela A5:free\n 700 s  Chen holds A3, Bela is late  yes   A1:sold A2:sold A3:held by Chen A4:run out A5:free\n 705 s  Bela's money arrives         no    A1:sold A2:sold A3:held by Chen A4:run out A5:free"
+},
+"typescript": {
+"sha": "6aaa34ee2719f460",
+"out": "   0 s  Asha holds A1 A2             yes   A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  60 s  Bela wants A2 A3             no    A1:held by Asha A2:held by Asha A3:free A4:free A5:free\n  90 s  Bela holds A3 A4             yes   A1:held by Asha A2:held by Asha A3:held by Bela A4:held by Bela A5:free\n 300 s  Asha pays                    yes   A1:sold A2:sold A3:held by Bela A4:held by Bela A5:free\n 700 s  Chen holds A3, Bela is late  yes   A1:sold A2:sold A3:held by Chen A4:run out A5:free\n 705 s  Bela's money arrives         no    A1:sold A2:sold A3:held by Chen A4:run out A5:free"
+}
+},
+"room": {
+"go": {
+"sha": "311a07b1b20e812c",
+"out": "3,000 inside: 16.7 enter each second, sold out after 40 minutes\n9,000 inside: 50.0 enter each second, sold out after 13 minutes\nnumber 40,000 in the line is about the last one with a chance\n1,960,000 people wait for nothing, so tell them early",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "8cb7f62f18fcc47a",
+"out": "3,000 inside: 16.7 enter each second, sold out after 40 minutes\n9,000 inside: 50.0 enter each second, sold out after 13 minutes\nnumber 40,000 in the line is about the last one with a chance\n1,960,000 people wait for nothing, so tell them early",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0f382f2145c6a860",
+"out": "3,000 inside: 16.7 enter each second, sold out after 40 minutes\n9,000 inside: 50.0 enter each second, sold out after 13 minutes\nnumber 40,000 in the line is about the last one with a chance\n1,960,000 people wait for nothing, so tell them early",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "fda3fb2af2c64673",
+"out": "3,000 inside: 16.7 enter each second, sold out after 40 minutes\n9,000 inside: 50.0 enter each second, sold out after 13 minutes\nnumber 40,000 in the line is about the last one with a chance\n1,960,000 people wait for nothing, so tell them early",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6858023ddcbce8ba",
+"out": "3,000 inside: 16.7 enter each second, sold out after 40 minutes\n9,000 inside: 50.0 enter each second, sold out after 13 minutes\nnumber 40,000 in the line is about the last one with a chance\n1,960,000 people wait for nothing, so tell them early",
+"run": true,
+"step": true
+}
+},
+"seat": {
+"go": {
+"sha": "a6f1adabf96e4cbe",
+"out": "hope           tickets sold for one seat: 50   all 50 have an answer after less than half a second\nlock           tickets sold for one seat:  1   all 50 have an answer after more than half a second\nversion        tickets sold for one seat:  1   all 50 have an answer after less than half a second\noneStatement   tickets sold for one seat:  1   all 50 have an answer after less than half a second\nsecond ticket for seat 1: duplicate key value violates unique constraint \"ticket_seat_key\""
+},
+"java": {
+"sha": "f977389ced797206",
+"out": "hope           tickets sold for one seat: 50   all 50 have an answer after less than half a second\nlock           tickets sold for one seat:  1   all 50 have an answer after more than half a second\nversion        tickets sold for one seat:  1   all 50 have an answer after less than half a second\noneStatement   tickets sold for one seat:  1   all 50 have an answer after less than half a second\nsecond ticket for seat 1: ERROR: duplicate key value violates unique constraint \"ticket_seat_key\""
+},
+"javascript": {
+"sha": "d6fcd17b55d8fdef",
+"out": "hope           tickets sold for one seat: 50   all 50 have an answer after less than half a second\nlock           tickets sold for one seat:  1   all 50 have an answer after more than half a second\nversion        tickets sold for one seat:  1   all 50 have an answer after less than half a second\noneStatement   tickets sold for one seat:  1   all 50 have an answer after less than half a second\nsecond ticket for seat 1: duplicate key value violates unique constraint \"ticket_seat_key\""
+},
+"rust": {
+"sha": "bb4616c91949f6b5",
+"out": "hope           tickets sold for one seat: 50   all 50 have an answer after less than half a second\nlock           tickets sold for one seat:  1   all 50 have an answer after more than half a second\nversion        tickets sold for one seat:  1   all 50 have an answer after less than half a second\none_statement  tickets sold for one seat:  1   all 50 have an answer after less than half a second\nsecond ticket for seat 1: duplicate key value violates unique constraint \"ticket_seat_key\""
+},
+"typescript": {
+"sha": "e263e4d3e23ce212",
+"out": "hope           tickets sold for one seat: 50   all 50 have an answer after less than half a second\nlock           tickets sold for one seat:  1   all 50 have an answer after more than half a second\nversion        tickets sold for one seat:  1   all 50 have an answer after less than half a second\noneStatement   tickets sold for one seat:  1   all 50 have an answer after less than half a second\nsecond ticket for seat 1: duplicate key value violates unique constraint \"ticket_seat_key\""
+}
+}
+}
