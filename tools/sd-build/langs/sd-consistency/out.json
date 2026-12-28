@@ -23,7 +23,7 @@
 "run": true
 },
 "javascript": {
-"sha": "24ecb89dec93d9e8",
+"sha": "66ed1cbd38f723a6",
 "wants": [
 "[[\"asha\",1],[\"asha\",2],[\"bilal\",1]]",
 "[[\"chen\",1],[\"asha\",1],[\"asha\",2]]",
@@ -80,7 +80,7 @@
 "run": true
 },
 "javascript": {
-"sha": "32cf14be516b06e5",
+"sha": "d0b410d3f0d1690f",
 "wants": [
 "[5]",
 "[]",
@@ -127,7 +127,7 @@
 "step": true
 },
 "javascript": {
-"sha": "90db9e6b1d5c06ae",
+"sha": "75151d42ccfb7b7a",
 "out": "the minority refuses:   served 570, refused 30, records in conflict 0\nboth sides go on:       served 600, refused 0, records in conflict 3\n\nno cut at all: how long does one write take?\n  answer after the nearest copy: 2 ms\n  answer after a majority:       70 ms",
 "run": true,
 "step": true
