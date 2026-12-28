@@ -133,6 +133,10 @@ K.lesson('theft', 'When session tokens are stolen', f'''
 <p>Here the session was not stolen from a computer. Customers had handed it over themselves without knowing it. When something in the browser does not work, the support asks for a recording of all network traffic, a HAR file. It contains every request with every cookie. Whoever has the file has the session. Three customers noticed the misuse, since they had an eye on their logs, and they reported it.</p>
 <p>What follows from this for you? If somebody asks you for such a file, remove the cookies and tokens from it beforehand. If you are the one asking, do it automatically on receipt. And above all log out before you send the file. Then what is in it is worthless.</p>
 {risk('Once a session cookie is copied, MFA and passkeys do not help, because the attacker never signs in. Defences must protect and watch the session itself.')}
+<h3>The first hour after a theft</h3>
+<p>Suppose that you notice something is wrong: in your account there is a session from a country in which you have never been. What do you do, and in what order?</p>
+<p>First, use a different device that you trust. If the malicious program is on your laptop, then you would only be giving it the new sessions as well. Second, end all sessions in the settings of the account. Third, look at whether something was added: a new passkey, a new telephone number, a forwarding rule in the mailbox, a connected app. Remove what you do not know. Fourth, only now change the password. Fifth, clean the infected computer, and that usually means setting it up from scratch.</p>
+<p>If you are the one building the application, then this list is your specification. Is there a button for &ldquo;end all&rdquo;? Can one see what was added lately, with a date? Does a message come when something important changes? Every one of these points is an afternoon of work, and in a bad hour it is worth more than any other function.</p>
 ''', kw=['session hijacking', 'token theft', 'info stealer', 'cookie theft', 'HAR file', 'Okta 2023', 'pass the cookie'])
 
 K.lesson('bind', 'Binding sessions to the device', f'''
