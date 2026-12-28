@@ -59,6 +59,12 @@ K.lesson('leavers', 'When leavers keep access', f'''
 <p>Apps and automatic processes that this person set up. They run under their name. If you delete the account, on the first of the month the invoice run comes to a standstill. So first hand over, then delete.</p>
 <p>And accounts at external services that somebody opened with a credit card, about which the IT department knows nothing. These you find only if you ask.</p>
 <p>The point in time is also important. When an employee is dismissed and learns of it at 10:00, access must end at 10:00 and not in the evening. That sounds harsh. But it also protects the person themselves, since nobody can accuse them of anything afterwards.</p>
+<h3>A list for the last day</h3>
+<p>Write this list before somebody leaves, since on the last day there is no time. It has three parts.</p>
+<p>Before: which automatic processes run under this person&rsquo;s name, and who takes them over? Which documents are only in their mailbox? Which passwords do they know that others know too? Which external services did they open?</p>
+<p>At the agreed hour: block the login. End all sessions and refresh tokens. Remove keys in the cloud and in the code management. Take them out of groups and shared mailboxes. Change shared passwords. Collect the laptop, the security key and the badge.</p>
+<p>Afterwards: after one day check whether there was any further login. After 30 days hand over or archive the mailbox. After 90 days delete the account.</p>
+<p>Try the list out with the next person who leaves on good terms. You will find two points that are missing. Then you will have them when it is about somebody who does not leave on good terms.</p>
 ''', kw=['leaver', 'offboarding', 'orphaned accounts', 'insider risk', 'Cisco WebEx', 'Cash App', 'Block 2022'])
 
 K.lesson('scim', 'Automating it: HR as the source and SCIM', f'''
@@ -118,6 +124,9 @@ for (const app of Object.keys(apps).sort()) {
 """)}
 <p>The program does this for three applications. In the payroll there is cara, but she no longer works here. On the learning platform there is eve, whom nobody knows. In the cloud there is <code>svc-backup</code>, which does not belong to a person. It is on a separate list of machine accounts and so is not reported. Accounts without a person are called orphans.</p>
 <p>Eve is the interesting case. She may be an external helper who was entered by hand. She may be a spelling mistake. She may be an account that an attacker has created. You cannot see it from the list. Somebody has to ask, and that is precisely what the list is for. Run such a comparison once a week. The first run brings a hundred results, and after that it will be two or three.</p>
+<h3>What travels over the line</h3>
+<p>SCIM sounds like a large system, but the messages are short. When Cara leaves, the identity platform sends the application something like: &ldquo;PATCH, user Cara, set active to false.&rdquo; The application answers with 200, and that is it. When Dev begins, it sends &ldquo;POST, new user, name Dev, e-mail, department&rdquo;. The application gives back a number under which it keeps him.</p>
+<p>In practice three things cause trouble. Names: one system calls the field &ldquo;department&rdquo;, the other &ldquo;orgUnit&rdquo;, and somebody has to define the translation. Groups: the application has roles that nobody in the personnel system knows, so somebody has to decide which department corresponds to which role. And errors: the application was not reachable, the message was lost, and nobody noticed. So look in the list of failed messages every week, and do not rely on silence meaning success.</p>
 ''', kw=['SCIM', 'RFC 7643', 'RFC 7644', 'HR source of truth', 'provisioning', 'deprovisioning', 'reconciliation', 'orphaned accounts'])
 
 K.lesson('reviews', 'Access reviews and separation of duties', f'''
