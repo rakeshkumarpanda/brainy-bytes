@@ -1,0 +1,56 @@
+//== java
+long event() {
+@one     clock++;
+@ret     return clock;
+}
+
+void send(Message message) {
+@send     message.stamp = event();
+}
+
+void receive(Message message) {
+@jump     clock = Math.max(clock, message.stamp);
+@rone     clock++;
+}
+//== typescript
+function event(): number {
+@one   clock += 1;
+@ret   return clock;
+}
+
+function send(message: Message): void {
+@send   message.stamp = event();
+}
+
+function receive(message: Message): void {
+@jump   clock = Math.max(clock, message.stamp);
+@rone   clock += 1;
+}
+//== go
+func (p *Process) Event() int {
+@one 	p.clock++
+@ret 	return p.clock
+}
+
+func (p *Process) Send(message *Message) {
+@send 	message.Stamp = p.Event()
+}
+
+func (p *Process) Receive(message Message) {
+@jump 	p.clock = max(p.clock, message.Stamp)
+@rone 	p.clock++
+}
+//== rust
+fn event(&mut self) -> u64 {
+@one     self.clock += 1;
+@ret     self.clock
+}
+
+fn send(&mut self, message: &mut Message) {
+@send     message.stamp = self.event();
+}
+
+fn receive(&mut self, message: &Message) {
+@jump     self.clock = self.clock.max(message.stamp);
+@rone     self.clock += 1;
+}

@@ -1,0 +1,72 @@
+//== java
+void timeout() {                     // candidate
+@term     term++;
+@term     askForVotes(term, myLastEntry());
+}
+
+boolean vote(int term, Entry theirLast) {
+@old     if (term < myTerm) return false;
+@newer     if (myLastEntry().newerThan(theirLast)) return false;
+@yes     return true;                 // once per term
+}
+
+void replicate() {                   // leader
+@send     sendEntriesToAll();
+@maj     if (copies > 2 && entry.term() == term) {
+@conf         confirm(entry);
+    }
+}
+//== typescript
+function timeout(): void {           // candidate
+@term   term += 1;
+@term   askForVotes(term, myLastEntry());
+}
+
+function vote(term: number, theirLast: Entry): boolean {
+@old   if (term < myTerm) return false;
+@newer   if (isNewer(myLastEntry(), theirLast)) return false;
+@yes   return true;                   // once per term
+}
+
+function replicate(): void {         // leader
+@send   sendEntriesToAll();
+@maj   if (copies > 2 && entry.term === term) {
+@conf     confirm(entry);
+  }
+}
+//== go
+func (n *Node) timeout() { // candidate
+@term 	n.term++
+@term 	n.askForVotes(n.term, n.lastEntry())
+}
+
+func (n *Node) vote(term int, theirLast Entry) bool {
+@old 	if term < n.term { return false }
+@newer 	if n.lastEntry().newerThan(theirLast) { return false }
+@yes 	return true // once per term
+}
+
+func (n *Node) replicate() { // leader
+@send 	n.sendEntriesToAll()
+@maj 	if copies > 2 && entry.Term == n.term {
+@conf 		n.confirm(entry)
+	}
+}
+//== rust
+fn timeout(&mut self) {              // candidate
+@term     self.term += 1;
+@term     self.ask_for_votes(self.term, self.last_entry());
+}
+
+fn vote(&mut self, term: u64, their_last: &Entry) -> bool {
+@old     if term < self.term { return false; }
+@newer     if self.last_entry() > their_last { return false; }
+@yes     true                         // once per term
+}
+
+fn replicate(&mut self) {            // leader
+@send     self.send_entries_to_all();
+@maj     if copies > 2 && entry.term == self.term {
+@conf         self.confirm(&entry);
+    }
+}

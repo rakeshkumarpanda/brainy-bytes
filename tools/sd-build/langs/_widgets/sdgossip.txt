@@ -1,0 +1,22 @@
+//== java
+void everySecond() {
+@pick     Collections.shuffle(members);
+@pick     var others = members.subList(0, k);
+@send     for (var o : others) send(o, news);
+}
+//== typescript
+function everySecond(): void {
+@pick   const others = sample(members, k);   // k by chance
+@send   for (const o of others) send(o, news);
+}
+//== go
+func everySecond() {
+@pick 	for _, i := range rand.Perm(len(members))[:k] {
+@send 		send(members[i], news)
+	}
+}
+//== rust
+fn every_second(&self) {
+@pick     let others = self.members.sample(&mut rand::rng(), k);
+@send     for o in others { send(o, &self.news); }
+}

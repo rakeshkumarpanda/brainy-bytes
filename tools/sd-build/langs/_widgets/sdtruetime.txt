@@ -1,0 +1,36 @@
+//== java
+void commit() throws InterruptedException {
+@now     Interval now = clock.now();        // now - e, now + e
+@stamp     Instant stamp = now.latest();
+@wait     while (!clock.now().earliest().isAfter(stamp)) {
+@sleep         Thread.sleep(1);             // commit wait
+    }
+@show     makeVisible(stamp);
+}
+//== typescript
+async function commit(): Promise<void> {
+@now   const { latest } = clock.now();     // now - e, now + e
+@stamp   const stamp = latest;
+@wait   while (clock.now().earliest <= stamp) {
+@sleep     await sleep(1);                  // commit wait
+  }
+@show   makeVisible(stamp);
+}
+//== go
+func commit() {
+@now 	_, latest := clock.Now() // now - e, now + e
+@stamp 	stamp := latest
+@wait 	for !clock.Earliest().After(stamp) {
+@sleep 		time.Sleep(time.Millisecond) // commit wait
+	}
+@show 	makeVisible(stamp)
+}
+//== rust
+fn commit() {
+@now     let (_, latest) = clock.now();     // now - e, now + e
+@stamp     let stamp = latest;
+@wait     while clock.now().0 <= stamp {
+@sleep         sleep(Duration::from_millis(1)); // commit wait
+    }
+@show     make_visible(stamp);
+}

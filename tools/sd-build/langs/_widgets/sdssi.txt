@@ -1,0 +1,42 @@
+//== java
+void commit(Transaction me) throws SerializationFailure {
+@rw     // a --> b: a read what b changed, and did not see it
+@pat     for (Chain c : chainsOfTwoDashedArrows()) {
+@first         if (c.b().committedFirst()) {
+@ref             throw new SerializationFailure(me);
+        }
+    }
+@ok     makeVisible(me);
+}
+//== typescript
+function commit(me: Transaction): void {
+@rw   // a --> b: a read what b changed, and did not see it
+@pat   for (const [a, p, b] of chainsOfTwoDashedArrows()) {
+@first     if (committedFirst(b, [a, p])) {
+@ref       throw new SerializationFailure(me);
+    }
+  }
+@ok   makeVisible(me);
+}
+//== go
+func commit(me *Transaction) error {
+@rw 	// a --> b: a read what b changed, and did not see it
+@pat 	for _, c := range chainsOfTwoDashedArrows() {
+@first 		if c.b.committedFirst() {
+@ref 			return SerializationFailure{me}
+		}
+	}
+@ok 	makeVisible(me)
+	return nil
+}
+//== rust
+fn commit(me: &Transaction) -> Result<(), SerializationFailure> {
+@rw     // a --> b: a read what b changed, and did not see it
+@pat     for (a, p, b) in chains_of_two_dashed_arrows() {
+@first         if b.committed_before(a, p) {
+@ref             return Err(SerializationFailure(me.id));
+        }
+    }
+@ok     make_visible(me);
+    Ok(())
+}

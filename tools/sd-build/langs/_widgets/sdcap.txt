@@ -1,0 +1,40 @@
+//== java
+Versioned read() throws Unavailable {
+@ask     if (reach(others)) {
+@new         return newest(this, others);
+    }
+@cut     if (mustAnswer) {
+@old         return copy;            // may be old
+    }
+@no     throw new Unavailable();
+}
+//== typescript
+async function read(): Promise<Versioned> {
+@ask   if (await reach(others)) {
+@new     return newest(self, others);
+  }
+@cut   if (mustAnswer) {
+@old     return copy;                // may be old
+  }
+@no   throw new Unavailable();
+}
+//== go
+func (s *Server) Read() (Versioned, error) {
+@ask 	if s.reach(s.others) {
+@new 		return newest(s, s.others), nil
+	}
+@cut 	if s.mustAnswer {
+@old 		return s.copy, nil // may be old
+	}
+@no 	return Versioned{}, ErrUnavailable
+}
+//== rust
+fn read(&self) -> Result<Versioned, Unavailable> {
+@ask     if self.reach(&self.others) {
+@new         return Ok(newest(self, &self.others));
+    }
+@cut     if self.must_answer {
+@old         return Ok(self.copy.clone());   // may be old
+    }
+@no     Err(Unavailable)
+}

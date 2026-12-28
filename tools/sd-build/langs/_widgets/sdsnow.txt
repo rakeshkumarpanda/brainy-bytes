@@ -1,0 +1,39 @@
+//== java
+long make() {
+@now     long now = clockMs();
+@back     if (now < last) throw new ClockWentBack();
+@same     if (now == last) counter++;
+@new     else counter = 0;
+@last     last = now;
+@id     return now << 7 | machine << 4 | counter;
+}
+//== typescript
+function make(): bigint {
+@now   const now = clockMs();              // a bigint
+@back   if (now < last) throw new ClockWentBack();
+@same   if (now === last) counter += 1n;
+@new   else counter = 0n;
+@last   last = now;
+@id   return now << 7n | machine << 4n | counter;
+}
+//== go
+func make() (int64, error) {
+@now 	now := clockMs()
+@back 	if now < last { return 0, ErrClockWentBack }
+@same 	if now == last {
+@same 		counter++
+@new 	} else {
+@new 		counter = 0
+	}
+@last 	last = now
+@id 	return now<<7 | machine<<4 | counter, nil
+}
+//== rust
+fn make(&mut self) -> Result<u64, ClockWentBack> {
+@now     let now = clock_ms();
+@back     if now < self.last { return Err(ClockWentBack); }
+@same     if now == self.last { self.counter += 1; }
+@new     else { self.counter = 0; }
+@last     self.last = now;
+@id     Ok(now << 7 | self.machine << 4 | self.counter)
+}

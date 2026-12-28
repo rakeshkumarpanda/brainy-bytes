@@ -1,0 +1,35 @@
+//== java
+Budget errorBudget(double slo, int days, double rps,
+                   double incidentMin) {
+@win     int windowMin = days * 24 * 60;
+@bud     double budgetMin = (1 - slo) * windowMin;
+@req     double budgetRequests = (1 - slo) * rps * days * 86_400;
+@used     double used = incidentMin / budgetMin;
+@left     return new Budget(budgetMin - incidentMin, used);
+}
+//== typescript
+function errorBudget(slo: number, days: number, rps: number,
+                     incidentMin: number) {
+@win   const windowMin = days * 24 * 60;
+@bud   const budgetMin = (1 - slo) * windowMin;
+@req   const budgetRequests = (1 - slo) * rps * days * 86_400;
+@used   const used = incidentMin / budgetMin;
+@left   return { left: budgetMin - incidentMin, used };
+}
+//== go
+func errorBudget(slo, days, rps, incidentMin float64) (left, used float64) {
+@win 	windowMin := days * 24 * 60
+@bud 	budgetMin := (1 - slo) * windowMin
+@req 	budgetRequests := (1 - slo) * rps * days * 86_400
+@used 	used = incidentMin / budgetMin
+@left 	return budgetMin - incidentMin, used
+}
+//== rust
+fn error_budget(slo: f64, days: f64, rps: f64,
+                incident_min: f64) -> (f64, f64) {
+@win     let window_min = days * 24.0 * 60.0;
+@bud     let budget_min = (1.0 - slo) * window_min;
+@req     let budget_requests = (1.0 - slo) * rps * days * 86_400.0;
+@used     let used = incident_min / budget_min;
+@left     (budget_min - incident_min, used)
+}

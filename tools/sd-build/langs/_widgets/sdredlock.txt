@@ -1,0 +1,43 @@
+//== java
+long lock(String name, long ttl) {
+@time     long begin = now();
+@ask     long yes = servers.stream()
+@ask         .filter(s -> s.setIfFree(name, ttl)).count();
+@left     long left = ttl - (now() - begin) - DRIFT;
+@maj     if (yes >= 3 && left > 0) return left;
+@undo     for (var s : servers) s.deleteIfMine(name);
+    return 0;                        // no lock
+}
+//== typescript
+async function lock(name: string, ttl: number) {
+@time   const begin = Date.now();
+@ask   const answers = await Promise.all(
+@ask     servers.map(s => s.setIfFree(name, ttl)));
+@ask   const yes = answers.filter(ok => ok).length;
+@left   const left = ttl - (Date.now() - begin) - DRIFT;
+@maj   if (yes >= 3 && left > 0) return left;
+@undo   for (const s of servers) await s.deleteIfMine(name);
+  return null;                       // no lock
+}
+//== go
+func lock(name string, ttl time.Duration) time.Duration {
+@time 	begin := time.Now()
+	yes := 0
+@ask 	for _, s := range servers {
+@ask 		if s.SetIfFree(name, ttl) { yes++ }
+@ask 	}
+@left 	left := ttl - time.Since(begin) - drift
+@maj 	if yes >= 3 && left > 0 { return left }
+@undo 	for _, s := range servers { s.DeleteIfMine(name) }
+	return 0 // no lock
+}
+//== rust
+fn lock(name: &str, ttl: Duration) -> Option<Duration> {
+@time     let begin = Instant::now();
+@ask     let yes = servers.iter()
+@ask         .filter(|s| s.set_if_free(name, ttl)).count();
+@left     let left = ttl.saturating_sub(begin.elapsed() + DRIFT);
+@maj     if yes >= 3 && !left.is_zero() { return Some(left); }
+@undo     for s in &servers { s.delete_if_mine(name); }
+    None                             // no lock
+}

@@ -1,0 +1,37 @@
+//== java
+String append(int prev, int prevTerm, List<Entry> fresh) {
+@check     if (termAt(prev) != prevTerm) {
+@no         return "no";         // the leader steps back by one
+    }
+@cut     dropConflictsAfter(prev);
+@add     log.addAll(fresh);
+@yes     return "ok";
+}
+//== typescript
+function append(prev: number, prevTerm: number, fresh: Entry[]) {
+@check   if (termAt(prev) !== prevTerm) {
+@no     return "no";             // the leader steps back by one
+  }
+@cut   dropConflictsAfter(prev);
+@add   log.push(...fresh);
+@yes   return "ok";
+}
+//== go
+func (n *Node) Append(prev, prevTerm int, fresh []Entry) string {
+@check 	if n.termAt(prev) != prevTerm {
+@no 		return "no" // the leader steps back by one
+	}
+@cut 	n.dropConflictsAfter(prev)
+@add 	n.log = append(n.log, fresh...)
+@yes 	return "ok"
+}
+//== rust
+fn append(&mut self, prev: usize, prev_term: u64,
+          fresh: Vec<Entry>) -> &'static str {
+@check     if self.term_at(prev) != prev_term {
+@no         return "no";         // the leader steps back by one
+    }
+@cut     self.drop_conflicts_after(prev);
+@add     self.log.extend(fresh);
+@yes     "ok"
+}
