@@ -38,44 +38,69 @@ for name, args in people:
 ''')
 
 K.lesson('what', 'What a passkey is', f'''
-{talk('A passkey is simply a WebAuthn credential that is easy to use. Instead of typing a password, you unlock your phone or laptop with your face, fingerprint or screen PIN, and you are in. There is nothing to remember and nothing to type into a fake page. Behind the scenes it is the same key pair you met in the WebAuthn chapter: the private key stays protected on your device or in your password manager, and the website keeps only the public key. Apple, Google and Microsoft all support passkeys, and so do password managers such as 1Password, Bitwarden and Dashlane.')}
+<h3>The key that fits only one door</h3>
+<p>You say a secret word to the baker every morning and get your bread. One day somebody is standing behind you and hears the word. The next morning they get your bread.</p>
+<p>Then the baker gives you a key. It opens the door of the bakery, and you never have to say anything again. If somebody stands behind you, they see a person with a key. And if a stranger builds a copy of the bakery at the end of the street, your key does not turn in the lock.</p>
+{scene('the house key and the bakery', '<p>A password is like telling the baker a secret word every morning. Anyone who overhears it can say it too. A passkey is like a key that only fits the bakery door. Even if someone builds a copy of the bakery down the road, your key will not turn in their lock, and it never leaves your pocket.</p>')}
+<p>A passkey is this key. If you have read the chapter on WebAuthn, you already know everything that is technical about it. A passkey is a WebAuthn key with a friendly name and a friendly way of using it. You unlock it with the same movement with which you unlock your phone fifty times a day: finger, face or a short number.</p>
 {wwh('A sign in key pair made for one website, unlocked with the same face, finger or PIN you use for your phone.',
      'No password to forget, reuse or leak. Fake sites cannot use it. Sign in is faster.',
      'Create it once on a site. Next time, pick it from the autofill list and unlock your device.')}
-{scene('the house key and the bakery', '<p>A password is like telling the baker a secret word every morning. Anyone who overhears it can say it too. A passkey is like a key that only fits the bakery door. Even if someone builds a copy of the bakery down the road, your key will not turn in their lock, and it never leaves your pocket.</p>')}
+<h3>From a good idea to an everyday thing</h3>
+<p>The technology has existed since 2019. For years hardly anybody used it, and the reason was simple. The key was in one device. If the device was lost, the access was lost. Most people do not want to buy two security keys for 5,000 rupees each and keep one of them with their grandmother.</p>
+<p>In 2022 Apple, Google and Microsoft agreed on a joint step. The keys may travel between the devices of a person, encrypted so that not even the company in between can read them. Suddenly a new phone was no problem any more. And because the word &ldquo;WebAuthn credential&rdquo; cannot be sold to anybody, it was called a passkey.</p>
 {table(['Fact', 'Number', 'Source'], [
     ['Passkeys in use worldwide', 'About 5 billion', 'FIDO Alliance, State of Passkeys, 7 May 2026'],
     ['Consumers aware of passkeys', '90 percent', 'Same report'],
     ['Organisations deploying passkeys', '68 percent', 'Same report'],
     ['Sign in success with passkeys', '93 percent, against 78 percent for other MFA', 'FIDO Passkey Index, 15 Oct 2026'],
     ['Time saved per sign in', 'About 27 seconds', 'Same index']])}
+<p>Look at the second to last line. In 93 of 100 cases a login with a passkey succeeds, with other methods in 78. In the other 22 somebody had forgotten the password, the code did not arrive or had expired. For a shop these are customers who wanted to buy something and gave up. This is why many companies introduced passkeys not because of security but because more people get through the door. It is rare that the safer way is also the more comfortable one.</p>
 ''', kw=['passkey', 'what is a passkey', 'passwordless', 'FIDO', 'face unlock', 'fingerprint', 'screen lock PIN', 'password manager'])
 
 K.lesson('kinds', 'Synced passkeys and device bound passkeys', f'''
-{talk('There are two kinds. A synced passkey is backed up, end to end encrypted, to your Apple, Google or Microsoft account or your password manager, so it shows up on all your devices and survives a lost phone. A device bound passkey lives on one piece of hardware, such as a YubiKey or a phone that does not sync it, and can never be copied out. Synced passkeys are easier for everyday people. Device bound passkeys give the strongest proof that one physical object was present, which is why NIST SP 800-63B-4 allows synced passkeys at AAL2 but asks for non exportable keys at AAL3. The animation shows what happens to each kind in everyday moments.')}
+<h3>A key in the cloud or a key on a chain</h3>
+<p>There are two kinds, and the difference between them is a single question: may the key be copied?</p>
+<p>A synced passkey may. It is in your phone, in your laptop and in an encrypted backup with Apple, Google, Microsoft or in your password manager. A device bound passkey may not. It is in one single object, often in a small security key on your key ring, and there is no way of getting it out, not even for you.</p>
 {viz('ztpasskey')}
+<p>The animation sends Ana through everyday life with her key. First with the synced one. A new laptop: the passkey is simply there. The computer in the library: she scans a picture with her phone. A fake page: the list is empty. The phone is lost: the laptop still has the key. Only with the last event does it become uncomfortable. If somebody takes over the account through which everything is synchronised, they may be able to get the keys onto their own device.</p>
+<p>Now choose the device bound key and compare the same moments. The cloud can no longer do it any harm. But if the key is lost, it is lost. This is the exchange: one kind protects better against loss, the other better against attackers. There is no kind that wins on both counts.</p>
 {versus('Synced passkey', 'Device bound passkey', [
     ['Where the private key is', 'Your platform account or password manager, encrypted end to end', 'One security key or device, never exported'],
     ['Lost phone', 'Still on your other devices', 'Gone, use your backup key'],
     ['BE and BS flags', 'Usually set', 'Not set'],
     ['NIST SP 800-63B-4', 'Allowed at AAL2', 'Needed for AAL3'],
     ['Best for', 'Customers and most staff', 'Admins, high risk roles, regulated work']])}
+<h3>Who gets which</h3>
+<p>For customers and for most employees the synced one is right. What threatens them is phishing and forgetting, and both are solved by it.</p>
+<p>For the few people who can change everything, the administrators, a different consideration applies. For them an attacker will take the trouble to attack even their private cloud account. Here you want to be certain that the login was done by somebody who was holding this one object in their hand. NIST says the same in its language: synced is allowed up to level AAL2, and AAL3 demands a key that cannot be exported.</p>
 {note('Synced is only as safe as the account it syncs through. Protect that cloud account with a strong passkey or security key too.', 'warn')}
+<p>And always give out two. A security key with a red ribbon for every day and one with a blue ribbon for the drawer at home. Register both at once. A second key that is registered only after the first has been lost comes too late.</p>
 ''', kw=['synced passkey', 'device bound passkey', 'multi device credential', 'single device credential', 'security key', 'YubiKey', 'AAL2', 'AAL3', 'backup eligible'])
 
 K.lesson('ux', 'How people actually use passkeys', f'''
-{talk('Three browser features make passkeys feel natural. Autofill, called conditional mediation in the standard, puts your passkey in the same drop down list as saved passwords, so people do not need to learn a new button. Hybrid sign in lets you use the passkey on your phone to sign in on a computer that is not yours: the computer shows a QR code, you scan it with the phone, and the phone and computer check they are close using Bluetooth before anything happens. Signal methods in WebAuthn Level 3 let a site tell the password manager that a passkey was deleted or a user name changed, so the list stays tidy. The program decides which options a site should show.')}
-{run('choose')}
+<h3>Nobody wants to learn something new</h3>
+<p>An important part of the success has nothing to do with cryptography. It is about how little changes for people.</p>
+<p>You click on the field for the user name, as always. The list with your saved entries opens, as always. In it there is now an entry with the small sign of a key. You tap on it, lay your finger on the sensor, and are logged in. There is no new button that you would have to understand. This is called autofill, and the standard calls it conditional mediation. If you build a page, take this way. A large button &ldquo;Log in with a passkey&rdquo; makes people think who do not know whether they have one.</p>
+<h3>A stranger&rsquo;s computer</h3>
+<p>What if you are sitting at a computer that is not yours? In the library, at a friend&rsquo;s, at the hotel?</p>
 {flow('Hybrid sign in on a library computer', [
     ('Computer', 'Person', 'Shows a QR code for login.example'),
     ('Phone', 'Computer', 'Scans it, then checks the computer is physically close over Bluetooth'),
     ('Phone', 'Person', 'Unlock with face or fingerprint'),
     ('Phone', 'Computer', 'Signs the challenge for login.example through an encrypted tunnel'),
     ('Computer', 'Server', 'Sends the signed response. Nothing is stored on the library computer')])}
+<p>The computer shows a square picture. You point your phone at it, confirm with your finger, and the computer is logged in. The passkey never leaves the phone. When you leave, nothing remains on the strange computer except the session, and you end that by logging out.</p>
+<p>One detail in it is clever. The phone uses Bluetooth to check that the computer is really close by. Why? Without this check a fraudster could send you the picture by e-mail: &ldquo;Please scan this in order to confirm your account.&rdquo; You would scan it in Pune, and they would be logged in in another country. Since the two devices have to be close to each other, this trick fails.</p>
+<h3>Which offer at which moment</h3>
+{run('choose')}
+<p>The program decides for four people what they should see. Ana on her own phone gets the entry in the list. Ana at the library computer gets the picture to scan. The administrator with a synced key may use it, but is asked for a security key in addition. And somebody who does not have a passkey yet logs in with a password and is then offered one.</p>
+<p>The last case is the most important for the introduction. Never begin with the question &ldquo;Do you want to set up a passkey?&rdquo; on a page that somebody has opened in order to do something quite different. Ask after a successful login, with one sentence about the benefit: &ldquo;Next time without a password?&rdquo; Most people say yes at this moment.</p>
 ''', kw=['conditional mediation', 'autofill', 'hybrid transport', 'QR code', 'Bluetooth proximity', 'cross device sign in', 'signal API', 'signalUnknownCredential'])
 
 K.lesson('code', 'Checking what kind of passkey you got', f'''
-{talk('A server can read the BE flag, which says a passkey may sync, and decide what it is allowed to protect. A shop can accept both kinds. A bank admin console might allow only passkeys that cannot sync, or ask for a second check. The program below turns flags into a simple decision, the same in Python, JavaScript and TypeScript.')}
+<h3>The byte that decides</h3>
+<p>In the previous chapter you got to know the marks in the answer. Now we use them. BE says whether a key may be copied. With this a server can make decisions without having to ask the person anything.</p>
 {poly('kind', 'Decide what a passkey is allowed to protect', py=r"""
 def classify(flags, admin):
     up, uv, be = bool(flags & 0x01), bool(flags & 0x04), bool(flags & 0x08)
@@ -111,22 +136,37 @@ for (const [flags, admin] of cases) {
   console.log("0x" + flags.toString(16), admin ? "admin" : "user ", "->", classify(flags, admin));
 }
 """)}
+<p>Go through the four cases. 0x1D in binary form is 00011101, so touched, checked and copyable. For an ordinary user the answer is &ldquo;allow&rdquo;. For an administrator with the same key the answer is &ldquo;step up&rdquo;: we want to see a device bound one. 0x05 is 00000101: touched, checked, not copyable. For the administrator this is accepted. And 0x01 only means that somebody pressed the button, without a finger or PIN. This is refused for everybody.</p>
+<p>In the third step you see an important attitude. The program does not say &ldquo;no&rdquo; to the administrator. It says what is missing. A system that refuses without explaining produces calls to the help desk, and a system that says &ldquo;please insert your security key&rdquo; does not.</p>
+<h3>Where to put such a rule</h3>
+<p>Do not write it into every page of your application. It belongs in the place where decisions are made, in the identity provider or in the policy engine from the second chapter. There it might be: &ldquo;For everyone in the group administrators: only device bound keys.&rdquo; If the rule changes, one line changes.</p>
 ''', kw=['BE flag', 'policy', 'admin', 'step up', 'classify passkey'])
 
 K.lesson('rollout', 'Rolling out passkeys at a company or on a website', f'''
-{talk('Start by offering a passkey right after a successful sign in, when people already trust the moment. Let everyone register more than one, such as a phone and a laptop, or a phone and a spare security key. Keep a safe recovery path, because a weak recovery path, such as an SMS reset, quietly becomes the easiest way in. Over time, measure how many sign ins use passkeys and, for staff, remove passwords from accounts that have two or more passkeys. Password managers can now move passkeys between each other through the FIDO Credential Exchange Format and Protocol, and Apple added passkey import and export based on it in iOS 26, so people are not locked to one vendor.')}
-{deep('Enterprise tips', '<p>Use your identity provider (Microsoft Entra ID, Okta, Google Workspace, Ping and others) to issue passkeys. Allow only approved security key models for admins with attestation. Give help desks a strong identity check before they reset anything. Track the share of phishing resistant sign ins as a key metric.</p>')}
+<h3>The first hundred days</h3>
+<p>A company with 2,000 employees wants to get away from passwords. How does this go in practice?</p>
+<p>In the first month only the IT department uses it, 40 people. They find everything that does not work: the old meeting room computer without Bluetooth, the program from 2015 that only knows passwords, the colleague with two accounts.</p>
+<p>In the second month the administrators get two security keys each, and at the same time their passwords are switched off. Not &ldquo;please use the key&rdquo;, but switched off. As long as the password still works, an attacker will use it.</p>
+<p>In the third month everybody is asked after the login whether they want a passkey. 60 percent say yes within two weeks. The rest are not against it. They were in a hurry. After a month they are asked again.</p>
+<p>After that the difficult part begins: the last 10 percent. There are people without a phone, people who work with gloves and people who share a computer with six others. For each group there has to be a solution, usually a security key or a card. If you plan this from the beginning, it takes a few weeks. If you discover it at the end, it takes a year.</p>
+<h3>The back door</h3>
 {risk('The attack moves to recovery. In several breaches, criminals called the help desk pretending to be staff and asked for a reset. A passkey rollout is only as strong as its recovery process, covered in the next step.')}
+<p>This is the most important sentence of this lesson. Somebody calls the help desk: &ldquo;I have lost my phone and have to give a presentation in ten minutes.&rdquo; If the help desk now sends a new access by text message, the whole beautiful technology was for nothing. Before you introduce passkeys, write down how recovery works. The next chapter but one is about nothing else.</p>
+{deep('Enterprise tips', '<p>Use your identity provider (Microsoft Entra ID, Okta, Google Workspace, Ping and others) to issue passkeys. Allow only approved security key models for admins with attestation. Give help desks a strong identity check before they reset anything. Track the share of phishing resistant sign ins as a key metric.</p>')}
+<h3>Moving house with your keys</h3>
+<p>For a long time there was a justified objection: anyone who has all their passkeys with one provider can never leave. For this the FIDO Alliance has defined a format and a protocol with which password managers can hand over passkeys to one another in encrypted form. Apple introduced import and export on this basis with iOS 26. If you choose a password manager for your company, ask whether it supports this. You want to be able to leave, even if you do not intend to.</p>
 {ladder(
     '<p>A passkey is a key per site, unlocked with your face, finger or PIN.</p>',
     '<p>Synced and device bound kinds, autofill, hybrid QR sign in.</p>',
     '<p>Flags, policies per role, several passkeys per person, rollout metrics.</p>',
     '<p>AAL3 design, attestation allow lists, credential exchange, recovery that matches the strength of sign in.</p>')}
+<p>A wrong belief: if I lose my phone, the finder can get into all my accounts. The finder has a locked phone. The passkeys in it can only be used with your finger, your face or your number, and the phone locks itself after a few wrong attempts. With passwords saved in the browser of an unlocked laptop you would be much worse off. All the same, remove the lost device from your account the same day.</p>
 {grow('Explain a passkey to a grandparent.', 'Pick synced or device bound for a role.', 'Plan a company wide rollout.')}
 {see('zero-trust', 'zt-proofing', 'Identity proofing and recovery', 'How to stop recovery from becoming the weak door.')}
 ''', kw=['passkey rollout', 'enrolment', 'recovery', 'Credential Exchange Protocol', 'CXP', 'CXF', 'password manager', 'help desk', 'metrics'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>A passkey is a WebAuthn key that you unlock with your finger, your face or a number. Synced passkeys travel encrypted between your devices and survive a loss, and they fit most people. Device bound ones are in a single object and are meant for administrators and AAL3. Autofill makes using them easy, and at strange computers the phone helps by means of a picture and Bluetooth. The server recognises the kind by the BE mark. When introducing them, offer them after the login, give everybody two, switch off the password, and make the recovery just as strong.</p>
 {recap([
     '<b>Passkey</b>: a WebAuthn credential unlocked with face, finger or PIN. About 5 billion in use (FIDO, May 2026).',
     '<b>Synced</b>: backed up end to end, survives lost devices, AAL2. <b>Device bound</b>: one hardware key, AAL3.',
