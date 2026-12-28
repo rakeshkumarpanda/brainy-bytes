@@ -45,6 +45,10 @@ K.lesson('why', 'Why identity needs its own detection', f'''
 <p>And here the second guard caught them. A new account with such rights, created in this way, at this moment, did not fit. On the same day it was gone. The company then told Okta that something must be wrong there. It took until 19 October for this to be confirmed.</p>
 {risk('Admin consoles, identity provider settings, federation trusts and every app that trusts the identity provider.')}
 <p>You see that no single wall would have been enough. The session was genuine, the second factor had been passed long before. What helped was that somebody was watching what happened after the login.</p>
+<h3>What the two guards say to each other</h3>
+<p>The two guards should not work separately. Let us take a morning. The first guard, the protection program on Ana&rsquo;s laptop, notices a strange process at 10:14 and stops it. It writes a line and is satisfied. The second guard sees at 10:31 that Ana&rsquo;s session is suddenly being used from a different network. That could be a train journey.</p>
+<p>On their own both are small matters. Together they are a story: a malicious program took the cookie at 10:14, before it was stopped, and at 10:31 somebody is using it. Whoever has both lines on one screen reacts at 10:32. Whoever has them in two systems with two teams puts the story together three weeks later.</p>
+<p>This is why the logs belong in one place, and why the name of the person must be the same everywhere. If Ana is called &ldquo;ana.rao&rdquo; in one system, &ldquo;arao&rdquo; in the next and &ldquo;u4711&rdquo; in the third, then nobody finds the connection.</p>
 ''', kw=['ITDR', 'identity threat detection and response', 'session hijack', 'cookie replay', 'HAR file', 'Okta support breach 2023', 'BeyondTrust', 'svc_network_backup'])
 
 K.lesson('signals', 'The signals worth watching', f'''
@@ -67,6 +71,11 @@ K.lesson('signals', 'The signals worth watching', f'''
     ['New secret or certificate on an app', 'App registration audit logs', 'Check owner, rotate, review its permissions']])}
 <p>Take a closer look at the second line. Many refused requests are not a success of the protection. They are a cry for help. Somebody has this person&rsquo;s password, and at this moment is trying the second lock. Call on a number that you know, and not by a message in the chat, because perhaps the attacker is reading that too.</p>
 <p>And at the last line: a second password on an existing app is the most inconspicuous way of coming back. Everything goes on running, the owner does not notice anything. You remember this from the chapter on OAuth security.</p>
+<h3>Counting a burst of refusals</h3>
+<p>Let us build a detection for tired people by hand. The log shows for Ben: 23:02 refused, 23:03 refused, 23:03 refused, 23:05 refused, 23:06 accepted.</p>
+<p>The rule could be: at least three refusals within ten minutes. For Ben it strikes at 23:03 already, so before the fatal &ldquo;Yes&rdquo;. This is the point: a rule that only reports after the acceptance comes too late.</p>
+<p>How often would it be wrong? You look at last month. With 400 people it struck 9 times. Seven times somebody had bought a new phone and pressed the wrong button. Twice it was serious. So seven false alarms a month for two real ones, that is a proportion with which one can live.</p>
+<p>With &ldquo;at least two&rdquo; there would have been 60 false ones. With &ldquo;at least five&rdquo; one of the two real ones would have been missed. You see that a threshold is not a matter of feeling. You try it out on the past, write down the numbers, and choose with your eyes open.</p>
 ''', kw=['impossible travel', 'MFA fatigue', 'session replay', 'token replay', 'new admin', 'federation trust', 'service principal credentials', 'consent grant', 'sign in logs'])
 
 K.lesson('respond', 'Responding fast with shared signals', f'''
@@ -158,6 +167,11 @@ K.lesson('tools', 'Where ITDR lives', f'''
 <p>Keep the logs in a place that the administrators cannot change. Whoever becomes an administrator would otherwise delete their traces first.</p>
 <p>Write beside each alarm what is to be done. An alarm at three in the morning without instructions is only noise.</p>
 <p>And test it. Once a month let a colleague do something suspicious on purpose with a test account: log in from another country, refuse ten push messages, create an administrator. Then look at the clock. How long does it take before somebody calls? With most teams the answer the first time is: nobody called. This is the best discovery that you can make on a quiet Tuesday.</p>
+<h3>The first detection for a small team</h3>
+<p>You do not have to buy anything in order to begin. Here is a start that a single person can manage in two days.</p>
+<p>Day one: at the identity provider you switch on the built-in risk detection and set it so that a risky login demands a fresh second factor. Then you set up three notifications to a mailbox that two people read: somebody has become an administrator, somebody has created an app with powerful rights, somebody has changed a setting for logins.</p>
+<p>Day two: you write one page. How do I end all sessions of a person? How do I block an app? Whom do I call, with a telephone number and not only a link in the chat? Print it out, because in an emergency you may not be able to log in yourself.</p>
+<p>Then test all three notifications with a test account. One of them will not arrive. It always is like that. You put it right, and from now on you are further than many companies ten times your size.</p>
 {ladder(
     '<p>A guard who notices odd badge use.</p>',
     '<p>Strong signals: impossible travel, MFA fatigue, new admins.</p>',
