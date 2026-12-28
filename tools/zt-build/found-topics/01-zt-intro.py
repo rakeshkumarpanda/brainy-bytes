@@ -40,7 +40,7 @@ print(len(log), "log lines")
 K.lesson('what', 'What identity means for a computer', f'''
 <h3>The guard who knows your face</h3>
 <p>Every morning the guard at the school gate looks up, sees you and nods. The guard has known you for years. Nobody asks for your name, nobody asks for a card, and still something important has happened. The guard recognised you, decided that you belong here, and let you in. A stranger with a big bag would have been stopped.</p>
-<p>Now imagine that the guard is blind and deaf and can only read slips of paper. Every person hands in a slip with a name on it. How does the guard know whether the slip tells the truth? Anyone can write &ldquo;Ana&rdquo; on a piece of paper.</p>
+<p>Now imagine that the guard sits behind a thick wall with only a small slot in it. The guard sees nobody and hears nobody. Every person pushes a slip of paper with a name on it through the slot. How does the guard know whether the slip tells the truth? Anyone can write &ldquo;Ana&rdquo; on a piece of paper.</p>
 <p>A computer is this guard. It does not see you. It receives letters and numbers over a wire, and it has to decide from them alone who is sitting at the other end. All the inventions in this subject, from the password to the passkey, are answers to this one difficulty.</p>
 <h3>An identity, an account and a credential</h3>
 <p>Three words are often mixed up, and it pays to separate them right at the beginning.</p>
@@ -69,7 +69,7 @@ K.lesson('aaa', 'The four steps: identify, authenticate, authorise, account', f'
 {viz('ztaaa')}
 <p>In the animation Ana types in her name and wants to enter the lab. In step 2 the system only checks whether there is an account called ana. The text says clearly that a name is not a proof. In step 3 the password is compared, and only now does the system believe her. In step 4 it looks at her rights, and the lab is among them. In step 5 a line is written into the log.</p>
 <p>Now try the second suggestion. Ben types his correct password and asks for the lab. The system is completely sure that it is Ben. And still the door stays shut, since he may only enter the lobby. This is the most important picture of this chapter. Proving who you are and being allowed to do something are two different things.</p>
-<p>With the third suggestion the password has one wrong digit. The process stops at step 2 of the proof. Look at what happens after that: a line is still written into the log. A single failed attempt means nothing, everybody mistypes sometimes. But a hundred failed attempts for a hundred different names within one minute is an attack, and you can only recognise it if the failures were written down too.</p>
+<p>With the third suggestion the password has one wrong digit. The process stops at the proof, and the rights are not even looked at. Look at what happens after that: a line is still written into the log. A single failed attempt means nothing, everybody mistypes sometimes. But a hundred failed attempts for a hundred different names within one minute is an attack, and you can only recognise it if the failures were written down too.</p>
 {table(['Step', 'The question', 'Everyday example', 'Computer example'], [
     ['Identification', 'Who do you say you are?', 'You say your name at reception', 'You type ana@school.example'],
     ['Authentication', 'Can you prove it?', 'You show your ID card', 'Password plus a passkey on your phone'],
