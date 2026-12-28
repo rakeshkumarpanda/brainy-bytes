@@ -1,0 +1,295 @@
+{
+"as:relay": {
+"go": {
+"sha": "145e6cf9c7a3f2e8",
+"wants": [
+"[[1,2,3],[1,2,3]]",
+"[[1,2,1,2,3],[1,2,3]]",
+"[[1,2,3,1,2,3,1,2,3],[1,2,3]]",
+"[[5,6,6],[5,6]]",
+"[[],[]]"
+],
+"run": true
+},
+"java": {
+"sha": "a039ee6c3f29dcb9",
+"wants": [
+"[[1, 2, 3], [1, 2, 3]]",
+"[[1, 2, 1, 2, 3], [1, 2, 3]]",
+"[[1, 2, 3, 1, 2, 3, 1, 2, 3], [1, 2, 3]]",
+"[[5, 6, 6], [5, 6]]",
+"[[], []]"
+],
+"run": true
+},
+"javascript": {
+"sha": "ce8fded9c2b80eb5",
+"wants": [
+"[[1,2,3],[1,2,3]]",
+"[[1,2,1,2,3],[1,2,3]]",
+"[[1,2,3,1,2,3,1,2,3],[1,2,3]]",
+"[[5,6,6],[5,6]]",
+"[[],[]]"
+],
+"run": true
+},
+"rust": {
+"sha": "fb5bd0001bf7bc4c",
+"wants": [
+"([1, 2, 3], [1, 2, 3])",
+"([1, 2, 1, 2, 3], [1, 2, 3])",
+"([1, 2, 3, 1, 2, 3, 1, 2, 3], [1, 2, 3])",
+"([5, 6, 6], [5, 6])",
+"([], [])"
+],
+"run": true
+},
+"typescript": {
+"sha": "8bc2425d8ad37f2b",
+"wants": [
+"[[1,2,3],[1,2,3]]",
+"[[1,2,1,2,3],[1,2,3]]",
+"[[1,2,3,1,2,3,1,2,3],[1,2,3]]",
+"[[5,6,6],[5,6]]",
+"[[],[]]"
+],
+"run": true
+}
+},
+"as:window": {
+"go": {
+"sha": "2762a893c1fa4098",
+"wants": [
+"10",
+"20",
+"20",
+"45",
+"35",
+"0"
+],
+"run": true
+},
+"java": {
+"sha": "1bd6f0f3b33f63dd",
+"wants": [
+"10",
+"20",
+"20",
+"45",
+"35",
+"0"
+],
+"run": true
+},
+"javascript": {
+"sha": "75b2df69cb5d7bed",
+"wants": [
+"10",
+"20",
+"20",
+"45",
+"35",
+"0"
+],
+"run": true
+},
+"rust": {
+"sha": "ef3553cf5abc0a40",
+"wants": [
+"10",
+"20",
+"20",
+"45",
+"35",
+"0"
+],
+"run": true
+},
+"typescript": {
+"sha": "06efedc75e2242c9",
+"wants": [
+"10",
+"20",
+"20",
+"45",
+"35",
+"0"
+],
+"run": true
+}
+},
+"cdc": {
+"go": {
+"sha": "0e0b30f9aa9366e9",
+"out": "product: INSERT: id[integer]:2 name[text]:'rice' rupees[integer]:90\nproduct: INSERT: id[integer]:1 name[text]:'tea' rupees[integer]:40\nproduct: UPDATE: id[integer]:1 name[text]:'tea' rupees[integer]:42\nproduct: DELETE: id[integer]:2\ncrash before the place was saved, so again: 4 changes\nhandled and saved: 4 changes, then: 0\nlog kept for the reader: 0 MB\nreader is away, kept: 33 MB, state: reserved\nreader is away, kept: 67 MB, state: reserved\nreader is away, kept: null MB, state: lost\nPostgres says: can no longer get changes from replication slot \"search\"\nDETAIL:  This slot has been invalidated because it exceeded the maximum reserved size."
+},
+"java": {
+"sha": "217287b61faa8d36",
+"out": "product: INSERT: id[integer]:2 name[text]:'rice' rupees[integer]:90\nproduct: INSERT: id[integer]:1 name[text]:'tea' rupees[integer]:40\nproduct: UPDATE: id[integer]:1 name[text]:'tea' rupees[integer]:42\nproduct: DELETE: id[integer]:2\ncrash before the place was saved, so again: 4 changes\nhandled and saved: 4 changes, then: 0\nlog kept for the reader: 0 MB\nreader is away, kept: 33 MB, state: reserved\nreader is away, kept: 67 MB, state: reserved\nreader is away, kept: null MB, state: lost\nPostgres says: ERROR: can no longer get changes from replication slot \"search\"\n  Detail: This slot has been invalidated because it exceeded the maximum reserved size."
+},
+"javascript": {
+"sha": "93b5c0660a9f71a5",
+"out": "product: INSERT: id[integer]:2 name[text]:'rice' rupees[integer]:90\nproduct: INSERT: id[integer]:1 name[text]:'tea' rupees[integer]:40\nproduct: UPDATE: id[integer]:1 name[text]:'tea' rupees[integer]:42\nproduct: DELETE: id[integer]:2\ncrash before the place was saved, so again: 4 changes\nhandled and saved: 4 changes, then: 0\nlog kept for the reader: 0 MB\nreader is away, kept: 33 MB, state: reserved\nreader is away, kept: 67 MB, state: reserved\nreader is away, kept: null MB, state: lost\nPostgres says: can no longer get changes from replication slot \"search\"\nDETAIL:  This slot has been invalidated because it exceeded the maximum reserved size."
+},
+"rust": {
+"sha": "c0440ecf90b601ce",
+"out": "product: INSERT: id[integer]:2 name[text]:'rice' rupees[integer]:90\nproduct: INSERT: id[integer]:1 name[text]:'tea' rupees[integer]:40\nproduct: UPDATE: id[integer]:1 name[text]:'tea' rupees[integer]:42\nproduct: DELETE: id[integer]:2\ncrash before the place was saved, so again: 4 changes\nhandled and saved: 4 changes, then: 0\nlog kept for the reader: 0 MB\nreader is away, kept: 33 MB, state: reserved\nreader is away, kept: 67 MB, state: reserved\nreader is away, kept: None MB, state: lost\nPostgres says: can no longer get changes from replication slot \"search\"\nDETAIL:  This slot has been invalidated because it exceeded the maximum reserved size."
+},
+"typescript": {
+"sha": "3cfd2cdceb057c55",
+"out": "product: INSERT: id[integer]:2 name[text]:'rice' rupees[integer]:90\nproduct: INSERT: id[integer]:1 name[text]:'tea' rupees[integer]:40\nproduct: UPDATE: id[integer]:1 name[text]:'tea' rupees[integer]:42\nproduct: DELETE: id[integer]:2\ncrash before the place was saved, so again: 4 changes\nhandled and saved: 4 changes, then: 0\nlog kept for the reader: 0 MB\nreader is away, kept: 33 MB, state: reserved\nreader is away, kept: 67 MB, state: reserved\nreader is away, kept: null MB, state: lost\nPostgres says: can no longer get changes from replication slot \"search\"\nDETAIL:  This slot has been invalidated because it exceeded the maximum reserved size."
+}
+},
+"idempotency": {
+"go": {
+"sha": "137fcbb1aae8753b",
+"out": "first try:         no answer\nsecond try:        201 {\"payment\": 1}  payments: 1\nfive at once:      201 {\"payment\": 2}  payments: 2\nsame key, 900:     422 {\"error\": \"key was used for another request\"}\nno key:            400 {\"error\": \"Idempotency-Key is missing\"}\na new key, again 800: 201 {\"payment\": 3}  payments: 3"
+},
+"java": {
+"sha": "deb61dcb783dcdcf",
+"out": "first try:         no answer\nsecond try:        201 {\"payment\":1}  payments: 1\nfive at once:      [201 {\"payment\":2}]  payments: 2\nsame key, 900:     422 {\"error\": \"key was used for another request\"}\nno key:            400 {\"error\": \"Idempotency-Key is missing\"}\na new key, again 800: 201 {\"payment\":3}  payments: 3"
+},
+"javascript": {
+"sha": "22a2c4e0d5ae502a",
+"out": "first try:         no answer\nsecond try:        201 {\"payment\":1}  payments: 1\nfive at once:      Set(1) { '201 {\"payment\":2}' }  payments: 2\nsame key, 900:     422 {\"error\": \"key was used for another request\"}\nno key:            400 {\"error\": \"Idempotency-Key is missing\"}\na new key, again 800: 201 {\"payment\":3}  payments: 3"
+},
+"rust": {
+"sha": "4e03872a99f6409d",
+"out": "first try:         no answer\nsecond try:        201 {\"payment\":1}  payments: 1\nfive at once:      201 {\"payment\":2}  payments: 2\nsame key, 900:     422 {\"error\": \"key was used for another request\"}\nno key:            400 {\"error\": \"Idempotency-Key is missing\"}\na new key, again 800: 201 {\"payment\":3}  payments: 3"
+},
+"typescript": {
+"sha": "9d2890e1188d04f0",
+"out": "first try:         no answer\nsecond try:        201 {\"payment\":1}  payments: 1\nfive at once:      Set(1) { '201 {\"payment\":2}' }  payments: 2\nsame key, 900:     422 {\"error\": \"key was used for another request\"}\nno key:            400 {\"error\": \"Idempotency-Key is missing\"}\na new key, again 800: 201 {\"payment\":3}  payments: 3"
+}
+},
+"inbox": {
+"go": {
+"sha": "9480daf21bbd7c5c",
+"out": "soldNaive   6 deliveries of 3 events, 20 pieces became 9\nsold        6 deliveries of 3 events, 20 pieces became 13\nin the inbox: [e1 e2 e3]\nprice 40, version 1: taken\nprice 45, version 3: taken\nprice 42, version 2: ignored, it is not newer\nprice 45, version 3: ignored, it is not newer\nprice of tea: 45"
+},
+"java": {
+"sha": "d1495b9310b7695e",
+"out": "soldNaive   6 deliveries of 3 events, 20 pieces became 9\nsold        6 deliveries of 3 events, 20 pieces became 13\nin the inbox: [e1, e2, e3]\nprice 40, version 1: taken\nprice 45, version 3: taken\nprice 42, version 2: ignored, it is not newer\nprice 45, version 3: ignored, it is not newer\nprice of tea: 45"
+},
+"javascript": {
+"sha": "f8570d5ce44e73c4",
+"out": "soldNaive   6 deliveries of 3 events, 20 pieces became 9\nsold        6 deliveries of 3 events, 20 pieces became 13\nin the inbox: [ 'e1', 'e2', 'e3' ]\nprice 40, version 1: taken\nprice 45, version 3: taken\nprice 42, version 2: ignored, it is not newer\nprice 45, version 3: ignored, it is not newer\nprice of tea: 45"
+},
+"rust": {
+"sha": "8ff55e6e4f2255c5",
+"out": "sold_naive  6 deliveries of 3 events, 20 pieces became 9\nsold        6 deliveries of 3 events, 20 pieces became 13\nin the inbox: [\"e1\", \"e2\", \"e3\"]\nprice 40, version 1: taken\nprice 45, version 3: taken\nprice 42, version 2: ignored, it is not newer\nprice 45, version 3: ignored, it is not newer\nprice of tea: 45"
+},
+"typescript": {
+"sha": "7bb50330b79d8849",
+"out": "soldNaive   6 deliveries of 3 events, 20 pieces became 9\nsold        6 deliveries of 3 events, 20 pieces became 13\nin the inbox: [ 'e1', 'e2', 'e3' ]\nprice 40, version 1: taken\nprice 45, version 3: taken\nprice 42, version 2: ignored, it is not newer\nprice 45, version 3: ignored, it is not newer\nprice of tea: 45"
+}
+},
+"outbox": {
+"go": {
+"sha": "cbf7d304aa7765dc",
+"out": "databaseFirst   database [1 2 3]  log [1 3]  without an event: [2]  about nothing: []\nlogFirst        database [1 3]  log [1 2 3]  without an event: []  about nothing: [2]\nwithOutbox      database [1 3]  log [1 3]  without an event: []  about nothing: []"
+},
+"java": {
+"sha": "afad52da1a9bd873",
+"out": "databaseFirst   database [1, 2, 3]  log [1, 3]  without an event: [2]  about nothing: []\nlogFirst        database [1, 3]  log [1, 2, 3]  without an event: []  about nothing: [2]\nwithOutbox      database [1, 3]  log [1, 3]  without an event: []  about nothing: []"
+},
+"javascript": {
+"sha": "a6e1efe221318a3b",
+"out": "databaseFirst   database [ 1, 2, 3 ]  log [ 1, 3 ]  without an event: [ 2 ]  about nothing: []\nlogFirst        database [ 1, 3 ]  log [ 1, 2, 3 ]  without an event: []  about nothing: [ 2 ]\nwithOutbox      database [ 1, 3 ]  log [ 1, 3 ]  without an event: []  about nothing: []"
+},
+"rust": {
+"sha": "68a1b0c17c8ba8f3",
+"out": "database_first  database [1, 2, 3]  log [1, 3]  without an event: [2]  about nothing: []\nlog_first       database [1, 3]  log [1, 2, 3]  without an event: []  about nothing: [2]\nwith_outbox     database [1, 3]  log [1, 3]  without an event: []  about nothing: []"
+},
+"typescript": {
+"sha": "a3d7eabf95de9807",
+"out": "databaseFirst   database [ 1, 2, 3 ]  log [ 1, 3 ]  without an event: [ 2 ]  about nothing: []\nlogFirst        database [ 1, 3 ]  log [ 1, 2, 3 ]  without an event: []  about nothing: [ 2 ]\nwithOutbox      database [ 1, 3 ]  log [ 1, 3 ]  without an event: []  about nothing: []"
+}
+},
+"sequence": {
+"go": {
+"sha": "53dde5921fff6da8",
+"out": "m0:          written at 0\nm1:          written at 1 (the answer gets lost)\nm1 again:    known, not written again\nm3 too soon: refused, number 2 is missing\nm2:          written at 2\nm3 again:    written at 3\n[m0, m1, m2, m3]\nafter a restart: written at 4\n[m0, m1, m2, m3, m3]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "86250dc073eac623",
+"out": "m0:          written at 0\nm1:          written at 1 (the answer gets lost)\nm1 again:    known, not written again\nm3 too soon: refused, number 2 is missing\nm2:          written at 2\nm3 again:    written at 3\n[m0, m1, m2, m3]\nafter a restart: written at 4\n[m0, m1, m2, m3, m3]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "2ee015c837e338b3",
+"out": "m0:          written at 0\nm1:          written at 1 (the answer gets lost)\nm1 again:    known, not written again\nm3 too soon: refused, number 2 is missing\nm2:          written at 2\nm3 again:    written at 3\n[ 'm0', 'm1', 'm2', 'm3' ]\nafter a restart: written at 4\n[ 'm0', 'm1', 'm2', 'm3', 'm3' ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "957e6f1ed41c2857",
+"out": "m0:          written at 0\nm1:          written at 1 (the answer gets lost)\nm1 again:    known, not written again\nm3 too soon: refused, number 2 is missing\nm2:          written at 2\nm3 again:    written at 3\n[\"m0\", \"m1\", \"m2\", \"m3\"]\nafter a restart: written at 4\n[\"m0\", \"m1\", \"m2\", \"m3\", \"m3\"]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "9e412beae5bcf76f",
+"out": "m0:          written at 0\nm1:          written at 1 (the answer gets lost)\nm1 again:    known, not written again\nm3 too soon: refused, number 2 is missing\nm2:          written at 2\nm3 again:    written at 3\n[ 'm0', 'm1', 'm2', 'm3' ]\nafter a restart: written at 4\n[ 'm0', 'm1', 'm2', 'm3', 'm3' ]",
+"run": true,
+"step": true
+}
+},
+"threeways": {
+"go": {
+"sha": "4c212b7801258099",
+"out": "save the place first      1000 deliveries    9450 rupees  off by -550\nwork first                1060 deliveries   10600 rupees  off by +600\nwork first, remember ids  1060 deliveries   10000 rupees  off by +0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "583d27ebd4b56956",
+"out": "save the place first      1000 deliveries    9450 rupees  off by -550\nwork first                1060 deliveries   10600 rupees  off by +600\nwork first, remember ids  1060 deliveries   10000 rupees  off by +0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4eb6ded18bc2fbe3",
+"out": "save the place first      1000 deliveries    9450 rupees  off by -550\nwork first                1060 deliveries   10600 rupees  off by +600\nwork first, remember ids  1060 deliveries   10000 rupees  off by +0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "115b6940f72effe7",
+"out": "save the place first      1000 deliveries    9450 rupees  off by -550\nwork first                1060 deliveries   10600 rupees  off by +600\nwork first, remember ids  1060 deliveries   10000 rupees  off by +0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "bc894cb17aebb58a",
+"out": "save the place first      1000 deliveries    9450 rupees  off by -550\nwork first                1060 deliveries   10600 rupees  off by +600\nwork first, remember ids  1060 deliveries   10000 rupees  off by +0",
+"run": true,
+"step": true
+}
+},
+"transaction": {
+"go": {
+"sha": "7d0855b93d7954d2",
+"out": "the first maker crashed at order 2\nthe second maker did 2 orders\nread_uncommitted sees: [\"invoice 1\" \"invoice 2\" \"invoice 2\" \"invoice 3\"]\nread_committed sees:   [\"invoice 1\" \"invoice 2\" \"invoice 3\"]\nthe old writer wants to commit: PRODUCER_FENCED\nread_committed sees:   3 invoices"
+},
+"java": {
+"sha": "363b86e126a80179",
+"out": "the first maker crashed at order 2\nthe second maker did 2 orders\nread_uncommitted sees: [invoice 1, invoice 2, invoice 2, invoice 3]\nread_committed sees:   [invoice 1, invoice 2, invoice 3]\nthe old writer wants to commit: ProducerFencedException\nread_committed sees:   3 invoices"
+},
+"javascript": {
+"sha": "60e1457de6b1dc49",
+"out": "the first maker crashed at order 2\nthe second maker did 2 orders\nread_uncommitted sees: [ 'invoice 1', 'invoice 2', 'invoice 2', 'invoice 3' ]\nread_committed sees:   [ 'invoice 1', 'invoice 2', 'invoice 3' ]\nthe old writer wants to commit: Failed to end transaction: Local: This instance has been fenced by a newer instance\nread_committed sees:   3 invoices"
+},
+"rust": {
+"sha": "3e4f72080fa8faea",
+"out": "the first maker crashed at order 2\nthe second maker did 2 orders\nread_uncommitted sees: [\"invoice 1\", \"invoice 2\", \"invoice 2\", \"invoice 3\"]\nread_committed sees:   [\"invoice 1\", \"invoice 2\", \"invoice 3\"]\nthe old writer wants to commit: Fenced\nread_committed sees:   3 invoices"
+},
+"typescript": {
+"sha": "0f3a48ef4a4b805c",
+"out": "the first maker crashed at order 2\nthe second maker did 2 orders\nread_uncommitted sees: [ 'invoice 1', 'invoice 2', 'invoice 2', 'invoice 3' ]\nread_committed sees:   [ 'invoice 1', 'invoice 2', 'invoice 3' ]\nthe old writer wants to commit: Failed to end transaction: Local: This instance has been fenced by a newer instance\nread_committed sees:   3 invoices"
+}
+}
+}
