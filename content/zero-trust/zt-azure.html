@@ -45,6 +45,10 @@
 <p>One would think: whoever works in the office has no key to the chemistry laboratory. That is right at first. A Global Administrator, the most powerful role in Entra ID, cannot see a single virtual machine in the beginning.</p>
 <p>But there is a switch. A Global Administrator can turn it on in the settings and thereby give themselves access to all Azure subscriptions. It is intended for emergencies, for example when the last person with rights has left the company. An attacker knows this switch too.</p>
 <p>It follows that you must protect the office as strictly as the most valuable room. Microsoft recommends fewer than five Global Administrators. In many companies there are thirty, because at some point somebody needed something urgently and &ldquo;Global Administrator&rdquo; was the role that always works. For nearly every task there is a smaller one: User Administrator for accounts, Exchange Administrator for mail, Security Reader for looking.</p>
+<h3>Which of the two do I need</h3>
+<p>At the beginning people constantly look in the wrong one of the two places. A few examples help.</p>
+<p>&ldquo;Meera should be able to reset passwords of colleagues.&rdquo; It is about people, so Entra role: Helpdesk Administrator. &ldquo;Meera should be able to restart the web server.&rdquo; It is about a machine, so Azure role on this machine. &ldquo;Meera should create a new app registration.&rdquo; People and apps, so Entra. &ldquo;Meera should see how much the database costs.&rdquo; Resources, so Azure: Cost Management Reader. &ldquo;Meera should set up a rule for conditional access.&rdquo; Entra again: Conditional Access Administrator.</p>
+<p>If you do not find something in one of the two administration pages, it is nearly always in the other. And if somebody complains that they are Global Administrator and still cannot see any machine, then you now know why.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="scope" data-l="scope" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Azure RBAC scopes and inheritance</h2>
 <h3>Water flows downhill</h3>
 <p>Azure arranges everything in a tree. At the top are management groups, for example &ldquo;Production&rdquo;. Below them are subscriptions, to which the bills belong. In them are resource groups, folders for things that belong together. And in those are the individual resources: a machine, a database.</p>
@@ -105,6 +109,11 @@ assigned at ...lMachines/web1  target ...oups/school-rg -&gt; False</pre><div cl
 <h3>The difference between Contributor and Owner</h3>
 <p>Both can create, change and delete everything. But only the Owner can give access to others. This is a great difference. Somebody who takes over a Contributor account can do damage. Somebody who takes over an Owner account can create a back door for themselves that still exists when the original account has long been secured again. So give Owner rarely, and Contributor on a resource group in place of a subscription.</p>
 <p>And assign roles to groups and not to people. When Ben changes team, you take him out of the group, and everything is done. With thirty individual assignments you will forget two.</p>
+<h3>Reading an assignment aloud</h3>
+<p>If you see a list of assignments, then read each line aloud as a complete sentence: &ldquo;The group web-team may, as Contributor, change everything that is in the resource group shop-prod.&rdquo; If the sentence sounds sensible, it is probably all right.</p>
+<p>&ldquo;The user ben@example.com may, as Owner, do everything and give access to others in the entire subscription.&rdquo; This sentence should make you stop. Why a single person? Why Owner? Why the entire subscription? Three questions about one line.</p>
+<p>And &ldquo;Identity not found may, as Contributor, change ...&rdquo; means that somebody was deleted and the line remained.</p>
+<p>This works in every cloud. A list with 200 lines looks like a wall. Read aloud, it turns into 200 sentences, and in most environments every tenth one makes you laugh or gives you a fright.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="ca" data-l="ca" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Conditional Access and PIM</h2>
 <h3>The guard who thinks</h3>
 <p>A simple guard at the gate looks at the identity card and says yes or no. A good guard looks further. &ldquo;You are Ana, right. But you are coming from a direction from which nobody ever comes, and you want to go into the vault. Would you please show me your second card as well.&rdquo;</p>
