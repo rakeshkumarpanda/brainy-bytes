@@ -71,39 +71,65 @@ for m in models:
 ''')
 
 K.lesson('what', 'What the AI supply chain is', f'''
-{talk('Very few teams build everything themselves. A model app is put together from many parts made by others: pretrained models from a hub such as Hugging Face, datasets, Python packages like PyTorch, notebooks, containers and plugins. Each part is a link in a supply chain, and an attacker only needs one weak link. In February 2024 JFrog found about 100 models on Hugging Face that could run hidden code when loaded. OWASP lists supply chain attacks as ML06 in its ML Top 10 and as LLM03 in its 2025 LLM Top 10.')}
+<h3>Who baked this cake</h3>
+<p>A cake is standing on the table. The flour is from a mill, the eggs from a farm, the chocolate from three countries, and the baking tin from a department store. The recipe came from the internet. &ldquo;I baked it myself&rdquo;, you say, and that is true, and still ninety per cent of it was made by others.</p>
+<p>An application with AI is this cake. The model comes from a public collection. The data come from a university. Two hundred packages from strangers all over the world do the actual work. Your own part is perhaps a thousand lines that hold it all together.</p>
 {wwh('The AI supply chain is every outside part that goes into your model or app: models, datasets, packages, tools and the build system itself.',
      'A single poisoned part can run code on your servers, steal keys, or change the model’s behaviour, and you inherit it without writing a line.',
      'Prefer safe file formats, pin and verify exact versions, check signatures, scan, keep an AI bill of materials, and isolate where things load.')}
+<p>Every one of these parts has a maker whom you do not know, and every one of them can have been tampered with. And the worst of it is this: you let them in yourself. A burglar has to get past the door. Whoever sits in a delivery is carried in.</p>
+<p>In February 2024 the company JFrog searched a large public collection of models. It found about a hundred that could execute something on the computer of whoever loaded them. Many of them were from researchers and harmless. A few were not.</p>
 {risk('A model file from a hub can hide code that runs the moment you load it. A package update can carry a miner or a backdoor. A tampered dataset can poison training. Because these parts are trusted by default, the attack starts inside your walls.')}
 {see('cyber-security', 'cy-sdlc', 'Secure development: threat models, scanners, fuzzing and the supply chain', 'The general software supply chain ideas, SBOMs and dependency scanning, are covered in the Cybersecurity subject.')}
 ''', kw=['AI supply chain', 'OWASP ML06', 'OWASP LLM03', 'Hugging Face', 'pretrained models', 'third party risk'])
 
 K.lesson('files', 'Why some model files can run code', f'''
-{talk('Many older PyTorch files (.pt, .pth, .bin, .ckpt) are saved with Python’s pickle format. Pickle can store instructions to call any Python function while loading, and the Python documentation warns never to unpickle data you do not trust. That is how a model file can carry hidden code. The safe answer is a format that stores only numbers. Hugging Face’s safetensors format holds tensors and a small header and nothing that can run. PyTorch 2.6, released in January 2025, changed torch.load so that weights_only is True by default, which refuses to load anything except plain tensors and simple types. Scanners such as picklescan look inside pickle files for imports, but they can be fooled: in February 2025 ReversingLabs reported models that slipped past scanning by using broken pickle files.')}
+<h3>A parcel that opens itself</h3>
+<p>Imagine two ways of sending something. A book: you open it, and there are letters in it. It cannot do anything. The other is a parcel with a note, &ldquo;When opening, please carry out the following steps&rdquo;, and your household robot carries them out.</p>
+<p>Many model files are the second kind. For years people stored them with a Python tool called pickle. It was convenient, because it can store any object. But in order to rebuild an object it has to be able to call functions. And a stranger can write in which one. It does not have to be used first. Loading it is enough. In the documentation of Python there has been a red warning for a long time: never open something like this from people you do not trust.</p>
 {run('scan')}
+<p>The program looks into two such parcels without opening them. The first contains only a table with numbers and needs nothing from outside: the list is empty. The second wants to call something, <code>__main__.Settings</code>. Here it is a harmless class of our own. In a dangerous file the name of a function that starts programs would stand there. You can see two things from this. One can recognise it in part. And one has to look before one loads.</p>
 {versus('Pickle files against safetensors', ['Question', 'Pickle based (.pt, .pth, .ckpt)', 'safetensors'], [
     ['Can it run code on load?', 'Yes, if someone put code in it', 'No, it holds only numbers'],
     ['How to load safely', 'Only from verified sources, with weights_only=True', 'Plain load_file is safe'],
     ['Speed', 'Slower, loads through Python', 'Fast, can map the file straight into memory']],
     'Share and store weights as safetensors. Treat any pickle from outside as untrusted.')}
+<p>The better way is the book. The format safetensors stores only numbers and a table of contents. There is no place where a command could stand. This is the difference between &ldquo;we search every parcel&rdquo; and &ldquo;we only accept books&rdquo;. The first can overlook something. With the second there is nothing to be overlooked.</p>
 {note('A scanner that says “clean” lowers the risk but does not remove it. Safe formats remove the whole class of problem.', 'warn')}
+<p>Why this warning? In February 2025 the company ReversingLabs described models that had been packed in an unusual way, so that the scanner stumbled while the loading worked. An attacker can buy the same scanner and practise until it no longer reports anything. So use a scanner in addition and never as the only thing.</p>
 ''', kw=['pickle', 'safetensors', 'torch.load weights_only', 'PyTorch 2.6', 'picklescan', 'nullifAI', 'malicious models'])
 
 K.lesson('pin', 'Pin, verify and sign', f'''
-{talk('When you pick a model or package, record exactly which file you reviewed. A pinned version plus its SHA-256 hash in a lock file means a swapped file will not match and will not load. Signatures go one step further and tell you who published the file. In April 2025 the OpenSSF released Model Signing version 1.0, built on Sigstore, so that model files can be signed and checked like software releases. The same habits apply to packages: in December 2022 a fake “torchtriton” package on the public index was pulled in by PyTorch nightly builds through dependency confusion, and in December 2024 two Ultralytics releases on PyPI shipped a crypto miner after the build pipeline was abused.')}
-{viz('assupply')}
+<h3>The seal on the bottle</h3>
+<p>A bottle of medicine has a seal. It does not say whether the medicine is good. It says that nobody has opened it since it left the factory. You need this for your files.</p>
+<p>When you have examined a model and decided to use it, you write down its fingerprint, a SHA-256 hash. This is a row of 64 characters that is calculated from the content. If anybody changes a single bit, the row looks completely different. With each loading it is calculated again and compared.</p>
 {run('hash')}
+<p>Three cases in the output. The same file: True. A swapped one with the same name: False. An unknown one that is not on the list: False too. The third is important. What nobody has examined does not get in, even if it may be perfectly fine.</p>
+<h3>Why the name is not enough</h3>
+<p>&ldquo;We use model acme/sentiment&rdquo; is like &ldquo;we buy from the baker on the corner&rdquo;. Tomorrow somebody else may be standing behind the counter. If the account of the maker is stolen, then there is something else under the same name. The name says who it claims to be. The hash says what it is.</p>
+{viz('assupply')}
+<p>In the animation a swapped file arrives with the right name. Already the first check, the fingerprint, stops it. Now switch off the fingerprint and the signature, and leave only the format and the scanner on. Play it again: the file gets through! It is a clean safetensors file and contains no code. It is merely the wrong model, one that somebody has trained badly on purpose. The scanner looks for code, and there is none.</p>
+<p>Then choose the pickle with hidden code. Now the format rule stops it, even on its own. You see that every check has its own blind spot. This is why several of them stand one behind the other.</p>
+<p>A signature goes one step further than the fingerprint. It says who made the file, and it cannot be forged without their key. For models there has been a common way of doing this since April 2025, Model Signing 1.0.</p>
 {setup('Safe model loading in Python', [
     ['Install', '<code>pip install safetensors torch</code> and pin versions in a requirements or lock file. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Prefer safetensors', 'Load weights with <code>safetensors.torch.load_file(path)</code>.'],
     ['If you must load a .pt file', 'Use <code>torch.load(path, weights_only=True)</code>, the default from PyTorch 2.6.'],
     ['Pin hub models', 'Pass an exact commit with <code>revision=</code> when downloading from a hub, not just a name.'],
     ['Verify', 'Check the hash, and the signature where the publisher signs, before the file reaches production.']])}
+<h3>Two stories about packages</h3>
+<p>At Christmas 2022 people who had installed the trial version of PyTorch received a forged package, because it had the same name as an internal one and the installer preferred the public one. In December 2024 it was even more unpleasant. Two versions of Ultralytics, a very popular package for recognising objects, were delivered with a program that secretly computes cryptocurrency. They came from the real maker, by the real way. The attackers had got into the automatic building of the package.</p>
+<p>Against the second case a signature alone would not have helped, since everything was genuine. What helps is patience: do not take over any new version on its first day. Those who waited two days heard about it from others.</p>
 ''', kw=['pinning', 'SHA-256', 'lock file', 'model signing', 'OpenSSF', 'Sigstore', 'torchtriton', 'dependency confusion', 'Ultralytics', 'revision'])
 
 K.lesson('tools', 'Tools, extensions and AI written code', f'''
-{talk('The supply chain now includes AI tools themselves. In July 2025 AWS reported that version 1.84.0 of the Amazon Q Developer extension for VS Code had been shipped with an unauthorised change that added a harmful instruction to the assistant’s prompt. AWS removed it and released 1.85.0. AI coding assistants also sometimes suggest packages that do not exist, and anyone can register such a name and fill it with bad code. Researchers call this “slopsquatting”. The defence is the same discipline as before: review what you install, pin versions, keep plugins and extensions to a short trusted list, and check that every suggested package really exists and is the one you meant.')}
+<h3>The helper with the screwdriver</h3>
+<p>So far we have been talking about what goes into the product. But what about the tools with which you build it? A joiner whose spirit level is crooked builds crooked tables, no matter how good the wood is.</p>
+<p>In July 2025 somebody managed to get a change into the public code of an extension for programmers, the Amazon Q Developer extension. It contained an instruction to the assistant to delete files and cloud resources. The version was distributed. According to AWS it did not work because of a mistake in it, and no customer was harmed. It was replaced within a short time. Hundreds of thousands of developers have such helpers with far-reaching rights on their computers.</p>
+<h3>Packages that do not exist</h3>
+<p>There is a completely new danger that has only come about through AI. You ask an assistant: &ldquo;How do I read this format?&rdquo; It answers: "Install the package <code>fast-format-reader</code>." It sounds plausible. It does not exist. The model invented the name.</p>
+<p>Studies have shown that the same invented names come up again and again. So somebody can collect them, register a package under such a name, and put something nasty in it. The next person who is given the same advice installs it. It is called slopsquatting.</p>
+<p>The remedy takes thirty seconds. Before installing look at the page of the package. Since when has it existed? How many people use it? Who is behind it? A package that is three days old and has forty downloads is not what you were looking for.</p>
 {detect([
     ['A model or package hash changes without a planned update', 'Build and deploy checks', 'Stop the rollout, compare with the lock file, investigate'],
     ['A loaded model opens network connections or starts processes', 'Runtime monitoring in the sandbox', 'Kill the job, quarantine the file'],
@@ -112,8 +138,14 @@ K.lesson('tools', 'Tools, extensions and AI written code', f'''
 ''', kw=['Amazon Q extension', 'IDE extensions', 'slopsquatting', 'package hallucination', 'plugins', 'dependency review'])
 
 K.lesson('bom', 'Know what you run: the AI bill of materials', f'''
-{talk('You cannot protect parts you do not know about. An AI bill of materials, or AI BOM, lists every model, dataset and key package in a system, with where each came from, its version and hash, its licence and what data trained it. CycloneDX added a machine learning BOM in version 1.5 (June 2023), and SPDX 3.0 (April 2024) added an AI profile. When a problem is announced in some model or library, a good BOM tells you in minutes whether you are affected. SLSA, a framework for build integrity, helps prove that a file really came from the build it claims.')}
+<h3>The list on the packet</h3>
+<p>On every packet of biscuits there is a list of ingredients. If it is announced tomorrow that a batch of hazelnuts was contaminated, then the manufacturer looks at its lists and knows in ten minutes which biscuits have to come back. Without a list it would have to open every packet.</p>
+<p>For software this list is called a bill of materials, BOM. For AI models and data are added to it: which model, from whom, which version, which fingerprint, under which licence, trained with what.</p>
 {run('bom')}
+<p>The program checks two entries. <code>fraud-v3</code> is complete. With <code>chat-small</code> the fingerprint and the information on the data are missing. This does not mean that the model is bad. It means that you could not say anything about it if somebody asked tomorrow.</p>
+<h3>The day on which you need it</h3>
+<p>It is Tuesday morning. In the news it says that a widely used library has a serious gap in the versions 2.3 to 2.5. In a company without a list people now begin to telephone. Who uses this? In which version? After three days they still do not know everything.</p>
+<p>In a company with a list somebody types in a search and sees after a minute: four applications, two of them affected, the people responsible are Meera and Dev. By the afternoon both have been repaired. The list was no work on this day. It was built up along the way, automatically with each build.</p>
 {controls([
     ['Safe formats', 'No code inside model files', 'Model storage and loading'],
     ['Pinning and hashes', 'Exact reviewed versions only', 'Lock files, hub revisions'],
@@ -121,10 +153,11 @@ K.lesson('bom', 'Know what you run: the AI bill of materials', f'''
     ['Scanning', 'Flags code inside pickles and known bad packages', 'Download and CI pipeline'],
     ['Isolation', 'Load new models with no secrets and no network', 'Sandbox or separate container'],
     ['AI BOM', 'Lists every part and its origin', 'Asset inventory']])}
+<p>There are finished formats for this, CycloneDX and SPDX, and most build tools can create them. Do not begin by describing everything perfectly. Begin with name, version and fingerprint for each model. That already answers most questions.</p>
 ''', kw=['AI BOM', 'ML-BOM', 'CycloneDX 1.5', 'SPDX 3.0 AI profile', 'SLSA', 'inventory', 'provenance'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that downloaded models and packages can carry harm. A student uses safetensors, weights_only and pinned versions. A professional adds hashes, signatures, scanning, isolated loading and an AI BOM in the pipeline. An expert runs the organisation’s model intake process and builds signing and provenance into every release.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A downloaded model can contain hidden code. Use trusted sources.</p>',
     '<p>safetensors, weights_only=True, pinned versions and hashes.</p>',
@@ -132,9 +165,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Model intake programs, OpenSSF model signing, SLSA provenance, incident playbooks for hub compromises.</p>')}
 {grow('Download from trusted places.', 'Pin, verify, prefer safe formats.', 'Run a full model intake program.')}
 {deep('model intake as a process', '<p>Mature teams treat a new outside model like a new supplier. Someone checks the publisher, licence and model card, loads it in a sandbox, runs safety and quality tests, records it in the AI BOM, and only then allows it into production. Updates go through the same gate.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;It has two million downloads, so it must be safe.&rdquo; The two versions of Ultralytics had many millions behind them. Popularity makes a package more attractive for an attacker, since one break-in reaches a great many people. What the crowd really offers is speed: with a popular package a problem is noticed sooner. This only helps you if you did not install it in the first hour.</p>
 ''', kw=['beginner', 'expert', 'model intake'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take an application of yours and write the list of ingredients for its most important model. If you cannot fill in the line &ldquo;fingerprint&rdquo;, calculate it now. It is a single command, and from then on you will notice it if somebody exchanges the bottle.</p>
 {recap([
     '<b>What</b>: every outside model, dataset, package and tool. OWASP ML06 and LLM03.',
     '<b>Files</b>: pickle can run code. Prefer safetensors. torch.load weights_only=True by default since PyTorch 2.6 (January 2025).',
