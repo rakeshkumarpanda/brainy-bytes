@@ -52,6 +52,11 @@ K.lesson('consent', 'Consent phishing: the app that asks politely', f'''
 {run('inventory')}
 <p>The program goes through three apps. The calendar is all right. PDF Helper Pro is noticeable twice: the publisher has not been verified, and it wants to change mail and files. Notice the number of users: three. A malicious app does not need many. And the old survey tool is not malicious, but nobody has used it for 400 days. It is a door that nobody guards. If its manufacturer is broken into tomorrow, the attacker has a token for your company.</p>
 <p>Do this review for the first time with a cup of tea. In a company with 500 people you will find between fifty and several hundred apps, and nobody can explain a third of them.</p>
+<h3>If somebody has already pressed &ldquo;Accept&rdquo;</h3>
+<p>It has happened. An employee calls and says that they have just agreed to an app and now have a bad feeling about it. First of all thank them. Whoever is told off will not call the next time.</p>
+<p>Then find the app in the administration of the identity provider and block it. This is quicker than deleting it, and the traces are preserved. Withdraw the permission and all the tokens that were issued for it. Changing the password is not wrong but does not solve anything here, because the app never knew it.</p>
+<p>After that look at who else has agreed. A malicious app is rarely sent to only one person. Look in the log to see what it has read, and whether it set up rules in the mailbox. A common trick is a rule that moves all messages containing the word &ldquo;security&rdquo; to the archive, so that the victim does not see the warnings.</p>
+<p>And at the end ask yourself how it was possible that the button was there. In most cases the setting &ldquo;users may agree to all apps&rdquo; was still as it had been delivered.</p>
 ''', kw=['consent phishing', 'illicit consent grant', 'OAuth app', 'admin consent workflow', 'publisher verification', 'app governance'])
 
 K.lesson('midnight', 'Midnight Blizzard and the forgotten test app', f'''
@@ -146,6 +151,10 @@ console.log("score:", audit(cfg), "of", RULES.length);
 <p>The issuer is only half of it. In every interface there must be the four questions that you know: from the right issuer, for me, still valid, with the right scope. Do not write them again in every interface. Put them into a component that everybody uses, or into a gateway in front of them. Two hundred versions of the same check means that five of them have a mistake.</p>
 <p>And make it easy to find the right addresses. RFC 8414 describes a page on which the issuer says where everything is. RFC 9728 does the same for an interface: &ldquo;Whoever would like to come to me should fetch a token from this issuer.&rdquo; This means that a new app does not have to guess and nobody copies addresses from an old document.</p>
 <p>One more thing about error messages. Tell the app what is wrong, so that developers can work. But do not say more than necessary. &ldquo;invalid_grant&rdquo; is enough. &ldquo;The user ana exists, but her token was revoked on 3 March because of a dismissal&rdquo; is a message for your log and not for the caller.</p>
+<h3>Test that the door is shut</h3>
+<p>Most people test whether something works. With security you have to test whether something does not work. For an OAuth server here are six small attempts, which you should make only with your own.</p>
+<p>Start a login without <code>code_challenge</code>: it must be refused. Change one character in the redirect address: refused. Use a code twice: refused the second time, and with good servers the tokens from the first time become invalid too. Ask for a token with the password grant: refused. Use an old refresh token after a rotation: refused, and the whole family is cancelled. Send a token for one interface to another: refused.</p>
+<p>Write these six as automatic tests and let them run with each change. They take a few seconds. If one of them suddenly succeeds, somebody has opened a door, and you will learn of it from a red line and not from the newspaper.</p>
 ''', kw=['authorization server hardening', 'RFC 8414', 'RFC 9728', 'metadata', 'configuration audit', 'PKCE required', 'disable implicit'])
 
 K.lesson('agents', 'OAuth for AI tools and agents', f'''
