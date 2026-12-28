@@ -1,0 +1,334 @@
+{
+"as:batchtransfer": {
+"go": {
+"sha": "1438e33f3876b9f5",
+"wants": [
+"[{\"a\":40,\"b\":60},[true,false]]",
+"[{\"a\":90,\"b\":0,\"c\":10},[false,true]]",
+"[{\"a\":5},[false]]",
+"[{\"a\":5},[]]"
+],
+"run": true
+},
+"java": {
+"sha": "28cf78d1cc208c1d",
+"wants": [
+"({a: 40, b: 60}, [true, false])",
+"({a: 90, b: 0, c: 10}, [false, true])",
+"({a: 5}, [false])",
+"({a: 5}, [])"
+],
+"run": true
+},
+"javascript": {
+"sha": "cddc6a28dfab8207",
+"wants": [
+"[{\"a\":40,\"b\":60},[true,false]]",
+"[{\"a\":90,\"b\":0,\"c\":10},[false,true]]",
+"[{\"a\":5},[false]]",
+"[{\"a\":5},[]]"
+],
+"run": true
+},
+"rust": {
+"sha": "febfad3292246186",
+"wants": [
+"({\"a\": 40, \"b\": 60}, [true, false])",
+"({\"a\": 90, \"b\": 0, \"c\": 10}, [false, true])",
+"({\"a\": 5}, [false])",
+"({\"a\": 5}, [])"
+],
+"run": true
+},
+"typescript": {
+"sha": "e242e1effd125bac",
+"wants": [
+"[{\"a\":40,\"b\":60},[true,false]]",
+"[{\"a\":90,\"b\":0,\"c\":10},[false,true]]",
+"[{\"a\":5},[false]]",
+"[{\"a\":5},[]]"
+],
+"run": true
+}
+},
+"as:leftjoin": {
+"go": {
+"sha": "804519d81e6273ea",
+"wants": [
+"[[\"Asha\",100],[\"Asha\",101],[\"Bilal\",102],[\"Chen\",null]]",
+"[[\"Dina\",null]]",
+"[[\"A\",null],[\"B\",9],[\"B\",7]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "f871ddf07af01473",
+"wants": [
+"[(Asha, 100), (Asha, 101), (Bilal, 102), (Chen, null)]",
+"[(Dina, null)]",
+"[(A, null), (B, 9), (B, 7)]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "0355cd4f7664a936",
+"wants": [
+"[[\"Asha\",100],[\"Asha\",101],[\"Bilal\",102],[\"Chen\",null]]",
+"[[\"Dina\",null]]",
+"[[\"A\",null],[\"B\",9],[\"B\",7]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "19ab893ffe016302",
+"wants": [
+"\"[(Asha, 100), (Asha, 101), (Bilal, 102), (Chen, None)]\"",
+"\"[(Dina, None)]\"",
+"\"[(A, None), (B, 9), (B, 7)]\"",
+"\"[]\""
+],
+"run": true
+},
+"typescript": {
+"sha": "3fda3c25674c06e8",
+"wants": [
+"[[\"Asha\",100],[\"Asha\",101],[\"Bilal\",102],[\"Chen\",null]]",
+"[[\"Dina\",null]]",
+"[[\"A\",null],[\"B\",9],[\"B\",7]]",
+"[]"
+],
+"run": true
+}
+},
+"find_one": {
+"go": {
+"sha": "1a03c74238fe03a3",
+"out": "the table has 1,000,000 rows in 9,062 pages of 8 KB\nwithout an index:  Seq Scan, 9,062 pages read\nwith an index:     Index Scan, 4 pages read\nthe index has 4,961 pages in 3 levels\nentries in the root page: 32\ncannot use it: email LIKE '%777777%' -> Seq Scan\ncannot use it: upper(email) = 'USER777777@SHOP.EXAMPLE' -> Seq Scan"
+},
+"java": {
+"sha": "cfa9ed44a512ccb4",
+"out": "the table has 1,000,000 rows in 9,062 pages of 8 KB\nwithout an index:  Seq Scan, 9,062 pages read\nwith an index:     Index Scan, 4 pages read\nthe index has 4,961 pages in 3 levels\nentries in the root page: 32\ncannot use it: email LIKE '%777777%' -> Seq Scan\ncannot use it: upper(email) = 'USER777777@SHOP.EXAMPLE' -> Seq Scan"
+},
+"javascript": {
+"sha": "b205483a6863807e",
+"out": "the table has 1,000,000 rows in 9,062 pages of 8 KB\nwithout an index:  Seq Scan, 9,062 pages read\nwith an index:     Index Scan, 4 pages read\nthe index has 4,961 pages in 3 levels\nentries in the root page: 32\ncannot use it: email LIKE '%777777%' -> Seq Scan\ncannot use it: upper(email) = 'USER777777@SHOP.EXAMPLE' -> Seq Scan"
+},
+"rust": {
+"sha": "23470f9bcbbc296d",
+"out": "the table has 1,000,000 rows in 9,062 pages of 8 KB\nwithout an index:  Seq Scan, 9,062 pages read\nwith an index:     Index Scan, 4 pages read\nthe index has 4,961 pages in 3 levels\nentries in the root page: 32\ncannot use it: email LIKE '%777777%' -> Seq Scan\ncannot use it: upper(email) = 'USER777777@SHOP.EXAMPLE' -> Seq Scan"
+},
+"typescript": {
+"sha": "f98d16738b919fe6",
+"out": "the table has 1,000,000 rows in 9,062 pages of 8 KB\nwithout an index:  Seq Scan, 9,062 pages read\nwith an index:     Index Scan, 4 pages read\nthe index has 4,961 pages in 3 levels\nentries in the root page: 32\ncannot use it: email LIKE '%777777%' -> Seq Scan\ncannot use it: upper(email) = 'USER777777@SHOP.EXAMPLE' -> Seq Scan"
+}
+},
+"levels": {
+"go": {
+"sha": "917e1fdf35f650a9",
+"out": "        rows   pages in a scan   index levels   pages with the index\n       1,000                10              2                      3\n   1,000,000             9,091              3                      4\n1,000,000,000         9,090,910              4                      5",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "04056d3d7df7ca5f",
+"out": "        rows   pages in a scan   index levels   pages with the index\n       1,000                10              2                      3\n   1,000,000             9,091              3                      4\n1,000,000,000         9,090,910              4                      5",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4c37eb14b4608688",
+"out": "        rows   pages in a scan   index levels   pages with the index\n       1,000                10              2                      3\n   1,000,000             9,091              3                      4\n1,000,000,000         9,090,910              4                      5",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "478ac6a0cdcaa6cd",
+"out": "        rows   pages in a scan   index levels   pages with the index\n       1,000                10              2                      3\n   1,000,000             9,091              3                      4\n1,000,000,000         9,090,910              4                      5",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "ee8ee1cca95db3be",
+"out": "        rows   pages in a scan   index levels   pages with the index\n       1,000                10              2                      3\n   1,000,000             9,091              3                      4\n1,000,000,000         9,090,910              4                      5",
+"run": true,
+"step": true
+}
+},
+"orders_of_events": {
+"go": {
+"sha": "2948e197364e6b96",
+"out": "A reads, A writes, B reads, B writes -> 8 left \nA reads, B reads, A writes, B writes -> 9 left (wrong)\nA reads, B reads, B writes, A writes -> 9 left (wrong)\nB reads, A reads, A writes, B writes -> 9 left (wrong)\nB reads, A reads, B writes, A writes -> 9 left (wrong)\nB reads, B writes, A reads, A writes -> 8 left \nright: 2  wrong: 4",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f874f56994046d72",
+"out": "A reads, A writes, B reads, B writes -> 8 left \nA reads, B reads, A writes, B writes -> 9 left (wrong)\nA reads, B reads, B writes, A writes -> 9 left (wrong)\nB reads, A reads, A writes, B writes -> 9 left (wrong)\nB reads, A reads, B writes, A writes -> 9 left (wrong)\nB reads, B writes, A reads, A writes -> 8 left \nright: 2  wrong: 4",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4886af64f1134080",
+"out": "A reads, A writes, B reads, B writes -> 8 left \nA reads, B reads, A writes, B writes -> 9 left (wrong)\nA reads, B reads, B writes, A writes -> 9 left (wrong)\nB reads, A reads, A writes, B writes -> 9 left (wrong)\nB reads, A reads, B writes, A writes -> 9 left (wrong)\nB reads, B writes, A reads, A writes -> 8 left \nright: 2  wrong: 4",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "6011af500263d0a3",
+"out": "A reads, A writes, B reads, B writes -> 8 left \nA reads, B reads, A writes, B writes -> 9 left (wrong)\nA reads, B reads, B writes, A writes -> 9 left (wrong)\nB reads, A reads, A writes, B writes -> 9 left (wrong)\nB reads, A reads, B writes, A writes -> 9 left (wrong)\nB reads, B writes, A reads, A writes -> 8 left \nright: 2  wrong: 4",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "4704f71bd235ade7",
+"out": "A reads, A writes, B reads, B writes -> 8 left \nA reads, B reads, A writes, B writes -> 9 left (wrong)\nA reads, B reads, B writes, A writes -> 9 left (wrong)\nB reads, A reads, A writes, B writes -> 9 left (wrong)\nB reads, A reads, B writes, A writes -> 9 left (wrong)\nB reads, B writes, A reads, A writes -> 8 left \nright: 2  wrong: 4",
+"run": true,
+"step": true
+}
+},
+"pairs": {
+"go": {
+"sha": "e9ae33fe32fbb655",
+"out": "nested loop: [(101, Asha), (102, Asha), (103, Bilal), (104, Dina), (105, Bilal), (106, Asha)]\n  comparisons: 24\nhash join gives the same result: true\n  rows touched: 10\nwith 10,000 customers and 200,000 orders: 2,000,000,000 comparisons against 210,000 rows touched",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "7e0b3629bae0b351",
+"out": "nested loop: [(101, Asha), (102, Asha), (103, Bilal), (104, Dina), (105, Bilal), (106, Asha)]\n  comparisons: 24\nhash join gives the same result: true\n  rows touched: 10\nwith 10,000 customers and 200,000 orders: 2,000,000,000 comparisons against 210,000 rows touched",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "36a23dc232bf1e77",
+"out": "nested loop: [[101,\"Asha\"],[102,\"Asha\"],[103,\"Bilal\"],[104,\"Dina\"],[105,\"Bilal\"],[106,\"Asha\"]]\n  comparisons: 24\nhash join gives the same result: true\n  rows touched: 10\nwith 10,000 customers and 200,000 orders: 2,000,000,000 comparisons against 210,000 rows touched",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "87460bce25bbd159",
+"out": "nested loop: [(101, \"Asha\"), (102, \"Asha\"), (103, \"Bilal\"), (104, \"Dina\"), (105, \"Bilal\"), (106, \"Asha\")]\n  comparisons: 24\nhash join gives the same result: true\n  rows touched: 10\nwith 10,000 customers and 200,000 orders: 2,000,000,000 comparisons against 210,000 rows touched",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "38fca45827ab1082",
+"out": "nested loop: [[101,\"Asha\"],[102,\"Asha\"],[103,\"Bilal\"],[104,\"Dina\"],[105,\"Bilal\"],[106,\"Asha\"]]\n  comparisons: 24\nhash join gives the same result: true\n  rows touched: 10\nwith 10,000 customers and 200,000 orders: 2,000,000,000 comparisons against 210,000 rows touched",
+"run": true,
+"step": true
+}
+},
+"rules": {
+"go": {
+"sha": "faa9c50624006ca9",
+"out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
+},
+"java": {
+"sha": "0258f8fb5a05bf2f",
+"out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
+},
+"javascript": {
+"sha": "b2124dbda3f6e1d5",
+"out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
+},
+"rust": {
+"sha": "07f880c47398b65c",
+"out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
+},
+"typescript": {
+"sha": "fc15b751ee890028",
+"out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
+}
+},
+"shared_file": {
+"go": {
+"sha": "bf44356c8e2bdcfe",
+"out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
+},
+"java": {
+"sha": "a69928e609970894",
+"out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
+},
+"javascript": {
+"sha": "adc964175a6e62c7",
+"out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
+},
+"rust": {
+"sha": "b985728903cafa89",
+"out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
+},
+"typescript": {
+"sha": "8ecd56581397ca94",
+"out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
+}
+},
+"transfer": {
+"go": {
+"sha": "2cff7bcac7a34606",
+"out": "without a transaction\n  another user sees in the middle  {Asha: 1500, Bilal: 300}  total 1800\n  error: the program stopped here\n  afterwards                       {Asha: 1500, Bilal: 300}  total 1800\nwith a transaction\n  another user sees in the middle  {Asha: 2000, Bilal: 300}  total 2300\n  error: the program stopped here\n  afterwards                       {Asha: 2000, Bilal: 300}  total 2300\nwith a transaction and no failure\n  another user sees in the middle  {Asha: 2000, Bilal: 300}  total 2300\n  afterwards                       {Asha: 1500, Bilal: 800}  total 2300\na transfer that breaks a rule\n  refused: new row for relation \"account\" violates check constraint \"account_balance_check\"\n  afterwards                       {Asha: 1500, Bilal: 800}  total 2300"
+},
+"java": {
+"sha": "bc00a806a0b4215a",
+"out": "without a transaction\n  another user sees in the middle  {Asha=1500, Bilal=300}  total 1800\n  error: the program stopped here\n  afterwards                       {Asha=1500, Bilal=300}  total 1800\nwith a transaction\n  another user sees in the middle  {Asha=2000, Bilal=300}  total 2300\n  error: the program stopped here\n  afterwards                       {Asha=2000, Bilal=300}  total 2300\nwith a transaction and no failure\n  another user sees in the middle  {Asha=2000, Bilal=300}  total 2300\n  afterwards                       {Asha=1500, Bilal=800}  total 2300\na transfer that breaks a rule\n  refused: new row for relation \"account\" violates check constraint \"account_balance_check\"\n  afterwards                       {Asha=1500, Bilal=800}  total 2300"
+},
+"javascript": {
+"sha": "20a575ef17eb749a",
+"out": "without a transaction\n  another user sees in the middle  { Asha: 1500, Bilal: 300 }  total 1800\n  error: the program stopped here\n  afterwards                       { Asha: 1500, Bilal: 300 }  total 1800\nwith a transaction\n  another user sees in the middle  { Asha: 2000, Bilal: 300 }  total 2300\n  error: the program stopped here\n  afterwards                       { Asha: 2000, Bilal: 300 }  total 2300\nwith a transaction and no failure\n  another user sees in the middle  { Asha: 2000, Bilal: 300 }  total 2300\n  afterwards                       { Asha: 1500, Bilal: 800 }  total 2300\na transfer that breaks a rule\n  refused: new row for relation \"account\" violates check constraint \"account_balance_check\"\n  afterwards                       { Asha: 1500, Bilal: 800 }  total 2300"
+},
+"rust": {
+"sha": "bd41c7ec0c6545cf",
+"out": "without a transaction\n  another user sees in the middle  {Asha: 1500, Bilal: 300}  total 1800\n  error: the program stopped here\n  afterwards                       {Asha: 1500, Bilal: 300}  total 1800\nwith a transaction\n  another user sees in the middle  {Asha: 2000, Bilal: 300}  total 2300\n  error: the program stopped here\n  afterwards                       {Asha: 2000, Bilal: 300}  total 2300\nwith a transaction and no failure\n  another user sees in the middle  {Asha: 2000, Bilal: 300}  total 2300\n  afterwards                       {Asha: 1500, Bilal: 800}  total 2300\na transfer that breaks a rule\n  refused: new row for relation \"account\" violates check constraint \"account_balance_check\"\n  afterwards                       {Asha: 1500, Bilal: 800}  total 2300"
+},
+"typescript": {
+"sha": "89f30ea603b590b1",
+"out": "without a transaction\n  another user sees in the middle  { Asha: 1500, Bilal: 300 }  total 1800\n  error: the program stopped here\n  afterwards                       { Asha: 1500, Bilal: 300 }  total 1800\nwith a transaction\n  another user sees in the middle  { Asha: 2000, Bilal: 300 }  total 2300\n  error: the program stopped here\n  afterwards                       { Asha: 2000, Bilal: 300 }  total 2300\nwith a transaction and no failure\n  another user sees in the middle  { Asha: 2000, Bilal: 300 }  total 2300\n  afterwards                       { Asha: 1500, Bilal: 800 }  total 2300\na transfer that breaks a rule\n  refused: new row for relation \"account\" violates check constraint \"account_balance_check\"\n  afterwards                       { Asha: 1500, Bilal: 800 }  total 2300"
+}
+},
+"two_at_once": {
+"go": {
+"sha": "b0b8989cb34db0ea",
+"out": "read, then write                    2 sold, 9 left   ONE SALE WAS LOST\nread with FOR UPDATE                2 sold, 8 left   correct\none UPDATE statement                2 sold, 8 left   correct\nread, then write, REPEATABLE READ   2 sold, 8 left   correct\n    one buyer got 40001 could not serialize access due to concurrent update, so it tries again"
+},
+"java": {
+"sha": "a875b888a0388360",
+"out": "read, then write                    2 sold, 9 left   ONE SALE WAS LOST\nread with FOR UPDATE                2 sold, 8 left   correct\none UPDATE statement                2 sold, 8 left   correct\nread, then write, REPEATABLE READ   2 sold, 8 left   correct\n    one buyer got 40001 could not serialize access due to concurrent update, so it tries again"
+},
+"javascript": {
+"sha": "43d486103b39f1d6",
+"out": "read, then write                    2 sold, 9 left   ONE SALE WAS LOST\nread with FOR UPDATE                2 sold, 8 left   correct\none UPDATE statement                2 sold, 8 left   correct\nread, then write, REPEATABLE READ   2 sold, 8 left   correct\n    one buyer got 40001 could not serialize access due to concurrent update, so it tries again"
+},
+"rust": {
+"sha": "eb76b5dfeb5f776e",
+"out": "read, then write                    2 sold, 9 left   ONE SALE WAS LOST\nread with FOR UPDATE                2 sold, 8 left   correct\none UPDATE statement                2 sold, 8 left   correct\nread, then write, REPEATABLE READ   2 sold, 8 left   correct\n    one buyer got 40001 could not serialize access due to concurrent update, so it tries again"
+},
+"typescript": {
+"sha": "c136e690ff418b9d",
+"out": "read, then write                    2 sold, 9 left   ONE SALE WAS LOST\nread with FOR UPDATE                2 sold, 8 left   correct\none UPDATE statement                2 sold, 8 left   correct\nread, then write, REPEATABLE READ   2 sold, 8 left   correct\n    one buyer got 40001 could not serialize access due to concurrent update, so it tries again"
+}
+},
+"wrong_guess": {
+"go": {
+"sha": "c0316a2a5716f6ee",
+"out": "old statistics\n    Nested Loop                      guessed      1 rows, got 60,000, pages 180,432\n      Index Scan on job              guessed      1 rows, got 60,000, pages     432\n      Index Scan on customer         guessed      1 rows, got 60,000, pages 180,000\nafter ANALYZE job\n    Hash Join                        guessed 58,913 rows, got 60,000, pages     751\n      Index Scan on job              guessed 58,913 rows, got 60,000, pages     432\n      Hash                           guessed 50,000 rows, got 50,000, pages     319\n        Seq Scan on customer         guessed 50,000 rows, got 50,000, pages     319"
+},
+"java": {
+"sha": "7c48a48e99f385b8",
+"out": "old statistics\n    Nested Loop                      guessed      1 rows, got 60,000, pages 180,432\n      Index Scan on job              guessed      1 rows, got 60,000, pages     432\n      Index Scan on customer         guessed      1 rows, got 60,000, pages 180,000\nafter ANALYZE job\n    Hash Join                        guessed 60,799 rows, got 60,000, pages     751\n      Index Scan on job              guessed 61,087 rows, got 60,000, pages     432\n      Hash                           guessed 50,000 rows, got 50,000, pages     319\n        Seq Scan on customer         guessed 50,000 rows, got 50,000, pages     319"
+},
+"javascript": {
+"sha": "29767a15113d2244",
+"out": "old statistics\n    Nested Loop                      guessed      1 rows, got 60,000, pages 180,432\n      Index Scan on job              guessed      1 rows, got 60,000, pages     432\n      Index Scan on customer         guessed      1 rows, got 60,000, pages 180,000\nafter ANALYZE job\n    Hash Join                        guessed 59,573 rows, got 60,000, pages     751\n      Index Scan on job              guessed 59,573 rows, got 60,000, pages     432\n      Hash                           guessed 50,000 rows, got 50,000, pages     319\n        Seq Scan on customer         guessed 50,000 rows, got 50,000, pages     319"
+},
+"rust": {
+"sha": "b685fce9c3b7d6a7",
+"out": "old statistics\n    Nested Loop                      guessed      1 rows, got 60,000, pages 180,432\n      Index Scan on job              guessed      1 rows, got 60,000, pages     432\n      Index Scan on customer         guessed      1 rows, got 60,000, pages 180,000\nafter ANALYZE job\n    Hash Join                        guessed 60,193 rows, got 60,000, pages     751\n      Index Scan on job              guessed 60,193 rows, got 60,000, pages     432\n      Hash                           guessed 50,000 rows, got 50,000, pages     319\n        Seq Scan on customer         guessed 50,000 rows, got 50,000, pages     319"
+},
+"typescript": {
+"sha": "fd04d5e08a8eb8d8",
+"out": "old statistics\n    Nested Loop                      guessed      1 rows, got 60,000, pages 180,432\n      Index Scan on job              guessed      1 rows, got 60,000, pages     432\n      Index Scan on customer         guessed      1 rows, got 60,000, pages 180,000\nafter ANALYZE job\n    Hash Join                        guessed 60,673 rows, got 60,000, pages     751\n      Index Scan on job              guessed 60,673 rows, got 60,000, pages     432\n      Hash                           guessed 50,000 rows, got 50,000, pages     319\n        Seq Scan on customer         guessed 50,000 rows, got 50,000, pages     319"
+}
+}
+}
