@@ -1,0 +1,62 @@
+//== java
+@look if (keys.contains(key)) {              // only look
+@old     return keys.answer(key);
+}
+
+try (var tx = database.begin()) {
+@claim     boolean isNew = tx.insertKey(key, fingerprint); // waits for a twin
+    if (!isNew) {
+@cmp         if (otherFingerprint(key)) return refuse(422);
+@same         return savedAnswer(key);
+    }
+@pay     answer = pay(amount);
+@note     tx.saveAnswer(key, answer);
+    tx.commit();
+}
+@ans return answer;
+//== typescript
+@look if (await keys.contains(key)) {        // only look
+@old   return keys.answer(key);
+}
+
+return database.transaction(async (tx) => {
+@claim   const isNew = await tx.insertKey(key, fingerprint); // waits for a twin
+  if (!isNew) {
+@cmp     if (otherFingerprint(key)) return refuse(422);
+@same     return savedAnswer(key);
+  }
+@pay   const answer = await pay(amount);
+@note   await tx.saveAnswer(key, answer);
+@ans   return answer;
+});
+//== go
+@look if keys.Contains(key) {                // only look
+@old 	return keys.Answer(key)
+}
+
+tx := database.Begin()
+defer tx.Rollback()                   // does nothing after a commit
+@claim isNew := tx.InsertKey(key, fingerprint) // waits for a twin
+if !isNew {
+@cmp 	if otherFingerprint(key) { return refuse(422) }
+@same 	return savedAnswer(key)
+}
+@pay answer := pay(amount)
+@note tx.SaveAnswer(key, answer)
+tx.Commit()
+@ans return answer
+//== rust
+@look if keys.contains(key)? {               // only look
+@old     return keys.answer(key);
+}
+
+let mut tx = database.transaction()?;
+@claim let is_new = tx.insert_key(key, fingerprint)?; // waits for a twin
+if !is_new {
+@cmp     if other_fingerprint(key) { return refuse(422); }
+@same     return saved_answer(key);
+}
+@pay let answer = pay(amount)?;
+@note tx.save_answer(key, &answer)?;
+tx.commit()?;
+@ans return Ok(answer);

@@ -1,0 +1,36 @@
+//== java
+@pr Object step(String name, Work work) {
+@look     if (journal.containsKey(name)) {
+@old         return journal.get(name);
+    }
+@run     Object result = work.run(flow + name);
+@note     journal.put(name, result);
+@ret     return result;
+}
+//== typescript
+@pr async function step(name: string, work: Work): Promise<Result> {
+@look   if (journal.has(name)) {
+@old     return journal.get(name)!;
+  }
+@run   const result = await work(flow + name);
+@note   journal.set(name, result);
+@ret   return result;
+}
+//== go
+@pr func step(name string, work func(key string) Result) Result {
+@look 	if old, ok := journal[name]; ok {
+@old 		return old
+	}
+@run 	result := work(flow + name)
+@note 	journal[name] = result
+@ret 	return result
+}
+//== rust
+@pr fn step(&mut self, name: &str, work: impl Fn(&str) -> Json) -> Json {
+@look     if let Some(old) = self.journal.get(name) {
+@old         return old.clone();
+    }
+@run     let result = work(&format!("{}{name}", self.flow));
+@note     self.journal.insert(name.to_string(), result.clone());
+@ret     result
+}

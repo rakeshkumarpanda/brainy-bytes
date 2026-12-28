@@ -1,0 +1,40 @@
+//== java
+@wr long nr = events.append(order);        // the write side
+@pr for (var event : events.from(place)) { // the picture, later
+@up     sold.merge(event.dish(), 1, Integer::sum);
+@pl     place = event.nr();
+}
+@wa while (mode == WAIT && place < nr) {
+@wb     waitAMoment();
+}
+@rd return sold;                           // the read side
+//== typescript
+@wr const nr = await events.append(order); // the write side
+@pr for (const event of events.from(place)) { // the picture, later
+@up   sold[event.dish] = (sold[event.dish] ?? 0) + 1;
+@pl   place = event.nr;
+}
+@wa while (mode === "wait" && place < nr) {
+@wb   await waitAMoment();
+}
+@rd return sold;                           // the read side
+//== go
+@wr nr := events.Append(order)             // the write side
+@pr for _, event := range events.From(place) { // the picture, later
+@up 	sold[event.Dish]++
+@pl 	place = event.Nr
+}
+@wa for mode == wait && place < nr {
+@wb 	waitAMoment()
+}
+@rd return sold                            // the read side
+//== rust
+@wr let nr = events.append(order);         // the write side
+@pr for event in events.from(place) {      // the picture, later
+@up     *sold.entry(event.dish).or_insert(0) += 1;
+@pl     place = event.nr;
+}
+@wa while mode == Mode::Wait && place < nr {
+@wb     wait_a_moment();
+}
+@rd return sold;                           // the read side

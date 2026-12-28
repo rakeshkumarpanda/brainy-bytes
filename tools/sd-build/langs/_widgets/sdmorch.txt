@@ -1,0 +1,56 @@
+//== java
+// events: three separate programs
+@e1 on("order placed", this::takeMoney);
+@e2 on("paid", this::cook);
+@e3 on("cooked", this::deliver);
+@e4 on("kitchen closed", this::returnMoney);
+
+// conductor: one program
+@c1 payment.take(order);
+@c2 if (kitchen.cook(order) == CLOSED) {
+@c4     payment.giveBack(order);
+} else {
+@c3     courier.deliver(order, Duration.ofSeconds(30));
+}
+//== typescript
+// events: three separate programs
+@e1 on("order placed", takeMoney);
+@e2 on("paid", cook);
+@e3 on("cooked", deliver);
+@e4 on("kitchen closed", returnMoney);
+
+// conductor: one program
+@c1 await payment.take(order);
+@c2 if ((await kitchen.cook(order)) === "closed") {
+@c4   await payment.giveBack(order);
+} else {
+@c3   await courier.deliver(order, { wait: 30 });
+}
+//== go
+// events: three separate programs
+@e1 on("order placed", takeMoney)
+@e2 on("paid", cook)
+@e3 on("cooked", deliver)
+@e4 on("kitchen closed", returnMoney)
+
+// conductor: one program
+@c1 payment.Take(order)
+@c2 if kitchen.Cook(order) == closed {
+@c4 	payment.GiveBack(order)
+} else {
+@c3 	courier.Deliver(order, 30*time.Second)
+}
+//== rust
+// events: three separate programs
+@e1 on("order placed", take_money);
+@e2 on("paid", cook);
+@e3 on("cooked", deliver);
+@e4 on("kitchen closed", return_money);
+
+// conductor: one program
+@c1 payment.take(&order)?;
+@c2 if kitchen.cook(&order)? == Kitchen::Closed {
+@c4     payment.give_back(&order)?;
+} else {
+@c3     courier.deliver(&order, Duration::from_secs(30))?;
+}

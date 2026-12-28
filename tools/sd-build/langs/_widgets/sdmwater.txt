@@ -1,0 +1,42 @@
+//== java
+for (var event : stream) {
+    int window = windowOf(event);
+@la     if (closed.contains(window)) tooLate(event);
+@ad     else count.merge(window, 1, Integer::sum);
+@se     newest.merge(event.source(), event.minute(), Math::max);
+@wm     int watermark = Collections.min(newest.values()) - SLACK;
+@cl     closeEveryWindowThatEndsBy(watermark);
+}
+//== typescript
+for await (const event of stream) {
+  const window = windowOf(event);
+@la   if (closed.has(window)) tooLate(event);
+@ad   else count[window] = (count[window] ?? 0) + 1;
+@se   newest[event.source] = Math.max(newest[event.source], event.minute);
+@wm   const watermark = Math.min(...Object.values(newest)) - SLACK;
+@cl   closeEveryWindowThatEndsBy(watermark);
+}
+//== go
+for event := range stream {
+	window := windowOf(event)
+	if closed[window] {
+@la 		tooLate(event)
+	} else {
+@ad 		count[window]++
+	}
+@se 	newest[event.Source] = max(newest[event.Source], event.Minute)
+@wm 	watermark := smallest(newest) - slack
+@cl 	closeEveryWindowThatEndsBy(watermark)
+}
+//== rust
+for event in stream {
+    let window = window_of(&event);
+    if closed.contains(&window) {
+@la         too_late(event);
+    } else {
+@ad         *count.entry(window).or_insert(0) += 1;
+    }
+@se     newest[event.source] = newest[event.source].max(event.minute);
+@wm     let watermark = smallest(&newest) - SLACK;
+@cl     close_every_window_that_ends_by(watermark);
+}

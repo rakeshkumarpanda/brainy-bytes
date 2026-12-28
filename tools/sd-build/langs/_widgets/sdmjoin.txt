@@ -1,0 +1,45 @@
+//== java
+@sh for (var sale : sales) {                 // shuffle
+@to     send(sale, Math.floorMod(sale.shop().hashCode(), 3));
+}
+
+@br for (var machine : machines) {           // broadcast
+@cp     send(allShops, machine);
+}
+
+@sa var key = shop.equals(HOT) ? shop + randomPiece() : shop;
+@jo var joined = join(sale, shops.get(sale.shop()));
+//== typescript
+@sh for (const sale of sales) {              // shuffle
+@to   send(sale, hash(sale.shop) % 3);
+}
+
+@br for (const machine of machines) {        // broadcast
+@cp   send(allShops, machine);
+}
+
+@sa const key = shop === HOT ? shop + randomPiece() : shop;
+@jo const joined = { ...sale, ...shops[sale.shop] };
+//== go
+@sh for _, sale := range sales {             // shuffle
+@to 	send(sale, hash(sale.Shop)%3)
+}
+
+@br for _, machine := range machines {       // broadcast
+@cp 	send(allShops, machine)
+}
+
+@sa key := shop
+@sa if shop == hot { key = shop + randomPiece() }
+@jo joined := Joined{sale, shops[sale.Shop]}
+//== rust
+@sh for sale in &sales {                     // shuffle
+@to     send(sale, hash(&sale.shop) % 3);
+}
+
+@br for machine in &machines {               // broadcast
+@cp     send(&all_shops, machine);
+}
+
+@sa let key = if shop == HOT { shop + &random_piece() } else { shop };
+@jo let joined = (sale, &shops[&sale.shop]);

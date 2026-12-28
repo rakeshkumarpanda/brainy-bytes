@@ -1,0 +1,56 @@
+//== java
+try {
+    for (var step : steps) {
+@do         step.run();
+@add         done.push(step);
+    }
+@bad } catch (StepFailed failure) {
+@rev     for (var old : done) {             // a stack: the last one first
+@try         while (!old.undo()) {
+@wait             waitAndTryAgain();
+        }
+@fin         old.state = "taken back";
+    }
+}
+//== typescript
+try {
+  for (const step of steps) {
+@do     await step.run();
+@add     done.push(step);
+  }
+@bad } catch (failure) {
+@rev   for (const old of done.toReversed()) {
+@try     while (!(await old.undo())) {
+@wait       await waitAndTryAgain();
+    }
+@fin     old.state = "taken back";
+  }
+}
+//== go
+for _, step := range steps {
+@do 	err := step.Do()
+@bad 	if err != nil {
+@rev 		for _, old := range slices.Backward(done) {
+@try 			for !old.Undo() {
+@wait 				waitAndTryAgain()
+			}
+@fin 			old.State = "taken back"
+		}
+		return err
+	}
+@add 	done = append(done, step)
+}
+//== rust
+for step in &mut steps {
+@do     let result = step.run();
+@bad     if let Err(failure) = result {
+@rev         for old in done.iter_mut().rev() {
+@try             while !old.undo() {
+@wait                 wait_and_try_again();
+            }
+@fin             old.state = State::TakenBack;
+        }
+        return Err(failure);
+    }
+@add     done.push(step);
+}

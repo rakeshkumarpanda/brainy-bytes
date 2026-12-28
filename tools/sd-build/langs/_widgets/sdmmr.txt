@@ -1,0 +1,45 @@
+//== java
+@mp for (String word : piece) {                // map task
+@bu     bucket[Math.floorMod(word.hashCode(), R)].add(word);
+}
+@de // no sign of life: give the task to another worker
+
+@sh for (var mapResult : mapResults) {         // reducer r
+@fe     for (var pair : mapResult.fetchBucket(r)) {
+@rd         total.merge(pair.word(), pair.count(), Integer::sum);  // reduce
+    }
+}
+//== typescript
+@mp for (const word of piece) {                // map task
+@bu   bucket[hash(word) % R].push(word);
+}
+@de // no sign of life: give the task to another worker
+
+@sh for (const mapResult of mapResults) {      // reducer r
+@fe   for (const [word, count] of await mapResult.bucket(r)) {
+@rd     total[word] = (total[word] ?? 0) + count;  // reduce
+  }
+}
+//== go
+@mp for _, word := range piece {               // map task
+@bu 	b := hash(word) % R
+@bu 	bucket[b] = append(bucket[b], word)
+}
+@de // no sign of life: give the task to another worker
+
+@sh for _, result := range mapResults {        // reducer r
+@fe 	for word, count := range result.FetchBucket(r) {
+@rd 		total[word] += count               // reduce
+	}
+}
+//== rust
+@mp for word in piece {                        // map task
+@bu     bucket[hash(word) % R].push(word);
+}
+@de // no sign of life: give the task to another worker
+
+@sh for map_result in &map_results {           // reducer r
+@fe     for (word, count) in map_result.fetch_bucket(r)? {
+@rd         *total.entry(word).or_insert(0) += count;  // reduce
+    }
+}
