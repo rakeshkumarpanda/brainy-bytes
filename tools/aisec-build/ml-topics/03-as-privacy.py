@@ -53,42 +53,73 @@ print("noisy average gradient:", (noisy_sum / len(grads)).round(3))
 ''')
 
 K.lesson('what', 'How models leak their training data', f'''
-{talk('A trained model is a summary of its training data, and sometimes it remembers too much. Researchers have shown several kinds of privacy attack. Membership inference, shown by Shokri and colleagues in 2017, guesses whether a person’s record was in the training data, which can itself be sensitive, for example for a model trained on hospital patients with one disease. Model inversion, shown in 2015, rebuilds typical features of a class, such as a face. Training data extraction, shown on GPT-2 in 2021, gets a model to repeat rare text it saw, such as a phone number. OWASP’s machine learning list includes model inversion as ML03 and membership inference as ML04.')}
+<h3>The teacher who tells too much</h3>
+<p>A teacher tells a class about difficult children, naturally without any names. &ldquo;There was once a boy who had a glass eye and kept a parrot.&rdquo; Half the village knows at once who is meant. The teacher had given away no secret on purpose. The detail was simply so rare that it was enough.</p>
+<p>A model learns from the data of people, and it is supposed to remember only what they have in common. Sometimes it remembers the parrot.</p>
+<p>There are three ways in which this comes out. The first is the mildest and nevertheless serious. One finds out that somebody was among the training data at all. This is membership inference. &ldquo;So what?&rdquo; you may think. But if the model was trained with patients from a clinic for addiction, then this one fact is already the secret.</p>
+<p>With the second, inversion, one reconstructs what a typical member looks like. In 2015 researchers obtained from a program for recognising faces a blurred but recognisable face, although they knew only the name. The third is extraction: the model recites something word for word, such as a telephone number from an e-mail that it once read.</p>
 {wwh('Privacy attacks on models try to learn who or what was in the training data, or to recover the data itself.',
      'Models are trained on medical records, messages, photos and financial data, and laws require that personal data stays protected.',
      'Collect less, remove duplicates and personal data, reduce overfitting, train with differential privacy where needed, limit outputs and queries, and audit models before release.')}
 {risk('A leaky model can reveal that a person was a patient in a study, recover parts of private messages, or let someone rebuild a face or other personal features from a model’s answers.')}
+<p>Notice that none of these ways needs access to the data. It is enough to be allowed to ask the finished model. The data can be locked up in the best safe in the world, and a piece of them walks around outside, in the model.</p>
 {see('cyber-security', 'cy-dp', 'Differential privacy', 'The Cybersecurity subject teaches the maths of differential privacy from randomised response to DP-SGD. This chapter applies it to protecting models.')}
 ''', kw=['privacy attacks', 'membership inference', 'model inversion', 'training data extraction', 'OWASP ML03', 'OWASP ML04', 'memorisation'])
 
 K.lesson('overfit', 'Overfitting is the root cause', f'''
-{talk('A model that memorises its training data behaves differently on records it has seen. Its loss, the measure of error, is much lower on training records than on new ones. That difference is exactly what membership inference uses. So the first privacy defence is plain good machine learning: enough data, regularisation, early stopping and data augmentation. Watch the gap between training and test loss. A growing gap is a privacy warning as well as an accuracy warning.')}
+<h3>Learning by heart or understanding</h3>
+<p>Two pupils prepare for a mathematics test. One has understood how to calculate with fractions. The other has learned the thirty exercises from the book by heart. If you give them one of the thirty, both are right. If you give them a new one, the second fails.</p>
+<p>Now an interesting turn. Suppose you do not know which exercises were in the book. You could find out by asking the second pupil: where they answer like a shot, it was in there. The first pupil gives nothing away, since they are equally good at all of them.</p>
+<p>A model that learns by heart is the second pupil. The technical term is overfitting. It is bad for two reasons: it fails with new cases, and it gives away what it was trained with.</p>
 {run('gap')}
+<p>The program compares the error on the training data with the error on new ones. After 5 rounds 0.42 and 0.45, hardly a difference. After 20 rounds 0.18 and 0.31: both have become smaller, the gap is 0.13. After 60 rounds the error on the known data is almost zero, 0.03, while on new ones it has risen to 0.52. The gap is 0.49. Between round 20 and round 60 the model did not become cleverer. It learned by heart.</p>
+<p>So the first protection for privacy costs nothing extra. It is good craftsmanship: stop in time, collect enough data, delete duplicates. Something that was in the collection a hundred times is learned by heart best of all.</p>
 {note('Rare records leak most. A person who appears once with unusual values is easier to spot than a typical one. Check privacy for outliers, not only on average.', 'warn')}
+<p>Think of the parrot. On average everything may look fine, and still it is possible to read out the one unusual person. Those who are rare are the ones who need protection most, and they are the ones who disappear in an average.</p>
 ''', kw=['overfitting', 'generalisation gap', 'loss', 'regularisation', 'early stopping', 'outliers'])
 
 K.lesson('audit', 'Audit your model before release', f'''
-{talk('Before releasing a model trained on personal data, run a privacy audit on it. The simplest audit tries a membership inference attack with a loss threshold on records you know were in or out. The true positive rate is the share of members it spots. The false positive rate is the share of non members it wrongly flags. The difference is the attack’s advantage. Carlini and colleagues argued in 2022 that the true positive rate at a very low false positive rate is the fairest measure, because an attack that is confident about even a few people is a real harm. Tools such as ML Privacy Meter run these audits for you. Use the animation to see how overfitting and differential privacy change the advantage.')}
+<h3>Breaking into your own house</h3>
+<p>Before you go on holiday, you walk round your house and try whether the windows are shut. A privacy audit is this walk. You play the attacker, with your own model and with data of which you know whether they were in it.</p>
+<p>The simplest attack goes like this. You take a record and look at how large the error of the model is. If it is very small, the model seems to know this case, so you guess: it was in the training. If it is large, you guess: it was not.</p>
+<p>Now you count two things. How many of the real members did you recognise? This is the true positive rate, TPR. And how many strangers did you wrongly take for members? This is the false positive rate, FPR. The difference shows how much better you are than somebody who guesses blindly.</p>
 {fx('Membership advantage', 'advantage = TPR &minus; FPR', 'TPR is members correctly flagged, FPR is non members wrongly flagged. Near 0 is good.', key=True)}
 {viz('asmia')}
+<p>In the animation there are 12 strangers in grey and 12 members in purple. The strangers are spread out, and the members are crowded together near zero: the model has learned them by heart. With a limit of 0.2 the auditor finds 12 of 12 members and wrongly suspects 3 of 12 strangers. So TPR is 100 per cent, FPR 25 per cent, advantage 75 points. This is a leaky model.</p>
+<p>Now change the epochs from 45 to 10. The purple points move to the right and mix with the grey ones. After that go back to 45 and switch on differential privacy with strong noise. They mix as well, but in this case because the noise covers the tracks. Watch the accuracy too, for it goes down a little. You will not get this protection for nothing.</p>
 {run('audit')}
+<p>The program arrives at 90 and 10 per cent, so an advantage of 80 per cent. A blind guess would have 0.</p>
+<h3>Why the average deceives</h3>
+<p>In 2022 researchers pointed out something important. Imagine an attack that is right only a little more often than chance for most people. But for three out of a thousand it is absolutely certain. On average it looks harmless. For these three it is a disaster. That is why today one asks: if the attacker is allowed only one mistake in a thousand, how many people do they recognise all the same? If somebody shows you a privacy audit, ask for exactly this number.</p>
 {sandbox('Privacy audits run on your own models with your own held out data, by your team, in a secure environment. The goal is a number in the model card, not exposing any real person.')}
 ''', kw=['privacy audit', 'membership advantage', 'true positive rate', 'false positive rate', 'low FPR', 'ML Privacy Meter', 'LiRA'])
 
 K.lesson('dp', 'Differential privacy for training', f'''
-{talk('Differential privacy, defined by Dwork and colleagues in 2006, is a mathematical promise: the result barely changes whether or not any one person’s record is included, so nobody can tell from the result if you were in it. The budget epsilon measures how strong the promise is, and smaller is more private. DP-SGD, from Abadi and colleagues in 2016, makes training private with two steps on every batch: clip each example’s gradient so no single record can push the model too far, and add random noise. The US Census Bureau used differential privacy for the 2020 Census. Libraries such as Opacus for PyTorch and TensorFlow Privacy make DP training practical.')}
+<h3>The coin in the pocket</h3>
+<p>A researcher asks a hundred people: &ldquo;Have you ever taken something in a shop without paying?&rdquo; Nobody will say yes. So she suggests a trick. Everybody tosses a coin in secret. With heads you answer honestly. With tails you toss once more, and say yes with heads and no with tails.</p>
+<p>Now if Ben says yes, you know nothing about Ben. Perhaps it was the coin. But the researcher knows how often a coin decides, and can calculate back. Suppose that 30 of 100 say yes. From the 50 who tossed tails, about 25 came by chance. So 5 of the other 50 were honest yes answers, that is 10 per cent. She learns the truth about the group and nothing certain about anybody in it.</p>
+<p>This is the idea behind differential privacy. It is a promise that can be proved: whether you were in the data or not, the result looks almost the same. How much &ldquo;almost&rdquo; is, is said by a number called epsilon. Small means strong protection.</p>
 {fx('Differential privacy', 'P[ M(D) in S ] &le; e<sup>&epsilon;</sup> &middot; P[ M(D&prime;) in S ] + &delta;', 'D and D&prime; differ by one person. Smaller epsilon and delta mean stronger privacy.')}
+<p>The formula looks harder than it is. On the left is the probability of a certain result with you, on the right without you. The two may differ at most by the factor e<sup>ε</sup>. With ε = 0.1 this is about 1.1, so hardly a difference. With ε = 1 it is 2.7. With ε = 10 it is over 22,000, and then the promise says practically nothing. So a sentence such as &ldquo;We use differential privacy&rdquo; is worthless without the number.</p>
+<h3>How it gets into the training</h3>
+<p>A model learns in small steps. For every example it is calculated in which direction the numbers should move. An unusual case pulls with all its might. This is exactly the parrot that is being remembered.</p>
+<p>DP-SGD does two things. First every pull is limited: nobody may pull harder than 1. Then a little chance is added, like the coin.</p>
 {run('dpsgd')}
+<p>In the output there are three examples with a strength of 0.22, 6.4 and 0.36. The second is the odd one. After the limiting it is 1.0, and the other two are unchanged. Then noise is added to the average. In the final result nobody can tell any longer whether the odd one was there.</p>
 {setup('Opacus (DP training in PyTorch)', [
     ('Install', '<code>pip install opacus</code> alongside PyTorch. New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'),
     ('Wrap', 'create a <code>PrivacyEngine</code> and call <code>make_private</code> with your model, optimiser and data loader.'),
     ('Choose', 'a noise multiplier and a maximum gradient norm, or a target epsilon and delta.'),
     ('Train', 'as usual. The engine clips, adds noise and tracks the privacy budget spent.'),
     ('Report', 'the final epsilon and delta in the model card, next to accuracy.')])}
+<h3>What it costs</h3>
+<p>The model becomes somewhat less accurate, and the training takes longer and needs more memory. And there is an uncomfortable side effect: it is the rare groups that lose the most accuracy, since it is their influence that is limited. So measure the accuracy for each group separately and write both down, epsilon and the losses. A large example is the American census of 2020, which was published with this method. There were long discussions about how much noise is right. It is a decision about values and not only a technical one.</p>
 ''', kw=['differential privacy', 'epsilon', 'delta', 'DP-SGD', 'gradient clipping', 'noise multiplier', 'Opacus', 'TensorFlow Privacy', 'US Census 2020'])
 
 K.lesson('more', 'More privacy defences', f'''
-{talk('Differential privacy is the strongest tool, and others help too. Collect only the data you need and remove direct identifiers. Deduplicate, because repeated records are memorised most. Return only labels or rounded scores instead of full probabilities, which gives attackers less signal. Limit and monitor queries. Federated learning keeps raw data on users’ devices, though it still needs differential privacy to be truly private. And when a person asks for their data to be deleted, under laws such as GDPR Article 17, you need a plan: retrain without them or use machine unlearning methods, and record what you did.')}
+<h3>Many small locks</h3>
+<p>Not every project needs the heavy machinery. Often a few simple measures bring more, and they should come first in any case.</p>
+<p>Do not collect what you do not need. A model that predicts how long a repair takes does not need a date of birth. Delete duplicates. Do not give out more than necessary: &ldquo;probably yes&rdquo; instead of 0.98734, since every digit after the decimal point is a clue for an attacker. Limit how often somebody may ask.</p>
 {controls([
     ['Data minimisation', 'Train only on what is needed, drop identifiers', 'Data pipeline'],
     ['Deduplication', 'Repeated records are memorised most', 'Data pipeline'],
@@ -96,11 +127,16 @@ K.lesson('more', 'More privacy defences', f'''
     ['Coarse outputs', 'Labels or rounded scores, not full probabilities', 'Serving API'],
     ['Query limits', 'Slows attacks that need many questions', 'Gateway'],
     ['Deletion plan', 'Retrain or unlearn when a person asks', 'Governance']])}
+<h3>Data that stay at home</h3>
+<p>With federated learning the data do not travel. The model comes to the telephone, learns a little there, and only what it has learned is sent back. The suggestions on the keyboard of many telephones have been improved like this. It sounds perfect, but from what was learned conclusions can be drawn as well. This is why it is combined with differential privacy.</p>
+<h3>&ldquo;Please forget me&rdquo;</h3>
+<p>A customer demands the deletion of their data. In the database this is done quickly. But the model has learned from them. One cannot reach into a cake that has been baked and take out one egg.</p>
+<p>There are three honest ways. You train again without this person, which is clean and expensive. You use methods of machine unlearning, which are promising and still young, and one should check whether they really worked. Or you built it cleverly from the beginning: you train regularly anyway, say every month, and see to it that deleted people are no longer included next time. Many companies choose the third way. The important thing is that you decide on it before the first letter arrives.</p>
 {see('cyber-security', 'cy-fedlearn', 'Federated learning in full', 'Keeping data on devices and the attacks on federated learning are covered in the Cybersecurity subject.')}
 ''', kw=['data minimisation', 'deduplication', 'output rounding', 'federated learning', 'machine unlearning', 'right to erasure', 'GDPR Article 17'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows models can remember personal data. A student measures overfitting and runs a simple audit. A professional trains with DP where needed, audits every release and handles deletion requests. An expert designs privacy accounting and new attacks and defences.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A model can remember the people in its data, so be careful what you train on.</p>',
     '<p>Membership inference, overfitting gaps, advantage = TPR minus FPR.</p>',
@@ -108,9 +144,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Privacy accounting, auditing DP implementations, unlearning research.</p>')}
 {grow('Know models remember.', 'Audit and add DP.', 'Lead privacy for ML.')}
 {deep('choosing epsilon', '<p>There is no single right epsilon. Values below 1 are a strong promise, values up to around 10 are common in deployed systems. Always report epsilon, delta, and what one record means, such as one message or one user, because the promise depends on that unit.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We removed the names, so the data are anonymous.&rdquo; Remember the glass eye and the parrot. A date of birth, a postcode and a gender together are enough to identify most people uniquely, as studies in the United States have shown. A name is only one of many ways of recognising somebody.</p>
 ''', kw=['beginner', 'expert', 'choosing epsilon'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Tell somebody the story of the coin. If they understand why nobody learns anything about Ben and the researcher nevertheless knows the result, then they have understood differential privacy, and you have too.</p>
 {recap([
     '<b>Attacks</b>: membership inference (2017), model inversion (2015), extraction (2021). OWASP ML03 and ML04.',
     '<b>Root cause</b>: overfitting. Watch the train and test loss gap, especially for rare records.',
