@@ -35,14 +35,29 @@ for caller in ["spiffe://school.example/ns/prod/sa/grades-api",
 ''')
 
 K.lesson('why', 'Machines need identities too', f'''
-{talk('Programs talk to programs all day: a web app reads a database, a build pipeline deploys to the cloud, a nightly job sends invoices. Each of them needs to prove who it is. The old way was a secret, such as an API key or a password, pasted into a config file or a CI variable. Secrets leak through logs, repositories, laptops and backups, and they rarely expire. In March 2025, the popular GitHub Action tj-actions/changed-files, used by over 23,000 repositories, was tampered with so that it printed CI secrets into workflow logs. Every stored secret in those pipelines became a risk. Workload identity replaces stored secrets with short lived credentials that the platform proves on the workload’s behalf.')}
-{case('tj-actions/changed-files', 'March 2025 (CVE-2025-30066)', 'A compromised GitHub Action printed CI secrets into build logs, which are public for public repositories.', 'Pin actions to a full commit SHA, use OIDC federation instead of stored cloud keys, and rotate any secret that might have been printed.')}
+<h3>The employees nobody has ever seen</h3>
+<p>If you go through a company with a hundred employees, you meet a hundred people. If you look into its systems, you find several thousand accounts. Most of them do not belong to any person. They belong to programs: one fetches the exchange rates every hour, one makes the backup, one publishes the website. For every person there are often dozens of them.</p>
+<p>Each of these programs has to prove who it is, and for a long time there was only one means for this: a secret. A key, a long text, copied into a file. You know what is wrong with it. It does not expire. It is copied. Nobody knows how many copies exist. And a program does not notice when somebody else is using its key.</p>
 {scene('the school bus pass', '<p>A pupil does not carry a key to the bus depot. The school vouches for them each morning with a pass that only works that day, on that route. Workload identity is the school vouching: the platform says this is the grades service, and the cloud hands out a pass that expires in an hour.</p>')}
+<h3>A tool with 23,000 users</h3>
+<p>In March 2025 something happened that shows the danger well. Many projects on GitHub have a so called workflow: whenever somebody changes something in the code, a computer starts, builds the program and publishes it. For the individual steps one uses ready made building blocks from others. One of them was tj-actions/changed-files, used in more than 23,000 projects.</p>
+{case('tj-actions/changed-files', 'March 2025 (CVE-2025-30066)', 'A compromised GitHub Action printed CI secrets into build logs, which are public for public repositories.', 'Pin actions to a full commit SHA, use OIDC federation instead of stored cloud keys, and rotate any secret that might have been printed.')}
+<p>Somebody had got access to this building block and changed it. From then on it read the memory of the computer and wrote all the secrets that it found into the log. In public projects anyone can read this log.</p>
+<p>Look at the chain. None of the 23,000 projects had made a mistake in its own code. They had trusted a building block. And because their keys to the cloud were lying ready on the computer, they were lost.</p>
+<p>There are two answers to this. The first: pin down building blocks to an exact version, with the long checksum and not with a name such as &ldquo;v4&rdquo;, because a name can be redirected to something else later. The second is the subject of this chapter: have no key there at all. What is not there cannot be printed out by anybody.</p>
 ''', kw=['workload identity', 'non human identity', 'machine identity', 'secrets sprawl', 'API key', 'tj-actions', 'CVE-2025-30066', 'CI secrets'])
 
 K.lesson('fed', 'Federation: trading a platform token for cloud credentials', f'''
-{talk('Workload identity federation lets code that runs somewhere else, such as GitHub Actions, Kubernetes or another cloud, get cloud credentials without any stored key. The platform gives the job a signed OIDC token that says exactly what it is, for example repo school/grades on branch main. The cloud’s security token service checks the token’s issuer, audience and subject against a trust policy, and returns credentials that last minutes. AWS calls this AssumeRoleWithWebIdentity, Google Cloud calls it Workload Identity Federation, and Microsoft Entra uses federated identity credentials. The animation shows why the subject condition must be exact.')}
+<h3>Who vouches for whom</h3>
+<p>How can a program prove who it is without having a secret? The same way as a pupil on a school trip. The pupil at the ticket office of the museum has no identity card. But the teacher has given them a slip of paper: &ldquo;This is Ana from Class 9b, school trip, today.&rdquo; The museum knows the school and trusts its stamp.</p>
+<p>With GitHub it goes like this. When a workflow starts, GitHub knows precisely what it is: which project, which branch, triggered by whom. GitHub writes this into a token, signs it, and gives it to the job. This is a JWT, as you know it. It lives for a few minutes.</p>
+<p>The job shows this token to the cloud. The cloud has a rule: "I trust GitHub. If a token comes from there with <code>repo:school/grades</code> and the branch <code>main</code>, then you may have the role &rsquo;publish&rsquo; for one hour." The cloud checks the signature, the issuer, the audience and the subject. Then it issues temporary credentials.</p>
 {viz('ztwif')}
+<p>In the animation the main branch runs with an exact rule. After the fifth step the job has credentials for an hour. When it is finished, they expire. No key was stored in GitHub, and none in the cloud.</p>
+<p>This is called federation. The three large providers have different names for it, and the principle is the same everywhere.</p>
+<h3>The one line on which everything depends</h3>
+<p>Now play the second suggestion. A completely different project, belonging to a stranger, runs a workflow of its own. GitHub gives it a token too, a genuine one, with a valid signature. In it is truthfully the name of the stranger&rsquo;s project. The cloud compares with the rule, and it does not fit. Refused.</p>
+<p>In the third suggestion the rule reads <code>repo:*</code>. The asterisk means &ldquo;any&rdquo;. And suddenly the stranger gets the role in your cloud.</p>
 {poly('trust', 'Check a GitHub Actions OIDC token against a trust condition', py=r"""
 import re
 
@@ -103,37 +118,59 @@ for (const sub of ["repo:school/grades:ref:refs/heads/main", "repo:school/grades
 }
 console.log("wildcard repo:*:", trusted({ ...base, sub: "repo:evil/x:ref:refs/heads/main" }, { ...cond, sub: "repo:*" }));
 """)}
+<p>The program checks four tokens. Main branch of the right project: credentials. A different branch: refused. A project with the same name but of a different owner: refused. And in the last line the asterisk lets the stranger in.</p>
 {risk('A trust policy that matches repo:* or omits the subject lets any GitHub repository in the world, including an attacker’s, assume your cloud role. Always pin the organisation, repository and branch or environment.')}
+<p>Why does this mistake happen so often? Because everything works with the asterisk. Somebody sets up the connection, it does not run, they try this and that, and with the asterisk it runs at last. They mean to make it stricter later. A test that only checks that your own project gets in does not find the mistake. You need the second one: a token from a stranger&rsquo;s project must be refused.</p>
+<p>Go one step further and take an environment in place of the branch, such as <code>environment:prod</code>. In GitHub you can lay down that somebody has to agree before a workflow may use this environment. Then a person stands between a change in the code and the credentials for production.</p>
 ''', kw=['workload identity federation', 'GitHub Actions OIDC', 'token.actions.githubusercontent.com', 'sub claim', 'AssumeRoleWithWebIdentity', 'federated identity credential', 'trust policy', 'STS'])
 
 K.lesson('spiffe', 'SPIFFE and SPIRE: identity for services everywhere', f'''
-{talk('Inside a company, hundreds of services call each other. SPIFFE, the Secure Production Identity Framework For Everyone, gives each workload a name such as spiffe://school.example/ns/prod/sa/grades-api, and a short lived document proving it, called an SVID, either an X.509 certificate for mutual TLS or a JWT. SPIRE is the reference software that checks what a workload really is, using facts from the node and the container, before issuing its SVID, and it rotates them automatically. Both are graduated CNCF projects, and service meshes such as Istio use the same ID format. The program checks callers against an allow list.')}
+<h3>Names for services</h3>
+<p>Within a company the question arises anew. The grades service calls the pupil service. How does the pupil service know who is calling? In the past the answer was: &ldquo;The request comes from the address 10.0.3.17, that is the grades service.&rdquo; In a world in which programs are started and stopped every few minutes on different computers, an address says nothing any more. And on zero trust the network proves nothing anyway.</p>
+<p>SPIFFE gives every service a name that looks like a web address: <code>spiffe://school.example/ns/prod/sa/grades-api</code>. At the front is the trust domain, so to speak the family name. Behind it is the place in your system. And with it there is a document that proves the name. It is called an SVID and is usually a certificate, valid for about an hour.</p>
 {run('spiffe')}
+<p>The program checks three callers. The first is on the list. The second has the same name at the end but comes from the test environment. The third comes from a foreign trust domain. All three names look similar, and only one gets in. Compare the complete name always and not only the end.</p>
+<h3>How a program gets its first name</h3>
+<p>There is a riddle in this. In order to get a document a program has to prove who it is. But for that it would already need a document. This is called the problem of the first secret, and all systems with passwords fail at this point: somebody has to hand over the first password.</p>
 {flow('How SPIRE gives a workload its identity', [
     ('SPIRE agent', 'SPIRE server', 'Prove this node is a real cluster node (node attestation)'),
     ('Workload', 'SPIRE agent', 'Who am I? (over a local socket, no secret needed)'),
     ('SPIRE agent', 'SPIRE agent', 'Check the process: namespace, service account, image (workload attestation)'),
     ('SPIRE agent', 'Workload', 'X.509 SVID for spiffe://school.example/ns/prod/sa/grades-api, valid for about an hour'),
     ('Workload', 'Other service', 'Mutual TLS with the SVID. The other side checks the SPIFFE ID')])}
+<p>SPIRE, the program that puts SPIFFE into practice, solves it in the way that a good caretaker would. The caretaker does not ask: &ldquo;What is your password?&rdquo; They look. On every computer there is an agent. When a program asks &ldquo;Who am I?&rdquo;, the agent looks at it from outside, through the operating system: which process is it, which container does it run in, which image was it started from? A program can claim whatever it likes. It cannot change what the operating system says about it. If the properties match an entry, it receives its certificate.</p>
+<p>With this certificate it now speaks to others, and they show each other theirs. This is mutual TLS: on both sides there is a proof, and the line is encrypted as well. After an hour there is a new certificate, without anybody having to do anything.</p>
+<p>If you use a service mesh such as Istio, you already have something similar. It does the same behind the scenes, and the names have the same form.</p>
 ''', kw=['SPIFFE', 'SPIRE', 'SVID', 'X.509 SVID', 'JWT SVID', 'trust domain', 'node attestation', 'workload attestation', 'mutual TLS', 'service mesh'])
 
 K.lesson('practice', 'Making secrets the exception', f'''
-{talk('Start with an inventory of every non human identity: service accounts, API keys, CI variables, bots and AI agents. Give each an owner. Replace cloud keys in CI with OIDC federation, keys on servers with attached roles or managed identities, and service to service passwords with mutual TLS from SPIFFE or a mesh. Where a secret must remain, keep it in a vault, rotate it automatically and alert on its use from unexpected places. For calls that pass through many services, the IETF is working on transaction tokens, short lived tokens that carry the original user and request context safely from hop to hop.')}
+<h3>Where do you begin</h3>
+<p>In a grown environment there may be 2,000 secrets. Nobody can replace them all at once. Go about it like tidying up a cellar.</p>
+<p>First make a list. Every account that does not belong to a person, every key, every token. For each note what it is used for, when it was last used and who is responsible. The last column is the most difficult, and it is the most important. An account without an owner will never be tidied up by anybody.</p>
+<p>Then throw away what nobody uses. In most companies that is a third. Switch it off first, wait, then delete it.</p>
+<p>Then take the most dangerous ones: keys to the cloud in build systems. They are at a place where a lot of foreign code runs, and they can do a great deal. For these there is federation.</p>
 {setup('Federate GitHub Actions to a cloud without stored keys', [
     ('Workflow permission', 'In the workflow, set <code>permissions: id-token: write</code> and <code>contents: read</code>.'),
     ('Pin actions', 'Use full commit SHAs for third party actions, not tags.'),
     ('Cloud trust', 'Create a role or provider that trusts issuer https://token.actions.githubusercontent.com with audience and an exact sub such as repo:org/repo:environment:prod.'),
     ('Use it', 'Call the cloud’s official login action with the role or provider name. No key in secrets.'),
     ('Check', 'Remove the old long lived key from repository secrets and from the cloud.')])}
+<p>Do not forget the last line of the box. Many teams set up federation, are pleased, and leave the old key lying around &ldquo;to be on the safe side&rdquo;. Then you have both, and the old gap is still open.</p>
+<p>After that come programs that run in the cloud themselves. They get an attached role or a managed identity. And finally the services among each other, with SPIFFE or a mesh.</p>
+<h3>What is left over</h3>
+<p>Some secrets will remain: the key for the payment provider, the password of an old database. For these there is a vault, a service whose only task is to keep secrets. Programs fetch them from there at the moment when they need them. The vault writes down who fetched what and when. It can change many of them automatically, some even for every request. If something is fetched at an unusual time from an unusual place, it reports this.</p>
+<p>There is one more question that will become more important: if the grades service calls the pupil service, then the latter knows who is calling. But on whose behalf? On Ana&rsquo;s, or on that of a nightly job? For this the internet community is working on transaction tokens. They travel along from service to service and carry this information, short-lived and signed. In December 2026 this was still a draft. The question itself you can already ask of your own system today.</p>
 {ladder(
     '<p>Machines need identities, not shared passwords.</p>',
     '<p>OIDC tokens traded for short lived cloud credentials.</p>',
     '<p>Exact trust conditions, SPIFFE IDs, mutual TLS, inventories with owners.</p>',
     '<p>SPIRE at scale, transaction tokens, identities for AI agents.</p>')}
+<p>A wrong belief: &ldquo;The key is stored encrypted in the build system, so it is safe.&rdquo; It is encrypted while it is lying there. When the workflow runs, it has to be in readable form in the memory, or else it would be of no use. At this moment any code that is running along can read it, and exactly this happened in March 2025.</p>
 {grow('Explain the bus pass.', 'Write an exact trust condition.', 'Remove stored secrets from an estate.')}
 ''', kw=['non human identity inventory', 'secret rotation', 'vault', 'id-token: write', 'pin actions to SHA', 'transaction tokens', 'AI agent identity'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Most accounts belong to programs, and stored keys are their weak point, as the tampered GitHub building block showed. With federation the platform vouches for a program with a short-lived token, and the cloud exchanges it for credentials for an hour. Everything depends on the exact condition for the subject. SPIFFE gives services names, and SPIRE issues certificates after looking at a program from outside. Make a list with owners, throw away what is unused, replace keys by roles and federation, and keep the rest in a vault.</p>
 {recap([
     '<b>Problem</b>: stored secrets leak (tj-actions/changed-files, March 2025, over 23,000 repositories).',
     '<b>Federation</b>: platform OIDC token, cloud STS checks iss, aud and an exact sub, returns short lived credentials.',
