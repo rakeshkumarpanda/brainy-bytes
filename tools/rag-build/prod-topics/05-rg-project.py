@@ -118,31 +118,57 @@ INSERT INTO chunks (doc_id, heading, body, embedding) VALUES
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Build Ask the Handbook', f'''
-{talk('Time to build something real from start to finish. The capstone is Ask the Handbook, an assistant that answers staff questions from a company handbook, cites the exact section, and says so when the handbook has no answer. It touches every part of this subject: ingestion and chunking, pgvector and keyword search, fusion and re-ranking, citations, evaluation, freshness, security and monitoring. Use your own documents if you have permission, or a public handbook or policy set. The animation turns your project’s requirements into a first design.')}
+<h3>Driving on a real road</h3>
+<p>You can read everything about driving a car. You can learn all the traffic signs, know how a clutch works and calculate the braking distance. Then you sit behind the wheel for the first time, and the car stalls. Knowing and being able to do something are two different things, and between them lies only practice.</p>
+<p>In this chapter you drive on a real road. You build one complete application, from the first file to the monitoring. It is called Ask the Handbook. Employees ask questions about the handbook of their company, such as &ldquo;How many days of leave can I take into the next year?&rdquo;. The assistant answers, names the exact section, and says so honestly when the handbook contains nothing about it.</p>
+<h3>Why this project</h3>
+<p>It is small enough for one person to finish in a few weeks. And still all the parts of this course occur in it. The handbook is a messy PDF. There are fixed terms such as &ldquo;Form 12B&rdquo; that require a word search, and questions such as &ldquo;my grandmother has died, do I get time off&rdquo;, which can only be found by meaning. Some sections are only for managers. Twice a year everything changes. And a wrong answer about leave has consequences for a real person.</p>
+<p>Take documents that you are allowed to use. Many public offices and some companies publish their handbooks. Your own notes from your studies work too. Never take confidential papers from your employer for this, not even for practice.</p>
 {wwh('A capstone is an end to end RAG application with a written design, a golden set, measured results and a short demo.',
      'Employers want proof that you can ship and measure a system, not only follow a tutorial.',
      'Follow five milestones, each with a proof: ingest, search, answer, evaluate, ship and watch.')}
+<h3>From requirements to a first plan</h3>
 {viz('rgproject')}
+<p>The animation asks for your requirements and derives a first design from them: where the data is stored, which index, which search, how often it is updated and which model. For each decision it names the chapter with the reasons. Change the number of documents or how often they change, and watch which decisions remain the same and which tip over. You will notice that for most projects the simplest variant comes out: PostgreSQL, HNSW, hybrid search, hourly updates.</p>
+<p>Do not take the result as a command. It is a starting point about which you can now argue, for example with yourself in the design in the next lesson.</p>
 ''', kw=['capstone', 'project', 'portfolio', 'end to end'])
 
 K.lesson('design', 'The design and the schema', f'''
-{talk('Write one page of design before any code: who the users are, what documents, how often they change, who may read what, and the targets, such as recall at 5 above 0.85 on your golden set and p95 under two seconds. Then the schema. One table for documents with source, title, groups and a content hash. One for chunks with the heading, the text, the model name, a vector column with an HNSW index, and a generated full text column with a GIN index. Deleting a document deletes its chunks automatically through ON DELETE CASCADE.')}
+<h3>The drawing before the house</h3>
+<p>Nobody builds a house by ordering bricks and then seeing what comes of it. First there is a drawing. For your project one page is enough, and it takes two hours. It saves you two weeks.</p>
+<p>Write down the answers to seven questions. Who asks, and in which language? Which documents are there, and how many pages? How often do they change? Who may see what? What must the system not do in any case? How will you know that it is good? And how fast and how expensive may it be?</p>
+<p>The sixth question is the most important, and it needs numbers. For example: &ldquo;The right section is among the first five in at least 85 of 100 test questions. The first word appears in under two seconds for 95 of 100 questions. Of ten questions without an answer in the handbook, at least nine are refused.&rdquo; Write this down now, before you know what is easy to achieve. In four weeks these sentences tell you whether you are finished.</p>
+<h3>The tables</h3>
 {pg('The capstone schema and a hybrid query', SCHEMA, {1: 'Documents carry source, groups for permissions and a content hash for sync.', 9: 'The model name records which embedding model made each vector.', 11: 'PostgreSQL keeps the full text column up to date by itself.', 13: 'HNSW for meaning, cosine distance.', 14: 'GIN for keywords.', 26: 'Reciprocal rank fusion of the two lists, k = 60.'}, setup_sql='')}
+<p>You already know every line of this schema from an earlier chapter. Go through it once more and say aloud for each column why it is there. <code>source</code> is unique, so that nothing is stored twice. <code>groups</code> is for permissions. <code>content_hash</code> shows whether something has changed. <code>heading</code> gives every piece its context. <code>model</code> tells from which model the vector comes. <code>tsv</code> is calculated by the database itself, from heading and text together, and can never be out of date. Then the two indexes follow, one for the meaning and one for the words.</p>
+<p>The query at the end is the hybrid search with RRF. For &ldquo;leave carry over&rdquo; the section &ldquo;Unused leave of up to 5 days carries over&rdquo; wins with 0.03252. It is second by meaning and first by words. The other two were found by only one of the searches and are far behind.</p>
 {pglab('Keyword search on the capstone schema', 'Return the <b>id</b> and <b>heading</b> of chunks whose <code>tsv</code> matches <code>websearch_to_tsquery(&#39;english&#39;, &#39;receipts&#39;)</code>, ordered by id.',
        "SELECT id, heading\nFROM chunks\nORDER BY id;",
        "SELECT id, heading\nFROM chunks\nWHERE tsv @@ websearch_to_tsquery('english', 'receipts')\nORDER BY id;",
        setup_sql=LAB_SETUP, hint='Use the @@ match operator between tsv and the query.')}
+<p>If anything in this query is still unclear to you, go back to the chapter on hybrid search. It is the heart of the application, and in every conversation about your project somebody will ask about it.</p>
 ''', kw=['design document', 'schema', 'HNSW', 'GIN', 'generated column', 'ON DELETE CASCADE', 'targets'])
 
 K.lesson('build', 'Five milestones', f'''
-{talk('Build in five milestones and prove each one before moving on. First ingest and chunk, with hashes. Second hybrid search, proved by recall at 5 on 30 golden questions. Third answers with citations and a working I do not know. Fourth an evaluation script in CI that fails on a drop. Fifth ship it, even just on your own machine, with a small dashboard. The program below runs the whole idea in miniature, with an idf weighted keyword search and a stand in for vector search, so you can see every piece fit together.')}
-{run('mini')}
-{ts('milestones.ts', PLAN_TS, {4: 'Each milestone names the evidence that proves it is done.', 12: 'Count finished milestones.'})}
+<h3>Climbing in stages</h3>
+<p>Nobody climbs a high mountain in one go. There are camps, and at each one you check whether everybody is well before you go on. For the project there are five camps. At each one there is a proof, and without the proof you do not go on.</p>
 {steps('Milestones and proof', ['<b>Ingest.</b> Documents and chunks tables filled, hashes stored, deletes cascade.', '<b>Search.</b> Hybrid search with recall@5 measured on 30 golden questions.', '<b>Answer.</b> Grounded prompt, verified citations, I do not know for questions outside the handbook.', '<b>Evaluate.</b> A CI script that compares runs per question and fails on drops.', '<b>Ship.</b> A small web page or command line app, plus a dashboard of no answer rate and p95.'])}
+<p>The proof is the important part. &ldquo;The search works&rdquo; is a feeling. &ldquo;The right section is among the first five for 26 of 30 questions&rdquo; is a proof. Beginners like to build all five stages at half strength and then have an application in which nothing is quite right. Finish one, prove it, and only then begin the next.</p>
+<h3>The whole mountain in small</h3>
+{run('mini')}
+<p>This program contains the entire project in some forty lines. It takes a tiny handbook apart into sentences and remembers the heading for each. It searches twice, once by words with a weight for rarity, and once with a stand-in for the meaning. It joins both with RRF, and at the end it checks three test questions.</p>
+<p>Look at the third question, &ldquo;What if I lose my laptop?&rdquo;. The handbook says &ldquo;Report a lost laptop to IT at once&rdquo;. Lose and lost are different words, and yet the section is found, because &ldquo;laptop&rdquo; occurs in both and is rare. If there were ten sections about laptops, this would no longer be enough. Then you need the real vectors. Remove &ldquo;laptop&rdquo; from the question, write &ldquo;What if my computer is gone?&rdquo;, and you see the limit at once.</p>
+<p>3 of 3 sounds perfect, and it means almost nothing. Three questions are too few. You need at least thirty for your project, and ten of them should be ones that you find difficult yourself.</p>
+{ts('milestones.ts', PLAN_TS, {4: 'Each milestone names the evidence that proves it is done.', 12: 'Count finished milestones.'})}
+<p>The second program is a simple list of the stages with their proofs. Put something like this into your repository. Anyone who opens the project then sees how far you are, and you see it too on the evening on which you would rather begin with something new.</p>
+<h3>Traps on the way</h3>
+<p>Four things regularly cost people days. They begin with the surface, choose colours and buttons, and have no search yet. Leave the surface until last, a command line is enough. They try five embedding models before they have a golden set. Without a measure all five look equally good. They write the test questions while reading the handbook. Have two friends write them who only know the table of contents. And they start again from the beginning when something becomes untidy. An untidy project that is finished is worth more than three tidy ones that are not.</p>
 ''', kw=['milestones', 'golden set', 'hybrid search', 'citations', 'CI', 'dashboard'])
 
 K.lesson('show', 'Showing your work', f'''
-{talk('A project nobody can see does not help your career. Put the code in a public repository with a clear README: what it does, how to run it in a few commands, the design page, a diagram of the pipeline, and a results table with your golden set numbers before and after each improvement. Record a two minute demo that shows a normal answer with citations, a question it correctly refuses, and the dashboard. Be honest about limits. Interviewers trust a project that says what still fails.')}
+<h3>A shop window</h3>
+<p>A baker can make the best bread in town. If there is nothing in the window, people walk past. Many good projects lie in a private folder and help nobody, not even the person who built them.</p>
+<p>Your shop window is the README, the first page of your repository. Somebody who wants to hire you will look at it for perhaps two minutes. In this time three things must be clear: what is this, does it work, and does this person think for themselves.</p>
 {table(['README section', 'What to include'], [
     ['What and why', 'One paragraph on the problem and the users'],
     ['Run it', 'Install and start in a few commands, for example uv sync then uv run app.py'],
@@ -150,21 +176,30 @@ K.lesson('show', 'Showing your work', f'''
     ['Results', 'Recall@5, groundedness and p95 before and after each change'],
     ['Limits', 'What still fails and what you would try next'],
     ['Data', 'Where the documents came from and that you may use them']])}
+<h3>The table that nobody else has</h3>
+<p>The most convincing part is the results table. Write one row for each change: only vector search, then with word search, then with re-ranking. Next to it the numbers: recall@5, groundedness, latency. For example 0.71, then 0.84, then 0.90, and the time went from 0.9 to 1.0 to 1.2 seconds. Hardly any project on the internet has something like this. It shows at a glance that you do not merely connect parts but understand what they do.</p>
+<p>Also write down what did not help. &ldquo;I tried semantic chunking. It brought no improvement on my 40 questions and took three times as long, so I left it out.&rdquo; With such a sentence you stand out from a hundred others.</p>
+<h3>Two minutes of film</h3>
+<p>Record your screen for two minutes. First show an ordinary question with an answer, and click on the source. Then show a question whose answer is not in the handbook, and that the assistant admits it. Then show how the curve of the values looks. The second part is the strongest. Everyone shows what their system can do. Hardly anyone shows that it knows its limits.</p>
 {note('Only use documents you are allowed to publish. A public handbook, open government policies or your own notes are safe choices.', 'warn')}
 ''', kw=['README', 'portfolio', 'demo', 'results table', 'GitHub'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners finish a working question and answer script. Intermediate learners add hybrid search, citations and a golden set. Professionals add CI evaluation, freshness, permissions and monitoring. Experts add re-ranking, query rewriting, graph retrieval where needed, and write up the trade offs with numbers.')}
+<h3>How far do you want to go</h3>
+<p>The project can be finished at any level, and each is worth something. Whoever answers questions from their own documents with a script has understood the basics. Whoever adds hybrid search, citations and a golden set has something they can show. With a gate, permissions and monitoring it comes close to what is used in companies.</p>
+<p>Do not try to do everything at once. Finish one level, publish it, and then go on. A published project on the second level brings more than one on the fourth that is never finished.</p>
 {ladder(
     '<p>A script that answers from your documents.</p>',
     '<p>Hybrid search, citations, golden set numbers.</p>',
     '<p>CI gate, sync, permissions, dashboard.</p>',
     '<p>Re-ranking, rewrites, graphs where justified, and a written trade off study.</p>')}
+<p>A wrong belief: the project has to be original. It does not. Nobody expects an idea that no one has ever had. What counts is that it works, that it is measured, and that you can explain every decision. Nearly everything in the world of work is a well-known idea, done carefully.</p>
 {grow('Finish milestone 1 and 2.', 'Finish all five milestones.', 'Add a measured improvement study to the README.')}
 {lab('Ask the Handbook', 'Build the five milestones on your lab stack: PostgreSQL with pgvector, embeddinggemma and llama3.2 through Ollama, and Python or TypeScript. Publish the repository with the README sections from this chapter.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Ask the Handbook brings together all the parts of this subject. Begin with one page of design with measurable goals. The schema knows permissions, fingerprints, headings, models and two kinds of index. Build in five stages, and go on only when there is a proof for each. Publish with a clear README, a table of results and an honest list of what still fails. A finished and measured project says more than any certificate.</p>
 {recap([
     'The capstone, <b>Ask the Handbook</b>, uses every part of this subject.',
     'Write a <b>one page design</b> with targets before coding.',
