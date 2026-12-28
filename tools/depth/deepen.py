@@ -37,7 +37,7 @@ def lessons(src):
         tail = src.index('\n', end + 2)
         while src[end:tail].count('[') != src[end:tail].count(']'):      # the keyword list may run over several lines
             tail = src.index('\n', tail + 1)
-        out.append({'id': m[1], 'title': m[2], 'a': m.start(), 'b': tail, 'body': src[m.end():end], 'kw': src[end + 5:tail]})
+        out.append({'id': m[1], 'title': m[2], 'a': m.start(), 'b': tail, 'body': src[m.end():end], 'kw': src[end + 6:tail]})
     return out
 
 
@@ -88,6 +88,9 @@ def render(text, have, where):
             items.clear()
 
     def inline(t):
+        parts = re.split(r'(<[^>]+>|`[^`]+`)', t)            # curly quotes, but not inside tags and code
+        parts[::2] = [re.sub(r'"([^"]*)"', r'&ldquo;\1&rdquo;', x).replace("'", '&rsquo;') for x in parts[::2]]
+        t = ''.join(parts)
         t = re.sub(r'`([^`]+)`', lambda m: '<code>' + html.escape(m[1], quote=False) + '</code>', t)
         return t.replace('\\', '\\\\').replace('{', '{{').replace('}', '}}').replace("'''", "\\'\\'\\'")
 

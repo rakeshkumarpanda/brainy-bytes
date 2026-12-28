@@ -16,7 +16,7 @@ const path = require('path'), { chromium } = require('playwright');
         if (link) link.click();
         await wait(150);
         out.push(`\n===== ${l.id} | ${l.querySelector('h2').textContent}`);
-        for (const c of l.querySelectorAll('.cc-out, .cv-out, .out pre, .out')) if (!c.querySelector('.out, pre') && c.textContent.trim()) out.push('OUTPUT\n' + c.textContent.trim());
+        for (const c of l.querySelectorAll('.cc-out, .cv-out, .out pre, .out, .pgv-out, .rg-tsout pre')) if (!c.querySelector('.out, pre') && c.textContent.trim()) out.push('OUTPUT\n' + c.textContent.trim());
         for (const v of l.querySelectorAll('.cvz')) {
           const st = v.cvzState, say = () => { const r = v.querySelector('.z-read'); return r ? T(r) : ''; };
           out.push('ANIMATION ' + (v.querySelector('h3, h4, .z-t') || v).textContent.trim().slice(0, 100));
