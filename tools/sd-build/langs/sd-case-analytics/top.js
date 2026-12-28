@@ -1,5 +1,4 @@
 // Three servers counted songs. Each one sends only its own best three. Who is number one of all?
-
 const servers = [{ ant: 90, bee: 85, cat: 80, owl: 79 },
   { dog: 95, elk: 88, fox: 84, owl: 78 },
   { gnu: 92, hen: 86, jay: 81, owl: 77 }];

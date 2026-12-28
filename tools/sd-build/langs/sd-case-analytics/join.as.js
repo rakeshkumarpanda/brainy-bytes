@@ -1,11 +1,9 @@
 //== starter
-
 function join(parts) {
   // your code here
   return [0, 0, 0];
 }
 //== solution
-
 function join(parts) {
   const edges = [10, 50, 100, 500, 1000];
   const add = (pick) => parts.reduce((total, part) => total + pick(part), 0);

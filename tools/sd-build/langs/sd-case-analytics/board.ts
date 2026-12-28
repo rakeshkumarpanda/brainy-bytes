@@ -1,4 +1,4 @@
-//@note All numbers of TypeScript are floating point numbers, exact up to 2**53, and so are the scores of Redis. So the trick with the time works with ordinary numbers on both sides. mulberry32 is a well known small random generator with a seed.
+//@note All numbers of TypeScript are floating point numbers, exact up to 2 to the power of 53, and so are the scores of Redis. So the trick with the time works with ordinary numbers on both sides. mulberry32 is a well known small random generator with a seed.
 //@varies The random points of TypeScript are others than those of Python, so the players, points and places differ. The place from Redis and the place counted by hand are equal here too.
 // A leaderboard for 200,000 players on a real Redis: the top, my place, my neighbours, and what happens with equal points.
 import { createClient } from "redis";

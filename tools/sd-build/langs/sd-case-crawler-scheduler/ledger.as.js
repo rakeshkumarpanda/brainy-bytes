@@ -1,11 +1,9 @@
 //== starter
-
 function ledger(events, lease) {
   // your code here
   return ["?", 0];
 }
 //== solution
-
 function ledger(events, lease) {
   let holder = null, done = null;
   let until = 0, number = 0;

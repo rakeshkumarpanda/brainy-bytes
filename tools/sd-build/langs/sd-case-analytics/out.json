@@ -19,7 +19,7 @@
 "run": true
 },
 "javascript": {
-"sha": "8747b7b15fee4e13",
+"sha": "a994304c6e4d3d92",
 "wants": [
 "[60,700,500]",
 "[5,9,10]",
@@ -108,7 +108,7 @@
 "out": "top three: [(p088055, 999998), (p059356, 999994), (p027776, 999974)]\np123456 has 643,360 points and place 71,037\ncounted by hand: 71037\naround me: [(p188873, 643370), (p123456, 643360), (p012507, 643359)]\nafter 5,000 more points: place 70,041\nequal points, plain: [zoe, adam]   with the time: [adam, zoe]\npoints of adam: 500   exact up to 4,194,304 points"
 },
 "javascript": {
-"sha": "b1953f0801dcaac9",
+"sha": "56fd21ca01e3ad4c",
 "out": "top three: [(p122351, 999998), (p103567, 999992), (p063289, 999984)]\np123456 has 354,680 points and place 128,964\ncounted by hand: 128964\naround me: [(p009959, 354682), (p123456, 354680), (p114908, 354673)]\nafter 5,000 more points: place 127,972\nequal points, plain: [ 'zoe', 'adam' ]   with the time: [ 'adam', 'zoe' ]\npoints of adam: 500   exact up to 4,194,304 points"
 },
 "rust": {
@@ -116,7 +116,7 @@
 "out": "top three: [(\"p014100\", 999996), (\"p055188\", 999989), (\"p189493\", 999987)]\np123456 has 661,680 points and place 67,522\ncounted by hand: 67522\naround me: [(\"p089377\", 661682), (\"p123456\", 661680), (\"p042777\", 661680)]\nafter 5,000 more points: place 66,511\nequal points, plain: [\"zoe\", \"adam\"]   with the time: [\"adam\", \"zoe\"]\npoints of adam: 500   exact up to 4,194,304 points"
 },
 "typescript": {
-"sha": "bd98d7cc2b192954",
+"sha": "69b76cb864fc69e5",
 "out": "top three: [(p122351, 999998), (p103567, 999992), (p063289, 999984)]\np123456 has 354,680 points and place 128,964\ncounted by hand: 128964\naround me: [(p009959, 354682), (p123456, 354680), (p114908, 354673)]\nafter 5,000 more points: place 127,972\nequal points, plain: [ 'zoe', 'adam' ]   with the time: [ 'adam', 'zoe' ]\npoints of adam: 500   exact up to 4,194,304 points"
 }
 },
@@ -220,7 +220,7 @@
 "step": true
 },
 "javascript": {
-"sha": "678f16e4212715bf",
+"sha": "dd80271dbe24b52c",
 "out": "each sends its best 3: [ [ 'dog', 95 ], [ 'gnu', 92 ], [ 'ant', 90 ] ]\neach sends everything: [ [ 'owl', 234 ], [ 'dog', 95 ], [ 'gnu', 92 ] ]\ndivided by song first: [ [ 'owl', 234 ], [ 'dog', 95 ], [ 'gnu', 92 ] ]",
 "run": true,
 "step": true

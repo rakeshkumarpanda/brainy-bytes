@@ -35,7 +35,7 @@ await once(server.listen(PORT, "127.0.0.1"), "listening");
 async function visit(url) {
   const { hostname, pathname } = new URL(url);
   const request = http.get({ host: "127.0.0.1", port: PORT, path: pathname, headers: { Host: hostname, "User-Agent": "TeaBot" }, timeout: 5000 });
-  const [reply] = await once(request, "response") ;
+  const [reply] = await once(request, "response");
   return { status: reply.statusCode ?? 0, text: await readText(reply) };
 }
 

@@ -41,10 +41,10 @@ async function finish(con, loan, result) {
 }
 
 console.log("two schedulers plan the invoice run of minute 0:", await plan(db, "invoices", 0), "and", await plan(db, "invoices", 0), "row");
-const a = (await take(db, 5));
+const a = await take(db, 5);
 console.log("  5 s  worker A borrows", a.job, "with number", a.token, "until second 65, and then stands still");
 console.log(" 30 s  worker B looks for work:", await take(db, 30));
-const b = (await take(db, 70));
+const b = await take(db, 70);
 console.log(" 70 s  worker B borrows", b.job, "with number", b.token);
 console.log(" 90 s  worker B finishes: ", await finish(db, b, "sent by B"), "row changed");
 console.log(" 95 s  worker A wakes up: ", await finish(db, a, "sent by A"), "rows changed");

@@ -21,7 +21,7 @@
 "run": true
 },
 "javascript": {
-"sha": "12d4f3760c1e70fe",
+"sha": "85527d53ec9df650",
 "wants": [
 "[\"B\",2]",
 "[\"A\",1]",
@@ -143,7 +143,7 @@
 "out": "result: {page: 13, same content: 1, forbidden: 2, site limit: 1, error: 0}\npages fetched for each site: {tea.example: 4, news.example: 2, cal.example: 8}\nthe web server says: shortest pause for one site at least 0.1 s: true\nthe web server says: visits to /basket: 0   visits to down.example besides robots.txt: 0"
 },
 "javascript": {
-"sha": "f59180f87832ce93",
+"sha": "2e322436b00fdb4d",
 "out": "result: {\"page\":13,\"same content\":1,\"forbidden\":2,\"site limit\":1,\"error\":0}\npages fetched for each site: {\"tea.example\":4,\"news.example\":2,\"cal.example\":8}\nthe web server says: shortest pause for one site at least 0.1 s: true\nthe web server says: visits to /basket: 0   visits to down.example besides robots.txt: 0"
 },
 "rust": {
@@ -165,7 +165,7 @@
 "out": "two schedulers plan the invoice run of minute 0: 1 and 0 row\n  5 s  worker A borrows invoices with number 1 until second 65, and then stands still\n 30 s  worker B looks for work: null\n 70 s  worker B borrows invoices with number 2\n 90 s  worker B finishes:  1 row changed\n 95 s  worker A wakes up:  0 rows changed\n       the run says: (done, sent by B)\neight workers, 400 runs due at once: done 400   done twice 0   still waiting 0"
 },
 "javascript": {
-"sha": "ac1fce6efc615c93",
+"sha": "e311f82524df4a5c",
 "out": "two schedulers plan the invoice run of minute 0: 1 and 0 row\n  5 s  worker A borrows invoices with number 1 until second 65, and then stands still\n 30 s  worker B looks for work: undefined\n 70 s  worker B borrows invoices with number 2\n 90 s  worker B finishes:  1 row changed\n 95 s  worker A wakes up:  0 rows changed\n       the run says: { state: 'done', result: 'sent by B' }\neight workers, 400 runs due at once: done 400   done twice 0   still waiting 0"
 },
 "rust": {
