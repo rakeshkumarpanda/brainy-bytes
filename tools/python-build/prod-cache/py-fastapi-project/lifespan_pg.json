@@ -1,0 +1,20 @@
+{
+"hash": "eb3856a669389b4999cfc1ffdb640e11bd43094c11bea2e9624832778d212aee",
+"out": "start: engine ready, PostgreSQL 16\nlive:  {'status': 'ok'}\nready: {'database': True, 'pool_size': 5}\n20 ready checks at once: {200} with a pool of 5\nstop:  engine disposed\nstart up refused: database \"no_such_db\" does not exist",
+"ran": "2026-12-25",
+"seconds": 1.2,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0",
+"asgi-lifespan": "2.1.0"
+}
+}

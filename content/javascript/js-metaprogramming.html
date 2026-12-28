@@ -21,7 +21,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🔬 JavaScript in depth</span><span>›</span><span>Chapter 18 of 34</span></div>
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=javascript" target="_top">🟨 JavaScript</a><span>›</span><span>🔬 JavaScript in depth</span><span>›</span><span>Chapter 18 of 47</span></div>
   <header class="hero" id="top" data-say="top">
     <div class="hero-row"><span class="em">🪞</span><div><h1>Objects in depth and metaprogramming</h1><p class="lead">Change how objects behave: property descriptors, getters and setters, freeze, seal and preventExtensions, well known symbols such as toPrimitive and util.inspect.custom, Proxy and Reflect for validation, logging and retries, tagged templates for safe HTML and SQL, and decorators.</p></div></div>
     <div class="chips"><span class="chip">⏱️ About 17 min read</span><span class="chip">📚 6 parts</span><span class="chip">🎬 1 animations</span><span class="chip">▶ 6 runnable examples</span><span class="chip">🏋️ 4 hands-on exercises</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 8 calculations</span><span class="chip">🧪 4 QA essential parts</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
@@ -213,7 +213,7 @@ Feature: Login
 <section class="card reveal jsec" id="decorators" data-say="decorators"><div class="sec-num">Part 5</div><h2><span class="sec-em">🎀</span><span>Decorators</span></h2>
 
 <p>A <b>decorator</b> is a function written as <code>@name</code> before a class, method, field or accessor. It receives the original and can replace or wrap it. Test frameworks use decorators for steps, retries, timeouts and dependency injection.</p>
-<div class="codewrap" data-k="decorators"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Decorators wrap methods and classes · Runs in chapter 25 with TypeScript</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Decorators are a TC39 proposal (listed at stage 2.7 in October 2026). TypeScript 5 and later supports them today (chapter 25),</span>
+<div class="codewrap" data-k="decorators"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Decorators wrap methods and classes · Runs in chapter 28 with TypeScript</span><button type="button" class="copy">Copy</button></div><pre class="src main"><span class="c">// Decorators are a TC39 proposal (listed at stage 2.7 in October 2026). TypeScript 5 and later supports them today (chapter 28),</span>
 <span class="c">// and Babel can compile them for JavaScript.</span>
 <span class="k">class</span> <span class="t">CheckoutPage</span> {
   <span class="a">@step</span>(<span class="s">"Pay with card"</span>)          <span class="c">// log the step in the report</span>
@@ -258,7 +258,7 @@ console.log(calls);</pre><div class="out"><span>Output</span><pre>[
   &#x27;POST https://api.shop.test/v1/products {&quot;name&quot;:&quot;Pen&quot;,&quot;price&quot;:40}&#x27;,
   &#x27;DELETE https://api.shop.test/v1/carts/c-19/items/PEN&#x27;
 ]</pre></div></div>
-<p>Each property read adds a part to the path, and the verb at the end sends the request. The same trick is used by real clients for large APIs. Pair it with TypeScript types (chapter 24) so the editor suggests only valid paths.</p>
+<p>Each property read adds a part to the path, and the verb at the end sends the request. The same trick is used by real clients for large APIs. Pair it with TypeScript types (chapter 27) so the editor suggests only valid paths.</p>
 </section>
 
   <section class="card reveal" id="real-life"></section>

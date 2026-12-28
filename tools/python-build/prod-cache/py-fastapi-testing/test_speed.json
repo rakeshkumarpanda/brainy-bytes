@@ -1,0 +1,13 @@
+{
+"hash": "4a844b7412a54d182181ea7907972a9e48822140943cd15849ec314c99b39634",
+"out": "one test with 20 tables          ms   for 1,000 tests\ncopy a template database       27.2            27.2 s\ncreate and drop tables         39.1            39.1 s\nTRUNCATE afterwards            25.2            25.2 s\nROLLBACK afterwards             0.8             0.8 s",
+"ran": "2026-12-26",
+"seconds": 2.0,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"asyncpg": "0.32.0"
+}
+}

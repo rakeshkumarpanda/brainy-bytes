@@ -1,0 +1,61 @@
+# 7.1 Observability: seeing inside a running system
+# Practice tasks. Fill in each function, then run this file.
+# From the Brainy Bytes System Design subject. Run it with: python3 <this file>
+# It runs offline with plain Python on made up data.
+
+
+# ------------------------------------------------------------------ the checker
+# check(tests) runs each test and says PASS or FAIL. A test is a pair: the call to make and the answer we expect.
+import json
+
+
+def check(name, tests):
+    passed = 0
+    for call, expected in tests:
+        try:
+            got = eval(call)
+        except Exception as error:
+            got = "error: " + type(error).__name__ + ": " + str(error)
+        if json.dumps(got, sort_keys=True, default=repr) == json.dumps(expected, sort_keys=True, default=repr):
+            passed = passed + 1
+            print("  PASS", call)
+        else:
+            print("  FAIL", call, "expected", repr(expected), "but got", repr(got))
+    print(name + ":", passed, "of", len(tests), "tests pass")
+    return passed == len(tests)
+
+
+# ================================================================== task 1: The critical path of a trace
+# Write self_times(spans). spans is a list of tuples (id, parent, start, end) with whole numbers in
+# ms. The children of one span never overlap and lie inside their parent. Return a dictionary that
+# gives for each id the time that the span worked itself, which is its duration without the
+# durations of its direct children.
+# Hint: Give each span its full duration first, then take the duration of each span away from its
+# parent.
+
+def self_times(spans):
+    # your code here
+    return {}
+
+
+# ================================================================== task 2: A percentile from buckets
+# Write quantile(q, bounds, counts). q lies between 0 and 1. bounds are the upper limits of the
+# buckets in rising order, the first bucket begins at 0. counts[i] is the number of values that are
+# at most bounds[i], so the counts never fall. Find the first bucket whose count is at least q ×
+# total and return the value inside it, assuming an even spread, rounded to one decimal. Return None
+# if there are no values.
+# Hint: rank = q × total. Then go through the buckets until the count reaches it.
+
+def quantile(q, bounds, counts):
+    # your code here
+    return None
+
+
+if __name__ == "__main__":
+    results = []
+    results.append(check("Task 1: The critical path of a trace", [("self_times([('a', None, 0, 100)])", {'a': 100}), ("self_times([('a', None, 0, 100), ('b', 'a', 20, 80)])", {'a': 40, 'b': 60}), ("self_times([('g', None, 0, 260), ('o', 'g', 20, 250), ('s', 'o', 50, 90), ('p', 'o', 90, 250)])", {'g': 30, 'o': 30, 's': 40, 'p': 160}), ('self_times([])', {})]))
+    results.append(check("Task 2: A percentile from buckets", [('quantile(0.99, [25, 50, 100, 500, 1000], [1178, 1180, 1180, 1180, 1200])', 700.0), ('quantile(0.5, [100, 200], [50, 100])', 100.0), ('quantile(0.75, [100, 200], [50, 100])', 150.0), ('quantile(0.5, [100], [0])', None), ('quantile(0.1, [10, 20], [100, 100])', 1.0)]))
+    if all(results):
+        print("Every task passes. Well done!")
+    else:
+        print("Some tests fail. Read the FAIL lines, fix the code and run the file again.")

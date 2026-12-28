@@ -1,0 +1,15 @@
+{
+"hash": "60da7e67eb9f6c79f10f89f1e4ea70764af7443210a1ccdb3d40919ca11d5e31",
+"out": "100 requests per second for 4 s, the server can do 50\nwithout a limit\n   answered with 200: all   the slowest of them: about 4 s\n   refused with 503:  none\nwith --limit-concurrency 20\n   answered with 200: about half   the slowest of them: under 0.6 s\n   refused with 503:  about half, each within 0.1 s",
+"ran": "2026-12-26",
+"seconds": 13.9,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

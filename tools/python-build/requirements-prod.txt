@@ -1,0 +1,36 @@
+# The Production web backends part (prod-topics/). Versions pinned, because services.py keys its cache on them.
+# Install on top of requirements.txt:  uv pip install -r requirements.txt -r requirements-prod.txt
+fastapi==0.168.4
+starlette==1.11.2
+pydantic==2.14.4
+pydantic-settings==2.16.4
+sqlalchemy[asyncio]==2.1.10
+alembic==1.20.1
+asyncpg==0.32.0
+psycopg[binary]==3.3.11
+httpx==0.29.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
+anyio==4.16.0
+celery[redis]==5.7.0
+kombu==5.7.0
+redis==8.2.1
+django==6.1.4
+django-tasks-db==0.13.0
+pyjwt==2.15.1
+uvicorn==0.58.0
+python-multipart==0.0.37
+asgi-lifespan==2.1.0
+aiosqlite==0.22.1
+# chapters 1.5 to 2.2
+websockets==17.4
+httptools==0.9.0
+uvloop==0.24.0
+prometheus-client==0.27.0
+opentelemetry-sdk==1.46.2
+opentelemetry-instrumentation-fastapi==0.67b2
+opentelemetry-instrumentation-httpx==0.67b2
+opentelemetry-instrumentation-sqlalchemy==0.67b2
+gunicorn==27.0.1
+psycopg-pool==3.3.4
+whitenoise==6.12.0

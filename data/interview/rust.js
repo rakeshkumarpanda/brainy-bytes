@@ -45,6 +45,11 @@ IQ_SETS["rust"] = {
     "8",
     "Design and scenarios",
     "Performance, API design and what to do when things go wrong."
+   ],
+   [
+    "9",
+    "Axum and sqlx",
+    "Extractors and status codes, shared state, checked queries, transactions and Drop, logins, tests, and refusing work on a bad day."
    ]
   ],
   "key": "rust-interview"
@@ -681,6 +686,134 @@ IQ_SETS["rust"] = {
    "hint": "Count the system calls.",
    "answer": "Wrap the File in a BufWriter. Each write to a plain File is a system call, a trip into the operating system. BufWriter collects bytes in memory and writes them in large chunks, so a million writes become a few hundred system calls. Call flush, or let it drop, so the last bytes reach the file.",
    "explain": "<p>Reading works the same way with BufReader and its lines method. Errors from the final flush on drop are ignored, so call flush yourself when the data matters.</p>"
+  },
+  {
+   "id": "axum-extractors",
+   "topic": "Axum and sqlx",
+   "lv": "e",
+   "q": "What is an extractor in Axum, and why does <code>Json&lt;T&gt;</code> have to be the last argument of a handler?",
+   "hint": "Think of what can be read many times and what only once.",
+   "answer": "An extractor takes one part of the request and turns it into a typed value. I write the type into the arguments, such as <code>Path&lt;u32&gt;</code> or <code>State&lt;AppState&gt;</code>, and Axum fills it before the handler runs. If one of them fails, Axum sends an error answer and my handler is never called. <code>Json</code> uses up the body, and a body can be read only once, so only the last argument may do that.",
+   "explain": "<p>The refusals are worth knowing by number, because they tell who has to repair what. A path like <code>/books/two</code> gives 400 for <code>Path&lt;u32&gt;</code>. JSON that breaks off in the middle also gives 400. Good JSON with a missing field gives 422. And a perfect body gives 415 when the header <code>content-type</code> does not say JSON, which happens to everybody who uses <code>curl -d</code>.</p><p>It is a common guess that the order is a matter of speed, or that a word in the path gives a 404. The address did fit the route, only the value did not fit the type. The handler signature is also a promise that the compiler checks. If <code>Json</code> stands in front of another extractor, the program does not compile as a handler.</p>",
+   "points": [
+    "Typed parts of the request",
+    "A failed extractor answers by itself",
+    "The body can be read once",
+    "400, 415 and 422 mean different repairs"
+   ]
+  },
+  {
+   "id": "axum-state-clone",
+   "topic": "Axum and sqlx",
+   "lv": "m",
+   "q": "Axum clones the state for each request. This program does the same without Axum. What does it print?",
+   "hint": "Ask for each field what clone really copies.",
+   "answer": "It prints <code>plain 1</code> and <code>shared 0</code>. Cloning the plain map copies the whole map, so the handler removed the book from its own copy, and the next request still sees it. Cloning an <code>Arc</code> only makes one more pointer to the same map, so the change is visible to everybody.",
+   "explain": "<p>The first half is a nasty bug, because it compiles, runs and gives no error. The handler says that the last copy was lent, and the next visitor gets it again. So everything in the state should be a cheap handle, such as an <code>Arc</code> or a database pool, which is a handle already.</p><p>The kind of protection depends on the data. Settings that never change need an <code>Arc</code> and no lock. A counter needs an atomic. A table that is read and changed needs a lock, and looking and changing must happen under the same guard. Do not hold a <code>std</code> guard across an <code>await</code>. The future can then not move between threads, and the handler does not compile. Moving to the Mutex of Tokio makes it compile, and then everybody stands in line for each database call.</p>",
+   "kind": "Output",
+   "code": "use std::collections::HashMap;\nuse std::sync::{Arc, Mutex};\n\n#[derive(Clone)]\nstruct AppState {\n    plain: HashMap<u32, String>,\n    shared: Arc<Mutex<HashMap<u32, String>>>,\n}\n\nfn handler(state: AppState) {\n    let mut state = state;\n    state.plain.remove(&1);\n    state.shared.lock().unwrap().remove(&1);\n}\n\nfn main() {\n    let books = HashMap::from([(1, \"Dune\".to_string())]);\n    let state = AppState { plain: books.clone(), shared: Arc::new(Mutex::new(books)) };\n    handler(state.clone()); // one request\n    println!(\"plain {}\", state.plain.len());\n    println!(\"shared {}\", state.shared.lock().unwrap().len());\n}\n",
+   "acode": "plain 1\nshared 0"
+  },
+  {
+   "id": "axum-unwrap-handler",
+   "topic": "Axum and sqlx",
+   "lv": "m",
+   "q": "A handler contains an <code>unwrap()</code> that meets an error. What does the client see, and how should errors in Axum be written?",
+   "hint": "The panic ends one task. Ask who is left to write an answer.",
+   "answer": "Without any extra layer the client sees a closed connection and no status at all, because the task that should write the response has ended. The service itself keeps running. I return <code>Result&lt;T, AppError&gt;</code> from handlers and implement <code>IntoResponse</code> for <code>AppError</code>, so the question mark works everywhere and one place decides on the status. As a net for the unexpected I add <code>CatchPanicLayer</code>, which turns a panic into a 500.",
+   "explain": "<p>Most people expect a 500, since other frameworks do this by themselves. The difference matters in practice. A client that gets no status cannot tell a bug from a network failure and will probably repeat the request.</p><p>In <code>AppError</code> I separate two groups. A missing book or a conflict is news for the client and gets its own status and text. A database error is my problem, so its details go into the log and the client reads only a general sentence. The layer is a net and not a plan. A handler that relies on it has no useful message for anybody.</p>",
+   "kind": "Scenario",
+   "acode": "impl IntoResponse for AppError {\n    fn into_response(self) -> Response {\n        let (status, text) = match self {\n            AppError::NotFound(what) => (StatusCode::NOT_FOUND, format!(\"no such {what}\")),\n            AppError::Conflict(why) => (StatusCode::CONFLICT, why),\n            AppError::Internal(details) => {\n                tracing::error!(%details, \"internal error\");\n                (StatusCode::INTERNAL_SERVER_ERROR, \"something went wrong\".to_string())\n            }\n        };\n        (status, Json(serde_json::json!({ \"error\": text }))).into_response()\n    }\n}"
+  },
+  {
+   "id": "sqlx-checked",
+   "topic": "Axum and sqlx",
+   "lv": "m",
+   "q": "What does the exclamation mark in <code>sqlx::query_as!</code> change, and how can a build server compile the project without a database?",
+   "hint": "The macro asks somebody a question while the program compiles.",
+   "answer": "The macro sends the text of the query to a real database during the build. A misspelled column or a parameter of the wrong type is then a compile error. The function <code>query_as</code> without the exclamation mark finds the same mistake only when the line runs. For the build server I run <code>cargo sqlx prepare</code>, which stores the answers in the folder <code>.sqlx</code>. I check that folder in, and with <code>SQLX_OFFLINE=true</code> the macro reads from it.",
+   "explain": "<p>The macro checks the shape of the query and not its meaning. A query without the condition on the owner compiles happily, so tests with a real database are still needed. To keep the folder honest, <code>cargo sqlx prepare --check</code> runs in the automatic tests and fails when somebody changed a query and forgot to prepare.</p><p>Both forms send values separately from the text, so both are safe from SQL injection when I use placeholders. Saying that the macro is the safe one and the function is not is a common mistake. One surprise is asked often. <code>count(*)</code> comes back as an <code>Option</code>, because PostgreSQL does not promise that a calculated column is never null. Writing <code>AS \"n!\"</code> tells the macro that I know better.</p>",
+   "follow": [
+    "When do you have to use the function and not the macro?",
+    "What does sqlx do when an applied migration file was edited?"
+   ]
+  },
+  {
+   "id": "sqlx-tx-drop",
+   "topic": "Axum and sqlx",
+   "lv": "m",
+   "q": "A transaction in sqlx is rolled back when it is dropped without a commit. This small type copies the idea. What does the program print, and which mistake does it make possible?",
+   "hint": "Follow the value tx to the end of its scope in each call.",
+   "answer": "It prints <code>commit</code> for the first call, <code>rollback</code> for the second and <code>rollback</code> for the third. In the second call the question mark leaves the function early, so <code>tx</code> is dropped before the commit. In the third call everything succeeds, but nobody called <code>commit</code>, so the work is thrown away as well.",
+   "explain": "<p>The good side is that no way out can be forgotten. A question mark, an early return, a panic or a time limit that drops the whole handler all end in a rollback. In languages without this you write it into each error branch.</p><p>The third call shows the price. The handler answers 201, no error appears, and the row is not there. The compiler warns only if <code>tx</code> is never used at all. So a test must read the row again after the request and not only check the status. A related slip is to run one query on the pool and not on <code>&amp;mut *tx</code>. It uses another connection and stays even after a rollback. A helper that takes <code>&amp;mut PgConnection</code> cannot make this mistake.</p>",
+   "kind": "Output",
+   "code": "struct Tx {\n    done: bool,\n}\n\nimpl Tx {\n    fn commit(mut self) {\n        self.done = true;\n    }\n}\n\nimpl Drop for Tx {\n    fn drop(&mut self) {\n        println!(\"{}\", if self.done { \"commit\" } else { \"rollback\" });\n    }\n}\n\nfn insert(ok: bool) -> Result<(), String> {\n    if ok { Ok(()) } else { Err(\"not null\".into()) }\n}\n\nfn lend(ok: bool, forget: bool) -> Result<(), String> {\n    let tx = Tx { done: false };\n    insert(ok)?;\n    if !forget {\n        tx.commit();\n    }\n    Ok(())\n}\n\nfn main() {\n    let _ = lend(true, false);\n    let _ = lend(false, false);\n    let _ = lend(true, true);\n}\n",
+   "acode": "commit\nrollback\nrollback"
+  },
+  {
+   "id": "sqlx-last-copy",
+   "topic": "Axum and sqlx",
+   "lv": "h",
+   "q": "A library lends books. Write the function that takes one copy, so that the last copy goes to only one person, even if five instances of the service run.",
+   "hint": "Looking and changing must be one step for the database.",
+   "answer": "I use one <code>UPDATE</code> that subtracts one and has <code>copies &gt; 0</code> in its condition, and I look at the number of changed rows. If it is 1, this request got the copy. If it is 0, there was none left and I answer 409. The first update locks the row, the others wait, and then PostgreSQL checks the condition again with the new number.",
+   "explain": "<p>The course sent 100 people to 10 copies. Reading the number into Rust and writing it back lent 49 books in that run, although each request had its own transaction and the table forbids a number below zero. The value 0 is allowed, so the <code>CHECK</code> had nothing to refuse. With the single statement exactly 10 went home with a book.</p><p>A Rust <code>Mutex</code> around the function is the tempting answer in this language. It protects one process, and with five instances there are five locks. If Rust has to decide something between reading and writing, <code>SELECT ... FOR UPDATE</code> gives the same result and holds the lock longer. The loan itself is written in the same transaction, which is why the function takes a connection and not the pool.</p>",
+   "kind": "Coding",
+   "acode": "async fn take_copy(tx: &mut PgConnection, book: i64) -> Result<(), AppError> {\n    let done = sqlx::query!(\n        \"UPDATE books SET copies = copies - 1 WHERE id = $1 AND copies > 0\",\n        book\n    )\n    .execute(&mut *tx)\n    .await?;\n    if done.rows_affected() == 0 {\n        return Err(AppError::Conflict(\"no copy left\".into()));\n    }\n    Ok(())\n}"
+  },
+  {
+   "id": "axum-password-hash",
+   "topic": "Axum and sqlx",
+   "lv": "h",
+   "q": "You check passwords with Argon2 in an Axum handler. Under many logins all other routes become slow as well. Show how you run the hash, and explain where the limit has to be given back.",
+   "hint": "An async task gives its thread back only at an await.",
+   "answer": "One Argon2 check needs about 15 milliseconds of pure calculation and about 19 MiB of memory. In a handler it holds a worker thread, so even the health check has to wait. I run it with <code>spawn_blocking</code>. Because Tokio allows up to 512 blocking threads, I also need a limit, so a semaphore gives out a few permits. The permit moves into the closure, so it is given back when the calculation ends.",
+   "explain": "<p>The place of the permit is the interesting part. If it stays outside, a client that hangs up drops the future and frees the permit, while the hash goes on, because a blocking calculation cannot be stopped. Then more hashes run than the limit allows, and 512 of them would need almost 10 GB.</p><p>Two more points belong to a login. For an unknown name I check against a dummy hash. Otherwise the answer comes in 1 millisecond for strangers and in 16 for members, and the time tells who has an account. And the slow hash is only for passwords. A session token has 32 random bytes that nobody can guess, so a fast SHA-256 is right for it. Making the hash weaker to win speed is the wrong repair, since the slowness is what protects the passwords after a theft.</p>",
+   "kind": "Coding",
+   "acode": "async fn check(gate: Arc<Semaphore>, password: String, stored: String) -> Result<bool, AppError> {\n    let permit = timeout(Duration::from_secs(2), gate.acquire_owned())\n        .await\n        .map_err(|_| AppError::Busy)?                       // 503, try again\n        .map_err(|e| AppError::Internal(e.to_string()))?;\n    spawn_blocking(move || {\n        let _permit = permit; // free again when the hash is ready\n        PasswordHash::new(&stored)\n            .is_ok_and(|h| Argon2::default().verify_password(password.as_bytes(), &h).is_ok())\n    })\n    .await\n    .map_err(|e| AppError::Internal(e.to_string()))\n}"
+  },
+  {
+   "id": "axum-session-or-jwt",
+   "topic": "Axum and sqlx",
+   "lv": "m",
+   "q": "Would you use sessions in a table or JWTs for the login of an Axum service? An account must sometimes be locked at once.",
+   "hint": "Ask who is consulted when a request arrives.",
+   "answer": "If locking at once is a requirement, I take a session. The browser gets a long random token in an <code>HttpOnly</code> and <code>Secure</code> cookie, and the table holds its SHA-256 with the member and an end date. Each request asks the table, so deleting the row ends the login immediately. A JWT is checked with the signature alone. That saves the query and means that a token stays good until it expires.",
+   "explain": "<p>JWTs fit when several services have to check a login without asking a common table. Then I keep them short, for example 15 minutes, and pair them with a refresh token in a table. Everybody can read the content of a JWT, so no secret belongs in it. Only changing it breaks the signature.</p><p>The belief that JWTs are the modern and faster choice makes people skip the question. A lookup by primary key is a very quick query, and a logout that does not really log out is hard to explain. Whichever I choose, a logged in user is not yet allowed to see everything. The query for a loan needs the member in its <code>WHERE</code>, and for a foreign loan the answer is 404, so that nobody can find out which loans exist.</p>",
+   "kind": "Scenario",
+   "points": [
+    "Session: asked each time, can be taken back",
+    "JWT: no query, good until it expires",
+    "Store only the hash of the token",
+    "Owner check in the query"
+   ]
+  },
+  {
+   "id": "axum-testing",
+   "topic": "Axum and sqlx",
+   "lv": "m",
+   "q": "How do you test an Axum service without opening a port, and what does <code>#[sqlx::test]</code> add?",
+   "hint": "A Router is a value that turns a request into a response.",
+   "answer": "I build the router in <code>lib.rs</code>, so that tests can import it, and call it with <code>oneshot</code> from tower. It takes one request and returns the response, with routes, extractors, layers and status codes, but without a network. <code>#[sqlx::test]</code> gives each test function its own new PostgreSQL database with all migrations applied and hands me the pool. Tests can then run in parallel and never see the rows of another.",
+   "explain": "<p>The database is deleted when the test is green and stays when it is red, so I can look inside. I replace only what is outside of my program, such as the mail provider. A fake store for everything is tempting because it is fast. But then no SQL runs, and a query without the condition on the owner stays invisible.</p><p>The most valuable tests in such a project look at refusals and at the state afterwards. One sends the request of a stranger and expects 404. One lends a book and then reads the row, because a forgotten <code>commit</code> still answers 201. For code that waits, <code>start_paused = true</code> lets the clock of Tokio jump, so a sleep of 60 seconds takes no time. It must not be combined with a real database. While the test waits for the network, the clock jumps to the time limit of the pool, and the test fails with <code>PoolTimedOut</code>.</p>",
+   "acode": "#[sqlx::test(fixtures(\"library\"))]\nasync fn a_loan_is_really_stored(db: PgPool) {\n    let app = app(db.clone());\n    let request = Request::post(\"/books/1/loans\")\n        .header(header::CONTENT_TYPE, \"application/json\")\n        .body(Body::from(r#\"{\"member\":\"asha\",\"days\":14}\"#))\n        .unwrap();\n\n    let response = app.oneshot(request).await.unwrap();\n    assert_eq!(response.status(), StatusCode::CREATED);\n\n    let loans: i64 = sqlx::query_scalar(\"SELECT count(*) FROM loans\")\n        .fetch_one(&db)\n        .await\n        .unwrap();\n    assert_eq!(loans, 1); // finds a forgotten commit\n}"
+  },
+  {
+   "id": "axum-overload",
+   "topic": "Axum and sqlx",
+   "lv": "x",
+   "q": "A search in your Axum service takes 200 ms and four can run at once. At noon far more requests arrive than that. Design what the service does, and choose the numbers.",
+   "hint": "Calculate how long a visitor may wait, and how many places in front of him that allows.",
+   "answer": "The service can do 20 searches a second. If more arrive, the line grows without an end, and soon all answers come too late for people who have already left. So I let in only as many as can be served in time and refuse the rest at once with 503 and <code>Retry-After</code>. If a visitor should wait at most 600 ms, three rounds of four fit, so 12 may be inside. In tower that is <code>LoadShedLayer</code> in front of <code>GlobalConcurrencyLimitLayer</code> with 12, and <code>HandleErrorLayer</code> outside to write the answer.",
+   "explain": "<p>The course sent 40 requests at once. Without the limit all 40 got an answer and the last one waited for 2 seconds. With it 12 were answered within 600 ms and 28 learned after a few milliseconds that they should come back. With 400 requests the open route would need 20 seconds, and the guarded one still 600 ms.</p><p>The concurrency limit alone is the mistake to avoid. It makes the others wait without an upper bound, so the line is only harder to see. Longer time limits and more retries make it longer still, and a larger pool moves the crowd to the database. I would put the limit only on the search, so that a wave of searches cannot stop somebody from returning a book, and keep <code>/live</code> outside of it, or the platform restarts a service that is merely busy. Then I count the refusals. A few in a wave are fine. The same ones every noon mean a quicker query or more servers.</p>",
+   "kind": "Design",
+   "acode": "let shed = ServiceBuilder::new()\n    .layer(HandleErrorLayer::new(too_busy))      // makes a 503 with Retry-After\n    .layer(LoadShedLayer::new())                 // full means no, at once\n    .layer(GlobalConcurrencyLimitLayer::new(12)); // 4 at work and 8 in line\n\nlet app = Router::new()\n    .route(\"/search\", get(search).layer(shed))\n    .route(\"/live\", get(|| async { \"ok\" }));",
+   "points": [
+    "Capacity: 4 / 0.2 s = 20 a second",
+    "Places: 20 × 0.6 s = 12",
+    "Refuse at once, do not queue",
+    "Limit single routes, never /live"
+   ]
   }
  ]
 };

@@ -1,0 +1,15 @@
+{
+"hash": "8a6940141c72b8dc78bae70cf5a01e50279cc8f038a49b1ca4264561383a4d61",
+"out": "files: ['README', 'env.py', 'script.py.mako', 'versions']\nGenerating migrations/versions/0001_create_author_and_book.py ...  done\ninside 0001, upgrade():\n    op.create_table('author',\n    sa.Column('id', sa.Integer(), nullable=False),\n    sa.Column('name', sa.String(length=100), nullable=False),\n    op.create_table('book',\n    sa.Column('id', sa.Integer(), nullable=False),\n    sa.Column('title', sa.String(length=200), nullable=False),\n    sa.Column('author_id', sa.Integer(), nullable=False),\n    sa.ForeignKeyConstraint(['author_id'], ['author.id'], ),\ncurrent: 0001 (head)\nGenerating migrations/versions/0002_add_isbn_and_index.py ...  done\ninside 0002, upgrade() and then downgrade():\n    op.add_column('book', sa.Column('isbn', sa.String(length=13), nullable=True))\n    op.create_index(op.f('ix_book_author_id'), 'book', ['author_id'], unique=False)\n    op.drop_index(op.f('ix_book_author_id'), table_name='book')\n    op.drop_column('book', 'isbn')\nthe SQL of 0002, printed and not run:\n    ALTER TABLE book ADD COLUMN isbn VARCHAR(13);\n    CREATE INDEX ix_book_author_id ON book (author_id);\n    UPDATE alembic_version SET version_num='0002' WHERE alembic_version.version_num = '0001';\nhistory, newest first:\n    0001 -> 0002 (head), add isbn and index\n    <base> -> 0001, create author and book\nafter downgrade -1: 0001",
+"ran": "2026-12-25",
+"seconds": 0.7,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"alembic": "1.20.1",
+"asyncpg": "0.32.0"
+}
+}

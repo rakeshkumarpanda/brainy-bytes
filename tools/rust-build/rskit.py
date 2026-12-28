@@ -36,7 +36,7 @@ _cat = None
 PLANNED = {'rs-' + s for s in (
     'intro setup vars types funcs control ownership borrow structs enums collections errors modules generics traits '
     'lifetimes closures iterators testing patterns smart threads sync async unsafe macros cli serde web db wasm cargo '
-    'perf design embedded new careers').split()}
+    'perf design embedded new careers axum-app axum-data axum-auth axum-test axum-ship').split()}
 
 
 class RKit(Kit):

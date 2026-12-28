@@ -1,0 +1,16 @@
+{
+"hash": "bf6e7f2a4ae302c022bfc2f11e58bce850e3c95f3d65f04d5221cea2b1b656eb",
+"out": "plain   broadcast of 200 updates still not finished after 3 s\n        the fast reader got fewer than half of them\nqueued  broadcast of 200 updates finished, some old updates of the slow reader were dropped\n        the fast reader got all 200 of them",
+"ran": "2026-12-26",
+"seconds": 5.2,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0",
+"websockets": "17.4"
+}
+}

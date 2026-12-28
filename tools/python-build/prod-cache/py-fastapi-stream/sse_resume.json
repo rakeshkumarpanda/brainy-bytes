@@ -1,0 +1,15 @@
+{
+"hash": "9abba4868e895aeb3811a8566094820aeb282cf1fab8e28f2fc1cae5bf658c36",
+"out": "content-type: text/event-stream; charset=utf-8\ncache-control: no-cache\nx-accel-buffering: no\nfirst connection:\n   | : order 7, starting after event 0\n   | retry: 2000\n   | \n   | event: status\n   | data: {\"status\": \"paid\"}\n   | id: 1\n   | \n   | event: status\n   | data: {\"status\": \"packed\"}\n   | id: 2\n   | \n   | event: status\n   | data: {\"status\": \"handed to the carrier\"}\n   | id: 3\n   | \nconnection lost. last id = 3  finished = False\nsecond connection, with the header Last-Event-ID: 3\n   | : order 7, starting after event 3\n   | retry: 2000\n   | \n   | event: status\n   | data: {\"status\": \"in your city\"}\n   | id: 4\n   | \n   | event: status\n   | data: {\"status\": \"delivered\"}\n   | id: 5\n   | \n   | event: end\n   | data: bye\n   | \nlast id = 5  finished = True",
+"ran": "2026-12-26",
+"seconds": 1.5,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calling other services and surviving their bad days · Java</title>
+<meta name="description" content="HTTP clients and resilience in Spring Boot 4.2: RestClient and the translation of status codes, HTTP interfaces with groups, connect and read timeouts, @Retryable with backoff and jitter, idempotency keys, @ConcurrencyLimit, circuit breakers with Spring Cloud 2026.0 and Resilience4j, protection against SSRF, and tests with @RestClientTest and a silent server. Every output comes from a real run.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="stylesheet" href="../../assets/extras.css">
+<link rel="stylesheet" href="../../assets/learn.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/jsplay.css">
+<link rel="stylesheet" href="../../assets/xv.css">
+<link rel="stylesheet" href="../../assets/spring.css">
+
+<!-- md3 --><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&icon_names=account_tree,arrow_back,arrow_forward,auto_stories,bug_report,casino,check_circle,chevron_right,close,code,computer,dark_mode,database,dns,emoji_events,expand_more,fullscreen,fullscreen_exit,history,home,light_mode,lightbulb,list,menu,menu_open,open_in_new,play_arrow,psychology,quiz,school,search,shield,task_alt,terminal,timer,travel_explore&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/md3.css"><!-- /md3 -->
+<!-- pathskin --><link rel="stylesheet" href="../../assets/pathskin.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a class="home-link" href="../../subject.html?s=java" target="_top">☕ Java</a><span>›</span><span>🍃 Spring Boot</span><span>›</span><span>Chapter 41 of 46</span></div>
+  <header class="hero" id="top" data-say="top">
+    <div class="hero-row"><span class="em">📞</span><div><h1>Calling other services and surviving their bad days</h1><p class="lead">Until now your service only answered. In this chapter it picks up the phone itself. It asks a supplier and a bank, and it learns what to do when they say no, when they are slow and when nobody answers at all. The calls take a few lines. The rest of the chapter is about keeping your own house open while the neighbour has trouble.</p></div></div>
+    <div class="chips"><span class="chip">⏱️ About 110 min read</span><span class="chip">📚 8 parts</span><span class="chip">🎬 8 animations</span><span class="chip">🍃 17 Spring Boot apps really started</span><span class="chip">▶ 0 examples run on a real JDK</span><span class="chip">🎯 12 quiz questions</span><span class="chip">🧮 7 calculations</span><button type="button" class="listen-btn" id="listenAll">🎧 Listen in 6 languages</button></div>
+    <div class="jdk-note">Every Spring Boot app below was built with Maven from the files shown (Spring Boot 4.2.1) and started on openjdk version &quot;25.0.5.1&quot; 2026-11-17 when this page was built. The requests were sent with curl to the running app, so every response and log line is real. The build ran each app on a free port and the page shows 8080, the port your own app uses. Log lines are shown without their date and process id.</div>
+  </header>
+  <nav class="toc" aria-label="Parts of this chapter"><a href="#call"><span>📞</span>Asking another service: RestClient</a><a href="#iface"><span>🔌</span>A client without a body: HTTP interfaces</a><a href="#time"><span>⏳</span>How long do you wait: timeouts</a><a href="#retry"><span>🔁</span>Trying again without doing harm</a><a href="#limit"><span>🚪</span>A door for three: limits on calls at the same time</a><a href="#breaker"><span>⚡</span>The fuse: circuit breakers and Spring Cloud</a><a href="#test"><span>🎯</span>Testing a client without the partner</a><a href="#lab"><span>🧫</span>Hands on lab, assignments and solutions</a><a class="spec" href="#comic">🖼️ Comic</a><a class="spec" href="#real-life">🌍 Real life</a><a class="spec" href="#quiz">🎯 Quiz</a><a class="spec" href="#numbers">🧮 Number crunch</a></nav>
+  <section class="card reveal" id="comic"></section>
+
+<section class="card reveal jsec" id="call" data-say="call"><div class="sec-num">Part 1</div><h2><span class="sec-em">📞</span><span>Asking another service: RestClient</span></h2>
+<p>A restaurant runs out of rice at noon. The cook picks up the phone and calls the supplier. Several things can happen now. The supplier says that twelve bags are there. Or he says that he has never sold this kind of rice. Or he shouts that he has no time. Or nobody picks up. A good cook reacts differently to each of the four. A bad one runs into the dining room and tells the guests that the restaurant is broken.</p>
+<p>Up to now your service answered requests. In this chapter it also makes them. It asks a supplier, a bank or another team in your company, over HTTP. The program that asks is called the <b>client</b>, and the same service can be a server for its guests and a client of its supplier. The important difference to a method call is that the answer can be missing. All of this chapter is about the case that it is.</p>
+<h3>A client in one class</h3>
+<p><b>RestClient</b> is the tool of Spring for such calls. You describe the request in a chain of methods, and the last one sends it. Boot adds it with <code>spring-boot-starter-restclient</code> and gives you a prepared builder. For this page the supplier lives in the same program under another address, so that you can run everything with one jar. The call still goes through the network code.</p>
+<div class="codewrap tests boot" data-k="raw"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The first call, and the first misunderstanding · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/SupplierClient.java</div><pre class="src" data-file="src/main/java/com/example/shop/SupplierClient.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+<span class="k">import</span> org.springframework.web.client.<span class="t">RestClient</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">SupplierClient</span> {
+
+    <span class="k">public</span> <span class="k">record</span> <span class="t">Stock</span>(<span class="t">String</span> dish, <span class="k">int</span> left) {}
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+
+    <span class="k">public</span> <span class="t">SupplierClient</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="a">@Value</span>(<span class="s">"${shop.supplier-url}"</span>) <span class="t">String</span> url) {
+        <span class="k">this</span>.http = builder.baseUrl(url).build();
+    }
+
+    <span class="k">public</span> <span class="t">Stock</span> stock(<span class="t">String</span> dish) {
+        <span class="k">return</span> http.get()
+                .uri(<span class="s">"/stock/{dish}"</span>, dish)
+                .retrieve()
+                .body(<span class="t">Stock</span>.<span class="k">class</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/SupplierClient.java</summary><ol><li><b>Line 10</b> <code>public record Stock(String dish, int left) {}</code><span>Only the fields that we need. The supplier also sends a shelf.</span></li><li><b>Line 14</b> <code>public SupplierClient(RestClient.Builder builder, @Value(&quot;${shop.supplier-url}&quot;) String url) {</code><span>The builder of Boot knows your JSON settings, timeouts, metrics and tracing.</span></li><li><b>Line 15</b> <code>this.http = builder.baseUrl(url).build();</code><span>The address comes from the settings, so a test can use another one.</span></li><li><b>Line 20</b> <code>.uri(&quot;/stock/{dish}&quot;, dish)</code><span>The value is filled in and encoded. Never add it to the text with a plus sign.</span></li><li><b>Line 21</b> <code>.retrieve()</code><span>Prepare the exchange. Statuses from 400 upwards will become exceptions.</span></li><li><b>Line 22</b> <code>.body(Stock.class);</code><span>Now the request goes out, and the JSON becomes a record.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Supplier.java</div><pre class="src" data-file="src/main/java/com/example/shop/Supplier.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.http.<span class="t">HttpStatus</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+<span class="k">import</span> org.springframework.web.server.<span class="t">ResponseStatusException</span>;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Supplier</span> {
+
+    <span class="k">record</span> <span class="t">Stock</span>(<span class="t">String</span> dish, <span class="k">int</span> left, <span class="t">String</span> shelf) {}
+
+    <span class="a">@GetMapping</span>(<span class="s">"/supplier/stock/{dish}"</span>)
+    <span class="t">Stock</span> stock(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="t">System</span>.out.println(<span class="s">"supplier: asked for ["</span> + dish + <span class="s">"]"</span>);
+        <span class="k">return</span> <span class="k">switch</span> (dish) {
+            <span class="k">case</span> <span class="s">"Idli"</span> -&gt; <span class="k">new</span> <span class="t">Stock</span>(<span class="s">"Idli"</span>, <span class="n">12</span>, <span class="s">"B4"</span>);
+            <span class="k">case</span> <span class="s">"Vada"</span> -&gt; <span class="k">throw</span> <span class="k">new</span> <span class="t">ResponseStatusException</span>(<span class="t">HttpStatus</span>.<span class="t">SERVICE_UNAVAILABLE</span>);
+            <span class="k">default</span> -&gt; <span class="k">throw</span> <span class="k">new</span> <span class="t">ResponseStatusException</span>(<span class="t">HttpStatus</span>.<span class="t">NOT_FOUND</span>);
+        };
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Supplier.java</summary><ol><li><b>Line 12</b> <code>@GetMapping(&quot;/supplier/stock/{dish}&quot;)</code><span>The supplier lives in the same program here, under another address. The request still goes over HTTP.</span></li></ol></details><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">shop:
+  supplier-url: http://localhost:${server.port}/supplier</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.084 seconds (process running for 2.485)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/dishes/Idli</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 25
+Date: Fri, 25 Dec 2026 18:07:28 GMT
+
+{&quot;dish&quot;:&quot;Idli&quot;,&quot;left&quot;:12}</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/dishes/Pizza</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 500 
+{&quot;timestamp&quot;:&quot;2026-12-25T18:07:29.175Z&quot;,&quot;status&quot;:500,&quot;error&quot;:&quot;Internal Server Error&quot;,&quot;path&quot;:&quot;/dishes/Pizza&quot;}</pre></div><div class="out"><span>App log</span><pre>supplier: asked for [Idli]
+supplier: asked for [Pizza]
+org.springframework.web.client.HttpClientErrorException$NotFound: 404 Not Found: &quot;{&quot;timestamp&quot;:&quot;2026-12-25T18:07:29.155Z&quot;,&quot;status&quot;:404,&quot;error&quot;:&quot;Not Found&quot;,&quot;path&quot;:&quot;/supplier/stock/Pizza&quot;}&quot;</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>The first request worked. The supplier sent three fields and our record has two. The field <i>shelf</i> was ignored, so the supplier may add fields later without breaking us. The second request asked for a pizza, which the supplier does not know. He answered 404. RestClient turns every status from 400 upwards into an exception, and since nobody caught it, the guest got a 500. This answer is wrong. It says that our program is broken, and somebody may be woken at night because of it. In truth a guest asked for something that does not exist.</p>
+<h3>Three kinds of bad news</h3>
+<p>The statuses are sorted into families, and each family needs its own reaction. A number from 400 to 499 says that the request is the problem. It throws a <code>HttpClientErrorException</code>, with subclasses such as <code>NotFound</code>. The same request will fail again tomorrow. A number from 500 upwards says that the supplier has a problem, and it throws a <code>HttpServerErrorException</code>. Later it may work. And if there is no status at all, because the line broke or nobody listened, you get a <code>ResourceAccessException</code>. In this third case you do not even know whether the supplier heard you.</p>
+<p>In the animation the supplier answers 404 and nobody translates. Predict what the guest gets, then switch on the two translations one after the other.</p>
+<div class="viz" data-viz="jkstat"></div>
+<p>With both switches on, the guest gets 404 for an unknown dish and 502 for a supplier who is away. Only the status 400 still ends as a 500, and there it is right. We sent nonsense, so our program is indeed broken.</p>
+<h3>Translate at the border</h3>
+<p>The place for the translation is the client class. It returns an <code>Optional</code> for the case that a dish is unknown, and it throws an exception of our own for everything that means <i>away</i>. The rest of the program does not learn that HTTP is used.</p>
+<div class="codewrap tests boot" data-k="mapped"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Answers in our own words · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/SupplierClient.java</div><pre class="src" data-file="src/main/java/com/example/shop/SupplierClient.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">Optional</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+<span class="k">import</span> org.springframework.web.client.*;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">SupplierClient</span> {
+
+    <span class="k">public</span> <span class="k">record</span> <span class="t">Stock</span>(<span class="t">String</span> dish, <span class="k">int</span> left) {}
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+
+    <span class="k">public</span> <span class="t">SupplierClient</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="a">@Value</span>(<span class="s">"${shop.supplier-url}"</span>) <span class="t">String</span> url) {
+        <span class="k">this</span>.http = builder.baseUrl(url).build();
+    }
+
+    <span class="k">public</span> <span class="t">Optional</span>&lt;<span class="t">Stock</span>&gt; stock(<span class="t">String</span> dish) {
+        <span class="k">try</span> {
+            <span class="k">return</span> <span class="t">Optional</span>.ofNullable(http.get().uri(<span class="s">"/stock/{dish}"</span>, dish).retrieve().body(<span class="t">Stock</span>.<span class="k">class</span>));
+        } <span class="k">catch</span> (<span class="t">HttpClientErrorException</span>.<span class="t">NotFound</span> e) {
+            <span class="k">return</span> <span class="t">Optional</span>.empty();
+        } <span class="k">catch</span> (<span class="t">HttpServerErrorException</span> | <span class="t">ResourceAccessException</span> e) {
+            <span class="k">throw</span> <span class="k">new</span> <span class="t">SupplierAway</span>(e);
+        }
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">class</span> <span class="t">SupplierAway</span> <span class="k">extends</span> <span class="t">RuntimeException</span> {
+        <span class="t">SupplierAway</span>(<span class="t">Throwable</span> cause) {
+            <span class="k">super</span>(<span class="s">"The supplier gave no usable answer"</span>, cause);
+        }
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/SupplierClient.java</summary><ol><li><b>Line 22</b> <code>} catch (HttpClientErrorException.NotFound e) {</code><span>The supplier does not know the dish. That is an answer and no failure.</span></li><li><b>Line 24</b> <code>} catch (HttpServerErrorException | ResourceAccessException e) {</code><span>No answer at all: connection refused, timeout, broken line.</span></li><li><b>Line 29</b> <code>public static class SupplierAway extends RuntimeException {</code><span>Our word for it. Nobody outside this class needs to know HTTP.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/ShopController.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopController.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.http.*;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopController</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">SupplierClient</span> supplier;
+
+    <span class="k">public</span> <span class="t">ShopController</span>(<span class="t">SupplierClient</span> supplier) {
+        <span class="k">this</span>.supplier = supplier;
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/dishes/{dish}"</span>)
+    <span class="k">public</span> <span class="t">ResponseEntity</span>&lt;<span class="t">SupplierClient</span>.<span class="t">Stock</span>&gt; dish(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="k">return</span> <span class="t">ResponseEntity</span>.of(supplier.stock(dish));
+    }
+
+    <span class="a">@ExceptionHandler</span>
+    <span class="t">ProblemDetail</span> away(<span class="t">SupplierClient</span>.<span class="t">SupplierAway</span> e) {
+        <span class="k">return</span> <span class="t">ProblemDetail</span>.forStatusAndDetail(<span class="t">HttpStatus</span>.<span class="t">BAD_GATEWAY</span>, <span class="s">"We cannot ask our supplier right now."</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/ShopController.java</summary><ol><li><b>Line 17</b> <code>return ResponseEntity.of(supplier.stock(dish));</code><span>An empty Optional becomes 404.</span></li><li><b>Line 22</b> <code>return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, &quot;We cannot ask our supplier right now.&quot;);</code><span>502 says that we are fine and somebody behind us is not.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.204 seconds (process running for 2.566)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/dishes/Pizza</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 404 </pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/dishes/Vada</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 502 
+{&quot;detail&quot;:&quot;We cannot ask our supplier right now.&quot;,&quot;status&quot;:502,&quot;title&quot;:&quot;Bad Gateway&quot;}</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; &#x27;localhost:8080/dishes/Idli%3Fadmin=true&#x27;</pre></div><div class="out"><span>Response</span><pre>404</pre></div><div class="out"><span>App log</span><pre>supplier: asked for [Pizza]
+supplier: asked for [Vada]
+supplier: asked for [Idli?admin=true]</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Pizza is now a 404 and vada, for which the supplier has no time, a 502 with a sentence that a person can read. The third request tried a trick. The name of the dish contained a question mark and <code>admin=true</code>. The log shows that the supplier received it as one name, <code>[Idli?admin=true]</code>. This is the work of the template <code>/stock/{dish}</code>. It encodes the value, so that a question mark stays a character of the name. With <code>"/stock/" + dish</code> it would have started a list of parameters, and a guest could have added his own to your request.</p>
+<h3>When the guest chooses the address</h3>
+<p>Some programs go further and let the guest give a complete address, for example for the preview of a picture. Then your server becomes a messenger who walks wherever he is sent, also to machines that only your server can reach. This attack is called <b>server side request forgery</b>. A list of allowed hosts is the best protection. Boot 4 has a second one, a filter that all clients use as soon as it is a bean.</p>
+<div class="codewrap tests boot" data-k="filter"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Addresses that the client may not visit · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/OnlyOutside.java</div><pre class="src" data-file="src/main/java/com/example/shop/OnlyOutside.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.http.client.<span class="t">InetAddressFilter</span>;
+<span class="k">import</span> org.springframework.context.annotation.*;
+
+<span class="a">@Configuration</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">OnlyOutside</span> {
+
+    <span class="a">@Bean</span>
+    <span class="t">InetAddressFilter</span> onlyPublicAddresses() {
+        <span class="k">return</span> <span class="t">InetAddressFilter</span>.externalAddresses();
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.019 seconds (process running for 2.404)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s &#x27;localhost:8080/preview?url=http://localhost:8080/actuator/env&#x27;</pre></div><div class="out"><span>Response</span><pre>refused: Filtered host &#x27;localhost&#x27;</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s &#x27;localhost:8080/preview?url=http://169.254.169.254/latest/&#x27;</pre></div><div class="out"><span>Response</span><pre>refused: Filtered host &#x27;169.254.169.254&#x27;</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Both requests were refused before a connection was opened. The first one aimed at the program itself, the second at an address where cloud machines keep data about themselves, including keys. The filter looks at the numeric address and not at the name, so a harmless looking name that points inside is caught as well. If your requests leave through a proxy, the filter does not help, because then the proxy looks up the name. The <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html">guide of OWASP</a> lists the other layers of protection.</p>
+<h3>Which client, and which not</h3>
+<p>Always take the builder from Boot and never <code>RestClient.create()</code>. The builder carries your JSON settings and your timeouts, and it passes on the number of the trace, as you saw in chapter 9. Make the client once in the constructor. It is safe for many threads. In older code you will meet <code>RestTemplate</code>, which does the same with other methods. Since Framework 7.1 it is marked as deprecated and will be removed one day. <code>WebClient</code> belongs to the reactive programs, which are not part of this course. A common belief is that a library from the supplier would be better than a client of your own. Sometimes it is. But it brings its own HTTP client, its own timeouts and its own versions of other libraries, and your eight lines bring nothing.</p>
+</section>
+<section class="card reveal jsec" id="iface" data-say="iface"><div class="sec-num">Part 2</div><h2><span class="sec-em">🔌</span><span>A client without a body: HTTP interfaces</span></h2>
+<p>In a hotel room there is a card beside the phone. <i>Reception 9, kitchen 12, laundry 14.</i> The guest does not need to know how the exchange in the cellar connects the lines. The card says whom he can reach and what for, and the exchange does the rest. If the laundry gets a new number, one line on the card changes.</p>
+<p>The client class from the last part had eight lines for a single question. A supplier with twenty addresses needs twenty such methods, and they look almost the same: get, address, retrieve, body. Repetition of this kind is boring to write and dangerous to read, since nobody notices the one that is a little different. You know the solution from chapter 5. There you wrote only the interface of a repository, and Spring Data wrote the class. The same is possible for HTTP.</p>
+<h3>Write down what can be asked</h3>
+<p>An <b>HTTP interface</b> is a Java interface whose methods carry the description of a request. <code>@GetExchange</code> stands for a GET, <code>@PostExchange</code> for a POST. The parameters use the annotations that you know from controllers: <code>@PathVariable</code>, <code>@RequestParam</code>, <code>@RequestBody</code>, <code>@RequestHeader</code>. They mean the same thing, seen from the other side of the line. On the main class <code>@ImportHttpServices</code> names the interfaces and puts them into a group.</p>
+<div class="codewrap tests boot" data-k="iface"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A client without a body · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/SupplierApi.java</div><pre class="src" data-file="src/main/java/com/example/shop/SupplierApi.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.web.bind.annotation.<span class="t">PathVariable</span>;
+<span class="k">import</span> org.springframework.web.service.annotation.*;
+
+<span class="a">@HttpExchange</span>(<span class="s">"/stock"</span>)
+<span class="k">public</span> <span class="k">interface</span> <span class="t">SupplierApi</span> {
+
+    <span class="k">record</span> <span class="t">Stock</span>(<span class="t">String</span> dish, <span class="k">int</span> left) {}
+
+    <span class="a">@GetExchange</span>(<span class="s">"/{dish}"</span>)
+    <span class="t">Stock</span> stock(<span class="a">@PathVariable</span> <span class="t">String</span> dish);
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/SupplierApi.java</summary><ol><li><b>Line 6</b> <code>@HttpExchange(&quot;/stock&quot;)</code><span>The common beginning of all addresses.</span></li><li><b>Line 11</b> <code>@GetExchange(&quot;/{dish}&quot;)</code><span>The counterpart of @GetMapping, seen from the other side.</span></li><li><b>Line 12</b> <code>Stock stock(@PathVariable String dish);</code><span>No body. Spring writes the class.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/ShopApplication.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopApplication.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">SpringApplication</span>;
+<span class="k">import</span> org.springframework.boot.autoconfigure.<span class="t">SpringBootApplication</span>;
+<span class="k">import</span> org.springframework.web.service.registry.<span class="t">ImportHttpServices</span>;
+
+<span class="a">@SpringBootApplication</span>
+<span class="a">@ImportHttpServices</span>(group = <span class="s">"supplier"</span>, types = <span class="t">SupplierApi</span>.<span class="k">class</span>)
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopApplication</span> {
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(<span class="t">String</span>[] args) {
+        <span class="t">SpringApplication</span>.run(<span class="t">ShopApplication</span>.<span class="k">class</span>, args);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/ShopApplication.java</summary><ol><li><b>Line 8</b> <code>@ImportHttpServices(group = &quot;supplier&quot;, types = SupplierApi.class)</code><span>Make a bean for this interface and put it into the group supplier.</span></li></ol></details><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">spring:
+  http:
+    serviceclient:
+      supplier:
+        base-url: http://localhost:${server.port}/supplier
+        connect-timeout: 1s
+        read-timeout: 2s</pre><details class="lnotes" open><summary>Line notes for src/main/resources/application.yaml</summary><ol><li><b>Line 4</b> <code>supplier:</code><span>The name of the group.</span></li><li><b>Line 5</b> <code>base-url: http://localhost:${server.port}/supplier</code><span>Address and timeouts for all interfaces of the group.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>the supplier is a jdk.proxy2.$Proxy62
+INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.721 seconds (process running for 2.052)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/dishes/Idli</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 200 
+{&quot;dish&quot;:&quot;Idli&quot;,&quot;left&quot;:12}</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -i localhost:8080/dishes/Pizza</pre></div><div class="out"><span>Response</span><pre>HTTP/1.1 500 </pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>At the start the controller printed the class of what it had received. It is a <code>$Proxy</code> with a number, a class that was made while the program started and that no file contains. When you call <code>stock("Idli")</code>, the proxy reads the annotations, builds the request, sends it with a RestClient and turns the answer into the record. The result is the same JSON as before.</p>
+<h3>One group for each partner</h3>
+<p>The word <code>supplier</code> appears twice, in the annotation and in the settings. It is the name of the <b>group</b>. All interfaces of a group share a base address, timeouts and headers. This fits real life. The supplier is quick and gets two seconds. The bank is slow and gets ten. If each partner is a group, each has its own block in the file, and the block for production can name another address without a change in the code.</p>
+<p>Follow one call by hand with the settings above.</p>
+<ol>
+<li>The controller calls <code>stock("Masala dosa")</code>.</li>
+<li>The base address of the group is <code>http://localhost:8080/supplier</code>.</li>
+<li><code>@HttpExchange("/stock")</code> adds <code>/stock</code>.</li>
+<li><code>@GetExchange("/{dish}")</code> adds the name, encoded: <code>/Masala%20dosa</code>.</li>
+<li>The request is <code>GET http://localhost:8080/supplier/stock/Masala%20dosa</code>, with one second to connect and two to answer.</li>
+<li>The return type is a record, so the body is read as JSON.</li>
+</ol>
+<p>When a call fails and you do not understand why, build the address in this way on paper and send it with curl. In most cases a slash is missing or there are two.</p>
+<h3>Errors are still yours</h3>
+<p>Look at the last request of the run. Pizza gave a 500 again. The interface has only removed the typing. It knows nothing about the meaning of a 404 for you. So a class of your own is still useful. It asks the interface and translates, as in the last part. The controllers use this class and not the interface.</p>
+<p>There is a second way. The return type <code>ResponseEntity&lt;Stock&gt;</code> gives you the status and the headers, but errors are thrown there as well. To change this for the whole group, you can register a handler for statuses with a bean of the type <code>RestClientHttpServiceGroupConfigurer</code>. It gets the builder of each group before the proxies are made. This is also the right place for a header that every request to this partner needs, such as a key. Keep the translation in one place, whichever you choose. If half of it sits in a handler and half in a class, the next person will look in the wrong one.</p>
+<h3>Sharing the interface with the other team</h3>
+<p>It looks clever to put the interface into a small library and to give it to both services. The server can even implement it in its controller, because the annotations work there too. Then both sides always agree, one would think. In truth the library ties them together. When the server changes a field, all clients have to be built again at the same moment, and that is exactly what separate services were meant to avoid. The agreement between two services is the JSON and not the Java type. Write your own interface with the fields that you need. Three methods and two fields are enough for most clients, even if the partner offers two hundred.</p>
+<p>If the partner publishes a description of all addresses in the format <b>OpenAPI</b>, tools can write such interfaces for you. This is worth it for a large partner. For a small one you will spend more time with the generator than with the typing.</p>
+<h3>When the chain is better</h3>
+<p>The interface is best for calls that look alike. If a call needs a decision in the middle, for example a different address for each country or a file that is read piece by piece, the chain of RestClient shows it more clearly. Both can live side by side. And a frequent mistake has nothing to do with syntax. The interface looks like any other Java type, so a colleague calls <code>stock()</code> in a loop over 50 dishes. That is 50 journeys through the network. A name such as <code>SupplierApi</code> reminds people that somebody has to walk. Better still is an address that takes many names at once, if the partner has one.</p>
+<p>In projects with Spring Cloud you may find <code>@FeignClient</code>. This was the common way before Spring had one of its own. The idea is identical, and the project recommends the interfaces of Spring for new code.</p>
+</section>
+<section class="card reveal jsec" id="time" data-say="time"><div class="sec-num">Part 3</div><h2><span class="sec-em">⏳</span><span>How long do you wait: timeouts</span></h2>
+<p>You call a friend and the phone rings. After ten rings you hang up. Nobody taught you this number, but everybody has one. Now imagine a person without it. He holds the phone to his ear until somebody answers, for an hour, for a day. He cannot cook in the meantime, he cannot open the door. One friend who is on holiday is enough to stop his life. A program is such a person, unless you give it a number.</p>
+<p>A <b>timeout</b> is the longest time that you are willing to wait. The general reasons are in the System Design chapter with the title <i>Resilience: when the neighbours are in trouble</i>. Read it if you like. Here we look at what Spring does when you say nothing, and where you write the number.</p>
+<h3>What happens by default</h3>
+<p>Our supplier has become slow. For each answer he needs three seconds. The controller measures how long it waited. The first start has no setting, and the second one has two.</p>
+<div class="codewrap tests boot" data-k="slow"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A supplier who needs three seconds · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/SlowSupplier.java</div><pre class="src" data-file="src/main/java/com/example/shop/SlowSupplier.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> com.sun.net.httpserver.<span class="t">HttpServer</span>;
+<span class="k">import</span> java.io.<span class="t">IOException</span>;
+<span class="k">import</span> java.net.<span class="t">InetSocketAddress</span>;
+<span class="k">import</span> java.util.concurrent.<span class="t">Executors</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">SlowSupplier</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">HttpServer</span> server;
+
+    <span class="k">public</span> <span class="t">SlowSupplier</span>() <span class="k">throws</span> <span class="t">IOException</span> {
+        server = <span class="t">HttpServer</span>.create(<span class="k">new</span> <span class="t">InetSocketAddress</span>(<span class="s">"localhost"</span>, <span class="n">0</span>), <span class="n">0</span>);
+        server.setExecutor(<span class="t">Executors</span>.newVirtualThreadPerTaskExecutor());
+        server.createContext(<span class="s">"/stock"</span>, exchange -&gt; {
+            <span class="k">try</span> { <span class="t">Thread</span>.sleep(<span class="n">3000</span>); } <span class="k">catch</span> (<span class="t">InterruptedException</span> e) { <span class="k">return</span>; }
+            <span class="k">byte</span>[] body = <span class="s">"12 left"</span>.getBytes();
+            exchange.sendResponseHeaders(<span class="n">200</span>, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+    }
+
+    <span class="k">public</span> <span class="t">String</span> url() {
+        <span class="k">return</span> <span class="s">"http://localhost:"</span> + server.getAddress().getPort();
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/SlowSupplier.java</summary><ol><li><b>Line 15</b> <code>server = HttpServer.create(new InetSocketAddress(&quot;localhost&quot;, 0), 0);</code><span>A small server from the JDK on a free port, with threads of its own.</span></li><li><b>Line 18</b> <code>try { Thread.sleep(3000); } catch (InterruptedException e) { return; }</code><span>Every answer takes three seconds.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/ShopController.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopController.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+<span class="k">import</span> org.springframework.web.client.*;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopController</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+
+    <span class="k">public</span> <span class="t">ShopController</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="t">SlowSupplier</span> supplier) {
+        <span class="k">this</span>.http = builder.baseUrl(supplier.url()).build();
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/stock"</span>)
+    <span class="k">public</span> <span class="t">String</span> stock() {
+        <span class="k">long</span> begin = <span class="t">System</span>.nanoTime();
+        <span class="k">try</span> {
+            <span class="k">return</span> http.get().uri(<span class="s">"/stock"</span>).retrieve().body(<span class="t">String</span>.<span class="k">class</span>) + ms(begin);
+        } <span class="k">catch</span> (<span class="t">ResourceAccessException</span> e) {
+            <span class="k">return</span> <span class="s">"no answer, "</span> + e.getMostSpecificCause().getClass().getSimpleName() + ms(begin);
+        }
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/menu"</span>)
+    <span class="k">public</span> <span class="t">String</span> menu() {
+        <span class="k">return</span> <span class="s">"Idli, Masala dosa"</span>;
+    }
+
+    <span class="k">static</span> <span class="t">String</span> ms(<span class="k">long</span> begin) {
+        <span class="k">return</span> <span class="s">" after "</span> + (<span class="t">System</span>.nanoTime() - begin) / <span class="n">1_000_000</span> + <span class="s">" ms"</span>;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/ShopController.java</summary><ol><li><b>Line 20</b> <code>} catch (ResourceAccessException e) {</code><span>This is what a timeout looks like for the caller.</span></li><li><b>Line 25</b> <code>@GetMapping(&quot;/menu&quot;)</code><span>Needs no supplier at all.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.745 seconds (process running for 2.042)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>12 left after 3077 ms</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --spring.http.clients.connect-timeout=1s --spring.http.clients.read-timeout=500ms</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.835 seconds (process running for 2.185)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>no answer, HttpTimeoutException after 527 ms</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>In the first run the call took a little over three seconds, and we got the stock. It would have waited three minutes too, or three hours. By default neither Boot nor the HTTP client of Java, which is used here, sets a limit for the answer. In the second run the client gave up after about half a second with a <code>HttpTimeoutException</code>, wrapped in the <code>ResourceAccessException</code> that you know. The supplier did not notice. He still finished his work after three seconds and sent the answer into nowhere. Keep this in mind for the next part.</p>
+<h3>Two different waits</h3>
+<p>There are two settings because there are two things to wait for. The <b>connect timeout</b> limits how long it takes until the other machine picks up. Within one data centre this takes about a millisecond, and between continents a few hundred. If nothing has happened after a second, nothing will. The <b>read timeout</b> limits the wait for the answer after that. It depends on the work that the partner does, so it is different for each one. With <code>spring.http.clients</code> you set both for all clients, and with <code>spring.http.serviceclient.supplier</code> for one group. Set the general one in every project on the first day. Then no client can exist without a limit.</p>
+<h3>One slow partner, and the menu is gone</h3>
+<p>Three seconds sound harmless. The danger is not the guest who waits. It is everything else. Tomcat has 200 threads by default, and each request keeps one until it is answered. For a small demonstration we allow only four. Four guests ask for the stock. A moment later a fifth guest opens the menu, a page that needs no supplier.</p>
+<div class="codewrap tests boot" data-k="jam"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Four guests ask for the stock, the fifth only wants the menu · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --server.tomcat.threads.max=4</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.738 seconds (process running for 2.096)</pre></div><div class="cmd"><span>Terminal</span><pre>$ for i in 1 2 3 4; do curl -s -o /dev/null localhost:8080/stock &amp; done; sleep 0.3; curl -s -w &#x27;  menu after %{time_total} s\n&#x27; localhost:8080/menu; wait</pre></div><div class="out"><span>Terminal output</span><pre>Idli, Masala dosa  menu after 2.920672 s</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --server.tomcat.threads.max=4 --spring.http.clients.read-timeout=500ms</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.723 seconds (process running for 2.071)</pre></div><div class="cmd"><span>Terminal</span><pre>$ for i in 1 2 3 4; do curl -s -o /dev/null localhost:8080/stock &amp; done; sleep 0.3; curl -s -w &#x27;  menu after %{time_total} s\n&#x27; localhost:8080/menu; wait</pre></div><div class="out"><span>Terminal output</span><pre>Idli, Masala dosa  menu after 0.338207 s</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Without a timeout the fifth guest waited almost three seconds for two words that were ready in the memory. All four threads were standing at the phone. With the timeout of half a second he waited only about a third of a second, until the first four had given up. In the real world the supplier does not need three seconds but a minute, and there are 200 threads and many more guests. Press Play and see how long the house stays open.</p>
+<div class="viz" data-viz="jktime"></div>
+<p>With 40 requests a second and no timeout all 200 threads were taken after 5 seconds. Now write 2 for the timeout. The number stays at 80, and 120 threads remain for the others. The rule in the last step is worth learning by heart: <i>threads in use = requests a second × seconds each one waits</i>. It tells you what your service can survive before you try it.</p>
+<p>Virtual threads, which chapter 3 switched on with one setting, move this limit away. A waiting virtual thread costs little, so thousands may wait. They do not remove the problem. Each waiting request still holds memory, perhaps a connection to the database, and always a guest. Which leads to a rule that has saved many services. Never call another service inside a <code>@Transactional</code> method. The connection from the pool of ten would wait together with you, as chapter 5 showed.</p>
+<h3>Which number is right</h3>
+<p>Do not guess it. Look at the times of the partner from the last weeks. The engineers of Amazon describe their way in the <a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter">Builders' Library</a>. They decide how many good answers they are willing to lose, for example 0.1 percent, and take the time that 99.9 percent of all answers stay below. Say the p99.9 of your supplier is 420 ms. Then 500 ms is a sensible timeout. With 100 ms you would throw away good answers, and with 30 seconds you would have no protection.</p>
+<p>Then look from the other side. A guest waits perhaps two seconds before he leaves. If your page asks three partners one after the other, each with a timeout of a second, the worst case is three seconds, and the guest has gone. This sum is your <b>time budget</b>. Either the timeouts become shorter, or the questions are asked at the same time, which is one of the assignments.</p>
+<p>A common belief is that a longer timeout is the careful choice, because fewer calls fail. It moves the failure to a worse place. A call that is given up after half a second hurts one guest a little. A call that is held for a minute hurts all guests who come after him. Another belief is that the timeout covers the whole call in every client. What exactly is measured differs between the HTTP libraries. For some it is the wait for the next piece of data, so an answer that drips can take longer. If this matters to you, try it with a slow server such as the one above.</p>
+</section>
+<section class="card reveal jsec" id="retry" data-say="retry"><div class="sec-num">Part 4</div><h2><span class="sec-em">🔁</span><span>Trying again without doing harm</span></h2>
+<p>You knock at a door and nobody opens. You knock again after a few seconds, then after a minute. Then you leave. This is polite and often works, because the person was only in the bath. Now think of a door with 500 people in front of it. If all of them knock every second, the person inside will never get out of the bath. And if the thing you ask for is <i>please send another pizza</i>, each knock may bring one more.</p>
+<p>These are the three questions of a <b>retry</b>, a repeated attempt. Is it worth it at all? How long is the pause? And is it harmless if the first attempt has worked after all? Since version 7 Spring has an answer to the first two in its core, without a further library.</p>
+<h3>One annotation</h3>
+<p><code>@Retryable</code> on a method means that Spring calls it again if it fails. Like <code>@Transactional</code> it works through a proxy, so the method must be called from another bean. Our supplier has become unreliable. He is busy for two calls and answers the third. Pizza is unknown to him, and for vada he is always busy.</p>
+<div class="codewrap tests boot" data-k="retry"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Try again, but not always · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/SupplierClient.java</div><pre class="src" data-file="src/main/java/com/example/shop/SupplierClient.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">Retryable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+<span class="k">import</span> org.springframework.web.client.*;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">SupplierClient</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+
+    <span class="k">public</span> <span class="t">SupplierClient</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="a">@Value</span>(<span class="s">"${shop.supplier-url}"</span>) <span class="t">String</span> url) {
+        <span class="k">this</span>.http = builder.baseUrl(url).build();
+    }
+
+    <span class="a">@Retryable</span>(includes = {<span class="t">HttpServerErrorException</span>.<span class="k">class</span>, <span class="t">ResourceAccessException</span>.<span class="k">class</span>},
+            maxRetries = <span class="n">3</span>, delay = <span class="n">100</span>, multiplier = <span class="n">2</span>, jitter = <span class="n">30</span>, maxDelay = <span class="n">1000</span>)
+    <span class="k">public</span> <span class="t">String</span> stock(<span class="t">String</span> dish) {
+        <span class="k">return</span> http.get().uri(<span class="s">"/stock/{dish}"</span>, dish).retrieve().body(<span class="t">String</span>.<span class="k">class</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/SupplierClient.java</summary><ol><li><b>Line 17</b> <code>@Retryable(includes = {HttpServerErrorException.class, ResourceAccessException.class},</code><span>Only for these. A 404 is not in the list.</span></li><li><b>Line 18</b> <code>maxRetries = 3, delay = 100, multiplier = 2, jitter = 30, maxDelay = 1000)</code><span>Three more after the first, so four calls at most. The pauses begin at 100 ms and double.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Supplier.java</div><pre class="src" data-file="src/main/java/com/example/shop/Supplier.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.*;
+<span class="k">import</span> java.util.concurrent.atomic.<span class="t">AtomicInteger</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">HttpStatus</span>;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+<span class="k">import</span> org.springframework.web.server.<span class="t">ResponseStatusException</span>;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Supplier</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">AtomicInteger</span> calls = <span class="k">new</span> <span class="t">AtomicInteger</span>();
+
+    <span class="a">@GetMapping</span>(<span class="s">"/supplier/stock/{dish}"</span>)
+    <span class="t">String</span> stock(<span class="a">@PathVariable</span> <span class="t">String</span> dish) {
+        <span class="k">int</span> n = calls.incrementAndGet();
+        <span class="k">if</span> (dish.equals(<span class="s">"Pizza"</span>)) {
+            <span class="t">System</span>.out.println(<span class="s">"supplier: call "</span> + n + <span class="s">", unknown dish"</span>);
+            <span class="k">throw</span> <span class="k">new</span> <span class="t">ResponseStatusException</span>(<span class="t">HttpStatus</span>.<span class="t">NOT_FOUND</span>);
+        }
+        <span class="k">if</span> (dish.equals(<span class="s">"Vada"</span>) || n % <span class="n">3</span> != <span class="n">0</span>) {
+            <span class="t">System</span>.out.println(<span class="s">"supplier: call "</span> + n + <span class="s">", busy"</span>);
+            <span class="k">throw</span> <span class="k">new</span> <span class="t">ResponseStatusException</span>(<span class="t">HttpStatus</span>.<span class="t">SERVICE_UNAVAILABLE</span>);
+        }
+        <span class="t">System</span>.out.println(<span class="s">"supplier: call "</span> + n + <span class="s">", answered"</span>);
+        <span class="k">return</span> <span class="s">"12 left"</span>;
+    }
+}</pre><div class="fname">📄 src/main/java/com/example/shop/ShopApplication.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopApplication.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.<span class="t">SpringApplication</span>;
+<span class="k">import</span> org.springframework.boot.autoconfigure.<span class="t">SpringBootApplication</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">EnableResilientMethods</span>;
+
+<span class="a">@SpringBootApplication</span>
+<span class="a">@EnableResilientMethods</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopApplication</span> {
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(<span class="t">String</span>[] args) {
+        <span class="t">SpringApplication</span>.run(<span class="t">ShopApplication</span>.<span class="k">class</span>, args);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/ShopApplication.java</summary><ol><li><b>Line 8</b> <code>@EnableResilientMethods</code><span>Without this line the annotation is only decoration.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.896 seconds (process running for 2.252)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/dishes/Idli</pre></div><div class="out"><span>Response</span><pre>12 left, 408 ms</pre></div><div class="out"><span>App log</span><pre>supplier: call 1, busy
+supplier: call 2, busy
+supplier: call 3, answered</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/dishes/Pizza</pre></div><div class="out"><span>Response</span><pre>NotFound, 11 ms</pre></div><div class="out"><span>App log</span><pre>supplier: call 4, unknown dish</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/dishes/Vada</pre></div><div class="out"><span>Response</span><pre>ServiceUnavailable, 807 ms</pre></div><div class="out"><span>App log</span><pre>supplier: call 5, busy
+supplier: call 6, busy
+supplier: call 7, busy
+supplier: call 8, busy</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>For idli the supplier was called three times, and the guest got his answer after about 0.4 seconds without noticing anything. Pizza was called only once. The list in <code>includes</code> names errors of the server and missing answers, and a 404 is neither. Asking again would not have invented a pizza. For vada there were four calls, the first one and three retries. Then the last exception went on to the caller. Note the counting. <code>maxRetries</code> counts the repetitions and not the calls. If you leave everything out, you get three retries with a pause of a second for every exception, which is rarely what you want.</p>
+<h3>The pause grows, and it is never exact</h3>
+<p>With <code>delay = 100</code> and <code>multiplier = 2</code> the pauses are 100, 200 and 400 ms. This is called <b>exponential backoff</b>. A short trouble is over after the first pause. A longer one is not helped by more knocking. The value <code>jitter = 30</code> moves each pause at random by up to 30 ms. It looks like a detail, but imagine a supplier who falls over at twelve o'clock with 500 clients on the line. All of them would come back after exactly 100 ms, and then again after exactly 200. With <b>jitter</b> they are spread out.</p>
+<div class="viz" data-viz="jkretry"></div>
+<p>Set the failing calls to 9 and the time of one call to 500, as if every attempt ran into a timeout. The guest now waits 2.7 seconds for an error. Attempts and timeouts belong in one calculation. An attribute <code>timeout</code> limits the time for all attempts together, and one of the assignments uses it.</p>
+<h3>Retries multiply</h3>
+<p>Your service asks a second one, this one asks a third, and the third asks a database. Each team has read that retries are good and has added three calls. Then the database goes down.</p>
+<div class="viz" data-viz="jkstorm"></div>
+<p>One click made 81 calls. With five layers it would be 243, the number that Amazon gives as a warning in the <a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter">article mentioned above</a>. The advice there is to repeat at one single point. The article calls retries selfish, because the client takes more of the time of the server to improve its own chances. In September 2015 this was seen at a large scale. In a part of the database service DynamoDB, storage servers did not receive a piece of information in time, asked again and kept the load so high that the operators had to <a href="https://aws.amazon.com/message/5467D2/">pause the requests</a> before they could add machines.</p>
+<h3>The order that was paid twice</h3>
+<p>Reading the stock twice hurts nobody. A payment is different. Our bank books the money at once, but its first answer takes 1.5 seconds, and our timeout is 0.5. The client repeats when no answer came. The first start sends the plain request, and the second sends a key along.</p>
+<div class="codewrap tests boot" data-k="twice"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One order, two payments · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/BankClient.java</div><pre class="src" data-file="src/main/java/com/example/shop/BankClient.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.<span class="t">UUID</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">Retryable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+<span class="k">import</span> org.springframework.web.client.*;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">BankClient</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+
+    <span class="k">public</span> <span class="t">BankClient</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="a">@Value</span>(<span class="s">"${shop.bank-url}"</span>) <span class="t">String</span> url) {
+        <span class="k">this</span>.http = builder.baseUrl(url).build();
+    }
+
+    <span class="a">@Retryable</span>(includes = <span class="t">ResourceAccessException</span>.<span class="k">class</span>, delay = <span class="n">100</span>)
+    <span class="k">public</span> <span class="t">String</span> pay(<span class="k">int</span> amount, <span class="t">UUID</span> key) {
+        <span class="k">return</span> http.post().uri(<span class="s">"/payments?amount={amount}"</span>, amount)
+                .headers(h -&gt; { <span class="k">if</span> (key != <span class="k">null</span>) h.set(<span class="s">"Idempotency-Key"</span>, key.toString()); })
+                .retrieve().body(<span class="t">String</span>.<span class="k">class</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/BankClient.java</summary><ol><li><b>Line 18</b> <code>@Retryable(includes = ResourceAccessException.class, delay = 100)</code><span>Repeat when no answer came.</span></li><li><b>Line 19</b> <code>public String pay(int amount, UUID key) {</code><span>Made once for the order, outside of this method. All attempts carry the same one.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Bank.java</div><pre class="src" data-file="src/main/java/com/example/shop/Bank.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.*;
+<span class="k">import</span> java.util.concurrent.*;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="a">@RestController</span>
+<span class="a">@RequestMapping</span>(<span class="s">"/bank"</span>)
+<span class="k">public</span> <span class="k">class</span> <span class="t">Bank</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">List</span>&lt;<span class="t">String</span>&gt; booked = <span class="k">new</span> <span class="t">CopyOnWriteArrayList</span>&lt;&gt;();
+    <span class="k">private</span> <span class="k">final</span> <span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">String</span>&gt; done = <span class="k">new</span> <span class="t">ConcurrentHashMap</span>&lt;&gt;();
+
+    <span class="a">@PostMapping</span>(<span class="s">"/payments"</span>)
+    <span class="t">String</span> pay(<span class="a">@RequestParam</span> <span class="k">int</span> amount, <span class="a">@RequestHeader</span>(name = <span class="s">"Idempotency-Key"</span>, required = <span class="k">false</span>) <span class="t">String</span> key) <span class="k">throws</span> <span class="t">InterruptedException</span> {
+        <span class="k">if</span> (key != <span class="k">null</span> &amp;&amp; done.containsKey(key)) {
+            <span class="k">return</span> done.get(key);
+        }
+        booked.add(amount + <span class="s">" rupees"</span>);
+        <span class="t">String</span> receipt = <span class="s">"receipt "</span> + booked.size();
+        <span class="k">if</span> (key != <span class="k">null</span>) {
+            done.put(key, receipt);
+        }
+        <span class="k">if</span> (booked.size() == <span class="n">1</span>) {
+            <span class="t">Thread</span>.sleep(<span class="n">1500</span>);             <span class="c">// the first answer comes too late</span>
+        }
+        <span class="k">return</span> receipt;
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/payments"</span>)
+    <span class="t">List</span>&lt;<span class="t">String</span>&gt; all() {
+        <span class="k">return</span> booked;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/Bank.java</summary><ol><li><b>Line 16</b> <code>if (key != null &amp;&amp; done.containsKey(key)) {</code><span>This payment is known. Give the old receipt again and book nothing.</span></li><li><b>Line 25</b> <code>Thread.sleep(1500);             // the first answer comes too late</code><span>The money is booked, but the answer is late. The client gives up after 500 ms.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.133 seconds (process running for 2.529)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST &#x27;localhost:8080/checkout?withKey=false&#x27;</pre></div><div class="out"><span>Response</span><pre>receipt 2</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/bank/payments</pre></div><div class="out"><span>Response</span><pre>[&quot;300 rupees&quot;,&quot;300 rupees&quot;]</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.912 seconds (process running for 2.282)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST &#x27;localhost:8080/checkout?withKey=true&#x27;</pre></div><div class="out"><span>Response</span><pre>receipt 1</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/bank/payments</pre></div><div class="out"><span>Response</span><pre>[&quot;300 rupees&quot;]</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Without the key the guest paid twice. The log of the shop would show one timeout and one success, and both the shop and the bank did what they were told. The mistake lies in the silence. A missing answer can mean that the request was lost, or that only the answer was lost, and from outside they look the same. Play both cases.</p>
+<div class="viz" data-viz="jkidem"></div>
+<p>An operation that has the same effect when it is done twice is called <b>idempotent</b>. GET, PUT and DELETE are meant to be so. POST is not. An <b>idempotency key</b> makes it so. The client invents a random number for the order and sends it with every attempt. The server writes down which numbers it has seen and returns the old answer for a known one. The payment company <a href="https://docs.stripe.com/api/idempotent_requests">Stripe</a> works like this, suggests random UUIDs and keeps the keys for at least 24 hours.</p>
+<p>Two details decide whether it works. The key must be made outside of the method with <code>@Retryable</code>. If you call <code>UUID.randomUUID()</code> inside, each attempt gets a new key, and the guest pays twice again. And the server must store the key and the booking in one transaction, with a unique column, so that two attempts at the same moment cannot both pass. The bank on this page keeps its keys in a map, which is enough to show the idea and not for real money.</p>
+<h3>When not to repeat</h3>
+<p>Do not repeat an error from 400 to 499, except 429, which means <i>too many requests</i> and often names a time to wait in the header <code>Retry-After</code>. Do not repeat inside a transaction. Do not repeat when a guest is waiting and the budget is used up. And if the work may be done later, do not repeat at all. Write the task into a table and let a job do it in peace. The common belief that retries make a system more reliable is only half true. They hide small troubles and make large ones larger.</p>
+</section>
+<section class="card reveal jsec" id="limit" data-say="limit"><div class="sec-num">Part 5</div><h2><span class="sec-em">🚪</span><span>A door for three: limits on calls at the same time</span></h2>
+<p>A small bakery has room for three people. On Saturday thirty want to come in. Without a rule they push inside, nobody reaches the counter, and the baker cannot lift an arm. So a sign hangs at the door: <i>three customers at a time, please</i>. Everybody is served sooner, although each one waits outside. A second bakery has another rule. If three are inside, a friendly person at the door says that there is no room now, and that the shop around the corner is open.</p>
+<p>In the last parts your service was the one who suffered. Here it could be the one who does harm. A partner, a printer or an old program may be able to do only a few things at once. Before Java had virtual threads, the 200 threads of Tomcat were a natural limit. With virtual threads ten thousand requests can arrive at the old printer in the same second. The limit has to be written down now.</p>
+<h3>Waiting or refusing</h3>
+<p><code>@ConcurrencyLimit</code> is the sign at the door. The number says how many threads may be inside the method at the same time. It belongs to the same package as <code>@Retryable</code> and needs <code>@EnableResilientMethods</code> as well. The old printer has two methods with the two house rules. A crowd of twelve arrives at each of them at the same moment.</p>
+<div class="codewrap tests boot" data-k="limit"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Twelve at once at a printer for three · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/OldPrinter.java</div><pre class="src" data-file="src/main/java/com/example/shop/OldPrinter.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.concurrent.atomic.<span class="t">AtomicInteger</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">ConcurrencyLimit</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">ConcurrencyLimit</span>.<span class="t">ThrottlePolicy</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">OldPrinter</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">AtomicInteger</span> inside = <span class="k">new</span> <span class="t">AtomicInteger</span>();
+
+    <span class="a">@ConcurrencyLimit</span>(<span class="n">3</span>)
+    <span class="k">public</span> <span class="k">int</span> printAndWait() <span class="k">throws</span> <span class="t">InterruptedException</span> {
+        <span class="k">return</span> print();
+    }
+
+    <span class="a">@ConcurrencyLimit</span>(limit = <span class="n">3</span>, policy = <span class="t">ThrottlePolicy</span>.<span class="t">REJECT</span>)
+    <span class="k">public</span> <span class="k">int</span> printOrRefuse() <span class="k">throws</span> <span class="t">InterruptedException</span> {
+        <span class="k">return</span> print();
+    }
+
+    <span class="k">private</span> <span class="k">int</span> print() <span class="k">throws</span> <span class="t">InterruptedException</span> {
+        <span class="k">int</span> now = inside.incrementAndGet();
+        <span class="k">try</span> {
+            <span class="t">Thread</span>.sleep(<span class="n">200</span>);
+            <span class="k">return</span> now;
+        } <span class="k">finally</span> {
+            inside.decrementAndGet();
+        }
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/OldPrinter.java</summary><ol><li><b>Line 13</b> <code>@ConcurrencyLimit(3)</code><span>At most three threads inside. The others wait in front of the door.</span></li><li><b>Line 18</b> <code>@ConcurrencyLimit(limit = 3, policy = ThrottlePolicy.REJECT)</code><span>At most three, and everybody else is sent away at once.</span></li><li><b>Line 26</b> <code>Thread.sleep(200);</code><span>One print takes 200 ms.</span></li></ol></details><div class="fname">📄 src/main/java/com/example/shop/Crowd.java</div><pre class="src" data-file="src/main/java/com/example/shop/Crowd.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.concurrent.*;
+<span class="k">import</span> org.springframework.boot.<span class="t">CommandLineRunner</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">Crowd</span> <span class="k">implements</span> <span class="t">CommandLineRunner</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">OldPrinter</span> printer;
+
+    <span class="k">public</span> <span class="t">Crowd</span>(<span class="t">OldPrinter</span> printer) {
+        <span class="k">this</span>.printer = printer;
+    }
+
+    <span class="a">@Override</span>
+    <span class="k">public</span> <span class="k">void</span> run(<span class="t">String</span>... args) <span class="k">throws</span> <span class="t">Exception</span> {
+        send(<span class="s">"wait  "</span>, printer::printAndWait);
+        send(<span class="s">"refuse"</span>, printer::printOrRefuse);
+    }
+
+    <span class="k">void</span> send(<span class="t">String</span> name, <span class="t">Callable</span>&lt;<span class="t">Integer</span>&gt; job) <span class="k">throws</span> <span class="t">Exception</span> {
+        <span class="k">long</span> begin = <span class="t">System</span>.nanoTime();
+        <span class="k">int</span> most = <span class="n">0</span>, refused = <span class="n">0</span>;
+        <span class="t">String</span> why = <span class="s">""</span>;
+        <span class="k">try</span> (<span class="k">var</span> pool = <span class="t">Executors</span>.newVirtualThreadPerTaskExecutor()) {
+            <span class="k">var</span> jobs = java.util.stream.<span class="t">IntStream</span>.range(<span class="n">0</span>, <span class="n">12</span>).mapToObj(i -&gt; pool.submit(job)).toList();
+            <span class="k">for</span> (<span class="k">var</span> j : jobs) {
+                <span class="k">try</span> { most = <span class="t">Math</span>.max(most, j.get()); } <span class="k">catch</span> (<span class="t">ExecutionException</span> e) { refused++; why = e.getCause().getClass().getSimpleName(); }
+            }
+        }
+        <span class="t">System</span>.out.printf(<span class="s">"%s  12 at once, most inside %d, refused %d %s, all done after %d ms%n"</span>, name, most, refused, why, (<span class="t">System</span>.nanoTime() - begin) / <span class="n">1_000_000</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>wait    12 at once, most inside 3, refused 0 , all done after 814 ms
+refuse  12 at once, most inside 3, refused 9 InvocationRejectedException, all done after 202 ms</pre></div></div>
+<p>The program measured how many were inside. It was never more than three, in both cases. With the first rule all twelve were served, in four groups of three. Each group took 200 ms, so everything was done after about 800 ms. With the second rule three were served, and nine got an <code>InvocationRejectedException</code> at once. After about 200 ms it was over. Neither is better in general. It depends on who waits outside.</p>
+<h3>Calculate the queue</h3>
+<p>Twelve calls, a limit of 3 and 200 ms for each one. The number of groups is 12 / 3 = 4. The last group waits for three groups before it, so 600 ms, and is done after 800. In general the last one is done after <i>calls / limit × time</i>, with the division rounded up. Try it with 300 calls and see what waiting means.</p>
+<div class="viz" data-viz="jklimit"></div>
+<p>With 300 calls the last one is done after 20 seconds. No guest waits that long, but his request does. It stands at the door, gets its turn at last and prints something for a person who has left. While this goes on, new ones arrive behind it. A queue that grows without a limit does not protect anybody. For work that a guest is waiting for, refusing is usually kinder, together with a clear answer such as 503 and a time to come back. For work in the background waiting is right, since a letter does not care about ten seconds.</p>
+<p>Between the two there is a third way. The attribute <code>accessTimeout</code> gives the waiting an end. Whoever has not got a place after this time is refused. If you leave it out, people wait without an end. With 300 ms for our printer six of the twelve are served and six are refused.</p>
+<h3>A room of its own for each partner</h3>
+<p>A ship is divided into chambers by walls. If one gets a hole, it fills with water, and the ship swims on the others. A limit for each partner does the same to your threads. Say you have 200 threads and four partners. If each partner may use at most 40 of them, a slow supplier can take 40 and never more, and 160 stay free. The name for this is <b>bulkhead</b>, the word for such a wall. A timeout limits how long a call waits, and a bulkhead limits how many do it. You need both. In the animation of the last part but one, a timeout of 2 seconds still let 80 threads wait.</p>
+<p>For the height of the limit take the rule from the part on timeouts. In a busy minute 25 requests a second need the supplier, and an answer takes 0.2 seconds. So 25 × 0.2 = 5 calls are usually on their way. A limit of 10 leaves room for a rush. With 100 the wall would be so far away that the water has filled the ship before it reaches it.</p>
+<h3>What this limit does not see</h3>
+<p>The limit counts within one process. If you run six copies of your service, each lets three in, so eighteen people stand in the bakery. If the partner allows ten in all, give each copy one. When the number of copies changes by itself, a fixed share no longer fits. Then the counting must happen in one shared place, for example in Redis. The System Design chapter <i>Rate limiting and load shedding</i> shows how.</p>
+<p>It is also a limit for <i>how many at once</i> and not for <i>how many in a minute</i>. Many partners sell a number of calls in a minute, and that is a <b>rate limit</b>. With quick answers three threads can make a thousand calls in a minute. The annotation does not help there, and a library such as Resilience4j or Bucket4j does.</p>
+<p>And it is a guard at one door only. The proxy counts the calls that come through the bean. A call from another method of the same class walks around it, the trap that you know from chapter 2 and chapter 5. If the annotation stands on the class, all its methods share the limit. A frequent mistake is to put it on a controller. There it would limit your own guests and not the calls to the partner. The place is the client class, as close to the partner as possible.</p>
+<h3>The database has its door already</h3>
+<p>For one partner you got a limit without asking. The connection pool from chapter 5 lets ten statements run at the same time, and an eleventh waits for up to 30 seconds and is then refused. This is a bulkhead with an access timeout. You can read its state in the metrics of chapter 9. If you put a limit in front of a method that uses the database, choose a number that is not larger than the pool. And if you are tempted to raise the pool to 200 because people wait, remember the bakery. The baker does not become faster when more people are inside.</p>
+</section>
+<section class="card reveal jsec" id="breaker" data-say="breaker"><div class="sec-num">Part 6</div><h2><span class="sec-em">⚡</span><span>The fuse: circuit breakers and Spring Cloud</span></h2>
+<p>In the kitchen the kettle has a fault. Each time you switch it on, the lamps flicker. In the box at the wall there is a fuse. After the fault it opens, and the kettle gets no more current. The house does not burn. You can press the switch of the kettle as often as you like, nothing happens. After a while you close the fuse and see whether it holds. If it opens again at once, the kettle is still broken.</p>
+<p>A timeout of half a second is good for one call. But if the supplier has been away for ten minutes, the 6,000th guest still waits half a second for something that everybody could have told him. And the supplier, who is just trying to get up, receives the full load of all of them. A <b>circuit breaker</b> remembers how the last calls went. If too many failed, it opens and answers without asking.</p>
+<h3>Three states</h3>
+<p>In the state <b>closed</b> the current flows, all calls go through and are counted. In the state <b>open</b> no call goes out. After a pause it becomes <b>half open</b> and lets a few calls through as a test. If they work, it closes. If not, it opens again. Note the names. With electricity closed is the good state, and many people read it the wrong way round at first. Write your own series of answers and errors.</p>
+<div class="viz" data-viz="jkbreak"></div>
+<p>With the series that was there, the fuse opened after the fourth call, because two of the last four had failed. It tried again three seconds later, met another error and opened once more. The next test succeeded. Look at the eighth and the ninth call. The supplier was well again, and nobody asked him. This is the price. A fuse notices the recovery only after its pause.</p>
+<h3>A real one</h3>
+<p>Spring itself has no circuit breaker. It comes with <b>Spring Cloud</b>, a family of additions for systems of many services. It has versions of its own, and each fits certain versions of Boot. For Boot 4.2 it is 2026.0, and the block <code>dependencyManagement</code> in the pom takes it in. The work behind the scenes is done by the library Resilience4j. The supplier in this program has a switch with which we can break him.</p>
+<div class="codewrap tests boot" data-k="breaker"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The fuse opens and closes again · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/SupplierClient.java</div><pre class="src" data-file="src/main/java/com/example/shop/SupplierClient.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.cloud.client.circuitbreaker.*;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+<span class="k">import</span> org.springframework.web.client.<span class="t">RestClient</span>;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">SupplierClient</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+    <span class="k">private</span> <span class="k">final</span> <span class="t">CircuitBreaker</span> breaker;
+    <span class="k">private</span> volatile <span class="t">String</span> lastAnswer = <span class="s">"unknown"</span>;
+
+    <span class="k">public</span> <span class="t">SupplierClient</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="t">CircuitBreakerFactory</span>&lt;?, ?&gt; breakers, <span class="a">@Value</span>(<span class="s">"${shop.supplier-url}"</span>) <span class="t">String</span> url) {
+        <span class="k">this</span>.http = builder.baseUrl(url).build();
+        <span class="k">this</span>.breaker = breakers.create(<span class="s">"supplier"</span>);
+    }
+
+    <span class="k">public</span> <span class="t">String</span> stock() {
+        <span class="k">return</span> breaker.run(<span class="k">this</span>::ask, error -&gt; <span class="s">"about "</span> + lastAnswer + <span class="s">" ("</span> + error.getClass().getSimpleName() + <span class="s">")"</span>);
+    }
+
+    <span class="k">private</span> <span class="t">String</span> ask() {
+        lastAnswer = http.get().uri(<span class="s">"/stock"</span>).retrieve().body(<span class="t">String</span>.<span class="k">class</span>);
+        <span class="k">return</span> lastAnswer;
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/main/java/com/example/shop/SupplierClient.java</summary><ol><li><b>Line 17</b> <code>this.breaker = breakers.create(&quot;supplier&quot;);</code><span>One fuse for each partner. The name connects it with the settings.</span></li><li><b>Line 21</b> <code>return breaker.run(this::ask, error -&gt; &quot;about &quot; + lastAnswer + &quot; (&quot; + error.getClass().getSimpleName() + &quot;)&quot;);</code><span>The first part is the call, the second is what happens if it fails or is not allowed.</span></li><li><b>Line 25</b> <code>lastAnswer = http.get().uri(&quot;/stock&quot;).retrieve().body(String.class);</code><span>Remember the last good answer.</span></li></ol></details><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">shop:
+  supplier-url: http://localhost:${server.port}/supplier
+resilience4j:
+  circuitbreaker:
+    instances:
+      supplier:
+        sliding-window-size: <span class="n">4</span>
+        minimum-number-of-calls: <span class="n">4</span>
+        failure-rate-threshold: <span class="n">50</span>
+        wait-duration-in-open-state: 2s
+        permitted-number-of-calls-in-half-open-state: <span class="n">1</span></pre><details class="lnotes" open><summary>Line notes for src/main/resources/application.yaml</summary><ol><li><b>Line 7</b> <code>sliding-window-size: 4</code><span>Look at the last four calls.</span></li><li><b>Line 9</b> <code>failure-rate-threshold: 50</code><span>If half of them failed, open.</span></li><li><b>Line 10</b> <code>wait-duration-in-open-state: 2s</code><span>After two seconds let one call through to see.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.466 seconds (process running for 2.926)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>12 left</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/supplier/broken/true</pre></div><div class="out"><span>Response</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ for i in 1 2 3 4 5 6; do curl -s localhost:8080/stock; echo; done</pre></div><div class="out"><span>Terminal output</span><pre>about 12 left (ServiceUnavailable)
+about 12 left (ServiceUnavailable)
+about 12 left (ServiceUnavailable)
+about 12 left (CallNotPermittedException)
+about 12 left (CallNotPermittedException)
+about 12 left (CallNotPermittedException)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/supplier/calls</pre></div><div class="out"><span>Response</span><pre>4</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -X POST localhost:8080/supplier/broken/false</pre></div><div class="out"><span>Response</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>about 12 left (CallNotPermittedException)</pre></div><div class="cmd"><span>Terminal</span><pre>$ sleep 2.2</pre></div><div class="out"><span>Terminal output</span><pre>(prints nothing)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>12 left</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>12 left</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/supplier/calls</pre></div><div class="out"><span>Response</span><pre>6</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>Go through the output. The first call worked. Then the supplier broke. Three calls failed with <code>ServiceUnavailable</code>, and each time the guest got the substitute with the word <i>about</i>. After them the last four calls held three errors, more than half, and the fuse opened. The next three show <code>CallNotPermittedException</code>, which means that nobody was asked. The counter of the supplier proves it. It stands at 4, although we called seven times. Then the supplier was repaired, and the next guest still got the old number. After two seconds the fuse let one call through, it worked, and everything was as before.</p>
+<p>Our numbers are small so that you can follow them. By default the library looks at the last 100 calls, decides only after it has seen 100, opens from 50 percent and waits 60 seconds. With few requests this means that the fuse never decides anything. Choose the size so that a decision comes within some seconds.</p>
+<h3>A second clock that you did not order</h3>
+<p>The supplier now answers correctly, but he needs 1.5 seconds. We have set no timeout anywhere.</p>
+<div class="codewrap tests boot" data-k="limiter"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A supplier who needs a second and a half · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.449 seconds (process running for 2.939)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -w &#x27;  after %{time_total} s\n&#x27; localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>about unknown (TimeoutException)  after 1.087126 s</pre></div><div class="out"><span>App log</span><pre>asking on the thread pool-2-thread-1</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar --spring.cloud.circuitbreaker.resilience4j.disable-time-limiter=true</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.414 seconds (process running for 2.83)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s -w &#x27;  after %{time_total} s\n&#x27; localhost:8080/stock</pre></div><div class="out"><span>Response</span><pre>12 left  after 1.654338 s</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div>
+<p>The guest got the substitute after about one second. Spring Cloud puts a time limit of one second around each call, whether you know it or not. To be able to leave, it runs the call on another thread, as the log shows. Things that are tied to the thread are missing there, for example a transaction or the values that you put into the log context. If you have set proper timeouts at the client, switch this limit off, as in the second start. Then one clock counts and not two.</p>
+<h3>The order of the guards</h3>
+<p>You now know four guards. When all of them stand in front of one call, their order matters.</p>
+<div class="viz" data-viz="flow" data-k="guards"></div>
+<p>In this order all attempts of a retry count as one call for the fuse. Because the substitute turns every failure into an answer, a retry outside of it would never see an error. The annotations of Resilience4j use the other order by default, with the retry outside. There each attempt is counted, and the fuse opens sooner. Both are possible. What matters is that you know which one you have.</p>
+<h3>What is a good substitute</h3>
+<p>A substitute must be honest. The last known stock with the word <i>about</i> is honest. An empty list for <i>no orders found</i> is a lie, and somebody will act on it. For a payment there is no substitute at all. There the right answer is a clear no. If you do not find a sensible substitute, you may still want the fuse, because it saves time and spares the partner. Then throw your own exception and answer 503.</p>
+<p>There is also a good argument against fuses. The article of Amazon that was mentioned before warns that they bring a second way of behaving into the system, one that is hard to test, and that they can make the recovery take longer. For many services timeouts, few retries and a limit are enough. Add a fuse when a partner is really away for minutes now and then, and when you have something else to show.</p>
+<h3>The rest of Spring Cloud</h3>
+<p>You will read these names, so here is what they are for. <b>Gateway</b> is a front door for many services that checks and forwards requests. <b>Config Server</b> hands out settings from one place. <b>Eureka</b> is a register in which services write down their addresses, and <b>LoadBalancer</b> chooses one of them. Many of these jobs are done today by the platform. Kubernetes finds addresses, spreads the load and hands out settings, and it does so for services in any language. If you have it, you probably need only the gateway or nothing at all. For three services it is almost always nothing. It is a common belief that a system of several services needs Spring Cloud. It needs timeouts first.</p>
+</section>
+<section class="card reveal jsec" id="test" data-say="test"><div class="sec-num">Part 7</div><h2><span class="sec-em">🎯</span><span>Testing a client without the partner</span></h2>
+<p>A new employee learns to make phone calls. On the first day the boss sits in the next room and plays the supplier. He says <i>we have twelve</i>, then <i>never heard of it</i>, then he shouts. On the second day he simply does not pick up. The real supplier could not have helped with this. He would not shout on request, and he would be annoyed by the tenth call.</p>
+<p>In your tests you play the supplier as well. A test must not call the real one. He may be away, his numbers change every hour, and a test payment could cost money. In chapter 8 the actors came from Mockito. For HTTP this is a poor choice. If you replace the class <code>SupplierClient</code>, everything that can go wrong in it stays untested: the address, the encoding, the names in the JSON, the translation of the status. So we put the actor one step further out, behind HTTP.</p>
+<h3>An answer on paper</h3>
+<p><code>@RestClientTest</code> is a slice as you know it from chapter 8. It creates the client that you name, the JSON tools and nothing else. It connects the builder of Boot with a <code>MockRestServiceServer</code>. This is no server. It catches the request before it reaches the network, compares it with what you expect and hands back an answer. You need the dependency <code>spring-boot-starter-restclient-test</code>.</p>
+<div class="codewrap tests boot" data-k="ctest"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">The client alone, with a supplier on paper · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/SupplierClientTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/SupplierClientTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.*;
+<span class="k">import</span> <span class="k">static</span> org.springframework.test.web.client.match.<span class="t">MockRestRequestMatchers</span>.*;
+<span class="k">import</span> <span class="k">static</span> org.springframework.test.web.client.response.<span class="t">MockRestResponseCreators</span>.*;
+
+<span class="k">import</span> org.junit.jupiter.api.<span class="t">Test</span>;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.restclient.test.autoconfigure.<span class="t">RestClientTest</span>;
+<span class="k">import</span> org.springframework.http.<span class="t">MediaType</span>;
+<span class="k">import</span> org.springframework.test.web.client.<span class="t">MockRestServiceServer</span>;
+
+<span class="a">@RestClientTest</span>(components = <span class="t">SupplierClient</span>.<span class="k">class</span>, properties = <span class="s">"shop.supplier-url=http://supplier.test"</span>)
+<span class="k">class</span> <span class="t">SupplierClientTest</span> {
+
+    <span class="a">@Autowired</span> <span class="t">SupplierClient</span> client;
+    <span class="a">@Autowired</span> <span class="t">MockRestServiceServer</span> supplier;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> reads_the_answer_and_ignores_keys_we_do_not_need() {
+        supplier.expect(requestTo(<span class="s">"http://supplier.test/stock/Masala%20dosa"</span>))
+                .andRespond(withSuccess(<span class="s">"""
+                        {"dish": "Masala dosa", "left": 5, "shelf": "A1"}"""</span>, <span class="t">MediaType</span>.<span class="t">APPLICATION_JSON</span>));
+        assertThat(client.stock(<span class="s">"Masala dosa"</span>)).contains(<span class="k">new</span> <span class="t">SupplierClient</span>.<span class="t">Stock</span>(<span class="s">"Masala dosa"</span>, <span class="n">5</span>));
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> not_found_is_an_answer() {
+        supplier.expect(anything()).andRespond(withResourceNotFound());
+        assertThat(client.stock(<span class="s">"Pizza"</span>)).isEmpty();
+    }
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> a_server_error_is_our_own_exception() {
+        supplier.expect(anything()).andRespond(withServerError());
+        assertThatThrownBy(() -&gt; client.stock(<span class="s">"Idli"</span>)).isInstanceOf(<span class="t">SupplierClient</span>.<span class="t">SupplierAway</span>.<span class="k">class</span>);
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/shop/SupplierClientTest.java</summary><ol><li><b>Line 13</b> <code>@RestClientTest(components = SupplierClient.class, properties = &quot;shop.supplier-url=http://supplier.test&quot;)</code><span>A slice with the client and JSON. No web server and no controller.</span></li><li><b>Line 17</b> <code>@Autowired MockRestServiceServer supplier;</code><span>Catches the requests of the builder before they reach the network.</span></li><li><b>Line 21</b> <code>supplier.expect(requestTo(&quot;http://supplier.test/stock/Masala%20dosa&quot;))</code><span>The blank has to be encoded. This is checked here too.</span></li><li><b>Line 23</b> <code>{&quot;dish&quot;: &quot;Masala dosa&quot;, &quot;left&quot;: 5, &quot;shelf&quot;: &quot;A1&quot;}&quot;&quot;&quot;, MediaType.APPLICATION_JSON));</code><span>A key that our record does not have.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.118 s -- in com.example.shop.SupplierClientTest</pre></div></div>
+<p>Three tests, all green. The first one says more than it seems. It checks that the address is put together correctly and that the blank in <i>Masala dosa</i> becomes <code>%20</code>. The answer is a real piece of JSON with a field that we do not use, so it also proves that an additional field does no harm. The second and the third check the translation. An unknown dish gives an empty Optional, and an error of the server gives our own exception.</p>
+<p>Copy the JSON from a real answer of the partner and not from his documentation, and keep it as a file in <code>src/test/resources</code>. Documentation is written by people who hope. If the partner changes something, you replace the file and see at once which tests turn red.</p>
+<h3>What paper cannot show</h3>
+<p>The paper answers immediately. It has no line that breaks and no clock. Think of the settings in the part on timeouts. If somebody deletes the line with the read timeout, all three tests stay green, because no real HTTP client took part in them. For the clock you need a real server that does not answer. The JDK has a small one on board, <code>HttpServer</code>, and a few lines are enough.</p>
+<div class="codewrap tests boot" data-k="late"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">A real server that keeps silent · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/test/java/com/example/shop/SlowSupplierTest.java</div><pre class="src" data-file="src/test/java/com/example/shop/SlowSupplierTest.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> <span class="k">static</span> org.assertj.core.api.<span class="t">Assertions</span>.assertThatThrownBy;
+<span class="k">import</span> <span class="k">static</span> org.junit.jupiter.api.<span class="t">Assertions</span>.assertTimeout;
+
+<span class="k">import</span> com.sun.net.httpserver.<span class="t">HttpServer</span>;
+<span class="k">import</span> java.net.<span class="t">InetSocketAddress</span>;
+<span class="k">import</span> java.time.<span class="t">Duration</span>;
+<span class="k">import</span> org.junit.jupiter.api.*;
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Autowired</span>;
+<span class="k">import</span> org.springframework.boot.test.context.<span class="t">SpringBootTest</span>;
+<span class="k">import</span> org.springframework.test.context.*;
+
+<span class="a">@SpringBootTest</span>(properties = <span class="s">"spring.http.clients.read-timeout=300ms"</span>)
+<span class="k">class</span> <span class="t">SlowSupplierTest</span> {
+
+    <span class="k">static</span> <span class="t">HttpServer</span> supplier;
+
+    <span class="a">@DynamicPropertySource</span>
+    <span class="k">static</span> <span class="k">void</span> startSupplier(<span class="t">DynamicPropertyRegistry</span> settings) <span class="k">throws</span> <span class="t">Exception</span> {
+        supplier = <span class="t">HttpServer</span>.create(<span class="k">new</span> <span class="t">InetSocketAddress</span>(<span class="s">"localhost"</span>, <span class="n">0</span>), <span class="n">0</span>);
+        supplier.createContext(<span class="s">"/stock"</span>, exchange -&gt; {
+            <span class="k">try</span> { <span class="t">Thread</span>.sleep(<span class="n">2000</span>); } <span class="k">catch</span> (<span class="t">InterruptedException</span> e) { }
+            exchange.close();
+        });
+        supplier.start();
+        settings.add(<span class="s">"shop.supplier-url"</span>, () -&gt; <span class="s">"http://localhost:"</span> + supplier.getAddress().getPort());
+    }
+
+    <span class="a">@AfterAll</span>
+    <span class="k">static</span> <span class="k">void</span> stopSupplier() {
+        supplier.stop(<span class="n">0</span>);
+    }
+
+    <span class="a">@Autowired</span> <span class="t">SupplierClient</span> client;
+
+    <span class="a">@Test</span>
+    <span class="k">void</span> a_silent_supplier_costs_us_less_than_a_second() {
+        assertTimeout(<span class="t">Duration</span>.ofSeconds(<span class="n">1</span>), () -&gt;
+                assertThatThrownBy(() -&gt; client.stock(<span class="s">"Idli"</span>)).isInstanceOf(<span class="t">SupplierClient</span>.<span class="t">SupplierAway</span>.<span class="k">class</span>));
+    }
+}</pre><details class="lnotes" open><summary>Line notes for src/test/java/com/example/shop/SlowSupplierTest.java</summary><ol><li><b>Line 14</b> <code>@SpringBootTest(properties = &quot;spring.http.clients.read-timeout=300ms&quot;)</code><span>Short, so that the test is short.</span></li><li><b>Line 19</b> <code>@DynamicPropertySource</code><span>Runs before Spring starts and can set a value that is known only now, the port.</span></li><li><b>Line 23</b> <code>try { Thread.sleep(2000); } catch (InterruptedException e) { }</code><span>The supplier says nothing for two seconds.</span></li><li><b>Line 39</b> <code>assertTimeout(Duration.ofSeconds(1), () -&gt;</code><span>If the setting were ignored, this would take two seconds and fail.</span></li></ol></details><div class="cmd"><span>Terminal</span><pre>$ mvn test</pre></div><div class="out"><span>Maven output</span><pre>[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.587 s -- in com.example.shop.SlowSupplierTest</pre></div></div>
+<p>The supplier in this test says nothing for two seconds. Our client has a limit of 0.3 seconds, and the test demands that the call ends within one second and that our exception comes out. If you delete the setting, the test fails. This is worth trying, since a test that cannot turn red is not a test. The port 0 means that the system picks a free one. The address is only known when the server runs, so it is passed on with <code>@DynamicPropertySource</code>, which you know from the PostgreSQL in chapter 8.</p>
+<h3>Follow the clock by hand</h3>
+<ol>
+<li>At 0 ms the client connects. The server accepts, so the connect timeout plays no role.</li>
+<li>The request goes out, and the server falls asleep for 2,000 ms.</li>
+<li>At about 300 ms the client gives up with a <code>ResourceAccessException</code>.</li>
+<li>Our class makes a <code>SupplierAway</code> from it, and <code>assertThatThrownBy</code> is content.</li>
+<li><code>assertTimeout</code> looks at the clock. 300 is less than 1,000, so the test is green.</li>
+</ol>
+<p>Leave a wide gap between the numbers. If the test demanded less than 310 ms, it would turn red now and then on a busy build machine. People would start to ignore it, and that is worse than having no test. The gap from 300 to 1,000 is wide enough for a slow machine and still far from the 2,000 of the server.</p>
+<h3>Which test for what</h3>
+<p>For most of the work use the paper. It is quick, and one test for each kind of answer is enough: success, not found, error of the server, and an answer with a strange body. Use a real server for everything that has to do with time or with the line: timeout, retry, limit, fuse. One such test for each partner is usually sufficient. For larger stories there is <b>WireMock</b>, a program that plays a server from files. It can delay answers, break off in the middle and record what a real server said.</p>
+<h3>Does the partner still talk like this</h3>
+<p>All these tests have one weakness. They prove that your client fits your idea of the partner. If the partner renames <code>left</code> to <code>available</code>, everything stays green until the release. There are two remedies. One is a single test that calls the test system of the partner once in the night. It is not part of the build, and when it fails, somebody looks in the morning. The other is a <b>contract test</b>. The client writes down what it needs, for example <i>the field left is a number</i>, and the partner runs this list in his own build. Then he notices that he would break you before he does it. The tools <b>Pact</b> and Spring Cloud Contract are made for this. It works well between teams of one company and hardly at all with a stranger.</p>
+<p>A frequent misunderstanding is that a high number of tests for a client means a reliable connection. The tests make sure that your half of the conversation is right. The other half is watched in operation, with the metric <code>http.client.requests</code> from chapter 9, divided by partner and status, and with an alarm when the share of errors rises.</p>
+</section>
+<section class="card reveal jsec" id="lab" data-say="lab"><div class="sec-num">Part 8</div><h2><span class="sec-em">🧫</span><span>Hands on lab, assignments and solutions</span></h2>
+<p>In this lab your service learns to ask another one, and to live with a bad day of its partner. Plan about an hour. You need nothing new, only the JDK, curl and your project. curl is part of Windows 10 and later, of macOS and of most Linux systems. In PowerShell write <code>curl.exe</code>, because the short name means something else there in older versions. On Debian and Ubuntu it comes with <code>sudo apt install curl</code>.</p>
+<div class="lab"><p><b>Lab: a client that keeps calm.</b></p>
+<ol>
+<li>Add <code>spring-boot-starter-restclient</code>. Write a controller below <code>/supplier</code> that plays the partner, with one known and one unknown dish.</li>
+<li>Write a client class with the builder from Boot, and call it from your own controller. Ask for the unknown dish and look at the 500.</li>
+<li>Translate the 404 into an empty Optional and the other errors into an exception of your own. The guest should get 404 and 502.</li>
+<li>Let the partner sleep for three seconds. Measure with <code>curl -w '%{time_total}'</code>. Then set <code>spring.http.clients.connect-timeout</code> and <code>read-timeout</code> and measure again.</li>
+<li>Add <code>@EnableResilientMethods</code> and <code>@Retryable</code> with a list of exceptions. Let the partner fail twice out of three times and print each call. Count them.</li>
+<li>Calculate the longest time that a guest can wait with your numbers. If it is more than two seconds, change them.</li>
+<li>Put <code>@ConcurrencyLimit(2)</code> on the client, start ten calls at once and watch how they come in pairs. In bash: <code>for i in $(seq 10); do curl -s localhost:8080/dishes/Idli & done; wait</code>.</li>
+<li>Write one test on paper with <code>@RestClientTest</code> and one with a server that keeps silent. Delete the timeout and make sure that the second one turns red.</li>
+</ol></div>
+<h3>Assignments</h3>
+<p>Try each one before you open its solution. All four were built and run for this page.</p>
+<div class="assign">
+<div><b class="lv">Easy</b>The supplier wants to know who is asking. Every request of your program should carry the header <code>X-Shop: asha-kitchen</code>, also those of clients that somebody writes next year. Do not touch the existing client.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-head"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">One header for all clients · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/ClientConfig.java</div><pre class="src" data-file="src/main/java/com/example/shop/ClientConfig.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.boot.restclient.<span class="t">RestClientCustomizer</span>;
+<span class="k">import</span> org.springframework.context.annotation.*;
+
+<span class="a">@Configuration</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">ClientConfig</span> {
+
+    <span class="a">@Bean</span>
+    <span class="t">RestClientCustomizer</span> whoWeAre() {
+        <span class="k">return</span> builder -&gt; builder.defaultHeader(<span class="s">"X-Shop"</span>, <span class="s">"asha-kitchen"</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.072 seconds (process running for 2.456)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/dishes/Idli</pre></div><div class="out"><span>Response</span><pre>{&quot;dish&quot;:&quot;Idli&quot;,&quot;left&quot;:12}</pre></div><div class="out"><span>App log</span><pre>supplier: asked for [Idli] by asha-kitchen</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>A <code>RestClientCustomizer</code> gets every builder before it is handed out. The supplier now requires the header, and the log shows the name. The client class was not changed. A client made with <code>RestClient.create()</code> would not have it, which is one more reason for the builder. For a secret key this is the wrong tool, because all partners would receive it. Give a key only to the group or the client that needs it.</p></details></div>
+<div><b class="lv">Medium</b>A page needs three answers from the supplier, and each one takes 200 ms. The page takes more than 600. Bring it below 300 without making the supplier faster.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-page"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Three questions at the same time · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/ShopController.java</div><pre class="src" data-file="src/main/java/com/example/shop/ShopController.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> java.util.concurrent.*;
+<span class="k">import</span> org.springframework.web.bind.annotation.*;
+<span class="k">import</span> org.springframework.web.client.<span class="t">RestClient</span>;
+
+<span class="a">@RestController</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">ShopController</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+
+    <span class="k">public</span> <span class="t">ShopController</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="a">@org</span>.springframework.beans.factory.annotation.<span class="t">Value</span>(<span class="s">"${shop.supplier-url}"</span>) <span class="t">String</span> url) {
+        <span class="k">this</span>.http = builder.baseUrl(url).build();
+    }
+
+    <span class="t">String</span> ask(<span class="t">String</span> what) {
+        <span class="k">return</span> http.get().uri(<span class="s">"/{what}"</span>, what).retrieve().body(<span class="t">String</span>.<span class="k">class</span>);
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/page"</span>)
+    <span class="k">public</span> <span class="t">String</span> page(<span class="a">@RequestParam</span> <span class="k">boolean</span> together) <span class="k">throws</span> <span class="t">Exception</span> {
+        <span class="k">long</span> begin = <span class="t">System</span>.nanoTime();
+        <span class="t">String</span> text;
+        <span class="k">if</span> (together) {
+            <span class="k">try</span> (<span class="k">var</span> tasks = <span class="t">Executors</span>.newVirtualThreadPerTaskExecutor()) {
+                <span class="k">var</span> stock = tasks.submit(() -&gt; ask(<span class="s">"stock"</span>));
+                <span class="k">var</span> price = tasks.submit(() -&gt; ask(<span class="s">"price"</span>));
+                <span class="k">var</span> picture = tasks.submit(() -&gt; ask(<span class="s">"picture"</span>));
+                text = stock.get() + <span class="s">", "</span> + price.get() + <span class="s">", "</span> + picture.get();
+            }
+        } <span class="k">else</span> {
+            text = ask(<span class="s">"stock"</span>) + <span class="s">", "</span> + ask(<span class="s">"price"</span>) + <span class="s">", "</span> + ask(<span class="s">"picture"</span>);
+        }
+        <span class="k">return</span> text + <span class="s">" in "</span> + (<span class="t">System</span>.nanoTime() - begin) / <span class="n">1_000_000</span> + <span class="s">" ms"</span>;
+    }
+
+    <span class="a">@GetMapping</span>(<span class="s">"/supplier/{what}"</span>)
+    <span class="t">String</span> supplier(<span class="a">@PathVariable</span> <span class="t">String</span> what) <span class="k">throws</span> <span class="t">InterruptedException</span> {
+        <span class="t">Thread</span>.sleep(<span class="n">200</span>);
+        <span class="k">return</span> what + <span class="s">" ok"</span>;
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 1.907 seconds (process running for 2.288)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s &#x27;localhost:8080/page?together=false&#x27;</pre></div><div class="out"><span>Response</span><pre>stock ok, price ok, picture ok in 719 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s &#x27;localhost:8080/page?together=false&#x27;</pre></div><div class="out"><span>Response</span><pre>stock ok, price ok, picture ok in 618 ms</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s &#x27;localhost:8080/page?together=true&#x27;</pre></div><div class="out"><span>Response</span><pre>stock ok, price ok, picture ok in 215 ms</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>The three questions do not need each other, so they can be asked at the same time. Each one gets a virtual thread, and <code>get()</code> waits for its answer. The first line is slower than the second, since the first call of a program prepares many things. Compare the second with the third. The time fell from the sum to the longest one. The price is that the supplier now gets three calls at once, so think of a limit. If a question needs the answer of another one, this does not work, and a look at the trace from chapter 9 shows which ones those are.</p></details></div>
+<div><b class="lv">Medium</b>The supplier is often away for a moment, so you want to try up to twenty times. But no guest should wait much longer than one second in all.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-total"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Not more than a second in all · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/java/com/example/shop/SupplierClient.java</div><pre class="src" data-file="src/main/java/com/example/shop/SupplierClient.java"><span class="k">package</span> com.example.shop;
+
+<span class="k">import</span> org.springframework.beans.factory.annotation.<span class="t">Value</span>;
+<span class="k">import</span> org.springframework.resilience.annotation.<span class="t">Retryable</span>;
+<span class="k">import</span> org.springframework.stereotype.<span class="t">Component</span>;
+<span class="k">import</span> org.springframework.web.client.*;
+
+<span class="a">@Component</span>
+<span class="k">public</span> <span class="k">class</span> <span class="t">SupplierClient</span> {
+
+    <span class="k">private</span> <span class="k">final</span> <span class="t">RestClient</span> http;
+
+    <span class="k">public</span> <span class="t">SupplierClient</span>(<span class="t">RestClient</span>.<span class="t">Builder</span> builder, <span class="a">@Value</span>(<span class="s">"${shop.supplier-url}"</span>) <span class="t">String</span> url) {
+        <span class="k">this</span>.http = builder.baseUrl(url).build();
+    }
+
+    <span class="a">@Retryable</span>(includes = {<span class="t">HttpServerErrorException</span>.<span class="k">class</span>, <span class="t">ResourceAccessException</span>.<span class="k">class</span>},
+            maxRetries = <span class="n">20</span>, delay = <span class="n">100</span>, multiplier = <span class="n">2</span>, maxDelay = <span class="n">1000</span>, timeout = <span class="n">1000</span>)
+    <span class="k">public</span> <span class="t">String</span> stock(<span class="t">String</span> dish) {
+        <span class="k">return</span> http.get().uri(<span class="s">"/stock/{dish}"</span>, dish).retrieve().body(<span class="t">String</span>.<span class="k">class</span>);
+    }
+}</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.078 seconds (process running for 2.48)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/dishes/Vada</pre></div><div class="out"><span>Response</span><pre>ServiceUnavailable, 903 ms</pre></div><div class="out"><span>App log</span><pre>supplier: call 1, busy
+supplier: call 2, busy
+supplier: call 3, busy
+supplier: call 4, busy</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>The attribute <code>timeout</code> limits all attempts and pauses together. There were four calls with pauses of 100, 200 and 400 ms. The next pause would have been 800 ms, and 700 + 800 is more than 1,000. So Spring did not begin it and passed on the last error. It does not interrupt a call that is running. The read timeout is still needed for that. If each call can take 500 ms, a guest may wait for up to one and a half seconds here.</p></details></div>
+<div><b class="lv">Hard</b>Your fuse opens although the supplier is healthy. In the log you see that some guests ask for dishes that do not exist. Find the reason and repair it with settings only.
+<details class="sol"><summary>Solution</summary><div class="codewrap tests boot" data-k="sol-ignore"><div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="lbl">Guests who ask for pizza · 🍃 Spring Boot 4.2.1 · ☕ JDK 25</span><button type="button" class="copy">Copy</button></div><div class="fname">📄 src/main/resources/application.yaml</div><pre class="src" data-file="src/main/resources/application.yaml">shop:
+  supplier-url: http://localhost:${server.port}/supplier
+resilience4j:
+  circuitbreaker:
+    instances:
+      supplier:
+        sliding-window-size: <span class="n">4</span>
+        minimum-number-of-calls: <span class="n">4</span>
+        failure-rate-threshold: <span class="n">50</span>
+        wait-duration-in-open-state: 2s
+        permitted-number-of-calls-in-half-open-state: <span class="n">1</span>
+        ignore-exceptions: org.springframework.web.client.HttpClientErrorException$NotFound</pre><div class="cmd"><span>Terminal</span><pre>$ mvn -q package</pre></div><div class="cmd"><span>Terminal</span><pre>$ java -jar target/shop-1.0.0.jar</pre></div><div class="out"><span>App log</span><pre>INFO  [main] com.example.shop.ShopApplication : Started ShopApplication in 2.308 seconds (process running for 2.843)</pre></div><div class="cmd"><span>Terminal</span><pre>$ for i in 1 2 3 4 5; do curl -s localhost:8080/dishes/Pizza; echo; done</pre></div><div class="out"><span>Terminal output</span><pre>about unknown (NotFound)
+about unknown (NotFound)
+about unknown (NotFound)
+about unknown (NotFound)
+about unknown (NotFound)</pre></div><div class="cmd"><span>Terminal</span><pre>$ curl -s localhost:8080/dishes/Idli</pre></div><div class="out"><span>Response</span><pre>{&quot;dish&quot;:&quot;Idli&quot;,&quot;left&quot;:12,&quot;shelf&quot;:&quot;B4&quot;}</pre></div><div class="cmd"><span>Terminal</span><pre>Press Ctrl+C in the terminal that runs the app</pre></div></div><p>A 404 is thrown as an exception, and the fuse counts exceptions. After four guests with a wish for pizza it would have opened, the fifth line would show <code>CallNotPermittedException</code>, and the guest who asks for idli would have got the substitute. Somebody could have switched off your shop on purpose in this way. With <code>ignore-exceptions</code> a 404 counts neither as a success nor as a failure. The dollar sign is the name that Java gives to a class inside another class. The better place for the repair would be the client itself. If it turns the 404 into an empty Optional inside of <code>run</code>, the fuse sees a normal answer, and that is what it is.</p></details></div>
+</div>
+</section>
+
+  <section class="card reveal" id="real-life"></section>
+  <section class="card reveal" id="quiz"></section>
+  <section class="card reveal" id="numbers"></section>
+  <nav class="pager"><a class="prev" href="./java-spring-config-observe.html" data-topic="java-spring-config-observe"><small>← Previous chapter</small><b>🩺 Config and telemetry</b></a><a class="next" href="./java-spring-cache.html" data-topic="java-spring-cache"><small>Next chapter →</small><b>🗒️ Caching</b></a></nav>
+</div>
+<script type="application/json" id="traces">{}</script>
+<script src="../../assets/fun.js"></script>
+<script src="../../assets/extras.js"></script>
+<script src="../../assets/learn.js"></script>
+<script src="../../assets/voice.js"></script>
+<script src="../../assets/viz.js"></script>
+<script src="../../assets/jsviz.js"></script>
+<script src="../../assets/javaviz.js"></script>
+<script src="../../assets/springviz.js"></script>
+<script src="../../assets/springviz2.js"></script>
+<script src="../../assets/springviz3.js"></script>
+<script src="../../assets/xv.js"></script>
+<script>
+const PAGE = {"info": {"title": "Four guards and a border", "panels": [{"s": [["e", "📞"], ["t", "404, 502 or 500", {"b": 1, "size": 11}]], "h": "The border", "t": "Translate in the client class.", "more": "A 500 only if you are broken."}, {"s": [["e", "⏳"], ["t", "read-timeout: 500ms", {"b": 1, "size": 10}]], "h": "The clock", "t": "There is none by default.", "more": "Set it on the first day."}, {"s": [["e", "🔁"], ["t", "@Retryable + key", {"b": 1, "size": 10}]], "h": "The second try", "t": "With growing pauses.", "more": "A key for everything that costs money."}, {"s": [["e", "⚡"], ["t", "limit and fuse", {"b": 1, "size": 11}]], "h": "The door and the fuse", "t": "Few at once, none if it is hopeless.", "more": "An honest substitute."}], "remember": "Take the builder from Boot, translate errors at the border, set a connect and a read timeout for every partner, repeat only what is harmless and only in one layer, make one key for one order, limit how many calls run at once, and use a fuse only if you have something honest to show instead."}, "real": [["🔁", "DynamoDB, 20 September 2015", "Storage servers did not get their membership data in time and asked again and again. The load stayed so high that the requests had to be paused before machines could be added. <a href=\"https://aws.amazon.com/message/5467D2/\">Summary by AWS<\/a>"], ["✖️", "243 calls for one", "Five services in a row with three calls each multiply the load on the database by 243. The advice is to repeat at one point only. <a href=\"https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter\">Amazon Builders' Library<\/a>"], ["💳", "Keys at Stripe", "All POST requests of the first version of the API accept an idempotency key. The first answer is kept for at least 24 hours and returned for each repetition, also if it was an error 500. <a href=\"https://docs.stripe.com/api/idempotent_requests\">Stripe documentation<\/a>"]], "quiz": [{"lv": "e", "q": "The supplier answers 404 and your client does not catch anything. What does your guest get?", "o": ["404", "500", "200 with an empty body", "502"], "a": 1, "hint": "What does Spring MVC do with an unknown exception?", "why": "retrieve() throws HttpClientErrorException.NotFound, and nobody handles it, so it becomes 500. The 404 of the supplier is not passed on by itself, and neither is it turned into 502."}, {"lv": "e", "q": "You set no timeouts at all. How long does the RestClient of this page wait for an answer?", "o": ["1 second", "30 seconds", "2 minutes", "Without an end"], "a": 3, "hint": "The three seconds in the first run.", "why": "Boot sets nothing by default, and the HTTP client of the JDK has no limit of its own. The 30 seconds belong to the connection pool of the database."}, {"lv": "e", "q": "@Retryable(maxRetries = 3). How often is the method called at most?", "o": ["4 times", "3 times", "2 times", "9 times"], "a": 0, "hint": "The first call is not a repetition.", "why": "One first call and three repetitions. Three would be right if the number counted calls. Nine would be two layers with three calls each."}, {"lv": "e", "q": "What is the state \"open\" of a circuit breaker?", "o": ["All calls go through", "One call goes through as a test", "No call goes out, the substitute answers", "The breaker is switched off"], "a": 2, "hint": "Think of electricity.", "why": "An open circuit carries no current. All calls go through when it is closed. The single test belongs to half open."}, {"lv": "m", "q": "Why does the text use uri(\"/stock/{dish}\", dish) and not uri(\"/stock/\" + dish)?", "o": ["It is faster", "Only this form can return JSON", "The value is encoded, so a question mark cannot start parameters", "The plus sign is not allowed in a method call"], "a": 2, "hint": "What did the supplier see for Idli?admin=true?", "why": "With the template it stays one name. With the plus sign a guest could add parameters or change the path. Speed and JSON have nothing to do with it."}, {"lv": "m", "q": "A payment ran into a timeout. What do you know?", "o": ["Nothing, it may have been booked or not", "It was not booked", "It was booked, only the answer is missing", "The bank is broken"], "a": 0, "hint": "Two different things can get lost.", "why": "The request or the answer may have been lost, and both look the same. Only a question to the bank or a repetition with the same key tells you."}, {"lv": "m", "q": "Where must the idempotency key be created?", "o": ["Inside the method with @Retryable", "At the bank", "In the browser, new for each click", "Once for the order, before the method that is repeated"], "a": 3, "hint": "All attempts must carry the same one.", "why": "Inside the method each attempt would get a new key. The bank cannot know which attempts belong together. A new key for each click would turn a double click into two orders."}, {"lv": "m", "q": "A partner sells 100 calls a minute. Does @ConcurrencyLimit(3) keep you within this?", "o": ["Yes, because 3 is less than 100", "No, three threads can make many more calls in a minute", "Yes, but only with REJECT", "No, because it works only for databases"], "a": 1, "hint": "How long does one call take?", "why": "At 50 ms for a call three threads make 3,600 in a minute. The annotation limits how many run at the same time. For a number in a minute you need a rate limiter."}, {"lv": "m", "q": "All tests with @RestClientTest are green, and in production calls hang for minutes. Why did no test notice?", "o": ["The tests used the wrong port", "No real HTTP client took part, so there was no clock", "MockRestServiceServer sets a timeout by itself", "The tests ran without JSON"], "a": 1, "hint": "Paper answers immediately.", "why": "The request is caught before the network. A server that keeps silent, as in the last program, shows it. JSON is part of this slice, and no port is used."}, {"lv": "h", "q": "Each of five services in a row makes up to 3 calls. The database at the end is down. How should you change it?", "o": ["All services repeat with longer pauses", "The database service repeats 10 times and the others too", "All services get longer timeouts", "Only one service repeats, the others pass the error on"], "a": 3, "hint": "What do the numbers do from layer to layer?", "why": "3 × 3 × 3 × 3 × 3 = 243 calls for one click. Longer pauses spread the calls but do not make them fewer, and longer timeouts keep more threads waiting."}, {"lv": "h", "q": "The breaker from this page wraps the call with run(call, substitute). You put @Retryable on the method that calls run. How often is the call repeated when it fails?", "o": ["Never, the substitute turns the error into an answer", "3 times", "Until the breaker opens", "Once"], "a": 0, "hint": "What does the retry see?", "why": "It sees a normal return value and has no reason to repeat. The retry has to be inside, around the call itself."}, {"lv": "h", "q": "50 requests a second need a partner who takes 0.1 s. One day he takes 10 s. There are 200 threads and no timeout. What happens?", "o": ["Nothing, because 50 is less than 200", "Only the pages with this partner become slow", "After 4 seconds all threads wait, also for other pages", "After 10 seconds all threads wait"], "a": 2, "hint": "Threads in use = requests a second × seconds each one waits.", "why": "50 × 10 = 500 threads would be needed. Every second 50 are taken, so 200 are gone after 4. Other pages need a thread as well."}], "calc": [{"lv": "e", "q": "maxRetries = 5. Each call fails after 200 ms. How many ms do the calls alone take, without the pauses?", "ans": "1200", "hint": "Count the first call too.", "steps": ["<span class=\"eq\">1 + 5 = 6 calls<\/span>", "<span class=\"eq\">6 × 200 = 1,200 ms<\/span>"]}, {"lv": "e", "q": "Four services in a row each make up to 2 calls. How many calls can one click make at the end?", "ans": "16", "hint": "Multiply through the layers.", "steps": ["<span class=\"eq\">2 × 2 × 2 × 2 = 16<\/span>"]}, {"lv": "m", "q": "delay = 200, multiplier = 3, maxDelay = 1000, maxRetries = 4, no jitter. How many ms do the pauses take together if all calls fail?", "ans": "2800", "hint": "Write down the pauses and cut each at maxDelay.", "steps": ["Pauses: 200, 600, then 1,800 is cut to 1,000, and once more 1,000", "<span class=\"eq\">200 + 600 + 1,000 + 1,000 = 2,800<\/span>"]}, {"lv": "m", "q": "30 requests a second need a partner. The timeout is 1.5 s, and the partner no longer answers. How many threads wait at the same time?", "ans": "45", "hint": "Requests a second × seconds each one waits.", "steps": ["<span class=\"eq\">30 × 1.5 = 45<\/span>"]}, {"lv": "m", "q": "25 calls arrive at once at a method with @ConcurrencyLimit(4), and each takes 300 ms. After how many ms is the last one done?", "ans": "2100", "hint": "How many groups are there?", "steps": ["<span class=\"eq\">25 / 4 = 6.25, so 7 groups<\/span>", "<span class=\"eq\">7 × 300 = 2,100 ms<\/span>"]}, {"lv": "h", "q": "A page calls two partners one after the other. The first has a read timeout of 400 ms and one retry after a pause of 100 ms. The second has a timeout of 300 ms and no retry. What is the longest time in ms, if connecting takes no time and the page goes on after a failure?", "ans": "1200", "hint": "Add up the worst case of both.", "steps": ["First partner: <span class=\"eq\">400 + 100 + 400 = 900<\/span>", "Second partner: <span class=\"eq\">300<\/span>", "<span class=\"eq\">900 + 300 = 1,200 ms<\/span>"]}, {"lv": "h", "q": "A partner allows 24 calls at the same time. You run 6 copies of your service, and during a release there are 2 more for a short time. What is the highest limit for each copy that is always safe?", "ans": "3", "hint": "Take the largest number of copies.", "steps": ["<span class=\"eq\">6 + 2 = 8 copies<\/span>", "<span class=\"eq\">24 / 8 = 3<\/span>"]}], "say": [{"id": "top", "h": "Welcome", "en": "Welcome. Your service begins to ask other services, and it learns to stay calm when they do not answer.", "hi": "स्वागत है। आपकी service दूसरी services से पूछना सीखेगी, और जवाब न मिलने पर शांत रहना भी।", "kn": "ಸ್ವಾಗತ. ನಿಮ್ಮ service ಬೇರೆ services ಅನ್ನು ಕೇಳಲು ಮತ್ತು ಉತ್ತರ ಬರದಾಗ ಶಾಂತವಾಗಿರಲು ಕಲಿಯುತ್ತದೆ.", "or": "ସ୍ୱାଗତ। ଆପଣଙ୍କ service ଅନ୍ୟ service କୁ ପଚାରିବ ଏବଂ ଉତ୍ତର ନ ମିଳିଲେ ଶାନ୍ତ ରହିବ।", "ar": "مرحبًا. ستبدأ خدمتك بسؤال خدمات أخرى، وستتعلم الهدوء عندما لا تجيب.", "de": "Willkommen. Dein Dienst fragt jetzt andere Dienste und bleibt ruhig, wenn sie nicht antworten."}, {"id": "call", "h": "RestClient", "en": "RestClient sends the request. Four hundreds are about the question, five hundreds about the partner. Translate both in the client class.", "hi": "RestClient request भेजता है। 4xx सवाल की गलती है, 5xx साथी की। दोनों को client class में बदलिए।", "kn": "RestClient request ಕಳುಹಿಸುತ್ತದೆ. 4xx ಪ್ರಶ್ನೆಯ ತಪ್ಪು, 5xx ಪಾಲುದಾರನ ತಪ್ಪು.", "or": "RestClient request ପଠାଏ। 4xx ପ୍ରଶ୍ନର ଭୁଲ, 5xx ସାଥୀର ଭୁଲ।", "ar": "يرسل RestClient الطلب. أخطاء 4xx تخص السؤال وأخطاء 5xx تخص الشريك، فترجمهما في صنف العميل.", "de": "RestClient schickt die Anfrage. 4xx betrifft die Frage, 5xx den Partner. Übersetze beides in der Client-Klasse."}, {"id": "iface", "h": "HTTP interfaces", "en": "Write an interface with the questions, and Spring writes the class. A group holds the address and the timeouts of one partner.", "hi": "सवालों वाला interface लिखिए, class Spring बनाएगा। Group में एक साथी का address और timeout रहता है।", "kn": "ಪ್ರಶ್ನೆಗಳ interface ಬರೆಯಿರಿ, class ಅನ್ನು Spring ಬರೆಯುತ್ತದೆ. Group ನಲ್ಲಿ address ಮತ್ತು timeout ಇರುತ್ತವೆ.", "or": "ପ୍ରଶ୍ନର interface ଲେଖନ୍ତୁ, class Spring ଲେଖିବ। Group ରେ address ଓ timeout ଥାଏ।", "ar": "اكتب واجهة فيها الأسئلة ويكتب Spring الصنف. تحمل المجموعة عنوان الشريك ومهله.", "de": "Schreibe ein Interface mit den Fragen, die Klasse schreibt Spring. Eine Gruppe hält Adresse und Timeouts."}, {"id": "time", "h": "Timeouts", "en": "By default the client waits without an end. Set a connect timeout and a read timeout, or one slow partner takes all your threads.", "hi": "Default में client हमेशा इंतज़ार करता है। Connect और read timeout रखिए, वरना सारे threads फँस जाएँगे।", "kn": "Default ನಲ್ಲಿ client ಕೊನೆಯಿಲ್ಲದೆ ಕಾಯುತ್ತದೆ. Connect ಮತ್ತು read timeout ಇಡಿ.", "or": "Default ରେ client ଶେଷ ନଥାଇ ଅପେକ୍ଷା କରେ। Connect ଓ read timeout ରଖନ୍ତୁ।", "ar": "ينتظر العميل افتراضيًا بلا نهاية. ضع مهلة للاتصال ومهلة للقراءة وإلا أخذ شريك بطيء كل خيوطك.", "de": "Ohne Einstellung wartet der Client endlos. Setze einen Connect- und einen Read-Timeout."}, {"id": "retry", "h": "Retries", "en": "Repeat only what is harmless, with growing pauses and in one layer. For a payment send the same key with each attempt.", "hi": "वही दोहराइए जो सुरक्षित है, बढ़ते अंतर के साथ और एक ही layer में। Payment में हर बार वही key भेजिए।", "kn": "ಹಾನಿ ಇಲ್ಲದ್ದನ್ನು ಮಾತ್ರ ಮರು ಪ್ರಯತ್ನಿಸಿ. Payment ಗೆ ಪ್ರತಿ ಬಾರಿ ಅದೇ key ಕಳುಹಿಸಿ.", "or": "କ୍ଷତି ନଥିବା କାମ ହିଁ ପୁଣି କରନ୍ତୁ। Payment ପାଇଁ ପ୍ରତିଥର ସେହି key ପଠାନ୍ତୁ।", "ar": "كرر فقط ما لا يضر، بفترات متزايدة وفي طبقة واحدة. وللدفع أرسل المفتاح نفسه مع كل محاولة.", "de": "Wiederhole nur Harmloses, mit wachsenden Pausen und in einer Schicht. Bei Zahlungen immer mit demselben Schlüssel."}, {"id": "limit", "h": "Limits", "en": "A concurrency limit is a sign at the door. The rest either waits for a place or is refused at once.", "hi": "Concurrency limit दरवाज़े पर लगा board है। बाकी या तो इंतज़ार करते हैं या तुरंत मना हो जाते हैं।", "kn": "Concurrency limit ಬಾಗಿಲ ಮೇಲಿನ ಫಲಕ. ಉಳಿದವರು ಕಾಯುತ್ತಾರೆ ಅಥವಾ ತಕ್ಷಣ ನಿರಾಕರಿಸಲ್ಪಡುತ್ತಾರೆ.", "or": "Concurrency limit ହେଉଛି ଦୁଆରର ଫଳକ। ବାକି ଲୋକ ଅପେକ୍ଷା କରନ୍ତି କିମ୍ବା ମନା ହୁଅନ୍ତି।", "ar": "حد التزامن لافتة على الباب، والباقون إما ينتظرون مكانًا أو يُرفضون فورًا.", "de": "Ein Limit ist ein Schild an der Tür. Der Rest wartet oder wird sofort abgewiesen."}, {"id": "breaker", "h": "Circuit breaker", "en": "A circuit breaker opens when too many calls fail, answers with a substitute, and tests later whether the partner is back.", "hi": "बहुत calls fail हों तो circuit breaker खुलता है, विकल्प देता है और बाद में जाँचता है।", "kn": "ಹೆಚ್ಚು calls ವಿಫಲವಾದರೆ circuit breaker ತೆರೆಯುತ್ತದೆ, ಬದಲಿ ಉತ್ತರ ಕೊಡುತ್ತದೆ.", "or": "ଅଧିକ call ବିଫଳ ହେଲେ circuit breaker ଖୋଲେ ଓ ବିକଳ୍ପ ଉତ୍ତର ଦିଏ।", "ar": "يفتح القاطع عندما تفشل نداءات كثيرة، ويجيب ببديل، ثم يختبر لاحقًا هل عاد الشريك.", "de": "Die Sicherung öffnet bei zu vielen Fehlern, gibt einen Ersatz und prüft später, ob der Partner zurück ist."}, {"id": "test", "h": "Tests", "en": "Test most answers on paper with RestClientTest, and test the clock with a small real server that keeps silent.", "hi": "ज़्यादातर जवाब RestClientTest से जाँचिए, और timeout एक चुप रहने वाले असली server से।", "kn": "ಹೆಚ್ಚಿನ ಉತ್ತರಗಳನ್ನು RestClientTest ನಿಂದ, timeout ಅನ್ನು ಮೌನವಾಗಿರುವ server ನಿಂದ ಪರೀಕ್ಷಿಸಿ.", "or": "ଅଧିକାଂଶ ଉତ୍ତର RestClientTest ରେ, timeout ଏକ ଚୁପ୍ ରହୁଥିବା server ରେ ପରଖନ୍ତୁ।", "ar": "اختبر معظم الإجابات على الورق مع RestClientTest، واختبر المهلة بخادم حقيقي صغير صامت.", "de": "Teste die meisten Antworten mit RestClientTest auf dem Papier und die Uhr mit einem kleinen Server, der schweigt."}, {"id": "lab", "h": "Lab", "en": "Build a client that keeps calm, and then try the four assignments.", "hi": "एक शांत client बनाइए, फिर चार assignments आज़माइए।", "kn": "ಶಾಂತವಾದ client ನಿರ್ಮಿಸಿ, ನಂತರ ನಾಲ್ಕು assignments.", "or": "ଏକ ଶାନ୍ତ client ତିଆରି କରନ୍ତୁ, ପରେ ଚାରିଟି assignment।", "ar": "ابنِ عميلًا هادئًا ثم جرّب التمارين الأربعة.", "de": "Baue einen Client, der ruhig bleibt, und probiere dann die vier Aufgaben."}], "dg": {"guards": {"t": "One call through all the guards", "w": 900, "h": 330, "mw": 540, "n": [["ctrl", 20, 30, 180, 60, "your service", {"c": 1, "sub": "wants the stock"}], ["fuse", 250, 30, 180, 60, "fuse", {"c": 2, "sub": "may we ask at all"}], ["limit", 480, 30, 180, 60, "limit", {"c": 2, "sub": "at most 10 inside"}], ["retry", 710, 30, 170, 60, "retry", {"c": 3, "sub": "up to 3 calls"}], ["time", 710, 190, 170, 60, "timeout", {"c": 3, "sub": "500 ms each"}], ["call", 480, 190, 180, 60, "the supplier", {"c": 4, "sub": "over the network"}], ["sub", 250, 190, 180, 60, "substitute", {"c": 4, "sub": "the last known stock"}], ["guest", 20, 190, 180, 60, "the guest", {"c": 1, "sub": "gets an answer"}]], "e": [["ctrl", "fuse", {"id": "a"}], ["fuse", "limit", {"id": "b"}], ["limit", "retry", {"id": "c"}], ["retry", "time", {"id": "d"}], ["time", "call", {"id": "e"}], ["fuse", "sub", {"id": "f", "l": "open, or failed"}], ["sub", "guest", {"id": "g"}]], "st": [[["ctrl"], "Your service needs the stock from the supplier."], [["fuse", "a"], "The fuse asks how the last calls went. If most of them failed, the way ends here, and nothing leaves the house."], [["limit", "b"], "The limit counts how many calls are on their way right now. It protects the supplier from a crowd, and your threads too."], [["retry", "c"], "The retry may send the call more than once. All its attempts together count as one for the two guards in front."], [["time", "d"], "The timeout watches every single attempt."], [["call", "e"], "Only now the call crosses the network."], [["sub", "f"], "If the fuse is open, or if the attempts were used up, the substitute answers."], [["guest", "g"], "The guest sees an older number instead of an error. The answer should say that it may be old."]]}}, "lanes": {}, "jv": {}};
+JAVAPAGE.start({ title: "Calling other services and surviving their bad days" });
+</script>
+
+<!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
+<!-- pathskin --><script src="../../assets/pathskin.js" data-kicker="Step 11 · Topic 10 of 15 · Professional" data-sheet="./cheatsheet.html#java-spring-clients"></script>
+<!-- pathskin --><script src="../../assets/voiceteach.js"></script>
+</body>
+</html>

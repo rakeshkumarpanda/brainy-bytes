@@ -1,0 +1,14 @@
+{
+"hash": "12f7a034888de4d1f17df79e438e75f79e0d5e48bb89c77ded763dfb20e3a75f",
+"out": "tables: ['author', 'book']\nbefore commit, id is None and SQL sent: 0\nafter commit, id is 1 and SQL sent:\n    INSERT INTO author (name) VALUES ($1::VARCHAR) RETURNING author.id\n    INSERT INTO book (title, year, author_id) SELECT p0::VARCHAR, p1::INTEGER, ...\nsame object: True | SELECTs sent: 2 (get() found the second one in the map, select() always asks)\ndirty before flush: ['Author']\nflush sent: UPDATE author SET name=$1::VARCHAR WHERE author.id = $2::INTEGER\nafter rollback the name is read again: Frank Herbert\nper author: [('Frank Herbert', 2, 1965)]",
+"ran": "2026-12-25",
+"seconds": 0.8,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0"
+}
+}

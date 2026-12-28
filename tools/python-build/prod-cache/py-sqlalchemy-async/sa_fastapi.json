@@ -1,0 +1,19 @@
+{
+"hash": "720e9c67c90d980c7416a80273c8618ca5cdca479696ef6a60840ccf621bee10",
+"out": "add Dune               201 {'isbn': '9780441013593', 'title': 'Dune', 'stock': 3, 'id': 1}\nsame isbn again        409 {'detail': 'conflict: UniqueViolationError'}\nsell 2                 200 {'isbn': '9780441013593', 'title': 'Dune', 'stock': 1, 'id': 1}\nsell 5 (only 1 left)   409 {'detail': 'not enough stock'}\nsell a missing book    404 {'detail': 'Book not found'}\nin the database: [(1, 'Dune', 1)]",
+"ran": "2026-12-25",
+"seconds": 0.6,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"httpx": "0.29.0",
+"asgi-lifespan": "2.1.0"
+}
+}

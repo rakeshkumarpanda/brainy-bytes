@@ -1,0 +1,14 @@
+{
+"hash": "695ed9938de8fb73c24459d60fd5358e9040597b42fc0362aed86ff35d1d7058",
+"out": "pool_size=8 max_overflow=0 timeout=5s: 8 of 8 ok, 0 timed out, total 0.3 s, finish times [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]\npool_size=2 max_overflow=2 timeout=5s: 8 of 8 ok, 0 timed out, total 0.6 s, finish times [0.3, 0.3, 0.3, 0.3, 0.6, 0.6, 0.6, 0.6]\npool_size=2 max_overflow=0 timeout=0.5s: 4 of 8 ok, 4 timed out, total 0.6 s, finish times [0.3, 0.3, 0.6, 0.6]\nPostgreSQL sees 3 connections from this program | Pool size: 3  Connections in pool: 0 Current Overflow: 0 Current Checked out connections: 3\nafter the blocks: Pool size: 3  Connections in pool: 3 Current Overflow: 0 Current Checked out connections: 0\nmax_connections on this server: 100\none session in two tasks: This session is provisioning a new connection\none session per task: [0, 1, 2]",
+"ran": "2026-12-25",
+"seconds": 2.0,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0"
+}
+}

@@ -51,3 +51,5 @@
 .pyp .py-shot{margin:10px 0 8px; text-align:center}
 .pyp .py-shot img{max-width:100%; height:auto; border:1px solid var(--line); border-radius:8px; box-shadow:0 4px 14px rgba(15,23,42,.12); background:#fff}
 .pyp .py-shot figcaption{font-size:13px; color:var(--ink2); margin-top:6px}
+.pyp .cv-setup li{overflow-wrap:anywhere}
+.pyp .cv-lesson p code, .pyp .cv-lesson li code{overflow-wrap:anywhere}

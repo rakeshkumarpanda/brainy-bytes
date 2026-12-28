@@ -1,0 +1,16 @@
+{
+"hash": "018935af9ddc263d229c7b5935d4e411fc7e6bd77dd5058de57e6c4e8382d9ad",
+"out": "WITHOUT a rollback per test:\n   FAILED test_books.py::test_add_two_books - IntegrityError: (sq...\n   FAILED test_books.py::test_list_is_empty_at_start - assert 1 == 0\n   2 failed, 1 passed in 0.03s\nWITH a rollback per test:\n   3 passed in 0.03s",
+"ran": "2026-12-26",
+"seconds": 1.1,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"pytest": "9.2.0",
+"pytest-asyncio": "1.5.0"
+}
+}

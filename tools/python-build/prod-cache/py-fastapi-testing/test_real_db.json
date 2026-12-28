@@ -1,0 +1,20 @@
+{
+"hash": "4ffe22bff4824f78c7f7bffd3beabef05261b3ae3404458bb8522732ea92b5ec",
+"out": "test_sell.py::test_sell_reduces_stock_and_mails PASSED\ntest_sell.py::test_not_enough_stock_is_409 PASSED\ntest_sell.py::test_every_test_starts_empty[0] PASSED\ntest_sell.py::test_every_test_starts_empty[1] PASSED\ntest_sell.py::test_every_test_starts_empty[3] PASSED\ntest_sell.py::test_unknown_book_is_404 PASSED\n============================== 6 passed in 0.06s ===============================\nrows left in book after the suite: 0",
+"ran": "2026-12-26",
+"seconds": 1.3,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"sqlalchemy": "2.1.10",
+"asyncpg": "0.32.0",
+"httpx": "0.29.0",
+"pytest": "9.2.0",
+"pytest-asyncio": "1.5.0"
+}
+}

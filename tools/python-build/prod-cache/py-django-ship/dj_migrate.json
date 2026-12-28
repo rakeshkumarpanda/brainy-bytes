@@ -1,0 +1,14 @@
+{
+"hash": "cd5d0ec86cc7a3dc7f2856c789ac573799383dbccbcdb97af942f44f9d49e6a8",
+"out": "the SQL behind four operations\n  AddField, default='EUR'\n      ALTER TABLE \"shop_order\" ADD COLUMN \"currency\" varchar(3) DEFAULT 'EUR' NOT NULL;\n      ALTER TABLE \"shop_order\" ALTER COLUMN \"currency\" DROP DEFAULT;\n  AddField, db_default='EUR'\n      ALTER TABLE \"shop_order\" ADD COLUMN \"currency\" varchar(3) DEFAULT 'EUR' NOT NULL;\n  AddIndex\n      CREATE INDEX \"order_cents\" ON \"shop_order\" (\"cents\");\n  AddIndexConcurrently\n      CREATE INDEX CONCURRENTLY \"order_cents\" ON \"shop_order\" (\"cents\");\norders that got through while the index was built\n   AddIndex:             none\n   AddIndexConcurrently: more than 50\na report is reading the table for 2 s, and a migration wants to add a column\n   no lock_timeout        visitor waited more than 1 s, migration done\n   lock_timeout of 0.2 s  visitor waited under 0.1 s, migration gave up: canceling statement due to lock timeout",
+"ran": "2026-12-26",
+"seconds": 5.5,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"psycopg": "3.3.11",
+"django": "6.1.4"
+}
+}

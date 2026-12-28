@@ -1,0 +1,15 @@
+{
+"hash": "4fd31b07c820ac41e6e89b7078ed845b46341202fc6713e70dc71c55885f554c",
+"out": "/full    status 200  first piece after 1.2 s   1 pieces  finished after 1.2 s  complete\n         headers: content-length = 68\n/stream  status 200  first piece after 0.1 s  12 pieces  finished after 1.2 s  complete\n         headers: transfer-encoding = chunked\n/broken  status 200  first piece after 0.1 s   4 pieces  finished after 0.5 s  cut off in the middle\n/stream  status 200  first piece after 0.1 s   3 pieces  finished after 0.3 s  the reader left\nserver log:\n   full: the model made 12 of 12 words\n   stream: the model made 12 of 12 words\n   broken: the model made 4 of 12 words\n   stream: the model made 3 of 12 words",
+"ran": "2026-12-26",
+"seconds": 5.3,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

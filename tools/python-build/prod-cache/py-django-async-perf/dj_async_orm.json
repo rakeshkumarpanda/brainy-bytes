@@ -1,0 +1,14 @@
+{
+"hash": "be7a42d398acfd532b6951a03bcee9539c900869578cb846941c9a85a91f210e",
+"out": "a normal call:  You cannot call this from an async context - use a thread or s...\nawait aget:     Ann 100   count: 2\nasync for:      {'Ann': 100, 'Bob': 0}\nasync with transaction.atomic(): 'django.db.transaction.Atomic' object does not support the asy\n30 moved:       {'Ann': 70, 'Bob': 30}\n500 refused:    new row for relation \"shop_account\" violates check constraint \"not_negative\"\nnothing is half done: {'Ann': 70, 'Bob': 30}\n5 queries of 0.2 s in one gather: 1.0 s on 1 connection",
+"ran": "2026-12-26",
+"seconds": 1.4,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"psycopg": "3.3.11",
+"django": "6.1.4"
+}
+}

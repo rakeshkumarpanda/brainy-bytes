@@ -1,0 +1,16 @@
+{
+"hash": "53826d9c47f237db921174c4cb4905cc3f2a5c5e89348e257b41dfff6c40d608",
+"out": "wrong ticket: the handshake was answered with 403\npage of another site: the handshake was answered with 403\nann: status 101 Switching Protocols  upgrade = websocket\nann reads: {'info': 'ann is here'}\nann reads: {'info': 'bob is here'}\nbob reads: {'from': 'ann', 'text': 'Where is my parcel?'}\nbob reads: {'error': 'String should have at least 1 character'}\nann reads: {'from': 'bob', 'text': 'In your city, it comes today.'}\nann reads: {'info': 'bob is gone'}\nserver log:\n   bob left with code 1000\n   ann left with code 1000",
+"ran": "2026-12-26",
+"seconds": 0.8,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0",
+"websockets": "17.4"
+}
+}

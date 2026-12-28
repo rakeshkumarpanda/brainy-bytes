@@ -1,0 +1,13 @@
+{
+  "name": "brainy-bytes-js-backend-nest11",
+  "private": true,
+  "description": "NestJS 11, for the upgrade lesson of the chapter nest-ship. The same program runs here and with NestJS 12. Install with npm ci.",
+  "dependencies": {
+    "@nestjs/common": "11.2.15",
+    "@nestjs/core": "11.2.15",
+    "@nestjs/platform-express": "11.2.15",
+    "@types/node": "26.6.12",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  }
+}

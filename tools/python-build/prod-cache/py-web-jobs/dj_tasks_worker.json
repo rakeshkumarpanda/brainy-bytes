@@ -1,0 +1,15 @@
+{
+"hash": "0da172bddca90251a12965df705d9ef45f168e5282b6f3d293a28443c5b94c5b",
+"out": "enqueued: READY READY READY\nImmediateBackend ran it at once: SUCCESSFUL -> receipt for order 1 sent to bob@example.com\nDummyBackend only stored it: READY\nnot JSON: Unsupported type: <class 'object'>\nrows in the queue table: 3 ['READY', 'READY', 'READY']\nthe worker runs every ready task, highest priority first, then exits (--batch):\n  worker: Starting worker queues=default\n  worker: No more tasks to run - exiting gracefully.\n  ran 1: send_receipt  priority=10  SUCCESSFUL -> receipt for order 42 sent to ann@example.com\n  ran 2: resize_cover  priority=0   SUCCESSFUL -> {'book': 7, 'attempt': 1}\n  ran 3: always_fails  priority=0   FAILED     -> ValueError",
+"ran": "2026-12-26",
+"seconds": 1.5,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"psycopg": "3.3.11",
+"django": "6.1.4",
+"django-tasks-db": "0.13.0"
+}
+}

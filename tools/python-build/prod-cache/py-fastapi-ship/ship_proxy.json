@@ -1,0 +1,15 @@
+{
+"hash": "7b5e9210ae8c2f29ec1fc53f01157a65b8b804eafa4a5fcdf62d3b14657dd1a2",
+"out": "trusts another address       honest client: 127.0.0.1    links begin with http://shop.example\n                             lying client:  127.0.0.1\ntrusts the proxy 127.0.0.1   honest client: 203.0.113.9  links begin with https://shop.example\n                             lying client:  203.0.113.9\ntrusts everybody (*)         honest client: 203.0.113.9  links begin with https://shop.example\n                             lying client:  10.0.0.1",
+"ran": "2026-12-26",
+"seconds": 1.5,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

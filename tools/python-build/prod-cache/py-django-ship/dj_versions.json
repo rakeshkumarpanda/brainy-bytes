@@ -1,0 +1,14 @@
+{
+"hash": "f7b3eaa16e116cf51ad5e5dc1403511b4ae21df58beb9148833c58dda451825e",
+"out": "1. a new column, may be empty\n    version 1 writes: ok   reads: ok\n2. a new column with default=0\n    version 1 writes: IntegrityError, null value in column \"pages\" of relation \"shop_book\" violates    reads: ok\n3. a new column with db_default=0\n    version 1 writes: ok   reads: ok\n4. a column is removed\n    version 1 writes: ProgrammingError, column \"blurb\" of relation \"shop_book\" does not exist   reads: ProgrammingError, column shop_book.blurb does not exist\n5. a column is renamed\n    version 1 writes: ProgrammingError, column \"blurb\" of relation \"shop_book\" does not exist   reads: ProgrammingError, column shop_book.blurb does not exist\n6. removed from the code, still in the table\n    version 1 writes: ok   reads: ok\nnow version 2 writes into the table of step 6, which still has the column blurb\n    without a default in the database: IntegrityError, null value in column \"blurb\" of relation \"shop_book\" violates not-null\n    after AlterField to db_default='': ok",
+"ran": "2026-12-26",
+"seconds": 0.3,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"psycopg": "3.3.11",
+"django": "6.1.4"
+}
+}

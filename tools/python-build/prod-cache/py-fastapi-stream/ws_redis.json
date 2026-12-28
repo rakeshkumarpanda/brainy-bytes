@@ -1,0 +1,19 @@
+{
+"hash": "aebd30c91f2e9124356d05d0f05888495a153d6a9bc8918e1a2ec7a58846b0da",
+"out": "memory only:   ann on A reads: Hello from A | bob on B reads: (nothing)\nRedis pub/sub: ann on A reads: Hello through Redis | bob on B reads: Hello through Redis\nbob comes back, pub/sub gives him: (nothing)\nbob comes back with his last id, the stream gives him:\n    Bob, are you there?\n    The parcel is at the door.",
+"ran": "2026-12-26",
+"seconds": 2.8,
+"servers": {
+"redis": "7.0.15"
+},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"redis": "8.2.1",
+"uvicorn": "0.58.0",
+"websockets": "17.4"
+}
+}

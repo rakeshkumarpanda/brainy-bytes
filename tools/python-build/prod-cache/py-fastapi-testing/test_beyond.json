@@ -1,0 +1,18 @@
+{
+"hash": "2d34e3606814091c9b6e567211289c1ffb6025c535b85fa7b15a38631f65aa83",
+"out": "test_ten_buyers_three_books[sell_naive] FAILED\ntest_ten_buyers_three_books[sell] PASSED\ntest_author_page_needs_two_queries PASSED\ntest_migrations_match_the_models FAILED\n      AssertionError: assert (10, 2) == (3, 0)\n      AssertionError: assert ['add_column book.isbn'] == []\n2 failed, 2 passed",
+"ran": "2026-12-26",
+"seconds": 0.9,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"sqlalchemy": "2.1.10",
+"alembic": "1.20.1",
+"asyncpg": "0.32.0",
+"psycopg": "3.3.11",
+"pytest": "9.2.0",
+"pytest-asyncio": "1.5.0"
+}
+}

@@ -1,0 +1,18 @@
+{
+"hash": "3ae71b47f66183c11b251a81f75d536874573d85888881ea497e471e07dbecfb",
+"out": "WSGI, 4 threads, nothing set                 120 connections opened, about 4 at the same time\nWSGI, 4 threads, CONN_MAX_AGE = 60             4 connections opened, about 4 at the same time\nASGI, nothing set                            120 connections opened, more than 20 at the same time\nASGI, pool with at most 4                      4 connections opened, about 4 at the same time",
+"ran": "2026-12-26",
+"seconds": 5.2,
+"servers": {
+"postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+},
+"versions": {
+"python": "3.14.6",
+"psycopg": "3.3.11",
+"psycopg-pool": "3.3.4",
+"httpx": "0.29.0",
+"django": "6.1.4",
+"uvicorn": "0.58.0",
+"gunicorn": "27.0.1"
+}
+}

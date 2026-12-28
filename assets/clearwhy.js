@@ -22,7 +22,7 @@
 const CW = (() => {
   const { D, def, esc } = CVZ;
   const MAXF = 240;
-  const NAMES = { python: 'Python', typescript: 'TypeScript', javascript: 'JavaScript', java: 'Java', go: 'Go', sql: 'SQL',
+  const NAMES = { python: 'Python', typescript: 'TypeScript', javascript: 'JavaScript', java: 'Java', go: 'Go', rust: 'Rust', sql: 'SQL',
     yaml: 'YAML', dockerfile: 'Dockerfile', hcl: 'Terraform', bash: 'Shell', json: 'JSON', text: 'Text' };
   const arr = v => v === undefined || v === null || v === '' ? [] : Array.isArray(v) ? v : [v];
   const strip = s => String(s).replace(/<[^>]+>/g, '');

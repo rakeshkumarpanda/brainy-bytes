@@ -1,0 +1,13 @@
+/* ===== System Design pages: boxes made by tools/sd-build/sdkit.py ===== */
+.sdp .sd-field,.sdp .sd-story,.sdp .sd-tmpl{border:1px solid var(--line); border-radius:14px; margin:16px 0; padding:12px 16px; background:var(--surface)}
+.sdp .sd-field > b{display:block; margin-bottom:8px; color:var(--cv)}
+.sdp .sd-sh{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-bottom:6px}
+.sdp .sd-sh small{color:var(--ink2); font-weight:700}
+.sdp .sd-story{border-left:5px solid var(--orange,#ea580c); background:var(--surface2)}
+.sdp .sd-story > div:not(.sd-sh){line-height:1.6}
+.sdp .sd-story a{display:inline-block; margin-top:6px; font-weight:800; font-size:14px; color:var(--cv)}
+.sdp .sd-tmpl pre{margin:0; white-space:pre-wrap; font:500 13px/1.6 var(--font-mono); background:var(--surface2); border-radius:10px; padding:10px 12px; overflow-wrap:anywhere}
+/* the recorded output of a program run on real servers (sdkit.real, pg, redis) */
+.sdp .sd-out{margin:-6px 0 10px; border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; padding:8px 12px; background:var(--surface2)}
+.sdp .sd-out b{display:block; font-size:12.5px; color:var(--ink2); margin-bottom:4px}
+.sdp .sd-out pre{margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:500 13px/1.55 var(--font-mono); color:var(--ink)}

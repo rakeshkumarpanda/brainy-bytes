@@ -6,3 +6,23 @@
 .rsp .rs-cc div, .rsp .rs-mem div{color:var(--ink2); font-size:15px}
 .rsp pre.cc-out.cc-fail{border-left:4px solid #dc2626; color:var(--ink); white-space:pre-wrap}
 .rsp .cc-bar .lbl{color:#ce422b}
+
+/* ===== Axum in production (tools/rust-build/axumkit.py): project boxes with real runs, stories ===== */
+.rsp .ax-run .ax-f .pl-h{background:var(--surface2); color:var(--ink); font-size:13px; border-top:1px solid var(--line)}
+.rsp .ax-c{border-top:1px solid var(--line); padding:8px 12px; border-left:4px solid transparent}
+.rsp .ax-c.ax-ok{border-left-color:#16a34a} .rsp .ax-c.ax-bad{border-left-color:#dc2626} .rsp .ax-c.ax-burst{border-left-color:#2563eb}
+.rsp .ax-c pre{margin:0; font:500 12.5px/1.5 "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-word; background:none; padding:0; color:var(--ink)}
+.rsp .ax-c .ax-q{font-weight:700}
+.rsp .ax-c .ax-a{margin-top:5px; color:var(--ink2)}
+.rsp .ax-c .ax-note{margin:0 0 5px; font-size:14px; line-height:1.45; color:var(--ink2)}
+.rsp .ax-c.ax-wait .ax-a{font-style:italic; margin:0}
+.rsp .ax-log{margin-top:6px; border-left:3px solid var(--line); padding-left:9px}
+.rsp .ax-log b{font-size:11.5px; color:var(--ink2)}
+.rsp .ax-foot{border-top:1px dashed var(--line); padding:8px 12px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:14px; color:var(--ink2)}
+.rsp .ax-story{border:1px solid var(--line); border-left:5px solid #ea580c; border-radius:14px; margin:16px 0; padding:12px 16px; background:var(--surface2)}
+.rsp .ax-story .ax-sh{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-bottom:6px}
+.rsp .ax-story .ax-sh small{color:var(--ink2)}
+.rsp .ax-story > div:not(.ax-sh){line-height:1.6}
+.rsp .cv-lesson p code, .rsp .cv-lesson li code, .rsp .cv-pane code, .rsp .ax-story code, .rsp .deep code{overflow-wrap:anywhere}
+.rsp .cvz[data-viz^="axv"] canvas{min-width:0}
+.rsp .ax-sol summary{cursor:pointer; font-weight:800; color:#ce422b; margin:8px 0}

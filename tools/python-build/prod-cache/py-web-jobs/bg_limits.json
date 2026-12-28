@@ -1,0 +1,15 @@
+{
+"hash": "c381aa8450a13738ae6940e69dbc73cc2c69f16270af23df7905b1f4287e6341",
+"out": "1. /signup answered 200 in 0.02 s, the email goes out after the answer\n2. /invoice answered 200, but its task fails (see the server log)\n3. /report answered 200, then a deploy stops the server 1 s later\nthe report wrote 5 of 20 pages, the other 15 are lost and nobody will retry them\nserver log:\n   [ 0.1 s] endpoint: answered /signup\n   [ 0.6 s] task: email sent to ann@example.com\n   ERROR:    Exception in ASGI application\n       raise RuntimeError(\"the PDF service is down\")\n   RuntimeError: the PDF service is down\n   ERROR:    Cancel 1 running task(s), timeout graceful shutdown exceeded\n   INFO:     Waiting for application shutdown.\n   ERROR:    Exception in ASGI application\n   asyncio.exceptions.CancelledError: Task cancelled, timeout graceful shutdown exceeded\n   INFO:     Application shutdown complete.",
+"ran": "2026-12-26",
+"seconds": 3.8,
+"servers": {},
+"versions": {
+"python": "3.14.6",
+"fastapi": "0.168.4",
+"starlette": "1.11.2",
+"pydantic": "2.14.4",
+"httpx": "0.29.0",
+"uvicorn": "0.58.0"
+}
+}

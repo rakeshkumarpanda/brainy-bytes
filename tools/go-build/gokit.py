@@ -63,7 +63,7 @@ def chapter(slug):
 def _cli():
     exe = os.path.join(RUNNER, 'gorun-cli')
     if not os.path.exists(exe):
-        subprocess.run(['bash', os.path.join(RUNNER, 'build.sh'), 'cli'], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(['bash', os.path.join(RUNNER, 'build.sh'), 'cli-only'], check=True, stdout=subprocess.DEVNULL)
     return exe
 
 
