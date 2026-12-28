@@ -1,0 +1,54 @@
+//== java
+// print shop, before it sends the browser away
+@ver var verifier = randomText();
+@chal var challenge = sha256(verifier);
+
+// login server, after Asha has said yes
+@code codes.put(code, challenge);
+
+// login server, when somebody brings the code
+@swap if (!sha256(verifier).equals(codes.remove(code)))
+@no     return "invalid_grant";
+@tok return accessToken;
+//== typescript
+// print shop, before it sends the browser away
+@ver const verifier = randomText();
+@chal const challenge = sha256(verifier);
+
+// login server, after Asha has said yes
+@code codes.set(code, challenge);
+
+// login server, when somebody brings the code
+@swap const kept = codes.get(code);
+@swap codes.delete(code);
+@swap if (sha256(verifier) !== kept)
+@no   return "invalid_grant";
+@tok return accessToken;
+//== go
+// print shop, before it sends the browser away
+@ver verifier := randomText()
+@chal challenge := sha256(verifier)
+
+// login server, after Asha has said yes
+@code codes[code] = challenge
+
+// login server, when somebody brings the code
+@swap kept := codes[code]
+@swap delete(codes, code)
+@swap if sha256(verifier) != kept {
+@no 	return "invalid_grant"
+@swap }
+@tok return accessToken
+//== rust
+// print shop, before it sends the browser away
+@ver let verifier = random_text();
+@chal let challenge = sha256(&verifier);
+
+// login server, after Asha has said yes
+@code codes.insert(code, challenge);
+
+// login server, when somebody brings the code
+@swap if Some(sha256(&verifier)) != codes.remove(&code) {
+@no     return Err("invalid_grant");
+@swap }
+@tok return Ok(access_token);

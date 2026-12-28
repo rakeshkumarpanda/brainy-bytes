@@ -1,0 +1,50 @@
+//== java
+@note startNotingChanges(customer);
+@copy for (var part : parts(old, customer))
+@copy2     fresh.insert(part);
+@catch while (changesWaiting() > A_FEW)
+@catch2     fresh.apply(nextChanges());
+@lock try (var pause = old.lock(customer)) { // a short pause
+@last     fresh.apply(nextChanges());
+@cmp     if (checksum(old) == checksum(fresh))
+@flip         address.put(customer, fresh);
+@lock }
+//== typescript
+@note await startNotingChanges(customer);
+@copy for await (const part of parts(old, customer))
+@copy2   await fresh.insert(part);
+@catch while (await changesWaiting() > A_FEW)
+@catch2   await fresh.apply(await nextChanges());
+@lock await old.withLock(customer, async () => { // a short pause
+@last   await fresh.apply(await nextChanges());
+@cmp   if (await checksum(old) === await checksum(fresh))
+@flip     address.set(customer, fresh);
+@lock });
+//== go
+@note startNotingChanges(customer)
+@copy for part := range parts(old, customer) {
+@copy2 	fresh.Insert(part)
+@copy }
+@catch for changesWaiting() > aFew {
+@catch2 	fresh.Apply(nextChanges())
+@catch }
+@lock old.Lock(customer)             // a short pause
+@last fresh.Apply(nextChanges())
+@cmp if checksum(old) == checksum(fresh) {
+@flip 	address[customer] = fresh
+@cmp }
+@lock old.Unlock(customer)
+//== rust
+@note start_noting_changes(customer)?;
+@copy for part in parts(&old, customer) {
+@copy2     new.insert(part)?;
+@copy }
+@catch while changes_waiting() > A_FEW {
+@catch2     new.apply(next_changes())?;
+@catch }
+@lock let pause = old.lock(customer)?;  // a short pause
+@last new.apply(next_changes())?;
+@cmp if checksum(&old) == checksum(&new) {
+@flip     address.insert(customer, new);
+@cmp }
+@lock drop(pause);

@@ -1,0 +1,46 @@
+//== java
+void afterEachCheck(Server server, boolean answered) {
+@ok     if (answered) {
+@zero         server.fails = 0;
+@in         server.inPool = true;
+@bad     } else {
+@plus         server.fails += 1;
+@out         if (server.fails >= NEED)
+@out2             server.inPool = false;
+@bad     }
+}
+//== typescript
+function afterEachCheck(server: Server, answered: boolean) {
+@ok   if (answered) {
+@zero     server.fails = 0;
+@in     server.inPool = true;
+@bad   } else {
+@plus     server.fails += 1;
+@out     if (server.fails >= NEED)
+@out2       server.inPool = false;
+@bad   }
+}
+//== go
+func afterEachCheck(server *Server, answered bool) {
+@ok 	if answered {
+@zero 		server.Fails = 0
+@in 		server.InPool = true
+@bad 	} else {
+@plus 		server.Fails++
+@out 		if server.Fails >= need {
+@out2 			server.InPool = false
+@out 		}
+@bad 	}
+}
+//== rust
+fn after_each_check(server: &mut Server, answered: bool) {
+@ok     if answered {
+@zero         server.fails = 0;
+@in         server.in_pool = true;
+@bad     } else {
+@plus         server.fails += 1;
+@out         if server.fails >= NEED {
+@out2             server.in_pool = false;
+@out         }
+@bad     }
+}

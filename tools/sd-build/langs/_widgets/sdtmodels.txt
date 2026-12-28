@@ -1,0 +1,46 @@
+//== java
+Home home(Customer customer) {
+@silo     // silo
+@silo2     return new Home(databaseOf(customer));
+@pool     // pool
+@pool2     return new Home(shared, "tenant_id = " + customer.id());
+@bridge     // bridge
+@big     if (customer.size() >= LIMIT)
+@big2         return new Home(databaseOf(customer));
+@small     return new Home(shared);
+}
+//== typescript
+function home(customer: Customer): Home {
+@silo   // silo
+@silo2   return { db: databaseOf(customer) };
+@pool   // pool
+@pool2   return { db: shared, where: `tenant_id = ${customer.id}` };
+@bridge   // bridge
+@big   if (customer.size >= LIMIT)
+@big2     return { db: databaseOf(customer) };
+@small   return { db: shared };
+}
+//== go
+func home(customer Customer) (db *DB, where string) {
+@silo 	// silo
+@silo2 	return databaseOf(customer), ""
+@pool 	// pool
+@pool2 	return shared, fmt.Sprintf("tenant_id = %d", customer.ID)
+@bridge 	// bridge
+@big 	if customer.Size >= limit {
+@big2 		return databaseOf(customer), ""
+@big 	}
+@small 	return shared, ""
+}
+//== rust
+fn home(customer: &Customer) -> Home {
+@silo     // silo
+@silo2     return Home::own(database_of(customer));
+@pool     // pool
+@pool2     return Home::shared(format!("tenant_id = {}", customer.id));
+@bridge     // bridge
+@big     if customer.size >= LIMIT {
+@big2         return Home::own(database_of(customer));
+@big     }
+@small     Home::shared_without_filter()
+}

@@ -1,0 +1,44 @@
+//== java
+// gateway
+@g var user = sessions.get(cookie);
+@g2 if (user == null) return 401;
+
+// service
+@c if (!callerCertificate.equals("gateway")) return 403;
+@o var order = db.one("... WHERE id = ? AND owner = ?",
+@o2                    number, user);
+@o3 if (order == null) return 404;
+@ok return order;
+//== typescript
+// gateway
+@g const user = sessions.get(cookie);
+@g2 if (!user) return 401;
+
+// service
+@c if (callerCertificate !== "gateway") return 403;
+@o const order = await db.one("... WHERE id = $1 AND owner = $2",
+@o2                            [number, user]);
+@o3 if (!order) return 404;
+@ok return order;
+//== go
+// gateway
+@g user, ok := sessions[cookie]
+@g2 if !ok { return 401 }
+
+// service
+@c if callerCertificate != "gateway" { return 403 }
+@o order := db.One("... WHERE id = $1 AND owner = $2",
+@o2 	number, user)
+@o3 if order == nil { return 404 }
+@ok return order
+//== rust
+// gateway
+@g let user = sessions.get(&cookie);
+@g2 let Some(user) = user else { return Err(401) };
+
+// service
+@c if caller_certificate != "gateway" { return Err(403); }
+@o let order = db.one("... WHERE id = $1 AND owner = $2",
+@o2                    &[&number, &user]).await?;
+@o3 let Some(order) = order else { return Err(404) };
+@ok return Ok(order);

@@ -1,0 +1,26 @@
+//== java
+for (var smaller : simplerVersions(example)) {
+@try     if (fails(smaller))
+@keep         example = smaller;   // simpler, still wrong
+@back     // else: the program was right, keep the old one
+}
+//== typescript
+for (const smaller of simplerVersions(example)) {
+@try   if (fails(smaller))
+@keep     example = smaller;       // simpler, still wrong
+@back   // else: the program was right, keep the old one
+}
+//== go
+for _, smaller := range simplerVersions(example) {
+@try 	if fails(smaller) {
+@keep 		example = smaller  // simpler, still wrong
+@try 	}
+@back 	// else: the program was right, keep the old one
+}
+//== rust
+for smaller in simpler_versions(&example) {
+@try     if fails(&smaller) {
+@keep         example = smaller;   // simpler, still wrong
+@try     }
+@back     // else: the program was right, keep the old one
+}

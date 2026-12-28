@@ -1,0 +1,50 @@
+//== java
+@start var answer = a.call(request, Duration.ofMillis(500));
+
+// inside a service
+Reply handle(Request request, Context context) {
+@left     var left = context.timeRemaining();
+@work     doMyPart();              // stop when left is used up
+@next     return next.call(request, leftNow());
+}
+
+@dead // in the app, when the time is over
+@dead2 throw new DeadlineExceededException();
+//== typescript
+@start const answer = await a.call(request, { timeout: 500 });
+
+// inside a service
+async function handle(request: Request, context: Context) {
+@left   const left = context.timeRemaining();
+@work   await doMyPart();          // stop when left is used up
+@next   return next.call(request, { timeout: leftNow() });
+}
+
+@dead // in the app, when the time is over
+@dead2 throw new DeadlineExceeded();
+//== go
+@start ctx, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
+@start answer, err := a.Call(ctx, request)
+
+// inside a service, ctx carries the deadline
+func handle(ctx context.Context, request *Request) (*Reply, error) {
+@left 	deadline, _ := ctx.Deadline()
+@left 	left := time.Until(deadline)
+@work 	doMyPart(ctx)              // stop when left is used up
+@next 	return next.Call(ctx, request)
+}
+
+@dead // in the app, when the time is over
+@dead2 return context.DeadlineExceeded
+//== rust
+@start let answer = a.call(&request, Duration::from_millis(500)).await?;
+
+// inside a service
+async fn handle(request: Request, context: Context) -> Result<Reply> {
+@left     let left = context.time_remaining();
+@work     do_my_part().await;      // stop when left is used up
+@next     next.call(&request, left_now()).await
+}
+
+@dead // in the app, when the time is over
+@dead2 return Err(Error::DeadlineExceeded);

@@ -1,0 +1,51 @@
+//== java
+// short polling
+@ask var answer = get("/news?after=" + last);
+@none Thread.sleep(4000);        // nothing new, ask later
+
+// long polling
+@hold waitUntil(() -> news.last() > last, Duration.ofSeconds(30));
+@reply return news.after(last);   // and the client asks again
+
+// stream
+@open var stream = open("/events");
+@write for (var event : stream) show(event);
+//== typescript
+// short polling
+@ask const answer = await get(`/news?after=${last}`);
+@none await sleep(4000);          // nothing new, ask later
+
+// long polling
+@hold await waitUntil(() => news.length > last, { atMost: 30_000 });
+@reply return news.slice(last);    // and the client asks again
+
+// stream
+@open const stream = new EventSource("/events");
+@write stream.onmessage = event => show(event);
+//== go
+// short polling
+@ask answer := get(fmt.Sprintf("/news?after=%d", last))
+@none time.Sleep(4 * time.Second)  // nothing new, ask later
+
+// long polling
+@hold select {
+@hold case <-newsArrived:
+@hold case <-time.After(30 * time.Second):
+@hold }
+@reply return news[last:]           // and the client asks again
+
+// stream
+@open stream := open("/events")
+@write for event := range stream { show(event) }
+//== rust
+// short polling
+@ask let answer = get(&format!("/news?after={last}")).await?;
+@none sleep(Duration::from_secs(4)).await; // nothing new, ask later
+
+// long polling
+@hold let _ = timeout(Duration::from_secs(30), news_arrived()).await;
+@reply return news[last..].to_vec(); // and the client asks again
+
+// stream
+@open let mut stream = open("/events").await?;
+@write while let Some(event) = stream.next().await { show(event); }

@@ -1,0 +1,44 @@
+//== java
+@ttl ok = sealFits(token) && now < token.exp();
+
+@ask ok = loginServer.isActive(token);
+
+@cache ok = remembered.computeIfAbsent(token, loginServer::isActive);
+
+// the login server tells everybody
+@push bus.publish("revoked", user, version);
+@mem ok = token.version() >= leastVersion.get(user);
+//== typescript
+@ttl ok = sealFits(token) && now < token.exp;
+
+@ask ok = await loginServer.isActive(token);
+
+@cache ok = remembered.get(token) ?? await askAndRemember(token);
+
+// the login server tells everybody
+@push await bus.publish("revoked", { user, version });
+@mem ok = token.version >= leastVersion.get(user)!;
+//== go
+@ttl ok = sealFits(token) && now < token.Exp
+
+@ask ok = loginServer.IsActive(token)
+
+@cache ok, known := remembered[token]
+@cache if !known { ok = askAndRemember(token) }
+
+// the login server tells everybody
+@push bus.Publish("revoked", user, version)
+@mem ok = token.Version >= leastVersion[user]
+//== rust
+@ttl ok = seal_fits(&token) && now < token.exp;
+
+@ask ok = login_server.is_active(&token).await?;
+
+@cache ok = match remembered.get(&token) {
+@cache     Some(answer) => *answer,
+@cache     None => ask_and_remember(&token).await?,
+@cache };
+
+// the login server tells everybody
+@push bus.publish("revoked", &user, version).await?;
+@mem ok = token.version >= least_version[&user];

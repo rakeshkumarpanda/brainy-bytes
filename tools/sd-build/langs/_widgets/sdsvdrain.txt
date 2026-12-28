@@ -1,0 +1,28 @@
+//== java
+void onSigterm() throws InterruptedException {
+@wait     Thread.sleep(DELAY);      // the news spreads
+@close     server.stopAccepting();
+@fin     waitForRunningRequests();
+@exit     System.exit(0);
+}
+//== typescript
+process.on("SIGTERM", async () => {
+@wait   await sleep(DELAY);         // the news spreads
+@close   server.close();             // accepts nothing new
+@fin   await runningRequests();
+@exit   process.exit(0);
+});
+//== go
+func onSigterm() {
+@wait 	time.Sleep(delay)          // the news spreads
+@close 	listener.Close()
+@fin 	waitForRunningRequests()
+@exit 	os.Exit(0)
+}
+//== rust
+async fn on_sigterm() {
+@wait     sleep(DELAY).await;       // the news spreads
+@close     server.stop_accepting();
+@fin     wait_for_running_requests().await;
+@exit     std::process::exit(0);
+}

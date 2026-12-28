@@ -1,0 +1,28 @@
+//== java
+@q0 if (!token.alg().equals("RS256")) refuse();
+@q1 if (!sealFits(token, key)) refuse();
+@q2 if (!token.iss().equals("login.example")) refuse();
+@q3 if (!token.aud().equals("orders")) refuse();
+@q4 if (now >= token.exp()) refuse();
+@yes var user = token.sub();
+//== typescript
+@q0 if (token.alg !== "RS256") refuse();
+@q1 if (!sealFits(token, key)) refuse();
+@q2 if (token.iss !== "login.example") refuse();
+@q3 if (token.aud !== "orders") refuse();
+@q4 if (now >= token.exp) refuse();
+@yes const user = token.sub;
+//== go
+@q0 if token.Alg != "RS256" { return errRefused }
+@q1 if !sealFits(token, key) { return errRefused }
+@q2 if token.Iss != "login.example" { return errRefused }
+@q3 if token.Aud != "orders" { return errRefused }
+@q4 if now >= token.Exp { return errRefused }
+@yes user := token.Sub
+//== rust
+@q0 if token.alg != "RS256" { return Err(Refused); }
+@q1 if !seal_fits(&token, &key) { return Err(Refused); }
+@q2 if token.iss != "login.example" { return Err(Refused); }
+@q3 if token.aud != "orders" { return Err(Refused); }
+@q4 if now >= token.exp { return Err(Refused); }
+@yes let user = token.sub;

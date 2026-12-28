@@ -1,0 +1,28 @@
+//== java
+Reply handle(Request request) throws SQLException {
+@late     // nobody gave one back in time: SQLException
+@take     try (var conn = pool.getConnection()) { // waits up to LIMIT
+@use         return reply(conn.query("..."));
+@back     }                                    // gives conn back
+}
+//== typescript
+async function handle(request: Request) {
+@take   const conn = await pool.connect(); // waits up to LIMIT
+@late   // nobody gave one back in time: an Error is thrown
+@use   const { rows } = await conn.query("...");
+@back   conn.release();
+}
+//== go
+func handle(ctx context.Context, request *Request) error {
+@take 	conn, err := pool.Acquire(ctx)  // waits up to the limit
+@late 	if err != nil { return err }    // nobody gave one back in time
+@use 	rows, err := conn.Query(ctx, "...")
+@back 	conn.Release()
+}
+//== rust
+async fn handle(request: Request) -> Result<Reply> {
+@take     let conn = pool.get().await?;   // waits up to LIMIT
+@late     // nobody gave one back in time: PoolError::Timeout
+@use     let rows = conn.query("...", &[]).await?;
+@back     drop(conn);                     // gives it back
+}
