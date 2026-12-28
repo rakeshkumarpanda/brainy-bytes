@@ -66,6 +66,10 @@ K.lesson('steps', 'The five step method', f'''
 <p>Interesting is what this does to the order. The measure with the greatest effect, 30, comes second and not first, because the other one is finished faster. After five weeks both are done, and 55 of the 95 points in this list have been achieved. For the remaining 40 one needs 36 more weeks. This is true almost everywhere: the beginning brings the most.</p>
 {note('Ranking by risk per week is only a starting point. Some cheap items, such as an inventory, unlock everything after them, so they go first anyway.', 'tip')}
 <p>The figures are estimates, of course. Do not argue about whether it is 25 or 28. Whether something is worth 25 or 5 is what matters, and about that a group is usually in agreement within ten minutes.</p>
+<h3>What turns up in the detective work</h3>
+<p>In the second step you write down who speaks to the payroll. Here is what such a list might look like after two weeks. Eleven people from the personnel department, expected. The bank, expected. The time recording, expected. A report in a shared folder, unknown, readable by 60 people. The account of a consultant whose contract ended in 2024. A test system that receives a copy of the real data every night. And a printer that prints payslips and keeps the last 200 in its memory.</p>
+<p>Four of the seven were not known. None of them would have been stopped by a better firewall. The report is deleted, the consultant&rsquo;s account is closed, the test system gets invented data, and the memory of the printer is switched off. All this happens before the third step has even begun, and it has probably brought more than everything that comes after.</p>
+<p>So do not hurry in this step. If somebody says, &ldquo;We know our systems&rdquo;, do it all the same.</p>
 ''', kw=['NSTAC', 'five step', 'protect surface', 'transaction flows', 'Kipling method', 'Kindervag', 'backlog ranking'])
 
 K.lesson('phases', 'A phased plan with quick wins', f'''
@@ -149,6 +153,10 @@ K.lesson('people', 'People, budgets and the usual traps', f'''
 <p>NIST built 19 example solutions together with 24 companies and published all of it in June 2025, with instructions. It is free, and it is one of the best sources for the question &ldquo;What does this look like in reality?&rdquo;. The most important sentence in it is that each one turned out differently. So do not look for the one that you can copy. Look for the parts that resemble your situation.</p>
 <p>And be patient. The US Department of Defense set itself a goal in 2022 for 2027, with 152 individual activities. That is an organisation with an enormous budget. If your company with 300 people is not finished after a year, you have not failed. Decisive is that in this year the worst doors have been closed.</p>
 {see('zero-trust', 'zt-models', 'Zero trust models', 'CISA, NIST and DoD in detail.')}
+<h3>The letter to the staff</h3>
+<p>Most people hear about such a programme for the first time through an e-mail with the subject &ldquo;New security policy&rdquo;. It is written in such a way that nobody wants to read it. Here is a better one, in five sentences.</p>
+<p>&ldquo;From 3 March you will log in with your fingerprint or a PIN and no longer with a password. This is quicker, and it protects you against false login pages, for which 14 of us fell last year. Setting it up takes three minutes, and here is a film of two minutes. If something does not work, Meera and Dev are sitting in the canteen all week from 9 to 11. If you do not have a smartphone or do not want to use yours, tell us, and you will get a small key for your key ring.&rdquo;</p>
+<p>What is in it? A date, a benefit for the reader, a true reason, help from people with names, and a way out. What is not in it? The word zero trust.</p>
 ''', kw=['executive sponsor', 'pilot', 'change management', 'exceptions', 'scorecard', 'NIST SP 1800-35', 'DoD zero trust strategy', 'FY2027'])
 
 K.lesson('recap', 'Chapter summary', f'''
