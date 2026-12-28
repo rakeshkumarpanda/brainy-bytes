@@ -47,7 +47,7 @@ RUST_OWN = {'std', 'core', 'alloc', 'crate', 'self', 'super'}
 GO_MODS = ['github.com/jackc/pgx/v5', 'github.com/redis/go-redis/v9', 'github.com/twmb/franz-go/pkg/kadm', 'github.com/twmb/franz-go',
            'golang.org/x/crypto', 'google.golang.org/grpc', 'google.golang.org/protobuf', 'go.opentelemetry.io/otel/sdk/metric',
            'go.opentelemetry.io/otel/sdk', 'go.opentelemetry.io/otel', 'github.com/graphql-go/graphql', 'github.com/gorilla/websocket']
-CRATES = set('aes_gcm argon2 async_graphql async_trait base64 chrono ed25519_dalek flate2 hex hmac md5 postgres prost rand rdkafka redis rustls serde serde_json sha1 sha2 tokio tokio_postgres tonic tonic_prost uuid'.split())
+CRATES = set('aes_gcm argon2 async_graphql async_trait aws_lc_rs base64 chrono ed25519_dalek flate2 hex hmac md5 postgres prost rand rdkafka redis rustls serde serde_json sha1 sha2 tokio tokio_postgres tonic tonic_prost uuid'.split())
 
 
 def parse(text):
@@ -140,7 +140,7 @@ def deps(lang, src):
         return out
     names = set(re.findall(r'^\s*(?:pub )?use\s+(\w+)', src, re.M)) | set(re.findall(r'\b(\w+)::', src))
     return sorted(n.replace('md5', 'md-5').replace('aes_gcm', 'aes-gcm').replace('ed25519_dalek', 'ed25519-dalek')
-                  .replace('async_', 'async-').replace('tonic_prost', 'tonic-prost').replace('tokio_', 'tokio-')
+                  .replace('async_', 'async-').replace('aws_lc_rs', 'aws-lc-rs').replace('tonic_prost', 'tonic-prost').replace('tokio_', 'tokio-')
                   for n in names if n in CRATES)
 
 
