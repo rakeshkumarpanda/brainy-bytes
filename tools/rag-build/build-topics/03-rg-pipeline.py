@@ -149,7 +149,7 @@ K.lesson('what', 'Putting every piece together', f'''
 <h3>One question from beginning to end</h3>
 {viz('rgpipeline')}
 <p>The animation follows the question about the refund for the XJ-4471. Five pages are compared, and two have enough in common to go on. They receive numbers. The language model is told to answer only from them, to state the number, and to say so if it finds nothing. It answers &ldquo;Refunds are paid within 7 days of the return [1]&rdquo;. In the last step the program checks whether there is a source with the number 1.</p>
-<p>Now ask something for which there is no page, such as &ldquo;Do you sell bicycles?&rdquo;. Follow what happens then. No page reaches the required value, the prompt contains no source, and the answer is that the system does not know. This is the most important test for any RAG system. A system that never says &ldquo;I do not know&rdquo; cannot be trusted when it does say something.</p>
+<p>Now use the second suggestion, a question that none of the pages can answer. Follow what happens then. No page reaches the required value, the prompt contains no source, and the answer is that the system does not know. This is the most important test for any RAG system. A system that never says &ldquo;I do not know&rdquo; cannot be trusted when it does say something.</p>
 <h3>Seven stations</h3>
 <p>Remember the order, because the following lessons refer to it. Rewrite makes the question clear. Retrieve fetches candidates. Re-rank puts them in order. Assemble chooses what goes into the prompt. Generate lets the model write. Verify checks the citations. Display shows the answer with links.</p>
 <p>The first three were subjects of the previous chapters. We now take a closer look at the other four.</p>
