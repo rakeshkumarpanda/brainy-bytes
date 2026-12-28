@@ -1,0 +1,272 @@
+{
+"as:base62": {
+"go": {
+"sha": "4a01b7c868ff2219",
+"wants": [
+"\"21\"",
+"\"0\"",
+"125",
+"true",
+"null",
+"null"
+],
+"run": true
+},
+"java": {
+"sha": "a4b6a438b837287f",
+"wants": [
+"21",
+"0",
+"125",
+"true",
+"null",
+"null"
+],
+"run": true
+},
+"javascript": {
+"sha": "9bd81cfe576deb26",
+"wants": [
+"\"21\"",
+"\"0\"",
+"125",
+"true",
+"null",
+"null"
+],
+"run": true
+},
+"rust": {
+"sha": "8e4bcce70106f196",
+"wants": [
+"\"21\"",
+"\"0\"",
+"\"125\"",
+"true",
+"\"null\"",
+"\"null\""
+],
+"run": true
+},
+"typescript": {
+"sha": "c505af20e7dc3938",
+"wants": [
+"\"21\"",
+"\"0\"",
+"125",
+"true",
+"null",
+"null"
+],
+"run": true
+}
+},
+"as:remember": {
+"go": {
+"sha": "fe5cbc72dbd3e9e6",
+"wants": [
+"null",
+"0",
+"90",
+"0",
+"0",
+"60"
+],
+"run": true
+},
+"java": {
+"sha": "1ebe2feb0b40ecdd",
+"wants": [
+"null",
+"0",
+"90",
+"0",
+"0",
+"60"
+],
+"run": true
+},
+"javascript": {
+"sha": "2674ed039965aeef",
+"wants": [
+"null",
+"0",
+"90",
+"0",
+"0",
+"60"
+],
+"run": true
+},
+"rust": {
+"sha": "f0fb133ccf701d5a",
+"wants": [
+"\"null\"",
+"\"0\"",
+"\"90\"",
+"\"0\"",
+"\"0\"",
+"\"60\""
+],
+"run": true
+},
+"typescript": {
+"sha": "f9e1f94e6577131f",
+"wants": [
+"null",
+"0",
+"90",
+"0",
+"0",
+"60"
+],
+"run": true
+}
+},
+"estimate": {
+"go": {
+"sha": "d22c3cc6100e223e",
+"out": "new links         39 per second\nclicks         3,858 per second, 19,290 in the busy hour\nlinks kept         6 billion after 5 years, 3 TB\n\nlength   possible codes   used after five years   one guess in ... is right\n     5         9.16e+08               100.0000%   every one\n     6         5.68e+10                10.5633%   9\n     7         3.52e+12                 0.1704%   587\n     8         2.18e+14                 0.0027%   36,390\n    11         5.20e+19                 0.0000%   8,672,760,114",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4fa3271c3ddb14fa",
+"out": "new links         39 per second\nclicks         3,858 per second, 19,290 in the busy hour\nlinks kept         6 billion after 5 years, 3 TB\n\nlength   possible codes   used after five years   one guess in ... is right\n     5         9.16e+08               100.0000%   every one\n     6         5.68e+10                10.5633%   9\n     7         3.52e+12                 0.1704%   587\n     8         2.18e+14                 0.0027%   36,390\n    11         5.20e+19                 0.0000%   8,672,760,114",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c06d645cef03ae19",
+"out": "new links         39 per second\nclicks         3,858 per second, 19,290 in the busy hour\nlinks kept         6 billion after 5 years, 3 TB\n\nlength   possible codes   used after five years   one guess in ... is right\n     5         9.16e+08               100.0000%   every one\n     6         5.68e+10                10.5633%   9\n     7         3.52e+12                 0.1704%   587\n     8         2.18e+14                 0.0027%   36,390\n    11         5.20e+19                 0.0000%   8,672,760,114",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "da52c061d530e8cb",
+"out": "new links         39 per second\nclicks         3,858 per second, 19,290 in the busy hour\nlinks kept         6 billion after 5 years, 3 TB\n\nlength   possible codes   used after five years   one guess in ... is right\n     5         9.16e+08               100.0000%   every one\n     6         5.68e+10                10.5633%   9\n     7         3.52e+12                 0.1704%   587\n     8         2.18e+14                 0.0027%   36,390\n    11         5.20e+19                 0.0000%   8,672,760,114",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "76f058aaf3c59d77",
+"out": "new links         39 per second\nclicks         3,858 per second, 19,290 in the busy hour\nlinks kept         6 billion after 5 years, 3 TB\n\nlength   possible codes   used after five years   one guess in ... is right\n     5         9.16e+08               100.0000%   every one\n     6         5.68e+10                10.5633%   9\n     7         3.52e+12                 0.1704%   587\n     8         2.18e+14                 0.0027%   36,390\n    11         5.20e+19                 0.0000%   8,672,760,114",
+"run": true,
+"step": true
+}
+},
+"names": {
+"go": {
+"sha": "0aae4ebcf517a2d7",
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "ab2ffc052321439a",
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003"
+},
+"javascript": {
+"sha": "c466eff15ca026fc",
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003"
+},
+"rust": {
+"sha": "5702418071fbfcab",
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003"
+},
+"typescript": {
+"sha": "dbea2bb11a57ecbd",
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003"
+}
+},
+"paste": {
+"go": {
+"sha": "cc16ffef1b2ea6e4",
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f48cff04bca6db44",
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1"
+},
+"javascript": {
+"sha": "6f9a0cfe7d07f95a",
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1"
+},
+"rust": {
+"sha": "5b481f558e2df720",
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1"
+},
+"typescript": {
+"sha": "48144fff9a22390a",
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1"
+}
+},
+"race": {
+"go": {
+"sha": "f836c0a7ff28fc63",
+"out": "look first, then write\n  server 1 sees it free: true   server 2 sees it free: true\n  rows with this code: 2\nwrite, and let the key decide\n  asha gets aZ3kQ7x 1 try\n  ben gets  m08TfWc 2 tries\n  row: aZ3kQ7x https://cats.example asha\n  row: m08TfWc https://dogs.example ben"
+},
+"java": {
+"sha": "0acaf8777a202172",
+"out": "look first, then write\n  server 1 sees it free: true   server 2 sees it free: true\n  rows with this code: 2\nwrite, and let the key decide\n  asha gets aZ3kQ7x 1 try\n  ben gets  m08TfWc 2 tries\n  row: aZ3kQ7x https://cats.example asha\n  row: m08TfWc https://dogs.example ben"
+},
+"javascript": {
+"sha": "226066bf90b978de",
+"out": "look first, then write\n  server 1 sees it free: true   server 2 sees it free: true\n  rows with this code: 2\nwrite, and let the key decide\n  asha gets aZ3kQ7x 1 try\n  ben gets  m08TfWc 2 tries\n  row: aZ3kQ7x https://cats.example asha\n  row: m08TfWc https://dogs.example ben"
+},
+"rust": {
+"sha": "07e64b139bd390d0",
+"out": "look first, then write\n  server 1 sees it free: true   server 2 sees it free: true\n  rows with this code: 2\nwrite, and let the key decide\n  asha gets aZ3kQ7x 1 try\n  ben gets  m08TfWc 2 tries\n  row: aZ3kQ7x https://cats.example asha\n  row: m08TfWc https://dogs.example ben"
+},
+"typescript": {
+"sha": "2fc44c2f15493759",
+"out": "look first, then write\n  server 1 sees it free: true   server 2 sees it free: true\n  rows with this code: 2\nwrite, and let the key decide\n  asha gets aZ3kQ7x 1 try\n  ben gets  m08TfWc 2 tries\n  row: aZ3kQ7x https://cats.example asha\n  row: m08TfWc https://dogs.example ben"
+}
+},
+"readpath": {
+"go": {
+"sha": "59835f65b88c8af4",
+"out": "the 50 most popular of 5,000 links get 50% of the clicks\npeople, cache empty at the start             30,000 clicks, 3,749 questions to Postgres\nthe same people again, cache warm            30,000 clicks,     0 questions to Postgres\na robot repeats one code that does not exist  3,000 clicks,     1 questions to Postgres\na robot tries 3,000 different codes           3,000 clicks, 3,000 questions to Postgres\nthe same robot, with a Bloom filter in front  3,000 clicks,    28 questions to Postgres"
+},
+"java": {
+"sha": "a8fc7e8be700b65e",
+"out": "the 50 most popular of 5,000 links get 49% of the clicks\npeople, cache empty at the start             30,000 clicks, 3,743 questions to Postgres\nthe same people again, cache warm            30,000 clicks,     0 questions to Postgres\na robot repeats one code that does not exist  3,000 clicks,     1 questions to Postgres\na robot tries 3,000 different codes           3,000 clicks, 3,000 questions to Postgres\nthe same robot, with a Bloom filter in front  3,000 clicks,    32 questions to Postgres"
+},
+"javascript": {
+"sha": "9763be8609685465",
+"out": "the 50 most popular of 5,000 links get 50% of the clicks\npeople, cache empty at the start             30,000 clicks, 3,717 questions to Postgres\nthe same people again, cache warm            30,000 clicks,     0 questions to Postgres\na robot repeats one code that does not exist  3,000 clicks,     1 questions to Postgres\na robot tries 3,000 different codes           3,000 clicks, 3,000 questions to Postgres\nthe same robot, with a Bloom filter in front  3,000 clicks,    20 questions to Postgres"
+},
+"rust": {
+"sha": "597363e0b479177c",
+"out": "the 50 most popular of 5,000 links get 50% of the clicks\npeople, cache empty at the start             30,000 clicks, 3,762 questions to Postgres\nthe same people again, cache warm            30,000 clicks,     0 questions to Postgres\na robot repeats one code that does not exist  3,000 clicks,     1 questions to Postgres\na robot tries 3,000 different codes           3,000 clicks, 3,000 questions to Postgres\nthe same robot, with a Bloom filter in front  3,000 clicks,    29 questions to Postgres"
+},
+"typescript": {
+"sha": "7578c35fa47beaaa",
+"out": "the 50 most popular of 5,000 links get 50% of the clicks\npeople, cache empty at the start             30,000 clicks, 3,717 questions to Postgres\nthe same people again, cache warm            30,000 clicks,     0 questions to Postgres\na robot repeats one code that does not exist  3,000 clicks,     1 questions to Postgres\na robot tries 3,000 different codes           3,000 clicks, 3,000 questions to Postgres\nthe same robot, with a Bloom filter in front  3,000 clicks,    20 questions to Postgres"
+}
+},
+"redirect": {
+"go": {
+"sha": "6ddd793760d64dd9",
+"out": "/a (301, nil)\n     0 s  asked, 301   goes to /old\n    60 s  from memory  goes to /old\n   120 s  from memory  goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  from memory  goes to /old   WRONG PAGE\n   300 s  from memory  goes to /old   WRONG PAGE\n   the server counted 1 of 6 clicks, 3 went to the wrong page\n/b (302, nil)\n     0 s  asked, 302   goes to /old\n    60 s  asked, 302   goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  asked, 302   goes to /new\n   240 s  asked, 302   goes to /new\n   300 s  asked, 302   goes to /new\n   the server counted 6 of 6 clicks, 0 went to the wrong page\n/c (302, private, max-age=90)\n     0 s  asked, 302   goes to /old\n    60 s  from memory  goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  asked, 302   goes to /new\n   300 s  from memory  goes to /new\n   the server counted 3 of 6 clicks, 1 went to the wrong page"
+},
+"java": {
+"sha": "6c2935185e788b96",
+"out": "/a (301, null)\n     0 s  asked, 301   goes to /old\n    60 s  from memory  goes to /old\n   120 s  from memory  goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  from memory  goes to /old   WRONG PAGE\n   300 s  from memory  goes to /old   WRONG PAGE\n   the server counted 1 of 6 clicks, 3 went to the wrong page\n/b (302, null)\n     0 s  asked, 302   goes to /old\n    60 s  asked, 302   goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  asked, 302   goes to /new\n   240 s  asked, 302   goes to /new\n   300 s  asked, 302   goes to /new\n   the server counted 6 of 6 clicks, 0 went to the wrong page\n/c (302, private, max-age=90)\n     0 s  asked, 302   goes to /old\n    60 s  from memory  goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  asked, 302   goes to /new\n   300 s  from memory  goes to /new\n   the server counted 3 of 6 clicks, 1 went to the wrong page"
+},
+"javascript": {
+"sha": "74aef7ca30ff569e",
+"out": "/a [ 301, null ]\n     0 s  asked, 301   goes to /old\n    60 s  from memory  goes to /old\n   120 s  from memory  goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  from memory  goes to /old   WRONG PAGE\n   300 s  from memory  goes to /old   WRONG PAGE\n   the server counted 1 of 6 clicks, 3 went to the wrong page\n/b [ 302, null ]\n     0 s  asked, 302   goes to /old\n    60 s  asked, 302   goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  asked, 302   goes to /new\n   240 s  asked, 302   goes to /new\n   300 s  asked, 302   goes to /new\n   the server counted 6 of 6 clicks, 0 went to the wrong page\n/c [ 302, 'private, max-age=90' ]\n     0 s  asked, 302   goes to /old\n    60 s  from memory  goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  asked, 302   goes to /new\n   300 s  from memory  goes to /new\n   the server counted 3 of 6 clicks, 1 went to the wrong page"
+},
+"rust": {
+"sha": "ab491e67799bb7d4",
+"out": "/a (301, None)\n     0 s  asked, 301   goes to /old\n    60 s  from memory  goes to /old\n   120 s  from memory  goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  from memory  goes to /old   WRONG PAGE\n   300 s  from memory  goes to /old   WRONG PAGE\n   the server counted 1 of 6 clicks, 3 went to the wrong page\n/b (302, None)\n     0 s  asked, 302   goes to /old\n    60 s  asked, 302   goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  asked, 302   goes to /new\n   240 s  asked, 302   goes to /new\n   300 s  asked, 302   goes to /new\n   the server counted 6 of 6 clicks, 0 went to the wrong page\n/c (302, private, max-age=90)\n     0 s  asked, 302   goes to /old\n    60 s  from memory  goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  asked, 302   goes to /new\n   300 s  from memory  goes to /new\n   the server counted 3 of 6 clicks, 1 went to the wrong page"
+},
+"typescript": {
+"sha": "040c770525331f40",
+"out": "/a [ 301, null ]\n     0 s  asked, 301   goes to /old\n    60 s  from memory  goes to /old\n   120 s  from memory  goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  from memory  goes to /old   WRONG PAGE\n   300 s  from memory  goes to /old   WRONG PAGE\n   the server counted 1 of 6 clicks, 3 went to the wrong page\n/b [ 302, null ]\n     0 s  asked, 302   goes to /old\n    60 s  asked, 302   goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  asked, 302   goes to /new\n   240 s  asked, 302   goes to /new\n   300 s  asked, 302   goes to /new\n   the server counted 6 of 6 clicks, 0 went to the wrong page\n/c [ 302, 'private, max-age=90' ]\n     0 s  asked, 302   goes to /old\n    60 s  from memory  goes to /old\n   120 s  asked, 302   goes to /old\n   180 s  from memory  goes to /old   WRONG PAGE\n   240 s  asked, 302   goes to /new\n   300 s  from memory  goes to /new\n   the server counted 3 of 6 clicks, 1 went to the wrong page"
+}
+}
+}

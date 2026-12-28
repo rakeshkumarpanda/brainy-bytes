@@ -1,0 +1,219 @@
+{
+"as:page": {
+"go": {
+"sha": "455bb85914e227f9",
+"wants": [
+"[[99,98,95,91],91]",
+"[[90,80,70],null]",
+"[[5,4],4]",
+"[[5,4],null]",
+"[[],null]"
+],
+"run": true
+},
+"java": {
+"sha": "429477ef949caa8b",
+"wants": [
+"([99, 98, 95, 91], 91)",
+"([90, 80, 70], null)",
+"([5, 4], 4)",
+"([5, 4], null)",
+"([], null)"
+],
+"run": true
+},
+"javascript": {
+"sha": "b619595113a7f107",
+"wants": [
+"[[99,98,95,91],91]",
+"[[90,80,70],null]",
+"[[5,4],4]",
+"[[5,4],null]",
+"[[],null]"
+],
+"run": true
+},
+"rust": {
+"sha": "a8f14d95be375f38",
+"wants": [
+"\"([99, 98, 95, 91], 91)\"",
+"\"([90, 80, 70], null)\"",
+"\"([5, 4], 4)\"",
+"\"([5, 4], null)\"",
+"\"([], null)\""
+],
+"run": true
+},
+"typescript": {
+"sha": "3d636532ae00c897",
+"wants": [
+"[[99,98,95,91],91]",
+"[[90,80,70],null]",
+"[[5,4],4]",
+"[[5,4],null]",
+"[[],null]"
+],
+"run": true
+}
+},
+"as:sounds": {
+"go": {
+"sha": "56a1e7812b13500c",
+"wants": [
+"[\"a\"]",
+"[\"a\",\"b\",\"c\"]",
+"[\"a\",\"b\"]",
+"[\"a\",\"c\"]"
+],
+"run": true
+},
+"java": {
+"sha": "d6125a9dc9a36924",
+"wants": [
+"[a]",
+"[a, b, c]",
+"[a, b]",
+"[a, c]"
+],
+"run": true
+},
+"javascript": {
+"sha": "1b129a1edc10f3c3",
+"wants": [
+"[\"a\"]",
+"[\"a\",\"b\",\"c\"]",
+"[\"a\",\"b\"]",
+"[\"a\",\"c\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "d49ea2aea4eea9e0",
+"wants": [
+"[\"a\"]",
+"[\"a\", \"b\", \"c\"]",
+"[\"a\", \"b\"]",
+"[\"a\", \"c\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "7b38090bb00ebd4d",
+"wants": [
+"[\"a\"]",
+"[\"a\",\"b\",\"c\"]",
+"[\"a\",\"b\"]",
+"[\"a\",\"c\"]"
+],
+"run": true
+}
+},
+"estimate": {
+"go": {
+"sha": "2646c259b5b83df6",
+"out": "feeds opened            11,574 per second,       57,870 in the busy hour\nnew posts                  231 per second,        1,157 in the busy hour\ndeliver: writes         46,296 per second,      231,481 in the busy hour\ncollect: looks       2,314,815 per second,   11,574,074 in the busy hour\ncollecting is 50 times as much work\nstored feeds      1.28 TB for 800 entries of 16 bytes each",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "aacb270ad8ada857",
+"out": "feeds opened            11,574 per second,       57,870 in the busy hour\nnew posts                  231 per second,        1,157 in the busy hour\ndeliver: writes         46,296 per second,      231,481 in the busy hour\ncollect: looks       2,314,815 per second,   11,574,074 in the busy hour\ncollecting is 50 times as much work\nstored feeds      1.28 TB for 800 entries of 16 bytes each",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "d601d3b71cb2ff01",
+"out": "feeds opened            11,574 per second,       57,870 in the busy hour\nnew posts                  231 per second,        1,157 in the busy hour\ndeliver: writes         46,296 per second,      231,481 in the busy hour\ncollect: looks       2,314,815 per second,   11,574,074 in the busy hour\ncollecting is 50 times as much work\nstored feeds      1.28 TB for 800 entries of 16 bytes each",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "c1ce0455aca8f89c",
+"out": "feeds opened            11,574 per second,       57,870 in the busy hour\nnew posts                  231 per second,        1,157 in the busy hour\ndeliver: writes         46,296 per second,      231,481 in the busy hour\ncollect: looks       2,314,815 per second,   11,574,074 in the busy hour\ncollecting is 50 times as much work\nstored feeds      1.28 TB for 800 entries of 16 bytes each",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "f6d4da1e050c5868",
+"out": "feeds opened            11,574 per second,       57,870 in the busy hour\nnew posts                  231 per second,        1,157 in the busy hour\ndeliver: writes         46,296 per second,      231,481 in the busy hour\ncollect: looks       2,314,815 per second,   11,574,074 in the busy hour\ncollecting is 50 times as much work\nstored feeds      1.28 TB for 800 entries of 16 bytes each",
+"run": true,
+"step": true
+}
+},
+"fanout": {
+"go": {
+"sha": "f4c8fac278ed3cf8",
+"out": "2,000 people, star has 1,999 followers, the others 20 on average\n400 posts, 20 of them by star\n\nway                       writes   lists looked at for one page\ndeliver everything        48,094      1.0\ncollect everything           400     21.0\ndeliver up to 1,000        8,114      2.0\n\nall three give every reader the same page: true"
+},
+"java": {
+"sha": "2348c8911db1bb4b",
+"out": "2,000 people, star has 1,999 followers, the others 20 on average\n400 posts, 20 of them by star\n\nway                       writes   lists looked at for one page\ndeliver everything        47,970      1.0\ncollect everything           400     21.0\ndeliver up to 1,000        7,990      2.0\n\nall three give every reader the same page: true"
+},
+"javascript": {
+"sha": "0cbd649bb7d3a931",
+"out": "2,000 people, star has 1,999 followers, the others 20 on average\n400 posts, 20 of them by star\n\nway                       writes   lists looked at for one page\ndeliver everything        47,976      1.0\ncollect everything           400     21.0\ndeliver up to 1,000        7,996      2.0\n\nall three give every reader the same page: true"
+},
+"rust": {
+"sha": "8ae7d72839f0fb08",
+"out": "2,000 people, star has 1,999 followers, the others 20 on average\n400 posts, 20 of them by star\n\nway                       writes   lists looked at for one page\ndeliver everything        48,020      1.0\ncollect everything           400     21.0\ndeliver up to 1,000        8,040      2.0\n\nall three give every reader the same page: true"
+},
+"typescript": {
+"sha": "3d9f5a0ca953e969",
+"out": "2,000 people, star has 1,999 followers, the others 20 on average\n400 posts, 20 of them by star\n\nway                       writes   lists looked at for one page\ndeliver everything        47,976      1.0\ncollect everything           400     21.0\ndeliver up to 1,000        7,996      2.0\n\nall three give every reader the same page: true"
+}
+},
+"notify": {
+"go": {
+"sha": "f851c6ed73e69927",
+"out": "events arrive\n  e1 asha likes your photo: the bundle holds 1\n  e2 carl likes your photo: the bundle holds 2\n  e2 known already, nothing to do\n  e3 dev likes your photo: the bundle holds 3\nthe workers\n  worker 1 sent: dev and 2 others like your photo\n  worker 1 dies before it can write that down\n  worker 2 sent: dev and 2 others like your photo\n  worker 2: nothing waits\nthe phone of Ben made 2 sounds and shows [\"dev and 2 others like your photo\"]"
+},
+"java": {
+"sha": "218ce85ab9c0c084",
+"out": "events arrive\n  e1 asha likes your photo: the bundle holds 1\n  e2 carl likes your photo: the bundle holds 2\n  e2 known already, nothing to do\n  e3 dev likes your photo: the bundle holds 3\nthe workers\n  worker 1 sent: dev and 2 others like your photo\n  worker 1 dies before it can write that down\n  worker 2 sent: dev and 2 others like your photo\n  worker 2: nothing waits\nthe phone of Ben made 2 sounds and shows [dev and 2 others like your photo]"
+},
+"javascript": {
+"sha": "5dfd8e7d8060bf21",
+"out": "events arrive\n  e1 asha likes your photo: the bundle holds 1\n  e2 carl likes your photo: the bundle holds 2\n  e2 known already, nothing to do\n  e3 dev likes your photo: the bundle holds 3\nthe workers\n  worker 1 sent: dev and 2 others like your photo\n  worker 1 dies before it can write that down\n  worker 2 sent: dev and 2 others like your photo\n  worker 2: nothing waits\nthe phone of Ben made 2 sounds and shows [ 'dev and 2 others like your photo' ]"
+},
+"rust": {
+"sha": "bbd8d1578b3f15d5",
+"out": "events arrive\n  e1 asha likes your photo: the bundle holds 1\n  e2 carl likes your photo: the bundle holds 2\n  e2 known already, nothing to do\n  e3 dev likes your photo: the bundle holds 3\nthe workers\n  worker 1 sent: dev and 2 others like your photo\n  worker 1 dies before it can write that down\n  worker 2 sent: dev and 2 others like your photo\n  worker 2: nothing waits\nthe phone of Ben made 2 sounds and shows [\"dev and 2 others like your photo\"]"
+},
+"typescript": {
+"sha": "73dd6e696eed9c9a",
+"out": "events arrive\n  e1 asha likes your photo: the bundle holds 1\n  e2 carl likes your photo: the bundle holds 2\n  e2 known already, nothing to do\n  e3 dev likes your photo: the bundle holds 3\nthe workers\n  worker 1 sent: dev and 2 others like your photo\n  worker 1 dies before it can write that down\n  worker 2 sent: dev and 2 others like your photo\n  worker 2: nothing waits\nthe phone of Ben made 2 sounds and shows [ 'dev and 2 others like your photo' ]"
+}
+},
+"rank": {
+"go": {
+"sha": "9800f2de949e2d8e",
+"out": "0.457  asha  1 h old, 12 likes\n0.363  asha  2 h old, 40 likes\n0.276  asha  3 h old, 5 likes\n0.249  star  1 h old, 9,000 likes\n0.167  dev   4 h old, 30 likes\n0.133  star  6 h old, 20,000 likes\n0.076  carl 20 h old, 3 likes\nby score:     asha asha asha star dev star carl\non the page:  asha star asha dev asha star carl",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c6fa3a8d21d1f635",
+"out": "0.457  asha  1 h old, 12 likes\n0.363  asha  2 h old, 40 likes\n0.276  asha  3 h old, 5 likes\n0.249  star  1 h old, 9,000 likes\n0.167  dev   4 h old, 30 likes\n0.133  star  6 h old, 20,000 likes\n0.076  carl 20 h old, 3 likes\nby score:     asha asha asha star dev star carl\non the page:  asha star asha dev asha star carl",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4a4664f887db0809",
+"out": "0.457  asha  1 h old, 12 likes\n0.363  asha  2 h old, 40 likes\n0.276  asha  3 h old, 5 likes\n0.249  star  1 h old, 9,000 likes\n0.167  dev   4 h old, 30 likes\n0.133  star  6 h old, 20,000 likes\n0.076  carl 20 h old, 3 likes\nby score:     asha asha asha star dev star carl\non the page:  asha star asha dev asha star carl",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "23f73082bfef4a82",
+"out": "0.457  asha  1 h old, 12 likes\n0.363  asha  2 h old, 40 likes\n0.276  asha  3 h old, 5 likes\n0.249  star  1 h old, 9,000 likes\n0.167  dev   4 h old, 30 likes\n0.133  star  6 h old, 20,000 likes\n0.076  carl 20 h old, 3 likes\nby score:     asha asha asha star dev star carl\non the page:  asha star asha dev asha star carl",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "0e714e9506d64ae5",
+"out": "0.457  asha  1 h old, 12 likes\n0.363  asha  2 h old, 40 likes\n0.276  asha  3 h old, 5 likes\n0.249  star  1 h old, 9,000 likes\n0.167  dev   4 h old, 30 likes\n0.133  star  6 h old, 20,000 likes\n0.076  carl 20 h old, 3 likes\nby score:     asha asha asha star dev star carl\non the page:  asha star asha dev asha star carl",
+"run": true,
+"step": true
+}
+}
+}
