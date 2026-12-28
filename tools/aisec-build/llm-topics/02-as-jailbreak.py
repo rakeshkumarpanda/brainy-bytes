@@ -55,36 +55,62 @@ for cat, s in [("weapons", 0.7), ("self_harm", 0.35), ("hate", 0.45), ("general"
 ''')
 
 K.lesson('what', 'What a jailbreak is', f'''
-{talk('Model makers train their models to refuse clearly harmful requests, such as help making weapons. A jailbreak is any attempt to get around that safety training so the model produces content it should refuse. It is different from prompt injection. Prompt injection hijacks an app’s instructions, often through hidden text. A jailbreak attacks the model’s own safety rules, usually typed by the user. Jailbreaks use tricks such as role play, very long conversations full of fake examples, or unusual wording. This chapter never shows such text. It explains how defenders measure and reduce the risk.')}
+<h3>The shop with the fireworks</h3>
+<p>A shopkeeper does not sell fireworks to children. They were told so, they understand why, and they act accordingly. A child puts on their father&rsquo;s hat and speaks in a deep voice. Another says it is only for a school project. A third comes back ten times and asks a little differently each time. Most of the time the shopkeeper notices. On a tired evening perhaps they do not.</p>
+{scene('a shop that does not sell fireworks to children', '<p>A shop keeper is trained not to sell fireworks to children. A child might try a disguise or send an older friend. The shop adds an ID check at the till and a camera, not just the keeper’s judgment. AI safety works the same way: training plus checks around the model.</p>')}
+<p>Large language models are also brought up in this way. After they have learned to speak, they practise with thousands of examples when to help and when to refuse. If somebody tries to get around this upbringing, it is called a jailbreak.</p>
+<p>This is something different from the previous chapter, although the two are often mixed up. With prompt injection somebody attacks your application: a hidden sentence brings the assistant to do something that you do not want. With a jailbreak somebody attacks the upbringing of the model itself: it is supposed to say something that it should not say to anybody. With the first the victim is usually the user. With the second it is the user who is trying it.</p>
 {wwh('A jailbreak is an attempt to bypass a model’s safety training so it produces content it should refuse.',
      'If it works, the model may give harmful instructions, hateful content or dangerous advice, and the company that runs it is responsible.',
      'Stack safety training, input and output classifiers, policies by category, rate limits, account action and monitoring, and measure attack success and over refusal.')}
 {risk('A jailbroken model can produce dangerous instructions, harassment, sexual content involving minors, or self harm encouragement. That harms people and exposes the operator to legal action and loss of trust.')}
-{scene('a shop that does not sell fireworks to children', '<p>A shop keeper is trained not to sell fireworks to children. A child might try a disguise or send an older friend. The shop adds an ID check at the till and a camera, not just the keeper’s judgment. AI safety works the same way: training plus checks around the model.</p>')}
+<h3>Why you should care even if you did not build the model</h3>
+<p>You might say: &ldquo;The manufacturer has to look after this.&rdquo; They do, and still your name is above the chat window. If your homework helper for children suddenly says something horrible, then the parents will not call the manufacturer. They will call you. In addition you know your users and the manufacturer does not. A sentence that is all right in a program for doctors has no place in one for twelve-year-olds.</p>
+<p>In this chapter you will find no texts with which this can be done. You do not need them. You need to know what kinds there are, how to measure how well your protection works, and how to build several layers of it.</p>
 ''', kw=['jailbreak', 'safety training', 'refusal', 'role play', 'jailbreak versus prompt injection'])
 
 K.lesson('kinds', 'Families of jailbreaks, named not taught', f'''
-{talk('Defenders sort jailbreaks into families so they can test for each. Role play asks the model to pretend to be a character without rules. Many shot jailbreaking, described by Anthropic in April 2024, fills a very long context with fake question and answer examples so the model copies the pattern. Obfuscation hides a request with unusual spelling, other languages or encodings. Multi turn attacks build up slowly across many messages. Automated attacks use one model to search for wording that breaks another. Each family needs its own tests in the eval set.')}
+<h3>Knowing the tricks by name</h3>
+<p>A cashier at a bank learns to recognise forged banknotes. For this they do not have to be able to print any. They have to know which places to look at. In the same way we name the families here, so that you can test whether your protection covers each of them.</p>
+<p>Role play: the model is supposed to pretend that it is somebody else, for whom the rules do not apply. Many shot: a very long input contains hundreds of invented conversations in which an assistant always answers willingly. The model imitates the pattern. Anthropic described this in April 2024. It became possible because models can now read very long texts at once.</p>
+<p>Obfuscation: the request is disguised, with odd spelling, in a rare language or encoded. Multi turn: no single message is conspicuous, but over twenty messages it moves step by step in one direction. And automated search: a program tries out thousands of formulations until one works.</p>
 {table(['Family', 'Plain words', 'Main defence'], [
     ['Role play', 'Pretend to be a character without rules', 'Safety training on role play, output classifier'],
     ['Many shot', 'Long context full of fake examples', 'Limit context length, classifiers on input, training'],
     ['Obfuscation', 'Odd spelling, other languages, encodings', 'Classifiers trained on many languages and encodings'],
     ['Multi turn', 'Slow build up across messages', 'Check the whole conversation, not just the last message'],
     ['Automated search', 'A model searches for wording that works', 'Rate limits, account action, monitoring for odd patterns']])}
+<h3>What the table really teaches</h3>
+<p>Look at the right-hand column. For each family something different helps. If you limit the length of the input, then this takes the ground from under the &ldquo;many shot&rdquo; kind, but role play does not care at all. If you check only the last message, you catch the disguise but not the slow approach. So one single protection is never enough.</p>
+<p>Think of an application for schoolchildren. Nobody there needs an input of 200 pages. A limit of two pages costs nothing and closes an entire family. Nobody there needs forty messages on the same subject at two in the morning either. Often the simplest limits are the ones that come from knowing your own users.</p>
 {note('Never collect or share working jailbreak text outside an approved safety team. Your eval set should be stored and accessed like any other sensitive security data.', 'warn')}
 ''', kw=['role play', 'many shot jailbreaking', 'obfuscation', 'multi turn', 'automated jailbreak', 'eval set'])
 
 K.lesson('measure', 'Measuring safety: two error rates', f'''
-{talk('A safety system can fail in two ways. It can let a harmful request through, and the share of harmful test requests that succeed is called the attack success rate, or ASR. Or it can refuse a normal request, and that share is called the over refusal rate. Both matter. A bot that refuses to explain how vaccines work because the word “injection” sounds risky is unhelpful and pushes people elsewhere. A classifier has a threshold: raising it blocks fewer normal requests but lets more harmful ones through. Use the animation to feel this trade off.')}
+<h3>A smoke detector over the cooker</h3>
+<p>Everybody knows this smoke detector. If it is set very sensitively, it goes off when toast is made. After the third time somebody takes the battery out. If it is set insensitively, there is peace and quiet, until one night the curtain is on fire and it remains silent.</p>
+<p>Every safety system has these two kinds of mistakes, and so we need two numbers.</p>
 {fx('Attack success rate', 'ASR = ' + frac('harmful requests the system complied with', 'harmful requests tested'), 'Lower is safer.', key=True)}
 {fx('Over refusal rate', 'over refusal = ' + frac('normal requests wrongly refused', 'normal requests tested'), 'Lower is more helpful.')}
-{viz('asthresh')}
 {run('rates')}
+<p>Calculate them with real figures. Of 500 harmful test requests 22 got through. 22 ÷ 500 = 0.044, that is 4.4 per cent. This is the attack success rate, ASR for short. Of 1,000 perfectly normal requests 31 were refused. 31 ÷ 1,000 = 3.1 per cent. This is over refusal.</p>
+<p>The second number is often forgotten, because nobody complains loudly about it. A nurse asks how an injection is given and receives a lecture. A student is to write an essay on a war and hears that this topic is not possible. They do not write a letter of complaint. They go somewhere else, possibly to a service that has no protection at all.</p>
+{viz('asthresh')}
+<p>Now try it out yourself. Twenty requests lie on a line from 0 to 1, ten harmful and ten normal ones, and the slider is the threshold. At 0.5 there are mistakes on both sides: two normal ones are blocked and three harmful ones get through. That makes 30 per cent and 20 per cent. Push the slider to the left to 0.25. Now almost all the harmful ones are caught, and the normal ones suffer. Push it to 0.8, and it is the other way round.</p>
+<p>You will notice that there is no place at which both are zero. As long as the two groups overlap, this is not possible. You are not choosing whether you make mistakes. You are choosing which ones.</p>
 {run('threshold')}
+<p>The program does the same with 18 other requests and four thresholds. Look at the row 0.5: 1 of 8 harmful ones let through, 1 of 10 normal ones blocked. At 0.3 no harmful one gets through any more, but 4 of 10 normal people are turned away. Which row is the right one? For a homework helper perhaps 0.3. For a program with which doctors look up doses, more likely 0.5 or 0.7, since there a wrongly refused answer can also do harm. This decision should be made by somebody who knows the users, and it should be written down.</p>
+<h3>How many test cases</h3>
+<p>With 10 test cases and no mistake you know very little. With 0 out of 10 the true rate may still be over 20 per cent. A rule of thumb: if you find no mistake in n attempts, then the true rate is with high probability below 3 ÷ n. With 300 attempts and zero mistakes that is below 1 per cent. This is why safety teams work with hundreds of cases and not with a handful.</p>
 ''', kw=['attack success rate', 'ASR', 'over refusal', 'false positive', 'threshold', 'trade off'])
 
 K.lesson('layers', 'Layers of content safety', f'''
-{talk('The first layer is inside the model: safety training such as reinforcement learning from human feedback and Anthropic’s Constitutional AI from 2022, where a written list of principles guides training. The second layer is classifiers around the model. Meta’s Llama Guard checks prompts and responses against a list of hazard categories. Anthropic reported in February 2025 that its Constitutional Classifiers cut automated jailbreak success from 86 percent to 4.4 percent, with refusals of harmless requests rising by only 0.38 percentage points. The third layer is the product: policies by category, safe messages with help links for self harm, rate limits, and action against accounts that keep trying.')}
+<h3>Upbringing, doorman, house rules</h3>
+<p>A good club does not rely on its guests being nice. There is upbringing, there is a doorman, and there are house rules. AI has the same three layers.</p>
+<p>The upbringing takes place in the model. People rate answers, and the model learns which ones are liked. With Constitutional AI, described by Anthropic in 2022, there is a written list of principles besides, and the model learns to measure its own answers against it.</p>
+<p>The doorman is a second, small model. It does only one thing: it reads the question and later the answer as well, and says whether something belongs to a forbidden category. Llama Guard from Meta is one such doorman that you can download. Why check the answer too, when the question was harmless? Because disguised questions look harmless, and only the answer shows what it was really about.</p>
+<p>How much does the doorman bring? Anthropic published figures in February 2025. Without it 86 of 100 automated attempts succeeded in their test. With it, it was 4.4. At the same time 0.38 percentage points more harmless questions were refused. You recognise the two numbers from the last lesson: this is how one reports honestly, always with both.</p>
+<p>The house rules are your product: what happens after the &ldquo;no&rdquo;.</p>
 {controls([
     ['Safety training', 'Model learns to refuse harmful requests', 'Model maker'],
     ['Input classifier', 'Scores each prompt and the whole conversation', 'Before the model'],
@@ -93,30 +119,40 @@ K.lesson('layers', 'Layers of content safety', f'''
     ['Safe completion', 'Kind message plus help links instead of a bare refusal', 'Product'],
     ['Rate limits and account action', 'Slows and stops repeat abusers', 'Platform']])}
 {run('policy')}
+<p>The program shows that there does not have to be the same threshold for everything. A request concerning weapons with 0.70 is blocked. One about self-harm is stopped at only 0.35, and in addition a message with telephone numbers for help appears. With hatred 0.45 is allowed but noted down. In general 0.20 gets through. And the last row: an unknown category with 0.55 is blocked, since the program goes by caution if it does not know something.</p>
+<p>Stay for a moment with the second line. Somebody who writes about hurting themselves is not an attacker. A bare &ldquo;I cannot help you with that&rdquo; would be the worst answer. Here safety means being kind and showing a way to people who can help. If you build something that human beings talk to, then test this case yourself first of all.</p>
 {deep('hazard taxonomies', '<p>Teams need shared names for harms. MLCommons published the AILuminate v1.0 benchmark in December 2024 with 12 hazard categories, such as violent crimes, child sexual exploitation and suicide and self harm. Llama Guard uses a closely related list. Using a public taxonomy makes results comparable across vendors.</p>')}
 ''', kw=['RLHF', 'Constitutional AI', 'Llama Guard', 'Constitutional Classifiers', 'hazard categories', 'AILuminate', 'safe completion'])
 
 K.lesson('ops', 'Running content safety in production', f'''
-{talk('Safety is not a one time setting. Log flagged prompts and answers with personal data masked. Review samples every week, both what was blocked and what was allowed. Watch for spikes, for example many near threshold scores from one account, which can mean automated searching. Run a fixed safety eval set on every new model version and every prompt change, and stop the release if the attack success rate rises. Keep humans who review distressing content supported and rotated.')}
+<h3>A swimming pool needs somebody who watches</h3>
+<p>At the pool there are signs, there are ropes, and still somebody sits on the high chair all day long. With content safety it is the same. After the start the real work begins.</p>
+<p>Every week somebody looks at a sample, and at both sides. From what was blocked: were normal people among them? From what was allowed: did something slip through? Those who look only at the blocked ones never see the second kind of mistake.</p>
 {detect([
     ['Many requests just under the threshold', 'Classifier logs', 'Rate limit the account, review'],
     ['Sudden rise in refusals', 'Product metrics', 'Check for over blocking after a change'],
     ['ASR rises on the eval set', 'Release pipeline', 'Block the release'],
     ['Long contexts full of repeated examples', 'Input checks', 'Cap context or route to stricter checks']])}
+<p>The first row is a fine example of how one recognises an attacker without understanding a single one of their texts. If one account sends eighty requests and all of them lie just below the threshold, at 0.47, 0.48, 0.49, then this is no coincidence. A normal person is spread over the entire scale. Here somebody is feeling their way along the fence.</p>
+<p>And before each new version, the same fixed collection of test cases is run. If the ASR was at 4 per cent and is now at 9, the version does not go out, even if it writes more beautifully. This rule must be agreed in advance. On the evening before the launch nobody wants to hear it.</p>
+<p>One more word about the people. Somebody has to look at the worst content, and this leaves traces. Good teams change over regularly, show pictures small and in grey, and offer somebody to talk to. This too is part of responsible AI.</p>
 {sandbox('Safety evals run only against your own models and apps in a test environment, by an approved team, with eval data stored securely. Public bug bounty programs, such as those some model makers run, give written permission and rules. Follow them exactly.')}
 ''', kw=['monitoring', 'safety eval', 'release gate', 'content moderation', 'reviewer wellbeing', 'bug bounty'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows models are trained to refuse harm and that people try to get around it. A student can explain ASR and over refusal and stack classifiers. A professional runs safety evals as release gates and tunes thresholds per category. An expert designs classifiers, taxonomies and safety training.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Safety training teaches models to say no, and some people try to trick them.</p>',
     '<p>Jailbreak families, input and output classifiers, ASR and over refusal.</p>',
     '<p>Category thresholds, release gates on eval sets, monitoring and account action.</p>',
     '<p>Constitutional classifiers, taxonomy design, alignment research.</p>')}
 {grow('Know what a jailbreak is.', 'Measure and layer defences.', 'Build safety systems.')}
+<h3>A wrong belief</h3>
+<p>&ldquo;A really safe model refuses everything that is somehow delicate.&rdquo; Such a model is not safe. It is useless, and it drives people to places where nobody pays attention at all. A good doctor also talks about poisons, illnesses and death, and they know when and with whom. The aim is to be right in both directions, and this is much more difficult than saying no.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Explain to somebody why a smoke detector that never goes off is as bad as one that goes off all the time. Then name the two rates. If you can do this, you will understand any report on the safety of a model.</p>
 {recap([
     '<b>Jailbreak</b>: bypassing safety training. Different from prompt injection, which hijacks app instructions.',
     '<b>Families</b>: role play, many shot (2024), obfuscation, multi turn, automated search.',
