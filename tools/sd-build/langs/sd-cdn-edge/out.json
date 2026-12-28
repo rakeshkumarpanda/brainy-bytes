@@ -1,0 +1,260 @@
+{
+"as:cachecontrol": {
+"go": {
+"sha": "342679f011e9243f",
+"wants": [
+"60",
+"300",
+"0",
+"0",
+"0"
+],
+"run": true
+},
+"java": {
+"sha": "c183de1f96c2f976",
+"wants": [
+"60",
+"300",
+"0",
+"0",
+"0"
+],
+"run": true
+},
+"javascript": {
+"sha": "7591a85c920674ab",
+"wants": [
+"60",
+"300",
+"0",
+"0",
+"0"
+],
+"run": true
+},
+"rust": {
+"sha": "118d1920ccd3f803",
+"wants": [
+"60",
+"300",
+"0",
+"0",
+"0"
+],
+"run": true
+},
+"typescript": {
+"sha": "d34f6d7fde7faf1d",
+"wants": [
+"60",
+"300",
+"0",
+"0",
+"0"
+],
+"run": true
+}
+},
+"as:cleankey": {
+"go": {
+"sha": "4575e71eb4456ce8",
+"wants": [
+"\"/shoes?color=red&size=42|de\"",
+"\"/shoes|en\"",
+"\"/|en\""
+],
+"run": true
+},
+"java": {
+"sha": "f8303a3ce96bcf6e",
+"wants": [
+"/shoes?color=red&size=42|de",
+"/shoes|en",
+"/|en"
+],
+"run": true
+},
+"javascript": {
+"sha": "85edd09fd45c0e0f",
+"wants": [
+"\"/shoes?color=red&size=42|de\"",
+"\"/shoes|en\"",
+"\"/|en\""
+],
+"run": true
+},
+"rust": {
+"sha": "143b5fb39f60c3c4",
+"wants": [
+"\"/shoes?color=red&size=42|de\"",
+"\"/shoes|en\"",
+"\"/|en\""
+],
+"run": true
+},
+"typescript": {
+"sha": "62e6ecbb457f9ad1",
+"wants": [
+"\"/shoes?color=red&size=42|de\"",
+"\"/shoes|en\"",
+"\"/|en\""
+],
+"run": true
+}
+},
+"cdn": {
+"go": {
+"sha": "2f42ce4acf6709f7",
+"out": "the first two visitors\n  GET /menu     200 MISS         origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nafter the copy is too old\n  GET /menu     200 REVALIDATED  origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nthe menu has changed at the origin\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\na second later\n  GET /menu     200 MISS         origin asked: yes  soup 95, tea 20\na private page, twice\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\nthe origin is down\n  GET /menu     200 STALE        origin asked: no   soup 95, tea 20\n  GET /account  502 ERROR        origin asked: no   no answer from the origin"
+},
+"java": {
+"sha": "ee2fe5450ece8f44",
+"out": "the first two visitors\n  GET /menu     200 MISS         origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nafter the copy is too old\n  GET /menu     200 REVALIDATED  origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nthe menu has changed at the origin\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\na second later\n  GET /menu     200 MISS         origin asked: yes  soup 95, tea 20\na private page, twice\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\nthe origin is down\n  GET /menu     200 STALE        origin asked: no   soup 95, tea 20\n  GET /account  502 ERROR        origin asked: no   no answer from the origin"
+},
+"javascript": {
+"sha": "ea3352b4a025268d",
+"out": "the first two visitors\n  GET /menu     200 MISS         origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nafter the copy is too old\n  GET /menu     200 REVALIDATED  origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nthe menu has changed at the origin\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\na second later\n  GET /menu     200 MISS         origin asked: yes  soup 95, tea 20\na private page, twice\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\nthe origin is down\n  GET /menu     200 STALE        origin asked: no   soup 95, tea 20\n  GET /account  502 ERROR        origin asked: no   no answer from the origin"
+},
+"rust": {
+"sha": "3422e5ec1e218c18",
+"out": "the first two visitors\n  GET /menu     200 MISS         origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nafter the copy is too old\n  GET /menu     200 REVALIDATED  origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nthe menu has changed at the origin\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\na second later\n  GET /menu     200 MISS         origin asked: yes  soup 95, tea 20\na private page, twice\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\nthe origin is down\n  GET /menu     200 STALE        origin asked: no   soup 95, tea 20\n  GET /account  502 ERROR        origin asked: no   no answer from the origin"
+},
+"typescript": {
+"sha": "06fb021f07a30aa3",
+"out": "the first two visitors\n  GET /menu     200 MISS         origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nafter the copy is too old\n  GET /menu     200 REVALIDATED  origin asked: yes  soup 90, tea 20\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\nthe menu has changed at the origin\n  GET /menu     200 HIT          origin asked: no   soup 90, tea 20\na second later\n  GET /menu     200 MISS         origin asked: yes  soup 95, tea 20\na private page, twice\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\n  GET /account  200 MISS         origin asked: yes  Asha, 3 orders\nthe origin is down\n  GET /menu     200 STALE        origin asked: no   soup 95, tea 20\n  GET /account  502 ERROR        origin asked: no   no answer from the origin"
+}
+},
+"distance": {
+"go": {
+"sha": "310f9658d3d8b3bd",
+"out": "same city                    50 km   round trip    0.5 ms   first byte    1.5 ms\nnext country                800 km   round trip    8.0 ms   first byte   24.0 ms\nacross an ocean           6,000 km   round trip   60.0 ms   first byte  180.0 ms\nother side of the world  17,000 km   round trip  170.0 ms   first byte  510.0 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "9b57b88b7a91c2fc",
+"out": "same city                    50 km   round trip    0.5 ms   first byte    1.5 ms\nnext country                800 km   round trip    8.0 ms   first byte   24.0 ms\nacross an ocean           6,000 km   round trip   60.0 ms   first byte  180.0 ms\nother side of the world  17,000 km   round trip  170.0 ms   first byte  510.0 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c928e8407996ec25",
+"out": "same city                    50 km   round trip    0.5 ms   first byte    1.5 ms\nnext country                800 km   round trip    8.0 ms   first byte   24.0 ms\nacross an ocean           6,000 km   round trip   60.0 ms   first byte  180.0 ms\nother side of the world  17,000 km   round trip  170.0 ms   first byte  510.0 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "66e56682ea39b424",
+"out": "same city                    50 km   round trip    0.5 ms   first byte    1.5 ms\nnext country                800 km   round trip    8.0 ms   first byte   24.0 ms\nacross an ocean           6,000 km   round trip   60.0 ms   first byte  180.0 ms\nother side of the world  17,000 km   round trip  170.0 ms   first byte  510.0 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "c1998eb1dac24111",
+"out": "same city                    50 km   round trip    0.5 ms   first byte    1.5 ms\nnext country                800 km   round trip    8.0 ms   first byte   24.0 ms\nacross an ocean           6,000 km   round trip   60.0 ms   first byte  180.0 ms\nother side of the world  17,000 km   round trip  170.0 ms   first byte  510.0 ms",
+"run": true,
+"step": true
+}
+},
+"fingerprint": {
+"go": {
+"sha": "20813186a7b7b882",
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "3440492a0c92c37e",
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false"
+},
+"javascript": {
+"sha": "1c31b545ec18ffa3",
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false"
+},
+"rust": {
+"sha": "5e2c75fda6fd5d01",
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false"
+},
+"typescript": {
+"sha": "c26331f02ea9a077",
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false"
+}
+},
+"keys": {
+"go": {
+"sha": "d52311daa8524607",
+"out": "whole address: miss   clean key: miss   shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: miss   shop.example/shoes?color=red&size=43\ncopies stored: 5 against 2",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "40e7b096b80bb8f5",
+"out": "whole address: miss   clean key: miss   shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: miss   shop.example/shoes?color=red&size=43\ncopies stored: 5 against 2",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "124970675abd78ec",
+"out": "whole address: miss   clean key: miss   shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: miss   shop.example/shoes?color=red&size=43\ncopies stored: 5 against 2",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "715efb6317b656e3",
+"out": "whole address: miss   clean key: miss   shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: miss   shop.example/shoes?color=red&size=43\ncopies stored: 5 against 2",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a1f91fe01cf90750",
+"out": "whole address: miss   clean key: miss   shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: hit    shop.example/shoes?color=red&size=42\nwhole address: miss   clean key: miss   shop.example/shoes?color=red&size=43\ncopies stored: 5 against 2",
+"run": true,
+"step": true
+}
+},
+"regex": {
+"go": {
+"sha": "07e852b4ce6dea66",
+"out": "length   steps when = is there   steps when it is missing\n    10                      68                        363\n    20                     233                      2,023\n    40                     863                     13,243\n    80                   3,323                     95,283\none star, 80 letters, no = in the text: 3,402 steps\n'=' in text, 80 letters: false after at most 80 looks"
+},
+"java": {
+"sha": "cce52e653efd5a96",
+"out": "length   steps when = is there   steps when it is missing\n    10                      68                        363\n    20                     233                      2,023\n    40                     863                     13,243\n    80                   3,323                     95,283\none star, 80 letters, no = in the text: 3,402 steps\n'=' in text, 80 letters: false after at most 80 looks"
+},
+"javascript": {
+"sha": "aa8f2de2c772e550",
+"out": "length   steps when = is there   steps when it is missing\n    10                      68                        363\n    20                     233                      2,023\n    40                     863                     13,243\n    80                   3,323                     95,283\none star, 80 letters, no = in the text: 3,402 steps\n'=' in text, 80 letters: false after at most 80 looks"
+},
+"rust": {
+"sha": "b5703b81b6f081e9",
+"out": "length   steps when = is there   steps when it is missing\n    10                      68                        363\n    20                     233                      2,023\n    40                     863                     13,243\n    80                   3,323                     95,283\none star, 80 letters, no = in the text: 3,402 steps\n'=' in text, 80 letters: false after at most 80 looks"
+},
+"typescript": {
+"sha": "c7a132a99433d87f",
+"out": "length   steps when = is there   steps when it is missing\n    10                      68                        363\n    20                     233                      2,023\n    40                     863                     13,243\n    80                   3,323                     95,283\none star, 80 letters, no = in the text: 3,402 steps\n'=' in text, 80 letters: false after at most 80 looks"
+}
+},
+"tiers": {
+"go": {
+"sha": "0861e08586e8a03c",
+"out": "readers/s   edge hit rate   origin without shield   origin with shield\n        1            37%                   2,267                   60\n       10            86%                   5,199                   60\n      100            98%                   6,000                   60"
+},
+"java": {
+"sha": "b83e6519c948527f",
+"out": "readers/s   edge hit rate   origin without shield   origin with shield\n        1            37%                   2,267                   60\n       10            86%                   5,207                   60\n      100            98%                   6,000                   60"
+},
+"javascript": {
+"sha": "6ffd30b57ee5f5e8",
+"out": "readers/s   edge hit rate   origin without shield   origin with shield\n        1            37%                   2,275                   60\n       10            86%                   5,211                   60\n      100            98%                   6,000                   60"
+},
+"rust": {
+"sha": "9441d5ed1f36ff14",
+"out": "readers/s   edge hit rate   origin without shield   origin with shield\n        1            37%                   2,266                   60\n       10            86%                   5,219                   60\n      100            98%                   6,000                   60"
+},
+"typescript": {
+"sha": "cc98b3a309b30e9d",
+"out": "readers/s   edge hit rate   origin without shield   origin with shield\n        1            37%                   2,275                   60\n       10            86%                   5,211                   60\n      100            98%                   6,000                   60"
+}
+}
+}

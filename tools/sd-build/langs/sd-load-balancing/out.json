@@ -1,0 +1,280 @@
+{
+"as:ringfn": {
+"go": {
+"sha": "c31111959ae72660",
+"wants": [
+"\"B\"",
+"\"B\"",
+"\"A\"",
+"null"
+],
+"run": true
+},
+"java": {
+"sha": "3e4a55996a6bb465",
+"wants": [
+"B",
+"B",
+"A",
+"null"
+],
+"run": true
+},
+"javascript": {
+"sha": "ba7496143c52d434",
+"wants": [
+"\"B\"",
+"\"B\"",
+"\"A\"",
+"null"
+],
+"run": true
+},
+"rust": {
+"sha": "37ddabe0e73843c0",
+"wants": [
+"\"B\"",
+"\"B\"",
+"\"A\"",
+"\"None\""
+],
+"run": true
+},
+"typescript": {
+"sha": "844766cf6b14b39d",
+"wants": [
+"\"B\"",
+"\"B\"",
+"\"A\"",
+"null"
+],
+"run": true
+}
+},
+"as:twochoice": {
+"go": {
+"sha": "d34981703a3d9b1a",
+"wants": [
+"0",
+"1",
+"1",
+"2"
+],
+"run": true
+},
+"java": {
+"sha": "0291f98bb3627352",
+"wants": [
+"0",
+"1",
+"1",
+"2"
+],
+"run": true
+},
+"javascript": {
+"sha": "b0d6a86e75478db5",
+"wants": [
+"0",
+"1",
+"1",
+"2"
+],
+"run": true
+},
+"rust": {
+"sha": "559c64e064b2838a",
+"wants": [
+"0",
+"1",
+"1",
+"2"
+],
+"run": true
+},
+"typescript": {
+"sha": "c635e93c787f33c3",
+"wants": [
+"0",
+"1",
+"1",
+"2"
+],
+"run": true
+}
+},
+"choices": {
+"go": {
+"sha": "82a191606595a32d",
+"out": "look at   fullest server (20 runs)   idle servers\n1         5 to 7                     37%\n2         3 to 3                     24%\n3         2 to 3                     18%\n20 servers, a fair burst would be 5 requests per server\n  least busy   biggest burst on one server: 100\n  two choices  biggest burst on one server: 18"
+},
+"java": {
+"sha": "41503bb0943d5b87",
+"out": "look at   fullest server (20 runs)   idle servers\n1         5 to 7                     37%\n2         3 to 3                     24%\n3         2 to 3                     18%\n20 servers, a fair burst would be 5 requests per server\n  least busy   biggest burst on one server: 100\n  two choices  biggest burst on one server: 18"
+},
+"javascript": {
+"sha": "e78aa2c502998ee8",
+"out": "look at   fullest server (20 runs)   idle servers\n1         5 to 7                     37%\n2         3 to 3                     24%\n3         2 to 3                     18%\n20 servers, a fair burst would be 5 requests per server\n  least busy   biggest burst on one server: 100\n  two choices  biggest burst on one server: 18"
+},
+"rust": {
+"sha": "7c32bdec18770937",
+"out": "look at   fullest server (20 runs)   idle servers\n1         5 to 7                     37%\n2         3 to 3                     24%\n3         2 to 3                     18%\n20 servers, a fair burst would be 5 requests per server\n  least busy   biggest burst on one server: 100\n  two choices  biggest burst on one server: 18"
+},
+"typescript": {
+"sha": "bcc6c64e9d8ef42a",
+"out": "look at   fullest server (20 runs)   idle servers\n1         5 to 7                     37%\n2         3 to 3                     24%\n3         2 to 3                     18%\n20 servers, a fair burst would be 5 requests per server\n  least busy   biggest burst on one server: 100\n  two choices  biggest burst on one server: 18"
+}
+},
+"drain": {
+"go": {
+"sha": "d0275803713c58f5",
+"out": "switched off  -> failed requests: 24 of about 230\ndrained first -> failed requests: none of about 240"
+},
+"java": {
+"sha": "49d92d8034346094",
+"out": "switched off  -> failed requests: 24 of about 220\ndrained first -> failed requests: none of about 220"
+},
+"javascript": {
+"sha": "f42513e91729d999",
+"out": "switched off  -> failed requests: 24 of about 220\ndrained first -> failed requests: none of about 220"
+},
+"rust": {
+"sha": "4e8d2106f9febfd4",
+"out": "switched off  -> failed requests: 24 of about 240\ndrained first -> failed requests: none of about 230"
+},
+"typescript": {
+"sha": "a086e630ea2cea41",
+"out": "switched off  -> failed requests: 24 of about 220\ndrained first -> failed requests: none of about 220"
+}
+},
+"l4l7": {
+"go": {
+"sha": "226ebf1e307f1916",
+"out": "layer 4 balancer\n  connection 1, request 1: A sees client unknown, only the balancer\n  connection 1, request 2: A sees client unknown, only the balancer\n  connection 1, request 3: A sees client unknown, only the balancer\n  connection 2, request 1: B sees client unknown, only the balancer\n  connection 2, request 2: B sees client unknown, only the balancer\n  connection 2, request 3: B sees client unknown, only the balancer\nlayer 7 balancer\n  connection 1, request 1: A sees client 127.0.0.1\n  connection 1, request 2: B sees client 127.0.0.1\n  connection 1, request 3: A sees client 127.0.0.1\n  connection 2, request 1: B sees client 127.0.0.1\n  connection 2, request 2: A sees client 127.0.0.1\n  connection 2, request 3: B sees client 127.0.0.1"
+},
+"java": {
+"sha": "ff762ba29999a332",
+"out": "layer 4 balancer\n  connection 1, request 1: A sees client unknown, only the balancer\n  connection 1, request 2: A sees client unknown, only the balancer\n  connection 1, request 3: A sees client unknown, only the balancer\n  connection 2, request 1: B sees client unknown, only the balancer\n  connection 2, request 2: B sees client unknown, only the balancer\n  connection 2, request 3: B sees client unknown, only the balancer\nlayer 7 balancer\n  connection 1, request 1: A sees client 127.0.0.1\n  connection 1, request 2: B sees client 127.0.0.1\n  connection 1, request 3: A sees client 127.0.0.1\n  connection 2, request 1: B sees client 127.0.0.1\n  connection 2, request 2: A sees client 127.0.0.1\n  connection 2, request 3: B sees client 127.0.0.1"
+},
+"javascript": {
+"sha": "eddd8d5af310de08",
+"out": "layer 4 balancer\n  connection 1, request 1: A sees client unknown, only the balancer\n  connection 1, request 2: A sees client unknown, only the balancer\n  connection 1, request 3: A sees client unknown, only the balancer\n  connection 2, request 1: B sees client unknown, only the balancer\n  connection 2, request 2: B sees client unknown, only the balancer\n  connection 2, request 3: B sees client unknown, only the balancer\nlayer 7 balancer\n  connection 1, request 1: A sees client 127.0.0.1\n  connection 1, request 2: B sees client 127.0.0.1\n  connection 1, request 3: A sees client 127.0.0.1\n  connection 2, request 1: B sees client 127.0.0.1\n  connection 2, request 2: A sees client 127.0.0.1\n  connection 2, request 3: B sees client 127.0.0.1"
+},
+"rust": {
+"sha": "c715a8a883b86162",
+"out": "layer 4 balancer\n  connection 1, request 1: A sees client unknown, only the balancer\n  connection 1, request 2: A sees client unknown, only the balancer\n  connection 1, request 3: A sees client unknown, only the balancer\n  connection 2, request 1: B sees client unknown, only the balancer\n  connection 2, request 2: B sees client unknown, only the balancer\n  connection 2, request 3: B sees client unknown, only the balancer\nlayer 7 balancer\n  connection 1, request 1: A sees client 127.0.0.1\n  connection 1, request 2: B sees client 127.0.0.1\n  connection 1, request 3: A sees client 127.0.0.1\n  connection 2, request 1: B sees client 127.0.0.1\n  connection 2, request 2: A sees client 127.0.0.1\n  connection 2, request 3: B sees client 127.0.0.1"
+},
+"typescript": {
+"sha": "f04a786df52e46aa",
+"out": "layer 4 balancer\n  connection 1, request 1: A sees client unknown, only the balancer\n  connection 1, request 2: A sees client unknown, only the balancer\n  connection 1, request 3: A sees client unknown, only the balancer\n  connection 2, request 1: B sees client unknown, only the balancer\n  connection 2, request 2: B sees client unknown, only the balancer\n  connection 2, request 3: B sees client unknown, only the balancer\nlayer 7 balancer\n  connection 1, request 1: A sees client 127.0.0.1\n  connection 1, request 2: B sees client 127.0.0.1\n  connection 1, request 3: A sees client 127.0.0.1\n  connection 2, request 1: B sees client 127.0.0.1\n  connection 2, request 2: A sees client 127.0.0.1\n  connection 2, request 3: B sees client 127.0.0.1"
+}
+},
+"maglev": {
+"go": {
+"sha": "97ec45aea38c337f",
+"out": "B0 wants the slots [3, 0, 4, 1, 5, 2, 6]\nB1 wants the slots [0, 2, 4, 6, 1, 3, 5]\nB2 wants the slots [3, 4, 5, 6, 0, 1, 2]\nslot           0   1   2   3   4   5   6\nall three     B1  B0  B1  B0  B2  B2  B0\nwithout B1    B0  B0  B0  B0  B2  B2  B2\nchanged although B1 was not there: 1",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "bf4cbf60f22b882d",
+"out": "B0 wants the slots [3, 0, 4, 1, 5, 2, 6]\nB1 wants the slots [0, 2, 4, 6, 1, 3, 5]\nB2 wants the slots [3, 4, 5, 6, 0, 1, 2]\nslot           0   1   2   3   4   5   6\nall three     B1  B0  B1  B0  B2  B2  B0\nwithout B1    B0  B0  B0  B0  B2  B2  B2\nchanged although B1 was not there: 1",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4d4415b5cac16f6b",
+"out": "B0 wants the slots [3, 0, 4, 1, 5, 2, 6]\nB1 wants the slots [0, 2, 4, 6, 1, 3, 5]\nB2 wants the slots [3, 4, 5, 6, 0, 1, 2]\nslot           0   1   2   3   4   5   6\nall three     B1  B0  B1  B0  B2  B2  B0\nwithout B1    B0  B0  B0  B0  B2  B2  B2\nchanged although B1 was not there: 1",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "244ba2c639c62699",
+"out": "B0 wants the slots [3, 0, 4, 1, 5, 2, 6]\nB1 wants the slots [0, 2, 4, 6, 1, 3, 5]\nB2 wants the slots [3, 4, 5, 6, 0, 1, 2]\nslot           0   1   2   3   4   5   6\nall three     B1  B0  B1  B0  B2  B2  B0\nwithout B1    B0  B0  B0  B0  B2  B2  B2\nchanged although B1 was not there: 1",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "946e57fb8487ebe6",
+"out": "B0 wants the slots [3, 0, 4, 1, 5, 2, 6]\nB1 wants the slots [0, 2, 4, 6, 1, 3, 5]\nB2 wants the slots [3, 4, 5, 6, 0, 1, 2]\nslot           0   1   2   3   4   5   6\nall three     B1  B0  B1  B0  B2  B2  B0\nwithout B1    B0  B0  B0  B0  B2  B2  B2\nchanged although B1 was not there: 1",
+"run": true,
+"step": true
+}
+},
+"modring": {
+"go": {
+"sha": "76bacf10314e96b3",
+"out": "hash modulo N          moved  79%   users per server [181 193 231 190 205]\nring, 1 point each     moved  13%   users per server [142 271 416 42 129]\nring, 100 points each  moved  18%   users per server [210 218 166 225 181]"
+},
+"java": {
+"sha": "e2797a969f2dd704",
+"out": "hash modulo N          moved  79%   users per server [181, 193, 231, 190, 205]\nring, 1 point each     moved  13%   users per server [142, 271, 416, 42, 129]\nring, 100 points each  moved  18%   users per server [210, 218, 166, 225, 181]"
+},
+"javascript": {
+"sha": "176ef52b4840a263",
+"out": "hash modulo N          moved  79%   users per server [181, 193, 231, 190, 205]\nring, 1 point each     moved  13%   users per server [142, 271, 416, 42, 129]\nring, 100 points each  moved  18%   users per server [210, 218, 166, 225, 181]"
+},
+"rust": {
+"sha": "eb82463b9a0cef37",
+"out": "hash modulo N          moved  79%   users per server [181, 193, 231, 190, 205]\nring, 1 point each     moved  13%   users per server [142, 271, 416, 42, 129]\nring, 100 points each  moved  18%   users per server [210, 218, 166, 225, 181]"
+},
+"typescript": {
+"sha": "b5c4da7591d1d2b1",
+"out": "hash modulo N          moved  79%   users per server [181, 193, 231, 190, 205]\nring, 1 point each     moved  13%   users per server [142, 271, 416, 42, 129]\nring, 100 points each  moved  18%   users per server [210, 218, 166, 225, 181]"
+}
+},
+"pick": {
+"go": {
+"sha": "b4684eeeedd1645a",
+"out": "round robin\n  server :    1    2    3    1    2    3    1    2    3\n  wait ms:    0    0    0  720    0    0 1440    0    0\n  total waiting: 2160 ms\nleast connections\n  server :    1    2    2    2    3    3    3    3    3\n  wait ms:    0    0    0    0    0    0    0    0    0\n  total waiting: 0 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c0547b5025a9f13e",
+"out": "round robin\n  server :    1    2    3    1    2    3    1    2    3\n  wait ms:    0    0    0  720    0    0 1440    0    0\n  total waiting: 2160 ms\nleast connections\n  server :    1    2    2    2    3    3    3    3    3\n  wait ms:    0    0    0    0    0    0    0    0    0\n  total waiting: 0 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "6fdeae95c3732feb",
+"out": "round robin\n  server :    1    2    3    1    2    3    1    2    3\n  wait ms:    0    0    0  720    0    0 1440    0    0\n  total waiting: 2160 ms\nleast connections\n  server :    1    2    2    2    3    3    3    3    3\n  wait ms:    0    0    0    0    0    0    0    0    0\n  total waiting: 0 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "d483c10b050880c6",
+"out": "round robin\n  server :    1    2    3    1    2    3    1    2    3\n  wait ms:    0    0    0  720    0    0 1440    0    0\n  total waiting: 2160 ms\nleast connections\n  server :    1    2    2    2    3    3    3    3    3\n  wait ms:    0    0    0    0    0    0    0    0    0\n  total waiting: 0 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "fb99a2be09f859b6",
+"out": "round robin\n  server :    1    2    3    1    2    3    1    2    3\n  wait ms:    0    0    0  720    0    0 1440    0    0\n  total waiting: 2160 ms\nleast connections\n  server :    1    2    2    2    3    3    3    3    3\n  wait ms:    0    0    0    0    0    0    0    0    0\n  total waiting: 0 ms",
+"run": true,
+"step": true
+}
+},
+"sink": {
+"go": {
+"sha": "e34baae8e9b4d84d",
+"out": "round robin         25% of the users get an error\nleast connections   85% of the users get an error\nleast connections, server removed after 5 errors: 5 errors in total"
+},
+"java": {
+"sha": "2d674883e229e53b",
+"out": "round robin         25% of the users get an error\nleast connections   85% of the users get an error\nleast connections, server removed after 5 errors: 5 errors in total"
+},
+"javascript": {
+"sha": "916a28002c31db5e",
+"out": "round robin         25% of the users get an error\nleast connections   85% of the users get an error\nleast connections, server removed after 5 errors: 5 errors in total"
+},
+"rust": {
+"sha": "fb20baa1e08e67e0",
+"out": "round robin         25% of the users get an error\nleast connections   85% of the users get an error\nleast connections, server removed after 5 errors: 5 errors in total"
+},
+"typescript": {
+"sha": "cc547fedc42babf1",
+"out": "round robin         25% of the users get an error\nleast connections   85% of the users get an error\nleast connections, server removed after 5 errors: 5 errors in total"
+}
+}
+}
