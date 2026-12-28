@@ -249,6 +249,17 @@
     $ty() { return T('StringJoiner'); }, $is(n) { return n === 'StringJoiner'; },
     $str() { return !this.parts.length && this.empty !== null ? this.empty : this.pre + this.parts.join(this.sep) + this.suf; }, $short() { return JSON.stringify(this.$str()); }
   });
+  /* ===== java.util.zip.CRC32 ===== */
+  const CRCP = proto(Base, { $ty() { return T('CRC32'); }, $is(n) { return n === 'CRC32' || n === 'Checksum'; }, $str() { return 'CRC32'; }, $short() { return 'CRC32'; } });
+  function crcMethod(I, o, id, args) {
+    const one = b => { let c = (o.crc ^ b) & 255; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; o.crc = ((o.crc >>> 8) ^ c) >>> 0; };
+    switch (id) {
+      case 'update': if (args[0] instanceof Arr) { const a = args[0].a, from = args.length > 1 ? toNum(args[1]) : 0, n = args.length > 2 ? toNum(args[2]) : a.length; for (let i = from; i < from + n; i++) one(a[i] & 255); } else one(toNum(args[0]) & 255); return R(undefined, TY.void);
+      case 'getValue': return R(BigInt((o.crc ^ 0xFFFFFFFF) >>> 0), TY.long);
+      case 'reset': o.crc = 0xFFFFFFFF; return R(undefined, TY.void);
+    }
+    return NONE;
+  }
   function joinerMethod(I, o, id, args, tys) {
     switch (id) {
       case 'add': o.parts.push(I.str(args[0], tys[0])); return R(o, T('StringJoiner'));
@@ -329,7 +340,7 @@
 
   /* ===== making library values ===== */
   const LIBTYPES = new Set(['ArrayList', 'List', 'LinkedList', 'Vector', 'HashMap', 'Map', 'TreeMap', 'LinkedHashMap', 'HashSet', 'Set', 'TreeSet', 'LinkedHashSet', 'Stack', 'Queue', 'Deque', 'ArrayDeque',
-    'PriorityQueue', 'StringBuilder', 'StringBuffer', 'StringJoiner', 'Random', 'Scanner', 'BufferedReader', 'InputStreamReader', 'Dictionary', 'SortedDictionary', 'SortedSet', 'SortedList', 'KeyValuePair', 'Tuple', 'Entry',
+    'PriorityQueue', 'StringBuilder', 'StringBuffer', 'StringJoiner', 'CRC32', 'Random', 'Scanner', 'BufferedReader', 'InputStreamReader', 'Dictionary', 'SortedDictionary', 'SortedSet', 'SortedList', 'KeyValuePair', 'Tuple', 'Entry',
     'vector', 'map', 'unordered_map', 'set', 'unordered_set', 'multiset', 'stack', 'queue', 'deque', 'priority_queue', 'pair', 'list', 'array', 'stringstream', 'ostringstream', 'istringstream',
     'function', 'Func', 'Action', 'Predicate', 'Comparison', 'greater', 'less', 'Object', 'object', 'Thread', 'Exception', 'AbstractMap.SimpleEntry', 'SimpleEntry', 'numeric_limits', 'IList', 'IDictionary', 'Collection', 'tuple', 'Optional']);
   const LIB = CF.LIB = {
@@ -390,6 +401,7 @@
           if (args[0] && args[0].$lib && args[0].a) args[0].a.forEach(x => v.push(I, x));
           break;
         }
+        case 'CRC32': v = mk(CRCP, { crc: 0xFFFFFFFF }); break;
         case 'StringJoiner': v = mk(SJP, { sep: I.str(args[0]), pre: args.length > 1 ? I.str(args[1]) : '', suf: args.length > 2 ? I.str(args[2]) : '', parts: [], empty: null }); break;
         case 'StringBuilder': case 'StringBuffer': v = mk(SBP, { s: args.length && typeof args[0] !== 'number' ? I.str(args[0], tys[0]) : '' }); break;
         case 'Random': v = mk(RandomP, { seed: args.length ? javaSeed(toBig(args[0])) : javaSeed(BigInt(Date.now()) ^ 0x5DEECE66Dn * 7n), csSeed: args.length ? toNum(args[0]) : null }); if (lang === 'cs') v.rng = mulberry(args.length ? toNum(args[0]) : (Date.now() & 0x7fffffff)); break;
@@ -773,7 +785,13 @@
           break;
         case 'Integer': case 'Long': case 'Short': case 'Byte': {
           const kind = ns === 'Long' ? 'long' : 'int', ty = ns === 'Long' ? TY.long : TY.int;
+          const uns = x => kind === 'long' ? BigInt.asUintN(64, typeof x === 'bigint' ? x : BigInt(toNum(x))) : BigInt(toNum(x) >>> 0);
+          const back = x => kind === 'long' ? BigInt.asIntN(64, x) : Number(BigInt.asIntN(32, x));
           switch (id) {
+            case 'remainderUnsigned': case 'divideUnsigned': { const d = uns(args[1]); if (d === 0n) throw I.divZero(); return R(back(id === 'divideUnsigned' ? uns(args[0]) / d : uns(args[0]) % d), ty); }
+            case 'compareUnsigned': { const a = uns(args[0]), b = uns(args[1]); return R(a < b ? -1 : a > b ? 1 : 0, TY.int); }
+            case 'toUnsignedLong': return R(uns(args[0]), TY.long);
+            case 'toUnsignedString': return R(uns(args[0]).toString(args[1] ? toNum(args[1]) : 10), TY.string);
             case 'parseInt': case 'parseLong': case 'parseShort': case 'parseByte': return R(parseIntJ(I, args[0], args[1] ? toNum(args[1]) : 10, kind), ty);
             case 'valueOf': return R(typeof args[0] === 'string' ? parseIntJ(I, args[0], args[1] ? toNum(args[1]) : 10, kind) : I.conv(args[0], ty), Object.assign({}, ty, { box: true }));
             case 'toString': return R(args.length > 1 ? (typeof args[0] === 'bigint' ? args[0] : toNum(args[0])).toString(toNum(args[1])) : I.str(args[0], ty), TY.string);
@@ -1020,6 +1038,7 @@
       case 'reverse': c.a.reverse(); return R(undefined, TY.void);
       case 'max': case 'min': { const items = collItems(I, c); if (!items.length) throw I.ex('NoSuchElementException', null); const cmp = cmpFrom(I, args[1]); const r = items.reduce((m, v) => (id === 'max' ? cmp(v, m) > 0 : cmp(v, m) < 0) ? v : m); return R(r, c.et); }
       case 'swap': { const i = toNum(args[1]), j = toNum(args[2]); const t = c.a[i]; c.a[i] = c.a[j]; c.a[j] = t; return R(undefined, TY.void); }
+      case 'disjoint': { const other = collItems(I, args[1]); return R(!collItems(I, c).some(x => other.some(y => x === y || I.equals(x, y))), TY.bool); }
       case 'frequency': return R(collItems(I, c).filter(x => I.equals(x, args[1]) || x === args[1]).length, TY.int);
       case 'unmodifiableList': case 'unmodifiableSet': case 'unmodifiableMap': case 'synchronizedList': return R(c, tys[0]);
       case 'emptyList': return R(newList(I, 'ImmutableList', null), T('List'));
@@ -1453,6 +1472,7 @@
     }
     if (o && o.$lib) {
       if (o.$is && o.$is('pair')) return pairMethod(I, o, id, args, tys, n);
+      if (o.crc !== undefined && o.$is('CRC32')) return crcMethod(I, o, id, args);
       if (o.parts && o.$is('StringJoiner')) return joinerMethod(I, o, id, args, tys);
       if (o.s !== undefined && o.$is('StringBuilder')) return sbMethod(I, o, id, args, tys, n);
       if (o.q) return pqMethod(I, o, id, args, tys, n);
@@ -1961,7 +1981,8 @@
           if (/Entry$/.test(id)) return R(pick ? entryOf(I, m, pick) : null, T('Entry'));
           return R(pick ? pick.k : null, m.kt);
         }
-        case 'headMap': case 'tailMap': { const c = newMap(I, 'TreeMap', m.kt, m.vt); for (const e of m.ents(I)) { const x = natCmp(I, e.k, a0); if (id === 'headMap' ? x < 0 || (a1 && x === 0) : x >= 0) c.put(I, e.k, e.v); } return R(c, m.$ty()); }
+        case 'subMap': { const four = args.length === 4, hi = four ? args[2] : a1, from = four ? args[1] : true, to = four ? args[3] : false; const c = newMap(I, 'TreeMap', m.kt, m.vt); for (const e of m.ents(I)) { const x = natCmp(I, e.k, a0), y = natCmp(I, e.k, hi); if ((x > 0 || from && x === 0) && (y < 0 || to && y === 0)) c.put(I, e.k, e.v); } return R(c, m.$ty()); }
+        case 'headMap': case 'tailMap': { const c = newMap(I, 'TreeMap', m.kt, m.vt); for (const e of m.ents(I)) { const x = natCmp(I, e.k, a0); if (id === 'headMap' ? x < 0 || (a1 && x === 0) : (a1 === false ? x > 0 : x >= 0)) c.put(I, e.k, e.v); } return R(c, m.$ty()); }
         case 'descendingMap': { const c = newMap(I, 'LinkedHashMap', m.kt, m.vt); m.ents(I).reverse().forEach(e => c.put(I, e.k, e.v)); return R(c, m.$ty()); }
         case 'navigableKeySet': case 'descendingKeySet': { const s = newSet(I, 'LinkedHashSet', m.kt); (id === 'descendingKeySet' ? m.ents(I).reverse() : m.ents(I)).forEach(e => s.add(I, e.k)); return R(s, T('Set')); }
       }

@@ -199,3 +199,18 @@ func BinarySearchFunc[E, T any](x []E, target T, cmp func(E, T) int) (int, bool)
 	}
 	return i, i < len(x) && cmp(x[i], target) == 0
 }
+
+// Sorted and Collect read the keys that maps.Keys gives (Brainy Bytes).
+func Collect[E cmp.Ordered](seq map[E]struct{}) []E {
+	var all []E
+	for k := range seq {
+		all = append(all, k)
+	}
+	return all
+}
+
+func Sorted[E cmp.Ordered](seq map[E]struct{}) []E {
+	all := Collect(seq)
+	Sort(all)
+	return all
+}

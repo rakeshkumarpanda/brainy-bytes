@@ -78,7 +78,7 @@ a = '''				case isFuncField(dest):
 					// Setting a struct field of function type'''
 if a not in src:
     raise SystemExit('fixgen: the assignment was not found in cfg.go')
-src = src.replace(a, '''				case n.nleft > 1:
+src = src.replace(a, '''				case n.nleft > 1 && n.nright > 0:
 					// Every pair needs its assignment (Brainy Bytes).
 ''' + a)
 open(cfg, 'w', encoding='utf-8').write(src)
@@ -114,6 +114,40 @@ src = re.sub(r'\[(M1 ~map\[K\]V, M2|M) ~map\[K\]V, ', '[', src)
 src = re.sub(r'\b(M1|M2|M)\b', 'map[K]V', src)
 src = src.replace('return clone(m).(map[K]V)', 'r := make(map[K]V, len(m))\n\tfor k, v := range m {\n\t\tr[k] = v\n\t}\n\treturn r')
 src = re.sub(r'(?ms)^func clone\(.*?^}\n', '', src)
+open(path, 'w', encoding='utf-8').write(src)
+# r.a, r.b = x, y with a field of the type any: keep each value in its own type until all are read
+run = sys.argv[1] + '/interp/run.go'
+src = open(run, encoding='utf-8').read()
+a = '''			t[i] = reflect.New(types[i]).Elem()
+			t[i].Set(s(f))
+'''
+if a not in src:
+    raise SystemExit('fixgen: the assignment of several values was not found in run.go')
+src = src.replace(a, '''			v := s(f)
+			if !v.IsValid() {
+				v = reflect.Zero(types[i])
+			}
+			t[i] = reflect.New(v.Type()).Elem()
+			t[i].Set(v)
+''')
+open(run, 'w', encoding='utf-8').write(src)
+
+# maps.Keys gives an iterator, which this interpreter does not have. A map with the same keys is read by range in the
+# same way, and slices.Sorted and slices.Collect take it
+path = sys.argv[1] + '/stdlib/generic/go1_22_maps_maps.go.txt'
+src = open(path, encoding='utf-8').read() + '''
+func Keys[K comparable, V any](m map[K]V) map[K]struct{} {
+	r := make(map[K]struct{}, len(m))
+	for k := range m {
+		r[k] = struct{}{}
+	}
+	return r
+}
+'''
+open(path, 'w', encoding='utf-8').write(src)
+path = sys.argv[1] + '/stdlib/generic/go1_22_cmp_cmp.go.txt'
+src = open(path, encoding='utf-8').read()
+src = src.replace('func Or[T comparable](vals ...T) T {\n\tvar zero T', 'func Or[T comparable](first T, vals ...T) T {\n\tvar zero T\n\tif first != zero {\n\t\treturn first\n\t}')
 open(path, 'w', encoding='utf-8').write(src)
 open(sys.argv[1] + '/interp/bb_stop.go', 'w').write('''package interp
 
