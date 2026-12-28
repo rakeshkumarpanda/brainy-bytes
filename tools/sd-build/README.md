@@ -98,4 +98,10 @@ The topic files hold the Python programs. The same programs in Java, JavaScript,
     /tmp/sd-env/bin/python tools/sd-build/langrun.py <slug>            # run and record what changed
     node tools/sd-build/langs/_env/ts2js.js <slug>/<key>.ts            # the JavaScript version of a TypeScript program
 
-After a change in a Python program, change the other versions too and run langrun.py for the chapter with `--all`. `build.py` reads the recorded results, writes the downloads and `files/<slug>/langs.js`, and names every program that is not recorded yet. On the page `assets/sdlang.js` shows the language that the reader picked (localStorage `pk-lang`, shared with the animations and the DSA subject), and `assets/sdrun.js` runs programs and assignments in the browser. Links to other subjects follow the choice through `TOPICS` and `CHAPTER` in `langkit.py`. The code beside the animations in the other languages lies in `langs/_widgets/`.
+After a change in a Python program, change the other versions too and run langrun.py for the chapter with `--all`. `build.py` reads the recorded results, writes the downloads and `files/<slug>/langs.js`, and names every program that is not recorded yet. On the page `assets/sdlang.js` shows the language that the reader picked (localStorage `pk-lang`, shared with the animations and the DSA subject), and `assets/sdrun.js` runs programs and assignments in the browser. Links to other subjects follow the choice through `TOPICS` and `CHAPTER` in `langkit.py`. The code beside the animations in the other languages lies in `langs/_widgets/`. Its tool is `animcode.js` (`--list`, `--show <name>`, `--check`), and the build writes `assets/sdlang-code.js` from it.
+
+After a change in one of the browser runners (`assets/playground/cf-*.js`, `js-trace.js`, `node-lite.js`, `gorun.wasm`), run every recorded program in the browser runners once more. It names the programs that lost or won their Run button:
+
+    /tmp/sd-env/bin/python tools/sd-build/langrun.py --browser [slug ...]
+
+`node-lite.js` is a small part of Node.js for the browser: Buffer, the hashes, HMAC and random functions of `node:crypto`, and crc32. A program that imports anything else runs only on the learner's own computer.
