@@ -32,22 +32,39 @@ print(check_id_token({**good, "nonce": "old"}, expect))
 ''')
 
 K.lesson('what', 'What OpenID Connect adds to OAuth', f'''
-{talk('OAuth tells an app what it may do. It does not say who the person is. OpenID Connect, often called OIDC, adds exactly that. When the app asks for the scope openid, the identity provider returns an ID token next to the access token. The ID token is a signed JWT made for the app itself, saying who signed in, when, how, and at which provider. Sign in with Google, Sign in with Microsoft and most company single sign on today run on OIDC. OpenID Connect Core 1.0 came out in 2014 and in October 2024 was published as the international standard ISO/IEC 26131.')}
+<h3>The key says nothing about the driver</h3>
+<p>A car stops in front of the hotel. Somebody gets out and hands the porter a key. What does the porter know now? That this person can drive this car. They do not know what the person is called. Perhaps it is the owner, perhaps the owner&rsquo;s daughter, perhaps an employee of a rental company.</p>
+<p>An access token from the previous chapters is such a key. It opens an interface. Even so, for years developers have drawn the conclusion: &ldquo;Whoever brings me a token for Ana&rsquo;s calendar is Ana.&rdquo; That is as wrong as with the car. Many apps have a token for Ana&rsquo;s calendar.</p>
+<p>What was missing was a second document that says clearly: &ldquo;The person who has just logged in with me is number 1842. She did it at 9:03, with a passkey, and I am writing this for you, the printing shop.&rdquo; This document is the ID token, and the standard for it is called OpenID Connect, OIDC for short.</p>
 {wwh('A thin identity layer on top of OAuth 2.0 that tells an app who signed in.',
      'One trusted identity provider for many apps, so people sign in once, strongly, and apps never handle passwords.',
      'Ask for scope openid in the code flow. Get an ID token, check it, then create the app session.')}
+<h3>Two cards for two people</h3>
+{scene('the school gate and the canteen', '<p>The school office checks you once and gives you two cards. One says who you are, for the class teacher to see. The other says you may buy lunch, for the canteen. Showing the canteen card to the teacher, or the reverse, is a mistake. ID tokens are for the app, access tokens are for APIs.</p>')}
+<p>The example with the school contains the most important rule of this chapter. Both cards come from the same office, on the same morning, for the same child. But they are meant for different readers. The ID token is for the app. The app reads it once, right after the login, and then it is no longer needed. The access token is for the interface. The app does not read it at all but passes it on.</p>
 {versus('Access token', 'ID token', [
     ['Made for', 'The API (resource server)', 'The app (client)'],
     ['Says', 'What the app may do', 'Who signed in, when and how'],
     ['Send it to APIs', 'Yes', 'Never'],
     ['Format', 'Opaque or JWT', 'Always a signed JWT']])}
-{scene('the school gate and the canteen', '<p>The school office checks you once and gives you two cards. One says who you are, for the class teacher to see. The other says you may buy lunch, for the canteen. Showing the canteen card to the teacher, or the reverse, is a mistake. ID tokens are for the app, access tokens are for APIs.</p>')}
+<p>Two mix-ups happen again and again. In the first an app sends the ID token to an interface. It works, since the interface can check the signature. But the ID token does not say what is allowed, and its <code>aud</code> contains the name of the app and not of the interface. In the second an app takes an access token as proof that somebody is logged in. If you remember which card is for the teacher and which is for the canteen, neither will happen to you.</p>
+<h3>Where you have already used it</h3>
+<p>&ldquo;Sign in with Google&rdquo;, &ldquo;Sign in with Microsoft&rdquo;, the login page of your company that opens twenty programs: behind almost all of them there is OIDC. The app has no list of passwords, no page for forgotten passwords and no second factor of its own. All of that is taken care of by one single place that does nothing else.</p>
+<p>OIDC is only a thin layer on top of OAuth. The process is the one from the chapter before last, with the code and PKCE. What is new is one word in the request, <code>openid</code>, and one additional token in the answer.</p>
 ''', kw=['OpenID Connect', 'OIDC', 'ID token', 'single sign on', 'SSO', 'scope openid', 'ISO/IEC 26131', 'identity layer'])
 
 K.lesson('flow', 'An OIDC sign in, step by step', f'''
-{talk('OIDC uses the same authorization code flow with PKCE you already know, plus a few extras. The app adds scope openid and a random nonce. After you sign in, the token endpoint returns an ID token. The app checks its signature with the provider’s published keys, then checks the issuer, the audience, the expiry and that the nonce is the same one it sent, which stops an old ID token being replayed. Only then does the app create its own session. The animation lets you break each check.')}
+<h3>The same way with one more document</h3>
+<p>You press &ldquo;Sign in with the school&rdquo;. The app sends your browser to the identity provider. In the address there is what you already know, and in addition <code>scope=openid</code> and a random number called <code>nonce</code>. You log in. The browser comes back with a code. The app exchanges it and receives two tokens, the one for the interfaces and the ID token.</p>
+<p>And now comes the part where many programs are careless. The app has to check the ID token before it believes it.</p>
 {viz('ztoidc')}
+<p>The animation shows the five checks in their order. First comes the signature: was this really written by our provider? Then the issuer: is its name in it? Then the audience: was it written for me, the printing app? Then the expiry. And finally the nonce. Only when all five are right does the app create its session.</p>
+<p>Try out the two suggestions for wrong tokens. The one for another app is particularly instructive. The signature is genuine, the issuer is right, it has not expired. It is a flawless document, only for somebody else. Imagine that a dubious game also uses &ldquo;Sign in with Google&rdquo;. You log in there once, and the operator now has a genuine ID token about you. If the printing app did not check the audience, the operator could show it there and would be you.</p>
 {run('idtoken')}
+<p>The program is the same thing in code. The first token gets through, and at the end there is the key by which the user is recognised. The second was intended for <code>other-app</code>. The third has an old nonce.</p>
+<h3>What the nonce is good for</h3>
+<p>The nonce is a number that is used once. The app rolls the dice before the login, remembers the number in your browser, and sends it along. The provider writes it into the ID token. If the token comes back, the app compares.</p>
+<p>Suppose that somebody has got hold of an old ID token of yours, from a log for example. It has not yet expired. They try to slip it to the app. But the app is waiting for the number that it has just thought up, and in the old token there is a different one. It is the same idea as with the challenge in WebAuthn: an answer is only valid for the question that has just been asked.</p>
 {table(['ID token claim', 'Why the app cares'], [
     ['iss and sub', 'Together they are the stable user key'],
     ['aud', 'Must contain this app’s client_id'],
@@ -55,11 +72,18 @@ K.lesson('flow', 'An OIDC sign in, step by step', f'''
     ['nonce', 'Matches the one this app sent, stops replay'],
     ['auth_time', 'When the person really signed in'],
     ['acr and amr', 'How strong the sign in was, for example a passkey']])}
+<p>The last two lines of the table are worth a second look. <code>auth_time</code> says when the person really proved who they are. This may have been this morning, for a provider remembers you, and the second app of the day gets a token without your having to do anything. If the app is about to transfer money, it may want something fresher. It can say in its request: &ldquo;Please check again if it was more than five minutes ago.&rdquo; And <code>amr</code> says how the check was done, for instance with a password or with a key. An app for administrators can demand from this that it was a strong method.</p>
 ''', kw=['nonce', 'auth_time', 'acr', 'amr', 'ID token validation', 'openid-configuration', 'discovery', 'JWKS', 'UserInfo'])
 
 K.lesson('key', 'Use iss plus sub, never email, as the user key', f'''
-{talk('An email address can change, and in some identity providers it can be set to anything by the account owner. In June 2023, researchers at Descope showed that some apps using Sign in with Microsoft matched users only by the email claim. An attacker could set the email of their own Microsoft Entra account to a victim’s address and be signed in as the victim. They named it nOAuth. The fix is to key accounts on the issuer plus the sub claim, which never changes, and to use email only as a contact detail after checking email_verified.')}
+<h3>The postman and the change of name</h3>
+<p>In a village a new teacher keeps a list of the children by their first names. This goes well until a second Ana comes. So they write down the address as well. Then a family moves house, and another family moves into the old house with a daughter called Ana. At last the teacher gives each child a number that never changes and is never given to anybody else.</p>
+<p>An app faces the same question. An ID token comes in. Which account does it belong to? In it there are a name, an e-mail address and <code>sub</code>, a long ugly number. The temptation is great to take the e-mail address. It is readable, and everyone has one.</p>
+<p>But e-mail addresses change, on marriage, with a new company name, with a new provider. They are also given to others: Ana leaves, her address is deleted, and a year later a new Ana gets the same one. And, worst of all, with some providers the owner of an account can enter whatever they like as the address.</p>
 {case('nOAuth', 'June 2023', 'Apps that trusted the mutable email claim from Entra ID could be tricked into signing in the wrong person.', 'Store iss plus sub (or Microsoft oid plus tid) as the account key. Treat email as a label, not an identity.')}
+<p>Nobody broke in here. An attacker created an account of their own in an environment of their own, wrote the victim&rsquo;s address in the field for the e-mail, and pressed &ldquo;Sign in with Microsoft&rdquo;. The token was genuine, the signature was right. The app read the e-mail and opened the victim&rsquo;s account.</p>
+<h3>The right key</h3>
+<p>The correct key consists of two parts: <code>iss</code>, the issuer, and <code>sub</code>, the number that the issuer has assigned. The issuer promises never to change this number and never to give it to anyone else. Why both parts? Because every issuer counts for itself. Number 77 at one is a different person from number 77 at another.</p>
 {poly('userkey', 'Pick a safe account key from ID token claims', py=r"""
 accounts = {}
 
@@ -108,24 +132,39 @@ console.log(signIn({ iss: "https://id.example", sub: "1001", email: "ana.new@sch
 console.log(signIn({ iss: "https://other-idp.example", sub: "77", email: "ana@school.example" }));
 console.log("accounts:", accounts.size);
 """)}
+<p>Look at the three logins in the program. The first creates a new account. In the second the same person comes with a changed address. The key is the same, so it is the same account. In the third somebody comes from a different provider with exactly the address that Ana had at first. The program does not fall for it: new account. At the end there are two accounts and not one.</p>
+<p>But what if it really is Ana, who now wants to log in with a different provider? Then she has to prove it. She logs in in the old way first, and then presses &ldquo;Connect another login&rdquo; in her settings. Two proofs, one after the other, in the same session. Never connect accounts automatically just because the addresses are the same.</p>
+<p>You may of course keep the e-mail address in order to write to Ana. It is a label on the folder and not the number of the folder.</p>
 ''', kw=['sub claim', 'iss', 'stable identifier', 'email claim', 'email_verified', 'nOAuth', 'account linking', 'oid', 'tid'])
 
 K.lesson('more', 'Discovery, logout and the wider OIDC family', f'''
-{talk('Every OIDC provider publishes a discovery document at /.well-known/openid-configuration, listing its endpoints, its JWKS address and what it supports, so apps do not hard code anything. Logging out across apps uses RP initiated logout, front channel or back channel logout. For high value APIs such as open banking, the FAPI 2.0 security profile, final since February 2025, requires sender constrained tokens and pushed authorization requests. Shared Signals, with CAEP and RISC, finalised in September 2025, lets providers and apps tell each other when a session or account becomes risky.')}
+<h3>A visiting card at a fixed place</h3>
+<p>You already know the discovery document from your lab. Each OIDC provider puts a page at <code>/.well-known/openid-configuration</code> with all the addresses that an app needs. Because of this you only have to enter one address in an app. A good library does the rest: it fetches the document, then the keys, and keeps both for a few hours.</p>
+<p>If you connect two systems and it does not work, compare the <code>issuer</code> in this document with what you have entered, character by character. A slash at the end that is there in one and missing in the other is the most frequent reason for &ldquo;issuer mismatch&rdquo;.</p>
+<h3>Logging out is harder than logging in</h3>
+<p>In the morning you logged in once and opened six programs. In the evening you press &ldquo;Log out&rdquo; in one of them. What should happen?</p>
+<p>Three things could be meant. Only this program ends. Or this program and the session at the provider end. Or everything ends everywhere. For the people at the computer in the library only the third is acceptable. For somebody at their desk the first would be enough.</p>
+<p>OIDC has tools for this. With the first one the app sends your browser to the provider with the wish to end the session there too. With the second the provider informs the other programs, either by way of your browser or directly from server to server. The direct way is more reliable, because it does not depend on your browser still being open. Try it out in your project: log in to two apps, log out in one, and look at what the other does. Most teams have never tried this.</p>
+<h3>When something becomes uncertain in between</h3>
+<p>In the past a login was a moment. After it nobody asked any more until the evening. With Shared Signals this becomes a conversation. If the provider learns at 11:20 that Ana&rsquo;s laptop has been stolen, it tells all the apps immediately: &ldquo;Ana&rsquo;s sessions are no longer trustworthy.&rdquo; The apps end them within seconds. CAEP is the vocabulary for sessions, and RISC the one for entire accounts.</p>
+<p>You recognise the first idea of zero trust in this: do not check once at the entrance, but continuously.</p>
 {std([
     ['OpenID Connect Core 1.0', '2014, ISO/IEC 26131:2024', 'ID token, flows, claims'],
     ['OIDC Discovery', 'ISO/IEC 26132:2024', 'openid-configuration metadata'],
     ['FAPI 2.0 Security Profile', 'Final Feb 2025', 'High security OAuth and OIDC'],
     ['Shared Signals, CAEP, RISC', 'Final Sep 2025', 'Session and account risk events between parties']])}
+<p>FAPI 2.0 in the table is a stricter version for banks. It takes the many options that OAuth and OIDC offer and crosses out all but the safest ones. Even if you do not build a bank, it is a good place to look something up: what is demanded there is considered the best state of the art today.</p>
 {ladder(
     '<p>OIDC tells an app who signed in.</p>',
     '<p>ID token, nonce, the checks, iss plus sub.</p>',
     '<p>Discovery, JWKS, logout, acr and amr for step up.</p>',
     '<p>FAPI 2.0, shared signals, federation across many providers.</p>')}
+<p>A wrong belief: &ldquo;If somebody logs in with Google, then Google sees everything that they do in my app.&rdquo; The provider sees that somebody logged in to your app and when. What happens afterwards in your app it does not see. The reverse is also worth knowing: you do not see the password and not the mailbox. If a user asks you about this, you can answer them in two sentences.</p>
 {grow('Explain the two school cards.', 'Validate an ID token.', 'Design SSO with step up and shared signals.')}
 ''', kw=['discovery', 'openid-configuration', 'RP initiated logout', 'back channel logout', 'FAPI 2.0', 'Shared Signals', 'CAEP', 'RISC'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>OpenID Connect adds to OAuth the information about who has logged in. The ID token is a signed letter from the provider to the app, and the access token is for interfaces. Before the app believes it, it checks the signature, the issuer, the audience, the expiry and the nonce. The key for an account is <code>iss</code> together with <code>sub</code> and never the e-mail address, as nOAuth has shown. All addresses are in the discovery document. Logging out should be tried out, and with Shared Signals providers and apps tell each other when something has become uncertain.</p>
 {recap([
     '<b>OIDC</b>: identity layer on OAuth 2.0. Core 1.0 (2014), ISO/IEC 26131 since Oct 2024.',
     '<b>ID token</b>: signed JWT for the app. Check signature, iss, aud, exp, nonce.',
