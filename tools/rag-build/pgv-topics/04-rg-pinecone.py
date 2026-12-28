@@ -177,6 +177,14 @@ K.lesson('concepts', 'Indexes, namespaces, records and filters', f'''
 <h3>Choosing good identifiers</h3>
 <p>You are free to choose the <code>_id</code>, and a good choice will save you work later. Use something that you can calculate again at any time, for example the number of the document and the number of the piece: <code>doc-418#part-3</code>. If the document changes, you know which entries you have to replace. If a document shrinks from 8 to 5 pieces, you know that parts 5 to 7 must be deleted. With random identifiers you would have to keep a list somewhere.</p>
 <p>This is also the place where the most frequent mistake happens. The document is shorter now, the five new pieces overwrite the first five old ones, and three old ones stay behind. From then on the search finds sentences that are no longer in the document.</p>
+<h3>Written a moment ago and not yet found</h3>
+<p>You upload a document, see the message that everything went well, and search for it at once. Nothing. Ten seconds later it is there. Many people think of a mistake in their program here and search for hours.</p>
+<p>It is not a mistake. Pinecone is built so that writing and reading are separate paths. A write is first accepted and safely noted. A moment later it is worked into the structures in which the search looks. In between there is a short time during which the document exists but is not yet found. This behaviour is called eventual consistency. The word eventual means &ldquo;in the end, after a while&rdquo;. A letter that you have put into the letter box is not yet at the recipient&rsquo;s, although it can no longer get lost.</p>
+<p>For most applications this does not matter. No customer notices whether a new help page can be found after two seconds or after ten. It becomes unpleasant in three places.</p>
+<p>The first is your tests. A test that writes and searches immediately afterwards will sometimes succeed and sometimes fail. Let it ask again a few times with short pauses until the document is there, and give up after a fixed limit.</p>
+<p>The second is a user who has just uploaded their own file and now wants to ask about it. Show a note such as &ldquo;Your file is being prepared&rdquo;, and only release the question field when a test query finds the file.</p>
+<p>The third is deleting. A deleted document may still appear in results for a short time. If it must not be visible under any circumstances, then check the results against your own main database before showing them. That database knows at once that the document is gone.</p>
+<p>PostgreSQL behaves differently here. After COMMIT the next query sees the new row, as long as it goes to the same server. This is one of the quiet advantages of having everything in one database.</p>
 ''', kw=['index', 'namespace', 'record', 'document', '_id', 'metadata', 'filter operators', 'score_by'])
 
 K.lesson('python', 'Pinecone from Python', f'''

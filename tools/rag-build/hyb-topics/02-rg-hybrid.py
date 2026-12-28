@@ -207,6 +207,12 @@ K.lesson('weighted', 'Weighted fusion and tuning alpha', f'''
 <h3>What hybrid search cannot do</h3>
 <p>It joins two lists. If the right page is in neither of them, joining does not help. And it does not read the pages. It does not know whether a page answers the question or merely contains the same words. For that there is a further step, in which a model looks at question and page together. It is called re-ranking and is the next chapter.</p>
 <p>A wrong belief that you meet often: that hybrid search always costs double the time. Both searches can run at the same time, and the word search is usually finished in one or two milliseconds. What it costs is a second index and a little care. For that you get rid of the most embarrassing errors.</p>
+<h3>Look at the kinds of questions and not only at the average</h3>
+<p>An average over all questions can deceive you. Suppose you have 100 test questions. With meaning alone the right page is among the first five for 82 of them, and with hybrid search for 88. This sounds like a modest gain of six questions.</p>
+<p>Now sort the questions into three groups before you count. In 60 cases people have described something in their own words. In 25 they have mentioned a code, a number or a name. In 15 they typed only one or two words. For the first group meaning alone finds 55 of 60, and hybrid finds 54. For the second it is 14 of 25, and hybrid finds 22. For the third it is 13 of 15, and hybrid finds 12. (These are invented numbers, but the pattern is one that you will meet.)</p>
+<p>Now the picture is a completely different one. Hybrid search has not made everything a little better. It has rescued the questions with codes and has cost one question each in the other two groups. If your customers mostly ask with article numbers, it is indispensable. If they never do, you could just as well leave it out.</p>
+<p>This division also leads to a better idea. You could recognise whether a question contains a code. A simple pattern that looks for letters followed by digits is enough. If there is one, give the word search more weight. If there is none, give the meaning more. In this way each group gets what suits it, and you lose nothing in the others.</p>
+<p>So make it a habit to give each test question a label that says what kind of question it is. It takes a few seconds per question, and it will help you in every chapter from here on.</p>
 ''', kw=['weighted sum', 'convex combination', 'alpha', 'min max normalisation', 'Weaviate alpha', 'tuning'])
 
 K.lesson('levels', 'From beginner to expert', f'''

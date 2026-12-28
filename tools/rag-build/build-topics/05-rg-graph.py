@@ -178,6 +178,13 @@ K.lesson('build', 'From text to a knowledge graph', f'''
 <p>In the exercise you go exactly two hops, with an ordinary JOIN of the table with itself. This is how to do it if you know beforehand which path you are looking for.</p>
 {note('Entity extraction calls the model on every chunk, so indexing a large library this way costs far more than embedding it. Try it on a sample and measure the gain first.', 'warn')}
 <p>This cost is easily underestimated. For the embeddings of a million chunks you pay a small amount. For the extraction, a language model has to read every chunk and write an answer. That can be a hundred or a thousand times more expensive. So try it with 200 chunks first.</p>
+<h3>Merging names, step by step</h3>
+<p>Let us take a closer look at the tidying up of names, since most graphs fail because of it. The language model has read 5,000 pieces and found among other things these names: VoltCo, VoltCo Ltd, Voltco Limited, Volt Co., VoltCorp.</p>
+<p>The first step is mechanical. Turn everything into small letters, remove full stops and spaces, and cut off endings such as ltd, limited, inc and gmbh. Then the first four all become &ldquo;voltco&rdquo;. The fifth becomes &ldquo;voltcorp&rdquo; and remains separate. That may be right, since it could be a different company.</p>
+<p>The second step makes suggestions. For all names that are left, compare the spelling and also the vectors of a short description, &ldquo;manufacturer of batteries in Pune&rdquo;. Pairs that are very similar come onto a list. VoltCorp and VoltCo will be on it.</p>
+<p>The third step decides. If both have the same city and the same product, then they are probably the same. If one makes batteries and the other bicycles, then not. For a few hundred pairs a person can do this in an afternoon. With many thousands a language model decides, with the facts about both in front of it, and a person checks a sample.</p>
+<p>Two mistakes are possible here, and they are not equally bad. If you do not merge two names that belong together, then a thread is missing. The assistant says that it found no connection. This is a pity. If you merge two that do not belong together, then facts about one are suddenly facts about the other. The assistant says something false with a proof. So when in doubt, leave them separate.</p>
+<p>And never delete the original names. Store them as other spellings of the same thing. Then you can undo a wrong merger, and you also find the entity when a user types &ldquo;Volt Co.&rdquo; in their question.</p>
 ''', kw=['entity extraction', 'relation extraction', 'entity resolution', 'Apache AGE', 'recursive CTE', 'WITH RECURSIVE', 'graph database'])
 
 K.lesson('ms', 'GraphRAG, LazyGraphRAG and LightRAG', f'''

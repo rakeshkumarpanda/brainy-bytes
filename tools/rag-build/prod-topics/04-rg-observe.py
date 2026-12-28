@@ -124,6 +124,11 @@ K.lesson('trace', 'A trace for every question', f'''
     ['Arize Phoenix', 'Open source tracing and RAG evaluation', 'Notebook friendly debugging'],
     ['Grafana or similar', 'Dashboards and alerts from metrics', 'Teams that already run them']])}
 <p>You do not have to buy anything for the beginning. A table in PostgreSQL with one row per question and a column of type JSON for the spans carries you a long way. Tools such as Langfuse and Phoenix become interesting when you want to click through many traces, compare instructions with each other and run evaluations on them.</p>
+<h3>Who may read what people have asked</h3>
+<p>A trace is useful because it contains everything. For the same reason it is delicate. People write things to an assistant that they would not say aloud: that they are ill, that they have debts, that they want to resign. All of this is now in your table, together with the time and perhaps the name.</p>
+<p>So decide on four things before you switch on the recording. What is stored? You need the question and the identifiers of the pieces found. You usually do not need the name. A random number per conversation is enough to recognise that three questions belong together. Which parts are replaced? Telephone numbers, e-mail addresses and card numbers are replaced by placeholders before the entry is written and not afterwards. How long is it kept? For looking for errors 30 days are usually enough. After that keep only the daily numbers, which no longer contain any text. And who may read it? Not everybody in the company, but the two or three people who do the weekly review, and access is recorded.</p>
+<p>There is one more question that many forget: the pieces found. If the question comes from a manager, then the trace contains pieces from confidential documents. Someone who may read the log then sees by this route what they would never have seen in the assistant. So store only the identifiers of the pieces and not their text. Whoever looks at a trace fetches the text freshly and with their own permissions.</p>
+<p>This is not only a matter of decency. In many countries the law demands that you tell people what is stored and that you delete it on request. If each entry carries the random number of the conversation, you can do so with a single command.</p>
 ''', kw=['tracing', 'spans', 'OpenTelemetry', 'GenAI semantic conventions', 'Langfuse', 'Arize Phoenix'])
 
 K.lesson('watch', 'The numbers to watch', f'''
@@ -146,6 +151,13 @@ K.lesson('watch', 'The numbers to watch', f'''
        "SELECT day\nFROM qa_log\nGROUP BY day\nHAVING avg(no_answer::int) > 0.5\nORDER BY day;",
        setup_sql=LOG_SETUP, hint='GROUP BY day, then HAVING on the average of no_answer cast to int.')}
 <p>The exercise looks for the days on which more than half had no answer. The condition belongs in HAVING and not in WHERE, because it applies to the result of a whole group.</p>
+<h3>An alarm at twenty past nine</h3>
+<p>Let us follow an alarm from the beginning to the end, so that you see how the parts work together.</p>
+<p>At 9:20 a message arrives: &ldquo;Questions without an answer: 12 percent in the last 24 hours, usual value 4.7.&rdquo; The message contains a link to the ten latest cases. This link is important. An alarm that only says a number leaves you alone with the question of where to look.</p>
+<p>You open the ten traces. In eight of them the best value of the search is below 0.5, so nothing suitable was found. The language model behaved correctly and said that it does not know. So it is not the model. You look at the questions: &ldquo;Does the XJ-5000 have wireless charging?&rdquo;, &ldquo;XJ-5000 battery life&rdquo;, &ldquo;difference XJ-4471 XJ-5000&rdquo;. All of them are about the same product.</p>
+<p>Now you search in the table of documents for the XJ-5000 and find nothing. A look at the source shows that five pages about it were published the day before yesterday. So they exist, but they have not reached the index. The log of the nightly run says: &ldquo;Error at xj-5000-manual.pdf: file is password protected. Stopped.&rdquo; The program had stopped at the first faulty file, and everything after it was left out for two nights.</p>
+<p>The repair takes ten minutes. The faulty file is skipped and reported, the run is started again, and at 9:55 the pages are in the index. You ask the eight questions once more and get good answers.</p>
+<p>After that comes the part that is often forgotten. The nightly run gets a try and catch around each file, so that a single one can never stop the rest again. A second alarm is set up that reports directly if the nightly run was not completed. It would have rung two days earlier. And two of the questions go into the golden set. The fire has been put out, and at the same time the house has become a little safer.</p>
 ''', kw=['no answer rate', 'thumbs down', 'p95 latency', 'alerts', 'HAVING', 'percentile_cont'])
 
 K.lesson('improve', 'Closing the loop', f'''

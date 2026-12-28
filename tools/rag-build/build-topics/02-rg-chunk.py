@@ -184,6 +184,13 @@ K.lesson('basic', 'Fixed, sentence and recursive splitting', f'''
 {note('Size can be counted in characters or tokens. Embedding models have a token limit, so check that your largest chunk fits it.', 'warn')}
 <p>Embedding models count in tokens, not in characters. A token is a piece of a word. In English one token corresponds to about 4 characters, so 800 characters are about 200 tokens. In Hindi, Tamil or in program code it can be twice as many tokens for the same length or even more.</p>
 <p>If a piece is longer than the model allows, one of two things happens. Either you get an error message. Or the rest is cut off without a word, and nobody notices that the last third of every piece is not in the vector. So check it once with your longest piece.</p>
+<h3>Doing the numbers for your own collection</h3>
+<p>Before you cut anything, a short calculation helps, because the size of the pieces decides about the cost of everything that comes later.</p>
+<p>Suppose you have 2,000 documents with 6 pages each, and a page has about 500 words. That is 6 million words. In English one word is about 1.3 tokens, so roughly 8 million tokens.</p>
+<p>If you cut pieces of 400 tokens without an overlap, you get 20,000 pieces. With an overlap of 50 tokens each new piece only moves 350 tokens forward, so there are about 23,000. With pieces of 200 tokens and an overlap of 50 it is 8,000,000 ÷ 150, about 53,000. The same documents, only cut differently, and your table is more than twice as large.</p>
+<p>With 1,024 numbers per vector, 23,000 pieces need about 94 megabytes, and 53,000 need about 217. Both fit easily on any computer. With a hundred times as many documents this would be 9 and 22 gigabytes, and then the size of the piece decides which server you have to rent.</p>
+<p>The same calculation tells you what goes into the prompt. Five pieces of 400 tokens are 2,000 tokens. If one question in your system costs about one cent, then most of that is these 2,000 tokens. Pieces of 800 tokens would nearly double the price of each question.</p>
+<p>The overlap is paid for twice, once in the table and once in the prompt when two neighbouring pieces are both found. That is why an overlap of 10 to 20 percent is usual and not more. If you cut at the ends of sentences and paragraphs, you can often leave it out completely, for no sentence is torn apart any more.</p>
 ''', kw=['fixed size chunking', 'overlap', 'sentence splitting', 'recursive splitter', 'RecursiveCharacterTextSplitter', 'Markdown splitter', 'tokens'])
 
 K.lesson('smart', 'Semantic, contextual and late chunking', f'''
@@ -208,6 +215,14 @@ K.lesson('smart', 'Semantic, contextual and late chunking', f'''
     ['Late chunking', 'Embed the whole document, then cut the vectors', 'A long context embedding model', 'Documents that fit the model'],
     ['Heading path', 'Prefix the section titles', 'Free', 'Structured docs, a good first step']],
     'Start with structure and heading paths. Add contextual chunks when the metrics say pronouns and references are hurting.')}
+<h3>Five documents, five pairs of scissors</h3>
+<p>Let us look at five real kinds of documents and decide for each one.</p>
+<p>A page with questions and answers. Each question together with its answer is a piece, no matter how long or short it is. If you cut at 400 tokens, then sooner or later the question will be in one piece and the answer in the next. The search finds the question, because it resembles the user&rsquo;s question so beautifully, and the language model receives a question without an answer.</p>
+<p>A contract. It is divided into numbered clauses, and each clause is a piece. In front of it you put the name of the contract, the parties and the heading of the section. &ldquo;The period is 30 days&rdquo; is worthless if you do not know which contract it comes from. Pay attention to references too: if clause 7 says &ldquo;subject to clause 12&rdquo;, then note this number with the piece. When clause 7 is found, clause 12 can be fetched as well.</p>
+<p>Program code. A function stays together with its comment. If it is too long, cut it between blocks and repeat the first line with the name in each piece. The path of the file belongs in front of it. There are splitters that know the grammar of a programming language and do this correctly.</p>
+<p>A recording of a meeting. There are no headings, and people jump from one subject to another. Cut where the speaker or the subject changes, and note the time and the names. &ldquo;I would postpone that&rdquo; only means something if you know who said it and about what.</p>
+<p>A product with a table of technical data. Write one short sentence per property, with the name of the product in each one. &ldquo;The XJ-4471 weighs 182 grams.&rdquo; A piece that only says &ldquo;Weight: 182 g&rdquo; will be found for every product and for none.</p>
+<p>The common idea behind all five is always the same question: what is the smallest unit that a person could understand on its own. That is your piece. The number of tokens is only an upper limit that prevents such a unit from becoming too large for the model.</p>
 ''', kw=['semantic chunking', 'contextual retrieval', 'contextual embeddings', 'late chunking', 'Jina', 'Anthropic'])
 
 K.lesson('parent', 'Small to search, big to read', f'''

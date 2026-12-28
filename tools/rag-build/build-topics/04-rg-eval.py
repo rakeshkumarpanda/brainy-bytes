@@ -196,6 +196,13 @@ K.lesson('gate', 'Evaluation on every change', f'''
 <h3>After the release</h3>
 <p>The golden set contains the questions that you know. In everyday life others come. So watch the signals of real users too. How often do they press thumbs down? How often do they click on a source? How often does the system say &ldquo;I do not know&rdquo;? How often does somebody ask the same thing again in other words within a minute? This last sign is particularly honest, because hardly anyone presses a button, but everyone who is not satisfied asks again.</p>
 <p>Take five of these cases each week, find out the right page and add them to the golden set. This way it grows with reality, and the same mistake will not get past the gate a second time.</p>
+<h3>Making test questions when there are none</h3>
+<p>You want to begin with the evaluation, but there are no users yet and therefore no real questions. You can have a language model write some. You give it a piece of text and ask: &ldquo;Write a question that a customer would ask and that is answered by this text.&rdquo; With 200 pieces you have 200 questions after a few minutes, and you know for each one which piece is the right one.</p>
+<p>This is a help for the start, but it has three weaknesses that you should know.</p>
+<p>The first: the questions are too easy. The model takes over the words of the text, and then even the simplest search finds the piece. So ask for it differently: &ldquo;Do not use any noun that appears in the text&rdquo;, or &ldquo;Write like somebody who is annoyed and typing on the phone&rdquo;. Then throw out all questions that a plain word search answers in first place. The rest are the interesting ones.</p>
+<p>The second: some questions make no sense without the text. &ldquo;What does the second point say?&rdquo; Nobody asks this who does not have the page in front of them. Go through the questions once and delete such ones. With 200 questions this takes half an hour.</p>
+<p>The third: every question belongs to exactly one piece. Real people also ask things that need two pages, and things for which there is no page at all. You have to add both by hand, at least ten of each.</p>
+<p>Treat these questions like the training wheels on a bicycle. As soon as real questions come in, replace them bit by bit. After three months the golden set should consist mostly of what real people have asked. A good evaluation with invented questions only proves that your system is good at answering invented questions.</p>
 ''', kw=['regression testing', 'CI', 'evaluation gate', 'baseline', 'online metrics', 'percentile_cont'])
 
 K.lesson('levels', 'From beginner to expert', f'''

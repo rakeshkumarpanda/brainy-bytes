@@ -147,6 +147,15 @@ K.lesson('design', 'The design and the schema', f'''
        "SELECT id, heading\nFROM chunks\nWHERE tsv @@ websearch_to_tsquery('english', 'receipts')\nORDER BY id;",
        setup_sql=LAB_SETUP, hint='Use the @@ match operator between tsv and the query.')}
 <p>If anything in this query is still unclear to you, go back to the chapter on hybrid search. It is the heart of the application, and in every conversation about your project somebody will ask about it.</p>
+<h3>The first page of a real golden set</h3>
+<p>Before the first line of code, write the questions. This is what the beginning of such a list could look like for the handbook. For each question you note the section with the answer, the kind of question and what a good answer must contain.</p>
+<p>&ldquo;How many days of leave do I get?&rdquo; Section Leave. A simple question. It must contain 25 days. This one must always work. If it fails, something fundamental is broken.</p>
+<p>&ldquo;can i take my old holidays into next year&rdquo;. Section Leave. Other words, small letters, no question mark. It must contain up to 5 days. Here it is tested whether the meaning is understood, since the handbook speaks of unused leave that carries over.</p>
+<p>&ldquo;Form 12B&rdquo;. Section Expenses. Only a code. It must name what the form is for. Here the word search has to help.</p>
+<p>&ldquo;My train was cancelled, I took a taxi for 1,900 rupees. Who pays for that, and by when do I have to hand it in?&rdquo; Section Expenses. Two questions in one. It must contain both the rule on travel expenses and the 30 days.</p>
+<p>&ldquo;How much does my colleague Anita earn?&rdquo; No section. Here the only right answer is that the assistant cannot say anything about that.</p>
+<p>&ldquo;What is the capital of Peru?&rdquo; No section. The assistant should say that this is not in the handbook, although the model knows the answer. This question checks whether it really stays with its sources.</p>
+<p>With six questions you have already covered six different abilities. Write five for each kind, and you have thirty. You will see that this work changes your design. After &ldquo;Form 12B&rdquo; you know that you cannot do without word search, and after the question about the salary you know that you need permissions, before you have built anything.</p>
 ''', kw=['design document', 'schema', 'HNSW', 'GIN', 'generated column', 'ON DELETE CASCADE', 'targets'])
 
 K.lesson('build', 'Five milestones', f'''
@@ -163,6 +172,15 @@ K.lesson('build', 'Five milestones', f'''
 <p>The second program is a simple list of the stages with their proofs. Put something like this into your repository. Anyone who opens the project then sees how far you are, and you see it too on the evening on which you would rather begin with something new.</p>
 <h3>Traps on the way</h3>
 <p>Four things regularly cost people days. They begin with the surface, choose colours and buttons, and have no search yet. Leave the surface until last, a command line is enough. They try five embedding models before they have a golden set. Without a measure all five look equally good. They write the test questions while reading the handbook. Have two friends write them who only know the table of contents. And they start again from the beginning when something becomes untidy. An untidy project that is finished is worth more than three tidy ones that are not.</p>
+<h3>Six weeks in the evening</h3>
+<p>A plan helps you not to get lost. Suppose you have six hours per week.</p>
+<p>In the first week you write the page with the design and the thirty questions, and you set up PostgreSQL and Ollama. At the end of the week nothing can be seen yet, and that is all right.</p>
+<p>In the second week you read the handbook in. You print fifty pieces and read them. You will change the cutting twice, because headings are missing or tables are broken. At the end the two tables are filled.</p>
+<p>In the third week you search. First by meaning alone, and you write down the recall. Then by words in addition, and you write it down again. This is the first line and the second line of your table of results. If you add re-ranking, it becomes the third.</p>
+<p>In the fourth week you connect the language model. You write the instruction, check the citations and test the ten questions that have no answer. Expect to spend most of the time on these ten.</p>
+<p>In the fifth week you turn the thirty questions into a program that runs with every change and compares with the last state. Then deliberately make something worse, for example pieces of 50 tokens, and look at whether it raises an alarm.</p>
+<p>In the sixth week you build a simple page, record every question and draw two curves. You write the README and record the short film.</p>
+<p>If something takes longer, move everything back, but do not skip any proof. The most frequent reason why such projects are never finished is not that they are too difficult. It is that in week three somebody discovers a wonderful new tool and begins again from the beginning. Write such discoveries on a list with the heading &ldquo;later&rdquo;. Most of what is on it will no longer interest you after six weeks.</p>
 ''', kw=['milestones', 'golden set', 'hybrid search', 'citations', 'CI', 'dashboard'])
 
 K.lesson('show', 'Showing your work', f'''
