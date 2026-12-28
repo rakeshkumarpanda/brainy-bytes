@@ -28,7 +28,7 @@ const timeLeft = (call) => Number(call.getDeadline()) - Date.now();
 function check(client, product, deadline) {      // the callback becomes a promise
   return new Promise((resolve, reject) => {
     client.makeUnaryRequest("/shop.Stock/Check", shop.Stock.service.Check.requestSerialize, shop.Stock.service.Check.responseDeserialize,
- { product }, { deadline }, (error, reply) => (error ? reject(error) : resolve(reply )));
+      { product }, { deadline }, (error, reply) => (error ? reject(error) : resolve(reply )));
   });
 }
 

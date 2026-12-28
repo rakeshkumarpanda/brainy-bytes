@@ -1,0 +1,283 @@
+{
+"as:merge": {
+"go": {
+"sha": "0c777ae71a72ce66",
+"wants": [
+"[[1,\"a\",\"x\"]]",
+"[[1,\"a\",\"x\"],[1,\"a\",\"y\"],[1,\"b\",\"x\"],[1,\"b\",\"y\"]]",
+"[[2,\"a\",\"y\"],[2,\"a\",\"z\"]]",
+"[]",
+"[[3,\"c\",\"y\"],[3,\"d\",\"y\"]]"
+],
+"run": true
+},
+"java": {
+"sha": "8f7e3b2047185711",
+"wants": [
+"[[1, a, x]]",
+"[[1, a, x], [1, a, y], [1, b, x], [1, b, y]]",
+"[[2, a, y], [2, a, z]]",
+"[]",
+"[[3, c, y], [3, d, y]]"
+],
+"run": true
+},
+"javascript": {
+"sha": "58c8587474b24ebd",
+"wants": [
+"[[1,\"a\",\"x\"]]",
+"[[1,\"a\",\"x\"],[1,\"a\",\"y\"],[1,\"b\",\"x\"],[1,\"b\",\"y\"]]",
+"[[2,\"a\",\"y\"],[2,\"a\",\"z\"]]",
+"[]",
+"[[3,\"c\",\"y\"],[3,\"d\",\"y\"]]"
+],
+"run": true
+},
+"rust": {
+"sha": "9ea3eae9a29ce7b2",
+"wants": [
+"[(1, 'a', 'x')]",
+"[(1, 'a', 'x'), (1, 'a', 'y'), (1, 'b', 'x'), (1, 'b', 'y')]",
+"[(2, 'a', 'y'), (2, 'a', 'z')]",
+"[]",
+"[(3, 'c', 'y'), (3, 'd', 'y')]"
+],
+"run": true
+},
+"typescript": {
+"sha": "701ea70f7cf61356",
+"wants": [
+"[[1,\"a\",\"x\"]]",
+"[[1,\"a\",\"x\"],[1,\"a\",\"y\"],[1,\"b\",\"x\"],[1,\"b\",\"y\"]]",
+"[[2,\"a\",\"y\"],[2,\"a\",\"z\"]]",
+"[]",
+"[[3,\"c\",\"y\"],[3,\"d\",\"y\"]]"
+],
+"run": true
+}
+},
+"as:windows": {
+"go": {
+"sha": "de8a04fbf77ab781",
+"wants": [
+"[[[0,5]],0]",
+"[[[0,5]],7]",
+"[[[0,12]],0]",
+"[[],0]",
+"[[[0,3]],9]",
+"[[],0]"
+],
+"run": true
+},
+"java": {
+"sha": "a161f4f24fe362aa",
+"wants": [
+"[[[0, 5]], 0]",
+"[[[0, 5]], 7]",
+"[[[0, 12]], 0]",
+"[[], 0]",
+"[[[0, 3]], 9]",
+"[[], 0]"
+],
+"run": true
+},
+"javascript": {
+"sha": "6eb3057fc24d864f",
+"wants": [
+"[[[0,5]],0]",
+"[[[0,5]],7]",
+"[[[0,12]],0]",
+"[[],0]",
+"[[[0,3]],9]",
+"[[],0]"
+],
+"run": true
+},
+"rust": {
+"sha": "a3dcc674fd88814a",
+"wants": [
+"([(0, 5)], 0)",
+"([(0, 5)], 7)",
+"([(0, 12)], 0)",
+"([], 0)",
+"([(0, 3)], 9)",
+"([], 0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "1415090f404dd4eb",
+"wants": [
+"[[[0,5]],0]",
+"[[[0,5]],7]",
+"[[[0,12]],0]",
+"[[],0]",
+"[[[0,3]],9]",
+"[[],0]"
+],
+"run": true
+}
+},
+"joins": {
+"go": {
+"sha": "a545f0ebdcb70798",
+"out": "even    shuffle:    15035 rows moved, load [5005 4962 5027 5006], slowest 5027\neven    broadcast:    400 rows moved, load [5000 5000 5000 5000], slowest 5000\nskewed  shuffle:    15051 rows moved, load [2529 12500 2502 2469], slowest 12500\nskewed  broadcast:    400 rows moved, load [5000 5000 5000 5000], slowest 5000\nskewed  salted:                       load [5034 4848 5077 5041], slowest 5077",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f65dbebde40e466e",
+"out": "even    shuffle:    14978 rows moved, load [4962, 5017, 5025, 4996], slowest 5025\neven    broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  shuffle:    15031 rows moved, load [2509, 12514, 2492, 2485], slowest 12514\nskewed  broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  salted:                       load [5023, 4919, 5039, 5019], slowest 5039",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "cd5fb4a96ae34065",
+"out": "even    shuffle:    15019 rows moved, load [4953, 5063, 5011, 4973], slowest 5063\neven    broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  shuffle:    15056 rows moved, load [2499, 12467, 2493, 2541], slowest 12467\nskewed  broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  salted:                       load [5003, 4936, 4995, 5066], slowest 5066",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "81b3c652f7c6caf5",
+"out": "even    shuffle:    14964 rows moved, load [4956, 4956, 5156, 4932], slowest 5156\neven    broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  shuffle:    14945 rows moved, load [2487, 12582, 2496, 2435], slowest 12582\nskewed  broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  salted:                       load [5052, 4890, 5084, 4974], slowest 5084",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "eedd033292a15275",
+"out": "even    shuffle:    15019 rows moved, load [4953, 5063, 5011, 4973], slowest 5063\neven    broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  shuffle:    15056 rows moved, load [2499, 12467, 2493, 2541], slowest 12467\nskewed  broadcast:    400 rows moved, load [5000, 5000, 5000, 5000], slowest 5000\nskewed  salted:                       load [5003, 4936, 4995, 5066], slowest 5066",
+"run": true,
+"step": true
+}
+},
+"lake": {
+"go": {
+"sha": "bd3de62de62ad9f6",
+"out": "version 2 [3 8 12 20 25 31] 2 of 2 files opened\ntwo writers at once, tries: [1 2]  version 4\nnow:        [3 8 12 20 25 31 40 50] 4 of 4 files opened\nversion 2:  [3 8 12 20 25 31] 2 of 2 files opened\nabove 30:   [31 40 50] 3 of 4 files opened\ncompacted:  [3 8 12 20 25 31 40 50] 1 of 1 files opened  version 5"
+},
+"java": {
+"sha": "a032a77902eb72e0",
+"out": "version 2 [3, 8, 12, 20, 25, 31] 2 of 2 files opened\ntwo writers at once, tries: [1, 2]  version 4\nnow:        [3, 8, 12, 20, 25, 31, 40, 50] 4 of 4 files opened\nversion 2:  [3, 8, 12, 20, 25, 31] 2 of 2 files opened\nabove 30:   [31, 40, 50] 3 of 4 files opened\ncompacted:  [3, 8, 12, 20, 25, 31, 40, 50] 1 of 1 files opened  version 5"
+},
+"javascript": {
+"sha": "a25d43754eff6ef6",
+"out": "version 2 [3, 8, 12, 20, 25, 31] 2 of 2 files opened\ntwo writers at once, tries: [ 1, 2 ]  version 4\nnow:        [3, 8, 12, 20, 25, 31, 40, 50] 4 of 4 files opened\nversion 2:  [3, 8, 12, 20, 25, 31] 2 of 2 files opened\nabove 30:   [31, 40, 50] 3 of 4 files opened\ncompacted:  [3, 8, 12, 20, 25, 31, 40, 50] 1 of 1 files opened  version 5"
+},
+"rust": {
+"sha": "45d438a3ac73c0d8",
+"out": "version 2 [3, 8, 12, 20, 25, 31] 2 of 2 files opened\ntwo writers at once, tries: [1, 2]  version 4\nnow:        [3, 8, 12, 20, 25, 31, 40, 50] 4 of 4 files opened\nversion 2:  [3, 8, 12, 20, 25, 31] 2 of 2 files opened\nabove 30:   [31, 40, 50] 3 of 4 files opened\ncompacted:  [3, 8, 12, 20, 25, 31, 40, 50] 1 of 1 files opened  version 5"
+},
+"typescript": {
+"sha": "879872481845ca84",
+"out": "version 2 [3, 8, 12, 20, 25, 31] 2 of 2 files opened\ntwo writers at once, tries: [ 1, 2 ]  version 4\nnow:        [3, 8, 12, 20, 25, 31, 40, 50] 4 of 4 files opened\nversion 2:  [3, 8, 12, 20, 25, 31] 2 of 2 files opened\nabove 30:   [31, 40, 50] 3 of 4 files opened\ncompacted:  [3, 8, 12, 20, 25, 31, 40, 50] 1 of 1 files opened  version 5"
+}
+},
+"mapreduce": {
+"go": {
+"sha": "a8ae95436b9af3c7",
+"out": "out-0: map[ghee:6526 tea:64342]\nout-1: map[dal:11088 salt:19158]\nout-2: map[egg:3095 milk:16044 rice:39747]\ntasks given out a second time: 2\nwords: 160000  same as counting in one program: true"
+},
+"java": {
+"sha": "1493043b6a30225e",
+"out": "out-0: {ghee=6318, tea=64267}\nout-1: {dal=11331, salt=18895}\nout-2: {egg=3119, milk=15993, rice=40077}\ntasks given out a second time: 2\nwords: 160000  same as counting in one program: true"
+},
+"javascript": {
+"sha": "c652d8b4dd094cad",
+"out": "out-0: [ [ 'ghee', 6431 ], [ 'tea', 64270 ] ]\nout-1: [ [ 'dal', 11098 ], [ 'salt', 19130 ] ]\nout-2: [ [ 'egg', 3281 ], [ 'milk', 15883 ], [ 'rice', 39907 ] ]\ntasks given out a second time: 2\nwords: 160000  same as counting in one program: true"
+},
+"rust": {
+"sha": "514b61ab1b88ad79",
+"out": "out-0: {\"ghee\": 6355, \"tea\": 64320}\nout-1: {\"dal\": 11109, \"salt\": 19261}\nout-2: {\"egg\": 3189, \"milk\": 15934, \"rice\": 39832}\ntasks given out a second time: 2\nwords: 160000  same as counting in one program: true"
+},
+"typescript": {
+"sha": "2f3390eb1954b847",
+"out": "out-0: [ [ 'ghee', 6431 ], [ 'tea', 64270 ] ]\nout-1: [ [ 'dal', 11098 ], [ 'salt', 19130 ] ]\nout-2: [ [ 'egg', 3281 ], [ 'milk', 15883 ], [ 'rice', 39907 ] ]\ntasks given out a second time: 2\nwords: 160000  same as counting in one program: true"
+}
+},
+"stream": {
+"go": {
+"sha": "b8d2b50f25836a0a",
+"out": "a batch run over everything: 148920 rupees in 10 minutes\ncareless  179094 rupees, wrong minutes: [\"2: +14870\" \"4: +15304\"]\nsafe      148920 rupees, wrong minutes: []"
+},
+"java": {
+"sha": "e8a1884e834a0981",
+"out": "a batch run over everything: 150611 rupees in 10 minutes\ncareless  179770 rupees, wrong minutes: [2: +14315, 4: +14844]\nsafe      150611 rupees, wrong minutes: []"
+},
+"javascript": {
+"sha": "d08791cfbf5809d3",
+"out": "a batch run over everything: 147848 rupees in 10 minutes\ncareless  177017 rupees, wrong minutes: [ '2: +14659', '4: +14510' ]\nsafe      147848 rupees, wrong minutes: []"
+},
+"rust": {
+"sha": "0cad15e1b0e61a8e",
+"out": "a batch run over everything: 150134 rupees in 10 minutes\ncareless  180250 rupees, wrong minutes: [\"2: +15766\", \"4: +14350\"]\nsafe      150134 rupees, wrong minutes: []"
+},
+"typescript": {
+"sha": "77ad1ab0d88b14ba",
+"out": "a batch run over everything: 147848 rupees in 10 minutes\ncareless  177017 rupees, wrong minutes: [ '2: +14659', '4: +14510' ]\nsafe      147848 rupees, wrong minutes: []"
+}
+},
+"watermark": {
+"go": {
+"sha": "849239d7d7f11555",
+"out": "slack 0, allowed lateness 0: 0: 8, 5: 7, 10: 3 | dropped 14\nslack 4, allowed lateness 0: 0: 16, 5: 13 | dropped 0\nslack 0, allowed lateness 5: 0: 8, 0: corrected to 16, 5: 7, 5: corrected to 13, 10: 3 | dropped 0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "500e91a7f32a1d66",
+"out": "slack 0, allowed lateness 0: 0: 8, 5: 7, 10: 3 | dropped 14\nslack 4, allowed lateness 0: 0: 16, 5: 13 | dropped 0\nslack 0, allowed lateness 5: 0: 8, 0: corrected to 16, 5: 7, 5: corrected to 13, 10: 3 | dropped 0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "ea2f051fb869c24c",
+"out": "slack 0, allowed lateness 0: 0: 8, 5: 7, 10: 3 | dropped 14\nslack 4, allowed lateness 0: 0: 16, 5: 13 | dropped 0\nslack 0, allowed lateness 5: 0: 8, 0: corrected to 16, 5: 7, 5: corrected to 13, 10: 3 | dropped 0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "1c3ec314815d7c82",
+"out": "slack 0, allowed lateness 0: 0: 8, 5: 7, 10: 3 | dropped 14\nslack 4, allowed lateness 0: 0: 16, 5: 13 | dropped 0\nslack 0, allowed lateness 5: 0: 8, 0: corrected to 16, 5: 7, 5: corrected to 13, 10: 3 | dropped 0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "bad269f5f1956c80",
+"out": "slack 0, allowed lateness 0: 0: 8, 5: 7, 10: 3 | dropped 14\nslack 4, allowed lateness 0: 0: 16, 5: 13 | dropped 0\nslack 0, allowed lateness 5: 0: 8, 0: corrected to 16, 5: 7, 5: corrected to 13, 10: 3 | dropped 0",
+"run": true,
+"step": true
+}
+},
+"windows": {
+"go": {
+"sha": "bcc85e5911ea2dbd",
+"out": "5 minutes, by arrival:    10:00 12  10:05 3  10:10 19\n5 minutes, by event time: 10:00 21  10:05 3  10:10 10\n10 minutes, every 5:      9:55 21  10:00 24  10:05 13  10:10 10\nsessions, gap 2 minutes:  10:01 to 10:06 24  10:11 to 10:13 10",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "04656b5adbdf848a",
+"out": "5 minutes, by arrival:    10:00 12  10:05 3  10:10 19\n5 minutes, by event time: 10:00 21  10:05 3  10:10 10\n10 minutes, every 5:      9:55 21  10:00 24  10:05 13  10:10 10\nsessions, gap 2 minutes:  10:01 to 10:06 24  10:11 to 10:13 10",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0dfcdd61ca084e34",
+"out": "5 minutes, by arrival:    10:00 12  10:05 3  10:10 19\n5 minutes, by event time: 10:00 21  10:05 3  10:10 10\n10 minutes, every 5:      9:55 21  10:00 24  10:05 13  10:10 10\nsessions, gap 2 minutes:  10:01 to 10:06 24  10:11 to 10:13 10",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "b2502ceafe559fb4",
+"out": "5 minutes, by arrival:    10:00 12  10:05 3  10:10 19\n5 minutes, by event time: 10:00 21  10:05 3  10:10 10\n10 minutes, every 5:      9:55 21  10:00 24  10:05 13  10:10 10\nsessions, gap 2 minutes:  10:01 to 10:06 24  10:11 to 10:13 10",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "70ae379e0536818a",
+"out": "5 minutes, by arrival:    10:00 12  10:05 3  10:10 19\n5 minutes, by event time: 10:00 21  10:05 3  10:10 10\n10 minutes, every 5:      9:55 21  10:00 24  10:05 13  10:10 10\nsessions, gap 2 minutes:  10:01 to 10:06 24  10:11 to 10:13 10",
+"run": true,
+"step": true
+}
+}
+}

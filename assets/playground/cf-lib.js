@@ -1309,6 +1309,7 @@
     if (o instanceof NS) {
       const ns = o.name;
       if (ns === 'std' || ns === 'string') { const r = LIB.name(I, id, n); if (r) return ro(r[0], r[1]); if (ns === 'std' && (GLOBAL_CPP.has(id) || GLOBAL_C.has(id))) return ro(new Fn({ fname: id, native: (args, tys, refs) => LIB.callGlobal(I, id, args, tys, refs || [], n, null)[0] })); if (id === 'npos') return ro(18446744073709551615n, TY.ulong); }
+      if (ns === 'Map' && id === 'Entry' && lang === 'java') return ro(new NS('Entry'));
       if (ns === 'System' && (id === 'out' || id === 'err')) return ro(new NS('System.' + id));
       if (ns === 'System' && id === 'in') return ro({ $lib: true, $str: () => 'System.in', $ty: () => T('InputStream') });
       const C = {
@@ -1642,6 +1643,7 @@
       case 'equals': case 'Equals': return R(v == args[0] && (lang !== 'java' || kindOf(ty, v) === kindOf(tys[0], args[0])), TY.bool);
       case 'compareTo': case 'CompareTo': return R(v < args[0] ? -1 : v > args[0] ? 1 : 0, TY.int);
       case 'hashCode': case 'GetHashCode': return R(I.hashOf(v), TY.int);
+      case 'getClass': if (lang === 'java') { const k = kindOf(ty, v), nm = typeof v === 'boolean' ? 'Boolean' : ty && ty.n === 'char' ? 'Character' : { i: 'Integer', l: 'Long', d: 'Double', f: 'Float' }[k] || 'Integer'; return R({ $lib: true, $str: () => 'class java.lang.' + nm, $ty: () => T('Class'), ci: { name: nm }, getSimpleName: true }, TY.dyn); } break;
       case 'intValue': return R(i32(v), TY.int);
       case 'longValue': return R(toBig(v), TY.long);
       case 'doubleValue': return R(toNum(v), TY.double);

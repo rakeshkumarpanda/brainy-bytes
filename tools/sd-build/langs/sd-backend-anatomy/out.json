@@ -248,7 +248,7 @@
 "step": true
 },
 "javascript": {
-"sha": "ff41bb436abfeb96",
+"sha": "8c2a20fc2e63a5ac",
 "out": "start with { DATABASE_URL: '***', POOL_SIZE: 20, PAYMENT_TIMEOUT_MS: 800 }\nrefuse to start:\n  - DATABASE_URL is missing\n  - POOL_SIZE should be int, got '2O'\n  - PAYMENT_TIMEOUT_MS has the impossible value 0",
 "run": true,
 "step": true

@@ -1,12 +1,12 @@
 // Scans of one parcel in the order in which they reach us. One comes twice, and one comes late.
 
 const arrivals = [
- { eventId: "e1", scannedAt: "08:00", text: "accepted in Pune" },
- { eventId: "e2", scannedAt: "14:10", text: "left Pune" },
- { eventId: "e4", scannedAt: "19:45", text: "out for delivery" },
- { eventId: "e4", scannedAt: "19:45", text: "out for delivery" },      // the scanner got no answer and sent it again
- { eventId: "e5", scannedAt: "20:30", text: "delivered" },
- { eventId: "e3", scannedAt: "18:20", text: "arrived in Mumbai" },     // this scanner had no network for two hours
+  { eventId: "e1", scannedAt: "08:00", text: "accepted in Pune" },
+  { eventId: "e2", scannedAt: "14:10", text: "left Pune" },
+  { eventId: "e4", scannedAt: "19:45", text: "out for delivery" },
+  { eventId: "e4", scannedAt: "19:45", text: "out for delivery" },      // the scanner got no answer and sent it again
+  { eventId: "e5", scannedAt: "20:30", text: "delivered" },
+  { eventId: "e3", scannedAt: "18:20", text: "arrived in Mumbai" },     // this scanner had no network for two hours
 ];
 
 // The simple way: count every message and let the newest message win.

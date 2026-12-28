@@ -214,3 +214,12 @@ func Sorted[E cmp.Ordered](seq map[E]struct{}) []E {
 	Sort(all)
 	return all
 }
+
+// Repeat gives the values of x, count times one after the other.
+func Repeat[E any](x []E, count int) []E {
+	var all []E
+	for i := 0; i < count; i++ {
+		all = append(all, x...)
+	}
+	return all
+}

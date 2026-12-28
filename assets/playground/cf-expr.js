@@ -1139,7 +1139,7 @@
         }
       }
       /* a field that holds a lambda: obj.handler(x) */
-      if (recv.f[id] instanceof Fn) { const r = this.callFn(recv.f[id], args, tys, refs, n.line); n.ty = valTy(r); return r; }
+      if (L !== 'java' && recv.f[id] instanceof Fn) { const r = this.callFn(recv.f[id], args, tys, refs, n.line); n.ty = valTy(r); return r; }
     }
     if (recv instanceof Fn) {
       const r = LIB().fnMethod(this, recv, id, args, tys, refs, n);

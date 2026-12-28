@@ -223,45 +223,45 @@
 },
 "rules": {
 "go": {
-"sha": "af86303d8765c77a",
+"sha": "05dca0480cd07da5",
 "out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
 },
 "java": {
-"sha": "0258f8fb5a05bf2f",
+"sha": "c9f34bb73f767466",
 "out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
 },
 "javascript": {
-"sha": "b2124dbda3f6e1d5",
+"sha": "cd7ef93cfe4f871d",
 "out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
 },
 "rust": {
-"sha": "07f880c47398b65c",
+"sha": "1b03f2029e37e2d7",
 "out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
 },
 "typescript": {
-"sha": "fc15b751ee890028",
+"sha": "446ac6cb232e57be",
 "out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
 }
 },
 "shared_file": {
 "go": {
-"sha": "6f550695a0c8a8f4",
+"sha": "76baefdfaf3ff280",
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 },
 "java": {
-"sha": "a69928e609970894",
+"sha": "533db2a5ea024390",
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 },
 "javascript": {
-"sha": "1b538cf681b1887d",
+"sha": "ed5cf18a5c68ffbd",
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 },
 "rust": {
-"sha": "b985728903cafa89",
+"sha": "e53ff21cf123ce8b",
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 },
 "typescript": {
-"sha": "8ecd56581397ca94",
+"sha": "caafc8e8ea2d9236",
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 }
 },

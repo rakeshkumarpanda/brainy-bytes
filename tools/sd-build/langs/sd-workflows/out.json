@@ -1,0 +1,283 @@
+{
+"as:replay": {
+"go": {
+"sha": "204715dd65b040c8",
+"wants": [
+"[[\"a\",\"b\"],{\"1\":\"a\",\"2\":\"b\"},\"done\"]",
+"[[\"a\",\"b\"],{\"1\":\"a\"},\"dead\"]",
+"[[\"b\",\"c\"],{\"1\":\"a\",\"2\":\"b\",\"3\":\"c\"},\"done\"]",
+"[[],{\"1\":\"a\"},\"mismatch\"]",
+"[[],{\"1\":\"a\",\"2\":\"b\"},\"done\"]"
+],
+"run": true
+},
+"java": {
+"sha": "043689c3e44ba5eb",
+"wants": [
+"([a, b], {1: a, 2: b}, done)",
+"([a, b], {1: a}, dead)",
+"([b, c], {1: a, 2: b, 3: c}, done)",
+"([], {1: a}, mismatch)",
+"([], {1: a, 2: b}, done)"
+],
+"run": true
+},
+"javascript": {
+"sha": "5c44ba0213d62d6b",
+"wants": [
+"[[\"a\",\"b\"],{\"1\":\"a\",\"2\":\"b\"},\"done\"]",
+"[[\"a\",\"b\"],{\"1\":\"a\"},\"dead\"]",
+"[[\"b\",\"c\"],{\"1\":\"a\",\"2\":\"b\",\"3\":\"c\"},\"done\"]",
+"[[],{\"1\":\"a\"},\"mismatch\"]",
+"[[],{\"1\":\"a\",\"2\":\"b\"},\"done\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "01f45eda331052b3",
+"wants": [
+"([\"a\", \"b\"], {1: \"a\", 2: \"b\"}, \"done\")",
+"([\"a\", \"b\"], {1: \"a\"}, \"dead\")",
+"([\"b\", \"c\"], {1: \"a\", 2: \"b\", 3: \"c\"}, \"done\")",
+"([], {1: \"a\"}, \"mismatch\")",
+"([], {1: \"a\", 2: \"b\"}, \"done\")"
+],
+"run": true
+},
+"typescript": {
+"sha": "6f7ea0f6d7806bf7",
+"wants": [
+"[[\"a\",\"b\"],{\"1\":\"a\",\"2\":\"b\"},\"done\"]",
+"[[\"a\",\"b\"],{\"1\":\"a\"},\"dead\"]",
+"[[\"b\",\"c\"],{\"1\":\"a\",\"2\":\"b\",\"3\":\"c\"},\"done\"]",
+"[[],{\"1\":\"a\"},\"mismatch\"]",
+"[[],{\"1\":\"a\",\"2\":\"b\"},\"done\"]"
+],
+"run": true
+}
+},
+"as:saga": {
+"go": {
+"sha": "d6bf814d572020bc",
+"wants": [
+"[\"do flight\",\"do hotel\"]",
+"[\"do flight\",\"do hotel\",\"do car\",\"undo hotel\",\"undo hotel\",\"undo flight\"]",
+"[\"do mail\",\"do car\",\"person mail\"]",
+"[\"do flight\"]",
+"[]",
+"[\"do a\",\"do b\",\"do c\",\"do d\",\"undo c\",\"person b\",\"undo a\"]"
+],
+"run": true
+},
+"java": {
+"sha": "78bd975052091d71",
+"wants": [
+"[do flight, do hotel]",
+"[do flight, do hotel, do car, undo hotel, undo hotel, undo flight]",
+"[do mail, do car, person mail]",
+"[do flight]",
+"[]",
+"[do a, do b, do c, do d, undo c, person b, undo a]"
+],
+"run": true
+},
+"javascript": {
+"sha": "fc88d06b49c0eb30",
+"wants": [
+"[\"do flight\",\"do hotel\"]",
+"[\"do flight\",\"do hotel\",\"do car\",\"undo hotel\",\"undo hotel\",\"undo flight\"]",
+"[\"do mail\",\"do car\",\"person mail\"]",
+"[\"do flight\"]",
+"[]",
+"[\"do a\",\"do b\",\"do c\",\"do d\",\"undo c\",\"person b\",\"undo a\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "fb1c743a076e5f73",
+"wants": [
+"[\"do flight\", \"do hotel\"]",
+"[\"do flight\", \"do hotel\", \"do car\", \"undo hotel\", \"undo hotel\", \"undo flight\"]",
+"[\"do mail\", \"do car\", \"person mail\"]",
+"[\"do flight\"]",
+"[]",
+"[\"do a\", \"do b\", \"do c\", \"do d\", \"undo c\", \"person b\", \"undo a\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "1b63a7e0cf45a4af",
+"wants": [
+"[\"do flight\",\"do hotel\"]",
+"[\"do flight\",\"do hotel\",\"do car\",\"undo hotel\",\"undo hotel\",\"undo flight\"]",
+"[\"do mail\",\"do car\",\"person mail\"]",
+"[\"do flight\"]",
+"[]",
+"[\"do a\",\"do b\",\"do c\",\"do d\",\"undo c\",\"person b\",\"undo a\"]"
+],
+"run": true
+}
+},
+"cqrs": {
+"go": {
+"sha": "76ac4cc0f6466bc6",
+"out": "picture: map[dosa:3 idli:1 vada:1]\nmy order is event 7, the picture is at 6: map[dosa:3 idli:1 vada:1]\nafter waiting, the picture is at 7: map[dosa:3 idli:2 vada:1]\npainted again in 3 rounds: map[dosa:2 idli:2 vada:1]\nreaders now see: map[dosa:2 idli:2 vada:1]"
+},
+"java": {
+"sha": "f0ed144322b16226",
+"out": "picture: {dosa=3, idli=1, vada=1}\nmy order is event 7, the picture is at 6: {dosa=3, idli=1, vada=1}\nafter waiting, the picture is at 7: {dosa=3, idli=2, vada=1}\npainted again in 3 rounds: {dosa=2, idli=2, vada=1}\nreaders now see: {dosa=2, idli=2, vada=1}"
+},
+"javascript": {
+"sha": "62fbd5857f1b6d8c",
+"out": "picture: { dosa: 3, idli: 1, vada: 1 }\nmy order is event 7, the picture is at 6: { dosa: 3, idli: 1, vada: 1 }\nafter waiting, the picture is at 7: { dosa: 3, idli: 2, vada: 1 }\npainted again in 3 rounds: { dosa: 2, idli: 2, vada: 1 }\nreaders now see: { dosa: 2, idli: 2, vada: 1 }"
+},
+"rust": {
+"sha": "d29a184b73a30a6f",
+"out": "picture: {\"dosa\": 3, \"idli\": 1, \"vada\": 1}\nmy order is event 7, the picture is at 6: {\"dosa\": 3, \"idli\": 1, \"vada\": 1}\nafter waiting, the picture is at 7: {\"dosa\": 3, \"idli\": 2, \"vada\": 1}\npainted again in 3 rounds: {\"dosa\": 2, \"idli\": 2, \"vada\": 1}\nreaders now see: {\"dosa\": 2, \"idli\": 2, \"vada\": 1}"
+},
+"typescript": {
+"sha": "bfca3f5b3221dd8e",
+"out": "picture: { dosa: 3, idli: 1, vada: 1 }\nmy order is event 7, the picture is at 6: { dosa: 3, idli: 1, vada: 1 }\nafter waiting, the picture is at 7: { dosa: 3, idli: 2, vada: 1 }\npainted again in 3 rounds: { dosa: 2, idli: 2, vada: 1 }\nreaders now see: { dosa: 2, idli: 2, vada: 1 }"
+}
+},
+"engine": {
+"go": {
+"sha": "9f92d60feaa04246",
+"out": "worker 1\n  code         done now: 7555\n  flight       done now: 5200\n  hotel        done, and the worker dies\nworker 2\n  code         from the journal: 7555\n  flight       from the journal: 5200\n  hotel        done now: 3100\n  timer        done now: 1798442100\n  nothing to do until the timer rings, the worker ends\nworker 3, with changed code\n  code         from the journal: 7555\n  stopped: the journal tells another story: step 2 was 'flight' in the journal, the code says 'insurance'\nworker 4\n  code         from the journal: 7555\n  flight       from the journal: 5200\n  hotel        from the journal: 3100\n  timer        from the journal: 1798442100\n  reminder     done now: trip 7555, 8300 rupees\n  result: finished\nbookings: [{flight 5200} {hotel 3100}]"
+},
+"java": {
+"sha": "79b563ccd074ea24",
+"out": "worker 1\n  code         done now: 3447\n  flight       done now: 5200\n  hotel        done, and the worker dies\nworker 2\n  code         from the journal: 3447\n  flight       from the journal: 5200\n  hotel        done now: 3100\n  timer        done now: 1798441956\n  nothing to do until the timer rings, the worker ends\nworker 3, with changed code\n  code         from the journal: 3447\n  stopped: step 2 was 'flight' in the journal, the code says 'insurance'\nworker 4\n  code         from the journal: 3447\n  flight       from the journal: 5200\n  hotel        from the journal: 3100\n  timer        from the journal: 1798441956\n  reminder     done now: trip 3447, 8300 rupees\n  result: finished\nbookings: [[flight, 5200], [hotel, 3100]]"
+},
+"javascript": {
+"sha": "7294fed79bac88c0",
+"out": "worker 1\n  code         done now: 5622\n  flight       done now: 5200\n  hotel        done, and the worker dies\nworker 2\n  code         from the journal: 5622\n  flight       from the journal: 5200\n  hotel        done now: 3100\n  timer        done now: 1798442117\n  nothing to do until the timer rings, the worker ends\nworker 3, with changed code\n  code         from the journal: 5622\n  stopped: step 2 was 'flight' in the journal, the code says 'insurance'\nworker 4\n  code         from the journal: 5622\n  flight       from the journal: 5200\n  hotel        from the journal: 3100\n  timer        from the journal: 1798442117\n  reminder     done now: trip 5622, 8300 rupees\n  result: finished\nbookings: [ [ 'flight', 5200 ], [ 'hotel', 3100 ] ]"
+},
+"rust": {
+"sha": "2ae2c5f1b870d44a",
+"out": "worker 1\n  code         done now: 8396\n  flight       done now: 5200\n  hotel        done, and the worker dies\nworker 2\n  code         from the journal: 8396\n  flight       from the journal: 5200\n  hotel        done now: 3100\n  timer        done now: 1798441963\n  nothing to do until the timer rings, the worker ends\nworker 3, with changed code\n  code         from the journal: 8396\n  stopped: step 2 was 'flight' in the journal, the code says 'insurance'\nworker 4\n  code         from the journal: 8396\n  flight       from the journal: 5200\n  hotel        from the journal: 3100\n  timer        from the journal: 1798441963\n  reminder     done now: trip 8396, 8300 rupees\n  result: finished\nbookings: [(\"flight\", 5200), (\"hotel\", 3100)]"
+},
+"typescript": {
+"sha": "06025e94f689f87b",
+"out": "worker 1\n  code         done now: 1806\n  flight       done now: 5200\n  hotel        done, and the worker dies\nworker 2\n  code         from the journal: 1806\n  flight       from the journal: 5200\n  hotel        done now: 3100\n  timer        done now: 1798441967\n  nothing to do until the timer rings, the worker ends\nworker 3, with changed code\n  code         from the journal: 1806\n  stopped: step 2 was 'flight' in the journal, the code says 'insurance'\nworker 4\n  code         from the journal: 1806\n  flight       from the journal: 5200\n  hotel        from the journal: 3100\n  timer        from the journal: 1798441967\n  reminder     done now: trip 1806, 8300 rupees\n  result: finished\nbookings: [ [ 'flight', 5200 ], [ 'hotel', 3100 ] ]"
+}
+},
+"events": {
+"go": {
+"sha": "260db9233651a149",
+"out": "now: {Rupees:1200} at version 3\ntwo want 700 at once: [\"paid at try 1\" \"refused at try 2, only 500 left\"]\nnow: {Rupees:500} at version 4\n   1 Opened 1000\n   2 PaidIn 500\n   3 PaidOut 300\n   4 PaidOut 700\nafter event 2 it was: {Rupees:1500}\n50,000 events: 50000 rupees, with a snapshot one event more: 50005 at version 50001\nthe snapshot is more than 10 times quicker: true"
+},
+"java": {
+"sha": "e9a4c15a244c02ed",
+"out": "now: Loaded[state=Account[rupees=1200], version=3]\ntwo want 700 at once: [paid at try 1, refused at try 2, only 500 left]\nnow: Loaded[state=Account[rupees=500], version=4]\n   1 Opened 1000\n   2 PaidIn 500\n   3 PaidOut 300\n   4 PaidOut 700\nafter event 2 it was: Account[rupees=1500]\n50,000 events: 50000 rupees, with a snapshot one event more: 50005 at version 50001\nthe snapshot is more than 10 times quicker: true"
+},
+"javascript": {
+"sha": "56615811762f2da3",
+"out": "now: { state: { rupees: 1200 }, version: 3 }\ntwo want 700 at once: [ 'paid at try 1', 'refused at try 2, only 500 left' ]\nnow: { state: { rupees: 500 }, version: 4 }\n   1 Opened 1000\n   2 PaidIn 500\n   3 PaidOut 300\n   4 PaidOut 700\nafter event 2 it was: { rupees: 1500 }\n50,000 events: 50000 rupees, with a snapshot one event more: 50005 at version 50001\nthe snapshot is more than 10 times quicker: true"
+},
+"rust": {
+"sha": "9c9380a6f85d6b32",
+"out": "now: (Account { rupees: 1200 }, 3)\ntwo want 700 at once: [\"paid at try 1\", \"refused at try 2, only 500 left\"]\nnow: (Account { rupees: 500 }, 4)\n   1 Opened 1000\n   2 PaidIn 500\n   3 PaidOut 300\n   4 PaidOut 700\nafter event 2 it was: Account { rupees: 1500 }\n50,000 events: 50000 rupees, with a snapshot one event more: 50005 at version 50001\nthe snapshot is more than 10 times quicker: true"
+},
+"typescript": {
+"sha": "9aa6818f52c00f27",
+"out": "now: { state: { rupees: 1200 }, version: 3 }\ntwo want 700 at once: [ 'paid at try 1', 'refused at try 2, only 500 left' ]\nnow: { state: { rupees: 500 }, version: 4 }\n   1 Opened 1000\n   2 PaidIn 500\n   3 PaidOut 300\n   4 PaidOut 700\nafter event 2 it was: { rupees: 1500 }\n50,000 events: 50000 rupees, with a snapshot one event more: 50005 at version 50001\nthe snapshot is more than 10 times quicker: true"
+}
+},
+"gaps": {
+"go": {
+"sha": "cea6361a4f60b524",
+"out": "seen too early:     saga 2 was allowed -400 rupees left\nold value put back: 1000 rupees, but 1000 - 100 = 900\nwith a mark:        saga 2 was refused 100 rupees left",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "08b4d0ac4a04b417",
+"out": "seen too early:     saga 2 was allowed -400 rupees left\nold value put back: 1000 rupees, but 1000 - 100 = 900\nwith a mark:        saga 2 was refused 100 rupees left",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "dfac1b419b6e0e21",
+"out": "seen too early:     saga 2 was allowed -400 rupees left\nold value put back: 1000 rupees, but 1000 - 100 = 900\nwith a mark:        saga 2 was refused 100 rupees left",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "a572ddf8659917fd",
+"out": "seen too early:     saga 2 was allowed -400 rupees left\nold value put back: 1000 rupees, but 1000 - 100 = 900\nwith a mark:        saga 2 was refused 100 rupees left",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "35dad035ecf2baa4",
+"out": "seen too early:     saga 2 was allowed -400 rupees left\nold value put back: 1000 rupees, but 1000 - 100 = 900\nwith a mark:        saga 2 was refused 100 rupees left",
+"run": true,
+"step": true
+}
+},
+"saga": {
+"go": {
+"sha": "3ee197d80ce03aba",
+"out": "  done     flight\n  done     hotel\n  done     car\ntrip booked\n  records: {flight: booked, hotel: booked, car: booked}\n  done     flight\n  done     hotel\n  failed   car because no car left\n  undone   hotel at try 3\n  undone   flight at try 1\nnothing booked\n  records: {flight: cancelled, hotel: cancelled}",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c7e49f3b15344fe1",
+"out": "  done     flight\n  done     hotel\n  done     car\ntrip booked\n  records: [flight: booked, hotel: booked, car: booked]\n  done     flight\n  done     hotel\n  failed   car because no car left\n  undone   hotel at try 3\n  undone   flight at try 1\nnothing booked\n  records: [flight: cancelled, hotel: cancelled]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "29e78ad74de6c8d7",
+"out": "  done     flight\n  done     hotel\n  done     car\ntrip booked\n  records: { flight: 'booked', hotel: 'booked', car: 'booked' }\n  done     flight\n  done     hotel\n  failed   car because no car left\n  undone   hotel at try 3\n  undone   flight at try 1\nnothing booked\n  records: { flight: 'cancelled', hotel: 'cancelled' }",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9c6d423d92463b1b",
+"out": "  done     flight\n  done     hotel\n  done     car\ntrip booked\n  records: {flight: booked, hotel: booked, car: booked}\n  done     flight\n  done     hotel\n  failed   car because no car left\n  undone   hotel at try 3\n  undone   flight at try 1\nnothing booked\n  records: {flight: cancelled, hotel: cancelled}",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "81572120b4486edc",
+"out": "  done     flight\n  done     hotel\n  done     car\ntrip booked\n  records: { flight: 'booked', hotel: 'booked', car: 'booked' }\n  done     flight\n  done     hotel\n  failed   car because no car left\n  undone   hotel at try 3\n  undone   flight at try 1\nnothing booked\n  records: { flight: 'cancelled', hotel: 'cancelled' }",
+"run": true,
+"step": true
+}
+},
+"twoways": {
+"go": {
+"sha": "a55f715f6ec6d687",
+"out": "a good day\n  dance:     order placed > paid > cooked > delivered\n  conductor: order placed > paid > cooked > delivered\nno gas\n  dance:     order placed > paid > kitchen closed > money returned\n  conductor: order placed > paid > kitchen closed > money returned\nthe kitchen renames its event\n  dance:     order placed > paid > meal ready\n  conductor: order placed > paid > meal ready > STOP, I do not know the answer 'meal ready'",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "b60fc72e44773182",
+"out": "a good day\n  dance:     order placed > paid > cooked > delivered\n  conductor: order placed > paid > cooked > delivered\nno gas\n  dance:     order placed > paid > kitchen closed > money returned\n  conductor: order placed > paid > kitchen closed > money returned\nthe kitchen renames its event\n  dance:     order placed > paid > meal ready\n  conductor: order placed > paid > meal ready > STOP, I do not know the answer 'meal ready'",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "bc105fdd680b518b",
+"out": "a good day\n  dance:     order placed > paid > cooked > delivered\n  conductor: order placed > paid > cooked > delivered\nno gas\n  dance:     order placed > paid > kitchen closed > money returned\n  conductor: order placed > paid > kitchen closed > money returned\nthe kitchen renames its event\n  dance:     order placed > paid > meal ready\n  conductor: order placed > paid > meal ready > STOP, I do not know the answer 'meal ready'",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "31ccfecb18d50ead",
+"out": "a good day\n  dance:     order placed > paid > cooked > delivered\n  conductor: order placed > paid > cooked > delivered\nno gas\n  dance:     order placed > paid > kitchen closed > money returned\n  conductor: order placed > paid > kitchen closed > money returned\nthe kitchen renames its event\n  dance:     order placed > paid > meal ready\n  conductor: order placed > paid > meal ready > STOP, I do not know the answer 'meal ready'",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "42b1f59ec875bbae",
+"out": "a good day\n  dance:     order placed > paid > cooked > delivered\n  conductor: order placed > paid > cooked > delivered\nno gas\n  dance:     order placed > paid > kitchen closed > money returned\n  conductor: order placed > paid > kitchen closed > money returned\nthe kitchen renames its event\n  dance:     order placed > paid > meal ready\n  conductor: order placed > paid > meal ready > STOP, I do not know the answer 'meal ready'",
+"run": true,
+"step": true
+}
+}
+}

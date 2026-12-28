@@ -237,7 +237,7 @@
 "step": true
 },
 "javascript": {
-"sha": "b03bd81e7e4ab0c7",
+"sha": "a04f5144c1a76515",
 "out": "key value  answers 1 of 5 questions directly, 91.5% of the traffic\ndocument   answers 1 of 5 questions directly, 91.5% of the traffic\ntables     answers 4 of 5 questions directly, 99.5% of the traffic\ngraph      answers 1 of 5 questions directly, 0.5% of the traffic",
 "run": true,
 "step": true

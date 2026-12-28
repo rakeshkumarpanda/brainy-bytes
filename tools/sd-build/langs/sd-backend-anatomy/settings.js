@@ -29,8 +29,8 @@ function load(env) {
 }
 
 const places = [
- { DATABASE_URL: "postgres://app:secret@db/shop", POOL_SIZE: "20" },
- { POOL_SIZE: "2O", PAYMENT_TIMEOUT_MS: "0" },
+  { DATABASE_URL: "postgres://app:secret@db/shop", POOL_SIZE: "20" },
+  { POOL_SIZE: "2O", PAYMENT_TIMEOUT_MS: "0" },
 ];
 for (const env of places) {
   const { settings, problems } = load(env);

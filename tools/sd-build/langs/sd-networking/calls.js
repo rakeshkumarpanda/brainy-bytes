@@ -1,11 +1,11 @@
 // A checkout page makes six calls. Each needs some milliseconds and the results of other calls.
 const calls = [
- { name: "user", ms: 20, needs: [] },             // needs: the calls that must be ready first
- { name: "cart", ms: 30, needs: ["user"] },
- { name: "stock", ms: 40, needs: ["cart"] },
- { name: "prices", ms: 25, needs: ["cart"] },
- { name: "tax", ms: 15, needs: ["prices"] },
- { name: "recommend", ms: 60, needs: ["user"] },
+  { name: "user", ms: 20, needs: [] },             // needs: the calls that must be ready first
+  { name: "cart", ms: 30, needs: ["user"] },
+  { name: "stock", ms: 40, needs: ["cart"] },
+  { name: "prices", ms: 25, needs: ["cart"] },
+  { name: "tax", ms: 15, needs: ["prices"] },
+  { name: "recommend", ms: 60, needs: ["user"] },
 ];
 
 const done = new Map();

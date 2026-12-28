@@ -9,14 +9,14 @@ await db.query(`
         id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
         name  text NOT NULL,
         email text NOT NULL UNIQUE
- )`);
+    )`);
 await db.query(`
     CREATE TABLE orders (
         id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
         //@ The table of orders is defined with a reference to the customer.
         customer_id bigint NOT NULL REFERENCES customer (id),
         amount      integer NOT NULL CHECK (amount > 0)
- )`);
+    )`);
 await db.query("INSERT INTO customer (name, email) VALUES ('Asha', 'asha@shop.example')");
 
 const tries = [

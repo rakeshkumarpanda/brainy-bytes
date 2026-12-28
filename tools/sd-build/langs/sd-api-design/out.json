@@ -160,7 +160,7 @@
 "out": "deadline 2 s, passed on\n  middle    has about 1.8 s left\n  warehouse has about 1.8 s left\n  warehouse did all 5 pieces\n  client    gets 7 pieces\ndeadline 0.7 s, passed on\n  middle    has about 0.5 s left\n  warehouse has about 0.5 s left\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse stops before piece 4 of 5, the caller is gone\ndeadline 0.7 s, forgotten on the way\n  middle    has about 0.5 s left\n  warehouse has no deadline at all\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse did all 5 pieces\nthe request on the wire: 08 05 (2 bytes), as JSON {\"product\":5} (13 bytes)"
 },
 "javascript": {
-"sha": "52a86c5d1497f396",
+"sha": "7fd7927c8a48fb3f",
 "out": "deadline 2 s, passed on\n  middle    has about 1.8 s left\n  warehouse has about 1.8 s left\n  warehouse did all 5 pieces\n  client    gets 7 pieces\ndeadline 0.7 s, passed on\n  middle    has about 0.5 s left\n  warehouse has about 0.5 s left\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse stops before piece 4 of 5, the caller is gone\ndeadline 0.7 s, forgotten on the way\n  middle    has about 0.5 s left\n  warehouse has no deadline at all\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse did all 5 pieces\nthe request on the wire: 08 05 (2 bytes), as JSON {\"product\":5} (13 bytes)"
 },
 "rust": {

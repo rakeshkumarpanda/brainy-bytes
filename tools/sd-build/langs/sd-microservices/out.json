@@ -1,0 +1,305 @@
+{
+"as:circle": {
+"go": {
+"sha": "ff557ce3acf18789",
+"wants": [
+"[]",
+"[\"orders\",\"payment\"]",
+"[\"a\",\"b\",\"c\",\"d\"]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "77f5af778d9ab576",
+"wants": [
+"[]",
+"[orders, payment]",
+"[a, b, c, d]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "6d4225f25677c58f",
+"wants": [
+"[]",
+"[\"orders\",\"payment\"]",
+"[\"a\",\"b\",\"c\",\"d\"]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "c2cb374da99141ea",
+"wants": [
+"[]",
+"[\"orders\", \"payment\"]",
+"[\"a\", \"b\", \"c\", \"d\"]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "693ac6897c1e8d0c",
+"wants": [
+"[]",
+"[\"orders\",\"payment\"]",
+"[\"a\",\"b\",\"c\",\"d\"]",
+"[]"
+],
+"run": true
+}
+},
+"as:door": {
+"go": {
+"sha": "3f8c46f1fb43444e",
+"wants": [
+"\"new\"",
+"\"old\"",
+"\"old\"",
+"\"old\"",
+"\"new\""
+],
+"run": true
+},
+"java": {
+"sha": "aa1c021867fffd94",
+"wants": [
+"new",
+"old",
+"old",
+"old",
+"new"
+],
+"run": true
+},
+"javascript": {
+"sha": "bedbbd277db6f71c",
+"wants": [
+"\"new\"",
+"\"old\"",
+"\"old\"",
+"\"old\"",
+"\"new\""
+],
+"run": true
+},
+"rust": {
+"sha": "694440f77d59504b",
+"wants": [
+"\"new\"",
+"\"old\"",
+"\"old\"",
+"\"old\"",
+"\"new\""
+],
+"run": true
+},
+"typescript": {
+"sha": "bd4b49ca1e059402",
+"wants": [
+"\"new\"",
+"\"old\"",
+"\"old\"",
+"\"old\"",
+"\"new\""
+],
+"run": true
+}
+},
+"boundaries": {
+"go": {
+"sha": "2f1c839579fdb7e2",
+"out": "reports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment\n--- after the next commit\norders/rules.py: orders may not use payment\nreports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "2fbc06c9fbdfa332",
+"out": "reports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment\n--- after the next commit\norders/rules.py: orders may not use payment\nreports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "9aedc6161adee5ad",
+"out": "reports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment\n--- after the next commit\norders/rules.py: orders may not use payment\nreports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "4fda3c9148ec1726",
+"out": "reports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment\n--- after the next commit\norders/rules.py: orders may not use payment\nreports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "b9cc27d4bd42c84d",
+"out": "reports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment\n--- after the next commit\norders/rules.py: orders may not use payment\nreports/monthly.py: payment.tables is private, use payment.api\nreports/monthly.py: reports may not use payment",
+"run": true,
+"step": true
+}
+},
+"distance": {
+"go": {
+"sha": "938b37582479dbb8",
+"out": "same answer: true\nfunction call:    0.007 microseconds\nHTTP call:           57 microseconds, over a network add the travel time\nfactor: more than 1000\nfunction: 2\nservice: connection refused"
+},
+"java": {
+"sha": "3e1c6444d570c85d",
+"out": "same answer: true\nfunction call:     0.03 microseconds\nHTTP call:         1151 microseconds, over a network add the travel time\nfactor: more than 10,000\nfunction: 2\nservice: ConnectException"
+},
+"javascript": {
+"sha": "dc7c023c732b01a7",
+"out": "same answer: true\nfunction call:     0.07 microseconds\nHTTP call:          423 microseconds, over a network add the travel time\nfactor: more than 1,000\nfunction: 2\nservice: ECONNREFUSED"
+},
+"rust": {
+"sha": "373341330620100d",
+"out": "same answer: true\nfunction call:    0.016 microseconds\nHTTP call:           38 microseconds, over a network add the travel time\nfactor: more than 1000\nfunction: 2\nservice: ConnectionRefused"
+},
+"typescript": {
+"sha": "b0f96dc39fa18d08",
+"out": "same answer: true\nfunction call:     0.10 microseconds\nHTTP call:          370 microseconds, over a network add the travel time\nfactor: more than 1,000\nfunction: 2\nservice: ECONNREFUSED"
+}
+},
+"lockstep": {
+"go": {
+"sha": "5802b9c696c3245b",
+"out": "catalogue  released 3 times, alone 3 times\ncustomers  released 5 times, alone 0 times\nmail       released 2 times, alone 1 times\norders     released 5 times, alone 0 times\nstock      released 2 times, alone 1 times\ncustomers + orders: together 5 times, 100% of all releases of either\ncustomers + mail: together 1 times, 17% of all releases of either\nmail + orders: together 1 times, 17% of all releases of either",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "a6bfacefc6237e90",
+"out": "catalogue  released 3 times, alone 3 times\ncustomers  released 5 times, alone 0 times\nmail       released 2 times, alone 1 times\norders     released 5 times, alone 0 times\nstock      released 2 times, alone 1 times\ncustomers + orders: together 5 times, 100% of all releases of either\ncustomers + mail: together 1 times, 17% of all releases of either\nmail + orders: together 1 times, 17% of all releases of either",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "b14521843d1ac145",
+"out": "catalogue  released 3 times, alone 3 times\ncustomers  released 5 times, alone 0 times\nmail       released 2 times, alone 1 times\norders     released 5 times, alone 0 times\nstock      released 2 times, alone 1 times\ncustomers + orders: together 5 times, 100% of all releases of either\ncustomers + mail: together 1 times, 17% of all releases of either\nmail + orders: together 1 times, 17% of all releases of either",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "ca602efe3b3160be",
+"out": "catalogue  released 3 times, alone 3 times\ncustomers  released 5 times, alone 0 times\nmail       released 2 times, alone 1 times\norders     released 5 times, alone 0 times\nstock      released 2 times, alone 1 times\ncustomers + orders: together 5 times, 100% of all releases of either\ncustomers + mail: together 1 times, 17% of all releases of either\nmail + orders: together 1 times, 17% of all releases of either",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "546557d531468fc7",
+"out": "catalogue  released 3 times, alone 3 times\ncustomers  released 5 times, alone 0 times\nmail       released 2 times, alone 1 times\norders     released 5 times, alone 0 times\nstock      released 2 times, alone 1 times\ncustomers + orders: together 5 times, 100% of all releases of either\ncustomers + mail: together 1 times, 17% of all releases of either\nmail + orders: together 1 times, 17% of all releases of either",
+"run": true,
+"step": true
+}
+},
+"prime": {
+"go": {
+"sha": "16a92619dff52ca3",
+"out": "streams   steps    store   together   one process\n      1       9        0          9            70\n     10      86        2         88            70\n    100     864       17        881           140\n   1000   8,640      173      8,813         1,400\nstreams until the limit of the conductor: 200",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d83e9518e5384161",
+"out": "streams   steps    store   together   one process\n      1       9        0          9            70\n     10      86        2         88            70\n    100     864       17        881           140\n   1000   8,640      173      8,813         1,400\nstreams until the limit of the conductor: 200",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "94d760da0f654adc",
+"out": "streams   steps    store   together   one process\n      1       9        0          9            70\n     10      86        2         88            70\n    100     864       17        881           140\n   1000   8,640      173      8,813         1,400\nstreams until the limit of the conductor: 200",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "3fa04debb81449c1",
+"out": "streams   steps    store   together   one process\n      1       9        0          9            70\n     10      86        2         88            70\n    100     864       17        881           140\n   1000   8,640      173      8,813         1,400\nstreams until the limit of the conductor: 200",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "3be54d84de875c24",
+"out": "streams   steps    store   together   one process\n      1       9        0          9            70\n     10      86        2         88            70\n    100     864       17        881           140\n   1000   8,640      173      8,813         1,400\nstreams until the limit of the conductor: 200",
+"run": true,
+"step": true
+}
+},
+"strangler": {
+"go": {
+"sha": "e37e8ecfeaefe5d6",
+"out": "1. the door only passes on       old: 200  new:   0  differences: 0\n2. copies for the new program    old: 200  new:   0  differences: 4\n   customer, old, new: [{50 180.00 200.00} {100 180.00 200.00}]\n3. copies after the repair       old: 200  new:   0  differences: 0\n4. a tenth of the customers      old: 180  new:  20  differences: 0\n5. everybody                     old:   0  new: 200  differences: 0"
+},
+"java": {
+"sha": "02200bb40b1af55c",
+"out": "1. the door only passes on       old: 200  new:   0  differences: 0\n2. copies for the new program    old: 200  new:   0  differences: 4\n   customer, old, new: [Difference[user=50, before=180.00, after=200.00], Difference[user=100, before=180.00, after=200.00]]\n3. copies after the repair       old: 200  new:   0  differences: 0\n4. a tenth of the customers      old: 180  new:  20  differences: 0\n5. everybody                     old:   0  new: 200  differences: 0"
+},
+"javascript": {
+"sha": "dda3936ddea8ce5d",
+"out": "1. the door only passes on       old: 200  new:   0  differences: 0\n2. copies for the new program    old: 200  new:   0  differences: 4\n   customer, old, new: [ [ 50, '180.00', '200.00' ], [ 100, '180.00', '200.00' ] ]\n3. copies after the repair       old: 200  new:   0  differences: 0\n4. a tenth of the customers      old: 180  new:  20  differences: 0\n5. everybody                     old:   0  new: 200  differences: 0"
+},
+"rust": {
+"sha": "5724d84c15cbc14b",
+"out": "1. the door only passes on       old: 200  new:   0  differences: 0\n2. copies for the new program    old: 200  new:   0  differences: 4\n   customer, old, new: [(50, \"180.00\", \"200.00\"), (100, \"180.00\", \"200.00\")]\n3. copies after the repair       old: 200  new:   0  differences: 0\n4. a tenth of the customers      old: 180  new:  20  differences: 0\n5. everybody                     old:   0  new: 200  differences: 0"
+},
+"typescript": {
+"sha": "9ba8b82387c17d29",
+"out": "1. the door only passes on       old: 200  new:   0  differences: 0\n2. copies for the new program    old: 200  new:   0  differences: 4\n   customer, old, new: [ [ 50, '180.00', '200.00' ], [ 100, '180.00', '200.00' ] ]\n3. copies after the repair       old: 200  new:   0  differences: 0\n4. a tenth of the customers      old: 180  new:  20  differences: 0\n5. everybody                     old:   0  new: 200  differences: 0"
+}
+},
+"sunset": {
+"go": {
+"sha": "cad274274ed9a45b",
+"out": "/v2/orders 200\n/v1/orders 200\n   Deprecation: @1798761600\n   Sunset: Thu, 01 Jul 2027 00:00:00 GMT\n   Link: </docs/move-to-v2>; rel=\"deprecation\"\n   note to the owner: this path is gone in 30 days"
+},
+"java": {
+"sha": "d3d143a4a32db3a1",
+"out": "/v2/orders 200\n/v1/orders 200\n   Deprecation: @1798761600\n   Sunset: Thu, 01 Jul 2027 00:00:00 GMT\n   Link: </docs/move-to-v2>; rel=\"deprecation\"\n   note to the owner: this path is gone in 30 days"
+},
+"javascript": {
+"sha": "397f957da3806f63",
+"out": "/v2/orders 200\n/v1/orders 200\n   Deprecation: @1798761600\n   Sunset: Thu, 01 Jul 2027 00:00:00 GMT\n   Link: </docs/move-to-v2>; rel=\"deprecation\"\n   note to the owner: this path is gone in 30 days"
+},
+"rust": {
+"sha": "4b02df4dcba386d0",
+"out": "/v2/orders 200\n/v1/orders 200\n   Deprecation: @1798761600\n   Sunset: Thu, 01 Jul 2027 00:00:00 GMT\n   Link: </docs/move-to-v2>; rel=\"deprecation\"\n   note to the owner: this path is gone in 30 days"
+},
+"typescript": {
+"sha": "35686aa7a876b996",
+"out": "/v2/orders 200\n/v1/orders 200\n   Deprecation: @1798761600\n   Sunset: Thu, 01 Jul 2027 00:00:00 GMT\n   Link: </docs/move-to-v2>; rel=\"deprecation\"\n   note to the owner: this path is gone in 30 days"
+}
+},
+"translate": {
+"go": {
+"sha": "d45fd91d19ade6db",
+"out": "{Name:Priya Rao Street:Hill Road 4 NeedsRamp:true}\n   {Account:77-1 Trusted:true}\n{Name:Min Lee Street:Lake View 9 NeedsRamp:false}\n   {Account:77-2 Trusted:false}",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c07e2c60ef361c81",
+"out": "Recipient[name=Priya Rao, street=Hill Road 4, needsRamp=true]\n   Payer[account=77-1, trusted=true]\nRecipient[name=Min Lee, street=Lake View 9, needsRamp=false]\n   Payer[account=77-2, trusted=false]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "b7ade0324390c8c1",
+"out": "{ name: 'Priya Rao', street: 'Hill Road 4', needsRamp: true }\n   { account: '77-1', trusted: true }\n{ name: 'Min Lee', street: 'Lake View 9', needsRamp: false }\n   { account: '77-2', trusted: false }",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "362be55446c5557a",
+"out": "Recipient { name: \"Priya Rao\", street: \"Hill Road 4\", needs_ramp: true }\n   Payer { account: \"77-1\", trusted: true }\nRecipient { name: \"Min Lee\", street: \"Lake View 9\", needs_ramp: false }\n   Payer { account: \"77-2\", trusted: false }",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "d18228e43586a852",
+"out": "{ name: 'Priya Rao', street: 'Hill Road 4', needsRamp: true }\n   { account: '77-1', trusted: true }\n{ name: 'Min Lee', street: 'Lake View 9', needsRamp: false }\n   { account: '77-2', trusted: false }",
+"run": true,
+"step": true
+}
+}
+}

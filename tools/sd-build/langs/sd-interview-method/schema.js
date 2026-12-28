@@ -13,7 +13,7 @@ await db.query(`
     event_id   bigint      NOT NULL,
     place      text        NOT NULL,
     status     text        NOT NULL
- )`);
+  )`);
 await db.query(`
   INSERT INTO scan
   SELECT p, timestamptz '2026-12-01 08:00+00' + n * interval '3 hours', p * 100 + n, 'depot ' || n, 'moved'

@@ -117,7 +117,7 @@
 "step": true
 },
 "javascript": {
-"sha": "46abb2be44638ab3",
+"sha": "36710bcfc9be1fa2",
 "out": "user       starts at   0 ms, ready at  20 ms\ncart       starts at  20 ms, ready at  50 ms\nstock      starts at  50 ms, ready at  90 ms\nprices     starts at  50 ms, ready at  75 ms\ntax        starts at  75 ms, ready at  90 ms\nrecommend  starts at  20 ms, ready at  80 ms\none after another 190 ms, as early as possible 90 ms",
 "run": true,
 "step": true

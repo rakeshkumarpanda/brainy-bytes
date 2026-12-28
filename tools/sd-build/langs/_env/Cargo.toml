@@ -16,12 +16,15 @@ flate2 = "1.2.0"
 hex = "0.4.3"
 hmac = "0.13.0"
 md-5 = "0.11.0"
+opentelemetry = "0.33.1"
+opentelemetry_sdk = { version = "0.33.1", features = ["testing"] }
 postgres = "0.19.15"
 prost = "0.14.6"
 rand = "0.10.5"
 rcgen = "0.14.12"
 rdkafka = { version = "0.40.0", features = ["cmake-build"] }
 redis = "1.8.6"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 rustls = "0.23.49"
 rustls-webpki = "0.103.17"
 serde = { version = "1.0.230", features = ["derive"] }

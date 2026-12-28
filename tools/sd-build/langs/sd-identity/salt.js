@@ -2,9 +2,9 @@
 import { createHash } from "node:crypto";
 
 const people = [                                              // salts are random in real life, and much longer
- { name: "asha", password: "tea-and-rain-7", salt: "9f31" },
- { name: "ben", password: "sunshine", salt: "c07a" },
- { name: "carl", password: "sunshine", salt: "51de" },
+  { name: "asha", password: "tea-and-rain-7", salt: "9f31" },
+  { name: "ben", password: "sunshine", salt: "c07a" },
+  { name: "carl", password: "sunshine", salt: "51de" },
 ];
 
 function digest(text) {

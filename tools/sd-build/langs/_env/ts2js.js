@@ -17,5 +17,5 @@ function strip(p) {
   const a = p.split('\n'), out = [];
   const j = w.TSSTRIP(p).split('\n');
   j.forEach((l, i) => { if (l.trim() || !(a[i] || '').trim()) out.push(l.replace(/\s+$/, '')); });
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/ {2,}(?=[)=,;{])/g, ' ');
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/(\S) {2,}(?=[=,;{])/g, '$1 ').replace(/\((\w+) +\)/g, '($1)').replace(/(\S) {2,}\)/g, '$1)');
 }

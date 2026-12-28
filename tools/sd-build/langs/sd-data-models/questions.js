@@ -1,11 +1,11 @@
 // The questions of one product with their rates. Which ones does each model answer with a single lookup?
 
 const questions = [
- { name: "open one profile by its id", perSecond: 4_000, answeredBy: ["document", "key value", "tables"] },
- { name: "log in: find a person by email", perSecond: 300, answeredBy: ["tables"] },
- { name: "change the name of a company", perSecond: 1, answeredBy: ["tables"] },
- { name: "all people of one company", perSecond: 50, answeredBy: ["tables"] },
- { name: "friends of the friends of a person", perSecond: 20, answeredBy: ["graph"] },
+  { name: "open one profile by its id", perSecond: 4_000, answeredBy: ["document", "key value", "tables"] },
+  { name: "log in: find a person by email", perSecond: 300, answeredBy: ["tables"] },
+  { name: "change the name of a company", perSecond: 1, answeredBy: ["tables"] },
+  { name: "all people of one company", perSecond: 50, answeredBy: ["tables"] },
+  { name: "friends of the friends of a person", perSecond: 20, answeredBy: ["graph"] },
 ];
 
 const rate = (list) => list.reduce((sum, question) => sum + question.perSecond, 0);

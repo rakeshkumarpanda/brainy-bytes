@@ -73,6 +73,17 @@ a = '''				case n.anc.kind == returnStmt:
 if a not in src:
     raise SystemExit('fixgen: the builtin return was not found in cfg.go')
 src = src.replace(a, a.replace('n.anc.kind == returnStmt:', 'n.anc.kind == returnStmt && len(n.anc.child) == 1:'))
+# func(string) int { ... }: a parameter without a name still takes its place among the arguments
+a = '''				for _, cc := range c.child[:len(c.child)-1] {
+					sc.sym[cc.ident] = &symbol{index: sc.add(typ), kind: varSym, typ: typ}
+				}
+'''
+if a not in src:
+    raise SystemExit('fixgen: the parameters were not found in cfg.go')
+src = src.replace(a, '''				if len(c.child) == 1 {
+					sc.add(typ)
+				}
+''' + a)
 # a, m := 10, map[string]int{}: yaegi built the last value in its place and then left out the whole assignment
 a = '''				case isFuncField(dest):
 					// Setting a struct field of function type'''

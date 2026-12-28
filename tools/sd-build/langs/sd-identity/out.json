@@ -269,7 +269,7 @@
 "out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ben, carl]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e"
 },
 "javascript": {
-"sha": "ee45856907eafe44",
+"sha": "df3551cd11ee1eef",
 "out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ 'ben', 'carl' ]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e"
 },
 "rust": {

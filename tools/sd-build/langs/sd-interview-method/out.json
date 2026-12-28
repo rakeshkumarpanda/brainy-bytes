@@ -181,7 +181,7 @@
 "step": true
 },
 "javascript": {
-"sha": "082fbddfbae142c6",
+"sha": "c6419609ec559f1f",
 "out": "by arrival:   6 scans, status: arrived in Mumbai\nby scan time: 5 scans, status: delivered",
 "run": true,
 "step": true
@@ -209,7 +209,7 @@
 "out": "rows in the table: 240,000\nno key                       12 rows found, 2,057 pages of 8 kB read\nkey on event_id              12 rows found, 2,057 pages of 8 kB read\nkey starts with parcel_id    12 rows found,    18 pages of 8 kB read\nattempt 1 to store event 77799: 1 row added\nattempt 2 to store event 77799: 0 row added"
 },
 "javascript": {
-"sha": "051c17bf4279907f",
+"sha": "b563a5c4481db010",
 "out": "rows in the table: 240,000\nno key                       12 rows found, 2,057 pages of 8 kB read\nkey on event_id              12 rows found, 2,057 pages of 8 kB read\nkey starts with parcel_id    12 rows found,    18 pages of 8 kB read\nattempt 1 to store event 77799: 1 row added\nattempt 2 to store event 77799: 0 row added"
 },
 "rust": {
