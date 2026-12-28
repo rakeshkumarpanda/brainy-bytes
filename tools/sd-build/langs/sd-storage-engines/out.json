@@ -1,0 +1,332 @@
+{
+"as:mergefiles": {
+"go": {
+"sha": "9ad5981afc1c866d",
+"wants": [
+"[[1,\"new\"],[2,\"b\"],[3,\"c\"]]",
+"[[1,\"a\"]]",
+"[[1,\"a\"],[2,null]]",
+"[[5,\"z\"]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "d8c0fb000301350c",
+"wants": [
+"[(1, new), (2, b), (3, c)]",
+"[(1, a)]",
+"[(1, a), (2, null)]",
+"[(5, z)]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "f06a73c6e15a575f",
+"wants": [
+"[[1,\"new\"],[2,\"b\"],[3,\"c\"]]",
+"[[1,\"a\"]]",
+"[[1,\"a\"],[2,null]]",
+"[[5,\"z\"]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "71ad50762393ffb0",
+"wants": [
+"\"[(1, new), (2, b), (3, c)]\"",
+"\"[(1, a)]\"",
+"\"[(1, a), (2, None)]\"",
+"\"[(5, z)]\"",
+"\"[]\""
+],
+"run": true
+},
+"typescript": {
+"sha": "ca876850e9ebb53a",
+"wants": [
+"[[1,\"new\"],[2,\"b\"],[3,\"c\"]]",
+"[[1,\"a\"]]",
+"[[1,\"a\"],[2,null]]",
+"[[5,\"z\"]]",
+"[]"
+],
+"run": true
+}
+},
+"as:recoverlog": {
+"go": {
+"sha": "e56d8ba08b0000e6",
+"wants": [
+"{\"a\":4,\"b\":4}",
+"{\"a\":4,\"b\":4}",
+"{\"a\":5}",
+"{\"a\":9}",
+"{\"a\":5}"
+],
+"run": true
+},
+"java": {
+"sha": "2c29bec8f2f7a214",
+"wants": [
+"{a: 4, b: 4}",
+"{a: 4, b: 4}",
+"{a: 5}",
+"{a: 9}",
+"{a: 5}"
+],
+"run": true
+},
+"javascript": {
+"sha": "b451596061e61e9b",
+"wants": [
+"{\"a\":4,\"b\":4}",
+"{\"a\":4,\"b\":4}",
+"{\"a\":5}",
+"{\"a\":9}",
+"{\"a\":5}"
+],
+"run": true
+},
+"rust": {
+"sha": "13f6345e6bfd7456",
+"wants": [
+"{\"a\": 4, \"b\": 4}",
+"{\"a\": 4, \"b\": 4}",
+"{\"a\": 5}",
+"{\"a\": 9}",
+"{\"a\": 5}"
+],
+"run": true
+},
+"typescript": {
+"sha": "47fecb7b8aea9fd1",
+"wants": [
+"{\"a\":4,\"b\":4}",
+"{\"a\":4,\"b\":4}",
+"{\"a\":5}",
+"{\"a\":9}",
+"{\"a\":5}"
+],
+"run": true
+}
+},
+"bitcask": {
+"go": {
+"sha": "f5cb48063e1b75b2",
+"out": "asha=Pune\nbilal=Delhi\nasha=Mumbai\nbilal=\nchen=Goa\n\nplaces: {\"asha\":22,\"chen\":41}\nasha: Mumbai  bilal: nil\nafter a restart: true\nmerged from 50 to 21 bytes: [asha=Mumbai, chen=Goa]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "3ed513ceaa2ebea0",
+"out": "asha=Pune\nbilal=Delhi\nasha=Mumbai\nbilal=\nchen=Goa\n\nplaces: {asha: 22, chen: 41}\nasha: Mumbai  bilal: null\nafter a restart: true\nmerged from 50 to 21 bytes: [asha=Mumbai, chen=Goa]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "6222de342242ff08",
+"out": "asha=Pune\nbilal=Delhi\nasha=Mumbai\nbilal=\nchen=Goa\n\nplaces: {\"asha\":22,\"chen\":41}\nasha: Mumbai  bilal: null\nafter a restart: true\nmerged from 50 to 21 bytes: [\"asha=Mumbai\",\"chen=Goa\"]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "21f591556208d59c",
+"out": "asha=Pune\nbilal=Delhi\nasha=Mumbai\nbilal=\nchen=Goa\n\nplaces: {\"asha\": 22, \"chen\": 41}\nasha: Mumbai  bilal: None\nafter a restart: true\nmerged from 50 to 21 bytes: [\"asha=Mumbai\", \"chen=Goa\"]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "242e5de966a1f10c",
+"out": "asha=Pune\nbilal=Delhi\nasha=Mumbai\nbilal=\nchen=Goa\n\nplaces: {\"asha\":22,\"chen\":41}\nasha: Mumbai  bilal: null\nafter a restart: true\nmerged from 50 to 21 bytes: [\"asha=Mumbai\",\"chen=Goa\"]",
+"run": true,
+"step": true
+}
+},
+"crash": {
+"go": {
+"sha": "4e7750d08b83e43d",
+"out": "before the crash: 5,000 orders and 5,000 clicks committed, 4,000 orders not committed\nour connection broke: unexpected EOF\nafter recovery:   5000 orders, 0 clicks"
+},
+"java": {
+"sha": "016f3e0b75d68b6a",
+"out": "before the crash: 5,000 orders and 5,000 clicks committed, 4,000 orders not committed\nour connection broke: PSQLException\nafter recovery:   5,000 orders, 0 clicks"
+},
+"javascript": {
+"sha": "dad80fa03b0244f8",
+"out": "before the crash: 5,000 orders and 5,000 clicks committed, 4,000 orders not committed\nour connection broke: Connection terminated unexpectedly\nafter recovery:   5,000 orders, 0 clicks"
+},
+"rust": {
+"sha": "a726bd9abe7bee1b",
+"out": "before the crash: 5,000 orders and 5,000 clicks committed, 4,000 orders not committed\nour connection broke: connection closed\nafter recovery:   5000 orders, 0 clicks"
+},
+"typescript": {
+"sha": "019b1219ad76208a",
+"out": "before the crash: 5,000 orders and 5,000 clicks committed, 4,000 orders not committed\nour connection broke: Client has encountered a connection error and is not queryable\nafter recovery:   5,000 orders, 0 clicks"
+}
+},
+"lsm": {
+"go": {
+"sha": "97ae3c0e070fff62",
+"out": "[(4, v13), (6, nil), (7, nil), (8, v14)]\n[(3, v10), (5, v11), (6, v12), (9, v9)]\n[(1, v6), (2, v8), (5, v5), (8, v7)]\n[(2, v3), (5, v1), (7, v4), (9, v2)]\nget 8: v14, 1 files opened\nget 1: v6, 3 files opened\nget 7: nil, 1 files opened\nget 100: nil, 4 files opened\nafter compaction: [(1, v6), (2, v8), (3, v10), (4, v13), (5, v11), (8, v14), (9, v9)]\nget 1: (v6, 1)  entries written for 16 puts: 23",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "fdc1e152a42bc675",
+"out": "[(4, v13), (6, null), (7, null), (8, v14)]\n[(3, v10), (5, v11), (6, v12), (9, v9)]\n[(1, v6), (2, v8), (5, v5), (8, v7)]\n[(2, v3), (5, v1), (7, v4), (9, v2)]\nget 8: v14, 1 files opened\nget 1: v6, 3 files opened\nget 7: null, 1 files opened\nget 100: null, 4 files opened\nafter compaction: [(1, v6), (2, v8), (3, v10), (4, v13), (5, v11), (8, v14), (9, v9)]\nget 1: (v6, 1)  entries written for 16 puts: 23",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "3dcbd165a41b1073",
+"out": "[[4,\"v13\"],[6,null],[7,null],[8,\"v14\"]]\n[[3,\"v10\"],[5,\"v11\"],[6,\"v12\"],[9,\"v9\"]]\n[[1,\"v6\"],[2,\"v8\"],[5,\"v5\"],[8,\"v7\"]]\n[[2,\"v3\"],[5,\"v1\"],[7,\"v4\"],[9,\"v2\"]]\nget 8: v14, 1 files opened\nget 1: v6, 3 files opened\nget 7: null, 1 files opened\nget 100: null, 4 files opened\nafter compaction: [[1,\"v6\"],[2,\"v8\"],[3,\"v10\"],[4,\"v13\"],[5,\"v11\"],[8,\"v14\"],[9,\"v9\"]]\nget 1: [\"v6\",1]  entries written for 16 puts: 23",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "c7745b8da490dfb9",
+"out": "[(4, v13), (6, None), (7, None), (8, v14)]\n[(3, v10), (5, v11), (6, v12), (9, v9)]\n[(1, v6), (2, v8), (5, v5), (8, v7)]\n[(2, v3), (5, v1), (7, v4), (9, v2)]\nget 8: v14, 1 files opened\nget 1: v6, 3 files opened\nget 7: None, 1 files opened\nget 100: None, 4 files opened\nafter compaction: [(1, v6), (2, v8), (3, v10), (4, v13), (5, v11), (8, v14), (9, v9)]\nget 1: (v6, 1)  entries written for 16 puts: 23",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "8feb5082512f6a35",
+"out": "[[4,\"v13\"],[6,null],[7,null],[8,\"v14\"]]\n[[3,\"v10\"],[5,\"v11\"],[6,\"v12\"],[9,\"v9\"]]\n[[1,\"v6\"],[2,\"v8\"],[5,\"v5\"],[8,\"v7\"]]\n[[2,\"v3\"],[5,\"v1\"],[7,\"v4\"],[9,\"v2\"]]\nget 8: v14, 1 files opened\nget 1: v6, 3 files opened\nget 7: null, 1 files opened\nget 100: null, 4 files opened\nafter compaction: [[1,\"v6\"],[2,\"v8\"],[3,\"v10\"],[4,\"v13\"],[5,\"v11\"],[8,\"v14\"],[9,\"v9\"]]\nget 1: [\"v6\",1]  entries written for 16 puts: 23",
+"run": true,
+"step": true
+}
+},
+"random_keys": {
+"go": {
+"sha": "cabcf83f8714733d",
+"out": "growing  keys: index has   765 leaf pages, 90% full, log written    39 MB\nrandom   keys: index has 1,097 leaf pages, 63% full, log written    79 MB"
+},
+"java": {
+"sha": "9a2fc00b453dec1b",
+"out": "growing  keys: index has   765 leaf pages, 90% full, log written    39 MB\nrandom   keys: index has 1,097 leaf pages, 63% full, log written    79 MB"
+},
+"javascript": {
+"sha": "9125d79a116ad279",
+"out": "growing  keys: index has   765 leaf pages, 90% full, log written    39 MB\nrandom   keys: index has 1,097 leaf pages, 63% full, log written    79 MB"
+},
+"rust": {
+"sha": "174cc49c58b889ff",
+"out": "growing  keys: index has   765 leaf pages, 90% full, log written    39 MB\nrandom   keys: index has 1,097 leaf pages, 63% full, log written    79 MB"
+},
+"typescript": {
+"sha": "9125d79a116ad279",
+"out": "growing  keys: index has   765 leaf pages, 90% full, log written    39 MB\nrandom   keys: index has 1,097 leaf pages, 63% full, log written    79 MB"
+}
+},
+"safe_writes": {
+"go": {
+"sha": "9a8226c51e2f4a83",
+"out": "one fsync for each record:      103.9 microseconds for each record\none fsync for 20 records:        12.1 microseconds for each record\nno fsync, not safe:               0.5 microseconds for each record"
+},
+"java": {
+"sha": "33b13fb8343340bd",
+"out": "one fsync for each record:      103.7 microseconds for each record\none fsync for 20 records:         8.9 microseconds for each record\nno fsync, not safe:               0.4 microseconds for each record"
+},
+"javascript": {
+"sha": "6139064fccfe2747",
+"out": "one fsync for each record:      115.9 microseconds for each record\none fsync for 20 records:         8.7 microseconds for each record\nno fsync, not safe:               0.5 microseconds for each record"
+},
+"rust": {
+"sha": "596f393256bc6521",
+"out": "one fsync for each record:      119.8 microseconds for each record\none fsync for 20 records:         9.2 microseconds for each record\nno fsync, not safe:               0.3 microseconds for each record"
+},
+"typescript": {
+"sha": "4b002a8e502245e8",
+"out": "one fsync for each record:      126.9 microseconds for each record\none fsync for 20 records:         8.5 microseconds for each record\nno fsync, not safe:               0.5 microseconds for each record"
+}
+},
+"trees": {
+"go": {
+"sha": "058b49a716079a25",
+"out": "    1,000,000 rows,  20 bytes per entry: 286 per page, 3 levels\n    1,000,000 rows, 100 bytes per entry:  57 per page, 4 levels\n1,000,000,000 rows,  20 bytes per entry: 286 per page, 4 levels\n1,000,000,000 rows, 100 bytes per entry:  57 per page, 6 levels\n\nB-tree, one lonely change in a page: 166 bytes written for each byte\nB-tree, 40 changes in the same page: 5 bytes\nLSM tree with levels up to 512 GB:   34 bytes",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "fb7c9b60dd4fbcb0",
+"out": "    1,000,000 rows,  20 bytes per entry: 286 per page, 3 levels\n    1,000,000 rows, 100 bytes per entry:  57 per page, 4 levels\n1,000,000,000 rows,  20 bytes per entry: 286 per page, 4 levels\n1,000,000,000 rows, 100 bytes per entry:  57 per page, 6 levels\n\nB-tree, one lonely change in a page: 166 bytes written for each byte\nB-tree, 40 changes in the same page: 5 bytes\nLSM tree with levels up to 512 GB:   34 bytes",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "7cbfc6930ccbbc52",
+"out": "    1,000,000 rows,  20 bytes per entry: 286 per page, 3 levels\n    1,000,000 rows, 100 bytes per entry:  57 per page, 4 levels\n1,000,000,000 rows,  20 bytes per entry: 286 per page, 4 levels\n1,000,000,000 rows, 100 bytes per entry:  57 per page, 6 levels\n\nB-tree, one lonely change in a page: 166 bytes written for each byte\nB-tree, 40 changes in the same page: 5 bytes\nLSM tree with levels up to 512 GB:   34 bytes",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "cc5ee07fe9252ff4",
+"out": "    1,000,000 rows,  20 bytes per entry: 286 per page, 3 levels\n    1,000,000 rows, 100 bytes per entry:  57 per page, 4 levels\n1,000,000,000 rows,  20 bytes per entry: 286 per page, 4 levels\n1,000,000,000 rows, 100 bytes per entry:  57 per page, 6 levels\n\nB-tree, one lonely change in a page: 166 bytes written for each byte\nB-tree, 40 changes in the same page: 5 bytes\nLSM tree with levels up to 512 GB:   34 bytes",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "799518d95c32dc4e",
+"out": "    1,000,000 rows,  20 bytes per entry: 286 per page, 3 levels\n    1,000,000 rows, 100 bytes per entry:  57 per page, 4 levels\n1,000,000,000 rows,  20 bytes per entry: 286 per page, 4 levels\n1,000,000,000 rows, 100 bytes per entry:  57 per page, 6 levels\n\nB-tree, one lonely change in a page: 166 bytes written for each byte\nB-tree, 40 changes in the same page: 5 bytes\nLSM tree with levels up to 512 GB:   34 bytes",
+"run": true,
+"step": true
+}
+},
+"two_layouts": {
+"go": {
+"sha": "697ee20f680901e4",
+"out": "row file 10,000,000 bytes, column files 10,000,000 bytes\nsame answer: true\nbytes read: rows 10,000,000, columns 1,200,000\ncompressed with zlib\n  row file    78.1% of its size\n  number      18.8% of its size\n  day          0.2% of its size\n  country     17.1% of its size\n  amount      52.5% of its size\n  comment    100.0% of its size"
+},
+"java": {
+"sha": "264198c72ed097f5",
+"out": "row file 10,000,000 bytes, column files 10,000,000 bytes\nsame answer: true\nbytes read: rows 10,000,000, columns 1,200,000\ncompressed with zlib\n  row file    77.0% of its size\n  number      18.9% of its size\n  day          0.1% of its size\n  country     16.2% of its size\n  amount      52.4% of its size\n  comment    100.0% of its size"
+},
+"javascript": {
+"sha": "e993b67e923e5849",
+"out": "row file 10,000,000 bytes, column files 10,000,000 bytes\nsame answer: true\nbytes read: rows 10,000,000, columns 1,200,000\ncompressed with zlib\n  row file    77.1% of its size\n  number      18.9% of its size\n  day          0.1% of its size\n  country     16.8% of its size\n  amount      51.4% of its size\n  comment    100.0% of its size"
+},
+"rust": {
+"sha": "3d0f5db160bc1c9a",
+"out": "row file 10,000,000 bytes, column files 10,000,000 bytes\nsame answer: true\nbytes read: rows 10,000,000, columns 1,200,000\ncompressed with zlib\n  row file    76.9% of its size\n  number      18.9% of its size\n  day          0.1% of its size\n  country     16.2% of its size\n  amount      52.4% of its size\n  comment    100.0% of its size"
+},
+"typescript": {
+"sha": "1378aa0e9e5c525c",
+"out": "row file 10,000,000 bytes, column files 10,000,000 bytes\nsame answer: true\nbytes read: rows 10,000,000, columns 1,200,000\ncompressed with zlib\n  row file    77.1% of its size\n  number      18.9% of its size\n  day          0.1% of its size\n  country     16.8% of its size\n  amount      51.4% of its size\n  comment    100.0% of its size"
+}
+},
+"walcrash": {
+"go": {
+"sha": "a569f2e4afda2ca0",
+"out": "no log:   2 of 16 moments are bad [(5, (4, 3)), (13, (1, 4))]\nwith log: 0 of 16 moments are bad []",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "2bea3a8b8d52c974",
+"out": "no log:   2 of 16 moments are bad [(5, (4, 3)), (13, (1, 4))]\nwith log: 0 of 16 moments are bad []",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "e4ec26847fa759f4",
+"out": "no log:   2 of 16 moments are bad [[5,[4,3]],[13,[1,4]]]\nwith log: 0 of 16 moments are bad []",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8cf25a20cd1d5686",
+"out": "no log:   2 of 16 moments are bad [(5, (4, 3)), (13, (1, 4))]\nwith log: 0 of 16 moments are bad []",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "adfd038c70d1682f",
+"out": "no log:   2 of 16 moments are bad [[5,[4,3]],[13,[1,4]]]\nwith log: 0 of 16 moments are bad []",
+"run": true,
+"step": true
+}
+}
+}
