@@ -33,24 +33,42 @@ print("most common fix:", max(fixes, key=fixes.get))
 ''')
 
 K.lesson('why', 'Why study other people’s breaches', f'''
-{talk('Pilots study crash reports so the same mistake never happens twice. Security teams should do the same. When you line up the big breaches of recent years, a pattern jumps out: almost every one started with an identity. An old account without MFA, a tired user tapping approve, a help desk that reset a login for a stranger, a forged token, a password stolen years ago. The attackers were not wizards. They found the identity door that nobody was watching. This chapter walks through six cases and the control that would have stopped each at the first step.')}
+<h3>The report after the crash</h3>
+<p>When an aeroplane crashes, investigators search for the black box. Months later a report appears with every detail, second by second. It is public. Pilots all over the world read it. It is not about who is guilty. It is about the next crew not making the same mistake. This is one of the reasons why flying is so safe today.</p>
 {scene('the crash report', '<p>When a plane has a problem, investigators write a report that every airline reads. The goal is not blame. The goal is that every pilot learns from one pilot’s bad day. Breach reports are crash reports for security teams.</p>')}
+<p>In information security there are such reports too, only fewer people read them. Yet they are the best textbook that there is. Every rule in this course has a story behind it in which somebody paid for the rule.</p>
+<p>This chapter puts six of them side by side. You have already met some in earlier chapters. What is new is the comparison. If you look at one case, you see bad luck. If you look at six, you see a pattern.</p>
 {run('pattern')}
+<p>The program lists the six and counts which remedy occurs most often. Read the column with the way in. There is not a single line with &ldquo;clever program&rdquo; or &ldquo;unknown gap&rdquo;. It says: old account. Tired person. Friendly voice on the telephone. Stolen key. Page without a second factor. Old password.</p>
+<p>The most frequent remedy in the output is a second factor on every remote access. It is a measure that has existed for more than twenty years. All of these companies knew it, and nearly everywhere they had it as well. Only not there.</p>
+<h3>How to read a report</h3>
+<p>You will read many such reports in your career. Four questions help. How did they get in? What did they do then? When was it noticed, and by what? And which single step, if it had been different, would have ended the story?</p>
+<p>Then ask the fifth question, the uncomfortable one: what would this look like with us? Do not answer it from memory. Look it up.</p>
 ''', kw=['breach lessons', 'post incident review', 'identity breaches', 'pattern', 'lessons learned'])
 
 K.lesson('cases', 'Six cases, step by step', f'''
-{talk('Pick each breach in the animation and step through how the attackers got in, what they did inside and the damage. Notice the first box every time. Then read the short cases below. Each line names the date and the public source, so you can read the full story yourself.')}
+<h3>One picture, six times</h3>
 {viz('ztbreach')}
+<p>The animation has the same four boxes for each case: got in, moved inside, damage, and what would have stopped the first step. Go through all six. After the third you will begin to guess what is in the first box before you press Step.</p>
+<p>Here they are again in short form, with date and remedy.</p>
 {case('Colonial Pipeline', 'May 2021', 'An old VPN account with no MFA. Its password had appeared in a leak. Ransomware followed and the pipeline was shut for several days.', 'Remove unused accounts and require MFA on every remote access path.')}
+<p>The pipeline is the case of the forgotten account. Nobody had made an active mistake. Somebody had failed to do something: remove an access that nobody used. Failing to do something is invisible until something happens.</p>
 {case('Uber', 'September 2022', 'A contractor’s password was bought, then MFA pushes were sent again and again until one was approved. Admin secrets were found in a script on a file share.', 'Number matching or passkeys, and secrets kept in a vault, never in scripts.')}
+<p>Uber is the case of the tired person. The technology did what it should. But the design demanded of a person that they stay alert for the fiftieth time in the middle of the night. And inside lay the second mistake: a script with a powerful password in it, on a shared drive that every employee could read. It was as if behind the front door there were a note with the combination of the safe.</p>
 {case('MGM Resorts', 'September 2023', 'Attackers phoned the help desk pretending to be an employee and got a login reset. They reached identity provider admin rights and launched ransomware. MGM estimated about 100 million dollars of impact.', 'Strong identity checks for every help desk reset, especially for admins.')}
+<p>MGM is the case of the friendly voice. The attackers needed only a name and a few facts from a professional network. The person at the help desk was helpful, which is their job. Nobody had given them a procedure with which they could have been helpful and safe at the same time.</p>
 {case('Storm-0558', '2023, US Cyber Safety Review Board report 2 April 2024', 'A stolen Microsoft consumer signing key was used to forge tokens that Exchange Online accepted. Mail at about 25 organisations was read. The US State Department spotted it through mail access logs.', 'Signing keys in hardware, strict token validation by key and audience, and rich audit logs for every customer.')}
+<p>Storm-0558 is the odd one out. Here no person and no password was involved. A key for signing had been stolen, and a check was missing. The affected organisations could not have prevented it. But one of them noticed it, because it had looked in its logs. So this case teaches something that the others do not: even if you do everything right, you still need the second guard.</p>
 {case('Change Healthcare', 'Entry 12 February 2024, ransomware 21 February 2024', 'Stolen credentials on a Citrix remote access portal without MFA. Nine days inside, then ransomware. About 190 million people affected.', 'Phishing resistant MFA on every remote access path, with an inventory to find them all.')}
+<p>Change Healthcare is the case of the page that somebody overlooked. Because so many others were connected to this company, pharmacies that had never heard its name were suddenly unable to settle prescriptions. Your own weak point can be somebody else&rsquo;s emergency.</p>
 {case('Snowflake customer accounts', 'Mandiant report 10 June 2024', 'Passwords stolen by infostealer malware, some years old, on accounts without MFA or network allow lists. Data was stolen at about 165 organisations.', 'MFA and network policy on data platforms, and rotation of credentials seen in infostealer logs.')}
+<p>And with Snowflake it was the old password. Some had been stolen years before. Nobody had told the companies, and nobody had asked. A stolen password does not become harmless with time. It waits.</p>
 ''', kw=['Colonial Pipeline', 'Uber 2022', 'MGM Resorts', 'Scattered Spider', 'Storm-0558', 'CSRB', 'Change Healthcare', 'Snowflake', 'UNC5537', 'MFA fatigue', 'help desk social engineering'])
 
 K.lesson('dwell', 'Time inside: why detection speed matters', f'''
-{talk('In many cases the attackers were inside for days before the damage. At Change Healthcare it was nine days between the first login and the ransomware. Every one of those days was a chance to notice a strange login, a new admin or a big data transfer. The program counts the days. The shorter the time from entry to detection, the smaller the damage. That is why the last chapter on identity detection matters so much.')}
+<h3>Nine days</h3>
+<p>A burglar breaks in on Monday. The alarm goes off only the next week on Wednesday, when they are already carrying out the piano. In between they slept in the guest room.</p>
+<p>The time between the break-in and the discovery has a name in the profession: dwell time. In films an attack takes three minutes. In reality an attacker needs days. They have to find out where they are at all, which computers there are, where the valuable things lie and how they can get rights. In doing so they make a noise: strange logins, searches, new accounts, large copies at night.</p>
 {poly('dwell', 'Days from the first login to the damage', py=r"""
 from datetime import date
 
@@ -82,18 +100,18 @@ for (const caughtOn of [1, 3, 9]) {
   console.log(`caught on day ${caughtOn}: ${days - caughtOn} days of warning left`);
 }
 """)}
+<p>The program calculates it for Change Healthcare. The first login on 12 February, the encryption on 21 February: nine days. Then it asks what would have been left if somebody had noticed. On the first day: eight days&rsquo; head start. On the third: six. On the ninth: none.</p>
 {note('JavaScript months start at 0, so February is 1. Python’s date uses 2 for February. Small details like this cause real bugs.', 'tip')}
+<h3>What one could have seen in nine days</h3>
+<p>Let us go through such a period, as it typically goes. On day 1 there is a login from a place from which this account has never logged in before. On day 2 this account asks the directory for a list of all administrators, something that a normal employee never does. On day 4 a new account appears. On day 6 a tool for remote control runs on a server on which there was none before. On days 7 and 8 huge amounts flow out at night. On day 9 the screens go dark.</p>
+<p>There are five opportunities. It is enough to use one of them. This is good news. The attacker has to do everything right for nine days, and you need to pay attention once.</p>
+<p>That turns the usual saying round. One often hears that the attacker has to be successful only once and the defender always. That is true at the front door. As soon as they are inside, it is the other way round.</p>
+<p>So measure two times: how long does it take until we notice something, and how long from then until it is over? You do not need a real attack for this. The exercise with the test account from the previous chapter gives you both numbers.</p>
 ''', kw=['dwell time', 'time to detect', 'days inside', 'Change Healthcare timeline'])
 
 K.lesson('fixes', 'The fixes, ranked', f'''
-{talk('Put the six cases side by side and the fixes repeat. Phishing resistant MFA on every remote path would have stopped three of them at the door. Strong help desk checks would have stopped one. Protecting signing keys and checking tokens strictly would have stopped another. Removing old accounts and moving secrets out of scripts cut the rest. None of these is new or expensive compared with the damage. The hard part is doing them everywhere, with no forgotten corners.')}
-{controls([
-    ['Phishing resistant MFA everywhere', 'Stops stolen passwords and push fatigue at the door', 'IdP, VPN, remote portals, data platforms'],
-    ['Help desk verification', 'No reset without strong proof, extra care for admins', 'Service desk process'],
-    ['Account hygiene', 'Remove unused and old accounts quickly', 'Identity governance'],
-    ['Secrets in a vault', 'No passwords or keys in scripts and shares', 'Secrets manager, code scanning'],
-    ['Key protection and token checks', 'Keys in HSMs, validate issuer, key and audience', 'IdP and every API'],
-    ['Identity detection', 'Catch the days between entry and damage', 'SIEM, ITDR']])}
+<h3>The same six sentences</h3>
+<p>If you put the remedies side by side, the list is astonishingly short.</p>
 {table(['Breach', 'Way in', 'Fix at step 1'], [
     ['Colonial 2021', 'Old VPN account, no MFA', 'MFA on remote access, remove old accounts'],
     ['Uber 2022', 'Push fatigue', 'Number matching or passkeys'],
@@ -101,10 +119,25 @@ K.lesson('fixes', 'The fixes, ranked', f'''
     ['Storm-0558 2023', 'Forged tokens', 'Key protection, strict validation'],
     ['Change Healthcare 2024', 'Portal without MFA', 'MFA on remote access'],
     ['Snowflake customers 2024', 'Old passwords, no MFA', 'MFA, network policy, rotation']])}
+<p>Three times it says a second factor. If you do only one thing after this chapter, then it is this: make a list of all the places at which one can log in from outside, and put a tick beside each one that demands a second factor resistant to phishing. The ones without a tick are your work for the next month.</p>
+{controls([
+    ['Phishing resistant MFA everywhere', 'Stops stolen passwords and push fatigue at the door', 'IdP, VPN, remote portals, data platforms'],
+    ['Help desk verification', 'No reset without strong proof, extra care for admins', 'Service desk process'],
+    ['Account hygiene', 'Remove unused and old accounts quickly', 'Identity governance'],
+    ['Secrets in a vault', 'No passwords or keys in scripts and shares', 'Secrets manager, code scanning'],
+    ['Key protection and token checks', 'Keys in HSMs, validate issuer, key and audience', 'IdP and every API'],
+    ['Identity detection', 'Catch the days between entry and damage', 'SIEM, ITDR']])}
+<h3>Why simple things are so hard</h3>
+<p>If the remedies are so simple and so well known, why do they still fail? Because the difficulty lies in the word &ldquo;everywhere&rdquo;. 98 percent sounds excellent. With 500 entrances it means ten open doors. An attacker does not try the 490 good ones. They look for the ten.</p>
+<p>And the ten are not evenly distributed. They are where nobody feels responsible: with the company that was bought, with the old partner, in the test environment, with the account of the service provider. Whoever wants to find them must not look at the plan of the network, because they are not on it. Ask the accounts department for which services you pay. Search from the outside for everything that carries your name. Ask in each department: &ldquo;Is there anything that you log in to that we do not know about?&rdquo;</p>
+<p>There is a second reason. Nobody is praised for something that did not happen. If you remove 40 old accounts, then nobody will congratulate you. So make it visible: &ldquo;This month we closed 40 doors, and one of them was like the one at Colonial Pipeline.&rdquo; With the story beside it, everybody understands the number.</p>
 {see('zero-trust', 'zt-itdr', 'Identity threat detection', 'How to catch the days in between.')}
+<h3>Your own report</h3>
+<p>You do not have to wait for a catastrophe. Take the next small incident, such as an employee who fell for a phishing mail, and write a report on one page: what happened, when it was noticed, what helped, what we will change. Leave out the name. If somebody has to be afraid of being named, then next time nobody will report anything, and you will be blind.</p>
 ''', kw=['phishing resistant MFA', 'help desk verification', 'account hygiene', 'secrets vault', 'key protection', 'token validation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Six large break-ins, and in every case it began with an identity: a forgotten account, a tired person, a call to the help desk, a stolen key, a page without a second factor, an old password. A second factor resistant to phishing on every entrance would have stopped several of them at the first step. At Change Healthcare nine days passed until the damage, and every day was a chance to notice it. The remedies are well known. What is difficult is to have them everywhere, including in the corners for which nobody feels responsible. Read reports like a pilot, and write your own without blaming anybody.</p>
 {recap([
     '<b>Why</b>: breach reports are crash reports. Almost every big breach started with an identity.',
     '<b>Cases</b>: Colonial, Uber, MGM, Storm-0558, Change Healthcare, Snowflake customers.',
@@ -116,6 +149,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<p>Six cases and their ways in.</p>',
     '<p>Mapping each case to controls and detections.</p>',
     '<p>Running blameless reviews and sharing lessons across teams.</p>')}
+<p>A wrong belief: &ldquo;That happened to them because they were careless.&rdquo; These were companies with large security departments and good people. If you believe that it only happens to the careless, you will not look for your own ten doors.</p>
 {grow('Explain the crash report.', 'Match a breach to its fix.', 'Lead a post incident review.')}
 {files('Two tasks: map a breach to its fix and count days inside.')}
 ''', kw=['summary', 'recap'])
