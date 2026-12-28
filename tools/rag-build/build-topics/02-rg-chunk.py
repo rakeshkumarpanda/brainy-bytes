@@ -147,26 +147,61 @@ ORDER BY best_dist;'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Why we cut documents into pieces', f'''
-{talk('A whole manual is too big to embed as one vector and too big to paste into a prompt. One vector for fifty pages would be a blurry average of everything in it. So we cut documents into chunks, embed each chunk, and retrieve only the few that match. The art is in where to cut. Cut in the middle of a sentence and the fact falls apart. Make chunks too big and each one is about many things, so it matches nothing well. Make them too small and they lose the words around them that give them meaning. The animation lets you try three ways to cut the same page.')}
+<h3>Cutting a cake with writing on it</h3>
+<p>There is a birthday cake on the table with writing on it: &ldquo;Happy birthday, dear Meera&rdquo;. It has to be cut, because nobody can eat it whole. But how? If you cut without looking, one guest gets &ldquo;ppy bi&rdquo; and another &ldquo;eera&rdquo;. If you cut between the words, everybody has something they can read.</p>
+<p>A document must be cut too. An embedding model can only take a limited amount of text, and a language model should not have to read a hundred pages to find one sentence. The pieces are called chunks, and the cutting is called chunking.</p>
+<h3>Why not one vector per document</h3>
+<p>You could simply calculate one vector for the entire manual. But remember what a vector is: a point that stands for the meaning of the text. A manual with 50 pages is about refunds, batteries, delivery, warranty and the address of the company. The point lies somewhere in the middle of all these subjects, and that means near none of them. It is like mixing all the colours of a paintbox. The result is brown, whatever was in it.</p>
+<p>If you ask about the battery, you want the vector of the paragraph about the battery. So each paragraph needs a vector of its own.</p>
+<p>And why not cut as small as possible, one vector for each sentence? &ldquo;It is paid within 7 days.&rdquo; That is a wonderfully short piece. But what is &ldquo;it&rdquo;? The sentence before it said so, and that is now in another piece. Too large means blurred, too small means without context. Chunking is the search for the middle.</p>
 {wwh('Chunking splits each document into retrievable pieces, each with its own embedding and metadata.',
      'Chunk boundaries decide what a search can find. A fact split across two chunks is found by neither.',
      'Split on structure first, keep sentences whole, pick a size by measurement, add small overlap or context, and keep links back to the parent section.')}
+<h3>See a fact cut in half</h3>
+<p>The animation cuts a page with three paragraphs. It begins with the simplest method: a cut every 60 characters, no matter what stands there.</p>
 {viz('rgchunk')}
+<p>Read the first two pieces. One ends with &ldquo;are paid within 7 day&rdquo;, and the next begins with &ldquo;s of the return&rdquo;. The most important fact on this page, the 7 days, has been cut in two. A question about it now finds a piece in which the sentence stops in the middle.</p>
+<p>You notice something else too. The fourth piece contains the end of the refund rules and the beginning of the battery care. It is about two subjects, and its vector lies between them.</p>
+<p>Now choose the second and the third method with the controls. When cutting at sentences each piece can be read. When cutting at paragraphs each piece is about one subject. The page has not changed, nor has the model. Only the scissors were moved, and the search becomes better.</p>
 {see('genai', 'ga-chunk', 'Generative AI: chunking', 'The short introduction to chunking inside the LLM course.')}
 ''', kw=['chunking', 'chunk size', 'text splitting', 'chunk boundaries'])
 
 K.lesson('basic', 'Fixed, sentence and recursive splitting', f'''
-{talk('The simplest splitter counts characters or tokens and cuts every N, with a little overlap so a sentence cut at the edge also appears in the next chunk. It is quick but blind. A sentence packer adds whole sentences until the next one would not fit. A recursive splitter, the default in LangChain, tries paragraph breaks first, then line breaks, then spaces, and only cuts a word as a last resort. Markdown and HTML aware splitters go further and cut at headings, so each chunk is one section.')}
+<h3>The blind scissors</h3>
+<p>The simplest method counts characters and cuts every N. To soften the damage a little, one lets the pieces overlap. The end of one is repeated at the beginning of the next. If a sentence is cut at the edge, it stands complete in the neighbouring piece, provided it is not longer than the overlap.</p>
 {run('sizes')}
+<p>Compare both halves of the output. With the blind scissors the first piece ends exactly after &ldquo;return&rdquo;, without the full stop, and that was luck. The third begins with &ldquo;goes back to the card&rdquo;, without anyone knowing what goes back. In the second half whole sentences are packed until the next would no longer fit. The result is two pieces, and each can be understood.</p>
+<p>The overlap has a price. With 60 characters and an overlap of 15, a quarter of everything is stored twice. This costs space, and the search often brings two neighbouring pieces that say nearly the same. In the prompt this wastes room that could have been used for something new.</p>
+<h3>Scissors that can see</h3>
+<p>Better scissors look at how the text is built. A text consists of paragraphs, these of lines, these of sentences, and these of words. The larger the boundary, the better the place for a cut. Recursive splitting tries the boundaries from large to small.</p>
+<p>First it cuts at the empty lines between paragraphs. If a piece is small enough, it stays. If it is too large, only this piece is cut further, now at line breaks. If there is still a piece that is too large, then at the end of a sentence, and only in the greatest need between two words.</p>
 {ts('recursive_split.ts', RECURSIVE_TS, {2: 'A piece that already fits is returned as it is.', 6: 'Split on the biggest separator still left.', 13: 'A part that is still too long is split again with the smaller separators.'})}
+<p>The word recursive means that the function calls itself, each time with the next smaller boundary. The page in the example has two paragraphs, and the limit is 40 characters. The second paragraph fits and stays whole, including its heading &ldquo;Battery&rdquo;. The first one is too long and is divided further: &ldquo;Refunds&rdquo;, &ldquo;Paid within 7 days of the return&rdquo;, &ldquo;Keep the box.&rdquo;</p>
+<p>Look at the result critically. &ldquo;Refunds&rdquo; now stands alone as a piece of its own. This is a heading without a text, useless for the search. And the sentence below it has lost its heading. Forty characters are simply too few. With real sizes of a few hundred this happens less often, but it does happen, and we will solve it in the next lesson with the path of headings.</p>
 {show('langchain_split.py', LC_PY, {5: 'Size is counted in characters unless you pass a token counting length function.', 7: 'Paragraphs first, then lines, then words, then characters.'}, 'python')}
+<p>In practice you do not have to write this function yourself. LangChain&rsquo;s text splitter is widely used and works in just this way. If your documents are in Markdown, there are splitters that cut at the headings. This is usually the best choice of all, because the author of the text has already told you where a subject ends.</p>
+<h3>Characters are not tokens</h3>
 {note('Size can be counted in characters or tokens. Embedding models have a token limit, so check that your largest chunk fits it.', 'warn')}
+<p>Embedding models count in tokens, not in characters. A token is a piece of a word. In English one token corresponds to about 4 characters, so 800 characters are about 200 tokens. In Hindi, Tamil or in program code it can be twice as many tokens for the same length or even more.</p>
+<p>If a piece is longer than the model allows, one of two things happens. Either you get an error message. Or the rest is cut off without a word, and nobody notices that the last third of every piece is not in the vector. So check it once with your longest piece.</p>
 ''', kw=['fixed size chunking', 'overlap', 'sentence splitting', 'recursive splitter', 'RecursiveCharacterTextSplitter', 'Markdown splitter', 'tokens'])
 
 K.lesson('smart', 'Semantic, contextual and late chunking', f'''
-{talk('Smarter methods look at meaning. Semantic chunking embeds each sentence and starts a new chunk where neighbouring sentences stop being similar, so each chunk covers one idea. Contextual chunking fixes a different problem: a chunk that says It is paid within 7 days does not say what it is. Anthropic’s Contextual Retrieval, published in September 2024, asks a language model to write 50 to 100 tokens of context for each chunk and puts it in front before embedding and keyword indexing. In their tests, failed top 20 retrievals fell by 35 percent with contextual embeddings, 49 percent with contextual keyword search added, and 67 percent with re-ranking on top. Late chunking, from Jina AI in 2024, runs the whole document through a long context embedding model first and cuts the token vectors into chunks afterwards, so each chunk vector already knows its surroundings.')}
+<h3>Cutting where the subject changes</h3>
+<p>What do you do with a text without headings, such as the transcript of a conversation? You would read it and draw a line wherever something new begins. Semantic chunking does precisely this. It calculates a vector for each sentence and compares neighbours. As long as they are similar, they belong together. If the similarity suddenly drops, a new piece begins.</p>
 {run('semantic')}
+<p>The program uses common words in place of real vectors. Between the sentences about refunds the similarity is 0.33. Between &ldquo;gift card&rdquo; and &ldquo;battery&rdquo; it is 0.00, so a cut is made there. Between the two battery sentences it is 0.14, and to the delivery sentence it is 0.00 again. The result is three pieces with one subject each.</p>
+<p>It sounds convincing, but it is not always worth it. A vector has to be calculated for every sentence, and the threshold has to be found. In several comparisons simple recursive splitting was just as good for well-structured texts. Take semantic chunking for texts that really have no structure.</p>
+<h3>Who is &ldquo;it&rdquo;</h3>
+<p>The second problem is the context. &ldquo;It is paid within 7 days of the return.&rdquo; You know which product and which rule are meant, because you have the document before you. The search only has this sentence.</p>
+<p>The solution is to put a small note in front of every piece before it is turned into a vector.</p>
 {run('context')}
+<p>The program takes the title of the document and the section for this. &ldquo;It is paid within 7 days&rdquo; becomes &ldquo;From XJ-4471 help centre, section Refunds. It is paid within 7 days of the return.&rdquo; Now this piece can be found by &ldquo;refund&rdquo; and by &ldquo;XJ-4471&rdquo;, and both words were missing before. This costs nothing, because the headings are already there.</p>
+<p>Anthropic went one step further in September 2024 and called it Contextual Retrieval. A language model reads the whole document and writes a short explanation for every single piece, 50 to 100 tokens long. For example: &ldquo;This section comes from the return policy for the XJ-4471 and describes when the money is refunded.&rdquo; In their tests the number of failed searches fell by 35 percent with contextual vectors alone. With contextual word search in addition it was 49 percent, and with re-ranking after that 67 percent.</p>
+<p>One call per piece sounds expensive. But it is needed only once, and since the same document is sent again and again, many providers offer a considerable discount for repeated text.</p>
+<h3>First read, then cut</h3>
+<p>Late chunking by Jina AI, also from 2024, turns the order around. Normally the text is cut first, and then every piece is read by the model separately. Here the model first reads the entire document. In doing so, each word gets a vector that already knows its surroundings. The word &ldquo;it&rdquo; knows that it means the refund. Only then are the word vectors grouped into pieces and averaged.</p>
+<p>This is elegant, and it needs no language model. But the embedding model must be able to read long texts, and the document has to fit into it.</p>
 {versus('Smarter chunking', ['Method', 'Idea', 'Cost', 'Best for'], [
     ['Semantic', 'Cut where meaning shifts', 'One embedding per sentence', 'Long text without headings'],
     ['Contextual', 'Add a short note about the document to each chunk', 'One LLM call per chunk, once', 'Chunks full of it, they and this'],
@@ -176,32 +211,49 @@ K.lesson('smart', 'Semantic, contextual and late chunking', f'''
 ''', kw=['semantic chunking', 'contextual retrieval', 'contextual embeddings', 'late chunking', 'Jina', 'Anthropic'])
 
 K.lesson('parent', 'Small to search, big to read', f'''
-{talk('There is a tension. Small chunks match questions precisely, but the model needs more surrounding text to answer well. The answer is to store both. Search over small chunks, then hand the model the larger section each hit belongs to. LlamaIndex calls versions of this sentence window retrieval and auto merging retrieval. Others call it parent document retrieval. In PostgreSQL it is just a foreign key from chunks to sections and a join.')}
+<h3>The index at the back of the book</h3>
+<p>At the back of a specialist book there is an index. You look for &ldquo;refund&rdquo; and find &ldquo;page 84&rdquo;. You do not read the index in place of the book. You turn to page 84 and read the whole section.</p>
+<p>This is how a contradiction can be resolved that has accompanied us through the whole chapter. For finding, small pieces are better, because each is about just one thing. For answering, large pieces are better, because the language model needs the context. So take both. Search in the small ones, and give the language model the large one to which the hit belongs.</p>
+<p>This is called parent document retrieval. The small piece is the child, the section is the parent. In a database you need nothing more than a column with the number of the section.</p>
 {pg('Search small chunks, return their parent section', PARENT_SQL, {2: 'Distance from each small chunk to the question vector.', 5: 'Keep the three closest chunks.', 7: 'Join to the section each chunk came from.', 9: 'Group so one section appears once even if several of its chunks matched.'}, setup_sql=PARENT_SETUP)}
+<p>The search finds the three nearest small pieces. All three belong to the section about refunds. The JOIN fetches this section, and GROUP BY makes sure that it appears only once and not three times. In the output you see one row: Refunds, the full text, the best distance 0.011, and 3 pieces that matched.</p>
+<p>This last number is useful. A section in which three pieces match is probably more relevant than one in which a single sentence happened to fit.</p>
 {pglab('Which sections do the battery chunks belong to', 'Return <b>id</b> and the section <b>title</b> of the 2 chunks closest to <code>[0.1,0.2,0.85]</code> by L2 distance (<code>&lt;-&gt;</code>), closest first.',
        "SELECT id, body\nFROM chunks\nORDER BY id\nLIMIT 2;",
        "SELECT c.id, s.title\nFROM chunks c\nJOIN sections s ON s.id = c.section_id\nORDER BY c.embedding <-> '[0.1,0.2,0.85]'\nLIMIT 2;",
        setup_sql=PARENT_SETUP, hint='JOIN chunks to sections on section_id and order by the distance to the given vector.')}
+<p>There is a simpler variant of this. You search for single sentences and give the model two sentences before and two after each hit. This is called sentence window retrieval. It works well for flowing text without clear sections.</p>
+<h3>Which size is right</h3>
 {table(['Setting', 'Common starting point', 'Then'], [
     ['Chunk size', 'A few hundred tokens, one idea each', 'Try smaller and larger on your golden set'],
     ['Overlap', 'About 10 to 20 percent, or one sentence', 'Drop it if you use parent sections'],
     ['Boundaries', 'Headings and paragraphs', 'Never mid sentence'],
     ['Metadata', 'Source, heading path, position', 'Needed for citations and filters']])}
+<p>There is no number that is right for everyone. But there is a way of finding yours. Cut your documents three times, with 200, 400 and 800 tokens. Ask the questions of your golden set each time and compare the recall. This takes half a day and answers the question better than any article.</p>
+<p>In doing so compare fairly. If you put 5 pieces of 800 tokens into the prompt, then it is 4,000 tokens. With pieces of 200 tokens the same space holds 20. So compare 5 large ones with 20 small ones, and not 5 with 5.</p>
 {note('These are starting points used by many teams, not rules. The chunk size that wins is the one that scores best on your own questions in the retrieval metrics chapter.', 'tip')}
+<p>Different kinds of documents need different scissors. A collection of questions and answers is cut so that each question stays with its answer. A contract is cut by paragraphs. In program code one function stays together. In a table every piece gets the header row again. If you handle all of this with a single rule, you will be fighting the same three kinds of documents for ever.</p>
 ''', kw=['parent document retrieval', 'small to big', 'sentence window', 'auto merging', 'chunk size', 'overlap'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners split every N characters. Intermediate learners use recursive or heading aware splitters with overlap. Professionals choose size by measurement and use parent sections. Experts add contextual or late chunking where it pays and handle tables, code and lists with their own rules.')}
+<h3>Many small decisions</h3>
+<p>The beginner cuts every 1,000 characters and is happy that it works. This is all right for a first attempt. Then the first strange answer comes, and on looking more closely they see a sentence that was cut in the middle.</p>
+<p>After that they look at the pieces, and that is the most important step. Print fifty of them at random and read them. For each one ask yourself: if I found this slip of paper on the street, would I know what it is about? If the answer is often no, then headings or context are missing. This test needs no technology and is astonishingly reliable.</p>
+<p>Professionals measure sizes and use parent sections. Experts decide separately for each kind of document. And all of them have had the experience that a better cut has brought more than a better model.</p>
 {ladder(
     '<p>Cut text into pieces small enough to embed.</p>',
     '<p>Recursive and heading aware splitting, overlap, sentence boundaries.</p>',
     '<p>Measured chunk sizes, parent child retrieval, heading paths.</p>',
     '<p>Contextual and late chunking, special handling for tables and code.</p>')}
+<p>A wrong belief: since language models can now read hundreds of thousands of words, chunking is a thing of the past. The model does not have to read everything just because it can. You would pay for the whole manual with each question and wait for it, and the one important sentence would have to be found among a hundred thousand others. Cutting remains, only the pieces may be larger today.</p>
 {grow('Explain why boundaries matter.', 'Compare three chunk sizes on a golden set.', 'Design chunking for a mixed document library.')}
+<h3>Find your own size</h3>
+<p>The lab is the experiment that was described above. Add the path of headings at the end and measure once more. In many collections this one line brings more than the whole search for the best size.</p>
 {lab('Find your chunk size', 'Chunk your lab documents at 200, 400 and 800 tokens with the recursive splitter. Run the golden set from the retrieval metrics chapter against each and compare recall@5. Then add heading paths and run it again.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Large documents are cut into pieces, because a single vector for many subjects says nothing. Too large blurs, too small loses the context. Cut at paragraphs and headings and never in the middle of a sentence. A path of headings or a short note tells each piece where it comes from. Search in small pieces and give the model the section around them. You find the right size by measuring with your own questions.</p>
 {recap([
     'Chunks decide what search can find. <b>Never cut a fact in half.</b>',
     '<b>Recursive</b> splitting tries paragraphs, lines and words in that order. Heading aware splitting keeps sections whole.',
