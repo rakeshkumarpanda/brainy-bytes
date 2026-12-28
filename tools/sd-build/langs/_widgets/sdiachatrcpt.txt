@@ -1,0 +1,68 @@
+//== java
+// the phone has saved up to n
+void confirm(String ben, String chat, long n) {
+@got     delivered.merge(new Place(ben, chat), n, Math::max);
+}
+
+// he has seen up to n
+void openChat(String ben, String chat, long n) {
+@red     read.merge(new Place(ben, chat), n, Math::max);
+}
+
+String ticks(long n) {
+@tick     if (n <= read.get(bensPlace)) return "read";
+@tick     if (n <= delivered.get(bensPlace)) return "delivered";
+@tick     return "sent";
+}
+//== typescript
+// the phone has saved up to n
+function confirm(ben: string, chat: string, n: number): void {
+@got   delivered[ben][chat] = Math.max(delivered[ben][chat], n);
+}
+
+// he has seen up to n
+function openChat(ben: string, chat: string, n: number): void {
+@red   read[ben][chat] = Math.max(read[ben][chat], n);
+}
+
+function ticks(n: number): string {
+@tick   if (n <= read[ben][chat]) return "read";
+@tick   if (n <= delivered[ben][chat]) return "delivered";
+@tick   return "sent";
+}
+//== go
+// the phone has saved up to n
+func confirm(ben, chat string, n int) {
+@got 	at := Place{ben, chat}
+@got 	delivered[at] = max(delivered[at], n)
+}
+
+// he has seen up to n
+func openChat(ben, chat string, n int) {
+@red 	at := Place{ben, chat}
+@red 	read[at] = max(read[at], n)
+}
+
+func ticks(n int) string {
+@tick 	if n <= read[bensPlace] { return "read" }
+@tick 	if n <= delivered[bensPlace] { return "delivered" }
+@tick 	return "sent"
+}
+//== rust
+// the phone has saved up to n
+fn confirm(&mut self, at: Place, n: u64) {
+@got     let old = self.delivered.entry(at).or_insert(0);
+@got     *old = n.max(*old);
+}
+
+// he has seen up to n
+fn open_chat(&mut self, at: Place, n: u64) {
+@red     let old = self.read.entry(at).or_insert(0);
+@red     *old = n.max(*old);
+}
+
+fn ticks(&self, at: &Place, n: u64) -> &'static str {
+@tick     if n <= self.read[at] { return "read"; }
+@tick     if n <= self.delivered[at] { return "delivered"; }
+@tick     "sent"
+}

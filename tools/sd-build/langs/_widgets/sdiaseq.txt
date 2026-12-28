@@ -1,0 +1,49 @@
+//== java
+// way 1: a number between the neighbours
+@num double place = (left.place() + right.place()) / 2;
+@nsort letters.sort(comparing(Letter::place).thenComparing(Letter::name));
+// way 2: the letter to the left
+@aft Letter letter = new Letter(name, left.name(), ch);
+void walk(Letter letter, List<Letter> text) {
+@walk     text.add(letter);
+@walk     for (Letter child : sorted(lettersAfter(letter))) {
+@walk         walk(child, text);
+@walk     }
+}
+//== typescript
+// way 1: a number between the neighbours
+@num const place = (left.place + right.place) / 2;
+@nsort letters.sort((a, b) => a.place - b.place || compare(a.name, b.name));
+// way 2: the letter to the left
+@aft const letter: Letter = { name, after: left.name, char };
+function* walk(letter: Letter): Generator<Letter> {
+@walk   yield letter;
+@walk   for (const child of sorted(lettersAfter(letter))) {
+@walk     yield* walk(child);
+@walk   }
+}
+//== go
+// way 1: a number between the neighbours
+@num place := (left.Place + right.Place) / 2
+@nsort slices.SortFunc(letters, byPlaceThenName)
+// way 2: the letter to the left
+@aft letter := Letter{Name: name, After: left.Name, Char: char}
+func walk(letter Letter, yield func(Letter)) {
+@walk 	yield(letter)
+@walk 	for _, child := range sorted(lettersAfter(letter)) {
+@walk 		walk(child, yield)
+@walk 	}
+}
+//== rust
+// way 1: a number between the neighbours
+@num let place = (left.place + right.place) / 2.0;
+@nsort letters.sort_by(|a, b| a.place.total_cmp(&b.place)
+@nsort     .then(a.name.cmp(&b.name)));
+// way 2: the letter to the left
+@aft let letter = Letter { name, after: left.name, ch };
+fn walk(&self, letter: &Letter, text: &mut Vec<char>) {
+@walk     text.push(letter.ch);
+@walk     for child in sorted(self.letters_after(letter)) {
+@walk         self.walk(child, text);
+@walk     }
+}

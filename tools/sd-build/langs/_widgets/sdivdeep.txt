@@ -1,0 +1,41 @@
+//== java
+@app double appLoad = reads + writes;
+@cch double cacheLoad = reads;
+@db double dbLoad = reads * (1 - hit) + writes;
+@loop for (Box box : boxes) {
+@n     int nodes = (int) Math.ceil(box.load() / box.oneNode());
+@x     double times = box.load() / box.oneNode();
+@x     // how far past one node
+}
+@pick Box deepDive = Collections.max(boxes,
+@pick     Comparator.comparing(Box::times));
+//== typescript
+@app const appLoad = reads + writes;
+@cch const cacheLoad = reads;
+@db const dbLoad = reads * (1 - hit) + writes;
+@loop for (const box of boxes) {
+@n   box.nodes = Math.ceil(box.load / box.oneNode);
+@x   box.times = box.load / box.oneNode;  // how far past one node
+}
+@pick const deepDive = boxes.reduce(
+@pick   (a, b) => b.times > a.times ? b : a);
+//== go
+@app appLoad := reads + writes
+@cch cacheLoad := reads
+@db dbLoad := reads*(1-hit) + writes
+deepDive := boxes[0]
+@loop for _, box := range boxes {
+@n 	nodes := math.Ceil(box.Load / box.OneNode)
+@x 	times := box.Load / box.OneNode // how far past one node
+@pick 	if times > deepDive.Times() { deepDive = box }
+}
+//== rust
+@app let app_load = reads + writes;
+@cch let cache_load = reads;
+@db let db_load = reads * (1.0 - hit) + writes;
+@loop for b in &mut boxes {
+@n     b.nodes = (b.load / b.one_node).ceil();
+@x     b.times = b.load / b.one_node;     // how far past one node
+}
+@pick let deep_dive = boxes.iter()
+@pick     .max_by(|a, b| a.times.total_cmp(&b.times));

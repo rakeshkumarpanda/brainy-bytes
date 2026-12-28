@@ -1,0 +1,43 @@
+//== java
+Response handle(Request request, Server server, Sessions sessions) {
+@pick     // the load balancer may send this user to any server
+@get     // memory or shared store
+@get     Session session = sessions.get(request.cookie());
+@miss     if (session == null) {
+@login         return redirect("/login");    // the user is logged out
+    }
+@ok     return server.render(session.user());
+}
+//== typescript
+async function handle(request: Request, server: Server,
+                      sessions: Sessions): Promise<Response> {
+@pick   // the load balancer may send this user to any server
+@get   // memory or shared store
+@get   const session = await sessions.get(request.cookie);
+@miss   if (!session) {
+@login     return redirect("/login");        // the user is logged out
+  }
+@ok   return server.render(session.user);
+}
+//== go
+func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
+@pick 	// the load balancer may send this user to any server
+@get 	// memory or shared store
+@get 	session, ok := s.sessions.Get(cookieOf(r))
+@miss 	if !ok {
+@login 		http.Redirect(w, r, "/login", 302) // the user is logged out
+		return
+	}
+@ok 	s.render(w, session.User)
+}
+//== rust
+fn handle(request: &Request, server: &Server,
+          sessions: &Sessions) -> Response {
+@pick     // the load balancer may send this user to any server
+@get     // memory or shared store
+@get     let session = sessions.get(&request.cookie);
+@miss     let Some(session) = session else {
+@login         return redirect("/login");    // the user is logged out
+    };
+@ok     server.render(&session.user)
+}
