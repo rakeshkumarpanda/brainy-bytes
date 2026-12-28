@@ -49,6 +49,11 @@ K.lesson('parts', 'The parts of a zero trust decision', f'''
 <h3>Where the judge gets the files from</h3>
 <p>A judge without files can only guess. So the most important part of the work is not the engine but what goes into it. The identity provider says who is there and how they logged in. The device management says how the laptop is doing. The logs say what is normal for this person. Lists of known dangerous addresses come from outside.</p>
 <p>Before you buy an engine, go through this list and ask for each source: do we have this at all, is it correct, and how old is it? If the list of the devices is from last month, then the judge is deciding about last month.</p>
+<h3>Where the guard may stand</h3>
+<p>The guard can stand in different places, and each has advantages. In front of the application, as a proxy: then the application does not have to be changed, not even the one from 2009. But the proxy sees only that somebody opens a page. It does not know that on this page there are three buttons, and that one of them is dangerous.</p>
+<p>Inside the application: then the guard can check every individual button. In exchange somebody has to build it in, and for a purchased program that is not possible.</p>
+<p>Between the services, in a mesh: then it checks which program is speaking to which. About the person behind it, it knows only what the program tells it.</p>
+<p>Most companies need two of them. A proxy in front as a rough filter, &ldquo;may Ana go into the payroll at all?&rdquo;, and inside a finer one, &ldquo;may she see this one salary?&rdquo;. It is like a hospital: at the entrance somebody asks about your appointment, and in front of the operating theatre there is one more door.</p>
 ''', kw=['policy engine', 'policy administrator', 'policy enforcement point', 'PE', 'PA', 'PEP', 'NIST SP 800-207', 'data sources', 'signals'])
 
 K.lesson('algo', 'Trust algorithms: rules or scores', f'''
@@ -141,6 +146,12 @@ K.lesson('continuous', 'Continuous evaluation', f'''
 <p>The program has three sessions. First comes the message that Ana&rsquo;s device is no longer healthy. Only her session in the payroll is ended, because it demands a healthy device. Her e-mails continue. Then her password is reset. Now the remaining session ends as well. Ben is not affected by any of this. Notice how precise this is: it does not affect everybody, and it does not affect everything. The answer fits the event.</p>
 <h3>What an application has to be able to do</h3>
 <p>This only works if the application can really end a session. Try it out. Many applications write the token once into a cookie and never ask again. There the best message has no effect. If you are building something yourself, then keep a small list of the sessions that have been ended, and look in it with each request. It is short, since an entry can be deleted as soon as the token would have expired anyway.</p>
+<h3>Three messages and three answers</h3>
+<p>Not every message deserves the same reaction. If you treat all of them alike, then either people are constantly thrown out or nothing happens.</p>
+<p>&ldquo;The session was revoked.&rdquo; Somebody has decided this on purpose, for example because of a theft. End it immediately, everywhere, without asking.</p>
+<p>&ldquo;The device is no longer compliant.&rdquo; It may be an infection, or it may be an update that is three days late. So look at the thing behind the door. End the payroll. For the wiki it is enough to demand a new check at the next opportunity.</p>
+<p>&ldquo;The risk of this person has risen.&rdquo; That is a suspicion and not a fact. Do not throw anybody out for a suspicion. Demand a fresh proof with the next sensitive action. If it was really Ana, then she puts her finger on the sensor and works on.</p>
+<p>Write down such a table for your own applications: in the rows the messages, in the columns the applications, and in each field one word. It fits on half a page and saves a discussion at three in the morning.</p>
 ''', kw=['continuous evaluation', 'Shared Signals Framework', 'CAEP', 'RISC', 'Continuous Access Evaluation', 'session revoked', 'credential change', 'real time'])
 
 K.lesson('build', 'Building a policy layer that lasts', f'''
