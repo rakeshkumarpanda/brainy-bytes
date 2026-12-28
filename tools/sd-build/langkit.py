@@ -47,7 +47,7 @@ RUST_OWN = {'std', 'core', 'alloc', 'crate', 'self', 'super'}
 GO_MODS = ['github.com/jackc/pgx/v5', 'github.com/redis/go-redis/v9', 'github.com/twmb/franz-go/pkg/kadm', 'github.com/twmb/franz-go',
            'golang.org/x/crypto', 'google.golang.org/grpc', 'google.golang.org/protobuf', 'go.opentelemetry.io/otel/sdk/metric',
            'go.opentelemetry.io/otel/sdk', 'go.opentelemetry.io/otel', 'github.com/graphql-go/graphql', 'github.com/gorilla/websocket']
-CRATES = set('aes_gcm argon2 async_graphql async_trait base64 chrono ed25519_dalek flate2 hex hmac md5 postgres prost rand rdkafka redis rustls serde serde_json sha2 tokio tokio_postgres tonic tonic_prost uuid'.split())
+CRATES = set('aes_gcm argon2 async_graphql async_trait base64 chrono ed25519_dalek flate2 hex hmac md5 postgres prost rand rdkafka redis rustls serde serde_json sha1 sha2 tokio tokio_postgres tonic tonic_prost uuid'.split())
 
 
 def parse(text):
