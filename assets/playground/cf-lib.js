@@ -403,6 +403,7 @@
         case 'Object': case 'object': { const ci = I.synthClass('Object', null); ci.builtin = true; const o = new Obj(ci); return o; }
         case 'Optional': v = opt(args[0], tys[0]); break;
         case 'string':
+          if (lang === 'java' && args[0] instanceof Arr && args[0].et && args[0].et.n === 'byte') return new TextDecoder().decode(Uint8Array.from(args[0].a, b => b & 255));
           if (lang === 'cs' && args.length === 2) return chr(toNum(args[0])).repeat(Math.max(0, toNum(args[1])));
           if (lang === 'cs' && args.length === 1 && args[0] instanceof Arr) return args[0].a.map(c => chr(c)).join('');
           return args.length ? (args.length === 2 && typeof args[1] === 'number' && typeof args[0] !== 'string' ? chr(args[1]).repeat(toNum(args[0])) : I.cstr(args[0])) : '';
@@ -507,7 +508,7 @@
 
   /* ===== names: namespaces, constants and C++ stream objects ===== */
   const NSNAMES = {
-    java: ['System', 'Math', 'Integer', 'Long', 'Double', 'Float', 'Character', 'Boolean', 'String', 'Arrays', 'Collections', 'List', 'Set', 'Map', 'Objects', 'IntStream', 'Stream', 'Collectors', 'Comparator', 'Thread', 'Optional', 'LongStream', 'DoubleStream', 'Short', 'Byte', 'Function', 'StrictMath', 'Entry'],
+    java: ['System', 'Math', 'Integer', 'Long', 'Double', 'Float', 'Character', 'Boolean', 'String', 'Arrays', 'Collections', 'List', 'Set', 'Map', 'Objects', 'IntStream', 'Stream', 'Collectors', 'Comparator', 'Thread', 'Optional', 'LongStream', 'DoubleStream', 'Short', 'Byte', 'Function', 'StrictMath', 'Entry', 'StandardCharsets'],
     cs: ['Console', 'Math', 'int', 'long', 'double', 'float', 'char', 'string', 'String', 'bool', 'Convert', 'Array', 'Enumerable', 'Environment', 'Int32', 'Int64', 'Double', 'Char', 'Boolean', 'Thread', 'Tuple', 'decimal', 'Enum', 'MathF', 'StringComparer', 'Comparer', 'byte', 'short', 'uint', 'ulong', 'DateTime', 'TimeSpan', 'BitConverter', 'Single'],
     c: [], cpp: ['std', 'string']
   };
@@ -731,6 +732,7 @@
       case 'random': return R(Math.random(), TY.double);
       case 'toRadians': return R(x * Math.PI / 180, TY.double);
       case 'toDegrees': return R(x * 180 / Math.PI, TY.double);
+      case 'ceilDiv': { if (y === 0) throw I.divZero(); return R(Math.ceil(x / y), k0 === 'l' ? TY.long : TY.int); }
       case 'floorDiv': { if (y === 0) throw I.divZero(); return R(Math.floor(x / y), k0 === 'l' ? TY.long : TY.int); }
       case 'floorMod': { if (y === 0) throw I.divZero(); return R(((x % y) + y) % y, TY.int); }
       case 'Clamp': return R(Math.min(Math.max(x, y), toNum(args[2])), tys[0]);
@@ -1293,6 +1295,7 @@
       const C = {
         Math: { PI: [Math.PI, TY.double], E: [Math.E, TY.double], Tau: [2 * Math.PI, TY.double] },
         MathF: { PI: [Math.fround(Math.PI), TY.float] },
+        StandardCharsets: { UTF_8: ['UTF-8', TY.string], US_ASCII: ['US-ASCII', TY.string] },
         Integer: { MAX_VALUE: [2147483647, TY.int], MIN_VALUE: [-2147483648, TY.int], SIZE: [32, TY.int] },
         Long: { MAX_VALUE: [9223372036854775807n, TY.long], MIN_VALUE: [-9223372036854775808n, TY.long] },
         Short: { MAX_VALUE: [32767, TY.short], MIN_VALUE: [-32768, TY.short] }, Byte: { MAX_VALUE: [127, TY.byte], MIN_VALUE: [-128, TY.byte] },
@@ -1418,7 +1421,7 @@
     const wrap = f => R(new Fn({ native: f }), TY.dyn);
     switch (id) {
       case 'reversed': return wrap(a => -toNum(I.callFn(fn, a, [])));
-      case 'thenComparing': case 'thenComparingInt': case 'thenComparingDouble': { const other = args[0]; const isKey = other instanceof Fn && (other.params ? other.params.length === 1 : other.native && false); return wrap(a => { const c = toNum(I.callFn(fn, a, [])); if (c) return c; if (isKey || (other.params && other.params.length === 1)) return natCmp(I, I.callFn(other, [a[0]], []), I.callFn(other, [a[1]], [])); return toNum(I.callFn(other, a, [])); }); }
+      case 'thenComparing': case 'thenComparingInt': case 'thenComparingDouble': { const other = args[0]; const isKey = other instanceof Fn && (other.params ? other.params.length === 1 : other.arity === 1); return wrap(a => { const c = toNum(I.callFn(fn, a, [])); if (c) return c; if (isKey || (other.params && other.params.length === 1)) return natCmp(I, I.callFn(other, [a[0]], []), I.callFn(other, [a[1]], [])); return toNum(I.callFn(other, a, [])); }); }
       case 'negate': return wrap(a => !I.truthy(I.callFn(fn, a, [])));
       case 'and': return wrap(a => I.truthy(I.callFn(fn, a, [])) && I.truthy(I.callFn(args[0], a, [])));
       case 'or': return wrap(a => I.truthy(I.callFn(fn, a, [])) || I.truthy(I.callFn(args[0], a, [])));
@@ -1521,6 +1524,7 @@
           return R(new Arr(parts, TY.string), T('string', { dim: 1 }));
         }
         case 'toCharArray': return R(new Arr(Array.from(s, c => c.charCodeAt(0)), TY.char), T('char', { dim: 1 }));
+        case 'getBytes': return R(new Arr(Array.from(new TextEncoder().encode(s), b => b > 127 ? b - 256 : b), T('byte')), T('byte', { dim: 1 }));
         case 'chars': return R(seq(Array.from(s, c => c.charCodeAt(0)), TY.int, 'Int'), T('IntStream'));
         case 'hashCode': return R(CF.strHash(s), TY.int);
         case 'intern': return R(s, TY.string);
@@ -1714,8 +1718,8 @@
       case 'Remove': { const a = toNum(args[0]), len = toNum(args[1]); if (a < 0 || a + len > o.s.length) throw I.ex('ArgumentOutOfRangeException', 'Index was out of range.'); o.s = o.s.slice(0, a) + o.s.slice(a + len); return self; }
       case 'replace': { const a = toNum(args[0]), b = Math.min(toNum(args[1]), o.s.length); o.s = o.s.slice(0, a) + S(args[2]) + o.s.slice(b); return self; }
       case 'Replace': o.s = o.s.split(typeof args[0] === 'string' ? args[0] : chr(args[0])).join(typeof args[1] === 'string' ? args[1] : chr(args[1])); return self;
-      case 'indexOf': return R(o.s.indexOf(S(args[0])), TY.int);
-      case 'lastIndexOf': return R(o.s.lastIndexOf(S(args[0])), TY.int);
+      case 'indexOf': return R(o.s.indexOf(S(args[0]), args[1] !== undefined ? toNum(args[1]) : 0), TY.int);
+      case 'lastIndexOf': return R(args[1] !== undefined ? o.s.lastIndexOf(S(args[0]), toNum(args[1])) : o.s.lastIndexOf(S(args[0])), TY.int);
       case 'setLength': { const k = toNum(args[0]); o.s = o.s.length >= k ? o.s.slice(0, k) : o.s + '\0'.repeat(k - o.s.length); return R(undefined, TY.void); }
       case 'isEmpty': return R(o.s.length === 0, TY.bool);
       case 'Clear': o.s = ''; return self;

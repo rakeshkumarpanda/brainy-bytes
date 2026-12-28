@@ -20,6 +20,16 @@ src = open(path, encoding='utf-8').read()
 funcs = re.split(r'(?m)^(?=func )', src)
 out = []
 for f in funcs:
+    if f.startswith('func Concat['):
+        f = '''func Concat[E any](first []E, rest ...[]E) []E {
+	var all []E
+	all = append(all, first...)
+	for _, p := range rest {
+		all = append(all, p...)
+	}
+	return all
+}
+'''
     m = re.match(r'func (\w+)\[S ~\[\]E, E ([\w.]+)\]', f)
     if m:
         end = f.find('\n}\n')
@@ -63,7 +73,48 @@ a = '''				case n.anc.kind == returnStmt:
 if a not in src:
     raise SystemExit('fixgen: the builtin return was not found in cfg.go')
 src = src.replace(a, a.replace('n.anc.kind == returnStmt:', 'n.anc.kind == returnStmt && len(n.anc.child) == 1:'))
+# a, m := 10, map[string]int{}: yaegi built the last value in its place and then left out the whole assignment
+a = '''				case isFuncField(dest):
+					// Setting a struct field of function type'''
+if a not in src:
+    raise SystemExit('fixgen: the assignment was not found in cfg.go')
+src = src.replace(a, '''				case n.nleft > 1:
+					// Every pair needs its assignment (Brainy Bytes).
+''' + a)
 open(cfg, 'w', encoding='utf-8').write(src)
+# x = page / 10 with a constant page and an int x: a division of whole numbers stays whole
+op = sys.argv[1] + '/interp/op.go'
+src = open(op, encoding='utf-8').read()
+a = 'if n.typ.untyped && isInt(n.typ.rtype) {'
+if a not in src:
+    raise SystemExit('fixgen: the constant division was not found in op.go')
+src = src.replace(a, 'if n.typ.untyped && isInt(n.typ.rtype) || bbWhole(n.child[0]) && bbWhole(n.child[1]) {')
+src += '''
+// bbWhole tells if a constant is a whole number that is not of a float type (Brainy Bytes).
+func bbWhole(n *node) bool {
+	if vConstantValue(n.rval).Kind() != constant.Int {
+		return false
+	}
+	for t := n.typ; t != nil; t = t.val {
+		if t.cat == float32T || t.cat == float64T {
+			return false
+		}
+	}
+	return true
+}
+'''
+open(op, 'w', encoding='utf-8').write(src)
+
+# maps: the same rewrite as for slices, from [M ~map[K]V, K comparable, V any](m M) to plain map[K]V
+path = sys.argv[1] + '/stdlib/generic/go1_22_maps_maps.go.txt'
+src = open(path, encoding='utf-8').read()
+src = re.sub(r'\[M1, M2 ~map\[K\]V, ', '[', src)
+src = re.sub(r'\[M1 ~map\[K\]V1, M2 ~map\[K\]V2, K comparable, V1, V2 any\]\(m1 M1, m2 M2', '[K comparable, V1, V2 any](m1 map[K]V1, m2 map[K]V2', src)
+src = re.sub(r'\[(M1 ~map\[K\]V, M2|M) ~map\[K\]V, ', '[', src)
+src = re.sub(r'\b(M1|M2|M)\b', 'map[K]V', src)
+src = src.replace('return clone(m).(map[K]V)', 'r := make(map[K]V, len(m))\n\tfor k, v := range m {\n\t\tr[k] = v\n\t}\n\treturn r')
+src = re.sub(r'(?ms)^func clone\(.*?^}\n', '', src)
+open(path, 'w', encoding='utf-8').write(src)
 open(sys.argv[1] + '/interp/bb_stop.go', 'w').write('''package interp
 
 import "sync/atomic"

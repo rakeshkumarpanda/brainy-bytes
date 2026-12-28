@@ -912,7 +912,14 @@
     if (n.o.k === 'name' && !env.lookup(n.o.id)) { try { target = this.ev(n.o, env); } catch (e) { target = null; } }
     else target = this.ev(n.o, env);
     const id = n.id;
-    return new Fn({ native: (args, tys) => {
+    /* how many values the method takes when it is used as a function, for Comparator.thenComparing(Hit::page) */
+    let arity;
+    if (target instanceof ClassRef) {
+      const ms = target.ci.methods.get(id) || [];
+      if (ms.length) arity = ms[0].params.length + (ms[0].static ? 0 : 1);
+      else if (target.ci.record && target.ci.recParams.some(p => p.id === id)) arity = 1;
+    } else if (target instanceof NS && !/^compare/.test(id)) arity = 1;
+    return new Fn({ arity, native: (args, tys) => {
       if (id === 'new') {
         if (target instanceof ClassRef) return I.construct(target.ci, args, tys, null, n.line);
         return LIB().make(I, { n: n.o.id }, args, tys, null);

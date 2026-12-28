@@ -239,7 +239,7 @@
           break;
         }
         case 'x': case 'X': case 'o': {
-          let n = typeof v === 'bigint' ? BigInt.asUintN(64, v) : (toNum(v) >>> 0);
+          let n = typeof v === 'bigint' ? BigInt.asUintN(64, v) : (lang === 'java' && ty && ty.n === 'byte' ? toNum(v) & 255 : toNum(v) >>> 0);
           if (typeof v === 'bigint' && lang !== 'java') n = BigInt.asUintN(64, v);
           let body = n.toString(conv === 'o' ? 8 : 16);
           if (conv === 'X') body = body.toUpperCase();
@@ -948,7 +948,8 @@
     runCtor(ci, o, args, argTys, argNodes, line, recvRefs) {
       const L = this.lang;
       let k = null;
-      if (ci.ctors.length) {
+      const canon = ci.record && args.length === ci.recParams.length && !ci.ctors.some(c => c.params.length === args.length);
+      if (ci.ctors.length && !canon) {
         k = this.pick(ci.ctors, args, argTys, line, 'constructor');
         if (!k) throw new CF.CompileError(`No constructor of ${ci.name} takes ${args.length} argument${args.length === 1 ? '' : 's'} like this`, line || this.lastLine);
       } else if (ci.record && args.length === ci.recParams.length) {

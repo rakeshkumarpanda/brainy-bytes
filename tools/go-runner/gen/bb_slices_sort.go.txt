@@ -5,9 +5,44 @@ import "cmp"
 // Sort sorts a slice of any ordered type in ascending order.
 func Sort[E cmp.Ordered](x []E) {
 	n := len(x)
-	for i := 1; i < n; i++ {
-		for j := i; j > 0 && x[j] < x[j-1]; j-- {
-			x[j], x[j-1] = x[j-1], x[j]
+	for lo := 0; lo < n; lo += 8 {
+		hi := lo + 8
+		if hi > n {
+			hi = n
+		}
+		for i := lo + 1; i < hi; i++ {
+			for j := i; j > lo && x[j] < x[j-1]; j-- {
+				x[j], x[j-1] = x[j-1], x[j]
+			}
+		}
+	}
+	tmp := make([]E, n)
+	for width := 8; width < n; width *= 2 {
+		for lo := 0; lo+width < n; lo += 2 * width {
+			mid, hi := lo+width, lo+2*width
+			if hi > n {
+				hi = n
+			}
+			if x[mid-1] <= x[mid] {
+				continue
+			}
+			copy(tmp[lo:mid], x[lo:mid])
+			i, j, k := lo, mid, lo
+			for i < mid && j < hi {
+				if x[j] < tmp[i] {
+					x[k] = x[j]
+					j++
+				} else {
+					x[k] = tmp[i]
+					i++
+				}
+				k++
+			}
+			for i < mid {
+				x[k] = tmp[i]
+				i++
+				k++
+			}
 		}
 	}
 }

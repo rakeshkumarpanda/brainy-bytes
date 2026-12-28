@@ -196,6 +196,7 @@
     'java.time': 'LocalDate LocalDateTime LocalTime Duration Instant',
     'java.util.concurrent': 'ExecutorService Executors ConcurrentHashMap TimeUnit CompletableFuture',
     'java.util.concurrent.atomic': 'AtomicInteger AtomicLong',
+    'java.nio.charset': 'StandardCharsets',
     'java.nio.file': 'Files Paths'
   }).forEach(([pkg, names]) => names.split(' ').forEach(n => { JPKG[n] = pkg; }));
 
