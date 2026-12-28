@@ -39,20 +39,32 @@ for name, cd in [("real site", real), ("look alike site", fake), ("replayed", ol
 ''')
 
 K.lesson('what', 'What WebAuthn is', f'''
-{talk('WebAuthn, short for Web Authentication, is a web standard from the W3C that lets websites sign you in with public key cryptography instead of a shared secret. It is the browser half of FIDO2. The other half, CTAP, lets the browser talk to an authenticator, which can be your phone, your laptop’s fingerprint reader or a small USB or NFC security key. When you register, the authenticator makes a new key pair just for that website. The private key stays inside the authenticator. The website only keeps the public key. When you sign in, the website sends a random challenge, the authenticator signs it after you touch it or show your face, and the website checks the signature with the public key. Level 3 of the standard became a W3C Recommendation on 25 August 2026.')}
+<h3>A ring for every shop</h3>
+<p>In the chapter on cryptography there was a king with a ring. Everyone knew the imprint, and only he had the ring. Now imagine that you are such a king, and that you have a different ring for every shop in town. The baker knows the imprint of the baker&rsquo;s ring, the bank knows the imprint of the bank&rsquo;s ring. All the rings are in a small box in your pocket, and it only opens with your finger.</p>
+<p>If the baker is robbed, the thief finds the picture of an imprint. They cannot do anything with it, not even at the baker&rsquo;s, and certainly not at the bank. If somebody builds a false bakery at the end of the street, your box looks for a ring for this bakery and finds none.</p>
+<p>This is WebAuthn. It is a standard of the W3C, the organisation that also takes care of HTML. It allows websites to log people in with such pairs of keys and not with a shared secret.</p>
 {wwh('A web standard for signing in with a key pair made for each website. The private key never leaves your device.',
      'Passwords can be guessed, reused and phished. A WebAuthn key is unique per site, cannot be reused, and only works on the real website.',
      'Register: the device makes a key pair and sends the public key. Sign in: the site sends a challenge, the device signs it, the site verifies.')}
 {scene('a wax seal ring', '<p>In old times, a king sealed letters with a ring. Everyone knew the shape of the seal, so they could check it, but only the king had the ring. WebAuthn gives you a different ring for every website, kept safe in your phone, and the website only knows the shape of your seal.</p>')}
+<h3>Three participants and two languages</h3>
+<p>Three are involved. The website, called the relying party here, wants to know who you are. The authenticator is the small box with the rings: your phone, the fingerprint sensor of your laptop, or a security key for the USB port. And between them stands the browser as a mediator.</p>
+<p>Between website and browser WebAuthn is spoken. Between browser and authenticator another language is spoken, CTAP. Both together are called FIDO2. You only have to know these names in order to recognise them. When you build something, you will only deal with WebAuthn.</p>
 {std([
     ['W3C WebAuthn Level 2', 'Apr 2021', 'Widely supported browser API'],
     ['W3C WebAuthn Level 3', 'Recommendation 25 Aug 2026', 'Hybrid transports, related origins, conditional create, PRF and more'],
     ['FIDO2 CTAP 2.2', 'FIDO Alliance', 'How browsers and operating systems talk to authenticators'],
     ['NIST SP 800-63B-4', 'Jul 2025', 'Counts WebAuthn as phishing resistant']])}
+<h3>What is different from everything before</h3>
+<p>Compare it with the password and with the six digit code. With both there is a secret that both sides know. You tell it to the website, and the website compares. So it can be stolen in three places: from you, on the way and from the website.</p>
+<p>With WebAuthn there is no shared secret. The website knows only the public key. The private one never leaves the authenticator, not even at the moment of the login. What travels over the line is a signature under a task that is different every time. Whoever listens in hears an answer that will never be valid again.</p>
 ''', kw=['WebAuthn', 'FIDO2', 'CTAP', 'W3C', 'Level 3', 'public key credential', 'authenticator', 'security key'])
 
 K.lesson('ceremony', 'The two ceremonies: registration and authentication', f'''
-{talk('WebAuthn calls each exchange a ceremony. In registration, the website calls navigator.credentials.create with a challenge, its own name called the relying party ID, and the user’s ID. The authenticator asks the user to confirm, makes a key pair for that relying party ID, and returns the public key with a credential ID. In authentication, the website calls navigator.credentials.get with a new challenge. The authenticator finds the key for this relying party ID, asks the user to confirm, and signs the challenge together with data about the request. The website checks everything and the signature.')}
+<h3>Two occasions</h3>
+<p>The standard speaks of ceremonies. This sounds solemn and simply means a sequence in which people and machines both take part. There are two.</p>
+<p>The first is registration. It takes place once. The website says: &ldquo;I am login.example, this is user 1842, please make a new pair of keys for me.&rdquo; The authenticator asks for your finger, makes the pair, keeps the private key and returns the public one together with a number for this key, the credential ID. The website stores both with your account.</p>
+<p>The second is authentication, the login. It takes place every time. The website sends a task, the challenge, a random sequence that it has just rolled with the dice. The authenticator signs it. The website checks the signature with the stored public key.</p>
 {flow('Authentication ceremony, step by step', [
     ('Browser', 'Server', 'I want to sign in as ana'),
     ('Server', 'Browser', 'A fresh random challenge, the relying party ID login.example, allowed credential IDs'),
@@ -61,18 +73,34 @@ K.lesson('ceremony', 'The two ceremonies: registration and authentication', f'''
     ('Authenticator', 'Browser', 'authenticatorData, signature, credential ID'),
     ('Browser', 'Server', 'clientDataJSON, authenticatorData, signature'),
     ('Server', 'Server', 'Check type, challenge, origin, rpIdHash, flags, counter, then the signature with the stored public key')])}
+<h3>Why a new task every time</h3>
+<p>Why does it not simply sign &ldquo;I am Ana&rdquo;? Because then the signature would be the same every time. Anyone who recorded it once could play it back tomorrow, like a voice on a tape. With a new random task the old answer does not fit any more. It is as if a guard asked you to write the sentence that they have just thought up, in your handwriting. A photograph of an earlier sentence is no use to a forger.</p>
 {viz('ztwebauthn')}
+<p>Follow the eight steps in the animation. In step 3 something important happens, which one easily reads past. The browser writes down the address that it really sees, <code>https://login.example</code>. The website cannot influence this. In step 5 the authenticator asks for the fingerprint and sets a mark for it. In step 7 the server checks four things, and only when all four are right are you logged in.</p>
+<p>Then choose the similar page login-example.test. The process breaks off early, because the authenticator has no key for this name. And with the third suggestion the fingerprint is not asked for. The signature is right, but the server sees that the mark is missing, and can decide that this is not enough for it.</p>
 ''', kw=['registration ceremony', 'authentication ceremony', 'navigator.credentials.create', 'navigator.credentials.get', 'challenge', 'relying party ID', 'rpId', 'credential ID'])
 
 K.lesson('phish', 'Why phishing fails against WebAuthn', f'''
-{talk('Here is the clever part. The browser, not the user, writes the real web address into the signed data, in a field called origin, and it only lets a key be used on its own relying party ID. If you are tricked onto login-example.test, the browser says the origin is login-example.test, and your authenticator has no key for that site at all. Even if a fake site could relay the request, the signature would carry the wrong origin and the real server would reject it. A person can be fooled by a look alike address. The browser cannot. That is what phishing resistant means.')}
+<h3>The dog is not fooled by a uniform</h3>
+<p>A fraudster puts on the uniform of the postman and rings your bell. You see a uniform and open the door. Your dog barks, for it does not look at the uniform. It smells the person.</p>
+<p>With all the methods up to now you were the one who had to recognise the fake page. You looked at the logo, the colours and perhaps the address. The browser is the dog. It does not see any logo. It only knows the exact name of the page to which it is connected, and it cannot be impressed.</p>
+<p>This works in two ways, and each would be enough on its own.</p>
+<p>First, every key belongs to a name, the relying party ID. When the page login-example.test asks for a signature, the browser only looks for keys of login-example.test. There are none. So you cannot even give the wrong answer by mistake. There is nothing to choose from.</p>
+<p>Second, the browser writes the real name into the data that are signed. Even if an attacker managed to pass on the whole request somehow, the signature would contain the words &ldquo;origin: https://login-example.test&rdquo;. The real server reads this and refuses. The attacker cannot change it, because then the signature would no longer be right.</p>
 {run('verify')}
+<p>The program plays through three cases. The real page gets through. With the similar page the server reports the wrong origin and even prints it. With the third, an old answer was played back, and the task does not match. Note that the signature has not been examined up to this point at all. These simple comparisons come first.</p>
 {risk('With passwords and one time codes, a fake page can collect what you type and pass it on in real time. Ready made phishing kits do exactly this, which is why NIST treats only origin bound methods such as WebAuthn as phishing resistant.')}
 {note('The server must compare origin and rpIdHash exactly. Skipping these checks throws away the phishing resistance.', 'warn')}
+<h3>What the attacker can still do</h3>
+<p>You should not believe that there are no ways left. If the attacker has a program on your computer, they can wait until you have logged in and then take over the session. If they get your help desk to register a new key for them, they have a genuine key. And if your page still offers the password as an alternative, the fake page says: &ldquo;Passkeys are not available at the moment, please use your password.&rdquo;</p>
+<p>This last point is worth thinking about. A door is only as strong as the weakest one next to it. The whole protection takes effect only when the password has disappeared for this account or is at least no longer sufficient on its own.</p>
 ''', kw=['phishing resistance', 'origin binding', 'clientDataJSON', 'look alike domain', 'relay attack', 'adversary in the middle'])
 
 K.lesson('data', 'Inside authenticatorData', f'''
-{talk('The authenticator returns a small binary record called authenticatorData. The first 32 bytes are the SHA-256 hash of the relying party ID, so the server can check the key was used for the right site. Then one byte of flags. Bit UP means a user was present, for example touched the key. Bit UV means the user was verified, with a PIN, fingerprint or face. Bit BE says the credential can be backed up, which is true for synced passkeys, and BS says it is backed up right now. Then four bytes of a signature counter. The program decodes a made up record.')}
+<h3>Thirty-seven bytes that tell a story</h3>
+<p>When you log in, the authenticator returns a small package. It is called authenticatorData, and it is only 37 bytes long at a login. It is worth taking it apart once, since after that a lot of what you read in error messages will make sense.</p>
+<p>The first 32 bytes are the SHA-256 fingerprint of the name of the website. The server calculates the fingerprint of its own name and compares. If they do not match, the key was made for somebody else.</p>
+<p>Then follows a single byte with marks. A byte has eight bits, and each bit is a small switch: yes or no.</p>
 {table(['Flag', 'Bit value', 'Meaning'], [
     ['UP', '0x01', 'User present: someone touched or tapped'],
     ['UV', '0x04', 'User verified: PIN, fingerprint or face'],
@@ -80,6 +108,9 @@ K.lesson('data', 'Inside authenticatorData', f'''
     ['BS', '0x10', 'Backup state: the key is backed up now'],
     ['AT', '0x40', 'Attested credential data follows (at registration)'],
     ['ED', '0x80', 'Extension data follows']])}
+<p>The first two are the most important for you. UP, user present, means that somebody touched the device. This excludes a program that secretly signs in the background. UV, user verified, means more: the person was checked, by finger, face or PIN. Somebody who has only stolen the security key can produce UP, by pressing it. They cannot produce UV.</p>
+<p>BE and BS say something about the nature of the key. If BE is set, the key may be copied to other devices. If BS is set, this has happened. With these two marks a bank can decide that a copyable key is not enough for its administrators.</p>
+<p>At the end there are four bytes with a counter. With some devices it goes up by one with every signature.</p>
 {poly('authdata', 'Decode the flags and counter of authenticatorData', py=r"""
 import hashlib
 
@@ -141,11 +172,16 @@ async function main(): Promise<void> {
 }
 main();
 """)}
+<p>The program builds such a package itself and reads it again. The byte with the marks is 0x1D. In binary form this is 00011101. From right to left: UP yes, the second bit is unused, UV yes, BE yes, BS yes. AT is no. The counter is at 7. And the fingerprint of the similar name does not match, as it should be.</p>
 {note('Synced passkeys often report a sign count of 0 every time. Servers should not reject a counter of 0, but if a counter that was growing goes backwards, that can mean a cloned key.', 'tip')}
+<p>What is the counter good for? Suppose that somebody has managed to copy a security key. Both copies count on from 7. You log in and are at 8. The thief logs in and is also at 8. The server has already seen 8, and now it comes a second time. With this it knows that there are two. For synchronised passkeys this does not work, as several devices use the same key quite legitimately. So these simply always report 0.</p>
 ''', kw=['authenticatorData', 'rpIdHash', 'flags', 'user present', 'user verified', 'backup eligible', 'backup state', 'sign count', 'clone detection'])
 
 K.lesson('build', 'Adding WebAuthn to a website', f'''
-{talk('Do not write the cryptography yourself. Use a well tested library on the server, such as SimpleWebAuthn for Node.js, py_webauthn for Python, or the support built into your identity provider. The browser side is two calls, navigator.credentials.create and navigator.credentials.get. Ask for user verification, store each public key and credential ID with the account, let users register more than one authenticator, and keep the challenge on the server for a single use with a short expiry. Attestation, which proves the make and model of an authenticator, is usually only needed by high security organisations that allow only certain security keys.')}
+<h3>Use a kit and not a saw</h3>
+<p>You can read the standard and program everything yourself. It is about as sensible as making your own screws for a bookshelf. There are tried and tested libraries for every language, and for most companies the identity provider already has it built in. Your part is to put the parts together correctly.</p>
+<p>In the browser there are two calls. <code>navigator.credentials.create</code> for the registration, <code>navigator.credentials.get</code> for the login. In both cases your server sends a small package of details beforehand and receives an answer afterwards.</p>
+<p>On the server the library checks nearly everything. You should still know what it checks, because you have to give it the right expectations.</p>
 {table(['Server check', 'Why'], [
     ['Challenge matches and is used once', 'Stops replay of an old response'],
     ['type is webauthn.create or webauthn.get', 'Stops mixing up the two ceremonies'],
@@ -154,16 +190,26 @@ K.lesson('build', 'Adding WebAuthn to a website', f'''
     ['UP set, and UV set if you asked for it', 'Someone was there and verified'],
     ['Signature verifies with the stored public key', 'Proof of the private key'],
     ['Counter did not go backwards (if not 0)', 'Possible cloned authenticator']])}
+<h3>Five decisions that you have to make</h3>
+<p>The first is the name. The relying party ID is the name of your website, and it can never be changed later without all keys becoming invalid. If you choose <code>login.example.com</code>, the keys only work there. If you choose <code>example.com</code>, they also work at <code>shop.example.com</code>. Think about this before the first user registers.</p>
+<p>The second is where the task is stored. The server has to remember it until the answer comes, for a few minutes at most, and delete it after the first use. If you forget the deleting, an answer can be used twice.</p>
+<p>The third is the number of keys. Allow several for each account from the beginning. Somebody who has only one and loses it will call you.</p>
+<p>The fourth is whether you demand the fingerprint. For the login the answer is almost always yes. Then the key is &ldquo;have&rdquo; and the finger &ldquo;are&rdquo; at the same time, and you have two factors in a single movement.</p>
+<p>The fifth is called attestation. The device can prove by which manufacturer it was made. This is only necessary if you allow nothing but certain models, as in a ministry. For a shop it does harm, because it shuts people out for no reason and gives away more about them than you need to know.</p>
+<h3>Look at what people see</h3>
+<p>The technology is the easier part. What do people see when something does not work? The browser only reports a very general error, on purpose, so that a page cannot find out which keys somebody has. &ldquo;NotAllowedError&rdquo; may mean that the person pressed Cancel, that time ran out or that there is no matching key. So write a message that helps in all three cases: &ldquo;The login was not completed. Try again, or choose another way.&rdquo; And always show another way.</p>
 {ladder(
     '<p>A key pair per website. The private key stays on your device.</p>',
     '<p>The two ceremonies, challenge, origin and rpId, why phishing fails.</p>',
     '<p>Server checks, libraries, flags, counters, several authenticators per user.</p>',
     '<p>Attestation and allow lists, enterprise security keys, Level 3 features, AAL3 designs.</p>')}
+<p>A wrong belief that you will meet often: &ldquo;My fingerprint is sent to the website.&rdquo; It is not. The finger only opens the box in your own device. The website learns that somebody was checked. It does not learn how, and it never receives a picture. If you build this into your page, say so in one sentence next to the button. It takes away the most frequent fear.</p>
 {grow('Explain the ring and seal.', 'List the server checks.', 'Deploy WebAuthn at scale.')}
 {see('ethical-hacking', 'eh-auth', 'Authentication and session defence', 'How passkeys fit with session defence on web apps.')}
 ''', kw=['SimpleWebAuthn', 'py_webauthn', 'server checks', 'attestation', 'user verification required', 'multiple authenticators'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>WebAuthn logs people in with a separate pair of keys for each website. When registering, the public key goes to the website, and the private one stays in the device. When logging in, the device signs a new random task. The browser writes the real name of the page into it and only offers keys for this name, and therefore phishing fails. The answer contains the fingerprint of the name, marks for touched and checked, and a counter. Take a finished library, allow several keys per person, choose the name with care, and do not leave a weak door open next to it.</p>
 {recap([
     '<b>WebAuthn</b>: W3C standard, browser half of FIDO2. Level 3 became a Recommendation on 25 Aug 2026.',
     '<b>Ceremonies</b>: create (register a key pair per site) and get (sign a fresh challenge).',
