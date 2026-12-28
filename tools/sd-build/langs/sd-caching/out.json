@@ -51,6 +51,68 @@
 "run": true
 }
 },
+"as:softttl": {
+"go": {
+"sha": "8ca1c041f87ad263",
+"wants": [
+"\"fresh\"",
+"\"old and renew\"",
+"\"old\"",
+"\"wait\"",
+"\"error\"",
+"\"build\""
+],
+"run": true
+},
+"java": {
+"sha": "336fb1b652385e0e",
+"wants": [
+"fresh",
+"old and renew",
+"old",
+"wait",
+"error",
+"build"
+],
+"run": true
+},
+"javascript": {
+"sha": "f77f64f3e76ba55c",
+"wants": [
+"\"fresh\"",
+"\"old and renew\"",
+"\"old\"",
+"\"wait\"",
+"\"error\"",
+"\"build\""
+],
+"run": true
+},
+"rust": {
+"sha": "2f06dc1c86c4e970",
+"wants": [
+"\"fresh\"",
+"\"old and renew\"",
+"\"old\"",
+"\"wait\"",
+"\"error\"",
+"\"build\""
+],
+"run": true
+},
+"typescript": {
+"sha": "d5db0e6a57c8cbfe",
+"wants": [
+"\"fresh\"",
+"\"old and renew\"",
+"\"old\"",
+"\"wait\"",
+"\"error\"",
+"\"build\""
+],
+"run": true
+}
+},
 "aside": {
 "go": {
 "sha": "bc8c2ff9b787c562",
@@ -135,6 +197,94 @@
 "out": "A miss   throws out nothing   now A\nB miss   throws out nothing   now A B\nC miss   throws out nothing   now A B C\nA hit                      now B C A\nD miss   throws out B   now C A D\nE miss   throws out C   now A D E\nA hit                      now D E A",
 "run": true,
 "step": true
+}
+},
+"policies": {
+"go": {
+"sha": "0659abc39abd3636",
+"out": "allkeys-lru     hit rate of people  59%   keys in memory about 600, evicted about 8000\nallkeys-lfu     hit rate of people 100%   keys in memory about 600, evicted about 6000\nallkeys-random  hit rate of people  62%   keys in memory about 600, evicted about 8000\nLFU counter after 0 reads: 5 and after 1,000 reads: about 20\nnoeviction: OOM command not allowed when used memory > 'maxmemory'."
+},
+"java": {
+"sha": "3050f24d95785b2d",
+"out": "allkeys-lru     hit rate of people  61%   keys in memory about 600, evicted about 8000\nallkeys-lfu     hit rate of people 100%   keys in memory about 600, evicted about 6000\nallkeys-random  hit rate of people  63%   keys in memory about 600, evicted about 8000\nLFU counter after 0 reads: 5 and after 1,000 reads: about 20\nnoeviction: OOM command not allowed when used memory > 'maxmemory'."
+},
+"javascript": {
+"sha": "3ee10776f1a37464",
+"out": "allkeys-lru     hit rate of people  61%   keys in memory about 600, evicted about 8000\nallkeys-lfu     hit rate of people 100%   keys in memory about 600, evicted about 6000\nallkeys-random  hit rate of people  61%   keys in memory about 600, evicted about 8000\nLFU counter after 0 reads: 5 and after 1,000 reads: about 20\nnoeviction: OOM command not allowed when used memory > 'maxmemory'."
+},
+"rust": {
+"sha": "87bca5dde3114f11",
+"out": "allkeys-lru     hit rate of people  60%   keys in memory about 600, evicted about 8000\nallkeys-lfu     hit rate of people 100%   keys in memory about 600, evicted about 6000\nallkeys-random  hit rate of people  62%   keys in memory about 600, evicted about 8000\nLFU counter after 0 reads: 5 and after 1,000 reads: about 20\nnoeviction: command not allowed when used memory > 'maxmemory'."
+},
+"typescript": {
+"sha": "e65f4483af6c7163",
+"out": "allkeys-lru     hit rate of people  62%   keys in memory about 600, evicted about 8000\nallkeys-lfu     hit rate of people 100%   keys in memory about 600, evicted about 6000\nallkeys-random  hit rate of people  61%   keys in memory about 600, evicted about 8000\nLFU counter after 0 reads: 5 and after 1,000 reads: about 20\nnoeviction: OOM command not allowed when used memory > 'maxmemory'."
+}
+},
+"race": {
+"go": {
+"sha": "6bcb8184ac4256eb",
+"out": "without a lease\nreader: looks in the cache and finds nil\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: stores 450\nresult: cache 450 database 500\nwith a lease\nreader: looks in the cache and finds nil\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: wants to store 450 -> refused, the token is gone\nresult: cache nil database 500"
+},
+"java": {
+"sha": "1698424646560286",
+"out": "without a lease\nreader: looks in the cache and finds null\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: stores 450\nresult: cache 450 database 500\nwith a lease\nreader: looks in the cache and finds null\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: wants to store 450 -> refused, the token is gone\nresult: cache null database 500"
+},
+"javascript": {
+"sha": "750ac1caa29cb44c",
+"out": "without a lease\nreader: looks in the cache and finds null\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: stores 450\nresult: cache 450 database 500\nwith a lease\nreader: looks in the cache and finds null\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: wants to store 450 -> refused, the token is gone\nresult: cache null database 500"
+},
+"rust": {
+"sha": "b83f566764642ae0",
+"out": "without a lease\nreader: looks in the cache and finds None\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: stores 450\nresult: cache 450 database 500\nwith a lease\nreader: looks in the cache and finds None\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: wants to store 450 -> refused, the token is gone\nresult: cache None database 500"
+},
+"typescript": {
+"sha": "0e45834e4742bb85",
+"out": "without a lease\nreader: looks in the cache and finds null\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: stores 450\nresult: cache 450 database 500\nwith a lease\nreader: looks in the cache and finds null\nreader: reads 450 from the database and is then held up\nwriter: sets the price to 500 and deletes the copy\nreader: wants to store 450 -> refused, the token is gone\nresult: cache null database 500"
+}
+},
+"stampede": {
+"go": {
+"sha": "0413a0e354541446",
+"out": "naive          page built 50 times, readers served at once: 0\noneBuilder     page built  1 times, readers served at once: 0\nstaleIsFine    page built  1 times, readers served at once: 49"
+},
+"java": {
+"sha": "47bf6c1f05cd373e",
+"out": "naive          page built 50 times, readers served at once: 0\noneBuilder     page built  1 times, readers served at once: 0\nstaleIsFine    page built  1 times, readers served at once: 49"
+},
+"javascript": {
+"sha": "c559c45b78850469",
+"out": "naive          page built 50 times, readers served at once: 0\noneBuilder     page built  1 times, readers served at once: 0\nstaleIsFine    page built  1 times, readers served at once: 49"
+},
+"rust": {
+"sha": "359c46f38c9e8737",
+"out": "naive          page built 50 times, readers served at once: 0\none_builder    page built  1 times, readers served at once: 0\nstale_is_fine  page built  1 times, readers served at once: 49"
+},
+"typescript": {
+"sha": "866a123814cfd333",
+"out": "naive          page built 50 times, readers served at once: 0\noneBuilder     page built  1 times, readers served at once: 0\nstaleIsFine    page built  1 times, readers served at once: 49"
+}
+},
+"xfetch": {
+"go": {
+"sha": "d2656439a2dbd3c5",
+"out": "beta 0.5: first renewal 1.0 s before the end on average, too late in 2% of the cases\nbeta 1: first renewal 2.2 s before the end on average, too late in 0% of the cases\nbeta 2: first renewal 5.1 s before the end on average, too late in 0% of the cases"
+},
+"java": {
+"sha": "0952f163c43857d8",
+"out": "beta 0.5: first renewal 1.0 s before the end on average, too late in 3% of the cases\nbeta 1.0: first renewal 2.2 s before the end on average, too late in 0% of the cases\nbeta 2.0: first renewal 5.2 s before the end on average, too late in 0% of the cases"
+},
+"javascript": {
+"sha": "aff939be68c1bf88",
+"out": "beta 0.5: first renewal 0.9 s before the end on average, too late in 4% of the cases\nbeta 1: first renewal 2.2 s before the end on average, too late in 0% of the cases\nbeta 2: first renewal 5.2 s before the end on average, too late in 0% of the cases"
+},
+"rust": {
+"sha": "71a512a381829d86",
+"out": "beta 0.5: first renewal 1.0 s before the end on average, too late in 1% of the cases\nbeta 1: first renewal 2.3 s before the end on average, too late in 0% of the cases\nbeta 2: first renewal 5.1 s before the end on average, too late in 0% of the cases"
+},
+"typescript": {
+"sha": "41287096cb51cc6e",
+"out": "beta 0.5: first renewal 0.9 s before the end on average, too late in 4% of the cases\nbeta 1: first renewal 2.2 s before the end on average, too late in 0% of the cases\nbeta 2: first renewal 5.2 s before the end on average, too late in 0% of the cases"
 }
 }
 }
