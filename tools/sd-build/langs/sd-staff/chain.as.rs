@@ -11,7 +11,7 @@ fn programme(work: &[Piece]) -> Option<(u32, Vec<&'static str>)> {
 /// show writes the result as the tests expect it.
 fn show(result: Option<(u32, Vec<&'static str>)>) -> String {
     match result {
-        Some((end, critical)) => format!("({end}, {critical:?})"),
+        Some((end, critical)) => format!("({end}, [{}])", critical.join(", ")),
         None => "(None, [])".to_string(),
     }
 }
@@ -56,7 +56,7 @@ fn programme(work: &[Piece]) -> Option<(u32, Vec<&'static str>)> {
 /// show writes the result as the tests expect it.
 fn show(result: Option<(u32, Vec<&'static str>)>) -> String {
     match result {
-        Some((end, critical)) => format!("({end}, {critical:?})"),
+        Some((end, critical)) => format!("({end}, [{}])", critical.join(", ")),
         None => "(None, [])".to_string(),
     }
 }

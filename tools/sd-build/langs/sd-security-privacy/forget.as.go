@@ -22,6 +22,7 @@ type place struct {
 type action [2]string // the name of the place and what is done there
 
 func plan(places []place, keyBackupDays int) (actions []action, days int) {
+	actions = []action{}
 	for _, p := range places {
 		what := "wait"
 		if p.canChange {

@@ -1,5 +1,15 @@
 {
 "as:forget": {
+"go": {
+"sha": "48608702382f9f1c",
+"wants": [
+"[[[\"database\",\"delete\"],[\"event log\",\"shred\"],[\"search\",\"delete\"],[\"old archive\",\"wait\"]],7]",
+"[[[\"database\",\"delete\"]],0]",
+"[[],0]",
+"[[[\"backup\",\"shred\"]],0]"
+],
+"run": true
+},
 "java": {
 "sha": "636ce360e9392a1b",
 "wants": [

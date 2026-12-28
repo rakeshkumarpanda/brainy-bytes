@@ -62,6 +62,16 @@
 ],
 "run": true
 },
+"rust": {
+"sha": "a5353c654970bc4c",
+"wants": [
+"\"(18, [a, b, d, e])\"",
+"\"(3, [end, x, y])\"",
+"\"(None, [])\"",
+"\"(0, [])\""
+],
+"run": true
+},
 "typescript": {
 "sha": "1b6d727b15f59aa4",
 "wants": [
