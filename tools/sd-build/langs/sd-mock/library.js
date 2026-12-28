@@ -1,9 +1,9 @@
 //@note Each title is an object with its own shelf, loans, line and laid aside copies, where Python keeps one dictionary for each of the four.
 // The core of the library task: copies, loans and a fair line of waiting readers.
 class Library {
-   titles;
-   days;
-   hold;
+  titles;
+  days;
+  hold;
 
   constructor(copies, days = 14, hold = 3) {
     this.titles = new Map(Object.entries(copies).map(([title, free]) => [title, { free, loans: new Map(), line: [], kept: new Map() }]));
@@ -35,13 +35,13 @@ class Library {
     return "thanks";
   }
 
-   passOn(t, today) {     // the next in line, or the shelf
+  passOn(t, today) {     // the next in line, or the shelf
     const next = t.line.shift();
     if (next) t.kept.set(next, today + this.hold);
     else t.free++;
   }
 
-   expire(t, today) {     // laid aside and not fetched in time
+  expire(t, today) {     // laid aside and not fetched in time
     for (const [who, last] of [...t.kept]) {
       if (last >= today) continue;
       t.kept.delete(who);

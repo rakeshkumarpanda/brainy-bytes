@@ -33,8 +33,8 @@ async function countOrders(client) {
 }
 
 class Copy {
-   store;
-   user;
+  store;
+  user;
 
   constructor(store) {
     this.store = store;

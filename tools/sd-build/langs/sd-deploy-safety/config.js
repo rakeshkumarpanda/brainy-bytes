@@ -15,7 +15,7 @@ function otherCheck(text) {
 }
 
 class Server {
-   keepLast;
+  keepLast;
   rules = ["r1"];
   alive = true;
   alarm = "";

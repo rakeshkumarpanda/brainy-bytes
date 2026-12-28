@@ -164,7 +164,7 @@
 "step": true
 },
 "javascript": {
-"sha": "8237796e77eb5f67",
+"sha": "4aabc13a637ed238",
 "out": "no protection       : stopped after 100    alive   0, saw the bad file 100\nother team's check  : stopped after 100    alive   0, saw the bad file 100\nkeep the last good  : stopped after 100    alive 100, saw the bad file 100\nsteps of 1, 10, 100 : stopped after 1      alive 100, saw the bad file   1\ncheck with real code: refused at the gate  alive 100, saw the bad file   0",
 "run": true,
 "step": true

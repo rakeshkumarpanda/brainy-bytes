@@ -163,7 +163,7 @@
 "out": "read by the app:    12 Lake Road, Pune\nseen by a thief:    only noise (46 bytes)\nafter a swap:       refused, the box does not belong to this row\nnew master key:     1002 small keys wrapped again, data changed: false\nstill readable:     4 Hill Street, Leeds\nwho opened what:    [Opened[who=shop, what=asha], Opened[who=shop, what=asha], Opened[who=support desk, what=ben]]"
 },
 "javascript": {
-"sha": "a1dde972467ba844",
+"sha": "96a55d303f6c4679",
 "out": "read by the app:    12 Lake Road, Pune\nseen by a thief:    only noise (46 bytes)\nafter a swap:       refused, the box does not belong to this row\nnew master key:     1002 small keys wrapped again, data changed: false\nstill readable:     4 Hill Street, Leeds\nwho opened what:    [ [ 'shop', 'asha' ], [ 'shop', 'asha' ], [ 'support desk', 'ben' ] ]"
 },
 "rust": {
@@ -207,7 +207,7 @@
 "out": "old login ends at once:      failed requests: 6 of 12\nold login ends when unused:  failed requests: 0 of 12\na connection that was open before still reads: 2 orders\nconnections ended by the administrator: 1\nnow the old connection is closed, too"
 },
 "javascript": {
-"sha": "ff0332dc4daa9381",
+"sha": "25cbec03a22bf1e2",
 "out": "old login ends at once:      failed requests: 6 of 12\nold login ends when unused:  failed requests: 0 of 12\na connection that was open before still reads: 2 orders\nconnections ended by the administrator: 1\nnow the old connection is closed, too"
 },
 "rust": {

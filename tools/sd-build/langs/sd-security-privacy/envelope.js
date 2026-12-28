@@ -18,15 +18,15 @@ function unlock(key, box, label) {
 
 /** Stands for a key service. The master keys are never given out. */
 class Safe {
-   masters = new Map([[1, randomBytes(32)]]);
-   current = 1;
-   log = [];
+  masters = new Map([[1, randomBytes(32)]]);
+  current = 1;
+  log = [];
 
-   wrap(key, label) {
+  wrap(key, label) {
     return { version: this.current, box: lock(this.master(this.current), key, label) };
   }
 
-   master(version) {
+  master(version) {
     const key = this.masters.get(version);
     if (!key) throw new Error(`master key ${version} is gone`);
     return key;

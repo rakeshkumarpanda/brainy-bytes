@@ -240,7 +240,7 @@
 "out": "without a readiness probe: served by v1 and by v2: true   failed requests: dozens\nwith a readiness probe:    served by v1 and by v2: true   failed requests: none"
 },
 "javascript": {
-"sha": "bf3e17d53bb5f22d",
+"sha": "995bc76880f0e827",
 "out": "without a readiness probe: served by v1 and by v2: true   failed requests: dozens\nwith a readiness probe:    served by v1 and by v2: true   failed requests: none"
 },
 "rust": {

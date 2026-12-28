@@ -19,7 +19,7 @@ async function worker() {
 }
 
 class Platform {
-   free = [];
+  free = [];
   started = 0;
 
   async prepare(count) {
@@ -27,7 +27,7 @@ class Platform {
     for (let i = 0; i < count; i++) this.free.push(await this.start());
   }
 
-   async start() {
+  async start() {
     this.started++;
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "worker"], { stdio: ["pipe", "pipe", "inherit"] });
     const answers = createInterface({ input: child.stdout });

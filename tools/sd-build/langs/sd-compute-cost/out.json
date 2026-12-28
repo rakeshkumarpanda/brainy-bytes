@@ -196,7 +196,7 @@
 "out": "0 processes were started beforehand\n   a first visitor       cold starts: 1, slowest answer above 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 3, slowest answer above 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6\n4 processes were started beforehand\n   a first visitor       cold starts: 0, slowest answer below 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 0, slowest answer below 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6"
 },
 "javascript": {
-"sha": "2f7d1c7d4c91efcc",
+"sha": "4b51daf3ac4f148a",
 "out": "0 processes were started beforehand\n   a first visitor       cold starts: 1, slowest answer above 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 3, slowest answer above 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6\n4 processes were started beforehand\n   a first visitor       cold starts: 0, slowest answer below 0.4 s\n   the next one          cold starts: 0, slowest answer below 0.4 s\n   a crowd of 4          cold starts: 0, slowest answer below 0.4 s\n   the same crowd again  cold starts: 0, slowest answer below 0.4 s\n   a crowd of 6          cold starts: 2, slowest answer above 0.4 s\n   processes started in all: 6"
 },
 "rust": {

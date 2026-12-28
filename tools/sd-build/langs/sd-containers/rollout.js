@@ -29,7 +29,7 @@ async function ask(port) {
 
 class Pod {
   static count = 0;
-   port;
+  port;
     process;
 
   constructor(version) {

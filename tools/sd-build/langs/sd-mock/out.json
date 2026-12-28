@@ -186,7 +186,7 @@
 "step": true
 },
 "javascript": {
-"sha": "99e55a2c9e5c3007",
+"sha": "2ee4b31273439b55",
 "out": "day  1 Ada borrow    until day 15     copies 1\nday  2 Ben borrow    place 1 in line  copies 1\nday  3 Cem borrow    place 2 in line  copies 1\nday  9 Ada give_back thanks           copies 1\nday 10 Dia borrow    place 2 in line  copies 1\nday 13 Cem borrow    until day 27     copies 1\nday 14 Ben give_back no               copies 1\nday 14 Ben borrow    place 2 in line  copies 1",
 "run": true,
 "step": true
