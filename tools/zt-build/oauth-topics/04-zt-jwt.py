@@ -152,6 +152,11 @@ main();
 <p>If an issuer signs with a private key, where do two hundred interfaces get the public one from? It is at a fixed address as a small JSON document, the JWKS, a set of keys. Each key in it has a name, the <code>kid</code>. In the header of each token there is the name of the key with which it was signed. The interface looks it up in the set.</p>
 <p>Why a set and not a single key? Because keys are changed. When a new one comes, both are in the set for a while, the old and the new. Tokens that were signed yesterday with the old one can still be checked. After a day the old one is taken out.</p>
 <p>Keep the set for a while and do not fetch it for every request. If an unknown name comes, fetch it once anew, but not more often than about once a minute. Otherwise somebody could bring you to a standstill by sending tokens with invented names.</p>
+<h3>A login by hand, number by number</h3>
+<p>Let us go through what an interface does when a token arrives, in the order in which a good library does it.</p>
+<p>It counts the dots. There have to be two. It decodes the header and reads the method. If this is not on its list, that is the end. It reads the <code>kid</code>, looks in its stored key set and takes the matching key. It calculates the signature over the first two parts, exactly as they arrived, without rearranging them. If it does not match, that is the end. Only now does it open the payload.</p>
+<p>Then it compares the values. Is <code>iss</code> character by character the expected issuer? Does <code>aud</code> contain my name? Is <code>exp</code> later than now? If there is an <code>nbf</code>, is it earlier than now? For the last two one allows for a small difference between the clocks, usually up to a minute.</p>
+<p>And only at the very end does the program look at what the token is about: who it is, and which scopes they have. The order has a reason. Everything in the payload is, until the signature has been checked, only something that somebody claims. A program that reads the role first and checks the signature afterwards may already have done something that it should not have done.</p>
 ''', kw=['HS256', 'RS256', 'ES256', 'EdDSA', 'JWKS', 'kid', 'public key', 'HMAC', 'verify signature'])
 
 K.lesson('pitfalls', 'The classic JWT mistakes', f'''
@@ -190,6 +195,11 @@ K.lesson('keys', 'Signing keys: rotation and the Storm-0558 lesson', f'''
 <p>And connect every key with what it is allowed to do: this one signs for this issuer, for these customers, with this method. If it turns up elsewhere, it is refused, even if the signature is right.</p>
 {deep('Selective disclosure JWT', '<p>RFC 9901, published in November 2025, defines SD-JWT, where the holder can reveal only some claims, such as being over 18 without showing a birth date. It is used by the EU digital identity wallets you meet in the last section.</p>')}
 <p>This idea is worth a moment. At the cinema you want to prove that you are 18. Today you show your identity card, and the person at the box office also sees your address and your exact date of birth. With selective disclosure you would show only &ldquo;over 18: yes&rdquo;, signed by the state, and everything else remains covered. We will come back to this in the last part, with the digital wallets.</p>
+<h3>Changing a key without anybody noticing</h3>
+<p>Suppose that your tokens live for one hour, and the interfaces keep the key set for up to a day. How do you change the key so that nobody is locked out?</p>
+<p>Day 1: you make a new pair of keys and put the public part in the set beside the old one. You still sign with the old one. Day 3: by now every interface has fetched the set again at least once and knows both. Now you begin to sign with the new one. Day 3 plus one hour: the last token signed with the old one has expired. Day 4: you take the old one out of the set.</p>
+<p>The mistake that happens most often is to do steps one and two at the same time. Then for up to a day tokens arrive with a <code>kid</code> that some interfaces do not know, and part of the users cannot get in. It is hard to find, because it affects only some, and because the next day everything works again by itself.</p>
+<p>In an emergency, when the key has been stolen, this calm order does not apply. Then the old one goes out at once, everybody has to log in again, and that is all right.</p>
 {ladder(
     '<p>A JWT is a sealed envelope with a window.</p>',
     '<p>Claims, signing with HS256 or RS256, JWKS and kid.</p>',
