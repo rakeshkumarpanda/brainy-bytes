@@ -1,6 +1,6 @@
 /* Version of each subject search file, so browsers fetch a fresh copy after a rebuild. Made by tools/search-build/build.js. */
 window.LH_SEARCH_MANIFEST = {
- "agents": "3048e4a625",
+ "agents": "005e4541ae",
  "ai": "b925894e00",
  "ai-security": "6b2a24f775",
  "api-automation": "46686517f2",
@@ -11,12 +11,12 @@ window.LH_SEARCH_MANIFEST = {
  "cyber-security": "31f334cccb",
  "deep-learning": "68832c6ce2",
  "dsa": "781feeb2be",
- "edge-ai": "c2d99c7547",
+ "edge-ai": "478b67077d",
  "ethical-hacking": "7fac214a34",
  "fde": "c8a861a2f3",
- "genai": "b63c4bf0b7",
+ "genai": "2d3905f588",
  "git": "28647cefaf",
- "golang": "65802e115a",
+ "golang": "3c9b35623a",
  "java": "a15245da18",
  "javascript": "35cb19a9a1",
  "jmeter": "3eb13d7bd1",
@@ -31,10 +31,10 @@ window.LH_SEARCH_MANIFEST = {
  "playwright": "7eab3773fb",
  "python": "18bc3be0e2",
  "rag": "8ec4b15208",
- "rust": "606531adbf",
+ "rust": "7ffe507df6",
  "selenium": "c8ed15e18f",
  "sql": "27e93d08f4",
  "system-design": "37834f61cd",
  "testng": "45da990753",
- "zero-trust": "5b558c5f3f"
+ "zero-trust": "9b0f846557"
 };

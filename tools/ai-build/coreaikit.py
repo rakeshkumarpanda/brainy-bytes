@@ -23,6 +23,21 @@ def wwh(what, why, how):
 
 
 def versus(title, head, rows, verdict=''):
+    """A comparison table. The normal call is versus(title, [column names], [rows], verdict).
+    Two things can also be compared by name, all of these give a proper table too:
+    versus('A', 'B', [[label, a, b], ...])         row by row
+    versus('A', 'B', '<ul>a</ul>', '<ul>b</ul>')   one cell each
+    versus('A', '<p>a</p>', 'B', '<p>b</p>')       one cell each, every name before its text
+    versus('A', ['a1', 'a2'], 'B', ['b1', 'b2'])   lists side by side"""
+    if isinstance(head, list) and isinstance(rows, str):
+        title, head, rows, verdict = f'{title} and {rows}', [title, rows], [list(r) for r in zip(head, verdict, strict=True)], ''
+    elif isinstance(head, str):
+        if head.lstrip().startswith('<'):
+            head, rows = rows, head
+        if isinstance(rows, str):
+            rows, verdict = [[rows, verdict]], ''
+        title, head = f'{title} and {head}', ([''] if len(rows[0]) == 3 else []) + [title, head]
+    assert all(len(r) == len(head) for r in rows), f'versus "{title}": every row needs {len(head)} cells'
     v = f'<p class="vs-v"><b>Bottom line:</b> {verdict}</p>' if verdict else ''
     return f'<div class="vs"><div class="vs-h">{title}</div>{table(head, rows)}{v}</div>'
 
