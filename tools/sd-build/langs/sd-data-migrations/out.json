@@ -1,0 +1,292 @@
+{
+"as:portion": {
+"go": {
+"sha": "860f796d4bcbf8a6",
+"wants": [
+"[2,4]",
+"[1,4]",
+"[0,4]",
+"[0,null]",
+"[[0,3],\"Asha\"]"
+],
+"run": true
+},
+"java": {
+"sha": "d276d376e344bdd7",
+"wants": [
+"(2, 4)",
+"(1, 4)",
+"(0, 4)",
+"(0, null)",
+"[(0, 3), Asha]"
+],
+"run": true
+},
+"javascript": {
+"sha": "2dd14db29c3b6ed0",
+"wants": [
+"[2,4]",
+"[1,4]",
+"[0,4]",
+"[0,null]",
+"[[0,3],\"Asha\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "e1fc84ac7c9431ed",
+"wants": [
+"(2, \"4\")",
+"(1, \"4\")",
+"(0, \"4\")",
+"(0, \"None\")",
+"((0, \"3\"), \"Asha\")"
+],
+"run": true
+},
+"typescript": {
+"sha": "8afc0f24754cb139",
+"wants": [
+"[2,4]",
+"[1,4]",
+"[0,4]",
+"[0,null]",
+"[[0,3],\"Asha\"]"
+],
+"run": true
+}
+},
+"as:ranges": {
+"go": {
+"sha": "a4669e0b8c2e491e",
+"wants": [
+"[[],1]",
+"[[1],7]",
+"[[5,6],9]",
+"[[3],1]",
+"[[700],21]"
+],
+"run": true
+},
+"java": {
+"sha": "10d839ae1016b281",
+"wants": [
+"([], 1)",
+"([1], 7)",
+"([5, 6], 9)",
+"([3], 1)",
+"([700], 21)"
+],
+"run": true
+},
+"javascript": {
+"sha": "fbce135c80418cbd",
+"wants": [
+"[[],1]",
+"[[1],7]",
+"[[5,6],9]",
+"[[3],1]",
+"[[700],21]"
+],
+"run": true
+},
+"rust": {
+"sha": "7613e250ddaad6fd",
+"wants": [
+"([], 1)",
+"([1], 7)",
+"([5, 6], 9)",
+"([3], 1)",
+"([700], 21)"
+],
+"run": true
+},
+"typescript": {
+"sha": "85ca9325849da419",
+"wants": [
+"[[],1]",
+"[[1],7]",
+"[[5,6],9]",
+"[[3],1]",
+"[[700],21]"
+],
+"run": true
+}
+},
+"backfill": {
+"go": {
+"sha": "3786e36b34a664e4",
+"out": "in one go  :  1.2 s, longest customer   1161 ms, rows without a value 0\nin portions:  3.3 s, longest customer      6 ms, rows without a value 0\na copy that passes through the program\n   no condition    : [\"Asha\", \"person 7\"]\n   only if empty   : [\"Asha\", \"Asha\"]"
+},
+"java": {
+"sha": "9a2228892a15b1ba",
+"out": "in one go  :  1.2 s, longest customer  1,131 ms, rows without a value 0\nin portions:  3.2 s, longest customer      6 ms, rows without a value 0\na copy that passes through the program\n   no condition    : [Asha, person 7]\n   only if empty   : [Asha, Asha]"
+},
+"javascript": {
+"sha": "8024e19443ad9b2b",
+"out": "in one go  :  1.2 s, longest customer  1,184 ms, rows without a value 0\nin portions:  3.2 s, longest customer      6 ms, rows without a value 0\na copy that passes through the program\n   no condition    : [\"Asha\",\"person 7\"]\n   only if empty   : [\"Asha\",\"Asha\"]"
+},
+"rust": {
+"sha": "bf089466bd456530",
+"out": "in one go  :  1.2 s, longest customer   1128 ms, rows without a value 0\nin portions:  3.2 s, longest customer      4 ms, rows without a value 0\na copy that passes through the program\n   no condition    : (\"Asha\", \"person 7\")\n   only if empty   : (\"Asha\", \"Asha\")"
+},
+"typescript": {
+"sha": "db20597d0828aa53",
+"out": "in one go  :  1.2 s, longest customer  1,204 ms, rows without a value 0\nin portions:  3.3 s, longest customer      6 ms, rows without a value 0\na copy that passes through the program\n   no condition    : [\"Asha\",\"person 7\"]\n   only if empty   : [\"Asha\",\"Asha\"]"
+}
+},
+"ddl": {
+"go": {
+"sha": "d70162f42a861e4a",
+"out": "change                                  lock                  new file  customer waited\nadd a column with a fixed default       AccessExclusive       no             0 ms\nadd a column with a random default      AccessExclusive       yes         1473 ms\nallow longer names, 40 to 80            AccessExclusive       no             2 ms\nint becomes bigint                      AccessExclusive       yes          665 ms\nNOT NULL                                AccessExclusive       no            57 ms\nCHECK city IS NOT NULL, NOT VALID       AccessExclusive       no             0 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             4 ms\n   then NOT NULL, already proved        AccessExclusive       no             2 ms\nforeign key, checked at once            ShareRowExclusive     no            92 ms\nforeign key, NOT VALID                  ShareRowExclusive     no             2 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             4 ms\nCREATE INDEX                            Share                 no           277 ms\nCREATE INDEX CONCURRENTLY               ShareUpdateExclusive  no             6 ms"
+},
+"java": {
+"sha": "8a5c0e42699f2af9",
+"out": "change                                  lock                  new file  customer waited\nadd a column with a fixed default       AccessExclusive       no             1 ms\nadd a column with a random default      AccessExclusive       yes        1,307 ms\nallow longer names, 40 to 80            AccessExclusive       no             1 ms\nint becomes bigint                      AccessExclusive       yes          643 ms\nNOT NULL                                AccessExclusive       no            54 ms\nCHECK city IS NOT NULL, NOT VALID       AccessExclusive       no             1 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\n   then NOT NULL, already proved        AccessExclusive       no             1 ms\nforeign key, checked at once            ShareRowExclusive     no            82 ms\nforeign key, NOT VALID                  ShareRowExclusive     no             1 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\nCREATE INDEX                            Share                 no           274 ms\nCREATE INDEX CONCURRENTLY               ShareUpdateExclusive  no             3 ms"
+},
+"javascript": {
+"sha": "2a0cc0dee31e403b",
+"out": "change                                  lock                  new file  customer waited\nadd a column with a fixed default       AccessExclusive       no             2 ms\nadd a column with a random default      AccessExclusive       yes        1,345 ms\nallow longer names, 40 to 80            AccessExclusive       no             1 ms\nint becomes bigint                      AccessExclusive       yes          565 ms\nNOT NULL                                AccessExclusive       no            55 ms\nCHECK city IS NOT NULL, NOT VALID       AccessExclusive       no             1 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\n   then NOT NULL, already proved        AccessExclusive       no             1 ms\nforeign key, checked at once            ShareRowExclusive     no           101 ms\nforeign key, NOT VALID                  ShareRowExclusive     no             1 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\nCREATE INDEX                            Share                 no           335 ms\nCREATE INDEX CONCURRENTLY               ShareUpdateExclusive  no             5 ms"
+},
+"rust": {
+"sha": "bfed3e59dfd40dcf",
+"out": "change                                  lock                  new file  customer waited\nadd a column with a fixed default       AccessExclusive       no             1 ms\nadd a column with a random default      AccessExclusive       yes         1241 ms\nallow longer names, 40 to 80            AccessExclusive       no             0 ms\nint becomes bigint                      AccessExclusive       yes          545 ms\nNOT NULL                                AccessExclusive       no            46 ms\nCHECK city IS NOT NULL, NOT VALID       AccessExclusive       no             0 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\n   then NOT NULL, already proved        AccessExclusive       no             0 ms\nforeign key, checked at once            ShareRowExclusive     no            77 ms\nforeign key, NOT VALID                  ShareRowExclusive     no             1 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\nCREATE INDEX                            Share                 no           318 ms\nCREATE INDEX CONCURRENTLY               ShareUpdateExclusive  no             1 ms"
+},
+"typescript": {
+"sha": "49ea48b24fc58621",
+"out": "change                                  lock                  new file  customer waited\nadd a column with a fixed default       AccessExclusive       no             1 ms\nadd a column with a random default      AccessExclusive       yes        1,450 ms\nallow longer names, 40 to 80            AccessExclusive       no             1 ms\nint becomes bigint                      AccessExclusive       yes          559 ms\nNOT NULL                                AccessExclusive       no            55 ms\nCHECK city IS NOT NULL, NOT VALID       AccessExclusive       no             1 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\n   then NOT NULL, already proved        AccessExclusive       no             1 ms\nforeign key, checked at once            ShareRowExclusive     no            97 ms\nforeign key, NOT VALID                  ShareRowExclusive     no             1 ms\n   then VALIDATE CONSTRAINT             ShareUpdateExclusive  no             1 ms\nCREATE INDEX                            Share                 no           327 ms\nCREATE INDEX CONCURRENTLY               ShareUpdateExclusive  no             2 ms"
+}
+},
+"drill": {
+"go": {
+"sha": "169a07718b833b9e",
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500, 1501, 4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and nil",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4ba08de46c93e611",
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500, 1501, 4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and null"
+},
+"javascript": {
+"sha": "c2599dc8332a8dcc",
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500,1501,4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and undefined"
+},
+"rust": {
+"sha": "e9631adc9b6e308c",
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500, 1501, 4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and None"
+},
+"typescript": {
+"sha": "718e03b7f202d1cc",
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500,1501,4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and undefined"
+}
+},
+"dual": {
+"go": {
+"sha": "f9bb3cb0fd4d17ef",
+"out": "A old, A new, B old, B new -> old B, new B \nA old, B old, A new, B new -> old B, new B \nA old, B old, B new, A new -> old B, new A   DIFFERENT\nB old, A old, A new, B new -> old A, new B   DIFFERENT\nB old, A old, B new, A new -> old A, new A \nB old, B new, A old, A new -> old A, new A \n2 of 6 orders end apart, and nobody got an error\ncrash after the first write: {old: A, new: nil}\ncopied from the diary: old B, new B",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "013e935baf9653ad",
+"out": "A old, A new, B old, B new -> old B, new B\nA old, B old, A new, B new -> old B, new B\nA old, B old, B new, A new -> old B, new A   DIFFERENT\nB old, A old, A new, B new -> old A, new B   DIFFERENT\nB old, A old, B new, A new -> old A, new A\nB old, B new, A old, A new -> old A, new A\n2 of 6 orders end apart, and nobody got an error\ncrash after the first write: {old: A, new: null}\ncopied from the diary: old B, new B",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "2ad47d0d9c9115ba",
+"out": "A old, A new, B old, B new -> old B, new B \nA old, B old, A new, B new -> old B, new B \nA old, B old, B new, A new -> old B, new A   DIFFERENT\nB old, A old, A new, B new -> old A, new B   DIFFERENT\nB old, A old, B new, A new -> old A, new A \nB old, B new, A old, A new -> old A, new A \n2 of 6 orders end apart, and nobody got an error\ncrash after the first write: {\"old\":\"A\",\"new\":null}\ncopied from the diary: old B, new B",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "ef0e35a5c9d243c6",
+"out": "A old, A new, B old, B new -> old B, new B \nA old, B old, A new, B new -> old B, new B \nA old, B old, B new, A new -> old B, new A   DIFFERENT\nB old, A old, A new, B new -> old A, new B   DIFFERENT\nB old, A old, B new, A new -> old A, new A \nB old, B new, A old, A new -> old A, new A \n2 of 6 orders end apart, and nobody got an error\ncrash after the first write: {old: A, new: None}\ncopied from the diary: old B, new B",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "82fc300a3c4e8de9",
+"out": "A old, A new, B old, B new -> old B, new B \nA old, B old, A new, B new -> old B, new B \nA old, B old, B new, A new -> old B, new A   DIFFERENT\nB old, A old, A new, B new -> old A, new B   DIFFERENT\nB old, A old, B new, A new -> old A, new A \nB old, B new, A old, A new -> old A, new A \n2 of 6 orders end apart, and nobody got an error\ncrash after the first write: {\"old\":\"A\",\"new\":null}\ncopied from the diary: old B, new B",
+"run": true,
+"step": true
+}
+},
+"locks": {
+"go": {
+"sha": "6c9fc0720feeea0f",
+"out": "quiet table           : change took  0.0 s in 1 tries, longest customer     1 ms, waited over 0.1 s: 0\n      AccessShareLock      holds it 1\n      AccessExclusiveLock  waits    1\n      AccessShareLock      waits    many\nbehind a report of 2 s: change took  1.6 s in 1 tries, longest customer  1616 ms, waited over 0.1 s: 77\npatience of 50 ms     : change took  1.8 s in 6 tries, longest customer    48 ms, waited over 0.1 s: 0"
+},
+"java": {
+"sha": "937dc883f182a9eb",
+"out": "quiet table           : change took  0.0 s in 1 tries, longest customer     1 ms, waited over 0.1 s: 0\n      AccessShareLock      holds it 1\n      AccessExclusiveLock  waits    1\n      AccessShareLock      waits    many\nbehind a report of 2 s: change took  1.6 s in 1 tries, longest customer 1,630 ms, waited over 0.1 s: 76\npatience of 50 ms     : change took  1.8 s in 6 tries, longest customer    48 ms, waited over 0.1 s: 0"
+},
+"javascript": {
+"sha": "475c6bce4ad7c6f8",
+"out": "quiet table           : change took  0.0 s in 1 tries, longest customer     3 ms, waited over 0.1 s: 0\n      AccessShareLock      holds it 1\n      AccessExclusiveLock  waits    1\n      AccessShareLock      waits    many\nbehind a report of 2 s: change took  1.6 s in 1 tries, longest customer 1,600 ms, waited over 0.1 s: 75\npatience of 50 ms     : change took  1.8 s in 6 tries, longest customer    49 ms, waited over 0.1 s: 0"
+},
+"rust": {
+"sha": "c5d86fd3cb65cf6d",
+"out": "quiet table           : change took  0.0 s in 1 tries, longest customer     3 ms, waited over 0.1 s: 0\n      AccessShareLock      holds it 1\n      AccessExclusiveLock  waits    1\n      AccessShareLock      waits    many\nbehind a report of 2 s: change took  1.6 s in 1 tries, longest customer  1607 ms, waited over 0.1 s: 75\npatience of 50 ms     : change took  1.8 s in 6 tries, longest customer    46 ms, waited over 0.1 s: 0"
+},
+"typescript": {
+"sha": "ab6e6fc4c7639d4b",
+"out": "quiet table           : change took  0.0 s in 1 tries, longest customer     2 ms, waited over 0.1 s: 0\n      AccessShareLock      holds it 1\n      AccessExclusiveLock  waits    1\n      AccessShareLock      waits    many\nbehind a report of 2 s: change took  1.6 s in 1 tries, longest customer 1,607 ms, waited over 0.1 s: 75\npatience of 50 ms     : change took  1.8 s in 6 tries, longest customer    50 ms, waited over 0.1 s: 0"
+}
+},
+"moving": {
+"go": {
+"sha": "2de774d87459d6e3",
+"out": "first copy finished, the shop is selling: true\nold server: 200319 rows, 54e05bda\nnew server: 200319 rows, 54e05bda\nnext number on the new server: 1\na sale on the new server: duplicate key value violates unique constraint \"sale_pkey\"\nthe new server sells: true\nevery sale is somewhere: true, longest wait 0.7 s"
+},
+"java": {
+"sha": "9874c100c7107b8d",
+"out": "first copy finished, the shop is selling: true\nold server: 200300 rows, c6285603\nnew server: 200300 rows, c6285603\nnext number on the new server: 1\na sale on the new server: ERROR: duplicate key value violates unique constraint \"sale_pkey\"\nthe new server sells: true\nevery sale is somewhere: true, longest wait 0.3 s"
+},
+"javascript": {
+"sha": "8e981e0b9c249bf0",
+"out": "first copy finished, the shop is selling: true\nold server: 200263 rows, 84814615\nnew server: 200263 rows, 84814615\nnext number on the new server: 1\na sale on the new server: duplicate key value violates unique constraint \"sale_pkey\"\nthe new server sells: true\nevery sale is somewhere: true, longest wait 0.3 s"
+},
+"rust": {
+"sha": "4a612d65a15281b7",
+"out": "first copy finished, the shop is selling: true\nold server: 200375 rows, 9a59f7c4\nnew server: 200375 rows, 9a59f7c4\nnext number on the new server: 1\na sale on the new server: duplicate key value violates unique constraint \"sale_pkey\"\nthe new server sells: true\nevery sale is somewhere: true, longest wait 0.3 s"
+},
+"typescript": {
+"sha": "253f87f39bc05197",
+"out": "first copy finished, the shop is selling: true\nold server: 200236 rows, b27176ed\nnew server: 200236 rows, b27176ed\nnext number on the new server: 1\na sale on the new server: duplicate key value violates unique constraint \"sale_pkey\"\nthe new server sells: true\nevery sale is somewhere: true, longest wait 0.5 s"
+}
+},
+"phases": {
+"go": {
+"sha": "2a844329bfef70bd",
+"out": "may both run at the same time?\n  v1 with v2: yes\n  v2 with v3: yes\n  v3 with v4: yes\n  v1 with v3: no, a value would be missing\n  v1 with v4: no, a value would be missing\n  v2 with v4: no, a value would be missing\nthe version on the left has written rows. Who can still read them?\n  v1 knows only name      v1 yes v2 yes v3 no  v4 no \n  v2 writes both          v1 yes v2 yes v3 yes v4 yes\n  v3 reads the new one    v1 yes v2 yes v3 yes v4 yes\n  v4 forgets the old one  v1 no  v2 no  v3 yes v4 yes",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "2b3e36ae127f0585",
+"out": "may both run at the same time?\n  v1 with v2: yes\n  v2 with v3: yes\n  v3 with v4: yes\n  v1 with v3: no, a value would be missing\n  v1 with v4: no, a value would be missing\n  v2 with v4: no, a value would be missing\nthe version on the left has written rows. Who can still read them?\n  v1 knows only name      v1 yes v2 yes v3 no  v4 no \n  v2 writes both          v1 yes v2 yes v3 yes v4 yes\n  v3 reads the new one    v1 yes v2 yes v3 yes v4 yes\n  v4 forgets the old one  v1 no  v2 no  v3 yes v4 yes",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "3cc83d78c960beec",
+"out": "may both run at the same time?\n  v1 with v2: yes\n  v2 with v3: yes\n  v3 with v4: yes\n  v1 with v3: no, a value would be missing\n  v1 with v4: no, a value would be missing\n  v2 with v4: no, a value would be missing\nthe version on the left has written rows. Who can still read them?\n  v1 knows only name      v1 yes v2 yes v3 no  v4 no \n  v2 writes both          v1 yes v2 yes v3 yes v4 yes\n  v3 reads the new one    v1 yes v2 yes v3 yes v4 yes\n  v4 forgets the old one  v1 no  v2 no  v3 yes v4 yes",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8c3fdb88e3323b99",
+"out": "may both run at the same time?\n  v1 with v2: yes\n  v2 with v3: yes\n  v3 with v4: yes\n  v1 with v3: no, a value would be missing\n  v1 with v4: no, a value would be missing\n  v2 with v4: no, a value would be missing\nthe version on the left has written rows. Who can still read them?\n  v1 knows only name      v1 yes v2 yes v3 no  v4 no \n  v2 writes both          v1 yes v2 yes v3 yes v4 yes\n  v3 reads the new one    v1 yes v2 yes v3 yes v4 yes\n  v4 forgets the old one  v1 no  v2 no  v3 yes v4 yes",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6334787331ccefbf",
+"out": "may both run at the same time?\n  v1 with v2: yes\n  v2 with v3: yes\n  v3 with v4: yes\n  v1 with v3: no, a value would be missing\n  v1 with v4: no, a value would be missing\n  v2 with v4: no, a value would be missing\nthe version on the left has written rows. Who can still read them?\n  v1 knows only name      v1 yes v2 yes v3 no  v4 no \n  v2 writes both          v1 yes v2 yes v3 yes v4 yes\n  v3 reads the new one    v1 yes v2 yes v3 yes v4 yes\n  v4 forgets the old one  v1 no  v2 no  v3 yes v4 yes",
+"run": true,
+"step": true
+}
+}
+}
