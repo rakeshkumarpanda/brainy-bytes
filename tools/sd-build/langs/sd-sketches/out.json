@@ -1,0 +1,237 @@
+{
+"as:bloomplan": {
+"go": {
+"sha": "dc3b28e35e1169d0",
+"wants": [
+"[9586,7]",
+"1",
+"0.0082",
+"0.0978",
+"2000",
+"4000"
+],
+"run": true
+},
+"java": {
+"sha": "8315855f393d31cc",
+"wants": [
+"(9586, 7)",
+"1",
+"0.0082",
+"0.0978",
+"2000",
+"4000"
+],
+"run": true
+},
+"javascript": {
+"sha": "d102c7d67d456924",
+"wants": [
+"[9586,7]",
+"1",
+"0.0082",
+"0.0978",
+"2000",
+"4000"
+],
+"run": true
+},
+"rust": {
+"sha": "26baa164aabccc1b",
+"wants": [
+"(9586, 7)",
+"1",
+"0.0082",
+"0.0978",
+"2000",
+"4000"
+],
+"run": true
+},
+"typescript": {
+"sha": "92c2290d82722b8b",
+"wants": [
+"[9586,7]",
+"1",
+"0.0082",
+"0.0978",
+"2000",
+"4000"
+],
+"run": true
+}
+},
+"as:registers": {
+"go": {
+"sha": "c457e13b28508b74",
+"wants": [
+"[0,0,3,0]",
+"[0,0,5,0]",
+"[4,0]",
+"[2,4,0]",
+"2.8",
+"11.6",
+"113"
+],
+"run": true
+},
+"java": {
+"sha": "e806272c10cdb0cc",
+"wants": [
+"[0, 0, 3, 0]",
+"[0, 0, 5, 0]",
+"[4, 0]",
+"[2, 4, 0]",
+"2.8",
+"11.6",
+"113.0"
+],
+"run": true
+},
+"javascript": {
+"sha": "efa65c868e8e7d61",
+"wants": [
+"[0,0,3,0]",
+"[0,0,5,0]",
+"[4,0]",
+"[2,4,0]",
+"2.8",
+"11.6",
+"113"
+],
+"run": true
+},
+"rust": {
+"sha": "1bc369b820a112e2",
+"wants": [
+"[0, 0, 3, 0]",
+"[0, 0, 5, 0]",
+"[4, 0]",
+"[2, 4, 0]",
+"2.8",
+"11.6",
+"113.0"
+],
+"run": true
+},
+"typescript": {
+"sha": "29402ee951e97960",
+"wants": [
+"[0,0,3,0]",
+"[0,0,5,0]",
+"[4,0]",
+"[2,4,0]",
+"2.8",
+"11.6",
+"113"
+],
+"run": true
+}
+},
+"bloom": {
+"go": {
+"sha": "3f12f60950338f02",
+"out": "wanted  10.0%:  4.8 bits a key,  3 hashes, 12.0 KB, 46% full, forgotten 0, false alarms 9.87%\nwanted   1.0%:  9.6 bits a key,  7 hashes, 24.0 KB, 52% full, forgotten 0, false alarms 1.12%\nwanted   0.1%: 14.4 bits a key, 10 hashes, 35.9 KB, 50% full, forgotten 0, false alarms 0.08%\n20,000 keys in a filter for 20,000: false alarms 1.2%\n40,000 keys in a filter for 20,000: false alarms 16.7%\n60,000 keys in a filter for 20,000: false alarms 44.0%\n80,000 keys in a filter for 20,000: false alarms 67.9%",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "68d458a6a7c1c542",
+"out": "wanted  10.0%:  4.8 bits a key,  3 hashes, 12.0 KB, 46% full, forgotten 0, false alarms 9.87%\nwanted   1.0%:  9.6 bits a key,  7 hashes, 24.0 KB, 52% full, forgotten 0, false alarms 1.12%\nwanted   0.1%: 14.4 bits a key, 10 hashes, 35.9 KB, 50% full, forgotten 0, false alarms 0.08%\n20,000 keys in a filter for 20,000: false alarms 1.2%\n40,000 keys in a filter for 20,000: false alarms 16.7%\n60,000 keys in a filter for 20,000: false alarms 44.0%\n80,000 keys in a filter for 20,000: false alarms 67.9%",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c6bce9b4928f185d",
+"out": "wanted  10.0%:  4.8 bits a key,  3 hashes, 12.0 KB, 47% full, forgotten 0, false alarms 10.18%\nwanted   1.0%:  9.6 bits a key,  7 hashes, 24.0 KB, 52% full, forgotten 0, false alarms 1.01%\nwanted   0.1%: 14.4 bits a key, 10 hashes, 35.9 KB, 50% full, forgotten 0, false alarms 0.09%\n20,000 keys in a filter for 20,000: false alarms 0.8%\n40,000 keys in a filter for 20,000: false alarms 15.4%\n60,000 keys in a filter for 20,000: false alarms 43.1%\n80,000 keys in a filter for 20,000: false alarms 68.2%"
+},
+"rust": {
+"sha": "d1edb1e11d3b0e4a",
+"out": "wanted  10.0%:  4.8 bits a key,  3 hashes, 12.0 KB, 46% full, forgotten 0, false alarms 9.87%\nwanted   1.0%:  9.6 bits a key,  7 hashes, 24.0 KB, 52% full, forgotten 0, false alarms 1.12%\nwanted   0.1%: 14.4 bits a key, 10 hashes, 35.9 KB, 50% full, forgotten 0, false alarms 0.08%\n20,000 keys in a filter for 20,000: false alarms 1.2%\n40,000 keys in a filter for 20,000: false alarms 16.7%\n60,000 keys in a filter for 20,000: false alarms 44.0%\n80,000 keys in a filter for 20,000: false alarms 67.9%",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "88199cb1b774c36f",
+"out": "wanted  10.0%:  4.8 bits a key,  3 hashes, 12.0 KB, 47% full, forgotten 0, false alarms 10.18%\nwanted   1.0%:  9.6 bits a key,  7 hashes, 24.0 KB, 52% full, forgotten 0, false alarms 1.01%\nwanted   0.1%: 14.4 bits a key, 10 hashes, 35.9 KB, 50% full, forgotten 0, false alarms 0.09%\n20,000 keys in a filter for 20,000: false alarms 0.8%\n40,000 keys in a filter for 20,000: false alarms 15.4%\n60,000 keys in a filter for 20,000: false alarms 43.1%\n80,000 keys in a filter for 20,000: false alarms 68.2%"
+}
+},
+"cms": {
+"go": {
+"sha": "9ed0d41c59fb3088",
+"out": "5 rows of 2719: 13,595 counters for 28,625 different videos\n  video0   sketch 17,555  truth 17,549\n  video1   sketch  8,865  truth  8,852\n  video2   sketch  5,817  truth  5,795\n  video3   sketch  4,377  truth  4,356\n  video4   sketch  3,584  truth  3,574\nof the ten real favourites it found 10\nnever too low: true, average surplus 15.7, largest 75\npromised: at most 200 too much in 99% of the cases. kept for 100.000%\na video that was seen once: the sketch says 14",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "2cddc6ac637d5d91",
+"out": "5 rows of 2719: 13,595 counters for 28,708 different videos\n  video0   sketch 17,627  truth 17,620\n  video1   sketch  8,851  truth  8,841\n  video2   sketch  5,925  truth  5,908\n  video3   sketch  4,336  truth  4,320\n  video4   sketch  3,463  truth  3,454\nof the ten real favourites it found 10\nnever too low: true, average surplus 15.8, largest 71\npromised: at most 200 too much in 99% of the cases. kept for 100.000%\na video that was seen once: the sketch says 17",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "04a984be173f3ce5",
+"out": "5 rows of 2719: 13,595 counters for 28,589 different videos\n  video0   sketch 17,521  truth 17,511\n  video1   sketch  8,890  truth  8,870\n  video2   sketch  5,892  truth  5,879\n  video3   sketch  4,311  truth  4,302\n  video4   sketch  3,567  truth  3,559\nof the ten real favourites it found 10\nnever too low: true, average surplus 15.7, largest 143\npromised: at most 200 too much in 99% of the cases. kept for 100.000%\na video that was seen once: the sketch says 20"
+},
+"rust": {
+"sha": "f103b7fa61d791e4",
+"out": "5 rows of 2719: 13,595 counters for 28,786 different videos\n  video0   sketch 17,539  truth 17,528\n  video1   sketch  8,621  truth  8,609\n  video2   sketch  5,942  truth  5,910\n  video3   sketch  4,334  truth  4,314\n  video4   sketch  3,518  truth  3,509\nof the ten real favourites it found 10\nnever too low: true, average surplus 16.0, largest 110\npromised: at most 200 too much in 99% of the cases. kept for 100.000%\na video that was seen once: the sketch says 12",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "3f858d6db9bbcdc3",
+"out": "5 rows of 2719: 13,595 counters for 28,589 different videos\n  video0   sketch 17,521  truth 17,511\n  video1   sketch  8,890  truth  8,870\n  video2   sketch  5,892  truth  5,879\n  video3   sketch  4,311  truth  4,302\n  video4   sketch  3,567  truth  3,559\nof the ten real favourites it found 10\nnever too low: true, average surplus 15.7, largest 143\npromised: at most 200 too much in 99% of the cases. kept for 100.000%\na video that was seen once: the sketch says 20"
+}
+},
+"hll": {
+"go": {
+"sha": "816a658cc22eeaac",
+"out": "   128 registers, normal error 9.19%:  off by  +8.00% +20.80% +20.53% +13.04%\n 2,048 registers, normal error 2.30%:  off by  +1.00%  -1.50%  +0.19%  +1.80%\n16,384 registers, normal error 0.81%:  off by  +0.00%  +0.20%  -0.26%  -0.34%\nmonday 29587  tuesday 30035  both days together 50620 (truth 50000)\nall of monday's visitors once more: 29587",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "23622d63c6b16531",
+"out": "   128 registers, normal error 9.19%:  off by  +8.00% +20.80% +20.53% +13.04%\n 2,048 registers, normal error 2.30%:  off by  +1.00%  -1.50%  +0.19%  +1.80%\n16,384 registers, normal error 0.81%:  off by  +0.00%  +0.20%  -0.26%  -0.34%\nmonday 29587  tuesday 30035  both days together 50620 (truth 50000)\nall of monday's visitors once more: 29587",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "6599c9d3f240ba12",
+"out": "   128 registers, normal error 9.19%:  off by +10.00% -20.50% +16.19%  +2.73%\n 2,048 registers, normal error 2.30%:  off by  +1.00%  -0.40%  -0.39%  -0.68%\n16,384 registers, normal error 0.81%:  off by  +0.00%  -0.40%  +0.43%  +0.11%\nmonday 30024  tuesday 29514  both days together 50170 (truth 50000)\nall of monday's visitors once more: 30024"
+},
+"rust": {
+"sha": "5693a9c499296fa6",
+"out": "   128 registers, normal error 9.19%:  off by  +8.00% +20.80% +20.53% +13.04%\n 2,048 registers, normal error 2.30%:  off by  +1.00%  -1.50%  +0.19%  +1.80%\n16,384 registers, normal error 0.81%:  off by  +0.00%  +0.20%  -0.26%  -0.34%\nmonday 29587  tuesday 30035  both days together 50620 (truth 50000)\nall of monday's visitors once more: 29587",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "8a51f5d78f934680",
+"out": "   128 registers, normal error 9.19%:  off by +10.00% -20.50% +16.19%  +2.73%\n 2,048 registers, normal error 2.30%:  off by  +1.00%  -0.40%  -0.39%  -0.68%\n16,384 registers, normal error 0.81%:  off by  +0.00%  -0.40%  +0.43%  +0.11%\nmonday 30024  tuesday 29514  both days together 50170 (truth 50000)\nall of monday's visitors once more: 30024"
+}
+},
+"pf": {
+"go": {
+"sha": "099949df17b4fca6",
+"out": "monday exactly 40000  by the sketch 39707\nbytes of the set above 1 million: true  bytes of the sketch 12304\nsum of the seven days 280830  which counts people twice\nthe week exactly 160000  by the sketches 160248\none merged sketch for the week: 160248 in 12304 bytes\ndoes adding an old visitor change anything: false"
+},
+"java": {
+"sha": "d6e50a63d7a57403",
+"out": "monday exactly 40000  by the sketch 39707\nbytes of the set above 1 million: true  bytes of the sketch 12304\nsum of the seven days 280830  which counts people twice\nthe week exactly 160000  by the sketches 160248\none merged sketch for the week: 160248 in 12304 bytes\ndoes adding an old visitor change anything: false"
+},
+"javascript": {
+"sha": "c4320f860376d010",
+"out": "monday exactly 40000  by the sketch 39707\nbytes of the set above 1 million: true  bytes of the sketch 12304\nsum of the seven days 280830  which counts people twice\nthe week exactly 160000  by the sketches 160248\none merged sketch for the week: 160248 in 12304 bytes\ndoes adding an old visitor change anything: false"
+},
+"rust": {
+"sha": "ecf8532ef124b75b",
+"out": "monday exactly 40000  by the sketch 39707\nbytes of the set above 1 million: true  bytes of the sketch 12304\nsum of the seven days 280830  which counts people twice\nthe week exactly 160000  by the sketches 160248\none merged sketch for the week: 160248 in 12304 bytes\ndoes adding an old visitor change anything: false"
+},
+"typescript": {
+"sha": "e9f30863571e3864",
+"out": "monday exactly 40000  by the sketch 39707\nbytes of the set above 1 million: true  bytes of the sketch 12304\nsum of the seven days 280830  which counts people twice\nthe week exactly 160000  by the sketches 160248\none merged sketch for the week: 160248 in 12304 bytes\ndoes adding an old visitor change anything: false"
+}
+}
+}
