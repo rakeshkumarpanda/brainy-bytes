@@ -1,0 +1,51 @@
+//== java
+// after the whole request
+@w1 try (var db = pool.getConnection()) {
+@w2     execute(db, first);
+@w3     otherService();          // the connection stands idle
+@w4     execute(db, second);
+@w1 }
+
+// after each transaction
+@q1 try (var db = pool.getConnection()) { execute(db, first); }
+@q2 otherService();              // the connection serves others
+@q3 try (var db = pool.getConnection()) { execute(db, second); }
+//== typescript
+// after the whole request
+@w1 const db = await pool.connect();
+@w1 try {
+@w2   await db.query(first);
+@w3   await otherService();      // the connection stands idle
+@w4   await db.query(second);
+@w1 } finally { db.release(); }
+
+// after each transaction
+@q1 await pool.query(first);     // borrows and gives back by itself
+@q2 await otherService();        // the connection serves others
+@q3 await pool.query(second);
+//== go
+// after the whole request
+@w1 db, err := pool.Acquire(ctx)
+@w1 if err != nil { return err }
+@w1 defer db.Release()
+@w2 db.Exec(ctx, first)
+@w3 otherService()               // the connection stands idle
+@w4 db.Exec(ctx, second)
+
+// after each transaction
+@q1 pool.Exec(ctx, first)        // borrows and gives back by itself
+@q2 otherService()               // the connection serves others
+@q3 pool.Exec(ctx, second)
+//== rust
+// after the whole request
+@w1 {
+@w1     let mut db = pool.get()?;
+@w2     db.execute(first, &[])?;
+@w3     other_service();         // the connection stands idle
+@w4     db.execute(second, &[])?;
+@w1 }                            // the end of the block gives it back
+
+// after each transaction
+@q1 pool.get()?.execute(first, &[])?;
+@q2 other_service();             // the connection serves others
+@q3 pool.get()?.execute(second, &[])?;

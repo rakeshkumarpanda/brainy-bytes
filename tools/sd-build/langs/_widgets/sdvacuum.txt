@@ -1,0 +1,54 @@
+//== java
+void update(Row row, String value) {
+@find     var place = freeSpace.isEmpty() ? file.extend() : freeSpace.poll();
+@new     place.write(row, value);
+@dead     oldVersion(row).endedBy = myTransaction;
+}
+
+void vacuum() {
+@each     for (var v : versions)
+@see         if (v.isEnded() && nobodyCanSee(v))
+@free             freeSpace.add(v.place());
+}
+//== typescript
+function update(row: Row, value: string) {
+@find   const place = freeSpace.pop() ?? file.extend();
+@new   place.write(row, value);
+@dead   oldVersion(row).endedBy = myTransaction;
+}
+
+function vacuum() {
+@each   for (const v of versions)
+@see     if (v.ended && nobodyCanSee(v))
+@free       freeSpace.push(v.place);
+}
+//== go
+func update(row *Row, value string) {
+@find 	place, ok := freeSpace.Take()
+@find 	if !ok { place = file.Extend() }
+@new 	place.Write(row, value)
+@dead 	oldVersion(row).EndedBy = myTransaction
+}
+
+func vacuum() {
+@each 	for _, v := range versions {
+@see 		if v.Ended && nobodyCanSee(v) {
+@free 			freeSpace.Add(v.Place)
+@see 		}
+@each 	}
+}
+//== rust
+fn update(&mut self, row: RowId, value: &str) {
+@find     let place = self.free_space.pop()
+@find         .unwrap_or_else(|| self.file.extend());
+@new     self.file.write(place, row, value);
+@dead     self.old_version(row).ended_by = Some(self.my_transaction);
+}
+
+fn vacuum(&mut self) {
+@each     for v in &self.versions {
+@see         if v.ended() && self.nobody_can_see(v) {
+@free             self.free_space.push(v.place);
+@see         }
+@each     }
+}

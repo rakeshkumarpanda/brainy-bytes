@@ -1,0 +1,51 @@
+//== java
+byte[] varint(int n) {
+    var out = new ByteArrayOutputStream();
+@more     while (n > 127) {
+@seven         out.write(n & 127 | 128);   // seven bits, more follows
+@shift         n >>>= 7;
+@more     }
+@last     out.write(n);                   // the last group, top bit 0
+    return out.toByteArray();
+}
+
+@tag byte[] tag = varint(fieldNumber << 3 | 0); // 0 stands for varint
+@msg byte[] message = concat(tag, varint(value));
+//== typescript
+function varint(n: number): Uint8Array {
+  const out: number[] = [];
+@more   while (n > 127) {
+@seven     out.push((n & 127) | 128);      // seven bits, more follows
+@shift     n >>>= 7;
+@more   }
+@last   out.push(n);                      // the last group, top bit 0
+  return Uint8Array.from(out);
+}
+
+@tag const tag = varint((fieldNumber << 3) | 0); // 0 stands for varint
+@msg const message = Buffer.concat([tag, varint(value)]);
+//== go
+func varint(n uint64) []byte {
+	var out []byte
+@more 	for n > 127 {
+@seven 		out = append(out, byte(n&127|128)) // seven bits, more follows
+@shift 		n >>= 7
+@more 	}
+@last 	return append(out, byte(n))     // the last group, top bit 0
+}
+
+@tag tag := varint(fieldNumber<<3 | 0)   // 0 stands for varint
+@msg message := append(tag, varint(value)...)
+//== rust
+fn varint(mut n: u64) -> Vec<u8> {
+    let mut out = vec![];
+@more     while n > 127 {
+@seven         out.push((n & 127 | 128) as u8); // seven bits, more follows
+@shift         n >>= 7;
+@more     }
+@last     out.push(n as u8);              // the last group, top bit 0
+    out
+}
+
+@tag let tag = varint(field_number << 3 | 0); // 0 stands for varint
+@msg let message = [tag, varint(value)].concat();

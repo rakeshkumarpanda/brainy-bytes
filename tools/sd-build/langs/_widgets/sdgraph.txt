@@ -1,0 +1,63 @@
+//== java
+Set<String> reach(String start, int hops) {
+@init     var seen = new HashSet<>(Set.of(start));
+@init     var border = List.of(start);
+@hop     for (int hop = 0; hop < hops; hop++) {
+@next         var found = new ArrayList<String>();
+@edge         for (var person : border)
+@look             for (var friend : friendsOf(person))
+@new                 if (!seen.contains(friend)) {
+@add                     seen.add(friend); found.add(friend);
+@new                 }
+@move         border = found;
+@hop     }
+    return seen;
+}
+//== typescript
+function reach(start: string, hops: number): Set<string> {
+@init   const seen = new Set([start]);
+@init   let border = [start];
+@hop   for (let hop = 0; hop < hops; hop++) {
+@next     const found: string[] = [];
+@edge     for (const person of border)
+@look       for (const friend of friendsOf(person))
+@new         if (!seen.has(friend)) {
+@add           seen.add(friend); found.push(friend);
+@new         }
+@move     border = found;
+@hop   }
+  return seen;
+}
+//== go
+func reach(start string, hops int) map[string]bool {
+@init 	seen, border := map[string]bool{start: true}, []string{start}
+@hop 	for range hops {
+@next 		var found []string
+@edge 		for _, person := range border {
+@look 			for _, friend := range friendsOf(person) {
+@new 				if !seen[friend] {
+@add 					seen[friend] = true; found = append(found, friend)
+@new 				}
+@look 			}
+@edge 		}
+@move 		border = found
+@hop 	}
+	return seen
+}
+//== rust
+fn reach(start: &str, hops: usize) -> HashSet<String> {
+@init     let mut seen = HashSet::from([start.to_string()]);
+@init     let mut border = vec![start.to_string()];
+@hop     for _ in 0..hops {
+@next         let mut found = vec![];
+@edge         for person in &border {
+@look             for friend in friends_of(person) {
+@new                 if !seen.contains(&friend) {
+@add                     seen.insert(friend.clone()); found.push(friend);
+@new                 }
+@look             }
+@edge         }
+@move         border = found;
+@hop     }
+    seen
+}

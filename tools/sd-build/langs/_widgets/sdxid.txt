@@ -1,0 +1,52 @@
+//== java
+boolean visible(Row row) {
+@fro     if (row.frozen()) return true;
+@age     int age = Math.floorMod(current - row.number(), 16);
+@see     return age <= 8;
+}
+
+int nextNumber() {
+@stop     if (oldestAge() >= 7) throw new Stop("run VACUUM first");
+@next     return (current + 1) % 16;
+}
+
+@vac // VACUUM: if (age(row) >= 5) row.freeze();
+//== typescript
+function visible(row: Row): boolean {
+@fro   if (row.frozen) return true;
+@age   const age = (current - row.number + 16) % 16;
+@see   return age <= 8;
+}
+
+function nextNumber(): number {
+@stop   if (oldestAge() >= 7) throw new Error("run VACUUM first");
+@next   return (current + 1) % 16;
+}
+
+@vac // VACUUM: if (age(row) >= 5) row.frozen = true;
+//== go
+func visible(row Row) bool {
+@fro 	if row.Frozen { return true }
+@age 	age := (current - row.Number + 16) % 16
+@see 	return age <= 8
+}
+
+func nextNumber() (int, error) {
+@stop 	if oldestAge() >= 7 { return 0, errors.New("run VACUUM first") }
+@next 	return (current + 1) % 16, nil
+}
+
+@vac // VACUUM: if age(row) >= 5 { row.Frozen = true }
+//== rust
+fn visible(row: &Row, current: i32) -> bool {
+@fro     if row.frozen { return true; }
+@age     let age = (current - row.number).rem_euclid(16);
+@see     age <= 8
+}
+
+fn next_number(&self) -> Result<i32, &'static str> {
+@stop     if self.oldest_age() >= 7 { return Err("run VACUUM first"); }
+@next     Ok((self.current + 1) % 16)
+}
+
+@vac // VACUUM: if age(row) >= 5 { row.frozen = true; }

@@ -1,0 +1,50 @@
+//== java
+while (true) {                    // the watchman, once a second
+@beat     if (heartbeat(east)) silent = 0;
+@miss     else silent += 1;
+@prom     if (silent >= patience) promote(west);
+}
+
+while (true) {                    // East, once a second
+@alone     if (noContact >= patience)
+@stop         refuseWrites();       // the lease has run out
+@take     confirm(nextOrder);
+}
+//== typescript
+while (true) {                    // the watchman, once a second
+@beat   if (await heartbeat(east)) silent = 0;
+@miss   else silent += 1;
+@prom   if (silent >= patience) await promote(west);
+}
+
+while (true) {                    // East, once a second
+@alone   if (noContact >= patience)
+@stop     refuseWrites();           // the lease has run out
+@take   confirm(nextOrder);
+}
+//== go
+for range time.Tick(time.Second) { // the watchman, once a second
+@beat 	if heartbeat(east) { silent = 0
+@miss 	} else { silent++ }
+@prom 	if silent >= patience { promote(west) }
+}
+
+for range time.Tick(time.Second) { // East, once a second
+@alone 	if noContact >= patience {
+@stop 		refuseWrites()          // the lease has run out
+@alone 	}
+@take 	confirm(nextOrder)
+}
+//== rust
+loop {                            // the watchman, once a second
+@beat     if heartbeat(&east).await { silent = 0; }
+@miss     else { silent += 1; }
+@prom     if silent >= patience { promote(&west).await; }
+}
+
+loop {                            // East, once a second
+@alone     if no_contact >= patience {
+@stop         refuse_writes();        // the lease has run out
+@alone     }
+@take     confirm(next_order).await;
+}

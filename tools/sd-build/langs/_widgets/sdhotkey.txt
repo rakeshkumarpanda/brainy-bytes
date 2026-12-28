@@ -1,0 +1,58 @@
+//== java
+void write(String key, Row row) {
+@pick     if (FAMOUS.contains(key))
+@salt         key = key + "#" + random.nextInt(PIECES);
+@put     machineFor(key).insert(key, row);
+}
+
+List<Row> read(String key) {
+@one     if (!FAMOUS.contains(key)) return machineFor(key).get(key);
+@all     var parts = IntStream.range(0, PIECES).mapToObj(i -> key + "#" + i)
+@all         .map(k -> machineFor(k).get(k)).toList();
+@merge     return merge(parts);
+}
+//== typescript
+async function write(key: string, row: Row) {
+@pick   if (FAMOUS.has(key))
+@salt     key = `${key}#${Math.floor(Math.random() * PIECES)}`;
+@put   await machineFor(key).insert(key, row);
+}
+
+async function read(key: string): Promise<Row[]> {
+@one   if (!FAMOUS.has(key)) return machineFor(key).get(key);
+@all   const keys = Array.from({ length: PIECES }, (_, i) => `${key}#${i}`);
+@all   const parts = await Promise.all(keys.map(k => machineFor(k).get(k)));
+@merge   return merge(parts);
+}
+//== go
+func write(key string, row Row) {
+@pick 	if famous[key] {
+@salt 		key = fmt.Sprintf("%s#%d", key, rand.IntN(pieces))
+@pick 	}
+@put 	machineFor(key).Insert(key, row)
+}
+
+func read(key string) []Row {
+@one 	if !famous[key] { return machineFor(key).Get(key) }
+	var parts [][]Row
+@all 	for i := range pieces {
+@all 		k := fmt.Sprintf("%s#%d", key, i)
+@all 		parts = append(parts, machineFor(k).Get(k))
+@all 	}
+@merge 	return merge(parts)
+}
+//== rust
+fn write(key: &str, row: Row) {
+    let mut key = key.to_string();
+@pick     if FAMOUS.contains(&key.as_str()) {
+@salt         key = format!("{key}#{}", rand::random_range(0..PIECES));
+@pick     }
+@put     machine_for(&key).insert(&key, row);
+}
+
+fn read(key: &str) -> Vec<Row> {
+@one     if !FAMOUS.contains(&key) { return machine_for(key).get(key); }
+@all     let keys = (0..PIECES).map(|i| format!("{key}#{i}"));
+@all     let parts = keys.map(|k| machine_for(&k).get(&k)).collect();
+@merge     merge(parts)
+}

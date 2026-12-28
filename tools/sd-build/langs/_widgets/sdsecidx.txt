@@ -1,0 +1,52 @@
+//== java
+// local index
+@lr for (var m : machines) answers.add(m.index("red")); // ask everybody
+@lw home(5).updateRowAndIndex(row);        // one machine
+
+// global index
+@gr var numbers = machineOf("red").index("red"); // ask one
+@gw home(5).update(row);
+@gw2 machineOf("blue").index("blue").remove(5);
+@gw3 machineOf("red").index("red").add(5);
+
+@pk home(5).get(5);                        // by number
+//== typescript
+// local index
+@lr const answers = await Promise.all(     // ask everybody
+@lr   machines.map(m => m.index("red")));
+@lw await home(5).updateRowAndIndex(row);  // one machine
+
+// global index
+@gr const numbers = await machineOf("red").index("red"); // ask one
+@gw await home(5).update(row);
+@gw2 await machineOf("blue").removeFromIndex("blue", 5);
+@gw3 await machineOf("red").addToIndex("red", 5);
+
+@pk await home(5).get(5);                  // by number
+//== go
+// local index
+@lr for _, m := range machines {           // ask everybody
+@lr 	answers = append(answers, m.Index("red"))
+@lr }
+@lw home(5).UpdateRowAndIndex(row)         // one machine
+
+// global index
+@gr numbers := machineOf("red").Index("red") // ask one
+@gw home(5).Update(row)
+@gw2 machineOf("blue").Index("blue").Remove(5)
+@gw3 machineOf("red").Index("red").Add(5)
+
+@pk home(5).Get(5)                         // by number
+//== rust
+// local index
+@lr let answers: Vec<_> = machines.iter()  // ask everybody
+@lr     .map(|m| m.index("red")).collect();
+@lw home(5).update_row_and_index(&row);    // one machine
+
+// global index
+@gr let numbers = machine_of("red").index("red"); // ask one
+@gw home(5).update(&row);
+@gw2 machine_of("blue").index("blue").remove(5);
+@gw3 machine_of("red").index("red").insert(5);
+
+@pk home(5).get(5);                        // by number

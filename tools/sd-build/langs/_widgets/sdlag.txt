@@ -1,0 +1,40 @@
+//== java
+Page reload(Reader reader) {
+@any     var copy = copies.next();           // any copy, in turn
+@one     copy = copies.get(hash(reader) % 2); // always the same one
+@mark     for (var c : copies)                // one that is new enough
+@test         if (c.position() >= reader.marker())
+@use             return c.read();
+@prim     return primary.read();
+}
+//== typescript
+async function reload(reader: Reader): Promise<Page> {
+@any   let copy = nextCopy();                // any copy, in turn
+@one   copy = copies[hash(reader) % 2];      // always the same one
+@mark   for (const copy of copies)            // one that is new enough
+@test     if (copy.position >= reader.marker)
+@use       return copy.read();
+@prim   return primary.read();
+}
+//== go
+func reload(reader Reader) Page {
+@any 	copy := nextCopy()                  // any copy, in turn
+@one 	copy = copies[hash(reader)%2]       // always the same one
+@mark 	for _, copy := range copies {       // one that is new enough
+@test 		if copy.Position >= reader.Marker {
+@use 			return copy.Read()
+@test 		}
+@mark 	}
+@prim 	return primary.Read()
+}
+//== rust
+fn reload(reader: &Reader) -> Page {
+@any     let copy = copies.next();           // any copy, in turn
+@one     let copy = &copies[hash(reader) % 2]; // always the same one
+@mark     for copy in &copies {               // one that is new enough
+@test         if copy.position >= reader.marker {
+@use             return copy.read();
+@test         }
+@mark     }
+@prim     primary.read()
+}

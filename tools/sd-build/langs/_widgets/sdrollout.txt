@@ -1,0 +1,54 @@
+//== java
+void update(List<Program> order) {
+@next     for (var program : order) {
+@inst         program.version = "new";
+@pairs         for (var writer : writers)
+@fit             for (var reader : readers)
+@bad                 if (!reader.canRead(writer.version))
+@bad                     throw new IllegalStateException(reader.name);
+@next     }
+}
+
+@back // backward compatible: a new reader reads old data
+@forw // forward compatible:  an old reader reads new data
+//== typescript
+function update(order: Program[]) {
+@next   for (const program of order) {
+@inst     program.version = "new";
+@pairs     for (const writer of writers)
+@fit       for (const reader of readers)
+@bad         assert(reader.canRead(writer.version));
+@next   }
+}
+
+@back // backward compatible: a new reader reads old data
+@forw // forward compatible:  an old reader reads new data
+//== go
+func update(order []*Program) error {
+@next 	for _, program := range order {
+@inst 		program.Version = "new"
+@pairs 		for _, writer := range writers {
+@fit 			for _, reader := range readers {
+@bad 				if !reader.CanRead(writer.Version) { return errCannotRead }
+@fit 			}
+@pairs 		}
+@next 	}
+	return nil
+}
+
+@back // backward compatible: a new reader reads old data
+@forw // forward compatible:  an old reader reads new data
+//== rust
+fn update(order: &[usize], programs: &mut [Program]) {
+@next     for &i in order {
+@inst         programs[i].version = Version::New;
+@pairs         for writer in programs.iter().filter(|p| p.writes) {
+@fit             for reader in programs.iter().filter(|p| p.reads) {
+@bad                 assert!(reader.can_read(writer.version));
+@fit             }
+@pairs         }
+@next     }
+}
+
+@back // backward compatible: a new reader reads old data
+@forw // forward compatible:  an old reader reads new data

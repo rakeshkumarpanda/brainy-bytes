@@ -1,0 +1,32 @@
+//== java
+for (int k = 1; k < 13; k++) {
+@z     double dark = Math.exp(-k / bitsPerKey); // share of bits still 0
+@on     double on = 1 - dark;
+@e     double error = Math.pow(on, k);  // k lamps, all on by chance
+}
+
+@best double bestK = bitsPerKey * Math.log(2); // 0.693 × bits
+//== typescript
+for (let k = 1; k < 13; k++) {
+@z   const dark = Math.exp(-k / bitsPerKey); // share of bits still 0
+@on   const on = 1 - dark;
+@e   const error = on ** k;             // k lamps, all on by chance
+}
+
+@best const bestK = bitsPerKey * Math.log(2); // 0.693 × bits
+//== go
+for k := 1.0; k < 13; k++ {
+@z 	dark := math.Exp(-k / bitsPerKey) // share of bits still 0
+@on 	on := 1 - dark
+@e 	error := math.Pow(on, k)        // k lamps, all on by chance
+}
+
+@best bestK := bitsPerKey * math.Ln2  // 0.693 × bits
+//== rust
+for k in 1..13 {
+@z     let dark = (-f64::from(k) / bits_per_key).exp(); // bits still 0
+@on     let on = 1.0 - dark;
+@e     let error = on.powi(k);         // k lamps, all on by chance
+}
+
+@best let best_k = bits_per_key * 2f64.ln(); // 0.693 × bits

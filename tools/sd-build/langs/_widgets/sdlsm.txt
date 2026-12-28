@@ -1,0 +1,74 @@
+//== java
+void put(String key, String value) {
+@log     wal.append(key, value);
+@mem     memtable.put(key, value);      // a TreeMap, always sorted
+@full     if (memtable.size() == LIMIT) {
+@flush         files.addFirst(new SortedFile(memtable));
+@clear         memtable.clear();
+@full     }
+}
+
+String get(String key) {
+@gm     if (memtable.containsKey(key)) return memtable.get(key);
+@gf     for (var file : files)          // newest first
+@gb         if (file.contains(key)) return file.get(key);
+@none     return null;
+}
+
+@comp // compaction: merge the files, keep the newest value of each key
+//== typescript
+function put(key: string, value: string) {
+@log   wal.append(key, value);
+@mem   memtable.set(key, value);
+@full   if (memtable.size === LIMIT) {
+@flush     files.unshift(new Map([...memtable].sort()));
+@clear     memtable.clear();
+@full   }
+}
+
+function get(key: string): string | undefined {
+@gm   if (memtable.has(key)) return memtable.get(key);
+@gf   for (const file of files)         // newest first
+@gb     if (file.has(key)) return file.get(key);
+@none   return undefined;
+}
+
+@comp // compaction: merge the files, keep the newest value of each key
+//== go
+func put(key, value string) {
+@log 	wal.Append(key, value)
+@mem 	memtable[key] = value
+@full 	if len(memtable) == limit {
+@flush 		files = slices.Insert(files, 0, sortedFile(memtable))
+@clear 		clear(memtable)
+@full 	}
+}
+
+func get(key string) (string, bool) {
+@gm 	if v, ok := memtable[key]; ok { return v, true }
+@gf 	for _, file := range files {    // newest first
+@gb 		if v, ok := file.Get(key); ok { return v, true }
+@gf 	}
+@none 	return "", false
+}
+
+@comp // compaction: merge the files, keep the newest value of each key
+//== rust
+fn put(&mut self, key: &str, value: &str) {
+@log     self.wal.append(key, value);
+@mem     self.memtable.insert(key.into(), value.into()); // a BTreeMap
+@full     if self.memtable.len() == LIMIT {
+@flush         self.files.insert(0, self.memtable.clone()); // sorted
+@clear         self.memtable.clear();
+@full     }
+}
+
+fn get(&self, key: &str) -> Option<&String> {
+@gm     if let Some(v) = self.memtable.get(key) { return Some(v); }
+@gf     for file in &self.files {       // newest first
+@gb         if let Some(v) = file.get(key) { return Some(v); }
+@gf     }
+@none     None
+}
+
+@comp // compaction: merge the files, keep the newest value of each key

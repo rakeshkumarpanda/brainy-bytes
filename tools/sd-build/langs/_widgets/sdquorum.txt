@@ -1,0 +1,48 @@
+//== java
+void write(String key, String value) throws Unavailable {
+@send     var answers = sendToAll(key, value, version + 1); // N copies
+@wok     answers.await(W);              // else throws Unavailable
+}
+
+String read(String key) throws Unavailable {
+@ask     var answers = askAll(key);     // all N copies
+@rok     var first = answers.await(R);  // else throws Unavailable
+@max     return max(first, comparing(Answer::version)).value();
+}
+//== typescript
+async function write(key: string, value: string) {
+@send   const sent = copies.map(c => c.put(key, value, version + 1)); // N
+@wok   await firstAnswers(sent, W);     // else throws Unavailable
+}
+
+async function read(key: string): Promise<string> {
+@ask   const asked = copies.map(c => c.get(key)); // all N copies
+@rok   const got = await firstAnswers(asked, R); // else Unavailable
+@max   return got.reduce((a, b) => b.version > a.version ? b : a).value;
+}
+//== go
+func write(key, value string) error {
+@send 	acks := sendToAll(key, value, version+1) // all N copies
+@wok 	_, err := firstAnswers(acks, W)     // else errUnavailable
+@wok 	return err
+}
+
+func read(key string) (string, error) {
+@ask 	asked := askAll(key)                // all N copies
+@rok 	got, err := firstAnswers(asked, R)  // else errUnavailable
+@rok 	if err != nil { return "", err }
+@max 	return slices.MaxFunc(got, byVersion).Value, nil
+}
+//== rust
+async fn write(key: &str, value: &str) -> Result<(), Unavailable> {
+@send     let acks = send_to_all(key, value, version + 1); // N copies
+@wok     first_answers(acks, W).await?;     // else Err(Unavailable)
+    Ok(())
+}
+
+async fn read(key: &str) -> Result<String, Unavailable> {
+@ask     let asked = ask_all(key);           // all N copies
+@rok     let got = first_answers(asked, R).await?; // else Unavailable
+@max     let newest = got.into_iter().max_by_key(|a| a.version);
+@max     newest.map(|a| a.value).ok_or(Unavailable)
+}

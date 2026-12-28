@@ -1,0 +1,45 @@
+//== java
+void read(ByteBuffer data, Schema writer, Schema reader) {
+@walk     for (var f : writer.fields())       // the order of the bytes
+@take         found.put(f.name(), nextValue(data, f.kind()));
+@each     for (var f : reader.fields())
+@has         if (found.containsKey(f.name()))
+@has             result.put(f.name(), found.get(f.name()));
+@def         else if (f.hasDefault()) result.put(f.name(), f.fallback());
+@err         else throw new SchemaException(f.name());
+}
+//== typescript
+function read(data: Reader, writer: Field[], reader: Field[]) {
+@walk   for (const { name, kind } of writer)   // the order of the bytes
+@take     found.set(name, nextValue(data, kind));
+@each   for (const f of reader)
+@has     if (found.has(f.name)) result[f.name] = found.get(f.name);
+@def     else if ("default" in f) result[f.name] = f.default;
+@err     else throw new SchemaError(f.name);
+}
+//== go
+func read(data *bytes.Reader, writer, reader []Field) error {
+@walk 	for _, f := range writer {          // the order of the bytes
+@take 		found[f.Name] = nextValue(data, f.Kind)
+@walk 	}
+@each 	for _, f := range reader {
+@has 		if v, ok := found[f.Name]; ok { result[f.Name] = v
+@def 		} else if f.HasDefault { result[f.Name] = f.Default
+@err 		} else { return &SchemaError{f.Name} }
+@each 	}
+	return nil
+}
+//== rust
+fn read(data: &mut Bytes, writer: &Schema, reader: &Schema)
+    -> Result<Record, SchemaError> {
+@walk     for f in &writer.fields {           // the order of the bytes
+@take         found.insert(&f.name, next_value(data, f.kind));
+@walk     }
+@each     for f in &reader.fields {
+@has         let v = if let Some(v) = found.remove(&f.name) { v }
+@def             else if let Some(v) = &f.default { v.clone() }
+@err             else { return Err(SchemaError(f.name.clone())) };
+@each         result.insert(f.name.clone(), v);
+@each     }
+    Ok(result)
+}

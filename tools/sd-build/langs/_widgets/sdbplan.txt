@@ -1,0 +1,37 @@
+//== java
+int plan(int guess) {
+@one     int byIndex = 3 + 1 * guess; // tree levels, then one page per row
+@all     int byScan = 1200;           // every page of the table, once
+@min     return Math.min(byIndex, byScan);
+}
+
+@run // the query runs with the plan, but on the real rows
+@bill int pages = planIsIndex ? 3 + 1 * realRows : 1200;
+//== typescript
+function plan(guess: number): number {
+@one   const byIndex = 3 + 1 * guess; // tree levels, then one page per row
+@all   const byScan = 1200;           // every page of the table, once
+@min   return Math.min(byIndex, byScan);
+}
+
+@run // the query runs with the plan, but on the real rows
+@bill const pages = planIsIndex ? 3 + 1 * realRows : 1200;
+//== go
+func plan(guess int) int {
+@one 	byIndex := 3 + 1*guess // tree levels, then one page per row
+@all 	byScan := 1200         // every page of the table, once
+@min 	return min(byIndex, byScan)
+}
+
+@run // the query runs with the plan, but on the real rows
+@bill pages := 1200
+@bill if planIsIndex { pages = 3 + 1*realRows }
+//== rust
+fn plan(guess: u32) -> u32 {
+@one     let by_index = 3 + 1 * guess; // tree levels, then one page per row
+@all     let by_scan = 1200;           // every page of the table, once
+@min     by_index.min(by_scan)
+}
+
+@run // the query runs with the plan, but on the real rows
+@bill let pages = if plan_is_index { 3 + 1 * real_rows } else { 1200 };
