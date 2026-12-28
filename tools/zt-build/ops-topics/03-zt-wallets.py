@@ -67,6 +67,10 @@ K.lesson('roles', 'Issuer, holder, verifier', f'''
     ['HAIP', '1.0, December 2025', 'High assurance profile of OpenID4VC'],
     ['ISO/IEC 18013-5', 'Mobile driving licence', 'In person checks over NFC or Bluetooth']])}
 <p>The two most important ones are easy to tell apart. OpenID4VCI is about the way into the wallet: the issuing. OpenID4VP is about the way out of it: the presenting. Both are based on OAuth and OpenID Connect, with which you are already familiar. And the ISO standard is for the moment when two devices are held against each other, for example during a traffic check, without the internet.</p>
+<h3>What the verifier has to do</h3>
+<p>If you are ever on the side of the verifier, these are the steps. You ask, with a fresh random number, so that nobody can send an old answer. You receive the signed token, a few revealed facts and a signature from the phone.</p>
+<p>You check who issued it, and whether this office is on the list of trusted ones. Anyone can sign something, after all. You check the signature of the issuer. You calculate the fingerprints of the facts and look for them in the token. You check whether the signature of the phone fits the key that is in the token, and whether your random number is in it. You look at whether it has expired or been revoked.</p>
+<p>And then comes the last step, which is in no technical document: you make your decision and forget the facts. For an age check you store &ldquo;checked on 28 December, over 18: yes&rdquo;. Not the token, not the name, not the date of birth. If somebody asks you later, you can say truthfully that you do not have it.</p>
 ''', kw=['issuer', 'holder', 'verifier', 'OpenID4VCI', 'OpenID4VP', 'ISO 18013-5', 'mDL', 'trust list', 'key binding'])
 
 K.lesson('sdjwt', 'Selective disclosure with SD-JWT', f'''
@@ -141,6 +145,12 @@ K.lesson('defend', 'Keeping wallets and verifiers honest', f'''
 <p>Organisations for digital rights such as EDRi follow this closely and have criticised some of the drafts. If you work in this field, read their objections too and not only the brochures. The best systems have come about because somebody asked the uncomfortable questions early.</p>
 {see('zero-trust', 'zt-proofing', 'Identity proofing and recovery', 'How the credential gets issued to the right person.')}
 <p>One last thought. The wallet proves that the document is genuine. That it was given to the right person at the time is something that it cannot prove. This depends on what happened on the first day at the office, and that takes us back to the chapter on identity proofing.</p>
+<h3>Three people for whom it has to work</h3>
+<p>When a system like this is judged, it helps to think of real people and not of &ldquo;the user&rdquo;.</p>
+<p>Mrs Silva is 81 and has a phone with buttons. For her there has to be a card that is just as good. If the counter at the office is closed because &ldquo;it is all in the app now&rdquo;, then the system has failed for her.</p>
+<p>Dev is on a journey, and his phone falls into a river. How quickly does he get his driving licence back? If the answer is &ldquo;in three weeks, in person at the office at home&rdquo;, then he needs a paper with him.</p>
+<p>And Lena has left a violent partner who knows her PIN. She needs a way of blocking the wallet from another device, at once, and nobody may see where she has shown it.</p>
+<p>If you build something in the field of identity, take three such people into every meeting. They ask better questions than any checklist.</p>
 ''', kw=['wallet security', 'device binding', 'verifier registration', 'status list', 'revocation', 'EDRi', 'privacy'])
 
 K.lesson('recap', 'Chapter summary', f'''
