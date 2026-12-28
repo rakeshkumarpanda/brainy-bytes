@@ -30,9 +30,15 @@ print("reading it proves nothing. Only checking the signature does.")
 ''')
 
 K.lesson('what', 'What a JWT is', f'''
-{talk('A JSON Web Token, or JWT, pronounced jot, is a compact way to send signed facts. It has three parts joined by dots. The header says which algorithm signed it. The payload holds claims, such as who the user is and when the token expires. The signature proves the first two parts were made by the holder of a key and were not changed. JWT is RFC 7519 from 2015, built on JWS for signatures and JWE for encryption. The payload is only encoded, not hidden, so anyone who sees a JWT can read it. The program decodes one.')}
-{run('decode')}
+<h3>An envelope with a window</h3>
+<p>You know letters in which the address can be seen through a small window. The postman can read it without opening anything. On the back there is a seal. If it is unbroken, you know that nobody has changed the contents.</p>
 {scene('the sealed envelope with a window', '<p>Picture an envelope with a clear window and a wax seal. Anyone can read the address through the window. Only the seal tells you nobody changed it. A JWT is that envelope. Never put secrets in the window.</p>')}
+<p>A JSON Web Token, JWT for short and spoken &ldquo;jot&rdquo;, is such an envelope. Everybody can read what is in it. But nobody can change it without it being noticed.</p>
+<p>It has three parts, separated by dots. The first is the header. It says how it was sealed. The second is the payload, the actual contents: who, for whom, until when. The third is the signature, the seal, calculated from the first two.</p>
+{run('decode')}
+<p>The program takes a token apart. It needs no password for this and no key, only base64url. You see that the token is about ana, that her role is student, and that it is valid until 1800000000. This is a time in seconds since 1970, a day in January 2027. The third part in this example is not even a real signature, and still everything can be read.</p>
+<p>Hence the last line: reading proves nothing. Anybody can write a token in which it says &ldquo;role: director&rdquo;. Only checking the signature separates the genuine from the invented.</p>
+<h3>Short names for frequent questions</h3>
 {table(['Claim', 'Meaning'], [
     ['iss', 'Issuer: who made the token'],
     ['sub', 'Subject: who the token is about'],
@@ -41,11 +47,19 @@ K.lesson('what', 'What a JWT is', f'''
     ['nbf', 'Not before'],
     ['iat', 'Issued at'],
     ['jti', 'Unique id, useful to stop replay']])}
+<p>The names have only three letters because every token is sent along with every request and each letter costs something. Learn four of them: <code>iss</code> says who made it, <code>sub</code> says whom it is about, <code>aud</code> says for whom it is intended, and <code>exp</code> says when it ends. These four must be checked every time.</p>
+<p>You can add fields of your own, such as the role or the department. Do this sparingly. First, everybody who sees the token can read it. A salary group or an illness has no business there. Second, it is out of date as soon as it has been issued. If Ana becomes a teacher at 10:00, then &ldquo;student&rdquo; is still written in her token until it expires. Third, it grows. If you write 200 group memberships into it, it becomes larger than what many servers accept in a header, and suddenly the login fails for precisely those people who have been in the company longest.</p>
 ''', kw=['JWT', 'JSON Web Token', 'RFC 7519', 'JWS', 'JWE', 'header', 'payload', 'signature', 'claims', 'iss', 'sub', 'aud', 'exp'])
 
 K.lesson('sign', 'Signing and checking a JWT', f'''
-{talk('With HS256, the token is sealed with HMAC SHA-256 and one shared secret, so the issuer and the checker both hold the same secret. With RS256, ES256 or EdDSA, the issuer signs with a private key and anyone can check with the public key, which suits identity providers with many APIs. Public keys are published as a JSON Web Key Set, a JWKS, and the kid header says which key was used. Try changing the role in the animation and see the signature check fail. The program signs and checks a token in three languages.')}
+<h3>Two ways of sealing</h3>
+<p>In the chapter on cryptography you got to know both. Here they meet you again under short names.</p>
+<p>HS256 is the seal with the shared secret. Whoever can check can also make. It is suitable when the same program issues and checks.</p>
+<p>RS256, ES256 and EdDSA are signatures with a pair of keys. The issuer keeps the private one, and everyone may have the public one. It is suitable as soon as a second party has to check, so nearly always.</p>
 {viz('ztjwt')}
+<p>In the animation the server has issued a token for Ana as a student. Play it unchanged first. The server looks at the method in the header, compares it with its list, then calculates the seal itself and compares. Accepted.</p>
+<p>Now write &ldquo;teacher&rdquo; in the field for the role. The second part of the token changes. The third part stays as it was, because you do not have the secret. When the server calculates, something else comes out, and the token is rejected.</p>
+<p>With the third suggestion you also change the header to <code>none</code>, &ldquo;no signature&rdquo;. A good server does not even begin to calculate. <code>none</code> is not on its list, and so that is the end.</p>
 {poly('hs256', 'Sign and verify an HS256 JWT', py=r"""
 import base64, hashlib, hmac, json
 
@@ -132,10 +146,21 @@ async function main(): Promise<void> {
 }
 main();
 """)}
+<p>The program does both by hand: signing and checking. It is worth reading once, since after it a JWT has no more secrets. Text to bytes, bytes to base64url, two parts joined with a dot, a seal calculated over that, and attached with another dot. That is all.</p>
+<p>In a real project you do not write this yourself, though. You take a library. Not because the calculation is difficult, but because of everything around it, which the next lesson is about.</p>
+<h3>How the door gets the key</h3>
+<p>If an issuer signs with a private key, where do two hundred interfaces get the public one from? It is at a fixed address as a small JSON document, the JWKS, a set of keys. Each key in it has a name, the <code>kid</code>. In the header of each token there is the name of the key with which it was signed. The interface looks it up in the set.</p>
+<p>Why a set and not a single key? Because keys are changed. When a new one comes, both are in the set for a while, the old and the new. Tokens that were signed yesterday with the old one can still be checked. After a day the old one is taken out.</p>
+<p>Keep the set for a while and do not fetch it for every request. If an unknown name comes, fetch it once anew, but not more often than about once a minute. Otherwise somebody could bring you to a standstill by sending tokens with invented names.</p>
 ''', kw=['HS256', 'RS256', 'ES256', 'EdDSA', 'JWKS', 'kid', 'public key', 'HMAC', 'verify signature'])
 
 K.lesson('pitfalls', 'The classic JWT mistakes', f'''
-{talk('JWT libraries have had famous bugs, and most come from trusting the token to describe how it should be checked. The alg none mistake: a token says it has no signature, and a careless library accepts it. The algorithm confusion mistake: a server expects RS256, but a token says HS256, and the library uses the public key as an HMAC secret, which anyone can know. The fix for both is the same. The server decides the allowed algorithms and keys in advance, and ignores anything else. RFC 8725, the JWT best current practice, lists these rules, and an update is in the RFC Editor queue.')}
+<h3>The thief who brings their own rules</h3>
+<p>At the entrance to a club stands a guard. Somebody comes and says: &ldquo;Good evening. With me you do not have to check anything. It says so here on my ticket.&rdquo; And the guard reads the ticket, nods, and lets them in.</p>
+<p>This sounds absurd, and precisely this was in several well-known libraries. The trap lies in the design. The header of a token says how it is to be checked. But the header comes from the person who is presenting the token. Whoever believes it lets the visitor write the rules.</p>
+<p>The first version of this mistake is <code>none</code>. According to the standard there is a method &ldquo;no signature&rdquo;, intended for special cases. Some libraries read <code>none</code>, checked nothing, and reported &ldquo;valid&rdquo;.</p>
+<p>The second is trickier. A server expects RS256, so it has a public key ready. The attacker writes HS256 in the header. The library now thinks: &ldquo;Ah, a shared secret&rdquo;, and takes as the secret what it has been given as the key, namely the public key. But everyone knows this. So the attacker can calculate a matching seal themselves.</p>
+<p>Both have the same cure: your program says beforehand which method it expects. What the token says about it is only compared and never obeyed.</p>
 {table(['Mistake', 'Safe rule'], [
     ['Accepting alg none', 'Allow only a fixed list of algorithms'],
     ['Algorithm confusion RS256 to HS256', 'Tie each key to one algorithm'],
@@ -144,22 +169,38 @@ K.lesson('pitfalls', 'The classic JWT mistakes', f'''
     ['Weak HS256 secret', 'At least 256 random bits, or use asymmetric keys'],
     ['Secrets in the payload', 'Payload is readable, use JWE or keep it out'],
     ['Mixing token types', 'Check typ, for example at+jwt for access tokens (RFC 9068)']])}
+<h3>Go through the list with your own code</h3>
+<p>Look at the third line. In the header there can also be an address at which the key is supposed to be. If your program fetches the key from there, the attacker simply signs with a key of their own and gives their own address. Keys come only from the place that you have entered in your settings.</p>
+<p>The fifth line concerns HS256. A secret such as &ldquo;secret123&rdquo; can be tried out by a computer in seconds, on its own, without asking your server a single time, since the attacker has a token and can compare. Take 32 random bytes.</p>
+<p>And the last line prevents a confusion that you will understand better in the next chapter: a token that is intended for logging in must not be accepted at an interface, and the other way round.</p>
 {note('Use a maintained library and pass it the expected algorithms, issuer and audience explicitly.', 'tip')}
+<p>In practice this means that the call of your library contains at least four things: the token, the key set, the expected method and the expected values for issuer and audience. If there are only two things in the call, token and key, then something is missing. Look into old projects for this. It is a five-minute check that has uncovered many gaps.</p>
 ''', kw=['alg none', 'algorithm confusion', 'RFC 8725', 'JWT best practice', 'kid injection', 'jku', 'typ', 'at+jwt'])
 
 K.lesson('keys', 'Signing keys: rotation and the Storm-0558 lesson', f'''
-{talk('Whoever holds the signing key can mint any token. In 2023, a China based group Microsoft calls Storm-0558 got hold of a Microsoft consumer account signing key from 2016, and because of a validation flaw, Outlook on the web accepted tokens signed with it for enterprise mailboxes. The group read email at about 25 organisations, including US government agencies, before a US State Department analyst noticed unusual mail access in June 2023. The Cyber Safety Review Board report in April 2024 called it a cascade of avoidable errors. Keys must live in hardware, rotate on a schedule, and every checker must accept only the right key for the right issuer.')}
+<h3>Whoever has the stamp makes the passports</h3>
+<p>All interfaces trust the signature. So the whole system hangs on one single thing: that nobody except the issuer has the private key. Whoever has it does not need to break in anywhere. They write themselves a token: &ldquo;I am the director&rdquo;, and all doors open. No failed attempts, no password, no second factor.</p>
+<p>In 2023 it happened.</p>
 {case('Storm-0558', 'May to June 2023, report April 2024', 'A stolen old signing key plus a validation gap let attackers forge tokens for enterprise email.', 'Keep signing keys in HSMs, rotate them, check issuer and key per tenant, and log enough to spot forged tokens.')}
+<p>Two mistakes had to come together. The first: an old key from 2016 fell into the wrong hands. It was intended only for private customers and should have been taken out of use long before. The second: the check for company mailboxes did not look at whether this key was allowed to sign for companies at all. It only saw &ldquo;this is a key from Microsoft&rdquo;. Each of these mistakes on its own would have been bad but not a catastrophe.</p>
+<p>It was discovered by an analyst in the US State Department who noticed that mailboxes were being accessed in an unusual way. This was possible because the department had paid for more detailed logs. After the incident Microsoft made more of these logs available to all customers.</p>
+<h3>What follows from this for you</h3>
+<p>The private key belongs in hardware that never gives it out. This is called an HSM, and with cloud providers you can rent it as a service. Your program sends the data there and gets a signature back.</p>
+<p>Change the keys regularly, for example every three months, and practise it. A company that has never changed its key does not know whether it can. On the day on which it has to happen quickly it will be the wrong moment to learn.</p>
+<p>And connect every key with what it is allowed to do: this one signs for this issuer, for these customers, with this method. If it turns up elsewhere, it is refused, even if the signature is right.</p>
 {deep('Selective disclosure JWT', '<p>RFC 9901, published in November 2025, defines SD-JWT, where the holder can reveal only some claims, such as being over 18 without showing a birth date. It is used by the EU digital identity wallets you meet in the last section.</p>')}
+<p>This idea is worth a moment. At the cinema you want to prove that you are 18. Today you show your identity card, and the person at the box office also sees your address and your exact date of birth. With selective disclosure you would show only &ldquo;over 18: yes&rdquo;, signed by the state, and everything else remains covered. We will come back to this in the last part, with the digital wallets.</p>
 {ladder(
     '<p>A JWT is a sealed envelope with a window.</p>',
     '<p>Claims, signing with HS256 or RS256, JWKS and kid.</p>',
     '<p>Fixed algorithms, issuer and audience checks, key rotation.</p>',
     '<p>HSM keys, multi tenant validation, SD-JWT, forged token detection.</p>')}
+<p>A wrong belief: &ldquo;A JWT is encrypted, after all it looks like it.&rdquo; You have taken one apart yourself in the first lesson of this chapter. There is an encrypted variant, JWE, but what you meet every day is only signed. Treat everything in it as if it were written on a postcard.</p>
 {grow('Read a JWT and explain the window.', 'Sign and verify a token.', 'Run a signing key programme.')}
 ''', kw=['signing key', 'key rotation', 'HSM', 'Storm-0558', 'CSRB', 'forged tokens', 'SD-JWT', 'RFC 9901'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>A JWT consists of a header, contents and a signature. Everybody can read it, and only checking the signature proves that it is genuine. HS256 uses a shared secret, RS256, ES256 and EdDSA use a pair of keys whose public part is in the JWKS. The program itself decides which methods and keys are allowed and does not believe what the token says about it. Issuer, audience and expiry are always checked. The private key belongs in hardware and is changed regularly, as the case of Storm-0558 shows.</p>
 {recap([
     '<b>JWT</b> (RFC 7519): header.payload.signature. Readable by anyone, trusted only after checking the signature.',
     '<b>Algorithms</b>: HS256 shared secret, RS256, ES256, EdDSA public keys in a JWKS with kid.',
