@@ -1,0 +1,219 @@
+{
+"as:readunits": {
+"go": {
+"sha": "f3151dde48954d4f",
+"wants": [
+"[[\"PROFILE\"],1]",
+"[[\"ORDER#9\",\"ORDER#8\",\"ORDER#7\"],0.5]",
+"3",
+"[[\"ORDER#4\"],3]",
+"[[\"ORDER#1\"],1.5]",
+"[[],1]"
+],
+"run": true
+},
+"java": {
+"sha": "ec10c58e863489df",
+"wants": [
+"([PROFILE], 1.0)",
+"([ORDER#9, ORDER#8, ORDER#7], 0.5)",
+"3.0",
+"([ORDER#4], 3.0)",
+"([ORDER#1], 1.5)",
+"([], 1.0)"
+],
+"run": true
+},
+"javascript": {
+"sha": "a8449d2cb3721a2c",
+"wants": [
+"[[\"PROFILE\"],1]",
+"[[\"ORDER#9\",\"ORDER#8\",\"ORDER#7\"],0.5]",
+"3",
+"[[\"ORDER#4\"],3]",
+"[[\"ORDER#1\"],1.5]",
+"[[],1]"
+],
+"run": true
+},
+"rust": {
+"sha": "1b90ba8fdb8ce094",
+"wants": [
+"([\"PROFILE\"], 1.0)",
+"([\"ORDER#9\", \"ORDER#8\", \"ORDER#7\"], 0.5)",
+"3.0",
+"([\"ORDER#4\"], 3.0)",
+"([\"ORDER#1\"], 1.5)",
+"([], 1.0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "84d1836bcf74611d",
+"wants": [
+"[[\"PROFILE\"],1]",
+"[[\"ORDER#9\",\"ORDER#8\",\"ORDER#7\"],0.5]",
+"3",
+"[[\"ORDER#4\"],3]",
+"[[\"ORDER#1\"],1.5]",
+"[[],1]"
+],
+"run": true
+}
+},
+"as:tablecheck": {
+"go": {
+"sha": "7bff99d9d0ceb17f",
+"wants": [
+"[]",
+"[\"a: vacuum due\"]",
+"[\"a: bloated\",\"close the old transaction first\"]",
+"[\"big: vacuum due\",\"big: freeze now\"]",
+"[\"x: freeze now\"]"
+],
+"run": true
+},
+"java": {
+"sha": "f423286dfd2d3af1",
+"wants": [
+"[]",
+"[a: vacuum due]",
+"[a: bloated, close the old transaction first]",
+"[big: vacuum due, big: freeze now]",
+"[x: freeze now]"
+],
+"run": true
+},
+"javascript": {
+"sha": "814c4c7c0972b662",
+"wants": [
+"[]",
+"[\"a: vacuum due\"]",
+"[\"a: bloated\",\"close the old transaction first\"]",
+"[\"big: vacuum due\",\"big: freeze now\"]",
+"[\"x: freeze now\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "ec5493d0adbe1275",
+"wants": [
+"[]",
+"[\"a: vacuum due\"]",
+"[\"a: bloated\", \"close the old transaction first\"]",
+"[\"big: vacuum due\", \"big: freeze now\"]",
+"[\"x: freeze now\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "c8469e164ec92f89",
+"wants": [
+"[]",
+"[\"a: vacuum due\"]",
+"[\"a: bloated\",\"close the old transaction first\"]",
+"[\"big: vacuum due\",\"big: freeze now\"]",
+"[\"x: freeze now\"]"
+],
+"run": true
+}
+},
+"items": {
+"go": {
+"sha": "b285370af081c111",
+"out": "the profile                1 items     30 bytes 1 read units\nthe ten newest orders     10 items   3850 bytes 1 read units\norders of March            2 items    770 bytes 1 read units\nprofile and all orders    31 items  11580 bytes 3 read units\nall open orders: 15,099 found, 62,000 items read, 5,656 read units\nopen orders of June: 1227 items, 12 read units",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5502616206933d9e",
+"out": "the profile                1 items     30 bytes 1 read units\nthe ten newest orders     10 items   3850 bytes 1 read units\norders of March            5 items   1925 bytes 1 read units\nprofile and all orders    31 items  11580 bytes 3 read units\nall open orders: 15,090 found, 62,000 items read, 5,656 read units\nopen orders of June: 1228 items, 12 read units",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "3b46af14b66df590",
+"out": "the profile                1 items     30 bytes 1 read units\nthe ten newest orders     10 items   3850 bytes 1 read units\norders of March            3 items   1155 bytes 1 read units\nprofile and all orders    31 items  11580 bytes 3 read units\nall open orders: 15,110 found, 62,000 items read, 5,656 read units\nopen orders of June: 1195 items, 12 read units",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "5962c29ec787b847",
+"out": "the profile                1 items     30 bytes 1 read units\nthe ten newest orders     10 items   3850 bytes 1 read units\norders of March            3 items   1155 bytes 1 read units\nprofile and all orders    31 items  11580 bytes 3 read units\nall open orders: 14,860 found, 62,000 items read, 5,656 read units\nopen orders of June: 1212 items, 12 read units",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "d6affc089ef5c5ac",
+"out": "the profile                1 items     30 bytes 1 read units\nthe ten newest orders     10 items   3850 bytes 1 read units\norders of March            3 items   1155 bytes 1 read units\nprofile and all orders    31 items  11580 bytes 3 read units\nall open orders: 15,110 found, 62,000 items read, 5,656 read units\nopen orders of June: 1195 items, 12 read units",
+"run": true,
+"step": true
+}
+},
+"pool": {
+"go": {
+"sha": "ab5a2a8b88813eed",
+"out": "100 connections were opened, the next one: sorry, too many clients already\nSELECT 1 with a new connection takes at least 5 times as long as with one from the pool: true\n400 clients were served by at most ten processes of Postgres: true\nclient B before:             0\nclient B after client A:     50ms\nwith a setting that is local: 0"
+},
+"java": {
+"sha": "4ffc04bcf5f67d7e",
+"out": "100 connections were opened, the next one: sorry, too many clients already\nSELECT 1 with a new connection takes at least 5 times as long as with one from the pool: true\n400 clients were served by at most ten processes of Postgres: true\nclient B before:             0\nclient B after client A:     50ms\nwith a setting that is local: 0"
+},
+"javascript": {
+"sha": "b551d0c80798af22",
+"out": "100 connections were opened, the next one: sorry, too many clients already\nSELECT 1 with a new connection takes at least 5 times as long as with one from the pool: true\n400 clients were served by at most ten processes of Postgres: true\nclient B before:             0\nclient B after client A:     50ms\nwith a setting that is local: 0"
+},
+"rust": {
+"sha": "0fb9cad41af71ee7",
+"out": "100 connections were opened, the next one: sorry, too many clients already\nSELECT 1 with a new connection takes at least 5 times as long as with one from the pool: true\n400 clients were served by at most ten processes of Postgres: true\nclient B before:             0\nclient B after client A:     50ms\nwith a setting that is local: 0"
+},
+"typescript": {
+"sha": "3b95ebd9661b69b5",
+"out": "100 connections were opened, the next one: sorry, too many clients already\nSELECT 1 with a new connection takes at least 5 times as long as with one from the pool: true\n400 clients were served by at most ten processes of Postgres: true\nclient B before:             0\nclient B after client A:     50ms\nwith a setting that is local: 0"
+}
+},
+"vacuum": {
+"go": {
+"sha": "668548543fb37d3a",
+"out": "100,000 rows                                           12.0 MB\nevery row changed three times, no vacuum               48.1 MB\nafter VACUUM                                           48.1 MB\nchanged three times more, VACUUM after each round      48.1 MB\nfive times more, with an open transaction elsewhere    72.1 MB\nwho holds it back: idle in transaction / open: true\ntransaction closed, VACUUM again                       72.1 MB\nVACUUM FULL writes a new, dense file                   12.0 MB"
+},
+"java": {
+"sha": "82406064d8a4f86e",
+"out": "100,000 rows                                           12.0 MB\nevery row changed three times, no vacuum               48.1 MB\nafter VACUUM                                           48.1 MB\nchanged three times more, VACUUM after each round      48.1 MB\nfive times more, with an open transaction elsewhere    72.1 MB\nwho holds it back: idle in transaction, open: true\ntransaction closed, VACUUM again                       72.1 MB\nVACUUM FULL writes a new, dense file                   12.0 MB"
+},
+"javascript": {
+"sha": "3e1e3c84139215f4",
+"out": "100,000 rows                                           12.0 MB\nevery row changed three times, no vacuum               48.1 MB\nafter VACUUM                                           48.1 MB\nchanged three times more, VACUUM after each round      48.1 MB\nfive times more, with an open transaction elsewhere    72.1 MB\nwho holds it back: [ { state: 'idle in transaction', open: true } ]\ntransaction closed, VACUUM again                       72.1 MB\nVACUUM FULL writes a new, dense file                   12.0 MB"
+},
+"rust": {
+"sha": "e29fafe1e5f082af",
+"out": "100,000 rows                                           12.0 MB\nevery row changed three times, no vacuum               48.1 MB\nafter VACUUM                                           48.1 MB\nchanged three times more, VACUUM after each round      48.1 MB\nfive times more, with an open transaction elsewhere    72.1 MB\nwho holds it back: idle in transaction, open: true\ntransaction closed, VACUUM again                       72.1 MB\nVACUUM FULL writes a new, dense file                   12.0 MB"
+},
+"typescript": {
+"sha": "9b1cd377b31c34d7",
+"out": "100,000 rows                                           12.0 MB\nevery row changed three times, no vacuum               48.1 MB\nafter VACUUM                                           48.1 MB\nchanged three times more, VACUUM after each round      48.1 MB\nfive times more, with an open transaction elsewhere    72.1 MB\nwho holds it back: [ { state: 'idle in transaction', open: true } ]\ntransaction closed, VACUUM again                       72.1 MB\nVACUUM FULL writes a new, dense file                   12.0 MB"
+}
+},
+"xid": {
+"go": {
+"sha": "0c6cd09439ea71b8",
+"out": "just written                       age of the row      1   age of the table      2\n5,000 transactions later           age of the row   5001   age of the table   5002\nafter an ordinary VACUUM           age of the row   5003   age of the table   5003\nafter VACUUM (FREEZE)              age of the row   5003   age of the table      0\nmore than two billion numbers left in this database: true"
+},
+"java": {
+"sha": "5301beb5db070f6d",
+"out": "just written                       age of the row      1   age of the table      2\n5,000 transactions later           age of the row   5001   age of the table   5002\nafter an ordinary VACUUM           age of the row   5003   age of the table   5003\nafter VACUUM (FREEZE)              age of the row   5003   age of the table      0\nmore than two billion numbers left in this database: true"
+},
+"javascript": {
+"sha": "bf537ae1db07102e",
+"out": "just written                       age of the row      1   age of the table      2\n5,000 transactions later           age of the row   5001   age of the table   5002\nafter an ordinary VACUUM           age of the row   5003   age of the table   5003\nafter VACUUM (FREEZE)              age of the row   5003   age of the table      0\nmore than two billion numbers left in this database: true"
+},
+"rust": {
+"sha": "fc94da5f24f20eb5",
+"out": "just written                       age of the row      1   age of the table      2\n5,000 transactions later           age of the row   5001   age of the table   5002\nafter an ordinary VACUUM           age of the row   5003   age of the table   5003\nafter VACUUM (FREEZE)              age of the row   5003   age of the table      0\nmore than two billion numbers left in this database: true"
+},
+"typescript": {
+"sha": "733709b6f39e714f",
+"out": "just written                       age of the row      1   age of the table      2\n5,000 transactions later           age of the row   5001   age of the table   5002\nafter an ordinary VACUUM           age of the row   5003   age of the table   5003\nafter VACUUM (FREEZE)              age of the row   5003   age of the table      0\nmore than two billion numbers left in this database: true"
+}
+}
+}
