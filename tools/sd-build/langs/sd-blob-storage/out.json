@@ -139,11 +139,15 @@
 },
 "java": {
 "sha": "d9867145dcb6d201",
-"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412"
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "45b4bfe2ad511c47",
-"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412"
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "79520736df292fa2",
@@ -151,7 +155,9 @@
 },
 "typescript": {
 "sha": "3bebdb64d7514de1",
-"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412"
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412",
+"run": true,
+"step": true
 }
 },
 "nines": {
@@ -217,11 +223,15 @@
 },
 "java": {
 "sha": "bbb6bd87088ae963",
-"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature"
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "6694afebec9077f3",
-"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature"
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "6b0bd0c16b46fccb",
@@ -229,7 +239,9 @@
 },
 "typescript": {
 "sha": "161340f1545ebfae",
-"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature"
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature",
+"run": true,
+"step": true
 }
 },
 "scrub": {
@@ -241,11 +253,15 @@
 },
 "java": {
 "sha": "5e4536da1ae1c192",
-"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)"
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "d7c8f1b38b4a0800",
-"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)"
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "8e04b082128789d7",
@@ -255,7 +271,9 @@
 },
 "typescript": {
 "sha": "55c5db4c8b42196e",
-"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)"
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)",
+"run": true,
+"step": true
 }
 }
 }

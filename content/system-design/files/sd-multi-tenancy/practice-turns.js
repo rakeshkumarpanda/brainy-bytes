@@ -1,0 +1,33 @@
+// 6.5 Multi-tenancy: many customers on one system
+// Assignment: Fair turns with weights. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-turns.js (Node.js 22 or newer).
+
+function serve(jobs, weight, n) {
+  // your code here
+  return [-1];
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("serve({ w: [1, 2, 3, 4, 5], a: [10], b: [20, 21] }, {}, 99)", "[10,20,1,21,2,3,4,5]", () => serve({ w: [1, 2, 3, 4, 5], a: [10], b: [20, 21] }, {}, 99));
+  await bbCheck("serve({ w: [1, 2, 3, 4, 5], a: [10, 11] }, { w: 3 }, 99)", "[10,1,2,3,11,4,5]", () => serve({ w: [1, 2, 3, 4, 5], a: [10, 11] }, { w: 3 }, 99));
+  await bbCheck("serve({ w: [1, 2, 3, 4, 5], a: [10, 11] }, { w: 3 }, 4)", "[10,1,2,3]", () => serve({ w: [1, 2, 3, 4, 5], a: [10, 11] }, { w: 3 }, 4));
+  await bbCheck("serve({ a: [], b: [7] }, {}, 5)", "[7]", () => serve({ a: [], b: [7] }, {}, 5));
+  await bbCheck("serve({}, {}, 5)", "[]", () => serve({}, {}, 5));
+  await bbCheck("serve({ a: [1, 2] }, {}, 0)", "[]", () => serve({ a: [1, 2] }, {}, 0));
+}
+bbMain();

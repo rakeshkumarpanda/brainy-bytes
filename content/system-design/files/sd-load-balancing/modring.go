@@ -1,0 +1,72 @@
+// 2.1 Load balancers, proxies and gateways
+// Program "modring" in Go, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Run it with go run modring.go.
+
+// 1,000 users are pinned to servers by a hash. Then a fifth server is added. How many users move?
+package main
+
+import (
+	"cmp"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"slices"
+	"sort"
+)
+
+func h(text string) uint32 {
+	sum := sha256.Sum256([]byte(text))
+	return binary.BigEndian.Uint32(sum[:4])
+}
+
+type point struct {
+	at     uint32
+	server int
+}
+
+func byModulo(users []uint32, n int) []int {
+	var servers []int
+	for _, u := range users {
+		servers = append(servers, int(u%uint32(n)))
+	}
+	return servers
+}
+
+func byRing(users []uint32, n, points int) []int {
+	var ring []point
+	for s := range n {
+		for p := range points {
+			ring = append(ring, point{h(fmt.Sprintf("server-%d-%d", s, p)), s})
+		}
+	}
+	slices.SortFunc(ring, func(a, b point) int { return cmp.Compare(a.at, b.at) })
+	var servers []int
+	for _, u := range users {
+		i := sort.Search(len(ring), func(i int) bool { return ring[i].at > u })
+		servers = append(servers, ring[i%len(ring)].server)
+	}
+	return servers
+}
+
+func report(name string, before, after []int) {
+	moved, sizes := 0, [5]int{}
+	for i, server := range after {
+		if before[i] != server {
+			moved++
+		}
+		sizes[server]++
+	}
+	fmt.Printf("%-22s moved %3.0f%%   users per server %v\n", name, 100*float64(moved)/float64(len(after)), sizes)
+}
+
+func main() {
+	var users []uint32
+	for i := range 1000 {
+		users = append(users, h(fmt.Sprintf("user-%d", i)))
+	}
+	report("hash modulo N", byModulo(users, 4), byModulo(users, 5))
+	report("ring, 1 point each", byRing(users, 4, 1), byRing(users, 5, 1))
+	report("ring, 100 points each", byRing(users, 4, 100), byRing(users, 5, 100))
+}

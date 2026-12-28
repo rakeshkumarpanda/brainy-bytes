@@ -153,7 +153,9 @@
 },
 "javascript": {
 "sha": "2b0c2aaf2131dedf",
-"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old"
+"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "53d0599fe246d65a",
@@ -161,7 +163,9 @@
 },
 "typescript": {
 "sha": "2b287c433715d6c8",
-"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old"
+"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old",
+"run": true,
+"step": true
 }
 },
 "places": {

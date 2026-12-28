@@ -20,16 +20,6 @@ src = open(path, encoding='utf-8').read()
 funcs = re.split(r'(?m)^(?=func )', src)
 out = []
 for f in funcs:
-    if f.startswith('func Concat['):
-        f = '''func Concat[E any](first []E, rest ...[]E) []E {
-	var all []E
-	all = append(all, first...)
-	for _, p := range rest {
-		all = append(all, p...)
-	}
-	return all
-}
-'''
     m = re.match(r'func (\w+)\[S ~\[\]E, E ([\w.]+)\]', f)
     if m:
         end = f.find('\n}\n')
@@ -73,6 +63,12 @@ a = '''				case n.anc.kind == returnStmt:
 if a not in src:
     raise SystemExit('fixgen: the builtin return was not found in cfg.go')
 src = src.replace(a, a.replace('n.anc.kind == returnStmt:', 'n.anc.kind == returnStmt && len(n.anc.child) == 1:'))
+# return a == b in a function that returns any
+a = '''			case n.anc.kind == returnStmt:
+				// To avoid a copy in frame, if the result is to be returned, store it directly'''
+if a not in src:
+    raise SystemExit('fixgen: the returned comparison was not found in cfg.go')
+src = src.replace(a, a.replace('returnStmt:', 'returnStmt && !(sc.def.typ != nil && childPos(n) < len(sc.def.typ.ret) && sc.def.typ.ret[childPos(n)] != nil && isInterface(sc.def.typ.ret[childPos(n)])):'))
 # func(string) int { ... }: a parameter without a name still takes its place among the arguments
 a = '''				for _, cc := range c.child[:len(c.child)-1] {
 					sc.sym[cc.ident] = &symbol{index: sc.add(typ), kind: varSym, typ: typ}
@@ -141,6 +137,10 @@ src = src.replace(a, '''			v := s(f)
 			t[i] = reflect.New(v.Type()).Elem()
 			t[i].Set(v)
 ''')
+a = 'case !child[0].rval.IsValid() && child[0].kind == binaryExpr:'
+if a not in src:
+    raise SystemExit('fixgen: the return of one value was not found in run.go')
+src = src.replace(a, 'case !child[0].rval.IsValid() && child[0].kind == binaryExpr && child[0].findex == 0:')
 open(run, 'w', encoding='utf-8').write(src)
 
 # maps.Keys gives an iterator, which this interpreter does not have. A map with the same keys is read by range in the
@@ -156,10 +156,21 @@ func Keys[K comparable, V any](m map[K]V) map[K]struct{} {
 }
 '''
 open(path, 'w', encoding='utf-8').write(src)
-path = sys.argv[1] + '/stdlib/generic/go1_22_cmp_cmp.go.txt'
-src = open(path, encoding='utf-8').read()
-src = src.replace('func Or[T comparable](vals ...T) T {\n\tvar zero T', 'func Or[T comparable](first T, vals ...T) T {\n\tvar zero T\n\tif first != zero {\n\t\treturn first\n\t}')
-open(path, 'w', encoding='utf-8').write(src)
+# generic functions with a variable number of arguments: slices.Concat(a, b), slices.Concat(lists...), cmp.Or(a, b)
+gen = sys.argv[1] + '/interp/generic.go'
+src = open(gen, encoding='utf-8').read()
+a = '''		case mapT:
+			k, err := inferTypes(param.key, input.key)'''
+if a not in src:
+    raise SystemExit('fixgen: the search for type parameters was not found in generic.go')
+src = src.replace(a, '''		case variadicT:
+			if len(args) > 0 && args[0].anc != nil && args[0].anc.action == aCallSlice {
+				return inferTypes(param.val, input.val)
+			}
+			return inferTypes(param.val, input)
+
+''' + a)
+open(gen, 'w', encoding='utf-8').write(src)
 open(sys.argv[1] + '/interp/bb_stop.go', 'w').write('''package interp
 
 import "sync/atomic"

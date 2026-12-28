@@ -247,11 +247,15 @@
 },
 "java": {
 "sha": "27392ff13c35d334",
-"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [3]\n  hash:   machines [0, 1, 2, 3]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [1]"
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [3]\n  hash:   machines [0, 1, 2, 3]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [1]",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "0eeff70192aa443b",
-"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [ 3 ]\n  hash:   machines [ 0, 1, 2, 3 ]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [ 1 ]"
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [ 3 ]\n  hash:   machines [ 0, 1, 2, 3 ]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [ 1 ]",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "411748315c2e6fab",
@@ -259,7 +263,9 @@
 },
 "typescript": {
 "sha": "c50363c22c2b94ae",
-"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [ 3 ]\n  hash:   machines [ 0, 1, 2, 3 ]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [ 1 ]"
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [ 3 ]\n  hash:   machines [ 0, 1, 2, 3 ]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [ 1 ]",
+"run": true,
+"step": true
 }
 }
 }

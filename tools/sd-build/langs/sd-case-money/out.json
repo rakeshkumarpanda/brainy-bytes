@@ -214,7 +214,9 @@
 },
 "javascript": {
 "sha": "c8a654b9a828b982",
-"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true"
+"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "eb8fb8887bfe49a5",
@@ -222,7 +224,9 @@
 },
 "typescript": {
 "sha": "eac4b6096ef38ffa",
-"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true"
+"out": "first copy  39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nsecond copy 39243d13 {\"money\": {\"Asha\": -600, \"Bela\": -400, \"Chen\": 0}, \"stock\": 0}\nother order 5ec3de39 {\"money\": {\"Asha\": -400, \"Bela\": -600, \"Chen\": 0}, \"stock\": 0}\nafter the crash 39243d13 the same as before: true",
+"run": true,
+"step": true
 }
 }
 }

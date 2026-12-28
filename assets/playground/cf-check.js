@@ -187,17 +187,19 @@
   /* classes a Java program must import before it can use them */
   const JPKG = {};
   Object.entries({
-    'java.util': 'ArrayList LinkedList List Map HashMap TreeMap LinkedHashMap Set HashSet TreeSet LinkedHashSet Scanner Arrays Collections Queue Deque ArrayDeque PriorityQueue Stack Iterator Random Optional Objects StringJoiner Vector Comparator Collection Hashtable EnumSet EnumMap BitSet UUID ListIterator NoSuchElementException InputMismatchException ConcurrentModificationException OptionalInt SortedMap NavigableMap SortedSet',
+    'java.util': 'ArrayList LinkedList List Map HashMap TreeMap LinkedHashMap Set HashSet TreeSet LinkedHashSet Scanner Arrays Collections Queue Deque ArrayDeque PriorityQueue Stack Iterator Random Optional Objects StringJoiner Vector Comparator Collection Hashtable EnumSet EnumMap BitSet UUID ListIterator NoSuchElementException InputMismatchException ConcurrentModificationException OptionalInt SortedMap NavigableMap SortedSet HexFormat Base64',
     'java.util.function': 'Function BiFunction Supplier Consumer BiConsumer Predicate BiPredicate UnaryOperator BinaryOperator IntFunction IntPredicate IntUnaryOperator IntBinaryOperator ToIntFunction',
     'java.util.stream': 'Stream Collectors IntStream LongStream DoubleStream',
     'java.util.regex': 'Pattern Matcher',
-    'java.io': 'File FileReader FileWriter BufferedReader BufferedWriter InputStreamReader PrintWriter IOException FileNotFoundException UncheckedIOException',
+    'java.io': 'File FileReader FileWriter BufferedReader BufferedWriter InputStreamReader PrintWriter IOException FileNotFoundException UncheckedIOException ByteArrayOutputStream',
     'java.math': 'BigInteger BigDecimal RoundingMode',
     'java.time': 'LocalDate LocalDateTime LocalTime Duration Instant',
     'java.util.concurrent': 'ExecutorService Executors ConcurrentHashMap TimeUnit CompletableFuture',
     'java.util.concurrent.atomic': 'AtomicInteger AtomicLong',
     'java.nio.charset': 'StandardCharsets',
     'java.util.zip': 'CRC32',
+    'java.security': 'MessageDigest NoSuchAlgorithmException GeneralSecurityException InvalidKeyException',
+    'javax.crypto': 'Mac', 'javax.crypto.spec': 'SecretKeySpec', 'java.nio': 'ByteBuffer',
     'java.nio.file': 'Files Paths'
   }).forEach(([pkg, names]) => names.split(' ').forEach(n => { JPKG[n] = pkg; }));
 

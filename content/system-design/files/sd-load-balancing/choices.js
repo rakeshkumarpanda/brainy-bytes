@@ -1,0 +1,68 @@
+// 2.1 Load balancers, proxies and gateways
+// Program "choices" in JavaScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Run it with node choices.js (Node.js 22 or newer).
+
+// 1,000 requests are placed on 1,000 servers. How full is the fullest server?
+let state = 6;                                                 // the seed
+
+function random() {                                            // mulberry32: a number from 0 up to 1
+  state = (state + 0x6d2b79f5) | 0;
+  let t = Math.imul(state ^ (state >>> 15), 1 | state);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+}
+const randomBelow = (n) => Math.floor(random() * n);
+
+const N = 1000;
+
+function fullest(choices) {
+  const load = new Array(N).fill(0);
+  for (let request = 0; request < N; request++) {
+    let best = randomBelow(N);
+    for (let look = 1; look < choices; look++) {
+      const other = randomBelow(N);
+      if (load[other] < load[best]) best = other;
+    }
+    load[best] += 1;
+  }
+  return { most: Math.max(...load), idle: load.filter(n => n === 0).length };
+}
+
+console.log("look at   fullest server (20 runs)   idle servers");
+for (const choices of [1, 2, 3]) {
+  const runs = Array.from({ length: 20 }, () => fullest(choices));
+  const worst = runs.map(r => r.most);
+  const idle = runs.reduce((sum, r) => sum + r.idle, 0) / runs.length;
+  console.log(`${choices}         ${Math.min(...worst)} to ${Math.max(...worst)}                     ${(idle / N * 100).toFixed(0)}%`);
+}
+
+// Now the balancer sees only an old picture of the load. It is renewed after every 100 requests.
+function biggestBurst(rule) {
+  let openNow = new Array(20).fill(0);
+  let burst = 0;
+  for (let round = 0; round < 50; round++) {
+    const seen = openNow;                                      // the picture for the next 100 requests
+    const got = new Array(20).fill(0);
+    for (let request = 0; request < 100; request++) {
+      let s;
+      if (rule === "least busy") {
+        s = seen.indexOf(Math.min(...seen));
+      } else {
+        const a = randomBelow(20);
+        const b = (a + 1 + randomBelow(19)) % 20;              // another server than a
+        s = seen[a] <= seen[b] ? a : b;
+      }
+      got[s] += 1;
+    }
+    burst = Math.max(burst, ...got);
+    openNow = openNow.map((n, i) => n + got[i]);
+  }
+  return burst;
+}
+
+console.log("20 servers, a fair burst would be 5 requests per server");
+for (const rule of ["least busy", "two choices"]) {
+  console.log(`  ${rule.padEnd(12)} biggest burst on one server: ${biggestBurst(rule)}`);
+}

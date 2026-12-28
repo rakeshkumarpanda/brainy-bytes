@@ -1,0 +1,30 @@
+// 8.10 Design ad click counting, top lists, metrics and leaderboards
+// Assignment: Join what many servers report. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-join.js (Node.js 22 or newer).
+
+function join(parts) {
+  // your code here
+  return [0, 0, 0];
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("join([{ count: 900, sum: 36000, max: 90, boxes: [0, 800, 900, 900, 900] }, { count: 100, sum: 24000, max: 700, boxes: [0, 0, 0, 90, 100] }])", "[60,700,500]", () => join([{ count: 900, sum: 36000, max: 90, boxes: [0, 800, 900, 900, 900] }, { count: 100, sum: 24000, max: 700, boxes: [0, 0, 0, 90, 100] }]));
+  await bbCheck("join([{ count: 10, sum: 50, max: 9, boxes: [10, 10, 10, 10, 10] }])", "[5,9,10]", () => join([{ count: 10, sum: 50, max: 9, boxes: [10, 10, 10, 10, 10] }]));
+  await bbCheck("join([{ count: 0, sum: 0, max: 0, boxes: [0, 0, 0, 0, 0] }, { count: 4, sum: 1000, max: 400, boxes: [0, 1, 2, 4, 4] }])", "[250,400,500]", () => join([{ count: 0, sum: 0, max: 0, boxes: [0, 0, 0, 0, 0] }, { count: 4, sum: 1000, max: 400, boxes: [0, 1, 2, 4, 4] }]));
+}
+bbMain();

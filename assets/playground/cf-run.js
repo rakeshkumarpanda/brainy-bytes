@@ -948,6 +948,11 @@
     runCtor(ci, o, args, argTys, argNodes, line, recvRefs) {
       const L = this.lang;
       let k = null;
+      const lastP = ci.record && ci.recParams[ci.recParams.length - 1];
+      if (lastP && lastP.ty && lastP.ty.varargs && args.length >= ci.recParams.length - 1 && !(args.length === ci.recParams.length && args[args.length - 1] instanceof Arr)) {
+        const at = ci.recParams.length - 1, ty = Object.assign({}, lastP.ty, { dim: lastP.ty.dim - 1, varargs: false });
+        args = args.slice(0, at).concat([new Arr(args.slice(at).map(x => this.conv(x, ty)), ty)]);
+      }
       const canon = ci.record && args.length === ci.recParams.length && !ci.ctors.some(c => c.params.length === args.length);
       if (ci.ctors.length && !canon) {
         k = this.pick(ci.ctors, args, argTys, line, 'constructor');
@@ -1502,6 +1507,7 @@
       ArrayIndexOutOfBoundsException: 'IndexOutOfBoundsException', StringIndexOutOfBoundsException: 'IndexOutOfBoundsException', NullPointerException: 'RuntimeException',
       IllegalArgumentException: 'RuntimeException', NumberFormatException: 'IllegalArgumentException', IllegalStateException: 'RuntimeException', ClassCastException: 'RuntimeException',
       UnsupportedOperationException: 'RuntimeException', ConcurrentModificationException: 'RuntimeException', NoSuchElementException: 'RuntimeException', InputMismatchException: 'NoSuchElementException',
+      GeneralSecurityException: 'Exception', NoSuchAlgorithmException: 'GeneralSecurityException', InvalidKeyException: 'GeneralSecurityException', UncheckedIOException: 'RuntimeException',
       NegativeArraySizeException: 'RuntimeException', IOException: 'Exception', FileNotFoundException: 'IOException', InterruptedException: 'Exception', CloneNotSupportedException: 'Exception',
       StackOverflowError: 'Error', OutOfMemoryError: 'Error', AssertionError: 'Error', IllegalFormatConversionException: 'IllegalArgumentException', MissingFormatArgumentException: 'IllegalArgumentException',
       DateTimeException: 'RuntimeException', EmptyStackException: 'RuntimeException' },

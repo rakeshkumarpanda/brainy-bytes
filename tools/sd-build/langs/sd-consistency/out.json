@@ -181,7 +181,7 @@
 "go": {
 "sha": "7004472e68d192da",
 "out": "one: ok, Asha writes 1, Bilal reads 1, Chen reads 1\ntwo: ok, Bilal reads 0, Asha writes 1, Chen reads 1\nthree: NOT linearizable",
-"run": true,
+"run": false,
 "step": true
 },
 "java": {

@@ -264,7 +264,9 @@
 },
 "java": {
 "sha": "d74e49c70eccc3c2",
-"out": "from 6 to  7 partitions: 86% of the keys move\nfrom 6 to  8 partitions: 75% of the keys move\nfrom 6 to 12 partitions: 50% of the keys move"
+"out": "from 6 to  7 partitions: 86% of the keys move\nfrom 6 to  8 partitions: 75% of the keys move\nfrom 6 to 12 partitions: 50% of the keys move",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "8aa511ef48708c44",

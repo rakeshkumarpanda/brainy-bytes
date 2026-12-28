@@ -136,7 +136,9 @@
 },
 "javascript": {
 "sha": "915bcbf2b2c893c1",
-"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old"
+"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "06df3b61e4962d69",
@@ -144,7 +146,9 @@
 },
 "typescript": {
 "sha": "0be11453a38cf804",
-"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old"
+"out": "three parts of 36 79 43 characters\nanybody can read: {\"iss\":\"login.shop\",\"aud\":\"orders\",\"sub\":\"asha\",\"exp\":1600}\nas it is           welcome asha\nchanged name       refused: seal\nwithout a seal     refused: method\nat another service refused: not from there or not for us\nlater              refused: too old",
+"run": true,
+"step": true
 }
 },
 "login": {
@@ -266,11 +270,15 @@
 },
 "java": {
 "sha": "6c877f0e8f1c2218",
-"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ben, carl]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e"
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ben, carl]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "df3551cd11ee1eef",
-"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ 'ben', 'carl' ]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e"
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ 'ben', 'carl' ]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "cf1a9eb0085d5b81",
@@ -278,7 +286,9 @@
 },
 "typescript": {
 "sha": "637cad8541488283",
-"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ 'ben', 'carl' ]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e"
+"out": "without a salt\n  asha  22ee093f5053\n  ben   a941a4c4fd0c\n  carl  a941a4c4fd0c\n  one ready list opens: [ 'ben', 'carl' ]\nwith a salt\n  asha  9f31 48cf969a3fe2\n  ben   c07a 604707fde9a6\n  carl  51de ef111de6c980\n  the ready list opens: []\none letter changed: a941a4c4fd0c and 00c195c6386e",
+"run": true,
+"step": true
 }
 },
 "session": {
@@ -312,11 +322,15 @@
 },
 "java": {
 "sha": "4263569957de8bbe",
-"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false"
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "adc7f3c3746d8a7e",
-"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false"
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "22c1c73ed52b97d9",
@@ -324,7 +338,9 @@
 },
 "typescript": {
 "sha": "2c0ec61c90503848",
-"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false"
+"out": "test vector of the RFC at 59 s: 94287082\nthe app shows 841346 at second 1000\ntyped at 1010: true\nthe same code again at 1012: false\na code from 1030, typed at 1055: true\na code from 1000, typed at 1100: false",
+"run": true,
+"step": true
 }
 }
 }

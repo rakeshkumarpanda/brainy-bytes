@@ -166,11 +166,15 @@
 },
 "java": {
 "sha": "4ba08de46c93e611",
-"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500, 1501, 4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and null"
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500, 1501, 4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and null",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "c2599dc8332a8dcc",
-"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500,1501,4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and undefined"
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500,1501,4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and undefined",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "e9631adc9b6e308c",
@@ -178,7 +182,9 @@
 },
 "typescript": {
 "sha": "718e03b7f202d1cc",
-"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500,1501,4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and undefined"
+"out": "count of rows: 4096 and 4095\nall in one sum: 17e013d4 and c081d226\ndifferent rows: [1500,1501,4000]\nsums compared : 47 instead of 4096 rows sent over the network\n  1500: \"person 1500\" and \"person 15OO\"\n  1501: \"person 1501\" and \"\"\n  4000: \"person 4000\" and undefined",
+"run": true,
+"step": true
 }
 },
 "dual": {

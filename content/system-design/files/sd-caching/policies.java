@@ -1,0 +1,77 @@
+// 2.2 Caching patterns and failures
+// Program "policies" in Java, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Put the jar files of redis.clients:jedis (from Maven Central, with the jars they need) into a folder lib.
+// Run it with java -cp "lib/*" policies.java (Java 21 or newer).
+
+// The same day of traffic against a real Redis with a memory limit, once for each eviction policy.
+// 300 popular products are read all day. In between, a robot reads 6,000 other products once each.
+import java.util.List;
+import java.util.Random;
+import redis.clients.jedis.RedisClient;
+import redis.clients.jedis.exceptions.JedisDataException;
+import redis.clients.jedis.params.SetParams;
+
+public class Main {
+    static final String VALUE = "x".repeat(1000);              // each product page is 1,000 bytes
+    static RedisClient r;
+
+    static long info(String section, String field) {
+        return r.info(section).lines().filter(line -> line.startsWith(field + ":"))
+                .mapToLong(line -> Long.parseLong(line.substring(field.length() + 1))).findFirst().orElseThrow();
+    }
+
+    static boolean read(String key) {
+        if (r.get(key) != null) return true;
+        r.set(key, VALUE, SetParams.setParams().ex(3600));
+        return false;
+    }
+
+    static void oneDay(String policy) {
+        var random = new Random(1);
+        r.flushAll();
+        r.configSet("maxmemory", "0");
+        r.configSet("maxmemory-policy", policy);
+        r.configSet("maxmemory", String.valueOf(info("memory", "used_memory") + 700_000));
+        for (int i = 0; i < 6000; i++) read("popular:" + random.nextInt(300));
+        long before = info("stats", "evicted_keys");
+        int hits = 0;
+        for (int i = 0; i < 6000; i++) {
+            read("robot:" + i);
+            if (read("popular:" + random.nextInt(300))) hits++;
+        }
+        long evicted = info("stats", "evicted_keys") - before;
+        System.out.printf("%-15s hit rate of people %3.0f%%   keys in memory about %d, evicted about %d%n",
+                policy, 100.0 * hits / 6000, roundTo(r.dbSize(), 100), roundTo(evicted, 1000));
+    }
+
+    static long roundTo(long n, int step) {
+        return Math.round((double) n / step) * step;
+    }
+
+    public static void main(String[] args) {
+        r = RedisClient.create(System.getenv().getOrDefault("SD_REDIS_URL", "redis://127.0.0.1:6379/0"));
+        for (String policy : List.of("allkeys-lru", "allkeys-lfu", "allkeys-random")) oneDay(policy);
+
+        r.configSet("maxmemory-policy", "allkeys-lfu");
+        r.configSet("maxmemory", "0");
+        r.flushAll();
+        r.set("quiet", "some text");
+        r.set("busy", "some text");
+        for (int i = 0; i < 1000; i++) r.get("busy");
+        System.out.println("LFU counter after 0 reads: " + r.objectFreq("quiet")
+                + " and after 1,000 reads: about " + roundTo(r.objectFreq("busy"), 10));
+
+        r.configSet("maxmemory-policy", "noeviction");
+        r.configSet("maxmemory", String.valueOf(info("memory", "used_memory") + 50_000));
+        try {
+            for (int i = 0; i < 1000; i++) r.set("fill:" + i, VALUE);
+        } catch (JedisDataException e) {
+            System.out.println("noeviction: " + e.getMessage());
+        }
+        r.configSet("maxmemory", "0");
+        r.flushAll();
+        r.close();
+    }
+}

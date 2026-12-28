@@ -58,6 +58,8 @@ var JT = (typeof self !== 'undefined' ? self : globalThis).JT = {};
         parts = [...v].map(x => inspect(x, depth + 1, seen));
         prefix = 'Set(' + v.size + ') '; open = '{'; close = '}';
         if (!parts.length) return prefix + '{}';
+      } else if (ArrayBuffer.isView(v) && v.constructor.name === 'Buffer') {
+        return '<Buffer' + Array.from(v.subarray(0, 50), x => ' ' + x.toString(16).padStart(2, '0')).join('') + (v.length > 50 ? ` ... ${v.length - 50} more byte${v.length > 51 ? 's' : ''}` : '') + '>';
       } else if (ArrayBuffer.isView(v)) {
         parts = Array.from(v, x => inspect(x, depth + 1, seen));
         prefix = v.constructor.name + '(' + v.length + ') '; open = '['; close = ']';
@@ -109,6 +111,8 @@ var JT = (typeof self !== 'undefined' ? self : globalThis).JT = {};
 
   /* ---------- 2. adding the recording calls ---------- */
   function instrument(src, lineMap) {
+    const lite = (typeof self !== 'undefined' ? self : globalThis).BBNODE;
+    if (lite) src = lite.imports(src);      /* import { createHash } from "node:crypto" */
     const acorn = ACORN();
     let ast;
     try {
@@ -387,15 +391,15 @@ var JT = (typeof self !== 'undefined' ? self : globalThis).JT = {};
     };
     let fn;
     try {
-      fn = new Function('__t', '__e', '__x', '__r', 'console', 'prompt', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'require', 'process', code);
+      fn = new Function('__t', '__e', '__x', '__r', 'console', 'prompt', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'require', 'process', 'Buffer', code);
     } catch (e) { res.error = { msg: 'SyntaxError: ' + e.message, line: 1 }; write(res.error.msg + '\n', true); return Promise.resolve(res); }
-    const req = m => { throw new Error(`require('${m}') is not available here. The playground runs plain JavaScript in your browser, without Node.js modules`); };
+    const req = m => { const lite = G.BBNODE && G.BBNODE.require(m); if (lite) return lite; throw new Error(`require('${m}') is not available here. The playground runs plain JavaScript in your browser, without Node.js modules`); };
     const proc = { argv: [], env: {}, stdout: { write: s => { write(String(s)); return true; } }, exit: c => { throw new Stop(null); } };
     let unhandled = null;
     const onRej = ev => { unhandled = ev.reason; ev.preventDefault && ev.preventDefault(); };
     if (G.addEventListener) G.addEventListener('unhandledrejection', onRej);
     try {
-      const r = fn(api.__t, api.__e, api.__x, api.__r, con, prompt, setT, setI, clearT, clearT, req, proc);
+      const r = fn(api.__t, api.__e, api.__x, api.__r, con, prompt, setT, setI, clearT, clearT, req, proc, G.BBNODE ? G.BBNODE.Buffer : undefined);
       if (r && typeof r.then === 'function') r.catch(e => { unhandled = e; });
     } catch (e) { fail(e); finishSteps(); return Promise.resolve(res); }
     /* let promises and timers run, in time order, without really waiting */

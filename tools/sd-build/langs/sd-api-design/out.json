@@ -301,11 +301,15 @@
 },
 "java": {
 "sha": "81824142ded03619",
-"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature"
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "f40fbcfa30b0b410",
-"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature"
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "787c44708eb640b5",
@@ -313,7 +317,9 @@
 },
 "typescript": {
 "sha": "049a97ea1715a6da",
-"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature"
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature",
+"run": true,
+"step": true
 }
 }
 }

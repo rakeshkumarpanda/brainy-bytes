@@ -122,7 +122,7 @@
 "go": {
 "sha": "5aa1034a71386c89",
 "out": "asha sees  Hi dear you\nben sees   Hi, all \nall 120 orders of arrival give: [\"Hi, all dear \"]\nletters kept for 13 visible ones: 16",
-"run": true,
+"run": false,
 "step": true
 },
 "java": {

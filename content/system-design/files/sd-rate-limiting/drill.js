@@ -1,0 +1,60 @@
+// 2.6 Rate limiting and load shedding
+// Program "drill" in JavaScript, from the Brainy Bytes System Design subject.
+// It needs real servers: see the setup steps in the chapter. The addresses come from environment variables
+// (SD_PG_DSN, SD_PG_URL, SD_PG_JDBC, SD_REDIS_URL, SD_HTTP_PORT), each with a local default.
+// Install the packages with npm install redis.
+// Run it with node drill.js (Node.js 22 or newer).
+
+// Two parts of the drill: fewer trips to Redis with small loans of tokens, and what happens when Redis is gone.
+import { createClient } from "redis";
+
+const r = createClient({ url: process.env.SD_REDIS_URL ?? "redis://127.0.0.1:6379/0" });
+await r.connect();
+const LIMIT = 1000;                                     // requests per minute for one customer
+
+// An app server that borrows tokens in packets and spends them from its own memory.
+class Server {
+  constructor(packet) {
+    this.packet = packet;
+    this.mine = 0;
+    this.trips = 0;
+  }
+
+  async allow(customer) {
+    if (this.mine === 0) {
+      this.trips += 1;
+      const taken = await r.incrBy(`minute:${this.packet}:${customer}`, this.packet);
+      this.mine = Math.max(0, Math.min(this.packet, LIMIT - (taken - this.packet)));
+    }
+    if (this.mine === 0) return false;
+    this.mine -= 1;
+    return true;
+  }
+}
+
+console.log("packet   allowed of 990   trips to Redis   tokens left unused in servers");
+for (const packet of [1, 10, 100]) {
+  const fleet = Array.from({ length: 8 }, () => new Server(packet));
+  let allowed = 0;
+  for (let i = 0; i < 990; i++) {
+    if (await fleet[i % 8].allow("asha")) allowed += 1;
+  }
+  const trips = fleet.reduce((sum, s) => sum + s.trips, 0), left = fleet.reduce((sum, s) => sum + s.mine, 0);
+  console.log(String(packet).padStart(6), ...[allowed, trips, left].map((n) => String(n).padStart(16)));
+}
+
+const gone = createClient({ socket: { host: "127.0.0.1", port: 1, connectTimeout: 50, reconnectStrategy: false } });
+gone.on("error", () => {});                             // the error is handled in guarded()
+
+async function guarded(customer) {
+  try {
+    if (!gone.isOpen) await gone.connect();
+    return [(await gone.incr(`minute:${customer}`)) <= LIMIT, "decided by Redis"];
+  } catch (error) {
+    return [true, `let through, ${error.code}`];     // fail open, and count it for the alarm
+  }
+}
+
+const start = performance.now();
+console.log("Redis is gone:", ...(await guarded("asha")), "  in less than 60 ms:", performance.now() - start < 60);
+await r.close();

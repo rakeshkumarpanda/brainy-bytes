@@ -1,0 +1,32 @@
+// 7.1 Observability: seeing inside a running system
+// Assignment: A percentile from buckets. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-quantile.js (Node.js 22 or newer).
+
+function quantile(q, bounds, counts) {
+  // Math.round(x * 10) / 10 rounds to one decimal.
+  return null;
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("quantile(0.99, [25, 50, 100, 500, 1000], [1178, 1180, 1180, 1180, 1200])", "700", () => quantile(0.99, [25, 50, 100, 500, 1000], [1178, 1180, 1180, 1180, 1200]));
+  await bbCheck("quantile(0.5, [100, 200], [50, 100])", "100", () => quantile(0.5, [100, 200], [50, 100]));
+  await bbCheck("quantile(0.75, [100, 200], [50, 100])", "150", () => quantile(0.75, [100, 200], [50, 100]));
+  await bbCheck("quantile(0.5, [100], [0])", "null", () => quantile(0.5, [100], [0]));
+  await bbCheck("quantile(0.1, [10, 20], [100, 100])", "1", () => quantile(0.1, [10, 20], [100, 100]));
+}
+bbMain();

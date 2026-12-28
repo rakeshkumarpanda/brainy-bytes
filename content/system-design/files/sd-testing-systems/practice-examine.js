@@ -1,0 +1,31 @@
+// 6.9 Testing distributed systems
+// Assignment: The examiner. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-examine.js (Node.js 22 or newer).
+
+function examine(history, final) {
+  // new Map(history) finds the answer of a key. Numbers are sorted with sort((a, b) => a - b).
+  return { lost: [-1], invented: [-1], double: [-1] };
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("examine([[1, \"ok\"], [2, \"unknown\"], [3, \"ok\"]], [1, 3])", "{\"lost\":[],\"invented\":[],\"double\":[]}", () => examine([[1, "ok"], [2, "unknown"], [3, "ok"]], [1, 3]));
+  await bbCheck("examine([[1, \"ok\"], [2, \"unknown\"], [3, \"ok\"]], [1, 2])", "{\"lost\":[3],\"invented\":[],\"double\":[]}", () => examine([[1, "ok"], [2, "unknown"], [3, "ok"]], [1, 2]));
+  await bbCheck("examine([[1, \"refused\"], [2, \"ok\"]], [1, 2, 2, 9])", "{\"lost\":[],\"invented\":[1,9],\"double\":[2]}", () => examine([[1, "refused"], [2, "ok"]], [1, 2, 2, 9]));
+  await bbCheck("examine([], [])", "{\"lost\":[],\"invented\":[],\"double\":[]}", () => examine([], []));
+}
+bbMain();

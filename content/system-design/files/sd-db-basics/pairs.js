@@ -1,0 +1,27 @@
+// 3.1 Database basics for design
+// Program "pairs" in JavaScript, from the Brainy Bytes System Design subject.
+// Run it with node pairs.js (Node.js 22 or newer).
+
+// Two ways to join. The nested loop compares every pair. The hash join builds a small phone book first.
+const customers = [[1, "Asha"], [2, "Bilal"], [3, "Chen"], [4, "Dina"]];
+const orders = [[101, 1], [102, 1], [103, 2], [104, 4], [105, 2], [106, 1]];
+
+let looks = 0;
+const nested = [];
+for (const [orderId, customerId] of orders) {
+  for (const [id, name] of customers) {
+    looks++;
+    if (id === customerId) nested.push([orderId, name]);
+  }
+}
+console.log("nested loop:", JSON.stringify(nested));
+console.log("  comparisons:", looks);
+
+const phoneBook = new Map(customers);                // customer id -> name
+const hashed = orders.map(([orderId, customerId]) => [orderId, phoneBook.get(customerId)]);
+console.log("hash join gives the same result:", JSON.stringify(hashed) === JSON.stringify(nested));
+console.log("  rows touched:", customers.length + orders.length);
+
+const bigC = 10_000, bigO = 200_000;
+const show = (n) => n.toLocaleString("en-US");
+console.log(`with ${show(bigC)} customers and ${show(bigO)} orders: ${show(bigC * bigO)} comparisons against ${show(bigC + bigO)} rows touched`);

@@ -191,11 +191,15 @@
 },
 "java": {
 "sha": "4e20c026d0163dab",
-"out": "buckets for new-checkout: {u1: 7, u2: 37, u3: 99, u4: 53, u5: 57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98"
+"out": "buckets for new-checkout: {u1: 7, u2: 37, u3: 99, u4: 53, u5: 57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "fc29cdee50e1ae75",
-"out": "buckets for new-checkout: {\"u1\":7,\"u2\":37,\"u3\":99,\"u4\":53,\"u5\":57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98"
+"out": "buckets for new-checkout: {\"u1\":7,\"u2\":37,\"u3\":99,\"u4\":53,\"u5\":57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "40885a95ab5d964a",
@@ -203,7 +207,9 @@
 },
 "typescript": {
 "sha": "c0e9ec82d708b562",
-"out": "buckets for new-checkout: {\"u1\":7,\"u2\":37,\"u3\":99,\"u4\":53,\"u5\":57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98"
+"out": "buckets for new-checkout: {\"u1\":7,\"u2\":37,\"u3\":99,\"u4\":53,\"u5\":57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98",
+"run": true,
+"step": true
 }
 },
 "harm": {

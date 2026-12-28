@@ -20,7 +20,7 @@ async function main() {
   let code = fs.readFileSync(file, 'utf8');
   let res;
   if (lang === 'java') {
-    for (const f of ['cf-parse.js', 'cf-run.js', 'cf-expr.js', 'cf-lib.js', 'cf-check.js']) require(path.join(P, f));
+    for (const f of ['node-lite.js', 'cf-parse.js', 'cf-run.js', 'cf-expr.js', 'cf-lib.js', 'cf-check.js']) require(path.join(P, f));
     res = CF.run(code, 'java', { stdin: '', trace: false });
   } else if (lang === 'go') {
     require(path.join(P, 'go-wasm-exec.js'));
@@ -32,7 +32,9 @@ async function main() {
     await ready;
     res = JSON.parse(await globalThis.goRun(code, '', false, 3000, 28000));
   } else {
-    if (/\brequire\(|^\s*import\s|\bimport\(|\bprocess\.|\bBuffer\b/m.test(code)) { say({ run: false, step: false, out: '', why: 'uses Node.js modules' }); return; }
+    globalThis.self = globalThis;
+    require(path.join(P, 'node-lite.js'));
+    if (/\brequire\(|\bimport\(|\bprocess\./.test(code) || !BBNODE.has(code)) { say({ run: false, step: false, out: '', why: 'uses Node.js modules' }); return; }
     if (lang === 'typescript') {
       const w = {};
       vm.runInNewContext(fs.readFileSync(path.join(A, 'ts-strip.js'), 'utf8'), { window: w });
@@ -47,4 +49,6 @@ async function main() {
   const r = SDRUN.answer(res);
   say({ run: !r.err, step: !r.err, out: r.out, why: r.err });
 }
-main().then(() => process.exit(0), e => { say({ run: false, step: false, out: '', why: String(e && e.stack || e).slice(0, 500) }); process.exit(0); });
+// a pipe takes 64 KB at a time, so we leave only when all of the answer is written
+const leave = () => process.stdout.write('', () => process.exit(0));
+main().then(leave, e => { say({ run: false, step: false, out: '', why: String(e && e.stack || e).slice(0, 500) }); leave(); });

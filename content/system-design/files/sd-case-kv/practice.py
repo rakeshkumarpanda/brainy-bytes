@@ -30,7 +30,8 @@ def check(name, tests):
 # names of all versions behind it, including its own. A version is old if another version has seen
 # everything that it has seen, and more. Return the values of all versions that are not old, sorted
 # by name. The same version may arrive more than once and must appear only once.
-# Hint: In Python, a < b for sets asks whether a is contained in b and smaller.
+# Hint: Compare the sets of names. In Python, a < b for sets asks whether a is contained in b and
+# smaller.
 
 def survivors(versions):
     # your code here

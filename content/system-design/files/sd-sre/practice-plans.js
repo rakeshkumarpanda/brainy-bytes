@@ -1,0 +1,32 @@
+// 7.2 SLOs, incidents and postmortems
+// Assignment: Refuse the old plan. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-plans.js (Node.js 22 or newer).
+
+function apply(writes) {
+  // your code here
+  return [-1, []];
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("apply([[1, \"set\"], [4, \"set\"], [2, \"set\"], [4, \"clean\"]])", "[4,[1,2]]", () => apply([[1, "set"], [4, "set"], [2, "set"], [4, "clean"]]));
+  await bbCheck("apply([[1, \"set\"], [3, \"clean\"]])", "[1,[]]", () => apply([[1, "set"], [3, "clean"]]));
+  await bbCheck("apply([[2, \"set\"], [1, \"set\"]])", "[2,[]]", () => apply([[2, "set"], [1, "set"]]));
+  await bbCheck("apply([])", "[0,[]]", () => apply([]));
+  await bbCheck("apply([[1, \"set\"], [2, \"set\"], [3, \"set\"], [3, \"clean\"], [5, \"set\"], [5, \"clean\"]])", "[5,[1,2,3]]", () => apply([[1, "set"], [2, "set"], [3, "set"], [3, "clean"], [5, "set"], [5, "clean"]]));
+}
+bbMain();

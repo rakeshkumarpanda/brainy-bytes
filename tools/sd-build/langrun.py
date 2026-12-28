@@ -302,6 +302,40 @@ def record(slug, keys, lang=None, everything=False):
     return bad
 
 
+def browser(slugs):
+    """after a change of a browser runner: every recorded program once more in the runner only, the Run button follows the result"""
+    bad = n = 0
+    for slug in slugs or sorted(d for d in os.listdir(L.SRC) if d.startswith('sd-')):
+        T = load(slug)
+        progs, assigns = L.files(slug)
+        res = L.results(slug)
+
+        def go(key, lang):
+            r, a = res[key][lang], key.startswith('as:')
+            raw = open((assigns if a else progs)[(key.removeprefix('as:'), lang)], encoding='utf-8').read()
+            if a:
+                x = L.parse_assign(raw)
+                pl = play(lang, harness(lang, x['solution'], x['tests']))
+                try:
+                    return bool(pl and pl['run'] and [L.norm(y) for y in wants(pl['out'], len(r['wants']))] == [L.norm(y) for y in r['wants']]), pl
+                except Bad:
+                    return False, pl
+            p = L.parse(raw)
+            pl = play(lang, p['src'])
+            return bool(pl and pl['run'] and (p['varies'] or pl['out'].rstrip('\n') == r['out'])), pl
+        jobs = [(k, lg) for k in res for lg in res[k] if lg != 'rust' and (k.startswith('as:') or k in T['codes'])]
+        with cf.ThreadPoolExecutor(int(os.environ.get('SD_JOBS', '3'))) as ex:
+            for (k, lg), (ok, pl) in zip(jobs, ex.map(lambda j: go(*j), jobs)):
+                n += 1
+                if ok != bool(res[k][lg].get('run')):
+                    print(f'{slug}/{k} {lg}: Run button {"on" if ok else "OFF, " + str(pl and (pl.get("why") or "prints something else"))[:300]}')
+                    bad += not ok
+                    res[k][lg]['run'] = ok
+        json.dump({k: dict(sorted(v.items())) for k, v in sorted(res.items()) if v}, open(os.path.join(L.SRC, slug, 'out.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    print(f'{n} programs in the browser runners, {bad} lost their Run button')
+    return bad
+
+
 def need(T):
     """[(name shown, key, languages needed)] of a chapter"""
     slug = T['slug']
@@ -348,6 +382,8 @@ def main():
                 x = next((x for x in T['assign'] if x['id'] == key), None)
                 print(json.dumps(x, indent=1, ensure_ascii=False) if x else f'no program {key}')
         return 0
+    if '--browser' in a:
+        return browser([x for x in a if x != '--browser'])
     lang = None
     if '--lang' in a:
         i = a.index('--lang')

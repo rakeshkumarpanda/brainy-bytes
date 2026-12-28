@@ -149,8 +149,8 @@ list5.ts
 240p: 6 pieces, 419 KB
 360p: 6 pieces, 964 KB
 good line:     360p 360p 360p 360p 360p 360p
-train, tunnel: 360p 360p 360p 144p 144p 360p</pre></div><div class="py-local"><b>Run this one on your own computer.</b> Besides Python you need the free tool ffmpeg. It needs real network sockets, which a browser tab cannot give, so the page shows the output of a real run instead of a Run button.</div><div class="py-dlrow"><a class="py-dl" href="./files/sd-case-media/hls.py" download>Download this program (.py)</a><span>Run it with <code>python3 hls.py</code>.</span></div></div>
-<p>Read the first two blocks of the output. This is all that a player gets, and you can read it with your own eyes. EXTINF gives the length of each piece, and ENDLIST says that nothing more will come. Then the three sizes with 191, 419 and 965 kilobytes for the same twelve seconds. On the good line the player takes the large size all the time. In the tunnel it reacts one piece too late, because it asks for piece 3 with the speed that it measured during piece 2. Then it takes two small ones and goes up again.</p>
+train, tunnel: 360p 360p 360p 144p 144p 360p</pre></div><div class="py-local"><b>Run this one on your own computer.</b> Besides your language you need the free tool ffmpeg. It needs real network sockets, which a browser tab cannot give, so the page shows the output of a real run instead of a Run button.</div><div class="py-dlrow"><a class="py-dl" href="./files/sd-case-media/hls.py" download>Download this program (.py)</a><span>Run it with <code>python3 hls.py</code>.</span></div></div>
+<p>Read the first two blocks of the output. This is all that a player gets, and you can read it with your own eyes. EXTINF gives the length of each piece, and ENDLIST says that nothing more will come. Then the three sizes with 192, 419 and 964 kilobytes for the same twelve seconds. On the good line the player takes the large size all the time. In the tunnel it reacts one piece too late, because it asks for piece 3 with the speed that it measured during piece 2. Then it takes two small ones and goes up again.</p>
 <h3>How the buffer saves you</h3>
 <p>Put numbers to it. A piece holds 4 seconds of film. In the size with 5 megabit per second it has 20 megabit. On a line with 2 megabit per second it takes 10 seconds to load. While it loads, the viewer watches 10 seconds from the buffer. If the buffer holds 6.3 seconds, the picture stands still for 3.7 seconds. After that the new piece adds 4 seconds. So there is a simple condition for a line that lasts: loading must take less than 4 seconds for each piece, or the stock shrinks.</p>
 <div class="fx fx-key"><div class="fx-h"><span>The condition of the player</span><span class="fx-tag">Exam favourite</span></div><div class="fx-b"><p>time to load = length of a piece × size ÷ speed of the line</p></div><div class="fx-n">If it is longer than the length of the piece, the buffer shrinks. If it is longer than the buffer, the film stops.</div></div>
@@ -441,7 +441,7 @@ if __name__ == '__main__':
 <script src="../../assets/cv.js"></script>
 
 <!-- md3 --><script src="../../assets/md3chapter.js"></script><!-- /md3 -->
-<!-- sdlang --><script type="application/json" id="sdlangs">{"programs":{},"assign":{}}</script>
+<!-- sdlang --><script type="application/json" id="sdlangs">{"programs":{"abr":["go","java","javascript","rust","typescript"],"cdc":["go","java","javascript","rust","typescript"],"hls":["go","java","javascript","rust","typescript"],"sync":["go","java","javascript","rust","typescript"]},"assign":{"decide":["go","java","javascript","rust","typescript"],"player":["go","java","javascript","rust","typescript"]}}</script>
 <script src="../../assets/sdlang-code.js"></script>
 <script src="../../assets/sdlang-links.js"></script>
 <script src="../../assets/sdrun.js"></script>

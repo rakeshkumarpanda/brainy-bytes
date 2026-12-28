@@ -164,11 +164,15 @@
 },
 "java": {
 "sha": "ab2ffc052321439a",
-"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003"
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "c466eff15ca026fc",
-"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003"
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "5702418071fbfcab",
@@ -176,7 +180,9 @@
 },
 "typescript": {
 "sha": "dbea2bb11a57ecbd",
-"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003"
+"out": "125 in base 62: 21 because 125 = 2 x 62 + 1\nnumber        plain     shuffled\n  1000001   0004c93      RELWIkV\n  1000002   0004c94      SUQZsKe\n  1000003   0004c95      kmyD93R\nwith the secret we get back: 1000003",
+"run": true,
+"step": true
 }
 },
 "paste": {
@@ -188,11 +194,15 @@
 },
 "java": {
 "sha": "f48cff04bca6db44",
-"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1"
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "6f9a0cfe7d07f95a",
-"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1"
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "5b481f558e2df720",
@@ -200,7 +210,9 @@
 },
 "typescript": {
 "sha": "48144fff9a22390a",
-"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1"
+"out": "aB3: stored\nkP9: known already\nday 0: 200 print('hello') | 200 print('hello') | texts: 1\nday 1: 410 has expired | rows: 2\nafter cleaning: 404 never existed | 200 print('hello') | rows: 1 texts: 1",
+"run": true,
+"step": true
 }
 },
 "race": {

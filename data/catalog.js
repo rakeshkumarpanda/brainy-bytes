@@ -23210,7 +23210,7 @@ function sdIvModules() {
         { id: 'assign', title: 'Assignments', emoji: '', group: 'Check yourself' }
       ] },
       { id: "sd-lld", title: "The low level design round", emoji: "8.14", page: "content/system-design/sd-lld.html",
-        summary: "A method for the low level design round, with a parking lot, a lift and shared costs in four languages, thread safety and strong answers to new wishes.",
+        summary: "A method for the low level design round, with a parking lot, a lift and shared costs in six languages, thread safety and strong answers to new wishes.",
         keywords: ["low level design", "parking lot", "elevator", "splitwise", "state machine", "thread safety", "deadlock", "object oriented design"],
         minutes: 170, counts: {"lessons": 7, "problems": 7, "quiz": 12, "assign": 2},
         added: "2026-12-25",

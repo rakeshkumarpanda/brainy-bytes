@@ -1,0 +1,31 @@
+// 6.9 Testing distributed systems
+// Assignment: Make the finding small. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-shrink.js (Node.js 22 or newer).
+
+function shrink(numbers, fails) {
+  // [...a, ...b] joins two lists.
+  return numbers;
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("shrink([17, 4, 23, 9, 4, 12], (l) => l.length !== new Set(l).size)", "[4,4]", () => shrink([17, 4, 23, 9, 4, 12], (l) => l.length !== new Set(l).size));
+  await bbCheck("shrink([1, 30, 2, 40], (l) => l.some((x) => x > 20))", "[40]", () => shrink([1, 30, 2, 40], (l) => l.some((x) => x > 20)));
+  await bbCheck("shrink([5, 6], (l) => l.reduce((a, b) => a + b, 0) === 11)", "[5,6]", () => shrink([5, 6], (l) => l.reduce((a, b) => a + b, 0) === 11));
+  await bbCheck("shrink([1, 2, 3], () => true)", "[]", () => shrink([1, 2, 3], () => true));
+}
+bbMain();

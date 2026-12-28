@@ -166,11 +166,15 @@
 },
 "java": {
 "sha": "3440492a0c92c37e",
-"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false"
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "1c31b545ec18ffa3",
-"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false"
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "5e2c75fda6fd5d01",
@@ -178,7 +182,9 @@
 },
 "typescript": {
 "sha": "c26331f02ea9a077",
-"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false"
+"out": "Monday     index.html says <script src=\"/app.04c2bb79.js\">\nTuesday    index.html says <script src=\"/app.0fed5b73.js\">\nWednesday  index.html says <script src=\"/app.0fed5b73.js\">\nTuesday needs a new download: true\nWednesday needs a new download: false",
+"run": true,
+"step": true
 }
 },
 "keys": {

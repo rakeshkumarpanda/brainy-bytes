@@ -139,11 +139,15 @@
 },
 "java": {
 "sha": "603563b9581845db",
-"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . ."
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . .",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "ee954e988f5aa33e",
-"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . ."
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . .",
+"run": true,
+"step": true
 },
 "rust": {
 "sha": "411f9e0b174cbec4",
@@ -151,7 +155,9 @@
 },
 "typescript": {
 "sha": "f5fb8587736dbbcf",
-"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . ."
+"out": "first build\n  79c92472  built  FROM python:3.13-slim\n  8ba8e257  built  COPY requirements.txt .\n  59770414  built  RUN pip install -r requirements.txt\n  7cfe00a1  built  COPY . .\nnew line in shop.py\n  79c92472  cache  FROM python:3.13-slim\n  8ba8e257  cache  COPY requirements.txt .\n  59770414  cache  RUN pip install -r requirements.txt\n  cf72b163  built  COPY . .\nnew library\n  79c92472  cache  FROM python:3.13-slim\n  7aba218c  built  COPY requirements.txt .\n  15ef26cc  built  RUN pip install -r requirements.txt\n  f58d9f04  built  COPY . .",
+"run": true,
+"step": true
 }
 },
 "hpa": {

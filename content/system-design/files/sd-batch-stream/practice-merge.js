@@ -1,0 +1,32 @@
+// 5.4 Batch and stream processing
+// Assignment: A join with two fingers. The task itself stands on the page.
+// Fill in the function, then run this file.
+// From the Brainy Bytes System Design subject.
+// Run it with node practice-merge.js (Node.js 22 or newer).
+
+function mergeJoin(left, right) {
+  // your code here
+  return [];
+}
+
+function bbShow(v) {
+  const plain = (k, x) => x instanceof Map ? Object.fromEntries(x) : x instanceof Set ? [...x] : typeof x === 'bigint' ? Number(x) : x;
+  const s = JSON.stringify(v, plain);
+  return s === undefined ? 'null' : s;
+}
+async function bbCheck(call, want, test) {
+  try {
+    const got = bbShow(await test());
+    console.log(got === want ? 'PASS ' + call : `FAIL ${call} should give ${want}, it gave ${got}`);
+  } catch (problem) {
+    console.log('FAIL ' + call + ' stopped with ' + String(problem));
+  }
+}
+async function bbMain() {
+  await bbCheck("mergeJoin([[1, \"a\"], [2, \"b\"]], [[1, \"x\"], [3, \"z\"]])", "[[1,\"a\",\"x\"]]", () => mergeJoin([[1, "a"], [2, "b"]], [[1, "x"], [3, "z"]]));
+  await bbCheck("mergeJoin([[1, \"a\"], [1, \"b\"]], [[1, \"x\"], [1, \"y\"]])", "[[1,\"a\",\"x\"],[1,\"a\",\"y\"],[1,\"b\",\"x\"],[1,\"b\",\"y\"]]", () => mergeJoin([[1, "a"], [1, "b"]], [[1, "x"], [1, "y"]]));
+  await bbCheck("mergeJoin([[2, \"a\"]], [[1, \"x\"], [2, \"y\"], [2, \"z\"], [5, \"q\"]])", "[[2,\"a\",\"y\"],[2,\"a\",\"z\"]]", () => mergeJoin([[2, "a"]], [[1, "x"], [2, "y"], [2, "z"], [5, "q"]]));
+  await bbCheck("mergeJoin([], [[1, \"x\"]])", "[]", () => mergeJoin([], [[1, "x"]]));
+  await bbCheck("mergeJoin([[1, \"a\"], [3, \"c\"], [3, \"d\"]], [[2, \"x\"], [3, \"y\"]])", "[[3,\"c\",\"y\"],[3,\"d\",\"y\"]]", () => mergeJoin([[1, "a"], [3, "c"], [3, "d"]], [[2, "x"], [3, "y"]]));
+}
+bbMain();

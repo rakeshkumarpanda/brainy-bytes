@@ -127,7 +127,9 @@
 },
 "java": {
 "sha": "5f69732d4d0bcc1b",
-"out": "spec example: 36 06 66 6f 6f\nold data, new reader: {id: 27, name: Asha, city: unknown}\nnew data, old reader: {id: 27, name: Asha}\na new field without a default: no value and no default for age\nread with the wrong schema: {id: -58, name: \\x08A}"
+"out": "spec example: 36 06 66 6f 6f\nold data, new reader: {id: 27, name: Asha, city: unknown}\nnew data, old reader: {id: 27, name: Asha}\na new field without a default: no value and no default for age\nread with the wrong schema: {id: -58, name: \\x08A}",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "0f32532b756ba5af",
@@ -217,7 +219,9 @@
 },
 "java": {
 "sha": "b7958521967c7bcf",
-"out": "150 as a varint: 96 01\n15 bytes: 08 96 01 12 04 41 73 68 61 22 04 50 75 6e 65\nold program sees {id=150, name=Asha} and keeps 22 04 50 75 6e 65\npassed on, the new program reads {id=150, full_name=Asha, city=Pune}\nnew program reads old data: {id=7, full_name=Bilal}\nnumber 2 used again: {id=150, phone=Asha}"
+"out": "150 as a varint: 96 01\n15 bytes: 08 96 01 12 04 41 73 68 61 22 04 50 75 6e 65\nold program sees {id=150, name=Asha} and keeps 22 04 50 75 6e 65\npassed on, the new program reads {id=150, full_name=Asha, city=Pune}\nnew program reads old data: {id=7, full_name=Bilal}\nnumber 2 used again: {id=150, phone=Asha}",
+"run": true,
+"step": true
 },
 "javascript": {
 "sha": "229ec0b95f7070f8",
