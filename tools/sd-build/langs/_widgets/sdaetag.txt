@@ -1,0 +1,32 @@
+//== java
+@get var r = get("/pages/hours");
+@tag // r.tag() is "v1"
+
+@put var answer = put("/pages/hours", r.page(),
+@if     ifMatch(r.tag()));
+@ok if (answer.status() == 200) done();
+@no if (answer.status() == 412) lookAgain();
+//== typescript
+@get const { page, tag } = await get("/pages/hours");
+@tag // tag is "v1"
+
+@put const answer = await put("/pages/hours", page,
+@if     { ifMatch: tag });
+@ok if (answer.status === 200) done();
+@no if (answer.status === 412) lookAgain();
+//== go
+@get page, tag := get("/pages/hours")
+@tag // tag is "v1"
+
+@put answer := put("/pages/hours", page,
+@if 	ifMatch(tag))
+@ok if answer.StatusCode == 200 { done() }
+@no if answer.StatusCode == 412 { lookAgain() }
+//== rust
+@get let (page, tag) = get("/pages/hours")?;
+@tag // tag is "v1"
+
+@put let answer = put("/pages/hours", &page,
+@if     IfMatch(&tag))?;
+@ok if answer.status() == 200 { done(); }
+@no if answer.status() == 412 { look_again(); }

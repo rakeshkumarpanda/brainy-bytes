@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -280,12 +281,7 @@ def practice(T, A, folder):
 
 def widgets():
     """assets/sdlang-code.js: the code beside the animations. Every language must name the same lines as the Python code."""
-    d = os.path.join(SRC, '_widgets')
-    W = {}
-    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-        base, _, ext = f.rpartition('.')
-        if ext in BY_EXT:
-            W.setdefault(base, {})[BY_EXT[ext]] = open(os.path.join(d, f), encoding='utf-8').read().strip('\n')
+    W = json.loads(subprocess.run(['node', os.path.join(HERE, 'animcode.js'), '--json'], capture_output=True, text=True, check=True).stdout)
     return W
 
 
