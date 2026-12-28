@@ -68,29 +68,51 @@ print("pay:", approve_payment(video_call_request))
 ''')
 
 K.lesson('what', 'What deepfakes are and why they matter', f'''
-{talk('A deepfake is a picture, video or voice made or changed by AI to show a real person saying or doing something they never did. The tools are now cheap and good. In February 2024 an employee of the engineering firm Arup in Hong Kong joined a video call with what looked like the chief financial officer and other colleagues. All of them were deepfakes. The employee made transfers worth about 25 million US dollars. In January 2024 voters in New Hampshire received robocalls with a fake voice of the US president telling them not to vote, and in February 2024 the US FCC ruled that AI voices in robocalls fall under existing robocall law. In November 2023 a deepfake video of an Indian actor went viral, and the Indian government issued advisories to platforms.')}
+<h3>The voice of the grandson</h3>
+<p>The telephone rings. &ldquo;Grandma, it&rsquo;s me.&rdquo; It is his voice, his way of speaking, he is crying. He has had an accident and needs money, now, and please do not tell Mum. The grandmother goes to the bank. Her grandson is at school at this moment and does not know anything about it.</p>
+<p>In the past somebody needed a good impression and a lot of luck for this trick. Today a short recording from the internet is enough, and a program speaks any sentence with this voice. It is called a deepfake: a picture, a video or a voice in which a real person does or says something that they never did.</p>
 {wwh('Deepfakes are realistic synthetic media of real people. Content provenance and watermarking are ways to show where media came from and whether AI made it.',
      'Deepfakes drive fraud, harassment, especially sexual images made without consent, and election lies, and they make people doubt real evidence too.',
      'Label AI output, attach signed content credentials, add invisible watermarks, use detection with care, and above all build processes that do not trust a face or voice alone.')}
+<p>At the company Arup in early 2024 it was an entire video conference. An employee had been suspicious at first, because the e-mail beforehand seemed odd to him. Then he saw the head of finance and several colleagues, saw them speak and move, and his doubts were gone. This is the point: seeing dispelled the suspicion. For thousands of years we human beings have learned that we can trust our eyes. It is no longer true, and our feelings have not yet noticed.</p>
 {risk('Once anyone can fake a face or voice, a video call or voice note is no longer proof of who is speaking. The second harm is the “liar’s dividend”: people can dismiss real recordings as fake.')}
+<h3>The second damage</h3>
+<p>The first damage is that people believe forgeries. The second is quieter: people no longer believe what is real. Somebody is filmed taking a bribe, and says, &ldquo;That is a deepfake.&rdquo; Who can prove the opposite? Researchers call this the liar&rsquo;s dividend. So with every good forgery the truth loses something too.</p>
+<p>That is why this chapter is about two different tasks. How do I recognise a forgery? And how do I prove that something is genuine? The second is becoming more important.</p>
 ''', kw=['deepfakes', 'synthetic media', 'Arup fraud', 'voice cloning', 'election deepfakes', 'liar’s dividend'])
 
 K.lesson('provenance', 'Content credentials and watermarks', f'''
-{talk('There are two main ways to mark AI content. Content credentials attach a signed record to a file that says which tool or camera made it and what edits were done. The open C2PA standard, from a coalition founded in 2021 by companies including Adobe, Microsoft, Intel, Arm, the BBC and Truepic, defines how. If anyone changes the file, the signature check fails. Its weakness is that the record lives beside the pixels, so a screenshot or a platform that strips metadata loses it. Invisible watermarks hide a signal inside the pixels, sound or word choices themselves. Google DeepMind’s SynthID marks images since August 2023 and its text watermarking was open sourced in October 2024. Watermarks survive screenshots better but can be weakened by heavy edits, and only the maker’s detector can read them.')}
-{viz('ascontent')}
+<h3>The seal and the watermark</h3>
+<p>If you hold a banknote up to the light, you see a pattern in the paper. That is a watermark. It is in the material itself, and one cannot tear it off. A letter in former times had a seal of wax. It told you who had sent it and that nobody had opened it. But one could break it off and throw it away.</p>
+<p>For pictures and videos there is the same pair. Content credentials are the seal. A camera or a program attaches a small signed document: made on this day with this device, then cropped, then the colours changed. If somebody changes a single dot afterwards, the signature no longer fits. The common standard for it is C2PA.</p>
 {run('manifest')}
+<p>The program shows this twice. The unchanged picture: valid, with the information that it was made by an AI tool. A changed picture: &ldquo;picture was changed after signing&rdquo;. It works in the same way as the fingerprints from the chapter on the supply chain, with a signature added to it, so that nobody can forge the document.</p>
+<p>The invisible watermark is in the picture itself. The program changes thousands of dots so slightly that you do not see it, but a detector does. With texts it is similar: at each word there are several that would fit, and the program slightly prefers certain ones.</p>
 {run('watermark')}
+<p>In the output it says 0.53 for a normal text. What does it mean? The detector divides all words secretly into green and red ones. A human being does not know this and hits green about half of the time, so around 0.5. A model with a watermark might have 0.75. With a short sentence this could be chance. With 200 words chance is practically excluded. This is also why it does not work with short texts.</p>
+{viz('ascontent')}
+<p>The animation sends a picture on a journey. At first it has both, seal and watermark. Then somebody takes a screenshot of it. The seal is gone, since a screenshot is a new picture. Then it is shared in a messenger. The watermark is still there. At the end the detector can say &ldquo;made by AI&rdquo;, but no longer when, with what and by whom. Now switch off the watermark and repeat it: at the end nothing is left. After that choose the platform that keeps the seal, and the entire history is preserved.</p>
 {versus('Two ways to mark AI content', ['Question', 'Content credentials (C2PA)', 'Invisible watermark'], [
     ['Where it lives', 'Signed record attached to the file', 'Inside the pixels, audio or words'],
     ['Survives a screenshot?', 'No, the record is lost', 'Usually yes'],
     ['Shows full history?', 'Yes, tool, time and edits', 'No, only a yes or no signal'],
     ['Who can check it', 'Anyone with a C2PA viewer', 'Usually only the maker’s detector']],
     'Use both. Credentials give rich history, watermarks survive when the record is stripped.')}
+<h3>What the absence means</h3>
+<p>Here is the most important sentence of this lesson. If a picture has no mark, then you know nothing. It does not mean that it is genuine. Those who want to deceive simply use a program that does not set any marks, or remove them. These marks help honest people to show their honesty. They do not catch dishonest ones.</p>
+<p>This is why the interesting use is precisely the other way round: a newspaper attaches its seal to every real photograph. Then one day the missing seal will make people suspicious, as with a banknote without a watermark.</p>
 ''', kw=['C2PA', 'Content Credentials', 'provenance', 'SynthID', 'invisible watermark', 'text watermarking', 'metadata stripping'])
 
 K.lesson('detect', 'Detection, and why process beats it', f'''
-{talk('Deepfake detectors look for clues such as odd blinking, lighting or audio artefacts. They help, but they make mistakes, and every new generator removes old clues. Text detectors are especially unreliable and have wrongly accused students of cheating. So the strongest defence for organisations is process. Never move money, change bank details or share secrets on the strength of one call, video or message. Call back on a number you already know, use a second approver for big payments, and agree code words for emergencies with family. These steps stop the fraud even when the fake is perfect.')}
+<h3>The arms race</h3>
+<p>&ldquo;Look at the hands, they have six fingers.&rdquo; This tip was good for a year. Then the programs could draw hands. &ldquo;They do not blink.&rdquo; Fixed. &ldquo;Listen for a metallic sound.&rdquo; Fixed. Every sign that we recognise is on somebody&rsquo;s list the next day.</p>
+<p>Programs for detection have the same problem. They learned from yesterday&rsquo;s forgeries. In their own tests they often reach over 90 per cent, and on material from the internet considerably less. With texts it is even worse. In a study texts by people who had learned English as a foreign language were very often taken for machine work, since they write more simply. Pupils have been wrongly accused of cheating. So never use such a detector as proof against a person.</p>
+<h3>The question that always helps</h3>
+<p>So if we cannot see it, what remains? A procedure. It does not matter how good the forgery is if you do not decide on the basis of what you see and hear.</p>
 {run('verify')}
+<p>The program contains no recognition of forgeries at all. It asks: is a payment to be made because of a call? Then two things must be fulfilled. Did you ring back on a number that you already knew? Did a second person agree? Here one of the two is missing, so: pay: False. The perfect deepfake fails because of this little if.</p>
+<p>Think of Arup. If the employee had ended the call and rung the head of finance on the internal number, it would have been over after thirty seconds. He did not do this because it would have been embarrassing. &ldquo;Do you not believe me?&rdquo; So the procedure has to come from the top, and the boss has to say: &ldquo;If I ever ask you for money by telephone, ring me back. I will be pleased about it.&rdquo;</p>
+<p>For the family you need only a word. Agree on one at dinner that nobody outside knows. If somebody calls in distress, ask for it.</p>
 {detect([
     ['Urgent, secret request for money on a call', 'Finance process', 'Pause, call back on a known number, second approver'],
     ['Content credential check fails or is missing on “official” media', 'Newsroom and comms checks', 'Treat as unverified until confirmed'],
@@ -100,23 +122,29 @@ K.lesson('detect', 'Detection, and why process beats it', f'''
 ''', kw=['deepfake detection', 'callback verification', 'second approver', 'code words', 'false positives', 'NCII'])
 
 K.lesson('law', 'The new labelling laws', f'''
-{talk('Many governments now require AI content to be labelled. China’s labelling measures, in force from 1 September 2025, require both visible labels and hidden labels in file metadata. India notified amendments to its IT Rules on 10 February 2026, in force from 20 February 2026. Platforms must label synthetically generated content and carry identifiers in metadata, and they must remove unlawful content within 3 hours of an order, or 2 hours for non consensual intimate images. The EU AI Act, Article 50, applies from 2 August 2026: providers must mark AI output in a machine readable way and deployers must disclose deepfakes. The Digital Omnibus of 2026 gave generative systems already on the market before that date until 2 December 2026 to add marking, and added a ban on AI tools that make non consensual intimate images and child sexual abuse material from 2 December 2026. In the US, the TAKE IT DOWN Act of May 2025 makes platforms remove such images within 48 hours of a valid request.')}
+<h3>The sticker becomes a duty</h3>
+<p>On cigarettes there is a warning, on food there is a date. By now many countries demand something of the kind for artificial content.</p>
+<p>China has required both since September 2025, a visible note and a hidden one in the file. India followed on 20 February 2026: platforms have to label synthetic content, and illegal content has to disappear within three hours after an order, intimate pictures without consent within two. In the United States there has been a law since May 2025 according to which platforms have to remove such intimate pictures within 48 hours of a valid report. And in the European Union Article 50 of the AI Act applies from 2 August 2026: providers have to mark what their machines produce, and whoever publishes a deepfake has to say so. For systems that were already on the market there was a transitional period for the marking until 2 December 2026.</p>
 {law([
     ['1 September 2025', 'China: visible and hidden labels on AI generated content'],
     ['19 May 2025', 'US TAKE IT DOWN Act signed: 48 hour removal of non consensual intimate images'],
     ['20 February 2026', 'India IT Amendment Rules: labels and metadata, 3 hour takedown, 2 hours for intimate images'],
     ['2 August 2026', 'EU AI Act Article 50: machine readable marking, deepfake disclosure'],
     ['2 December 2026', 'EU ban on AI tools that make non consensual intimate images or child abuse material']])}
+<h3>What this means for you</h3>
+<p>If you build something that creates pictures, voices or texts, you need three things. A visible note for people, for example &ldquo;Created with AI&rdquo;. A hidden mark for machines, best of all both seal and watermark. And a place where people can report something, at which somebody really answers, within hours and not weeks.</p>
+<p>For your own social media the rule is simple. If you publish something artificial that looks genuine, then write it down. A joke video of a politician is satire for you and a message for the third person who shares it.</p>
 {controls([
     ['Visible label', 'Tells viewers AI made it', 'App and platform interface'],
     ['Content credentials', 'Signed origin and edit history', 'Export step of the tool'],
     ['Invisible watermark', 'Survives screenshots and reposts', 'Inside the generator'],
     ['Takedown process', 'Meets legal hours for removal', 'Trust and safety team'],
     ['Payment verification', 'Stops deepfake fraud regardless of quality', 'Finance process']])}
+<p>Laws change quickly in this field. The dates here are from the time when this chapter was written. Before you rely on one of them, look at the official source.</p>
 ''', kw=['labelling laws', 'EU AI Act Article 50', 'India IT Rules 2026', 'China labelling measures', 'TAKE IT DOWN Act', 'takedown'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that faces and voices can be faked and checks before trusting. A student understands credentials, watermarks and their limits. A professional builds labelling into products, meets takedown rules and sets up verification processes. An expert works on provenance standards, robust watermarks and policy.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Faces and voices can be faked. Check through another channel before acting.</p>',
     '<p>Content credentials, invisible watermarks, what survives a screenshot.</p>',
@@ -124,9 +152,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>C2PA implementation, watermark robustness research, provenance policy.</p>')}
 {grow('Check before you trust.', 'Mark and verify content.', 'Shape provenance standards.')}
 {deep('provenance for real photos too', '<p>Labelling AI content only helps if real content can also prove itself. Some cameras, such as the Leica M11-P from 2023, sign photos with content credentials at capture, and news organisations are adopting them so readers can check that a photo is genuine.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;I would notice it.&rdquo; Nearly everybody thinks this. In experiments people recognise good forgeries only a little more often than by chance, and those who feel most certain are not better. The employee in Hong Kong was no fool. He had even been suspicious. Do not rely on your eyes. Rely on ringing back.</p>
 ''', kw=['beginner', 'expert', 'camera provenance'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Agree on a word with your family this evening. It costs nothing, takes a minute, and is probably the most useful thing that you can take from this entire subject.</p>
 {recap([
     '<b>Harm</b>: fraud (Arup, about 25 million dollars, 2024), election robocalls (2024), sexual images without consent, the liar’s dividend.',
     '<b>Mark</b>: C2PA content credentials (signed history, lost on screenshot) and invisible watermarks such as SynthID (survive more, single signal).',
