@@ -44,6 +44,12 @@ K.lesson('pick', 'One flow does not fit every client', f'''
     ['Keep a session going', 'Refresh token', 'RFC 6749 sec. 6']])}
 <p>Learn the first two lines by heart. They cover nine out of ten cases. The rest are for special situations, and you can look them up when you need them.</p>
 <p>You will not find two names in the table, implicit and password. They were in the original document from 2012 and are no longer used today. If somebody suggests the password grant to you because it is &ldquo;simple for our mobile app&rdquo;, then remember the printing shop that wanted the key to the house.</p>
+<h3>Three questions for an unknown program</h3>
+<p>Somebody comes to you and says: &ldquo;We need a token.&rdquo; Do not ask which grant they would like. Most people do not know, and those who do name the one from the last tutorial. Ask three questions.</p>
+<p>Who is sitting in front of it at the moment when the token is needed? If the answer is &ldquo;a person&rdquo;, then the person must agree, and you are with the code flow. If it is &ldquo;nobody&rdquo;, then you are with client credentials.</p>
+<p>Where is the program running? On a server that belongs to you it can keep a key. In a browser or on a phone it cannot, so it must not have a secret, and PKCE is all the more important.</p>
+<p>And on whose behalf does it act? If a service has received a request from Ana and wants to call another one for her, then it is the exchange.</p>
+<p>With these three answers you can reconstruct the table from this lesson by yourself, and you do not have to learn it by heart.</p>
 ''', kw=['grant types', 'choose a grant', 'authorization code', 'client credentials', 'device grant', 'CIBA', 'token exchange', 'implicit removed'])
 
 K.lesson('machine', 'Client credentials for machines', f'''
@@ -112,6 +118,10 @@ console.log("lifetime seconds:", c.exp - c.iat);
 <p>What is stolen in the end is always the thing that is lying around. With the secret that is the secret itself. With the pair of keys only the public part is lying around at the issuer.</p>
 <h3>Better still: nothing at all</h3>
 <p>In the cloud there is a third possibility. The environment in which the program runs already knows who it is, since it started it. It can issue the program a short-lived certificate, and the program shows this. Then there is no secret any more that somebody could write down, steal or forget to change. This is called workload identity, and there is a chapter of its own about it in the next part. If you are building something new, begin there.</p>
+<h3>What happens in the course of a night</h3>
+<p>Let us follow the billing job. At 2:59 it starts. In its memory it has a private key that it received from the vault. At 3:00:00 it writes its small letter, signs it and sends it to the issuer. The issuer looks up which public key belongs to <code>billing-job</code>, checks the signature, looks at the time, and notes the number <code>jti</code> so that this letter is not accepted a second time.</p>
+<p>At 3:00:01 the job has a token for an hour, with <code>orders.read</code> and <code>invoices.write</code>. It works through 80,000 orders. At 3:58 it notices that the token will expire soon, and it writes a new letter. There is no refresh token here, and none is needed, because the job can prove itself again at any time.</p>
+<p>At 4:20 it is finished. The token expires at 4:58 by itself. In the log of the interface there are 80,000 lines with &ldquo;billing-job&rdquo; and not with the name of a person who happened to be on duty when the thing was set up. In three months somebody will be glad about that.</p>
 ''', kw=['client credentials', 'machine to machine', 'client secret', 'private_key_jwt', 'RFC 7523', 'RFC 10070', 'mutual TLS', 'client authentication'])
 
 K.lesson('device', 'The device grant and device code phishing', f'''
