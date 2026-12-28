@@ -1,0 +1,295 @@
+{
+"as:dial": {
+"go": {
+"sha": "a57a5804f3e77118",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false",
+"false"
+],
+"run": true
+},
+"java": {
+"sha": "f68c631b26a1ba5a",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false",
+"false"
+],
+"run": true
+},
+"javascript": {
+"sha": "f97f249566d25bd7",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false",
+"false"
+],
+"run": true
+},
+"rust": {
+"sha": "31912e42d813bbde",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false",
+"false"
+],
+"run": true
+},
+"typescript": {
+"sha": "6ae310d944aff8f2",
+"wants": [
+"true",
+"false",
+"false",
+"true",
+"false",
+"false"
+],
+"run": true
+}
+},
+"as:judge": {
+"go": {
+"sha": "2ffd173ced24a466",
+"wants": [
+"\"wait\"",
+"\"back\"",
+"\"go on\"",
+"\"go on\"",
+"\"back\""
+],
+"run": true
+},
+"java": {
+"sha": "f7b1cc2c861608b6",
+"wants": [
+"wait",
+"back",
+"go on",
+"go on",
+"back"
+],
+"run": true
+},
+"javascript": {
+"sha": "1af6f7cf24939de1",
+"wants": [
+"\"wait\"",
+"\"back\"",
+"\"go on\"",
+"\"go on\"",
+"\"back\""
+],
+"run": true
+},
+"rust": {
+"sha": "2cfe82537ff8f06a",
+"wants": [
+"\"wait\"",
+"\"back\"",
+"\"go on\"",
+"\"go on\"",
+"\"back\""
+],
+"run": true
+},
+"typescript": {
+"sha": "74ffdf902fbb3e79",
+"wants": [
+"\"wait\"",
+"\"back\"",
+"\"go on\"",
+"\"go on\"",
+"\"back\""
+],
+"run": true
+}
+},
+"canary": {
+"go": {
+"sha": "47f13802ab2e6342",
+"out": "new version   needs      1 % canary   5 % canary  25 % canary   extra errors until then\n  5.0%         23 req      0.4 min      0.1 min      0.0 min           1\n  2.0%        199 req      3.3 min      0.7 min      0.1 min           3\n  1.0%      1,791 req     29.9 min      6.0 min      1.2 min           9\n  0.7%     11,194 req    186.6 min     37.3 min      7.5 min          22\n\nin 200 requests of a healthy version we expect 1 error, give or take 1",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "3dc43e6562d1262a",
+"out": "new version   needs      1 % canary   5 % canary  25 % canary   extra errors until then\n  5.0%         23 req      0.4 min      0.1 min      0.0 min           1\n  2.0%        199 req      3.3 min      0.7 min      0.1 min           3\n  1.0%      1,791 req     29.9 min      6.0 min      1.2 min           9\n  0.7%     11,194 req    186.6 min     37.3 min      7.5 min          22\n\nin 200 requests of a healthy version we expect 1 error, give or take 1",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8c269117a2877009",
+"out": "new version   needs      1 % canary   5 % canary  25 % canary   extra errors until then\n  5.0%         23 req      0.4 min      0.1 min      0.0 min           1\n  2.0%        199 req      3.3 min      0.7 min      0.1 min           3\n  1.0%      1,791 req     29.9 min      6.0 min      1.2 min           9\n  0.7%     11,194 req    186.6 min     37.3 min      7.5 min          22\n\nin 200 requests of a healthy version we expect 1 error, give or take 1",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "d2c298a24f5a50aa",
+"out": "new version   needs      1 % canary   5 % canary  25 % canary   extra errors until then\n  5.0%         23 req      0.4 min      0.1 min      0.0 min           1\n  2.0%        199 req      3.3 min      0.7 min      0.1 min           3\n  1.0%      1,791 req     29.9 min      6.0 min      1.2 min           9\n  0.7%     11,194 req    186.6 min     37.3 min      7.5 min          22\n\nin 200 requests of a healthy version we expect 1 error, give or take 1",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "3aa812adac52f1a4",
+"out": "new version   needs      1 % canary   5 % canary  25 % canary   extra errors until then\n  5.0%         23 req      0.4 min      0.1 min      0.0 min           1\n  2.0%        199 req      3.3 min      0.7 min      0.1 min           3\n  1.0%      1,791 req     29.9 min      6.0 min      1.2 min           9\n  0.7%     11,194 req    186.6 min     37.3 min      7.5 min          22\n\nin 200 requests of a healthy version we expect 1 error, give or take 1",
+"run": true,
+"step": true
+}
+},
+"config": {
+"go": {
+"sha": "8cc408816d89fa2e",
+"out": "no protection       : stopped after 100    alive   0, saw the bad file 100\nother team's check  : stopped after 100    alive   0, saw the bad file 100\nkeep the last good  : stopped after 100    alive 100, saw the bad file 100\nsteps of 1, 10, 100 : stopped after 1      alive 100, saw the bad file   1\ncheck with real code: refused at the gate  alive 100, saw the bad file   0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "e819d176fc9630ca",
+"out": "no protection       : stopped after 100    alive   0, saw the bad file 100\nother team's check  : stopped after 100    alive   0, saw the bad file 100\nkeep the last good  : stopped after 100    alive 100, saw the bad file 100\nsteps of 1, 10, 100 : stopped after 1      alive 100, saw the bad file   1\ncheck with real code: refused at the gate  alive 100, saw the bad file   0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8237796e77eb5f67",
+"out": "no protection       : stopped after 100    alive   0, saw the bad file 100\nother team's check  : stopped after 100    alive   0, saw the bad file 100\nkeep the last good  : stopped after 100    alive 100, saw the bad file 100\nsteps of 1, 10, 100 : stopped after 1      alive 100, saw the bad file   1\ncheck with real code: refused at the gate  alive 100, saw the bad file   0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "4e8298a4fe5c573b",
+"out": "no protection       : stopped after 100    alive   0, saw the bad file 100\nother team's check  : stopped after 100    alive   0, saw the bad file 100\nkeep the last good  : stopped after 100    alive 100, saw the bad file 100\nsteps of 1, 10, 100 : stopped after 1      alive 100, saw the bad file   1\ncheck with real code: refused at the gate  alive 100, saw the bad file   0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "2bd805008bd8f43d",
+"out": "no protection       : stopped after 100    alive   0, saw the bad file 100\nother team's check  : stopped after 100    alive   0, saw the bad file 100\nkeep the last good  : stopped after 100    alive 100, saw the bad file 100\nsteps of 1, 10, 100 : stopped after 1      alive 100, saw the bad file   1\ncheck with real code: refused at the gate  alive 100, saw the bad file   0",
+"run": true,
+"step": true
+}
+},
+"flags": {
+"go": {
+"sha": "ed0bd5b2201329a5",
+"out": "buckets for new-checkout: {u1: 7, u2: 37, u3: 99, u4: 53, u5: 57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4e20c026d0163dab",
+"out": "buckets for new-checkout: {u1: 7, u2: 37, u3: 99, u4: 53, u5: 57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98"
+},
+"javascript": {
+"sha": "fc29cdee50e1ae75",
+"out": "buckets for new-checkout: {\"u1\":7,\"u2\":37,\"u3\":99,\"u4\":53,\"u5\":57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98"
+},
+"rust": {
+"sha": "40885a95ab5d964a",
+"out": "buckets for new-checkout: {u1: 7, u2: 37, u3: 99, u4: 53, u5: 57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98"
+},
+"typescript": {
+"sha": "c0e9ec82d708b562",
+"out": "buckets for new-checkout: {\"u1\":7,\"u2\":37,\"u3\":99,\"u4\":53,\"u5\":57}\n  1 percent:   25 users on,    0 of the earlier ones lost it\n  5 percent:   97 users on,    0 of the earlier ones lost it\n 25 percent:  486 users on,    0 of the earlier ones lost it\n100 percent: 2000 users on,    0 of the earlier ones lost it\n  0 percent:    0 users on, 2000 of the earlier ones lost it\nin both 5 percent groups, name of the flag in the hash: 3\nin both 5 percent groups, only the user in the hash   : 98"
+}
+},
+"harm": {
+"go": {
+"sha": "dcfe6b914926a1e4",
+"out": "everybody at once, noticed and undone in 30 min:   180,000\neverybody at once, noticed and undone in 5 min :    30,000\n5 percent first,   noticed and undone in 30 min:     9,000\n5 percent first,   noticed and undone in 5 min :     1,500\nchanges  chance that all are fine  pairs that may be the reason\n      1                       98%                             0\n      3                       94%                             3\n     10                       82%                            45\n     30                       55%                           435",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "dd48985a6390c1e6",
+"out": "everybody at once, noticed and undone in 30 min:   180,000\neverybody at once, noticed and undone in 5 min :    30,000\n5 percent first,   noticed and undone in 30 min:     9,000\n5 percent first,   noticed and undone in 5 min :     1,500\nchanges  chance that all are fine  pairs that may be the reason\n      1                       98%                             0\n      3                       94%                             3\n     10                       82%                            45\n     30                       55%                           435",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "0d5f445639b7dc0f",
+"out": "everybody at once, noticed and undone in 30 min:   180,000\neverybody at once, noticed and undone in 5 min :    30,000\n5 percent first,   noticed and undone in 30 min:     9,000\n5 percent first,   noticed and undone in 5 min :     1,500\nchanges  chance that all are fine  pairs that may be the reason\n      1                       98%                             0\n      3                       94%                             3\n     10                       82%                            45\n     30                       55%                           435",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "e38d0dca7ee551db",
+"out": "everybody at once, noticed and undone in 30 min:   180,000\neverybody at once, noticed and undone in 5 min :    30,000\n5 percent first,   noticed and undone in 30 min:     9,000\n5 percent first,   noticed and undone in 5 min :     1,500\nchanges  chance that all are fine  pairs that may be the reason\n      1                       98%                             0\n      3                       94%                             3\n     10                       82%                            45\n     30                       55%                           435",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a9f1b2e811f96878",
+"out": "everybody at once, noticed and undone in 30 min:   180,000\neverybody at once, noticed and undone in 5 min :    30,000\n5 percent first,   noticed and undone in 30 min:     9,000\n5 percent first,   noticed and undone in 5 min :     1,500\nchanges  chance that all are fine  pairs that may be the reason\n      1                       98%                             0\n      3                       94%                             3\n     10                       82%                            45\n     30                       55%                           435",
+"run": true,
+"step": true
+}
+},
+"rolling": {
+"go": {
+"sha": "2fa6831574af4f6e",
+"out": "pull the plug             : finished\n   answers from [\"v1\" \"v2\"], failed: 19%\nready first, then drain   : finished\n   answers from [\"v1\" \"v2\"], failed: none\na version that is not well: stopped, the new copy never became ready\n   answers from [\"v1\"], failed: none"
+},
+"java": {
+"sha": "f0d819e032138f23",
+"out": "pull the plug             : finished\n   answers from [v1, v2], failed: 28%\nready first, then drain   : finished\n   answers from [v1, v2], failed: none\na version that is not well: stopped, the new copy never became ready\n   answers from [v1], failed: none"
+},
+"javascript": {
+"sha": "4e9dc98881b85d78",
+"out": "pull the plug             : finished\n   answers from [\"v1\",\"v2\"], failed: 21%\nready first, then drain   : finished\n   answers from [\"v1\",\"v2\"], failed: none\na version that is not well: stopped, the new copy never became ready\n   answers from [\"v1\"], failed: none"
+},
+"rust": {
+"sha": "d325a18bb043d5fa",
+"out": "pull the plug             : finished\n   answers from {\"v1\", \"v2\"}, failed: 19%\nready first, then drain   : finished\n   answers from {\"v1\", \"v2\"}, failed: none\na version that is not well: stopped, the new copy never became ready\n   answers from {\"v1\"}, failed: none"
+},
+"typescript": {
+"sha": "b5adc11b48ddad0d",
+"out": "pull the plug             : finished\n   answers from [\"v1\",\"v2\"], failed: 22%\nready first, then drain   : finished\n   answers from [\"v1\",\"v2\"], failed: none\na version that is not well: stopped, the new copy never became ready\n   answers from [\"v1\"], failed: none"
+}
+},
+"waves": {
+"go": {
+"sha": "a0d5d610a82461fa",
+"out": "plan                    journey   fault shows after:  1 h      6 h      20 h\nall cells at once          0 h                       24/24    24/24    24/24\nwaves, 1 h between         6 h                        1/24    24/24    24/24\nwaves, 12 h then 4 h      32 h                        1/24     1/24     4/24",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "075cf2e49e18d21a",
+"out": "plan                    journey   fault shows after:  1 h      6 h      20 h\nall cells at once          0 h                       24/24    24/24    24/24\nwaves, 1 h between         6 h                        1/24    24/24    24/24\nwaves, 12 h then 4 h      32 h                        1/24     1/24     4/24",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "03fcce72c257c07c",
+"out": "plan                    journey   fault shows after:  1 h      6 h      20 h\nall cells at once          0 h                       24/24    24/24    24/24\nwaves, 1 h between         6 h                        1/24    24/24    24/24\nwaves, 12 h then 4 h      32 h                        1/24     1/24     4/24",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "461f8d1b69e54a29",
+"out": "plan                    journey   fault shows after:  1 h      6 h      20 h\nall cells at once          0 h                       24/24    24/24    24/24\nwaves, 1 h between         6 h                        1/24    24/24    24/24\nwaves, 12 h then 4 h      32 h                        1/24     1/24     4/24",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "654a324bdf76fa2e",
+"out": "plan                    journey   fault shows after:  1 h      6 h      20 h\nall cells at once          0 h                       24/24    24/24    24/24\nwaves, 1 h between         6 h                        1/24    24/24    24/24\nwaves, 12 h then 4 h      32 h                        1/24     1/24     4/24",
+"run": true,
+"step": true
+}
+}
+}
