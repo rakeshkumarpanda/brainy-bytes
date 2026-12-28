@@ -1,0 +1,352 @@
+{
+"as:bmtask": {
+"go": {
+"sha": "c6ae8c2d29815d20",
+"wants": [
+"[[0,1.32],[1,0.872],[2,0.56]]",
+"[[0,0.182],[1,0.182]]",
+"[[0,0.182],[1,0.182]]",
+"[]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "c8c6682e56652d4d",
+"wants": [
+"[(0, 1.32), (1, 0.872), (2, 0.56)]",
+"[(0, 0.182), (1, 0.182)]",
+"[(0, 0.182), (1, 0.182)]",
+"[]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "ce686e319b9abb75",
+"wants": [
+"[[0,1.32],[1,0.872],[2,0.56]]",
+"[[0,0.182],[1,0.182]]",
+"[[0,0.182],[1,0.182]]",
+"[]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "680bbcfc8cff6267",
+"wants": [
+"[(0, 1.32), (1, 0.872), (2, 0.56)]",
+"[(0, 0.182), (1, 0.182)]",
+"[(0, 0.182), (1, 0.182)]",
+"[]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "f593d92332909fcf",
+"wants": [
+"[[0,1.32],[1,0.872],[2,0.56]]",
+"[[0,0.182],[1,0.182]]",
+"[[0,0.182],[1,0.182]]",
+"[]",
+"[]"
+],
+"run": true
+}
+},
+"as:mergetask": {
+"go": {
+"sha": "8039c906aeb2b6a6",
+"wants": [
+"[[9,1],[8,2]]",
+"[[7,3],[5,4]]",
+"[[5,2],[5,3]]",
+"[[1,7]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "929a9e2bf9588221",
+"wants": [
+"[(9, 1), (8, 2)]",
+"[(7, 3), (5, 4)]",
+"[(5, 2), (5, 3)]",
+"[(1, 7)]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "2928cc22428ac05f",
+"wants": [
+"[[9,1],[8,2]]",
+"[[7,3],[5,4]]",
+"[[5,2],[5,3]]",
+"[[1,7]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "e02d176d7f0df1dc",
+"wants": [
+"[(9, 1), (8, 2)]",
+"[(7, 3), (5, 4)]",
+"[(5, 2), (5, 3)]",
+"[(1, 7)]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "a00b99b178123759",
+"wants": [
+"[[9,1],[8,2]]",
+"[[7,3],[5,4]]",
+"[[5,2],[5,3]]",
+"[[1,7]]",
+"[]"
+],
+"run": true
+}
+},
+"bm25": {
+"go": {
+"sha": "1f1675484cec2a15",
+"out": "red     in 3 of 4 pages, weight 0.3567\nteapot  in 2 of 4 pages, weight 0.6931\nA: length 2, size factor 0.625, parts [0.448, 0.871], score 1.320\nB: length 6, size factor 1.375, parts [0.296, 0.575], score 0.872\nC: length 4, size factor 1.000, parts [0.56, 0], score 0.560\nD: length 4, size factor 1.000, parts [0, 0], score 0.000",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4769ee4b858c9653",
+"out": "red     in 3 of 4 pages, weight 0.3567\nteapot  in 2 of 4 pages, weight 0.6931\nA: length 2, size factor 0.625, parts [0.448, 0.871], score 1.320\nB: length 6, size factor 1.375, parts [0.296, 0.575], score 0.872\nC: length 4, size factor 1.000, parts [0.56, 0.0], score 0.560\nD: length 4, size factor 1.000, parts [0.0, 0.0], score 0.000",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "18619484819b2bc8",
+"out": "red     in 3 of 4 pages, weight 0.3567\nteapot  in 2 of 4 pages, weight 0.6931\nA: length 2, size factor 0.625, parts [0.448, 0.871], score 1.320\nB: length 6, size factor 1.375, parts [0.296, 0.575], score 0.872\nC: length 4, size factor 1.000, parts [0.56, 0], score 0.560\nD: length 4, size factor 1.000, parts [0, 0], score 0.000",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "8f8a5947da786f82",
+"out": "red     in 3 of 4 pages, weight 0.3567\nteapot  in 2 of 4 pages, weight 0.6931\nA: length 2, size factor 0.625, parts [0.448, 0.871], score 1.320\nB: length 6, size factor 1.375, parts [0.296, 0.575], score 0.872\nC: length 4, size factor 1.000, parts [0.56, 0.0], score 0.560\nD: length 4, size factor 1.000, parts [0.0, 0.0], score 0.000",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "1003a5a136adc4bf",
+"out": "red     in 3 of 4 pages, weight 0.3567\nteapot  in 2 of 4 pages, weight 0.6931\nA: length 2, size factor 0.625, parts [0.448, 0.871], score 1.320\nB: length 6, size factor 1.375, parts [0.296, 0.575], score 0.872\nC: length 4, size factor 1.000, parts [0.56, 0], score 0.560\nD: length 4, size factor 1.000, parts [0, 0], score 0.000",
+"run": true,
+"step": true
+}
+},
+"invert": {
+"go": {
+"sha": "203c6fd10bafec69",
+"out": "cup     [2, 4]\nlid     [4]\nred     [1, 3, 4, 5]\nscarf   [3]\nsmall   [5]\nteapot  [1, 2, 5]\ntwo     [5]\nvery    [3]\nquestion: red + teapot -> pages, steps: [1, 5] 5",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "52da4849e0531729",
+"out": "cup     [2, 4]\nlid     [4]\nred     [1, 3, 4, 5]\nscarf   [3]\nsmall   [5]\nteapot  [1, 2, 5]\ntwo     [5]\nvery    [3]\nquestion: red + teapot -> pages, steps: [1, 5] 5",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "00db620dd233bda5",
+"out": "cup     [2, 4]\nlid     [4]\nred     [1, 3, 4, 5]\nscarf   [3]\nsmall   [5]\nteapot  [1, 2, 5]\ntwo     [5]\nvery    [3]\nquestion: red + teapot -> pages, steps: [1, 5] 5",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "918ad73ded51a207",
+"out": "cup     [2, 4]\nlid     [4]\nred     [1, 3, 4, 5]\nscarf   [3]\nsmall   [5]\nteapot  [1, 2, 5]\ntwo     [5]\nvery    [3]\nquestion: red + teapot -> pages, steps: [1, 5] 5",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "493699d46d07dbac",
+"out": "cup     [2, 4]\nlid     [4]\nred     [1, 3, 4, 5]\nscarf   [3]\nsmall   [5]\nteapot  [1, 2, 5]\ntwo     [5]\nvery    [3]\nquestion: red + teapot -> pages, steps: [1, 5] 5",
+"run": true,
+"step": true
+}
+},
+"pgsearch": {
+"go": {
+"sha": "e2c4cf18ce7e9f9b",
+"out": "LIKE '%teapot%'              rows  60   pages read  3981   Seq Scan\nword match, no index         rows  60   pages read  3981   Seq Scan\nword match, inverted index   rows  60   pages read    62   Bitmap Index Scan\n'past':5 'run':4 'runner':2 'teapot':7 'two':6\nfalse false"
+},
+"java": {
+"sha": "f2a6039c1076b4f4",
+"out": "LIKE '%teapot%'              rows  60   pages read  3979   Seq Scan\nword match, no index         rows  60   pages read  3979   Seq Scan\nword match, inverted index   rows  60   pages read    62   Bitmap Index Scan\n'past':5 'run':4 'runner':2 'teapot':7 'two':6\n(false, false)"
+},
+"javascript": {
+"sha": "b8cc7d91354094ef",
+"out": "LIKE '%teapot%'              rows  60   pages read  3981   Seq Scan\nword match, no index         rows  60   pages read  3981   Seq Scan\nword match, inverted index   rows  60   pages read    62   Bitmap Index Scan\n'past':5 'run':4 'runner':2 'teapot':7 'two':6\nfalse false"
+},
+"rust": {
+"sha": "ee517e6c1ac41e5f",
+"out": "LIKE '%teapot%'              rows  60   pages read  3979   Seq Scan\nword match, no index         rows  60   pages read  3979   Seq Scan\nword match, inverted index   rows  60   pages read    62   Bitmap Index Scan\n'past':5 'run':4 'runner':2 'teapot':7 'two':6\n(false, false)"
+},
+"typescript": {
+"sha": "bafd93d25483dfc8",
+"out": "LIKE '%teapot%'              rows  60   pages read  3981   Seq Scan\nword match, no index         rows  60   pages read  3981   Seq Scan\nword match, inverted index   rows  60   pages read    62   Bitmap Index Scan\n'past':5 'run':4 'runner':2 'teapot':7 'two':6\nfalse false"
+}
+},
+"quality": {
+"go": {
+"sha": "021c3f9b353b8fa2",
+"out": "old [C, A, D, B, F] precision 0.40  recall 0.67  nDCG 0.450\nnew [A, E, C, B, D] precision 0.60  recall 1.00  nDCG 0.982",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "6f2b39b0eb36d834",
+"out": "old [C, A, D, B, F] precision 0.40  recall 0.67  nDCG 0.450\nnew [A, E, C, B, D] precision 0.60  recall 1.00  nDCG 0.982",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "a3ad1106c49e157b",
+"out": "old [C, A, D, B, F] precision 0.40  recall 0.67  nDCG 0.450\nnew [A, E, C, B, D] precision 0.60  recall 1.00  nDCG 0.982",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "da8c4d5fdb890c05",
+"out": "old [\"C\", \"A\", \"D\", \"B\", \"F\"] precision 0.40  recall 0.67  nDCG 0.450\nnew [\"A\", \"E\", \"C\", \"B\", \"D\"] precision 0.60  recall 1.00  nDCG 0.982",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "13b21918f6e8d570",
+"out": "old [C, A, D, B, F] precision 0.40  recall 0.67  nDCG 0.450\nnew [A, E, C, B, D] precision 0.60  recall 1.00  nDCG 0.982",
+"run": true,
+"step": true
+}
+},
+"segments": {
+"go": {
+"sha": "08863066c2b94d28",
+"out": "added a page               teapot: []            segments 0, entries 0, deleted 0\nrefresh                    teapot: [0]           segments 1, entries 2, deleted 0\ntwo more and a refresh     teapot: [0, 1]        segments 2, entries 6, deleted 0\npage 0 became page 3       teapot: [1, 3]        segments 3, entries 8, deleted 1\nmerge                      teapot: [1, 3]        segments 1, entries 6, deleted 0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "37b55b833aae573a",
+"out": "added a page               teapot: []            segments 0, entries 0, deleted 0\nrefresh                    teapot: [0]           segments 1, entries 2, deleted 0\ntwo more and a refresh     teapot: [0, 1]        segments 2, entries 6, deleted 0\npage 0 became page 3       teapot: [1, 3]        segments 3, entries 8, deleted 1\nmerge                      teapot: [1, 3]        segments 1, entries 6, deleted 0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "af87ab509b52266b",
+"out": "added a page               teapot: []            segments 0, entries 0, deleted 0\nrefresh                    teapot: [0]           segments 1, entries 2, deleted 0\ntwo more and a refresh     teapot: [0, 1]        segments 2, entries 6, deleted 0\npage 0 became page 3       teapot: [1, 3]        segments 3, entries 8, deleted 1\nmerge                      teapot: [1, 3]        segments 1, entries 6, deleted 0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "3ee4ed1adb2104da",
+"out": "added a page               teapot: []            segments 0, entries 0, deleted 0\nrefresh                    teapot: [0]           segments 1, entries 2, deleted 0\ntwo more and a refresh     teapot: [0, 1]        segments 2, entries 6, deleted 0\npage 0 became page 3       teapot: [1, 3]        segments 3, entries 8, deleted 1\nmerge                      teapot: [1, 3]        segments 1, entries 6, deleted 0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "7550b14be8fd8a2d",
+"out": "added a page               teapot: []            segments 0, entries 0, deleted 0\nrefresh                    teapot: [0]           segments 1, entries 2, deleted 0\ntwo more and a refresh     teapot: [0, 1]        segments 2, entries 6, deleted 0\npage 0 became page 3       teapot: [1, 3]        segments 3, entries 8, deleted 1\nmerge                      teapot: [1, 3]        segments 1, entries 6, deleted 0",
+"run": true,
+"step": true
+}
+},
+"shards": {
+"go": {
+"sha": "8a711225ac8b809b",
+"out": "page     1: right true, hits sent by all shards     50\npage    10: right true, hits sent by all shards    500\npage  1000: right true, hits sent by all shards  50000\npage  1000 with a bookmark: right true, hits sent 50",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "fc907c25e7600ab4",
+"out": "page     1: right true, hits sent by all shards     50\npage    10: right true, hits sent by all shards    500\npage  1000: right true, hits sent by all shards  50000\npage  1000 with a bookmark: right true, hits sent 50",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "83e4a87865eae9a3",
+"out": "page     1: right true, hits sent by all shards     50\npage    10: right true, hits sent by all shards    500\npage  1000: right true, hits sent by all shards  50000\npage  1000 with a bookmark: right true, hits sent 50",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "55468d7b79f41d1a",
+"out": "page     1: right true, hits sent by all shards     50\npage    10: right true, hits sent by all shards    500\npage  1000: right true, hits sent by all shards  50000\npage  1000 with a bookmark: right true, hits sent 50",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "11f8d81dd750d245",
+"out": "page     1: right true, hits sent by all shards     50\npage    10: right true, hits sent by all shards    500\npage  1000: right true, hits sent by all shards  50000\npage  1000 with a bookmark: right true, hits sent 50",
+"run": true,
+"step": true
+}
+},
+"suggest": {
+"go": {
+"sha": "6c02167e82b49cf6",
+"out": "by name  tea: [tea teacher teal team teapot]\nby count te : [team tea teacher]\nby count tea: [team tea teacher]\na day later : (teapot, 160) (team, 95) (tea, 90)\nin top:t     : 100\nkeys for prefixes: 19"
+},
+"java": {
+"sha": "6f86a727fe2bbacc",
+"out": "by name  tea: [tea, teacher, teal, team, teapot]\nby count te : [team, tea, teacher]\nby count tea: [team, tea, teacher]\na day later : [(teapot, 160.0), (team, 95.0), (tea, 90.0)]\nin top:t     : 100.0\nkeys for prefixes: 19"
+},
+"javascript": {
+"sha": "82ad035fe245a12c",
+"out": "by name  tea: [ 'tea', 'teacher', 'teal', 'team', 'teapot' ]\nby count te : [ 'team', 'tea', 'teacher' ]\nby count tea: [ 'team', 'tea', 'teacher' ]\na day later : [ [ 'teapot', 160 ], [ 'team', 95 ], [ 'tea', 90 ] ]\nin top:t     : 100\nkeys for prefixes: 19"
+},
+"rust": {
+"sha": "0545584a7513abb9",
+"out": "by name  tea: [\"tea\", \"teacher\", \"teal\", \"team\", \"teapot\"]\nby count te : [\"team\", \"tea\", \"teacher\"]\nby count tea: [\"team\", \"tea\", \"teacher\"]\na day later : [(\"teapot\", 160.0), (\"team\", 95.0), (\"tea\", 90.0)]\nin top:t     : 100\nkeys for prefixes: 19"
+},
+"typescript": {
+"sha": "9a313b9d4e2a2605",
+"out": "by name  tea: [ 'tea', 'teacher', 'teal', 'team', 'teapot' ]\nby count te : [ 'team', 'tea', 'teacher' ]\nby count tea: [ 'team', 'tea', 'teacher' ]\na day later : [ [ 'teapot', 160 ], [ 'team', 95 ], [ 'tea', 90 ] ]\nin top:t     : 100\nkeys for prefixes: 19"
+}
+},
+"trie": {
+"go": {
+"sha": "66d08fecc9d41302",
+"out": "letters in all words: 26  nodes: 15\nt     [team, tea, teacher]\nte    [team, tea, teacher]\ntea   [team, tea, teacher]\nteap  [teapot]\nx     []",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c348adf92223cd7b",
+"out": "letters in all words: 26  nodes: 15\nt     [team, tea, teacher]\nte    [team, tea, teacher]\ntea   [team, tea, teacher]\nteap  [teapot]\nx     []",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "594ad4b3a34a2649",
+"out": "letters in all words: 26  nodes: 15\nt     [team, tea, teacher]\nte    [team, tea, teacher]\ntea   [team, tea, teacher]\nteap  [teapot]\nx     []",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "eb73d50c4fe629ba",
+"out": "letters in all words: 26  nodes: 15\nt     [\"team\", \"tea\", \"teacher\"]\nte    [\"team\", \"tea\", \"teacher\"]\ntea   [\"team\", \"tea\", \"teacher\"]\nteap  [\"teapot\"]\nx     []",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "414ab8ceba4c8afd",
+"out": "letters in all words: 26  nodes: 15\nt     [team, tea, teacher]\nte    [team, tea, teacher]\ntea   [team, tea, teacher]\nteap  [teapot]\nx     []",
+"run": true,
+"step": true
+}
+}
+}
