@@ -1,4 +1,4 @@
-//@note In Go an error is a value that Exec returns. The function errors.As asks if it is an error of Postgres and gives access to its code of five characters. The text speaks of line 16, which is the line with REFERENCES.
+//@note In Go an error is a value that Exec returns. The function errors.As asks if it is an error of Postgres and gives access to its code of five characters.
 // The database refuses rows that break the rules of the tables. We try one good order and four bad ones.
 package main
 

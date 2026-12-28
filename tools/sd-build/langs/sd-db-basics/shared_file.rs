@@ -1,4 +1,4 @@
-//@note The compiler of Rust forbids two threads to change the same variable without a lock. It knows nothing about a file, so the accident is possible here too. The function thread::scope waits for both threads at its end. The text speaks of line 29, which is the line with UPDATE in this version.
+//@note The compiler of Rust forbids two threads to change the same variable without a lock. It knows nothing about a file, so the accident is possible here too. The function thread::scope waits for both threads at its end.
 // Two shop assistants sell the same book at the same moment, five times. First the stock is a number in a file,
 // then it is a row in Postgres.
 use postgres::{Client, NoTls};

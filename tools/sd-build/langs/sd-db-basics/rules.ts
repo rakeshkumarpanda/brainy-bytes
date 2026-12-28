@@ -1,4 +1,4 @@
-//@note The package pg throws a DatabaseError. Its field code holds the code of five characters. The text speaks of line 16, which is the line with REFERENCES.
+//@note The package pg throws a DatabaseError. Its field code holds the code of five characters.
 // The database refuses rows that break the rules of the tables. We try one good order and four bad ones.
 import pg from "pg";
 

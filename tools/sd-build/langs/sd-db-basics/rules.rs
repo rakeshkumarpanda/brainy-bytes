@@ -1,4 +1,4 @@
-//@note In Rust a refused statement is a Result with an error inside. The method as_db_error says if the error comes from the database and gives the code of five characters. The text speaks of line 16, which is the line with REFERENCES.
+//@note In Rust a refused statement is a Result with an error inside. The method as_db_error says if the error comes from the database and gives the code of five characters.
 // The database refuses rows that break the rules of the tables. We try one good order and four bad ones.
 use postgres::{Client, NoTls};
 

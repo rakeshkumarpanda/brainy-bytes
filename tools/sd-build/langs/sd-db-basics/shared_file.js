@@ -1,4 +1,4 @@
-//@note Node runs your code in one thread, and the same accident happens. At every await the other assistant can continue, so the gap lies between two awaits and not between two threads. A Promise that both wait for is the meeting point. The text speaks of line 29, which is the line with UPDATE in this version.
+//@note Node runs your code in one thread, and the same accident happens. At every await the other assistant can continue, so the gap lies between two awaits and not between two threads. A Promise that both wait for is the meeting point.
 // Two shop assistants sell the same book at the same moment, five times. First the stock is a number in a file,
 // then it is a row in Postgres.
 import { mkdtemp, readFile, rename, writeFile } from "node:fs/promises";

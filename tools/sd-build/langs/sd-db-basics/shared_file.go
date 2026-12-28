@@ -1,4 +1,4 @@
-//@note The two assistants are two goroutines. Go needs no special barrier here. An unbuffered channel hands a value over only when a sender and a receiver are both there, so it is a meeting point for two. The text speaks of line 29, which is the line with UPDATE in this version.
+//@note The two assistants are two goroutines. Go needs no special barrier here. An unbuffered channel hands a value over only when a sender and a receiver are both there, so it is a meeting point for two.
 // Two shop assistants sell the same book at the same moment, five times. First the stock is a number in a file,
 // then it is a row in Postgres.
 package main

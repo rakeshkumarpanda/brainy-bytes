@@ -1,4 +1,4 @@
-//@note An error of the database arrives as an SQLException, and getSQLState gives the code of five characters. The text speaks of line 16, which is the line with REFERENCES.
+//@note An error of the database arrives as an SQLException, and getSQLState gives the code of five characters.
 // The database refuses rows that break the rules of the tables. We try one good order and four bad ones.
 import java.sql.DriverManager;
 import java.sql.SQLException;

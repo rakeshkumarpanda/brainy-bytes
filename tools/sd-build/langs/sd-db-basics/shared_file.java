@@ -1,4 +1,4 @@
-//@note The meeting point is a CyclicBarrier, and the two assistants are two threads of an ExecutorService. Gson reads and writes the JSON file. The text speaks of line 29, which is the line with UPDATE in this version.
+//@note The meeting point is a CyclicBarrier, and the two assistants are two threads of an ExecutorService. Gson reads and writes the JSON file.
 // Two shop assistants sell the same book at the same moment, five times. First the stock is a number in a file,
 // then it is a row in Postgres.
 import com.google.gson.Gson;
