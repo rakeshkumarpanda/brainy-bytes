@@ -55,10 +55,10 @@ async function call(path, body = "") {
 const ask = async (path, question) => JSON.parse(String(await call(path, JSON.stringify(question))));
 
 class Laptop {
-   name;
-   disk = new Map();
-   synced = new Map();                 // path -> the version that both sides agreed on
-   store = new Map();                  // hash -> block
+  name;
+  disk = new Map();
+  synced = new Map();                 // path -> the version that both sides agreed on
+  store = new Map();                  // hash -> block
   seen = 0;
 
   constructor(name) {
