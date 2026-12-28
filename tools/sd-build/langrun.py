@@ -182,7 +182,7 @@ def one(slug, T, job, rust_err, work):
         p = L.parse(raw)
         src = p['src']
     if lang == 'rust':
-        name = binname(slug, key)
+        name = binname(slug, key, kind)
         if rust_err.get(name):
             raise Bad(rust_err[name][-3000:])
         cmd, d = [os.path.join(ENV, 'rust', 'target', 'debug', name)], tempfile.mkdtemp(dir=work)
@@ -236,8 +236,8 @@ def one(slug, T, job, rust_err, work):
         shutil.rmtree(d, ignore_errors=True)
 
 
-def binname(slug, key):
-    return re.sub(r'\W', '_', f'{slug}_{key}').lower()
+def binname(slug, key, kind='prog'):      # a program and an assignment of a chapter may have the same name
+    return re.sub(r'\W', '_', f'{slug}_{key}' + ('_as' if kind == 'assign' else '')).lower()
 
 
 def record(slug, keys, lang=None, everything=False):
@@ -263,7 +263,7 @@ def record(slug, keys, lang=None, everything=False):
         if lg == 'rust':
             try:
                 src = harness(lg, *(L.parse_assign(raw)[k] for k in ('solution', 'tests'))) if kind == 'assign' else L.parse(raw)['src']
-                rust[binname(slug, key)] = src
+                rust[binname(slug, key, kind)] = src
             except Bad:
                 pass
     rust_err = rust_build(rust) if rust else {}
