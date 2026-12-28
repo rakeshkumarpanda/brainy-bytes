@@ -218,7 +218,7 @@
 "out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 90 MB\n   it ended with code: 137, which means SIGKILL\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.1 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.5 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.7 s of work, stopped often"
 },
 "javascript": {
-"sha": "8eafad12fd6e1d7a",
+"sha": "4c4378170f909d08",
 "out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 90 MB\n   it ended with signal: SIGKILL\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.0 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.5 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.6 s of work, stopped often"
 },
 "rust": {
@@ -226,7 +226,7 @@
 "out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 90 MB\n   it ended with signal: 9\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.0 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.5 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.6 s of work, stopped often"
 },
 "typescript": {
-"sha": "a99684e5253303b3",
+"sha": "af51a6a3c8122a97",
 "out": "memory limit 100 MB, the program wants 200 MB\n   last size it reported: 80 MB\n   it ended with signal: SIGKILL\nlimit 100 ms of every 100 ms: 3 seconds on the clock, about 3.1 s of work, stopped hardly ever\nlimit  50 ms of every 100 ms: 3 seconds on the clock, about 1.6 s of work, stopped often\nlimit  20 ms of every 100 ms: 3 seconds on the clock, about 0.7 s of work, stopped often"
 }
 },

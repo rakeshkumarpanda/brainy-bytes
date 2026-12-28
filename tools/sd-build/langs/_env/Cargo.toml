@@ -24,6 +24,7 @@ rand = "0.10.5"
 rcgen = "0.14.12"
 rdkafka = { version = "0.40.0", features = ["cmake-build"] }
 redis = "1.8.6"
+regex = "1.13.2"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 rustls = "0.23.49"
 rustls-webpki = "0.103.17"

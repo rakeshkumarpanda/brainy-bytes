@@ -1,4 +1,5 @@
-//@note The two programs inside are this same file, started again with the word hungry or busy. Memory of Node itself counts against the limit as well, so the last size may be 80 or 90 MB.
+//@note The two programs inside are this same file, started again with the word hungry or busy.
+//@varies Memory of Node itself counts against the limit as well, so the last size may be 80 or 90 MB.
 // Two promises that the Linux kernel keeps for every container: how much memory, and how much processor time.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
