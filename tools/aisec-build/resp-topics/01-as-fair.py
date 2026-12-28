@@ -55,15 +55,25 @@ for (g, y), n in counts.items():
 ''')
 
 K.lesson('what', 'What fairness and bias mean for AI', f'''
-{talk('An AI system is unfair when it treats people worse because of who they are, such as their gender, caste, religion, skin colour, age or disability, rather than what matters for the decision. This is not just a theory. In 2018 Reuters reported that Amazon dropped a recruiting model that had learned to mark down CVs containing the word “women’s”. The same year the Gender Shades study found commercial face analysis tools made errors of up to about 35 percent for darker skinned women, but under 1 percent for lighter skinned men. In 2019 a study in Science showed that a US health algorithm used past spending as a stand in for health need, so Black patients had to be sicker than white patients to get the same score.')}
+<h3>The door that is too heavy</h3>
+<p>A new town hall has a beautiful heavy door. Most people push it open without thinking about it. An old man with a stick stands in front of it and cannot get in. Nobody wanted to lock him out. The architect was thirty, strong, and had tried out the door himself. It worked splendidly.</p>
+<p>Unfairness with AI is usually like this door. Hardly anybody sits down and decides to put women or dark-skinned people at a disadvantage. The people who built it tried it out themselves, and with them it worked.</p>
 {wwh('Bias is a systematic difference in how a model treats groups of people. Fairness is the work of measuring that difference and reducing it to an acceptable, justified level.',
      'Unfair models harm real people at scale, break equality and anti discrimination laws, and destroy trust in the organisation that uses them.',
      'Find where bias enters, measure it with the right fairness metric for the decision, fix it at the data, the model or the threshold, and keep watching after launch.')}
+<h3>Three doors from real life</h3>
+<p>In 2018 a researcher, Joy Buolamwini, examined commercial programs that recognise the gender in a photograph. For men with light skin they were wrong in less than 1 of 100 cases. For women with dark skin it was up to 35. The manufacturers had stated high accuracies, and these were even correct, on their own test pictures. On those there were mostly light-skinned men.</p>
+<p>In 2019 a study in the journal Science looked at a program with which hospitals in the United States chose who should receive additional care. It did not ask who was ill. It asked who had caused high costs in the past, since this number was at hand. But for the same illness less money had been spent on Black patients. So the program took them to be healthier. They had to be considerably sicker in order to reach the same score.</p>
+<p>And Amazon&rsquo;s program for applications you know from the first chapter.</p>
+<p>Three cases, and in none of them did a line of the code say &ldquo;treat these people worse&rdquo;. In the first the examples were missing, in the second the wrong thing was measured, and in the third the past was unfair.</p>
 {risk('A biased model repeats past unfairness thousands of times a day, quietly, and with an air of objectivity. People may not even know a model judged them, so they cannot complain.')}
+<h3>Why a machine makes it worse</h3>
+<p>An unfair official is unfair to forty people a week, and one can complain about them. A program does it 40,000 times, always in the same way, and people say &ldquo;the computer calculated it&rdquo;. That sounds like mathematics, and nobody argues with mathematics. This is precisely why the rest of the chapter is about how to argue with it.</p>
 ''', kw=['fairness', 'bias', 'discrimination', 'Amazon recruiting', 'Gender Shades', 'health algorithm', 'protected attributes'])
 
 K.lesson('where', 'Where bias comes from', f'''
-{talk('Bias can enter at every stage, which is why one check at the end is not enough. Suresh and Guttag (2021) describe the main sources. Historical bias is when the world itself was unfair, so even perfect data copies the unfairness. Representation bias is when some groups are missing or rare in the data. Measurement bias is when the thing you measure is a poor stand in for what you care about, like spending for health need. Aggregation bias is when one model is forced to fit groups that behave differently. Evaluation bias is when the test set does not represent everyone. Deployment bias is when a model is used for a purpose or a population it was not built for.')}
+<h3>Looking for the leak</h3>
+<p>If there is water on the kitchen floor, you do not only mop. You look for where it comes from. The pipe, the washing machine, the window? With bias there are six usual places.</p>
 {table(['Source', 'Plain meaning', 'Everyday example'], [
     ['Historical', 'The past was unfair', 'Old hiring data with few women in tech roles'],
     ['Representation', 'Some groups barely in the data', 'Face photos mostly of lighter skinned men'],
@@ -71,37 +81,65 @@ K.lesson('where', 'Where bias comes from', f'''
     ['Aggregation', 'One model for groups that differ', 'One blood sugar model for all ethnic groups'],
     ['Evaluation', 'Test set misses people', 'Speech model tested only on one accent'],
     ['Deployment', 'Used where it does not fit', 'A city model reused in villages']])}
+<p>Let us go through one example with all six, a program that estimates how long a patient has to wait.</p>
+<p>Historical: in the past patients who spoke loudly were called in sooner. The data have learned this. Representation: at night hardly any data were recorded, so it knows little about people who come at night. Measurement: it uses &ldquo;time until the first note in the file&rdquo; as a sign of &ldquo;time until help&rdquo;, and some doctors write only later. Aggregation: children and adults were thrown together, although with them everything runs differently. Evaluation: it was tested on weekdays. Deployment: now it is being used in a small village clinic, although it learned in a hospital with 900 beds.</p>
+<p>You see that six different things are going wrong, and each one needs a different remedy. More data help with the second and not at all with the third.</p>
 {note('Removing the protected column, such as gender, does not remove bias. Other columns like name, college or postcode can act as proxies and carry the same signal.', 'warn')}
+<h3>The column that is still there</h3>
+<p>This warning goes against intuition, so here it is with an example. You delete the column &ldquo;gender&rdquo;. The program does not know who is a woman. But it sees &ldquo;sports club: netball&rdquo;, &ldquo;three years&rsquo; break at the age of 31&rdquo; and &ldquo;first name: six letters, ends with a&rdquo;. It does not need the column. It puts it together again from the rest.</p>
+<p>There is something even more unpleasant about it: now you can no longer check whether you are unfair, since you have thrown away the information that you would need for checking. &ldquo;We do not look at gender at all&rdquo; sounds fair, and it often only means that nobody has looked. It is better to keep the information separately, well protected, and to use it only for checking.</p>
 ''', kw=['historical bias', 'representation bias', 'measurement bias', 'proxy variables', 'aggregation bias', 'evaluation bias', 'deployment bias'])
 
 K.lesson('measure', 'How to measure fairness', f'''
-{talk('There are several fairness metrics, and each answers a different question. Demographic parity asks whether each group is selected at the same rate. In US hiring, the 1978 Uniform Guidelines use the four fifths rule: if one group’s selection rate is below 80 percent of the highest group’s rate, that is a warning sign of adverse impact. New York City’s Local Law 144, enforced from 5 July 2023, requires a yearly independent bias audit with such impact ratios for automated hiring tools. Equal opportunity, from Hardt and colleagues (2016), asks whether qualified people in each group are selected at the same rate, which means equal true positive rates. Equalised odds also asks for equal false positive rates.')}
+<h3>Two baskets of apples</h3>
+<p>How can one see that something is unfair? One counts, for each group separately. Two groups have applied, A and B, 100 people from each. From A 30 were invited, from B 18.</p>
 {fx('Impact ratio', 'impact ratio = ' + frac('selection rate of the lower group', 'selection rate of the highest group'), 'Below 0.8 fails the four fifths rule and needs a closer look.', key=True)}
-{fx('Equal opportunity gap', 'gap = TPR<sub>A</sub> &minus; TPR<sub>B</sub>', 'TPR is the share of truly qualified people the model picks. Near 0 is fair by this measure.')}
-{viz('asfair')}
 {run('rates')}
+<p>The selection rate of A is 0.30, that of B 0.18. The ratio is 0.18 ÷ 0.30 = 0.6. In the United States there has been a rule of thumb since 1978: if the lower rate is less than four fifths of the higher one, meaning less than 0.8, then one has to look more closely. 0.6 is clearly below it. The program says False.</p>
+<p>This is not yet a proof of unfairness. Perhaps there is a good reason. But now it is up to the company to name it. The number turns a feeling into a question that somebody has to answer.</p>
+<h3>But what if the groups really are different</h3>
+<p>At this point somebody always raises an objection, and it is justified: &ldquo;Perhaps in A more people were suitable.&rdquo; So we do not look at all of them any more. We look only at those who were really suitable, and ask how many of these were found.</p>
+{fx('Equal opportunity gap', 'gap = TPR<sub>A</sub> &minus; TPR<sub>B</sub>', 'TPR is the share of truly qualified people the model picks. Near 0 is fair by this measure.')}
 {run('eqopp')}
+<p>In A 67 per cent of the suitable people were recognised, in B 33 per cent. The gap is 0.33. This means: if you are suitable and belong to B, then you have only half the chance. No difference in ability can explain this, since we are comparing only suitable people with suitable people. This measure is called equal opportunity.</p>
+{viz('asfair')}
+<p>In the animation you can see both measures at work. Every dot is a person, filled ones are suitable. In both groups half of them are. But the scores of group B lie a little lower for the same ability. With the same limit of 55 for both the program takes 11 of 20 from A and 6 of 20 from B. The ratio is 0.55. Of the suitable people it finds 90 per cent in A and 60 in B.</p>
+<p>&ldquo;The same limit for everybody&rdquo; sounded fair. Here you can see that it is not enough if the measuring tape itself is shorter for one group. Now set the limit for B to 45 and play it again. After that ask yourself the harder question: may one do that? In some countries and situations different limits are forbidden. This is why the last step of the animation says that you should look for the cause and take legal advice before you change anything.</p>
 ''', kw=['demographic parity', 'four fifths rule', 'impact ratio', 'adverse impact', 'equal opportunity', 'equalised odds', 'true positive rate', 'NYC Local Law 144'])
 
 K.lesson('tradeoff', 'Why you cannot have every fairness at once', f'''
-{talk('In 2016 ProPublica studied COMPAS, a tool used in US courts to predict reoffending. It found that Black defendants who did not reoffend were almost twice as likely as white defendants to be wrongly labelled high risk. The tool’s maker replied that its scores were equally accurate for both groups. Both were right about different metrics. Kleinberg and colleagues (2016) and Chouldechova (2017) proved that when groups have different base rates, a model cannot satisfy calibration and equal error rates at the same time, except in special cases. So fairness is a choice, not a single number. The team must decide which harm matters most for this decision, write down why, and involve the people affected.')}
+<h3>Both were right</h3>
+<p>In 2016 journalists examined the program COMPAS and said: it is unfair. Among people who did not offend again, 45 per cent of the Black defendants had been given a high score, and only 23 per cent of the white ones. The company said: it is fair. Among those with a high score about the same proportion in both groups really did offend again.</p>
+<p>They argued for months. Then mathematicians sat down and proved something surprising. Both had calculated correctly. And it is impossible to fulfil both demands at the same time if the groups differ in how often something occurs.</p>
+<h3>Checking it with small numbers</h3>
+<p>This can be understood with a pencil. Suppose that in group A 50 of 100 people offend again according to the records, in group B 20 of 100. A program gives &ldquo;high&rdquo; to some of them. It should be equally reliable in both groups: of those with &ldquo;high&rdquo;, 80 per cent should really offend again.</p>
+<p>In A it finds 40 of the 50. So that 40 are 80 per cent, it must give &ldquo;high&rdquo; to 50 people in all. 10 of them are innocent, out of 50 innocent ones: 20 per cent wrongly suspected. In B it finds 16 of the 20, likewise 80 per cent. So it gives &ldquo;high&rdquo; to 20 people. 4 are innocent, out of 80: 5 per cent.</p>
+<p>The score means the same in both groups. It finds the same share. And still an innocent person from A is wrongly suspected four times as often as one from B. There is no mistake in this. It follows from the 50 and the 20. If you want to make the 20 and the 5 per cent equal, then something else has to become unequal.</p>
+<p>And now the thought that goes beyond the mathematics: where do the 50 and the 20 come from? &ldquo;According to the records&rdquo; does not mean that A really offends more often. Perhaps the police simply look more often there.</p>
 {versus('Picking a fairness metric', ['Decision', 'Main worry', 'Metric to lead with'], [
     ['Job shortlist', 'Qualified people from a group are missed', 'Equal opportunity, impact ratio'],
     ['Loan approval', 'Scores mean different things for different groups', 'Calibration by group, plus error rates'],
     ['Fraud alerts', 'Innocent people from one group are flagged more', 'Equal false positive rates'],
     ['Medical screening', 'Sick people from a group are missed', 'Equal true positive rates']],
     'Choose the metric from the harm, write the reason down, and report more than one number.')}
+<p>So there is no button marked &ldquo;fair&rdquo;. You have to decide which mistake is worse. With a search for the seriously ill it is worse to overlook somebody. With the suspicion of fraud it is worse to suspect an innocent person. Decide this before measuring, together with people whom it concerns, and write down why.</p>
 ''', kw=['COMPAS', 'ProPublica', 'impossibility', 'calibration', 'base rates', 'trade offs'])
 
 K.lesson('fix', 'How to reduce bias', f'''
-{talk('Fixes come in three places. Before training, fix the data: collect more from missing groups, check labels, and reweigh records so that groups and outcomes are balanced, as Kamiran and Calders proposed in 2012. During training, add a fairness constraint so the model is penalised for unfair gaps. After training, adjust decision thresholds or review borderline cases by hand. Each choice has legal and ethical limits, so involve your legal team. The EU AI Act, Article 10, requires providers of high risk systems to examine their data for possible biases and take measures to detect, prevent and reduce them.')}
+<h3>Three places for the plaster</h3>
+<p>You have measured it, and there is a gap. You can do something about it before learning, during learning, or afterwards.</p>
+<p>Before learning is usually best: collect more examples of those who are missing, correct wrong labels. Or give the existing examples different weights.</p>
 {run('reweigh')}
+<p>Let us calculate one of these weights. There are 60 people in group A, 40 in B. 50 in all received a yes. If group and answer had nothing to do with one another, then 60 × 50 ÷ 100 = 30 people from A would have a yes. In truth it is 40. So each of them counts a little less: 30 ÷ 40 = 0.75. From B it would have to be 40 × 50 ÷ 100 = 20, and there are only 10. So each of these counts double: 2.0. In this way the program learns from a world in which both groups are treated alike, without a single record having been falsified.</p>
+<p>During learning you can add a penalty: whoever makes a large difference between the groups gets minus points. And afterwards you can adjust the limits or send borderline cases to people.</p>
 {setup('Fairness checks with Fairlearn', [
     ['Install', '<code>pip install fairlearn scikit-learn</code> New to this? <a href="../../subject.html?s=ai-security&amp;t=as-lab" target="_top">Set up your AI security practice lab</a> (Foundations 3.1) walks through every step.'],
     ['Measure', 'Use <code>MetricFrame</code> with your metric, true labels, predictions and the sensitive feature to see each group’s numbers.'],
     ['Compare', 'Read <code>.by_group</code> and <code>.difference()</code> to find the gap.'],
     ['Mitigate', 'Try <code>ThresholdOptimizer</code> or <code>ExponentiatedGradient</code> and compare accuracy and gaps.'],
     ['Alternative', 'IBM’s AIF360 toolkit offers similar metrics and reweighing.']])}
+<h3>What the fix may cost</h3>
+<p>In most cases the overall accuracy falls slightly. &ldquo;From 91 to 90 per cent&rdquo;, and somebody will say that fairness makes the model worse. Ask in return: 91 per cent measured by what? If the old decisions were unfair, then &ldquo;accurate&rdquo; means that the program imitates the unfairness well. In the Amazon example a perfectly accurate model would have been perfectly unfair.</p>
 {controls([
     ['Data review', 'Find missing groups and proxies', 'Before training'],
     ['Reweighing or resampling', 'Balances groups and outcomes', 'Data preparation'],
@@ -112,10 +150,11 @@ K.lesson('fix', 'How to reduce bias', f'''
     ['1978', 'US Uniform Guidelines on Employee Selection Procedures, four fifths rule'],
     ['5 July 2023', 'New York City Local Law 144 enforcement starts, yearly bias audits for hiring tools'],
     ['2024 onward', 'EU AI Act Article 10, data governance and bias checks for high risk systems']])}
+<p>And do not stop after the launch. People change, the town changes, and a model that was balanced in spring can have a gap in autumn. The same measurement belongs in the calendar, every quarter, with a name beside it.</p>
 ''', kw=['reweighing', 'fairness constraints', 'threshold adjustment', 'Fairlearn', 'AIF360', 'EU AI Act Article 10', 'bias audit'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that AI can treat groups unfairly. A student measures selection rates and true positive rates for each group. A professional chooses metrics from the harm, runs audits and mitigations, and reports them. An expert designs fairness programs, handles trade offs with affected communities and lawyers, and researches new methods.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>AI can be unfair to groups of people, and it can learn this from old data.</p>',
     '<p>Selection rates, the four fifths rule, true positive rates by group.</p>',
@@ -123,9 +162,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Impossibility results, intersectional fairness, causal fairness, community involvement.</p>')}
 {grow('Spot unfair outcomes.', 'Measure and fix gaps.', 'Run fairness programs.')}
 {deep('intersectional fairness', '<p>A model can look fair for women overall and for darker skinned people overall, yet be very unfair for darker skinned women. Gender Shades showed exactly this. Always check combinations of groups where you have enough data.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;A computer has no prejudices.&rdquo; It has no opinions, that is right. But it has a memory, and this consists of our decisions. If you let a parrot grow up in a family that swears, it will swear. It is not wicked. It is a good listener.</p>
 ''', kw=['beginner', 'expert', 'intersectional'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take two groups with 100 people each and invent selection numbers. Calculate the ratio and decide whether it is over 0.8. Then explain to somebody why that alone does not decide whether it was fair. In these two sentences lies the whole chapter.</p>
 {recap([
     '<b>Real harm</b>: Amazon recruiting (2018), Gender Shades (2018), COMPAS (2016), a US health algorithm (2019).',
     '<b>Sources</b>: historical, representation, measurement, aggregation, evaluation, deployment. Proxies carry bias.',
