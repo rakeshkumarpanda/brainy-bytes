@@ -27,14 +27,22 @@ print("total hours:", sum(w for _, w in topics) * 6)
 ''')
 
 K.lesson('why', 'Why identity is a good career', f'''
-{talk('Every app, cloud account and AI agent needs identities, and as you saw in the breach chapter, identity is where most attacks start. That makes identity skills valuable and long lasting. The ISC2 2024 Cybersecurity Workforce Study put the global gap at about 4.8 million people. Identity jobs also suit many starting points: help desk staff already reset passwords, web developers already build login pages, and network engineers already run VPNs. Each of those is a first step on an identity ladder.')}
+<h3>The locksmith in the growing town</h3>
+<p>A town is growing. Every new house needs doors, and every door needs a lock. People move in and out, keys are lost, offices are divided up. The locksmith never has nothing to do. And the best locksmith in town does not only know locks. They understand how people live in a house: that the delivery person must get in and the cellar must stay shut.</p>
 {scene('the locksmith', '<p>Every building needs locks and keys, and every new building needs more. A good locksmith never runs out of work, and the best ones understand the whole building, not just one door. Identity engineers are the locksmiths of the digital world.</p>')}
+<p>You have now worked through 34 chapters, and in each of them it was about people, programs and doors. There are more and more of all three. Each new application needs a login. Each cloud account needs roles. Each AI agent needs an identity. And in the chapter on break-ins you saw that it is here that most attacks begin.</p>
+<p>Even so, there are fewer people who understand this than are needed. The organisation ISC2 estimated in 2024 that around 4.8 million skilled workers are missing worldwide in the field of security. Read such figures with care. They say how many people companies would like to have and not how many positions are advertised at the moment. For the first job you will still have to make an effort. But the direction is clear.</p>
+<h3>Your starting point is good</h3>
+<p>You do not have to begin at zero. Do you work at a help desk? Then you have reset hundreds of passwords and know better than any architect where people get stuck. Do you write websites? Then you have already built a login, and only the depth is missing. Do you look after networks? Then you know what a VPN is, and also why people are cross about it. Do you come from a quite different field, such as administration or teaching? Identity consists to a large extent of explaining, of processes and of patience.</p>
+<h3>A plan for twelve weeks</h3>
 {run('plan')}
+<p>The program divides 72 hours over twelve weeks, six hours per week. That is one evening and a Saturday morning. Look at the order: first directories and groups, then login across several applications, then OAuth, then rules and devices, then the clouds. At the end there is a week for a project of your own, and it is the most important one.</p>
+<p>Do not plan ten hours if you have six. A plan that breaks down in the second week helps nobody. And begin the project in week three and not in week twelve. You learn something properly only when it does not work.</p>
 ''', kw=['identity careers', 'IAM jobs', 'zero trust jobs', 'workforce gap', 'ISC2 2024'])
 
 K.lesson('roles', 'The main roles', f'''
-{talk('Four roles cover most identity and zero trust jobs. An IAM engineer runs the identity provider, single sign on, MFA and joiner mover leaver processes. A zero trust architect designs how identity, devices, networks and data fit together and plans the roadmap. An identity threat analyst works in the security operations centre and hunts in sign in and audit logs. A CIAM developer builds login, passkeys and consent for customers. The animation shows a typical ladder for each.')}
-{viz('ztcareer')}
+<h3>Six jobs and how a day feels</h3>
+<p>Job titles are confusing, because every company calls it something different. Behind them there are six kinds of work.</p>
 {table(['Role', 'Day to day', 'Chapters to revisit'], [
     ['IAM engineer', 'SSO, MFA, SCIM, conditional access, access reviews', 'OIDC, SAML, Cloud IAM, Lifecycle'],
     ['PAM engineer', 'Admin accounts, vaults, just in time access', 'Access control, Lifecycle'],
@@ -42,10 +50,21 @@ K.lesson('roles', 'The main roles', f'''
     ['Identity threat analyst', 'Detections, hunting, incident response', 'ITDR, Breach lessons'],
     ['CIAM developer', 'Customer login, passkeys, tokens, consent', 'Passkeys, Authorization code, JWT'],
     ['Workload identity engineer', 'Federation for CI/CD, SPIFFE, agent identity', 'Workload identity, AI agent identity']])}
+<p>Tables do not say how something feels. So here is a day from some of them.</p>
+<p>The IAM engineer begins the morning with an e-mail: the new program for travel expenses should be connected to the common login. They talk to the manufacturer, exchange two web addresses and a certificate, test, and find that the name of a field is wrong. In the afternoon they find out why 14 people who left last month still have an account somewhere. It is a job for people who like it when things fit together.</p>
+<p>The analyst looks at a screen with alarms. Most of them are harmless. At 11:20 one of them is not. For two hours they follow the trail of a session through four systems, then everything is clear, and they write down what happened. This is a job for people who like crime novels and can stay calm.</p>
+<p>The architect hardly configures anything. They sit in meetings, draw, write, and explain to a head of department why the payroll needs a different rule from the canteen. A job for people who can explain the same thing to an engineer and to a director. Hardly anyone begins with this. It comes after years in which one has set up and repaired things oneself.</p>
+<p>The CIAM developer builds the login page for millions of customers. If it takes half a second longer, people leave. They argue about the text on a button and about the lifetime of a token. A job for developers who like people.</p>
+{viz('ztcareer')}
+<p>The animation shows a ladder with four rungs for each role, and each rung takes about one to three years. Click through them. The first rung is the most interesting. It is rarely called &ldquo;identity&rdquo;. It is called help desk, junior administrator or web developer. Look for these words when you search for positions, and ask in the interview who looks after the accounts there.</p>
+<h3>Moving sideways is allowed</h3>
+<p>Nobody has to climb one ladder all their life. Many of the best people have changed: from the help desk to the engineer, from there to the analyst, and from there to the architect. Each change makes you better, because you know how the other side thinks. If you do not know yet what suits you, take the position in which you will see the most different things.</p>
 ''', kw=['IAM engineer', 'PAM engineer', 'zero trust architect', 'identity threat analyst', 'CIAM developer', 'workload identity engineer'])
 
 K.lesson('certs', 'Certifications worth knowing', f'''
-{talk('Certifications help you get past the first filter and give your study a shape. Pick one vendor neutral and one tied to the platform your target employer uses. IDPro’s CIDPRO is vendor neutral and covers the whole identity field. Microsoft’s SC-300, Identity and Access Administrator, suits Entra ID shops, renews free every year, and its objectives were updated from 28 October 2026. Okta has a ladder from Professional to Technical Architect. The Cloud Security Alliance offers the CCZT for zero trust. CyberArk and SailPoint certify privileged access and governance skills. Broad security certificates such as CISSP and CCSP help later for senior and architect roles.')}
+<h3>What a certificate can do and what it cannot</h3>
+<p>A certificate is like a driving licence. It proves that on one particular day somebody knew the rules. It does not say whether they drive well. But without it nobody lets you try in the first place.</p>
+<p>With applications it is like this. In large companies a person or a program first sorts the applications, and there a well-known name on the list helps. After that, in the interview, nobody asks about it any more. Then what counts is whether you can explain how a token is checked.</p>
 {table(['Certificate', 'Issuer', 'Good for'], [
     ['CIDPRO', 'IDPro', 'Vendor neutral identity foundations, about 150 questions'],
     ['SC-300 Identity and Access Administrator', 'Microsoft', 'Entra ID admins, renews free each year'],
@@ -54,6 +73,11 @@ K.lesson('certs', 'Certifications worth knowing', f'''
     ['CyberArk Defender, Sentry', 'CyberArk', 'Privileged access management'],
     ['SailPoint professional certifications', 'SailPoint', 'Identity governance'],
     ['CISSP, CCSP', 'ISC2', 'Senior and architect roles, broad security']])}
+<h3>How to choose</h3>
+<p>Choose at most two for the beginning. One that is independent of any manufacturer, so that you understand the ideas. And one for the product that is used where you want to work. You find out which one that is in ten minutes: read twenty job advertisements in your town, and make a tally list. If it says Entra ID fourteen times and Okta twice, then you have your answer.</p>
+<p>If you are still studying or have little money, then go for the learning material and not for the examination. The material for SC-300 is free, and what you learn from it is the same. You can take the examination when a position requires it, and sometimes the employer pays.</p>
+{note('Prices and exam details change. Check the issuer’s own page before you book.', 'warn')}
+<h3>Look at the gap and not at the mountain</h3>
 {poly('gap', 'Which skills are still missing for a role?', py=r"""
 role = {"IAM engineer": ["sso", "mfa", "oidc", "saml", "scim", "conditional access"]}
 have = {"mfa", "sso", "oidc"}
@@ -79,26 +103,40 @@ const missing: string[] = need.filter(s => !have.has(s));
 console.log("ready:", Math.round(100 * (need.length - missing.length) / need.length), "percent");
 console.log("learn next:", missing.join(", "));
 """)}
-{note('Prices and exam details change. Check the issuer’s own page before you book.', 'warn')}
+<p>A job advertisement often lists fifteen requirements, and most people close the page after the sixth. The program does something better. It compares what is wanted with what is there. Three out of six: 50 percent. And then it says what comes next: saml, scim, conditional access. Three topics, and each of them has a chapter in this course.</p>
+<p>Write such a list for a position that you really want. The requirements in an advertisement describe a dream candidate who usually does not apply. If you fulfil 60 or 70 percent and can show that you are learning the rest, then apply. The worst thing that can happen is an e-mail with a friendly no.</p>
 ''', kw=['certifications', 'CIDPRO', 'IDPro', 'SC-300', 'Okta certification', 'CCZT', 'CyberArk', 'SailPoint', 'CISSP', 'CCSP'])
 
 K.lesson('portfolio', 'Building proof: labs and a portfolio', f'''
-{talk('Employers trust what they can see. Build a small home lab with a free developer tenant of an identity provider, connect two apps with single sign on, add passkeys and conditional access, and write up what you did with screenshots. Build a tiny OIDC login with PKCE in the language you know. Write one detection for MFA fatigue in a free SIEM. Each write up becomes a story for interviews, which is often worth more than another certificate. The interview questions page for this subject is a good last step before applying.')}
+<h3>Show it</h3>
+<p>Two people apply as a cook. One brings a certificate. The other brings a pot of soup. You can guess who is remembered in the evening.</p>
+<p>In our field the soup is a small project that one can look at. It does not have to be large or new. It has to be yours, it has to work, and you have to be able to explain why you built it like this.</p>
 {controls([
     ['Home lab tenant', 'Free developer tenants for SSO, MFA and policies', 'Your own test accounts only'],
     ['A small login app', 'OIDC with PKCE, passkeys, token checks', 'Your GitHub profile'],
     ['One detection', 'MFA fatigue or impossible travel rule with test data', 'Free SIEM or notebook'],
     ['Write ups', 'What, why, how, what you learned', 'Blog or portfolio page'],
     ['Community', 'IDPro, OpenID Foundation working groups, local meetups', 'Online and in person']])}
+<h3>Three small projects</h3>
+<p>The first: a login. Write a small web page in the language that you know, and connect it to your Keycloak from the first part. Code with PKCE, check the ID token, create a session with good cookie settings. That is a weekend. Then write down which five checks your program makes, and what would happen if each one were missing.</p>
+<p>The second: a break. In your own lab, switch off one of these checks, and show with your own two accounts what goes wrong as a result. Then switch it on again. Hardly any applicant does this, and it shows that you have understood and not only copied. Only in your own lab, of course.</p>
+<p>The third: a guard. Write a small program that reads a log with invented logins and finds impossible journeys or refused push messages. You already have the calculation from the chapter on detection. Say honestly how many false alarms it has.</p>
+<h3>Writing it down is half of the project</h3>
+<p>For each project write one page. What did I want? What did I do? What did not work, and how did I find out why? What would I do differently today? The third question is the most valuable one. In an interview nobody asks: &ldquo;Tell me about something that went smoothly.&rdquo;</p>
+<p>A page of your own on the internet is good, and a simple file in a public repository is enough. Do not publish any real secrets, not even from the lab, and no details from your employer. Somebody who wants to work in security and has a key in their public code has already given an answer.</p>
+<h3>Do not do it alone</h3>
+<p>Look for people who are doing the same. IDPro is an association for precisely this profession, and there are local meetings in many large cities. The working groups that write the standards are partly open, and you can read along. Ask questions there, even simple ones. Many of those whom you admire once asked them too. And when you understand something, explain it to somebody else. There is no better way of noticing what you have not yet understood.</p>
 {ladder(
     '<p>The locksmith who knows the whole building.</p>',
     '<p>Roles and first steps.</p>',
     '<p>Certificates matched to a target employer, a lab portfolio.</p>',
     '<p>Architect level: roadmaps, standards work, mentoring.</p>')}
+<p>A wrong belief: &ldquo;I have to know everything first, then I will apply.&rdquo; Nobody knows everything. This field changes so quickly that people with twenty years of experience also look things up every week. What they can do is ask good questions, read carefully and stay calm. You have practised all three in this course.</p>
 {see('zero-trust', 'zt-lab', 'The practice lab', 'Where to start building your lab.')}
 ''', kw=['portfolio', 'home lab', 'developer tenant', 'write ups', 'interview preparation', 'community'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Every program, every cloud and every agent needs an identity, so people who understand it are in demand. The first rung is usually called help desk, administrator or web developer, and from there several ladders lead upwards. Take one certificate that is independent and one that suits the employers in your area, and compare what is demanded with what you can do. More important than any certificate is something that you have built yourself and can explain: a login, a deliberate mistake in your own lab, a small detection. Write it down, look for others, and apply before you feel ready.</p>
 {recap([
     '<b>Why</b>: every app, cloud and agent needs identity. ISC2 2024: workforce gap about 4.8 million.',
     '<b>Roles</b>: IAM, PAM, zero trust architect, identity threat analyst, CIAM developer, workload identity.',
