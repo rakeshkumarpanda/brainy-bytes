@@ -1,0 +1,261 @@
+{
+"as:cleaner": {
+"go": {
+"sha": "2c099ac91f8c6d07",
+"wants": [
+"[[],[\"b\"]]",
+"[[\"x\"],[]]",
+"[[\"d\"],[]]",
+"[[],[]]"
+],
+"run": true
+},
+"java": {
+"sha": "060c47de32ae12b4",
+"wants": [
+"[[], [b]]",
+"[[x], []]",
+"[[d], []]",
+"[[], []]"
+],
+"run": true
+},
+"javascript": {
+"sha": "441a60ec69a2175b",
+"wants": [
+"[[],[\"b\"]]",
+"[[\"x\"],[]]",
+"[[\"d\"],[]]",
+"[[],[]]"
+],
+"run": true
+},
+"rust": {
+"sha": "7319710bc64c54bb",
+"wants": [
+"([], [\"b\"])",
+"([\"x\"], [])",
+"([\"d\"], [])",
+"([], [])"
+],
+"run": true
+},
+"typescript": {
+"sha": "8e31a59bc5cabbff",
+"wants": [
+"[[],[\"b\"]]",
+"[[\"x\"],[]]",
+"[[\"d\"],[]]",
+"[[],[]]"
+],
+"run": true
+}
+},
+"as:planparts": {
+"go": {
+"sha": "95c88a6193370068",
+"wants": [
+"[[1,0,10],[2,10,10],[3,20,2]]",
+"[[2,10,10]]",
+"[[1,0,5],[2,5,5],[3,10,2]]",
+"[[1,0,20]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "754fd2e7ebbc1b60",
+"wants": [
+"[[1, 0, 10], [2, 10, 10], [3, 20, 2]]",
+"[[2, 10, 10]]",
+"[[1, 0, 5], [2, 5, 5], [3, 10, 2]]",
+"[[1, 0, 20]]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "4ad76245bfa2a7a7",
+"wants": [
+"[[1,0,10],[2,10,10],[3,20,2]]",
+"[[2,10,10]]",
+"[[1,0,5],[2,5,5],[3,10,2]]",
+"[[1,0,20]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "515732b9f2405a26",
+"wants": [
+"[(1, 0, 10), (2, 10, 10), (3, 20, 2)]",
+"[(2, 10, 10)]",
+"[(1, 0, 5), (2, 5, 5), (3, 10, 2)]",
+"[(1, 0, 20)]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "3a710a094e598f02",
+"wants": [
+"[[1,0,10],[2,10,10],[3,20,2]]",
+"[[2,10,10]]",
+"[[1,0,5],[2,5,5],[3,10,2]]",
+"[[1,0,20]]",
+"[]"
+],
+"run": true
+}
+},
+"coding": {
+"go": {
+"sha": "1faa5e4cdb71c89f",
+"out": "data [112 104 111 116]  extra [102 52]\ndata [111 45 48 49]  extra [234 18]\nmachines 1 and 4 are gone: [112 -1 111 116 -1 52]\nrepaired:                  [112 104 111 116 102 52]\n1 machines lost: 6 of 6 cases repaired\n2 machines lost: 15 of 15 cases repaired\n3 machines lost: 0 of 20 cases repaired\nspace: 1.5 times the data, three copies need 3.0 times"
+},
+"java": {
+"sha": "58f0740910d9595b",
+"out": "data [112, 104, 111, 116]  extra [102, 52]\ndata [111, 45, 48, 49]  extra [234, 18]\nmachines 1 and 4 are gone: [112, null, 111, 116, null, 52]\nrepaired:                  [112, 104, 111, 116, 102, 52]\n1 machines lost: 6 of 6 cases repaired\n2 machines lost: 15 of 15 cases repaired\n3 machines lost: 0 of 20 cases repaired\nspace: 1.5 times the data, three copies need 3.0 times"
+},
+"javascript": {
+"sha": "4e1adaa45b3aaa25",
+"out": "data [112,104,111,116]  extra [102,52]\ndata [111,45,48,49]  extra [234,18]\nmachines 1 and 4 are gone: [112,null,111,116,null,52]\nrepaired:                  [112,104,111,116,102,52]\n1 machines lost: 6 of 6 cases repaired\n2 machines lost: 15 of 15 cases repaired\n3 machines lost: 0 of 20 cases repaired\nspace: 1.5 times the data, three copies need 3.0 times"
+},
+"rust": {
+"sha": "a92bb2282a0d00b1",
+"out": "data [112, 104, 111, 116]  extra [102, 52]\ndata [111, 45, 48, 49]  extra [234, 18]\nmachines 1 and 4 are gone: [112, None, 111, 116, None, 52]\nrepaired:                  [112, 104, 111, 116, 102, 52]\n1 machines lost: 6 of 6 cases repaired\n2 machines lost: 15 of 15 cases repaired\n3 machines lost: 0 of 20 cases repaired\nspace: 1.5 times the data, three copies need 3.0 times"
+},
+"typescript": {
+"sha": "279f13c8b3e45264",
+"out": "data [112,104,111,116]  extra [102,52]\ndata [111,45,48,49]  extra [234,18]\nmachines 1 and 4 are gone: [112,null,111,116,null,52]\nrepaired:                  [112,104,111,116,102,52]\n1 machines lost: 6 of 6 cases repaired\n2 machines lost: 15 of 15 cases repaired\n3 machines lost: 0 of 20 cases repaired\nspace: 1.5 times the data, three copies need 3.0 times"
+}
+},
+"ifmatch": {
+"go": {
+"sha": "d42a76925baaa9f7",
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d9867145dcb6d201",
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412"
+},
+"javascript": {
+"sha": "45b4bfe2ad511c47",
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412"
+},
+"rust": {
+"sha": "79520736df292fa2",
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412"
+},
+"typescript": {
+"sha": "3bebdb64d7514de1",
+"out": "no condition\n  Asha 200  Ben 200\n  the list: milk, rice\nonly if nobody changed it\n  Asha 200  Ben 412\n  Ben tries again: 200\n  the list: milk, eggs, rice\ncreate if new: 200 412"
+}
+},
+"nines": {
+"go": {
+"sha": "14137a32c70efd87",
+"out": "way to store     space  repair 1 day  repair 1 hour\none copy           1.0         2e-02          2e-02   about 1 nines\ntwo copies         2.0         2e-06          9e-08   about 5 nines\nthree copies       3.0         2e-10          3e-13   about 9 nines\n4 + 2 pieces       1.5         4e-09          6e-12   about 8 nines\n10 + 4 pieces      1.4         2e-15          5e-21   about 14 nines",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "aa13fb148d41c27e",
+"out": "way to store     space  repair 1 day  repair 1 hour\none copy           1.0         2e-02          2e-02   about 1 nines\ntwo copies         2.0         2e-06          9e-08   about 5 nines\nthree copies       3.0         2e-10          3e-13   about 9 nines\n4 + 2 pieces       1.5         4e-09          6e-12   about 8 nines\n10 + 4 pieces      1.4         2e-15          5e-21   about 14 nines",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "9935e499bd913e93",
+"out": "way to store     space  repair 1 day  repair 1 hour\none copy           1.0         2e-02          2e-02   about 1 nines\ntwo copies         2.0         2e-06          9e-08   about 5 nines\nthree copies       3.0         2e-10          3e-13   about 9 nines\n4 + 2 pieces       1.5         4e-09          6e-12   about 8 nines\n10 + 4 pieces      1.4         2e-15          5e-21   about 14 nines",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "1b50aef31fb30c52",
+"out": "way to store     space  repair 1 day  repair 1 hour\none copy           1.0         2e-02          2e-02   about 1 nines\ntwo copies         2.0         2e-06          9e-08   about 5 nines\nthree copies       3.0         2e-10          3e-13   about 9 nines\n4 + 2 pieces       1.5         4e-09          6e-12   about 8 nines\n10 + 4 pieces      1.4         2e-15          5e-21   about 14 nines",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "798ff9fe19b6557a",
+"out": "way to store     space  repair 1 day  repair 1 hour\none copy           1.0         2e-02          2e-02   about 1 nines\ntwo copies         2.0         2e-06          9e-08   about 5 nines\nthree copies       3.0         2e-10          3e-13   about 9 nines\n4 + 2 pieces       1.5         4e-09          6e-12   about 8 nines\n10 + 4 pieces      1.4         2e-15          5e-21   about 14 nines",
+"run": true,
+"step": true
+}
+},
+"parts": {
+"go": {
+"sha": "4243aa0b11242aa4",
+"out": "the video has 22 MB\n  part 1, 5 MB, attempt 1: 200\n  part 2, 5 MB, attempt 1: 200\n  part 3, attempt 1: the connection broke\n  part 3, 5 MB, attempt 2: 200\n  part 4, 5 MB, attempt 1: 200\n  part 5, 2 MB, attempt 1: 200\nbefore the last step: 404\ncomplete: 200  after it: 200\nsame content: true\nsent 24.5 MB for a file of 22 MB"
+},
+"java": {
+"sha": "d98bd3001270612c",
+"out": "the video has 22 MB\n  part 1, 5 MB, attempt 1: 200\n  part 2, 5 MB, attempt 1: 200\n  part 3, attempt 1: the connection broke\n  part 3, 5 MB, attempt 2: 200\n  part 4, 5 MB, attempt 1: 200\n  part 5, 2 MB, attempt 1: 200\nbefore the last step: 404\ncomplete: 200  after it: 200\nsame content: true\nsent 24.5 MB for a file of 22 MB"
+},
+"javascript": {
+"sha": "e7fd6aa57746fcb6",
+"out": "the video has 22 MB\n  part 1, 5 MB, attempt 1: 200\n  part 2, 5 MB, attempt 1: 200\n  part 3, attempt 1: the connection broke\n  part 3, 5 MB, attempt 2: 200\n  part 4, 5 MB, attempt 1: 200\n  part 5, 2 MB, attempt 1: 200\nbefore the last step: 404\ncomplete: 200  after it: 200\nsame content: true\nsent 24.6 MB for a file of 22 MB"
+},
+"rust": {
+"sha": "2b8e459d45042746",
+"out": "the video has 22 MB\n  part 1, 5 MB, attempt 1: 200\n  part 2, 5 MB, attempt 1: 200\n  part 3, attempt 1: the connection broke\n  part 3, 5 MB, attempt 2: 200\n  part 4, 5 MB, attempt 1: 200\n  part 5, 2 MB, attempt 1: 200\nbefore the last step: 404\ncomplete: 200  after it: 200\nsame content: true\nsent 24.5 MB for a file of 22 MB"
+},
+"typescript": {
+"sha": "62798ef443883402",
+"out": "the video has 22 MB\n  part 1, 5 MB, attempt 1: 200\n  part 2, 5 MB, attempt 1: 200\n  part 3, attempt 1: the connection broke\n  part 3, 5 MB, attempt 2: 200\n  part 4, 5 MB, attempt 1: 200\n  part 5, 2 MB, attempt 1: 200\nbefore the last step: 404\ncomplete: 200  after it: 200\nsame content: true\nsent 24.6 MB for a file of 22 MB"
+}
+},
+"presign": {
+"go": {
+"sha": "103cd6aa8d762eed",
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "bbb6bd87088ae963",
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature"
+},
+"javascript": {
+"sha": "6694afebec9077f3",
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature"
+},
+"rust": {
+"sha": "6b0bd0c16b46fccb",
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature"
+},
+"typescript": {
+"sha": "161340f1545ebfae",
+"out": "signature 02a89de8d369ac22\nas agreed         200 stored\nten minutes later 403 too late\na huge file       413 too large\nDELETE instead    403 wrong signature\nother user's file 403 wrong signature\nlonger time       403 wrong signature"
+}
+},
+"scrub": {
+"go": {
+"sha": "86acc0aa92db7e34",
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5e4536da1ae1c192",
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)"
+},
+"javascript": {
+"sha": "d7c8f1b38b4a0800",
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)"
+},
+"rust": {
+"sha": "8e04b082128789d7",
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "55c5db4c8b42196e",
+"out": "disk 0 now says: salary 1000\nno check:        salary 1000\nwith a checksum: salary 5000 (from disk 1)\npatrol repaired: 1\nafter the patrol: salary 5000 (from disk 0)"
+}
+}
+}
