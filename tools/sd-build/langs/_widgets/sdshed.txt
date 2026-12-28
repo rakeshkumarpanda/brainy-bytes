@@ -1,0 +1,32 @@
+//== java
+int free = CAPACITY;
+@blind for (var request : shuffled(requests))     // blind
+@prio for (var request : byImportance(requests)) // pay, browse, report
+@if     if (free > 0) {
+@do         free -= 1; answer(request);
+@no     } else refuse(request);               // 503, in microseconds
+//== typescript
+let free = CAPACITY;
+@blind for (const request of shuffled(requests))     // blind
+@prio for (const request of byImportance(requests)) // pay, browse, report
+@if   if (free > 0) {
+@do     free -= 1; answer(request);
+@no   } else refuse(request);                 // 503, in microseconds
+//== go
+free := capacity
+@blind order := shuffled(requests)       // blind
+@prio order := byImportance(requests)   // pay, browse, report
+for _, request := range order {
+@if 	if free > 0 {
+@do 		free--; answer(request)
+@no 	} else { refuse(request) }     // 503, in microseconds
+}
+//== rust
+let mut free = CAPACITY;
+@blind let order = shuffled(requests);   // blind
+@prio let order = by_importance(requests); // pay, browse, report
+for request in order {
+@if     if free > 0 {
+@do         free -= 1; answer(request);
+@no     } else { refuse(request); }      // 503, in microseconds
+}

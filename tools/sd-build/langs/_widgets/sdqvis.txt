@@ -1,0 +1,48 @@
+//== java
+while (true) {
+@take     var message = queue.receive(TIMEOUT); // hidden for TIMEOUT
+@work     while (!finished(message))
+@beat         queue.extend(message, TIMEOUT); // only with a heartbeat
+@ack     queue.delete(message);          // the ack
+}
+
+// inside the queue
+@back if (!now.isBefore(message.hiddenUntil))
+@back2     message.visible = true;
+//== typescript
+while (true) {
+@take   const message = await queue.receive({ hideFor: TIMEOUT });
+@work   while (!finished(message))
+@beat     await queue.extend(message, TIMEOUT); // only with a heartbeat
+@ack   await queue.delete(message);    // the ack
+}
+
+// inside the queue
+@back if (now >= message.hiddenUntil)
+@back2   message.visible = true;
+//== go
+for {
+@take 	message := queue.Receive(timeout) // hidden for the timeout
+@work 	for !finished(message) {
+@beat 		queue.Extend(message, timeout) // only with a heartbeat
+@work 	}
+@ack 	queue.Delete(message)         // the ack
+}
+
+// inside the queue
+@back if !now.Before(message.HiddenUntil) {
+@back2 	message.Visible = true
+@back }
+//== rust
+loop {
+@take     let message = queue.receive(TIMEOUT).await?; // hidden for TIMEOUT
+@work     while !finished(&message) {
+@beat         queue.extend(&message, TIMEOUT).await?; // only with a heartbeat
+@work     }
+@ack     queue.delete(message).await?;   // the ack
+}
+
+// inside the queue
+@back if now >= message.hidden_until {
+@back2     message.visible = true;
+@back }

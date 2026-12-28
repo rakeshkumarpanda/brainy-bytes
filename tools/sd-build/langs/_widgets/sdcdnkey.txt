@@ -1,0 +1,48 @@
+//== java
+Answer handle(Request request) {
+@priv     if (isPrivate(request))
+@priv2         return askOrigin(request); // never stored
+@key     var key = makeKey(request);
+@hit     if (store.containsKey(key))
+@hit2         return store.get(key);
+@miss     var answer = askOrigin(request);
+@put     store.put(key, answer);
+@ret     return answer;
+}
+//== typescript
+async function handle(request: Request): Promise<Answer> {
+@priv   if (isPrivate(request))
+@priv2     return askOrigin(request);  // never stored
+@key   const key = makeKey(request);
+@hit   if (store.has(key))
+@hit2     return store.get(key)!;
+@miss   const answer = await askOrigin(request);
+@put   store.set(key, answer);
+@ret   return answer;
+}
+//== go
+func handle(request *Request) *Answer {
+@priv 	if isPrivate(request) {
+@priv2 		return askOrigin(request) // never stored
+@priv 	}
+@key 	key := makeKey(request)
+@hit 	if answer, ok := store[key]; ok {
+@hit2 		return answer
+@hit 	}
+@miss 	answer := askOrigin(request)
+@put 	store[key] = answer
+@ret 	return answer
+}
+//== rust
+async fn handle(request: Request) -> Answer {
+@priv     if is_private(&request) {
+@priv2         return ask_origin(&request).await; // never stored
+@priv     }
+@key     let key = make_key(&request);
+@hit     if let Some(answer) = store.get(&key) {
+@hit2         return answer.clone();
+@hit     }
+@miss     let answer = ask_origin(&request).await;
+@put     store.insert(key, answer.clone());
+@ret     answer
+}

@@ -1,0 +1,30 @@
+//== java
+@add buffer.add(page);                  // not found by a search yet
+@del deleted.add(page);                 // the segment stays as it is
+@ref segments.add(write(buffer));       // refresh: now it can be found
+@srch search(segments, deleted);         // every segment, minus deleted
+@mrg if (segments.size() >= LIMIT)
+@mrg2     segments = listOf(write(allLivingPages()));
+//== typescript
+@add buffer.push(page);                 // not found by a search yet
+@del deleted.add(page);                 // the segment stays as it is
+@ref segments.push(write(buffer));      // refresh: now it can be found
+@srch search(segments, deleted);         // every segment, minus deleted
+@mrg if (segments.length >= LIMIT)
+@mrg2   segments = [write(allLivingPages())];
+//== go
+@add buffer = append(buffer, page)      // not found by a search yet
+@del deleted[page] = true               // the segment stays as it is
+@ref segments = append(segments, write(buffer)) // refresh: now it can be found
+@srch search(segments, deleted)          // every segment, minus deleted
+@mrg if len(segments) >= limit {
+@mrg2 	segments = []Segment{write(allLivingPages())}
+@mrg }
+//== rust
+@add buffer.push(page);                 // not found by a search yet
+@del deleted.insert(page);              // the segment stays as it is
+@ref segments.push(write(&buffer));     // refresh: now it can be found
+@srch search(&segments, &deleted);       // every segment, minus deleted
+@mrg if segments.len() >= LIMIT {
+@mrg2     segments = vec![write(&all_living_pages())];
+@mrg }

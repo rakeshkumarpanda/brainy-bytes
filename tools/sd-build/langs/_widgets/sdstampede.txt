@@ -1,0 +1,54 @@
+//== java
+Page read() {
+@get     var found = cache.get("page");
+@ok     if (found != null && !found.expired() && !dieSaysEarly())
+@okr         return found.page();
+@lock     if (lock.tryLock()) {            // only one gets it
+@build         var page = build();          // slow
+@set         cache.set("page", page);
+@setr         return page;
+@lock     }
+@stale     return oldPage;                  // or wait and look again
+}
+@none // without a lock every reader runs build()
+//== typescript
+async function read(): Promise<Page> {
+@get   const { page, expired } = await cache.get("page");
+@ok   if (page && !expired && !dieSaysEarly())
+@okr     return page;
+@lock   if (await lock.tryTake()) {      // only one gets it
+@build     const page = await build();    // slow
+@set     await cache.set("page", page);
+@setr     return page;
+@lock   }
+@stale   return oldPage;                  // or wait and look again
+}
+@none // without a lock every reader runs build()
+//== go
+func read() Page {
+@get 	page, expired, found := cache.Get("page")
+@ok 	if found && !expired && !dieSaysEarly() {
+@okr 		return page
+@ok 	}
+@lock 	if lock.TryLock() {           // only one gets it
+@build 		page = build()            // slow
+@set 		cache.Set("page", page)
+@setr 		return page
+@lock 	}
+@stale 	return oldPage                // or wait and look again
+}
+@none // without a lock every reader runs build()
+//== rust
+async fn read() -> Page {
+@get     let (page, expired) = cache.get("page").await;
+@ok     if let Some(page) = page && !expired && !die_says_early() {
+@okr         return page;
+@ok     }
+@lock     if let Ok(_guard) = lock.try_lock() { // only one gets it
+@build         let page = build().await;    // slow
+@set         cache.set("page", &page).await;
+@setr         return page;
+@lock     }
+@stale     old_page                         // or wait and look again
+}
+@none // without a lock every reader runs build()

@@ -1,0 +1,41 @@
+//== java
+@arrive for (var request : newRequests) {
+@full     if (line.size() >= LIMIT)
+@refuse         refuse(request);         // 503, at once
+@join     else line.addLast(request);
+@arrive }
+
+@next var request = line.pollFirst(); // oldest first
+@next2 var request = line.pollLast(); // newest first
+@serve answer(request);
+//== typescript
+@arrive for (const request of newRequests) {
+@full   if (line.length >= LIMIT)
+@refuse     refuse(request);           // 503, at once
+@join   else line.push(request);
+@arrive }
+
+let request: Request;
+@next request = line.shift()!;       // oldest first
+@next2 request = line.pop()!;         // newest first
+@serve answer(request);
+//== go
+@arrive for _, request := range newRequests {
+@full 	if len(line) >= limit {
+@refuse 		refuse(request)          // 503, at once
+@join 	} else { line = append(line, request) }
+@arrive }
+
+@next request, line = line[0], line[1:] // oldest first
+@next2 request, line = line[len(line)-1], line[:len(line)-1] // newest first
+@serve answer(request)
+//== rust
+@arrive for request in new_requests {
+@full     if line.len() >= LIMIT {
+@refuse         refuse(request);         // 503, at once
+@join     } else { line.push_back(request); }
+@arrive }
+
+@next let request = line.pop_front(); // oldest first
+@next2 let request = line.pop_back(); // newest first
+@serve answer(request);

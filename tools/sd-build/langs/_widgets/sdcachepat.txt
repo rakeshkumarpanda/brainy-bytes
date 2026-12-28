@@ -1,0 +1,65 @@
+//== java
+Value read(String key) {
+@look     var value = cache.get(key);
+@miss     if (value == null) {
+@db         value = database.read(key);
+@fill         cache.set(key, value);
+@miss     }
+@ret     return value;
+}
+
+void write(String key, Value value) {
+@wdb     database.write(key, value); // aside, read-through, write-through
+@del     cache.delete(key);          // aside, read-through
+@wset     cache.set(key, value);      // write-through, write-behind
+@later     later.add(new Write(key, value)); // write-behind only
+}
+//== typescript
+async function read(key: string): Promise<Value> {
+@look   let value = await cache.get(key);
+@miss   if (value === null) {
+@db     value = await database.read(key);
+@fill     await cache.set(key, value);
+@miss   }
+@ret   return value;
+}
+
+async function write(key: string, value: Value) {
+@wdb   await database.write(key, value); // aside, read-through, write-through
+@del   await cache.delete(key);     // aside, read-through
+@wset   await cache.set(key, value); // write-through, write-behind
+@later   later.push({ key, value }); // write-behind only
+}
+//== go
+func read(key string) Value {
+@look 	value, found := cache.Get(key)
+@miss 	if !found {
+@db 		value = database.Read(key)
+@fill 		cache.Set(key, value)
+@miss 	}
+@ret 	return value
+}
+
+func write(key string, value Value) {
+@wdb 	database.Write(key, value) // aside, read-through, write-through
+@del 	cache.Delete(key)          // aside, read-through
+@wset 	cache.Set(key, value)      // write-through, write-behind
+@later 	later = append(later, Write{key, value}) // write-behind only
+}
+//== rust
+fn read(key: &str) -> Value {
+@look     if let Some(value) = cache.get(key) {
+@ret         return value;
+@look     }
+@miss     // not in the cache
+@db     let value = database.read(key);
+@fill     cache.set(key, &value);
+@ret     value
+}
+
+fn write(key: &str, value: Value) {
+@wdb     database.write(key, &value); // aside, read-through, write-through
+@del     cache.delete(key);           // aside, read-through
+@wset     cache.set(key, &value);      // write-through, write-behind
+@later     later.push((key, value));    // write-behind only
+}

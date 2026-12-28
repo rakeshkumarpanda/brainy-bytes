@@ -1,0 +1,28 @@
+//== java
+for (int fresh : arrivals) {         // one round is one minute
+@add     waiting += fresh;
+@done     int finished = Math.min(waiting, workers);
+@sub     waiting -= finished;
+@wait     double wait = (double) waiting / workers;
+}
+//== typescript
+for (const fresh of arrivals) {      // one round is one minute
+@add   waiting += fresh;
+@done   const finished = Math.min(waiting, workers);
+@sub   waiting -= finished;
+@wait   const wait = waiting / workers;
+}
+//== go
+for _, fresh := range arrivals {     // one round is one minute
+@add 	waiting += fresh
+@done 	finished := min(waiting, workers)
+@sub 	waiting -= finished
+@wait 	wait := float64(waiting) / float64(workers)
+}
+//== rust
+for new in arrivals {                // one round is one minute
+@add     waiting += new;
+@done     let finished = waiting.min(workers);
+@sub     waiting -= finished;
+@wait     let wait = waiting as f64 / workers as f64;
+}

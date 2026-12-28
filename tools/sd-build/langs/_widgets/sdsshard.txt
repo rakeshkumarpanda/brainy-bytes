@@ -1,0 +1,33 @@
+//== java
+@ask int need = page * size;
+@part shards.parallelStream().forEach(shard -> // all at the same time
+@part2     lists.add(shard.best(need)));
+@heap while (out.size() < need)
+@pop     out.add(takeLargestFront(lists));
+@cut return out.subList(need - size, need);
+//== typescript
+@ask const need = page * size;
+@part const lists = await Promise.all(  // all at the same time
+@part2   shards.map(shard => shard.best(need)));
+@heap while (out.length < need)
+@pop   out.push(takeLargestFront(lists));
+@cut return out.slice(-size);
+//== go
+@ask need := page * size
+@part for i, shard := range shards {    // all at the same time
+@part2 	wg.Go(func() { lists[i] = shard.Best(need) })
+@part }
+@part wg.Wait()
+@heap for len(out) < need {
+@pop 	out = append(out, takeLargestFront(lists))
+@heap }
+@cut return out[need-size:]
+//== rust
+@ask let need = page * size;
+@part let asked = shards.iter()         // all at the same time
+@part2     .map(|shard| shard.best(need));
+@part let mut lists = join_all(asked).await;
+@heap while out.len() < need {
+@pop     out.push(take_largest_front(&mut lists));
+@heap }
+@cut return out.split_off(need - size);

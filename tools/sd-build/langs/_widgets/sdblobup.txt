@@ -1,0 +1,36 @@
+//== java
+void upload(File file) {
+@open     var uploadId = store.openUpload();
+@loop     for (var part : parts(file))
+@try         while (!store.put(uploadId, part.number(), part.piece()))
+@again             waitAndTryAgain();
+@done     store.complete(uploadId);
+}
+//== typescript
+async function upload(file: File) {
+@open   const uploadId = await store.openUpload();
+@loop   for (const [number, piece] of parts(file))
+@try     while (!await store.put(uploadId, number, piece))
+@again       await waitAndTryAgain();
+@done   await store.complete(uploadId);
+}
+//== go
+func upload(file *os.File) {
+@open 	uploadID := store.OpenUpload()
+@loop 	for number, piece := range parts(file) {
+@try 		for !store.Put(uploadID, number, piece) {
+@again 			waitAndTryAgain()
+@try 		}
+@loop 	}
+@done 	store.Complete(uploadID)
+}
+//== rust
+async fn upload(file: File) {
+@open     let upload_id = store.open_upload().await;
+@loop     for (number, piece) in parts(&file) {
+@try         while !store.put(upload_id, number, &piece).await {
+@again             wait_and_try_again().await;
+@try         }
+@loop     }
+@done     store.complete(upload_id).await;
+}

@@ -1,0 +1,57 @@
+//== java
+Copy read(City city) {
+@hit     if (city.hasCopy())
+@hit2         return city.copy;
+@sh     if (SHIELD) {
+@sh2         if (!shield.hasCopy())
+@sh3             shield.copy = origin.fetch();
+@sh4         city.copy = shield.copy;
+@no     } else {
+@no2         city.copy = origin.fetch();
+@no     }
+@ret     return city.copy;
+}
+//== typescript
+async function read(city: City): Promise<Copy> {
+@hit   if (city.hasCopy())
+@hit2     return city.copy;
+@sh   if (SHIELD) {
+@sh2     if (!shield.hasCopy())
+@sh3       shield.copy = await origin.fetch();
+@sh4     city.copy = shield.copy;
+@no   } else {
+@no2     city.copy = await origin.fetch();
+@no   }
+@ret   return city.copy;
+}
+//== go
+func read(city *City) Copy {
+@hit 	if city.HasCopy() {
+@hit2 		return city.Copy
+@hit 	}
+@sh 	if useShield {
+@sh2 		if !shield.HasCopy() {
+@sh3 			shield.Copy = origin.Fetch()
+@sh2 		}
+@sh4 		city.Copy = shield.Copy
+@no 	} else {
+@no2 		city.Copy = origin.Fetch()
+@no 	}
+@ret 	return city.Copy
+}
+//== rust
+async fn read(city: &mut City) -> Copy {
+@hit     if let Some(copy) = &city.copy {
+@hit2         return copy.clone();
+@hit     }
+@sh     let copy = if SHIELD {
+@sh2         if shield.copy.is_none() {
+@sh3             shield.copy = Some(origin.fetch().await);
+@sh2         }
+@sh4         shield.copy.clone()
+@no     } else {
+@no2         Some(origin.fetch().await)
+@no     };
+    city.copy = copy.clone();
+@ret     copy.unwrap()
+}
