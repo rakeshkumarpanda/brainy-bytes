@@ -1,0 +1,293 @@
+{
+"as:dedupe": {
+"go": {
+"sha": "aae9015aa1667fe6",
+"wants": [
+"[900,900,800]",
+"[900,850,900]",
+"[900,\"key reused\"]",
+"[\"refused\",10,10]",
+"[900,900,800]"
+],
+"run": true
+},
+"java": {
+"sha": "8172ddfa24f1adb3",
+"wants": [
+"[900, 900, 800]",
+"[900, 850, 900]",
+"[900, key reused]",
+"[refused, 10, 10]",
+"[900, 900, 800]"
+],
+"run": true
+},
+"javascript": {
+"sha": "004274814d0b7a72",
+"wants": [
+"[900,900,800]",
+"[900,850,900]",
+"[900,\"key reused\"]",
+"[\"refused\",10,10]",
+"[900,900,800]"
+],
+"run": true
+},
+"rust": {
+"sha": "bd05e95495d407d8",
+"wants": [
+"[\"900\", \"900\", \"800\"]",
+"[\"900\", \"850\", \"900\"]",
+"[\"900\", \"key reused\"]",
+"[\"refused\", \"10\", \"10\"]",
+"[\"900\", \"900\", \"800\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "6c05eca10840cc28",
+"wants": [
+"[900,900,800]",
+"[900,850,900]",
+"[900,\"key reused\"]",
+"[\"refused\",10,10]",
+"[900,900,800]"
+],
+"run": true
+}
+},
+"as:learning": {
+"go": {
+"sha": "6511fc248fc26c6d",
+"wants": [
+"1200",
+"1300",
+"500",
+"[600]",
+"[600]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "96728ec415329fce",
+"wants": [
+"1200",
+"1300",
+"500",
+"[600]",
+"[600]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "20d4744f56c062f8",
+"wants": [
+"1200",
+"1300",
+"500",
+"[600]",
+"[600]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "6ee50cf7fcd520fc",
+"wants": [
+"1200.0",
+"1300.0",
+"500.0",
+"[600.0]",
+"[600.0]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "1bce19804cc0dc9b",
+"wants": [
+"1200",
+"1300",
+"500",
+"[600]",
+"[600]",
+"[]"
+],
+"run": true
+}
+},
+"fleet": {
+"go": {
+"sha": "9759d51e2230eb9a",
+"out": "machines   all healthy   something is broken   broken on average\n       1        99.90%                 0.10%               0.001\n      10        99.00%                 1.00%               0.010\n     100        90.48%                 9.52%               0.100\n    1000        36.77%                63.23%               1.000\n   10000         0.00%               100.00%              10.000\n\na request that needs  1 machines succeeds 99.90% of the time\na request that needs  5 machines succeeds 99.50% of the time\na request that needs 20 machines succeeds 98.02% of the time",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "cdb551ad8ed522b1",
+"out": "machines   all healthy   something is broken   broken on average\n       1        99.90%                 0.10%               0.001\n      10        99.00%                 1.00%               0.010\n     100        90.48%                 9.52%               0.100\n    1000        36.77%                63.23%               1.000\n   10000         0.00%               100.00%              10.000\n\na request that needs  1 machines succeeds 99.90% of the time\na request that needs  5 machines succeeds 99.50% of the time\na request that needs 20 machines succeeds 98.02% of the time",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "6247ade73efa62e2",
+"out": "machines   all healthy   something is broken   broken on average\n       1        99.90%                 0.10%               0.001\n      10        99.00%                 1.00%               0.010\n     100        90.48%                 9.52%               0.100\n    1000        36.77%                63.23%               1.000\n   10000         0.00%               100.00%              10.000\n\na request that needs  1 machines succeeds 99.90% of the time\na request that needs  5 machines succeeds 99.50% of the time\na request that needs 20 machines succeeds 98.02% of the time",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "60ff61e288cde075",
+"out": "machines   all healthy   something is broken   broken on average\n       1        99.90%                 0.10%               0.001\n      10        99.00%                 1.00%               0.010\n     100        90.48%                 9.52%               0.100\n    1000        36.77%                63.23%               1.000\n   10000         0.00%               100.00%              10.000\n\na request that needs  1 machines succeeds 99.90% of the time\na request that needs  5 machines succeeds 99.50% of the time\na request that needs 20 machines succeeds 98.02% of the time",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "63336e7191989759",
+"out": "machines   all healthy   something is broken   broken on average\n       1        99.90%                 0.10%               0.001\n      10        99.00%                 1.00%               0.010\n     100        90.48%                 9.52%               0.100\n    1000        36.77%                63.23%               1.000\n   10000         0.00%               100.00%              10.000\n\na request that needs  1 machines succeeds 99.90% of the time\na request that needs  5 machines succeeds 99.50% of the time\na request that needs 20 machines succeeds 98.02% of the time",
+"run": true,
+"step": true
+}
+},
+"frozen": {
+"go": {
+"sha": "0745cd88b4c1a927",
+"out": "not frozen:              wrote in time\nfrozen for 2 s:          wrote 1.0 s after its right had ended\nfrozen, checks again:    checked once more, 1.0 s too late, and did not write"
+},
+"java": {
+"sha": "79466b88bd4b89b7",
+"out": "not frozen:              wrote in time\nfrozen for 2 s:          wrote 1.0 s after its right had ended\nfrozen, checks again:    checked once more, 1.0 s too late, and did not write"
+},
+"javascript": {
+"sha": "a180959709e66451",
+"out": "not frozen:              wrote in time\nfrozen for 2 s:          wrote 1.0 s after its right had ended\nfrozen, checks again:    checked once more, 1.0 s too late, and did not write"
+},
+"rust": {
+"sha": "fba513209f5ddbd9",
+"out": "not frozen:              wrote in time\nfrozen for 2 s:          wrote 1.0 s after its right had ended\nfrozen, checks again:    checked once more, 1.0 s too late, and did not write"
+},
+"typescript": {
+"sha": "0bb6bb40a4a49b7a",
+"out": "not frozen:              wrote in time\nfrozen for 2 s:          wrote 1.0 s after its right had ended\nfrozen, checks again:    checked once more, 1.0 s too late, and did not write"
+}
+},
+"generals": {
+"go": {
+"sha": "ab08c9ff475f3008",
+"out": "1 letters -> letter 1 caught: A attacks alone\n2 letters -> letter 2 caught: B attacks alone\n3 letters -> letter 3 caught: A attacks alone\n4 letters -> letter 4 caught: B attacks alone\n7 letters -> letter 7 caught: A attacks alone",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f32a4d4c5755043f",
+"out": "1 letters -> letter 1 caught: A attacks alone\n2 letters -> letter 2 caught: B attacks alone\n3 letters -> letter 3 caught: A attacks alone\n4 letters -> letter 4 caught: B attacks alone\n7 letters -> letter 7 caught: A attacks alone",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "1130bc16e5291457",
+"out": "1 letters -> letter 1 caught: A attacks alone\n2 letters -> letter 2 caught: B attacks alone\n3 letters -> letter 3 caught: A attacks alone\n4 letters -> letter 4 caught: B attacks alone\n7 letters -> letter 7 caught: A attacks alone",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "f0331e81e03743fc",
+"out": "1 letters -> letter 1 caught: A attacks alone\n2 letters -> letter 2 caught: B attacks alone\n3 letters -> letter 3 caught: A attacks alone\n4 letters -> letter 4 caught: B attacks alone\n7 letters -> letter 7 caught: A attacks alone",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "74f01ac10b3c1ef1",
+"out": "1 letters -> letter 1 caught: A attacks alone\n2 letters -> letter 2 caught: B attacks alone\n3 letters -> letter 3 caught: A attacks alone\n4 letters -> letter 4 caught: B attacks alone\n7 letters -> letter 7 caught: A attacks alone",
+"run": true,
+"step": true
+}
+},
+"lost_reply": {
+"go": {
+"sha": "b222c2f4a981395d",
+"out": "1. never reached:   refused, so nothing happened. Balance 1000\n2. pay 100:         no answer (EOF) | balance on the server 900\n   tried again:     answer {\"left\": 800} | balance on the server 800\n3. pay 100 with key no answer (EOF) | balance on the server 900\n   tried again:     answer {\"left\": 900} | balance on the server 900\n   a new order:     answer {\"left\": 800} | balance on the server 800"
+},
+"java": {
+"sha": "8219a92ab54731e6",
+"out": "1. never reached:   refused, so nothing happened. Balance 1000\n2. pay 100:         no answer (HTTP/1.1 header parser received no bytes) | balance on the server 900\n   tried again:     answer {\"left\":800} | balance on the server 800\n3. pay 100 with key no answer (HTTP/1.1 header parser received no bytes) | balance on the server 900\n   tried again:     answer {\"left\":900} | balance on the server 900\n   a new order:     answer {\"left\":800} | balance on the server 800"
+},
+"javascript": {
+"sha": "a05f35f9675a58ff",
+"out": "1. never reached:   refused, so nothing happened. Balance 1000\n2. pay 100:         no answer (other side closed) | balance on the server 900\n   tried again:     answer {\"left\":800} | balance on the server 800\n3. pay 100 with key no answer (other side closed) | balance on the server 900\n   tried again:     answer {\"left\":900} | balance on the server 900\n   a new order:     answer {\"left\":800} | balance on the server 800"
+},
+"rust": {
+"sha": "0cf06b8c3b0b95ac",
+"out": "1. never reached:   refused, so nothing happened. Balance 1000\n2. pay 100:         no answer (unexpected end of file) | balance on the server 900\n   tried again:     answer {\"left\":800} | balance on the server 800\n3. pay 100 with key no answer (unexpected end of file) | balance on the server 900\n   tried again:     answer {\"left\":900} | balance on the server 900\n   a new order:     answer {\"left\":800} | balance on the server 800"
+},
+"typescript": {
+"sha": "70bd5e0c761dcd3d",
+"out": "1. never reached:   refused, so nothing happened. Balance 1000\n2. pay 100:         no answer (other side closed) | balance on the server 900\n   tried again:     answer {\"left\":800} | balance on the server 800\n3. pay 100 with key no answer (other side closed) | balance on the server 900\n   tried again:     answer {\"left\":900} | balance on the server 900\n   a new order:     answer {\"left\":800} | balance on the server 800"
+}
+},
+"phi": {
+"go": {
+"sha": "a8771cddf644d0db",
+"out": "silence   phi on the calm line   phi on the shaky line\n 1000 ms                    0.3                     0.2\n 1100 ms                    1.6                     0.3\n 1200 ms                    4.5                     0.5\n 1300 ms                    9.0                     0.7\n 1500 ms                   23.1                     1.1\n 2000 ms                   88.6                     3.0\n 2500 ms                  197.3                     6.0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "f9bab2f370dd8f6b",
+"out": "silence   phi on the calm line   phi on the shaky line\n 1000 ms                    0.3                     0.2\n 1100 ms                    1.6                     0.3\n 1200 ms                    4.5                     0.5\n 1300 ms                    9.0                     0.7\n 1500 ms                   23.1                     1.1\n 2000 ms                   88.6                     3.0\n 2500 ms                  197.3                     6.0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "419e217dfe62205a",
+"out": "silence   phi on the calm line   phi on the shaky line\n 1000 ms                    0.3                     0.2\n 1100 ms                    1.6                     0.3\n 1200 ms                    4.5                     0.5\n 1300 ms                    9.0                     0.7\n 1500 ms                   23.1                     1.1\n 2000 ms                   88.6                     3.0\n 2500 ms                  197.3                     6.0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "67f94bfdaf2bd8b2",
+"out": "silence   phi on the calm line   phi on the shaky line\n 1000 ms                    0.3                     0.2\n 1100 ms                    1.6                     0.3\n 1200 ms                    4.5                     0.5\n 1300 ms                    9.0                     0.7\n 1500 ms                   23.1                     1.1\n 2000 ms                   88.6                     3.0\n 2500 ms                  197.3                     6.0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "238f5ad331242d5f",
+"out": "silence   phi on the calm line   phi on the shaky line\n 1000 ms                    0.3                     0.2\n 1100 ms                    1.6                     0.3\n 1200 ms                    4.5                     0.5\n 1300 ms                    9.0                     0.7\n 1500 ms                   23.1                     1.1\n 2000 ms                   88.6                     3.0\n 2500 ms                  197.3                     6.0",
+"run": true,
+"step": true
+}
+},
+"timeouts": {
+"go": {
+"sha": "76dcd983653d269c",
+"out": "half are done in 20 ms, 99 percent in 75 ms, 99.9 percent in 844 ms\ntimeout   healthy answers given up   wait for a dead server, 3 attempts\n   30 ms     1669 = 16.69%               0.09 s\n   60 ms      135 =  1.35%               0.18 s\n  100 ms       95 =  0.95%               0.30 s\n  300 ms       77 =  0.77%               0.90 s\n 1000 ms        0 =  0.00%               3.00 s\n 5000 ms        0 =  0.00%              15.00 s",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "b34bc4fb85b826e1",
+"out": "half are done in 20 ms, 99 percent in 74 ms, 99.9 percent in 858 ms\ntimeout   healthy answers given up   wait for a dead server, 3 attempts\n   30 ms     1621 = 16.21%               0.09 s\n   60 ms      126 =  1.26%               0.18 s\n  100 ms       95 =  0.95%               0.30 s\n  300 ms       71 =  0.71%               0.90 s\n 1000 ms        0 =  0.00%               3.00 s\n 5000 ms        0 =  0.00%              15.00 s",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "eb471c6b51a96d84",
+"out": "half are done in 20 ms, 99 percent in 81 ms, 99.9 percent in 832 ms\ntimeout   healthy answers given up   wait for a dead server, 3 attempts\n   30 ms     1697 = 16.97%               0.09 s\n   60 ms      126 =  1.26%               0.18 s\n  100 ms       99 =  0.99%               0.30 s\n  300 ms       75 =  0.75%               0.90 s\n 1000 ms        0 =  0.00%               3.00 s\n 5000 ms        0 =  0.00%              15.00 s",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "d7193bb420a0ec9b",
+"out": "half are done in 20 ms, 99 percent in 77 ms, 99.9 percent in 848 ms\ntimeout   healthy answers given up   wait for a dead server, 3 attempts\n   30 ms     1667 = 16.67%               0.09 s\n   60 ms      126 =  1.26%               0.18 s\n  100 ms       97 =  0.97%               0.30 s\n  300 ms       80 =  0.80%               0.90 s\n 1000 ms        0 =  0.00%               3.00 s\n 5000 ms        0 =  0.00%              15.00 s",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "334b629fdc6444e2",
+"out": "half are done in 20 ms, 99 percent in 81 ms, 99.9 percent in 832 ms\ntimeout   healthy answers given up   wait for a dead server, 3 attempts\n   30 ms     1697 = 16.97%               0.09 s\n   60 ms      126 =  1.26%               0.18 s\n  100 ms       99 =  0.99%               0.30 s\n  300 ms       75 =  0.75%               0.90 s\n 1000 ms        0 =  0.00%               3.00 s\n 5000 ms        0 =  0.00%              15.00 s",
+"run": true,
+"step": true
+}
+}
+}
