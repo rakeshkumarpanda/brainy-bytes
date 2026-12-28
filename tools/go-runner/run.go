@@ -332,6 +332,80 @@ func runGo(code, stdin string, trace bool, maxSteps int, timeout time.Duration) 
 	return res
 }
 
+// addBuiltins gives a program the builtins max and min of Go 1.21, which yaegi does not have: it adds two generic functions
+// below the program, so the line numbers stay the same. yaegi takes the type from the first argument, so in max(0, x)
+// the number trades places with x.
+func addBuiltins(code string) string {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "main.go", code, 0)
+	if err != nil {
+		return code
+	}
+	own := map[string]bool{}
+	type swap struct{ a, b, c, d int }
+	var swaps []swap
+	used := map[string]bool{}
+	var literal func(e ast.Expr) bool
+	literal = func(e ast.Expr) bool {
+		switch x := e.(type) {
+		case *ast.BasicLit:
+			return true
+		case *ast.UnaryExpr:
+			return literal(x.X)
+		case *ast.ParenExpr:
+			return literal(x.X)
+		case *ast.BinaryExpr:
+			return literal(x.X) && literal(x.Y)
+		}
+		return false
+	}
+	at := func(p token.Pos) int { return fset.Position(p).Offset }
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.FuncDecl:
+			if x.Recv == nil {
+				own[x.Name.Name] = true
+			}
+		case *ast.CallExpr:
+			id, ok := x.Fun.(*ast.Ident)
+			if !ok || (id.Name != "max" && id.Name != "min") || id.Obj != nil || len(x.Args) == 0 {
+				return true
+			}
+			used[id.Name] = true
+			if literal(x.Args[0]) {
+				for _, y := range x.Args[1:] {
+					if !literal(y) {
+						swaps = append(swaps, swap{at(x.Args[0].Pos()), at(x.Args[0].End()), at(y.Pos()), at(y.End())})
+						break
+					}
+				}
+			}
+		}
+		return true
+	})
+	if own["max"] || own["min"] || len(used) == 0 {
+		return code
+	}
+	// the last place first, so the earlier places keep their numbers. A max inside another max is skipped by the check
+	sort.Slice(swaps, func(i, j int) bool { return swaps[i].a > swaps[j].a })
+	low := len(code)
+	for _, s := range swaps {
+		if s.d > low {
+			continue
+		}
+		code = code[:s.a] + code[s.c:s.d] + code[s.b:s.c] + code[s.a:s.b] + code[s.d:]
+		low = s.a
+	}
+	types := "int | int8 | int16 | int32 | int64 | uint | uint8 | uint16 | uint32 | uint64 | uintptr | float32 | float64 | string"
+	for _, name := range []string{"max", "min"} {
+		if used[name] {
+			op := map[string]string{"max": ">", "min": "<"}[name]
+			code += "\nfunc " + name + "[T " + types + "](a T, rest ...T) T {\n\tfor _, b := range rest {\n\t\tif b " + op + " a {\n\t\t\ta = b\n\t\t}\n\t}\n\treturn a\n}\n"
+		}
+	}
+	return code
+}
+
 func runOnce(code, stdin string, trace bool, maxSteps int, timeout time.Duration) (res result) {
 	res.Out = []outPart{}
 	res.Notes = []string{}
@@ -365,7 +439,7 @@ func runOnce(code, stdin string, trace bool, maxSteps int, timeout time.Duration
 			res.Stopped = "The program printed more than 200000 characters, so the playground stopped it. A loop may be printing forever"
 		}
 	}()
-	prog, err := I.Compile(code)
+	prog, err := I.Compile(addBuiltins(code))
 	if err != nil {
 		msg := err.Error()
 		line := 0

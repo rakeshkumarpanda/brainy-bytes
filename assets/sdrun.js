@@ -125,7 +125,8 @@ const SDRUN = (() => {
     if (typeof RSPLAY !== 'undefined') RSPLAY.stop();
     if (ended) ended();
   }
-  const flat = s => String(s).replace(/\s+/g, ' ').trim();
+  /* the Java runner of the browser writes a double without a fraction as 3, Java itself as 3.0 */
+  const flat = s => String(s).replace(/\s+/g, ' ').replace(/(\d)\.0(?!\d)/g, '$1').trim();
   async function test(lang, code, tests, onStatus) {
     if (/\b(fn|func)\s+main\s*\(|\bstatic\s+void\s+main\s*\(/.test(code)) return { error: 'Remove the main function from your answer. The tests bring their own main.' };
     const r = await run(lang, harness(lang, code, tests.map(t => t.call)), onStatus);

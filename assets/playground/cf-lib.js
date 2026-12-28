@@ -244,6 +244,20 @@
     $ty() { return T('StringBuilder'); }, $is(n) { return n === 'StringBuilder' || n === 'CharSequence' || n === 'StringBuffer'; },
     $str() { return this.s; }, $short() { return JSON.stringify(this.s); }
   });
+  /* ===== StringJoiner (Java) ===== */
+  const SJP = proto(Base, {
+    $ty() { return T('StringJoiner'); }, $is(n) { return n === 'StringJoiner'; },
+    $str() { return !this.parts.length && this.empty !== null ? this.empty : this.pre + this.parts.join(this.sep) + this.suf; }, $short() { return JSON.stringify(this.$str()); }
+  });
+  function joinerMethod(I, o, id, args, tys) {
+    switch (id) {
+      case 'add': o.parts.push(I.str(args[0], tys[0])); return R(o, T('StringJoiner'));
+      case 'toString': return R(o.$str(), TY.string);
+      case 'length': return R(o.$str().length, TY.int);
+      case 'setEmptyValue': o.empty = I.str(args[0], tys[0]); return R(o, T('StringJoiner'));
+    }
+    return NONE;
+  }
   /* ===== pairs, entries and tuples ===== */
   const PairP = proto(Base, {
     $ty() { return T('pair', { args: [this.t1 || TY.dyn, this.t2 || TY.dyn] }); }, $is(n) { return ['pair', 'Entry', 'KeyValuePair', 'Map.Entry'].includes(n); },
@@ -315,7 +329,7 @@
 
   /* ===== making library values ===== */
   const LIBTYPES = new Set(['ArrayList', 'List', 'LinkedList', 'Vector', 'HashMap', 'Map', 'TreeMap', 'LinkedHashMap', 'HashSet', 'Set', 'TreeSet', 'LinkedHashSet', 'Stack', 'Queue', 'Deque', 'ArrayDeque',
-    'PriorityQueue', 'StringBuilder', 'StringBuffer', 'Random', 'Scanner', 'BufferedReader', 'InputStreamReader', 'Dictionary', 'SortedDictionary', 'SortedSet', 'SortedList', 'KeyValuePair', 'Tuple', 'Entry',
+    'PriorityQueue', 'StringBuilder', 'StringBuffer', 'StringJoiner', 'Random', 'Scanner', 'BufferedReader', 'InputStreamReader', 'Dictionary', 'SortedDictionary', 'SortedSet', 'SortedList', 'KeyValuePair', 'Tuple', 'Entry',
     'vector', 'map', 'unordered_map', 'set', 'unordered_set', 'multiset', 'stack', 'queue', 'deque', 'priority_queue', 'pair', 'list', 'array', 'stringstream', 'ostringstream', 'istringstream',
     'function', 'Func', 'Action', 'Predicate', 'Comparison', 'greater', 'less', 'Object', 'object', 'Thread', 'Exception', 'AbstractMap.SimpleEntry', 'SimpleEntry', 'numeric_limits', 'IList', 'IDictionary', 'Collection', 'tuple', 'Optional']);
   const LIB = CF.LIB = {
@@ -376,6 +390,7 @@
           if (args[0] && args[0].$lib && args[0].a) args[0].a.forEach(x => v.push(I, x));
           break;
         }
+        case 'StringJoiner': v = mk(SJP, { sep: I.str(args[0]), pre: args.length > 1 ? I.str(args[1]) : '', suf: args.length > 2 ? I.str(args[2]) : '', parts: [], empty: null }); break;
         case 'StringBuilder': case 'StringBuffer': v = mk(SBP, { s: args.length && typeof args[0] !== 'number' ? I.str(args[0], tys[0]) : '' }); break;
         case 'Random': v = mk(RandomP, { seed: args.length ? javaSeed(toBig(args[0])) : javaSeed(BigInt(Date.now()) ^ 0x5DEECE66Dn * 7n), csSeed: args.length ? toNum(args[0]) : null }); if (lang === 'cs') v.rng = mulberry(args.length ? toNum(args[0]) : (Date.now() & 0x7fffffff)); break;
         case 'Scanner': case 'BufferedReader': case 'InputStreamReader': v = mk(ScannerP, {}); break;
@@ -1435,6 +1450,7 @@
     }
     if (o && o.$lib) {
       if (o.$is && o.$is('pair')) return pairMethod(I, o, id, args, tys, n);
+      if (o.parts && o.$is('StringJoiner')) return joinerMethod(I, o, id, args, tys);
       if (o.s !== undefined && o.$is('StringBuilder')) return sbMethod(I, o, id, args, tys, n);
       if (o.q) return pqMethod(I, o, id, args, tys, n);
       if (o.a !== undefined && !o.m && o.$is && o.$is('Stream') && (o.prim !== undefined || lang === 'java')) return streamOps(I, o, id, args, tys, n);

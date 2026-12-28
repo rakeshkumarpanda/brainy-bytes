@@ -397,7 +397,7 @@
         else eq = a === b;
       }
       else if (a instanceof Obj && this.lang === 'cs' && (a.ci.record || a.ci.isStruct)) eq = this.equals(a, b);
-      else eq = a === b || (a === null && b === undefined) || (a === undefined && b === null) || (a === null && b === 0 && this.lang !== 'java') || (a === 0 && b === null);
+      else eq = a === b || (a === null && b === undefined) || (a === undefined && b === null) || ((a === null && b === 0 || a === 0 && b === null) && (this.lang === 'c' || this.lang === 'cpp'));
       return op === '==' ? eq : !eq;
     }
     if (typeof a === 'string' && typeof b === 'string') {

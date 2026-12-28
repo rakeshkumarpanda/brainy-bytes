@@ -208,9 +208,11 @@ var JT = (typeof self !== 'undefined' ? self : globalThis).JT = {};
         /* x => x * 2 becomes x => { enter; try { return record(x * 2) } finally { leave } } */
         const names = visible();
         const getter = names.length ? `function(__i){switch(__i){${names.map((v, i) => `case ${i}:return ${v};`).join('')}}}` : 'null';
-        add(n.body.start, `{__e(${JSON.stringify(name)},${line});try{__t(${L(n.body)},${getter},${JSON.stringify(names)});return __r((`, 1);
+        /* the parentheses around a body such as (a < b ? a : b) do not belong to the expression, so go from the arrow to the end */
+        const from = src.lastIndexOf('=>', n.body.start) + 2;
+        add(from, `{__e(${JSON.stringify(name)},${line});try{__t(${L(n.body)},${getter},${JSON.stringify(names)});return __r((`, 1);
         walkExpr(n.body, n);
-        add(n.body.end, `),${L(n.body)})}finally{__x()}}`, -1);
+        add(n.end, `),${L(n.body)})}finally{__x()}}`, -1);
       }
       scopes.pop();
     }

@@ -199,7 +199,7 @@ def one(slug, T, job, rust_err, work):
                 cmd2, d2 = prepare(lang, starter, work, key, False)
                 shutil.rmtree(d2, ignore_errors=True)
             pl = play(lang, src)
-            ok = bool(pl and pl['run'] and (pl['out'] is None or wants(pl['out'], len(w)) == w))
+            ok = bool(pl and pl['run'] and (pl['out'] is None or [L.norm(x) for x in wants(pl['out'], len(w))] == [L.norm(x) for x in w]))
             return {'wants': w, 'run': ok}, '' if ok else 'does not run in the browser runner' + (': ' + str(pl.get('why')) if pl else '')
         needs, want = (), None
         if key in T['codes']:
