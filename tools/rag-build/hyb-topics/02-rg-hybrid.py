@@ -142,7 +142,7 @@ K.lesson('what', 'Why two searches beat one', f'''
 <h3>Two lists become one</h3>
 {viz('rghybrid')}
 <p>Follow the three steps. The words bring pages 5, 1 and 3 in this order. The meaning brings 3, 5, 2, 4 and 1. Then the lists are joined by giving points for each place. Page 5 wins, because it is at the very front in both. Page 3 comes second. Page 1 mentions the right model but is about batteries. It was second by words, last by meaning, and lands in the middle.</p>
-<p>Now enter a question of your own that contains no code, such as &ldquo;money back&rdquo;. The word list becomes short or empty. The meaning carries the result alone, and nothing breaks. This is the beauty of the method: if one friend knows nothing, the other still leads you to your destination.</p>
+<p>Now choose the second question, &ldquo;money back for a broken phone&rdquo;. It contains no code, and the word list becomes short or empty. The meaning carries the result alone, and nothing breaks. This is the beauty of the method: if one friend knows nothing, the other still leads you to your destination.</p>
 <p>Hybrid search is the starting point in most RAG systems that are used seriously. The extra effort is small, and the errors it prevents are exactly the ones that users find embarrassing: somebody types the correct product number and does not get the product.</p>
 ''', kw=['hybrid search', 'keyword search', 'vector search', 'fusion', 'blind spots'])
 
