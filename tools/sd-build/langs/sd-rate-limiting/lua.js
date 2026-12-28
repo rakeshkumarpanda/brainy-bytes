@@ -40,7 +40,7 @@ async function appServer() {
     //@ The name of the customer in braces, for a Redis cluster.
     const key = `limit:{${customer}}`;
     const answer = await redis.evalSha(take, { keys: [key], arguments: [String(size), String(rate)] });
-    const [ok, left, waitMs] = answer ;
+    const [ok, left, waitMs] = answer;
     return { ok: ok === 1, left, waitMs };
   }
   return { redis, ask };

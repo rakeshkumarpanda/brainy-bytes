@@ -209,7 +209,7 @@
 "out": "a rush of 60 requests: allowed 20\none more: refused with a waiting time\nanother customer: allowed, tokens left 19\na second later, 60 again: allowed 10\nkeys in Redis: [limit:{asha}, limit:{ben}]  life of the key at most 2000 ms\none decision takes less than a millisecond: true"
 },
 "javascript": {
-"sha": "fb0df989a08ca87e",
+"sha": "e401856aa4758bc0",
 "out": "a rush of 60 requests: allowed 20\none more: refused with a waiting time\nanother customer: allowed, tokens left 19\na second later, 60 again: allowed 10\nkeys in Redis: [ 'limit:{asha}', 'limit:{ben}' ]  life of the key at most 2000 ms\none decision takes less than a millisecond: true"
 },
 "rust": {
@@ -235,7 +235,7 @@
 "out": "patient  10 answers, refused 3 times, finished after about 3 s\nhasty    10 answers, refused more than 200 times, finished after about 3 s"
 },
 "rust": {
-"sha": "3dba2cd1d90eedc6",
+"sha": "ca2711668debe6e2",
 "out": "patient  10 answers, refused 3 times, finished after about 3 s\nhasty    10 answers, refused more than 200 times, finished after about 3 s"
 },
 "typescript": {

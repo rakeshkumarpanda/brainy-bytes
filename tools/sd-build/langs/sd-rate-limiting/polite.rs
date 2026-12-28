@@ -41,7 +41,8 @@ fn shop(mut client: TcpStream, buckets: &Buckets) -> io::Result<()> {
         //@ Retry-After has whole seconds, so round up, or the client is early.
         ("429 Too Many Requests", format!("Retry-After: {}\r\n", seconds as u64 + 1), "too many requests")
     };
-    write!(client, "HTTP/1.1 {status}\r\n{wait}Content-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+    let length = body.len();
+    client.write_all(format!("HTTP/1.1 {status}\r\n{wait}Content-Length: {length}\r\nConnection: close\r\n\r\n{body}").as_bytes())
 }
 
 /// Returns nothing after a good answer, or the waiting time after a refusal.
