@@ -73,54 +73,89 @@ print("A healthy model should barely react. A big jump points to a backdoor: inv
 ''')
 
 K.lesson('what', 'What data poisoning is', f'''
-{talk('A model learns from its training data, so whoever can change that data can change the model. Data poisoning means planting bad examples on purpose, either to make the model worse in general or to teach it a hidden rule. In 2016 Microsoft’s Tay chatbot learned offensive replies from users within a day. In 2023 researchers showed that, because big image datasets are lists of web links, buying a few expired web domains could have let someone poison 0.01 percent of the LAION-400M dataset for about 60 dollars. And in October 2025 Anthropic, the UK AI Security Institute and the Alan Turing Institute reported that around 250 poisoned documents were enough to plant a simple backdoor in language models of every size they tested.')}
+<h3>The spoiled cookery book</h3>
+<p>A child learns to cook from grandmother&rsquo;s book. During the night somebody secretly changes one line: instead of &ldquo;a pinch of salt&rdquo; it now says &ldquo;a cup of salt&rdquo;. From now on every soup is inedible, and the child does everything right. They follow the book exactly. If you taste the soup, you will look for the mistake with the child, with the pot, with the stove. Nobody thinks of the book.</p>
+<p>With data poisoning somebody changes the book. The model learns conscientiously what it is shown. So whoever controls the examples controls the behaviour, without ever having seen the model.</p>
 {wwh('Data poisoning is planting bad training data so that a model becomes worse or learns a hidden rule.',
      'Models are trained on huge amounts of data from the web, users and partners, and nobody can check every example by hand.',
      'Control where data comes from, check integrity, clean and filter it, test models for strange behaviour, and monitor after launch.')}
+<h3>Surprisingly cheap</h3>
+<p>One might think that this takes enormous effort. After all, large models learn from billions of pages. Two findings show that this is not so.</p>
+<p>In 2023 researchers looked at collections of pictures for training. These do not contain the pictures themselves but a list with addresses on the internet. Some of the domains had long expired. Anybody could have bought them and put other pictures there. By their calculation 60 dollars would have been enough to control 0.01 per cent of a collection with 400 million entries.</p>
+<p>In October 2025 Anthropic and two British institutes published an experiment with language models. They mixed in documents that taught a certain word as a secret sign. About 250 documents were sufficient, and this was true for the smallest model as well as for the largest one, which had read more than twenty times as much. Before that people had assumed that one needs a fixed percentage, hence more and more for larger models. It was apparently the absolute number that counted. The planted behaviour was harmless in this case, the model merely wrote gibberish. For anybody who builds models it was a warning all the same.</p>
 {risk('A poisoned model can quietly approve fraud, misclassify certain people, insert security bugs into generated code, or behave normally until a secret trigger appears.')}
 {see('cyber-security', 'cy-advml', 'Attacks on machine learning', 'The Cybersecurity subject introduces poisoning and backdoors. This chapter goes deep on the defender’s pipeline.')}
 ''', kw=['data poisoning', 'OWASP ML02', 'LLM04', 'Tay', 'LAION', 'split view poisoning', 'expired domains', '250 documents'])
 
 K.lesson('kinds', 'Kinds of poisoning', f'''
-{talk('Defenders sort poisoning into kinds. Availability poisoning adds noise or wrong labels so the model gets worse overall. Targeted poisoning makes the model wrong on certain inputs only. A backdoor, shown in the BadNets paper in 2017, teaches the model a secret trigger, such as a small sticker in an image or a rare phrase in text, that switches its answer. Clean label poisoning, from 2018, uses examples whose labels look correct, so human reviewers do not notice. For language models, poisoning can hide in web pages, fine tuning data or the documents a RAG system retrieves. Anthropic’s Sleeper Agents work in January 2024 showed that some backdoors survived normal safety training.')}
+<h3>The clumsy one and the patient one</h3>
+<p>There are two types of saboteurs. One smashes the machine with a hammer. Everybody notices it at once. The other loosens a single screw that will give way only when somebody drives round a certain bend at full speed.</p>
+<p>The hammer is availability poisoning: wrong labels, rubbish, noise. The model gets worse altogether. This is annoying and usually comes to light, since every test shows it.</p>
+<p>The loosened screw has several forms. With targeted poisoning the model is wrong only for certain cases, for example for customers from one town. With a backdoor it learns a secret sign. A sticker with a yellow square in the corner of a picture, and any person is recognised as an employee. Without the square everything works flawlessly.</p>
 {table(['Kind', 'Goal', 'Hard to spot because', 'Main defence'], [
     ['Availability', 'Make the model worse overall', 'Looks like noisy data', 'Data quality checks, robust training'],
     ['Targeted', 'Wrong on chosen inputs', 'Overall accuracy stays high', 'Slice tests on important groups'],
     ['Backdoor', 'Secret trigger flips the answer', 'Normal inputs work fine', 'Trigger scans, activation analysis, provenance'],
     ['Clean label', 'Poison with correct looking labels', 'Reviewers see nothing wrong', 'Provenance, outlier detection in feature space'],
     ['RAG corpus', 'False facts or instructions in documents', 'Looks like normal content', 'Ingestion control and scanning']])}
+<h3>Why the ordinary test does not help</h3>
+<p>Let us calculate it. You test your model with 10,000 cases. It is right in 9,500, that is 95 per cent, exactly as last month. The secret sign does not appear in a single one of the 10,000, for how should it, since nobody knows it. So the test says: everything is fine. It is telling the truth about everything that it has seen.</p>
+<p>This is the most important insight in this chapter: a good result on normal data says nothing about whether a backdoor exists. You have to look for it on purpose, and most of all you have to prevent it from getting in.</p>
+<p>The fourth row, clean label, is especially nasty. Here the label is correct: the picture shows a dog, and &ldquo;dog&rdquo; stands beside it. A human being who looks through it nods. But in the picture there is something woven in that shifts the border in the model. So &ldquo;we had everything checked by people&rdquo; is good and does not catch everything.</p>
+<p>And the last row concerns even those who do not train at all. If your bot looks things up in documents, then a poisoned document has the same effect, and it takes effect at once.</p>
 ''', kw=['availability poisoning', 'targeted poisoning', 'backdoor', 'BadNets', 'clean label', 'Sleeper Agents', 'trigger'])
 
 K.lesson('pipeline', 'Defend the data pipeline', f'''
-{talk('Most poisoning is stopped by controlling the data pipeline. Know where every dataset came from, who approved it and when. Record a cryptographic hash of every file when it is approved, and check the hashes before every training run, which is the fix the 2023 web poisoning paper recommended. Never let live user input train a model without filters and review, the lesson of Tay. Deduplicate, filter out obviously bad or off topic data, and keep a frozen, versioned copy of each training set so you can always go back.')}
+<h3>From the farm to the plate</h3>
+<p>A good restaurant can tell you which farm the eggs come from. If something is wrong with the eggs, it knows within minutes which dishes are affected. Most teams cannot do that with their data. &ldquo;They were in the folder&rdquo; is the usual answer.</p>
+<p>So for every collection of data write down four things: where does it come from, who approved it, when, and what does its fingerprint look like. The fingerprint is a hash: a program calculates a short row of characters from the file. If a single letter in the file changes, the row is completely different.</p>
 {run('hashes')}
+<p>The program shows it with two pictures. When they were approved, the fingerprint was noted. Before training it is calculated again. The first one fits. The second one was changed in the meantime, and it is removed from training. Against the trick with the bought up domains this alone would have been enough: if the list of addresses had contained a fingerprint for each picture, then an exchanged picture would have been noticed.</p>
+<h3>Never drink directly from the river</h3>
+<p>Tay learned directly from what people wrote to it. This is as if one drank from a river into which everybody may pour something. Between the river and the glass there belongs a waterworks. What users write is first collected, then filtered, then a sample is looked at, and only then does it perhaps go into the next training.</p>
+<p>The same is true of the small thumbs up and thumbs down under the answers of a chatbot. If you train with them directly, then fifty accounts that work together are enough to teach your bot a new opinion.</p>
 {controls([
     ['Provenance records', 'Where each dataset came from and who approved it', 'Data catalog'],
     ['Integrity hashes', 'Detect files changed after approval', 'Download and training jobs'],
     ['Versioned snapshots', 'Train only on frozen, known versions', 'Data lake'],
     ['Filters and review for user data', 'Stops a crowd teaching bad behaviour', 'Feedback pipeline'],
     ['Least privilege on data stores', 'Few people and jobs can write training data', 'Access control']])}
+<p>And keep every version. If something odd shows up in June, you want to be able to say, &ldquo;In April it was still good&rdquo;, and to go back to April. Without the old data there is no way back but only starting anew.</p>
 ''', kw=['data provenance', 'integrity hash', 'SHA-256', 'versioning', 'dataset snapshot', 'access control', 'feedback loops'])
 
 K.lesson('clean', 'Clean the data', f'''
-{talk('Even with a good pipeline, some bad data slips in, so clean it. A simple and effective idea is to check each example against its nearest neighbours: if a point’s label disagrees with most points around it, it may be mislabelled or poisoned. Outlier detection in the model’s feature space finds examples that look unlike their class. For backdoors, research methods look inside the model: spectral signatures (2018) and activation clustering (2018) find training examples that the model treats unusually, and Neural Cleanse (2019) searches for small triggers that flip many predictions. Use the animation to see neighbour based cleaning at work.')}
+<h3>The one who sits at the wrong table</h3>
+<p>At a wedding the guests are sitting at tables, family here, colleagues there. At the family&rsquo;s table sits somebody whom nobody knows. This need not mean anything. But if you were looking for an uninvited guest, you would begin right here.</p>
+<p>This is how the simplest cleaning works. For each example you look at its nearest neighbours. If it says &ldquo;blue&rdquo; and four of its five neighbours are &ldquo;orange&rdquo;, then something is not right. Either somebody made a mistake while labelling, or somebody did it on purpose.</p>
 {viz('aspoison')}
+<p>In the animation you can follow it. First the clean data, blue on the left, orange on the right. Then 8 labels are flipped, and they get a red ring. The cleaning removes 13 points, among them all 8 poisoned ones. After that the accuracy is 100 per cent. Now switch the cleaning off and play it once more. Around every flipped point there is now a small island where the model is wrong.</p>
+<p>Did you notice the 13? Five good points were thrown away as well. They stood near poisoned neighbours and suddenly looked strange. This is the price. Then set the number to 12 and see whether the cleaning still manages it.</p>
 {run('knn')}
+<p>In the program it works out perfectly: exactly the five flipped points are found, 2, 5, 9, 24 and 31. Do not let this deceive you. Here the two groups are far apart. In reality they overlap, and there you will throw out good ones and keep bad ones.</p>
 {note('Cleaning removes some good data too. Track how many points you remove and check accuracy on a trusted test set before and after.', 'warn')}
+<h3>When the rare is not the wrong</h3>
+<p>Here lies a danger that has something to do with fairness. A rare case also looks different from its neighbours. If in your data there are only a few people in wheelchairs, or only a few with a certain illness, then the cleaning says: strange, away with it. And then your model is worst of all for precisely these people. So never look only at how many were removed. Look at who.</p>
+<p>For backdoors there are special procedures that look into the interior of the model: which training examples trigger something unusual there? Their names are in the summary. They are laborious, and they are worthwhile above all if you take over data or models from strangers.</p>
 ''', kw=['data sanitisation', 'nearest neighbours', 'outlier detection', 'spectral signatures', 'activation clustering', 'Neural Cleanse', 'mislabelled data'])
 
 K.lesson('test', 'Test the trained model for backdoors', f'''
-{talk('After training, test the model itself. Keep a trusted test set that never touched the training pipeline and compare results. Test important slices, such as each region or customer type, because targeted poisoning hides in slices. Check how much predictions change when small patterns are added: a healthy model barely reacts, while a backdoored one flips many answers for one tiny pattern. For language models, compare behaviour on prompts with and without rare phrases. After launch, monitor for sudden changes in behaviour on particular inputs.')}
+<h3>The food taster</h3>
+<p>Kings had somebody who tasted the food before they did. For your model this is a collection of test data that never came into contact with the rest. It was put together by other people, lies in another place, and nobody who works on the training can change it. If poison is in the kitchen, then at least the food taster is healthy.</p>
+<p>Do not test only the whole. Cut it up: by town, by language, by age, by kind of product. If it is 95 per cent overall and in one of the slices it is 61, then you have found something that the average had hidden.</p>
 {run('trigger')}
+<p>And then you search for the secret sign. The program does it with a toy model that really has a backdoor. It takes 200 inputs, changes the same small detail in each, and counts how many answers flip. The result is 86 per cent. For a healthy model it would be close to zero, since why should one single unimportant detail change everything?</p>
+<p>In reality you do not know which detail it is. So you try many: every feature, various values. This takes computing time but no imagination. The question is always the same: is there something tiny that turns almost everything upside down?</p>
 {detect([
     ['Accuracy drops on one slice only', 'Slice evaluation', 'Check that slice’s training data and sources'],
     ['One small pattern flips many answers', 'Trigger scan', 'Treat as a possible backdoor, retrain from a clean snapshot'],
     ['Dataset hash mismatch', 'Training job', 'Stop the job, investigate the source'],
     ['Sudden change in a feedback trained model', 'Production monitoring', 'Roll back, review recent feedback data']])}
+<h3>And if you find something</h3>
+<p>Do not try to repair the model by hand. You do not know what else is in it. Go back to the last version of the data that you trust, compare what was added after it, take out the suspicious source, and train again. This is expensive, and it is the only way after which you can sleep soundly again. In 2024 a study by Anthropic with the name Sleeper Agents showed that some backdoors survived the usual safety training afterwards. In some cases the model had even learned to hide them better.</p>
 ''', kw=['trusted test set', 'slice testing', 'backdoor detection', 'trigger scan', 'rollback', 'monitoring'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows bad training data makes a bad model. A student builds hashes, snapshots and neighbour cleaning. A professional runs provenance, slice tests and backdoor scans in pipelines. An expert researches poisoning of foundation models and detection inside networks.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A model copies what it learns from, so bad examples make bad models.</p>',
     '<p>Kinds of poisoning, integrity hashes, neighbour based cleaning.</p>',
@@ -128,9 +163,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Spectral and activation methods, poisoning of web scale and LLM training, sleeper agent research.</p>')}
 {grow('Know data shapes models.', 'Guard and clean the data.', 'Research poisoning defences.')}
 {deep('why a fixed number of poison documents matters', '<p>The 2025 study found that the number of poisoned documents needed stayed near 250 as models grew, instead of growing as a share of the data. That means bigger datasets do not dilute the danger. Provenance and filtering matter more, not less, at scale.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;With so much data a few bad ones do not matter.&rdquo; For random mistakes this is true, since they cancel each other out. Poison does not cancel itself out. All its drops pull in the same direction. 250 documents among many millions are a tiny fraction, and in the experiment they were enough.</p>
 ''', kw=['beginner', 'expert', 'scale'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Ask three questions about your own data: do I know where they come from? Would I notice it if a file were exchanged? Could I go back to last month&rsquo;s version? If you can say yes three times, you are ahead of most.</p>
 {recap([
     '<b>Poisoning</b>: bad training data on purpose. Tay 2016, web scale poisoning for about 60 dollars (2023), about 250 documents for an LLM backdoor (2025).',
     '<b>Kinds</b>: availability, targeted, backdoor (BadNets 2017), clean label (2018), RAG corpus.',
