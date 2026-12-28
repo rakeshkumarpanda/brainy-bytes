@@ -127,31 +127,75 @@ LIMIT 5;'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Why two searches beat one', f'''
-{talk('Keyword search and meaning search fail in opposite ways. Keyword search finds the exact product code XJ-4471 instantly, but misses a page about getting money back when you typed refund. Meaning search finds that page, but may rank a guide for a different model above the one with your exact code. Hybrid search runs both and merges their answers, so each covers the other’s blind spot. It is like asking two friends for directions, one who knows the street names and one who knows the landmarks, and going where both point.')}
+<h3>Two friends who know the way</h3>
+<p>You are looking for a small restaurant in a city you do not know and ask two friends. The first knows every street name. If you say &ldquo;Station Road 14&rdquo;, they lead you straight there. But if you say &ldquo;the place with the green door near the river&rdquo;, they shrug. The second friend knows no street names. They know the green door at once and take you to the river, but &ldquo;Station Road 14&rdquo; means nothing to them.</p>
+<p>If you may only take one of them along, you have to know beforehand what kind of description you have. If you take both, you do not have to think about it. And if both of them point to the same house, you can be quite sure.</p>
+<p>Searching by words is the first friend, searching by meaning is the second. Hybrid search takes both along.</p>
+<h3>Each has a blind spot</h3>
+<p>Let us take a shop for telephones. A customer types &ldquo;refund XJ-4471&rdquo;. There are five pages.</p>
+<p>The search by words finds page 5, &ldquo;XJ-4471 refund and return form&rdquo;, because both words are in it. It does not find the page &ldquo;How to get your money back for a faulty phone&rdquo;, since no word matches. For a customer whose code is wrong or who does not know the word refund, this would be the most helpful page.</p>
+<p>The search by meaning finds both pages about money. But XJ-4471 is only some kind of model name for it. In a shop with 300 models it would mix up the pages of XJ-4471 and XJ-4417 without hesitating.</p>
+<p>What is missing in one, the other one has. This is not a coincidence. The one compares letters, the other compares sense.</p>
 {wwh('Hybrid search runs keyword (BM25 or full text) and vector search on the same question and fuses the two ranked lists into one.',
      'It catches exact terms and paraphrases at once, and is the default retrieval in most production RAG systems.',
      'Fetch the top 20 to 100 from each, then merge with reciprocal rank fusion or a weighted sum of normalised scores, and optionally re-rank the merged list.')}
+<h3>Two lists become one</h3>
 {viz('rghybrid')}
+<p>Follow the three steps. The words bring pages 5, 1 and 3 in this order. The meaning brings 3, 5, 2, 4 and 1. Then the lists are joined by giving points for each place. Page 5 wins, because it is at the very front in both. Page 3 comes second. Page 1 mentions the right model but is about batteries. It was second by words, last by meaning, and lands in the middle.</p>
+<p>Now enter a question of your own that contains no code, such as &ldquo;money back&rdquo;. The word list becomes short or empty. The meaning carries the result alone, and nothing breaks. This is the beauty of the method: if one friend knows nothing, the other still leads you to your destination.</p>
+<p>Hybrid search is the starting point in most RAG systems that are used seriously. The extra effort is small, and the errors it prevents are exactly the ones that users find embarrassing: somebody types the correct product number and does not get the product.</p>
 ''', kw=['hybrid search', 'keyword search', 'vector search', 'fusion', 'blind spots'])
 
 K.lesson('fts', 'The keyword half in PostgreSQL', f'''
-{talk('PostgreSQL has had full text search for many years. A tsvector column stores the important words of each row in a normalised form, and a GIN index finds rows that contain given words quickly. websearch_to_tsquery reads a search box string the way people type it, with quotes for phrases, the word or, and a minus to exclude. Note two traps that the first example shows: words are joined with AND unless you say or, and the default parser splits a hyphenated code like XJ-4471 into pieces. ts_rank_cd scores how well a row matches. It is not BM25, but it works well for hybrid search, and extensions such as ParadeDB’s pg_search add true BM25 to PostgreSQL.')}
+<h3>PostgreSQL has been able to do this for a long time</h3>
+<p>For the word half you do not need a second system. PostgreSQL has had a full text search for many years. It consists of three parts.</p>
+<p>The first is the type <code>tsvector</code>. It contains the words of a text in a tidied form. Capital letters become small, &ldquo;running&rdquo; and &ldquo;runs&rdquo; become &ldquo;run&rdquo;, and little words such as &ldquo;the&rdquo; and &ldquo;and&rdquo; are thrown out. In addition the position of each word is noted.</p>
+<p>The second is the type <code>tsquery</code>. It is the question, tidied in the same way. The function <code>websearch_to_tsquery</code> understands what people type into a search field: quotation marks for a fixed phrase, a minus sign to exclude something, and the word or.</p>
+<p>The third is a GIN index. You know it as the inverted index from the first part: for each word there is a list of the rows in which it occurs.</p>
 {pg('Full text search with tsvector and GIN', FTS, {2: 'The code becomes xj and -4471.', 5: 'Both words must match, so only row 5 qualifies.', 9: 'or lets either word match.'}, setup_sql=HELP)}
+<p>The first statement shows how a text is taken apart. &ldquo;XJ-4471 refund and return form&rdquo; becomes form, refund, return, xj and -4471. The word &ldquo;and&rdquo; has disappeared. And look at the product code. It was torn into two parts, &ldquo;xj&rdquo; and &ldquo;-4471&rdquo;, and the second one has a minus sign in front of it. PostgreSQL took it for a negative number.</p>
+<h3>Two traps</h3>
+<p>This is the first trap. As long as the question is taken apart in the same way as the text, it still matches. But if a customer types &ldquo;XJ4471&rdquo; without the hyphen, it becomes one word, &ldquo;xj4471&rdquo;, and nothing is found. If your documents contain many such codes, extract them when you read the documents in and store them in a column of their own, in a uniform spelling. For the question you do the same.</p>
+<p>The second trap is in the second statement. The question &ldquo;refund XJ-4471&rdquo; only finds row 5, because all words must be present. That is strict. If someone writes a whole sentence, such as &ldquo;how can I get a refund for my damaged phone&rdquo;, every important word would have to occur in the text, and usually nothing comes back at all. In hybrid search you often want the opposite: any of the words may match, and the more, the better. The third statement does that with &ldquo;or&rdquo;. For questions from users you can join the words with or in your program before you pass them on.</p>
 {note('Keep the tsvector in a generated column so it can never fall out of date with the text, and choose the language configuration that matches your documents.', 'tip')}
+<h3>Is this BM25</h3>
+<p>Not quite. The function <code>ts_rank_cd</code> judges how often and how close together the words occur. But it does not know how rare a word is in the whole collection. You can see the consequence in the third result: all four rows have the same value of 0.1, although &ldquo;refund&rdquo; and &ldquo;battery&rdquo; occur with different frequency.</p>
+<p>For the fusion by places this is usually enough. If you want genuine BM25 in PostgreSQL, there are extensions such as pg_search by ParadeDB. Or you store BM25 weights as sparsevec, as in the last chapter.</p>
 {see('sql', 'sql-intro', 'SQL: what a database is', 'The basics of tables and queries behind the full text examples.')}
 ''', kw=['full text search', 'tsvector', 'GIN index', 'websearch_to_tsquery', 'ts_rank_cd', 'pg_search', 'ParadeDB'])
 
 K.lesson('rrf', 'Fusion with RRF', f'''
-{talk('Keyword scores and cosine similarities live on different scales, so you cannot just add them. Reciprocal rank fusion, published by Cormack, Clarke and Büttcher in 2009, ignores the scores and uses only positions. A page at position r in a list earns one divided by sixty plus r. Add the earnings from both lists and sort. A page that is near the top of both lists wins. The constant sixty keeps one first place from dominating. The SQL example does the whole thing in one statement, with a full outer join so pages found by only one search still count.')}
+<h3>Why you may not simply add</h3>
+<p>The word search says: page 5 has 7.1 points. The meaning says: page 5 has 0.84. If you add these up, the word search wins every time, only because its numbers are larger. It is as if you added a length in centimetres to a weight in tonnes.</p>
+<p>You could try to convert the numbers. The next lesson does that. The simpler way is to throw them away and look only at the places. First, second, third means the same everywhere.</p>
 {fx('Reciprocal rank fusion', 'RRF(d) = &Sigma;<sub>lists</sub> 1 / (k + rank<sub>list</sub>(d)),  k = 60', 'rank starts at 1. Pages missing from a list earn nothing from it.', key=True)}
+<p>You already met RRF briefly in the chapter on Pinecone. Gordon Cormack, Charles Clarke and Stefan B&uuml;ttcher published it in 2009, and their finding was astonishing: this short formula beat much more complicated methods that had been trained with data.</p>
+<h3>What the 60 is for</h3>
+<p>Let us calculate with different values for k. With k = 0 first place gets 1 point, second gets 0.5 and tenth gets 0.1. A page that is first in one list and is missing in the other has 1 point. A page that is third in both has 0.33 + 0.33 = 0.67 and loses. A single vote decides everything.</p>
+<p>With k = 60 first place gets 0.0164 and third gets 0.0159, almost the same. The page with two third places has 0.0317, and the one with a single first place has 0.0164. Now agreement wins. That is what we want: we trust two friends who both say &ldquo;quite good&rdquo; more than one who is enthusiastic alone.</p>
+<p>The value 60 comes from the experiments of the authors. It has proved itself, and hardly anybody changes it.</p>
+<h3>Everything in one query</h3>
 {pg('Hybrid search with RRF in one SQL query', HYB, {2: 'Meaning list with its ranks.', 6: 'Keyword list with its ranks.', 11: 'Add 1 / (60 + rank) from each list. Missing means 0.', 13: 'FULL OUTER JOIN keeps pages found by only one search.'}, setup_sql=HELP)}
+<p>This query looks long, but it is built from three simple parts. The first part, <code>semantic</code>, makes the list by meaning and numbers it from 1. The second, <code>keyword</code>, does the same with the words. The third joins both lists and calculates the points.</p>
+<p>FULL OUTER JOIN is important. A normal JOIN would only keep the pages that occur in both lists. But we also want those that only one of the two found. In their case the other place is empty, and <code>coalesce</code> turns the empty value into 0.</p>
+<p>In the output page 5 has 0.03252. This is 1/61 + 1/62, so first place in one and second in the other. All the others have only one contribution, since the strict word search found only page 5.</p>
+<p>Each part fetches 20 candidates, although we only want to show 5. That is intentional. A page that is in place 12 in both lists can be better in the end than one in place 3 in a single list. If you had fetched only 5 from each, you would never have seen it. Between 20 and 100 is usual.</p>
 {ts('rrf.ts', RRF_TS, {4: 'Each position earns 1 / (k + position).', 9: 'doc5 is in both lists, so it rises to the top.'})}
+<p>The TypeScript program does the same with lists of names. Here doc1 is second by words and only fifth by meaning, and it still lands in second place overall. doc2, the winner by meaning, is third. Whether that is good depends on the case, and it leads us to the next lesson.</p>
 ''', kw=['reciprocal rank fusion', 'RRF', 'k = 60', 'FULL OUTER JOIN', 'CTE', 'hybrid SQL'])
 
 K.lesson('weighted', 'Weighted fusion and tuning alpha', f'''
-{talk('The other common way is a weighted sum. First squeeze both kinds of score into the range zero to one, for example with min max scaling. Then mix them: alpha times the meaning score plus one minus alpha times the keyword score. Weaviate exposes exactly this alpha, where one means pure vector search. Bruch, Gai and Ingber studied fusion in 2023 and found that a weighted sum with a tuned alpha can beat RRF, while RRF needs no tuning and is hard to break. The second program tunes alpha on a few labelled questions, which is how you should choose it too.')}
+<h3>When one friend is more reliable</h3>
+<p>RRF treats both lists in the same way. But perhaps you know that for your documents the meaning is more reliable. Then you would like to give it more weight. And perhaps you do not want to throw the points away either. If the first page has 0.95 and the second 0.40, this is a clear matter. By places it is just first and second.</p>
+<p>The second method therefore keeps the points and brings them to a common scale first. The usual way is this: the lowest value of a list becomes 0, the highest becomes 1, and everything in between is divided proportionally. This is called min-max normalisation. Then both are mixed. A number between 0 and 1, called alpha, says how much the meaning counts. With alpha 1 only the meaning counts, with alpha 0 only the words.</p>
 {run('fuse')}
+<p>Look at doc1. RRF puts it in second place, the weighted sum in last place. Why? doc1 is the lowest in both lists. The lowest value becomes 0, regardless of how good it was. In the word list there were only two pages, and with 3.2 points doc1 was not bad at all. After the conversion it has 0, exactly as if it had not been found at all.</p>
+<p>This is the weakness of the method. The conversion depends on which other pages happen to be in the list. A single outlier at the top presses all the others down to almost 0. RRF does not have this problem.</p>
+<h3>Finding alpha</h3>
+<p>How large should alpha be? Do not guess. Take questions for which you know the right page, try out several values and measure.</p>
 {run('alpha')}
+<p>The measured value is the MRR. For each question you look at the place where the right page stands. In first place there is 1 point, in second 1/2, in third 1/3. Then you take the average.</p>
+<p>With alpha 0, so only words, it is 0.556. With 0.25 and 0.5 it is 0.833, with 0.75 it falls to 0.667, and with 1 it is 0.833 again. This up and down looks strange. The reason is that there are only three questions. One single question that changes its place moves the average considerably. With three questions you cannot choose a value. You need at least fifty, better two hundred. The example is so small so that you can recalculate it, and it also shows how easily you can deceive yourself with too little data.</p>
 {versus('RRF or weighted sum', ['', 'RRF', 'Weighted sum'], [
     ['Needs', 'Only ranks', 'Normalised scores'],
     ['Tuning', 'k, usually left at 60', 'alpha, tune on labelled questions'],
@@ -159,24 +203,36 @@ K.lesson('weighted', 'Weighted fusion and tuning alpha', f'''
     ['Best when', 'No labelled data yet', 'You can measure and tune'],
     ['Where', 'Elasticsearch rrf retriever, pgvector examples, Pinecone advice', 'Weaviate alpha, OpenSearch normalization processor']],
     'Start with RRF. Move to a tuned weighted sum when you have labelled questions to tune on.')}
+<p>Sebastian Bruch, Siyu Gai and Amir Ingber compared both methods carefully in 2023. A well-chosen alpha was better than RRF, and not much data was needed for the choice. But without any test questions at all RRF is the safer choice. So begin with RRF, collect real questions, and then see whether a weighted sum brings more.</p>
+<h3>What hybrid search cannot do</h3>
+<p>It joins two lists. If the right page is in neither of them, joining does not help. And it does not read the pages. It does not know whether a page answers the question or merely contains the same words. For that there is a further step, in which a model looks at question and page together. It is called re-ranking and is the next chapter.</p>
+<p>A wrong belief that you meet often: that hybrid search always costs double the time. Both searches can run at the same time, and the word search is usually finished in one or two milliseconds. What it costs is a second index and a little care. For that you get rid of the most embarrassing errors.</p>
 ''', kw=['weighted sum', 'convex combination', 'alpha', 'min max normalisation', 'Weaviate alpha', 'tuning'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners know two kinds of search can be combined. Intermediate learners write RRF in SQL. Professionals tune fusion on labelled questions and fix tokenizer traps such as product codes. Experts combine hybrid retrieval with re-ranking, query rewriting and per domain tuning.')}
+<h3>From two lists to one habit</h3>
+<p>At the beginning you are glad to be able to write the long SQL query. Keep it and turn it into a function in your database, then you only have to write it once.</p>
+<p>The next step is to look at the questions. Collect a hundred real ones and sort them roughly: with codes, with names, whole sentences, single words. You will then see where which half helps. In a shop for spare parts perhaps 60 percent of all questions contain a number. In a help centre for an app it is 2 percent.</p>
+<p>Experts treat different questions differently. If a question contains something that looks like an article number, the words get more weight. If it is a long sentence, the meaning gets more. A simple rule in the program often achieves more than a week of fine tuning.</p>
 {ladder(
     '<p>Ask two different searches, trust what both agree on.</p>',
     '<p>tsvector and GIN, RRF with k = 60, full outer join.</p>',
     '<p>Weighted fusion with tuned alpha, code aware tokenising, top N per list chosen by measurement.</p>',
     '<p>Learned sparse plus dense, re-ranking on top, per domain fusion, online tests.</p>')}
 {grow('Explain hybrid search.', 'Write hybrid SQL with RRF.', 'Tune and ship hybrid retrieval.')}
+<h3>The word half by yourself</h3>
+<p>In the exercise you write the part <code>keyword</code> from the big query on its own, with an or. Remember that after the points you also sort by id, so that the order is clear when points are equal.</p>
 {pglab('Keyword list with or', 'Using <code>docs</code> with its <code>tsv</code> column, return <b>id</b> of every row matching <code>websearch_to_tsquery(&#39;english&#39;, &#39;money or battery&#39;)</code>, ordered by <code>ts_rank_cd</code> descending, then id.',
        "SELECT id FROM docs ORDER BY id;",
        """SELECT id FROM docs, websearch_to_tsquery('english', 'money or battery') q
 WHERE tsv @@ q ORDER BY ts_rank_cd(tsv, q) DESC, id;""", setup_sql=HELP, hint='Join with the query, filter with @@, order by ts_rank_cd descending then id.')}
+<h3>Count what it brings</h3>
+<p>In your lab you count for 20 questions how often the right piece is among the first five: with meaning alone, with words alone and with both. These three numbers are the best argument when somebody asks you why the system became more complicated.</p>
 {lab('Hybrid on your lab', 'Add a generated tsvector column and a GIN index to your chunks table. For 20 questions, compare the top 5 from vector only, keyword only and RRF hybrid. Count how often the right chunk is in the top 5 for each.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Searching by words finds exact terms, searching by meaning finds different wordings, and hybrid search joins both. PostgreSQL brings the word half along, but it splits codes and joins words with AND. RRF adds up points for places and needs no settings. A weighted sum uses the points themselves and can be better if you determine alpha with enough test questions. Fetch more candidates from each list than you want to show.</p>
 {recap([
     '<b>Hybrid</b> = keyword plus vector search, fused. Each covers the other’s blind spot.',
     '<b>PostgreSQL keyword half</b>: generated tsvector, GIN, websearch_to_tsquery, ts_rank_cd.',
