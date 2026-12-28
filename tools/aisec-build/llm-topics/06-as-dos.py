@@ -66,25 +66,43 @@ print(admit("ravi", "x" * 50_000, 2_000))
 ''')
 
 K.lesson('what', 'Unbounded consumption: when use becomes abuse', f'''
-{talk('Every call to a large model costs money and computing time. If an app has no limits, one user or one script can send huge prompts, ask for huge answers, or send thousands of requests, and make the service slow for everyone or run up an enormous bill. That is sometimes called denial of wallet. OWASP lists this as LLM10, unbounded consumption, in 2025. It also covers using an API to copy a model by asking it millions of questions, and attackers stealing cloud keys to run models on someone else’s bill, which Sysdig called LLMjacking in May 2024, with possible costs of over 46,000 dollars a day for the victim.')}
+<h3>The guest with the lunch boxes</h3>
+<p>At the all you can eat buffet somebody comes in with twelve lunch boxes. They have paid for one person. They do not break any law, they do not hit anybody, and after half an hour there is nothing left for the others. The landlord has made a loss.</p>
+{scene('an all you can eat buffet', '<p>A buffet works because most people eat a normal amount. If one person carries away trays of food for a whole party, the restaurant runs out and loses money. So restaurants set rules: one plate at a time, no takeaway. AI services need the same kind of rules.</p>')}
+<p>With an ordinary website an additional visitor costs almost nothing. With a language model every word costs money and computing time. A short question may cost a hundredth of a cent. A huge one with a long answer costs forty cents or more. If nobody sets a limit, the difference between a friendly user and a ruinous one is a factor of several thousand.</p>
+<p>There are three kinds of people who exploit this. The first do not mean any harm: a program with a mistake in it that sends the same request again and again in a loop. The second want to do you harm, by making the service slow or driving up the bill. In English this is called denial of wallet, an attack on the purse. The third want something: they ask systematically in order to copy the model, or they have stolen your key and let their own customers compute at your expense.</p>
 {wwh('Unbounded consumption is when requests use more compute, tokens or money than the service can afford, by accident or on purpose.',
      'It causes outages, huge bills, and can help copy a model through mass querying.',
      'Rate limits, quotas, length and output caps, timeouts, spend alerts and hard budgets, key protection and monitoring.')}
+<p>The security company Sysdig described the last kind in May 2024 and called it LLMjacking. According to its calculation such a theft can cost the victim more than 46,000 dollars a day. Usually it is only noticed when the bill arrives.</p>
 {risk('Without limits, one account can make the service unavailable for everyone, run up a bill large enough to hurt the business, or extract enough answers to copy the model.')}
-{scene('an all you can eat buffet', '<p>A buffet works because most people eat a normal amount. If one person carries away trays of food for a whole party, the restaurant runs out and loses money. So restaurants set rules: one plate at a time, no takeaway. AI services need the same kind of rules.</p>')}
 ''', kw=['unbounded consumption', 'LLM10', 'denial of service', 'denial of wallet', 'LLMjacking', 'model extraction', 'cost abuse'])
 
 K.lesson('limits', 'Rate limits with a token bucket', f'''
-{talk('The most common rate limit is the token bucket. Each user has a bucket that holds a few tokens and refills at a steady rate, such as one per second. Each request takes one token. If the bucket is empty, the request is refused with the HTTP status 429, Too Many Requests. This lets people make short bursts, which feels natural, but stops a steady flood. For LLMs, apply limits to model tokens too, not just to request counts, because one request can be a hundred times bigger than another.')}
+<h3>The jar with the sweets</h3>
+<p>A grandmother has a jar with sweets. There are at most four in it. Every two minutes she puts one in, but never more than four. A child who comes by now and then always gets one. A child who comes four times in a row also gets four. On the fifth time the jar is empty, and it has to wait.</p>
+<p>This is the token bucket, the most widespread way of limiting. It has two numbers: how large the jar is, and how fast it is refilled. The size decides how much may be done at one go. The speed decides how much is possible in the long run.</p>
 {fx('Token bucket refill', 'tokens = min(size, tokens + elapsed &times; rate)', 'Then a request is allowed if tokens is at least 1, and one token is taken.', key=True)}
+<p>The formula says: what is in it now is what was in it before, plus the time that has passed multiplied by the speed, but never more than the jar holds. If there is at least 1 in it, the request may pass, and one is taken out.</p>
 {viz('asbucket')}
+<p>Let us work through the animation. The jar holds 4 and is refilled with 0.5 per second. At 0.0 seconds the first request comes: 3 are left. At 0.2 seconds 0.2 × 0.5 = 0.1 has been added, so 3.1, minus one is 2.1. In this way it goes down quickly: 1.2, then 0.3. At 0.8 seconds there is 0.4 in it. That is less than 1, so the answer is &ldquo;429&rdquo;, the number with which web servers say &ldquo;Too Many Requests&rdquo;. Then the user waits. At 6.0 seconds there is enough in it again.</p>
+<p>In the end 7 were allowed and 3 refused. Nobody was locked out for long, and nobody had to notice anything if they behaved like a human being. Choose &ldquo;A script flooding requests&rdquo; and watch how almost everything is turned away. Then &ldquo;A normal user&rdquo;: not a single refusal. This is the aim of a good limit. Ordinary people never learn that it exists.</p>
 {run('bucket')}
+<p>The program has a jar of 5 with a speed of 1. Ten requests, and in the output there are first five times &ldquo;ok&rdquo;, then twice &ldquo;429&rdquo;. Check the seventh at 0.6 seconds: 5 have been taken, 0.6 have been added, and that is less than 1. At 2.0 seconds a little more than 2 are there again, hence two times &ldquo;ok&rdquo;, and then it is over once more.</p>
+<h3>Counting the right thing</h3>
+<p>Now comes a trap. If you count requests, then &ldquo;Hello&rdquo; counts as much as a text of 300 pages. Somebody who wants to do you harm sends few and huge ones. So count what costs you something: the tokens, meaning the pieces of words. &ldquo;At most 20 requests per minute and at most 40,000 tokens per minute&rdquo; is a sensible pair. Whichever is reached first applies.</p>
+<p>And for whom do you count? For each signed-in account is best. By internet address is difficult, since an entire school can have the same one. Whoever is not signed in gets a small jar.</p>
 ''', kw=['rate limit', 'token bucket', 'HTTP 429', 'burst', 'refill rate', 'requests per minute', 'tokens per minute'])
 
 K.lesson('caps', 'Caps, quotas and budgets', f'''
-{talk('Rate limits control speed. Caps control size. Set a maximum input length and reject or trim anything larger. Always set the maximum output tokens on every model call. Set timeouts so a stuck request does not hold resources forever. Give each user or customer a daily token quota. Set spend alerts at, say, 50, 80 and 90 percent of the monthly budget, and a hard stop for non critical features at 100 percent. For agents, cap the number of steps per run, as you saw in the last chapter. Cheap checks should run before the expensive model call, not after.')}
+<h3>The size of the suitcase</h3>
+<p>At the airport there are two rules. One says how many pieces of luggage. The other says how heavy each may be. So far we have only had the first.</p>
 {run('guard')}
+<p>The program checks before each expensive call, and the order is well considered: from cheap to expensive. Is the text too long? With 50,000 characters it is, refused. Has this person used up their share for the day? Asha has 195,000, wants 8,000 more, and that would be 203,000 with a limit of 200,000: refused. Is the budget for the month almost gone? Then the request gets through, but somebody receives a message.</p>
+<p>Notice that Ravi, with 10,000, only gets &ldquo;admit, but alert&rdquo;. It is not his fault that the budget is at 94 per cent. Personal limits and the limit for the entire house are two different things, and you need both.</p>
 {run('cost')}
+<p>And here you can see what it is about. Let us calculate it. One request with 100,000 tokens in and 8,000 out: 100,000 × 3 ÷ 1,000,000 = 0.30 dollars, plus 8,000 × 15 ÷ 1,000,000 = 0.12, together 0.42. Times 50,000 requests a day is 21,000 dollars. From a single user.</p>
+<p>With limits: 8,000 in and 1,000 out are 0.024 + 0.015 = 0.039. Times 500 is 19.50. So the same person, with the same bad intention, costs you a thousand times less. Not a single line of artificial intelligence was needed for this. Three numbers in a settings file were enough.</p>
 {controls([
     ['Input length cap', 'Rejects or trims huge prompts', 'API gateway'],
     ['max_tokens on every call', 'Stops huge answers', 'Model client'],
@@ -92,21 +110,32 @@ K.lesson('caps', 'Caps, quotas and budgets', f'''
     ['Per user quota', 'Limits daily tokens per account', 'Usage service'],
     ['Spend alerts and hard budgets', 'Warns, then stops non critical use', 'Billing'],
     ['Caching', 'Repeated questions cost nothing extra', 'App layer']])}
+<h3>What people forget</h3>
+<p>The length of the answer. Many limit the input and leave the output open. But output tokens usually cost several times as much as input tokens, in our example five times. &ldquo;Count from one to a million&rdquo; is a very short question. So give a maximum length with every call.</p>
+<p>Repeating. If a request fails, many programs try again automatically. Three attempts at three levels one below the other make 3 × 3 × 3 = 27 calls out of one. Decide on one single place where repeating is allowed.</p>
+<p>And the hard end. What happens at 100 per cent of the budget? If everything is switched off, then an attacker has reached their aim: the service is down. It is better to go down in steps. First the expensive extras go off, then a smaller model takes over, and signed-in customers keep going longest.</p>
 ''', kw=['max_tokens', 'input cap', 'timeout', 'quota', 'budget alert', 'hard limit', 'caching'])
 
 K.lesson('keys', 'Protect the keys, watch the bill', f'''
-{talk('LLMjacking works because cloud and API keys leak: in code pushed to public repositories, in logs, or from compromised servers. Store keys in a secret manager, give each app its own key with the smallest permissions, rotate keys regularly, and turn on secret scanning in your code repositories. Watch usage per key and per model. Alerts should fire when a key that normally makes 100 calls an hour suddenly makes 10,000, when a model you never use is called, or when calls come from an unusual region.')}
+<h3>Somebody is driving with your fuel card</h3>
+<p>A company gives its drivers a card for filling up. One day it lies on the ground in a car park. The finder does not break anything open. They fill up, day after day, and pass the card on to friends. In the company it is noticed at the end of the month.</p>
+<p>An API key is this card. Whoever has it computes at your expense. And it gets lost easily: somebody writes it into the code to try something out quickly and uploads it to a public place. There are programs that search such places all day long. It often takes only minutes.</p>
+<p>Four habits protect you. Keys lie in a vault and never in the code. Every application has its own, so that you can block one without all of them standing still. Every key may only do what is necessary, and it has a limit of its own. And it is changed regularly, so that a lost one becomes worthless at some point.</p>
 {detect([
     ['Usage per key jumps tenfold', 'Usage dashboard', 'Rotate the key, investigate'],
     ['Calls to a model you never use', 'Cloud billing by model', 'Disable unused models, check for stolen keys'],
     ['Many max length requests from one account', 'Gateway logs', 'Lower that account’s quota'],
     ['Systematic varied questions at scale', 'Query pattern analysis', 'Possible model extraction, throttle and review'],
     ['Spend at 90 percent of budget mid month', 'Billing alert', 'Find the cause before the hard stop']])}
+<h3>The first hour after a theft</h3>
+<p>It is 14:00, and the display shows ten times as much consumption as usual. What do you do?</p>
+<p>First: block the key. Not &ldquo;have a look first&rdquo;. A wrongly blocked key costs you ten minutes of annoyance, and a stolen one costs thousands each hour. Second: issue a new one and start your application with it. Since you have a separate one for each application, only one is affected. Third: look at which models were called and from where. Fourth: search for the place where it got out, or else the new one will be gone tomorrow as well. Fifth: write to the provider. With an honest report and quick action some are accommodating about the bill.</p>
+<p>In order for this to work at 14:00, somebody has to receive the alarm. A budget alarm that goes to the mailbox of a former employee is one of the most frequent findings of all.</p>
 {see('ai-security', 'as-extract', 'Model extraction and IP protection', 'Copying a model through its API is covered in the Securing ML models section.')}
 ''', kw=['API keys', 'secret manager', 'key rotation', 'secret scanning', 'usage monitoring', 'LLMjacking', 'anomaly'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that AI calls cost money and need limits. A student builds token buckets, caps and quotas. A professional sets budgets and alerts per key and model, and spots extraction patterns. An expert designs fair sharing for multi tenant platforms and capacity planning.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Every question to an AI costs something, so set fair limits.</p>',
     '<p>Token bucket rate limits, max_tokens, input caps, quotas.</p>',
@@ -114,9 +143,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Fair scheduling across tenants, adaptive limits, capacity and cost engineering.</p>')}
 {grow('Know that use costs money.', 'Set limits and alerts.', 'Engineer fair, resilient platforms.')}
 {deep('fair share across customers', '<p>In a shared service, one big customer must not starve the others. Weighted fair queuing gives each tenant a share of capacity, and adaptive limits lower a tenant’s rate when the system is busy. This is the same idea networks use to share bandwidth.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We are too small for anybody to attack us.&rdquo; Nobody has to choose you. The programs that look for keys do not know how large you are. And the most frequent cause of a huge bill is not an attacker at all but a loop in one&rsquo;s own code on a Friday evening. A limit protects you from strangers and from yourself.</p>
 ''', kw=['beginner', 'expert', 'fair queuing'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Look up three numbers for your own project: the maximum length of an answer, the daily limit for each user, and the address to which the budget alarm goes. If you cannot find one of them, then it is probably not set. That can be put right in five minutes.</p>
 {recap([
     '<b>LLM10</b>: denial of service, denial of wallet, extraction by mass querying, LLMjacking (Sysdig 2024).',
     '<b>Token bucket</b>: size plus refill rate, 429 when empty. Limit tokens, not just requests.',
