@@ -55,37 +55,62 @@ for q in open_items:
 ''')
 
 K.lesson('what', 'Why transparency matters', f'''
-{talk('Imagine buying medicine with no label: no ingredients, no dose, no warnings. Nobody would accept that, yet many AI models are shipped with little more than a name. Transparency means writing down, in plain words, what a model or dataset is for, how it was made, how well it works for different people and where it fails. That lets the next team use it safely, lets auditors check it and lets affected people understand it. In October 2023 Stanford’s first Foundation Model Transparency Index scored ten major model developers on 100 indicators. The average score was only 37 out of 100.')}
+<h3>The medicine without a leaflet</h3>
+<p>In the cupboard you find a little bottle of white tablets. No label. Your grandmother says that they helped her against something once. Would you take one?</p>
+<p>Yet people take over models in just this way. In a folder lies <code>model_final_v2_new.pkl</code>. Somebody trained it two years ago, and they have since left. It &ldquo;worked quite well&rdquo;. Nobody knows with which data, for whom, or for which purposes it was never intended. And tomorrow it is to be used to decide about loans.</p>
 {wwh('Transparency is clear, honest documentation of an AI system: its purpose, data, testing, limits and who is responsible, shared with the people who need it.',
      'People downstream cannot use, audit or challenge what they cannot see, and laws such as the EU AI Act now require this documentation.',
      'Use standard formats: datasheets for data, model cards for models, system cards for whole systems, and an AI BOM for parts, kept up to date with every release.')}
+<p>A leaflet does not make a medicine better. It makes it possible to use it correctly. It says: for headaches. Not for children under six. Not together with alcohol. In 1 of 1,000 cases it causes a rash. Precisely these four kinds of information are what we need for a model.</p>
+<p>In October 2023 researchers at Stanford asked how much the ten largest providers tell about their models. Out of 100 points the average was 37. The later editions showed that it goes up and down. So even at the top it is not a matter of course.</p>
 {risk('Without documentation, a model built for one purpose gets reused for another, its known weak spots are forgotten, and when something goes wrong nobody can say what data or version was involved.')}
+<h3>Who is reading</h3>
+<p>Write down for whom it is meant before you begin. The colleague who wants to build it in asks: &ldquo;Can I use it for this?&rdquo; The auditor asks: &ldquo;Did you test it for all groups?&rdquo; And the person who has been refused asks: &ldquo;Whom can I call?&rdquo; The same document has to give all three an answer.</p>
 ''', kw=['transparency', 'documentation', 'Foundation Model Transparency Index', 'accountability', 'disclosure'])
 
 K.lesson('cards', 'Model cards and datasheets', f'''
-{talk('In 2019 Margaret Mitchell and colleagues proposed model cards: a short document shipped with every model. It covers who made it and when, intended uses and uses that are out of scope, the factors that matter (such as groups of people or conditions), metrics, evaluation data, training data, ethical considerations, and caveats. A key idea is to report results separately for different groups, not just one overall number. Datasheets for datasets, from Timnit Gebru and colleagues (2018), do the same for data, with questions about why it was made, what is in it, how it was collected and with what consent, how it was cleaned and labelled, and what it should not be used for. Hugging Face shows a model card on every model page.')}
+<h3>A form with nine questions</h3>
+<p>In 2019 Margaret Mitchell and her colleagues suggested giving every model a card, no longer than two pages. It is called a model card, and it has become a standard around the world.</p>
+<p>Two of its fields are worth more than all the others together. The first is &ldquo;out of scope&rdquo;: what is this model not intended for? This is uncomfortable to write down, and that is why it is left out so often. &ldquo;Not suitable for automatic refusals.&rdquo; &ldquo;Not tested on children.&rdquo; One sentence like this can prevent a disaster.</p>
+<p>The second is the results by group. &ldquo;Accuracy 91 per cent&rdquo; hides more than it shows. &ldquo;91 overall, 92 for men, 90 for women, 71 for people over 75&rdquo; is a completely different piece of information, and it leads straight to a decision.</p>
 {viz('astransp')}
+<p>In the animation you can switch parts of the card on and off. At the beginning the results by group and the contact are missing. Now three people come and ask questions. The one who wants to use it gets an answer to both. The auditor asks, &ldquo;Was it tested for bias?&rdquo;, and there is silence. The person affected asks, &ldquo;Whom do I contact?&rdquo;, and there is silence again. 4 of 6. Switch on both fields and play it again. Then try the third suggestion, a card with nothing but the purpose. Many real cards look like this.</p>
 {run('card')}
+<p>The program prints a finished card for a loan model. Read it as though you had to decide tomorrow whether to use it. &ldquo;Not for automatic rejection&rdquo;: good, so there must be a human being there. &ldquo;0.80 women, 0.82 men&rdquo;: the difference is small. &ldquo;Weak for applicants with no credit history&rdquo;: this concerns young people and immigrants, so what do we do with them? In six lines you have learned what you would otherwise have found out after six months.</p>
+<h3>The same for data</h3>
+<p>A model is only as good as what it learned from. So data need a leaflet as well. Timnit Gebru and her colleagues had the idea from electronics: every resistor for a few cents comes with a data sheet, on which it says at what temperature it works. Collections of data that cost millions had nothing.</p>
 {run('datasheet')}
+<p>The program checks five questions. Three have been answered, two are open. And look at which ones: how were the data collected and with whose consent, and may they be used for something else? Those are the two uncomfortable ones. If nobody knows the answer, then that is an answer as well, and one has to write it down: &ldquo;Unknown. The person who collected them has left the company.&rdquo; An honest gap is better than a nice sentence.</p>
 ''', kw=['model cards', 'Mitchell 2019', 'datasheets for datasets', 'Gebru', 'intended use', 'out of scope', 'disaggregated evaluation', 'Hugging Face'])
 
 K.lesson('system', 'System cards, AI BOMs and the law', f'''
-{talk('A model card describes one model, but users meet whole systems: the model plus prompts, filters, tools and people. A system card describes that whole system, including safety testing and what was done about the risks found. OpenAI published a system card with GPT-4 in March 2023, and other labs now do the same. The AI BOM from the supply chain chapter lists every part. The EU AI Act turns much of this into law. High risk systems need technical documentation listed in Annex IV (Article 11) and clear instructions for use for deployers (Article 13). Providers of general purpose AI models must keep technical documentation, give information to downstream providers and publish a summary of training content using a template the European Commission released in July 2025 (Article 53).')}
+<h3>The engine and the car</h3>
+<p>A model card describes the engine. But nobody drives an engine. They drive a car, with brakes, with airbags, with a speed limit. Two cars with the same engine can be of very different safety.</p>
+<p>What people really use is a system: the model, and in addition the instructions, the filters, the tools, the people who watch. A system card describes the whole thing. It also says what one was afraid of beforehand, how one tested it, what was found and what was done about it. When GPT-4 appeared in March 2023, such a card was published with it, and other providers do the same.</p>
+<p>If you want to learn how professionals think about dangers, then read one of these. They are free, they are fairly easy to read, and they are full of real examples.</p>
 {table(['Document', 'Describes', 'Main readers'], [
     ['Datasheet', 'A dataset', 'Data and model teams, auditors'],
     ['Model card', 'One model', 'Developers, deployers, auditors'],
     ['System card', 'A whole AI product', 'Users, public, regulators'],
     ['AI BOM', 'Every part and its origin', 'Security and supply chain teams'],
     ['Annex IV file', 'A high risk system for the EU AI Act', 'Notified bodies, regulators']])}
+<h3>From good custom to law</h3>
+<p>What began as a suggestion by researchers is now partly law in Europe. Whoever builds a high risk system there has to have technical documentation, and a list in the law, Annex IV, says what has to be in it. And those who use it have to receive instructions that they can understand. The providers of large general models have had duties of their own since August 2025, including a summary of what they trained with.</p>
 {law([
     ['August 2025', 'EU AI Act Article 53 duties for general purpose AI providers apply, with the training content summary template from July 2025'],
     ['As high risk rules phase in', 'Article 11 and Annex IV technical documentation, Article 13 instructions for use']])}
+<p>If you compare Annex IV with a good model card, you will find most things again: purpose, data, results, limits, supervision by people. Whoever fills in their cards properly has already done half of the work. Whoever begins only when the letter from the authority arrives has to try to remember what happened two years ago.</p>
 {see('ai-security', 'as-supply', 'The AI supply chain', 'The AI BOM and how to verify each part.')}
 ''', kw=['system cards', 'GPT-4 system card', 'AI BOM', 'EU AI Act Annex IV', 'Article 13', 'Article 53', 'training content summary'])
 
 K.lesson('practice', 'Making documentation real', f'''
-{talk('Documents written once and forgotten do more harm than good, because they give false comfort. Good teams treat documentation like code. The card lives next to the model in version control, is filled in from real pipeline results where possible, and a release check blocks any model whose card is missing key sections. Write for the reader: a deployer needs to know when not to use the model, an affected person needs plain words and a contact. Be honest about limits. A card that only shows good numbers is marketing, not transparency.')}
+<h3>The recipe book with yellow notes</h3>
+<p>There are two kinds of recipe books. One stands on the shelf, beautiful and unread. The other lies beside the stove, has grease stains and little notes in it: &ldquo;less sugar&rdquo;, &ldquo;20 minutes were enough&rdquo;. Only the second one is alive.</p>
+<p>Documentation dies if it lies somewhere else than the work. So put the card right beside the model, in the same place as the code. Whoever changes the model has to touch the card as well, in the same step.</p>
+<p>And let a machine check that it is there.</p>
 {run('lint')}
+<p>The program looks at a card and lists what is missing or empty. Here it is the out of scope use and the results by group, so the two most important ones. In the last line it says: release allowed: False. The model does not go out. This sounds strict and is a relief. Nobody has to argue and nobody has to be the unpleasant one. The machine says no until it is filled in.</p>
+<p>Even better: let it fill in itself what it can. The numbers from the last test can be entered automatically. Then they are never out of date. The human being writes only what no machine knows: what is it for, what not, what are we worried about?</p>
 {controls([
     ['Card in version control', 'Card and model versions stay matched', 'Model repository'],
     ['Auto filled metrics', 'Numbers come from real evaluation runs', 'Training pipeline'],
@@ -97,10 +122,13 @@ K.lesson('practice', 'Making documentation real', f'''
     ['Fill', 'Use the Hugging Face model card template sections: uses, out of scope, bias and limits, training, evaluation.'],
     ['Check', 'Make sure evaluation results are split by the groups and conditions that matter.'],
     ['Keep current', 'Update the card in the same commit as every new model version.']])}
+<h3>A test in five minutes</h3>
+<p>Give your card to somebody from another department. They read it, put it down, and then you ask three questions. What is this model for? What should one not use it for? What would you do if you thought it was wrong? If they can answer all three, the card is good. If they begin to turn the pages, it is too long. If they say, &ldquo;It works with gradient boosting&rdquo;, then you wrote it for yourself.</p>
+<p>And be honest. A card without a single weakness is advertising. Every reader with a little experience becomes suspicious at once. If there is a sentence such as &ldquo;We did not test it with people over 75&rdquo;, then one believes the rest too.</p>
 ''', kw=['docs as code', 'release gate', 'honest limitations', 'plain language', 'Hugging Face model card template'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows a model should come with a label. A student writes a model card and a datasheet. A professional builds documentation into the pipeline, writes system cards and meets EU AI Act documentation duties. An expert designs documentation programs across an organisation and contributes to standards.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Every model needs a clear label: what it is for and where it fails.</p>',
     '<p>Model cards, datasheets, results split by group.</p>',
@@ -108,9 +136,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Organisation wide documentation programs, transparency indices, standards work.</p>')}
 {grow('Label your models.', 'Write cards and datasheets.', 'Run documentation as a program.')}
 {deep('transparency versus security', '<p>Some details, such as exact filters or system prompts, can help attackers if published. Good practice is layered disclosure: share full detail with regulators and auditors under confidentiality, give deployers what they need to use the system safely, and give the public a clear summary.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;Being transparent means publishing everything, including the code and the data.&rdquo; It means giving everybody what they need in order to decide. For a patient a hundred thousand lines of code are no transparency. Two honest sentences are. And some things may not be published at all, for example personal data or exact limits that fraudsters would exploit.</p>
 ''', kw=['beginner', 'expert', 'layered disclosure'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Write a card for something that you know well, your bicycle for example: what is it for, what not, where are its weaknesses, whom does one ask. It takes ten minutes. After that the card for a model will no longer seem strange to you.</p>
 {recap([
     '<b>Why</b>: people cannot use, audit or challenge what they cannot see. FMTI 2023 average was 37 out of 100.',
     '<b>Model cards</b> (Mitchell 2019): uses, out of scope, data, results by group, limits, contact.',
