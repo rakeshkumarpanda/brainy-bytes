@@ -76,6 +76,10 @@ K.lesson('kinds', 'Synced passkeys and device bound passkeys', f'''
 <p>For the few people who can change everything, the administrators, a different consideration applies. For them an attacker will take the trouble to attack even their private cloud account. Here you want to be certain that the login was done by somebody who was holding this one object in their hand. NIST says the same in its language: synced is allowed up to level AAL2, and AAL3 demands a key that cannot be exported.</p>
 {note('Synced is only as safe as the account it syncs through. Protect that cloud account with a strong passkey or security key too.', 'warn')}
 <p>And always give out two. A security key with a red ribbon for every day and one with a blue ribbon for the drawer at home. Register both at once. A second key that is registered only after the first has been lost comes too late.</p>
+<h3>Where the synced copies really are</h3>
+<p>&ldquo;Encrypted end to end&rdquo; is easily said, so let us follow one passkey on its journey. Ana creates it on her phone. The phone encrypts it with a key that only her own devices have. The encrypted package goes to the provider&rsquo;s computer. There it lies like a sealed box in a storage hall. The provider can keep it, copy it and pass it on, but not open it.</p>
+<p>Now Ana buys a laptop. It fetches the box, but it does not have the key yet either. For this one of her existing devices has to agree, or she has to type in the unlocking code of her phone. Only then can the laptop open the box. This is the moment that an attacker would have to get through. The password of the provider&rsquo;s account on its own is therefore usually not enough. They also need the code of a device or an existing device.</p>
+<p>From this follow two pieces of advice that you can pass on to anyone. Choose a proper code for the phone, six digits at least and not the year of your birth, since it also protects the passkeys. And if somebody calls and asks you to &ldquo;confirm a new device&rdquo;, then it is always no.</p>
 ''', kw=['synced passkey', 'device bound passkey', 'multi device credential', 'single device credential', 'security key', 'YubiKey', 'AAL2', 'AAL3', 'backup eligible'])
 
 K.lesson('ux', 'How people actually use passkeys', f'''
@@ -140,6 +144,10 @@ for (const [flags, admin] of cases) {
 <p>In the third step you see an important attitude. The program does not say &ldquo;no&rdquo; to the administrator. It says what is missing. A system that refuses without explaining produces calls to the help desk, and a system that says &ldquo;please insert your security key&rdquo; does not.</p>
 <h3>Where to put such a rule</h3>
 <p>Do not write it into every page of your application. It belongs in the place where decisions are made, in the identity provider or in the policy engine from the second chapter. There it might be: &ldquo;For everyone in the group administrators: only device bound keys.&rdquo; If the rule changes, one line changes.</p>
+<h3>What a server should keep about each passkey</h3>
+<p>When somebody registers a passkey, you store the public key. Store a few more things with it, since you will need them later. The date of registration and of the last use. A name that the person understands, such as &ldquo;Ana&rsquo;s phone&rdquo;. The two marks for copyable and copied. And the type of device, if it was given.</p>
+<p>With these you can build a page that people really use: &ldquo;You have three passkeys: phone, used today. Laptop, used on Monday. Security key, last used in March.&rdquo; Beside each of them there is a button for removing. If somebody finds a fourth one there that they do not know, then they have discovered a break-in, without any security department.</p>
+<p>Never let the last passkey be removed without another way being there, or else the person locks themselves out. And when one is removed, send a message to all channels. It is the same rule as for changing a password.</p>
 ''', kw=['BE flag', 'policy', 'admin', 'step up', 'classify passkey'])
 
 K.lesson('rollout', 'Rolling out passkeys at a company or on a website', f'''
