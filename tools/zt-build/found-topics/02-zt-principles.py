@@ -56,7 +56,7 @@ K.lesson('history', 'Where zero trust came from', f'''
 <p>In 2010 John Kindervag worked for the research company Forrester and wrote a report with an unusual thesis. The error in our networks, he said, is the word &ldquo;trust&rdquo; itself. Networks have a trusted side and an untrusted one, and everything goes wrong because of this division. Take the word out completely. He called this zero trust.</p>
 <p>At first this was only an idea on paper. The proof that it could be done came from a company that had learned it the hard way.</p>
 <h3>Google closes its own inside</h3>
-<p>In 2009 Google and several dozen other companies were attacked. The attack became known as Operation Aurora, and it is attributed to groups from China. The attackers had got into the network, and inside it they found little resistance.</p>
+<p>In 2009 Google and more than twenty other companies were attacked. The attack became known as Operation Aurora, and it is attributed to groups from China. The attackers had got into the network, and inside it they found little resistance.</p>
 <p>Google drew a radical conclusion. The company decided that its own office network should no longer be anything special. An employee sitting at their desk in the headquarters should have exactly the same rights as one in a café: none, as long as nothing has been proved. Every internal program was put behind a gate that looks at the person and the device. The VPN, the tunnel into the internal network, was no longer needed for most employees.</p>
 <p>The project was called BeyondCorp, and in December 2014 Google described in a paper how it had been done. It took years. But from then on nobody could say that it was impossible with tens of thousands of employees.</p>
 <h3>From an idea to a rule</h3>
