@@ -1,0 +1,224 @@
+{
+"as:receive": {
+"go": {
+"sha": "e74db35b90bb66f8",
+"wants": [
+"[[51,52,53],53,[]]",
+"[[51,52],52,[53]]",
+"[[],50,[]]",
+"[[],0,[1,4]]",
+"[[1,2,3],3,[]]"
+],
+"run": true
+},
+"java": {
+"sha": "d0294a703c34a9c9",
+"wants": [
+"([51, 52, 53], 53, [])",
+"([51, 52], 52, [53])",
+"([], 50, [])",
+"([], 0, [1, 4])",
+"([1, 2, 3], 3, [])"
+],
+"run": true
+},
+"javascript": {
+"sha": "03bd2a1d2ca56d9d",
+"wants": [
+"[[51,52,53],53,[]]",
+"[[51,52],52,[53]]",
+"[[],50,[]]",
+"[[],0,[1,4]]",
+"[[1,2,3],3,[]]"
+],
+"run": true
+},
+"rust": {
+"sha": "cfece9102f61f1dd",
+"wants": [
+"([51, 52, 53], 53, [])",
+"([51, 52], 52, [53])",
+"([], 50, [])",
+"([], 0, [1, 4])",
+"([1, 2, 3], 3, [])"
+],
+"run": true
+},
+"typescript": {
+"sha": "2f42214c2f847bfd",
+"wants": [
+"[[51,52,53],53,[]]",
+"[[51,52],52,[53]]",
+"[[],50,[]]",
+"[[],0,[1,4]]",
+"[[1,2,3],3,[]]"
+],
+"run": true
+}
+},
+"as:ticks": {
+"go": {
+"sha": "7a5d43b4775430fd",
+"wants": [
+"\"read\"",
+"\"delivered\"",
+"\"sent\"",
+"[5,4]",
+"[9,9]"
+],
+"run": true
+},
+"java": {
+"sha": "ddca5ce0eb6f0f73",
+"wants": [
+"read",
+"delivered",
+"sent",
+"(5, 4)",
+"(9, 9)"
+],
+"run": true
+},
+"javascript": {
+"sha": "a112a683164948b7",
+"wants": [
+"\"read\"",
+"\"delivered\"",
+"\"sent\"",
+"[5,4]",
+"[9,9]"
+],
+"run": true
+},
+"rust": {
+"sha": "8621007e76d2c1e9",
+"wants": [
+"\"read\"",
+"\"delivered\"",
+"\"sent\"",
+"(5, 4)",
+"(9, 9)"
+],
+"run": true
+},
+"typescript": {
+"sha": "5da7dff26b123cc4",
+"wants": [
+"\"read\"",
+"\"delivered\"",
+"\"sent\"",
+"[5,4]",
+"[9,9]"
+],
+"run": true
+}
+},
+"estimate": {
+"go": {
+"sha": "534a9d44c0872281",
+"out": "questions by polling    10,000,000 per second, 3,333 app servers\nmessages                   231,481 per second in the busy hour\nquestions without any news: 97.7%\nopen lines              20,000,000 on 200 gateways of 100,000 lines\nsigns of life              666,667 per second, one per line every 30 seconds\ntext per day          0.8 TB, per year with 3 copies 876 TB",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5b492061413b54a7",
+"out": "questions by polling    10,000,000 per second, 3,333 app servers\nmessages                   231,481 per second in the busy hour\nquestions without any news: 97.7%\nopen lines              20,000,000 on 200 gateways of 100,000 lines\nsigns of life              666,667 per second, one per line every 30 seconds\ntext per day          0.8 TB, per year with 3 copies 876 TB",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "00660685736374de",
+"out": "questions by polling    10,000,000 per second, 3,333 app servers\nmessages                   231,481 per second in the busy hour\nquestions without any news: 97.7%\nopen lines              20,000,000 on 200 gateways of 100,000 lines\nsigns of life              666,667 per second, one per line every 30 seconds\ntext per day          0.8 TB, per year with 3 copies 876 TB",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "f8072e30202a8b46",
+"out": "questions by polling    10,000,000 per second, 3,333 app servers\nmessages                   231,481 per second in the busy hour\nquestions without any news: 97.7%\nopen lines              20,000,000 on 200 gateways of 100,000 lines\nsigns of life              666,667 per second, one per line every 30 seconds\ntext per day          0.8 TB, per year with 3 copies 876 TB",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "f05fe512b9002999",
+"out": "questions by polling    10,000,000 per second, 3,333 app servers\nmessages                   231,481 per second in the busy hour\nquestions without any news: 97.7%\nopen lines              20,000,000 on 200 gateways of 100,000 lines\nsigns of life              666,667 per second, one per line every 30 seconds\ntext per day          0.8 TB, per year with 3 copies 876 TB",
+"run": true,
+"step": true
+}
+},
+"gateways": {
+"go": {
+"sha": "08408bf582aa3345",
+"out": "all four gateways are up\n  no. 1: 1 write, 4 calls, 160 phones reached, 40 get a push\ngateway 2 dies, and its sessions are still in the table\n    nobody listens on g2: 40 phones wait for their next connection\n  no. 2: 1 write, 4 calls, 120 phones reached, 40 get a push\na moment later the old sessions have ended, and the living gateways have renewed theirs\n  no. 3: 1 write, 3 calls, 120 phones reached, 80 get a push\nthe phones of gateway 2 connect to gateway 3 and ask for everything after no. 1\n  40 phones get [Or at nine?, Fine, nine.]\n  no. 4: 1 write, 3 calls, 160 phones reached, 40 get a push"
+},
+"java": {
+"sha": "b6cc946827a1f93c",
+"out": "all four gateways are up\n  no. 1: 1 write, 4 calls, 160 phones reached, 40 get a push\ngateway 2 dies, and its sessions are still in the table\n    nobody listens on g2: 40 phones wait for their next connection\n  no. 2: 1 write, 4 calls, 120 phones reached, 40 get a push\na moment later the old sessions have ended, and the living gateways have renewed theirs\n  no. 3: 1 write, 3 calls, 120 phones reached, 80 get a push\nthe phones of gateway 2 connect to gateway 3 and ask for everything after no. 1\n  40 phones get [Or at nine?, Fine, nine.]\n  no. 4: 1 write, 3 calls, 160 phones reached, 40 get a push"
+},
+"javascript": {
+"sha": "d8f0ce614b037b5c",
+"out": "all four gateways are up\n  no. 1: 1 write, 4 calls, 160 phones reached, 40 get a push\ngateway 2 dies, and its sessions are still in the table\n    nobody listens on g2: 40 phones wait for their next connection\n  no. 2: 1 write, 4 calls, 120 phones reached, 40 get a push\na moment later the old sessions have ended, and the living gateways have renewed theirs\n  no. 3: 1 write, 3 calls, 120 phones reached, 80 get a push\nthe phones of gateway 2 connect to gateway 3 and ask for everything after no. 1\n  40 phones get [ 'Or at nine?', 'Fine, nine.' ]\n  no. 4: 1 write, 3 calls, 160 phones reached, 40 get a push"
+},
+"rust": {
+"sha": "e99ecb9601eae1cc",
+"out": "all four gateways are up\n  no. 1: 1 write, 4 calls, 160 phones reached, 40 get a push\ngateway 2 dies, and its sessions are still in the table\n    nobody listens on g2: 40 phones wait for their next connection\n  no. 2: 1 write, 4 calls, 120 phones reached, 40 get a push\na moment later the old sessions have ended, and the living gateways have renewed theirs\n  no. 3: 1 write, 3 calls, 120 phones reached, 80 get a push\nthe phones of gateway 2 connect to gateway 3 and ask for everything after no. 1\n  40 phones get [\"Or at nine?\", \"Fine, nine.\"]\n  no. 4: 1 write, 3 calls, 160 phones reached, 40 get a push"
+},
+"typescript": {
+"sha": "3212375fe632e494",
+"out": "all four gateways are up\n  no. 1: 1 write, 4 calls, 160 phones reached, 40 get a push\ngateway 2 dies, and its sessions are still in the table\n    nobody listens on g2: 40 phones wait for their next connection\n  no. 2: 1 write, 4 calls, 120 phones reached, 40 get a push\na moment later the old sessions have ended, and the living gateways have renewed theirs\n  no. 3: 1 write, 3 calls, 120 phones reached, 80 get a push\nthe phones of gateway 2 connect to gateway 3 and ask for everything after no. 1\n  40 phones get [ 'Or at nine?', 'Fine, nine.' ]\n  no. 4: 1 write, 3 calls, 160 phones reached, 40 get a push"
+}
+},
+"numbers": {
+"go": {
+"sha": "2ba53f3fa925f377",
+"out": "one counter for everything\n  A takes number 1 and is slow\n  B takes number 2 and is fast\n  the phone loads everything and remembers 2\n  A is done. News after 2 for the phone: [] but the table holds 2\n\na counter for each chat, 8 phones write 100 messages each into chat 1\n  800 messages, 233 of them sent twice\n  stored: 800, numbers from 1 to 800, so there is no hole and no double\n  every repetition got the old number back: true\n  chat 2 was not touched, its last number is 0"
+},
+"java": {
+"sha": "f5f699a38017de94",
+"out": "one counter for everything\n  A takes number 1 and is slow\n  B takes number 2 and is fast\n  the phone loads everything and remembers 2\n  A is done. News after 2 for the phone: [] but the table holds 2\n\na counter for each chat, 8 phones write 100 messages each into chat 1\n  800 messages, 237 of them sent twice\n  stored: 800, numbers from 1 to 800, so there is no hole and no double\n  every repetition got the old number back: true\n  chat 2 was not touched, its last number is 0"
+},
+"javascript": {
+"sha": "ebb23ee2329c5282",
+"out": "one counter for everything\n  A takes number 1 and is slow\n  B takes number 2 and is fast\n  the phone loads everything and remembers 2\n  A is done. News after 2 for the phone: [] but the table holds 2\n\na counter for each chat, 8 phones write 100 messages each into chat 1\n  800 messages, 241 of them sent twice\n  stored: 800, numbers from 1 to 800, so there is no hole and no double\n  every repetition got the old number back: true\n  chat 2 was not touched, its last number is 0"
+},
+"rust": {
+"sha": "30a77c584474a32d",
+"out": "one counter for everything\n  A takes number 1 and is slow\n  B takes number 2 and is fast\n  the phone loads everything and remembers 2\n  A is done. News after 2 for the phone: [] but the table holds 2\n\na counter for each chat, 8 phones write 100 messages each into chat 1\n  800 messages, 245 of them sent twice\n  stored: 800, numbers from 1 to 800, so there is no hole and no double\n  every repetition got the old number back: true\n  chat 2 was not touched, its last number is 0"
+},
+"typescript": {
+"sha": "b78f81707a8b1340",
+"out": "one counter for everything\n  A takes number 1 and is slow\n  B takes number 2 and is fast\n  the phone loads everything and remembers 2\n  A is done. News after 2 for the phone: [] but the table holds 2\n\na counter for each chat, 8 phones write 100 messages each into chat 1\n  800 messages, 241 of them sent twice\n  stored: 800, numbers from 1 to 800, so there is no hole and no double\n  every repetition got the old number back: true\n  chat 2 was not touched, its last number is 0"
+}
+},
+"sync": {
+"go": {
+"sha": "44fc9dd8b5f3a91d",
+"out": "40 chats, 20 of them have news\neverything that was missed: 4,030 messages\nlast page of each changed chat: 330 messages\nchat40: phone has up to 1120, server has up to 1520\n  load 1491 to 1520 now, and remember the hole 1121 to 1490",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "1dc2f7eea434b207",
+"out": "40 chats, 20 of them have news\neverything that was missed: 4,030 messages\nlast page of each changed chat: 330 messages\nchat40: phone has up to 1120, server has up to 1520\n  load 1491 to 1520 now, and remember the hole 1121 to 1490",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "21d3d9457d721704",
+"out": "40 chats, 20 of them have news\neverything that was missed: 4,030 messages\nlast page of each changed chat: 330 messages\nchat40: phone has up to 1120, server has up to 1520\n  load 1491 to 1520 now, and remember the hole 1121 to 1490",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "2040c71c8ba10b2d",
+"out": "40 chats, 20 of them have news\neverything that was missed: 4,030 messages\nlast page of each changed chat: 330 messages\nchat40: phone has up to 1120, server has up to 1520\n  load 1491 to 1520 now, and remember the hole 1121 to 1490",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "8ee14cdc80ff0dba",
+"out": "40 chats, 20 of them have news\neverything that was missed: 4,030 messages\nlast page of each changed chat: 330 messages\nchat40: phone has up to 1120, server has up to 1520\n  load 1491 to 1520 now, and remember the hole 1121 to 1490",
+"run": true,
+"step": true
+}
+}
+}
