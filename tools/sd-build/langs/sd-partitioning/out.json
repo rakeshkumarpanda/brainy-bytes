@@ -1,0 +1,265 @@
+{
+"as:moveplan": {
+"go": {
+"sha": "ff6ffbdc9eba01e8",
+"wants": [
+"[[2,\"a\",\"c\"],[5,\"b\",\"c\"]]",
+"[]",
+"[[5,\"c\",\"a\"],[4,\"c\",\"b\"]]",
+"[[4,\"a\",\"b\"],[3,\"a\",\"b\"]]",
+"40"
+],
+"run": true
+},
+"java": {
+"sha": "f652c7b8488ee424",
+"wants": [
+"[(2, a, c), (5, b, c)]",
+"[]",
+"[(5, c, a), (4, c, b)]",
+"[(4, a, b), (3, a, b)]",
+"40"
+],
+"run": true
+},
+"javascript": {
+"sha": "7994e0b8bbf1f56d",
+"wants": [
+"[[2,\"a\",\"c\"],[5,\"b\",\"c\"]]",
+"[]",
+"[[5,\"c\",\"a\"],[4,\"c\",\"b\"]]",
+"[[4,\"a\",\"b\"],[3,\"a\",\"b\"]]",
+"40"
+],
+"run": true
+},
+"rust": {
+"sha": "da708d4ca7501efa",
+"wants": [
+"[(2, \"a\", \"c\"), (5, \"b\", \"c\")]",
+"[]",
+"[(5, \"c\", \"a\"), (4, \"c\", \"b\")]",
+"[(4, \"a\", \"b\"), (3, \"a\", \"b\")]",
+"40"
+],
+"run": true
+},
+"typescript": {
+"sha": "20f55a82e1d92180",
+"wants": [
+"[[2,\"a\",\"c\"],[5,\"b\",\"c\"]]",
+"[]",
+"[[5,\"c\",\"a\"],[4,\"c\",\"b\"]]",
+"[[4,\"a\",\"b\"],[3,\"a\",\"b\"]]",
+"40"
+],
+"run": true
+}
+},
+"as:ringweights": {
+"go": {
+"sha": "fd863582aa178b27",
+"wants": [
+"8",
+"true",
+"true",
+"[\"a\",\"b\",\"c\"]",
+"[\"a\",\"b\"]",
+"[\"here\"]"
+],
+"run": true
+},
+"java": {
+"sha": "8af776dfd2b3ffba",
+"wants": [
+"8",
+"true",
+"true",
+"[a, b, c]",
+"[a, b]",
+"[here]"
+],
+"run": true
+},
+"javascript": {
+"sha": "3c55765bbe102991",
+"wants": [
+"8",
+"true",
+"true",
+"[\"a\",\"b\",\"c\"]",
+"[\"a\",\"b\"]",
+"[\"here\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "48b42fbecbbdb6b6",
+"wants": [
+"8",
+"true",
+"true",
+"[\"a\", \"b\", \"c\"]",
+"[\"a\", \"b\"]",
+"[\"here\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "2f5f1d25b71be31b",
+"wants": [
+"8",
+"true",
+"true",
+"[\"a\",\"b\",\"c\"]",
+"[\"a\",\"b\"]",
+"[\"here\"]"
+],
+"run": true
+}
+},
+"index": {
+"go": {
+"sha": "2b53bd17e1e5d1ca",
+"out": "same answer: true 784 cars\nasked with a local index: 10 machines, with a global one: 1 for the list, then 10 for the cars\nchance that at least one machine is slow, if each is slow in 1 of 100 cases\n    1 machines: 1%\n   10 machines: 10%\n  100 machines: 63%\npainting one car writes on 1 machine with a local index and on 3 with a global one",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "32e90822ff796291",
+"out": "same answer: true 784 cars\nasked with a local index: 10 machines, with a global one: 1 for the list, then 10 for the cars\nchance that at least one machine is slow, if each is slow in 1 of 100 cases\n    1 machines: 1%\n   10 machines: 10%\n  100 machines: 63%\npainting one car writes on 1 machine with a local index and on 3 with a global one",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "55a8b584337b9512",
+"out": "same answer: true 784 cars\nasked with a local index: 10 machines, with a global one: 1 for the list, then 10 for the cars\nchance that at least one machine is slow, if each is slow in 1 of 100 cases\n    1 machines: 1%\n   10 machines: 10%\n  100 machines: 63%\npainting one car writes on 1 machine with a local index and on 3 with a global one",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "192f703bb63b4e6d",
+"out": "same answer: true 784 cars\nasked with a local index: 10 machines, with a global one: 1 for the list, then 10 for the cars\nchance that at least one machine is slow, if each is slow in 1 of 100 cases\n    1 machines: 1%\n   10 machines: 10%\n  100 machines: 63%\npainting one car writes on 1 machine with a local index and on 3 with a global one",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "dd4f80d9952804f0",
+"out": "same answer: true 784 cars\nasked with a local index: 10 machines, with a global one: 1 for the list, then 10 for the cars\nchance that at least one machine is slow, if each is slow in 1 of 100 cases\n    1 machines: 1%\n   10 machines: 10%\n  100 machines: 63%\npainting one car writes on 1 machine with a local index and on 3 with a global one",
+"run": true,
+"step": true
+}
+},
+"reshard": {
+"go": {
+"sha": "54b2b8b725d4354d",
+"out": "before: map[a:[0 2 4 6 8 10] b:[1 3 5 7 9 11] c:[]]\nafter:  map[a:[0 2 4 6] b:[1 3 5 7] c:[8 9 10 11]]\npages written: 420  all there with the newest version: true\nsmall shards moved: 4 of 12, longest wait of a writer below half a second: true"
+},
+"java": {
+"sha": "0e16703303eac4d8",
+"out": "before: {a=[0, 2, 4, 6, 8, 10], b=[1, 3, 5, 7, 9, 11], c=[]}\nafter:  {a=[0, 2, 4, 6], b=[1, 3, 5, 7], c=[8, 9, 10, 11]}\npages written: 420  all there with the newest version: true\nsmall shards moved: 4 of 12, longest wait of a writer below half a second: true"
+},
+"javascript": {
+"sha": "c80cc58f5756f526",
+"out": "before: { a: [ 0, 2, 4, 6, 8, 10 ], b: [ 1, 3, 5, 7, 9, 11 ], c: [] }\nafter:  { a: [ 0, 2, 4, 6 ], b: [ 1, 3, 5, 7 ], c: [ 8, 9, 10, 11 ] }\npages written: 420  all there with the newest version: true\nsmall shards moved: 4 of 12, longest wait of a writer below half a second: true"
+},
+"rust": {
+"sha": "eb52dda2cfdbe7dd",
+"out": "before: {\"a\": [0, 2, 4, 6, 8, 10], \"b\": [1, 3, 5, 7, 9, 11], \"c\": []}\nafter:  {\"a\": [0, 2, 4, 6], \"b\": [1, 3, 5, 7], \"c\": [8, 9, 10, 11]}\npages written: 420  all there with the newest version: true\nsmall shards moved: 4 of 12, longest wait of a writer below half a second: true"
+},
+"typescript": {
+"sha": "8129e3b65bdf5251",
+"out": "before: { a: [ 0, 2, 4, 6, 8, 10 ], b: [ 1, 3, 5, 7, 9, 11 ], c: [] }\nafter:  { a: [ 0, 2, 4, 6 ], b: [ 1, 3, 5, 7 ], c: [ 8, 9, 10, 11 ] }\npages written: 420  all there with the newest version: true\nsmall shards moved: 4 of 12, longest wait of a writer below half a second: true"
+}
+},
+"ring": {
+"go": {
+"sha": "23c58632f5e3f087",
+"out": "hash modulo:       83.4% of the keys move\n  1 points each:   19.7% move, all of them to n6: true, fullest / average = 1.79, given by 1 machines\n 16 points each:   21.7% move, all of them to n6: true, fullest / average = 1.41, given by 5 machines\n256 points each:   16.1% move, all of them to n6: true, fullest / average = 1.03, given by 5 machines\nthree copies of user:7 are on [n5 n3 n1]\nn2 fails, its keys go to map[n1:937 n3:780 n4:1081 n5:1334]"
+},
+"java": {
+"sha": "83b24472901dfeb5",
+"out": "hash modulo:       83.4% of the keys move\n  1 points each:   19.7% move, all of them to n6: true, fullest / average = 1.79, given by 1 machines\n 16 points each:   21.7% move, all of them to n6: true, fullest / average = 1.41, given by 5 machines\n256 points each:   16.1% move, all of them to n6: true, fullest / average = 1.03, given by 5 machines\nthree copies of user:7 are on [n5, n3, n1]\nn2 fails, its keys go to {n1=937, n3=780, n4=1081, n5=1334}"
+},
+"javascript": {
+"sha": "3e70f9aa6989cb0c",
+"out": "hash modulo:       83.4% of the keys move\n  1 points each:   19.7% move, all of them to n6: true, fullest / average = 1.79, given by 1 machines\n 16 points each:   21.7% move, all of them to n6: true, fullest / average = 1.41, given by 5 machines\n256 points each:   16.1% move, all of them to n6: true, fullest / average = 1.03, given by 5 machines\nthree copies of user:7 are on [ 'n5', 'n3', 'n1' ]\nn2 fails, its keys go to { n1: 937, n3: 780, n4: 1081, n5: 1334 }"
+},
+"rust": {
+"sha": "8499ca67075d19e4",
+"out": "hash modulo:       83.4% of the keys move\n  1 points each:   19.7% move, all of them to n6: true, fullest / average = 1.79, given by 1 machines\n 16 points each:   21.7% move, all of them to n6: true, fullest / average = 1.41, given by 5 machines\n256 points each:   16.1% move, all of them to n6: true, fullest / average = 1.03, given by 5 machines\nthree copies of user:7 are on [\"n5\", \"n3\", \"n1\"]\nn2 fails, its keys go to {\"n1\": 937, \"n3\": 780, \"n4\": 1081, \"n5\": 1334}"
+},
+"typescript": {
+"sha": "a9624f6e7d1bb613",
+"out": "hash modulo:       83.4% of the keys move\n  1 points each:   19.7% move, all of them to n6: true, fullest / average = 1.79, given by 1 machines\n 16 points each:   21.7% move, all of them to n6: true, fullest / average = 1.41, given by 5 machines\n256 points each:   16.1% move, all of them to n6: true, fullest / average = 1.03, given by 5 machines\nthree copies of user:7 are on [ 'n5', 'n3', 'n1' ]\nn2 fails, its keys go to { n1: 937, n3: 780, n4: 1081, n5: 1334 }"
+}
+},
+"salt": {
+"go": {
+"sha": "3e9b09f3dee31e76",
+"out": "  1 pieces: fullest machine  3869 writes too much reading the channel asks 1 keys on 1 machines\n  4 pieces: fullest machine  1672 writes fine     reading the channel asks 4 keys on 4 machines\n 16 pieces: fullest machine  1671 writes fine     reading the channel asks 16 keys on 7 machines\n 64 pieces: fullest machine  1398 writes fine     reading the channel asks 64 keys on 8 machines"
+},
+"java": {
+"sha": "b8f9ef4107f6d7e3",
+"out": "  1 pieces: fullest machine  3869 writes too much reading the channel asks 1 keys on 1 machines\n  4 pieces: fullest machine  1672 writes fine     reading the channel asks 4 keys on 4 machines\n 16 pieces: fullest machine  1671 writes fine     reading the channel asks 16 keys on 7 machines\n 64 pieces: fullest machine  1398 writes fine     reading the channel asks 64 keys on 8 machines"
+},
+"javascript": {
+"sha": "f16275121048f079",
+"out": "  1 pieces: fullest machine  3869 writes too much reading the channel asks 1 keys on 1 machines\n  4 pieces: fullest machine  1672 writes fine     reading the channel asks 4 keys on 4 machines\n 16 pieces: fullest machine  1671 writes fine     reading the channel asks 16 keys on 7 machines\n 64 pieces: fullest machine  1398 writes fine     reading the channel asks 64 keys on 8 machines"
+},
+"rust": {
+"sha": "7501d123d6994128",
+"out": "  1 pieces: fullest machine  3869 writes too much reading the channel asks 1 keys on 1 machines\n  4 pieces: fullest machine  1672 writes fine     reading the channel asks 4 keys on 4 machines\n 16 pieces: fullest machine  1671 writes fine     reading the channel asks 16 keys on 7 machines\n 64 pieces: fullest machine  1398 writes fine     reading the channel asks 64 keys on 8 machines"
+},
+"typescript": {
+"sha": "9ca21d051e32c285",
+"out": "  1 pieces: fullest machine  3869 writes too much reading the channel asks 1 keys on 1 machines\n  4 pieces: fullest machine  1672 writes fine     reading the channel asks 4 keys on 4 machines\n 16 pieces: fullest machine  1671 writes fine     reading the channel asks 16 keys on 7 machines\n 64 pieces: fullest machine  1398 writes fine     reading the channel asks 64 keys on 8 machines"
+}
+},
+"slots": {
+"go": {
+"sha": "44252cce9f33a3e0",
+"out": "slot of basket:42 by hand 7003 and by Redis 7003\nasking server 2 -> MOVED 7003 server 1\nasking server 1 -> OK\ntwo keys at once:    CROSSSLOT Keys in request don't hash to the same slot\nwith a common part:  OK in slot 15880\nmoving slot 15880 from server 2 to server 0\n   city, not moved yet: Pune\n   name, already gone:  ASK 15880 server 0\n   after the move:      MOVED 15880 server 0\n   the new home says:   Asha"
+},
+"java": {
+"sha": "d0790aba43990e2b",
+"out": "slot of basket:42 by hand 7003 and by Redis 7003\nasking server 2 -> MOVED 7003 server 1\nasking server 1 -> OK\ntwo keys at once:    CROSSSLOT Keys in request don't hash to the same slot\nwith a common part:  OK in slot 15880\nmoving slot 15880 from server 2 to server 0\n   city, not moved yet: Pune\n   name, already gone:  ASK 15880 server 0\n   after the move:      MOVED 15880 server 0\n   the new home says:   Asha"
+},
+"javascript": {
+"sha": "deb71ab289aeeac3",
+"out": "slot of basket:42 by hand 7003 and by Redis 7003\nasking server 2 -> MOVED 7003 server 1\nasking server 1 -> OK\ntwo keys at once:    CROSSSLOT Keys in request don't hash to the same slot\nwith a common part:  OK in slot 15880\nmoving slot 15880 from server 2 to server 0\n   city, not moved yet: Pune\n   name, already gone:  ASK 15880 server 0\n   after the move:      MOVED 15880 server 0\n   the new home says:   Asha"
+},
+"rust": {
+"sha": "203ef141dba66062",
+"out": "slot of basket:42 by hand 7003 and by Redis 7003\nasking server 2 -> MOVED 7003 server 1\nasking server 1 -> OK\ntwo keys at once:    CROSSSLOT Keys in request don't hash to the same slot\nwith a common part:  OK in slot 15880\nmoving slot 15880 from server 2 to server 0\n   city, not moved yet: Pune\n   name, already gone:  ASK 15880 server 0\n   after the move:      MOVED 15880 server 0\n   the new home says:   Asha"
+},
+"typescript": {
+"sha": "59352f5b18aa2776",
+"out": "slot of basket:42 by hand 7003 and by Redis 7003\nasking server 2 -> MOVED 7003 server 1\nasking server 1 -> OK\ntwo keys at once:    CROSSSLOT Keys in request don't hash to the same slot\nwith a common part:  OK in slot 15880\nmoving slot 15880 from server 2 to server 0\n   city, not moved yet: Pune\n   name, already gone:  ASK 15880 server 0\n   after the move:      MOVED 15880 server 0\n   the new home says:   Asha"
+}
+},
+"spread": {
+"go": {
+"sha": "bd3c74b64748a11c",
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [3]\n  hash:   machines [0, 1, 2, 3]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [1]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "27392ff13c35d334",
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [3]\n  hash:   machines [0, 1, 2, 3]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [1]"
+},
+"javascript": {
+"sha": "0eeff70192aa443b",
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [ 3 ]\n  hash:   machines [ 0, 1, 2, 3 ]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [ 1 ]"
+},
+"rust": {
+"sha": "411748315c2e6fab",
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines {3}\n  hash:   machines {0, 1, 2, 3}\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [1]"
+},
+"typescript": {
+"sha": "c50363c22c2b94ae",
+"out": "9,000 orders of one hour\nranges of the date                     0     0     0  9000\nhash of the whole key               2243  2249  2234  2274\none minute has 150 orders\n  ranges: machines [ 3 ]\n  hash:   machines [ 0, 1, 2, 3 ]\nhash of the shop, then the time     1575  3600  2250  1575\none minute of shop-7: machines [ 1 ]"
+}
+}
+}
