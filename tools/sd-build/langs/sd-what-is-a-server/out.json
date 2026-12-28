@@ -1,0 +1,241 @@
+{
+"as:parsereq": {
+"go": {
+"sha": "1c49f5fa102f5922",
+"wants": [
+"{\"Method\":\"GET\",\"Path\":\"/a\",\"Query\":\"x=1\",\"Headers\":[\"host: s.example\"],\"Body\":\"\"}",
+"{\"Method\":\"POST\",\"Path\":\"/orders\",\"Query\":\"\",\"Headers\":[\"host: s\",\"content-type: text/plain\"],\"Body\":\"two pizzas\"}",
+"[\"x-id: 7\"]"
+],
+"run": true
+},
+"java": {
+"sha": "f7ffb38e26a90f4e",
+"wants": [
+"{method: GET, path: /a, query: x=1, headers: {host: s.example}, body: }",
+"{method: POST, path: /orders, query: , headers: {host: s, content-type: text/plain}, body: two pizzas}",
+"{x-id: 7}"
+],
+"run": true
+},
+"javascript": {
+"sha": "94d0aa569d4a266d",
+"wants": [
+"{\"method\":\"GET\",\"path\":\"/a\",\"query\":\"x=1\",\"headers\":{\"host\":\"s.example\"},\"body\":\"\"}",
+"{\"method\":\"POST\",\"path\":\"/orders\",\"query\":\"\",\"headers\":{\"host\":\"s\",\"content-type\":\"text/plain\"},\"body\":\"two pizzas\"}",
+"{\"x-id\":\"7\"}"
+],
+"run": true
+},
+"rust": {
+"sha": "8f1d27742d3ba372",
+"wants": [
+"{\"method\": \"GET\", \"path\": \"/a\", \"query\": \"x=1\", \"headers\": [\"host: s.example\"], \"body\": \"\"}",
+"{\"method\": \"POST\", \"path\": \"/orders\", \"query\": \"\", \"headers\": [\"host: s\", \"content-type: text/plain\"], \"body\": \"two pizzas\"}",
+"[\"x-id: 7\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "f724bd739ad96b6c",
+"wants": [
+"{\"method\":\"GET\",\"path\":\"/a\",\"query\":\"x=1\",\"headers\":{\"host\":\"s.example\"},\"body\":\"\"}",
+"{\"method\":\"POST\",\"path\":\"/orders\",\"query\":\"\",\"headers\":{\"host\":\"s\",\"content-type\":\"text/plain\"},\"body\":\"two pizzas\"}",
+"{\"x-id\":\"7\"}"
+],
+"run": true
+}
+},
+"as:reqtime": {
+"go": {
+"sha": "1242eddd48b8e955",
+"wants": [
+"197",
+"47",
+"307",
+"57"
+],
+"run": true
+},
+"java": {
+"sha": "903d530e651f05b6",
+"wants": [
+"197",
+"47",
+"307",
+"57"
+],
+"run": true
+},
+"javascript": {
+"sha": "4819d64aa45560b3",
+"wants": [
+"197",
+"47",
+"307",
+"57"
+],
+"run": true
+},
+"rust": {
+"sha": "35704ae4111be247",
+"wants": [
+"197.0",
+"47.0",
+"307.0",
+"57.0"
+],
+"run": true
+},
+"typescript": {
+"sha": "8eebff55061733de",
+"wants": [
+"197",
+"47",
+"307",
+"57"
+],
+"run": true
+}
+},
+"hello_server": {
+"go": {
+"sha": "6d3a8227edb27db7",
+"out": "server is listening on 127.0.0.1 port 8611\nserver saw: GET /menu?table=7 from 127.0.0.1\nclient got: 200 OK\ncontent type: text/plain; charset=utf-8\nbody: Hello from the server. You asked for /menu?table=7\nport 8612 answered: connection refused, no program listens there"
+},
+"java": {
+"sha": "733cb4eefddea9fe",
+"out": "server is listening on 127.0.0.1 port 8611\nserver saw: GET /menu?table=7 from 127.0.0.1\nclient got: 200\ncontent type: text/plain; charset=utf-8\nbody: Hello from the server. You asked for /menu?table=7\nport 8612 answered: connection refused, no program listens there"
+},
+"javascript": {
+"sha": "e1c6b302547e5a2b",
+"out": "server is listening on 127.0.0.1 port 8611\nserver saw: GET /menu?table=7 from 127.0.0.1\nclient got: 200 OK\ncontent type: text/plain; charset=utf-8\nbody: Hello from the server. You asked for /menu?table=7\nport 8612 answered: connection refused, no program listens there"
+},
+"rust": {
+"sha": "da228645e4bb36c7",
+"out": "server is listening on 127.0.0.1 port 8611\nserver saw: GET /menu?table=7 from 127.0.0.1\nclient got: 200 OK\ncontent type: text/plain; charset=utf-8\nbody: Hello from the server. You asked for /menu?table=7\nport 8612 answered: connection refused, no program listens there"
+},
+"typescript": {
+"sha": "0c1c03eabe8a07be",
+"out": "server is listening on 127.0.0.1 port 8611\nserver saw: GET /menu?table=7 from 127.0.0.1\nclient got: 200 OK\ncontent type: text/plain; charset=utf-8\nbody: Hello from the server. You asked for /menu?table=7\nport 8612 answered: connection refused, no program listens there"
+}
+},
+"journey": {
+"go": {
+"sha": "b37195f5374503cb",
+"out": "DNS lookup                      60 ms   running total    60 ms\nTCP connect                     40 ms   running total   100 ms\nTLS 1.3 handshake               40 ms   running total   140 ms\nrequest travels out             20 ms   running total   160 ms\nload balancer and app code       6 ms   running total   166 ms\ncache lookup                     1 ms   running total   167 ms\ndatabase query                  10 ms   running total   177 ms\nresponse travels back           20 ms   running total   197 ms\nnetwork share 91% of 197 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4dc3c7eb639b3fac",
+"out": "DNS lookup                      60 ms   running total    60 ms\nTCP connect                     40 ms   running total   100 ms\nTLS 1.3 handshake               40 ms   running total   140 ms\nrequest travels out             20 ms   running total   160 ms\nload balancer and app code       6 ms   running total   166 ms\ncache lookup                     1 ms   running total   167 ms\ndatabase query                  10 ms   running total   177 ms\nresponse travels back           20 ms   running total   197 ms\nnetwork share 91% of 197 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c7f927f3d00439f9",
+"out": "DNS lookup                      60 ms   running total    60 ms\nTCP connect                     40 ms   running total   100 ms\nTLS 1.3 handshake               40 ms   running total   140 ms\nrequest travels out             20 ms   running total   160 ms\nload balancer and app code       6 ms   running total   166 ms\ncache lookup                     1 ms   running total   167 ms\ndatabase query                  10 ms   running total   177 ms\nresponse travels back           20 ms   running total   197 ms\nnetwork share 91% of 197 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9cdeda0d2f27377c",
+"out": "DNS lookup                      60 ms   running total    60 ms\nTCP connect                     40 ms   running total   100 ms\nTLS 1.3 handshake               40 ms   running total   140 ms\nrequest travels out             20 ms   running total   160 ms\nload balancer and app code       6 ms   running total   166 ms\ncache lookup                     1 ms   running total   167 ms\ndatabase query                  10 ms   running total   177 ms\nresponse travels back           20 ms   running total   197 ms\nnetwork share 91% of 197 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "22cb6c9de858d115",
+"out": "DNS lookup                      60 ms   running total    60 ms\nTCP connect                     40 ms   running total   100 ms\nTLS 1.3 handshake               40 ms   running total   140 ms\nrequest travels out             20 ms   running total   160 ms\nload balancer and app code       6 ms   running total   166 ms\ncache lookup                     1 ms   running total   167 ms\ndatabase query                  10 ms   running total   177 ms\nresponse travels back           20 ms   running total   197 ms\nnetwork share 91% of 197 ms",
+"run": true,
+"step": true
+}
+},
+"parse": {
+"go": {
+"sha": "5bfa0144cff32bb2",
+"out": "method : GET\npath   : /menu\nquery  : table=7\nversion: HTTP/1.1\nhost   : shop.example\ncookie : session=ab12\nbody   : \"\"",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "e2b76c6f7cf1f19d",
+"out": "method : GET\npath   : /menu\nquery  : table=7\nversion: HTTP/1.1\nhost   : shop.example\ncookie : session=ab12\nbody   : \"\"",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "76adba75ec4721b5",
+"out": "method : GET\npath   : /menu\nquery  : table=7\nversion: HTTP/1.1\nhost   : shop.example\ncookie : session=ab12\nbody   : \"\"",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "d7296a3312233f09",
+"out": "method : GET\npath   : /menu\nquery  : table=7\nversion: HTTP/1.1\nhost   : shop.example\ncookie : session=ab12\nbody   : \"\"",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "359c8ff34388bc1d",
+"out": "method : GET\npath   : /menu\nquery  : table=7\nversion: HTTP/1.1\nhost   : shop.example\ncookie : session=ab12\nbody   : \"\"",
+"run": true,
+"step": true
+}
+},
+"pool": {
+"go": {
+"sha": "44efed0b6bb8174c",
+"out": "request 1: arrives   0 ms, worker 1, waits   0 ms, done at  50 ms\nrequest 2: arrives   0 ms, worker 2, waits   0 ms, done at  50 ms\nrequest 3: arrives  10 ms, worker 1, waits  40 ms, done at 100 ms\nrequest 4: arrives  20 ms, worker 2, waits  30 ms, done at 100 ms\nrequest 5: arrives  20 ms, worker 1, waits  80 ms, done at 150 ms\nrequest 6: arrives  30 ms, worker 2, waits  70 ms, done at 150 ms\nlast answer at 150 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c1948d2f85a49830",
+"out": "request 1: arrives   0 ms, worker 1, waits   0 ms, done at  50 ms\nrequest 2: arrives   0 ms, worker 2, waits   0 ms, done at  50 ms\nrequest 3: arrives  10 ms, worker 1, waits  40 ms, done at 100 ms\nrequest 4: arrives  20 ms, worker 2, waits  30 ms, done at 100 ms\nrequest 5: arrives  20 ms, worker 1, waits  80 ms, done at 150 ms\nrequest 6: arrives  30 ms, worker 2, waits  70 ms, done at 150 ms\nlast answer at 150 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "eb037606d45c408f",
+"out": "request 1: arrives   0 ms, worker 1, waits   0 ms, done at  50 ms\nrequest 2: arrives   0 ms, worker 2, waits   0 ms, done at  50 ms\nrequest 3: arrives  10 ms, worker 1, waits  40 ms, done at 100 ms\nrequest 4: arrives  20 ms, worker 2, waits  30 ms, done at 100 ms\nrequest 5: arrives  20 ms, worker 1, waits  80 ms, done at 150 ms\nrequest 6: arrives  30 ms, worker 2, waits  70 ms, done at 150 ms\nlast answer at 150 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "37e4a2db5f54741f",
+"out": "request 1: arrives   0 ms, worker 1, waits   0 ms, done at  50 ms\nrequest 2: arrives   0 ms, worker 2, waits   0 ms, done at  50 ms\nrequest 3: arrives  10 ms, worker 1, waits  40 ms, done at 100 ms\nrequest 4: arrives  20 ms, worker 2, waits  30 ms, done at 100 ms\nrequest 5: arrives  20 ms, worker 1, waits  80 ms, done at 150 ms\nrequest 6: arrives  30 ms, worker 2, waits  70 ms, done at 150 ms\nlast answer at 150 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "21831a65c0ca7a6f",
+"out": "request 1: arrives   0 ms, worker 1, waits   0 ms, done at  50 ms\nrequest 2: arrives   0 ms, worker 2, waits   0 ms, done at  50 ms\nrequest 3: arrives  10 ms, worker 1, waits  40 ms, done at 100 ms\nrequest 4: arrives  20 ms, worker 2, waits  30 ms, done at 100 ms\nrequest 5: arrives  20 ms, worker 1, waits  80 ms, done at 150 ms\nrequest 6: arrives  30 ms, worker 2, waits  70 ms, done at 150 ms\nlast answer at 150 ms",
+"run": true,
+"step": true
+}
+},
+"workers": {
+"go": {
+"sha": "7e5144a61c6c219d",
+"out": "one request at a time    5 requests took 1.0 s\na goroutine per request  5 requests took 0.2 s"
+},
+"java": {
+"sha": "c817d0edc6fe0c4f",
+"out": "one request at a time    5 requests took 1.0 s\na thread per request     5 requests took 0.2 s"
+},
+"javascript": {
+"sha": "d661ea8619cb8622",
+"out": "one request at a time    5 requests took 1.0 s\nan event loop            5 requests took 0.2 s"
+},
+"rust": {
+"sha": "c2f48451e99a9189",
+"out": "one request at a time    5 requests took 1.0 s\na thread per request     5 requests took 0.2 s"
+},
+"typescript": {
+"sha": "623057f534322d37",
+"out": "one request at a time    5 requests took 1.0 s\nan event loop            5 requests took 0.2 s"
+}
+}
+}
