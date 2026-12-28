@@ -1,0 +1,253 @@
+{
+"as:graph": {
+"go": {
+"sha": "624a1298a55851af",
+"wants": [
+"[\"carl\",\"leads\",\"team\",\"tea\",\"plan\"]",
+"null",
+"[\"a\",\"g\",\"h\",\"d\"]",
+"[\"a\",\"b\",\"d\"]",
+"[\"a\",\"z\",\"d\"]",
+"null"
+],
+"run": true
+},
+"java": {
+"sha": "053ec678257c6050",
+"wants": [
+"[carl, leads, team, tea, plan]",
+"null",
+"[a, g, h, d]",
+"[a, b, d]",
+"[a, z, d]",
+"null"
+],
+"run": true
+},
+"javascript": {
+"sha": "0c4221ea3546d433",
+"wants": [
+"[\"carl\",\"leads\",\"team\",\"tea\",\"plan\"]",
+"null",
+"[\"a\",\"g\",\"h\",\"d\"]",
+"[\"a\",\"b\",\"d\"]",
+"[\"a\",\"z\",\"d\"]",
+"null"
+],
+"run": true
+},
+"rust": {
+"sha": "8d2f3a5465c36890",
+"wants": [
+"[\"carl\", \"leads\", \"team\", \"tea\", \"plan\"]",
+"None",
+"[\"a\", \"g\", \"h\", \"d\"]",
+"[\"a\", \"b\", \"d\"]",
+"[\"a\", \"z\", \"d\"]",
+"None"
+],
+"run": true
+},
+"typescript": {
+"sha": "831993bbe0785bdb",
+"wants": [
+"[\"carl\",\"leads\",\"team\",\"tea\",\"plan\"]",
+"null",
+"[\"a\",\"g\",\"h\",\"d\"]",
+"[\"a\",\"b\",\"d\"]",
+"[\"a\",\"z\",\"d\"]",
+"null"
+],
+"run": true
+}
+},
+"as:window": {
+"go": {
+"sha": "f5f75b048a60a9a9",
+"wants": [
+"[[500,\"orders\"],[2,\"mail\"]]",
+"[[20,\"a\"],[10,\"b\"]]",
+"[[0,\"a\"],[0,\"b\"]]",
+"[[0,\"a\"]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "1011110b12b5c586",
+"wants": [
+"[(500, orders), (2, mail)]",
+"[(20, a), (10, b)]",
+"[(0, a), (0, b)]",
+"[(0, a)]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "f317ab3dec6f6fb4",
+"wants": [
+"[[500,\"orders\"],[2,\"mail\"]]",
+"[[20,\"a\"],[10,\"b\"]]",
+"[[0,\"a\"],[0,\"b\"]]",
+"[[0,\"a\"]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "7d8cb599bcca15d3",
+"wants": [
+"[(500, \"orders\"), (2, \"mail\")]",
+"[(20, \"a\"), (10, \"b\")]",
+"[(0, \"a\"), (0, \"b\")]",
+"[(0, \"a\")]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "98ea2c8ece758f69",
+"wants": [
+"[[500,\"orders\"],[2,\"mail\"]]",
+"[[20,\"a\"],[10,\"b\"]]",
+"[[0,\"a\"],[0,\"b\"]]",
+"[[0,\"a\"]]",
+"[]"
+],
+"run": true
+}
+},
+"mtls": {
+"go": {
+"sha": "a30d4faa4a01dbcf",
+"out": "orders:                  200 paid\nnewsletter:              403 spiffe://shop.internal/newsletter may not call payments\nwithout a certificate:   no line: a certificate is required\nfrom another authority:  no line: unknown authority\nyesterday's certificate: no line: expired"
+},
+"java": {
+"sha": "d7c6bc8db3d06e31",
+"out": "orders:                  200 paid\nnewsletter:              403 spiffe://shop.internal/newsletter may not call payments\nwithout a certificate:   no line: a certificate is required\nfrom another authority:  no line: a certificate is required\nyesterday's certificate: no line: certificate refused"
+},
+"javascript": {
+"sha": "a744dc0f9f0fc472",
+"out": "orders:                  200 paid\nnewsletter:              403 spiffe://shop.internal/newsletter may not call payments\nwithout a certificate:   no line: a certificate is required\nfrom another authority:  no line: unknown authority\nyesterday's certificate: no line: expired"
+},
+"rust": {
+"sha": "9a99a28bacebde91",
+"out": "orders:                  200 paid\nnewsletter:              403 spiffe://shop.internal/newsletter may not call payments\nwithout a certificate:   no line: a certificate is required\nfrom another authority:  no line: unknown authority\nyesterday's certificate: no line: expired"
+},
+"typescript": {
+"sha": "8dca342b0e5bf2a3",
+"out": "orders:                  200 paid\nnewsletter:              403 spiffe://shop.internal/newsletter may not call payments\nwithout a certificate:   no line: a certificate is required\nfrom another authority:  no line: unknown authority\nyesterday's certificate: no line: expired"
+}
+},
+"passport": {
+"go": {
+"sha": "d2e6852bdbbd8d50",
+"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d565abfb14540f8d",
+"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old"
+},
+"javascript": {
+"sha": "2b0c2aaf2131dedf",
+"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old"
+},
+"rust": {
+"sha": "53d0599fe246d65a",
+"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old"
+},
+"typescript": {
+"sha": "2b287c433715d6c8",
+"out": "orders:               ok, gateway asks for asha\npayments:             ok, orders asks for asha\nthe first one reused: refused: written to orders\nprices tries to pay:  refused: prices may not call payments\na changed name:       refused: seal\ntwo minutes later:    refused: too old"
+}
+},
+"places": {
+"go": {
+"sha": "5239015323f454eb",
+"out": "no login                gateway only: 401          with the owner check: 401\nasha deletes            gateway only: 403          with the owner check: 403\nasha, her own           gateway only: 200 sum 40   with the owner check: 200 sum 40\nasha, the order of ben  gateway only: 200 sum 900  with the owner check: 404\nasha, no such order     gateway only: 404          with the owner check: 404\nsomebody inside calls the service directly: 200 sum 900 | 404",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "4f6168d7d590dd8a",
+"out": "no login                gateway only: 401          with the owner check: 401\nasha deletes            gateway only: 403          with the owner check: 403\nasha, her own           gateway only: 200 sum 40   with the owner check: 200 sum 40\nasha, the order of ben  gateway only: 200 sum 900  with the owner check: 404\nasha, no such order     gateway only: 404          with the owner check: 404\nsomebody inside calls the service directly: 200 sum 900 | 404",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "b1cfc9faffe36b7d",
+"out": "no login                gateway only: 401          with the owner check: 401\nasha deletes            gateway only: 403          with the owner check: 403\nasha, her own           gateway only: 200 sum 40   with the owner check: 200 sum 40\nasha, the order of ben  gateway only: 200 sum 900  with the owner check: 404\nasha, no such order     gateway only: 404          with the owner check: 404\nsomebody inside calls the service directly: 200 sum 900 | 404",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "63273396c2394f86",
+"out": "no login                gateway only: 401          with the owner check: 401\nasha deletes            gateway only: 403          with the owner check: 403\nasha, her own           gateway only: 200 sum 40   with the owner check: 200 sum 40\nasha, the order of ben  gateway only: 200 sum 900  with the owner check: 404\nasha, no such order     gateway only: 404          with the owner check: 404\nsomebody inside calls the service directly: 200 sum 900 | 404",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "040a81f1657f7671",
+"out": "no login                gateway only: 401          with the owner check: 401\nasha deletes            gateway only: 403          with the owner check: 403\nasha, her own           gateway only: 200 sum 40   with the owner check: 200 sum 40\nasha, the order of ben  gateway only: 200 sum 900  with the owner check: 404\nasha, no such order     gateway only: 404          with the owner check: 404\nsomebody inside calls the service directly: 200 sum 900 | 404",
+"run": true,
+"step": true
+}
+},
+"revoke": {
+"go": {
+"sha": "1d6131bc31c45ca3",
+"out": "minute 0   deaf: 200 | listening: 200\nminute 1   Asha is dismissed. deaf: 200 | listening: 401 taken back | ben: 200\na service that starts now: 401 taken back\nminute 2   she is hired again, new token: 200 | the old one: 401 taken back\nminute 10  the old one is dead anyway. deaf: 401 too old\nentries that can be forgotten at minute 12: 1"
+},
+"java": {
+"sha": "404802ea0e40980e",
+"out": "minute 0   deaf: 200 | listening: 200\nminute 1   Asha is dismissed. deaf: 200 | listening: 401 taken back | ben: 200\na service that starts now: 401 taken back\nminute 2   she is hired again, new token: 200 | the old one: 401 taken back\nminute 10  the old one is dead anyway. deaf: 401 too old\nentries that can be forgotten at minute 12: 1"
+},
+"javascript": {
+"sha": "27c3fea0915523aa",
+"out": "minute 0   deaf: 200 | listening: 200\nminute 1   Asha is dismissed. deaf: 200 | listening: 401 taken back | ben: 200\na service that starts now: 401 taken back\nminute 2   she is hired again, new token: 200 | the old one: 401 taken back\nminute 10  the old one is dead anyway. deaf: 401 too old\nentries that can be forgotten at minute 12: 1"
+},
+"rust": {
+"sha": "458cd6af0a19f2e6",
+"out": "minute 0   deaf: 200 | listening: 200\nminute 1   Asha is dismissed. deaf: 200 | listening: 401 taken back | ben: 200\na service that starts now: 401 taken back\nminute 2   she is hired again, new token: 200 | the old one: 401 taken back\nminute 10  the old one is dead anyway. deaf: 401 too old\nentries that can be forgotten at minute 12: 1"
+},
+"typescript": {
+"sha": "6d56f09a6fe5ce69",
+"out": "minute 0   deaf: 200 | listening: 200\nminute 1   Asha is dismissed. deaf: 200 | listening: 401 taken back | ben: 200\na service that starts now: 401 taken back\nminute 2   she is hired again, new token: 200 | the old one: 401 taken back\nminute 10  the old one is dead anyway. deaf: 401 too old\nentries that can be forgotten at minute 12: 1"
+}
+},
+"tuples": {
+"go": {
+"sha": "49b4758430879486",
+"out": "carl viewer of doc:plan: yes (6 checks)\n     because doc:plan parent folder:tea\n     because folder:tea viewer group:team#member\n     because group:team member group:leads#member\n     because group:leads member carl\nben viewer of doc:plan: yes (3 checks)\n     because doc:plan owner ben\nasha editor of doc:plan: no (2 checks)\ncarl viewer of doc:diary: no (3 checks)\ncarl leaves the leads: no",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "76176e91336ef2f7",
+"out": "carl viewer of doc:plan: yes (6 checks)\n     because doc:plan parent folder:tea\n     because folder:tea viewer group:team#member\n     because group:team member group:leads#member\n     because group:leads member carl\nben viewer of doc:plan: yes (3 checks)\n     because doc:plan owner ben\nasha editor of doc:plan: no (2 checks)\ncarl viewer of doc:diary: no (3 checks)\ncarl leaves the leads: no",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "03c62ef3ee394eaf",
+"out": "carl viewer of doc:plan: yes (6 checks)\n     because doc:plan parent folder:tea\n     because folder:tea viewer group:team#member\n     because group:team member group:leads#member\n     because group:leads member carl\nben viewer of doc:plan: yes (3 checks)\n     because doc:plan owner ben\nasha editor of doc:plan: no (2 checks)\ncarl viewer of doc:diary: no (3 checks)\ncarl leaves the leads: no",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "eba3073e9d3ad7b4",
+"out": "carl viewer of doc:plan: yes (6 checks)\n     because doc:plan parent folder:tea\n     because folder:tea viewer group:team#member\n     because group:team member group:leads#member\n     because group:leads member carl\nben viewer of doc:plan: yes (3 checks)\n     because doc:plan owner ben\nasha editor of doc:plan: no (2 checks)\ncarl viewer of doc:diary: no (3 checks)\ncarl leaves the leads: no",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "c8b360daca212f0f",
+"out": "carl viewer of doc:plan: yes (6 checks)\n     because doc:plan parent folder:tea\n     because folder:tea viewer group:team#member\n     because group:team member group:leads#member\n     because group:leads member carl\nben viewer of doc:plan: yes (3 checks)\n     because doc:plan owner ben\nasha editor of doc:plan: no (2 checks)\ncarl viewer of doc:diary: no (3 checks)\ncarl leaves the leads: no",
+"run": true,
+"step": true
+}
+}
+}
