@@ -509,8 +509,8 @@ const RGP = (() => {
     title: 'HNSW: hop through a layered graph to the nearest points',
     sub: 'Every point lives on the bottom layer, and a few also live on the layers above. The search starts at the entry point on the top layer, hops to whichever neighbour is closer to the question, drops a layer when no neighbour is closer, and at the bottom keeps a list of ef candidates.',
     W: 660, H: 430,
-    params: [{ k: 'q', label: 'Question point (x y)', type: 'text', v: '8 2' }, { k: 'M', label: 'M, links per point', min: 2, max: 5, v: 3 }, { k: 'ef', label: 'ef, candidate list size at the bottom', min: 1, max: 8, v: 4 }],
-    tips: [{ t: 'Play it and follow the red path down the layers.', play: true }, { t: 'ef 1 is pure greedy and can stop early.', set: { ef: 1 }, play: true }, { t: 'More links per point give more routes.', set: { M: 5 }, play: true }],
+    params: [{ k: 'q', label: 'Question point (x y)', type: 'text', v: '3 9' }, { k: 'M', label: 'M, links per point', min: 2, max: 5, v: 3 }, { k: 'ef', label: 'ef, candidate list size at the bottom', min: 1, max: 8, v: 4 }],
+    tips: [{ t: 'Play it and follow the red path down the layers.', play: true }, { t: 'ef 1 is pure greedy. Here it stops one point too early.', set: { ef: 1 }, play: true }, { t: 'More links per point give more routes.', set: { M: 5 }, play: true }],
     frames(p) {
       const q = RGP.query(p.q), nb = graph(p.M), d = i => RGP.dist(PTS[i], q);
       let cur = 7, path = [[2, cur]], visits = 1;
