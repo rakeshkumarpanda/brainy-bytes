@@ -105,7 +105,7 @@
 },
 "basket": {
 "go": {
-"sha": "97836627c4437914",
+"sha": "15a02b09c7d67812",
 "out": "session now:        {\"user\":7,\"name\":\"Asha\"}\nafter 0.4 seconds:  nil\nbasket of user 7:   map[book:10:2 book:11:2]\ntop two:            (The Hobbit, 63.0) (Dune, 46.0) \nwho has book 10 in the basket? looked into 1001 baskets to find 26"
 },
 "java": {
@@ -127,7 +127,7 @@
 },
 "friends": {
 "go": {
-"sha": "5f11577d93f4f224",
+"sha": "9d0b71d0c52f4e5e",
 "out": "up to 1 hops:      20 people reached,         4 page reads\nup to 2 hops:     420 people reached,        64 page reads\nup to 3 hops:   7,804 people reached,     1,264 page reads\nup to 4 hops:  74,656 people reached,    23,515 page reads"
 },
 "java": {
@@ -149,7 +149,7 @@
 },
 "metrics": {
 "go": {
-"sha": "f6fd4822ca2677b8",
+"sha": "eb3ee17498d54b17",
 "out": "raw points: 864,000 rows, 38 MB, 44 bytes for each point\none hour of one sensor: 195 of 4,680 pages, the other hours are skipped\none row per minute: 144,000 rows, 10 MB\naverage of the day for sensor 7: 29.8750 from the raw points, 29.8750 from the minutes\nafter dropping the first hour: 828,000 rows"
 },
 "java": {
@@ -171,7 +171,7 @@
 },
 "one_document": {
 "go": {
-"sha": "d267f644c7816f83",
+"sha": "aeb6b0802352313b",
 "out": "whole profile from 4 tables:  22 pages\nwhole profile as a document:  3 pages\nthe document: {\"jobs\": [\"job 1 at company 77\", \"job 2 at company 77\", \"job 3 at company 77\", \"job 4 at ...\nrename one company: 1 row in a company table, 200 documents when the name is copied into each profile"
 },
 "java": {
@@ -193,7 +193,7 @@
 },
 "partitions": {
 "go": {
-"sha": "519bd9629cf9b3b9",
+"sha": "f173b5a2a47b94cc",
 "out": "newest two of family on day 1: [(12, 'lunch is ready'), (11, 'a late message')]\nmachine 1 holds {}\nmachine 2 holds {('family', 1): 3}\nmachine 3 holds {('work', 1): 1, ('family', 2): 1}\nwho wrote 'lunch is ready'? no key given, so all 5 rows on all 3 machines must be read",
 "run": true,
 "step": true

@@ -1,4 +1,4 @@
-// @note Postgres builds the documents itself, so Go only reads them. The program asks for doc::text, because it wants to show the document as Postgres writes it.
+//@note Postgres builds the documents itself, so Go only reads them. The program asks for doc::text, because it wants to show the document as Postgres writes it.
 // The same profile stored as rows in four tables and as one JSON document. We count pages and compare a change.
 package main
 
@@ -14,7 +14,7 @@ import (
 
 const people = 20000
 
-// @ Five jobs, two schools and three links for each person.
+//@ Five jobs, two schools and three links for each person.
 var parts = []struct {
 	name string
 	many int

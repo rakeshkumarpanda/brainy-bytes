@@ -1,5 +1,5 @@
-// @note The package encoding/binary appends a number as bytes in the order that we choose, as struct.pack does in Python.
-// @varies The random numbers of Go are others than those of Python, and Go has its own version of zlib, so the sizes after the compression differ a little. The order of the columns is the same.
+//@note The package encoding/binary appends a number as bytes in the order that we choose, as struct.pack does in Python.
+//@varies The random numbers of Go are others than those of Python, and Go has its own version of zlib, so the sizes after the compression differ a little. The order of the columns is the same.
 // 200,000 orders in two files: row after row, and column after column. One report needs only two of the columns.
 package main
 

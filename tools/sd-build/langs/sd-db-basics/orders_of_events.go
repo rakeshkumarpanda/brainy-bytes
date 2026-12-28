@@ -1,4 +1,4 @@
-// @note Go has no ready function for all orders of a list. The function permutations builds them: it puts each step first once and adds all orders of the rest.
+//@note Go has no ready function for all orders of a list. The function permutations builds them: it puts each step first once and adds all orders of the rest.
 // Two buyers, each with two steps: read the number of seats, then write the number minus one.
 // We try every possible order of the four steps and look at what is left of 10 seats.
 package main

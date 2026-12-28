@@ -1,4 +1,4 @@
-// @note The database does the walking, so the query is the same text in every language. Go only sets the number of hops and reads the plan.
+//@note The database does the walking, so the query is the same text in every language. Go only sets the number of hops and reads the plan.
 // Friends of friends in Postgres: a table of edges and a query that calls itself.
 package main
 

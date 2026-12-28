@@ -1,4 +1,4 @@
-// @note The text speaks of the function insort of Python. Here slices.BinarySearchFunc finds the place of a row and slices.Insert puts it there. A map of Go has no order, so the program sorts the partitions before it prints them.
+//@note The text speaks of the function insort of Python. Here slices.BinarySearchFunc finds the place of a row and slices.Insert puts it there. A map of Go has no order, so the program sorts the partitions before it prints them.
 // A tiny wide column table: a hash of the partition key picks the machine, the rows inside stay sorted.
 package main
 

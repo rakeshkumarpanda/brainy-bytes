@@ -1,4 +1,4 @@
-// @note The text speaks of the with block of Python. In Go the function pgx.BeginFunc does its work. It sends BEGIN, calls our function, and then sends COMMIT, or ROLLBACK if our function returned an error.
+//@note The text speaks of the with block of Python. In Go the function pgx.BeginFunc does its work. It sends BEGIN, calls our function, and then sends COMMIT, or ROLLBACK if our function returned an error.
 // Move 500 rupees from Asha to Bilal while the program fails in the middle, without and with a transaction.
 package main
 

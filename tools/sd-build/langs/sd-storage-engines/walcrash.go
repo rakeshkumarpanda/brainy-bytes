@@ -1,4 +1,4 @@
-// @note Python stops a generator in the middle to play the power failure. Here every step is a function in a slice, and the power fails after the first n of them.
+//@note Python stops a generator in the middle to play the power failure. Here every step is a function in a slice, and the power fails after the first n of them.
 // Two transfers between accounts, and a power failure at every possible moment.
 package main
 

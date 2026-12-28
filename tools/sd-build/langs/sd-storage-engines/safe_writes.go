@@ -1,5 +1,5 @@
-// @note An os.File has no buffer of its own, so every Write goes to the operating system. The method Sync is the fsync of Go.
-// @varies The times depend on the disk and on the language, so they differ from run to run. The order and the large gaps stay the same.
+//@note An os.File has no buffer of its own, so every Write goes to the operating system. The method Sync is the fsync of Go.
+//@varies The times depend on the disk and on the language, so they differ from run to run. The order and the large gaps stay the same.
 // What does a safe write cost? 200 small records: one fsync for each of them, then one fsync for groups of 20.
 package main
 

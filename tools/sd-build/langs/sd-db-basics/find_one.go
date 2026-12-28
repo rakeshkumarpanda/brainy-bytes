@@ -1,4 +1,4 @@
-// @note The driver pgx can put the JSON answer of EXPLAIN straight into a slice of structs. The tags name the fields of the plan that we want, and all others are left out.
+//@note The driver pgx can put the JSON answer of EXPLAIN straight into a slice of structs. The tags name the fields of the plan that we want, and all others are left out.
 // Find one customer among a million, first without an index on the email, then with one.
 package main
 

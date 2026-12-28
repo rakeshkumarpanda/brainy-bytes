@@ -1,4 +1,4 @@
-// @note The phone book is a map. It finds a name by its number at once, as a dictionary does in Python. The function slices.Equal compares two slices of structs by their content.
+//@note The phone book is a map. It finds a name by its number at once, as a dictionary does in Python. The function slices.Equal compares two slices of structs by their content.
 // Two ways to join. The nested loop compares every pair. The hash join builds a small phone book first.
 package main
 

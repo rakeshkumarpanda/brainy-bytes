@@ -1,4 +1,4 @@
-// @note A value is a struct with the field gone, which marks the tombstone. The zero value of a text could not do this job, because an empty text is a normal value. The function slices.BinarySearchFunc looks for a key by halving.
+//@note A value is a struct with the field gone, which marks the tombstone. The zero value of a text could not do this job, because an empty text is a normal value. The function slices.BinarySearchFunc looks for a key by halving.
 // A small LSM tree: a memtable, sorted files, reading from new to old, and a merge.
 package main
 

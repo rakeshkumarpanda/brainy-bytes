@@ -1,4 +1,4 @@
-// @note The broken connection arrives as an error value of Exec. Every new connection is tried in a loop until the server answers again.
+//@note The broken connection arrives as an error value of Exec. Every new connection is tried in a loop until the server answers again.
 // A real crash. We kill one server process of Postgres in the middle of the work and look at what is left.
 // Run this only on a database that you can throw away. It needs the superuser and Linux or macOS.
 package main

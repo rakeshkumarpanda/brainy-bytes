@@ -105,7 +105,7 @@
 },
 "find_one": {
 "go": {
-"sha": "1a03c74238fe03a3",
+"sha": "9d4de5e61e870749",
 "out": "the table has 1,000,000 rows in 9,062 pages of 8 KB\nwithout an index:  Seq Scan, 9,062 pages read\nwith an index:     Index Scan, 4 pages read\nthe index has 4,961 pages in 3 levels\nentries in the root page: 32\ncannot use it: email LIKE '%777777%' -> Seq Scan\ncannot use it: upper(email) = 'USER777777@SHOP.EXAMPLE' -> Seq Scan"
 },
 "java": {
@@ -159,7 +159,7 @@
 },
 "orders_of_events": {
 "go": {
-"sha": "2948e197364e6b96",
+"sha": "2ba8e388a104e2c5",
 "out": "A reads, A writes, B reads, B writes -> 8 left \nA reads, B reads, A writes, B writes -> 9 left (wrong)\nA reads, B reads, B writes, A writes -> 9 left (wrong)\nB reads, A reads, A writes, B writes -> 9 left (wrong)\nB reads, A reads, B writes, A writes -> 9 left (wrong)\nB reads, B writes, A reads, A writes -> 8 left \nright: 2  wrong: 4",
 "run": true,
 "step": true
@@ -191,7 +191,7 @@
 },
 "pairs": {
 "go": {
-"sha": "e9ae33fe32fbb655",
+"sha": "c75e133acefba83f",
 "out": "nested loop: [(101, Asha), (102, Asha), (103, Bilal), (104, Dina), (105, Bilal), (106, Asha)]\n  comparisons: 24\nhash join gives the same result: true\n  rows touched: 10\nwith 10,000 customers and 200,000 orders: 2,000,000,000 comparisons against 210,000 rows touched",
 "run": true,
 "step": true
@@ -223,7 +223,7 @@
 },
 "rules": {
 "go": {
-"sha": "faa9c50624006ca9",
+"sha": "af86303d8765c77a",
 "out": "a normal order         accepted\nsame email again       refused  23505  duplicate key value violates unique constraint \"customer_email_key\"\norder of nobody        refused  23503  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nnegative amount        refused  23514  new row for relation \"orders\" violates check constraint \"orders_amount_check\"\ndelete a buyer in use  refused  23503  update or delete on table \"customer\" violates foreign key constraint \"orders_customer_id_fkey\" on table \"orders\"\ncustomers: 1  orders: 1"
 },
 "java": {
@@ -245,7 +245,7 @@
 },
 "shared_file": {
 "go": {
-"sha": "bf44356c8e2bdcfe",
+"sha": "6f550695a0c8a8f4",
 "out": "file:     10 books sold, stock went from 100 to 95\nPostgres: 10 books sold, stock went from 100 to 90"
 },
 "java": {
@@ -267,7 +267,7 @@
 },
 "transfer": {
 "go": {
-"sha": "2cff7bcac7a34606",
+"sha": "1d1025d497e2efe9",
 "out": "without a transaction\n  another user sees in the middle  {Asha: 1500, Bilal: 300}  total 1800\n  error: the program stopped here\n  afterwards                       {Asha: 1500, Bilal: 300}  total 1800\nwith a transaction\n  another user sees in the middle  {Asha: 2000, Bilal: 300}  total 2300\n  error: the program stopped here\n  afterwards                       {Asha: 2000, Bilal: 300}  total 2300\nwith a transaction and no failure\n  another user sees in the middle  {Asha: 2000, Bilal: 300}  total 2300\n  afterwards                       {Asha: 1500, Bilal: 800}  total 2300\na transfer that breaks a rule\n  refused: new row for relation \"account\" violates check constraint \"account_balance_check\"\n  afterwards                       {Asha: 1500, Bilal: 800}  total 2300"
 },
 "java": {
@@ -289,7 +289,7 @@
 },
 "two_at_once": {
 "go": {
-"sha": "b0b8989cb34db0ea",
+"sha": "47f959e6eb07bd33",
 "out": "read, then write                    2 sold, 9 left   ONE SALE WAS LOST\nread with FOR UPDATE                2 sold, 8 left   correct\none UPDATE statement                2 sold, 8 left   correct\nread, then write, REPEATABLE READ   2 sold, 8 left   correct\n    one buyer got 40001 could not serialize access due to concurrent update, so it tries again"
 },
 "java": {
@@ -311,8 +311,8 @@
 },
 "wrong_guess": {
 "go": {
-"sha": "c0316a2a5716f6ee",
-"out": "old statistics\n    Nested Loop                      guessed      1 rows, got 60,000, pages 180,432\n      Index Scan on job              guessed      1 rows, got 60,000, pages     432\n      Index Scan on customer         guessed      1 rows, got 60,000, pages 180,000\nafter ANALYZE job\n    Hash Join                        guessed 58,913 rows, got 60,000, pages     751\n      Index Scan on job              guessed 58,913 rows, got 60,000, pages     432\n      Hash                           guessed 50,000 rows, got 50,000, pages     319\n        Seq Scan on customer         guessed 50,000 rows, got 50,000, pages     319"
+"sha": "57eb65f3aee3071f",
+"out": "old statistics\n    Nested Loop                      guessed      1 rows, got 60,000, pages 180,432\n      Index Scan on job              guessed      1 rows, got 60,000, pages     432\n      Index Scan on customer         guessed      1 rows, got 60,000, pages 180,000\nafter ANALYZE job\n    Hash Join                        guessed 59,670 rows, got 60,000, pages     751\n      Index Scan on job              guessed 59,713 rows, got 60,000, pages     432\n      Hash                           guessed 50,000 rows, got 50,000, pages     319\n        Seq Scan on customer         guessed 50,000 rows, got 50,000, pages     319"
 },
 "java": {
 "sha": "7c48a48e99f385b8",

@@ -1,4 +1,4 @@
-// @note The struct step contains a slice of steps, so the whole plan becomes a tree. The function walk visits a step and then calls itself for the steps below it.
+//@note The struct step contains a slice of steps, so the whole plan becomes a tree. The function walk visits a step and then calls itself for the steps below it.
 // The planner chooses by estimates. We give it old statistics, look at its guess, then refresh them.
 package main
 
@@ -40,7 +40,7 @@ func thousands(n int) string {
 	return fmt.Sprintf("%s,%03d", thousands(n/1000), n%1000)
 }
 
-// @ The program walks through the plan, which is a tree of steps.
+//@ The program walks through the plan, which is a tree of steps.
 func walk(s step, depth int) {
 	name := strings.Repeat("  ", depth) + s.Name
 	if s.Table != "" {

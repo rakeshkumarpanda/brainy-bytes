@@ -115,7 +115,7 @@
 },
 "bitcask": {
 "go": {
-"sha": "b70432ad65a195ab",
+"sha": "f5cb48063e1b75b2",
 "out": "asha=Pune\nbilal=Delhi\nasha=Mumbai\nbilal=\nchen=Goa\n\nplaces: {\"asha\":22,\"chen\":41}\nasha: Mumbai  bilal: nil\nafter a restart: true\nmerged from 50 to 21 bytes: [asha=Mumbai, chen=Goa]",
 "run": true,
 "step": true
@@ -147,7 +147,7 @@
 },
 "crash": {
 "go": {
-"sha": "10fd8e5e06dd9558",
+"sha": "4e7750d08b83e43d",
 "out": "before the crash: 5,000 orders and 5,000 clicks committed, 4,000 orders not committed\nour connection broke: unexpected EOF\nafter recovery:   5000 orders, 0 clicks"
 },
 "java": {
@@ -169,7 +169,7 @@
 },
 "lsm": {
 "go": {
-"sha": "fce6cfa87af32fd5",
+"sha": "97ae3c0e070fff62",
 "out": "[(4, v13), (6, nil), (7, nil), (8, v14)]\n[(3, v10), (5, v11), (6, v12), (9, v9)]\n[(1, v6), (2, v8), (5, v5), (8, v7)]\n[(2, v3), (5, v1), (7, v4), (9, v2)]\nget 8: v14, 1 files opened\nget 1: v6, 3 files opened\nget 7: nil, 1 files opened\nget 100: nil, 4 files opened\nafter compaction: [(1, v6), (2, v8), (3, v10), (4, v13), (5, v11), (8, v14), (9, v9)]\nget 1: (v6, 1)  entries written for 16 puts: 23",
 "run": true,
 "step": true
@@ -201,7 +201,7 @@
 },
 "random_keys": {
 "go": {
-"sha": "818ed3da2d4431f5",
+"sha": "cabcf83f8714733d",
 "out": "growing  keys: index has   765 leaf pages, 90% full, log written    39 MB\nrandom   keys: index has 1,097 leaf pages, 63% full, log written    79 MB"
 },
 "java": {
@@ -223,8 +223,8 @@
 },
 "safe_writes": {
 "go": {
-"sha": "145bf91190bc3e7a",
-"out": "one fsync for each record:      116.5 microseconds for each record\none fsync for 20 records:         7.1 microseconds for each record\nno fsync, not safe:               0.3 microseconds for each record"
+"sha": "9a8226c51e2f4a83",
+"out": "one fsync for each record:      103.9 microseconds for each record\none fsync for 20 records:        12.1 microseconds for each record\nno fsync, not safe:               0.5 microseconds for each record"
 },
 "java": {
 "sha": "33b13fb8343340bd",
@@ -277,7 +277,7 @@
 },
 "two_layouts": {
 "go": {
-"sha": "c4976d1de29e3eea",
+"sha": "697ee20f680901e4",
 "out": "row file 10,000,000 bytes, column files 10,000,000 bytes\nsame answer: true\nbytes read: rows 10,000,000, columns 1,200,000\ncompressed with zlib\n  row file    78.1% of its size\n  number      18.8% of its size\n  day          0.2% of its size\n  country     17.1% of its size\n  amount      52.5% of its size\n  comment    100.0% of its size"
 },
 "java": {
@@ -299,7 +299,7 @@
 },
 "walcrash": {
 "go": {
-"sha": "d1d34e905c8e6e2a",
+"sha": "a569f2e4afda2ca0",
 "out": "no log:   2 of 16 moments are bad [(5, (4, 3)), (13, (1, 4))]\nwith log: 0 of 16 moments are bad []",
 "run": true,
 "step": true

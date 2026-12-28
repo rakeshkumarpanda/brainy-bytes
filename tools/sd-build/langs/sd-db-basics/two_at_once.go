@@ -1,4 +1,4 @@
-// @note The two buyers are two goroutines, each with its own connection. A WaitGroup with the number 2 is the point where they meet: each one reports itself with Done and then waits for the other.
+//@note The two buyers are two goroutines, each with its own connection. A WaitGroup with the number 2 is the point where they meet: each one reports itself with Done and then waits for the other.
 // Two people buy the last concert seats at the same moment. Four ways to write the same purchase.
 package main
 

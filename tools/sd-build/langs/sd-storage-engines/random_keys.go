@@ -1,4 +1,4 @@
-// @note The database does the work, and Go compares two positions of the write ahead log. The type of a position is pg_lsn, which the program reads as text.
+//@note The database does the work, and Go compares two positions of the write ahead log. The type of a position is pg_lsn, which the program reads as text.
 // The same 280,000 rows with keys that grow, and with random keys. We compare the size of the index and the log.
 package main
 

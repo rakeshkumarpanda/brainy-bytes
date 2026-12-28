@@ -1,4 +1,4 @@
-// @note Postgres does all the work here, so Go only sends the statements and prints the answers. The generic function one reads the first value of the answer in the type that the caller names.
+//@note Postgres does all the work here, so Go only sends the statements and prints the answers. The generic function one reads the first value of the answer in the type that the caller names.
 // One day of measurements of 100 sensors, one point every 10 seconds, in Postgres.
 package main
 

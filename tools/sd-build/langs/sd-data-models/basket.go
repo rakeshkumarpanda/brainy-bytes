@@ -1,4 +1,4 @@
-// @note The client is go-redis. Every command of Redis is a method with nearly the same name, for example HINCRBY is HIncrBy. A key that is gone gives the error redis.Nil.
+//@note The client is go-redis. Every command of Redis is a method with nearly the same name, for example HINCRBY is HIncrBy. A key that is gone gives the error redis.Nil.
 // Three jobs for a key value store: a session that expires, a basket, and a list of best sellers. On a real Redis.
 package main
 

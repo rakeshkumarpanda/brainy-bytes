@@ -1,4 +1,4 @@
-// @note A slice of bytes stands for the file. A map of Go has no order, so the merge goes through the keys in the order of the alphabet.
+//@note A slice of bytes stands for the file. A map of Go has no order, so the merge goes through the keys in the order of the alphabet.
 // A key and value store in 40 lines: a log that only grows and a table of places in memory.
 package main
 
