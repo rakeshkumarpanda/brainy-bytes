@@ -73,7 +73,7 @@ def short(t, n=260):
 
 
 def inner(tag):
-    return ''.join(str(c) for c in tag.contents)
+    return tag.decode_contents()      # str() of a text child would lose the escaping of < and &
 
 
 def part_title(sec):
