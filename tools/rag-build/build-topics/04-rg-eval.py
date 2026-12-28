@@ -141,7 +141,7 @@ K.lesson('what', 'Three questions about every answer', f'''
 
 K.lesson('judge', 'Judges, references and tools', f'''
 <h3>Who corrects the papers</h3>
-<p>You can have a thousand answers read by people. It is the best solution, and it takes two weeks. You can have a language model read them. It takes ten minutes and costs a few euros. This is called LLM as a judge.</p>
+<p>You can have a thousand answers read by people. It is the best solution, and it takes two weeks. You can have a language model read them. It takes ten minutes and costs very little. This is called LLM as a judge.</p>
 <p>It works surprisingly well if you observe a few rules. The first and most important one: ask small questions. &ldquo;How good is this answer on a scale from 1 to 10?&rdquo; brings a 7 today and an 8 tomorrow, and nobody can say why. &ldquo;Does this text support this sentence, yes or no?&rdquo; is a question on which two people would agree as well.</p>
 {ts('judge.ts', JUDGE_TS, {4: 'One narrow question per sentence is easier to judge than one big score.', 6: 'Asking for JSON makes the verdict machine readable.', 14: 'A reply that is not JSON is not a score. Count it separately.'})}
 <p>The instruction in the program asks for each sentence separately and demands the answer as JSON, so that a program can read it. From the two judgements one is supported and one is not, and that makes 0.5.</p>
