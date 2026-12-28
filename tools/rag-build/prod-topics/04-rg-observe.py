@@ -92,53 +92,96 @@ ORDER BY day;'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Knowing it still works tomorrow', f'''
-{talk('Launch day is the start, not the end. Documents change, users ask new things, a nightly job fails, a provider slows down. None of this throws an error. The bot simply starts saying I do not know more often, or gives worse answers. Monitoring means recording what happens to every question and watching a few numbers, so you notice before your users complain. The animation shows two weeks of example data where a failed sync and a slow provider each leave a mark.')}
+<h3>The smoke detector</h3>
+<p>A house can burn without anyone in it noticing at first. That is why a smoke detector hangs on the ceiling. It does not prevent the fire. It makes sure that you learn of it while a bucket of water is still enough.</p>
+<p>Ordinary programs shout when something is broken. An error message appears, a page does not load, somebody rings up. A RAG system burns quietly. If the nightly run has failed, there is no error. The assistant goes on answering politely, only more and more often with &ldquo;I do not know that&rdquo;. If a new product has come onto the market and nobody has written a page about it, there is no error either. If the provider of the language model has changed something, the answers may simply become a little worse.</p>
+<p>The customers notice it. But they do not write to you. They close the window and call, or they do not come back.</p>
 {wwh('Monitoring records a trace for every question and tracks quality, speed, cost and usage over time, with alerts on unusual changes.',
      'RAG systems fail quietly. Quality drops without errors, so only measurement shows it.',
      'Trace every stage, chart daily rates such as no answer and thumbs down, p95 latency and cost, alert on jumps, and review samples of real conversations every week.')}
+<h3>Two weeks in the life of an assistant</h3>
 {viz('rgobserve')}
+<p>The animation shows the share of questions that were answered with &ldquo;I do not know&rdquo;, day by day. In the first week it is between 4 and 6 percent. On the eighth day it jumps to 12, then 14, then 13. A nightly run had failed, and new pages were missing. On the eleventh day somebody repaired it.</p>
+<p>With an alarm the team would have known it on the eighth day. Without one it would have taken until somebody complained. Now set the alert level to 90 percent of the scale with the third suggestion. The same fire is burning, and the detector is silent. Set it too low, and it will also ring when somebody makes toast. After the third false alarm somebody takes out the battery. Setting an alarm properly is therefore a task of its own.</p>
+<p>Look at the second metric too, the latency. In the same two weeks something entirely different is visible there, a slow provider on other days. One curve alone does not show you everything.</p>
 ''', kw=['monitoring', 'observability', 'silent failure', 'dashboards'])
 
 K.lesson('trace', 'A trace for every question', f'''
-{talk('A trace is the full story of one question. It holds a span for each stage, the rewrite, each search, the re-rank, the generation, with times, ids, scores, model names and token counts. The OpenTelemetry project is writing standard names for these fields for generative AI, such as gen_ai.request.model and gen_ai.usage.input_tokens. They were not yet marked stable in 2026, but many tools already use them. Open source tools such as Langfuse and Arize Phoenix store and display traces and can run evaluations on them.')}
+<h3>The parcel and its journey</h3>
+<p>If you order a parcel, you can follow its journey. Collected at 8:12, in the sorting centre at 14:30, in the delivery van at 7:05. If it does not arrive, you see at once where it is stuck.</p>
+<p>A trace is this record for one question. Every station of the pipeline makes an entry: what arrived, what came out, how long it took. Such an entry is called a span. All the spans of one question together are the trace.</p>
 {run('qtrace')}
+<p>Read the output from top to bottom. The question was rewritten into &ldquo;refund time for the XJ-4471&rdquo;. Two pieces were found, the best with 0.91. The model llama3.2 read 412 tokens and wrote 38. At the end it says that the question was answered. The times are replaced by dots here, since they are different with each run.</p>
+<p>From this one entry you can later answer a great many questions. Why was the answer wrong? Which model was used on the third of March? How much did this question cost? Which pages are found the most often? So write down more than you need today, above all the identifiers of the pieces and the names and versions of the models and instructions.</p>
+<p>The last line, <code>answer_type</code>, is worth special attention. It says how the matter ended: answered, no answer, refused or error. With this one field you can draw the curve from the animation.</p>
+<h3>A common language</h3>
+<p>If every tool gives the same thing a different name, nothing can be compared. OpenTelemetry is a project in which many companies have agreed on common names for such recordings. There are proposals for language models as well.</p>
 {ts('otel_span.ts', OTEL_TS, {7: 'Standard names make traces readable in any tool that follows the convention.', 9: 'Token counts drive cost dashboards.', 11: 'Add your own attributes for retrieval details.'})}
+<p>The names begin with <code>gen_ai</code>, for example <code>gen_ai.usage.input_tokens</code> for the number of tokens read. For the pieces found there is no name of its own in this example, and so it has one of our own, <code>rag.retrieved_ids</code>. These rules were not yet final in 2026. Use them nevertheless. If something changes, it is easier to rename a few fields than to introduce everything later.</p>
 {stack([
     ['OpenTelemetry', 'Standard way to emit traces and metrics', 'Any stack, vendor neutral'],
     ['Langfuse', 'Open source LLM tracing, prompts and evaluations', 'Self hosting or a managed service'],
     ['Arize Phoenix', 'Open source tracing and RAG evaluation', 'Notebook friendly debugging'],
     ['Grafana or similar', 'Dashboards and alerts from metrics', 'Teams that already run them']])}
+<p>You do not have to buy anything for the beginning. A table in PostgreSQL with one row per question and a column of type JSON for the spans carries you a long way. Tools such as Langfuse and Phoenix become interesting when you want to click through many traces, compare instructions with each other and run evaluations on them.</p>
 ''', kw=['tracing', 'spans', 'OpenTelemetry', 'GenAI semantic conventions', 'Langfuse', 'Arize Phoenix'])
 
 K.lesson('watch', 'The numbers to watch', f'''
-{talk('Watch a handful of numbers daily. The share of questions answered with I do not know rises when documents are missing or a sync failed. Thumbs down and complaints show quality problems. p95 latency and errors show speed and provider trouble. Cost per question shows prompt or traffic changes. Retrieval scores show drift, for example when users start asking about a new product the index does not cover. Compare today with the last week instead of a fixed number, so normal busy days do not page anyone.')}
+<h3>Five numbers on the wall</h3>
+<p>In the cockpit of an aircraft there are hundreds of displays. In normal flight the pilot looks at six. For your assistant five are enough, and they should be visible where everyone passes by.</p>
+<p>The share of answers with &ldquo;I do not know&rdquo;. If it rises, something is missing in the index, or people are asking about something new.</p>
+<p>The share of thumbs down. Only a few people press such a button, perhaps 2 of 100. That is why the value itself says little. The change says a lot.</p>
+<p>The latency at p95, and the number of errors. They show trouble with the provider or with the database.</p>
+<p>The cost per question. If it doubles, then a prompt has become longer, or somebody is misusing your assistant.</p>
+<p>The best value of the retrieval for each question, as an average per day. This is the earliest warning of all. If it falls, the questions fit the documents less and less well, even before people complain.</p>
+<h3>Measure yourself against yesterday</h3>
+<p>From which value on should an alarm be raised? A fixed number such as &ldquo;10 percent&rdquo; is difficult to choose. For one assistant 10 percent is normal, for another a disaster. It is better to compare with the last seven days.</p>
 {run('alerts')}
+<p>In the last week 4.7 percent of the questions had no answer on average. Today it is 12, that is 2.55 times as many. The limit is 1.5 times, so an alarm is raised. The thumbs down rose from 3.3 to 4, which is within the usual range. The latency is almost unchanged.</p>
+<p>Compare Monday with Monday and not with Sunday if your traffic is very different at the weekend. And demand a minimum number of questions. If only 3 people asked something in the night and 2 of them got no answer, that is 67 percent and means nothing at all.</p>
 {pg('Daily health from the question log', DAILY, {3: 'avg of a boolean cast to int is a rate, times 100 for percent.', 5: 'percentile_cont(0.95) is the p95 latency.', 7: 'One row per day for the dashboard.'}, setup_sql=LOG_SETUP)}
+<p>The query calculates the daily values from the table with the questions. On day 2, 75 percent of the questions had no answer, and p95 was at 2,360 milliseconds. Both together point to something that happened on this day. With <code>no_answer::int</code> true becomes 1 and false becomes 0, and the average of these is the share.</p>
 {pglab('Bad days', 'Return the <b>day</b> of every day where more than half of the questions had <code>no_answer</code>, ordered by day.',
        "SELECT day\nFROM qa_log\nGROUP BY day\nORDER BY day;",
        "SELECT day\nFROM qa_log\nGROUP BY day\nHAVING avg(no_answer::int) > 0.5\nORDER BY day;",
        setup_sql=LOG_SETUP, hint='GROUP BY day, then HAVING on the average of no_answer cast to int.')}
+<p>The exercise looks for the days on which more than half had no answer. The condition belongs in HAVING and not in WHERE, because it applies to the result of a whole group.</p>
 ''', kw=['no answer rate', 'thumbs down', 'p95 latency', 'alerts', 'HAVING', 'percentile_cont'])
 
 K.lesson('improve', 'Closing the loop', f'''
-{talk('Monitoring pays off when it feeds improvement. Every week, read a sample of real conversations, especially thumbs down and I do not know answers. Group them: missing documents, bad chunks, retrieval misses, wrong answers. Add the clear failures to the golden set from the metrics chapter, fix the biggest group, and let the evaluation gate prove the fix. Watching which words appear in unanswered questions often reveals a whole topic the index is missing.')}
-{run('drift')}
+<h3>The letter box for suggestions</h3>
+<p>Many companies have a letter box for suggestions at the entrance. In most of them nobody empties it. A dashboard can become such a letter box: beautiful curves on a screen, and nothing changes. The benefit only arises when somebody looks regularly and then does something.</p>
+<p>It has proved good to set aside one hour a week for this, always on the same day, with two people.</p>
 {steps('A weekly review', ['<b>Sample.</b> Read 30 conversations, half of them with thumbs down or no answer.', '<b>Group.</b> Missing content, chunking, retrieval, generation, or the question was out of scope.', '<b>Add.</b> Put clear failures into the golden set with the right pages judged.', '<b>Fix.</b> Work on the largest group first.', '<b>Prove.</b> Run the evaluation gate and ship only if it passes.'])}
+<p>The most valuable of the five steps is the first. Read whole conversations, not only numbers. You will see things that no metric shows: that people are impatient, that they ask in a different language, that they say thank you although the answer was wrong. Half of the sample should consist of bad cases, the other half of ordinary ones. Otherwise you will believe that everything is terrible, or that everything is fine.</p>
+<h3>What people suddenly ask about</h3>
+{run('drift')}
+<p>The program compares the words in unanswered questions of this week with those of last week. The word xj-5000 appears four times and was never there before. The matter is clear: a new phone has been put on the market, and nobody has written a help page for it. The repair here is not in the program. Somebody has to write a page.</p>
+<p>This is often the case. In the weekly review it turns out that a large part of the bad answers is due to missing or contradictory documents. So your assistant tells you what your documentation lacks. Pass this on to the people who write it. Some teams say that this was the greatest benefit of the whole project.</p>
 {note('Conversations can hold personal data. Review them under the same access rules and redaction as the logs.', 'warn')}
+<h3>The circle closes</h3>
+<p>You now have all the parts of a machine that improves itself, with people in the middle. The log shows what goes wrong. The review sorts it. The cases go into the golden set. A change repairs the largest pile. The gate checks whether it really became better and nothing else broke. Then it goes live, and the log shows whether it helped.</p>
+<p>If this circle turns once a week, you will have improved fifty things in a year. No single one of them was spectacular.</p>
 ''', kw=['feedback loop', 'weekly review', 'golden set growth', 'topic drift', 'error analysis'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners look at logs when someone complains. Intermediate learners trace every stage and chart a few daily rates. Professionals alert on changes against recent history, review samples weekly and grow the golden set from real failures. Experts connect traces, evaluations and releases so every change can be traced to its effect on quality, speed and cost.')}
+<h3>From the fire brigade to prevention</h3>
+<p>At the beginning you look into the log when somebody complains. That is the fire brigade. You are always too late, but you learn a lot about your system.</p>
+<p>After that come the daily numbers and the alarm. You learn of trouble before the customers do. Then comes the weekly review, and the number of fires goes down. At the top, every change is linked with its effect: on 12 May the size of the pieces was changed, and since then there have been 1.3 percent fewer questions without an answer, and the cost has risen by 4 percent. Whoever can say that no longer has to argue about whether a change was good.</p>
 {ladder(
     '<p>Read logs after a complaint.</p>',
     '<p>Traces per question, daily rates on a dashboard.</p>',
     '<p>Alerts against recent history, weekly reviews, golden set growth.</p>',
     '<p>Traces, evaluations and releases linked end to end.</p>')}
+<p>A wrong belief: more alarms mean more safety. If a team gets twenty messages a day, it reads none of them. A good alarm is rare, and it says what has to be done. If nobody has to do anything when it rings, then it is not an alarm but a curve, and it belongs on the screen.</p>
 {grow('Explain why RAG needs monitoring.', 'Build a daily health query and an alert.', 'Design observability for a RAG product.')}
+<h3>Set a fire on purpose</h3>
+<p>In the lab you deliberately interrupt the update and watch how the curve reacts. Do this in a real system too, before you rely on an alarm. A smoke detector that has never been tested is only a piece of plastic.</p>
 {lab('A dashboard for your lab', 'Log every question from your lab pipeline to a qa_log table with latency, no_answer and a thumbs field. Write the daily health query, then break a sync on purpose and watch the no answer rate move.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>RAG systems become worse without reporting an error. A trace records for each question what every stage received and passed on. Five numbers are enough for every day: questions without an answer, thumbs down, latency, cost and the values of the retrieval. Compare them with the last week and not with a fixed number. Once a week read real conversations, sort the errors, put them into the golden set and repair the largest group. Often it is not the program but a page that is missing.</p>
 {recap([
     'RAG fails <b>quietly</b>. Only measurement shows it.',
     'A <b>trace</b> per question with a span per stage. OpenTelemetry GenAI names such as <b>gen_ai.usage.input_tokens</b>.',
