@@ -42,6 +42,9 @@ K.lesson('vpn', 'What is wrong with the old VPN', f'''
 <p>There is a second problem. A VPN gateway has to be reachable from the internet, or else nobody could use it. So it is a program that anyone in the world can speak to, before they have proved anything at all. If there is a mistake in this program, then an attacker does not need a password.</p>
 {case('Ivanti Connect Secure', 'January 2024, CISA ED 24-01', 'Internet facing VPN gateways were exploited through two chained flaws before patches were ready.', 'Reduce internet facing appliances, patch fast, and prefer designs where apps are not reachable without identity checks.')}
 <p>In this case there were two mistakes that together led to somebody being able to take over the device without logging in. The authorities of the USA were ordered to disconnect such devices from the network. Imagine that you have to do this on a Friday afternoon in a company in which 4,000 people work from home.</p>
+<h3>When a VPN is still the right thing</h3>
+<p>It would be dishonest to condemn VPNs in general. There are situations in which they are the right tool. Two branches of a company whose networks are to be permanently connected. A machine in a factory that speaks an old protocol for which there is no intermediary. A technician who has to look at an entire network because their task is precisely the network. And your own VPN at home, with which you reach your own devices.</p>
+<p>What matters is what one makes of it. If you need one, then give it a second factor that is resistant to phishing, give each group only the part of the network that it needs, keep the device up to date within days, and go through the list of accounts every month. A VPN operated in this way is better than a ZTNA that somebody set up in a hurry with the rule &ldquo;everybody may do everything&rdquo;.</p>
 ''', kw=['VPN', 'castle and moat', 'flat network', 'Colonial Pipeline', 'Ivanti Connect Secure', 'CVE-2023-46805', 'CVE-2024-21887', 'CISA ED 24-01'])
 
 K.lesson('ztna', 'Zero trust network access: one app at a time', f'''
@@ -62,6 +65,12 @@ K.lesson('ztna', 'Zero trust network access: one app at a time', f'''
     ['Stolen password reaches', 'Everything routable', 'Only that person’s apps'],
     ['Lateral movement', 'Easy', 'Hard']])}
 <p>Google built this for itself after it had been attacked in 2009. Since then its employees have worked from any café as if they were in the office, because the office network does not give any advantages any more. The company described this publicly from 2014 under the name BeyondCorp. Today you can rent such an intermediary from many providers.</p>
+<h3>One click, seen from inside</h3>
+<p>What happens between Ana&rsquo;s click on &ldquo;Wiki&rdquo; and the first line on the screen? Let us follow the half second.</p>
+<p>Ana&rsquo;s browser opens wiki.example. The name does not lead to the company but to the intermediary. This sees no session and sends her to the identity provider. She lays her finger on the sensor. The identity provider asks the device management how the laptop is doing: healthy. It sends her back with a token.</p>
+<p>The intermediary now looks in its rules: may Ana go to the wiki, with this device, from here? Yes. It looks for the connector that has opened a line from the cellar, and sends the request through it. The connector gives it to the wiki. The wiki answers, and the same way leads back.</p>
+<p>From the second click on it is faster, since the session exists. But the intermediary continues to look at every request. If a message arrives in the meantime that the laptop is infected, then the next click ends at a login page.</p>
+<p>Notice who knew the address of the wiki in the cellar: only the connector. Ana&rsquo;s laptop never learned it.</p>
 ''', kw=['ZTNA', 'zero trust network access', 'identity aware proxy', 'BeyondCorp', 'Operation Aurora', 'Google IAP', 'Entra Private Access', 'Cloudflare Access', 'Zscaler Private Access', 'connector'])
 
 K.lesson('sase', 'SASE, SSE and microsegmentation', f'''
@@ -113,6 +122,10 @@ for (const [src, dst, port] of tests) {
 <p>In the program there are three permitted connections. The web server may speak to the interface. The interface may speak to the database. The backup may speak to the database. Now look at the tests. The web server wants to go directly to the database: no, that is not its way. The web server wants to go to the backup: no.</p>
 <p>Notice the words &ldquo;drop and alert&rdquo;. This is the hidden benefit. In a flat network such an attempt drowns among millions of permitted connections. With a list of what is normal every deviation is a message. A web server that suddenly wants to talk to the backup is almost certainly no longer working for you.</p>
 <p>The effort lies in finding out what is normal. Nobody knows by heart who is talking to whom. So one records for several weeks first, builds the list from this, and lets it run in a mode in which it only reports. Whoever switches it on at once learns on the same day which connection has been forgotten.</p>
+<h3>Finding out who is talking to whom</h3>
+<p>Suppose you have 200 servers. How do you get the list of permitted connections? Nobody can write it down. So you let the network tell you.</p>
+<p>For four weeks you record who opens a connection to whom, on which port. After the first week you have 9,000 different pairs, and that looks hopeless. But if you group the servers by task, &ldquo;web&rdquo;, &ldquo;interface&rdquo;, &ldquo;database&rdquo;, &ldquo;backup&rdquo;, then 9,000 turn into 60. And of these 60 one can explain 45 at once. The other 15 are the interesting ones. Five belong to a monitoring system that everybody had forgotten. Four are old and can be switched off. Three are mistakes in a configuration. And three nobody can explain. You follow those up first.</p>
+<p>Why four weeks? Because some things happen only once a month, such as the invoice run. If you switch on after one week, then you will learn on the first of the month what was missing.</p>
 ''', kw=['SASE', 'SSE', 'SWG', 'CASB', 'SD-WAN', 'microsegmentation', 'east west traffic', 'lateral movement'])
 
 K.lesson('move', 'Moving off the VPN', f'''
