@@ -40,6 +40,10 @@ K.lesson('why', 'Why zero trust ends at the data', f'''
 {case('Snowflake customer accounts', 'April to June 2024, Mandiant report 10 June 2024', 'Old infostealer credentials, no MFA, no network allow lists, and bulk exports from data warehouses.', 'MFA and network policies on data platforms, alerts on unusual bulk queries and exports, and rotation of credentials found in infostealer logs.')}
 <p>You already know this case from the chapter on passwords. Look at it this time from the point of view of the data. A data warehouse is a place where a company collects everything: orders, customers, telephone numbers. It was built so that analysts can ask large questions quickly. The same quality makes it ideal for a thief. One login, one command, and hundreds of millions of rows go out.</p>
 <p>Think of three doors that would have been possible inside, even after the attacker was logged in. An alarm if somebody who usually fetches a thousand rows fetches a hundred million. A limit to known networks. And encryption of the especially sensitive columns with a separate key, so that the ordinary account sees only a jumble of letters. None of them was there.</p>
+<h3>The journey of one table</h3>
+<p>Let us follow a single file for a week. Monday: Ana exports the marks of a class from the system, since she wants to calculate an average. The file lies in the folder &ldquo;Downloads&rdquo; on her laptop. Tuesday: she sends it by e-mail to a colleague. Now it is in two mailboxes, and also in the backup of the mail system. Wednesday: the colleague opens it on their phone, and the phone puts a copy in the private cloud by itself. Thursday: somebody puts it into the team folder, to which 40 people have access. Friday: nobody remembers it.</p>
+<p>There are at least six copies, and nobody did anything wicked. In three years the marks of these children will still be lying around in places that nobody can name.</p>
+<p>From this follow two questions that belong before every protection. Did Ana need the file at all, or would a button &ldquo;average&rdquo; in the system have been enough? And does the copy have an end date? The best protected copy is the one that was never made.</p>
 ''', kw=['data security', 'data pillar', 'CISA ZTMM data', 'Snowflake 2024', 'UNC5537', 'bulk export', 'data exfiltration'])
 
 K.lesson('label', 'Find, classify and label', f'''
@@ -136,6 +140,10 @@ console.log("KEK disabled :", "file cannot be read");
 <p>All large cloud providers encrypt stored data by themselves. This protects against somebody carrying a hard disk out of the building. It does not protect against somebody who logs in with a stolen account, since for them the provider decrypts obligingly.</p>
 <p>With customer managed keys you hold the main key yourself, in the provider&rsquo;s KMS, but under your rules. You gain two things. In the log there is every use: who had which key unwrapped and when. And you have a switch. In an emergency you turn it off, and all data become unreadable, even for somebody who is already inside.</p>
 <p>With this switch comes a responsibility. If you delete the key by mistake, then your data are gone. No provider can bring them back. That is why every KMS has a waiting period of days or weeks between &ldquo;delete&rdquo; and the actual deletion. Never set it to the shortest value.</p>
+<h3>The day on which somebody turns off the key</h3>
+<p>Let us play through an emergency. At 14:00 it is discovered that an account has been stolen that can read the customer data. Nobody knows yet how many further accounts are affected.</p>
+<p>With keys held by the provider you now have to find every single account, one after another, while the copying continues. With a key of your own you have one more possibility: at 14:05 you disable the main key. From this second on nobody can unwrap a data key, neither the attacker nor your own application. The shop stands still. That is expensive, but it is a decision that you can make.</p>
+<p>At 14:40 the stolen accounts have been found and blocked. You switch the key on again, and everything works as before, because disabling does not destroy anything. In the log of the key service you see precisely which files were opened between 13:20 and 14:05, and by whom. You do not have to write to all of your customers. You write to the 312 who are really affected.</p>
 ''', kw=['envelope encryption', 'data encryption key', 'key encryption key', 'KMS', 'HSM', 'customer managed keys', 'BYOK', 'AES-GCM'])
 
 K.lesson('watch', 'Watching how data is used', f'''
@@ -146,6 +154,11 @@ K.lesson('watch', 'Watching how data is used', f'''
 <h3>A word about DLP</h3>
 <p>Data loss prevention, DLP for short, looks at the exits: e-mail, USB, uploads. If something with a label goes out there, it warns or blocks. It is good against mistakes. Against somebody who really wants to, it helps less, since they can photograph the screen. Do not promise more than that. A DLP that reports a thousand false alarms a day is worse than none, because nobody reads it any more. Begin with one label and one exit.</p>
 <p>And give those who own the data a simple monthly page: &ldquo;These 14 people read your customer list last month. Two of them for the first time.&rdquo; The person in charge of the department sees at once whether something is wrong. No program knows that as well as they do.</p>
+<h3>Calculating what is unusual</h3>
+<p>How does a program know what is unusual? A simple way is astonishingly good. For each person it remembers how many records they fetched per day during the last 30 days.</p>
+<p>Ana normally fetches between 20 and 60, on average 40. Today it is 75. That is almost double, but it happens, perhaps it is the end of term. Today Ben fetches 60,000 with an average of 40. That is 1,500 times as much. For this one does not need artificial intelligence.</p>
+<p>Do not set the threshold at &ldquo;double&rdquo;, or else you will have 50 messages a day. Set it at &ldquo;twenty times as much and at least 10,000&rdquo;. The second part is important, because for somebody who normally fetches 2 records, 40 would be twenty times as much and still harmless.</p>
+<p>And give people a way of announcing it: &ldquo;Tomorrow I am moving the archive, it will be a lot.&rdquo; Then the message comes all the same, but whoever reads it knows what it is.</p>
 {ladder(
     '<p>The diary with its own lock.</p>',
     '<p>Discovery, labels, simple rules.</p>',
