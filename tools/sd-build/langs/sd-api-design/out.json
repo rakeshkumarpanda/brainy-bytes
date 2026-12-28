@@ -1,0 +1,319 @@
+{
+"as:guard": {
+"go": {
+"sha": "2e10a1365e9043e5",
+"wants": [
+"[]",
+"[\"b\",\"x\"]",
+"[\"a\",\"z\"]",
+"[]",
+"[\"n\"]"
+],
+"run": true
+},
+"java": {
+"sha": "a0db11dc09da8f10",
+"wants": [
+"[]",
+"[b, x]",
+"[a, z]",
+"[]",
+"[n]"
+],
+"run": true
+},
+"javascript": {
+"sha": "dd651ef96c603e03",
+"wants": [
+"[]",
+"[\"b\",\"x\"]",
+"[\"a\",\"z\"]",
+"[]",
+"[\"n\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "e0e216c20b802706",
+"wants": [
+"[]",
+"[\"b\", \"x\"]",
+"[\"a\", \"z\"]",
+"[]",
+"[\"n\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "8df1b800776b59f7",
+"wants": [
+"[]",
+"[\"b\",\"x\"]",
+"[\"a\",\"z\"]",
+"[]",
+"[\"n\"]"
+],
+"run": true
+}
+},
+"as:walk": {
+"go": {
+"sha": "8c72990623dc8416",
+"wants": [
+"[[[5,7],[5,6]],[5,6]]",
+"[[[5,5],[4,4]],null]",
+"[[[5,5],[4,4]],null]",
+"[[[3,3],[2,2]],[2,2]]",
+"[[],null]",
+"[[],null]"
+],
+"run": true
+},
+"java": {
+"sha": "338ee6fb3be04f85",
+"wants": [
+"([(5, 7), (5, 6)], (5, 6))",
+"([(5, 5), (4, 4)], null)",
+"([(5, 5), (4, 4)], null)",
+"([(3, 3), (2, 2)], (2, 2))",
+"([], null)",
+"([], null)"
+],
+"run": true
+},
+"javascript": {
+"sha": "2614e4c4178ade8e",
+"wants": [
+"[[[5,7],[5,6]],[5,6]]",
+"[[[5,5],[4,4]],null]",
+"[[[5,5],[4,4]],null]",
+"[[[3,3],[2,2]],[2,2]]",
+"[[],null]",
+"[[],null]"
+],
+"run": true
+},
+"rust": {
+"sha": "884bf60b52bca592",
+"wants": [
+"([(5, 7), (5, 6)], (5, 6))",
+"([(5, 5), (4, 4)], None)",
+"([(5, 5), (4, 4)], None)",
+"([(3, 3), (2, 2)], (2, 2))",
+"([], None)",
+"([], None)"
+],
+"run": true
+},
+"typescript": {
+"sha": "adbc2f228d3a457b",
+"wants": [
+"[[[5,7],[5,6]],[5,6]]",
+"[[[5,5],[4,4]],null]",
+"[[[5,5],[4,4]],null]",
+"[[[3,3],[2,2]],[2,2]]",
+"[[],null]",
+"[[],null]"
+],
+"run": true
+}
+},
+"breaking": {
+"go": {
+"sha": "b540630073511931",
+"out": "BREAKS request: new field town, required\nok     request: new field gift, optional\nBREAKS answer: id was int, is text\nBREAKS answer: verified is gone\nok     answer: new field status\nthe build stops",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "a3702a17eb6a9145",
+"out": "BREAKS request: new field town, required\nok     request: new field gift, optional\nBREAKS answer: id was int, is text\nBREAKS answer: verified is gone\nok     answer: new field status\nthe build stops",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "975ae81b79b45338",
+"out": "BREAKS request: new field town, required\nok     request: new field gift, optional\nBREAKS answer: id was int, is text\nBREAKS answer: verified is gone\nok     answer: new field status\nthe build stops",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "b1f1b9a908ec4cc9",
+"out": "BREAKS request: new field town, required\nok     request: new field gift, optional\nBREAKS answer: id was int, is text\nBREAKS answer: verified is gone\nok     answer: new field status\nthe build stops",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a28983074d34dcc7",
+"out": "BREAKS request: new field town, required\nok     request: new field gift, optional\nBREAKS answer: id was int, is text\nBREAKS answer: verified is gone\nok     answer: new field status\nthe build stops",
+"run": true,
+"step": true
+}
+},
+"deadline": {
+"go": {
+"sha": "bdaaf1dffc62475e",
+"out": "deadline 2 s, passed on\n  middle    has about 1.8 s left\n  warehouse has about 1.8 s left\n  warehouse did all 5 pieces\n  client    gets 7 pieces\ndeadline 0.7 s, passed on\n  middle    has about 0.5 s left\n  warehouse has about 0.5 s left\n  client    gets DeadlineExceeded after about 0.7 s\n  warehouse stops before piece 4 of 5, the caller is gone\ndeadline 0.7 s, forgotten on the way\n  middle    has about 0.5 s left\n  warehouse has no deadline at all\n  client    gets DeadlineExceeded after about 0.7 s\n  warehouse did all 5 pieces\nthe request on the wire: 08 05 (2 bytes), as JSON {\"product\":5} (13 bytes)"
+},
+"java": {
+"sha": "bccce0e27839d61e",
+"out": "deadline 2 s, passed on\n  middle    has about 1.8 s left\n  warehouse has about 1.8 s left\n  warehouse did all 5 pieces\n  client    gets 7 pieces\ndeadline 0.7 s, passed on\n  middle    has about 0.5 s left\n  warehouse has about 0.5 s left\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse stops before piece 4 of 5, the caller is gone\ndeadline 0.7 s, forgotten on the way\n  middle    has about 0.5 s left\n  warehouse has no deadline at all\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse did all 5 pieces\nthe request on the wire: 08 05 (2 bytes), as JSON {\"product\":5} (13 bytes)"
+},
+"javascript": {
+"sha": "52a86c5d1497f396",
+"out": "deadline 2 s, passed on\n  middle    has about 1.8 s left\n  warehouse has about 1.8 s left\n  warehouse did all 5 pieces\n  client    gets 7 pieces\ndeadline 0.7 s, passed on\n  middle    has about 0.5 s left\n  warehouse has about 0.5 s left\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse stops before piece 4 of 5, the caller is gone\ndeadline 0.7 s, forgotten on the way\n  middle    has about 0.5 s left\n  warehouse has no deadline at all\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse did all 5 pieces\nthe request on the wire: 08 05 (2 bytes), as JSON {\"product\":5} (13 bytes)"
+},
+"rust": {
+"sha": "65b5b3bb69bb8f6a",
+"out": "deadline 2 s, passed on\n  middle    has about 1.8 s left\n  warehouse has about 1.8 s left\n  warehouse did all 5 pieces\n  client    gets 7 pieces\ndeadline 0.7 s, passed on\n  middle    has about 0.5 s left\n  warehouse has about 0.5 s left\n  client    gets Cancelled after about 0.7 s\n  warehouse stops in piece 3 of 5, the caller is gone\ndeadline 0.7 s, forgotten on the way\n  middle    has about 0.5 s left\n  warehouse has no deadline at all\n  client    gets Cancelled after about 0.7 s\n  warehouse did all 5 pieces\nthe request on the wire: 08 05 (2 bytes), as JSON {\"product\":5} (13 bytes)"
+},
+"typescript": {
+"sha": "6ea7c5fc125f52ec",
+"out": "deadline 2 s, passed on\n  middle    has about 1.8 s left\n  warehouse has about 1.8 s left\n  warehouse did all 5 pieces\n  client    gets 7 pieces\ndeadline 0.7 s, passed on\n  middle    has about 0.5 s left\n  warehouse has about 0.5 s left\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse stops before piece 4 of 5, the caller is gone\ndeadline 0.7 s, forgotten on the way\n  middle    has about 0.5 s left\n  warehouse has no deadline at all\n  client    gets DEADLINE_EXCEEDED after about 0.7 s\n  warehouse did all 5 pieces\nthe request on the wire: 08 05 (2 bytes), as JSON {\"product\":5} (13 bytes)"
+}
+},
+"etag": {
+"go": {
+"sha": "65976c8669be0e12",
+"out": "phone  GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nphone  GET If-None-Match \"253c926b84\"   -> 304 Not Modified, 0 bytes, ETag \"253c926b84\"\n\nAsha   GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nBen    GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nAsha   PUT If-Match \"253c926b84\"        -> 200 OK, 0 bytes, ETag \"452fa5fb09\"\nBen    PUT If-Match \"253c926b84\"        -> 412 Precondition Failed, 0 bytes, ETag \"452fa5fb09\"\nBen    GET                              -> 200 OK, 52 bytes, ETag \"452fa5fb09\"\nBen now sees: Open from 8 to 5.\nBen    PUT If-Match \"452fa5fb09\"        -> 200 OK, 0 bytes, ETag \"bc15976cf8\"\nCarl   PUT                              -> 428 Precondition Required, 0 bytes, ETag none\nat the end: {\"title\":\"Hours\",\"text\":\"Open from 8 to 5.\"}"
+},
+"java": {
+"sha": "17dfafa7ed4958b9",
+"out": "phone  GET                              -> 200, 755 bytes, ETag \"253c926b84\"\nphone  GET If-None-Match \"253c926b84\"   -> 304, 0 bytes, ETag \"253c926b84\"\n\nAsha   GET                              -> 200, 755 bytes, ETag \"253c926b84\"\nBen    GET                              -> 200, 755 bytes, ETag \"253c926b84\"\nAsha   PUT If-Match \"253c926b84\"        -> 200, 0 bytes, ETag \"452fa5fb09\"\nBen    PUT If-Match \"253c926b84\"        -> 412, 0 bytes, ETag \"452fa5fb09\"\nBen    GET                              -> 200, 52 bytes, ETag \"452fa5fb09\"\nBen now sees: Open from 8 to 5.\nBen    PUT If-Match \"452fa5fb09\"        -> 200, 0 bytes, ETag \"bc15976cf8\"\nCarl   PUT                              -> 428, 0 bytes, ETag null\nat the end: {\"title\":\"Hours\",\"text\":\"Open from 8 to 5.\"}"
+},
+"javascript": {
+"sha": "f0cce668e462854a",
+"out": "phone  GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nphone  GET If-None-Match \"253c926b84\"   -> 304 Not Modified, 0 bytes, ETag \"253c926b84\"\n\nAsha   GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nBen    GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nAsha   PUT If-Match \"253c926b84\"        -> 200 OK, 0 bytes, ETag \"452fa5fb09\"\nBen    PUT If-Match \"253c926b84\"        -> 412 Precondition Failed, 0 bytes, ETag \"452fa5fb09\"\nBen    GET                              -> 200 OK, 52 bytes, ETag \"452fa5fb09\"\nBen now sees: Open from 8 to 5.\nBen    PUT If-Match \"452fa5fb09\"        -> 200 OK, 0 bytes, ETag \"bc15976cf8\"\nCarl   PUT                              -> 428 Precondition Required, 0 bytes, ETag null\nat the end: { title: 'Hours', text: 'Open from 8 to 5.' }"
+},
+"rust": {
+"sha": "a803e5213690df17",
+"out": "phone  GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nphone  GET If-None-Match \"253c926b84\"   -> 304 Not Modified, 0 bytes, ETag \"253c926b84\"\n\nAsha   GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nBen    GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nAsha   PUT If-Match \"253c926b84\"        -> 200 OK, 0 bytes, ETag \"452fa5fb09\"\nBen    PUT If-Match \"253c926b84\"        -> 412 Precondition Failed, 0 bytes, ETag \"452fa5fb09\"\nBen    GET                              -> 200 OK, 52 bytes, ETag \"452fa5fb09\"\nBen now sees: Open from 8 to 5.\nBen    PUT If-Match \"452fa5fb09\"        -> 200 OK, 0 bytes, ETag \"bc15976cf8\"\nCarl   PUT                              -> 428 Precondition Required, 0 bytes, ETag none\nat the end: {\"title\":\"Hours\",\"text\":\"Open from 8 to 5.\"}"
+},
+"typescript": {
+"sha": "8e86c44e7b94b3e6",
+"out": "phone  GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nphone  GET If-None-Match \"253c926b84\"   -> 304 Not Modified, 0 bytes, ETag \"253c926b84\"\n\nAsha   GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nBen    GET                              -> 200 OK, 755 bytes, ETag \"253c926b84\"\nAsha   PUT If-Match \"253c926b84\"        -> 200 OK, 0 bytes, ETag \"452fa5fb09\"\nBen    PUT If-Match \"253c926b84\"        -> 412 Precondition Failed, 0 bytes, ETag \"452fa5fb09\"\nBen    GET                              -> 200 OK, 52 bytes, ETag \"452fa5fb09\"\nBen now sees: Open from 8 to 5.\nBen    PUT If-Match \"452fa5fb09\"        -> 200 OK, 0 bytes, ETag \"bc15976cf8\"\nCarl   PUT                              -> 428 Precondition Required, 0 bytes, ETag null\nat the end: { title: 'Hours', text: 'Open from 8 to 5.' }"
+}
+},
+"graph": {
+"go": {
+"sha": "448fc6b315c2d807",
+"out": "one by one: 51 queries at the database\nDataLoader: 2 queries at the database\ntitles only: 1 queries at the database\nSELECT id, title, author_id FROM book ORDER BY id LIMIT $1\n\nsmall query: 2 queries at the database\n{\"books\":[{\"author\":{\"name\":\"Author 2\"},\"price\":101,\"title\":\"Book 1\"},{\"author\":{\"name\":\"Author 3\"},\"price\":null,\"title\":\"Book 2\"}]}\nerrors: the price service is down [books 1 price]\nwrong field: 0 queries at the database\nerrors: Cannot query field \"colour\" on type \"Book\". | data: <nil>"
+},
+"java": {
+"sha": "6acb339e7da5973c",
+"out": "one by one: 51 queries at the database\nDataLoader: 2 queries at the database\ntitles only: 1 queries at the database\nSELECT id, title, author_id FROM book ORDER BY id LIMIT ?\n\nsmall query: 2 queries at the database\n{\"books\":[{\"title\":\"Book 1\",\"price\":101,\"author\":{\"name\":\"Author 2\"}},{\"title\":\"Book 2\",\"price\":null,\"author\":{\"name\":\"Author 3\"}}]}\nerrors: Exception while fetching data (/books[1]/price) : the price service is down [books, 1, price]\nwrong field: 0 queries at the database\nerrors: Validation error (FieldUndefined@[books/colour]) : Field 'colour' in type 'Book' is undefined | data: null"
+},
+"javascript": {
+"sha": "5a8cc806118463ea",
+"out": "one by one: 51 queries at the database\nDataLoader: 2 queries at the database\ntitles only: 1 queries at the database\nSELECT id, title, author_id FROM book ORDER BY id LIMIT $1\n\nsmall query: 2 queries at the database\n{\"books\":[{\"title\":\"Book 1\",\"price\":101,\"author\":{\"name\":\"Author 2\"}},{\"title\":\"Book 2\",\"price\":null,\"author\":{\"name\":\"Author 3\"}}]}\nerrors: [ [ 'the price service is down', [ 'books', 1, 'price' ] ] ]\nwrong field: 0 queries at the database\nerrors: Cannot query field \"colour\" on type \"Book\". | data: null"
+},
+"rust": {
+"sha": "567378bc11c9571d",
+"out": "one by one: 51 queries at the database\nDataLoader: 2 queries at the database\ntitles only: 1 queries at the database\nSELECT id, title, author_id FROM book ORDER BY id LIMIT $1\n\nsmall query: 2 queries at the database\n{\"books\":[{\"title\":\"Book 1\",\"price\":101,\"author\":{\"name\":\"Author 2\"}},{\"title\":\"Book 2\",\"price\":null,\"author\":{\"name\":\"Author 3\"}}]}\nerrors: the price service is down [\"books\",1,\"price\"]\nwrong field: 0 queries at the database\nerrors: Unknown field \"colour\" on type \"Book\". | data: null"
+},
+"typescript": {
+"sha": "92589b117c0cee21",
+"out": "one by one: 51 queries at the database\nDataLoader: 2 queries at the database\ntitles only: 1 queries at the database\nSELECT id, title, author_id FROM book ORDER BY id LIMIT $1\n\nsmall query: 2 queries at the database\n{\"books\":[{\"title\":\"Book 1\",\"price\":101,\"author\":{\"name\":\"Author 2\"}},{\"title\":\"Book 2\",\"price\":null,\"author\":{\"name\":\"Author 3\"}}]}\nerrors: [ [ 'the price service is down', [ 'books', 1, 'price' ] ] ]\nwrong field: 0 queries at the database\nerrors: Cannot query field \"colour\" on type \"Book\". | data: null"
+}
+},
+"pages": {
+"go": {
+"sha": "2256bc45a953039c",
+"out": "blocks read for a page of 20 orders\n  after       0 orders: offset     4   cursor   4\n  after   1,000 orders: offset     7   cursor   4\n  after  10,000 orders: offset    42   cursor   4\n  after 100,000 orders: offset   387   cursor   4\na reader turns the page while 2 new orders arrive\n  offset: page 1 [200000 199999 199998 199997]  page 2 [199998 199997 199996 199995]\n  cursor: page 1 [200000 199999 199998 199997]  page 2 [199996 199995 199994 199993]\n  the cursor looks like WyIyMDI2LTAxLTAxVDE4OjMxOjA1WiIsMTk5OTk3XQ==\n  and means             [\"2026-01-01T18:31:05Z\",199997]\nwalked 41 pages, 200,002 orders, each once: true"
+},
+"java": {
+"sha": "959d43ada51e7dfd",
+"out": "blocks read for a page of 20 orders\n  after       0 orders: offset     4   cursor   4\n  after   1,000 orders: offset     7   cursor   4\n  after  10,000 orders: offset    42   cursor   4\n  after 100,000 orders: offset   387   cursor   4\na reader turns the page while 2 new orders arrive\n  offset: page 1 [200000, 199999, 199998, 199997]  page 2 [199998, 199997, 199996, 199995]\n  cursor: page 1 [200000, 199999, 199998, 199997]  page 2 [199996, 199995, 199994, 199993]\n  the cursor looks like WyIyMDI2LTAxLTAxVDE4OjMxOjA1WiIsMTk5OTk3XQ==\n  and means             [\"2026-01-01T18:31:05Z\",199997]\nwalked 41 pages, 200,002 orders, each once: true"
+},
+"javascript": {
+"sha": "ed11995854d02353",
+"out": "blocks read for a page of 20 orders\n  after       0 orders: offset     4   cursor   4\n  after   1,000 orders: offset     7   cursor   4\n  after  10,000 orders: offset    42   cursor   4\n  after 100,000 orders: offset   387   cursor   4\na reader turns the page while 2 new orders arrive\n  offset: page 1 [200000, 199999, 199998, 199997]  page 2 [199998, 199997, 199996, 199995]\n  cursor: page 1 [200000, 199999, 199998, 199997]  page 2 [199996, 199995, 199994, 199993]\n  the cursor looks like WyIyMDI2LTAxLTAxVDE4OjMxOjA1LjAwMFoiLDE5OTk5N10\n  and means             [\"2026-01-01T18:31:05.000Z\",199997]\nwalked 41 pages, 200,002 orders, each once: true"
+},
+"rust": {
+"sha": "5fb1cb00fa62be53",
+"out": "blocks read for a page of 20 orders\n  after       0 orders: offset     4   cursor   4\n  after   1,000 orders: offset     7   cursor   4\n  after  10,000 orders: offset    42   cursor   4\n  after 100,000 orders: offset   387   cursor   4\na reader turns the page while 2 new orders arrive\n  offset: page 1 [200000, 199999, 199998, 199997]  page 2 [199998, 199997, 199996, 199995]\n  cursor: page 1 [200000, 199999, 199998, 199997]  page 2 [199996, 199995, 199994, 199993]\n  the cursor looks like WyIyMDI2LTAxLTAxIDE4OjMxOjA1KzAwIiwxOTk5OTdd\n  and means             [\"2026-01-01 18:31:05+00\",199997]\nwalked 41 pages, 200,002 orders, each once: true"
+},
+"typescript": {
+"sha": "76c76bf30129aa3f",
+"out": "blocks read for a page of 20 orders\n  after       0 orders: offset     4   cursor   4\n  after   1,000 orders: offset     7   cursor   4\n  after  10,000 orders: offset    42   cursor   4\n  after 100,000 orders: offset   387   cursor   4\na reader turns the page while 2 new orders arrive\n  offset: page 1 [200000, 199999, 199998, 199997]  page 2 [199998, 199997, 199996, 199995]\n  cursor: page 1 [200000, 199999, 199998, 199997]  page 2 [199996, 199995, 199994, 199993]\n  the cursor looks like WyIyMDI2LTAxLTAxVDE4OjMxOjA1LjAwMFoiLDE5OTk5N10\n  and means             [\"2026-01-01T18:31:05.000Z\",199997]\nwalked 41 pages, 200,002 orders, each once: true"
+}
+},
+"repeat": {
+"go": {
+"sha": "aaa99d579110b36d",
+"out": "PUT    once {7: {cups: 5}}\n       twice {7: {cups: 5}}   the same\nDELETE once {}\n       twice {}   the same\nPATCH  once {7: {cups: 3}}\n       twice {7: {cups: 4}}   NOT the same\nPOST   once {7: {cups: 2}, 8: {cups: 1}}\n       twice {7: {cups: 2}, 8: {cups: 1}, 9: {cups: 1}}   NOT the same",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "2e4b26a5990162cd",
+"out": "PUT    once {7: {cups: 5}}\n       twice {7: {cups: 5}}   the same\nDELETE once {}\n       twice {}   the same\nPATCH  once {7: {cups: 3}}\n       twice {7: {cups: 4}}   NOT the same\nPOST   once {7: {cups: 2}, 8: {cups: 1}}\n       twice {7: {cups: 2}, 8: {cups: 1}, 9: {cups: 1}}   NOT the same",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "e68b4529b0655889",
+"out": "PUT    once {7: {cups: 5}}\n       twice {7: {cups: 5}}   the same\nDELETE once {}\n       twice {}   the same\nPATCH  once {7: {cups: 3}}\n       twice {7: {cups: 4}}   NOT the same\nPOST   once {7: {cups: 2}, 8: {cups: 1}}\n       twice {7: {cups: 2}, 8: {cups: 1}, 9: {cups: 1}}   NOT the same",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "63a3933f5077ce2d",
+"out": "PUT    once {7: {cups: 5}}\n       twice {7: {cups: 5}}   the same\nDELETE once {}\n       twice {}   the same\nPATCH  once {7: {cups: 3}}\n       twice {7: {cups: 4}}   NOT the same\nPOST   once {7: {cups: 2}, 8: {cups: 1}}\n       twice {7: {cups: 2}, 8: {cups: 1}, 9: {cups: 1}}   NOT the same",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "7e23bf5cd8415a42",
+"out": "PUT    once {7: {cups: 5}}\n       twice {7: {cups: 5}}   the same\nDELETE once {}\n       twice {}   the same\nPATCH  once {7: {cups: 3}}\n       twice {7: {cups: 4}}   NOT the same\nPOST   once {7: {cups: 2}, 8: {cups: 1}}\n       twice {7: {cups: 2}, 8: {cups: 1}, 9: {cups: 1}}   NOT the same",
+"run": true,
+"step": true
+}
+},
+"shop_api": {
+"go": {
+"sha": "39705c0df9e0637a",
+"out": "GET /orders/1\n   200 OK\n   {\"id\":1,\"cups\":2,\"state\":\"paid\"}\nPOST /orders\n   201 Created, Location /orders/2\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nGET /orders/2\n   200 OK\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nPOST /orders\n   422 Unprocessable Entity\n   {\"type\":\"https://shop.example/problems/invalid-order\",\"title\":\"The order has mistakes\",\"status\":422,\"errors\":[{\"field\":\"cups\",\"problem\":\"must be a whole number from 1 to 20\"},{\"field\":\"town\",\"problem\":\"is missing\"}]}\nPOST /orders\n   400 Bad Request\n   {\"type\":\"https://shop.example/problems/not-json\",\"title\":\"The body is not valid JSON\",\"status\":400}\nDELETE /orders/1\n   409 Conflict\n   {\"type\":\"https://shop.example/problems/already-paid\",\"title\":\"A paid order cannot be deleted\",\"status\":409,\"detail\":\"Ask for a refund.\",\"state\":\"paid\"}\nDELETE /orders/2\n   204 No Content\nDELETE /orders/2\n   404 Not Found\n   {\"type\":\"https://shop.example/problems/no-such-order\",\"title\":\"There is no such order\",\"status\":404,\"instance\":\"/orders/2\"}"
+},
+"java": {
+"sha": "4799abcab9bc79a2",
+"out": "GET /orders/1\n   200\n   {\"id\":1,\"cups\":2,\"state\":\"paid\"}\nPOST /orders\n   201, Location /orders/2\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nGET /orders/2\n   200\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nPOST /orders\n   422\n   {\"type\":\"https://shop.example/problems/invalid-order\",\"title\":\"The order has mistakes\",\"status\":422,\"errors\":[{\"field\":\"cups\",\"problem\":\"must be a whole number from 1 to 20\"},{\"field\":\"town\",\"problem\":\"is missing\"}]}\nPOST /orders\n   400\n   {\"type\":\"https://shop.example/problems/not-json\",\"title\":\"The body is not valid JSON\",\"status\":400}\nDELETE /orders/1\n   409\n   {\"type\":\"https://shop.example/problems/already-paid\",\"title\":\"A paid order cannot be deleted\",\"status\":409,\"detail\":\"Ask for a refund.\",\"state\":\"paid\"}\nDELETE /orders/2\n   204\nDELETE /orders/2\n   404\n   {\"type\":\"https://shop.example/problems/no-such-order\",\"title\":\"There is no such order\",\"status\":404,\"instance\":\"/orders/2\"}"
+},
+"javascript": {
+"sha": "c82cdbf3e04c9b5c",
+"out": "GET /orders/1\n   200 OK\n   {\"id\":1,\"cups\":2,\"state\":\"paid\"}\nPOST /orders\n   201 Created, Location /orders/2\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nGET /orders/2\n   200 OK\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nPOST /orders\n   422 Unprocessable Entity\n   {\"type\":\"https://shop.example/problems/invalid-order\",\"title\":\"The order has mistakes\",\"status\":422,\"errors\":[{\"field\":\"cups\",\"problem\":\"must be a whole number from 1 to 20\"},{\"field\":\"town\",\"problem\":\"is missing\"}]}\nPOST /orders\n   400 Bad Request\n   {\"type\":\"https://shop.example/problems/not-json\",\"title\":\"The body is not valid JSON\",\"status\":400}\nDELETE /orders/1\n   409 Conflict\n   {\"type\":\"https://shop.example/problems/already-paid\",\"title\":\"A paid order cannot be deleted\",\"status\":409,\"detail\":\"Ask for a refund.\",\"state\":\"paid\"}\nDELETE /orders/2\n   204 No Content\nDELETE /orders/2\n   404 Not Found\n   {\"type\":\"https://shop.example/problems/no-such-order\",\"title\":\"There is no such order\",\"status\":404,\"instance\":\"/orders/2\"}"
+},
+"rust": {
+"sha": "4fa1d0867415e6c8",
+"out": "GET /orders/1\n   200 OK\n   {\"id\":1,\"cups\":2,\"state\":\"paid\"}\nPOST /orders\n   201 Created, Location /orders/2\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nGET /orders/2\n   200 OK\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nPOST /orders\n   422 Unprocessable Content\n   {\"type\":\"https://shop.example/problems/invalid-order\",\"title\":\"The order has mistakes\",\"status\":422,\"errors\":[{\"field\":\"cups\",\"problem\":\"must be a whole number from 1 to 20\"},{\"field\":\"town\",\"problem\":\"is missing\"}]}\nPOST /orders\n   400 Bad Request\n   {\"type\":\"https://shop.example/problems/not-json\",\"title\":\"The body is not valid JSON\",\"status\":400}\nDELETE /orders/1\n   409 Conflict\n   {\"type\":\"https://shop.example/problems/already-paid\",\"title\":\"A paid order cannot be deleted\",\"status\":409,\"detail\":\"Ask for a refund.\",\"state\":\"paid\"}\nDELETE /orders/2\n   204 No Content\nDELETE /orders/2\n   404 Not Found\n   {\"type\":\"https://shop.example/problems/no-such-order\",\"title\":\"There is no such order\",\"status\":404,\"instance\":\"/orders/2\"}"
+},
+"typescript": {
+"sha": "52f72fe8fa9751f6",
+"out": "GET /orders/1\n   200 OK\n   {\"id\":1,\"cups\":2,\"state\":\"paid\"}\nPOST /orders\n   201 Created, Location /orders/2\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nGET /orders/2\n   200 OK\n   {\"id\":2,\"cups\":3,\"state\":\"new\"}\nPOST /orders\n   422 Unprocessable Entity\n   {\"type\":\"https://shop.example/problems/invalid-order\",\"title\":\"The order has mistakes\",\"status\":422,\"errors\":[{\"field\":\"cups\",\"problem\":\"must be a whole number from 1 to 20\"},{\"field\":\"town\",\"problem\":\"is missing\"}]}\nPOST /orders\n   400 Bad Request\n   {\"type\":\"https://shop.example/problems/not-json\",\"title\":\"The body is not valid JSON\",\"status\":400}\nDELETE /orders/1\n   409 Conflict\n   {\"type\":\"https://shop.example/problems/already-paid\",\"title\":\"A paid order cannot be deleted\",\"status\":409,\"detail\":\"Ask for a refund.\",\"state\":\"paid\"}\nDELETE /orders/2\n   204 No Content\nDELETE /orders/2\n   404 Not Found\n   {\"type\":\"https://shop.example/problems/no-such-order\",\"title\":\"There is no such order\",\"status\":404,\"instance\":\"/orders/2\"}"
+}
+},
+"signature": {
+"go": {
+"sha": "29aeb7b268f74e95",
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "81824142ded03619",
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature"
+},
+"javascript": {
+"sha": "f40fbcfa30b0b410",
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature"
+},
+"rust": {
+"sha": "787c44708eb640b5",
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature"
+},
+"typescript": {
+"sha": "049a97ea1715a6da",
+"out": "t=1000,v1=5b9d658cdbc38224f36a...\nthe real one        : 200 put into the queue\nsent again          : 200 already handled\namount changed      : 400 wrong signature\none space added     : 400 wrong signature\nreplayed an hour on : 400 too old\nnew time, old seal  : 400 wrong signature"
+}
+}
+}
