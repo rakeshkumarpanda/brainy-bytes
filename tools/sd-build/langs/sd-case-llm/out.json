@@ -191,8 +191,8 @@
 },
 "relay": {
 "go": {
-"sha": "46ae7861f1c46696",
-"out": "a long answer\n  answered by works, tried before: [\"refuses\",\"hangs\"]\n  end: {\"words\":100}\n  first word after 0.4 s, all 100 words after 2.5 s\nthe same, asked again\n  answered by works, tried before: []\n  end: {\"words\":100}\n  first word after 0.02 s, all 100 words after 2.0 s\na reader who leaves, and nobody tells the model\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 100\na reader who leaves, and the model is stopped\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 7\na machine that dies after 7 words\n  answered by works, tried before: []\n  error: \"the answer broke off, please ask again\"\n  words that the reader got: 7"
+"sha": "f887b26cdeec596b",
+"out": "a long answer\n  answered by works, tried before: [\"refuses\",\"hangs\"]\n  end: {\"words\":100}\n  first word after 0.4 s, all 100 words after 2.5 s\nthe same, asked again\n  answered by works, tried before: []\n  end: {\"words\":100}\n  first word after 0.02 s, all 100 words after 2.0 s\na reader who leaves, and nobody tells the model\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 100\na reader who leaves, and the model is stopped\n  answered by works, tried before: []\n  the reader closes the window after 5 words\n  words made by the model: 5\na machine that dies after 7 words\n  answered by works, tried before: []\n  error: \"the answer broke off, please ask again\"\n  words that the reader got: 7"
 },
 "java": {
 "sha": "2c5a2820f39b7240",

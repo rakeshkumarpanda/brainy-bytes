@@ -184,7 +184,7 @@ func passOn(ctx context.Context, w http.ResponseWriter, ask Ask, m Model, tried 
 func client(door string, ask Ask) (words int, first, whole float64) {
 	start := time.Now()
 	ctx, leave := context.WithCancel(context.Background())
-	defer leave() // closes the line, also in the middle of an answer
+	defer leave()
 	answer := must(post(ctx, door, ask))
 	defer answer.Body.Close()
 	for event := range events(answer) {
@@ -205,6 +205,7 @@ func client(door string, ask Ask) (words int, first, whole float64) {
 		}
 		if words > 0 && words == ask.LeavesAfter {
 			fmt.Println("  the reader closes the window after", words, "words")
+			leave() // closes the line in the middle of the answer
 			break
 		}
 	}
