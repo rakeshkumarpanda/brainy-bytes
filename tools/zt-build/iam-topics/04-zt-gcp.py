@@ -55,6 +55,11 @@ K.lesson('tree', 'The resource hierarchy and inherited policies', f'''
 <p>Suppose that Ana has the role Editor on the folder &ldquo;Teaching&rdquo;, since three years ago, because it was practical. Now a new project is created in it with confidential reports. The person in charge gives access carefully to two people, looks at the list in the project and is satisfied. Ana is not on this list. But she can read everything all the same, because her role comes from further up.</p>
 <p>So whoever wants to know who has access to something must not look only at the thing itself. They have to go up the whole path. The Google Cloud console shows inherited roles too, but you have to switch this on in some places. And there is a tool, the Policy Analyzer, which you can ask directly: &ldquo;Who can read this bucket?&rdquo;</p>
 <p>From this follows a rule for giving out: as far down as possible. Further up only what really applies to everybody, for example that the security department may look everywhere.</p>
+<h3>How a tree grows from nothing</h3>
+<p>A small school begins with one project. Everything is in it: the website, the grades, the experiments of the computer club. After a year somebody from the club deletes a database by mistake, and it was the real one.</p>
+<p>So they divide it up. Under the organization there are now two folders, &ldquo;Production&rdquo; and &ldquo;Experiments&rdquo;. In the first are the projects <code>website-prod</code> and <code>grades-prod</code>, in the second everybody can do as they please. The teachers of the club receive Editor on the folder &ldquo;Experiments&rdquo;, and that is all right there. On &ldquo;Production&rdquo; two people have the right to change something, and only for a limited time.</p>
+<p>Then they add two rules right at the top: no public storage, and no keys for service accounts. These apply to everything, including the experiments, because a public storage area in an experiment is just as public as anywhere else.</p>
+<p>This took one afternoon. The best moment for it is before the second project. The second best is today, since projects can be moved into folders later without anything standing still. Only check beforehand which rights they will inherit in the new place.</p>
 ''', kw=['Google Cloud IAM', 'resource hierarchy', 'organization', 'folder', 'project', 'allow policy', 'binding', 'inheritance'])
 
 K.lesson('roles', 'Roles, conditions and deny policies', f'''
@@ -136,6 +141,11 @@ for (const a of accounts) {
 <p>The program runs elsewhere, for example in GitHub or with another provider. Then use federation, which the next chapter explains.</p>
 <p>A person wants to try something out with the rights of the service account. Then they borrow its identity for an hour. This is called impersonation. The person needs the right to do so, and in the log there are both names: Ana did it, in the role of the service account. With a key file it would only have said that the service account did it, and nobody would know who was sitting in front of it.</p>
 <p>Be careful with this right, though. Whoever may borrow the identity of a powerful service account is just as powerful. It is easily overlooked, since in the list of roles there is only &ldquo;Token Creator&rdquo;, which sounds harmless.</p>
+<h3>Who is borrowing whom</h3>
+<p>Impersonation sounds complicated, so here it is as a story. The service account <code>etl</code> loads the grades into the data warehouse every night. Tonight something went wrong, and Ana has to repeat it by hand.</p>
+<p>In the past she would have had the key file of <code>etl</code> on her laptop. Now she writes <code>--impersonate-service-account=etl@grades...</code> behind her command. Google asks: &ldquo;May Ana borrow the identity of etl?&rdquo; Her role says yes, but only for this one account. She receives a token that is valid for one hour. She repeats the loading. In the log it says: <code>etl</code> wrote, on behalf of Ana.</p>
+<p>The next morning there is nothing left on her laptop. If it is stolen in the train, the thief finds no key. And if somebody asks in three weeks who changed the data outside the usual time, the answer takes ten seconds.</p>
+<p>Limit this right to the individual service account and do not give it for the entire project. Otherwise Ana can borrow every identity that exists there, including the most powerful one.</p>
 ''', kw=['service account', 'service account key', 'user managed keys', 'impersonation', 'Service Account Token Creator', 'default compute service account', 'secure by default organization', 'iam.managed.disableServiceAccountKeyCreation'])
 
 K.lesson('practice', 'Putting Google Cloud IAM into practice', f'''
