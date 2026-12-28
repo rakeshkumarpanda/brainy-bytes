@@ -1,0 +1,43 @@
+//== java
+int timeToFirstByte(String stack, int rtt, int serverMs) {
+@hs     int handshake = switch (stack) {
+@hs         case "tcp+tls1.2" -> 3;
+@hs         case "tcp+tls1.3" -> 2;
+@hs2         case "quic" -> 1;
+@hs2         default -> 0;                // quic 0-rtt
+@hs     };
+@req     int trips = handshake + 1;       // the request and its reply
+@srv     return trips * rtt + serverMs;
+}
+//== typescript
+const HANDSHAKE = {
+@hs   "tcp+tls1.2": 3, "tcp+tls1.3": 2,
+@hs2   "quic": 1, "quic 0-rtt": 0,
+};
+
+function timeToFirstByte(stack: keyof typeof HANDSHAKE,
+                         rtt: number, serverMs: number) {
+@hs   const handshake = HANDSHAKE[stack];
+@req   const trips = handshake + 1;       // the request and its reply
+@srv   return trips * rtt + serverMs;
+}
+//== go
+func timeToFirstByte(stack string, rtt, serverMs int) int {
+@hs 	handshake := map[string]int{
+@hs 		"tcp+tls1.2": 3, "tcp+tls1.3": 2,
+@hs2 		"quic": 1, "quic 0-rtt": 0,
+@hs 	}[stack]
+@req 	trips := handshake + 1 // the request and its reply
+@srv 	return trips*rtt + serverMs
+}
+//== rust
+fn time_to_first_byte(stack: Stack, rtt: u32, server_ms: u32) -> u32 {
+@hs     let handshake = match stack {
+@hs         Stack::TcpTls12 => 3,
+@hs         Stack::TcpTls13 => 2,
+@hs2         Stack::Quic => 1,
+@hs2         Stack::QuicZeroRtt => 0,
+@hs     };
+@req     let trips = handshake + 1;       // the request and its reply
+@srv     trips * rtt + server_ms
+}

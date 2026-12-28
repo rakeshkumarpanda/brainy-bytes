@@ -1,0 +1,58 @@
+//== java
+void notify(User user, Event event) {
+@dup     if (!firstTime(user, event.id())) return;
+@pref     if (user.switchedOff().contains(event.kind())) return;
+@urgent     if (MUST_ARRIVE.contains(event.kind())) {
+@urgent         pushNow(user, event);
+@like     } else if (event.kind().equals("like") || user.isAsleep()) {
+@like         addToSummary(user, event);
+@cap     } else if (soundsThisHour(user) >= LIMIT) {
+@cap         addToSummary(user, event);
+@push     } else {
+@push         pushNow(user, event);
+    }
+}
+//== typescript
+function notify(user: User, event: Happening): void {
+@dup   if (!firstTime(user, event.id)) return;
+@pref   if (user.switchedOff.has(event.kind)) return;
+@urgent   if (MUST_ARRIVE.has(event.kind)) {
+@urgent     return pushNow(user, event);
+@urgent   }
+@like   if (event.kind === "like" || user.isAsleep()) {
+@like     return addToSummary(user, event);
+@like   }
+@cap   if (soundsThisHour(user) >= LIMIT) {
+@cap     return addToSummary(user, event);
+@cap   }
+@push   pushNow(user, event);
+}
+//== go
+func notify(user *User, event Event) {
+@dup 	if !firstTime(user, event.ID) { return }
+@pref 	if user.SwitchedOff[event.Kind] { return }
+	switch {
+@urgent 	case mustArrive[event.Kind]:
+@urgent 		pushNow(user, event)
+@like 	case event.Kind == "like" || user.IsAsleep():
+@like 		addToSummary(user, event)
+@cap 	case soundsThisHour(user) >= limit:
+@cap 		addToSummary(user, event)
+@push 	default:
+@push 		pushNow(user, event)
+	}
+}
+//== rust
+fn notify(user: &User, event: &Event) {
+@dup     if !first_time(user, event.id) { return; }
+@pref     if user.switched_off.contains(&event.kind) { return; }
+@urgent     if MUST_ARRIVE.contains(&event.kind) {
+@urgent         push_now(user, event);
+@like     } else if event.kind == Kind::Like || user.is_asleep() {
+@like         add_to_summary(user, event);
+@cap     } else if sounds_this_hour(user) >= LIMIT {
+@cap         add_to_summary(user, event);
+@push     } else {
+@push         push_now(user, event);
+    }
+}

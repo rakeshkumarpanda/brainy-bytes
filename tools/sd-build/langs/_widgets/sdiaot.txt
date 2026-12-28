@@ -1,0 +1,55 @@
+//== java
+Op rewrite(Op mine, Op other) {      // mine comes after other
+    int p = mine.place(), q = other.place();
+@ins     if (other.isInsert() && (q < p || q == p && otherFirst)) {
+@ins         return mine.at(p + other.text().length());
+@ins     }
+@del     if (other.isDelete() && q < p) {
+@del         return mine.at(p - 1);
+@del     }
+@same     if (bothDeleteTheSameLetter(mine, other)) {
+@same         return NOTHING;
+@same     }
+@keep     return mine;
+}
+//== typescript
+// mine comes after other
+function rewrite(mine: Op, other: Op): Op | null {
+  const p = mine.place, q = other.place;
+@ins   if (other.kind === "ins" && (q < p || q === p && otherFirst)) {
+@ins     return { ...mine, place: p + other.text.length };
+@ins   }
+@del   if (other.kind === "del" && q < p) {
+@del     return { ...mine, place: p - 1 };
+@del   }
+@same   if (bothDeleteTheSameLetter(mine, other)) {
+@same     return null;                  // nothing is left to do
+@same   }
+@keep   return mine;
+}
+//== go
+func rewrite(mine, other Op) Op { // mine comes after other
+	p, q := mine.Place, other.Place
+	switch {
+@ins 	case other.Kind == Ins && (q < p || q == p && otherFirst):
+@ins 		return mine.At(p + len(other.Text))
+@del 	case other.Kind == Del && q < p:
+@del 		return mine.At(p - 1)
+@same 	case bothDeleteTheSameLetter(mine, other):
+@same 		return Nothing
+	}
+@keep 	return mine
+}
+//== rust
+fn rewrite(mine: Op, other: &Op) -> Option<Op> {
+    // mine comes after other
+    let (p, q) = (mine.place, other.place);
+    match &other.kind {
+@ins         Kind::Ins(text) if q < p || q == p && other_first => {
+@ins             Some(mine.at(p + text.chars().count()))
+@ins         }
+@del         Kind::Del if q < p => Some(mine.at(p - 1)),
+@same         Kind::Del if q == p && mine.kind == Kind::Del => None,
+@keep         _ => Some(mine),
+    }
+}

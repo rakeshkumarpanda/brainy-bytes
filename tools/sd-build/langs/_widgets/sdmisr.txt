@@ -1,0 +1,68 @@
+//== java
+// on the leader
+@ref if (acks == ALL && inSync.size() < MIN_INSYNC) {
+@ref2     refuse("not enough replicas");
+}
+@app log.append(event);
+@one if (acks == ONE) {
+@one2     answer("saved");
+}
+@copy // the followers fetch the event
+@hw if (inSyncAllHave(event) && inSync.size() >= MIN_INSYNC) {
+@hw2     committed = event.offset();
+@all     answer("saved");
+}
+
+// on the controller, when the leader is silent
+@el leader = oneOf(inSync);
+//== typescript
+// on the leader
+@ref if (acks === "all" && inSync.size < MIN_INSYNC) {
+@ref2   refuse("not enough replicas");
+}
+@app log.append(event);
+@one if (acks === 1) {
+@one2   answer("saved");
+}
+@copy // the followers fetch the event
+@hw if (inSyncAllHave(event) && inSync.size >= MIN_INSYNC) {
+@hw2   committed = event.offset;
+@all   answer("saved");
+}
+
+// on the controller, when the leader is silent
+@el leader = oneOf(inSync);
+//== go
+// on the leader
+@ref if acks == acksAll && len(inSync) < minInSync {
+@ref2 	refuse("not enough replicas")
+}
+@app log.Append(event)
+@one if acks == acksOne {
+@one2 	answer("saved")
+}
+@copy // the followers fetch the event
+@hw if inSyncAllHave(event) && len(inSync) >= minInSync {
+@hw2 	committed = event.Offset
+@all 	answer("saved")
+}
+
+// on the controller, when the leader is silent
+@el leader = oneOf(inSync)
+//== rust
+// on the leader
+@ref if acks == Acks::All && in_sync.len() < MIN_INSYNC {
+@ref2     refuse("not enough replicas");
+}
+@app log.append(&event);
+@one if acks == Acks::One {
+@one2     answer("saved");
+}
+@copy // the followers fetch the event
+@hw if in_sync_all_have(&event) && in_sync.len() >= MIN_INSYNC {
+@hw2     committed = event.offset;
+@all     answer("saved");
+}
+
+// on the controller, when the leader is silent
+@el leader = one_of(&in_sync);

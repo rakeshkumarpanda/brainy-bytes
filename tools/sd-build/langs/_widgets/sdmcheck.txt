@@ -1,0 +1,49 @@
+//== java
+for (var item : stream) {
+@br     if (item == BARRIER) {
+@sv         save(state, place);
+@co         sink.commitEverythingBefore();
+@pa         passOn(BARRIER);
+    } else {
+@ad         state += item.value();
+    }
+@ou     sink.write(state);
+}
+@re // after a crash: load(state, place), read on
+//== typescript
+for await (const item of stream) {
+@br   if (item === BARRIER) {
+@sv     await save(state, place);
+@co     await sink.commitEverythingBefore();
+@pa     passOn(BARRIER);
+  } else {
+@ad     state += item;
+  }
+@ou   await sink.write(state);
+}
+@re // after a crash: load(state, place), read on
+//== go
+for item := range stream {
+@br 	if item == barrier {
+@sv 		save(state, place)
+@co 		sink.CommitEverythingBefore()
+@pa 		passOn(barrier)
+	} else {
+@ad 		state += item.Value
+	}
+@ou 	sink.Write(state)
+}
+@re // after a crash: load(state, place), read on
+//== rust
+for item in stream {
+    match item {
+@br         Item::Barrier => {
+@sv             save(&state, place)?;
+@co             sink.commit_everything_before()?;
+@pa             pass_on(Item::Barrier);
+        }
+@ad         Item::Value(value) => state += value,
+    }
+@ou     sink.write(&state)?;
+}
+@re // after a crash: load(state, place), read on

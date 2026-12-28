@@ -1,0 +1,65 @@
+//== java
+void event() {
+@one     clock.merge(me, 1, Integer::sum);
+}
+
+void receive(Message message) {
+@jump     message.clock().forEach((who, count) ->
+@max         clock.merge(who, count, Math::max));
+@rone     clock.merge(me, 1, Integer::sum);
+}
+
+boolean before(Map<String, Integer> a, Map<String, Integer> b) {
+@cmp     return a.keySet().stream().allMatch(w -> a.get(w) <= b.get(w))
+@cmp         && !a.equals(b);
+}
+//== typescript
+function event(): void {
+@one   clock[me] += 1;
+}
+
+function receive(message: Message): void {
+@jump   for (const who in clock) {
+@max     clock[who] = Math.max(clock[who], message.clock[who]);
+  }
+@rone   clock[me] += 1;
+}
+
+function before(a: Clock, b: Clock): boolean {
+@cmp   const names = Object.keys(a);
+@cmp   return names.every(w => a[w] <= b[w])
+@cmp     && names.some(w => a[w] !== b[w]);
+}
+//== go
+func event() {
+@one 	clock[me]++
+}
+
+func receive(message Message) {
+@jump 	for who := range clock {
+@max 		clock[who] = max(clock[who], message.Clock[who])
+	}
+@rone 	clock[me]++
+}
+
+func before(a, b map[string]int) bool {
+@cmp 	for w := range a {
+@cmp 		if a[w] > b[w] { return false }
+@cmp 	}
+@cmp 	return !maps.Equal(a, b)
+}
+//== rust
+fn event(&mut self) {
+@one     self.clock[self.me] += 1;
+}
+
+fn receive(&mut self, message: &Message) {
+@jump     for (mine, theirs) in self.clock.iter_mut().zip(&message.clock) {
+@max         *mine = (*mine).max(*theirs);
+    }
+@rone     self.clock[self.me] += 1;
+}
+
+fn before(a: &[u32], b: &[u32]) -> bool {
+@cmp     a.iter().zip(b).all(|(x, y)| x <= y) && a != b
+}

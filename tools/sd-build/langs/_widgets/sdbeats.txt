@@ -1,0 +1,40 @@
+//== java
+var last = Instant.now();
+while (true) {
+@beat     if (heartbeatArrived()) {
+@reset         last = Instant.now();
+@alive         state = "alive";
+@silent     } else if (since(last).compareTo(PATIENCE) > 0) {
+@dead         state = "dead, or so I believe";
+    }
+}
+//== typescript
+let last = Date.now();
+while (true) {
+@beat   if (await heartbeatArrived()) {
+@reset     last = Date.now();
+@alive     state = "alive";
+@silent   } else if (Date.now() - last > PATIENCE) {
+@dead     state = "dead, or so I believe";
+  }
+}
+//== go
+last := time.Now()
+for {
+@beat 	if heartbeatArrived() {
+@reset 		last = time.Now()
+@alive 		state = "alive"
+@silent 	} else if time.Since(last) > patience {
+@dead 		state = "dead, or so I believe"
+	}
+}
+//== rust
+let mut last = Instant::now();
+loop {
+@beat     if heartbeat_arrived() {
+@reset         last = Instant::now();
+@alive         state = "alive";
+@silent     } else if last.elapsed() > PATIENCE {
+@dead         state = "dead, or so I believe";
+    }
+}

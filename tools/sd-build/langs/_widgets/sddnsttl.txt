@@ -1,0 +1,41 @@
+//== java
+String addressSeen(Resolver resolver, long now, long ttl) {
+@exp     long expires = resolver.askedAt + ttl;
+@old     if (now < expires) {
+@keep         return resolver.cachedAnswer;  // still the old address
+    }
+@ask     resolver.askedAt = now;
+@new     resolver.cachedAnswer = lookup();   // the new address
+@ret     return resolver.cachedAnswer;
+}
+//== typescript
+async function addressSeen(resolver: Resolver,
+                           now: number, ttl: number) {
+@exp   const expires = resolver.askedAt + ttl;
+@old   if (now < expires) {
+@keep     return resolver.cachedAnswer;    // still the old address
+  }
+@ask   resolver.askedAt = now;
+@new   resolver.cachedAnswer = await lookup(); // the new address
+@ret   return resolver.cachedAnswer;
+}
+//== go
+func (r *Resolver) AddressSeen(now time.Time, ttl time.Duration) string {
+@exp 	expires := r.askedAt.Add(ttl)
+@old 	if now.Before(expires) {
+@keep 		return r.cachedAnswer // still the old address
+	}
+@ask 	r.askedAt = now
+@new 	r.cachedAnswer = lookup() // the new address
+@ret 	return r.cachedAnswer
+}
+//== rust
+fn address_seen(&mut self, now: Instant, ttl: Duration) -> IpAddr {
+@exp     let expires = self.asked_at + ttl;
+@old     if now < expires {
+@keep         return self.cached_answer;   // still the old address
+    }
+@ask     self.asked_at = now;
+@new     self.cached_answer = lookup();   // the new address
+@ret     self.cached_answer
+}

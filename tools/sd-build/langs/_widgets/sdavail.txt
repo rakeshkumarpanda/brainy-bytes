@@ -1,0 +1,42 @@
+//== java
+Result chain(double[] parts, int copies) {
+@t0     double total = 1.0;
+@loop     for (double a : parts) {
+@par         // fails only if every copy fails
+@par         double one = 1 - Math.pow(1 - a, copies);
+@ser         total *= one;                 // every part must be up
+    }
+@dn     double downtimeYear = (1 - total) * 365.25 * 24 * 3600;
+@ret     return new Result(total, downtimeYear);
+}
+//== typescript
+function chain(parts: number[], copies: number) {
+@t0   let total = 1.0;
+@loop   for (const a of parts) {
+@par     const one = 1 - (1 - a) ** copies; // fails only if every copy fails
+@ser     total *= one;                      // every part must be up
+  }
+@dn   const downtimeYear = (1 - total) * 365.25 * 24 * 3600;
+@ret   return { total, downtimeYear };
+}
+//== go
+func chain(parts []float64, copies float64) (float64, float64) {
+@t0 	total := 1.0
+@loop 	for _, a := range parts {
+@par 		one := 1 - math.Pow(1-a, copies) // fails only if every copy fails
+@ser 		total *= one // every part must be up
+	}
+@dn 	downtimeYear := (1 - total) * 365.25 * 24 * 3600
+@ret 	return total, downtimeYear
+}
+//== rust
+fn chain(parts: &[f64], copies: i32) -> (f64, f64) {
+@t0     let mut total = 1.0;
+@loop     for a in parts {
+@par         // fails only if every copy fails
+@par         let one = 1.0 - (1.0 - a).powi(copies);
+@ser         total *= one;                 // every part must be up
+    }
+@dn     let downtime_year = (1.0 - total) * 365.25 * 24.0 * 3600.0;
+@ret     (total, downtime_year)
+}

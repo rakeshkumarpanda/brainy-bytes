@@ -1,0 +1,44 @@
+//== java
+record Row(String name, double ns) {}
+@tab var norvig = List.of(
+@tab     new Row("L1 cache", 0.5), new Row("main memory", 100),
+@tab     new Row("disk seek", 8_000_000),
+@tab     new Row("US to Europe", 150_000_000));
+@loop for (Row row : norvig) {
+@hum     double humanSeconds = row.ns();   // 1 ns becomes 1 s
+@cmp     double times = row.ns() / 100;    // main memory is 100 ns
+@out     System.out.println(row.name() + " " + row.ns() + " ns "
+@out         + humanSeconds + " s " + times + " x memory");
+}
+//== typescript
+const NORVIG_NS = {
+@tab   "L1 cache": 0.5, "main memory": 100,
+@tab   "disk seek": 8_000_000, "US to Europe": 150_000_000,
+};
+@loop for (const [name, ns] of Object.entries(NORVIG_NS)) {
+@hum   const humanSeconds = ns;            // 1 ns becomes 1 s
+@cmp   const times = ns / NORVIG_NS["main memory"];
+@out   console.log(name, ns, "ns", humanSeconds, "s",
+@out     times, "x memory");
+}
+//== go
+norvig := []struct{ name string; ns float64 }{
+@tab 	{"L1 cache", 0.5}, {"main memory", 100},
+@tab 	{"disk seek", 8_000_000}, {"US to Europe", 150_000_000},
+}
+@loop for _, row := range norvig {
+@hum 	humanSeconds := row.ns // 1 ns becomes 1 s
+@cmp 	times := row.ns / 100 // main memory is 100 ns
+@out 	fmt.Println(row.name, row.ns, "ns", humanSeconds, "s",
+@out 		times, "x memory")
+}
+//== rust
+const NORVIG_NS: [(&str, f64); 4] = [
+@tab     ("L1 cache", 0.5), ("main memory", 100.0),
+@tab     ("disk seek", 8_000_000.0), ("US to Europe", 150_000_000.0),
+];
+@loop for (name, ns) in NORVIG_NS {
+@hum     let human_seconds = ns;           // 1 ns becomes 1 s
+@cmp     let times = ns / 100.0;           // main memory is 100 ns
+@out     println!("{name} {ns} ns {human_seconds} s {times} x memory");
+}

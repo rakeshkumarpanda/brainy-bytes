@@ -1,0 +1,29 @@
+//== java
+void work(Instant rightUntil) {
+@check     if (!clock.instant().isBefore(rightUntil)) return;
+@prep     var data = prepare();          // takes 5 seconds
+@again     // optional:
+@again     if (!clock.instant().isBefore(rightUntil)) return;
+@write     storage.write(data);
+}
+//== typescript
+async function work(rightUntil: number): Promise<void> {
+@check   if (clock() >= rightUntil) return;
+@prep   const data = await prepare();      // takes 5 seconds
+@again   if (clock() >= rightUntil) return; // optional
+@write   await storage.write(data);
+}
+//== go
+func work(rightUntil time.Time) {
+@check 	if !clock().Before(rightUntil) { return }
+@prep 	data := prepare() // takes 5 seconds
+@again 	if !clock().Before(rightUntil) { return } // optional
+@write 	storage.Write(data)
+}
+//== rust
+fn work(right_until: Instant) {
+@check     if clock() >= right_until { return; }
+@prep     let data = prepare();             // takes 5 seconds
+@again     if clock() >= right_until { return; }  // optional
+@write     storage.write(&data);
+}

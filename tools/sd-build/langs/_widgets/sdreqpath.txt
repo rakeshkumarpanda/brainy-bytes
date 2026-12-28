@@ -1,0 +1,55 @@
+//== java
+double requestTime(double rtt, boolean dnsCached,
+                   boolean reuse, boolean cacheHit) {
+@t0     double total = 0;
+@dns     if (!dnsCached) total += rtt + 20; // ask the resolver
+@tcp     if (!reuse) total += rtt;          // SYN, SYN-ACK, ACK
+@tls     if (!reuse) total += rtt;          // TLS 1.3 key exchange
+@req     total += rtt / 2;                  // request travels out
+@app     total += 1 + 5;                    // load balancer, app code
+@cache     total += 1;                        // look in the cache
+@db     if (!cacheHit) total += 10;        // ask the database
+@resp     total += rtt / 2;                  // response travels back
+@ret     return total;
+}
+//== typescript
+function requestTime(rtt: number, dnsCached: boolean,
+                     reuse: boolean, cacheHit: boolean) {
+@t0   let total = 0;
+@dns   if (!dnsCached) total += rtt + 20; // ask the resolver
+@tcp   if (!reuse) total += rtt;          // SYN, SYN-ACK, ACK
+@tls   if (!reuse) total += rtt;          // TLS 1.3 key exchange
+@req   total += rtt / 2;                  // request travels out
+@app   total += 1 + 5;                    // load balancer, app code
+@cache   total += 1;                        // look in the cache
+@db   if (!cacheHit) total += 10;        // ask the database
+@resp   total += rtt / 2;                  // response travels back
+@ret   return total;
+}
+//== go
+func requestTime(rtt float64, dnsCached, reuse, cacheHit bool) float64 {
+@t0 	total := 0.0
+@dns 	if !dnsCached { total += rtt + 20 } // ask the resolver
+@tcp 	if !reuse { total += rtt } // SYN, SYN-ACK, ACK
+@tls 	if !reuse { total += rtt } // TLS 1.3 key exchange
+@req 	total += rtt / 2 // request travels out
+@app 	total += 1 + 5 // load balancer, app code
+@cache 	total += 1 // look in the cache
+@db 	if !cacheHit { total += 10 } // ask the database
+@resp 	total += rtt / 2 // response travels back
+@ret 	return total
+}
+//== rust
+fn request_time(rtt: f64, dns_cached: bool,
+                reuse: bool, cache_hit: bool) -> f64 {
+@t0     let mut total = 0.0;
+@dns     if !dns_cached { total += rtt + 20.0; } // ask the resolver
+@tcp     if !reuse { total += rtt; }         // SYN, SYN-ACK, ACK
+@tls     if !reuse { total += rtt; }         // TLS 1.3 key exchange
+@req     total += rtt / 2.0;                 // request travels out
+@app     total += 1.0 + 5.0;                 // load balancer, app code
+@cache     total += 1.0;                       // look in the cache
+@db     if !cache_hit { total += 10.0; }    // ask the database
+@resp     total += rtt / 2.0;                 // response travels back
+@ret     total
+}

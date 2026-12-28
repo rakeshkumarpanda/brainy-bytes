@@ -1,0 +1,50 @@
+//== java
+boolean readable(Packet packet, Set<Packet> received,
+                 String protocol) {
+@got     if (!received.contains(packet)) {
+@no         return false;
+    }
+@quic     // http/3: each stream in order on its own
+@quic     if (protocol.equals("http/3")) {
+@q2         return received.containsAll(earlierInStream(packet));
+    }
+@tcp     return received.containsAll(earlierOnWire(packet));
+}
+//== typescript
+function readable(packet: Packet, received: Set<Packet>,
+                  protocol: string): boolean {
+@got   if (!received.has(packet)) {
+@no     return false;
+  }
+@quic   // http/3: each stream in order on its own
+@quic   if (protocol === "http/3") {
+@q2     return earlierInStream(packet).every(p => received.has(p));
+  }
+@tcp   return earlierOnWire(packet).every(p => received.has(p));
+}
+//== go
+func readable(packet Packet, received Set, protocol string) bool {
+@got 	if !received.Has(packet) {
+@no 		return false
+	}
+@quic 	// http/3: each stream in order on its own
+@quic 	if protocol == "http/3" {
+@q2 		return received.HasAll(earlierInStream(packet))
+	}
+@tcp 	return received.HasAll(earlierOnWire(packet))
+}
+//== rust
+fn readable(packet: &Packet, received: &HashSet<Packet>,
+            protocol: &str) -> bool {
+@got     if !received.contains(packet) {
+@no         return false;
+    }
+    let mut earlier =
+@quic         // http/3: each stream in order on its own
+@quic         if protocol == "http/3" {
+@q2             earlier_in_stream(packet)
+        } else {
+@tcp             earlier_on_wire(packet)
+        };
+    earlier.all(|p| received.contains(&p))
+}

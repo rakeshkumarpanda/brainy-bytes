@@ -1,0 +1,65 @@
+//== java
+int pay(Order order) {               // the client
+@send     send(order);
+@wait     Integer answer = waitForAnswer(Duration.ofSeconds(3));
+@got     if (answer != null) return answer;
+@maybe     // no answer: done, or not done? nobody can say
+@again     return pay(order);
+}
+
+int handle(Order order) {            // the server
+@seen     if (done.containsKey(order.key())) return done.get(order.key());
+@work     balance -= order.amount();
+@note     done.put(order.key(), balance);
+@reply     return balance;
+}
+//== typescript
+// the client
+async function pay(order: Order): Promise<number> {
+@send   send(order);
+@wait   const answer = await waitForAnswer({ seconds: 3 });
+@got   if (answer !== null) return answer;
+@maybe   // no answer: done, or not done? nobody can say
+@again   return pay(order);
+}
+
+// the server
+function handle(order: Order): number {
+@seen   if (done.has(order.key)) return done.get(order.key)!;
+@work   balance -= order.amount;
+@note   done.set(order.key, balance);
+@reply   return balance;
+}
+//== go
+func pay(order Order) int { // the client
+@send 	send(order)
+@wait 	select {
+@got 	case answer := <-answers:
+@got 		return answer
+@wait 	case <-time.After(3 * time.Second):
+@maybe 		// no answer: done, or not done? nobody can say
+	}
+@again 	return pay(order)
+}
+
+func handle(order Order) int { // the server
+@seen 	if old, ok := done[order.Key]; ok { return old }
+@work 	balance -= order.Amount
+@note 	done[order.Key] = balance
+@reply 	return balance
+}
+//== rust
+fn pay(order: &Order) -> i64 {         // the client
+@send     send(order);
+@wait     let answer = answers.recv_timeout(Duration::from_secs(3));
+@got     if let Ok(balance) = answer { return balance; }
+@maybe     // no answer: done, or not done? nobody can say
+@again     pay(order)
+}
+
+fn handle(&mut self, order: &Order) -> i64 {   // the server
+@seen     if let Some(&old) = self.done.get(&order.key) { return old; }
+@work     self.balance -= order.amount;
+@note     self.done.insert(order.key.clone(), self.balance);
+@reply     self.balance
+}

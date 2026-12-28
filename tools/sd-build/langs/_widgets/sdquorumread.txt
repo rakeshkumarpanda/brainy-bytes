@@ -1,0 +1,32 @@
+//== java
+Versioned read() {
+@ask     List<Versioned> answers = ask(2);
+@max     Versioned best = Collections.max(answers,
+@max         Comparator.comparing(Versioned::version));
+@back     writeToMajority(best);           // the repair
+@ret     return best;
+}
+//== typescript
+async function read(): Promise<Versioned> {
+@ask   const answers = await ask(2);
+@max   const best = answers.reduce(
+@max     (a, b) => b.version > a.version ? b : a);
+@back   await writeToMajority(best);       // the repair
+@ret   return best;
+}
+//== go
+func read() Versioned {
+@ask 	answers := ask(2)
+@max 	best := slices.MaxFunc(answers, func(a, b Versioned) int {
+@max 		return cmp.Compare(a.Version, b.Version)
+@max 	})
+@back 	writeToMajority(best) // the repair
+@ret 	return best
+}
+//== rust
+fn read() -> Option<Versioned> {
+@ask     let answers = ask(2);
+@max     let best = answers.into_iter().max_by_key(|a| a.version)?;
+@back     write_to_majority(&best);          // the repair
+@ret     Some(best)
+}

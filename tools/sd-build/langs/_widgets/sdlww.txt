@@ -1,0 +1,57 @@
+//== java
+void write(String value) {
+@stamp     long stamp = myClock();
+@send     store.put(stamp, value);
+}
+
+String put(long stamp, String value) {      // in the store
+@cmp     if (stamp > this.stamp) {
+@take         this.stamp = stamp;
+@take         this.value = value;
+    }
+@drop     // otherwise: ignored, and the writer still hears yes
+@ok     return "ok";
+}
+//== typescript
+async function write(value: string): Promise<void> {
+@stamp   const stamp = myClock();
+@send   await store.put(stamp, value);
+}
+
+// in the store
+function put(stamp: number, value: string): string {
+@cmp   if (stamp > saved.stamp) {
+@take     saved = { stamp, value };
+  }
+@drop   // otherwise: ignored, and the writer still hears yes
+@ok   return "ok";
+}
+//== go
+func write(value string) {
+@stamp 	stamp := myClock()
+@send 	store.Put(stamp, value)
+}
+
+// in the store
+func (s *Store) Put(stamp int64, value string) string {
+@cmp 	if stamp > s.stamp {
+@take 		s.stamp, s.value = stamp, value
+	}
+@drop 	// otherwise: ignored, and the writer still hears yes
+@ok 	return "ok"
+}
+//== rust
+fn write(value: &str) {
+@stamp     let stamp = my_clock();
+@send     store.put(stamp, value);
+}
+
+// in the store
+fn put(&mut self, stamp: u64, value: &str) -> &'static str {
+@cmp     if stamp > self.stamp {
+@take         self.stamp = stamp;
+@take         self.value = value.to_string();
+    }
+@drop     // otherwise: ignored, and the writer still hears yes
+@ok     "ok"
+}

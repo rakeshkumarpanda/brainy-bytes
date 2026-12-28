@@ -1,0 +1,38 @@
+//== java
+Answer redirect(String code) {       // runs on every app server
+@cache     String target = cache.get(code);
+@hit     if (target != null) return new Answer(302, target);
+@db     target = database.find(code);    // a miss
+@none     if (target == null) return new Answer(404, null);
+@fill     cache.set(code, target);
+@fill     return new Answer(302, target);
+}
+//== typescript
+// runs on every app server
+async function redirect(code: string): Promise<Answer> {
+@cache   const known = await cache.get(code);
+@hit   if (known) return { status: 302, target: known };
+@db   const target = await database.find(code);   // a miss
+@none   if (!target) return { status: 404 };
+@fill   await cache.set(code, target);
+@fill   return { status: 302, target };
+}
+//== go
+func redirect(code string) (int, string) { // runs on every app server
+@cache 	target, ok := cache.Get(code)
+@hit 	if ok { return 302, target }
+@db 	target, ok = database.Find(code) // a miss
+@none 	if !ok { return 404, "" }
+@fill 	cache.Set(code, target)
+@fill 	return 302, target
+}
+//== rust
+// runs on every app server
+fn redirect(code: &str) -> (u16, Option<String>) {
+@cache     let known = cache.get(code);
+@hit     if known.is_some() { return (302, known); }
+@db     let found = database.find(code);  // a miss
+@none     let Some(target) = found else { return (404, None) };
+@fill     cache.set(code, &target);
+@fill     (302, Some(target))
+}

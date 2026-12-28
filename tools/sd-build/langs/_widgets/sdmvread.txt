@@ -1,0 +1,35 @@
+//== java
+String read(String key, long stamp) {
+@pick     for (Version v : versions.get(key).reversed()) {
+@cmp         if (v.time() <= stamp) {
+@ret             return v.value();
+        }
+    }
+    return null;
+}
+//== typescript
+function read(key: string, stamp: number): string | undefined {
+@pick   for (const [t, value] of versions.get(key)!.toReversed()) {
+@cmp     if (t <= stamp) {
+@ret       return value;
+    }
+  }
+}
+//== go
+func read(key string, stamp int64) (string, bool) {
+@pick 	for _, v := range slices.Backward(versions[key]) {
+@cmp 		if v.Time <= stamp {
+@ret 			return v.Value, true
+		}
+	}
+	return "", false
+}
+//== rust
+fn read(&self, key: &str, stamp: u64) -> Option<&str> {
+@pick     for (t, value) in self.versions.get(key)?.iter().rev() {
+@cmp         if *t <= stamp {
+@ret             return Some(value);
+        }
+    }
+    None
+}

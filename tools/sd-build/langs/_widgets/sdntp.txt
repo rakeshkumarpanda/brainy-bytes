@@ -1,0 +1,32 @@
+//== java
+@t1 long t1 = myClock();           // question leaves
+@t2 long t2 = serverClock();       // question arrives
+@t3 long t3 = serverClock();       // answer leaves
+@t4 long t4 = myClock();           // answer arrives
+@tr long travel = (t4 - t1) - (t3 - t2);
+@off double offset = ((t2 - t1) + (t3 - t4)) / 2.0;
+@set adjustMyClock(offset);
+//== typescript
+@t1 const t1 = myClock();          // question leaves
+@t2 const t2 = serverClock();      // question arrives
+@t3 const t3 = serverClock();      // answer leaves
+@t4 const t4 = myClock();          // answer arrives
+@tr const travel = (t4 - t1) - (t3 - t2);
+@off const offset = ((t2 - t1) + (t3 - t4)) / 2;
+@set adjustMyClock(offset);
+//== go
+@t1 t1 := myClock()     // question leaves
+@t2 t2 := serverClock() // question arrives
+@t3 t3 := serverClock() // answer leaves
+@t4 t4 := myClock()     // answer arrives
+@tr travel := t4.Sub(t1) - t3.Sub(t2)
+@off offset := (t2.Sub(t1) + t3.Sub(t4)) / 2
+@set adjustMyClock(offset)
+//== rust
+@t1 let t1 = my_clock();             // question leaves
+@t2 let t2 = server_clock();         // question arrives
+@t3 let t3 = server_clock();         // answer leaves
+@t4 let t4 = my_clock();             // answer arrives
+@tr let travel = (t4 - t1) - (t3 - t2);
+@off let offset = ((t2 - t1) + (t3 - t4)) / 2.0;
+@set adjust_my_clock(offset);

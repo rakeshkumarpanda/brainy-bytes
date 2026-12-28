@@ -1,0 +1,44 @@
+//== java
+int partition(String key, int count) {
+@hash     return Math.floorMod(key.hashCode(), count);
+}
+
+for (var event : events) {
+@pick     int p = partition(event.key(), logs.size());
+@app     logs.get(p).add(event);
+}
+
+@grow logs.add(new ArrayList<>());   // one partition more
+//== typescript
+function partition(key: string, count: number): number {
+@hash   return hash(key) % count;
+}
+
+for (const event of events) {
+@pick   const p = partition(event.key, logs.length);
+@app   logs[p].push(event);
+}
+
+@grow logs.push([]);       // one partition more
+//== go
+func partition(key string, count int) int {
+@hash 	return hash(key) % count
+}
+
+for _, event := range events {
+@pick 	p := partition(event.Key, len(logs))
+@app 	logs[p] = append(logs[p], event)
+}
+
+@grow logs = append(logs, nil)  // one partition more
+//== rust
+fn partition(key: &str, count: usize) -> usize {
+@hash     hash(key) % count
+}
+
+for event in events {
+@pick     let p = partition(&event.key, logs.len());
+@app     logs[p].push(event);
+}
+
+@grow logs.push(Vec::new());   // one partition more

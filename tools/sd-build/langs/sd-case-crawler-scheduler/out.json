@@ -1,0 +1,234 @@
+{
+"as:ledger": {
+"go": {
+"sha": "b8cac0db331035a4",
+"wants": [
+"[\"B\",2]",
+"[\"A\",1]",
+"[null,2]",
+"[\"A\",1]"
+],
+"run": true
+},
+"java": {
+"sha": "aa4e537a54ec4fd6",
+"wants": [
+"(B, 2)",
+"(A, 1)",
+"(null, 2)",
+"(A, 1)"
+],
+"run": true
+},
+"javascript": {
+"sha": "85527d53ec9df650",
+"wants": [
+"[\"B\",2]",
+"[\"A\",1]",
+"[null,2]",
+"[\"A\",1]"
+],
+"run": true
+},
+"rust": {
+"sha": "b644fa39da1eb23f",
+"wants": [
+"\"(B, 2)\"",
+"\"(A, 1)\"",
+"\"(null, 2)\"",
+"\"(A, 1)\""
+],
+"run": true
+},
+"typescript": {
+"sha": "4c286c154313813a",
+"wants": [
+"[\"B\",2]",
+"[\"A\",1]",
+"[null,2]",
+"[\"A\",1]"
+],
+"run": true
+}
+},
+"as:visits": {
+"go": {
+"sha": "2620d5e0754ef9c4",
+"wants": [
+"[[0,\"a\"],[1,\"b\"],[5,\"a\"]]",
+"[[0,\"a\"],[1,\"b\"],[2,\"c\"],[3,\"a\"],[4,\"b\"]]",
+"[[0,\"a\"],[1,\"a\"]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "43ecd8b1cf84921f",
+"wants": [
+"[(0, a), (1, b), (5, a)]",
+"[(0, a), (1, b), (2, c), (3, a), (4, b)]",
+"[(0, a), (1, a)]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "64d0f5f2eb2685fe",
+"wants": [
+"[[0,\"a\"],[1,\"b\"],[5,\"a\"]]",
+"[[0,\"a\"],[1,\"b\"],[2,\"c\"],[3,\"a\"],[4,\"b\"]]",
+"[[0,\"a\"],[1,\"a\"]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "9ff2c7975b2a3f8c",
+"wants": [
+"[(0, \"a\"), (1, \"b\"), (5, \"a\")]",
+"[(0, \"a\"), (1, \"b\"), (2, \"c\"), (3, \"a\"), (4, \"b\")]",
+"[(0, \"a\"), (1, \"a\")]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "83bbf1f71351a262",
+"wants": [
+"[[0,\"a\"],[1,\"b\"],[5,\"a\"]]",
+"[[0,\"a\"],[1,\"b\"],[2,\"c\"],[3,\"a\"],[4,\"b\"]]",
+"[[0,\"a\"],[1,\"a\"]]",
+"[]"
+],
+"run": true
+}
+},
+"clean": {
+"go": {
+"sha": "19a956ed304b7ae5",
+"out": "new  https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nnew  https://shop.example/coffee\nnew  http://shop.example/coffee\n6 links, 3 addresses",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "68ede94dba453b14",
+"out": "new  https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nnew  https://shop.example/coffee\nnew  http://shop.example/coffee\n6 links, 3 addresses"
+},
+"javascript": {
+"sha": "2556fc465717220a",
+"out": "new  https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nnew  https://shop.example/coffee\nnew  http://shop.example/coffee\n6 links, 3 addresses",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "ef48fa05ff31e7c7",
+"out": "new  https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nnew  https://shop.example/coffee\nnew  http://shop.example/coffee\n6 links, 3 addresses",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "e22bf685cf8908e8",
+"out": "new  https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nseen https://shop.example/tea/green?colour=red&size=2\nnew  https://shop.example/coffee\nnew  http://shop.example/coffee\n6 links, 3 addresses",
+"run": true,
+"step": true
+}
+},
+"crawl": {
+"go": {
+"sha": "8b45644d269fff23",
+"out": "result: {page: 13, same content: 1, forbidden: 2, site limit: 1, error: 0}\npages fetched for each site: {tea.example: 4, news.example: 2, cal.example: 8}\nthe web server says: shortest pause for one site at least 0.1 s: true\nthe web server says: visits to /basket: 0   visits to down.example besides robots.txt: 0"
+},
+"java": {
+"sha": "b994da575387630e",
+"out": "result: {page: 13, same content: 1, forbidden: 2, site limit: 1, error: 0}\npages fetched for each site: {tea.example: 4, news.example: 2, cal.example: 8}\nthe web server says: shortest pause for one site at least 0.1 s: true\nthe web server says: visits to /basket: 0   visits to down.example besides robots.txt: 0"
+},
+"javascript": {
+"sha": "2e322436b00fdb4d",
+"out": "result: {\"page\":13,\"same content\":1,\"forbidden\":2,\"site limit\":1,\"error\":0}\npages fetched for each site: {\"tea.example\":4,\"news.example\":2,\"cal.example\":8}\nthe web server says: shortest pause for one site at least 0.1 s: true\nthe web server says: visits to /basket: 0   visits to down.example besides robots.txt: 0"
+},
+"rust": {
+"sha": "7e4d5d25a9aebbfa",
+"out": "result: Notes { page: 13, same_content: 1, forbidden: 2, site_limit: 1, error: 0 }\npages fetched for each site: {cal.example: 8, news.example: 2, tea.example: 4}\nthe web server says: shortest pause for one site at least 0.1 s: true\nthe web server says: visits to /basket: 0   visits to down.example besides robots.txt: 0"
+},
+"typescript": {
+"sha": "d35ca73e2980988c",
+"out": "result: {\"page\":13,\"same content\":1,\"forbidden\":2,\"site limit\":1,\"error\":0}\npages fetched for each site: {\"tea.example\":4,\"news.example\":2,\"cal.example\":8}\nthe web server says: shortest pause for one site at least 0.1 s: true\nthe web server says: visits to /basket: 0   visits to down.example besides robots.txt: 0"
+}
+},
+"jobs": {
+"go": {
+"sha": "537bec33731f13c9",
+"out": "two schedulers plan the invoice run of minute 0: 1 and 0 row\n  5 s  worker A borrows invoices with number 1 until second 65, and then stands still\n 30 s  worker B looks for work: <nil>\n 70 s  worker B borrows invoices with number 2\n 90 s  worker B finishes:  1 row changed\n 95 s  worker A wakes up:  0 rows changed\n       the run says: (done, sent by B)\neight workers, 400 runs due at once: done 400   done twice 0   still waiting 0"
+},
+"java": {
+"sha": "70346b04949494d6",
+"out": "two schedulers plan the invoice run of minute 0: 1 and 0 row\n  5 s  worker A borrows invoices with number 1 until second 65, and then stands still\n 30 s  worker B looks for work: null\n 70 s  worker B borrows invoices with number 2\n 90 s  worker B finishes:  1 row changed\n 95 s  worker A wakes up:  0 rows changed\n       the run says: (done, sent by B)\neight workers, 400 runs due at once: done 400   done twice 0   still waiting 0"
+},
+"javascript": {
+"sha": "e311f82524df4a5c",
+"out": "two schedulers plan the invoice run of minute 0: 1 and 0 row\n  5 s  worker A borrows invoices with number 1 until second 65, and then stands still\n 30 s  worker B looks for work: undefined\n 70 s  worker B borrows invoices with number 2\n 90 s  worker B finishes:  1 row changed\n 95 s  worker A wakes up:  0 rows changed\n       the run says: { state: 'done', result: 'sent by B' }\neight workers, 400 runs due at once: done 400   done twice 0   still waiting 0"
+},
+"rust": {
+"sha": "752c0f3798bc3448",
+"out": "two schedulers plan the invoice run of minute 0: 1 and 0 row\n  5 s  worker A borrows invoices with number 1 until second 65, and then stands still\n 30 s  worker B looks for work: None\n 70 s  worker B borrows invoices with number 2\n 90 s  worker B finishes:  1 row changed\n 95 s  worker A wakes up:  0 rows changed\n       the run says: (done, sent by B)\neight workers, 400 runs due at once: done 400   done twice 0   still waiting 0"
+},
+"typescript": {
+"sha": "ce78437a57754391",
+"out": "two schedulers plan the invoice run of minute 0: 1 and 0 row\n  5 s  worker A borrows invoices with number 1 until second 65, and then stands still\n 30 s  worker B looks for work: undefined\n 70 s  worker B borrows invoices with number 2\n 90 s  worker B finishes:  1 row changed\n 95 s  worker A wakes up:  0 rows changed\n       the run says: { state: 'done', result: 'sent by B' }\neight workers, 400 runs due at once: done 400   done twice 0   still waiting 0"
+}
+},
+"judge": {
+"go": {
+"sha": "e1bd495673285809",
+"out": "right           accepted\nwrong           wrong answer for 10\nnever ends      time of the processor is over\nsleeps          time on the clock is over\ntoo hungry      memory is over\ncrashes         stopped with an error\ntalks too much  too much output\nthe judge itself is still alive: true"
+},
+"java": {
+"sha": "524c227ae7eef6cb",
+"out": "right           accepted\nwrong           wrong answer for 10\nnever ends      time of the processor is over\nsleeps          time on the clock is over\ntoo hungry      memory is over\ncrashes         stopped with an error\ntalks too much  too much output\nthe judge itself is still alive: true"
+},
+"javascript": {
+"sha": "7b52f4f52e387970",
+"out": "right           accepted\nwrong           wrong answer for 10\nnever ends      time of the processor is over\nsleeps          time on the clock is over\ntoo hungry      memory is over\ncrashes         stopped with an error\ntalks too much  too much output\nthe judge itself is still alive: true"
+},
+"rust": {
+"sha": "e6d9adff8c78d369",
+"out": "right           accepted\nwrong           wrong answer for 10\nnever ends      time of the processor is over\nsleeps          time on the clock is over\ntoo hungry      memory is over\ncrashes         stopped with an error\ntalks too much  too much output\nthe judge itself is still alive: true"
+},
+"typescript": {
+"sha": "4d53abf1d106a681",
+"out": "right           accepted\nwrong           wrong answer for 10\nnever ends      time of the processor is over\nsleeps          time on the clock is over\ntoo hungry      memory is over\ncrashes         stopped with an error\ntalks too much  too much output\nthe judge itself is still alive: true"
+}
+},
+"polite": {
+"go": {
+"sha": "59ad9eb41c9b2274",
+"out": "one line for all:      84 seconds\none line for each site: 51 seconds\norder: big blog news shop big blog news big news big big big",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "c8b642a037f3eb0a",
+"out": "one line for all:      84 seconds\none line for each site: 51 seconds\norder: big blog news shop big blog news big news big big big",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "e794150063bab676",
+"out": "one line for all:      84 seconds\none line for each site: 51 seconds\norder: big blog news shop big blog news big news big big big",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "4b0ee8bfd8cc5248",
+"out": "one line for all:      84 seconds\none line for each site: 51 seconds\norder: big blog news shop big blog news big news big big big",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "4132e590b2970b29",
+"out": "one line for all:      84 seconds\none line for each site: 51 seconds\norder: big blog news shop big blog news big news big big big",
+"run": true,
+"step": true
+}
+}
+}

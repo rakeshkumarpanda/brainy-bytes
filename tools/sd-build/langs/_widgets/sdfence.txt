@@ -1,0 +1,34 @@
+//== java
+synchronized void write(long token, String data) {
+@check     if (token < highest) {
+@no         throw new TooOld();
+    }
+@keep     highest = token;
+@ok     this.data = data;
+}
+//== typescript
+function write(token: number, data: string): void {
+@check   if (token < highest) {
+@no     throw new TooOld();
+  }
+@keep   highest = token;
+@ok   saved = data;
+}
+//== go
+func (s *Storage) Write(token int64, data string) error {
+@check 	if token < s.highest {
+@no 		return ErrTooOld
+	}
+@keep 	s.highest = token
+@ok 	s.data = data
+	return nil
+}
+//== rust
+fn write(&mut self, token: u64, data: &str) -> Result<(), TooOld> {
+@check     if token < self.highest {
+@no         return Err(TooOld);
+    }
+@keep     self.highest = token;
+@ok     self.data = data.to_string();
+    Ok(())
+}

@@ -1,0 +1,48 @@
+//== java
+Estimate estimate(double dau, double writesEach, double readsPerWrite,
+                  double kb, double peak, int years) {
+@wd     double writesDay = dau * writesEach;
+@ws     double writeQps = writesDay / 86_400;
+@rs     double readQps = writeQps * readsPerWrite;
+@pk     double peakW = writeQps * peak, peakR = readQps * peak;
+@sd     double storageDay = writesDay * kb * 1000;     // bytes
+@st     double storageTotal = storageDay * 365 * years;
+@bw     double egress = readQps * kb * 1000;           // bytes per second
+    return new Estimate(peakW, peakR, storageTotal, egress);
+}
+//== typescript
+function estimate(dau: number, writesEach: number,
+                  readsPerWrite: number, kb: number,
+                  peak: number, years: number) {
+@wd   const writesDay = dau * writesEach;
+@ws   const writeQps = writesDay / 86_400;
+@rs   const readQps = writeQps * readsPerWrite;
+@pk   const peakW = writeQps * peak, peakR = readQps * peak;
+@sd   const storageDay = writesDay * kb * 1000;     // bytes
+@st   const storageTotal = storageDay * 365 * years;
+@bw   const egress = readQps * kb * 1000;           // bytes per second
+  return { peakW, peakR, storageTotal, egress };
+}
+//== go
+func estimate(dau, writesEach, readsPerWrite, kb, peak, years float64) Estimate {
+@wd 	writesDay := dau * writesEach
+@ws 	writeQPS := writesDay / 86_400
+@rs 	readQPS := writeQPS * readsPerWrite
+@pk 	peakW, peakR := writeQPS*peak, readQPS*peak
+@sd 	storageDay := writesDay * kb * 1000 // bytes
+@st 	storageTotal := storageDay * 365 * years
+@bw 	egress := readQPS * kb * 1000 // bytes per second
+	return Estimate{peakW, peakR, storageTotal, egress}
+}
+//== rust
+fn estimate(dau: f64, writes_each: f64, reads_per_write: f64,
+            kb: f64, peak: f64, years: f64) -> Estimate {
+@wd     let writes_day = dau * writes_each;
+@ws     let write_qps = writes_day / 86_400.0;
+@rs     let read_qps = write_qps * reads_per_write;
+@pk     let (peak_w, peak_r) = (write_qps * peak, read_qps * peak);
+@sd     let storage_day = writes_day * kb * 1000.0;   // bytes
+@st     let storage_total = storage_day * 365.0 * years;
+@bw     let egress = read_qps * kb * 1000.0;          // bytes per second
+    Estimate { peak_w, peak_r, storage_total, egress }
+}

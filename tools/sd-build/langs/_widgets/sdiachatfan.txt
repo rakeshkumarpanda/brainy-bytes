@@ -1,0 +1,40 @@
+//== java
+void send(String group, Message message) {
+@log     long n = log.append(group, message);          // once
+@where     var where = sessions.of(members(group));
+@each     // one by one
+@each     for (var m : where) call(m.gateway(), List.of(m), n);
+@gate     // or one call for each gateway
+@gate     byGateway(where).forEach((g, names) -> call(g, names, n));
+@push     for (var m : withoutLine(where)) push(m);
+}
+//== typescript
+async function send(group: string, message: Message) {
+@log   const n = await log.append(group, message);    // once
+@where   const where = await sessions.of(members(group));
+@each   for (const m of where) await call(m.gateway, [m], n);
+@each   // one by one
+@gate   // or one call for each gateway
+@gate   for (const [g, names] of byGateway(where)) await call(g, names, n);
+@push   for (const m of withoutLine(where)) await push(m);
+}
+//== go
+func send(group string, message Message) {
+@log 	n := log.Append(group, message) // once
+@where 	where := sessions.Of(members(group))
+@each 	// one by one
+@each 	for _, m := range where { call(m.Gateway, []Member{m}, n) }
+@gate 	// or one call for each gateway
+@gate 	for g, names := range byGateway(where) { call(g, names, n) }
+@push 	for _, m := range withoutLine(where) { push(m) }
+}
+//== rust
+fn send(group: &str, message: &Message) {
+@log     let n = log.append(group, message);           // once
+@where     let members = sessions.of(members(group));
+@each     // one by one
+@each     for m in &members { call(&m.gateway, &[m], n); }
+@gate     // or one call for each gateway
+@gate     for (g, names) in by_gateway(&members) { call(&g, &names, n); }
+@push     for m in without_line(&members) { push(m); }
+}

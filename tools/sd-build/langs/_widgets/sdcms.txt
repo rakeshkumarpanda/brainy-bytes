@@ -1,0 +1,47 @@
+//== java
+void add(String word) {
+    for (int row = 0; row < D; row++)
+@add         table[row][hash(word, row) % W]++;
+}
+
+int count(String word) {
+@min     return IntStream.range(0, D)
+@min         .map(row -> table[row][hash(word, row) % W])
+@min         .min().getAsInt();
+}
+//== typescript
+function add(word: string): void {
+  for (let row = 0; row < D; row++) {
+@add     table[row][hash(word, row) % W] += 1;
+  }
+}
+
+function count(word: string): number {
+@min   return Math.min(
+@min     ...table.map((t, row) => t[hash(word, row) % W]));
+}
+//== go
+func add(word string) {
+	for row := range D {
+@add 		table[row][hash(word, row)%W]++
+	}
+}
+
+func count(word string) int {
+	least := math.MaxInt
+	for row := range D {
+@min 		least = min(least, table[row][hash(word, row)%W])
+	}
+	return least
+}
+//== rust
+fn add(&mut self, word: &str) {
+    for row in 0..D {
+@add         self.table[row][hash(word, row) % W] += 1;
+    }
+}
+
+fn count(&self, word: &str) -> u32 {
+@min     (0..D).map(|row| self.table[row][hash(word, row) % W])
+@min         .min().unwrap_or(0)
+}

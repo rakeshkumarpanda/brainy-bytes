@@ -1,0 +1,28 @@
+//== java
+@send send(letter);                   // may be caught
+@wait if (arrived.containsAll(expected)) {
+@att     attack();
+} else {
+@stay     stayAtHome();
+}
+//== typescript
+@send send(letter);                     // may be caught
+@wait if (expected.every(letter => arrived.has(letter))) {
+@att   attack();
+} else {
+@stay   stayAtHome();
+}
+//== go
+@send send(letter) // may be caught
+@wait if allArrived(expected) {
+@att 	attack()
+} else {
+@stay 	stayAtHome()
+}
+//== rust
+@send send(&letter);                    // may be caught
+@wait if expected.iter().all(|l| arrived.contains(l)) {
+@att     attack();
+} else {
+@stay     stay_at_home();
+}

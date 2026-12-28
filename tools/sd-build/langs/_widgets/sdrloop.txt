@@ -1,0 +1,28 @@
+//== java
+while (true) {
+@see     int isNow = countRunning();
+@cmp     int gap = wanted - isNow;
+@up     if (gap > 0) start(gap);
+@down     if (gap < 0) stop(-gap);
+}
+//== typescript
+while (true) {
+@see   const isNow = await countRunning();
+@cmp   const gap = wanted - isNow;
+@up   if (gap > 0) await start(gap);
+@down   if (gap < 0) await stop(-gap);
+}
+//== go
+for {
+@see 	isNow := countRunning()
+@cmp 	gap := wanted - isNow
+@up 	if gap > 0 { start(gap) }
+@down 	if gap < 0 { stop(-gap) }
+}
+//== rust
+loop {
+@see     let is_now = count_running();
+@cmp     let gap = wanted - is_now;
+@up     if gap > 0 { start(gap); }
+@down     if gap < 0 { stop(-gap); }
+}

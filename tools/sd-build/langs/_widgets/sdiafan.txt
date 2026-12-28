@@ -1,0 +1,70 @@
+//== java
+void write(String author, Post post) {
+@own     postsOf.get(author).add(post);
+@push     if (deliverFor(author)) {
+@push         for (String f : followers.get(author)) {
+@push             feedOf.get(f).add(post);
+@push         }
+@push     }
+}
+
+List<Post> read(String user) {
+@look     var news = new ArrayList<>(feedOf.get(user));
+@pull     for (String a : following.get(user)) {
+@pull         if (!deliverFor(a)) news.addAll(last(20, postsOf.get(a)));
+@pull     }
+@sort     return newestFirst(news).subList(0, 20);
+}
+//== typescript
+function write(author: string, post: Post): void {
+@own   postsOf.get(author)!.push(post);
+@push   if (deliverFor(author)) {
+@push     for (const f of followers.get(author)!) {
+@push       feedOf.get(f)!.push(post);
+@push     }
+@push   }
+}
+
+function read(user: string): Post[] {
+@look   const news = [...feedOf.get(user)!];
+@pull   for (const a of following.get(user)!) {
+@pull     if (!deliverFor(a)) news.push(...postsOf.get(a)!.slice(-20));
+@pull   }
+@sort   return newestFirst(news).slice(0, 20);
+}
+//== go
+func write(author string, post Post) {
+@own 	postsOf[author] = append(postsOf[author], post)
+@push 	if deliverFor(author) {
+@push 		for _, f := range followers[author] {
+@push 			feedOf[f] = append(feedOf[f], post)
+@push 		}
+@push 	}
+}
+
+func read(user string) []Post {
+@look 	news := slices.Clone(feedOf[user])
+@pull 	for _, a := range following[user] {
+@pull 		if !deliverFor(a) { news = append(news, last(20, postsOf[a])...) }
+@pull 	}
+@sort 	return firstOf(20, newestFirst(news))
+}
+//== rust
+fn write(&mut self, author: UserId, post: Post) {
+@own     self.posts_of.entry(author).or_default().push(post);
+@push     if self.deliver_for(author) {
+@push         for &f in &self.followers[&author] {
+@push             self.feed_of.entry(f).or_default().push(post);
+@push         }
+@push     }
+}
+
+fn read(&self, user: UserId) -> Vec<Post> {
+@look     let mut news = self.feed_of[&user].clone();
+@pull     for &a in &self.following[&user] {
+@pull         if !self.deliver_for(a) {
+@pull             news.extend(last(20, &self.posts_of[&a]));
+@pull         }
+@pull     }
+@sort     newest_first(news).into_iter().take(20).collect()
+}

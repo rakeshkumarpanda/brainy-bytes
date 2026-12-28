@@ -1,0 +1,73 @@
+//== java
+void add(String visitor) {
+@bits     int bits = hash(visitor);
+@reg     int i = bits >>> 28;              // first four bits
+@run     // position of the first 1 in the rest
+@run     int rank = Integer.numberOfLeadingZeros(bits << 4) + 1;
+@max     M[i] = Math.max(M[i], rank);
+}
+
+double count() {
+@sum     double sum = Arrays.stream(M)
+@sum         .mapToDouble(m -> Math.pow(2, -m)).sum();
+@sum     double E = 0.673 * 16 * 16 / sum;
+@small     long empty = Arrays.stream(M).filter(m -> m == 0).count();
+@small     if (E <= 40 && empty > 0) E = 16 * Math.log(16.0 / empty);
+@ret     return E;
+}
+//== typescript
+function add(visitor: string): void {
+@bits   const bits = hash(visitor);
+@reg   const i = bits >>> 28;                // first four bits
+@run   // position of the first 1 in the rest
+@run   const rank = Math.clz32(bits << 4) + 1;
+@max   M[i] = Math.max(M[i], rank);
+}
+
+function count(): number {
+@sum   const sum = M.reduce((s, m) => s + 2 ** -m, 0);
+@sum   let E = 0.673 * 16 * 16 / sum;
+@small   const empty = M.filter(m => m === 0).length;
+@small   if (E <= 40 && empty > 0) E = 16 * Math.log(16 / empty);
+@ret   return E;
+}
+//== go
+func add(visitor string) {
+@bits 	b := hash(visitor)
+@reg 	i := b >> 28 // first four bits
+@run 	// position of the first 1 in the rest
+@run 	rank := bits.LeadingZeros32(b<<4) + 1
+@max 	M[i] = max(M[i], rank)
+}
+
+func count() float64 {
+	sum, empty := 0.0, 0
+	for _, m := range M {
+@sum 		sum += math.Pow(2, -float64(m))
+		if m == 0 { empty++ }
+	}
+@sum 	E := 0.673 * 16 * 16 / sum
+@small 	if E <= 40 && empty > 0 {
+@small 		E = 16 * math.Log(16/float64(empty))
+	}
+@ret 	return E
+}
+//== rust
+fn add(&mut self, visitor: &str) {
+@bits     let bits: u32 = hash(visitor);
+@reg     let i = (bits >> 28) as usize;    // first four bits
+@run     // position of the first 1 in the rest
+@run     let rank = (bits << 4).leading_zeros() + 1;
+@max     self.m[i] = self.m[i].max(rank);
+}
+
+fn count(&self) -> f64 {
+@sum     let sum: f64 = self.m.iter()
+@sum         .map(|&m| 0.5f64.powi(m as i32)).sum();
+@sum     let mut e = 0.673 * 16.0 * 16.0 / sum;
+@small     let empty = self.m.iter().filter(|&&m| m == 0).count();
+@small     if e <= 40.0 && empty > 0 {
+@small         e = 16.0 * (16.0 / empty as f64).ln();
+@small     }
+@ret     e
+}

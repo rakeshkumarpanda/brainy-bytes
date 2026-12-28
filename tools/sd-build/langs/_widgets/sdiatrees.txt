@@ -1,0 +1,44 @@
+//== java
+String decide(String agreed, String laptop, String server) {
+@same     if (Objects.equals(laptop, server)) return "nothing";
+@down     if (Objects.equals(laptop, agreed)) return "take the server's";
+@up     if (Objects.equals(server, agreed)) return "send the laptop's";
+@edit     if (laptop == null || server == null) {
+@edit         return "keep the changed one";
+@edit     }
+@conf     return "keep both";
+}
+//== typescript
+type File = string | null;
+
+function decide(agreed: File, laptop: File, server: File): string {
+@same   if (laptop === server) return "nothing";
+@down   if (laptop === agreed) return "take the server's";
+@up   if (server === agreed) return "send the laptop's";
+@edit   if (laptop === null || server === null) {
+@edit     return "keep the changed one";
+@edit   }
+@conf   return "keep both";
+}
+//== go
+func decide(agreed, laptop, server string) string { // "" is no file
+@same 	if laptop == server { return "nothing" }
+@down 	if laptop == agreed { return "take the server's" }
+@up 	if server == agreed { return "send the laptop's" }
+@edit 	if laptop == "" || server == "" {
+@edit 		return "keep the changed one"
+@edit 	}
+@conf 	return "keep both"
+}
+//== rust
+type File<'a> = Option<&'a str>;
+
+fn decide(agreed: File, laptop: File, server: File) -> &'static str {
+@same     if laptop == server { return "nothing"; }
+@down     if laptop == agreed { return "take the server's"; }
+@up     if server == agreed { return "send the laptop's"; }
+@edit     if laptop.is_none() || server.is_none() {
+@edit         return "keep the changed one";
+@edit     }
+@conf     "keep both"
+}

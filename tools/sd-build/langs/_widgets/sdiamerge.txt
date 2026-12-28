@@ -1,0 +1,53 @@
+//== java
+Page page(List<List<Post>> lists, int size, Bookmark before) {
+    // the newest on top
+@heap     var heap = new PriorityQueue<>(NEWEST_FIRST);
+@skip     for (var list : lists) heap.add(firstOlderThan(list, before));
+    var out = new ArrayList<Post>();
+    while (!heap.isEmpty() && out.size() < size) {
+@pop         Head head = heap.poll();
+@pop         out.add(head.post());
+@next         if (head.hasNext()) heap.add(head.next());
+    }
+@cur     return new Page(out, bookmark(out.getLast()));
+}
+//== typescript
+function page(lists: Post[][], size: number, before: Bookmark) {
+@skip   const heads = lists.map(l => firstOlderThan(l, before));
+@heap   const heap = makeHeap(heads);        // the newest on top
+  const out: Post[] = [];
+  while (heap.size > 0 && out.length < size) {
+@pop     const { post, which } = heap.pop()!;
+@pop     out.push(post);
+@next     heap.push(nextOf(lists[which]));
+  }
+@cur   return { out, bookmark: bookmark(out.at(-1)!) };
+}
+//== go
+func page(lists [][]Post, size int, before Bookmark) ([]Post, Bookmark) {
+	h := &Heads{} // the newest on top
+@skip 	for _, l := range lists { h.Add(firstOlderThan(l, before)) }
+@heap 	heap.Init(h)
+	var out []Post
+	for h.Len() > 0 && len(out) < size {
+@pop 		head := heap.Pop(h).(Head)
+@pop 		out = append(out, head.Post)
+@next 		heap.Push(h, nextOf(lists[head.Which]))
+	}
+@cur 	return out, bookmark(out[len(out)-1])
+}
+//== rust
+fn page(lists: &[Vec<Post>], size: usize, before: Bookmark)
+        -> (Vec<Post>, Option<Bookmark>) {
+@skip     let heads = lists.iter().map(|l| first_older_than(l, before));
+@heap     let mut heap: BinaryHeap<_> = heads.collect();
+    // the newest on top
+    let mut out = Vec::new();
+    while out.len() < size {
+@pop         let Some(head) = heap.pop() else { break };
+@pop         out.push(head.post);
+@next         heap.extend(next_of(&lists[head.which]));
+    }
+@cur     let mark = out.last().map(bookmark);
+@cur     (out, mark)
+}

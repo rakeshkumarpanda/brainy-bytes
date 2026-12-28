@@ -1,0 +1,33 @@
+//== java
+@init producer.initTransactions();       // stop my old self
+for (var order : orders) {
+@beg     producer.beginTransaction();
+@pro     producer.send(new ProducerRecord<>("invoices", invoice(order)));
+@off     producer.sendOffsetsToTransaction(place, group);
+@com     producer.commitTransaction();
+}
+//== typescript
+@init await producer.initTransactions(); // stop my old self
+for await (const order of orders) {
+@beg   const tx = await producer.transaction();
+@pro   await tx.send({ topic: "invoices", messages: [invoice(order)] });
+@off   await tx.sendOffsets({ consumer, topics: place });
+@com   await tx.commit();
+}
+//== go
+@init session, err := kgo.NewGroupTransactSession(options...)
+@init // from now on my old self is stopped
+for order := range orders {
+@beg 	session.Begin()
+@pro 	session.Produce(ctx, invoice(order), nil)
+@off 	// the end sends the place of the reader too
+@com 	session.End(ctx, kgo.TryCommit)
+}
+//== rust
+@init producer.init_transactions(wait)?; // stop my old self
+for order in orders {
+@beg     producer.begin_transaction()?;
+@pro     producer.send(BaseRecord::to("invoices").payload(&invoice(order)))?;
+@off     producer.send_offsets_to_transaction(&place, &group, wait)?;
+@com     producer.commit_transaction(wait)?;
+}

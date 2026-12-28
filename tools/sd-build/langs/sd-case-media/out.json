@@ -1,0 +1,199 @@
+{
+"abr": {
+"go": {
+"sha": "5f3b02b7c040776f",
+"out": "stubborn  stands still 76.6 s, average 5.0 megabit\n          5 5 5 5 5 5 5 5 5 5 5\nby_speed  stands still 16.3 s, average 2.6 megabit\n          1 5 5 2.5 1 1 1 5 5 1 1\nby_buffer stands still  0.0 s, average 1.4 megabit\n          1 1 1 2.5 1 1 1 2.5 2.5 1 1",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5c68976a80aa2527",
+"out": "stubborn  stands still 76.6 s, average 5.0 megabit\n          5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0\nby_speed  stands still 16.3 s, average 2.6 megabit\n          1.0 5.0 5.0 2.5 1.0 1.0 1.0 5.0 5.0 1.0 1.0\nby_buffer stands still  0.0 s, average 1.4 megabit\n          1.0 1.0 1.0 2.5 1.0 1.0 1.0 2.5 2.5 1.0 1.0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "8480e1a6dfcdc72c",
+"out": "stubborn  stands still 76.6 s, average 5.0 megabit\n          5 5 5 5 5 5 5 5 5 5 5\nby_speed  stands still 16.3 s, average 2.6 megabit\n          1 5 5 2.5 1 1 1 5 5 1 1\nby_buffer stands still  0.0 s, average 1.4 megabit\n          1 1 1 2.5 1 1 1 2.5 2.5 1 1",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "a232f70988e5dbb3",
+"out": "stubborn  stands still 76.6 s, average 5.0 megabit\n          5 5 5 5 5 5 5 5 5 5 5\nby_speed  stands still 16.3 s, average 2.6 megabit\n          1 5 5 2.5 1 1 1 5 5 1 1\nby_buffer stands still  0.0 s, average 1.4 megabit\n          1 1 1 2.5 1 1 1 2.5 2.5 1 1",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "b7e661d43c669481",
+"out": "stubborn  stands still 76.6 s, average 5.0 megabit\n          5 5 5 5 5 5 5 5 5 5 5\nby_speed  stands still 16.3 s, average 2.6 megabit\n          1 5 5 2.5 1 1 1 5 5 1 1\nby_buffer stands still  0.0 s, average 1.4 megabit\n          1 1 1 2.5 1 1 1 2.5 2.5 1 1",
+"run": true,
+"step": true
+}
+},
+"as:decide": {
+"go": {
+"sha": "cd6c41535b022784",
+"wants": [
+"{\"a\":\"delete on laptop\"}",
+"{\"a\":\"up\"}",
+"{\"a\":\"conflict\",\"b\":\"down\"}",
+"{\"a\":\"down\",\"c\":\"delete on server\"}"
+],
+"run": true
+},
+"java": {
+"sha": "d32fa500445c552c",
+"wants": [
+"{a: delete on laptop}",
+"{a: up}",
+"{a: conflict, b: down}",
+"{a: down, c: delete on server}"
+],
+"run": true
+},
+"javascript": {
+"sha": "99d3802475e1becf",
+"wants": [
+"{\"a\":\"delete on laptop\"}",
+"{\"a\":\"up\"}",
+"{\"a\":\"conflict\",\"b\":\"down\"}",
+"{\"a\":\"down\",\"c\":\"delete on server\"}"
+],
+"run": true
+},
+"rust": {
+"sha": "4b289f908c399a20",
+"wants": [
+"{\"a\": \"delete on laptop\"}",
+"{\"a\": \"up\"}",
+"{\"a\": \"conflict\", \"b\": \"down\"}",
+"{\"a\": \"down\", \"c\": \"delete on server\"}"
+],
+"run": true
+},
+"typescript": {
+"sha": "bc0ecd66f5922052",
+"wants": [
+"{\"a\":\"delete on laptop\"}",
+"{\"a\":\"up\"}",
+"{\"a\":\"conflict\",\"b\":\"down\"}",
+"{\"a\":\"down\",\"c\":\"delete on server\"}"
+],
+"run": true
+}
+},
+"as:player": {
+"go": {
+"sha": "260b3d2bef5ae08e",
+"wants": [
+"[[1,5,5],14.9]",
+"[[1,2.5,2.5,1],0]",
+"[[2,2,2],8]"
+],
+"run": true
+},
+"java": {
+"sha": "59dc5d07a989ee29",
+"wants": [
+"([1.0, 5.0, 5.0], 14.9)",
+"([1.0, 2.5, 2.5, 1.0], 0.0)",
+"([2.0, 2.0, 2.0], 8.0)"
+],
+"run": true
+},
+"javascript": {
+"sha": "69a1250f256c4b05",
+"wants": [
+"[[1,5,5],14.9]",
+"[[1,2.5,2.5,1],0]",
+"[[2,2,2],8]"
+],
+"run": true
+},
+"rust": {
+"sha": "1af17e1a723dba72",
+"wants": [
+"([1.0, 5.0, 5.0], 14.9)",
+"([1.0, 2.5, 2.5, 1.0], 0.0)",
+"([2.0, 2.0, 2.0], 8.0)"
+],
+"run": true
+},
+"typescript": {
+"sha": "e976b09e37eb31e6",
+"wants": [
+"[[1,5,5],14.9]",
+"[[1,2.5,2.5,1],0]",
+"[[2,2,2],8]"
+],
+"run": true
+}
+},
+"cdc": {
+"go": {
+"sha": "f6333aa4eef5da34",
+"out": "one byte at the front\n   equal size: 30 blocks, 30 to send, 60001 bytes\n   by content: 27 blocks, 1 to send, 1292 bytes\nten bytes in the middle\n   equal size: 30 blocks, 16 to send, 31338 bytes\n   by content: 27 blocks, 1 to send, 6807 bytes\none byte replaced\n   equal size: 30 blocks, 1 to send, 2048 bytes\n   by content: 27 blocks, 1 to send, 6797 bytes"
+},
+"java": {
+"sha": "e4abd546756a7bc4",
+"out": "one byte at the front\n   equal size: 30 blocks, 30 to send, 60001 bytes\n   by content: 26 blocks, 1 to send, 674 bytes\nten bytes in the middle\n   equal size: 30 blocks, 16 to send, 31338 bytes\n   by content: 26 blocks, 1 to send, 3760 bytes\none byte replaced\n   equal size: 30 blocks, 1 to send, 2048 bytes\n   by content: 26 blocks, 1 to send, 3750 bytes"
+},
+"javascript": {
+"sha": "0f196a57f8606edc",
+"out": "one byte at the front\n   equal size: 30 blocks, 30 to send, 60001 bytes\n   by content: 23 blocks, 1 to send, 4169 bytes\nten bytes in the middle\n   equal size: 30 blocks, 16 to send, 31338 bytes\n   by content: 23 blocks, 1 to send, 3875 bytes\none byte replaced\n   equal size: 30 blocks, 1 to send, 2048 bytes\n   by content: 23 blocks, 1 to send, 3865 bytes"
+},
+"rust": {
+"sha": "69fbc4750b501631",
+"out": "one byte at the front\n   equal size: 30 blocks, 30 to send, 60001 bytes\n   by content: 25 blocks, 1 to send, 809 bytes\nten bytes in the middle\n   equal size: 30 blocks, 16 to send, 31338 bytes\n   by content: 25 blocks, 1 to send, 4529 bytes\none byte replaced\n   equal size: 30 blocks, 1 to send, 2048 bytes\n   by content: 25 blocks, 1 to send, 4519 bytes"
+},
+"typescript": {
+"sha": "bd23618d4a44a52f",
+"out": "one byte at the front\n   equal size: 30 blocks, 30 to send, 60001 bytes\n   by content: 23 blocks, 1 to send, 4169 bytes\nten bytes in the middle\n   equal size: 30 blocks, 16 to send, 31338 bytes\n   by content: 23 blocks, 1 to send, 3875 bytes\none byte replaced\n   equal size: 30 blocks, 1 to send, 2048 bytes\n   by content: 23 blocks, 1 to send, 3865 bytes"
+}
+},
+"hls": {
+"go": {
+"sha": "ece165e0d77aa5b4",
+"out": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=120000,RESOLUTION=256x144\n144p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=426x240\n240p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=720000,RESOLUTION=640x360\n360p/list.m3u8\n\n#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:2.000000,\nlist0.ts\n#EXTINF:2.000000,\nlist1.ts\n#EXTINF:2.000000,\nlist2.ts\n#EXTINF:2.000000,\nlist3.ts\n#EXTINF:2.000000,\nlist4.ts\n#EXTINF:2.000000,\nlist5.ts\n#EXT-X-ENDLIST\n\n144p: 6 pieces, 191 KB\n240p: 6 pieces, 419 KB\n360p: 6 pieces, 959 KB\ngood line:     360p 360p 360p 360p 360p 360p\ntrain, tunnel: 360p 360p 360p 144p 144p 360p"
+},
+"java": {
+"sha": "518f4773028b1c85",
+"out": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=120000,RESOLUTION=256x144\n144p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=426x240\n240p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=720000,RESOLUTION=640x360\n360p/list.m3u8\n\n#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:2.000000,\nlist0.ts\n#EXTINF:2.000000,\nlist1.ts\n#EXTINF:2.000000,\nlist2.ts\n#EXTINF:2.000000,\nlist3.ts\n#EXTINF:2.000000,\nlist4.ts\n#EXTINF:2.000000,\nlist5.ts\n#EXT-X-ENDLIST\n\n144p: 6 pieces, 192 KB\n240p: 6 pieces, 419 KB\n360p: 6 pieces, 963 KB\ngood line:     360p 360p 360p 360p 360p 360p\ntrain, tunnel: 360p 360p 360p 144p 144p 360p"
+},
+"javascript": {
+"sha": "80b5471c78d975f8",
+"out": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=120000,RESOLUTION=256x144\n144p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=426x240\n240p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=720000,RESOLUTION=640x360\n360p/list.m3u8\n\n#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:2.000000,\nlist0.ts\n#EXTINF:2.000000,\nlist1.ts\n#EXTINF:2.000000,\nlist2.ts\n#EXTINF:2.000000,\nlist3.ts\n#EXTINF:2.000000,\nlist4.ts\n#EXTINF:2.000000,\nlist5.ts\n#EXT-X-ENDLIST\n\n144p: 6 pieces, 192 KB\n240p: 6 pieces, 418 KB\n360p: 6 pieces, 959 KB\ngood line:     360p 360p 360p 360p 360p 360p\ntrain, tunnel: 360p 360p 360p 144p 144p 360p"
+},
+"rust": {
+"sha": "deba411018a032c7",
+"out": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=120000,RESOLUTION=256x144\n144p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=426x240\n240p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=720000,RESOLUTION=640x360\n360p/list.m3u8\n\n#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:2.000000,\nlist0.ts\n#EXTINF:2.000000,\nlist1.ts\n#EXTINF:2.000000,\nlist2.ts\n#EXTINF:2.000000,\nlist3.ts\n#EXTINF:2.000000,\nlist4.ts\n#EXTINF:2.000000,\nlist5.ts\n#EXT-X-ENDLIST\n\n144p: 6 pieces, 192 KB\n240p: 6 pieces, 421 KB\n360p: 6 pieces, 963 KB\ngood line:     360p 360p 360p 360p 360p 360p\ntrain, tunnel: 360p 360p 360p 144p 144p 360p"
+},
+"typescript": {
+"sha": "9d1cb8c84cf32ff2",
+"out": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=120000,RESOLUTION=256x144\n144p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=426x240\n240p/list.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=720000,RESOLUTION=640x360\n360p/list.m3u8\n\n#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:2.000000,\nlist0.ts\n#EXTINF:2.000000,\nlist1.ts\n#EXTINF:2.000000,\nlist2.ts\n#EXTINF:2.000000,\nlist3.ts\n#EXTINF:2.000000,\nlist4.ts\n#EXTINF:2.000000,\nlist5.ts\n#EXT-X-ENDLIST\n\n144p: 6 pieces, 192 KB\n240p: 6 pieces, 421 KB\n360p: 6 pieces, 966 KB\ngood line:     360p 360p 360p 360p 360p 360p\ntrain, tunnel: 360p 360p 360p 144p 144p 360p"
+}
+},
+"sync": {
+"go": {
+"sha": "a82e8aaf9783911e",
+"out": "a new file\n  asha up   plan.doc: 10 blocks, 10 sent, number 1\n  bela down plan.doc: 10 blocks fetched, number 1\none word changed\n  asha up   plan.doc: 10 blocks, 1 sent, number 2\n  bela down plan.doc: 1 blocks fetched, number 2\na copy of the file\n  bela up   old.doc: 10 blocks, 0 sent, number 3\nboth change it while they are offline\n  asha up   plan.doc: 10 blocks, 1 sent, number 4\n  bela: somebody was faster, my version becomes 'plan (copy of bela).doc'\n  bela up   plan (copy of bela).doc: 10 blocks, 0 sent, number 5\n  bela down plan.doc: 1 blocks fetched, number 4\n  asha down old.doc: 0 blocks fetched, number 3\n  asha down plan (copy of bela).doc: 1 blocks fetched, number 5\n  equal: true [old.doc, plan (copy of bela).doc, plan.doc]\none letter put in at the front\n  asha up   plan.doc: 10 blocks, 10 sent, number 6"
+},
+"java": {
+"sha": "b8f82a1b47dc31db",
+"out": "a new file\n  asha up   plan.doc: 10 blocks, 10 sent, number 1\n  bela down plan.doc: 10 blocks fetched, number 1\none word changed\n  asha up   plan.doc: 10 blocks, 1 sent, number 2\n  bela down plan.doc: 1 blocks fetched, number 2\na copy of the file\n  bela up   old.doc: 10 blocks, 0 sent, number 3\nboth change it while they are offline\n  asha up   plan.doc: 10 blocks, 1 sent, number 4\n  bela: somebody was faster, my version becomes 'plan (copy of bela).doc'\n  bela up   plan (copy of bela).doc: 10 blocks, 0 sent, number 5\n  bela down plan.doc: 1 blocks fetched, number 4\n  asha down old.doc: 0 blocks fetched, number 3\n  asha down plan (copy of bela).doc: 1 blocks fetched, number 5\n  equal: true [old.doc, plan (copy of bela).doc, plan.doc]\none letter put in at the front\n  asha up   plan.doc: 10 blocks, 10 sent, number 6"
+},
+"javascript": {
+"sha": "f78858431784a91d",
+"out": "a new file\n  asha up   plan.doc: 10 blocks, 10 sent, number 1\n  bela down plan.doc: 10 blocks fetched, number 1\none word changed\n  asha up   plan.doc: 10 blocks, 1 sent, number 2\n  bela down plan.doc: 1 blocks fetched, number 2\na copy of the file\n  bela up   old.doc: 10 blocks, 0 sent, number 3\nboth change it while they are offline\n  asha up   plan.doc: 10 blocks, 1 sent, number 4\n  bela: somebody was faster, my version becomes 'plan (copy of bela).doc'\n  bela up   plan (copy of bela).doc: 10 blocks, 0 sent, number 5\n  bela down plan.doc: 1 blocks fetched, number 4\n  asha down old.doc: 0 blocks fetched, number 3\n  asha down plan (copy of bela).doc: 1 blocks fetched, number 5\n  equal: true [ 'old.doc', 'plan (copy of bela).doc', 'plan.doc' ]\none letter put in at the front\n  asha up   plan.doc: 10 blocks, 10 sent, number 6"
+},
+"rust": {
+"sha": "02dad2b7758f8582",
+"out": "a new file\n  asha up   plan.doc: 10 blocks, 10 sent, number 1\n  bela down plan.doc: 10 blocks fetched, number 1\none word changed\n  asha up   plan.doc: 10 blocks, 1 sent, number 2\n  bela down plan.doc: 1 blocks fetched, number 2\na copy of the file\n  bela up   old.doc: 10 blocks, 0 sent, number 3\nboth change it while they are offline\n  asha up   plan.doc: 10 blocks, 1 sent, number 4\n  bela: somebody was faster, my version becomes 'plan (copy of bela).doc'\n  bela up   plan (copy of bela).doc: 10 blocks, 0 sent, number 5\n  bela down plan.doc: 1 blocks fetched, number 4\n  asha down old.doc: 0 blocks fetched, number 3\n  asha down plan (copy of bela).doc: 1 blocks fetched, number 5\n  equal: true [\"old.doc\", \"plan (copy of bela).doc\", \"plan.doc\"]\none letter put in at the front\n  asha up   plan.doc: 10 blocks, 10 sent, number 6"
+},
+"typescript": {
+"sha": "4b981761bebd267c",
+"out": "a new file\n  asha up   plan.doc: 10 blocks, 10 sent, number 1\n  bela down plan.doc: 10 blocks fetched, number 1\none word changed\n  asha up   plan.doc: 10 blocks, 1 sent, number 2\n  bela down plan.doc: 1 blocks fetched, number 2\na copy of the file\n  bela up   old.doc: 10 blocks, 0 sent, number 3\nboth change it while they are offline\n  asha up   plan.doc: 10 blocks, 1 sent, number 4\n  bela: somebody was faster, my version becomes 'plan (copy of bela).doc'\n  bela up   plan (copy of bela).doc: 10 blocks, 0 sent, number 5\n  bela down plan.doc: 1 blocks fetched, number 4\n  asha down old.doc: 0 blocks fetched, number 3\n  asha down plan (copy of bela).doc: 1 blocks fetched, number 5\n  equal: true [ 'old.doc', 'plan (copy of bela).doc', 'plan.doc' ]\none letter put in at the front\n  asha up   plan.doc: 10 blocks, 10 sent, number 6"
+}
+}
+}

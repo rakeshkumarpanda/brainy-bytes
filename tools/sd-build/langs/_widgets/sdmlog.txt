@@ -1,0 +1,36 @@
+//== java
+@app log.append(event);                  // the writer, always at the end
+
+@pol var events = log.read(place);       // a reader
+@adv place += events.size();
+
+@ret if (log.size() > KEEP) {            // the broker, from time to time
+@del     deleteTheOldest();
+}
+//== typescript
+@app log.append(event);                  // the writer, always at the end
+
+@pol const events = log.read(place);     // a reader
+@adv place += events.length;
+
+@ret if (log.length > KEEP) {            // the broker, from time to time
+@del   deleteTheOldest();
+}
+//== go
+@app log.Append(event)                   // the writer, always at the end
+
+@pol events := log.Read(place)           // a reader
+@adv place += len(events)
+
+@ret if log.Len() > keep {               // the broker, from time to time
+@del 	deleteTheOldest()
+}
+//== rust
+@app log.append(event);                  // the writer, always at the end
+
+@pol let events = log.read(place);       // a reader
+@adv place += events.len();
+
+@ret if log.len() > KEEP {               // the broker, from time to time
+@del     delete_the_oldest();
+}
