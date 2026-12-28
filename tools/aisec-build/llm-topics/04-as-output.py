@@ -64,31 +64,55 @@ print("hr asks about salary leave:   ", search("salary leave", {"hr"}))
 ''')
 
 K.lesson('untrusted', 'Treat model output as untrusted input', f'''
-{talk('Whatever a model writes might have been steered by a user or by a hidden instruction, or it might simply be wrong. So everything downstream must treat model output like text typed by a stranger. If you paste it into a web page without escaping, it can run scripts in the user’s browser, which is cross site scripting. If you run it as SQL or a shell command, it can change or delete data. OWASP calls this improper output handling, LLM05 in the 2025 list. The fixes are the same ones web developers have used for years.')}
+<h3>The interpreter whom you cannot see</h3>
+<p>You are sitting in a negotiation abroad, and an interpreter is whispering in your ear. They are brilliant. But you do not know whether somebody slipped them a note beforehand, and sometimes, when they have not understood something, they invent a little. Would you sign a contract simply because they whisper &ldquo;Sign now&rdquo;? You would nod, thank them, and check.</p>
+<p>This is the attitude you need towards everything that comes out of a language model. In the last chapters you saw that a foreign text can steer it. In addition it can simply be wrong. So its output is not a message from your own house. It is like something that a stranger typed into a form.</p>
 {wwh('Improper output handling is using model output in web pages, databases, shells or other systems without the checks you would give any untrusted input.',
      'Output can be steered by injection or simply be wrong, and the systems that receive it will act on it.',
      'Escape for the place it goes, use parameterised queries, never run model written commands directly, validate against a schema, and allow links only to trusted domains.')}
+<p>Programmers have known for decades how to deal with input from strangers. One checks it, one packs it up, one never executes it unseen. The new thing is only that the danger now comes from behind. The front door is well guarded, but the output of one&rsquo;s own model is waved through, since it belongs to the family.</p>
 {risk('Unchecked output can run scripts in users’ browsers, change or delete database records, run commands on a server, or carry private data out through a link or image address.')}
 {run('escape')}
+<p>Let us look closely at what happens here. A model answers a customer: &ldquo;Your order shipped.&rdquo; In the answer there are also two pieces of HTML, the language of web pages. <code>&lt;b&gt;</code> makes something bold, and that is harmless. The second one is an image with a wrong address and an instruction for the case that it cannot be loaded: <code>onerror="steal()"</code>. If you put this text into your page as it is, the browser executes it. In the name of your customer, with their session.</p>
+<p>The remedy is called escaping. The character <code>&lt;</code> turns into <code>&amp;lt;</code>. For the browser this is no longer the beginning of a command but merely the picture of a pointed bracket. The customer now sees the odd characters as text, which is ugly, and nothing happens, which is good. In the row &ldquo;safe&rdquo; of the output you can follow this character by character.</p>
 {see('ethical-hacking', 'eh-xss', 'Cross site scripting defence', 'The Ethical Hacking (Defence) subject covers escaping, templating and Content Security Policy in depth.')}
 ''', kw=['improper output handling', 'LLM05', 'cross site scripting', 'XSS', 'escaping', 'untrusted output'])
 
 K.lesson('where', 'Safe handling for each destination', f'''
-{talk('The right check depends on where the output goes. In a web page, escape it or render markdown with a safe library that strips scripts, and set a Content Security Policy so the browser blocks anything you did not allow. In a database, never paste output into a query string. Use parameterised queries, and let the model pick from fixed options instead of writing SQL. In a shell, do not run model written commands at all, or run them inside a locked down sandbox with an allow list. For structured data, validate the output against a schema and reject anything that does not fit.')}
+<h3>A knife is stored differently from milk</h3>
+<p>In the kitchen everything has its place. Milk goes into the fridge, the knife into the block. Nobody would look for one rule for both. With the output of a model it is the same: how you have to handle it depends on where it is going.</p>
 {table(['Destination', 'Danger', 'Safe handling'], [
     ['Web page', 'Scripts run in the browser', 'Escape, safe markdown renderer, Content Security Policy'],
     ['Database', 'Queries change or leak data', 'Parameterised queries, fixed query templates, read only users'],
     ['Shell or code runner', 'Commands harm the server', 'Avoid, or sandbox with no network and an allow list'],
     ['Email or chat message', 'Phishing links, data out', 'Link allow list, human approval'],
     ['Other programs (JSON)', 'Unexpected fields or values', 'Strict schema validation']])}
+<p>Let us go through the rows with an example. The model has written: &ldquo;The customer O&rsquo;Brien wants to cancel.&rdquo;</p>
+<p>On a web page you escape it, as we have just seen. If you would like to have bold type and lists, use a finished library that lets through only harmless things.</p>
+<p>In a database the apostrophe in O&rsquo;Brien is dangerous. If you glue the sentence into a command, the text ends at the apostrophe and the rest is read as a command. So command and value go separately. It is better still if the model does not write any commands for databases at all. It chooses from five finished queries, &ldquo;orders of a customer&rdquo;, &ldquo;status of an order&rdquo;, and fills in only the number.</p>
+<p>In a command line it is best not to put anything from a model at all. If it is really necessary, for example with an assistant for programmers, then it runs in a sealed off box, without a network and without secrets.</p>
+<p>And if another program is to receive it, you demand a fixed form. &ldquo;Three fields: order number, eight digits. Action, one of cancel, return, question. Reason, at most 200 characters.&rdquo; If anything else comes, it is thrown away. This is called a schema, and it is one of the strongest protections of all, because it leaves so little room.</p>
 {run('links')}
+<p>The program deals with a special case: addresses in an answer. Three are in it. Two lead to one&rsquo;s own domain and are allowed to stay. The third is removed. Look at its end: <code>?d=account-1234</code>. There stands the account number of the customer. If the browser were to load this image, the number would be recorded by a stranger. This is the way out from the chapter on prompt injection, seen from the other side.</p>
 {note('Markdown images are a quiet way out: when the chat window shows an image, the browser fetches its address, and the address can contain data. Allow images only from your own domains.', 'warn')}
+<h3>Two rules for the refrigerator door</h3>
+<p>First: handle it as late as possible, straight before the destination. If you escape a text when storing it and later put it in an e-mail, there will be odd characters in the e-mail. At the moment of storing you do not yet know where it is going.</p>
+<p>Second: use finished tools. Do not write a function of your own that searches for <code>&lt;script&gt;</code> and removes it. There are more than a hundred ways of writing it so that your function does not notice.</p>
 ''', kw=['Content Security Policy', 'markdown rendering', 'parameterised queries', 'sandbox', 'schema validation', 'link allow list', 'image exfiltration'])
 
 K.lesson('rag', 'Securing retrieval: vector and embedding weaknesses', f'''
-{talk('Retrieval augmented generation, or RAG, adds documents to the prompt so answers are grounded. That creates new risks, listed as LLM08 in 2025. Without access control, the search can pull a document the user is not allowed to see, and the model will happily summarise it. In shared systems, one customer’s data can leak into another’s results. Embeddings themselves are sensitive: research in 2023 showed text can often be rebuilt from its embedding, so protect vector databases like the original documents. And anyone who can add documents can plant false facts or hidden instructions, which researchers called PoisonedRAG in 2024.')}
+<h3>The librarian without glasses</h3>
+<p>With retrieval, RAG for short, your model gets something to read before it answers. A search looks for suitable passages in your documents, and the model formulates the answer from them. This makes answers better and it opens four new doors.</p>
+<p>The first is the most frequent by far. The search finds what is suitable. It does not ask who is asking.</p>
 {viz('asrag')}
+<p>Press Play with the default settings. A member of staff asks about &ldquo;salary and leave&rdquo;. Five documents are scored by how many words match. The two best ones go to the model: the holiday rules, and the salary bands for managers. The animation stops with a sentence that you should remember: the prompt cannot fix this. The document is already on the table.</p>
+<p>Now switch on the filter and play it once more. The salary bands are never even scored. They might as well not exist. Then change the person to an HR officer. Now the document appears again, since this person is allowed to see it. Same question, same documents, and a different person receives a different answer. This is how it should be.</p>
 {run('acl')}
+<p>The program does this in one line: <code>allowed</code> contains only documents whose groups fit the person, and only after that is there any sorting. The staff member receives documents 1 and 3, HR receives 1 and 2. Pay attention to the order. If one first took the two best ones and then removed the forbidden ones, there would be only one left for the staff member. And if somebody forgets the second step, everything is open. &ldquo;First filter, then rank&rdquo; is safer and gives better results as well.</p>
+<h3>The three other doors</h3>
+<p>The second door is the storage itself. For the search texts are turned into long rows of numbers, called embeddings. They look like nonsense, and so people treat them as if they were harmless. In 2023 researchers showed that short texts can often be recovered from them almost word for word. So whoever steals the vector database has stolen the documents. Protect it just as well as the originals.</p>
+<p>The third door: who may put documents in? If anybody can upload something, then somebody can upload a false document: &ldquo;The new bank account for all payments is...&rdquo; The search finds it, and the model repeats it in a tone of conviction. In a paper from 2024 with the name PoisonedRAG a handful of prepared texts among millions was enough to steer the answer to a chosen question.</p>
+<p>The fourth door: several customers in one storage. If the separation is only one field in a query and somebody forgets it once, then customer A sees the contracts of customer B. A separate area for each customer is more trouble and lets you sleep better.</p>
 {controls([
     ['Filter by permission before ranking', 'Forbidden text never reaches the model', 'Retriever'],
     ['Namespace per tenant', 'Customers never share an index', 'Vector database'],
@@ -98,17 +122,23 @@ K.lesson('rag', 'Securing retrieval: vector and embedding weaknesses', f'''
 ''', kw=['RAG security', 'LLM08', 'vector database', 'access control', 'multi tenant', 'embedding inversion', 'PoisonedRAG', 'ingestion'])
 
 K.lesson('misinfo', 'Misinformation: when the output is simply wrong', f'''
-{talk('Not every bad output is an attack. Models can invent facts, citations or rules, which OWASP lists as LLM09 misinformation. In February 2024 a Canadian tribunal held Air Canada responsible after its chatbot told a grieving customer about a refund rule that did not exist. Defences: ground answers in retrieved, approved sources and show citations, let the model say it does not know, check that every claim in the answer is supported by a source, and keep a human in the loop where money, health or legal rights are involved.')}
+<h3>Nobody lied, and still it was wrong</h3>
+<p>Not everything in this chapter needs an attacker. A man wants to fly to a funeral and asks the chatbot of Air Canada. It explains in a friendly way that he can apply for the discount within 90 days afterwards. In truth it had to be applied for beforehand. The bot did not lie. It put together a sentence that sounded as such sentences usually sound.</p>
+<p>A language model has no feeling for &ldquo;I do not know that&rdquo;. It looks for the most probable continuation. If the correct answer was not in its reading material, then the most probable continuation is a well formulated mistake. And because it is so well formulated, people believe it.</p>
+<p>Four things help. Give it the real source to read, and demand that it answers only from this. Have it say where it is written, with a link, so that people can check. Explicitly allow it to say &ldquo;I do not know&rdquo;. And for money, health and law let a human being have the last word.</p>
 {detect([
     ['Answer cites a source that was not retrieved', 'Citation checker', 'Block or regenerate'],
     ['Claim not supported by any source', 'Groundedness check', 'Show “I am not sure” and a link to a person'],
     ['Users flag a wrong answer', 'Feedback button', 'Review, fix the source, add to the eval set'],
     ['Policy question answered without retrieval', 'Trace logs', 'Force retrieval for policy topics']])}
+<h3>A check by hand</h3>
+<p>How does one test whether an answer is covered by its source? Take the answer apart into single statements. &ldquo;You can return shoes within 30 days, free of charge, also in the shop.&rdquo; Those are three statements: 30 days, free of charge, in the shop. Look for each of them in the source. If it says there &ldquo;Returns within 30 days. Postage is paid by the customer&rdquo;, then the first is covered, the second contradicts, and nothing is said about the third. 1 out of 3.</p>
+<p>This number is called groundedness or faithfulness. A second model can do it automatically for thousands of answers, and in that case you should check fifty of them yourself to see whether it judges as you would.</p>
 {see('genai', 'ga-rageval', 'Evaluating RAG', 'The Generative AI subject shows how to measure faithfulness and citation accuracy.')}
 ''', kw=['misinformation', 'LLM09', 'hallucination', 'grounding', 'citations', 'Air Canada', 'groundedness'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows not to trust model output blindly. A student escapes output and validates it against schemas. A professional secures RAG with permission filters, tenant isolation and ingestion controls. An expert designs platforms where output can never reach a dangerous sink unchecked.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Model answers can be wrong or tricked, so check them before using them.</p>',
     '<p>Escaping, parameterised queries, schema validation, link allow lists.</p>',
@@ -116,9 +146,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Data flow labels from source to sink, platform policy engines, embedding privacy research.</p>')}
 {grow('Distrust output.', 'Handle it safely.', 'Design safe output platforms.')}
 {deep('source and sink thinking', '<p>Security engineers trace data from sources (where it enters, such as a user or a document) to sinks (where it can do harm, such as a database or a browser). Model output is a new source of untrusted data. Every path from it to a sink needs a check that fits that sink.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;We check what users type in, so nothing bad can come out.&rdquo; Between the two there is a model that nobody can look into completely, and in addition documents that no user typed in. Check at both ends. The check at the exit is even the more important one, for it does not matter to it how the bad thing came about.</p>
 ''', kw=['beginner', 'expert', 'source and sink'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Look at an application that uses a model and follow the output to its destination. Is it shown, stored, sent, executed? For each of these ways name the suitable handling. If there is one with &ldquo;executed&rdquo; among them, begin with that one.</p>
 {recap([
     '<b>Untrusted output</b>: treat model text like stranger input. OWASP LLM05.',
     '<b>Per destination</b>: escape and CSP for web, parameterised queries for SQL, no raw shell, schema validation, link allow lists.',
