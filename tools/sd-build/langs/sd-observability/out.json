@@ -1,0 +1,285 @@
+{
+"as:critical": {
+"go": {
+"sha": "9930a3a5ccff0612",
+"wants": [
+"\"{a: 100}\"",
+"\"{a: 40, b: 60}\"",
+"\"{g: 30, o: 30, s: 40, p: 160}\"",
+"\"{}\""
+],
+"run": true
+},
+"java": {
+"sha": "0f39b2798720650f",
+"wants": [
+"{a: 100}",
+"{a: 40, b: 60}",
+"{g: 30, o: 30, s: 40, p: 160}",
+"{}"
+],
+"run": true
+},
+"javascript": {
+"sha": "f4d7195e6264aeda",
+"wants": [
+"{\"a\":100}",
+"{\"a\":40,\"b\":60}",
+"{\"g\":30,\"o\":30,\"s\":40,\"p\":160}",
+"{}"
+],
+"run": true
+},
+"rust": {
+"sha": "cc5d80534991fa4c",
+"wants": [
+"\"{a: 100}\"",
+"\"{a: 40, b: 60}\"",
+"\"{g: 30, o: 30, s: 40, p: 160}\"",
+"\"{}\""
+],
+"run": true
+},
+"typescript": {
+"sha": "d27e6660d632aa80",
+"wants": [
+"{\"a\":100}",
+"{\"a\":40,\"b\":60}",
+"{\"g\":30,\"o\":30,\"s\":40,\"p\":160}",
+"{}"
+],
+"run": true
+}
+},
+"as:quantile": {
+"go": {
+"sha": "0c7d5b74924fc76c",
+"wants": [
+"700",
+"100",
+"150",
+"null",
+"1"
+],
+"run": true
+},
+"java": {
+"sha": "3e297aba481b0d7b",
+"wants": [
+"700.0",
+"100.0",
+"150.0",
+"null",
+"1.0"
+],
+"run": true
+},
+"javascript": {
+"sha": "2cd0142ab502ec29",
+"wants": [
+"700",
+"100",
+"150",
+"null",
+"1"
+],
+"run": true
+},
+"rust": {
+"sha": "168b7f29cb5089be",
+"wants": [
+"\"700\"",
+"\"100\"",
+"\"150\"",
+"\"None\"",
+"\"1\""
+],
+"run": true
+},
+"typescript": {
+"sha": "47f4c10ff7b7c76e",
+"wants": [
+"700",
+"100",
+"150",
+"null",
+"1"
+],
+"run": true
+}
+},
+"cardinality": {
+"go": {
+"sha": "5456776f1fadf4d5",
+"out": "+ route     20 values         20 series   about       10 KB\n+ status     5 values        100 series   about       60 KB\n+ pod       10 values      1,000 series   about      640 KB\n+ user     100 values    100,000 series   about   63,100 KB\none series costs about 600 bytes here\nwith a million real users: 1,000,000,000 series, about 0.6 TB"
+},
+"java": {
+"sha": "76a487d178133747",
+"out": "+ route     20 values         20 series   about       10 KB\n+ status     5 values        100 series   about       60 KB\n+ pod       10 values      1,000 series   about      620 KB\n+ user     100 values    100,000 series   about   64,500 KB\none series costs about 600 bytes here\nwith a million real users: 1,000,000,000 series, about 0.6 TB"
+},
+"javascript": {
+"sha": "2411bdcd8acfc96c",
+"out": "+ route     20 values         20 series   about       20 KB\n+ status     5 values        100 series   about       60 KB\n+ pod       10 values      1,000 series   about      640 KB\n+ user     100 values    100,000 series   about   66,480 KB\none series costs about 700 bytes here\nwith a million real users: 1,000,000,000 series, about 0.7 TB"
+},
+"rust": {
+"sha": "0b99fbfd8926e7a5",
+"out": "+ route     20 values         20 series   about       10 KB\n+ status     5 values        100 series   about       60 KB\n+ pod       10 values      1,000 series   about      680 KB\n+ user     100 values    100,000 series   about   67,220 KB\none series costs about 700 bytes here\nwith a million real users: 1,000,000,000 series, about 0.7 TB"
+},
+"typescript": {
+"sha": "f84ecc5810fc477a",
+"out": "+ route     20 values         20 series   about       20 KB\n+ status     5 values        100 series   about       60 KB\n+ pod       10 values      1,000 series   about      640 KB\n+ user     100 values    100,000 series   about   66,480 KB\none series costs about 700 bytes here\nwith a million real users: 1,000,000,000 series, about 0.7 TB"
+}
+},
+"hist": {
+"go": {
+"sha": "6c7f6138df3e9192",
+"out": "p99 of each server : [900, 15, 15]\naverage of the p99s: 310\np99 of all requests: 900\nbuckets added up   : {25: 1178, 50: 1180, 100: 1180, 500: 1180, 1000: 1200}\np99 from buckets   : between 500 and 1000 ms, estimated 700",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "a46014760bbdb711",
+"out": "p99 of each server : [900, 15, 15]\naverage of the p99s: 310\np99 of all requests: 900\nbuckets added up   : {25: 1178, 50: 1180, 100: 1180, 500: 1180, 1000: 1200}\np99 from buckets   : between 500 and 1000 ms, estimated 700",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4b25f267d85ce0e1",
+"out": "p99 of each server : [ 900, 15, 15 ]\naverage of the p99s: 310\np99 of all requests: 900\nbuckets added up   : {25: 1178, 50: 1180, 100: 1180, 500: 1180, 1000: 1200}\np99 from buckets   : between 500 and 1000 ms, estimated 700",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "cfcef8732e8cb0e9",
+"out": "p99 of each server : [900, 15, 15]\naverage of the p99s: 310\np99 of all requests: 900\nbuckets added up   : {25: 1178, 50: 1180, 100: 1180, 500: 1180, 1000: 1200}\np99 from buckets   : between 500 and 1000 ms, estimated 700",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "d5e7a3762e46560a",
+"out": "p99 of each server : [ 900, 15, 15 ]\naverage of the p99s: 310\np99 of all requests: 900\nbuckets added up   : {25: 1178, 50: 1180, 100: 1180, 500: 1180, 1000: 1200}\np99 from buckets   : between 500 and 1000 ms, estimated 700",
+"run": true,
+"step": true
+}
+},
+"otel": {
+"go": {
+"sha": "b38137bc971566c7",
+"out": "log: checkout refused trace_id=4bf92f3577b34da6a3ce929d0e0e4736\nsame trace passed on: true\nspan: charge card {payment.amount: 900} Error\nspan: POST /checkout {http.response.status_code: 402} Unset\nlog: checkout paid trace_id=4bf92f3577b34da6a3ce929d0e0e4736\ncaller said not sampled, spans kept: 0\nmetric: http.server.request.duration {http.response.status_code: 402, http.route: /checkout} count 1\nmetric: http.server.request.duration {http.response.status_code: 200, http.route: /checkout} count 1"
+},
+"java": {
+"sha": "eb29e8584c8d550c",
+"out": "log: checkout refused trace_id=4bf92f3577b34da6a3ce929d0e0e4736\nsame trace passed on: true\nspan: charge card {payment.amount=900} ERROR\nspan: POST /checkout {http.response.status_code=402} UNSET\nlog: checkout paid trace_id=4bf92f3577b34da6a3ce929d0e0e4736\ncaller said not sampled, spans kept: 0\nmetric: http.server.request.duration ReadOnlyArrayMap{http.response.status_code=402,http.route=/checkout} count 1\nmetric: http.server.request.duration ReadOnlyArrayMap{http.response.status_code=200,http.route=/checkout} count 1"
+},
+"javascript": {
+"sha": "c4d567f55bdfd0e9",
+"out": "log: checkout refused trace_id=4bf92f3577b34da6a3ce929d0e0e4736\nsame trace passed on: true\nspan: charge card {\"payment.amount\":900} ERROR\nspan: POST /checkout {\"http.response.status_code\":402} UNSET\nlog: checkout paid trace_id=4bf92f3577b34da6a3ce929d0e0e4736\ncaller said not sampled, spans kept: 0\nmetric: http.server.request.duration {\"http.route\":\"/checkout\",\"http.response.status_code\":402} count 1\nmetric: http.server.request.duration {\"http.route\":\"/checkout\",\"http.response.status_code\":200} count 1"
+},
+"rust": {
+"sha": "f67ddcbb0672c387",
+"out": "log: checkout refused trace_id=4bf92f3577b34da6a3ce929d0e0e4736\nsame trace passed on: true\nspan: charge card {payment.amount: 900} Error { description: \"limit exceeded\" }\nspan: POST /checkout {http.response.status_code: 402} Unset\nlog: checkout paid trace_id=4bf92f3577b34da6a3ce929d0e0e4736\ncaller said not sampled, spans kept: 0\nmetric: http.server.request.duration {http.response.status_code: 402, http.route: /checkout} count 1\nmetric: http.server.request.duration {http.response.status_code: 200, http.route: /checkout} count 1"
+},
+"typescript": {
+"sha": "56a8d60ae52bfb43",
+"out": "log: checkout refused trace_id=4bf92f3577b34da6a3ce929d0e0e4736\nsame trace passed on: true\nspan: charge card {\"payment.amount\":900} ERROR\nspan: POST /checkout {\"http.response.status_code\":402} UNSET\nlog: checkout paid trace_id=4bf92f3577b34da6a3ce929d0e0e4736\ncaller said not sampled, spans kept: 0\nmetric: http.server.request.duration {\"http.route\":\"/checkout\",\"http.response.status_code\":402} count 1\nmetric: http.server.request.duration {\"http.route\":\"/checkout\",\"http.response.status_code\":200} count 1"
+}
+},
+"profiler": {
+"go": {
+"sha": "4c64aa6002bf5313",
+"out": "samples: about 200\n  85%  report > formatLine\n  12%  report > tax\n   2%  report"
+},
+"java": {
+"sha": "8058bc5018108aaa",
+"out": "samples: about 400\n  92%  report > formatLine\n   8%  report > tax\n   0%  report"
+},
+"javascript": {
+"sha": "9a51cda0d2e57c29",
+"out": "samples: about 400\n  89%  report > formatLine\n  10%  report > tax\n   1%  report"
+},
+"rust": {
+"sha": "73327b6204cd5439",
+"out": "samples: about 400\n  94%  report > format_line\n   6%  report > tax\n   0%  report"
+},
+"typescript": {
+"sha": "c66fff303d90c46f",
+"out": "samples: about 400\n  87%  report > formatLine\n  12%  report > tax\n   1%  report"
+}
+},
+"sampling": {
+"go": {
+"sha": "edebc23358f2fa7f",
+"out": "rule   kept   of failed   of slow   of normal   share of all\nhead   2,001      2/187    13/1087   1986/198726   1.0%\ntail   3,260    187/187  1087/1087   1986/198726   1.6%\ncounted naively, 5.7% of the kept traces failed\neach normal one stands for 100, so the estimate is 0.09%"
+},
+"java": {
+"sha": "a88ad36a9b2bb151",
+"out": "rule   kept   of failed   of slow   of normal   share of all\nhead   1,910      3/204     12/986   1895/198810   1.0%\ntail   3,085    204/204    986/986   1895/198810   1.5%\ncounted naively, 6.6% of the kept traces failed\neach normal one stands for 100, so the estimate is 0.11%"
+},
+"javascript": {
+"sha": "163adab1679b0220",
+"out": "rule   kept   of failed   of slow   of normal   share of all\nhead   2,029      4/201    12/1028   2013/198771   1.0%\ntail   3,242    201/201  1028/1028   2013/198771   1.6%\ncounted naively, 6.2% of the kept traces failed\neach normal one stands for 100, so the estimate is 0.10%"
+},
+"rust": {
+"sha": "92916fb16151d30a",
+"out": "rule   kept   of failed   of slow   of normal   share of all\nhead   1,942      3/201    13/1036   1926/198763   1.0%\ntail   3,163    201/201  1036/1036   1926/198763   1.6%\ncounted naively, 6.4% of the kept traces failed\neach normal one stands for 100, so the estimate is 0.10%"
+},
+"typescript": {
+"sha": "941f36d82f3373b5",
+"out": "rule   kept   of failed   of slow   of normal   share of all\nhead   2,029      4/201    12/1028   2013/198771   1.0%\ntail   3,242    201/201  1028/1028   2013/198771   1.6%\ncounted naively, 6.2% of the kept traces failed\neach normal one stands for 100, so the estimate is 0.10%"
+}
+},
+"tracing": {
+"go": {
+"sha": "9b8874c49ac26cbc",
+"out": "spans reported: [stock payment orders gateway]\ndifferent trace ids: 1\ngateway          starts at   0 ms, takes about 250 ms\n  orders         starts at  20 ms, takes about 230 ms\n    stock        starts at  50 ms, takes about  40 ms\n    payment      starts at  90 ms, takes about 160 ms\na caller with a trace of its own: [4bf92f3577b34da6a3ce929d0e0e4736]\na broken header: trace id starts anew: true"
+},
+"java": {
+"sha": "c6dae7709980a001",
+"out": "spans reported: [stock, payment, orders, gateway]\ndifferent trace ids: 1\ngateway          starts at   0 ms, takes about 270 ms\n  orders         starts at  20 ms, takes about 240 ms\n    stock        starts at  60 ms, takes about  40 ms\n    payment      starts at 100 ms, takes about 160 ms\na caller with a trace of its own: [4bf92f3577b34da6a3ce929d0e0e4736]\na broken header: trace id starts anew: true"
+},
+"javascript": {
+"sha": "71b32dd5a755523f",
+"out": "spans reported: [ 'stock', 'payment', 'orders', 'gateway' ]\ndifferent trace ids: 1\ngateway          starts at   0 ms, takes about 260 ms\n  orders         starts at  20 ms, takes about 240 ms\n    stock        starts at  50 ms, takes about  40 ms\n    payment      starts at 100 ms, takes about 160 ms\na caller with a trace of its own: [ '4bf92f3577b34da6a3ce929d0e0e4736' ]\na broken header: trace id starts anew: true"
+},
+"rust": {
+"sha": "cefc95558f7c11ce",
+"out": "spans reported: [\"stock\", \"payment\", \"orders\", \"gateway\"]\ndifferent trace ids: 1\ngateway          starts at   0 ms, takes about 250 ms\n  orders         starts at  20 ms, takes about 230 ms\n    stock        starts at  50 ms, takes about  40 ms\n    payment      starts at  90 ms, takes about 160 ms\na caller with a trace of its own: {\"4bf92f3577b34da6a3ce929d0e0e4736\"}\na broken header: trace id starts anew: true"
+},
+"typescript": {
+"sha": "793975c1d473a9f6",
+"out": "spans reported: [ 'stock', 'payment', 'orders', 'gateway' ]\ndifferent trace ids: 1\ngateway          starts at   0 ms, takes about 260 ms\n  orders         starts at  20 ms, takes about 230 ms\n    stock        starts at  50 ms, takes about  40 ms\n    payment      starts at  90 ms, takes about 160 ms\na caller with a trace of its own: [ '4bf92f3577b34da6a3ce929d0e0e4736' ]\na broken header: trace id starts anew: true"
+}
+},
+"wide": {
+"go": {
+"sha": "88a3faa91233797b",
+"out": "sentences with the word error: 1\nevents with status 500       : 3\nfailures by version\n  v41: 0 of 4\n  v42: 3 of 4\nfailures by country\n  DE: 1 of 2\n  IN: 2 of 4\n  US: 0 of 2\ntraces to open: [c2, e4, b3]",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "b781bb2daea8d20e",
+"out": "sentences with the word error: 1\nevents with status 500       : 3\nfailures by version\n  v41: 0 of 4\n  v42: 3 of 4\nfailures by country\n  DE: 1 of 2\n  IN: 2 of 4\n  US: 0 of 2\ntraces to open: [c2, e4, b3]",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "73bc7f0e93fa901c",
+"out": "sentences with the word error: 1\nevents with status 500       : 3\nfailures by version\n  v41: 0 of 4\n  v42: 3 of 4\nfailures by country\n  DE: 1 of 2\n  IN: 2 of 4\n  US: 0 of 2\ntraces to open: [ 'c2', 'e4', 'b3' ]",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "fbd11a50a5e54a27",
+"out": "sentences with the word error: 1\nevents with status 500       : 3\nfailures by version\n  v41: 0 of 4\n  v42: 3 of 4\nfailures by country\n  DE: 1 of 2\n  IN: 2 of 4\n  US: 0 of 2\ntraces to open: [\"c2\", \"e4\", \"b3\"]",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "8a2821d56999595e",
+"out": "sentences with the word error: 1\nevents with status 500       : 3\nfailures by version\n  v41: 0 of 4\n  v42: 3 of 4\nfailures by country\n  DE: 1 of 2\n  IN: 2 of 4\n  US: 0 of 2\ntraces to open: [ 'c2', 'e4', 'b3' ]",
+"run": true,
+"step": true
+}
+}
+}

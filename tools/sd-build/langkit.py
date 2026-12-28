@@ -38,14 +38,15 @@ RUN = {'java': 'java {f}', 'javascript': 'node {f}', 'typescript': 'node {f}', '
 # what a program imports -> what the reader has to install
 JAVA_LIBS = [(r'\borg\.postgresql\b|jdbc:postgresql', 'org.postgresql:postgresql'), (r'jdbc:sqlite', 'org.xerial:sqlite-jdbc'), (r'\bredis\.clients\b', 'redis.clients:jedis'),
              (r'\borg\.apache\.kafka\b', 'org.apache.kafka:kafka-clients'), (r'\bcom\.google\.gson\b', 'com.google.code.gson:gson'),
-             (r'\borg\.bouncycastle\b', 'org.bouncycastle:bcprov-jdk18on')]
+             (r'\borg\.bouncycastle\b', 'org.bouncycastle:bcprov-jdk18on'), (r'\bio\.opentelemetry\b', 'io.opentelemetry:opentelemetry-sdk'),
+             (r'\bio\.opentelemetry\.sdk\.testing\b', 'io.opentelemetry:opentelemetry-sdk-testing')]
 NODE_OWN = set('assert async_hooks buffer child_process cluster crypto dns events fs http http2 https net os path perf_hooks process '
                'querystring readline stream string_decoder timers tls url util v8 vm worker_threads zlib test sqlite'.split())
 RUST_OWN = {'std', 'core', 'alloc', 'crate', 'self', 'super'}
 GO_MODS = ['github.com/jackc/pgx/v5', 'github.com/redis/go-redis/v9', 'github.com/twmb/franz-go/pkg/kadm', 'github.com/twmb/franz-go',
            'golang.org/x/crypto', 'google.golang.org/grpc', 'google.golang.org/protobuf', 'go.opentelemetry.io/otel/sdk/metric',
-           'go.opentelemetry.io/otel/sdk', 'go.opentelemetry.io/otel', 'github.com/graphql-go/graphql', 'github.com/gorilla/websocket', 'modernc.org/sqlite']
-CRATES = set('aes_gcm argon2 base64 chrono ed25519_dalek flate2 hex hmac md5 postgres rand rdkafka redis rusqlite rustls serde serde_json sha2 tokio uuid'.split())
+           'go.opentelemetry.io/otel/sdk', 'go.opentelemetry.io/otel', 'github.com/graphql-go/graphql', 'github.com/gorilla/websocket', 'modernc.org/sqlite', 'github.com/google/pprof']
+CRATES = set('aes_gcm argon2 base64 chrono ed25519_dalek flate2 hex hmac md5 opentelemetry opentelemetry_sdk postgres rand rdkafka redis rusqlite rustls serde serde_json sha2 tokio uuid'.split())
 
 
 def parse(text):
