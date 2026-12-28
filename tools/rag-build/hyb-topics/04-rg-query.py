@@ -111,22 +111,54 @@ hyde_vector = embed(r["hypothetical"])             # HyDE: search with the embed
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'The question is often the problem', f'''
-{talk('People ask questions the way they talk. They say it and that, refer back to earlier messages, use their own words instead of the words in your documents, and pack two questions into one. Search sees only the text it is given. So a whole family of tricks fixes the question before searching: rewrite a follow up so it stands alone, try several phrasings, search with a made up answer instead of the question, break a big question into small ones, or send it to the right library first. The animation shows what each one does to the same follow up.')}
+<h3>At the pharmacy</h3>
+<p>A customer comes into the pharmacy and says: &ldquo;Do you have it in a smaller one too?&rdquo; The pharmacist looks up. It could be anything: a bottle, a box, a bandage. Somebody who has been standing next to them for five minutes knows that they have just been talking about a cough syrup. The pharmacist asks back: &ldquo;You mean the cough syrup, in the small bottle?&rdquo; Only now can they go to the shelf.</p>
+<p>A search engine is a pharmacist who has just come through the door. It hears only the last sentence. &ldquo;How long does it take?&rdquo; is a perfectly clear question for a person who has been listening. For the search these are five little words without any content.</p>
+<h3>The question is worse than the documents</h3>
+<p>People who build a RAG system spend weeks on the documents. They cut them, clean them and choose the best model for them. They hardly look at the questions. Yet a search always compares two things, and if one of them is poor, the best care for the other does not help.</p>
+<p>Real questions have typical weaknesses. They refer to something said earlier: &ldquo;it&rdquo;, &ldquo;that one&rdquo;, &ldquo;and for my wife&rdquo;. They use other words than the document: the customer says &ldquo;my phone is dead&rdquo;, and the manual says &ldquo;device does not power on&rdquo;. They are too short: &ldquo;battery&rdquo;. Or they contain two questions at once: &ldquo;Which one lasts longer, and can I change the battery myself?&rdquo;</p>
+<p>For each of these weaknesses there is a remedy, and all of them have the same form: before the search, the question is improved. This is called query transformation. It is usually done by a small language model, which takes a fraction of a second.</p>
 {wwh('Query transformation rewrites, expands, decomposes or routes the user’s question before retrieval, usually with a small language model.',
      'Many retrieval failures are question failures: pronouns, vocabulary mismatch and compound questions. Fixing the question is cheap and effective.',
      'Condense follow ups with the chat history, generate several queries and fuse, try HyDE for short or vague questions, decompose multi part questions, and route to the right source.')}
+<h3>One question, several treatments</h3>
 {viz('rgquery')}
+<p>The conversation begins with &ldquo;I bought an XJ-4471 phone last week&rdquo;. Then comes the question &ldquo;How long does it take?&rdquo;. In the first run the question is searched for exactly as it was typed. The result is empty. No page has a word in common with it. Not even the best search engine could do anything with it.</p>
+<p>Now choose the other treatments one after another. If the question is condensed with the help of the conversation, the product appears in it, and suddenly pages are found. With several wordings the result becomes broader. Compare for each one which question is really sent to the search. It is in the second step.</p>
 ''', kw=['query transformation', 'query rewriting', 'follow up questions', 'vocabulary mismatch'])
 
 K.lesson('condense', 'Follow ups: make the question stand alone', f'''
-{talk('In a chat, the second question often makes no sense alone. How long does it take means nothing to a search engine unless you know the user bought an XJ-4471 and wants a refund. The fix is to ask a small language model to rewrite the latest question using the chat history, keeping names and codes exactly. Chat frameworks call this condensing the question. It is the single most useful rewrite for chat based RAG.')}
+<h3>A question that can stand on its own</h3>
+<p>The most useful treatment is also the simplest. A language model gets the conversation so far and the last question, and rewrites the question so that a stranger could understand it. This is called condensing, because the whole conversation is pressed into one sentence.</p>
 {run('condense')}
+<p>The program does it with simple rules in place of a language model, so that you can follow it. It looks for the last product code in the conversation. Then it replaces &ldquo;it&rdquo; by the product, or adds the product at the end. &ldquo;Can I return it?&rdquo; becomes &ldquo;Can I return the XJ-4471?&rdquo;. &ldquo;What about the charger?&rdquo; becomes &ldquo;What about the charger for the XJ-4471?&rdquo;.</p>
+<p>A real language model does the same with much more understanding. It also recognises &ldquo;the second one&rdquo;, &ldquo;the same for my brother&rdquo; or &ldquo;and in winter?&rdquo;. Rules would soon reach their limit there.</p>
+<h3>Three rules for the instruction</h3>
+<p>What you tell the model decides about the quality. Three sentences belong in every such instruction.</p>
+<p>Keep names, numbers and codes exactly as they are. Language models like to tidy up, and XJ-4471 may turn into &ldquo;the XJ model&rdquo;. With that the most valuable word for the search is gone.</p>
+<p>Do not answer the question. Models want to help, and sometimes the answer comes back in place of the rewritten question. Then you are searching for an invented answer.</p>
+<p>If the question can already stand on its own, return it unchanged. Otherwise the model improves things that were fine, and each change is a chance for an error.</p>
+<h3>Not the entire conversation</h3>
+<p>If somebody has been writing for an hour, you do not need all of it. The last four to six messages are enough in most cases. More text makes the call slower and leads to a mistake that is easily overlooked: the user has changed the subject, but the model still mixes the old product into the new question. &ldquo;And what are your opening hours?&rdquo; then becomes &ldquo;What are the opening hours for the XJ-4471?&rdquo;.</p>
 {note('Log both the original and the rewritten question. When an answer is wrong, the rewrite is the first thing to check.', 'tip')}
+<p>This log will help you a great deal when you look for errors later. In most cases of &ldquo;the bot suddenly talks nonsense&rdquo; the rewritten question is already wrong, and everything after it was correct.</p>
+<p>For the answer, by the way, you should give the language model the original question with the conversation, not only the rewritten one. The rewritten question is made for the search. The user wants an answer to what they really asked.</p>
 ''', kw=['condense question', 'standalone question', 'chat history', 'pronouns', 'coreference'])
 
 K.lesson('expand', 'Several phrasings and hypothetical answers', f'''
-{talk('Multi query retrieval asks a model for three to five different phrasings, searches each, and fuses the result lists with reciprocal rank fusion. This idea is sometimes called RAG Fusion. Each phrasing reaches pages the others miss. HyDE, from Gao and others in 2022, takes a different route: ask a model to write a short passage that might answer the question, even if it is not true, then search with the embedding of that passage. A made up answer looks more like a real answer page than a short question does. Step back prompting, from Google DeepMind in 2023, asks a more general question first, such as what is the refund policy, before the specific one.')}
+<h3>Asking the same thing in several ways</h3>
+<p>You have lost your keys and ask at home: &ldquo;Has anyone seen my keys?&rdquo; Nobody answers. Then you ask: &ldquo;Was there something on the kitchen table?&rdquo; &ldquo;The one with the blue ribbon?&rdquo; Suddenly someone remembers. You did not ask for anything else. You only used other words.</p>
+<p>The first method is called multi query. A language model writes three to five variants of the question, each is searched for, and the lists are joined with RRF.</p>
 {run('multi')}
+<p>The first wording finds d1, the second finds d2, the third finds d1 and d4. No single one found all of them. Together the order is d1, d2, d4. The page d1 was in two lists and is therefore in first place.</p>
+<p>You also see the price. d4 is about delivery and has nothing to do with the question. It came in because the third wording contained the word &ldquo;days&rdquo;. More wordings bring more hits, and also more wrong ones. This is why re-ranking fits so well after it: first cast the net widely, then sort carefully.</p>
+<h3>Searching with an invented answer</h3>
+<p>The second method sounds absurd at first. You ask the language model to invent an answer, and then search with the invented answer in place of the question. It is called HyDE, hypothetical document embeddings, and was published by Luyu Gao and others in 2022.</p>
+<p>Why should this work? A question and an answer look different. &ldquo;How long does a refund take?&rdquo; is short and ends with a question mark. The page we are looking for says: &ldquo;Refunds are credited to your card within 7 working days after the goods have been received.&rdquo; An invented answer such as &ldquo;The refund usually takes 14 days and is paid to the original card&rdquo; is wrong in its content. But it looks like the page. It contains &ldquo;paid&rdquo;, &ldquo;card&rdquo; and &ldquo;days&rdquo;, and its vector lies close to the real page.</p>
+<p>The invented answer is only used for searching. It is never shown to anybody. The real page is found with it, and only that goes into the prompt.</p>
+<p>HyDE helps most with short, vague questions. With questions about rare names it is dangerous. The model does not know the XJ-4471 and invents a coffee machine. Then you search for coffee machines.</p>
+<h3>A step back</h3>
+<p>The third method first asks a more general question. For &ldquo;Can I return opened headphones after 20 days, if they were a gift?&rdquo; it would be &ldquo;What are the rules for returns?&rdquo;. The page with the general rules often contains exactly what you need to answer the special case, although it mentions neither headphones nor gifts. Both questions are searched for, the special and the general one. The method comes from a paper by Google DeepMind of 2023 and is called step back prompting.</p>
 {versus('Expansion methods', ['Method', 'How', 'Best for', 'Watch out'], [
     ['Multi query', 'Several phrasings, fused with RRF', 'Vocabulary mismatch', 'More searches per question'],
     ['HyDE', 'Search with an invented answer', 'Short or vague questions', 'Invented details can mislead'],
@@ -134,27 +166,46 @@ K.lesson('expand', 'Several phrasings and hypothetical answers', f'''
     ['Synonyms', 'Add known synonyms to keyword search', 'Domain jargon', 'Needs a maintained list']],
     'Measure each on labelled questions. They add latency and cost.')}
 {ts('rewrite_prompts.ts', PROMPT_TS, {2: 'Condense: keep names and codes exactly.', 6: 'Multi query: one query per line is easy to split.', 9: 'HyDE: the passage need not be true, only answer shaped.'})}
+<p>The program shows the three instructions as they are sent to a model. They are short, and that is intentional. For rewriting you do not need a large model. A small, fast one is enough and answers in a fraction of the time.</p>
 ''', kw=['multi query', 'RAG Fusion', 'HyDE', 'hypothetical document', 'step back prompting', 'query expansion'])
 
 K.lesson('split', 'Decompose and route', f'''
-{talk('Some questions are really two. Compare the XJ-4471 and XJ-5000 battery life needs one search per phone, then the answers combined. Decomposition asks a model to split the question into sub questions, retrieves for each, and lets the final prompt combine them. Routing decides where to search at all: the order database, the policy pages or the product manuals, or perhaps no search because the question is small talk. A router can be keyword rules, a small classifier, or a model asked to choose from a list.')}
+<h3>Two questions in one sentence</h3>
+<p>&ldquo;Does the battery of the XJ-4471 last longer than that of the XJ-5000?&rdquo; No page in your collection answers this question. There is one page about one phone and one about the other. If you search with the whole sentence, you will get pages that contain both names, perhaps an advertisement. What you need is not there.</p>
+<p>If you divide the question into &ldquo;How long does the battery of the XJ-4471 last?&rdquo; and &ldquo;How long does the battery of the XJ-5000 last?&rdquo;, each search finds its page. Both go into the prompt, and the language model compares them. This is called decomposition.</p>
+<p>You recognise such questions by words like &ldquo;compare&rdquo;, &ldquo;difference&rdquo;, &ldquo;both&rdquo; and &ldquo;and&rdquo;. There is a second kind, where the parts depend on each other: &ldquo;Who is the head of the department that approved my application?&rdquo; First you have to find out which department it was. Only then can you ask for the head. Here the searches have to run one after another, and each uses the result of the previous one. This leads to agents, which decide for themselves which search comes next.</p>
+<h3>The porter at the entrance</h3>
+<p>In a large office building there is a porter. They do not know the answer to your question, but they know which floor you have to go to. This saves you from knocking at every door.</p>
+<p>A router is such a porter. It decides in which source to search. Questions about orders go to the order database, questions about returns go to the rules, and questions about the battery go to the manuals.</p>
 {run('route')}
+<p>The program counts for each source how many of its key words occur in the question. &ldquo;Where is my order?&rdquo; goes to orders, &ldquo;Battery drains fast&rdquo; goes to the manuals. For the question about the founder of the company no word matches, and then everything is searched. This last case is important. A router that has to decide even when it is unsure sends people through the wrong door, and there they find nothing. So always leave a way open for &ldquo;I do not know&rdquo;.</p>
+<p>Rules like these are quick, cost nothing and can be explained. They reach their limit when people say things differently. &ldquo;My parcel has been stuck for a week&rdquo; contains neither order nor delivery. A small model that has been trained with examples, or a language model with a list to choose from, does better there.</p>
+<p>A router can also decide that no search is necessary at all. For &ldquo;thank you, that helped&rdquo; nobody has to look anything up.</p>
+<h3>Everything in a single call</h3>
+<p>Each of these steps needs a call to a model, and each call costs time. You can combine several into one.</p>
 {show('rewrite_with_llm.py', LLM_PY, {6: 'One call returns all three rewrites as JSON.', 8: 'format="json" asks Ollama for valid JSON.', 12: 'Search the standalone question and each variant, then fuse.', 13: 'HyDE uses the embedding of the hypothetical answer.'}, 'python')}
+<p>The model returns the condensed question, three search queries and an invented answer in one go, as JSON. Your program then searches with all of them and joins the lists. Always check whether the answer really is valid JSON, and use the original question if it is not. A failed improvement must never lead to the user getting nothing.</p>
 {see('genai', 'ga-advrag', 'Generative AI: advanced RAG', 'How query transforms fit with agents and multi step retrieval.')}
 ''', kw=['query decomposition', 'sub questions', 'routing', 'router', 'JSON output', 'Ollama format json'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners know a vague question gives vague results. Intermediate learners condense follow ups and try multi query. Professionals measure each transform and keep only the ones that pay. Experts combine routing, decomposition and agents that decide when and where to search.')}
+<h3>Less is often more</h3>
+<p>It is tempting to switch on everything in this chapter. The question is condensed, divided, written in five ways, answered hypothetically and searched for in eight places. The demo looks impressive, and each question takes six seconds and costs four times as much.</p>
+<p>So begin with one thing. If your application is a chat, begin with condensing, since without it the second question of every conversation goes wrong. After that take the log and look at the questions for which nothing good was found. Sort them. If most of them use other words than your documents, try multi query. If many contain two questions, try dividing. If the list has only three such cases, leave it alone.</p>
+<p>A wrong belief: a rewritten question can only be better. Each rewriting can also lose something. This is why you often search with both, the original and the rewritten one, and join the lists. Then the original still counts if the rewriting goes wrong.</p>
 {ladder(
     '<p>Clear questions find better pages.</p>',
     '<p>Condensing, multi query with RRF, HyDE.</p>',
     '<p>Decomposition, routing, JSON rewrites, measured on labelled questions.</p>',
     '<p>Adaptive retrieval: deciding per question whether, where and how often to search.</p>')}
 {grow('Explain why the question matters.', 'Add condensing and multi query to an app.', 'Design adaptive retrieval for a product.')}
+<h3>Real follow-up questions</h3>
+<p>For the lab you need questions that were asked in the middle of a conversation. If you do not have a log, ask two friends to have a short chat about a product. You will be surprised by how rarely a second question can stand on its own.</p>
 {lab('Rewrite and measure', 'Take 20 follow up questions from a real chat log in your lab. Search each as typed and after condensing with llama3.2. Count how often the right chunk is in the top 5 before and after.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Many failed searches are due to the question and not to the documents. Condensing makes a question that can stand on its own out of a follow-up. Several wordings find what one alone overlooks. An invented answer resembles the page you are looking for more than the question does. Compound questions are divided, and a router chooses the right source. Each step costs a call, so measure whether it is worth it, and keep the original.</p>
 {recap([
     '<b>Condense</b> follow ups into standalone questions with the chat history.',
     '<b>Multi query</b>: several phrasings, fused with RRF.',
