@@ -108,6 +108,10 @@
 "sha": "4ad7540e7dd0b357",
 "out": "careless: more than 100 phones sold? true   stock below zero? true\nscript:   sold 100   stock 0   answers: yes 100 and sold out 5100   different buyers 100\nasked again: already\nthe first order waits in the stream: true and 100 orders are ready for the workers"
 },
+"java": {
+"sha": "ac26e43a49a8aa3b",
+"out": "careless: more than 100 phones sold? true   stock below zero? true\nscript:   sold 100   stock 0   answers: yes 100, sold out 5100   different buyers 100\nasked again: already\nthe first order waits in the stream: true and 100 orders are ready for the workers"
+},
 "javascript": {
 "sha": "3214883f45d4b473",
 "out": "careless: more than 100 phones sold? true   stock below zero? true\nscript:   sold 100   stock 0   answers: { yes: 100, 'sold out': 5100 }   different buyers 100\nasked again: already\nthe first order waits in the stream: true and 100 orders are ready for the workers"

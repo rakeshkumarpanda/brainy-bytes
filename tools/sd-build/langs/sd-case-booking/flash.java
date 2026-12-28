@@ -1,6 +1,5 @@
 //@note The forty workers are threads that share one Jedis client. Its pool gets forty connections, because the usual pool has only eight. The buyers stand in a queue that many threads may use at once.
 // A flash sale: 5,000 people, 100 phones, one real Redis. First the careless way, then one script that cannot be interrupted.
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -11,7 +10,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
-import redis.clients.jedis.ConnectionPoolConfig;
 import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.StreamEntryID;
 import redis.clients.jedis.params.XAddParams;
@@ -66,10 +64,8 @@ public class Main {
     }
 
     public static void main(String[] args) throws Exception {
-        var forty = new ConnectionPoolConfig();
-        forty.setMaxTotal(WORKERS);
-        String url = System.getenv().getOrDefault("SD_REDIS_URL", "redis://127.0.0.1:6379/0");
-        r = RedisClient.builder().fromURI(URI.create(url)).poolConfig(forty).build();
+        r = RedisClient.create(System.getenv().getOrDefault("SD_REDIS_URL", "redis://127.0.0.1:6379/0"));
+        r.getPool().setMaxTotal(WORKERS);
         take = r.scriptLoad(TAKE);
 
         List<String> people = new ArrayList<>(IntStream.range(0, 5000).mapToObj(n -> "p" + n).toList());
