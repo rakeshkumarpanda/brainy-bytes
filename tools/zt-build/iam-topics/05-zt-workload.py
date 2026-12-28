@@ -45,6 +45,10 @@ K.lesson('why', 'Machines need identities too', f'''
 <p>Somebody had got access to this building block and changed it. From then on it read the memory of the computer and wrote all the secrets that it found into the log. In public projects anyone can read this log.</p>
 <p>Look at the chain. None of the 23,000 projects had made a mistake in its own code. They had trusted a building block. And because their keys to the cloud were lying ready on the computer, they were lost.</p>
 <p>There are two answers to this. The first: pin down building blocks to an exact version, with the long checksum and not with a name such as &ldquo;v4&rdquo;, because a name can be redirected to something else later. The second is the subject of this chapter: have no key there at all. What is not there cannot be printed out by anybody.</p>
+<h3>Counting what nobody counts</h3>
+<p>Take a small web shop with five employees and count. The website speaks to the database: one identity. To the payment provider: one more. The nightly backup: one. The build system that publishes: one, with access to everything. The monitoring: one. The program for the newsletter, connected to the customer data: one. The chat robot that reports orders: one. The accounting program that fetches invoices: one. The old import script that nobody uses any more: one.</p>
+<p>That is nine for five people, and the count is still small. In large companies there are often more than fifty for each person.</p>
+<p>Now ask three questions about each one. Who would notice if it were used by somebody else? When was its key last changed? What would happen if we switched it off tonight? In the web shop the answers for the old import script are: nobody, never, and nothing. That one you can remove today.</p>
 ''', kw=['workload identity', 'non human identity', 'machine identity', 'secrets sprawl', 'API key', 'tj-actions', 'CVE-2025-30066', 'CI secrets'])
 
 K.lesson('fed', 'Federation: trading a platform token for cloud credentials', f'''
@@ -122,6 +126,10 @@ console.log("wildcard repo:*:", trusted({ ...base, sub: "repo:evil/x:ref:refs/he
 {risk('A trust policy that matches repo:* or omits the subject lets any GitHub repository in the world, including an attacker’s, assume your cloud role. Always pin the organisation, repository and branch or environment.')}
 <p>Why does this mistake happen so often? Because everything works with the asterisk. Somebody sets up the connection, it does not run, they try this and that, and with the asterisk it runs at last. They mean to make it stricter later. A test that only checks that your own project gets in does not find the mistake. You need the second one: a token from a stranger&rsquo;s project must be refused.</p>
 <p>Go one step further and take an environment in place of the branch, such as <code>environment:prod</code>. In GitHub you can lay down that somebody has to agree before a workflow may use this environment. Then a person stands between a change in the code and the credentials for production.</p>
+<h3>Setting up the condition without an asterisk</h3>
+<p>It often fails because one does not know exactly what is in the token. So look. Let the workflow run once and print the <code>sub</code> field, only this field and never the entire token. You will see something like <code>repo:school/grades:ref:refs/heads/main</code>. Copy precisely this into the condition.</p>
+<p>Then something surprising happens. For a change that somebody suggests, a pull request, the field looks different: <code>repo:school/grades:pull_request</code>. For an environment it looks different again: <code>repo:school/grades:environment:prod</code>. For each situation decide whether it needs access. A pull request can come from a stranger, so it should at most be allowed to read, and with a role of its own.</p>
+<p>Give each workflow its own role. The one that publishes the website does not need any access to the database. If you have a single role for all of them, then you have built the ring with forty keys again, only without a key.</p>
 ''', kw=['workload identity federation', 'GitHub Actions OIDC', 'token.actions.githubusercontent.com', 'sub claim', 'AssumeRoleWithWebIdentity', 'federated identity credential', 'trust policy', 'STS'])
 
 K.lesson('spiffe', 'SPIFFE and SPIRE: identity for services everywhere', f'''
