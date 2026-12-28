@@ -1,0 +1,282 @@
+{
+"as:commit": {
+"go": {
+"sha": "58743b92c5d29f90",
+"wants": [
+"false",
+"true",
+"true",
+"3",
+"0",
+"3",
+"1"
+],
+"run": true
+},
+"java": {
+"sha": "d4ced4c10815f846",
+"wants": [
+"false",
+"true",
+"true",
+"3",
+"0",
+"3",
+"1"
+],
+"run": true
+},
+"javascript": {
+"sha": "357b482525f350a3",
+"wants": [
+"false",
+"true",
+"true",
+"3",
+"0",
+"3",
+"1"
+],
+"run": true
+},
+"rust": {
+"sha": "9596115bca0ecea5",
+"wants": [
+"false",
+"true",
+"true",
+"3",
+"0",
+"3",
+"1"
+],
+"run": true
+},
+"typescript": {
+"sha": "79f4ac7ede81fe1f",
+"wants": [
+"false",
+"true",
+"true",
+"3",
+"0",
+"3",
+"1"
+],
+"run": true
+}
+},
+"as:fences": {
+"go": {
+"sha": "7979d4ca3272f939",
+"wants": [
+"[\"ok\",\"ok\",\"too old\",\"y\"]",
+"[\"ok\",\"x\",\"too old\"]",
+"[\"ok\",\"ok\"]",
+"[\"ok\",\"ok\",\"too old\"]",
+"[null,\"too old\",\"ok\"]"
+],
+"run": true
+},
+"java": {
+"sha": "076d120c0973ae19",
+"wants": [
+"[ok, ok, too old, y]",
+"[ok, x, too old]",
+"[ok, ok]",
+"[ok, ok, too old]",
+"[null, too old, ok]"
+],
+"run": true
+},
+"javascript": {
+"sha": "3b73ff0364496ec6",
+"wants": [
+"[\"ok\",\"ok\",\"too old\",\"y\"]",
+"[\"ok\",\"x\",\"too old\"]",
+"[\"ok\",\"ok\"]",
+"[\"ok\",\"ok\",\"too old\"]",
+"[null,\"too old\",\"ok\"]"
+],
+"run": true
+},
+"rust": {
+"sha": "1c7994a007dd6fef",
+"wants": [
+"[\"ok\", \"ok\", \"too old\", \"y\"]",
+"[\"ok\", \"x\", \"too old\"]",
+"[\"ok\", \"ok\"]",
+"[\"ok\", \"ok\", \"too old\"]",
+"[\"None\", \"too old\", \"ok\"]"
+],
+"run": true
+},
+"typescript": {
+"sha": "6d4c9df4ac978fe8",
+"wants": [
+"[\"ok\",\"ok\",\"too old\",\"y\"]",
+"[\"ok\",\"x\",\"too old\"]",
+"[\"ok\",\"ok\"]",
+"[\"ok\",\"ok\",\"too old\"]",
+"[null,\"too old\",\"ok\"]"
+],
+"run": true
+}
+},
+"election": {
+"go": {
+"sha": "fdf351111f0f2191",
+"out": "timer range     elected at the first try   average time\n150 to 150 ms                     0.0%         170 ms\n150 to 155 ms                     0.0%         171 ms\n150 to 175 ms                    56.0%         174 ms\n150 to 200 ms                    86.8%         178 ms\n150 to 300 ms                    98.3%         195 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "30739b4e6bc1f1ad",
+"out": "timer range     elected at the first try   average time\n150 to 150 ms                     0.0%         170 ms\n150 to 155 ms                     0.0%         171 ms\n150 to 175 ms                    55.0%         174 ms\n150 to 200 ms                    86.6%         178 ms\n150 to 300 ms                    98.5%         195 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "c25edb1ed6d64be3",
+"out": "timer range     elected at the first try   average time\n150 to 150 ms                     0.0%         170 ms\n150 to 155 ms                     0.0%         171 ms\n150 to 175 ms                    55.4%         174 ms\n150 to 200 ms                    86.8%         178 ms\n150 to 300 ms                    98.3%         195 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "48c2690463b1c127",
+"out": "timer range     elected at the first try   average time\n150 to 150 ms                     0.0%         170 ms\n150 to 155 ms                     0.0%         171 ms\n150 to 175 ms                    54.2%         174 ms\n150 to 200 ms                    86.8%         178 ms\n150 to 300 ms                    98.2%         195 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "a79b78b8a27426c9",
+"out": "timer range     elected at the first try   average time\n150 to 150 ms                     0.0%         170 ms\n150 to 155 ms                     0.0%         171 ms\n150 to 175 ms                    55.4%         174 ms\n150 to 200 ms                    86.8%         178 ms\n150 to 300 ms                    98.3%         195 ms",
+"run": true,
+"step": true
+}
+},
+"fence": {
+"go": {
+"sha": "1457102928c89590",
+"out": "storage that takes everything\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: saved\n   the file says: written by Asha\nstorage that remembers the highest token\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: refused\n   the file says: written by Bilal"
+},
+"java": {
+"sha": "51c2c0b8b5f4e780",
+"out": "storage that takes everything\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: saved\n   the file says: written by Asha\nstorage that remembers the highest token\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: refused\n   the file says: written by Bilal"
+},
+"javascript": {
+"sha": "67038e740899f1b5",
+"out": "storage that takes everything\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: saved\n   the file says: written by Asha\nstorage that remembers the highest token\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: refused\n   the file says: written by Bilal"
+},
+"rust": {
+"sha": "f6f75c4c8914c2c9",
+"out": "storage that takes everything\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: saved\n   the file says: written by Asha\nstorage that remembers the highest token\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: refused\n   the file says: written by Bilal"
+},
+"typescript": {
+"sha": "51e5d546b3cf9b21",
+"out": "storage that takes everything\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: saved\n   the file says: written by Asha\nstorage that remembers the highest token\n   Asha gets the lock, token 1\n   Asha is frozen, and her lock has run out: true\n   Bilal gets the lock, token 2\n   Bilal's write: saved\n   Asha wakes up, her write: refused\n   the file says: written by Bilal"
+}
+},
+"gossip": {
+"go": {
+"sha": "3b9e4c673a65f8b1",
+"out": "machines   rounds, 3 each   rounds, half of all messages lost   messages for one machine per round\n      10            3.0                    4.7                              3\n     100            5.6                    9.7                              3\n    1000            8.2                   13.6                              3\n   10000           10.7                   17.4                              3\neverybody asks everybody, 1000 machines: 999000 messages per round"
+},
+"java": {
+"sha": "08ec4531643279ff",
+"out": "machines   rounds, 3 each   rounds, half of all messages lost   messages for one machine per round\n      10            3.2                    5.4                              3\n     100            5.9                    9.4                              3\n    1000            8.3                   13.3                              3\n   10000           10.6                   17.8                              3\neverybody asks everybody, 1000 machines: 999000 messages per round"
+},
+"javascript": {
+"sha": "b37eb709d59d0ac1",
+"out": "machines   rounds, 3 each   rounds, half of all messages lost   messages for one machine per round\n      10            3.1                    4.9                              3\n     100            5.5                    9.4                              3\n    1000            8.2                   13.0                              3\n   10000           10.6                   17.3                              3\neverybody asks everybody, 1000 machines: 999000 messages per round"
+},
+"rust": {
+"sha": "7aef82a38c0b7ff6",
+"out": "machines   rounds, 3 each   rounds, half of all messages lost   messages for one machine per round\n      10            3.2                    4.8                              3\n     100            5.5                    9.3                              3\n    1000            8.2                   12.9                              3\n   10000           10.5                   17.4                              3\neverybody asks everybody, 1000 machines: 999000 messages per round",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "d1b38df526e51f71",
+"out": "machines   rounds, 3 each   rounds, half of all messages lost   messages for one machine per round\n      10            3.1                    4.9                              3\n     100            5.5                    9.4                              3\n    1000            8.2                   13.0                              3\n   10000           10.6                   17.3                              3\neverybody asks everybody, 1000 machines: 999000 messages per round"
+}
+},
+"majority": {
+"go": {
+"sha": "24b80a250b68d1f8",
+"out": "groups of 1 out of 5: any two share a member: false\ngroups of 2 out of 5: any two share a member: false\ngroups of 3 out of 5: any two share a member: true\ngroups of 4 out of 5: any two share a member: true\ngroups of 5 out of 5: any two share a member: true\n\nmachines   majority   may fail   no majority available\n       1          1          0    1.000000%\n       2          2          0    1.990000%\n       3          2          1    0.029800%\n       4          3          1    0.059203%\n       5          3          2    0.000985%\n       7          4          3    0.000034%",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "5c5005cfba23db4c",
+"out": "groups of 1 out of 5: any two share a member: false\ngroups of 2 out of 5: any two share a member: false\ngroups of 3 out of 5: any two share a member: true\ngroups of 4 out of 5: any two share a member: true\ngroups of 5 out of 5: any two share a member: true\n\nmachines   majority   may fail   no majority available\n       1          1          0    1.000000%\n       2          2          0    1.990000%\n       3          2          1    0.029800%\n       4          3          1    0.059203%\n       5          3          2    0.000985%\n       7          4          3    0.000034%",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "bd7c2c816a3fae8d",
+"out": "groups of 1 out of 5: any two share a member: false\ngroups of 2 out of 5: any two share a member: false\ngroups of 3 out of 5: any two share a member: true\ngroups of 4 out of 5: any two share a member: true\ngroups of 5 out of 5: any two share a member: true\n\nmachines   majority   may fail   no majority available\n       1          1          0    1.000000%\n       2          2          0    1.990000%\n       3          2          1    0.029800%\n       4          3          1    0.059203%\n       5          3          2    0.000985%\n       7          4          3    0.000034%",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "e9dcde5a49ad2556",
+"out": "groups of 1 out of 5: any two share a member: false\ngroups of 2 out of 5: any two share a member: false\ngroups of 3 out of 5: any two share a member: true\ngroups of 4 out of 5: any two share a member: true\ngroups of 5 out of 5: any two share a member: true\n\nmachines   majority   may fail   no majority available\n       1          1          0    1.000000%\n       2          2          0    1.990000%\n       3          2          1    0.029800%\n       4          3          1    0.059203%\n       5          3          2    0.000985%\n       7          4          3    0.000034%",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "363c321b0cc34fb4",
+"out": "groups of 1 out of 5: any two share a member: false\ngroups of 2 out of 5: any two share a member: false\ngroups of 3 out of 5: any two share a member: true\ngroups of 4 out of 5: any two share a member: true\ngroups of 5 out of 5: any two share a member: true\n\nmachines   majority   may fail   no majority available\n       1          1          0    1.000000%\n       2          2          0    1.990000%\n       3          2          1    0.029800%\n       4          3          1    0.059203%\n       5          3          2    0.000985%\n       7          4          3    0.000034%",
+"run": true,
+"step": true
+}
+},
+"raft": {
+"go": {
+"sha": "c48cb1e3999c3124",
+"out": "server 1 is elected          S1*      S2       S3       S4       S5        told: []\na client writes 5            S1*5     S2 5     S3 5     S4 5     S5 5      told: [5]\ncut 1 2 | 3 4 5, write 7     S1*57    S2 57    S3 5     S4 5     S5 5      told: [5]\nserver 3 is elected          S1*57    S2 57    S3*5     S4 5     S5 5      told: [5]\na client writes 8            S1*57    S2 57    S3*58    S4 58    S5 58     told: [5, 8]\nthe line is back             S1 58    S2 58    S3*58    S4 58    S5 58     told: [5, 8]\n\nvoters compare logs: 0 of 2000 storms ended with two truths\nvoters do not look:  226 of 2000 storms ended with two truths"
+},
+"java": {
+"sha": "1a266e5709f9dda2",
+"out": "server 1 is elected          S1*      S2       S3       S4       S5        told: []\na client writes 5            S1*5     S2 5     S3 5     S4 5     S5 5      told: [5]\ncut 1 2 | 3 4 5, write 7     S1*57    S2 57    S3 5     S4 5     S5 5      told: [5]\nserver 3 is elected          S1*57    S2 57    S3*5     S4 5     S5 5      told: [5]\na client writes 8            S1*57    S2 57    S3*58    S4 58    S5 58     told: [5, 8]\nthe line is back             S1 58    S2 58    S3*58    S4 58    S5 58     told: [5, 8]\n\nvoters compare logs: 0 of 2000 storms ended with two truths\nvoters do not look:  235 of 2000 storms ended with two truths"
+},
+"javascript": {
+"sha": "0000748afb74af7e",
+"out": "server 1 is elected          S1*      S2       S3       S4       S5        told: []\na client writes 5            S1*5     S2 5     S3 5     S4 5     S5 5      told: [5]\ncut 1 2 | 3 4 5, write 7     S1*57    S2 57    S3 5     S4 5     S5 5      told: [5]\nserver 3 is elected          S1*57    S2 57    S3*5     S4 5     S5 5      told: [5]\na client writes 8            S1*57    S2 57    S3*58    S4 58    S5 58     told: [5, 8]\nthe line is back             S1 58    S2 58    S3*58    S4 58    S5 58     told: [5, 8]\n\nvoters compare logs: 0 of 2000 storms ended with two truths\nvoters do not look:  225 of 2000 storms ended with two truths"
+},
+"rust": {
+"sha": "1f90d6521f1cef01",
+"out": "server 1 is elected          S1*      S2       S3       S4       S5        told: []\na client writes 5            S1*5     S2 5     S3 5     S4 5     S5 5      told: [5]\ncut 1 2 | 3 4 5, write 7     S1*57    S2 57    S3 5     S4 5     S5 5      told: [5]\nserver 3 is elected          S1*57    S2 57    S3*5     S4 5     S5 5      told: [5]\na client writes 8            S1*57    S2 57    S3*58    S4 58    S5 58     told: [5, 8]\nthe line is back             S1 58    S2 58    S3*58    S4 58    S5 58     told: [5, 8]\n\nvoters compare logs: 0 of 2000 storms ended with two truths\nvoters do not look:  241 of 2000 storms ended with two truths",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "b1ad6ad5a4374367",
+"out": "server 1 is elected          S1*      S2       S3       S4       S5        told: []\na client writes 5            S1*5     S2 5     S3 5     S4 5     S5 5      told: [5]\ncut 1 2 | 3 4 5, write 7     S1*57    S2 57    S3 5     S4 5     S5 5      told: [5]\nserver 3 is elected          S1*57    S2 57    S3*5     S4 5     S5 5      told: [5]\na client writes 8            S1*57    S2 57    S3*58    S4 58    S5 58     told: [5, 8]\nthe line is back             S1 58    S2 58    S3*58    S4 58    S5 58     told: [5, 8]\n\nvoters compare logs: 0 of 2000 storms ended with two truths\nvoters do not look:  225 of 2000 storms ended with two truths"
+}
+},
+"redlock": {
+"go": {
+"sha": "fa0e05757e0d863a",
+"out": "a good day\n   Asha holds the lock with servers [1, 2, 3, 4, 5]\n   Bilal gets only servers [] and gives them back\ntwo servers are dead\n   Asha holds the lock with servers [1, 2, 3]\nAsha cannot reach 4 and 5, and server 3 restarts without a disk\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal holds the lock with servers [3, 4, 5]\nthe same, but server 3 stays away until every old lock is over\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal gets only servers [4, 5] and gives them back\n   Bilal holds the lock with servers [1, 2, 3, 4, 5]"
+},
+"java": {
+"sha": "2f5aae79c5b2c502",
+"out": "a good day\n   Asha holds the lock with servers [1, 2, 3, 4, 5]\n   Bilal gets only servers [] and gives them back\ntwo servers are dead\n   Asha holds the lock with servers [1, 2, 3]\nAsha cannot reach 4 and 5, and server 3 restarts without a disk\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal holds the lock with servers [3, 4, 5]\nthe same, but server 3 stays away until every old lock is over\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal gets only servers [4, 5] and gives them back\n   Bilal holds the lock with servers [1, 2, 3, 4, 5]"
+},
+"javascript": {
+"sha": "674f39ea86d15ada",
+"out": "a good day\n   Asha holds the lock with servers [1, 2, 3, 4, 5]\n   Bilal gets only servers [] and gives them back\ntwo servers are dead\n   Asha holds the lock with servers [1, 2, 3]\nAsha cannot reach 4 and 5, and server 3 restarts without a disk\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal holds the lock with servers [3, 4, 5]\nthe same, but server 3 stays away until every old lock is over\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal gets only servers [4, 5] and gives them back\n   Bilal holds the lock with servers [1, 2, 3, 4, 5]"
+},
+"rust": {
+"sha": "8f3a470278d6040f",
+"out": "a good day\n   Asha holds the lock with servers [1, 2, 3, 4, 5]\n   Bilal gets only servers [] and gives them back\ntwo servers are dead\n   Asha holds the lock with servers [1, 2, 3]\nAsha cannot reach 4 and 5, and server 3 restarts without a disk\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal holds the lock with servers [3, 4, 5]\nthe same, but server 3 stays away until every old lock is over\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal gets only servers [4, 5] and gives them back\n   Bilal holds the lock with servers [1, 2, 3, 4, 5]"
+},
+"typescript": {
+"sha": "0fcd90ef7a4aa192",
+"out": "a good day\n   Asha holds the lock with servers [1, 2, 3, 4, 5]\n   Bilal gets only servers [] and gives them back\ntwo servers are dead\n   Asha holds the lock with servers [1, 2, 3]\nAsha cannot reach 4 and 5, and server 3 restarts without a disk\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal holds the lock with servers [3, 4, 5]\nthe same, but server 3 stays away until every old lock is over\n   Asha holds the lock with servers [1, 2, 3]\n   Bilal gets only servers [4, 5] and gives them back\n   Bilal holds the lock with servers [1, 2, 3, 4, 5]"
+}
+}
+}

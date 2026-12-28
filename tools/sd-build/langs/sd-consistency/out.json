@@ -1,0 +1,330 @@
+{
+"as:hold": {
+"go": {
+"sha": "441a4ffb9050a87f",
+"wants": [
+"[[\"asha\",1],[\"asha\",2],[\"bilal\",1]]",
+"[[\"chen\",1],[\"asha\",1],[\"asha\",2]]",
+"[[\"asha\",1],[\"asha\",2]]",
+"[[\"a\",1],[\"b\",1],[\"c\",1]]",
+"[]"
+],
+"run": true
+},
+"java": {
+"sha": "6542b622b6ae4dc4",
+"wants": [
+"[[asha, 1], [asha, 2], [bilal, 1]]",
+"[[chen, 1], [asha, 1], [asha, 2]]",
+"[[asha, 1], [asha, 2]]",
+"[[a, 1], [b, 1], [c, 1]]",
+"[]"
+],
+"run": true
+},
+"javascript": {
+"sha": "66ed1cbd38f723a6",
+"wants": [
+"[[\"asha\",1],[\"asha\",2],[\"bilal\",1]]",
+"[[\"chen\",1],[\"asha\",1],[\"asha\",2]]",
+"[[\"asha\",1],[\"asha\",2]]",
+"[[\"a\",1],[\"b\",1],[\"c\",1]]",
+"[]"
+],
+"run": true
+},
+"rust": {
+"sha": "9775e1635310dbc7",
+"wants": [
+"[(\"asha\", 1), (\"asha\", 2), (\"bilal\", 1)]",
+"[(\"chen\", 1), (\"asha\", 1), (\"asha\", 2)]",
+"[(\"asha\", 1), (\"asha\", 2)]",
+"[(\"a\", 1), (\"b\", 1), (\"c\", 1)]",
+"[]"
+],
+"run": true
+},
+"typescript": {
+"sha": "fa638ceed4b9879f",
+"wants": [
+"[[\"asha\",1],[\"asha\",2],[\"bilal\",1]]",
+"[[\"chen\",1],[\"asha\",1],[\"asha\",2]]",
+"[[\"asha\",1],[\"asha\",2]]",
+"[[\"a\",1],[\"b\",1],[\"c\",1]]",
+"[]"
+],
+"run": true
+}
+},
+"as:stale": {
+"go": {
+"sha": "e92d7e318799ca74",
+"wants": [
+"[5]",
+"[]",
+"[3]",
+"[0]",
+"[6,8]"
+],
+"run": true
+},
+"java": {
+"sha": "67a2d360d7da8f4c",
+"wants": [
+"[5]",
+"[]",
+"[3]",
+"[0]",
+"[6, 8]"
+],
+"run": true
+},
+"javascript": {
+"sha": "d0b410d3f0d1690f",
+"wants": [
+"[5]",
+"[]",
+"[3]",
+"[0]",
+"[6,8]"
+],
+"run": true
+},
+"rust": {
+"sha": "26174aaa8bedc7c3",
+"wants": [
+"[5]",
+"[]",
+"[3]",
+"[0]",
+"[6, 8]"
+],
+"run": true
+},
+"typescript": {
+"sha": "39a5b9b73423845f",
+"wants": [
+"[5]",
+"[]",
+"[3]",
+"[0]",
+"[6,8]"
+],
+"run": true
+}
+},
+"cap": {
+"go": {
+"sha": "9df22867cb40de95",
+"out": "the minority refuses:   served 570, refused 30, records in conflict 0\nboth sides go on:       served 600, refused 0, records in conflict 3\n\nno cut at all: how long does one write take?\n  answer after the nearest copy: 2 ms\n  answer after a majority:       70 ms",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "dd44a575a344943f",
+"out": "the minority refuses:   served 570, refused 30, records in conflict 0\nboth sides go on:       served 600, refused 0, records in conflict 3\n\nno cut at all: how long does one write take?\n  answer after the nearest copy: 2 ms\n  answer after a majority:       70 ms",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "75151d42ccfb7b7a",
+"out": "the minority refuses:   served 570, refused 30, records in conflict 0\nboth sides go on:       served 600, refused 0, records in conflict 3\n\nno cut at all: how long does one write take?\n  answer after the nearest copy: 2 ms\n  answer after a majority:       70 ms",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "b27bd75d8f49fa80",
+"out": "the minority refuses:   served 570, refused 30, records in conflict 0\nboth sides go on:       served 600, refused 0, records in conflict 3\n\nno cut at all: how long does one write take?\n  answer after the nearest copy: 2 ms\n  answer after a majority:       70 ms",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "b3e971cd32d875f7",
+"out": "the minority refuses:   served 570, refused 30, records in conflict 0\nboth sides go on:       served 600, refused 0, records in conflict 3\n\nno cut at all: how long does one write take?\n  answer after the nearest copy: 2 ms\n  answer after a majority:       70 ms",
+"run": true,
+"step": true
+}
+},
+"causal": {
+"go": {
+"sha": "be9ce0828940aca7",
+"out": "simple copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring | how wonderful\n   my cat sleeps   arrives, readers see: I lost my ring | how wonderful | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | how wonderful | my cat sleeps | I found it\ncausal copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring\n   my cat sleeps   arrives, readers see: I lost my ring | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | my cat sleeps | I found it | how wonderful",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "bfeaf33a42f8c080",
+"out": "simple copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring | how wonderful\n   my cat sleeps   arrives, readers see: I lost my ring | how wonderful | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | how wonderful | my cat sleeps | I found it\ncausal copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring\n   my cat sleeps   arrives, readers see: I lost my ring | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | my cat sleeps | I found it | how wonderful",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "4162dafe526b1feb",
+"out": "simple copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring | how wonderful\n   my cat sleeps   arrives, readers see: I lost my ring | how wonderful | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | how wonderful | my cat sleeps | I found it\ncausal copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring\n   my cat sleeps   arrives, readers see: I lost my ring | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | my cat sleeps | I found it | how wonderful",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "4f2d13ccaf4d9970",
+"out": "simple copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring | how wonderful\n   my cat sleeps   arrives, readers see: I lost my ring | how wonderful | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | how wonderful | my cat sleeps | I found it\ncausal copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring\n   my cat sleeps   arrives, readers see: I lost my ring | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | my cat sleeps | I found it | how wonderful",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "1ffc107ebecf7633",
+"out": "simple copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring | how wonderful\n   my cat sleeps   arrives, readers see: I lost my ring | how wonderful | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | how wonderful | my cat sleeps | I found it\ncausal copy:\n   I lost my ring  arrives, readers see: I lost my ring\n   how wonderful   arrives, readers see: I lost my ring\n   my cat sleeps   arrives, readers see: I lost my ring | my cat sleeps\n   I found it      arrives, readers see: I lost my ring | my cat sleeps | I found it | how wonderful",
+"run": true,
+"step": true
+}
+},
+"checker": {
+"go": {
+"sha": "7004472e68d192da",
+"out": "one: ok, Asha writes 1, Bilal reads 1, Chen reads 1\ntwo: ok, Bilal reads 0, Asha writes 1, Chen reads 1\nthree: NOT linearizable",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "61cd23e79414f719",
+"out": "one: ok, Asha writes 1, Bilal reads 1, Chen reads 1\ntwo: ok, Bilal reads 0, Asha writes 1, Chen reads 1\nthree: NOT linearizable",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "1ef835c3421c08aa",
+"out": "one: ok, Asha writes 1, Bilal reads 1, Chen reads 1\ntwo: ok, Bilal reads 0, Asha writes 1, Chen reads 1\nthree: NOT linearizable",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "9f595317bf2de952",
+"out": "one: ok, Asha writes 1, Bilal reads 1, Chen reads 1\ntwo: ok, Bilal reads 0, Asha writes 1, Chen reads 1\nthree: NOT linearizable",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "2fb875f75cea16bf",
+"out": "one: ok, Asha writes 1, Bilal reads 1, Chen reads 1\ntwo: ok, Bilal reads 0, Asha writes 1, Chen reads 1\nthree: NOT linearizable",
+"run": true,
+"step": true
+}
+},
+"jepsen": {
+"go": {
+"sha": "09a2b44b91d5cae3",
+"out": "all reads from the primary : writer writes 1, reader reads 1, reader reads 1, writer writes 2, reader reads 2\n   linearizable: true\nreads from both servers    : writer writes 1, reader reads 1, reader reads 0, writer writes 2, reader reads 2\n   linearizable: false\nfailover during a cut: 10 orders confirmed, 0 on the new primary"
+},
+"java": {
+"sha": "9a61e7fede47233b",
+"out": "all reads from the primary : writer writes 1, reader reads 1, reader reads 1, writer writes 2, reader reads 2\n   linearizable: true\nreads from both servers    : writer writes 1, reader reads 1, reader reads 0, writer writes 2, reader reads 2\n   linearizable: false\nfailover during a cut: 10 orders confirmed, 0 on the new primary"
+},
+"javascript": {
+"sha": "723c381fa13e6702",
+"out": "all reads from the primary : writer writes 1, reader reads 1, reader reads 1, writer writes 2, reader reads 2\n   linearizable: true\nreads from both servers    : writer writes 1, reader reads 1, reader reads 0, writer writes 2, reader reads 2\n   linearizable: false\nfailover during a cut: 10 orders confirmed, 0 on the new primary"
+},
+"rust": {
+"sha": "1b2013601cc804f6",
+"out": "all reads from the primary : writer writes 1, reader reads 1, reader reads 1, writer writes 2, reader reads 2\n   linearizable: true\nreads from both servers    : writer writes 1, reader reads 1, reader reads 0, writer writes 2, reader reads 2\n   linearizable: false\nfailover during a cut: 10 orders confirmed, 0 on the new primary"
+},
+"typescript": {
+"sha": "2c9fa1df966d1ca8",
+"out": "all reads from the primary : writer writes 1, reader reads 1, reader reads 1, writer writes 2, reader reads 2\n   linearizable: true\nreads from both servers    : writer writes 1, reader reads 1, reader reads 0, writer writes 2, reader reads 2\n   linearizable: false\nfailover during a cut: 10 orders confirmed, 0 on the new primary"
+}
+},
+"overlap": {
+"go": {
+"sha": "6d60ba65d8b4dd6c",
+"out": "plain quorum: A 0 then B 0: 4720, A 0 then B 1: 1770, A 1 then B 0: 898, A 1 then B 1: 12612\nwith repair: A 0 then B 0: 4720, A 0 then B 1: 1770, A 1 then B 1: 13510",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "9e76ce494a323fcb",
+"out": "plain quorum: A 0 then B 0: 4764, A 0 then B 1: 1903, A 1 then B 0: 865, A 1 then B 1: 12468\nwith repair: A 0 then B 0: 4764, A 0 then B 1: 1903, A 1 then B 1: 13333",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "f3b4e61570edca10",
+"out": "plain quorum: A 0 then B 0: 4840, A 0 then B 1: 1809, A 1 then B 0: 906, A 1 then B 1: 12445\nwith repair: A 0 then B 0: 4840, A 0 then B 1: 1809, A 1 then B 1: 13351",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "aee725dd0c287d34",
+"out": "plain quorum: A 0 then B 0: 4732, A 0 then B 1: 1826, A 1 then B 0: 918, A 1 then B 1: 12524\nwith repair: A 0 then B 0: 4732, A 0 then B 1: 1826, A 1 then B 1: 13442",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "3e60cafc3e3a5cba",
+"out": "plain quorum: A 0 then B 0: 4840, A 0 then B 1: 1809, A 1 then B 0: 906, A 1 then B 1: 12445\nwith repair: A 0 then B 0: 4840, A 0 then B 1: 1809, A 1 then B 1: 13351",
+"run": true,
+"step": true
+}
+},
+"score": {
+"go": {
+"sha": "4b9f3e83866b5ea1",
+"out": "the true history: 0:0  1:0  1:1  2:1  3:1  3:2\nstrong             1 possible: 3:2\nat most 2 behind   3 possible: 2:1 3:1 3:2\nmonotonic          2 possible: 3:1 3:2\nprefix             6 possible: 0:0 1:0 1:1 2:1 3:1 3:2\neventual          12 possible: 0:0 0:1 0:2 1:0 1:1 1:2 2:0 2:1 2:2 3:0 3:1 3:2\nscores that never existed: 0:1 0:2 1:2 2:0 2:2 3:0",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "d0f35bbb54bfebb5",
+"out": "the true history: 0:0  1:0  1:1  2:1  3:1  3:2\nstrong             1 possible: 3:2\nat most 2 behind   3 possible: 2:1 3:1 3:2\nmonotonic          2 possible: 3:1 3:2\nprefix             6 possible: 0:0 1:0 1:1 2:1 3:1 3:2\neventual          12 possible: 0:0 0:1 0:2 1:0 1:1 1:2 2:0 2:1 2:2 3:0 3:1 3:2\nscores that never existed: 0:1 0:2 1:2 2:0 2:2 3:0",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "b952e1755bf751f5",
+"out": "the true history: 0:0  1:0  1:1  2:1  3:1  3:2\nstrong             1 possible: 3:2\nat most 2 behind   3 possible: 2:1 3:1 3:2\nmonotonic          2 possible: 3:1 3:2\nprefix             6 possible: 0:0 1:0 1:1 2:1 3:1 3:2\neventual          12 possible: 0:0 0:1 0:2 1:0 1:1 1:2 2:0 2:1 2:2 3:0 3:1 3:2\nscores that never existed: 0:1 0:2 1:2 2:0 2:2 3:0",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "ac38d22aa7a0186a",
+"out": "the true history: 0:0  1:0  1:1  2:1  3:1  3:2\nstrong             1 possible: 3:2\nat most 2 behind   3 possible: 2:1 3:1 3:2\nmonotonic          2 possible: 3:1 3:2\nprefix             6 possible: 0:0 1:0 1:1 2:1 3:1 3:2\neventual          12 possible: 0:0 0:1 0:2 1:0 1:1 1:2 2:0 2:1 2:2 3:0 3:1 3:2\nscores that never existed: 0:1 0:2 1:2 2:0 2:2 3:0",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "83d2d240fe92bdb2",
+"out": "the true history: 0:0  1:0  1:1  2:1  3:1  3:2\nstrong             1 possible: 3:2\nat most 2 behind   3 possible: 2:1 3:1 3:2\nmonotonic          2 possible: 3:1 3:2\nprefix             6 possible: 0:0 1:0 1:1 2:1 3:1 3:2\neventual          12 possible: 0:0 0:1 0:2 1:0 1:1 1:2 2:0 2:1 2:2 3:0 3:1 3:2\nscores that never existed: 0:1 0:2 1:2 2:0 2:2 3:0",
+"run": true,
+"step": true
+}
+},
+"session": {
+"go": {
+"sha": "8f45c981df902588",
+"out": "without: 0: write 1   20: fast says 1   30: slow says 0   50: write 2   70: slow says 0   150: slow says 2\ntoken:   0: write 1   20: fast says 1   30: slow says 1 after 50   50: write 2   70: slow says 2 after 60   150: slow says 2",
+"run": true,
+"step": true
+},
+"java": {
+"sha": "44c197d2a3e480f1",
+"out": "without: 0: write 1   20: fast says 1   30: slow says 0   50: write 2   70: slow says 0   150: slow says 2\ntoken:   0: write 1   20: fast says 1   30: slow says 1 after 50   50: write 2   70: slow says 2 after 60   150: slow says 2",
+"run": true,
+"step": true
+},
+"javascript": {
+"sha": "e0a470f16b8e13b4",
+"out": "without: 0: write 1   20: fast says 1   30: slow says 0   50: write 2   70: slow says 0   150: slow says 2\ntoken:   0: write 1   20: fast says 1   30: slow says 1 after 50   50: write 2   70: slow says 2 after 60   150: slow says 2",
+"run": true,
+"step": true
+},
+"rust": {
+"sha": "88ddc67a040b3e0d",
+"out": "without: 0: write 1   20: fast says 1   30: slow says 0   50: write 2   70: slow says 0   150: slow says 2\ntoken:   0: write 1   20: fast says 1   30: slow says 1 after 50   50: write 2   70: slow says 2 after 60   150: slow says 2",
+"run": true,
+"step": false
+},
+"typescript": {
+"sha": "6e5af14ca5b7e689",
+"out": "without: 0: write 1   20: fast says 1   30: slow says 0   50: write 2   70: slow says 0   150: slow says 2\ntoken:   0: write 1   20: fast says 1   30: slow says 1 after 50   50: write 2   70: slow says 2 after 60   150: slow says 2",
+"run": true,
+"step": true
+}
+}
+}
