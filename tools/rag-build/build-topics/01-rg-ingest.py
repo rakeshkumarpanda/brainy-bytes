@@ -117,15 +117,30 @@ INSERT INTO incoming VALUES ('refunds.md', 'Refunds are paid within 5 days.'), (
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'Garbage in, garbage out', f'''
-{talk('Before anything can be searched it has to be read. Company knowledge lives in PDFs, Word files, slide decks, web pages, wikis, tickets and scanned forms. Each format hides text in its own way. A PDF stores letters at positions on a page, so headers, page numbers and words broken across lines come out mixed with the real text. A web page wraps the useful words in menus and scripts. Ingestion is the job of turning all of that into clean text with a note of where it came from. Teams that build RAG often say most of their time went here, not into the model.')}
+<h3>Unpacking after moving house</h3>
+<p>After moving house there are forty boxes in the living room. On some of them it says &ldquo;kitchen&rdquo;, on others it says nothing. In one there are plates mixed with old newspapers in which they were wrapped. If you simply push everything into the cupboards, newspaper included, you will find a crumpled page of sports news in your soup bowl every day for years.</p>
+<p>So you unpack properly. You throw away the packing material, put each thing where it belongs, and write on the shelf what is in it. This takes a whole weekend. Afterwards you never think about it again.</p>
+<p>The knowledge of a company also comes in boxes: PDF files, Word documents, slides, web pages, tickets, scanned letters. And in each box there is packing material. A PDF has the same header on every page. A web page has menus, cookie notices and advertising around the actual text. Ingestion is the unpacking. In the end you have clean text, and for each text a note of where it comes from.</p>
+<h3>Why this step decides so much</h3>
+<p>A faulty text goes through all the stages that follow. If a page number stands in the middle of a sentence, the sentence is torn apart. The chunk becomes strange, the vector of it becomes imprecise, the word search does not find the broken word, and in the end the language model quotes &ldquo;7 Page 14 days&rdquo;. No re-ranker and no expensive model can repair that.</p>
+<p>People who have built several RAG systems nearly always say the same: most of the working time went into this step, and most of the improvement came from it. It is also the step that nobody shows in a demo.</p>
 {wwh('Ingestion loads documents from their sources, extracts text and structure, cleans it, attaches metadata and keeps the index in step with the source.',
      'Every later step works on this text. A repeated footer or a broken word becomes a wrong chunk, a confusing embedding and a bad answer.',
      'Use a parser that fits the format, remove boilerplate, keep headings and tables, store source, title, page and a content hash, and re-ingest only what changed.')}
+<h3>From the raw text to the clean document</h3>
+<p>In the animation you see the text of a PDF as an extraction program delivers it. Watch what is wrong with it.</p>
 {viz('rgingest')}
+<p>There are three typical injuries. The header &ldquo;ACME Help Centre | Page N&rdquo; stands at the top of every page and belongs to none of the sentences. The word &ldquo;within&rdquo; was divided at the end of a line into &ldquo;with-&rdquo; and &ldquo;in&rdquo;. If a customer searches for &ldquo;within 7 days&rdquo;, the word search finds nothing, because this word no longer exists in the text. And there are several spaces in a row, left over from the layout.</p>
+<p>After cleaning, a small note is added: the source, the title, and a hash of the text, 895b98ae. This is a fingerprint. If the same file comes again tomorrow and has the same fingerprint, then nothing has changed, and no work is necessary.</p>
 ''', kw=['ingestion', 'document loading', 'parsing', 'ETL', 'data preparation'])
 
 K.lesson('formats', 'Reading every kind of file', f'''
-{talk('Pick the parser by format. Plain text and Markdown need nothing. HTML needs the main content pulled out of the page furniture. PDFs are the hard case. A text based PDF can be read with pypdf, which is pure Python, or PyMuPDF, which is fast but licensed under the AGPL unless you buy a commercial licence. When layout matters, with columns and tables, newer tools such as IBM’s Docling run layout models and write Markdown that keeps headings and tables. Microsoft’s MarkItDown converts many Office formats to Markdown. A scanned page is only a picture, so it needs OCR, such as Tesseract, before any text exists.')}
+<h3>Why a PDF is so stubborn</h3>
+<p>A Word document knows what a paragraph is. A web page knows what a heading is. A PDF knows neither. It was invented so that a page looks the same on every printer. Inside, it only says: put the letter R at position 72, 700, the letter e at position 79, 700, and so on. It contains no words, no sentences and no order for reading.</p>
+<p>A program that wants to get text out of it has to guess. Letters that are close together are probably a word. Lines with a small distance are probably a paragraph. With a simple page this works well. With two columns next to each other, simple programs read straight across both, and out comes a mixture of two articles. With a table the numbers are there, but nobody knows which column they belonged to.</p>
+<p>A scanned page is harder still. It is a photograph. It contains no letters at all, only light and dark dots. Here a program first has to recognise the letters. This is called OCR, optical character recognition.</p>
+<p>A simple test shows you which kind you have: open the PDF and try to mark a word with the mouse. If you can mark individual words, there is text in it. If only the whole page is marked, it is an image.</p>
+<h3>The tools</h3>
 {stack([
     ['pypdf', 'Pure Python PDF text extraction', 'Simple text PDFs, no extra installs'],
     ['PyMuPDF', 'Fast PDF text, images and positions', 'Speed, if the AGPL or a paid licence suits you'],
@@ -134,40 +149,74 @@ K.lesson('formats', 'Reading every kind of file', f'''
     ['Unstructured', 'Splits files into typed elements such as titles and tables', 'Many formats through one interface'],
     ['Apache Tika', 'Java server that reads over a thousand file types', 'Existing Java stacks'],
     ['Tesseract OCR', 'Turns images of text into text', 'Scans and photos']])}
+<p>Do not take the most powerful tool for everything. For ordinary text PDFs, pypdf is enough and is finished in a fraction of a second. Tools with layout models, such as Docling, need seconds per page, and in return they recognise columns, headings and tables. For ten thousand pages this is a difference between minutes and a day.</p>
+<p>A sensible way is to begin with the simple tool and to notice when it fails. If a page yields fewer than, say, 100 characters, then it is probably a scan and goes to OCR. If the text contains many short lines with numbers, then it is probably a table and goes to the layout model.</p>
+<p>Pay attention to the licences too. PyMuPDF is under the AGPL. If you use it in a product that you do not publish as open source, you need a paid licence. Better clarify this before it is built in.</p>
 {show('convert_with_docling.py', DOCLING_PY, {1: 'The first run downloads the layout models.', 5: 'One call for PDF, Office files, HTML or images.', 6: 'Markdown keeps headings and tables, which helps chunking later.'}, 'python')}
+<p>The program shows how little code is needed. Docling reads the PDF and writes Markdown. This is a very suitable format for our purpose. Headings begin with <code>#</code>, tables are recognisable as such, and both people and language models can read it. The next chapter uses the headings for cutting.</p>
 {note('Open ten converted files and read them before you index thousands. Most ingestion bugs are visible to the eye in minutes.', 'tip')}
+<p>This advice is worth more than any tool. Open ten results and really read them. You will see things that you would never have looked for: the first letter of each chapter is missing, because it was printed as a decorative picture. The footnotes stand in the middle of the text. All the umlauts have become question marks. In half an hour you find more errors than in a week of measuring.</p>
 ''', kw=['PDF parsing', 'pypdf', 'PyMuPDF', 'Docling', 'MarkItDown', 'Unstructured', 'Apache Tika', 'OCR', 'Tesseract', 'HTML extraction'])
 
 K.lesson('clean', 'Cleaning and structure', f'''
-{talk('Cleaning removes what repeats and repairs what broke. A line that appears at the top of every page is a header, so drop it. A word cut with a hyphen at the end of a line should be joined again. Odd spacing becomes one space. At the same time keep the structure that carries meaning: headings, lists and tables. A heading such as Refunds tells search what the next paragraph is about. Keeping the heading path, like Help, Refunds, with each section is one of the cheapest ways to improve retrieval.')}
+<h3>What goes and what stays</h3>
+<p>When cleaning there are two opposite mistakes. If you clean too little, rubbish remains. If you clean too much, you throw out what helps to understand the text. So for each rule ask what might get lost through it.</p>
+<p>What can go is everything that repeats itself on each page: headers, footers, page numbers, &ldquo;Confidential&rdquo;, copyright notices. On web pages it is menus, cookie notices, &ldquo;You might also like&rdquo;. Why does it disturb so much? Imagine a thousand chunks that all contain the sentence &ldquo;ACME Help Centre, customer service available around the clock&rdquo;. If somebody asks about the customer service, all thousand are a little similar.</p>
+<p>What should stay is everything that gives order: headings, lists, tables, and also paragraph breaks.</p>
 {run('clean')}
+<p>The program shows how to find a header without knowing it beforehand. It takes the first line of each page and replaces the numbers by a sign. &ldquo;Page 3&rdquo; and &ldquo;Page 4&rdquo; then become the same. What occurs on all pages is a header and is removed.</p>
+<p>After that it joins broken words with the rule: a hyphen at the end of a line, followed by a letter, is removed. From &ldquo;with-&rdquo; and &ldquo;in&rdquo; we get &ldquo;within&rdquo;. This rule has a weakness. &ldquo;XJ-&rdquo; at the end of a line and &ldquo;4471&rdquo; at the beginning of the next would remain, since a digit follows, and that is good. But &ldquo;long-&rdquo; and &ldquo;term&rdquo; would become &ldquo;longterm&rdquo;. There is no perfect rule. A dictionary could help: if the joined word exists, join it, otherwise keep the hyphen.</p>
+<h3>The path of headings</h3>
+<p>Imagine a slip of paper with the sentence: &ldquo;Paid within 7 days.&rdquo; It is lying alone on the table. What is paid? A bill, a salary, a refund? In the document it was clear, because &ldquo;Refunds&rdquo; was written above it.</p>
 {ts('sections.ts', SECTIONS_TS, {2: 'Each section remembers its file and its heading path.', 14: 'A heading of level n trims the path to n - 1 entries, then adds itself.', 23: 'The heading path is printed before the text, like a breadcrumb.'})}
+<p>The TypeScript program goes through a page and remembers the headings for each section. The result is not only &ldquo;Paid within 7 days&rdquo;, but &ldquo;Help > Refunds | Paid within 7 days&rdquo;. Such a path is like the signs in a department store: floor, department, shelf.</p>
+<p>If you put this path in front of the text before you calculate the vector, you improve the search noticeably, and it costs nothing. The question &ldquo;how long do refunds take&rdquo; now finds this section, although the word refund does not appear in its text.</p>
 {note('Tables flattened into one long line lose their meaning. Keep them as Markdown tables, or write one sentence per row, such as XJ-4471 battery: two days.', 'warn')}
+<p>For tables there is a simple trick: write one sentence per row. From a row with XJ-4471, 2 days, 199 euros, you get &ldquo;The XJ-4471 has a battery life of 2 days and costs 199 euros.&rdquo; It is longer, but every sentence can stand on its own and be found on its own.</p>
 ''', kw=['cleaning', 'boilerplate removal', 'headers and footers', 'hyphenation', 'heading path', 'tables', 'Markdown'])
 
 K.lesson('sync', 'Metadata and keeping in sync', f'''
-{talk('Every document should carry metadata: where it came from, its title, the page or section, when it changed, who may see it, and a hash of its content. The source lets the answer cite it. The access field is used for filtering, which the security chapter covers. The hash is a short fingerprint of the text. If the fingerprint is the same as last time, the file did not change and there is no need to embed it again, which saves time and money. Files that disappear from the source must be deleted from the index too, or the bot keeps quoting an old offer.')}
+<h3>A label on every box</h3>
+<p>For each document note a few things that are not in the text itself. The source, so that the answer can say where it comes from. The title and the section. The date of the last change, so that you can prefer newer ones. Who may see it. And the fingerprint of the content.</p>
+<p>These notes are called metadata. They cost hardly any space, and it is very laborious to add them later. If you are unsure whether you will need one, store it.</p>
+<h3>Only what has changed</h3>
+<p>A company has 50,000 documents. Every night perhaps 200 of them change. If you read in everything again every night and calculate all the vectors anew, this takes hours and costs money, and 49,800 of the results are the same as yesterday.</p>
+<p>This is what the fingerprint is for. A hash function calculates a short sequence of characters from any text. The same text always gives the same sequence. If you change a single letter, a completely different one comes out. So you do not have to compare the long texts. You compare two short fingerprints.</p>
 {run('incremental')}
+<p>The program compares what is stored with what is in the folder today and sorts the files into four groups. <code>delivery.md</code> is new. <code>refunds.md</code> has a different fingerprint, because 7 days became 5. <code>battery.md</code> is the same and is skipped. And <code>old-offer.md</code> no longer exists.</p>
+<p>The fourth group is forgotten most often. New files are noticed, since somebody is waiting for them. Deleted ones are not noticed by anyone. Half a year later the assistant still promises &ldquo;a free case with every phone&rdquo;, although the offer ended long ago. In the worst case this is a promise that your company has to keep.</p>
 {pg('Upsert only changed documents', UPSERT, {1: 'Insert every incoming document with an md5 hash of its body.', 3: 'A source that already exists becomes an update instead.', 5: 'The WHERE clause skips the update when the hash is the same.', 6: 'RETURNING lists only rows that were inserted or changed, so only these need new embeddings.'}, setup_sql=DOCS)}
+<p>In the database you do the same with an upsert. The condition at the end, <code>WHERE d.content_hash &lt;&gt; EXCLUDED.content_hash</code>, makes sure that only documents with a new fingerprint are changed. RETURNING then gives back exactly those that were inserted or changed: refunds.md with version 2 and delivery.md with version 1. For these two you have to calculate vectors. battery.md is not in the list.</p>
+<p>One case is not covered by the fingerprint: you change the cleaning rules or the model. Then the documents are the same, but the results would be different. So also store a version number of your processing. If it goes up, everything is calculated again.</p>
+<h3>The one that breaks</h3>
+<p>Among 50,000 files there is always one that brings the program to a halt: password protected, damaged, 900 pages long, or with zero bytes. If your program stops there, all those after it are missing. So handle each file on its own, catch the error, write it into a list and go on. In the morning somebody looks at the list. A program that says &ldquo;49,997 read, 3 with errors, here are the names&rdquo; is far better than one that has silently left out half of them.</p>
 {pglab('Which files need embedding', 'Using <code>incoming</code> and <code>docs</code>, return the <b>source</b> of every incoming file that is new or whose <code>md5(body)</code> differs from the stored <code>content_hash</code>. Order by source.',
        "SELECT source\nFROM incoming\nORDER BY source;",
        "SELECT i.source\nFROM incoming i\nLEFT JOIN docs d ON d.source = i.source\nWHERE d.source IS NULL OR d.content_hash <> md5(i.body)\nORDER BY i.source;",
        setup_sql=DOCS, hint='LEFT JOIN docs on source. Keep rows with no match or a different hash.')}
+<p>In the exercise you find out which files need new vectors. There are two reasons for this: the file is not known yet, or its fingerprint is different.</p>
 ''', kw=['metadata', 'content hash', 'incremental ingestion', 'upsert', 'ON CONFLICT', 'md5', 'deletes', 'sync'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners load a folder of text files. Intermediate learners parse PDFs and web pages, clean them and keep metadata. Professionals run incremental, hashed ingestion on a schedule with deletes. Experts handle layout heavy documents, tables and scans with layout models and OCR, and check extraction quality with samples.')}
+<h3>The work that nobody sees</h3>
+<p>A folder with ten text files is read in five minutes. This is fine for learning. The first real collection will teach you humility. There will be a PDF from 1998, a table spread over three pages and a presentation in which everything important is in a picture.</p>
+<p>Professionals therefore treat reading in as a machine of its own. It runs at fixed times, counts how many documents it has handled, reports errors, and can be started again at any time without anything being stored twice.</p>
+<p>Experts measure the quality of the extraction. They take 50 pages at random, copy the correct text by hand and compare it with what the program delivers. Only then do they know whether the new parser is better than the old one. It is tedious, and it often improves the answers more than a new language model does.</p>
 {ladder(
     '<p>Read text files and store them with their names.</p>',
     '<p>Parse PDFs and HTML, remove boilerplate, keep headings.</p>',
     '<p>Hashes, upserts and deletes, run on a schedule, with access metadata.</p>',
     '<p>Layout models, tables, OCR, and measured extraction quality.</p>')}
+<p>A wrong belief to finish with: modern models can cope with messy text, so cleaning is not necessary. A language model can indeed often understand a broken sentence. But it only gets the sentence if the search has found it. And the search is much less tolerant.</p>
 {grow('Explain why ingestion quality limits RAG.', 'Build an incremental ingester for a folder.', 'Design ingestion for many sources with access rules.')}
 {setup('Docling and MarkItDown', [('Install', '<code>uv add docling markitdown</code> in your lab project from the RAG lab chapter.'), ('Convert', 'Run Docling on one PDF and MarkItDown on one Word file, and compare the Markdown.'), ('Read', 'Open both outputs and look for broken tables, headers and lost headings.')])}
+<h3>A folder that changes</h3>
+<p>In the lab you build the machine in small. The most interesting part is the second run, after you have changed two files and deleted one. If exactly three are handled then, it works properly.</p>
 {lab('Ingest a folder', 'Point the incremental program at a folder of 20 files of mixed types. Store source, title, hash and text in a PostgreSQL table. Edit two files and delete one, run again, and check that only those three are touched.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Ingestion makes clean texts with origins out of files. A PDF knows only letters at positions, and a scan does not even know letters, so choose the tool according to the format. Remove what repeats, repair broken words, and keep headings and tables. Put the path of headings in front of the text. A fingerprint shows what has changed, and what has disappeared must be deleted from the index as well. And always read some of the results yourself.</p>
 {recap([
     'Ingestion turns files into <b>clean text plus metadata</b>. It sets the ceiling for everything after it.',
     'Pick parsers by format: <b>pypdf</b>, <b>PyMuPDF</b>, <b>Docling</b>, <b>MarkItDown</b>, <b>Unstructured</b>, <b>Tika</b>, and <b>OCR</b> for scans.',
