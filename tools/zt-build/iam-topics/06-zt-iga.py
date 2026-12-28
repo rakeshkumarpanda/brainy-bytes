@@ -30,25 +30,51 @@ for p in people:
 ''')
 
 K.lesson('jml', 'Joiners, movers and leavers', f'''
-{talk('Identity governance is the boring but vital work of making sure the right people have the right access, all the time. It follows a person’s life at the company. A joiner gets the access for their job on day one. A mover changes jobs and should gain the new access and lose the old. A leaver must lose everything on their last day, quickly. The mover step is the one most often forgotten, so people collect access over the years, which is called privilege creep. The animation follows one person through all three.')}
+<h3>Three days in the life of an employee</h3>
+<p>Ben begins on 1 March in the office. On this morning he needs an e-mail address, the payroll and the list of suppliers. If he does not have them, he sits around for three days and drinks coffee. So everybody is interested in this going well.</p>
+<p>Two years later Ben becomes a teacher. Now he needs the learning platform and the grades. He gets both on the same day, because otherwise he cannot teach. Does somebody take the payroll away from him? He does not complain that he still has it. The office does not notice. So nobody does anything.</p>
+<p>Three years later Ben leaves. There is a cake, and everybody says goodbye. His accounts stay.</p>
 {viz('ztjml')}
+<p>The animation shows precisely this. Without automation Ben has five kinds of access at the end, and nobody works with them any more. Switch on both steps, and look at how at each point he has only what he needs.</p>
+<p>These three moments have names: joiner, mover, leaver. Together they are called identity governance. It is the least exciting part of this whole subject. There are no clever attacks and no cryptography. And yet in many companies it is the place where most can be improved with the least effort.</p>
 {scene('the library card', '<p>When you join a school you get a library card for the junior section. When you move up a year, you should get the senior section, and the junior card should be swapped, not kept as well. When you leave school, the card should stop working that day. Identity governance is doing this for every card, automatically.</p>')}
+<h3>Why the middle one is the most dangerous</h3>
+<p>With the joiner there is somebody who complains when something is missing. With the leaver there is at least a date. With the mover there is neither. After ten years and four changes within the company an employee has the access of five jobs. This is called privilege creep. These people are often the most loyal and most helpful ones, those who have been everywhere already. For an attacker their account is the best that there is in the company.</p>
+<p>There is a simple test. Look for the person who has been in the company longest, not in the IT department, and list what they can reach. The result nearly always leads to a conversation with the management.</p>
 ''', kw=['identity governance', 'IGA', 'joiner mover leaver', 'JML', 'onboarding', 'offboarding', 'privilege creep', 'birthright access'])
 
 K.lesson('leavers', 'When leavers keep access', f'''
-{talk('Two real cases show why leaver steps matter. A Cisco engineer left the company in April 2018. In September 2018 he used access that had not been removed to reach Cisco’s AWS account and deleted 456 virtual machines behind the WebEx Teams service, affecting about 16,000 accounts for two weeks. He was sentenced to two years in prison in December 2020. At Block, the owner of Cash App, a former employee downloaded reports with data on 8.2 million current and former customers on 10 December 2021, which the company disclosed in April 2022. In both cases the identity outlived the job.')}
+<h3>The key in the drawer at home</h3>
+<p>If you move out of a flat, you hand over the keys. The landlord counts them. If one is missing, the lock is changed. Nobody finds this impolite.</p>
+<p>With digital keys the counting is often forgotten. Here are two cases, and in both the person was no longer an employee.</p>
 {case('Cisco WebEx Teams', 'September 2018, sentenced December 2020', 'A former engineer used leftover cloud access to delete 456 virtual machines.', 'Remove cloud access, keys and roles on the last day, from a single source of truth, and review cloud accounts for people who have left.')}
+<p>Five months lay between the last day at work and the deed. Five months in which access that nobody needed any more lay ready. Think of the size of the damage: 456 machines, 16,000 customer accounts, two weeks of repair work. The entire attack consisted of somebody logging in.</p>
 {case('Block and Cash App', 'Accessed 10 December 2021, disclosed April 2022', 'A former employee downloaded reports about 8.2 million customers that should have been out of reach after leaving.', 'Remove data access at departure and watch for downloads by accounts that are about to leave or have left.')}
+<p>The second case was quieter. Nobody destroyed anything. A person downloaded reports, as they had perhaps done every week in their job. The program could not know that this person was no longer supposed to do so. It had not been told.</p>
+<h3>What belongs to the last day</h3>
+<p>You may think: &ldquo;We block the account, and that is it.&rdquo; Let us go through what can be left over all the same.</p>
+<p>Open sessions. Somebody who is logged in on their phone stays logged in, even if the password no longer works. Sessions and refresh tokens have to be ended explicitly.</p>
+<p>Keys that belong to the person: access keys in the cloud, tokens at GitHub, SSH keys on servers. They do not depend on the account at the identity provider.</p>
+<p>Shared passwords. If the team has a common password for some service, the person knows it. It has to be changed. It would be better if it did not exist.</p>
+<p>Apps and automatic processes that this person set up. They run under their name. If you delete the account, on the first of the month the invoice run comes to a standstill. So first hand over, then delete.</p>
+<p>And accounts at external services that somebody opened with a credit card, about which the IT department knows nothing. These you find only if you ask.</p>
+<p>The point in time is also important. When an employee is dismissed and learns of it at 10:00, access must end at 10:00 and not in the evening. That sounds harsh. But it also protects the person themselves, since nobody can accuse them of anything afterwards.</p>
 ''', kw=['leaver', 'offboarding', 'orphaned accounts', 'insider risk', 'Cisco WebEx', 'Cash App', 'Block 2022'])
 
 K.lesson('scim', 'Automating it: HR as the source and SCIM', f'''
-{talk('The reliable way is to let the HR system be the source of truth. When HR records a hire, a job change or a departure, the identity platform creates, changes or disables the account, and then pushes those changes into every app with SCIM, the System for Cross domain Identity Management, defined in RFC 7643 and RFC 7644 in 2015. SCIM is a simple REST API with Users and Groups, so an app learns within minutes that a person has left. The program shows a reconciliation that finds accounts with no matching person in HR.')}
+<h3>Who knows it first</h3>
+<p>When somebody joins, changes or leaves, who in the company is the first to know? The personnel department. They have the contract. The IT department learns of it from an e-mail, if somebody remembers to write one.</p>
+<p>So the simplest idea is also the best: the personnel system is the source. What is in there is true. If it says &ldquo;Cara, last day 30 June&rdquo;, then everything else must follow from it by itself, without anybody writing an e-mail.</p>
 {flow('A leaver, automated', [
     ('HR system', 'Identity platform', 'Cara’s last day is 30 June'),
     ('Identity platform', 'Identity platform', 'Disable sign in, revoke sessions and refresh tokens'),
     ('Identity platform', 'Each app (SCIM)', 'PATCH /Users/cara active=false, then remove from groups'),
     ('Identity platform', 'Cloud and secrets', 'Remove role assignments, keys and personal tokens'),
     ('Identity platform', 'Manager', 'Transfer files and mailbox, confirm in 30 days')])}
+<p>On the evening of 30 June the identity platform blocks the login, ends all sessions, and then tells each application: &ldquo;Cara is no longer active.&rdquo; For this last part a common language is needed, otherwise you would have to build something different for each of the sixty applications. This language is called SCIM. It is a simple interface with two kinds of things, users and groups, and with commands such as create, change and deactivate. If you buy a new application, ask whether it can do this. If the answer is no, a person will have to do by hand what a machine could do, and they will be on holiday at some point.</p>
+<p>Note that the flow says &ldquo;deactivate&rdquo; and not &ldquo;delete&rdquo;. The account remains for some time, without access. Perhaps a contract has to be found in the mailbox. Perhaps the person comes back. After 30 or 90 days it is deleted.</p>
+<h3>Trust, but count</h3>
+<p>Even with automation something goes wrong. An application was unreachable for an hour. Somebody created an account by hand. So you should compare regularly: who is in the personnel system, and who has an account?</p>
 {poly('recon', 'Find orphaned accounts by reconciling with HR', py=r"""
 hr = {"ana", "ben", "dev"}                         # people employed today
 apps = {
@@ -90,11 +116,20 @@ for (const app of Object.keys(apps).sort()) {
   console.log(`${app.padEnd(8)} orphans: ${shown}`);
 }
 """)}
+<p>The program does this for three applications. In the payroll there is cara, but she no longer works here. On the learning platform there is eve, whom nobody knows. In the cloud there is <code>svc-backup</code>, which does not belong to a person. It is on a separate list of machine accounts and so is not reported. Accounts without a person are called orphans.</p>
+<p>Eve is the interesting case. She may be an external helper who was entered by hand. She may be a spelling mistake. She may be an account that an attacker has created. You cannot see it from the list. Somebody has to ask, and that is precisely what the list is for. Run such a comparison once a week. The first run brings a hundred results, and after that it will be two or three.</p>
 ''', kw=['SCIM', 'RFC 7643', 'RFC 7644', 'HR source of truth', 'provisioning', 'deprovisioning', 'reconciliation', 'orphaned accounts'])
 
 K.lesson('reviews', 'Access reviews and separation of duties', f'''
-{talk('Even with automation, access drifts. Access reviews, also called certifications, ask the owner of each app or the person’s manager to confirm, every quarter or half year, that each person still needs each permission. Good reviews show how recently the access was used, so reviewers are not just clicking approve. Separation of duties rules stop one person from holding two powers that together allow fraud, such as creating a supplier and approving payments to it. Standards such as NIST SP 800-53 list these as account management, separation of duties and least privilege controls.')}
+<h3>The annual clear-out</h3>
+<p>Every spring you go through your wardrobe. With each piece you ask: did I wear this last year? Without this question the wardrobe only ever becomes fuller.</p>
+<p>An access review is this spring. The person responsible for an application gets a list: these people have access. For each they say &ldquo;keep&rdquo; or &ldquo;remove&rdquo;.</p>
 {run('review')}
+<p>The program compares what somebody has with what their job needs. With ana both agree. ben still has the payroll from his time in the office. cara left in June and still has two kinds of access. A computer can work this out by itself, as long as somebody has written down what a job needs.</p>
+<h3>How a review becomes worthless</h3>
+<p>In practice it often goes like this. Twice a year a manager receives an e-mail: &ldquo;Please confirm 340 entries by Friday.&rdquo; There are cryptic names such as &ldquo;GRP_FIN_RW_03&rdquo;. They have twenty minutes. They select everything and press &ldquo;Confirm&rdquo;. On paper everything has now been checked.</p>
+<p>A good review is built differently. It shows only what has changed or is unusual. It writes in plain words what an access can do: &ldquo;can approve invoices&rdquo;. It says when it was last used: &ldquo;never in the last six months&rdquo;. And it sets the default so that something happens if nobody answers: whatever is not confirmed expires after two weeks. With this one change the number of superfluous rights drops noticeably, since suddenly not answering has a consequence.</p>
+<h3>Two powers that do not belong together</h3>
 {table(['Control', 'What it checks'], [
     ['Joiner automation', 'Day one access from the job role, nothing extra'],
     ['Mover automation', 'Old access removed when the job changes'],
@@ -102,15 +137,20 @@ K.lesson('reviews', 'Access reviews and separation of duties', f'''
     ['Access reviews', 'Owners confirm with usage data, unused access removed'],
     ['Separation of duties', 'Toxic combinations blocked or flagged'],
     ['Machine identities', 'Every service account has an owner and a review date']])}
+<p>Separation of duties deserves an example. An employee can create new suppliers. That is harmless. An employee can release payments. That is all right too. If the same person can do both, they can invent a supplier and pay it. Neither of the two rights is dangerous on its own, and together they are an invitation. This is called a toxic combination.</p>
+<p>You remember Ben, who moved from one department to another. This is exactly how such combinations come about, without anybody having wanted them. So have a list of the pairs that must never come together, and have it checked automatically with every change. It is short. In a school it might be: entering marks and approving marks. In a shop: changing prices and granting refunds.</p>
+<p>And do not forget the accounts without a face. A service account does not change jobs and has no last day. If nobody is entered as its owner, it will live for ever. Each needs a person and a date for looking at it again. When this person leaves, the question &ldquo;Who takes over their service accounts?&rdquo; belongs on the list for the last day. The same applies to AI assistants that work with their own access. They too join, change and leave.</p>
 {ladder(
     '<p>Join, move, leave, and the library card.</p>',
     '<p>Privilege creep, leavers who keep access, HR as the source.</p>',
     '<p>SCIM, reconciliation, access reviews with usage data.</p>',
     '<p>Separation of duties rules, governance for machine identities and AI agents.</p>')}
+<p>A wrong belief: &ldquo;We are only thirty people, we know who has what.&rdquo; Ask three colleagues independently of each other who has access to your bank account, your domain and your cloud. If you get three different answers, then you need this chapter. A table, one hour per quarter and a list for the last day are enough at the beginning.</p>
 {grow('Explain the library card.', 'Find orphaned accounts.', 'Run an identity governance programme.')}
 ''', kw=['access review', 'certification', 'separation of duties', 'toxic combination', 'NIST SP 800-53', 'AC-2', 'AC-5', 'AC-6'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Access follows a person&rsquo;s life in the company: joiners get what the job needs, movers have to give something back, and leavers lose everything on the last day. The change within the company is forgotten most often and leads to privilege creep. Cisco and Block show what happens when access outlives the job. The personnel system is the source, SCIM carries the changes into all applications, and a weekly comparison finds orphans. Reviews need plain words, data on use and an expiry. Certain pairs of rights must never be in one hand.</p>
 {recap([
     '<b>JML</b>: joiners get job access, movers lose old access, leavers lose everything on the last day.',
     '<b>Incidents</b>: Cisco 2018 (456 VMs deleted by a former engineer), Block 2021 to 2022 (8.2 million customers).',
