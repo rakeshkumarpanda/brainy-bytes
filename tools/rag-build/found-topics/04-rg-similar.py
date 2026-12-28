@@ -122,33 +122,78 @@ SELECT binary_quantize('[0.5,-0.2,0.1,-0.9]'::vector);'''
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'What “close” means for vectors', f'''
-{talk('Once every text is a vector, search means finding the vectors closest to the question’s vector. But close can be measured in several ways. Think of two friends walking from the same gate. You can compare the direction they walked in, the straight line gap between where they ended up, or the number of blocks between them on a city grid. Each answer is useful for a different job. Vector databases offer the same choices: cosine similarity, dot product, Euclidean distance and Manhattan distance, plus Hamming distance for binary vectors. Picking the wrong one can quietly hurt your search quality.')}
+<h3>Two friends at the school gate</h3>
+<p>Asha and Ben leave through the same school gate. Asha walks 3 blocks to the east and 1 block to the north. Ben walks 6 blocks to the east and 2 to the north. Now someone asks: are the two close to each other?</p>
+<p>You can give two honest answers. They walked in exactly the same direction, so in that sense they are identical. But when they stop, Ben is more than three blocks away from Asha, so in that sense they are far apart. Neither answer is wrong. They answer two different questions, one about the direction and one about the place.</p>
+{scene('two friends leaving a school gate', '<p>Asha walks 3 blocks east and 1 north. Ben walks 6 east and 2 north. They walked in exactly the same direction (cosine says they are identical), but Ben went twice as far (Euclidean distance says they are apart). Which answer is right depends on whether you care about direction or end point.</p>')}
+<p>With embeddings we face the same question every time. A text has become a list of numbers, and such a list can be read in two ways. It is a point, the place where you end up if you follow all the numbers. It is also an arrow that starts at zero and points to that place, and an arrow has a direction and a length.</p>
+<h3>Why the search depends on it</h3>
+<p>A search for the nearest texts needs a rule that says what near means. Such a rule is called a measure, and there are two kinds. A similarity says how alike two vectors are, so a larger number is better. A distance says how far apart they are, so a smaller number is better. Mixing the two up is one of the most frequent beginner mistakes, and it is easy to recognise: the search returns the worst results first.</p>
+<p>The choice of the measure changes the results. In this chapter you will see three pages and one question, and the winner depends only on the rule. All three pages are the same, the numbers are the same, and still another page is in first place.</p>
 {wwh('A similarity measure says how alike two vectors are (bigger is closer). A distance measure says how far apart they are (smaller is closer).',
      'The search index ranks results with this measure, so it must match how the embedding model was trained.',
      'Read the embedding model card. Most text models are trained for cosine similarity. Normalise vectors to length 1 and cosine, dot product and Euclidean distance all agree.')}
-{scene('two friends leaving a school gate', '<p>Asha walks 3 blocks east and 1 north. Ben walks 6 east and 2 north. They walked in exactly the same direction (cosine says they are identical), but Ben went twice as far (Euclidean distance says they are apart). Which answer is right depends on whether you care about direction or end point.</p>')}
+<h3>What does the direction mean for a text</h3>
+<p>For text the direction is nearly always what we want. It describes the mixture of subjects: much about money, a little about delivery. The length is mostly an accident of the model. In some models it depends on how long the text is or how frequent its words are. If you compared the places instead of the directions, two texts about the same subject could be far apart only because one of them is longer.</p>
+<p>That is why cosine similarity, which looks only at the direction, is the usual choice for texts. But there are good reasons to know the others as well. The database asks you to choose one when you create an index, some of them are faster to calculate, and some models were trained for another one.</p>
 ''', kw=['similarity', 'distance', 'nearest neighbour', 'metric', 'cosine', 'Euclidean'])
 
 K.lesson('measures', 'Cosine, dot product, Euclidean and Manhattan', f'''
-{talk('Cosine similarity measures the angle between two arrows and ignores their length. It is 1 when they point the same way, 0 when they are at right angles, and minus 1 when opposite. The dot product multiplies matching numbers and adds them up. It grows with both the angle and the lengths, so a long vector can win just by being long. Euclidean distance is the straight line gap between the arrow tips, the one you would measure with a ruler. Manhattan distance adds the gaps along each axis, like walking city blocks. Step through the animation and watch the winner change when page C is long.')}
-{viz('rgdist')}
+<h3>One question and three pages</h3>
+<p>We work with vectors of only two numbers, because then you can draw them on paper. The question is the arrow (3, 1): three to the right and one up. Page A is (2, 2), page B is (3, −1), and page C is (6, 2). Take a sheet of squared paper and draw them. You will see that C lies exactly on the line of the question, only twice as far out. A points a little higher, and B points below.</p>
+<h3>The dot product, multiply and add</h3>
+<p>The first measure is the easiest to calculate. You multiply the first numbers with each other, then the second numbers, and add up. For the question and page A that is 3 × 2 + 1 × 2 = 8. For page B it is 3 × 3 + 1 × (−1) = 8. For page C it is 3 × 6 + 1 × 2 = 20.</p>
+<p>Why does this say anything about similarity? If both vectors have a large number in the same place, the product is large and adds a lot. If one has a large number where the other has zero, nothing is added. If the signs are opposite, something is subtracted. So the dot product rewards agreement.</p>
+<p>It also rewards size. Page C gets 20 instead of 8, and part of this comes only from its length. If you doubled all numbers of page A, its result would double too, although its meaning has not changed.</p>
+<h3>Cosine, the direction alone</h3>
+<p>To remove the influence of the length, we divide by both lengths. The length of an arrow follows from the theorem of Pythagoras. For the question it is &radic;(3² + 1²) = &radic;10 = 3.162. For page A it is &radic;(2² + 2²) = &radic;8 = 2.828.</p>
+<p>So the cosine similarity of the question and page A is 8 ÷ (3.162 × 2.828) = 0.894. For page B the length is also 3.162, and we get 8 ÷ 10 = 0.8. For page C the length is &radic;40 = 6.325, and we get 20 ÷ (3.162 × 6.325) = 1. The value 1 is the maximum. It says that the two arrows point in exactly the same direction, and that is what we saw on the paper.</p>
+<p>A cosine of 0 means a right angle, which for texts means nothing in common. A cosine of −1 means the opposite direction. With text embeddings you will rarely see negative values. Many models even give 0.6 or 0.7 for texts that have nothing to do with each other. So do not ask whether 0.7 is high. Ask whether it is higher than the others from the same model.</p>
+<h3>The two distances</h3>
+<p>The Euclidean distance is what you would measure with a ruler between the two points. The difference between the question and page A is 1 to the side and 1 up, so the distance is &radic;(1² + 1²) = 1.414. For page C the differences are 3 and 1, and the distance is &radic;10 = 3.162. It is often called L2.</p>
+<p>The Manhattan distance adds the differences without squares: 1 + 1 = 2 for page A and 3 + 1 = 4 for page C. It is named after the streets of Manhattan, where you cannot walk diagonally through the houses. It is often called L1.</p>
 {fxs(fx('Cosine similarity', 'cos(a, b) = (a &middot; b) / (|a| |b|)', 'From &minus;1 to 1. Ignores length.', key=True),
      fx('Dot product', 'a &middot; b = &Sigma; a<sub>i</sub> b<sub>i</sub>', 'Rewards long vectors. Fastest to compute.'),
      fx('Euclidean (L2) distance', '|a &minus; b| = &radic;( &Sigma; (a<sub>i</sub> &minus; b<sub>i</sub>)<sup>2</sup> )', 'Straight line gap between the tips.'),
      fx('Manhattan (L1) distance', '&Sigma; |a<sub>i</sub> &minus; b<sub>i</sub>|', 'City block distance.'))}
+<h3>Watch the winner change</h3>
+<p>The animation draws the arrows and calculates one page per step. Play it first with cosine similarity. Then change the measure to the Euclidean distance and play it again.</p>
+{viz('rgdist')}
+<p>With cosine similarity the order is C, A, B, because C points in the same direction as the question. With the Euclidean distance A wins, and C, which had a perfect 1.000 before, comes last. The page did not change. Only our idea of near did.</p>
+<h3>All four at once</h3>
+<p>The program calculates the four measures for the three pages. The numbers from our calculation should appear again.</p>
 {run('four')}
+<p>Look at A and B in the column of the dot product. Both have 8, so this measure cannot say which of them is better. In the Manhattan column they are equal too, with 2. Only cosine and the Euclidean distance separate them, and both prefer A. Whenever two results have exactly the same value, the database decides by chance, or by the order of storage. With hundreds of dimensions such ties hardly ever happen.</p>
 {ts('metrics.ts', METRIC_TS, {2: 'Multiply matching numbers and add them up.', 6: 'Cosine divides the dot product by both lengths.', 11: 'Hamming counts positions where two bit strings differ.'})}
+<p>The TypeScript version confirms the numbers for page C and adds one more function, the Hamming distance, which compares two rows of zeros and ones. We come back to it in the lesson about binary vectors.</p>
 ''', kw=['cosine similarity', 'dot product', 'inner product', 'Euclidean distance', 'L2', 'Manhattan distance', 'L1', 'angle'])
 
 K.lesson('normal', 'Normalise once, and they all agree', f'''
-{talk('Here is a neat fact that saves a lot of confusion. If every vector has length 1, the dot product is exactly the cosine similarity, and the squared Euclidean distance equals two minus two times the cosine. So all three give the same ranking. That is why most systems normalise every vector once when they store it, then use the fastest operation, the dot product, during search. Many embedding APIs already return normalised vectors. The program checks the formula on the three pages.')}
+<h3>Bringing everybody to the same length</h3>
+<p>Before a singing competition, the sound engineer sets every microphone to the same volume. After that nobody can win by being louder. Only the voice counts.</p>
+<p>We can do the same with vectors. We divide each number of a vector by its length. The direction stays, and the new length is exactly 1. This is called normalising, and the result is called a unit vector. The vector (3, 1) has the length 3.162, so it becomes (0.949, 0.316). Check it: 0.949² + 0.316² is 0.9 + 0.1, and that is 1.</p>
+<h3>Why the measures now agree</h3>
+<p>With cosine similarity we divided by both lengths. If both lengths are 1, there is nothing left to divide. So the dot product of two unit vectors is already the cosine. We save two square roots and a division for each comparison.</p>
+<p>With the Euclidean distance something similar happens. The squared distance of two vectors is |a|² + |b|² − 2 times their dot product. This is the same rule as (a − b)² = a² + b² − 2ab from school. With lengths of 1 this becomes 1 + 1 − 2 cos, so 2 − 2 cos.</p>
 {fx('Unit vectors link the measures', '|a &minus; b|<sup>2</sup> = 2 &minus; 2 cos(a, b)  when |a| = |b| = 1', 'So ranking by Euclidean distance equals ranking by cosine similarity.', key=True)}
+<p>Read what this means for the order of results. If the cosine becomes larger, the distance becomes smaller, always, without exception. The document with the highest cosine is therefore also the one with the smallest distance. The three measures give different numbers and the same ranking.</p>
+<p>The program normalises the question and the three pages and checks both statements.</p>
 {run('unit')}
+<p>In each line the last two numbers agree: 0.2111 twice for page A, 0.4000 twice for page B. The Euclidean distance now puts C first with 0.0000, although it was last before. The question (3, 1) and page C (6, 2) have become the same unit vector. They always had the same direction, and now their different lengths are gone.</p>
+<h3>What you do with this in practice</h3>
+<p>The usual procedure follows directly. You normalise each vector once, when you store it, and you normalise the question. During the search the database uses the dot product, the fastest of the operations. One comparison saves only a few billionths of a second, but a large search makes millions of comparisons.</p>
+<p>Many services already return normalised vectors, and OpenAI is one of them. You can test it in one line: calculate the length of a few vectors. If it is 1.000 each time, you have nothing to do.</p>
+<p>One point is often forgotten. If you shorten a Matryoshka vector or calculate the average of several vectors, the result no longer has the length 1. Normalise it again.</p>
+<h3>When you should leave the length alone</h3>
+<p>In some systems the length carries a meaning. A recommendation system may learn long vectors for films that nearly everybody likes and short ones for films with a small audience. With the dot product the popular film gets a natural bonus. If you normalise, this knowledge disappears. A few text models were also trained in this way. So the rule is not &ldquo;always normalise&rdquo;. It is &ldquo;do what the model card says&rdquo;.</p>
 {note('If your model was trained with dot product and does not normalise (some are), do not normalise its vectors yourself. Vector length then carries meaning, for example popularity or confidence. Follow the model card.', 'warn')}
 ''', kw=['normalisation', 'unit vector', 'L2 normalise', 'equivalence', 'dot product equals cosine'])
 
 K.lesson('pgvector', 'Distance operators in pgvector', f'''
-{talk('pgvector gives each measure its own operator. The arrow operator, less than minus greater than, is Euclidean distance. Less than equals greater than is cosine distance, which is one minus cosine similarity. Less than hash greater than is the negative inner product. It is negative on purpose, because PostgreSQL sorts from small to large and the biggest dot product should come first. Less than plus greater than is Manhattan distance. For binary vectors there are Hamming and Jaccard operators too. Every example below runs in real PostgreSQL with pgvector in your browser. Notice that cosine ranks page C first while Euclidean picks page A.')}
+<h3>Four signs for four measures</h3>
+<p>PostgreSQL does not know by itself how to compare vectors. The extension pgvector teaches it a new column type and a small family of operators. An operator is a sign between two values, like the plus sign. The sign <code>&lt;=&gt;</code> stands for cosine distance, <code>&lt;-&gt;</code> for the Euclidean distance, <code>&lt;#&gt;</code> for the dot product and <code>&lt;+&gt;</code> for the Manhattan distance.</p>
+<p>All of them return distances, so smaller is always better. That is not a matter of taste. In a database you sort with ORDER BY, and the normal order begins with the smallest value. The indexes for vectors can only deliver results in this order as well. So everything had to be turned into a distance.</p>
+<p>For cosine this is simple: the cosine distance is 1 minus the cosine similarity. The same direction gives 0, a right angle gives 1. For the dot product there is a trick that surprises everyone the first time. The operator returns it with a minus sign. The largest product, 20, becomes −20, and −20 is the smallest number and comes first.</p>
 {table(['Operator', 'Measure', 'Index operator class', 'Smaller means'], [
     ['&lt;-&gt;', 'Euclidean (L2) distance', 'vector_l2_ops', 'Closer'],
     ['&lt;#&gt;', 'Negative inner product', 'vector_ip_ops', 'Bigger dot product'],
@@ -156,21 +201,50 @@ K.lesson('pgvector', 'Distance operators in pgvector', f'''
     ['&lt;+&gt;', 'Manhattan (L1) distance', 'vector_l1_ops', 'Closer'],
     ['&lt;~&gt;', 'Hamming distance (bit)', 'bit_hamming_ops', 'Fewer different bits'],
     ['&lt;%&gt;', 'Jaccard distance (bit)', 'bit_jaccard_ops', 'More shared 1 bits']])}
+<p>The third column of the table will become important when we build indexes. Every index is made for exactly one of these measures. The last two rows are for binary vectors, which are the subject of the next lesson.</p>
+<h3>The same numbers in a real database</h3>
+<p>The first query compares the question (3, 1) with page C, the vector (6, 2), using all four operators. You know all results from the second lesson. Predict them before you press Step.</p>
 {pg('Every distance operator', OPS, {4: 'Euclidean distance between the tips: about 3.162.', 5: 'Minus the dot product: minus 20.', 6: 'The arrows point the same way, so cosine distance is 0.', 10: 'l2_normalize scales a vector to length 1.'})}
+<p>The Euclidean distance is 3.162, the negative dot product is −20, the cosine distance is 0 and the Manhattan distance is 4. The second query shows three useful functions. The vector (3, 4) has the length 5, because 3² + 4² = 25. Normalised, it becomes (0.6, 0.8). And the dot product of (1, 2) and (3, 4) is 3 + 8 = 11.</p>
+<h3>Sorting a table by similarity</h3>
+<p>Now the three pages are in a table, and we ask as a RAG system would ask: which ones are closest to the question.</p>
 {pg('Rank pages three ways', RANK, {2: 'round needs numeric, so the distance is cast first.', 7: 'ORDER BY the operator is what an index can speed up.', 10: 'A different measure, a different winner.', 13: 'Similarity = 1 minus cosine distance.'}, setup_sql=PAGES)}
+<p>The first result has the order C, A, B, from the smallest cosine distance to the largest. The second statement asks for the single nearest page with the other operator and receives A. In a small example this is a curiosity. In a real system it is a mistake that can go unnoticed for months, because each of the two queries returns something reasonable.</p>
+<p>The third statement turns the distance back into a similarity with 1 minus the value. People find 0.894 easier to understand than 0.106, so you often do this when you show the number to somebody. Do it only in the SELECT part. If you write ORDER BY 1 − distance DESC, the order is right, but PostgreSQL cannot use the index any more and compares the question with every row.</p>
+<h3>Your turn</h3>
+<p>The task asks for the largest dot product first. Think of the minus sign before you decide about the direction of sorting.</p>
 {pglab('Nearest by dot product', 'Return the <b>name</b> of every page ordered from the <b>largest dot product</b> with <code>[3,1]</code> to the smallest. Use the inner product operator so that an index could help.',
        "SELECT name FROM pages\nORDER BY name;", "SELECT name FROM pages\nORDER BY embedding <#> '[3,1]';", setup_sql=PAGES, hint='The negative inner product sorts the biggest dot product first when you order ascending.')}
+<p>If your list is the wrong way round, you have added DESC. The operator has already turned the order around, so the normal ascending order is right.</p>
 ''', kw=['pgvector operators', '<->', '<=>', '<#>', '<+>', 'cosine distance', 'negative inner product', 'vector_cosine_ops', 'operator class'])
 
 K.lesson('binary', 'Binary vectors, Hamming and Jaccard', f'''
-{talk('Sometimes a vector is squeezed into bits: every number becomes 1 if it is positive and 0 otherwise. This is called binary quantization and it shrinks a vector 32 times compared with float32 numbers. Binary vectors are compared with Hamming distance, the count of positions where the bits differ, which computers do very fast. Jaccard distance looks only at the 1 bits and asks how many are shared. Binary search is rough, so teams use it to find many candidates quickly and then re-score the best ones with the full vectors. The Quantisation chapter builds this two stage trick.')}
+<h3>A questionnaire with yes and no</h3>
+<p>Two people fill in a questionnaire with 1,000 questions, each with a scale from −10 to 10. To compare them exactly you would have to look at 1,000 differences. But suppose you only note for each question whether the answer was positive or negative. You lose much detail. Yet if two people agree in 950 of 1,000 signs, they are most probably very similar, and you can see that at a glance.</p>
+<p>This is the idea of binary vectors. Each number becomes a single bit: 1 if it is positive, 0 if it is not. A normal number takes 32 bits, so the vector becomes 32 times smaller. A vector with 1,024 numbers shrinks from 4,096 bytes to 128 bytes. The method is called binary quantisation.</p>
+<h3>Counting differences</h3>
+<p>To compare two rows of bits, we count the places where they differ. This is the Hamming distance, named after the mathematician Richard Hamming, who used it in 1950 to find errors in stored data. For 1011 and 1110 we go through the places: 1 and 1 are equal, 0 and 1 are different, 1 and 1 are equal, 1 and 0 are different. The distance is 2.</p>
+<p>A processor can do this for 64 places in a single step and then count the ones with another. For this reason a computer can compare millions of such vectors in the time in which it would compare perhaps a hundred thousand normal ones.</p>
+<p>The second measure for bits is the Jaccard distance. It is meant for cases where only the ones are interesting, for example a list of tags. We count the places where both have a 1 and divide by the places where at least one of them has a 1. For our two rows, places one and three are common, and all four places have a 1 in at least one row. So the similarity is 2 ÷ 4 = 0.5, and the distance is 1 − 0.5 = 0.5.</p>
 {pg('Hamming, Jaccard and binary_quantize', BITS, {2: 'Bits 1011 and 1110 differ in 2 positions.', 3: 'Jaccard distance is 1 minus shared ones over all ones.', 6: 'Positive numbers become 1, others 0.'})}
-{deep('Why distance gets strange in high dimensions', '<p>In two or three dimensions some points are clearly near and others far. In hundreds of dimensions, random points end up almost the same distance from each other. This is part of the curse of dimensionality, studied by Aggarwal, Hinneburg and Keim in 2001. Real embeddings are not random, so meaningful neighbours still stand out, but it explains why approximate indexes and good embedding models both matter. The program shows the ratio between the farthest and nearest random point shrinking as dimensions grow.</p>')}
+<p>The first result shows both numbers, 2 and 0.500. The second statement turns the vector (0.5, −0.2, 0.1, −0.9) into bits. The two positive numbers become 1, and the two negative ones 0, so the result is 1010. Notice what has been lost: the strong −0.9 and the weak −0.2 are now the same.</p>
+<h3>A rough search followed by an exact one</h3>
+<p>Because so much is lost, nobody relies on the bits alone. The method is used in two stages. In the first stage the bits quickly find 200 candidates out of ten million. In the second stage only these 200 are compared with the full vectors and sorted properly. The first stage may put the best document in place 37 without any harm. It only must not lose it. The chapter on quantisation builds this and measures how often it goes wrong.</p>
+<p>It works well with long vectors, from about 1,000 dimensions on. With only 100 dimensions there are too few signs to separate the documents.</p>
+<h3>Why many dimensions behave strangely</h3>
+<p>There is another surprise in high dimensions, and it concerns all measures. In a room you clearly notice who stands near you and who stands far away. The next program makes 300 random points, first in 2 dimensions and then in more and more, and compares the nearest with the farthest one.</p>
 {run('curse')}
+<p>In 2 dimensions the farthest point is 26 times as far away as the nearest. In 10 dimensions it is less than 4 times, and in 1,000 dimensions only 1.1 times. All points are nearly equally far away, and the word neighbour has almost lost its meaning.</p>
+<p>The reason lies in the addition. A distance in 1,000 dimensions is a sum of 1,000 small random differences. Sometimes they are large and sometimes small, and in such a long sum this evens out. With 100 coins you nearly always throw about 50 heads, too.</p>
+{deep('Why distance gets strange in high dimensions', '<p>In two or three dimensions some points are clearly near and others far. In hundreds of dimensions, random points end up almost the same distance from each other. This is part of the curse of dimensionality, studied by Aggarwal, Hinneburg and Keim in 2001. Real embeddings are not random, so meaningful neighbours still stand out, but it explains why approximate indexes and good embedding models both matter. The program shows the ratio between the farthest and nearest random point shrinking as dimensions grow.</p>')}
+<p>Real embeddings are not random, and that is what saves the search. Texts about the same subject lie together in groups, so there are real neighbours. But the effect explains two things that you will meet in the coming chapters: why the similarities of quite different texts often lie so close together, and why it is hard to divide such a space into clean regions.</p>
 ''', kw=['binary quantization', 'Hamming distance', 'Jaccard distance', 'bit vectors', 'curse of dimensionality'])
 
 K.lesson('choose', 'Choosing the measure', f'''
-{talk('In practice the choice is short. Use whatever the embedding model was trained with, which for almost every text model is cosine. If the vectors are normalised, use dot product or inner product for speed, since the ranking is identical. Use Euclidean distance for things like image features or coordinates where length matters. Use Hamming for binary codes. And make sure the database index is built for the same measure you query with. In pgvector an index built with vector_cosine_ops will not be used by a query that orders by the Euclidean operator.')}
+<h3>Ask the model first</h3>
+<p>After so many measures the decision is pleasantly short. The model was trained with one of them, and during the training its vectors were arranged so that this measure gives the right order. If you use another one, you look at a map through the wrong glasses. The model card names the measure. For text models it is nearly always the cosine.</p>
+<p>If the vectors have the length 1, you are free to choose between cosine and dot product, because the ranking is the same. Then choose what is faster in your database. In pgvector this is the inner product.</p>
+<p>If the length means something, for example in recommendations, take the dot product without normalising. For places on a map, for measured values from sensors or for some image features, the actual distance counts, so take the Euclidean one. And for bits there is Hamming.</p>
 {versus('Which measure when', ['', 'Cosine', 'Dot / inner product', 'Euclidean', 'Hamming'], [
     ['Typical use', 'Text embeddings', 'Normalised vectors, recommendation scores', 'Image features, coordinates', 'Binary codes'],
     ['Length matters', 'No', 'Yes', 'Yes', 'Not applicable'],
@@ -178,21 +252,32 @@ K.lesson('choose', 'Choosing the measure', f'''
     ['pgvector', '&lt;=&gt;', '&lt;#&gt;', '&lt;-&gt;', '&lt;~&gt;'],
     ['Pinecone metric', 'cosine', 'dotproduct', 'euclidean', 'not offered']],
     'Match the model card. Normalise, then dot product and cosine are the same.')}
+<h3>The index must know it too</h3>
+<p>An index is a prepared path through the vectors, and it was laid out for one measure. An index for cosine distance has connected those vectors that have similar directions. For a question about Euclidean distance these connections are of no use.</p>
+<p>pgvector takes this seriously. If the operator in your query does not fit the index, the index is simply ignored. The query still gives the correct result, only it compares the question with every single row. In your test with 1,000 rows this takes two milliseconds and nobody notices. With five million rows in production it takes many seconds. So look at the query plan with EXPLAIN after you have created an index, and check that its name appears there.</p>
 {note('The index operator class must match the query operator. An HNSW index with vector_cosine_ops helps ORDER BY embedding &lt;=&gt; q, but not ORDER BY embedding &lt;-&gt; q.', 'exam')}
+<h3>Two wrong beliefs</h3>
+<p>The first is that a similarity of 0.8 is good. There is no such general limit. In one model unrelated texts lie at 0.1, in another at 0.7. If you need a limit below which the system says &ldquo;I found nothing&rdquo;, take 50 questions with an answer and 50 without, look at the values, and set the limit between the two groups. Repeat this when you change the model.</p>
+<p>The second is that the exact measure makes a great difference. With normalised vectors, cosine, dot product and Euclidean distance give the same list. Teams sometimes spend a week comparing them and find no difference, because there cannot be one. The week would be better spent on the chunks or on the choice of the model.</p>
 ''', kw=['choosing a metric', 'model card', 'index operator class', 'Pinecone metric', 'FAISS metric'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Beginners learn that close vectors mean similar meaning. Intermediate learners know the four measures and when they agree. Professionals pick the measure from the model card and match it with the index. Experts reason about high dimensional geometry, anisotropy in embedding spaces and learned similarity functions.')}
+<h3>What the numbers begin to tell you</h3>
+<p>In the beginning you use cosine because everybody says so. Later you can explain why the result does not change when you use the dot product, and you know the case in which it does. At some point you see a list of similarities such as 0.71, 0.70, 0.70, 0.69 and understand without a test that this search did not really find anything, because nothing stands out.</p>
+<p>Experts go one step further and look at the whole cloud of vectors. In many models the vectors do not fill the space evenly. They all point roughly into the same region, like a flock of birds, and this is why unrelated texts get such high values. This is called anisotropy. Another effect is called hubness: some vectors turn up as a neighbour of almost everything. If the same useless chunk appears in every second answer, it may be such a hub, and it helps to look at it and remove or rewrite it.</p>
 {ladder(
     '<p>Arrows that point the same way mean similar things.</p>',
     '<p>Cosine, dot, Euclidean and Manhattan, normalisation, pgvector operators.</p>',
     '<p>Matching the model, index operator classes, binary vectors with Hamming, re-scoring.</p>',
     '<p>Curse of dimensionality, hubness and anisotropy in embedding spaces, learned metrics.</p>')}
 {grow('Compute cosine by hand.', 'Query pgvector with the right operator.', 'Choose measures and indexes for a production system.')}
+<h3>Look at your own vectors</h3>
+<p>In the following task you check with real embeddings what you have seen here with two numbers. The most interesting moment is the length. Only when you have printed it do you know whether the three measures have to agree.</p>
 {lab('Measure your own embeddings', 'Embed five sentences with any model from the last chapter. Compute cosine, dot product and Euclidean distance between the first sentence and the rest. Check whether the vectors already have length 1 (print their norms) and whether the three rankings agree.')}
 ''', kw=['beginner', 'expert', 'hubness', 'anisotropy'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>A vector is a direction and a length. Cosine looks at the direction, the dot product at both, and the distances look at the end points. If all vectors have the length 1, the three most important measures give the same order. Choose the measure that the model was trained with, and use the same one in the index and in the query.</p>
 {recap([
     '<b>Cosine</b>: angle only. <b>Dot</b>: angle and length. <b>Euclidean</b>: straight gap. <b>Manhattan</b>: block gap.',
     '<b>Normalised</b> vectors: dot = cosine, and L2 squared = 2 &minus; 2 cos, so the rankings agree.',
