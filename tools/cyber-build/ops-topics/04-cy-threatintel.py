@@ -1,4 +1,4 @@
-# Security Operations 2.1: threat intelligence. Checked against the MITRE ATT&CK Enterprise matrix (14 tactics) and its
+# Security Operations 2.1: threat intelligence. Checked against the MITRE ATT&CK Enterprise matrix (15 tactics since version 19, 2026) and its
 # history, Hutchins, Cloppert and Amin, Intelligence-Driven Computer Network Defense Informed by Analysis of Adversary
 # Campaigns and Intrusion Kill Chains (Lockheed Martin, 2011), Caltagirone, Pendergast and Betz, The Diamond Model of
 # Intrusion Analysis (2013), David Bianco, The Pyramid of Pain (2013), OASIS STIX 2.1 and TAXII 2.1, FIRST Traffic Light
@@ -54,14 +54,14 @@ print("\nOld IP indicators cause false alarms, because cloud addresses are reuse
 K.code('attack_coverage', r'''
 # Map detection rules to MITRE ATT&CK tactics and find the gaps
 TACTICS = ["Reconnaissance", "Resource Development", "Initial Access", "Execution", "Persistence",
-           "Privilege Escalation", "Defense Evasion", "Credential Access", "Discovery", "Lateral Movement",
-           "Collection", "Command and Control", "Exfiltration", "Impact"]
+           "Privilege Escalation", "Stealth", "Defense Impairment", "Credential Access", "Discovery",
+           "Lateral Movement", "Collection", "Command and Control", "Exfiltration", "Impact"]
 
 rules = {
     "Phishing attachment opened": ("T1566", "Initial Access"),
     "PowerShell encoded command": ("T1059.001", "Execution"),
     "New Run key": ("T1547.001", "Persistence"),
-    "Event log cleared": ("T1070.001", "Defense Evasion"),
+    "Event log cleared": ("T1685.005", "Defense Impairment"),
     "Brute force": ("T1110", "Credential Access"),
     "LSASS memory read": ("T1003.001", "Credential Access"),
     "Admin share login": ("T1021.002", "Lateral Movement"),
@@ -181,60 +181,109 @@ print("\nIP addresses change hands fastest, so their indicators age fastest. Beh
 ''')
 
 K.lesson('idea', 'What threat intelligence is, and the intelligence cycle', f'''
-{talk('Threat intelligence means knowledge about attackers that helps you defend. Raw data, such as a list of a million IP addresses, is not intelligence. It becomes intelligence when someone checks it, adds context, and makes it useful for a decision: block this domain today, patch this product first, or train staff on this new kind of scam. The idea comes from military and government intelligence, which works in a loop called the intelligence cycle. First, direction: decide what questions matter, such as which groups target banks in India. Second, collection: gather data from sources such as your own logs, vendor reports, government advisories from CERT-In, sharing groups and the open internet. Third, processing: clean it, remove duplicates and put it in a standard format. Fourth, analysis: connect the pieces and judge what they mean, with a level of confidence. Fifth, dissemination: give the right answer to the right people in the right form. Sixth, feedback: ask whether it helped and adjust the questions. A good example of intelligence in action is the SolarWinds case. In December 2020 the security company FireEye found that its own tools had been stolen, traced the intrusion to a poisoned SolarWinds software update, and published detailed indicators and detection rules within days. Thousands of other defenders used that intelligence to check their own networks.')}
-{src('Hutchins, Cloppert and Amin, Lockheed Martin (2011), Caltagirone, Pendergast and Betz, The Diamond Model of Intrusion Analysis (2013), David Bianco, The Pyramid of Pain (2013), MITRE ATT&amp;CK Enterprise matrix, OASIS STIX 2.1 and TAXII 2.1 standards, FIRST Traffic Light Protocol 2.0 (2022), US ICD 203, MISP project, Conficker Working Group Lessons Learned (2010), FireEye and Mandiant SolarWinds disclosures (December 2020).')}
-{safe('The programs use made up indicators from documentation address ranges such as 203.0.113.0/24 and example domains. Use real indicator feeds only on networks you are responsible for.')}
+<h3>The note on the lamp post</h3>
+<p>In a street with allotment gardens a note is hanging on a lamp post. &ldquo;On Tuesday somebody was here in a white van. He says he checks the water meters. He does not. He has a clipboard and is very friendly. Mrs. Brandl, plot 14.&rdquo; Nobody asked Mrs. Brandl to write it. But on Thursday a white van stops at plot 31, a friendly man gets out with a clipboard, and an old man says through the fence: &ldquo;I know about you.&rdquo; The van drives on.</p>
+<p>What made the difference is not the fence of plot 31. It is what happened at plot 14.</p>
+<p>Defending computers works the same way. An attack that hits one bank today may be at the next bank tomorrow, with the same mail, the same server, the same trick. Knowledge about attackers that helps you to defend yourself is called threat intelligence.</p>
 {wwh('<b>Threat intelligence</b> is checked, explained knowledge about attackers, their tools and their methods, given to the people who need it to make a defence decision.',
      'Defenders cannot watch everything. Intelligence tells them which threats are likely, which clues to look for, and which weaknesses to fix first.',
      'Run the intelligence cycle: set questions, collect, process, analyse with confidence levels, share in standard formats, and get feedback.')}
+<h3>A list is not yet knowledge</h3>
+<p>Look at the note once more. It does not say &ldquo;white vans are dangerous&rdquo;. There are thousands of white vans. It says what the man claims, that it is not true, how he can be recognised, and who saw it. You can do something with that.</p>
+<p>A file with a million addresses is a million white vans. It becomes knowledge when somebody has checked it, when it says where it comes from and how old it is, and when somebody can decide something with it: block this today, install that update first, warn the people in accounts.</p>
+<p>So it goes round in a circle, and the circle has six stations. What do we want to know. Collect. Tidy up. Understand. Tell the right people. Ask whether it helped. Most of the time it is the first station that is skipped. Then you have a very good answer to a question that nobody asked.</p>
+<h3>Four listeners, four languages</h3>
 {table(['Level', 'Audience', 'Question it answers', 'Example'], [
     ['Strategic', 'Board and leaders', 'Who might attack us and why, what is the business risk?', 'Ransomware groups are targeting hospitals this year'],
     ['Operational', 'Security managers', 'What campaign is coming and how does it work?', 'A phishing wave with fake tax refund emails starts next week'],
     ['Tactical', 'SOC and hunters', 'Which techniques do they use?', 'They use PowerShell and scheduled tasks to persist'],
     ['Technical', 'Tools and SIEM', 'Which exact clues can we block?', 'Domain update-checker.example, file hash e3b0...']])}
+<p>Read the table from the point of view of the listener. If you tell the board about a file hash, they will look at their watches. If you tell the firewall that &ldquo;ransomware groups are targeting hospitals this year&rdquo;, it does nothing. The same event has to be told four times, each time differently: for the board as a risk with a price, for the security manager as a wave that is coming, for the analysts as a way of working, and for the machine as an exact pattern.</p>
+{safe('The programs use made up indicators from documentation address ranges such as 203.0.113.0/24 and example domains. Use real indicator feeds only on networks you are responsible for.')}
+{src('Hutchins, Cloppert and Amin, Lockheed Martin (2011), Caltagirone, Pendergast and Betz, The Diamond Model of Intrusion Analysis (2013), David Bianco, The Pyramid of Pain (2013), MITRE ATT&amp;CK Enterprise matrix, OASIS STIX 2.1 and TAXII 2.1 standards, FIRST Traffic Light Protocol 2.0 (2022), US ICD 203, MISP project, Conficker Working Group Lessons Learned (2010), FireEye and Mandiant SolarWinds disclosures (December 2020).')}
 ''', kw=['threat intelligence', 'intelligence cycle', 'direction', 'collection', 'processing', 'analysis', 'dissemination', 'feedback', 'strategic', 'operational', 'tactical', 'technical', 'SolarWinds', 'FireEye'])
 
 K.lesson('pyramid', 'Indicators and the Pyramid of Pain', f'''
-{talk('An indicator of compromise, IOC for short, is a clue that an attack happened or is happening: a file hash, an IP address, a domain name, a strange file path or registry key. Indicator feeds share these clues, and the program below matches a feed against logs. But not all clues are equal. In 2013 David Bianco drew the Pyramid of Pain. At the bottom are file hashes. They are exact and easy to block, but an attacker can change one byte of the malware and get a new hash in seconds, so blocking a hash causes almost no pain. Above that are IP addresses, which cost a few minutes to change, and domain names, which cost a little money. Higher up are artefacts the attack leaves on the network and on machines, then the attacker’s tools, and at the top their tactics, techniques and procedures, TTPs, which means the way they work. Changing how they work is slow and expensive for an attacker. So the higher up the pyramid a defender can detect, the more pain they cause. Indicators also go stale. Cloud IP addresses are handed to new, innocent owners within days, so an old IP indicator causes false alarms. Good teams give each indicator an expiry date, as the program below does.')}
+<h3>The thief who changes his cap</h3>
+<p>A shoplifter is wearing a red cap. The shops in the street phone each other: watch out, red cap. The next day he comes with a blue one. That cost him nothing.</p>
+<p>Then they notice that he always carries a certain bag that is lined with foil. That is better. He needs a new bag, and he has to make it.</p>
+<p>Then somebody notices how he works. He always comes ten minutes before closing time, always lets a glass fall, and always reaches for the shelf while everybody is looking at the pieces. Now he has a problem. He can change his cap in a second. Unlearning in a week what he has been doing for eleven years is something he cannot do.</p>
+<p>In 2013 David Bianco drew this thought as a pyramid. It is called the Pyramid of Pain, and what is meant is the pain of the attacker.</p>
 {viz('cypyramid')}
+<p>Leave it at hash values and play. At the bottom is the cap: a file has a fingerprint, the attacker changes one byte, it has a new one. One level up are addresses, a new server is rented in minutes. Then domain names, a few hundred rupees. Then traces he leaves in the system. Then his tools. Right at the top is the way he works, called TTPs, tactics, techniques and procedures. Now choose TTPs in the selection. To get past you now, he has to learn a new trade.</p>
+<p>That does not mean that the caps are useless. They are quick, a machine can block ten thousand of them, and many thieves are lazy. But whoever only collects caps has the same work again tomorrow.</p>
+<h3>Checking the list against your own log</h3>
+<p>A single clue like this is called an indicator of compromise, IOC.</p>
 {run('ioc_match')}
+<p>The program compares a list with a log and finds three matches. A connection to 203.0.113.80, a lookup of the domain <code>update-checker.example</code>, and a file with a known fingerprint on PC-9. Three different machines, by the way. That would be the next question: what do 10.0.0.22, 10.0.0.31 and PC-9 have to do with each other.</p>
+<p>And one clue was not used at all: 198.51.100.66 is 75 days old and was good for 14.</p>
+<h3>Milk and honey</h3>
+<p>Why does it throw something away? Because an address on the internet changes its tenant. The server from which somebody sent malware in September belongs to a flower shop in November. Whoever still blocks it annoys a flower shop.</p>
+<p>So clues have a best before date, and it differs. The address is milk. The domain is cheese. The fingerprint of a file is honey, because the same file will always have the same fingerprint, no matter how old it is.</p>
 {run('ioc_decay')}
+<p>It calculates with half lives. For an address 7 days: after a week it is worth half, after 30 days 0.05. For a domain 30 days, for a file 180. If you throw out everything that has fallen below a tenth, addresses go after 23 days, domains after 100, files after almost 600. The half lives are estimates. You adjust them by looking at which old clues still found something real at your place.</p>
 {fxs(fx('Indicator usefulness', 'U(t) = 2<sup>&minus;t / h</sup>', 'With a half life of h = 7 days, an IP indicator is worth 0.25 after 14 days.', key=True),
      fx('When to retire', 't = h &middot; log<sub>2</sub>(1 / U<sub>min</sub>)', 'For h = 7 and U<sub>min</sub> = 0.1: t &asymp; 23.3 days.', key=True))}
+<p>The first card is a plain halving. Two half lives, half of a half, 0.25. The second turns it round and asks after how many halvings a tenth is left. That is about 3.3, and 3.3 times 7 days makes the 23.</p>
 ''', kw=['IOC', 'indicator of compromise', 'Pyramid of Pain', 'David Bianco', 'hash', 'IP address', 'domain', 'artefacts', 'tools', 'TTPs', 'indicator expiry', 'half life'])
 
 K.lesson('models', 'Models of an attack: Kill Chain, Diamond and ATT&amp;CK', f'''
-{talk('To describe attacks in the same words, defenders use models. In 2011 three Lockheed Martin analysts, Eric Hutchins, Michael Cloppert and Rohan Amin, described the Cyber Kill Chain, borrowing a military term. An intrusion has seven links: reconnaissance, weaponisation, delivery, exploitation, installation, command and control, and actions on objectives. The attacker needs every link, but the defender only needs to break one, and breaking an early link causes less harm, as the animation shows. In 2013 Sergio Caltagirone, Andrew Pendergast and Christopher Betz published the Diamond Model, which says every intrusion event has four corners: an adversary, a capability such as malware, infrastructure such as servers, and a victim. Knowing one corner helps find the others. For example, a server used against one victim may reveal other victims. The most used model today is MITRE ATT&amp;CK, started inside MITRE in 2013 and made public in 2015. It is a large, free knowledge base built from real incidents. Its Enterprise matrix has 14 tactics, which are the attacker’s goals, from reconnaissance to impact, and hundreds of techniques and sub techniques under them, each with an ID such as T1110 for brute force. Teams tag every detection rule with its technique, which shows coverage and gaps, as in the second animation and program.')}
+<h3>How do you describe a burglary?</h3>
+<p>After a burglary three neighbours tell the policeman about it, and each one tells it differently. The first tells it as a sequence: first he looked at the house, then he got the ladder, then he was in. The second tells who was involved: the man, his ladder, his van, and the old lady. The third used to be a policeman himself and says: &ldquo;Entry through a tilted window, that is number 27 on the list.&rdquo;</p>
+<p>All three are right. Three models of an attack do exactly these three things.</p>
+<h3>The chain</h3>
+<p>In 2011 three people at Lockheed Martin described the Cyber Kill Chain. An attack has seven links: scouting, building the tool, delivering it, letting it work, settling in, connecting home, and then what it was all about. The attacker needs every link. You need to break only one.</p>
 {viz('cykillchain')}
-{viz('cyattackmap')}
-{run('attack_coverage')}
+<p>Leave the control that works at the mail filter. The chain breaks at link 3, nobody has even seen the mail, there is nothing to clean up. Then choose the DNS filter. Now it holds until link 6. The data stays in the house, but the laptop is infected and has to be set up again. Then choose none. The wages list is gone. The earlier it breaks, the cheaper it is.</p>
 {fxs(fx('Breaking several links', 'P(attack succeeds) = &Pi; (1 &minus; b<sub>i</sub>)', 'Three independent controls that each stop 70%: 0.3<sup>3</sup> = 0.027. Layers multiply.', key=True),
-     fx('Coverage', 'coverage = tactics with at least one rule / 14', '9 of 14 tactics &asymp; 64.3%. Count techniques too, not only tactics.'))}
+     fx('Coverage', 'coverage = tactics with at least one rule / 15', '9 of 15 tactics = 60%. Count techniques too, not only tactics.'))}
+<p>The first card shows why you do not put everything into one link. Three controls, each stops 70 percent. That sounds like three mediocre things. But an attack has to get past all three: 0.3 × 0.3 × 0.3 = 0.027. Not even 3 percent get through. This only holds if the three do not have the same weakness. If all of them read the same list, they are blind to the same thing.</p>
+<h3>The four corners</h3>
+<p>In 2013 Sergio Caltagirone, Andrew Pendergast and Christopher Betz added the Diamond Model. Every event has four corners: an attacker, a tool, the infrastructure he uses, and a victim. If you know one corner, you pull on it, and the others follow. You know the server. Who else has been talking to this server? There are two more victims who do not know it yet.</p>
+<h3>The big list</h3>
+<p>The third is the former policeman. MITRE ATT&CK is a free collection of everything that has really been observed in attacks. At the top are the tactics, which means what the attacker wants at the moment: get in, stay, hide, steal passwords. Below them are hundreds of techniques, which means how he does it, each with a number. T1110 is trying out passwords.</p>
 {table(['Model', 'Year', 'Main idea', 'Good for'], [
     ['Cyber Kill Chain', '2011', 'Seven links, break any one', 'Explaining layered defence, planning controls'],
     ['Diamond Model', '2013', 'Adversary, capability, infrastructure, victim', 'Linking events, finding more of a campaign'],
-    ['MITRE ATT&amp;CK', '2013 internal, 2015 public', '14 tactics, hundreds of techniques from real cases', 'Detection coverage, hunting, red and blue teams sharing words']])}
+    ['MITRE ATT&amp;CK', '2013 internal, 2015 public', '15 tactics, hundreds of techniques from real cases', 'Detection coverage, hunting, red and blue teams sharing words']])}
+<p>The use of the number is that two people who have never met mean the same thing. And you can lay your own detection rules on top of it.</p>
+{viz('cyattackmap')}
+<p>At the beginning all the boxes are grey. Then nine rules come in one after another, and each colours a box. With rule 6 something happens that you should notice: the count does not go up. Rule 5 and rule 6 both belong to stealing passwords. Two guards at the same door. At the end 8 of 15 are coloured.</p>
+{run('attack_coverage')}
+<p>The program prints the same as a list, 53.3 percent, and underneath it the gaps by name: scouting, preparing resources, gaining more rights, staying hidden, looking around, collecting, and taking away. The first two hardly take place in your network at all, nobody can write a rule for that. The other five are the shopping list for the next months.</p>
+<p>Until early 2026 the matrix had 14 tactics. Then MITRE split one of them, &ldquo;Defense Evasion&rdquo;, into two: Stealth, not being noticed, and Defense Impairment, damaging the guards. That makes sense. Tiptoeing past the dog and poisoning the dog are not the same thing. Numbers changed too. Clearing the Windows log used to be T1070.001 and is now T1685.005. If you have rules with old numbers, you have to go through them once.</p>
+<p>And do not be too pleased about a full board. A box with one rule is coloured, but underneath it there may be thirty techniques.</p>
 ''', kw=['Cyber Kill Chain', 'Lockheed Martin', 'Diamond Model', 'adversary', 'capability', 'infrastructure', 'victim', 'MITRE ATT&CK', 'tactics', 'techniques', 'T1110', 'coverage'])
 
 K.lesson('share', 'Sharing intelligence: STIX, TAXII, TLP and MISP', f'''
-{talk('Intelligence is worth more when it is shared, because an attack seen at one bank today may reach another bank tomorrow. Sharing needs a common language and clear rules. STIX, Structured Threat Information Expression, now at version 2.1 and run by the standards body OASIS, is a JSON format for objects such as indicators, malware, threat actors, attack patterns and the relationships between them. TAXII is the matching protocol for sending STIX over the internet. The open source platform MISP, widely used by CERTs and companies, stores and shares intelligence and speaks STIX. Rules about who may see what come from the Traffic Light Protocol. Its version 2.0, published by FIRST in August 2022, has five labels. TLP:RED means only the named people. TLP:AMBER+STRICT means only inside your own organisation. TLP:AMBER means your organisation and clients who need it. TLP:GREEN means your community, but not public. TLP:CLEAR means anyone. Sharing groups exist for many sectors, called ISACs, Information Sharing and Analysis Centres, such as the financial sector FS-ISAC. In India, CERT-In publishes advisories and vulnerability notes, and sector CSIRTs cover areas such as finance and power. A last word on quality: a feed with many false indicators can do harm, for example by blocking a popular content delivery network, so test feeds before you let them block anything automatically.')}
+<h3>The recipe with a condition</h3>
+<p>A neighbour gives you the recipe for her plum cake. &ldquo;But not to Gerda.&rdquo; You nod. Next week Gerda has the recipe. You will never get another one from this neighbour, and not only that: she will tell the others why.</p>
+<p>Sharing warnings lives on trust, and trust needs two things. You have to understand each other, and you have to stick to who may know it.</p>
+<h3>The same form for everyone</h3>
+<p>For understanding there is STIX, a fixed form for describing an indicator, a malware, a group and how they are connected. It is looked after by the standards body OASIS. To send it, there is TAXII. And there is a free program in which many authorities and companies collect and exchange such reports, MISP.</p>
 {run('stix_share')}
+<p>You see the note on the lamp post as a machine reads it. <code>type</code> says that it is an indicator. <code>pattern</code> says what to look for, a certain domain name. <code>valid_from</code> and <code>valid_until</code> say from when until when, 15 November 2026 to 13 February 2027. That is 90 days, so the best before date is printed on it. And the receiver writes underneath with whom he may share it.</p>
+<h3>Five colours</h3>
 {table(['TLP 2.0 label', 'Who may receive it'], [
     ['TLP:RED', 'Only the people present or named, no further sharing'],
     ['TLP:AMBER+STRICT', 'Only the recipient’s own organisation'],
     ['TLP:AMBER', 'The recipient’s organisation and its clients, on a need to know basis'],
     ['TLP:GREEN', 'The wider community, but not public channels'],
     ['TLP:CLEAR', 'Anyone, it may be published']])}
+<p>This is the Traffic Light Protocol, version 2.0 from the year 2022. Red: it stays in this room. Amber with STRICT: it stays in your organisation. Amber: your organisation and those customers who need it. Green: the community, but not on the internet. Clear: everybody.</p>
+<p>The colour is chosen by the one who gives it, not by the one who gets it. And if you would like to pass it on further than allowed, you ask. That takes one mail and is almost always answered with yes.</p>
+<p>Why does somebody mark a warning red at all? Because the attacker reads too. If it says on the internet that server X has been recognised, he moves out this evening. Sometimes you want him to stay there a little longer, because somebody is just looking at who else is talking to him.</p>
+<h3>Who is in the circle</h3>
+<p>Banks, hospitals, energy suppliers and others have groups in which they warn each other, often called ISACs. The national emergency teams such as CERT-In send out warnings to everybody. It works by giving and taking. Whoever only listens and never says &ldquo;it was at our place on Tuesday&rdquo; gets the plum cake without the recipe at some point.</p>
 ''', kw=['STIX 2.1', 'TAXII', 'OASIS', 'MISP', 'Traffic Light Protocol', 'TLP 2.0', 'TLP:RED', 'TLP:AMBER+STRICT', 'TLP:CLEAR', 'ISAC', 'FS-ISAC', 'CERT-In advisories', 'feed quality'])
 
 K.lesson('analysis', 'Analysis with confidence: sources, Bayes and hunting', f'''
-{talk('An intelligence report must say how sure it is. Two simple tools help. The NATO Admiralty code rates the source from A, completely reliable, to F, reliability cannot be judged, and the information itself from 1, confirmed by other sources, to 6, truth cannot be judged. So B2 means a usually reliable source with probably true information. Analysts also use careful words for likelihood, such as likely or almost certain, following standards such as the US ICD 203. Under the words sits Bayes’ rule. Start with a prior chance that an IP is malicious. Each independent report multiplies the odds by a likelihood ratio, which says how much more likely that report is if the IP is really bad. A strong source might have a ratio of 4, your own sandbox seeing it call home a ratio of 9, and a source you know nothing about a ratio of 1, which changes nothing. The program below shows the chance climbing from 20 percent to over 90 percent. One trap is counting the same evidence twice: two feeds that copy each other are one source. Intelligence also drives threat hunting. A hunter starts with a hypothesis from intelligence, such as this group uses scheduled tasks for persistence, searches the logs for it, and either finds an intruder or writes a new rule so the SIEM watches for it from now on. Some clues can be found by pattern alone, like domains that malware makes up by itself, called a domain generation algorithm or DGA. The Conficker worm in 2008 and 2009 made up to 50000 names a day, and defenders had to work out its algorithm to block them in advance.')}
-{run('confidence')}
-{viz('cydga')}
-{run('dga_detect')}
-{fxs(fx('Bayes with odds', 'posterior odds = prior odds &times; LR<sub>1</sub> &times; LR<sub>2</sub> &times; ...', 'Prior 0.2 gives odds 0.25. After ratios 4 and 9: odds 9, so P = 0.9.', key=True),
-     fx('Odds and probability', 'odds = p / (1 &minus; p), p = odds / (1 + odds)', 'odds 1 means p = 0.5.', key=True),
-     fx('Letter entropy', 'H = &minus;&Sigma; p<sub>c</sub> log<sub>2</sub> p<sub>c</sub>', 'google: 1.918 bits per letter. 12 different letters: log<sub>2</sub> 12 &asymp; 3.585, the maximum for that length.'))}
+<h3>Will it rain?</h3>
+<p>You want to know whether to take the washing in. The weather app says rain. Your knee hurts. The neighbour, who always says that it will rain, says that it will rain. The swallows are flying low. What do you do with that?</p>
+<p>You weigh it up. The app is right more often than not. The swallows too, a little. The neighbour says it every day, so his sentence contains nothing. And if the neighbour got his knowledge from the same app, he does not count a second time either.</p>
+<p>In an analysis you do this openly, so that others can check it.</p>
+<h3>Two marks for every report</h3>
+<p>The first mark goes to the source, from A, completely reliable, to F, cannot be judged. The second goes to the information, from 1, confirmed by others, to 6, cannot be judged. This comes from the military and is called the Admiralty code.</p>
 {table(['Admiralty source reliability', 'Information credibility'], [
     ['A completely reliable', '1 confirmed by other sources'],
     ['B usually reliable', '2 probably true'],
@@ -242,20 +291,41 @@ K.lesson('analysis', 'Analysis with confidence: sources, Bayes and hunting', f''
     ['D not usually reliable', '4 doubtful'],
     ['E unreliable', '5 improbable'],
     ['F reliability cannot be judged', '6 truth cannot be judged']])}
+<p>That the two are kept apart is the clever thing about it. A very reliable friend can pass on nonsense that he has heard somewhere: A4. An anonymous letter can be right and confirmed by three others: F1.</p>
+<h3>Weighing with numbers</h3>
+{run('confidence')}
+<p>The question is whether an address is malicious. Before there is any report the chance is 20 percent, because one in five on this kind of list turned out to be bad. As odds that is 0.25, one to four. Then comes a reliable feed. Its report occurs four times as often with bad addresses as with good ones, so times 4: odds of 1, that is 50 percent. Then your own test environment sees how a malware calls exactly there. Times 9: odds of 9, that is 90 percent. Then comes a source about which nobody knows anything. Times 1. It stays at 90.</p>
+<p>The neighbour who always says it will rain is a times 1.</p>
+{fxs(fx('Bayes with odds', 'posterior odds = prior odds &times; LR<sub>1</sub> &times; LR<sub>2</sub> &times; ...', 'Prior 0.2 gives odds 0.25. After ratios 4 and 9: odds 9, so P = 0.9.', key=True),
+     fx('Odds and probability', 'odds = p / (1 &minus; p), p = odds / (1 + odds)', 'odds 1 means p = 0.5.', key=True),
+     fx('Letter entropy', 'H = &minus;&Sigma; p<sub>c</sub> log<sub>2</sub> p<sub>c</sub>', 'google: 1.918 bits per letter. 12 different letters: log<sub>2</sub> 12 &asymp; 3.585, the maximum for that length.'))}
+<p>The cards show the two steps: change the chance into odds, multiply, change back. And the most frequent mistake is not in the calculation. It is in the word &ldquo;independent&rdquo;. Feed A and feed B both report the address. Later it turns out that B copies from A. Then you were not twice as sure. You read the same note on two lamp posts.</p>
+<h3>Names that nobody would think up</h3>
+<p>Some malware does not have its master&rsquo;s address written inside it. It calculates several hundred domain names every day, and the master registers one of them. If you block one, there is another tomorrow. This is called a domain generation algorithm, DGA. But such names look like it. People think up names that can be spoken.</p>
+{viz('cydga')}
+<p>The program measures how varied the letters are, the entropy, and adds a surcharge if vowels are almost missing or digits stand in between. <code>google.com</code> gets 1.92. <code>xkqzvbtrwplm.com</code> gets 4.58. With the threshold at 3.5 all four made up names are caught and none of the real ones.</p>
+<p>Now push the threshold down to 3. <code>timesofindia.com</code> is caught, 3.19, a perfectly honest newspaper with a long name. Then push it up to 4.5. Two of the made up ones slip through, <code>bwuzhfaiyeqo.com</code> with 3.58 and <code>zzqjxkwv.com</code> with 3.75. There is no position at which everything is right for ever. You choose which mistake you would rather have.</p>
+{run('dga_detect')}
+<p>The table has the measurements of all ten names. Look at <code>bwuzhfaiyeqo.com</code>: 42 percent vowels, no digits, so no surcharge at all. It is caught with 3.58 against 3.5, by a hair&rsquo;s breadth. A real detector therefore also asks how old the domain is and how many machines in the house are asking for it. One single computer that wants to know two hundred names at night that do not exist needs no entropy.</p>
+<h3>Going hunting</h3>
+<p>With all this you can also go looking without there being an alarm. You begin with a guess: &ldquo;If somebody had settled in at our place the way it says in this report, then there would be a scheduled task with a random name.&rdquo; Then you go and look. If you find nothing, you have still gained something. You now know that you are able to see it, or you know that you are not.</p>
 ''', kw=['confidence', 'Admiralty code', 'source reliability', 'information credibility', 'ICD 203', 'estimative language', 'Bayes', 'likelihood ratio', 'odds', 'threat hunting', 'hypothesis', 'DGA', 'Conficker', 'entropy'])
 
 K.lesson('versus', 'Kinds of intelligence sources compared', f'''
-{talk('Intelligence comes from many places, each with strengths and weaknesses. Your own telemetry is the most relevant but sees only what reached you. Commercial feeds are broad but costly and vary in quality. Open source intelligence is free but noisy. Government and sharing groups are trusted but can be slower. A mature team blends them and measures which ones actually led to detections.')}
+<h3>Whom do you ask when you are in a strange town?</h3>
+<p>You can look out of the hotel window. That is most certainly right, but you only see one street. You can buy a travel guide. You can read what strangers write on the internet. You can go to the tourist office. Or you ask somebody who lives here. Nobody asks only one.</p>
 {versus('Where intelligence comes from', ['', 'Own telemetry', 'Commercial feeds', 'Open source (OSINT)', 'Government and CERTs', 'Sharing groups (ISACs)'], [
     ['Relevance to you', 'Highest', 'Medium', 'Low to medium', 'Medium', 'High for your sector'],
     ['Cost', 'Staff time', 'High', 'Free', 'Free', 'Membership fee'],
     ['Speed', 'Real time', 'Fast', 'Varies', 'Can be slower', 'Fast within members'],
     ['Main risk', 'Sees only what reached you', 'False positives, duplicates', 'Noise, unverified claims', 'Broad, generic advice', 'Depends on members sharing']],
     'Start from your own logs, add CERT-In and sector sharing, and pay for commercial feeds only when you can show they produce detections you would otherwise miss.')}
+<p>The first column is the window. What turned up in your own log concerns you, without any doubt. But it only shows what got as far as you. That is why the last row says it: every source has a blind spot, and they are in different places.</p>
+<p>For the order there is a simple rule. First your own logs, because otherwise you cannot even check a warning. Then what is free and comes from people who know what they are doing: the national emergency team, the group of your branch. And bought feeds only when you can say what they would have found last quarter that the others did not find. This is easy to test. Most providers let you try for a month. Lay the list over your old logs and count.</p>
 ''', kw=['comparison', 'OSINT', 'commercial feeds', 'telemetry', 'CERT-In', 'ISAC'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that defenders share warnings about attackers. A student can match indicators, map rules to ATT&amp;CK and update confidence with Bayes. A working analyst writes reports with confidence levels, runs hunts and manages feeds. Experts track whole groups across years, link campaigns, and advise leaders on strategic risk.')}
+<p>A child learns: do not go with a stranger, not even if he has a puppy. That is threat intelligence of the best kind. It does not describe the man, it describes the trick.</p>
 {ladder(
     '<p>Defenders tell each other about tricks and bad websites they have seen, so others can block them early, like neighbours warning each other about a thief in the area.</p>',
     '<p>The intelligence cycle and four levels, IOCs and their decay, Pyramid of Pain, Kill Chain, Diamond Model, ATT&amp;CK coverage, STIX and TLP 2.0, Admiralty code, Bayes with odds, DGA scoring.</p>',
@@ -267,10 +337,25 @@ K.lesson('levels', 'From beginner to expert', f'''
 ''', kw=['beginner', 'expert', 'attribution', 'campaign tracking'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the ferry offices of Nafplio</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Nafplio in Greece there are nine small offices that sell boat trips and tickets for the islands. They are competitors. They greet each other, and that is all. In May at the office of Despina a mail comes in: a travel agency from Vienna is asking for a group booking, 38 people, list attached. Despina opens the list. It does not open properly. In the evening somebody has sent invoices with a different account number from her mailbox.</p>
+<p>Her nephew Aris cleans it up over the weekend. Then he says: &ldquo;They wrote to all nine of you.&rdquo; &ldquo;I am not telling Kostas that this happened to me,&rdquo; says Despina. Aris makes a suggestion. She only says what came, not what happened.</p>
+<p>On Monday she stands in Kostas&rsquo;s office with a sheet of paper. A travel agency from Vienna. 38 people. The list does not open. Kostas goes pale. He has the mail in his inbox and wanted to answer it after his coffee.</p>
+<p>The nine agree on a sheet that is passed on. At first it says only &ldquo;Vienna, 38 people&rdquo;. Two weeks later comes a mail from Lyon, 42 people. Nobody recognises it. The office by the fountain is caught. Aris crosses out &ldquo;Vienna&rdquo; and writes: &ldquo;A group that we do not know, that is in a hurry, and a list as an attachment that has to be opened to see the names.&rdquo; After that come Turin, Kraków and Bristol. None of them gets through.</p>
+<p>Then they argue. Kostas has shown the sheet to his brother in law, who has an office in another port and tells it to everybody. Two days later the mails have a link instead of an attachment. It may be a coincidence. Despina draws two boxes on the sheet: &ldquo;only us nine&rdquo; and &ldquo;may be passed on&rdquo;. From then on somebody ticks one every time.</p>
+<p>In July, somebody reports a telephone number from which strange calls come. Three offices block it. In September a regular customer from Patras complains that he cannot get through any more. He has a new number, and it is this one. Aris adds a column for the date. Numbers are crossed out after a month.</p>
+<p>In the autumn, Despina tells the others what happened to her in May. Kostas says nothing for a moment. Then he tells what happened to him in the year before.</p>
+<h3>A wrong belief: &ldquo;We need more feeds&rdquo;</h3>
+<p>A company subscribes to five lists with four million clues. The SIEM reports 900 matches a day. 890 of them are flower shops. The analysts close them unread. Among the remaining ten was the real one.</p>
+<p>More caps do not help. What helps is a question (&ldquo;How would somebody get at our payments?&rdquo;), a few sources that are checked, a date on every clue, and somebody who counts at the end of the month what it was good for. If a source has not found anything real in three months, you cancel it, no matter how impressive its number is.</p>
+<h3>What you should take with you</h3>
+<ul><li>Knowledge is what helps somebody decide. Everything else is a list.</li><li>The higher up in the pyramid, the more it hurts him. Describe the trick, not the cap.</li><li>Clues go off. Addresses in weeks, files in years.</li><li>An early link that breaks is a cheap one.</li><li>Numbers from ATT&CK make sure that everybody means the same thing. A coloured box is a start.</li><li>Say how sure you are, and do not count the same source twice.</li><li>The one who gives decides who may know it.</li></ul>
+<p>Something for today: think of the last false message you received, the parcel, the bank, the grandchild with a new number. Write one sentence for your family that would also fit the next one, although it will look quite different. If a name or a number appears in it, it is still a cap.</p>
 {recap([
     '<b>Intelligence</b>: checked knowledge that supports a decision. Cycle: direction, collection, processing, analysis, dissemination, feedback. Levels: strategic, operational, tactical, technical.',
     '<b>Indicators</b>: hashes, IPs, domains, artefacts, tools, TTPs. Pyramid of Pain (Bianco 2013): higher hurts the attacker more. Decay U = 2<sup>&minus;t/h</sup>, give expiry dates.',
-    '<b>Models</b>: Kill Chain (2011, 7 links), Diamond (2013, 4 corners), ATT&amp;CK (14 tactics, technique IDs). Layers multiply: &Pi;(1 &minus; b<sub>i</sub>).',
+    '<b>Models</b>: Kill Chain (2011, 7 links), Diamond (2013, 4 corners), ATT&amp;CK (15 tactics, technique IDs). Layers multiply: &Pi;(1 &minus; b<sub>i</sub>).',
     '<b>Sharing</b>: STIX 2.1 objects over TAXII, MISP, TLP 2.0 (RED, AMBER+STRICT, AMBER, GREEN, CLEAR), ISACs, CERT-In.',
     '<b>Analysis</b>: Admiralty A to F and 1 to 6, estimative words, Bayes with odds and likelihood ratios, no double counting. Hunting from hypotheses. DGA scoring (Conficker).'],
     'Security Operations 2.2: cloud security, the shared responsibility model and the mistakes behind most cloud breaches.')}
@@ -278,7 +363,7 @@ K.lesson('recap', 'Chapter summary', f'''
 ''', kw=['summary', 'recap'])
 
 K.quiz('e', 'Which indicator is easiest for an attacker to change?', ['Their TTPs', 'A file hash', 'Their tools', 'Their way of working'], 1, 'Bottom of the pyramid.', 'Changing one byte of a file gives a new hash.')
-K.quiz('e', 'How many tactics does the MITRE ATT&amp;CK Enterprise matrix have?', ['7', '10', '14', '20'], 2, 'From reconnaissance to impact.', 'Hundreds of techniques sit under those 14 tactics.')
+K.quiz('e', 'How many tactics does the MITRE ATT&amp;CK Enterprise matrix have?', ['7', '10', '15', '20'], 2, 'From reconnaissance to impact.', 'Hundreds of techniques sit under those 15 tactics. It was 14 until 2026, when Defense Evasion was split into Stealth and Defense Impairment.')
 K.quiz('e', 'What does TLP:CLEAR mean?', ['Do not share', 'Anyone may see it, it can be published', 'Only your team', 'Only the police'], 1, 'Open.', 'It replaced TLP:WHITE in TLP 2.0.')
 K.quiz('e', 'Raw data becomes intelligence when', ['It is large', 'It is checked, explained and useful for a decision', 'It is encrypted', 'It is old'], 1, 'Decision.', 'A list of a million IPs is data, not intelligence.')
 K.quiz('m', 'In the Cyber Kill Chain, why is breaking an early link better?', ['It is required by law', 'Less of the attack has happened, so there is less harm and clean up', 'Later links cannot be broken', 'It is cheaper to buy'], 1, 'Earlier, less harm.', 'Stopping delivery means nothing was installed.')
@@ -293,7 +378,7 @@ K.quiz('h', 'Conficker made up to 50000 domains a day. How did defenders block i
 K.quiz('x', 'In the style of a CMU 18-731 question: prior 1%, a source reports malicious with P(report | bad) = 0.9 and P(report | benign) = 0.1. Posterior?', ['90%', 'About 8.3%', '50%', '1%'], 1, 'LR = 9.', 'odds 1/99 &times; 9 = 0.0909, p = 0.0833. A good source on a rare event still leaves doubt.')
 K.quiz('x', 'In the style of an Oxford security question: the highest letter entropy a 12 character string can have is', ['12 bits per letter', 'log<sub>2</sub> 12 &asymp; 3.585 bits per letter', '8 bits per letter', '1 bit per letter'], 1, 'All letters different.', 'Maximum entropy is log<sub>2</sub> n when all n symbols differ.')
 
-K.calc('e', 'Rules cover 9 of 14 ATT&amp;CK tactics. Coverage as a percent? Round to 2 decimals.', '64.29', 'Divide and times 100.', ['9 / 14 = 0.642857.', 'Times 100.', eq('64.29%')], check=round(9 / 14 * 100, 2))
+K.calc('e', 'Rules cover 9 of 15 ATT&amp;CK tactics. Coverage as a percent?', '60', 'Divide and times 100.', ['9 / 15 = 0.6.', 'Times 100.', eq('60%')], check=60)
 K.calc('e', 'Prior chance 0.2. What are the odds?', '0.25', 'p / (1 &minus; p).', ['1 &minus; 0.2 = 0.8.', '0.2 / 0.8.', eq('0.25')], check=0.25)
 K.calc('e', 'Letter entropy of "abcd"?', '2', 'log<sub>2</sub> 4.', ['Four different letters, each p = 1/4.', 'H = log<sub>2</sub> 4.', eq('2 bits per letter')], check=2)
 K.calc('m', 'Prior 0.2, then one report with likelihood ratio 4. Posterior probability?', '0.5', 'Odds times ratio.', ['Prior odds 0.25.', '0.25 &times; 4 = 1.', eq('p = 1 / 2 = 0.5')], check=0.5)
@@ -326,14 +411,14 @@ def count_matches(lines, iocs):
     return count
 ''', 'For each line, stop at the first indicator found, so a line counts once.', '<p>Real SIEMs match on parsed fields, not raw text, so that an IP inside a longer number does not match by mistake.</p>')
 K.assign('tactic_coverage', 'm', 'ATT&amp;CK tactic coverage',
-         '<p>rules is a list of tactic names, one per rule (a tactic may repeat). Write <code>tactic_coverage(rules, total=14)</code> that returns the percent of tactics with at least one rule, rounded to 1 decimal.</p>',
+         '<p>rules is a list of tactic names, one per rule (a tactic may repeat). Write <code>tactic_coverage(rules, total=15)</code> that returns the percent of tactics with at least one rule, rounded to 1 decimal.</p>',
          '''
-def tactic_coverage(rules, total=14):
+def tactic_coverage(rules, total=15):
     # your code here
     pass
-''', [('tactic_coverage(["Execution", "Impact"])', 14.3), ('tactic_coverage(["Execution", "Execution"])', 7.1), ('tactic_coverage([])', 0.0), ('tactic_coverage(["A", "B", "C", "D"], total=4)', 100.0)],
+''', [('tactic_coverage(["Execution", "Impact"])', 13.3), ('tactic_coverage(["Execution", "Execution"])', 6.7), ('tactic_coverage([])', 0.0), ('tactic_coverage(["A", "B", "C", "D"], total=4)', 100.0)],
          '''
-def tactic_coverage(rules, total=14):
+def tactic_coverage(rules, total=15):
     covered = len(set(rules))
     return round(covered / total * 100, 1)
 ''', 'A set removes repeats. Divide by the total and turn it into a percent.', '<p>Counting techniques gives a much harder and more honest picture, since a tactic can have dozens of techniques.</p>')
@@ -354,7 +439,7 @@ def posterior(prior, ratios):
 
 K.must('Intelligence', 'Checked knowledge for a decision. Cycle: direction, collection, processing, analysis, dissemination, feedback. Strategic, operational, tactical, technical. FireEye found SolarWinds (Dec 2020).')
 K.must('Indicators', 'IOCs: hash, IP, domain, artefacts, tools, TTPs. Pyramid of Pain (Bianco 2013): higher costs the attacker more. U(t) = 2<sup>&minus;t/h</sup>, retire at t = h log<sub>2</sub>(1/U<sub>min</sub>).')
-K.must('Models', 'Kill Chain (Lockheed Martin 2011): recon, weaponise, deliver, exploit, install, C2, actions. Diamond (2013): adversary, capability, infrastructure, victim. ATT&amp;CK: 14 tactics, IDs like T1110.')
+K.must('Models', 'Kill Chain (Lockheed Martin 2011): recon, weaponise, deliver, exploit, install, C2, actions. Diamond (2013): adversary, capability, infrastructure, victim. ATT&amp;CK: 15 tactics, IDs like T1110.')
 K.must('Sharing', 'STIX 2.1 (JSON) over TAXII, MISP. TLP 2.0 (FIRST 2022): RED, AMBER+STRICT, AMBER, GREEN, CLEAR. ISACs, CERT-In. Test feeds before auto blocking.')
 K.must('Confidence', 'Admiralty A to F source, 1 to 6 information. ICD 203 words. Posterior odds = prior odds &times; &Pi; LR. Independent sources only. Layers: P(pass) = &Pi;(1 &minus; b<sub>i</sub>).')
 K.must('Hunting and DGA', 'Hypothesis from intel, search, then a new rule. DGA: entropy, few vowels, digits, domain age. Conficker up to 50000 domains a day, blocked by predicting the algorithm.')
