@@ -63,6 +63,12 @@
 <p>One could turn the hotel into a tool, book_room(date, breakfast). For a simple booking this is good, even better, since it is simpler. It becomes difficult when the other side needs to ask something, when it takes hours, or when it makes a suggestion of its own: &ldquo;On the 14th we are full, but from the 15th there would be a suite for the same price.&rdquo; A drill does not say anything of the kind.</p>
 <p>So ask yourself with each connection: am I operating something, or am I asking somebody?</p>
 <div class="ml-link ga-see"><div><b>Model Context Protocol</b><span>The other half: how an agent reaches its own tools.</span></div><a class="ck-nb-a" href="../../subject.html?s=agents&amp;t=ag-mcp" target="_top">Open that chapter</a></div>
+<h3>Three connections of one small shop</h3>
+<p>A flower shop builds an agent for orders. It has to be connected with three things. Let us decide each time.</p>
+<p>The stock list. It is a table. It does not think, it does not ask, it answers in a tenth of a second. A tool, by MCP. Nobody needs a task with a number in order to find out how many roses there are.</p>
+<p>The printer for the cards. &ldquo;Print this text.&rdquo; It either works or it does not. A tool as well.</p>
+<p>The courier company. It has an agent of its own. One says, &ldquo;Bouquet, from here to Lime Street 8, today before 5.&rdquo; It may ask back, &ldquo;Nobody answers the bell there, may it be left with a neighbour?&rdquo; It takes three hours, and in the meantime there is news. It can refuse if it is too late. This is a conversation with somebody who decides for themselves. A2A.</p>
+<p>You could also ask what happens if the other side improves something. If the courier finds a better way of planning its routes, the flower shop does not notice and does not have to change anything. It never knew how it was planned. With a tool you know the individual handles and depend on them.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="card" data-l="card" hidden><div class="cv-lno">Lesson 3 of 7</div><h2>The Agent Card: how agents find each other</h2>
 <h3>The visiting card</h3>
 <p>If you are looking for an electrician, you look at their card or at their website. &ldquo;Socket, lighting, alarm systems. No heavy current. Mondays to Fridays. Certified by the chamber of trade.&rdquo; After ten seconds you know whether you should call.</p>
@@ -124,6 +130,10 @@ console.log(done.status.state, &quot;-&gt;&quot;, done.artifacts[0].parts[0].tex
 TASK_STATE_COMPLETED -&gt; HB-7781, 2 nights, 6300 a night</pre></div><div class="py-dlrow"><a class="py-dl" href="./files/ag-a2a/rpc.ts" download>Download this program (.ts)</a><span>Press <b>Try</b> on the listing to run it line by line in the Code Playground, or run it at home with <code>npx tsx rpc.ts</code>.</span></div>
 <h3>The most important line in the program</h3>
 <p>In the TypeScript version look for the place at which the answer to the question is sent. The number of the task is sent along. If it is missing, the hotel&rsquo;s agent thinks that it is a new request. &ldquo;With breakfast,&rdquo; somebody says, out of nowhere. Then it creates a second task and asks, &ldquo;Which room, and when?&rdquo; This is by far the most frequent mistake when people build their first client.</p>
+<h3>A mistake with two numbers</h3>
+<p>There are two numbers that beginners like to mix up: the one for the task and the one for the context. The task is one coat. The context is the customer relationship, everything that belongs together.</p>
+<p>Suppose that a traveller first books a room, and an hour later wants to add breakfast. The room is finished. The task is at its end and stays there. The breakfast is a new task. But so that the hotel&rsquo;s agent knows which room it is about, both have the same context number. At the dry cleaner&rsquo;s this would be your customer card. Each coat has a slip of its own, and on every slip there is your customer number.</p>
+<p>If you leave out the context number, the hotel asks, &ldquo;Breakfast for which booking?&rdquo; If you use the old task number, the answer is, &ldquo;This matter is closed.&rdquo; Both sound like a fault in the other side&rsquo;s program. It is always the two numbers.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="long" data-l="long" hidden><div class="cv-lno">Lesson 5 of 7</div><h2>Long tasks, streaming and safety</h2>
 <h3>Three ways of waiting</h3>
 <p>You are waiting for a parcel. You can go to the door every ten minutes and look. You can stand at the window and follow the van on the map. Or you do something else, and the bell rings.</p>

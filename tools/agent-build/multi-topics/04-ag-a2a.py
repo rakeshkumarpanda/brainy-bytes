@@ -162,6 +162,12 @@ K.lesson('vsmcp', 'A2A and MCP fit together', f'''
 <p>One could turn the hotel into a tool, book_room(date, breakfast). For a simple booking this is good, even better, since it is simpler. It becomes difficult when the other side needs to ask something, when it takes hours, or when it makes a suggestion of its own: &ldquo;On the 14th we are full, but from the 15th there would be a suite for the same price.&rdquo; A drill does not say anything of the kind.</p>
 <p>So ask yourself with each connection: am I operating something, or am I asking somebody?</p>
 {see('agents', 'ag-mcp', 'Model Context Protocol', 'The other half: how an agent reaches its own tools.')}
+<h3>Three connections of one small shop</h3>
+<p>A flower shop builds an agent for orders. It has to be connected with three things. Let us decide each time.</p>
+<p>The stock list. It is a table. It does not think, it does not ask, it answers in a tenth of a second. A tool, by MCP. Nobody needs a task with a number in order to find out how many roses there are.</p>
+<p>The printer for the cards. &ldquo;Print this text.&rdquo; It either works or it does not. A tool as well.</p>
+<p>The courier company. It has an agent of its own. One says, &ldquo;Bouquet, from here to Lime Street 8, today before 5.&rdquo; It may ask back, &ldquo;Nobody answers the bell there, may it be left with a neighbour?&rdquo; It takes three hours, and in the meantime there is news. It can refuse if it is too late. This is a conversation with somebody who decides for themselves. A2A.</p>
+<p>You could also ask what happens if the other side improves something. If the courier finds a better way of planning its routes, the flower shop does not notice and does not have to change anything. It never knew how it was planned. With a tool you know the individual handles and depend on them.</p>
 ''', kw=['MCP', 'A2A', 'tools', 'agents', 'complementary'])
 
 K.lesson('card', 'The Agent Card: how agents find each other', f'''
@@ -205,6 +211,10 @@ K.lesson('task', 'Messages, tasks and artifacts', f'''
 {tsrun('rpc', TS_RPC, {2: 'Parts carry the content. Here only text.', 4: 'A task has an id, a status and artifacts.', 5: 'A JSON-RPC call to the SendMessage method.', 12: 'No task id means a new request.', 13: 'The agent needs a decision, so it asks instead of guessing.', 19: 'The answer moves the task to its final state with an artifact.', 30: 'The follow up reuses the task id.'})}
 <h3>The most important line in the program</h3>
 <p>In the TypeScript version look for the place at which the answer to the question is sent. The number of the task is sent along. If it is missing, the hotel&rsquo;s agent thinks that it is a new request. &ldquo;With breakfast,&rdquo; somebody says, out of nowhere. Then it creates a second task and asks, &ldquo;Which room, and when?&rdquo; This is by far the most frequent mistake when people build their first client.</p>
+<h3>A mistake with two numbers</h3>
+<p>There are two numbers that beginners like to mix up: the one for the task and the one for the context. The task is one coat. The context is the customer relationship, everything that belongs together.</p>
+<p>Suppose that a traveller first books a room, and an hour later wants to add breakfast. The room is finished. The task is at its end and stays there. The breakfast is a new task. But so that the hotel&rsquo;s agent knows which room it is about, both have the same context number. At the dry cleaner&rsquo;s this would be your customer card. Each coat has a slip of its own, and on every slip there is your customer number.</p>
+<p>If you leave out the context number, the hotel asks, &ldquo;Breakfast for which booking?&rdquo; If you use the old task number, the answer is, &ldquo;This matter is closed.&rdquo; Both sound like a fault in the other side&rsquo;s program. It is always the two numbers.</p>
 ''', kw=['SendMessage', 'message', 'parts', 'task', 'TaskState', 'INPUT_REQUIRED', 'artifact', 'JSON-RPC'])
 
 K.lesson('long', 'Long tasks, streaming and safety', f'''
