@@ -92,6 +92,11 @@ K.lesson('audit', 'Audit your model before release', f'''
 <h3>Why the average deceives</h3>
 <p>In 2022 researchers pointed out something important. Imagine an attack that is right only a little more often than chance for most people. But for three out of a thousand it is absolutely certain. On average it looks harmless. For these three it is a disaster. That is why today one asks: if the attacker is allowed only one mistake in a thousand, how many people do they recognise all the same? If somebody shows you a privacy audit, ask for exactly this number.</p>
 {sandbox('Privacy audits run on your own models with your own held out data, by your team, in a secure environment. The goal is a number in the model card, not exposing any real person.')}
+<h3>How to report the result</h3>
+<p>You have attacked your own model and found out something. How do you say it so that others can do something with it?</p>
+<p>&ldquo;The attack was right in 53 per cent of the cases&rdquo; sounds harmless, since guessing would have been 50. But you saw above that averages can deceive. So add a second sentence: &ldquo;For the 1 per cent of the records about which it was most certain, it was right in 90 per cent.&rdquo; For these people the model really does give something away. Who are they? Usually the unusual ones. The only patient with a rare disease. The only person over 100.</p>
+<p>Then say what follows from it. If the data are about favourite colours, probably nothing. If merely being in the data gives something away, for example because all the people in it were in a clinic for addiction, then even one person is too many.</p>
+<p>And say how it was tested. How many records, which method, how strong was the attacker assumed to be? A test with a weak attacker that finds nothing does not prove much. It is like testing a lock by looking at it. So use at least one well-known method that others use as well, and name it. Then somebody can repeat it next year and see whether it has become better.</p>
 ''', kw=['privacy audit', 'membership advantage', 'true positive rate', 'false positive rate', 'low FPR', 'ML Privacy Meter', 'LiRA'])
 
 K.lesson('dp', 'Differential privacy for training', f'''
