@@ -103,22 +103,40 @@ Respond
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why ransomware readiness is planned in calm times', f'''
-{talk('Ransomware is software that locks an organisation’s files by encrypting them, and criminals then demand money for the key. Most groups now also steal a copy of the data first and threaten to publish it, which is called double extortion. In May 2021, Colonial Pipeline, which carries a large share of the fuel on the US east coast, shut its pipeline for several days after attackers got in through a VPN account that had no MFA. The company paid 75 bitcoin, and the US Department of Justice later seized back 63.7 of them. In November 2022, AIIMS, one of India’s largest hospitals, had its servers hit and ran many services by hand for days. And when NotPetya destroyed Maersk’s systems in June 2017, the company rebuilt its network from one domain controller in Ghana that survived only because a power cut had kept it offline. The lesson in all three: prevention lowers the chance, early detection limits the spread, and offline backups decide whether you can recover on your own.')}
+<h3>All the locks have been changed</h3>
+<p>You come home and your key does not fit. Not at the front door and not at the cellar. Through the window you can see that everything is still there, the table, the photographs, the folder with the insurance papers. On the door there is a slip of paper: &ldquo;Pay, then you will get the new key. By the way, we have copied your letters. If you do not pay, we will hang them up in the village.&rdquo;</p>
+<p>Nobody has taken anything away from you. The things are simply no longer yours to use. And there is something unpleasant that only becomes clear at the second glance. Why should somebody who does something like this keep their word?</p>
+<p>Ransomware is a program that does this with files. It turns them into something unreadable by means of a key which only the criminals have. The same encryption that otherwise protects your messages is turned round here. Mathematically it is perfectly good, so in general nobody can crack it. The second part of the slip, the threat to publish what has been stolen, has been added in recent years. It is called double extortion, and it works even against somebody who has good backups.</p>
 {risk('Without readiness, ransomware can stop an entire organisation for weeks, destroy backups, leak stolen data and push leaders toward paying criminals with no guarantee of getting data back.')}
 {wwh('Ransomware readiness is the set of preventions, detections, backups and plans that let an organisation survive a ransomware attack and recover without paying.',
      'Ransomware is one of the most damaging and common attacks, and recovery depends almost entirely on what was prepared before.',
      'Close the common entry points with MFA and patching, detect mass encryption early, keep offline or immutable backups, test restores, and rehearse the response.')}
+<h3>Three houses</h3>
+<p>In May 2021 the Colonial Pipeline, which brings petrol and heating oil to a large part of the American east coast, was at a standstill for several days. Somebody had got in through an old remote access account for which one password was enough. The company paid 75 bitcoins. The authorities later managed to get back 63.7 of them.</p>
+<p>In November 2022 it hit AIIMS in Delhi, one of the largest hospitals in India. For days patients were registered with pen and paper, and laboratory results were carried through the corridors.</p>
+<p>And in 2017 it hit the shipping company Maersk with NotPetya, a program that only pretended to want a ransom. There was no key at all. You know the story of the one surviving computer in Ghana from the chapter on the company directory.</p>
+<p>Three houses, three questions. How did they get in? How far did they get? And was there somewhere a spare key that they had not found? The whole chapter is about these three.</p>
 {viz('ehransom')}
+<h3>Two switches</h3>
+<p>In the animation there are only two decisions, and you should try all four combinations. With &ldquo;Late&rdquo; and &ldquo;Online, same admin password&rdquo; one server after another turns red, and finally the backup too. At the end there is nothing left with which one could begin.</p>
+<p>Then only change the backup. All eight servers are still lost. But they come back. Then change the detection as well. After two servers it is over. Early detection decides how much breaks. The backup decides whether it can be mended. The first saves you days, and the second saves the company.</p>
 ''', kw=['ransomware', 'double extortion', 'Colonial Pipeline', 'AIIMS', 'Maersk', 'NotPetya', 'offline backups', 'readiness', '#StopRansomware'])
 
 K.lesson('how', 'How a ransomware attack unfolds, and where to stop it', f'''
-{talk('Ransomware rarely starts with encryption. Intruders first get in, often through a remote access service without MFA, an unpatched internet facing system or a phishing email. They spend days or weeks gaining admin rights, finding backups and copying data out. Encryption is the last, loud step. Every stage before it is a chance to stop them, which is why defenders map their controls to each stage rather than only watching for the final step.')}
+<h3>The last act is the loud one</h3>
+<p>When a ceiling falls down, it takes one second. But for months before that there was a stain. It got a little bigger with every rain. Somebody had hung a picture over it.</p>
+<p>With ransomware everybody talks about the morning on which the files were gone. At this point somebody had usually been in the house for days or weeks. They came in quietly, looked around, got themselves better keys, looked for the backups, carried out copies. Only when all of this was finished did they make a noise.</p>
 {table(['Stage', 'What happens (in plain words)', 'Defences that help most'], [
     ['Getting in', 'Stolen passwords on VPN or remote desktop, unpatched servers, phishing', 'MFA everywhere, patching the KEV list fast, phishing defences'],
     ['Gaining control', 'Moving to more machines and getting admin rights', 'Tier model, LAPS, EDR, alerts on new admins'],
     ['Finding backups', 'Looking for backup servers and consoles', 'Separate backup accounts with MFA, immutable storage'],
     ['Stealing data', 'Copying files out to cloud storage', 'Egress monitoring, DLP, alerts on large uploads'],
     ['Encrypting', 'Deleting shadow copies, then encrypting files', 'Decoy files, mass rename alerts, automatic isolation']])}
+<h3>Five chances</h3>
+<p>Read the table from this side: each line is an opportunity to notice something. If somebody is stopped in the first line, then you had an ordinary Tuesday. In the second you have a few hours of work. In the third it becomes tense. In the fourth you have to call the lawyers. Only in the fifth does it appear in the newspaper.</p>
+<p>The third line surprises many people. Why does somebody who wants to lock files first look for the backups? Because a victim with a good backup does not pay. The backup is not something that is accidentally destroyed along with the rest. It is the first target. If your backup server is a normal computer in the normal network with the normal administrator password, then to the other side it is the most important address in the building.</p>
+<h3>What is not in the table</h3>
+<p>A secret weapon. Look through the right-hand column: second factor, updates, separate administrator accounts, watching who becomes an administrator, watching large uploads. You have already got to know all of this in the last thirty chapters. Ransomware is not a new kind of attack. It is what happens at the end if the small things were missing one after the other.</p>
 {attck([['T1133', 'External remote services', 'MFA on VPN and remote access, close unused services'],
         ['T1567', 'Exfiltration over web service', 'Alert on large uploads to new cloud storage sites'],
         ['T1490', 'Inhibit system recovery', 'Alert on shadow copy deletion and backup changes'],
@@ -126,30 +144,68 @@ K.lesson('how', 'How a ransomware attack unfolds, and where to stop it', f'''
 ''', kw=['attack stages', 'initial access', 'privilege escalation', 'exfiltration', 'encryption', 'T1133', 'T1567', 'T1490', 'T1486', 'KEV', 'MFA'])
 
 K.lesson('backups', 'Backups that survive: 3-2-1-1-0, RPO and RTO', f'''
-{talk('Backups are the heart of recovery, but only if the attacker cannot reach them. The classic 3-2-1 rule says keep 3 copies of data, on 2 different kinds of storage, with 1 copy off site. Many teams now add 1 copy that is offline or immutable, meaning it cannot be changed or deleted for a set time even by an admin, and 0 errors when a test restore is checked. Two numbers guide the plan. The recovery point objective, RPO, is how much data you can afford to lose, which depends on how often you back up. The recovery time objective, RTO, is how long you can afford to be down, which depends on how fast you can restore.')}
+<h3>Grandmother&rsquo;s recipe book</h3>
+<p>There is a recipe book in the family, handwritten, with stains. Everybody knows that one ought to copy it. So one son photographs it. The photographs are on his telephone. Now there are two, he thinks.</p>
+<p>But if he deletes a photograph on the telephone by mistake, then it is gone from the cloud as well, because the two keep in step. If there is a fire in the kitchen, then the telephone is probably lying next to the book. And when he finally wants to bake the plum cake after three years, he notices that on page 14 his thumb is in the picture.</p>
+<p>Each of the numbers in the rule stands for one of these mishaps.</p>
 {run('backup321')}
+<h3>Reading 3, 2, 1, 1, 0</h3>
+<p>Three copies, since two like to break at the same time. Two kinds of storage, since the same model of disk has the same faults. One of them somewhere else, because of the kitchen. One that is asleep, that is, unplugged or cannot be changed by anybody, because of the mistakes that wander along and because of people who look for backups on purpose. And zero mistakes when trying it out, because of the thumb.</p>
+<p>In the output the small shop has practically nothing. The school is good, it is lacking the sleeping copy and the test. And of all things these two decide, on that morning, whether one is lying in the first or in the fourth line of a newspaper article. The clinic has everything.</p>
+<h3>Asleep</h3>
+<p>What does &ldquo;cannot be changed&rdquo; mean? The storage is told, &ldquo;Keep this for 30 days, and do not let anybody delete it, not even me.&rdquo; Not even the chief administrator can take it back afterwards. This is called immutable. It feels strange, for otherwise we want to be able to undo everything. Here the strength lies in the fact that whoever has stolen all of the keys still cannot do anything.</p>
+<p>The cheap version is a disk in a cupboard. No attacker in the world can reach a disk that is not plugged in. You only have to think of plugging it in once a week, and of taking it out again afterwards. The second part is forgotten more often.</p>
 {run('rpo')}
+<h3>Two questions to every department</h3>
+<p>How much may be lost, and how long may it take? These two questions have ugly abbreviations. RPO is how far back you fall. RTO is how long you are standing still.</p>
+<p>Look at the pay slips. They are backed up once a day, so in the worst case 24 hours are gone. The department had said that at most four are tolerable. FIX. Restoring them takes two hours, eight are allowed, good.</p>
+<p>With the shared files it is the other way round. Losing one day is all right. But fetching everything back would take 32 hours, and only 24 are allowed. This is a surprise in almost every company. The backup is there, complete and healthy, and it is simply too large for the cable. You can calculate it beforehand: how much data, divided by how much per hour.</p>
 {note('A backup that has never been restored is a hope, not a backup. Test restores every quarter, and time them, so your RTO is a measured number.', 'warn')}
 ''', kw=['3-2-1', '3-2-1-1-0', 'immutable backups', 'offline backups', 'air gap', 'RPO', 'RTO', 'restore test', 'backup console', 'separate credentials'])
 
 K.lesson('detect', 'Detecting ransomware before it finishes', f'''
-{talk('Encryption is noisy. Files are renamed and rewritten very fast, often with a new extension, and their content suddenly looks random. Shadow copies and backup jobs are deleted or changed just before. Defenders watch for these signs with EDR rules, decoy files that no real person ever opens, and alerts on shadow copy deletion. The best tools isolate the affected machines automatically within seconds, because every minute saves more servers.')}
+<h3>Somebody is turning round all the books</h3>
+<p>Imagine a library. Every now and then somebody takes out a book, that is normal. Then one evening somebody walks along the shelf and turns round every single book, so that the spines face the wall. After the first three one could think it is a joke. After thirty one knows.</p>
+<p>A program that locks files has the same problem. It has to touch every one. It can hide well beforehand, but at this moment it is fast, regular and loud.</p>
 {run('renames')}
+<h3>The third minute</h3>
+<p>Three renamed files, two, four. This is an ordinary office. Then 180 in one minute, and the decoy among them. Nobody renames 180 files in a minute by hand.</p>
+<p>Look at what comes after that: 950 in the fourth minute. It is getting faster. If the alert goes off in minute 3 and a person needs ten minutes to read it, then we are talking about many thousands of files. If the server isolates itself, then it is a few hundred. For this one rule almost everybody agrees that the machine may act without asking. If it was wrong, then somebody was cut off for ten minutes.</p>
 {run('entropy')}
+<h3>From words to noise</h3>
+<p>Normal text contains a lot of E and hardly any Q, and after a Q there comes a U. Something encrypted has no such habits. Each character is as frequent as any other. This can be measured. In the example the text has 3.85 bits per character, and the version that looks encrypted 6.89. The highest possible value is 8.</p>
+<p>One such file means nothing, photographs and archives look similar. But if on a server 400 files that had a value of 4 yesterday have a value of nearly 8 today, then there is only one explanation. It is not the value that raises the alarm but the jump.</p>
+<h3>The sound just before</h3>
+<p>There is a sign that comes a few minutes earlier still. Windows keeps small safety copies by itself, called shadow copies. Before the locking begins, somebody deletes all of them with a single command. Hardly anybody does this in everyday life. If you could only set up one alert tonight, then take this one.</p>
 ''', kw=['detection', 'mass renames', 'entropy', 'decoy files', 'canary files', 'shadow copies', 'EDR', 'automatic isolation'])
 
 K.lesson('recover', 'Recovering: the restore order and the question of paying', f'''
-{talk('Recovery follows a plan. First make sure the intruder is fully removed, or they will simply encrypt the restored systems again. Then restore in dependency order: identity such as Active Directory first, then DNS, then databases, then the applications that use them. Reset privileged passwords, including the krbtgt account twice if the domain was touched. On paying: law enforcement agencies including the FBI advise against it, payment does not guarantee working keys or deletion of stolen data, and paying certain sanctioned groups can break the law, as the US Treasury warned in 2021. Before anything else, check the free No More Ransom project, which offers decryption tools for many older ransomware families.')}
+<h3>Socks before shoes</h3>
+<p>After the big power cut in a town one cannot switch everything on at the same time. First the power station, then the water, then the hospitals, then the traffic lights, and the ice-cream parlour last. Not because ice cream is unimportant, but because it needs water and light for its cooling.</p>
 {run('order')}
+<h3>Six steps</h3>
+<p>The program works out the order from what needs what. At the top is AD, the company directory, since it needs nothing and everybody asks it. Then DNS, the telephone directory. Then the databases and the mail, and right at the end the shop.</p>
+<p>In the emergency everybody calls you and wants their thing first. Sales wants the shop. The boss wants email. With this list on the wall you can say, &ldquo;The shop is number six. If I begin with it, then it will stand there and not know who anybody is.&rdquo; Nobody has to shout at anybody, it was agreed in the spring.</p>
 {deep('Rebuilding identity first', '<p>Maersk’s 2017 recovery depended on one surviving domain controller. Today many teams keep an offline copy of Active Directory, or a documented forest recovery plan, so identity can be rebuilt first. Without it, nothing else can sign in.</p>')}
+<h3>Before the first server</h3>
+<p>And before you fetch anything back at all: are they still in the house? You know this from the washing machine in the chapter on incidents. Whoever restores a server while the stolen password still works is doing the work for the next attack. So first find the way in, close it, and exchange all the important keys. This costs a day during which nothing seems to happen, and everybody becomes nervous. Defend this day.</p>
+<p>A second point is easily overlooked. If they were in the house for three weeks, then the backup from last week contains them as well. So you need copies that go back far enough, and you have to look at them before you use them.</p>
+<h3>To pay or not</h3>
+<p>This is not a question for technicians, and nobody should pretend that it is easy if there are patients waiting. But one should know the facts. The FBI advises against it. A key that works is not guaranteed, and often it is so slow that one uses the backups after all. Nobody can prove to you that the stolen copy has been deleted. In certain cases it is forbidden, if the recipient is on a sanctions list. And whoever has paid once is on another list.</p>
+<p>Before all this take five minutes and look at the project No More Ransom. Police forces and security companies collect keys there that have been found for older programs. It is free, and sometimes yours is among them.</p>
 ''', kw=['recovery', 'restore order', 'dependencies', 'Active Directory first', 'krbtgt', 'paying ransom', 'OFAC', 'No More Ransom', 'decryptors', 'forest recovery'])
 
 K.lesson('plan', 'A readiness checklist you can use', f'''
-{talk('Readiness is a short list done well, and checked often. CISA’s #StopRansomware Guide and NIST IR 8374 give longer lists, but most of the benefit comes from a few items: MFA on every remote and admin login, fast patching of internet facing systems, separated admin accounts, EDR with alerts watched around the clock, offline or immutable backups with tested restores, and a printed plan.')}
+<h3>The card on the refrigerator</h3>
+<p>On many refrigerators there is a card with the number of the doctor, the poison centre and the neighbour with the spare key. Nobody reads it. Its whole value lies in the fact that it is hanging there on the evening on which one&rsquo;s hands are shaking.</p>
 {show('A quarterly readiness checklist', PLAN, {2: 'Missing MFA on remote access was the entry point at Colonial Pipeline.', 9: 'Shadow copy deletion is one of the loudest early warnings.', 11: 'The intruder should not be able to sign in to the backup console with stolen domain admin rights.', 13: 'Restore identity first, or nothing else can sign in.'}, 'text')}
+<h3>A quarter of an hour, four times a year</h3>
+<p>Line 2 is the case of Colonial Pipeline: is there any access from outside for which a password is enough? Not, &ldquo;In principle everywhere,&rdquo; but a list with names. Line 9 is the deleting of the safety copies. Line 11 asks a question at which most people hesitate: could somebody with the most powerful administrator account delete the backups? If the answer is yes, then you have one lock for two doors. And line 13 is the order from the last lesson.</p>
+<p>Go through it with a pen, and only tick what somebody has seen with their own eyes since the last time. &ldquo;We have a backup&rdquo; does not get a tick. &ldquo;Meera got back the folder Invoices on Tuesday, it took 25 minutes&rdquo; gets one.</p>
 ''', kw=['readiness checklist', 'CISA', '#StopRansomware Guide', 'NIST IR 8374', 'MFA', 'patching', 'EDR', 'quarterly review'])
 
 K.lesson('setup', 'Setting it up: practise backup and restore at home', f'''
+<h3>Losing something on purpose</h3>
 {setup('A safe ransomware readiness lab', [
     ['Lab machines', 'Two virtual machines in VirtualBox or Hyper-V on a host only network, never your real files.'],
     ['Backups', 'Use restic or Windows File History to back up a folder of sample files to a second virtual disk.'],
@@ -157,13 +213,19 @@ K.lesson('setup', 'Setting it up: practise backup and restore at home', f'''
     ['Restore drill', 'Delete the sample folder, restore it, and time how long it takes. Record the result.'],
     ['Detection', 'Install Sysmon or osquery and watch file events while you rename 50 sample files with a script.'],
     ['Never', 'Do not download real ransomware samples. Rename and copy harmless files to practise detection.']])}
+<p>It is a strange feeling to delete a folder on purpose. In your own small laboratory with sample files nothing can happen, and all the same one hesitates. This is precisely the hesitation that you want to have behind you when it matters.</p>
 {lab('Write a one page readiness report for a made up 50 person company: which 3-2-1-1-0 items it has, its RPO and RTO for three systems, the restore order, and three fixes for next quarter.')}
+<h3>Write down the first time</h3>
+<p>Take a stopwatch for the first restore, and be honest. In most cases the copying itself takes three minutes, and before that you look for the password of the backup for twenty. So the twenty minutes are your result. Put the password in a sealed envelope and do it again. Now it takes four.</p>
 ''', kw=['setup', 'lab', 'restic', 'File History', 'MinIO', 'object lock', 'restore drill', 'Sysmon', 'osquery'])
 
 K.lesson('teams', 'Red, Blue and Purple against ransomware', f'''
+<h3>A visit to the backup</h3>
 {teams('With written permission, tests the paths ransomware groups use to get in and gain admin rights, and checks whether backups can be reached from a normal admin account, without running any harmful software.',
        'Hardens remote access, watches EDR and decoy alerts, keeps and tests backups, and leads the recovery.',
        'Runs agreed, harmless simulations such as mass renames of test files, and measures how fast alerts fire and isolation happens.')}
+<p>There is an exercise that needs no harmful program and at which many companies turn pale. Red is given an ordinary administrator account, in writing and with permission, and one task: &ldquo;Show us how far you get towards the backups. Do not touch anything, only take a picture of the door.&rdquo;</p>
+<p>In one such exercise it took 50 minutes. The backup server was in the same directory as everything else. The account was allowed in. On the page with the settings there was a button, &ldquo;Delete all&rdquo;. Nobody pressed it. The photograph of this button was then shown in the management meeting, and the separate storage for which there had been no money for two years was ordered on the same afternoon.</p>
 {detect('Early warnings of a ransomware attack', [
     ['VPN sign in without MFA from a new country', 'VPN and identity logs', 'Block, reset, enforce MFA'],
     ['New domain admin added', 'Directory audit log', 'Confirm with a change ticket, remove if unknown'],
@@ -173,16 +235,35 @@ K.lesson('teams', 'Red, Blue and Purple against ransomware', f'''
 ''', kw=['red team', 'blue team', 'purple team', 'simulation', 'early warnings'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner keeps backups of their own files and knows not to open strange attachments. A student explains 3-2-1-1-0, RPO and RTO and runs a restore drill. A professional builds backup and detection controls for a company and runs ransomware tabletop exercises. An expert leads recovery of whole organisations, rebuilds identity systems and advises leaders on hard decisions under pressure.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Back up your own files, keep one copy disconnected, report strange messages.</p>',
     '<p>3-2-1-1-0, RPO and RTO, attack stages, detection signals, restore order.</p>',
     '<p>Immutable backups, isolated backup consoles, EDR rules, tabletop exercises, tested recovery plans.</p>',
     '<p>Enterprise recovery leadership, identity forest recovery, crisis decisions, insurer and law enforcement liaison.</p>')}
 {grow('Explain the 3-2-1-1-0 rule.', 'Run a timed restore drill.', 'Lead a ransomware recovery programme.')}
+<h3>Will it fit through the cable</h3>
+<p>A company has 12 terabytes of data. Its backup lies with a provider on the internet, and the line manages 200 megabits per second. How long does it take to get everything back?</p>
+<p>12 terabytes are 12,000,000 megabytes. 200 megabits are 25 megabytes per second. So 480,000 seconds.</p>
+{f"{12_000_000/25:,.0f} seconds are {12_000_000/25/3600:.0f} hours, or {12_000_000/25/86400:.1f} days"}
+<p>Five and a half days in which the line does nothing else, and nobody can use the internet for anything. On paper this company had a perfect backup. The solution is not expensive: an additional disk in the building next door, unplugged, with the two terabytes that are needed first. From there it takes an evening. But one has to have done this calculation before, and it takes two minutes.</p>
+<h3>A second example: the weekly newspaper of Klaksvík</h3>
+<p>Klaksvík is a town on the Faroe Islands, between two mountains, and it rains there on most days of the year. There is a small weekly newspaper with five people. It comes out on Friday. The editor in charge is called Rannvá Joensen, and she likes to tell the story of the week in which the stream came through the wall.</p>
+<p>It was a Tuesday in November. During the night a meadow above the town had started to slide, and in the morning there was water up to the knees in the cellar. In the cellar there were the computer with the archive, the printer for the plates, and a disk with the backup. The disk was in a very good metal box. The box stood next to the computer.</p>
+<p>&ldquo;We had been so proud of this box,&rdquo; says Rannvá.</p>
+<p>What saved them was something that nobody had thought of as a backup. Old Jákup, who had set the type until 1994, took a copy of the finished pages home with him every Friday, on a stick, to read them again in peace and to get annoyed about mistakes. In a biscuit tin there were 160 sticks. The most recent one was from last Friday.</p>
+<p>So they had the last issue, and with it the layout, the headlines, the advertisements that run every week. What was missing were four days. &ldquo;That was how we found out how much we can bear to lose,&rdquo; she says. Four days was not nice, but it was all right. Four months would have been the end.</p>
+<p>Then everybody wanted something at the same time. The advertising man wanted his list of customers. The reporter wanted her photographs. Rannvá wrote on the back of a poster what needs what. First electricity. Then one computer. Then Jákup&rsquo;s stick with the layout. Then the texts. The photographs last, since a newspaper can appear without photographs, and one without a front page cannot. The paper appeared on Friday, with four pages instead of sixteen, and on the front there was a picture of the cellar after all.</p>
+<p>Today there are three places. The computer, a disk upstairs, and Jákup&rsquo;s tin, which is now an official part of the plan. On the stick he pulls out the small switch at the side, then nothing can be written on it any more. Once a year, on a Tuesday in November, Rannvá sends everybody home from their desks after breakfast and says, &ldquo;Cellar is full.&rdquo; Then they have to make one page with what is in the tin. The first time it took until ten in the evening, because nobody could remember the password for the layout program. Now it is stuck to the inside of the lid, in an envelope.</p>
+<p>A friend asked her once whether it was not exaggerated, a flood like that comes only every hundred years. &ldquo;I do not practise for the flood,&rdquo; said Rannvá. &ldquo;I practise for the Tuesday.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;We have a backup, so ransomware cannot do anything to us.&rdquo; There are three objections, and you now know all of them. Can the backup be reached with the same keys as everything else? Has anybody ever tried to get something back from it? And what if they do not want to lock your files at all but only to publish them? Against the last one no backup helps. Against that it only helps to notice them before they have carried anything out, and not to keep data that you no longer need.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Go through your own things with the numbers 3, 2, 1, 1, 0. Take only one thing, the photographs of the last ten years, for example. How many copies are there? Do they all depend on the same account? Is there one that nobody could delete who has your password?</p>
+<p>With most people there is precisely one missing, the one that is asleep. A small external disk, one evening of copying, and then into a drawer, best of all with somebody else. Write the date on it with a felt pen. And in a year, on a Tuesday in November, take it out again.</p>
+<p>You have now finished the section on detecting and responding. In the next one the walls disappear. The computers no longer belong to you and are somewhere else, and nevertheless you are responsible for them.</p>
 {recap([
     '<b>Why</b>: ransomware can stop a whole organisation. Colonial Pipeline 2021, AIIMS 2022, Maersk 2017. Double extortion steals data too.',
     '<b>Stages</b>: get in, gain control, find backups, steal data, encrypt. Stop it early. T1133, T1567, T1490, T1486.',
