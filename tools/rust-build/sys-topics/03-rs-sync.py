@@ -170,30 +170,61 @@ fn main() {
 ''')
 
 K.lesson('why', 'Shared state and why it is hard', f'''
-{talk('Channels pass messages. The other way to cooperate is to share memory: several threads look at the same number or the same list. The danger is the data race. Two threads both read a counter as 5, both add one, both write 6. One update is lost and nobody notices. In C or C++ this compiles happily and fails only sometimes, often in production. Rust refuses to compile a data race in safe code, and gives you tools to share safely: Mutex, RwLock, atomics and Arc.')}
+<h3>Two hands at the same piggy bank</h3>
+<p>A brother and a sister are saving together. On the piggy bank there is a slip with the sum, 100. In the evening both put something in at the same time. The brother reads 100, calculates plus 20, and writes 120. The sister had also read 100, calculates plus 50, and writes 150 over it. In the piggy bank there are 170, on the slip 150. Nobody made a mistake in the calculation.</p>
+<p>This is a data race. It consists of three steps, reading, calculating, writing, and somebody gets in between. In a computer one plus one takes a billionth of a second. That is why it nearly never happens in a test. With 10 million runs a day it happens every day.</p>
 {scene('The 2003 blackout', '<p>On 14 August 2003 a power line in Ohio touched a tree. The control room should have seen an alarm, but a race condition in the alarm software had silently stopped it. Operators did not know for over an hour, the failure spread, and about 55 million people in the United States and Canada lost power. The official task force report names this software race as one of the causes. A bug like this hides in testing because it needs two things to happen at exactly the wrong moment.</p>')}
+<h3>Why this is so hard to find</h3>
+<p>Such a mistake has an unpleasant quality. It disappears if you look for it. If you add a line that prints something, the times shift, and all is well. On your computer it never comes up, on the server with 32 cores it does so once a week. You cannot repeat it, so you cannot say whether you have repaired it.</p>
 {table(['Problem', 'What happens', 'What Rust does'], [
     ['Data race', 'Two threads write the same memory without a lock', 'Compile error in safe code'],
     ['Race condition (logic)', 'The result depends on timing, even with locks', 'Not caught: you must design for it'],
     ['Deadlock', 'Threads wait for each other forever', 'Not caught: lock in a fixed order'],
 ])}
+<h3>What Rust takes away and what it does not</h3>
+<p>Look at the third column. The first kind, two threads writing to the same place without protection, does not compile in ordinary Rust. You do not have to be careful, it does not work.</p>
+<p>The other two remain. If you first ask &ldquo;is there a seat free&rdquo; and then in a second step &ldquo;book it&rdquo;, then somebody can come in between, even if each of the two steps is protected. And if two are waiting for each other, both stand there for ever. For these the compiler cannot know what you meant.</p>
 {note('Rust prevents data races, not every race condition or deadlock. Fearless means the most common and most dangerous class of bug is gone, not that you can stop thinking.', 'warn')}
 ''', kw=['data race', 'race condition', 'shared state', 'blackout', 'deadlock'])
 
 K.lesson('mutex', 'Mutex: one thread at a time', f'''
-{talk('Mutex is short for mutual exclusion. Think of a bathroom with one key on a hook. To use it you take the key, and anyone else has to wait until you hang it back. In Rust the key is a MutexGuard returned by lock. It points to the data inside, and when the guard is dropped at the end of its block, the lock is released automatically. You cannot forget to unlock.')}
+<h3>The key to the toilet at the petrol station</h3>
+<p>At many petrol stations the key hangs at the till, with a large piece of wood on it so that nobody walks off with it. There is one key. Whoever has it goes in. Everyone else waits at the till. When it comes back, the next one gets it.</p>
+<p>A <code>Mutex</code> is such an arrangement, and the word means &ldquo;mutual exclusion&rdquo;. <code>lock()</code> asks for the key and waits if necessary.</p>
 {run('mutex')}
+<h3>The key gives itself back</h3>
+<p><code>m.lock()</code> gives you a guard, <code>num</code>. As long as you have it, you alone may get at the value. At the end of the block it goes, and the lock is open again. You never write <code>unlock</code>. So you cannot forget it either, not even if the function goes out halfway through.</p>
+<p>In the output it says 6 inside, and after the block the whole thing can be looked at: <code>data: 6, poisoned: false</code>. With <code>into_inner</code> you take the value out for good when nobody else can get at it.</p>
 {mem('A Mutex holds the data inside itself. The only way to reach the data is through lock, so it is impossible to touch it without the lock. In C you keep a lock and the data side by side and have to remember to use them together.')}
+<h3>Value and lock in one piece</h3>
+<p>This is the real difference from most languages. There a lock and a list are lying side by side, and in a comment it says &ldquo;please lock before using the list&rdquo;. After two years there is a place where somebody did not read this. In Rust the list is inside the lock. There is no way to it that does not lead past the key.</p>
 {run('poison')}
+<h3>When somebody falls over in there</h3>
+<p>A thread takes the lock, appends a 4 to the list and crashes in the middle of its work. In what state is the list now. Nobody knows. Perhaps only half of a change has been done.</p>
+<p>That is why Rust marks the lock as poisoned. The next one that wants to go in gets an <code>Err</code> and has to decide. In the example it says: I will look at it anyway, and it finds 1, 2, 3, 4. In most programs one writes <code>unwrap()</code>, and that means: if somebody has crashed in there, I do not trust the data either.</p>
 {note('If a thread panics while holding the lock, the Mutex becomes poisoned and later lock calls return Err. That is why examples call unwrap on lock. Most programs treat a poisoned lock as a bug and let unwrap panic too.', 'tip')}
+<h3>Hold it as briefly as possible</h3>
+<p>If somebody at the petrol station reads the newspaper in there, there is a queue outside. Suppose that inside the lock you ask a server, and that takes 50 thousandths of a second. Then your program manages at most 20 per second, no matter whether 2 or 64 threads are working. If you only change a number in there, 50 billionths of a second, it is several million.</p>
+<p>So: go in, get what you need or enter what is finished, go out. The slow part takes place outside. Watch out for <code>match m.lock().unwrap().get(..)</code>: here the guard lives until the end of the whole <code>match</code>. Better to fetch the value into a variable in a line of its own first.</p>
 ''', kw=['Mutex', 'lock', 'MutexGuard', 'mutual exclusion', 'poisoning', 'into_inner'])
 
 K.lesson('arc', 'Arc: sharing ownership across threads', f'''
-{talk('To give several threads the same Mutex, each needs an owner handle. Rc does that for one thread, but its counter is not updated safely, so the compiler refuses to send it to another thread. Arc is the atomic version of Rc: the same idea with a thread safe counter. Arc of Mutex is the classic pair: Arc shares it, Mutex protects it.')}
+<h3>One notice board, several owners</h3>
+<p>The piggy bank belongs to both children. In Rust there must be a way of saying: ten threads own this lock, and it is to go when the last one is finished. You know <code>Rc</code> for that, the last one turns off the light.</p>
 {run('rcfail')}
 {compiler('error E0277: Rc&lt;Mutex&lt;i32&gt;&gt; cannot be sent between threads safely. The trait Send is not implemented for Rc. The compiler is reading the type, not guessing, so this check costs nothing at run time.')}
+<h3>Why Rc is not allowed to go along</h3>
+<p><code>Rc</code> counts its owners with a perfectly ordinary number. If two threads add one to it at the same time, precisely what happened with the slip on the piggy bank happens: one is lost. Then the light goes out although somebody is still in the room.</p>
+<p>The compiler recognises this by the type. It reports that <code>Rc</code> is not <code>Send</code>, that is, it may not be sent. It did not go through your program and look for a mistake. It read two words.</p>
+<p><code>Arc</code> is the same thing with a counter that is safe with several threads. The A stands for atomic. It costs a little more, about 5 billionths of a second instead of one, and that is why there are both.</p>
 {run('arc')}
+<h3>Ten times a thousand</h3>
+<p>Ten threads add 1 a thousand times each. The result is 10,000, today, tomorrow and on every computer. In the end only one owner is left, namely <code>main</code>.</p>
+<p>Read the type from the outside to the inside: <code>Arc&lt;Mutex&lt;i32&gt;&gt;</code>. Many owners, of a lock, in which there is a number. You will meet this order again and again.</p>
 {viz('rsmutex')}
+<h3>Watching how one is lost</h3>
+<p>The animation can show the case that Rust does not even let you write. Choose &ldquo;No lock&rdquo; and go through it step by step. You see how both threads read the same old value, and one of the two updates is lost. Try some run numbers. With some the result is even right by accident, and that is the nastiest part.</p>
+<p>Then take the lock with the same number. Now the second thread waits. And with &ldquo;AtomicUsize&rdquo; nobody waits at all, because reading, adding and writing are one single step.</p>
 {steps('Why 10 threads give exactly 10000', [
     'Each thread holds its own Arc clone, so the Mutex lives until the last one is dropped.',
     'Every += 1 happens inside lock, so read, add and write run as one step for that thread.',
@@ -202,9 +233,20 @@ K.lesson('arc', 'Arc: sharing ownership across threads', f'''
 ''', kw=['Arc', 'Arc<Mutex>', 'Rc', 'Send', 'E0277', 'atomic reference count'])
 
 K.lesson('rw', 'RwLock and atomics', f'''
-{talk('A Mutex lets one thread in at a time, even if everyone only wants to read. RwLock is fairer for read heavy data: many readers together, or one writer alone, like a museum where many visitors look at a painting but the restorer needs the room to themselves. For a single number, atomics are even lighter. fetch add does read, add and write as one indivisible step in the processor, with no lock at all.')}
+<h3>The timetable at the stop</h3>
+<p>A timetable hangs at the bus stop. Twenty people can read it at the same time, and nobody disturbs anybody. Only when somebody hangs up a new one must nobody be reading for a moment.</p>
+<p>With a <code>Mutex</code> only one could ever look. An <code>RwLock</code> distinguishes between readers and writers.</p>
 {run('rwlock')}
+<h3>Reading and writing in turn</h3>
+<p>Two readers are in at the same time and see three prices each. In the meantime a writer asks and does not get in. Then the writer has it alone, and a reader asks in vain. In the end there are four prices.</p>
+<p>It sounds as though this were always better. It is not. An <code>RwLock</code> has more to keep account of and is somewhat slower per visit. It is worth it if there is a lot of reading, little writing, and if reading takes a while. For a small number a <code>Mutex</code> is just as good or better. When in doubt, take the <code>Mutex</code>.</p>
+<h3>The counter at the turnstile</h3>
+<p>At a turnstile there is a counter that jumps on by one each time somebody goes through. Nobody has to lock anything. It happens in one single click.</p>
 {run('atomic')}
+<h3>Four thousand clicks</h3>
+<p>Four threads count to 1,000 each, together 4,000. No lock, no waiting. The processor has a special command for this, <code>fetch_add</code>, which does the reading, adding and writing in one go.</p>
+<p><code>swap</code> takes the old value out and puts a new one in, again in one go. That is how you read a counter and reset it without anybody getting lost in between. If you first read and then set it to zero, those that come between the two would be gone.</p>
+<p>For a single number, a flag or a counter, atomics are right. As soon as two things have to fit together, for instance a sum and a number of entries, you need a lock again.</p>
 {versus('Which tool to share with', ['', 'Mutex', 'RwLock', 'Atomic'], [
     ['Holds', 'Any type', 'Any type', 'Integers, bool, pointers'],
     ['Readers at once', 'One', 'Many', 'Many'],
@@ -215,7 +257,9 @@ K.lesson('rw', 'RwLock and atomics', f'''
 ''', kw=['RwLock', 'read', 'write', 'atomics', 'AtomicUsize', 'fetch_add', 'Ordering', 'Relaxed', 'SeqCst'])
 
 K.lesson('send', 'Send and Sync', f'''
-{talk('How does the compiler know Rc cannot cross threads but Arc can. Two marker traits. Send means a value can be moved to another thread. Sync means a shared reference to it can be used from several threads. The compiler works them out for your own types automatically: a struct is Send if all its fields are Send. You almost never write them yourself, and doing so needs unsafe.')}
+<h3>Hand luggage and dangerous goods</h3>
+<p>At the airport there is a list of what may go on the plane. Nobody tries out whether a thing explodes. One looks at which kind it is.</p>
+<p>Rust has two such stickers for types. <code>Send</code> means: may be moved to another thread. <code>Sync</code> means: several threads may look at it at the same time. You do not stick them on yourself. The compiler does it, by looking at what is inside. If all the parts are harmless, then the whole is too.</p>
 {table(['Type', 'Send', 'Sync', 'Why'], [
     ['<code>i32</code>, <code>String</code>, <code>Vec&lt;T&gt;</code>', 'Yes', 'Yes', 'Plain owned data'],
     ['<code>Rc&lt;T&gt;</code>', 'No', 'No', 'Its count is not updated atomically'],
@@ -224,13 +268,25 @@ K.lesson('send', 'Send and Sync', f'''
     ['<code>Mutex&lt;T&gt;</code>', 'Yes (if T is Send)', 'Yes (if T is Send)', 'The lock makes sharing safe'],
     ['<code>Cell&lt;T&gt;</code>', 'Yes', 'No', 'Changes without any check'],
 ])}
-{talk('For global values that are set once, the standard library has OnceLock, stable since Rust 1 point 70, and LazyLock, stable since 1 point 80 in July 2024. They replace the old lazy static and once cell crates for most uses.')}
+<h3>Reading the table with one question</h3>
+<p>With <code>Rc</code> ask: what happens if two do it at the same time. The counter is not safe, so twice no.</p>
+<p><code>RefCell</code> may move, since then only one thread has it. But if two were to ask at the register at the same time, they could both get in, so no <code>Sync</code>.</p>
+<p>And <code>Mutex</code> makes something out of it that may be shared, since it only ever lets one in. That is its job, and it is written here as a type.</p>
+<p>The benefit shows up on a large scale. If you put an <code>Rc</code> somewhere deep in a struct, five levels down, and somebody at the very top passes this struct to a thread, the compiler finds it. No human would see that in a review.</p>
 {run('lazy')}
+<h3>Things that exist only once</h3>
+<p>Some things are needed by the whole program: a table with codes, the settings, a connection. <code>LazyLock</code> builds the thing when somebody asks for it for the first time. You see in the output that the line &ldquo;(building the table once)&rdquo; comes only once, although it is asked for twice. If ten threads ask at the same time, one builds and nine wait.</p>
+<p><code>OnceLock</code> is an empty box that can be filled exactly once. The second attempt fails, and it says so. This is good for settings that are read at the start and must never change after that.</p>
 ''', kw=['Send', 'Sync', 'marker trait', 'OnceLock', 'LazyLock', 'static', 'global'])
 
 K.lesson('deadlock', 'Deadlocks and how to avoid them', f'''
-{talk('A deadlock is two people in a narrow corridor, each waiting for the other to step back. With locks: thread 1 holds lock A and waits for B, thread 2 holds B and waits for A. Both wait forever and the program freezes without any error. Rust does not stop this at compile time. The simplest deadlock is one thread locking the same Mutex twice, which try lock lets us see without freezing.')}
+<h3>Two cars in a narrow lane</h3>
+<p>Two cars meet in a lane with walls on both sides. Each has the piece that the other one needs. If nobody reverses, they will still be standing there tomorrow. Nobody has done anything forbidden.</p>
+<p>With locks it looks like this: one thread has the lock for account A and wants B. The other one has B and wants A. Both wait. The program does not crash, it reports nothing, it uses no computing time. It simply stands there.</p>
 {run('deadlock')}
+<h3>Alone it works too</h3>
+<p>The smallest version does with a single thread. It has the lock and asks for it once more. <code>lock()</code> would wait for ever here. For this reason the example uses <code>try_lock</code>, which does not wait but says &ldquo;would block&rdquo;. After <code>drop(first)</code> it works.</p>
+<p>In real programs this hides behind a function call. You take the lock, and with it in your hand you call <code>print_report()</code>, and three functions further on somebody wants the same lock.</p>
 {table(['Rule', 'Why it helps'], [
     ['Always take locks in the same order', 'If everyone takes A before B, nobody can hold B while waiting for A'],
     ['Keep guards short lived', 'Copy what you need out, drop the guard, then do slow work'],
@@ -238,14 +294,31 @@ K.lesson('deadlock', 'Deadlocks and how to avoid them', f'''
     ['Prefer channels or one owner thread', 'No shared lock means no lock cycle'],
     ['Use try_lock or a timeout where waiting is risky', 'You get an error instead of a freeze'],
 ])}
+<h3>The order solves nearly everything</h3>
+<p>In the lane a rule would help: whoever is going uphill has the right of way. With locks it is an order. For a transfer you always lock the account with the smaller number first, regardless of the direction in which the money flows. Then both want to have the same one first. One gets it, the other waits outside and does not have anything in its hand that somebody needs. A circle can no longer arise.</p>
+<p>Even simpler is not to need two locks at all. If both accounts are in one list behind one lock, then the problem does not exist. That sounds slow, but at 100 billionths of a second per transfer it would still be ten million per second.</p>
+<h3>Finding out that it is stuck</h3>
+<p>If a program stands still and uses no computing power, suspect a deadlock. Attach to it with a debugger and have it show where each thread is. If two of them are sitting in <code>lock</code>, you have found the pair. In servers it is a good idea to have a small watcher that writes a line if a job has taken longer than, say, 30 seconds.</p>
+<h3>A second example: the booking of the tennis courts</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Marisol looks after the booking program of a tennis club in Mendoza in Argentina. It has eight courts, and every evening at eight the next day is opened. At eight o&rsquo;clock and zero seconds, 60 people press the button at the same time.</p>
+<p>In the first version the program asks: is court 3 free at 18:00. Yes. Then it books. Two evenings later two pairs are standing on court 3 with the same confirmation in their hands. Both had been told &ldquo;free&rdquo; before the first one had booked. Marisol&rsquo;s code did have a lock around the list. But it was taken twice, once for the question and once for the entry, and in between it was open.</p>
+<p>The repair is not another lock. It is the same one, only held over both steps: in, check, enter, out. It takes 2 millionths of a second. Even if all 60 come at once, the last one waits for 120 millionths.</p>
+<p>Then comes an improvement that goes wrong. After the booking a message is to be sent. Somebody writes this line within the block as well, because it is so convenient there. Sending takes 300 thousandths of a second. On the next evening the last one of 60 waits for 18 seconds, and many press again. Now the program remembers what is to be sent, releases the lock, and sends afterwards.</p>
+<p>In the autumn courts and trainers can be booked together, with one lock for each. Marisol writes &ldquo;courts first&rdquo;, and a helper writes &ldquo;trainers first&rdquo;. It works for nine evenings. On the tenth the program stands still at 20:00:01. Since then there has been a line at the top of the file: always courts first, then trainers. And in the winter somebody has the idea of putting both lists into one struct behind one lock. The line at the top is deleted, for there is nothing left that one would have to remember.</p>
+<h3>Where you stand</h3>
 {ladder(
     '<p>Mutex lets one thread at a time change shared data. Arc lets many threads own it.</p>',
     '<p>The lock is released when the guard drops. RwLock allows many readers. Atomics do simple counters with no lock.</p>',
     '<p>Send and Sync decide what may cross threads. Poisoning reports a panic inside a lock. Fixed lock order prevents deadlocks.</p>',
     '<p>parking_lot offers faster, non poisoning locks. Memory ordering (Acquire, Release, SeqCst) controls what other threads see. Tools like loom test every thread interleaving of small concurrent code.</p>')}
+<h3>A wrong belief: if it compiles, it is safe with threads</h3>
+<p>Rust promises that no two threads write into the same place at the same time. It does not promise that nobody gets in between your question and your entry. The double booking above would have compiled in Rust without any warning.</p>
+<p>So ask yourself with each lock: which steps belong together so that nobody may see the state in between. These steps go into one block. The compiler does the rest.</p>
 ''', kw=['deadlock', 'lock order', 'try_lock', 'WouldBlock', 'parking_lot', 'loom'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Something for today: look for a place where two people could change something at the same time without knowing about each other. The shopping list on the door, the last bread at the bakery that somebody has reserved by phone, a shared calendar. Think about what would go wrong and which of the four tools fits: a key, a rule about the order, a counter that jumps by itself, or one person who does all the entries.</p>
 {recap([
     '<b>Mutex</b> guards data. lock returns a guard, and dropping the guard unlocks.',
     '<b>Arc</b> shares ownership across threads. Rc is not Send (E0277).',
