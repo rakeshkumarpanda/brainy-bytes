@@ -177,23 +177,41 @@ def build(values):
 """
 
 K.lesson('idea', 'A model made of yes or no questions', f'''
-{src('Breiman and others, Classification and Regression Trees (1984), Quinlan, C4.5 (1993), The Elements of Statistical Learning section 9.2, An Introduction to Statistical Learning chapter 8, Strobl and others (2007), and the scikit-learn 1.8 user guide section 1.10.')}
+<h3>The woman on the emergency line</h3>
+<p>You ring the emergency number. The woman at the other end does not ask for your whole life story. She asks one question: &ldquo;Is the person breathing?&rdquo; If the answer is no, she goes one way at once. If it is yes, she asks the next one: &ldquo;Can they talk to you?&rdquo; After three or four questions she knows whether an ambulance has to come, a doctor or a taxi.</p>
+<p>In front of her there is a card. On it there are only questions with two arrows, yes and no, and right at the bottom the decisions. Anybody can follow it. A new colleague can work with it on the first day. And if somebody asks afterwards why no ambulance came, one can go through the card with a finger.</p>
+<p>This card is a decision tree. At the top is the first question, the root. Then it branches. At the very bottom are the leaves, and in each of them is an answer.</p>
+<p>The only new thing is that here nobody writes the card. The computer looks at a few thousand old cases and works out for itself which question is the best one to ask first.</p>
 {viz('mltreegrow')}
+<p>The animation shows it from above. Every question is a cut, always straight, always along an edge, and a box turns into two. First take the blocks. After three cuts nearly everything is in order. Then choose the diagonal border. The tree needs a whole staircase for a single sloping line, because it can only cut horizontally and vertically. And turn the depth up to 6. Then you see tiny boxes appearing around single points. You already know what that means.</p>
 {wwh('A <b>decision tree</b> predicts by asking a chain of yes or no questions about the features, such as "petal width &le; 0.8?". Each answer leads to another question until a <b>leaf</b> gives the prediction: a class for classification or a number for regression.',
      'Trees are easy to read and explain, need no feature scaling, handle numbers and categories, and capture interactions such as "only large and old houses are expensive" on their own. They are also the building block of random forests and gradient boosting, the strongest models for tabular data.',
      'Training is greedy: at the root, try every feature and every cut point, keep the question that makes the two groups purest, then repeat inside each group. Stop when a group is pure, too small, or the tree reaches its maximum depth.')}
 {run('tree_iris')}
+<p>Read the output like the card. Petal width 0.8 or less? Then it is a setosa, done. Otherwise, 1.75 or less? Versicolor. Otherwise virginica. Two questions, and 96 per cent of 150 flowers are right. You can remember that and use it in the garden without any computer.</p>
+<p>Also notice what is missing. The flowers were measured in four places, and the tree only used one of them. Nobody told it to leave the others out. After each cut it simply looked for the best next question, and that happened to be the same column twice. So a small tree also tells you what you no longer have to measure. If the gardener only needs the width of the petal, he can leave the other three rulers at home.</p>
+<p>There is hardly any other method in this whole subject of which you can say that.</p>
 {note('Two questions about one feature already classify 96% of the iris flowers. The tree never looked at sepal length or petal length because petal width was always the best question. You can print any tree with export_text or draw it with plot_tree.', 'tip')}
 {scene('the twenty questions game', '<p>In twenty questions a good player first asks "is it alive?" rather than "is it a giraffe?", because the first question splits the possibilities roughly in half whatever the answer. A decision tree plays the same game with the data: at every step it asks the question that tells it the most.</p>')}
+{src('Breiman and others, Classification and Regression Trees (1984), Quinlan, C4.5 (1993), The Elements of Statistical Learning section 9.2, An Introduction to Statistical Learning chapter 8, Strobl and others (2007), and the scikit-learn 1.8 user guide section 1.10.')}
 ''', kw=['decision tree', 'CART', 'leaf', 'root', 'split', 'export_text', 'interpretable model'])
 
 K.lesson('split', 'Choosing a split: Gini and entropy', f'''
+<h3>Which question first</h3>
+<p>A teacher has a box with mixed-up buttons, red ones and blue ones, large and small. She wants two boxes, each as pure as possible. She may ask one question: &ldquo;Larger than a coin?&rdquo; or &ldquo;Two holes or four?&rdquo; After every question she looks into the two boxes. If red and blue are still just as mixed as before, the question was no use. If one box is all red, it was a good one.</p>
+<p>This is precisely what the tree does. It tries all the questions, for each column and each possible cut. After each it looks at how mixed the two sides are. The question with the purest sides wins. Then it goes on in the same way in each of the two boxes.</p>
+<p>Imagine the box after the question &ldquo;Larger than a coin?&rdquo;. On the left 9 red and 1 blue, on the right 2 red and 8 blue. Quite good. After the question &ldquo;Two holes or four?&rdquo; there are 6 red and 4 blue on the left and 5 red and 5 blue on the right. That was wasted breath. You can see this at a glance. The computer needs a number for it, since it has to compare ten thousand such questions with one another.</p>
+<p>One needs a number for &ldquo;how mixed&rdquo;. The most usual one is called Gini. Imagine that you reach into the box twice without looking. How probable is it that you get two different colours? If everything is red, 0. If it is half and half, 0.5. That is all.</p>
 {viz('mlgini')}
+<p>In the second animation eight students are lying in a row, with their hours and whether they passed. The cut wanders from left to right. After each step both sides are measured. Watch the weighted value fall, rise and fall again.</p>
 {wwh('A split is good when each side is <b>pure</b>, mostly one class. Two common measures of impurity are the <b>Gini impurity</b> 1 &minus; &Sigma;p<sub>k</sub><sup>2</sup> and the <b>entropy</b> &minus;&Sigma;p<sub>k</sub> log<sub>2</sub> p<sub>k</sub>. Both are 0 for a pure group and largest for an even mix.',
      'The tree needs a single number to compare thousands of candidate questions. Weighting each side’s impurity by its size gives exactly that, and the drop in impurity is called the <b>information gain</b> when entropy is used.',
      'For each feature, sort the values and try the midpoint between every pair of neighbours. Compute the weighted impurity of the two sides and keep the lowest. scikit-learn uses criterion="gini" by default, criterion="entropy" or "log_loss" for entropy.')}
 {run('gini_by_hand')}
+<p>Before any cut it is 0.469. At 4.5 hours it falls to 0.188, the lowest value. On the left are four who all failed, perfectly pure. On the right are three who passed and one who did not.</p>
+<p>The cut at 6.5 is nearly as good, 0.208. There the right side would be perfectly pure. A single student who had answered one question differently, and the tree would have started with a different one. Keep that in mind, it will become important later.</p>
 {run('entropy_gain')}
+<p>The second program asks the same question with another measure, entropy, the average surprise. This is a famous little table from the 1980s. 14 days on which somebody played tennis or did not. In sunny weather sometimes yes and sometimes no, in rain as well. But when it was overcast, always yes. This one pure pile makes the question valuable. The surprise falls from 0.94 to 0.694, a gain of 0.247.</p>
 {note('The weather example is the classic one from Quinlan: splitting 14 days by outlook gives an information gain of 0.247 bits, because overcast days are all "play". In practice Gini and entropy choose the same split most of the time, and Gini is a little faster since it needs no logarithm.', 'exam')}
 {fxs(fx('Gini impurity', 'G = 1 &minus; &Sigma;<sub>k</sub> p<sub>k</sub><sup>2</sup>', 'Chance two random picks have different classes.', key=True),
      fx('Entropy', 'H = &minus;&Sigma;<sub>k</sub> p<sub>k</sub> log<sub>2</sub> p<sub>k</sub>', 'Bits needed to say the class.', key=True),
@@ -201,37 +219,60 @@ K.lesson('split', 'Choosing a split: Gini and entropy', f'''
 ''', kw=['Gini impurity', 'entropy', 'information gain', 'best split', 'impurity', 'criterion'])
 
 K.lesson('depth', 'Overfitting, depth and pruning', f'''
+<h3>A card with four hundred questions</h3>
+<p>The woman on the emergency line gets a new card. Somebody has worked in every single case of the last ten years. &ldquo;Is the caller called Miller? Is it Thursday? Was it raining?&rdquo; There are four hundred questions now, and for all the old calls the card gives exactly the right answer. For the next caller it is useless.</p>
+<p>A tree that is allowed to grow without limits does exactly this. It goes on cutting until there is only one single point left in each box. Of course everything is right then. It has learned the archive by heart.</p>
 {wwh('A tree that keeps splitting will end with one training point per leaf: 100% training accuracy and poor test accuracy. You control this by stopping early (<b>pre pruning</b>) or by growing a full tree and cutting it back (<b>post pruning</b>).',
      'Trees have very high variance. Without limits they memorise noise, as the depth table shows: training accuracy reaches 1.0 while test accuracy stalls.',
      'Pre pruning settings: max_depth, min_samples_leaf, min_samples_split, max_leaf_nodes. Post pruning: cost complexity pruning with ccp_alpha, chosen by cross validation from cost_complexity_pruning_path.')}
 {run('depth_overfit')}
+<p>With depth 1, a single question, the test is already at 88.9 per cent. With 5 it reaches 91.2. After that it is perfect in training, 1.0, and in the test it goes back to 90.6. The last few questions were about Miller and Thursday.</p>
+<p>It is worth looking at the number of leaves as well. From depth 8 onwards it stays at 16, even if one allows more. At this point each box is already pure, and there is nothing left to cut. On messy data with half a million rows this can be a hundred thousand leaves, and then such a tree not only is wrong more often but also no longer fits into the memory.</p>
+<p>There are two remedies. Either one forbids it to grow too far from the start. Or one lets it grow and then goes at it with the pruning shears. The second is often better, since a question that looks useless at first sometimes only shows its value two questions later.</p>
 {run('pruning')}
+<p>Every leaf now costs something. A branch may stay if it saves more mistakes than it costs. Out of 16 leaves 6 are left, and the test climbs to 91.8 per cent. Smaller and better. In a garden that is no different.</p>
 {note('The full tree has 16 leaves and 0.906 test accuracy. Cost complexity pruning picks &alpha; = 0.0088, keeps only 6 leaves and scores 0.918: a smaller tree that is also more accurate on new data.', 'tip')}
 {fx('Cost complexity', 'R<sub>&alpha;</sub>(T) = R(T) + &alpha; |T|', 'Training error plus a price &alpha; per leaf. Larger &alpha; gives a smaller tree.', key=True)}
 ''', kw=['overfitting', 'max_depth', 'min_samples_leaf', 'pruning', 'cost complexity pruning', 'ccp_alpha'])
 
 K.lesson('regress', 'Regression trees', f'''
+<h3>The stairs up the hill</h3>
+<p>At a car park there is a sign. Up to 1 hour 2 euros, up to 3 hours 5 euros, up to 6 hours 8 euros, above that 12. Nobody pays 3.47. There are only steps.</p>
+<p>A tree that predicts numbers is just such a sign. In every leaf there is one fixed number, the average of everybody who ended up there. So its prediction is never a slope. It is always a staircase.</p>
 {wwh('A <b>regression tree</b> predicts a number: each leaf predicts the <b>mean</b> of the training targets that land in it. Splits are chosen to reduce the squared error instead of the Gini impurity.',
      'Regression trees capture jumps and thresholds, such as "price rises sharply above 100 square metres", that a straight line cannot. They are also the trees inside gradient boosting.',
      'Use DecisionTreeRegressor. The prediction is a <b>step function</b>: flat inside each leaf, jumping at each cut. A deeper tree gives more, smaller steps.')}
 {run('regression_tree')}
+<p>The true curve is a wave. With one question the tree only knows two numbers. 0.59 for everything on the left and minus 0.7 for everything on the right. At 0.5, 1.5 and 3.0 the same comes out, although the wave is quite different there. With depth 5 there are 23 steps, and from a distance it nearly looks like a curve again.</p>
+<p>How does it decide where a step begins? In the same way as before, only with a different measure. It looks for the cut after which the numbers on the left are as close together as possible, and those on the right too. At the car park this would be the hour after which people suddenly pay differently. If there is a real jump somewhere in your data, a price limit, an age limit, a threshold in a law, then a tree finds it to the exact place. A straight line would smooth it over and never tell you.</p>
+<p>And a tree never goes beyond the edge. If the most expensive flat in the training data cost 500, then there is no leaf with 510. A tree that is trained on house prices from 2015 will still be saying the prices of 2015 in 2040.</p>
 {note('With depth 1 the tree knows only two numbers (0.59 and &minus;0.7), so 0.5, 1.5 and 3.0 all get the same prediction. Depth 5 has 23 steps and follows the sine curve closely, including some of its noise. A tree can never predict outside the range of the training targets, so it cannot extrapolate a trend.', 'exam')}
 {fx('Leaf prediction (regression)', 'ŷ<sub>leaf</sub> = mean of y<sub>i</sub> in the leaf', 'Splits minimise &Sigma;(y &minus; ŷ<sub>leaf</sub>)<sup>2</sup>.', key=True)}
 ''', kw=['regression tree', 'DecisionTreeRegressor', 'step function', 'squared error split', 'extrapolation'])
 
 K.lesson('importance', 'Feature importance', f'''
+<h3>Who really held up the roof</h3>
+<p>After a storm a house is still standing. Which of the pillars was the important one? One can go by how thick they are. Or one takes one out for a moment, in thought at any rate, and looks at whether anything sags.</p>
+<p>With trees there are these two ways too. The first one adds up how much every column has contributed to tidying up. This falls out for free during the training. The second takes a column in the finished model and shuffles it. If the score hardly falls, nobody needed it.</p>
 {wwh('Trees report a <b>feature importance</b> for each feature: the total impurity drop from all splits on that feature, scaled to add up to 1. <b>Permutation importance</b> instead measures how much the test score falls when one feature’s values are shuffled.',
      'Importances help explain a model and spot leaks. But impurity importance is measured on the training data and favours features with many distinct values, even pure noise.',
      'Read feature_importances_ for a quick look. For decisions, use sklearn.inspection.permutation_importance on held out data.')}
 {run('importance')}
+<p>The program has smuggled in a column that is pure dice throwing. By the first way it gets 0.009. That is little, but it is not nothing, and somebody could write a sentence about it in a report. By the second it gets minus 0.005. If one shuffles it, the model even becomes a tiny bit better. So it was not only useless but in the way.</p>
+<p>The first way has a weakness that you should know. It loves columns with a great many different values. A customer number has a different value in each row, and so a tree can cut it wherever it likes. Something can always be found. So if the customer number is suddenly &ldquo;important&rdquo;, do not look for a deep reason.</p>
 {note('One feature (worst concave points) carries 73% of the impurity importance. A column of pure random noise still gets 0.009 impurity importance because the full tree used it to split a few training points, while its permutation importance on test data is about 0 (&minus;0.005). Strobl and others (2007) documented this bias.', 'tip')}
 ''', kw=['feature importance', 'impurity importance', 'permutation importance', 'MDI', 'bias towards high cardinality'])
 
 K.lesson('instability', 'Why one tree is not enough', f'''
+<h3>A sneeze, and everything is different</h3>
+<p>Do you remember the two cuts, 0.188 and 0.208? If a single student had been different, the tree would have begun with a different question. And if the first question is different, then everything after it is different.</p>
+<p>That is as if a historian were to say: &ldquo;If it had not rained on that day, the war would have gone differently.&rdquo; With trees this is really so. They are nervous.</p>
 {wwh('Trees are <b>unstable</b>: a small change in the training data can change the very first question, and with it the whole tree.',
      'High variance means a single tree’s predictions are noisy. This weakness is the reason ensembles exist: averaging many different trees cancels much of the noise.',
      'Train a tree on several bootstrap samples (rows drawn with replacement) and look at the root question. Supervised 3.2 averages such trees into a random forest.')}
 {run('instability')}
+<p>Five times the same data, only drawn slightly differently each time. Three different first questions come out, and between 12 and 19 leaves. Each of these trees is a sensible model. But if you stand in front of a board with the first one and explain that &ldquo;mean concave points&rdquo; is the most important thing in the world, then you should know that tomorrow it could be &ldquo;worst perimeter&rdquo;.</p>
+<p>That sounds like a serious fault, and for a single tree it is. But somebody had the idea of turning it into a strength. If five trees make different mistakes, then let them vote. That is the next chapter.</p>
 {note('Five bootstrap samples of the same data give three different root features and between 12 and 19 leaves. Each tree is a reasonable model, but they disagree. That disagreement is variance, and averaging removes it.', 'exam')}
 {table(['Strength', 'Weakness'], [
     ['Easy to read and explain', 'High variance, unstable'],
@@ -242,6 +283,7 @@ K.lesson('instability', 'Why one tree is not enough', f'''
 ''', kw=['instability', 'variance', 'bootstrap', 'ensembles', 'strengths and weaknesses'])
 
 K.lesson('versus', 'Trees compared', f'''
+<h3>The card, the sum and the neighbours</h3>
 {versus('A decision tree next to models you know', ['', 'Decision tree', 'Logistic regression', 'KNN'], [
     ['Boundary', 'Axis parallel boxes', 'One straight line', 'Any shape'],
     ['Feature scaling', 'Not needed', 'Needed with a penalty', 'Needed'],
@@ -250,9 +292,14 @@ K.lesson('versus', 'Trees compared', f'''
     ['Variance', 'High', 'Low', 'High for small k'],
     ['Extrapolation', 'No', 'Yes', 'No']],
     'a single tree is the most readable model, and an ensemble of trees is usually the most accurate on tables.')}
+<p>A tree does not need scaling. It does not mind if one column goes up to 1 and another up to a million. It only asks &ldquo;larger or smaller&rdquo;. It does not mind crooked distributions either, and it finds an &ldquo;it depends&rdquo; by itself, the wind that only counts if a ferry is coming.</p>
+<p>In return it is bad at things that rise evenly. &ldquo;One euro more for every kilometre&rdquo; is one single weight for logistic or linear regression. For a tree it is a staircase with a hundred steps, and it has to learn each one separately.</p>
+<p>There is a third thing in the table that people like to overlook, missing values and words. Many tree programs can deal with a hole in the table by sending it to whichever side it fits better. And a category with twenty values does not frighten them as much either. That is why trees are at home in the messy tables of offices, hospitals and warehouses, where nobody has prepared anything nicely.</p>
+<p>One rule of thumb for practice. If somebody has to carry out the model by hand, or has to defend it in front of an authority, take a small tree. If only the number counts, take many of them.</p>
 ''', kw=['tree vs logistic regression', 'tree vs KNN', 'interpretability', 'axis parallel'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Gini impurity', 'G = 1 &minus; &Sigma;<sub>k</sub> p<sub>k</sub><sup>2</sup>', 'Two classes: G = 2p(1 &minus; p), maximum 0.5.', key=True),
      fx('Entropy', 'H = &minus;&Sigma;<sub>k</sub> p<sub>k</sub> log<sub>2</sub> p<sub>k</sub>', 'Two classes: maximum 1 bit at p = 0.5.', key=True),
      fx('Weighted impurity of a split', 'I<sub>split</sub> = (n<sub>L</sub>/n) I(L) + (n<sub>R</sub>/n) I(R)', 'Pick the split with the smallest value.', key=True),
@@ -264,15 +311,27 @@ K.lesson('maths', 'The maths, all in one place', f'''
     'The right 4 have 3 passes: G<sub>R</sub> = 1 &minus; 0.75<sup>2</sup> &minus; 0.25<sup>2</sup> = 0.375.',
     eq('weighted G = (4 &times; 0 + 4 &times; 0.375) / 8 = 0.1875'),
     'No other cut is lower, so the drop is 0.469 &minus; 0.188 = 0.281, as the program prints.'])}
+<p>With this calculation there is one place where many go wrong. The two sides are not simply averaged. They are weighted. If there are 7 on the left and 1 on the right, the left one counts seven times as much. Otherwise the tree would always cut off a single point at the edge, since a pile with only one button is always perfectly pure.</p>
 {deep('Why greedy, and what it costs', '<p>Finding the smallest tree that fits the data exactly is NP complete (Hyafil and Rivest, 1976), so every practical algorithm is greedy: it picks the best split now without looking ahead. Sometimes no single split helps but two together would, as in the XOR pattern, where the greedy tree can stop too early or choose a poor first split. CART (Breiman and others, 1984) builds binary trees with Gini or squared error and prunes with cost complexity. ID3 and C4.5 (Quinlan) use entropy, allow multiway splits on categories, and C4.5 uses the gain ratio to avoid favouring features with many values. Newer work such as optimal sparse trees (GOSDT, 2020) finds provably optimal small trees for modest data sizes.</p>')}
+<h3>A second example: the vet&rsquo;s practice in Rauma</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In a small vet&rsquo;s practice near Rauma there are often forty people in the waiting room on a Monday morning. Henna, who works at the reception, has to decide who goes in first. Until now that has been a feeling. When she was ill for two weeks, there was chaos.</p>
+<p>The vet, Oskari, takes the notes from two years, 3,100 animals. For each there is what was said at reception, and whether it really was urgent. A tree comes out of it. The first question is not &ldquo;Is it bleeding?&rdquo;, as everybody had expected. It is: &ldquo;Has it eaten since yesterday?&rdquo; Henna nods. &ldquo;I always ask that first.&rdquo;</p>
+<p>The tree goes down to 14 levels. Oskari looks at the bottom. &ldquo;If the dog is older than 7.3 years and it is a Tuesday and the owner has a landline…&rdquo; He laughs and gets the shears out. Of 210 leaves 9 are left. In the test it is even slightly better than before.</p>
+<p>The nine fit on one card. Henna sticks it next to the telephone. The substitute can work with it. And after a month something happens that would never have happened with a complicated model. A young vet says: &ldquo;Here it says that a cat that does not eat but drinks can wait. That&rsquo;s wrong. With tomcats that can be a blocked bladder.&rdquo; They look it up. In the data there were four such cases, too few for a branch of their own. They write it onto the card by hand.</p>
+<p>With the next vote on new software somebody asks whether one could not have a neural network. It would be 2 per cent better. Oskari points to the handwritten line. &ldquo;And where do I write that then?&rdquo;</p>
+<h3>A wrong belief: the first question shows the most important cause</h3>
+<p>It is so tempting. The computer has examined everything and puts this question right at the top. So it must be the cause. But the first question is only the one that sorts best. The rooster crowing also sorts days and nights quite well. And with twin columns that say almost the same thing, only one gets to the top, and the other does not appear at all, although it is just as important. A tree shows how one can guess. It does not show how the world works.</p>
 ''', kw=['Gini formula', 'entropy formula', 'weighted impurity', 'regression split', 'cost complexity', 'CART', 'C4.5', 'NP complete'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the card to the forest</h3>
 {ladder(
     '<p>A decision tree asks yes or no questions about the features until it reaches an answer. It picks each question so the groups become as pure as possible.</p>',
     '<p>Train and read trees with scikit-learn, compute Gini and entropy by hand, control depth and leaf size, prune with ccp_alpha, and use regression trees.</p>',
     '<p>Explain the bias of impurity importance, the instability and variance of trees, why greedy search is used, and how CART differs from C4.5.</p>',
     '<p>Study optimal decision trees, oblique trees that split on combinations of features, model trees with linear leaves, conditional inference trees that remove selection bias, and the theory linking tree depth to interaction order.</p>')}
+<p>At first you follow a card with your finger. Then you calculate yourself which question should be at the top. After that you learn to take the shears. And finally you see that the nervousness of the tree was not a fault to be hidden, but the reason why a thousand of them together are so good.</p>
 {grow('Read a tree and follow a prediction down its questions.',
       'Train, limit and prune trees, and compute impurity by hand.',
       'Analyse greedy search, importance bias and variance.')}
@@ -363,6 +422,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>A decision tree is a binary t
          kw=['LeetCode', 'binary tree', 'depth', 'paths', 'breadth first search', 'binary search tree'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A tree asks questions, always the one that tidies up most. Left to itself it learns everything by heart, so prune it. For numbers it builds stairs. It needs no scaling and can be read by anybody. It is nervous. And the first question is not the cause.</p>
 {recap([
     'A <b>decision tree</b> predicts with a chain of yes or no questions. Leaves hold a class or the mean target.',
     'Each split minimises the weighted <b>Gini impurity</b> or <b>entropy</b>. The drop in entropy is the information gain.',
@@ -372,6 +433,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Impurity importance is biased towards noisy, many valued features. Prefer permutation importance on test data.',
     'Trees are unstable (high variance). Averaging many trees fixes that.'],
     'Supervised 3.2 builds random forests: many trees on bootstrap samples with random features, averaged.')}
+<p>Something for today: write a card with at most five questions for &ldquo;Do I take the umbrella with me?&rdquo; or &ldquo;What do we cook tonight?&rdquo; Give it to somebody in your family and have them decide with it for a week. Every time it is wrong, note down which question was missing. You are training a tree, just very slowly.</p>
 {files('Three tasks: Gini impurity, entropy, and the best cut point on one feature.')}
 ''', kw=['summary', 'recap'])
 
