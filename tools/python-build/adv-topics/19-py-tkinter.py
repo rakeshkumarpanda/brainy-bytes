@@ -369,6 +369,9 @@ K.lesson('first', 'Your first window', f'''
 <p>You already know everything in it. A queue of events. A dictionary that says which function belongs to which event. A loop that takes the next event, looks up the function and calls it. For the timer nobody has left a number, and so nothing happens. With &ldquo;close&rdquo; the loop ends. The real mainloop is written in another language and handles many more kinds of events, but it is built exactly like this.</p>
 {note('command=say_hello() (with brackets) is the classic beginner bug: it calls the function ONCE while the button is made and stores its result, None, as the command. Then clicks do nothing. To pass arguments, use command=lambda: say(name).', 'exam')}
 <p>And here is the second beginner&rsquo;s mistake. With the brackets, <code>command=say_hello()</code>, you do not give the number but ring yourself up. The function runs at once, while the window is being built, and what it returns, None, is entered as the number. Later you click and nothing happens. No error message, only silence. If a button does nothing, look for a pair of brackets.</p>
+<h3>Which event comes when</h3>
+<p>One thing surprises many people when they write their first window. The lines after <code>root.mainloop()</code> are not carried out until the window has been closed. The program does not go past this line. It lives in it. So everything that is to be set up has to stand before it, and everything that is to happen while the window is open has to hang on an event.</p>
+<p>And the callbacks are carried out one after another, never two at the same time. If somebody clicks three times quickly, there are three events in the queue, and they are dealt with in turn. That makes thinking easier. While your function is running, nobody can change anything behind its back.</p>
 ''', kw=['Tk', 'title', 'geometry', 'Label', 'Button', 'command', 'pack', 'mainloop', 'config', 'event queue', 'callback'])
 
 K.lesson('layout', 'Placing widgets: pack, grid and place', f'''
@@ -429,6 +432,9 @@ K.lesson('events', 'Events, the Canvas and animation with after()', f'''
 <p>The waiting is the interesting part. One is tempted to write <code>time.sleep(0.02)</code>. That would be the waiter who falls asleep in the middle of the room. Instead it says <code>root.after(20, move)</code>: &ldquo;Call me again in 20 milliseconds, and serve the others in the meantime.&rdquo; The function is quite short, does one single step, and at the end leaves its number again. In this way it is called for ever, and in between there is room for clicks.</p>
 {note('bind on a widget catches events in that widget. root.bind catches them anywhere in the window, and bind_all in every window of the program. For the close button use root.protocol("WM_DELETE_WINDOW", function).', 'tip')}
 <p>And think of the coordinates. The zero point is at the top left, and y grows downwards. Whoever adds something to y lets the ball fall. This is the other way round from school.</p>
+<h3>Saying no in a friendly way</h3>
+<p>People type in what they like. &ldquo;ten&rdquo; instead of 10, a blank at the end, nothing at all. A program with a window has to reckon with this at every field.</p>
+<p>Never show the person a Python error message. Say what you expect, and say it next to the field in question. &ldquo;Please enter a whole number, for example 12&rdquo; helps. &ldquo;Invalid literal for int()&rdquo; does not. Do not empty the field either, because then all the typing has been for nothing. Leave what is there and put the cursor in it. And if a button makes no sense at the moment, make it grey with <code>config(state="disabled")</code> instead of complaining after the click. The best error message is the one that nobody needs.</p>
 ''', kw=['bind', 'event', 'Button-1', 'Key', 'keysym', 'Canvas', 'create_oval', 'move', 'coords', 'after', 'animation', 'protocol', 'WM_DELETE_WINDOW'])
 
 K.lesson('app', 'A real app: classes, scrollbars and saving', f'''
@@ -465,6 +471,9 @@ K.lesson('freeze', 'Long tasks without freezing the window', f'''
 <p>Take this rule word for word. The cook never goes into the dining room. A thread must not touch any label and set any text. It may go well on your computer and crash on another one, now and then, without a recognisable reason. Everything that has to do with the window is done by the one who runs <code>mainloop</code>.</p>
 <h3>How long is too long</h3>
 <p>For the feeling of a person there are rough limits. Below a tenth of a second something seems immediate. Up to one second one notices the pause but stays with it. Over ten seconds one begins to do something else. So a callback that takes less than a tenth of a second may do its work directly. If it takes longer, it needs a thread and a sign that something is happening. And if it takes really long, a button with which one can cancel.</p>
+<h3>Giving the program to somebody else</h3>
+<p>Your mother has no Python on her computer, and she should not have to install it either. With PyInstaller you can pack the program together with Python into a single file on which one double-clicks. <code>pyinstaller --onefile --windowed app.py</code> is enough for the beginning. The file becomes large, because the whole of Python is inside, and it runs only on the operating system on which it was built. So for a Mac you have to build it on a Mac.</p>
+<p>Expect a warning when it is opened for the first time, because the operating system does not know the author. For friends an explanation is enough. For customers one buys a certificate with which the program is signed.</p>
 ''', kw=['freeze', 'not responding', 'after', 'threading', 'queue', 'Progressbar', 'thread safe', 'main thread', 'ProcessPoolExecutor'])
 
 K.lesson('maths', 'The maths: pixels, frames and how fast people click', f'''
