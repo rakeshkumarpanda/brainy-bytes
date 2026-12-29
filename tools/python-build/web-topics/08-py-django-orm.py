@@ -535,8 +535,8 @@ K.lesson('queries', 'QuerySets: filter, Q, F, aggregate and annotate', f'''
 {run('orm_queries')}
 <p>Let us go through the output.</p>
 <p>The first builds and then reads. &ldquo;since 1900, not sold out, the most expensive first.&rdquo; Dune Messiah has a stock of 0 and is missing. One question to the database, not three.</p>
-<p>**With <code>Q</code> you can say &ldquo;or&rdquo;**. Several conditions in a <code>filter</code> are always joined with &ldquo;and&rdquo;. For &ldquo;from the UK, or science fiction with more than three in stock&rdquo; you need <code>Q(...) | Q(...)</code>. The <code>~</code> means &ldquo;not&rdquo;.</p>
-<p>**With <code>F</code> one column talks to another.** <code>price__gt=F("stock") * 2</code> means: the price is higher than twice the stock. Both are in the same row, and the comparison is made in the database.</p>
+<p>With <code>Q</code> you can say &ldquo;or&rdquo;. Several conditions in a <code>filter</code> are always joined with &ldquo;and&rdquo;. For &ldquo;from the UK, or science fiction with more than three in stock&rdquo; you need <code>Q(...) | Q(...)</code>. The <code>~</code> means &ldquo;not&rdquo;.</p>
+<p>With <code>F</code> one column talks to another. <code>price__gt=F("stock") * 2</code> means: the price is higher than twice the stock. Both are in the same row, and the comparison is made in the database.</p>
 <p><code>aggregate</code> gives one answer for everything: five books, average price 7.70, twenty in stock. <code>annotate</code> gives one answer per row: for each author the number of their books.</p>
 {table(['Tool', 'Example', 'SQL it becomes'], [
     ['filter and exclude', 'filter(year__gte=1900).exclude(stock=0)', 'WHERE year &gt;= 1900 AND NOT stock = 0'],
