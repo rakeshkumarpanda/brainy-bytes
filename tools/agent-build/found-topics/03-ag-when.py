@@ -77,30 +77,78 @@ for (const [task, n, k, c] of cases) console.log(`${task.padEnd(36)} -> ${choose
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('simple', 'Start with the simplest thing that works', f'''
-{talk('The most useful advice about agents is to avoid building one until you need it. Anthropic’s guide “Building effective agents”, written from work with dozens of teams, says the most successful systems used simple, composable patterns rather than complex frameworks. Many problems are solved by one good model call with the right information in the prompt. Others need a few fixed steps, which is a workflow. Only problems whose steps cannot be known in advance really need an agent. Agents are slower, cost more and are harder to test, so they must earn their place. A bus follows a fixed route and is cheap and reliable. A taxi goes wherever you need but costs more. You take the taxi only when the bus cannot get you there.')}
+<h3>The birthday cake</h3>
+<p>It is your nephew&rsquo;s birthday, and you want to give him a cake. You could hire a confectioner who comes to your house, looks at your kitchen, asks about your nephew&rsquo;s taste, tries out three creams, and bakes something that has never existed before. It would be wonderful. It would take two days and cost 15,000 rupees.</p>
+<p>Or you take the recipe from the packet. Eggs, flour, 40 minutes, finished. Your nephew is six. He is happy about both.</p>
+<p>And sometimes it is even simpler. The bakery round the corner has a chocolate cake in the window. You go in, you point at it, you go out.</p>
+<p>Nobody would hire the confectioner for this. But with AI people do it every day. &ldquo;We need an agent for this,&rdquo; is said in a meeting, and half a year later there is a system that thinks for 40 seconds and costs a lot in order to do something that three fixed steps would have done better.</p>
+<h3>The most useful advice on agents</h3>
+<p>In December 2024 Anthropic published a guide with the title &ldquo;Building effective agents&rdquo;. They had worked with dozens of teams who were building something with language models. The most important sentence in it is surprisingly modest: the most successful ones did not use complicated frameworks. They used simple patterns that can be put together. And they recommend looking for the simplest solution first and only making it more complicated when it is necessary, which may mean building no agent at all.</p>
 {wwh('A design choice between one call, a workflow with fixed steps, and an agent that chooses its own steps.',
      'Every step of extra freedom adds cost, delay and new ways to fail. The simplest design is easier to test and to trust.',
      'Ask four questions in order: more than one step? Steps known in advance? Mistakes costly? Then pick the lowest design that answers yes.')}
+<h3>Three sizes</h3>
+<p>There are three sizes, and you should try them on from the smallest upwards.</p>
+<p>One single call. You give the model everything that it needs, and it answers. &ldquo;Here is an e-mail from a customer. Is it a complaint, a question or praise?&rdquo; One question, one answer. It takes a second. Astonishingly many tasks are finished with this. If the answer is not good enough, this is usually because something was missing in the question, and not because an agent was missing.</p>
+<p>A workflow. There are several steps, but they are always the same. Read the invoice, calculate the sum, compare it with the order, file it. Your program runs the steps. The model helps in one or two of them.</p>
+<p>An agent. The steps are not known beforehand. &ldquo;Find out why the test fails.&rdquo; It may be one line. It may be a different version of a library. Nobody can write down the way there before somebody has looked.</p>
 {scene('bus or taxi', '<p>A school bus runs the same route every day, cheap and on time. A taxi can go anywhere but costs more and depends on the driver’s choices. If your trip is on the bus route, take the bus. A workflow is the bus. An agent is the taxi.</p>')}
+<h3>Why the larger one has to earn its place</h3>
+<p>An agent needs more calls, so it costs more and takes longer. It makes more decisions, so it makes more mistakes. It does something different each time, so it is harder to test. And if it goes wrong, it is harder to say why.</p>
+<p>You pay all of this for one single advantage: it can deal with things that you did not foresee. If there is nothing unforeseen in your task, you pay for nothing. This is the whole consideration. The rest of the chapter shows how you can do it with numbers instead of with your gut.</p>
 ''', kw=['simplest solution', 'workflow', 'agent', 'Building effective agents', 'trade offs'])
 
 K.lesson('decide', 'Four questions to choose a design', f'''
-{talk('Here is a simple way to decide. First, does the task need more than one step? If not, one model call is enough. Second, can you write the steps down in advance? If yes, build a workflow, where your code runs the steps and calls the model inside them. If the steps are mostly fixed with a few branches, use a workflow with routing. Third, if the steps really cannot be known in advance, you need an agent. Then ask how costly a mistake is. If mistakes cost money, data or trust, the agent must pause for a human yes before risky actions. Only when mistakes are cheap and easy to undo should an agent run alone, and even then inside strict limits. Try the animation with different tasks.')}
+<h3>The questions of a good travel agent</h3>
+<p>You go into a travel agency. A bad one shows you the most expensive cruise straight away. A good one asks. &ldquo;How many of you are there? Do you know where you want to go? Have you been there before? What is the worst thing that could happen?&rdquo; After four questions she either gives you a train ticket or plans a round trip with a guide. She does not begin with the product. She begins with the task.</p>
+<p>For AI there are four such questions as well.</p>
+<p>First: does it need more than one step? If not, one call is enough, and you are finished.</p>
+<p>Second: can you write the steps down beforehand? Take a sheet of paper and try it. If you can do it, build exactly this, as a workflow.</p>
+<p>Third: are they mostly the same, with a few branches? A customer writes, and it is either about a delivery, or about a bill, or about something broken. Then you need a switch at the beginning, and behind it three fixed ways. This is still a workflow.</p>
+<p>And only if you are sitting in front of the sheet of paper and write, &ldquo;That depends,&rdquo; at every second line, do you need an agent. Then the fourth question comes: how bad is a mistake? If money, data or people&rsquo;s trust are at stake, then it has to stop before every such step and ask.</p>
 {viz('agdecide')}
+<h3>Turn the four controls</h3>
+<p>At the start the animation is set to a task with six steps that are not known and in which mistakes are expensive. In the first step it does some arithmetic, and we will look at it more closely in the next lesson: if each step succeeds in 95 per cent of the cases, all six together succeed in 73.5 per cent. Then the questions come one after the other, and at the end it says: an agent that asks.</p>
+<p>Now take the second suggestion. Everything remains the same, only the steps are known. The result jumps to a workflow. A single answer has changed the whole construction. Then set the cost of a mistake to low, with ten unknown steps. Now it is allowed to work alone, within limits.</p>
+<p>Try to rebuild a task of your own with the four controls. Pay attention to which of them you hesitate at. It is nearly always the second. &ldquo;Well, actually we could write the steps down...&rdquo; This hesitation is worth a lot of money.</p>
 {run('choose')}
+<h3>Five tasks and five answers</h3>
+<p>The program puts the four questions to five tasks. Translate one e-mail: one call. Read an invoice, check it and file it: workflow. Answer support questions of four kinds: workflow with a switch. Repair any failing test: agent with approval. Collect links to a subject overnight: an agent on its own, within limits.</p>
+<p>Count: in three out of five it is not an agent. And these five were chosen for a course about agents. In an ordinary company it is more like nine out of ten.</p>
+<p>Look at the last one. Why may this one work alone? Because the worst that can happen is that in the morning there is a link in the list that does not belong there. You delete it. The question about the mistake is not a question about the technology. It is a question about the morning after.</p>
 ''', kw=['decision', 'workflow vs agent', 'routing', 'approval', 'autonomous'])
 
 K.lesson('reliable', 'Reliability: why steps multiply risk', f'''
-{talk('Here is the maths that every agent builder should know. If each step goes right 95 percent of the time, and the steps are independent, the chance that every step goes right is 0.95 multiplied by itself once per step. For 10 steps that is about 60 percent. For 20 steps it is about 36 percent. Long runs fail often unless you add checks. A check after each step, such as running tests, validating a format or asking a cheap model to review, catches many errors before they spread. A check that catches 80 percent of errors turns 95 percent per step into 99 percent per step, and 10 steps then succeed about 90 percent of the time.')}
+<h3>The chain letter</h3>
+<p>Twelve children are sitting in a row. The first whispers a sentence into the ear of the second, the second passes it on. Each child is good at listening. In 95 out of 100 cases it passes the sentence on correctly. How often does the right sentence arrive at the end?</p>
+<p>Most people guess, &ldquo;Well, about 90 per cent.&rdquo; In truth it is about half. This is not because one of the children was bad. It is because there are so many of them.</p>
+<h3>Why the steps multiply</h3>
+<p>Let us take it slowly. After the first child the sentence is right in 95 out of 100 cases. Of these 95 the second also gets 95 per cent right: 95 × 0.95 = 90.25. Of these the third, again: 85.7. It goes down with each child, and never up again.</p>
+<p>With agents it is the same. Each step is a child in the row: choose the right tool, put in the right value, read the result correctly.</p>
 {fx('Chance a whole run is right', 'P = p<sup>n</sup>', 'p is the chance one step is right, n the number of steps. 0.95<sup>10</sup> &asymp; 0.60.', key=True)}
+<p>p is the chance that a single step is right, n is the number of steps. With 0.95 and 10 steps you get 0.60. So of ten runs four go wrong, although the agent does everything right 95 per cent of the time. If somebody proudly tells you, &ldquo;Our agent is 95 per cent accurate,&rdquo; ask, &ldquo;Per step or per task?&rdquo;</p>
 {fx('With a check after each step', 'P = (p + (1 &minus; p) c)<sup>n</sup>', 'c is the share of errors the check catches and fixes. With p = 0.95, c = 0.8: 0.99<sup>10</sup> &asymp; 0.90.')}
+<h3>The teacher in between</h3>
+<p>Now a teacher sits down between the children. After each one she briefly asks, &ldquo;What did you hear?&rdquo; and compares it with the slip of paper. She does not notice everything, but she does notice 80 per cent of the mistakes, and corrects them.</p>
+<p>What does this do to a single step? 95 per cent were right anyway. Of the remaining 5 per cent she saves 80 per cent, so 4. This makes 99.</p>
+<p>And now the chain. 0.99 multiplied by itself ten times is 0.904. From 60 to 90 per cent. Nobody replaced the children. Somebody only looked in between.</p>
 {run('reliable')}
+<h3>Reading the table</h3>
+<p>The program calculates it for 1, 5, 10 and 20 steps. Read the column without a check from the top to the bottom: 0.950, 0.774, 0.599, 0.358. With 20 steps two out of three runs go wrong. Then read the column with a check: 0.990, 0.951, 0.904, 0.818.</p>
+<p>There are three ways to improve this. Better steps: a better model, clearer tools. Fewer steps: a tool that does three things at once. Or checks in between. The third is often the cheapest, and it is the one that people think of last. A check does not have to be clever. &ldquo;Does the program still run?&rdquo; &ldquo;Is this number a number?&rdquo; &ldquo;Is the date in the future?&rdquo; Such questions cost nothing and catch a great deal.</p>
 {note('This simple model assumes steps fail independently. Real agents can also recover from an error later, or one error can cause many more. Always measure real runs, as the Evaluation section shows.', 'tip')}
+<h3>Where the calculation is too simple</h3>
+<p>To be honest, this formula assumes that the steps have nothing to do with each other. In reality they do. A good agent notices a mistake three steps later and goes back. Then the chain is better than calculated. And a mistake at the beginning can spoil everything that comes after it. Then it is worse. Take the formula for what it is: a warning and not a prediction. If it says 36 per cent, you do not know whether it will really be 36. But you do know that you should not promise your boss 95.</p>
 ''', kw=['reliability', 'compounding errors', 'p to the n', 'checks', 'gates'])
 
 K.lesson('cost', 'Cost, speed and control', f'''
-{talk('Agents trade cost and speed for flexibility. A workflow that needs three model calls will usually beat an agent that explores and takes nine calls, as long as the workflow can handle the job. Agents are also harder to control and to explain. When an auditor asks why the system did something, a workflow points to a line of code. An agent points to a long transcript. So a good rule is to build the workflow first, measure where it fails, and use an agent only for those hard cases, or as one step inside the workflow.')}
+<h3>The taxi meter</h3>
+<p>The bus costs 20 rupees, no matter how much traffic there is. In the taxi the meter runs. The driver knows the city well, he takes a side street, then another one, and sometimes he is quicker than the bus. Sometimes he is standing in a traffic jam, and the meter goes on running.</p>
 {run('cost')}
+<h3>Three calls against nine</h3>
+<p>The program compares the same task. The workflow needs three calls: 0.018 dollars, 7.5 seconds. The agent needs nine, since it has to look around first: 0.054 dollars, 22.5 seconds. Three times as expensive and three times as slow, for the same result.</p>
+<p>A few cents sound like nothing. But calculate with 10,000 tasks a day. That is 180 dollars against 540. In a year it is 65,700 against 197,100. And 22 seconds are a long time if a customer is sitting in front of the screen.</p>
+<p>And in truth the agent is even more expensive than the program says, since here each call costs the same. You know from the last chapter that with an agent each call is longer than the one before.</p>
 {versus('Workflow against agent', ['', 'Workflow', 'Agent'], [
     ['Steps', 'Fixed in code', 'Chosen by the model'],
     ['Predictability', 'High', 'Lower'],
@@ -109,26 +157,48 @@ K.lesson('cost', 'Cost, speed and control', f'''
     ['Handles new kinds of cases', 'Poorly', 'Well'],
     ['Audit trail', 'Code path', 'Transcript of thoughts and tool calls']],
     'Mix them: a workflow for the known path, an agent for the unknown part.')}
+<h3>The row about the auditor</h3>
+<p>Look at the last row of the table, the trail. Somebody asks, &ldquo;Why was this application refused?&rdquo; With the workflow you open a file and point to a line: &ldquo;Because the income was below this limit.&rdquo; With the agent you open the minutes, 14 pages, and look for the place at which it changed its mind. Perhaps you find it. In a bank or in a hospital this can decide on whether you may use it at all.</p>
+<h3>Mix the two</h3>
+<p>The best systems are often both. A letter arrives at an insurance company. 80 per cent of them are one of five ordinary cases. These go through a workflow, quick and cheap. The remaining 20 per cent do not fit anywhere. These go to an agent, which looks around, asks, and in the end makes a suggestion that a person looks at.</p>
+<p>In this way you only pay for the taxi when the bus does not go there. And there is a pleasant side effect: after three months you look at what the agent has been doing. You find that half of its cases are always the same. You build a sixth fixed way for them. The agent is not only a tool. It also shows you where the next bus line is worth it.</p>
 {see('agents', 'ag-patterns', 'Workflow patterns in depth', 'Chaining, routing, parallel calls, orchestrator and workers, evaluator and optimiser.')}
 ''', kw=['cost', 'latency', 'control', 'audit', 'hybrid'])
 
 K.lesson('ts', 'The decision in TypeScript', f'''
-{talk('The same four questions written in TypeScript. A union type lists every design, so the compiler warns if a branch forgets to return one. Writing the decision as code is useful in real teams too: it makes the design review explicit and easy to discuss.')}
+<h3>A decision that everybody can read</h3>
+<p>In many teams a decision such as this one is made in a meeting. Somebody speaks louder than the others. After half a year nobody knows any more why there is an agent.</p>
+<p>If you write the four questions down as a small program, they are on the table.</p>
 {tsrun('choose', TS_CHOOSE, {2: 'Every possible design as a union of string literals.', 5: 'The function must return one of them on every path.', 6: 'One step: one call.', 9: 'Open ended: an agent, with approval if mistakes are costly.', 12: 'A tuple type for each test case.'})}
+<h3>What the types do here</h3>
+<p>At the top there is a list of all the possible answers, from &ldquo;single model call&rdquo; to &ldquo;autonomous agent&rdquo;. The function has to return one of them. If somebody adds a branch and forgets the answer in it, the compiler complains. So there is no &ldquo;we will see about that later&rdquo;.</p>
+<p>But the real benefit is a different one. If a colleague says, &ldquo;But our case is special,&rdquo; you can answer, &ldquo;Which of the four questions do we answer differently?&rdquo; Suddenly you are no longer talking about preferences. You are talking about whether the steps can be written down beforehand. That is something that you can find out in an hour, with a sheet of paper and three real examples.</p>
 ''', kw=['TypeScript', 'union type', 'design review'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that agents are not always the answer. A student can apply the four questions. A professional measures reliability and cost per task and picks a hybrid. An expert designs systems where autonomy grows only as measured success grows.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Use the simplest tool for the job: a bus before a taxi.</p>',
     '<p>One call, workflow, routing, agent with approval, autonomous agent: pick with four questions.</p>',
     '<p>Measure end to end success and cost per task, add checks between steps, mix workflows and agents.</p>',
     '<p>Grow autonomy gradually from measured data, with clear audit trails and rollback.</p>')}
 {grow('Know agents are not always needed.', 'Choose a design with the four questions.', 'Prove the choice with measurements.')}
+<h3>A second example: the lost property office</h3>
+<p>A railway company has a lost property office. Every day 300 messages arrive: &ldquo;I left my umbrella on the train.&rdquo; Somebody has the idea of building an agent that takes care of everything. It should read the message, search the database, ask questions, write to the station, arrange the dispatch. Let us go through the four questions with them.</p>
+<p>Does it need more than one step? Yes. Can the steps be written down? They sit down with Mrs Haddad, who has been working there for 19 years, and ask her what she does. &ldquo;I look at what was lost, when, and on which train. If one of the three is missing, I ask. Then I look in the list. If I find it, I write that it can be picked up. If I do not find it, I write that we will keep looking for ten days.&rdquo; They write it down. It is seven steps with two branches.</p>
+<p>And for how many of the 300 messages is this true? She thinks. &ldquo;For 270, I would say.&rdquo; And the others? &ldquo;Oh, the others.&rdquo; Somebody left a dog on the train. Somebody describes a bag in which there is medicine that they need today. Somebody writes in Finnish.</p>
+<p>Now the picture is clear. 270 go through a workflow. A model reads the message and picks out three things: object, time, train. The rest is ordinary programming, and a search in a list. The other 30 go to Mrs Haddad. Not to an agent, but to Mrs Haddad. There are only 30, she is good at it, and a mistake with the medicine would be bad.</p>
+<p>Perhaps in a year&rsquo;s time an agent will prepare the 30 for her: translate the Finnish, find out the connecting trains, suggest an answer. She then presses &ldquo;Send&rdquo; or changes something.</p>
+<p>Compare this with the first idea. It would have been an agent for 300 cases. For 270 it would have been too expensive and too slow, and for 30 not good enough. The better solution contains less artificial intelligence, and it was found by asking somebody who has been doing the work for 19 years.</p>
+<p>And calculate one thing more. The large agent would have needed about 12 steps per message. With 95 per cent per step this is 54 per cent success. So of the 270 simple cases about 124 would have gone wrong, cases that a plain list search solves without a single mistake.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If we do not build an agent, we are falling behind.&rdquo; Nobody ever came to a railway and said, &ldquo;What a pity that you found my umbrella with a workflow.&rdquo; People want their umbrella. The best engineers are not proud of what they have built. They are proud of what they were able to leave out.</p>
 {lab('Redesign a chatbot', 'Pick a help desk you know, such as a college fee office. List five common requests. For each, decide single call, workflow, routing or agent, and write one sentence on why. Then estimate the end to end success of the longest one with p<sup>n</sup>.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take three things that you do regularly at work or at home, and for each one try to write down the steps on a sheet of paper before you do it. Then do it, with the sheet next to you, and mark each place at which you deviated from it. If you have no marks, it is a workflow. One or two marks in places that you could have foreseen: a workflow with a switch. If the sheet is no longer recognisable, it is work for an agent, or for you.</p>
+<p>Then set the animation to 12 steps with 0.95 and look at the percentage. Move the last control to 0.99. What would you rather invest a week of work in, a better model or a check after each step?</p>
 {recap([
     '<b>Simplest first</b>: one call, then a workflow, then an agent only when steps cannot be known in advance.',
     '<b>Four questions</b>: more than one step, steps known, mistakes costly, then pick the design.',
