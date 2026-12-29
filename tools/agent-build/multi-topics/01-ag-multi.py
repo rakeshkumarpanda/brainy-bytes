@@ -80,58 +80,111 @@ for (const parts of [2, 5]) {
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('what', 'One agent or a team of agents', f'''
-{talk('A multi agent system is a group of agents, each running its own loop with its own instructions, tools and context window, working together on one goal. Usually a lead agent splits the work and helper agents, often called subagents or workers, do the parts. It sounds like a better team always wins, but it does not. Teams cost many more tokens, and they only help when the work splits into parts that do not depend on each other. Play the animation with one agent and with a team, then make the parts depend on each other and watch the team stumble.')}
+<h3>One planner and a wedding with 400 guests</h3>
+<p>Mrs Kapoor plans weddings. In her first year she did everything herself. She called the caterer, chose the flowers, negotiated with the band, looked for a photographer. With 80 guests this went well. Then came a wedding with 400. In the third week she had 90 open points in her head. She ordered the chairs twice and forgot the car for the grandmother.</p>
+<p>In the following year she did it differently. One person looks after the food. One after the music. One after the travel. Each gets a sheet from her: what is wanted, how much it may cost, by when, and what somebody else is looking after. On Friday each of them comes back with half a page. She puts the half pages next to each other and sees whether they fit.</p>
+<p>But there is one thing that she never gives away and never divides: the colours. Once the flowers were chosen by one person and the tablecloths by another. Both had taste. It looked terrible.</p>
+<p>This is everything that one has to know about teams of agents. The rest of this chapter only makes it more precise.</p>
+<h3>What a multi-agent system is</h3>
+<p>Several agents work on one aim. Each has its own loop, its own instructions, its own tools and, most important of all, its own context, so its own desk. Usually one of them leads. It takes the task apart, hands out the parts and puts the results together. The others are called subagents, helpers or workers.</p>
+<p>It sounds as if a team would always have to be better than one. It is not so. Teams cost several times as much, and they only help if the work can be divided into parts that have nothing to do with one another. Food and music can be divided. Colours cannot.</p>
 {wwh('Several agents, each with its own context, tools and instructions, cooperating on one task, usually with a lead agent and helpers.',
      'One context window can only hold so much. Separate parts can run at the same time, each with a clean, focused context.',
      'Only when the task is broad, splits into independent parts, and the result is worth several times the tokens.')}
 {scene('the wedding planner', '<p>An Indian wedding has a hundred jobs: caterer, decorator, photographer, mehendi artist, band. One planner trying to do everything alone forgets things and works for months. A good planner hands each job to a specialist with a clear brief, then checks the pieces fit. But the planner never lets two people choose the colours separately, because colours must match everywhere. That is exactly when to split work and when to keep it together.</p>')}
 {viz('agmulti')}
+<h3>Try to make the team fail</h3>
+<p>In the animation there is a research task with five separate parts. At the start a team works on it. Look at two numbers. The time: 8 minutes and not 20. And the cost: about 15 times that of an ordinary chat. Watch the desk of the leader too. With each helper it only gets a little fuller, since each hands in only a short summary.</p>
+<p>Then let one agent do the same thing. Its desk fills up with everything that it reads, and it takes 20 minutes. But it is cheaper.</p>
+<p>Now tick the box that says that the parts depend on each other. This is the flowers and the tablecloths. See what the team does. Finally set the number of parts to 1. A leader with a single helper: this is like appointing a manager for one employee. It costs more and nothing becomes faster.</p>
 {see('genai', 'ga-multi', 'Generative AI: multi agent basics', 'The short overview. This section goes deeper into design, handoffs, protocols and frameworks.')}
 ''', kw=['multi agent', 'subagent', 'lead agent', 'worker', 'team of agents'])
 
 K.lesson('why', 'Why a team can beat one agent', f'''
-{talk('In June 2025 Anthropic described the research feature in Claude. A lead agent, Claude Opus 4, planned the research and started helper agents running Claude Sonnet 4, each searching one part in parallel. On Anthropic’s internal research evaluation this team beat a single Opus 4 agent by 90.2 percent. They also found that, on the BrowseComp browsing test, how many tokens were spent explained about 80 percent of the difference in scores. A team is partly a way to spend more tokens usefully: each helper gets a fresh context window for its own part.')}
+<h3>Four reasons for a team</h3>
+<p>In June 2025 Anthropic described how the research function in Claude is built. A large model leads, several smaller ones search at the same time. In an internal test with research questions this team was 90.2 per cent better than a single large agent. This is a big difference, and it is worth asking where it comes from.</p>
 {table(['Reason', 'What it means', 'Example'], [
     ['Separate contexts', 'Each helper sees only its part, so nothing crowds it out', 'One helper reads 20 pages on battery life without filling the lead’s window'],
     ['Parallel work', 'Helpers run at the same time', 'Five parts in one round instead of five rounds'],
     ['Compression', 'Helpers return short summaries, not everything they read', 'The lead gets 5 short reports, not 100 pages'],
     ['Focus', 'Each helper has a narrow brief and fewer tools', 'A price helper only has web search and a table format']])}
+<h3>Going through the four with one question</h3>
+<p>The question is, &ldquo;Which electric scooter should we buy for our 30 delivery riders?&rdquo; It has parts: price, range, repairs, safety, experiences of others.</p>
+<p>Separate contexts. The helper for the range reads 20 pages about batteries. Its desk is full of batteries, and that is good, since it is only thinking about batteries. The leader never sees these 20 pages.</p>
+<p>At the same time. Five helpers read simultaneously. The waiting time is that of the slowest.</p>
+<p>Compression. Each one brings back half a page. The leader has five half pages in front of it and not a hundred. It is the same thing that made Inspector Halvorsen&rsquo;s five sheets so powerful in the chapter on context.</p>
+<p>Focus. Whoever only has to find prices needs a single tool and a clear idea of when they are finished. They cannot get lost.</p>
 {run('teamcost')}
+<h3>What the table really says</h3>
+<p>Go down the rows. With one part the single agent takes 4 minutes, the team 8. The team is slower, since it first has to plan and at the end has to put things together. With three parts it is 12 against 8 and with eight 32 against 8. The team always takes about 8 minutes, no matter how many parts there are, because they run side by side.</p>
+<p>Now the costs. The single agent goes from 5 to 12 times a chat. The team goes from 3 to 24. So the more parts there are, the more time you save and the more you pay.</p>
+<p>There was another finding in the report that sobers one up. In a test in which facts that are hard to find had to be looked for on the internet, the number of tokens used explained about 80 per cent of the differences. To put it simply, whoever reads more finds more. A team is to a large extent a way of reading a lot sensibly at the same time. This is no magic. It is diligence that you pay for.</p>
 {note('Agents in Anthropic’s data used about 4 times the tokens of a chat, and the multi agent system about 15 times. A team only makes sense when the answer is worth that much.', 'warn')}
 ''', kw=['parallel', 'context window', 'tokens', 'BrowseComp', '90.2 percent', '15 times'])
 
 K.lesson('whennot', 'When a team makes things worse', f'''
-{talk('Cognition, the company behind the Devin coding agent, wrote a blog post in June 2025 called Don’t Build Multi-Agents. Their point was simple. Every action an agent takes carries hidden decisions, such as a naming style or an assumption about the data. If two helpers work on connected parts without seeing each other’s decisions, their results clash. Anthropic said the same: domains where all agents need the same context, or where parts depend on each other, are a poor fit. Most coding tasks fall here, because files depend on each other. The program groups parts by their dependencies. Research topics split cleanly. Code files mostly do not.')}
+<h3>Two painters, one portrait</h3>
+<p>Two painters are to paint a portrait together. To save time one takes the left half of the face, the other the right. They do not talk to each other. Both are excellent. In the evening they push the halves together. One eye looks to the left, the other straight ahead. The light comes from two sides.</p>
+<p>Neither of them made a mistake. Each made dozens of small decisions that nobody mentioned: where is the light, how old does she look, how thick is the brush. In a single head these decisions fit together automatically. In two heads they do not.</p>
+<p>In June 2025 the company Cognition, which builds the programming agent Devin, published an article with the title &ldquo;Don&rsquo;t Build Multi-Agents&rdquo;. This was precisely their point. In every action there are silent decisions, and if two agents work without knowing the other&rsquo;s, the results contradict each other. Anthropic wrote in its own report, which appeared at almost the same time, that tasks in which everybody needs the same knowledge or in which the parts depend on each other are not suitable for teams. Two companies, two apparently contrary titles, and the same opinion.</p>
 {run('split')}
+<h3>The program tries to divide the work</h3>
+<p>It gets two tasks and a list of what depends on what. With the research, four groups come out, each with one element: prices, safety, battery, reviews. Nobody needs anybody else. Four helpers can start at once.</p>
+<p>With the program code only two groups come out. api.py, models.py and tests.py hang together. If somebody changes the name of a field in one, then it has to be changed in the others as well. Only the documentation can be done separately. So for this task one agent for the code and perhaps a second for the documentation. More people would not make it any faster. They would have to talk to one another all the time.</p>
 {versus('Good fit for a team', 'Poor fit for a team',
     '<ul><li>Broad research with many separate questions</li><li>Checking many documents against the same rules</li><li>Comparing many products or options</li></ul>',
     '<ul><li>Editing code where files depend on each other</li><li>Writing one story or report with one voice</li><li>Anything needing quick back and forth between agents</li></ul>')}
+<h3>A test for your own task</h3>
+<p>Imagine that you gave the parts to people who sit in different cities and may not telephone. Each only gets one sheet of paper. In the evening they send in their results. Would the parts fit? If you think, &ldquo;They would have to talk to each other briefly about...&rdquo;, then write down what about. If it is one thing, put it on every sheet: &ldquo;The light comes from the left.&rdquo; If it is ten things, let one person do it.</p>
 ''', kw=['shared context', 'dependencies', 'Cognition', 'implicit decisions', 'coding'])
 
 K.lesson('budget', 'Context windows and the budget', f'''
-{talk('The real limit is the context window. One agent doing five big parts may need far more tokens than its window holds, so old facts get dropped or summarised. A team spreads that load: each helper’s window holds one part, and the lead’s window only holds short summaries. The TypeScript program does this sum. With two parts, one agent is fine. With five, one agent goes over its window, while the team stays well under.')}
+<h3>Suitcases</h3>
+<p>You are going away for a month. If you want to put everything into one suitcase, at some point it no longer closes. You sit on it, you take something out, and it is the thing that you need on the third day. With five people each carries a suitcase of their own. Nobody has everything with them. But everybody can close theirs.</p>
+<p>For agents the suitcase is the context window. In the end it is this that decides whether a team is needed.</p>
 {tsrun('budget', TS_BUDGET, {2: 'Imagine a 200,000 token window.', 4: 'Each part brings about 45,000 tokens of pages and results.', 5: 'A helper returns only a short summary.', 8: 'One agent keeps every part in one window.', 12: 'The lead keeps only summaries.', 13: 'Each helper keeps only its own part.'})}
+<h3>The sum with the suitcases</h3>
+<p>The program assumes that the window holds 200,000 tokens and that each part of the task brings about 45,000 tokens of pages with it.</p>
+<p>Two parts, one agent: 90,000. It fits, and there is no reason for a team.</p>
+<p>Five parts, one agent: 225,000. It does not fit. It has to throw something away, and perhaps this is the page that matters at the end.</p>
+<p>Five parts, a team: each helper has 45,000, the leader only the five short summaries. All the suitcases close easily.</p>
+<p>Windows are becoming larger. Some models can take in a million tokens today. So do this sum with your own numbers. But remember the chapter on context: a suitcase that can just be closed is not a well-packed suitcase.</p>
 {steps('Questions to ask before building a team', [
     'Does the task split into parts that do not depend on each other?',
     'Would one agent’s context overflow, or is the task simply big?',
     'Is the answer valuable enough to pay several times the tokens?',
     'Can each helper be given a clear brief and a clear end point?',
     'If any answer is no, start with one agent and the patterns from Agent design.'])}
+<h3>If in doubt, one</h3>
+<p>The last line of the list is the most important. If one of the answers is no, begin with a single agent. You can still turn it into a team later on. The other way round hardly anybody does it, since a team that has been built once wants to be used.</p>
+<p>There is a pleasant way in between. A single agent does the work and has one additional tool: &ldquo;Send somebody ahead to look something up.&rdquo; Most of the time it does not use it. When it has to look through 40 files in order to find one line, it does. This is not a team in the sense of this chapter, but it takes the most useful part from it, the separate desk.</p>
 {see('agents', 'ag-patterns', 'Agent design: workflow patterns', 'Orchestrator and workers is one of the five patterns. Often a fixed workflow is enough.')}
 ''', kw=['context budget', 'window', 'summary', 'overflow'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows a team is several agents with separate jobs. A student can say when a team helps and when it hurts. A professional measures the token cost against the gain and designs clear splits. An expert builds the evaluations that prove the team is worth it, and changes the design when the numbers say so.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>A team is a lead agent plus helpers with separate jobs.</p>',
     '<p>Teams help with broad, separable work and hurt with connected work.</p>',
     '<p>Weigh tokens against gains, keep contexts separate, return summaries.</p>',
     '<p>Prove it with evaluations, and fall back to one agent when the gain is small.</p>')}
 {grow('Know what a team is.', 'Know when it fits.', 'Prove it is worth the cost.')}
+<h3>A second example: a school newspaper gets bigger</h3>
+<p>At a school there is a newspaper with four pages. Leila makes it on her own. She writes, she takes photographs, she lays out the pages. It takes her two weeks, and it is a good newspaper. Everything in it sounds like Leila.</p>
+<p>For the school&rsquo;s 100th birthday it is supposed to have 40 pages. She does the sum. Twenty weeks. So a team.</p>
+<p>She takes the plan apart. A page with interviews with old pupils. One with old photographs from the archive. A history of the building. A quiz. The result of the 1974 football tournament. These have nothing to do with one another. Five people get five sheets. On each it says what is wanted, how long, by when, and what somebody else is already doing. After a week she has five half pages in front of her. 20 people were able to work at the same time. Nobody was in anybody else&rsquo;s way.</p>
+<p>Then there is the leading article, two pages: &ldquo;What this school means to us.&rdquo; Somebody suggests, &ldquo;Five people, each writes one paragraph.&rdquo; She nearly agrees. Then she imagines it. Five beginnings. The word &ldquo;community&rdquo; four times. Two would tell the same story about the headmaster. She gives it to a single person, Tomek. He is allowed to ask anybody for anything. But he writes alone.</p>
+<p>On the last evening the pages are laid out. Two people do it at the same time, one from the front, one from the back. When they meet in the middle, one of them has used a different font for the headings. An hour of work. &ldquo;I should have told them,&rdquo; Leila says. &ldquo;It would have been one sentence on the sheet.&rdquo;</p>
+<p>In the end she adds it up. The newspaper has 40 pages and took four weeks. Altogether the people put in about three times as many hours as Leila would have needed on her own, for getting organised, for asking questions, for doing things twice. It was worth it. The birthday was in five weeks&rsquo; time and not in twenty.</p>
+<p>And the next ordinary edition with four pages? She makes that on her own again.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;With several agents, one checks the other, so they make fewer mistakes.&rdquo; This can be, if you build it on purpose: one writes, a second one checks, with clear criteria. But it does not happen by itself. If three agents read the same wrong source, then three of them are wrong, and they agree with each other, and this looks particularly convincing. And each handover is a place at which something can be lost. A team does not make things right. It makes them broad.</p>
 {lab('Split or not', 'Pick three tasks from your own life: planning a family trip, writing a school project report, and comparing five phones. For each, list the parts, draw arrows between parts that depend on each other, and decide one agent or a team. Write one line of reasoning for each.')}
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a task that is coming up at home or at work and that several people could do. Write down the parts. Draw a line between two parts if the result of one changes the other. Now look at the picture. Groups that are connected by lines belong in one pair of hands. How many hands are needed? Compare it with how many you had first thought of.</p>
+<p>Then find out in the animation from how many parts on a team is faster than a single agent, and what it costs at this point. Would you pay this if you were waiting in front of the screen? And if it ran overnight?</p>
 {recap([
     '<b>Multi agent</b>: several agents, each with its own context and tools, usually a lead plus helpers.',
     '<b>Why</b>: separate contexts, parallel work, short summaries. Anthropic’s team beat one agent by 90.2% on its research eval.',
