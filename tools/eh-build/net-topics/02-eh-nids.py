@@ -126,11 +126,15 @@ event zeek_init()
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why watch the network itself', f'''
-{talk('Logs on computers can be switched off or deleted by an intruder, and some devices, such as cameras, printers and industrial controllers, cannot run security software at all. The network is different. Almost every attack has to talk over it at some point: to get in, to move around, to receive instructions, and to send data out. Network detection tools sit on a copy of the traffic and write down what they see. Two free, open source tools do most of this work in the defender world. Suricata, from the Open Information Security Foundation, compares traffic against rules and raises alerts, much like an antivirus for the network. Zeek, which started life at Berkeley Lab as Bro, writes rich records of every connection, DNS lookup, web request and certificate, which analysts search later. Both released major version 8 updates in 2025, and Security Onion bundles them together.')}
+<h3>The sound of water at night</h3>
+<p>Somewhere in an old house there is a leaking pipe. In the daytime one does not hear it. There are people, a radio, the washing machine. The walls look dry. But in the cellar there is the water meter. If one goes down at three in the morning, when nobody is using anything, and the little wheel is turning, then one knows. One does not know where. But one knows that.</p>
+<p>Computers can be made to keep quiet. Whoever has got into one may switch off its logbook. But whatever they do there, at some time they have to talk to somebody. They have to fetch instructions, visit the next machine, carry something out. All of this goes through the cable. And at the cable one can put a meter.</p>
 {risk('Without network visibility, unwanted programs calling home, movement between machines and large data transfers out of the network can continue for weeks without anyone noticing.')}
 {wwh('Network detection watches a copy of traffic, raising alerts with Suricata and keeping searchable records with Zeek.',
      'Attackers cannot avoid the network, and network records keep working even when computer logs are wiped or missing.',
      'Mirror traffic to a sensor, run Suricata with tuned rules and Zeek logs, ship both to the SIEM, and hunt with timing, DNS and volume clues.')}
+<h3>Two very different listeners</h3>
+<p>There are two free programs that nearly everybody uses for this, and they have different characters.</p>
 {versus('Suricata and Zeek', ['', 'Suricata', 'Zeek'], [
     ['Main job', 'Match rules and raise alerts', 'Record what happened in detail'],
     ['Output', 'EVE JSON alerts and protocol events', 'conn, dns, http, ssl, files, notice logs'],
@@ -138,22 +142,38 @@ K.lesson('why', 'Why watch the network itself', f'''
     ['Written in', 'C and Rust', 'C++ with its own scripting language'],
     ['Typical use', 'Alerts to the SOC', 'Search, hunting and long term records']],
     'Most teams run both, joined by the Community ID of each flow.')}
+<p>Suricata is the guard dog. It knows a long list of things that are bad, and it barks if it sees one of them. Zeek is the lady at the window with the notebook. She never barks. She writes down who came past, when, for how long and with how much luggage. If one asks her on Thursday, &ldquo;Was there a green car here on Monday?&rdquo; she turns back a few pages.</p>
+<p>If something happens, then the dog wakes you up. And after that you sit with the lady for hours, since only she can tell you how it began. So one takes both.</p>
 ''', kw=['network detection', 'NIDS', 'NDR', 'Suricata', 'Zeek', 'Bro', 'OISF', 'Security Onion', 'IDS', 'IPS', 'network visibility'])
 
 K.lesson('sensor', 'Getting a copy of the traffic', f'''
-{talk('A sensor needs to see traffic without getting in its way. The usual way is a mirror port, called SPAN, on a switch, which copies packets from chosen ports to the sensor. A network TAP is a small hardware device that does the same thing more reliably. Place sensors where traffic crosses important boundaries: at the internet edge, in front of data zones, and between offices and servers. In the cloud, providers offer traffic mirroring, and flow logs give a lighter summary. Remember that most web traffic is encrypted. Network tools can still see who talked to whom, when, how much, DNS lookups and certificate details, which is often enough to spot trouble.')}
+<h3>Where one stands when one is watching</h3>
+<p>Somebody wants to know who goes in and out of a village. They do not stand in each kitchen. They sit down on the bench by the bridge, since everybody has to come past there. But whoever only sits by the bridge does not see that the baker goes to the smith every night.</p>
 {table(['Where to place a sensor', 'What it sees best'], [
     ['Internet edge, inside the firewall', 'All traffic in and out, calls home, data leaving'],
     ['In front of the data zone', 'Who reaches databases and file stores'],
     ['Between office and server zones', 'Movement from staff PCs towards servers'],
     ['Cloud VPC traffic mirroring', 'Cloud workloads, same tools as on premises']])}
+<h3>The copy</h3>
+<p>The listener must not disturb anything. If they stood in the middle of the road and stopped every car, then there would be a traffic jam, and if they fell ill, then nobody would get through at all. So one makes a copy. In most switches one can set that everything that passes through these three sockets is sent to a fourth one as well. There the sensor listens. If it breaks down, then nobody in the company notices anything. This is an advantage and a disadvantage. For this reason somebody has to look each day whether it is still alive.</p>
+<h3>But everything is encrypted</h3>
+<p>This is the first objection that everybody makes, and it is right. Nearly all of the traffic is encrypted today. One cannot read what is in the letters.</p>
+<p>But one still sees the envelopes. Who is writing to whom. At what time. How thick the envelope is. How often. If every night at 2:10 somebody sends a thick envelope to an address with which nobody in the company has ever had anything to do, then one does not have to read it in order to become curious. The larger part of this chapter is about envelopes.</p>
 {note('Encrypted traffic hides contents, not patterns. Timing, sizes, destinations, DNS and certificates still tell a lot.', 'tip')}
 ''', kw=['SPAN', 'mirror port', 'network TAP', 'sensor placement', 'traffic mirroring', 'encrypted traffic', 'TLS metadata'])
 
 K.lesson('suricata', 'Suricata: rules, alerts and EVE JSON', f'''
-{talk('Suricata reads traffic and checks it against rules. Each rule says what to look for and what message to raise. Most teams start with a free community ruleset, such as Emerging Threats Open, kept up to date by the suricata-update tool, and then add their own local rules. The most useful local rules are often policy rules: things that should never happen in your design, such as an office computer talking to the database port. Suricata writes everything to a file called eve.json, one JSON record per line, which is easy to send to a SIEM. Tune rules the same way as a WAF: review noisy ones, disable what does not apply to your network, and keep a record of why.')}
+<h3>Three sentences for the dog</h3>
+<p>A rule for Suricata is one line, and one can almost read it out aloud. &ldquo;Raise an alert if somebody from the office network talks to the database on port 5432, and call it so and so.&rdquo;</p>
 {show('local policy rules for a lab', RULES, {3: 'Office network to the database port should never happen.', 4: 'sid numbers from 1,000,000 up are for local rules.', 6: 'A DNS lookup for a domain on your own block list.'}, 'text')}
+<h3>Two kinds of rules</h3>
+<p>The first kind one gets from others. There are lists with tens of thousands of rules for things that have already happened somewhere, and they are updated daily. Take them and be grateful.</p>
+<p>The second kind one writes oneself, and this is the more valuable one. Nobody else in the world knows that in your company the office never talks to the database. You know it. A line that says, &ldquo;This never happens here,&rdquo; gives almost no false alarms, and if it strikes, then something is wrong. Even if it is only a colleague who has taken a short cut.</p>
+<p>Look at line 4. Each rule has a number, and one&rsquo;s own begin at one million. This way they never collide with the ones that are supplied.</p>
 {run('eve')}
+<h3>Two alerts and two computers</h3>
+<p><code>internal host to blocked domain</code>, twice. <code>office zone to database port</code>, once, and this one has the severity 1, which is the highest. Two computers are concerned, <code>10.0.4.21</code> and <code>10.0.4.33</code>.</p>
+<p>Now one would like to know, &ldquo;Is the same computer behind both?&rdquo; This is precisely the question that one asks first. One computer with one alert is usually an accident. One computer with two different alerts on the same day is a story.</p>
 {table(['EVE event type', 'What it records'], [
     ['alert', 'A rule matched'],
     ['flow', 'A finished connection with byte and packet counts'],
@@ -164,9 +184,15 @@ K.lesson('suricata', 'Suricata: rules, alerts and EVE JSON', f'''
 ''', kw=['Suricata', 'rules', 'local.rules', 'sid', 'classtype', 'Emerging Threats Open', 'suricata-update', 'EVE JSON', 'eve.json', 'tuning', 'policy rules'])
 
 K.lesson('zeek', 'Zeek: logs that tell the story', f'''
-{talk('Zeek does not mainly raise alerts. It writes down what happened, one log per kind of activity. conn.log has one line per connection, with addresses, ports, duration and bytes each way. dns.log has every lookup and answer. http.log, ssl.log and files.log describe web traffic, encrypted sessions and files. notice.log holds things Zeek scripts flagged. Each connection has a unique id, so you can follow one connection across all the logs. Analysts use these records to answer questions such as which machines talked to this address last week, or which hosts made unusual DNS lookups. Zeek’s own scripting language lets you add detections, such as the DNS burst counter below.')}
+<h3>The notebook</h3>
+<p>Zeek does not say, &ldquo;This is bad.&rdquo; It says, &ldquo;At 9:14 computer 21 talked to this address for four hours.&rdquo; What you make of this is up to you.</p>
 {run('conn_log')}
+<h3>Two lines that stand out</h3>
+<p>C2 is a connection that lasted four hours. Normally a visit to a website is over in seconds. Four hours, that can be a video conference. It can be a remote control. One looks at the address.</p>
+<p>C3 is <code>10.0.3.30</code>, and it has sent 2.4 gigabytes out. Remember the last chapter, 10.0.3 is the zone with the databases. A database that sends more than two gigabytes to the internet! Perhaps it is the backup. Then it should be on the list of exceptions, with a name beside it. If nobody knows of any backup, then you have just found something that no dog would have barked at. No rule was broken. It was only a very thick envelope.</p>
 {show('a small Zeek detection script', ZEEK, {6: 'Count every DNS request per source host.', 11: 'Add up the counts each minute.', 13: 'Raise a notice when a host passes 100 lookups in a minute.'}, 'text')}
+<h3>A small script of one&rsquo;s own</h3>
+<p>Zeek can also count. This script notes how often each computer looks up a name. Line 13 says, &ldquo;If it is more than 100 in a minute, make a note of it.&rdquo; A person who is surfing manages perhaps 30, since each page needs a few. 100 is a program.</p>
 {table(['Zeek log', 'One line per', 'Good for'], [
     ['conn.log', 'Connection', 'Who talked to whom, how long, how much'],
     ['dns.log', 'DNS query', 'Odd domains, tunnelling, lookups of known bad names'],
@@ -174,22 +200,43 @@ K.lesson('zeek', 'Zeek: logs that tell the story', f'''
     ['ssl.log', 'TLS session', 'Server names, certificate problems, rare destinations'],
     ['files.log', 'File transfer', 'Hashes to check against threat intelligence'],
     ['notice.log', 'Script finding', 'Zeek’s own flagged events']])}
+<h3>One number for one conversation</h3>
+<p>Each conversation gets a number, C2 for instance. If you find it in <code>conn.log</code>, then you can look up the same one in <code>ssl.log</code> and see what name was on the certificate, and in <code>files.log</code> whether a file was exchanged. Five notebooks and one page number. Whoever has once followed a conversation through all five no longer forgets how it works.</p>
 ''', kw=['Zeek', 'conn.log', 'dns.log', 'http.log', 'ssl.log', 'files.log', 'notice.log', 'uid', 'Zeek script', 'SumStats', 'NOTICE'])
 
 K.lesson('hunt', 'Patterns worth hunting: beacons, DNS and big uploads', f'''
-{talk('Some of the most useful network detections need no signature at all, only patterns. Unwanted programs often check in with their controller on a timer, called beaconing. The animation shows how regular gaps stand out from a person’s uneven clicking. DNS is another rich source: very long, random looking names can mean data is being smuggled inside DNS lookups, which is called tunnelling. Very long connections and very large uploads to unfamiliar places can mean data theft. Each of these is a lead, not proof. Update services also check in regularly and backups also upload a lot, so always check the destination, the process and whether the behaviour is expected.')}
+<h3>The heartbeat in the noise</h3>
+<p>You are sitting in a café and hear many noises. Cups, voices, laughter, all mixed up. And in between, quite softly, tick, tick, tick. As soon as you have heard it, you can no longer ignore it. People make irregular noises. A clock does not.</p>
+<p>A harmful program that has settled in somewhere calls home from time to time, &ldquo;Is there anything to do?&rdquo; It does this on a timer. The amounts are tiny, the address looks harmless. Only the rhythm gives it away. This is called beaconing.</p>
 {viz('ehbeacon')}
+<h3>Sixteen dots</h3>
+<p>In the animation there are 16 connections in 15 minutes. Somebody has built in a little randomness, so that it is not noticed. The gaps are 58.6 seconds on average, and they vary by 8.3. This is 14 percent.</p>
+<p>Now switch to a person who is surfing. Three pages in ten seconds, then four minutes of reading. The gaps vary enormously. Then push the wobble of the program to 60 percent. The picture becomes blurred. Whoever makes an effort can hide their rhythm. But they pay for it, and there are other signs left. The envelopes are all the same thickness, and nobody else in the whole company visits this address.</p>
 {run('beacon')}
+<h3>2 percent against 113 percent</h3>
+<p>The first one has a gap of 60 seconds with a variation of 2 percent. The second of 97 with 113. The calculation is simple. One takes the average of the gaps, looks at how far they lie away from it on average, and divides the second by the first.</p>
+<p>But before you ring anybody up, think of the honest clocks. The mail program looks every five minutes. The update service each hour. The weather in the corner of the screen. In a company there are hundreds of such rhythms. So one makes a list of the well known ones, and what is then left over is short.</p>
 {run('dns_entropy')}
+<h3>Names that nobody would think of</h3>
+<p>Looking up a name is something that is allowed almost everywhere, even where everything else is blocked. So some people hide things in the names. <code>a9f3k2l0qz8x7v6b5n4m...</code> is not a name that a human being gave to a computer. It is a piece of a file, dressed up as a question.</p>
+<p>The program measures two things. How long is the first part, and how mixed up is it. This second thing is called entropy. <code>www</code> consists of one single letter, entropy 0. <code>google</code> has 4 for <code>mail</code>, wait and see: four different letters, 2.00. The long one has 4.73. No normal name gets there.</p>
+<p>And once more the honest exceptions. Some large providers and virus scanners use very long names for completely ordinary purposes. So look at the ending first. Whose is it?</p>
 ''', kw=['beaconing', 'command and control', 'C2', 'coefficient of variation', 'DNS tunnelling', 'entropy', 'long connections', 'data exfiltration', 'large upload', 'threat hunting'])
 
 K.lesson('join', 'Joining it up: Community ID and the SIEM', f'''
-{talk('Suricata alerts are more useful when an analyst can see Zeek’s full record of the same connection, and the endpoint’s record of which program made it. The Community ID standard gives each flow the same short hash in every tool, calculated from the two addresses, the two ports and the protocol, so records can be joined with one search. Suricata and Zeek both support it, and so do many SIEMs. Send EVE JSON and Zeek logs to the SIEM, keep at least weeks of Zeek logs for investigations, and build dashboards for top talkers, rare destinations and alert trends.')}
+<h3>The parcel number</h3>
+<p>You have ordered something. The shop says, &ldquo;It left on Monday.&rdquo; The courier says, &ldquo;Delivered on Tuesday.&rdquo; The neighbour says, &ldquo;I took something in.&rdquo; Is it the same parcel? If everybody writes down the number that is printed on it, then the question takes one second. Without the number one compares times and descriptions, and in the end one is almost sure.</p>
 {run('community_id')}
+<h3>The same for there and back</h3>
+<p>The program calculates a short number from the two addresses, the two doors and the kind of connection. And it takes care that it is the same in both directions, <code>True</code>. This is important, for one device sees the outward journey and the other perhaps the return.</p>
+<p>Suricata writes it with each alert, Zeek with each line. So the dog barks, one copies the number, searches for it in the notebook and has the entire conversation. On good days one also has it from the computer itself, and there it says which program was speaking. Then you have the three sentences that you need for everything else. Who, with whom, by means of what.</p>
+<h3>How long does one keep notebooks</h3>
+<p>The barking is needed for a few days. The notebook for much longer. Between the first step of an intruder and the day on which somebody notices, there are often weeks. If your notebook only goes back seven days, then you will read the end of the story and never the beginning. The notes are small in comparison with the traffic. Keep at least a few weeks and, if you can, some months.</p>
 ''', kw=['Community ID', 'flow hash', 'SIEM', 'correlation', 'Elastic', 'Wazuh', 'retention', 'dashboards'])
 
 K.lesson('setup', 'Setting up Suricata and Zeek in your lab', f'''
-{talk('These steps install both tools on an Ubuntu lab machine. The safest way to practise is to capture your own lab traffic to a file with tcpdump, then read the file with each tool offline. Only capture traffic on networks you own.')}
+<h3>First on paper, then live</h3>
+<p>One learns to read a map at the kitchen table and not in the fog. For the same reason one begins here with a recording. One listens to one&rsquo;s own laboratory network for ten minutes, saves it in a file, and then gives the file to both programs. If something goes wrong, then one starts again with the same file.</p>
 {setup('Suricata and Zeek on Ubuntu', [
     ['Install Suricata', '<code>sudo add-apt-repository ppa:oisf/suricata-stable</code>, <code>sudo apt update</code>, <code>sudo apt install suricata</code>'],
     ['Get rules', '<code>sudo suricata-update</code> downloads the Emerging Threats Open ruleset'],
@@ -199,9 +246,14 @@ K.lesson('setup', 'Setting up Suricata and Zeek in your lab', f'''
     ['Read it with Suricata', '<code>suricata -r lab.pcap -l ./out</code>, then look at <code>out/eve.json</code>'],
     ['Read it with Zeek', 'Install Zeek from the packages on zeek.org, or run <code>docker run --rm -v "$PWD":/pcap zeek/zeek zeek -C -r /pcap/lab.pcap</code>, then open <code>conn.log</code> and <code>dns.log</code>'],
     ['All in one', 'Security Onion installs Suricata, Zeek and dashboards together. It needs at least 8 GB of memory for evaluation and more for production']])}
+<h3>What you will see</h3>
+<p>In <code>eve.json</code> there will be far fewer alerts than you hoped. This is a good sign, there is nothing going on in your laboratory. In <code>conn.log</code> there will be far more lines than you expected. You opened three pages, and there are 180 connections. Look up a few of them. A font. A counter. Advertising. Something that belongs to your operating system.</p>
+<p>Do this for half an hour. After it you have a feeling for what normal looks like, and nobody can teach you this from a book. The whole art of this subject is to know the normal so well that the other thing hurts one&rsquo;s eyes.</p>
+<p>One rule stands above everything else. Only listen to networks that belong to you or for which you have written permission. In many countries listening in on others is a crime, even if you only wanted to learn.</p>
 ''', kw=['setup', 'install Suricata', 'PPA', 'suricata-update', 'suricata.yaml', 'HOME_NET', 'suricata -T', 'tcpdump', 'pcap', 'zeek -r', 'Docker', 'Security Onion'])
 
 K.lesson('detect', 'Network detections that work well', f'''
+<h3>Six things worth listening for</h3>
 {detect('Network detections', [
     ['Regular check ins to a rare outside address', 'Zeek conn.log timing', 'Find the process on the host, check the destination, isolate if unexplained'],
     ['Long, random looking DNS names to one domain', 'Zeek dns.log, Suricata dns events', 'Block the domain, check the host'],
@@ -209,6 +261,8 @@ K.lesson('detect', 'Network detections that work well', f'''
     ['Office host to database or admin ports', 'Suricata policy rule', 'Investigate as possible lateral movement'],
     ['TLS to servers with self signed or expired certificates', 'Zeek ssl.log', 'Check whether the destination is known'],
     ['Lookups of known bad domains', 'DNS logs against threat intelligence', 'Block, find which host and process asked']])}
+<p>If you only want to begin with one, then take the fourth. It is a line that you write yourself, it is hardly ever wrong, and it shows you right away whether your sensor is standing in the right place. If you test it by going from the office to the database port yourself, and nothing happens, then your sensor does not see this road at all.</p>
+<p>The first one is the finest. It needs no list of bad addresses and also finds what nobody has ever seen before. But it needs care. For each hit there are three questions. Whose address is this? Which program on the computer is it? Does anybody else in the company do it as well? If 300 computers do it, then it is an update. If one does it, then get up.</p>
 {attck([
     ['Command and Control: application layer protocol (T1071)', 'Detect: beaconing, rare destinations, unusual user agents.'],
     ['Command and Control: DNS (T1071.004) and protocol tunnelling (T1572)', 'Detect: long, high entropy names, many lookups to one domain.'],
@@ -217,23 +271,44 @@ K.lesson('detect', 'Network detections that work well', f'''
 ''', kw=['detection', 'T1071', 'T1071.004', 'T1572', 'T1048', 'TA0008', 'threat intelligence', 'self signed certificate'])
 
 K.lesson('teams', 'Red, Blue and Purple on network detection', f'''
+<h3>A clock is hidden</h3>
 {teams('With written permission, generates agreed test traffic, such as a harmless timed check in from a lab host to a lab server, and records exactly when it happened.',
        'Runs Suricata and Zeek sensors, tunes rules, ships logs to the SIEM, and hunts for beacons, DNS oddities and large uploads.',
        'Compares the Red team’s timeline with what the sensors recorded, and fixes blind spots, such as a sensor that could not see one zone.')}
+<p>Red hides a clock. On one of the test computers a small, harmless script calls a page in the laboratory every 60 seconds. It is noted down at 10:00 on a slip of paper that goes into an envelope. Then Blue has until the evening.</p>
+<p>In the first round Blue finds it at 16:20. In the second Red builds in 30 percent of randomness, and it takes two days. In the third Red puts the computer into the zone with the printers. Blue does not find it at all. Not because the clock was cleverly hidden. No sensor was listening in this zone. &ldquo;There are only printers there,&rdquo; somebody had said.</p>
+<p>This was the most important result of the three weeks. Not how good the ears are, but where one has none.</p>
 {lab('On a lab machine, run a small script that fetches a page from your own lab web server every 60 seconds for 15 minutes while tcpdump records. Read the capture with Zeek, export the connection times from conn.log, and paste them into the beacon program in this chapter to see the low spread.')}
 ''', kw=['red team', 'blue team', 'purple team', 'lab', 'test traffic'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that the network records what computers do. A student reads Suricata alerts and Zeek logs from a capture. A professional runs tuned sensors and hunts with patterns. An expert designs visibility for large, encrypted, cloud heavy networks.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Every attack talks over the network. Alerts come from rules, records come from logs.</p>',
     '<p>Install Suricata and Zeek, read eve.json and conn.log, write a local policy rule.</p>',
     '<p>Sensor placement, rule tuning, Community ID joins, beacon and DNS hunting in the SIEM.</p>',
     '<p>Visibility across clouds and encrypted traffic, custom Zeek frameworks, detection research.</p>')}
 {grow('Read an alert and a conn.log line.', 'Run and tune both tools in a lab.', 'Operate network detection at scale.')}
+<h3>How much paper does the notebook need</h3>
+<p>A small company has 100 computers. Each makes about 3,000 connections a day. That is 300,000 lines, each with around 200 characters. So 60 megabytes a day. Compressed perhaps 8. In three months this is 720 megabytes, less than a film.</p>
+<p>The traffic itself would be something else. 100 computers with 2 gigabytes each are 200 gigabytes a day. In three months 18 terabytes. So nobody records everything. One keeps the envelopes and throws away the letters.</p>
+{f"Notebook for 90 days: {90*8} MB, everything recorded: {90*200/1000:.0f} TB, a ratio of 1 to {90*200*1000//(90*8):,}"}
+<p>For one twenty-five thousandth of the space one gets most of the answers that one needs in an emergency. There are few such good bargains in this field.</p>
+<h3>A second example: the lock at the Göta Canal</h3>
+<p>The Göta Canal runs across Sweden, from one side to the other, with 58 locks. In summer the holidaymakers come through with their boats. At one of the locks near Töreboda works Elsa Nyström. She opens the gates, takes the ropes, and writes. Name of the boat, time, direction, how deep it lies in the water.</p>
+<p>&ldquo;Why do you write this down?&rdquo; a trainee once asked. &ldquo;Nobody reads it.&rdquo; &ldquo;Nobody reads it today,&rdquo; said Elsa.</p>
+<p>She has a list from the canal company, with boats to look out for. Stolen ones, some that have not paid. If one of these comes, then she calls. This happens three times a summer. &ldquo;For this I would not need a notebook,&rdquo; she says. &ldquo;A photo on the wall is enough for that.&rdquo;</p>
+<p>The notebook is for everything else. One July she was leafing through it in the evening, as it was raining. A small grey boat. It had come through on Tuesday at 21:40. On the Tuesday before at 21:40 as well. She turned back. Seven Tuesdays. Holidaymakers are never punctual. They oversleep, they quarrel, they stop for an ice cream. &ldquo;Nobody on holiday is at the same place at 21:40 on seven Tuesdays.&rdquo;</p>
+<p>The next time she looked more closely. Eastbound the boat sat high in the water. On Wednesday morning when it came back it lay deep. Elsa did not say anything. She did not know what was in it, and she did not claim to. But she called her colleague at the next lock. &ldquo;Do you have the grey one?&rdquo; He had it as well, but under a different name. In his book it was called Svanen, in hers Lydia. It took a while until they were sure that it was the same boat. Since then all the locks have also written down the number on the hull and not only the name.</p>
+<p>It was cigarettes, untaxed, a few thousand cartons per summer. In the newspaper it said that customs had received a tip.</p>
+<p>The trainee is now in his third summer. There is one thing that he has added himself. At the old mill there is a side arm that leads around the lock, narrow, only for rowing boats, people used to say. He put up a folding chair there for one evening and counted. &ldquo;Eleven,&rdquo; he said on the next morning. Elsa was silent for a moment. &ldquo;Then we have had a hole for thirty years,&rdquo; she said, and got out a second notebook.</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If the dog does not bark, then everything is fine.&rdquo; The dog knows what has already happened somewhere. The first time that somebody does something new, it lies there and sleeps. This is no reproach to the dog. But silence means only that nothing known was there. Whoever wants to know more has to sit down with the notebook from time to time without there being any reason to. An hour a week is enough. Often one finds nothing, and then one at least knows the normal a little better.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Sit down at a window for ten minutes and write down who comes past. Only that, no opinions. Man with a dog, 8:02. Post, 8:05. The same man with the dog, 8:11. Do it again on the next day at the same time.</p>
+<p>On the third day you will be waiting for the man with the dog, and if he does not come, then you will notice. Nobody has given you a rule for this. This is what an analyst does with the notebook, only with a few more dogs.</p>
 {recap([
     '<b>Why</b>: attacks must use the network, and network records survive when host logs do not.',
     '<b>Sensors</b>: SPAN or TAP at the edge and in front of data zones, cloud traffic mirroring.',
