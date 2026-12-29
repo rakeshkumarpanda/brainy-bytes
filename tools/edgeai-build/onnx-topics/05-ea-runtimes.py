@@ -77,7 +77,9 @@ print(interp.get_tensor(out["index"]))
 '''
 
 K.lesson('map', 'A map of edge runtimes', f'''
-{talk('ONNX Runtime is one engine among many. Each phone maker, chip maker and framework has its own, tuned for its hardware. You do not need to learn them all, but you should know which one each job usually ends up on. A simple rule: use the runtime closest to your target hardware when you need the last bit of speed or battery, and a cross platform one when you ship to many devices.')}
+<h3>Many roads into town</h3>
+<p>You want to go from the village into town. You can take the car, the bus, the bicycle or the train. Nobody asks &ldquo;Which is the best vehicle in the world?&rdquo; You ask: how far is it, what do I have with me, is there a station?</p>
+<p>With runtimes many people ask the wrong question. &ldquo;Is LiteRT better than Core ML?&rdquo; This is like asking whether a boat is better than a bus. It depends on whether there is water. This chapter gives you a map, so that you know which road leads where.</p>
 {stack([
     ('LiteRT (formerly TensorFlow Lite)', 'Google’s on device runtime for .tflite models on Android, iOS, Linux and microcontrollers. Renamed in September 2024. LiteRT-LM runs language models.', 'Android apps, TensorFlow and JAX models, tiny devices'),
     ('ExecuTorch', 'PyTorch’s on device runtime. Exports with torch.export to a .pte file. Backends: XNNPACK, Core ML, MPS, Vulkan, Qualcomm QNN, Arm Ethos-U. 1.0 in October 2025.', 'PyTorch models on phones, wearables and microcontrollers'),
@@ -87,37 +89,65 @@ K.lesson('map', 'A map of edge runtimes', f'''
     ('OpenVINO', 'Intel’s toolkit for Intel CPUs, GPUs and NPUs. Reads ONNX and PyTorch.', 'Intel PCs and edge boxes'),
     ('llama.cpp, MLC LLM', 'Engines for language models. llama.cpp uses GGUF files and runs on CPUs and GPUs everywhere. MLC compiles models with Apache TVM.', 'Local chat models on laptops and phones'),
     ('ncnn, MNN', 'Light engines from Tencent and Alibaba, popular in Chinese mobile apps.', 'Small binaries for Android and iOS')])}
+<p>Do not learn the list by heart. Sort it into three groups, and it becomes simple.</p>
+<p>The first group belongs to the maker of the operating system: LiteRT for Android, Core ML for Apple, Windows ML for Windows. They know the chips in their devices best, and part of the runtime is often already on the telephone. The second belongs to the maker of the chip: TensorRT from NVIDIA, OpenVINO from Intel. They get the most out of this one chip and out of no other. The third belongs to nobody in particular and runs in many places: ONNX Runtime, ExecuTorch, llama.cpp.</p>
+<p>So every choice is a trade between two wishes: as fast as possible on one device, or once for all of them.</p>
 {viz('earuntime')}
+<p>The animation builds the road for you. Say where the model has to run, what kind it is and with what it was trained. The first suggestion is a picture model from PyTorch on Android. The road: convert to .tflite, LiteRT as the runtime, and the GPU or NPU for calculating. At the end it names two other roads that lead to the same place. Then take a language model on a PC, and after that a microcontroller. You will notice that the path for language models nearly always looks different. They need their own generation loop and a notebook, and most ordinary runtimes do not have this.</p>
+<p>What all of the roads have in common is the last stop: compare the answers and measure on the slowest real device.</p>
 ''', kw=['LiteRT', 'TensorFlow Lite', 'ExecuTorch', 'Core ML', 'Core AI', 'TensorRT', 'OpenVINO', 'llama.cpp', 'MLC LLM', 'ncnn', 'MNN', 'Windows ML', 'runtime choice'])
 
 K.lesson('executorch', 'ExecuTorch: PyTorch to a phone', f'''
-{talk('ExecuTorch is the way PyTorch reaches small devices. You capture the model with torch.export, which gives a clean graph. Then to_edge_transform_and_lower converts it to the Edge dialect and hands the parts a backend supports, here XNNPACK for Arm and x86 CPUs, to that backend. to_executorch makes the final program, and you write its buffer to a .pte file. On the phone, a small C++ runtime of a few hundred kilobytes loads the .pte and runs it. The program below did all of this for real, and then ran the .pte with the ExecuTorch Python runtime to check it gives the same answer as PyTorch.')}
-{local('pte', 'It needs executorch 1.6.0 with torch 2.15.0: uv pip install executorch. It takes about a minute.')}
+<h3>From the workshop straight onto the street</h3>
+<p>Very many models are built today with PyTorch. For a long time PyTorch had no good answer for telephones of its own. People took a detour through other formats, and with each conversion something could be lost. ExecuTorch is PyTorch&rsquo;s own way to small devices. Version 1.0 appeared in October 2025.</p>
+<p>Imagine a play. For the rehearsals you have a large stage, a director, spotlights and scripts. For the tour through the villages you need a small van. Everything that is not needed for the performance stays at home. What travels is a fixed plan: who says what and when.</p>
 {steps('The ExecuTorch path', [
     '<b>Export</b>: torch.export.export(model, (x,)) captures the graph.',
     '<b>Lower</b>: to_edge_transform_and_lower(..., partitioner=[XnnpackPartitioner()]) sends supported parts to the backend. Use the Core ML or QNN partitioner for the Apple or Qualcomm NPU.',
     '<b>Package</b>: to_executorch() and write .buffer to model.pte.',
     '<b>Run</b>: the C++ runtime, or the Android (Java and Kotlin) and iOS (Swift) wrappers, load the .pte in the app.'])}
+<p>Let us translate the four steps. Export: the program is followed once and turned into a fixed plan, as with ONNX. Lower: the plan is divided up. The parts that a fast helper can do are given to it. This helper is called a backend. For a normal processor it is XNNPACK, for an iPhone Core ML, for a Qualcomm chip QNN. Package: the plan is written into a file, ending in .pte. Run: on the device a small program in C++ reads this file and follows it. It needs a few hundred kilobytes and no Python.</p>
+{local('pte', 'It needs executorch 1.6.0 with torch 2.15.0: uv pip install executorch. It takes about a minute.')}
+<p>The output shows the most important thing. The file for the tiny network has 5,136 bytes. Below that are two rows of numbers, one from ExecuTorch and one from PyTorch, and they are the same to four decimal places. This is the comparison that belongs after each conversion. If it said −0.44 above and −0.51 below, you would have to stop and look for the cause.</p>
+<h3>When this is the right road</h3>
+<p>If your model is already in PyTorch and you want to go to telephones, glasses, watches or small boards, it is the direct way. If you also want to go into the browser or onto Windows, ONNX is more practical. And if somebody hands you a finished .tflite file, then nobody forces you to convert it back again.</p>
+<p>One important point about step two: the choice of the helper is made when packing and not on the telephone. A file for Core ML does not run on Android. So you build one file for each kind of device. This is more work when delivering, and in exchange nothing has to be decided while running.</p>
 ''', kw=['ExecuTorch', '.pte', 'torch.export', 'to_edge_transform_and_lower', 'XnnpackPartitioner', 'Edge dialect', 'backend delegate'])
 
 K.lesson('litert', 'LiteRT, Core ML and the platform runtimes', f'''
-{talk('On Android, LiteRT is built into many Google apps and Play services. A .tflite file is a flat buffer that the interpreter maps straight from storage, and delegates send work to the GPU or NPU. Models from PyTorch reach LiteRT through Google’s converter tools, and models from TensorFlow and JAX convert directly. On Apple devices, Core ML runs .mlpackage models and decides per layer whether the Neural Engine, GPU or CPU is best. coremltools converts PyTorch models and can quantise and palettise weights. Platform runtimes often give the best battery life, because the phone maker tunes them for its own chips.')}
+<h3>The local bus</h3>
+<p>In your own town the local bus is hard to beat. The driver knows each street, and the stop is right outside your door.</p>
+<p>On Android this is LiteRT. Until 2024 it was called TensorFlow Lite, and you will still find this name in many instructions. The file ends in .tflite. It is built in such a way that the telephone does not have to read it in first. It lies in the storage, and parts are looked at when they are needed. So it starts quickly and takes up little memory.</p>
 {show('run_litert.py', LITERT, {2: 'The LiteRT package for Python, version 2.4.1 in November 2026.', 4: 'Loads the .tflite flat buffer.', 5: 'Plans memory for every tensor once.', 8: 'Copy the input in.', 9: 'Run the model.'}, lang='python')}
+<p>Five lines, and you recognise them. Load. Reserve memory, once for all tables. Put in the input. Run. Fetch the result. The line with allocate_tensors is the only new thing. LiteRT plans at the beginning which table lies where in the memory, so that while running nothing has to be requested any more. On a microcontroller this is a matter of survival, as you will see in the chapter on TinyML.</p>
+<p>What is called an execution provider in ONNX Runtime is called a delegate here. The idea is the same: whoever can do it faster gets the job.</p>
+<p>On Apple devices it is Core ML. For each layer it decides by itself whether the Neural Engine, the graphics card or the processor is best. You can wish for something, and in the end Apple decides. A tool called coremltools converts your PyTorch model and can also reduce the weights to 4 bits, with the palettes from the chapter on splitting.</p>
 {tradeoff([
     ['Platform runtime (LiteRT, Core ML)', 'Best tuned for the phone’s NPU, small or built in', 'A separate conversion and test per platform'],
     ['Cross platform (ONNX Runtime, ExecuTorch)', 'One export for many devices', 'You may tune providers or backends per device'],
     ['Vendor compiler (TensorRT, OpenVINO, QNN SDK)', 'The highest speed on that chip', 'Locked to one vendor, engines rebuilt per device or version']])}
+<h3>Two teams, two roads</h3>
+<p>The first team makes a photo app only for the iPhone. It has 10 milliseconds per picture and wants to spare the battery. It takes Core ML. There is one device family, one tool, and the best use of the chip.</p>
+<p>The second makes an app for iPhone, Android and Windows, with three people. For each platform its own conversion, its own test and its own mistakes would be three times the work. It takes ONNX Runtime, the same file everywhere, and accepts that it is perhaps 20 per cent slower. If it later turns out that it is too slow on one platform, only that one is given its own road.</p>
+<p>Both have decided correctly.</p>
 ''', kw=['LiteRT interpreter', '.tflite', 'delegate', 'Core ML', '.mlpackage', 'coremltools', 'palettisation', 'Neural Engine', 'vendor compiler'])
 
 K.lesson('choose', 'Choosing a runtime', f'''
-{talk('Start from the target, not from your favourite tool. Ask four questions. Which devices must it run on? Which framework is the model in? Does it need the NPU or is the CPU enough? Is it a language model? Then make a small test: convert the model, check the answers match, and measure speed and memory on the slowest real device you must support. The program gives a first guess, which you then confirm by measuring.')}
+<h3>Four questions</h3>
+<p>If you do not know which way to go, ask in this order.</p>
+<p>Where does it have to run? This already rules out most of them. On a microcontroller there is hardly any choice. In which form do I have the model? Every conversion costs time and can bring in mistakes, so take the shortest road. Is it a language model? Then you need something with a generation loop. Do I really need the NPU? If the CPU is fast enough and the app only calculates occasionally, save yourself the trouble.</p>
 {run('pick')}
+<p>The program turns this into a small list. Android and pictures: LiteRT, ExecuTorch or ONNX Runtime. An iPhone: Core ML or ExecuTorch. A PC with a language model: llama.cpp and two others. Often several are listed. This is honest, since the list cannot know what your team already masters. This also counts. A runtime that is 10 per cent slower and that somebody on the team knows well is usually the better choice.</p>
 {gotcha('Choosing a runtime from a benchmark table on someone else’s phone. Speed depends on the exact chip, driver, model and settings. Always measure on your own target devices before you commit.')}
+<h3>Two days that save two months</h3>
+<p>Before you commit yourself, make a trial. On the first day you convert the model with two candidates and compare 20 answers with the original. On the second day you measure both on the weakest device that you want to support: time, memory, size of the app.</p>
+<p>Here is how that turned out in one case. Runtime A: all layers converted, 18 milliseconds, the app grows by 4 megabytes. Runtime B: one layer is not supported, one has to rebuild it, then 12 milliseconds, the app grows by 9. The budget is 30 milliseconds. So A is enough, and the team saved itself the rebuilding. Without the trial it would have chosen B, since that was faster in a table on the internet.</p>
+<p>And build your app in such a way that the runtime can be exchanged. Write one small function, &ldquo;picture in, result out&rdquo;, and hide everything else behind it. In two years there will be something better, and then you only change this one function.</p>
 {see('edge-ai', 'ea-mobile', 'Deploying to Android and iOS', 'Deploying on devices 1.1 puts these runtimes inside real apps.')}
 ''', kw=['choose runtime', 'decision', 'target device', 'framework', 'NPU', 'benchmark'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that different devices use different engines. A student converts one model to two runtimes and compares them. A professional picks the runtime per platform, lowers to NPUs with the right partitioners and keeps outputs consistent across runtimes. An expert writes backends and delegates for new chips.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Name the main runtimes and what device each serves.</p>',
     '<p>Export to ONNX and ExecuTorch, check answers match.</p>',
@@ -125,9 +155,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>New backends, delegates and compilers for new hardware.</p>')}
 {grow('Know the map.', 'Ship on the right runtime.', 'Build backends.')}
 {deep('why every chip maker has its own compiler', '<p>An NPU has its own memory layout, number formats and supported operators. Getting full speed means planning where every tensor lives and fusing operators in ways only that chip allows. A general runtime can call into that compiler, which is exactly what execution providers, delegates and ExecuTorch backends do.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;I will take the fastest from the comparison test.&rdquo; That test was done with a different model, on a different telephone, with a different version. With your model the order may be exactly the opposite, since a single layer that is not supported ruins everything. The only table that counts is the one that you have measured yourself.</p>
 ''', kw=['beginner', 'expert', 'delegate', 'backend', 'compiler'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Think of three products: a bird app for Android, a chat program for a Windows laptop without internet, and a sensor with a coin battery. Write down for each the road from the training to the chip, in four stations as in the animation. Then set the animation accordingly and compare. If one differs, do not simply correct it. Ask yourself whether your road would also have been possible. Often it is.</p>
 {recap([
     '<b>Map</b>: LiteRT (Android, tiny), ExecuTorch (PyTorch to devices), Core ML (Apple), ONNX Runtime and Windows ML (everywhere, PCs), TensorRT (NVIDIA), OpenVINO (Intel), llama.cpp and MLC (language models), ncnn and MNN.',
     '<b>ExecuTorch</b>: torch.export, to_edge_transform_and_lower with a partitioner, to_executorch, .pte.',
