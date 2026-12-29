@@ -66,6 +66,9 @@ ENTRYPOINT ["/api"]
      'ok'], 'Build and run the image')}
 <h3>Image and container</h3>
 <p>Two words that are often confused. The image is the baking tin, the container is the cake. You build an image once, and you can start 1, 3 or 100 containers from it. When a container is gone, whatever it has written inside itself is gone too. So files that customers upload do not belong in it, and a database only with a disk that lies outside.</p>
+<h3>Opening the box layer by layer</h3>
+<p>An image consists of layers, like a stack of transparent sheets. On the bottom one there are the certificates and time zones. On the next one your program. Whoever fetches the image only fetches the sheets that they do not yet have. If you release a new version, then the bottom sheet is the same, and only the 6 megabytes with your program travel over the line.</p>
+<p>With <code>docker history</code> you see each sheet and how heavy it is. When an image is surprisingly large, look there. Nearly always somebody has copied something in that they did not need, the folder <code>.git</code> with 400 megabytes for instance. The file <code>.dockerignore</code> keeps this out, and with it also the <code>.env</code> with the passwords, which has no business being in there at all.</p>
 ''', kw=['Docker', 'container', 'multi stage build', 'distroless', 'scratch', 'CGO_ENABLED=0'])
 
 K.lesson('size', 'Small, static binaries', f'''
@@ -90,6 +93,9 @@ K.lesson('size', 'Small, static binaries', f'''
 <p><code>scratch</code> is really nothing at all. Not even the list of the certificates by which one recognises that a bank is a bank. Your program starts, and with the first call over https it says, &ldquo;certificate signed by unknown authority&rdquo;. <code>distroless/static</code> brings along precisely these small things: certificates, time zones, a user without rights. For Go this is nearly always the right choice, and it is only about 2 megabytes.</p>
 <p><code>alpine</code> has a shell. This is handy when one wants to have a look inside. But you do not have to have it permanently in the house for that. With <code>kubectl debug</code> one can put a second container with tools beside a running one, and take it away again afterwards.</p>
 <p>And the number that somebody will ask you for: the image is about 8 megabytes with all of this. A comparable one with Node or Python lies between 150 and 900.</p>
+<h3>What it is worth in real life</h3>
+<p>At night there is suddenly a rush, and 20 more containers are to start. Each machine first has to fetch the image. With 8 megabytes this takes a fraction of a second. With 900 it is ten seconds or more, and the Go program itself then needs another few thousandths to start, others several seconds.</p>
+<p>This is the difference between a system that reacts to a rush and one that is always ten steps behind. So the size is not a matter of tidiness. It decides on how quickly you can help when it matters. But do not go overboard. From 900 to 8 is worth it. From 8 to 6 nobody will ever notice.</p>
 ''', kw=['binary size', 'ldflags -s -w', 'static binary', 'scratch', 'distroless', 'alpine'])
 
 K.lesson('cloud', 'Cloud ready habits', f'''
@@ -147,6 +153,9 @@ func main() {
 <p>&ldquo;Are you alive?&rdquo; and &ldquo;Can you work at the moment?&rdquo; are different questions, and here most mistakes are made.</p>
 <p>If the first is answered with no, then the container is thrown away and a new one is started. If the second is answered with no, then it only gets no visitors for a while.</p>
 <p>Now somebody writes a check of the database into the first. In the night the database is gone for a minute. All 20 containers say, &ldquo;I am not alive.&rdquo; All 20 are thrown away and started again, all at the same time, and all of them storm the database, which was just getting back on its feet. A small fault has become a large one. So into the first question goes only: is the program answering at all? The database belongs at most in the second.</p>
+<h3>Where the secrets go</h3>
+<p>The address of the database with the password also comes from outside. But an environment variable can be seen by anybody who may look at the settings of the container, and it likes to turn up in error reports. So for passwords the platforms have a compartment of their own, Secret in Kubernetes, Secret Manager in the clouds. They hand it to your program only at the start.</p>
+<p>In your code this is a line that reads a file or a variable. Two rules go with it. Never print the settings as a whole when starting, since then the password is in the log. And if one is missing, stop at once and say its name. &ldquo;DB_PASSWORD is not set&rdquo; after one second is a gift. The same mistake after three hours, with the first customer, is not.</p>
 ''', kw=['twelve factor', 'environment variables', 'log/slog', 'JSON logs', 'health checks', 'GOMAXPROCS', 'GOMEMLIMIT'])
 
 K.lesson('deploy', 'Deploys without dropped requests', f'''
@@ -194,6 +203,9 @@ spec:
 <p><code>limits: memory: 512Mi</code>. If the program needs more, it is ended without a word. In the history it says <code>OOMKilled</code>, 137. Go does not know about this limit by itself. It lets the rubbish lie until it has doubled, and with 300 in use this makes 600. This is what <code>GOMEMLIMIT</code> of 450 is for. &ldquo;When you are getting near this, tidy up more often.&rdquo; The gap to 512 is for what Go does not count itself.</p>
 <p>The processor limit, on the other hand, Go has known by itself since 1.25. Before that a container that was only allowed to use one core, on a machine with 64, started 64 threads and got in its own way. If you find instructions with a package called <code>automaxprocs</code>, they are from that time.</p>
 <p>The two probes at the end are the two questions at the door.</p>
+<h3>Five seconds of not yet closing</h3>
+<p>There is a small gap that nearly everybody overlooks. When Kubernetes stops a container, two things happen at the same time. It sends the signal, and it tells all the distributors, &ldquo;Do not send anybody there any more.&rdquo; The second takes a moment, sometimes a second, sometimes three. If your program locks the door immediately, then a few customers are still sent there in this time and find it closed.</p>
+<p>So wait for about five seconds after the signal, with the door open, and only then call <code>Shutdown</code>. In the animation of the shift change this would be: the old one still smiles for a moment at everybody who comes, although the new one is already standing there. If you have 10 releases per day with 100 requests per second, then without these five seconds there are perhaps 1,000 broken requests per day, and nobody finds the reason, because in your log there is nothing about it.</p>
 ''', kw=['Kubernetes', 'rolling deploy', 'SIGTERM', 'grace period', 'probes', 'resources'])
 
 K.lesson('levels', 'From beginner to expert', f'''
