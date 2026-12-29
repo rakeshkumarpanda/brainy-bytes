@@ -74,6 +74,9 @@ K.lesson('why', 'Why measuring is a skill', f'''
 <p>Look at the five lines. Why five? Because each one alone can deceive.</p>
 <p>A team made its model faster, from 30 to 11 milliseconds. Great joy. After the release complaints came in that the app was closing by itself. The new version was faster because it kept many results in the memory. On cheap telephones the memory became full, and the system closed the app. If somebody had also written down the peak memory, it would have been seen on the first day.</p>
 <p>Another team halved the size and did not notice that the accuracy with dark skin had fallen by 9 points, since the average had only gone down by 1. So a measurement is always a small table and never a single number.</p>
+<h3>Measuring in order to decide</h3>
+<p>Never measure &ldquo;just because&rdquo;. Before you begin, write down the question. &ldquo;Is version B fast enough for 30 pictures per second on the weakest telephone?&rdquo; This has a yes or a no as the answer. &ldquo;How fast is B?&rdquo; has none, and at the end you have a table and still do not know what to do.</p>
+<p>Put the limit down in advance as well. &ldquo;We take B if p90 is below 25 milliseconds and the accuracy falls by less than half a point.&rdquo; If you decide only afterwards, you will find reasons for the version that you like better. This happens to everybody, and it has nothing to do with dishonesty. A limit that was written down on Monday protects you from your own hope on Friday.</p>
 ''', kw=['benchmarking', 'latency', 'throughput', 'memory', 'energy', 'accuracy on device', 'repeatable'])
 
 K.lesson('latency', 'Latency done right', f'''
@@ -88,6 +91,9 @@ K.lesson('latency', 'Latency done right', f'''
 <h3>With the finished tool</h3>
 <p>For LiteRT there is a small program for measuring that runs directly on the telephone. With the first line you copy the model onto it, and with the second you start it: 20 runs to warm up, 200 to measure, 4 threads, with the graphics card. It writes out everything that you need.</p>
 <p>But it measures only the model. In your app there is also the camera, the resizing and the drawing. So measure twice: once the model by itself, so that you can compare versions, and once the entire route in the real app, since that is what the user experiences.</p>
+<h3>How many runs are enough</h3>
+<p>If you throw a coin three times and get heads three times, you do not know much. With 300 throws you do. For the median 100 runs are usually enough. For p99 you need far more, since only every hundredth run says anything about it. With 100 runs it rests on a single one. Take at least 1,000 if p99 is important to you.</p>
+<p>And repeat the entire thing on another day. If you get 9.0 today and 9.1 tomorrow, then the 9.0 is trustworthy, and a new version with 8.9 is not really faster. If you get 9.0 today and 11 tomorrow, then something is influencing your measurement that you have not yet found. Look for this first. Before you know how much your numbers fluctuate by themselves, you cannot say whether a change has brought anything.</p>
 ''', kw=['first run', 'warm up', 'median', 'p90', 'p99', 'tail latency', 'dropped frames', 'benchmark_model'])
 
 K.lesson('thermal', 'Heat, throttling and sustained speed', f'''
@@ -114,6 +120,9 @@ K.lesson('energy', 'Energy and memory', f'''
 <p>Now let us calculate for a camera. 30 answers per second are 2.55 joules per second, so 2.55 watts. 55,440 ÷ 2.55 = 21,700 seconds, that is 6 hours, and in this the screen and the camera have not been counted yet. So a function that runs only on pressing a button costs practically nothing. The same function in a continuous run empties the battery. The question is never only &ldquo;how much does one cost&rdquo; but always &ldquo;how many are there&rdquo;.</p>
 <h3>The memory at its fullest moment</h3>
 <p>The size of the file says little about the memory while running. A model with 20 megabytes can need 90 at the peak: the weights, the tables in between, the runtime itself, the picture in full resolution. If your app is too large, the system closes it as soon as the user switches to another one. When they come back, it starts again from the beginning. This looks like a crash. So always note down the peak and try what happens if you switch back and forth five times.</p>
+<h3>Which tools there are</h3>
+<p>For Android there is a Power Profiler in Android Studio. On newer telephones it shows separately what the processor, the graphics card and the screen use. For the iPhone there is Instruments, which gives you an estimate in stages. Both are enough to compare two versions with each other.</p>
+<p>If you need exact values, a measuring device is connected in place of the battery. This costs a few hundred dollars and means taking the telephone apart. For small boards there are cheap plugs that sit in the USB cable and show volts and amperes. That is accurate enough for most purposes, and it costs less than a pizza.</p>
 ''', kw=['energy per inference', 'power monitor', 'idle power', 'Power Profiler', 'peak memory', 'resident memory'])
 
 K.lesson('accuracy', 'Accuracy after conversion', f'''
