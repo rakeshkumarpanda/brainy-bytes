@@ -96,7 +96,8 @@ K.lesson('us', 'United States', f'''
     ['July 2025', 'America’s AI Action Plan'],
     ['11 December 2025', 'Executive order on challenging state AI laws'],
     ['1 January 2026', 'California SB 53 and Texas TRAIGA take effect'],
-    ['1 January 2027', 'Colorado SB 26-189 duties apply']])}
+    ['23 December 2026', 'Reported end of the court cases against the Colorado law, without a ruling'],
+    ['1 January 2027', 'Colorado SB 26-189 and New York RAISE Act duties apply']])}
 <h3>The laws that everybody forgets</h3>
 <p>The most important thing is often not in the lists. The ban on discrimination at work dates from 1964 and applies to a program just as to a head of personnel. The law against deceptive advertising applies if you promise &ldquo;100 per cent accurate AI&rdquo;. A bank has to give reasons for a refusal, with or without AI. Whoever only looks for laws that have &ldquo;AI&rdquo; in the title overlooks the ones that are really applied every day.</p>
 ''', kw=['United States', 'AI Action Plan', 'California SB 53', 'Colorado SB 26-189', 'TRAIGA', 'state AI laws', 'executive order'])
@@ -143,6 +144,10 @@ K.lesson('work', 'Working across many laws', f'''
 {note('Laws and dates change often, and some, like the US state laws, face legal challenges. Treat this chapter as a map, and check the official sources before acting.', 'warn')}
 <h3>If two laws contradict one another</h3>
 <p>This does happen. One law demands that you keep records for a long time, another that you delete data soon. Usually there is a way: keep what is needed for the proof, and remove the names from it. If there really is no way, you have to decide, for example by offering a different version in one country or by not offering it there. This decision does not belong to the developers. Write it down, present it to the management, and get advice from someone who knows the law of that country.</p>
+<h3>The first hour with a new country</h3>
+<p>The boss comes in: &ldquo;We want to go to South Korea in spring.&rdquo; You do not know anything about it. This is what you can do in the first hour.</p>
+<p>Ten minutes: look for the official page of the authority there, and not for blogs. Is there a law of its own on AI, and since when? Ten minutes: search for three words, label, register, representative. Do contents have to be marked, does one have to register, do you need a person in the country? Ten minutes: what about personal data, and may they leave the country? Ten minutes: compare with your suitcase. What do we already have, and what is missing? Ten minutes: write down five questions for a lawyer from there. Ten minutes: a short message to the boss with &ldquo;this we have, this is missing, this I do not know yet&rdquo;.</p>
+<p>You will not be an expert after this. But the five questions for the lawyer are now the right ones, and an hour with them will cost you a tenth of what it costs if you begin with &ldquo;How does it work in your country?&rdquo;</p>
 ''', kw=['common controls', 'law register', 'horizon scanning', 'launch checklist'])
 
 K.lesson('levels', 'From beginner to expert', f'''
