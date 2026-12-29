@@ -120,6 +120,11 @@ K.lesson('pin', 'Pin, verify and sign', f'''
 <h3>Two stories about packages</h3>
 <p>At Christmas 2022 people who had installed the trial version of PyTorch received a forged package, because it had the same name as an internal one and the installer preferred the public one. In December 2024 it was even more unpleasant. Two versions of Ultralytics, a very popular package for recognising objects, were delivered with a program that secretly computes cryptocurrency. They came from the real maker, by the real way. The attackers had got into the automatic building of the package.</p>
 <p>Against the second case a signature alone would not have helped, since everything was genuine. What helps is patience: do not take over any new version on its first day. Those who waited two days heard about it from others.</p>
+<h3>Doing it once by hand</h3>
+<p>Fingerprints sound like something for specialists. You can do it in two minutes, and after that you will never find it mysterious again.</p>
+<p>Create a text file with the sentence &ldquo;I like bread.&rdquo; On Linux or a Mac type <code>sha256sum bread.txt</code>, or on a Mac <code>shasum -a 256 bread.txt</code>. A row of 64 characters appears. Write down the first six. Now change one single letter, for example &ldquo;I like Bread.&rdquo; and do it again. The row is completely different. Not a little, but completely. Change it back, and the old row is there once more.</p>
+<p>This is the entire idea. Now imagine that the file is not a sentence but a model of 40 gigabytes. The row is still 64 characters long. If a single bit among more than 300 billion has been changed, it no longer fits.</p>
+<p>The weak point is not the calculation. It is the question where you got the correct row from. If it stands on the same page as the download, then whoever exchanged the file has exchanged the row as well. This is why one writes it down once in one&rsquo;s own project, on a day when one has checked it, and from then on compares only with this. And this is why there are signatures on top of it. With them it says not only &ldquo;unchanged&rdquo; but also &ldquo;from whom&rdquo;.</p>
 ''', kw=['pinning', 'SHA-256', 'lock file', 'model signing', 'OpenSSF', 'Sigstore', 'torchtriton', 'dependency confusion', 'Ultralytics', 'revision'])
 
 K.lesson('tools', 'Tools, extensions and AI written code', f'''
@@ -154,6 +159,10 @@ K.lesson('bom', 'Know what you run: the AI bill of materials', f'''
     ['Isolation', 'Load new models with no secrets and no network', 'Sandbox or separate container'],
     ['AI BOM', 'Lists every part and its origin', 'Asset inventory']])}
 <p>There are finished formats for this, CycloneDX and SPDX, and most build tools can create them. Do not begin by describing everything perfectly. Begin with name, version and fingerprint for each model. That already answers most questions.</p>
+<h3>How much of it is other people&rsquo;s work</h3>
+<p>Take a small project, an assistant with 200 lines of your own code. Let us count what is in it. A model by somebody else. A tokenizer that belongs to it. 12 packages that you installed on purpose, and these bring along others, so in the end there are 140. A collection of data for testing. A container with an operating system in it, with another 90 packages. Two tools that an agent may call.</p>
+<p>So 200 lines are by you, and perhaps 5 million by strangers. This is normal and no reason to panic. All of software works like this. But it shows where the risk lies. You can check your 200 lines ten times over. If one of the 140 packages is wicked, it makes no difference.</p>
+<p>You cannot read 5 million lines. What you can do is decide about each part once: do we need it? A package that nobody needs is a door that nobody guards. In many projects a third of the packages can be deleted without anything changing. For the others you look at how old they are, how many people look after them, and whether anybody would notice if something were wrong. And then you write it on the list, with the version and the fingerprint. The list does not make the parts safe. It turns &ldquo;we use a lot of things&rdquo; into a number that can become smaller.</p>
 ''', kw=['AI BOM', 'ML-BOM', 'CycloneDX 1.5', 'SPDX 3.0 AI profile', 'SLSA', 'inventory', 'provenance'])
 
 K.lesson('levels', 'From beginner to expert', f'''
