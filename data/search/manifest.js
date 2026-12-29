@@ -22,7 +22,7 @@ window.LH_SEARCH_MANIFEST = {
  "jmeter": "826a00d3a3",
  "k6": "0c8527552d",
  "linux": "8c964e2a77",
- "machine-learning": "d2a43bf45c",
+ "machine-learning": "36d526ac45",
  "manual-testing": "bd364651f0",
  "master-claude": "ecfcfaa4e2",
  "ml-maths": "8214577383",
