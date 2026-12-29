@@ -28,6 +28,10 @@ K.lesson('data', 'Data is everywhere, and it needs a home', f'''
 <h3>Three words that people mix up</h3>
 <ul><li>The database is everything together: all the tables and all the rules.</li><li>A table is one list in it, for one kind of thing: customers, products, orders.</li><li>The DBMS is the program, such as PostgreSQL or SQLite.</li></ul>
 <p>In everyday speech people say &ldquo;we have a Postgres database&rdquo; and mean all three at once. That is all right as long as one knows it. In an exam it is worth keeping them apart.</p>
+<h3>What a database does all day long</h3>
+<p>When you hear the word database, you may think of a big cupboard in which things lie. This is only half of it. A database is more like a cupboard with a very conscientious archivist standing in front of it.</p>
+<p>You never reach into the cupboard yourself. You hand the archivist a slip of paper with a question. She looks for the right folders, checks whether you are allowed to see them, puts together the answer and hands you a copy. If you want to file something, she checks whether it is filled in properly, and sends you back if the date is missing. If two people come at the same time, she makes sure that they do not write over each other. And in the evening she makes sure that nothing is lost even if the light goes out.</p>
+<p>The archivist has a proper name, database management system. SQLite, PostgreSQL and MySQL are such archivists. The cupboard is the file on the disk. In everyday life everybody just says &ldquo;database&rdquo; and means both. If you keep the two apart in your mind, many later chapters become easier: indexes are about how she finds things, transactions about what she does when it gets busy, rights about whom she serves.</p>
 ''', kw=['data', 'database', 'DBMS', 'spreadsheet vs database', 'table', 'row', 'column'])
 K.talk('data', '''Look around you and you will find data almost everywhere. A food order, a bus ticket, a hospital visit and a school mark all
 become a few small facts saved by a computer. A notebook is fine for ten facts, and a spreadsheet is fine for a few thousand. But a train
@@ -62,6 +66,10 @@ K.lesson('relational', 'Tables, rows, columns and keys', f'''
 <h3>The empty cell is an answer too</h3>
 <p>Kabir has no email. In the cell stands <code>NULL</code>. This does not mean &ldquo;he has none&rdquo;, and it does not mean an empty text either. It means we do not know. Perhaps he did not want to say, perhaps somebody forgot to ask.</p>
 <p>The difference sounds pedantic. But imagine a hospital form with the question &ldquo;allergies&rdquo;. An empty field and the word &ldquo;none&rdquo; are two very different answers, and one of them can be dangerous. Chapter 2.2 is about nothing else.</p>
+<h3>What does not belong in a table</h3>
+<p>A table is good at things that are all of the same kind. Each customer has a name, a town, a date. If you have a thousand of the same kind, a table is unbeatable.</p>
+<p>Some things do not fit well. A film does not belong in it, nor does a photograph. One puts them in a folder and notes in the table where they are. A long text can be stored, but looking for the meaning in it is a different matter. And if every object has completely different properties, one with a voltage, the next with a shoe size, the third with an alcohol content, the table has many empty boxes. For this there is a solution in chapter 6.3 with JSON.</p>
+<p>It is good to know this at the beginning, because beginners sometimes try to put everything into the database. Think of the cupboard again. In it are folders with forms. The piano stands next to it.</p>
 ''', kw=['relational model', 'Codd', '1970', 'relation', 'tuple', 'attribute', 'primary key', 'NULL'])
 K.talk('relational', '''In 1970 a researcher at IBM called Edgar Codd wrote a paper that changed computing. He said that all data can live in simple
 tables, and that people should ask for what they want without worrying how the computer stores it. A table has a name, columns
