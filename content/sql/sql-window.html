@@ -62,6 +62,10 @@
 <div class="note note-warn"><b>Common mistake</b><div>ROW_NUMBER breaks ties in no guaranteed order. Add a tie breaker such as id to the ORDER BY when the result must be the same every time.</div></div>
 <p>The warning is not theoretical. Imagine a website that shows ten products per page, sorted by price, with <code>ROW_NUMBER</code>. Three products cost the same. On page 1 the database puts one of them in tenth place, and on the next call another one. The customer then sees the same product on two pages and never sees the third. As soon as you add the <code>id</code> to the sorting, the order is the same each time.</p>
 <div class="sq-lab" data-lab="l-rank"></div>
+<h3>Dividing into quarters</h3>
+<p><code>NTILE(4)</code> answers a question that is asked in every sales department: who are our best quarter of customers. All are lined up by turnover and then divided into four groups of nearly equal size. Number 1 is the best quarter.</p>
+<p>It is like dividing children into four teams for a treasure hunt after lining them up by height. With 22 children two teams get six and two get five. The database gives the additional ones to the first groups.</p>
+<p>Be careful with ties here too. If the sixth and the seventh are exactly the same height, one of them still goes into team 1 and the other into team 2. The border runs right through between two equal ones, because the size of the groups is what counts and not the value. If it is about discounts or grades, this is unfair, and somebody will complain. Then rather lay down a fixed limit, for example everybody above 5,000, and use the quarters only for looking at.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="offset" data-l="offset" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>Running totals, LAG and LEAD</h2>
 <h3>The bank statement</h3>
 <p>Take a look at a bank statement. Each row has an amount, and next to it stands a second number: the balance after this booking. This second number is not a property of the booking. It comes about because everything from the top down to here was added together.</p>
@@ -80,6 +84,10 @@
 <p>With <code>LEAD</code> one can solve a problem that comes up constantly: durations. There is a table with &ldquo;machine switched to red at 9:12&rdquo;, &ldquo;to green at 9:40&rdquo;. How long was it red? With <code>LEAD</code> the time of the next change stands next to each change, and one only has to subtract.</p>
 <div class="sq-lab" data-lab="l-running"></div>
 <div class="sq-lab" data-lab="l-lag"></div>
+<h3>Filling up with the last known value</h3>
+<p>Imagine a thermometer that sends a message only when the temperature changes. At 8:00 there is 21, at 8:40 there is 22, in between nothing. Now somebody asks what the temperature was at 8:20. The answer is 21, because nothing has changed since then.</p>
+<p>In a table with a row for every ten minutes there are gaps at 8:10, 8:20 and 8:30. <code>LAG</code> helps only with the first gap, because the row before the second one is itself a gap. One needs &ldquo;the last value that is not missing&rdquo;. Some databases have the addition <code>IGNORE NULLS</code> for this. In SQLite one helps oneself with a trick: count with a running <code>COUNT(value)</code> how many real values there have been so far. This number stays the same during the gap. So all rows with the same number belong together, and within this group one takes the <code>MAX(value)</code>.</p>
+<p>You need not remember this by heart. Remember that a running count can make groups out of a sequence. This idea is behind many of the clever solutions that you will come across, also behind the islands in the next chapter but one.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="frames" data-l="frames" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Frames, named windows and the WHERE trap</h2>
 <h3>How wide the window is</h3>
 <p>Up to now you have used two sizes. Without <code>ORDER BY</code> the window is the whole group. With <code>ORDER BY</code> it goes from the beginning up to here. But one can also set the width oneself. This setting is called the frame.</p>
