@@ -50,15 +50,26 @@ for area, practices in areas.items():
 ''')
 
 K.lesson('what', 'What a secure AI lifecycle is', f'''
-{talk('Security that is added at the end is expensive and weak. A secure lifecycle builds it into every stage: design, data, building and training, testing, deployment, and operation. This idea, often called shifting left, is old in software, and it matters even more for AI because problems in data or design get baked into a trained model and can be costly to remove. Several groups have written guidance. Google published its Secure AI Framework (SAIF) in June 2023. On 27 November 2023 the UK NCSC and US CISA published Guidelines for secure AI system development, co-sealed by agencies from 18 countries. The UK published an AI Cyber Security Code of Practice on 31 January 2025.')}
+<h3>The socket behind the cupboard</h3>
+<p>A house is being built. Before the walls are closed, the electrician asks, &ldquo;Where do you need sockets?&rdquo; Now one costs ten minutes. If you notice after moving in that there is none beside the bed, the wall has to be opened, plastered and painted. The same socket, a hundred times the work.</p>
+<p>With security it is like the socket. If you think of it while drawing, it costs a conversation. If you think of it just before the start, it costs weeks. If you think of it after the attack, it costs the good name.</p>
 {wwh('A secure AI lifecycle puts security and safety checks into every stage of building and running an AI system, from design to retirement.',
      'Problems found early are far cheaper to fix, and many AI problems, such as poisoned data or an over powered agent design, cannot be patched easily later.',
      'Use a recognised framework, add gates at each stage, automate checks in the pipeline (MLSecOps), and keep feeding lessons from operation back into design.')}
+<h3>Why it is worse with AI</h3>
+<p>With an ordinary program you can repair a lot afterwards. You find the faulty line and change it. With a trained model there is no line. If you find out after the training that the data contained private letters, you cannot simply take them out. They have been stirred in, like salt in soup. Often the only thing left is to begin again.</p>
+<p>And an assistant that has been allowed to do everything from the beginning is difficult to restrict later. The departments have got used to it, and their work depends on it. Taking something away is always harder than not giving it.</p>
 {risk('If security only appears at launch, the threat model is missing, data sources are unknown, the agent already has too many permissions, and the fix means retraining or redesign under deadline pressure.')}
+<h3>Six stations</h3>
+<p>The way of an AI can be divided into six stations. Think it up (design). Collect the data. Build and train. Test. Bring it out. Run it. A secure lifecycle means that at each of these stations somebody asks a question, and the train goes on only when there is an answer.</p>
 ''', kw=['secure AI lifecycle', 'shift left', 'SAIF', 'NCSC CISA guidelines', 'AI Cyber Security Code of Practice', 'secure by design'])
 
 K.lesson('frameworks', 'The main frameworks', f'''
-{talk('The NCSC and CISA guidelines group advice into four areas: secure design (understand risks and threat model, design for security), secure development (supply chain, documentation, managing technical debt), secure deployment (protect infrastructure and models, incident plans, responsible release), and secure operation and maintenance (monitoring, updates, information sharing). Google’s SAIF has six core elements, including extending strong security foundations to AI, extending detection and response, automating defences, harmonising platform controls, adapting controls with faster feedback loops, and putting AI risks in business context. The UK Code of Practice sets 13 principles across the lifecycle for developers and operators. In May 2025 CISA and partner agencies added joint guidance on securing the data used to train and run AI. The OWASP AI Exchange collects open guidance and maps it to standards.')}
+<h3>Several cookbooks, the same dishes</h3>
+<p>Several authorities and companies have written guidelines. If you put them side by side, you notice that they largely want the same thing.</p>
+<p>The best place to begin is the guideline of the British and American security authorities of November 2023. Agencies from 18 countries stand behind it. It is short, free and clearly written. It has four parts: secure design, secure development, secure deployment, secure operation.</p>
+<p>Google&rsquo;s SAIF comes from a company that runs very much AI itself. It says above all: do not build a second security department for AI. Extend the one that you already have. This is good advice. Most attacks on AI systems still come through quite ordinary gaps, a stolen password or an open storage.</p>
+<p>The British code of practice of January 2025 has thirteen principles and is written like a checklist. And from May 2025 there is guidance that is about data only.</p>
 {table(['Framework', 'From', 'Shape'], [
     ['Guidelines for secure AI system development', 'NCSC and CISA, 27 November 2023', 'Four areas: design, development, deployment, operation'],
     ['Secure AI Framework (SAIF)', 'Google, June 2023', 'Six core elements'],
@@ -66,17 +77,33 @@ K.lesson('frameworks', 'The main frameworks', f'''
     ['AI Data Security guidance', 'CISA and partners, May 2025', 'Protecting training and operating data'],
     ['OWASP AI Exchange', 'OWASP community', 'Open threats and controls, mapped to standards']])}
 {run('mapping')}
+<p>The program compares what a team is doing with the four parts of the guideline. Secure design: threat model there, the abuse cases are missing. Development: complete. Deployment: there is no plan for incidents. Operation: nobody has thought about how updates are done. Three gaps, found in one second. For this you do not need any software from a consultant. A table with four rows would do.</p>
+<h3>Which one should you take</h3>
+<p>Take one, and not all five. Choose the one that the people around you know already, and begin. The time that some teams spend comparing guidelines would have been enough to close two gaps. If an auditor asks about another one later, you will find out that you have already fulfilled three quarters of it.</p>
 ''', kw=['NCSC CISA four areas', 'SAIF six elements', 'UK Code of Practice 13 principles', 'AI data security', 'OWASP AI Exchange'])
 
 K.lesson('gates', 'Security gates stage by stage', f'''
-{talk('At design, write a threat model and abuse cases, choose least privilege for any tools, and decide what data the system may touch. At the data stage, verify sources, scan for personal data, and record provenance. At build, pin and verify dependencies and model files, prefer safe formats, and keep secrets out of code and prompts. At test, run security suites, red team findings as regression tests, and the evaluation gate. At deploy, require authentication, rate limits, logging and a rollback plan. In operation, monitor, patch and review. Automating these gates in the pipeline is often called MLSecOps.')}
-{viz('assdlc')}
+<h3>The guards at the stations</h3>
+<p>Let us go through the six stations and ask one question at each.</p>
+<p>Design: what is the worst thing that somebody could do with it, and what may it never be allowed to do? Data: where do they come from, may we use them, are private things in them? Building: do we know every component, are the model files genuine, are there passwords in the code? Testing: did it withstand the attacks that we know of? Release: does one need to log in, are there limits, are there records, can we go back? Running: is somebody watching?</p>
+<p>A question of this kind with a fixed answer is called a gate. If the answer is no, the gate stays shut. The important thing is that it opens and closes by itself, without anybody having to be brave.</p>
 {run('gates')}
+<p>The program shows it. Design passed. With the data it says: BLOCKED by personal data scan. A search found personal data in the training material. The later stations are not even reached. It is annoying for the team, and it is the cheapest moment for it. In two weeks these data would have been stirred into the model.</p>
+<h3>What a delay costs</h3>
+{viz('assdlc')}
+<p>The animation follows four faults through a project. An assistant that may send e-mails without asking came about while planning. As nobody makes a threat model, it is only discovered while testing: cost 10. The unknown data source is found immediately at the data station: 2. The gap through documents is found while testing: 10. And the interface without a login is not found by any gate, only by somebody outside: 100. Together 122.</p>
+<p>Switch on all the gates. The same four faults, and now it is 33. Then switch them all off and look at the number. None of these faults was avoided. They were only found sooner.</p>
 {run('cost')}
+<p>The second program calculates with the same prices: 1 for design, 2 for data, 10 for testing, 100 for operation, so 113. If all four had been found while designing it would be 4. These numbers are rules of thumb and not measurements. In your company it is perhaps 1 to 20 and not 1 to 100. But the direction has been the same everywhere for fifty years.</p>
+<h3>Not so many gates that nobody gets through</h3>
+<p>There is an opposite mistake as well. Some companies have so many tests that a small change takes three weeks. What do people do then? They find a way round it. They try something with a private account, and suddenly there is an AI in the company that nobody knows about.</p>
+<p>So a gate has to be quick and has to give help. &ldquo;BLOCKED&rdquo; alone is annoying. &ldquo;BLOCKED: line 40 contains a telephone number, remove it with this command&rdquo; is a colleague. And adapt the strictness to the danger. You remember the levels from the chapter on model risk.</p>
 ''', kw=['security gates', 'threat model', 'abuse cases', 'data provenance', 'dependency pinning', 'MLSecOps', 'CI CD'])
 
 K.lesson('culture', 'People and process', f'''
-{talk('Tools are not enough. Give data scientists and ML engineers short security training focused on AI risks they will actually meet. Pair every AI project with a security champion. Keep secure templates, such as a starter repository with logging, filters and safe loading already in place, so the easy path is the safe path. Review designs for high risk systems with security and responsible AI experts together, because many problems sit on both sides, such as a data leak that is also a privacy harm. Finally, close the loop: every incident and red team finding should change a template, a test or a gate.')}
+<h3>The path across the grass</h3>
+<p>In every park there is a paved path, and beside it a trodden one straight across the grass. People take the shorter one. You can put up a sign. Or you can put the paving where people walk.</p>
+<p>It is like this with secure working too. If the safe way is laborious, people will take the other one, no matter how often you train them. So build a template: a finished starter project in which logging, filters, secret storage and safe loading of models are already included. Whoever begins with it is already doing most of it right without having thought about it, and is quicker as well. That is the paved path on the short route.</p>
 {controls([
     ['Threat model at design', 'Finds risks before code exists', 'Design review'],
     ['Data provenance and scanning', 'Stops unknown or personal data entering training', 'Data pipeline'],
@@ -84,11 +111,18 @@ K.lesson('culture', 'People and process', f'''
     ['Security and evaluation gates', 'Blocks unsafe versions', 'CI before release'],
     ['Secure templates', 'Makes the safe way the easy way', 'Platform team'],
     ['Lessons loop', 'Turns incidents into new tests and gates', 'Post incident review']])}
+<h3>Someone who is asked</h3>
+<p>In many teams there is a person whom the others ask about computers. Make something like this for security. One developer in each team gets a few hours a week for it and a direct line to the security people. This is called a security champion. It works because people prefer asking a colleague at the next desk to filling in a form.</p>
+<p>And bring two groups together that often do not know each other: those who take care of security and those who take care of fairness and rights. Many problems belong to both. A leak of patient data is an attack and a violation of dignity. If each believes that the other is looking after it, nobody does.</p>
+<h3>The circle closes</h3>
+<p>The most valuable habit comes last. After every incident and every finding of the red team, do not only ask, &ldquo;Is it repaired?&rdquo; Ask, &ldquo;What do we change so that this kind of thing cannot happen again?&rdquo; A new test, a change in the template, a new question at a gate. In a year you will have a system that has learned from forty mistakes. A company that only repairs has made the same mistake forty times.</p>
 {see('ai-security', 'as-threatmodel', 'Threat modelling AI systems: STRIDE, trust boundaries and ATLAS', 'How to write the threat model that starts the lifecycle.')}
+<h3>The first four weeks</h3>
+<p>If you have nothing at all today, do not begin with everything. In week 1 make a list of your AI systems. In week 2 choose the most dangerous one and do a threat model with four people and a whiteboard, in two hours. In week 3 build one single gate, for example the search for passwords and private data. In week 4 practise switching it off. After a month you are further than most.</p>
 ''', kw=['security champions', 'training', 'secure templates', 'paved road', 'joint review', 'lessons loop'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows security should start at design. A student lists gates for each stage. A professional builds them into pipelines and templates. An expert sets organisation wide AI security standards and contributes to frameworks.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Think about safety and security from the start, not at the end.</p>',
     '<p>Stage by stage gates, NCSC and CISA four areas, SAIF.</p>',
@@ -96,9 +130,12 @@ K.lesson('levels', 'From beginner to expert', f'''
     '<p>Organisation standards, mapping to ISO 42001 and the AI Act, framework work.</p>')}
 {grow('Start secure.', 'Gate every stage.', 'Set the standard.')}
 {deep('retiring an AI system', '<p>The lifecycle has an end. When a model is retired, remove its endpoints, revoke its keys and tool permissions, archive or delete its data and logs according to policy, update the inventory, and tell users what replaces it. Forgotten old endpoints are a common way in for attackers.</p>')}
+<h3>A wrong belief</h3>
+<p>&ldquo;Security slows us down.&rdquo; On the first day it does. But compare the whole journey. The team without gates is faster until the first incident, and then stands still for six weeks.</p>
 ''', kw=['beginner', 'expert', 'retirement', 'decommissioning'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a project that you are planning right now, even a small one. Write the six stations below one another and put one question beside each. Stick the sheet beside your screen. This is your secure lifecycle, version 1.</p>
 {recap([
     '<b>What</b>: security in every stage, shift left. Fixing late costs far more.',
     '<b>Frameworks</b>: NCSC and CISA guidelines (27 November 2023, four areas, 18 countries), SAIF (June 2023), UK Code of Practice (31 January 2025, 13 principles), AI Data Security (May 2025), OWASP AI Exchange.',
