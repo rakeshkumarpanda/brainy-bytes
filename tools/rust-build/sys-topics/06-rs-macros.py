@@ -164,6 +164,9 @@ K.lesson('why', 'Code that writes code', f'''
 <p><code>println!</code> takes one, two or ten things. A function in Rust always has a fixed number. <code>#[derive(Debug)]</code> writes a whole piece of program for your struct. A function cannot write any program. And <code>assert_eq!(a, b)</code> can say in the message what you wrote in the code. A function only gets the values and no longer knows what they were called.</p>
 <p>If you need none of these three things, take a function. It is easier to read, its errors are clearer, and the editor understands it better.</p>
 {scene('Checked SQL and JSON without hand written code', '<p>The sqlx library has a query! macro that connects to your development database while compiling and checks that the SQL is valid and that the column types match your Rust variables, so a typo in a column name is a compile error, not a crash at night. serde’s derive macro writes all the code to turn a struct into JSON and back. Both save thousands of lines that people used to write by hand.</p>')}
+<h3>Where do macros live and how do you call them</h3>
+<p>A macro may be called with round, square or curly brackets. <code>vec![1, 2]</code> and <code>vec!(1, 2)</code> are the same. By habit one takes square ones for lists, round ones for what looks like a function and curly ones for whole blocks. The editor and <code>cargo fmt</code> keep to this.</p>
+<p>A <code>macro_rules!</code> only applies from the line on in which it stands. This surprises many, since functions can be called before they come. So put it at the top. If it is to be visible in other packages too, write <code>#[macro_export]</code> above it. Then it lies at the very top of your package, no matter in which module you wrote it.</p>
 ''', kw=['macro', 'macros', 'println!', 'vec!', 'compile time', 'sqlx', 'serde derive'])
 
 K.lesson('rules', 'macro_rules!: matching patterns', f'''
@@ -191,6 +194,10 @@ K.lesson('rules', 'macro_rules!: matching patterns', f'''
 {compiler('error: no rules expected <code>;</code> The pattern expects a comma between the two expressions, and the input has a semicolon, so no rule matches. The compiler shows which rule came closest.')}
 <h3>When no form fits</h3>
 <p>The pattern wants a comma, and there is a semicolon. The compiler shows both places, where it got stuck and what it was looking for. With your own macros it is worth thinking of the people who will make mistakes. As a last rule you can write one that catches everything and explains with <code>compile_error!("write pair!(a, b)")</code> how it is meant. That costs two lines and saves others half an hour.</p>
+<h3>Why the kinds matter</h3>
+<p>You may wonder why one has to say <code>expr</code> or <code>ident</code> at all. There are two reasons.</p>
+<p>The first one is that the compiler must know where a piece ends. In <code>pair!(a + b, c)</code> the comma could be anywhere. With <code>expr</code> it reads as far as an expression goes, thus to the comma. The second is safety. If <code>$e</code> is <code>2 + 3</code> and you write <code>$e * 10</code>, then in some languages 2 + 3 * 10 comes out of it, that is 32. In Rust <code>$e</code> remains one piece as if it stood in brackets, and it is 50.</p>
+<p>If nothing else fits, take <code>tt</code>. It matches any single piece, a word, a sign or a whole pair of brackets with content. With this you can build almost anything, and it is correspondingly hard to read.</p>
 ''', kw=['macro_rules!', 'fragment specifier', 'expr', 'ident', 'ty', 'tt', 'stringify!', 'no rules expected'])
 
 K.lesson('repeat', 'Repetition and recursion', f'''
@@ -215,6 +222,9 @@ K.lesson('repeat', 'Repetition and recursion', f'''
 <h3>A macro that calls itself</h3>
 <p><code>max_of!</code> takes the first one and compares it with the largest of the rest. For the rest it calls itself, until only one is left. With 4, 9, 2 and 7 the answer is 9.</p>
 <p>The compiler carries out these calls while building. There is a limit, 128 levels by default, so that nobody hangs it up by accident. A macro for a list of 500 things should therefore be built with a repetition and not with a call to itself.</p>
+<h3>A table in one line</h3>
+<p>A common use is a small table. You want to have a list with codes and texts and at the same time a function that looks up the text. With a repetition over pairs, <code>$( $code:literal =&gt; $text:literal ),*</code>, you can write <code>codes! {{ 200 =&gt; "ok", 404 =&gt; "not found" }}</code>, and out of it a whole <code>match</code> arises.</p>
+<p>The benefit is that both cannot diverge. Without the macro the list would be in one place and the function in another, and at some point there would be a code in the one that is missing in the other. This is the best reason for a macro: not to type less, but to have one source from which several things arise.</p>
 ''', kw=['repetition', '$( ),*', 'recursion', 'vec!', 'my_vec', 'count', 'trailing comma'])
 
 K.lesson('hygiene', 'Hygiene and common traps', f'''
@@ -234,6 +244,9 @@ K.lesson('hygiene', 'Hygiene and common traps', f'''
 ])}
 <h3>Seeing what was stamped</h3>
 <p>If a macro does something strange, do not guess. <code>cargo expand</code> shows your program after all the stamps have been put on it. Try it once with a file with three lines and <code>#[derive(Debug)]</code>. It is surprising how much appears. After that you will no longer be surprised that programs with many macros take longer to build.</p>
+<h3>How to build one step by step</h3>
+<p>Do not begin with the macro. First write by hand, for one case, exactly what is to come out, and make it work. Then copy it for a second case, and mark what is different. Only these places become gaps. After that you put the rest unchanged on the right hand side.</p>
+<p>This way you know that the template is right before a stamp comes into play. Whoever begins with the stamp has two problems at once: wrong code and a wrong pattern, and the messages mix both together.</p>
 ''', kw=['hygiene', 'side effects', 'cargo expand', 'macro_export', 'double evaluation'])
 
 K.lesson('proc', 'Derive and procedural macros', f'''
@@ -253,6 +266,9 @@ K.lesson('proc', 'Derive and procedural macros', f'''
 {deep('What a derive macro writes', '<p>For <code>#[derive(PartialEq)]</code> on Settings the compiler writes <code>impl PartialEq for Settings</code> with an eq method that compares volume, then dark_mode, then name. A custom derive receives the struct as tokens, syn turns them into a tree, your code walks the fields, and quote builds the impl. Running cargo expand shows the generated code. Procedural macros run inside the compiler, so a slow one makes every build slow, which is one reason serde_derive and syn are among the most optimised crates.</p>')}
 <h3>What it costs</h3>
 <p>At run time nothing. When building, quite a lot. A program with 40 structs, each with <code>Serialize</code> and <code>Deserialize</code>, quickly contains 10,000 additional lines that you never see. All of these have to be compiled. If the building gets slow, look at where a <code>derive</code> stands that nobody uses.</p>
+<h3>Safety with stamps by strangers</h3>
+<p>A procedural macro is a program that runs on your computer while you are building, with your rights. It can read files and use the network. For most packages this is no problem, since thousands of people use them. But it is a good reason not to add an unknown macro package because of a line that you could have written yourself.</p>
+<p>The same applies to <code>build.rs</code>, a small program that some packages run before building. When you check a new package, look at these two places first.</p>
 <h3>Should I write one</h3>
 <p>Try it in this order. Can a function do it. Can a function with an open type do it. Can a trait with a ready made method do it. If after that you still write the same five lines in ten places, and only names or types differ, then a <code>macro_rules!</code> is right. You only need a procedural one if you want to read through the boxes of a struct. How this is done is the subject of the next chapter.</p>
 <p>And think of the reader. A macro is a small language that only you know. Whoever reads <code>getter!(max_players, u8, 4)</code> has to go and look at what it does. With three uses this is a loss, and with thirty a gain.</p>
