@@ -75,13 +75,17 @@ print("play move", visits.index(max(visits)) + 1)
 ''')
 
 K.lesson('idea', 'When dice decide part of the game', f'''
+<h3>Rain at the garden party</h3>
+<p>Your aunt plays against you. The weather does not. If you are planning a garden party, there is nobody up there who thinks: &ldquo;Aha, a party, then I&rsquo;ll let it rain.&rdquo; Whoever plans as if the sky were an opponent never has a garden party. Whoever pretends that the sun will always shine gets wet.</p>
+<p>The sensible thing lies in between. It rains on three days out of ten here in June. So one weighs up: how nice is it if it stays dry, how bad if it does not, and how often does each of them happen.</p>
 {src('slide Set 3, slide 11, and the class of 8 February 2026.')}
-<p>Minimax and alpha beta assume the opponent always picks the move that is worst for us. Many games are not like that. In backgammon, Ludo or snakes and ladders, a dice roll decides which moves are possible. In real life the "opponent" is often not clever at all: the weather, traffic, or a customer who acts at random with some known pattern. In class we said: the world does not always play optimally against you.</p>
 {wwh('Expectimax is a game tree search where some nodes are chance nodes. A chance node does not choose. Its value is the average of its children, each weighted by its probability: the expected value.',
      'If the next event is random, planning for the worst case (minimax) is too careful, and ignoring the randomness is wrong. The expected value tells you what you will get on average if you play the same move many times.',
      'Build the tree with MAX nodes for your moves, chance nodes for random events, and (in expectiminimax) MIN nodes for the opponent. Leaves give utilities. Back the values up: max at MAX, min at MIN, and probability times value, added up, at chance nodes.')}
+<p>In the tree there is a third kind of node for this, a circle. At an upward triangle I choose. At a downward triangle my opponent chooses. At a circle nobody chooses. Something happens. So its value is neither the biggest nor the smallest but the average, with each ending counting as much as it is probable. This is called the expected value.</p>
 {fxs(
     fx('Expectimax value (slide 11)', 'V(s) = max<sub>s′ ∈ successors(s)</sub> V(s′) for agent controlled states. V(s) = ∑<sub>s′ ∈ successors(s)</sub> p(s′ | s) V(s′) for chance states. V(s) = known for terminal states', 'The same recursion as minimax, with the MIN rule replaced by an expectation.', key=True))}
+<p>It is the same rule as with minimax, with one word exchanged. Instead of &ldquo;the smallest&rdquo; it now says &ldquo;the average&rdquo;.</p>
 {algo('Expectimax (slide 11)', [
     'def value(state):',
     '    if the state is a terminal state: return the state\'s utility',
@@ -99,36 +103,46 @@ K.lesson('idea', 'When dice decide part of the game', f'''
     '        p = probability(successor)',
     '        v += p × value(successor)',
     '    return v'])}
+<p>In the function for chance the line <code>v += p * value(successor)</code> is the whole thing. Take the value of an ending, multiply by how often it happens, add it on. At the end all the p together must be 1, otherwise somebody has forgotten a possibility.</p>
 ''', kw=['expectimax', 'chance node', 'expected value', 'dice', 'stochastic game', 'backgammon'])
 
 K.lesson('example', 'The expectimax example of the slides', f'''
+<h3>Three lucky bags</h3>
+<p>At a fair there are three bags. In each there are three envelopes, and you may draw one from one bag. In the first there are 3, 12 and 9 euros. In the second 2, 4 and 6. In the third 15, 6 and 0. Which bag do you take?</p>
 {src('slide Set 3, slide 11.')}
-<p>MAX has three moves. Each leads to a chance node with three outcomes, each with probability 1/3. The outcome values are 3, 12, 9 for the first move, 2, 4, 6 for the second, and 15, 6, 0 for the third.</p>
 {steps('Back up the values', [
     'First chance node: 1/3 × 3 + 1/3 × 12 + 1/3 × 9 = 24 ⁄ 3 = 8.',
     'Second chance node: 1/3 × 2 + 1/3 × 4 + 1/3 × 6 = 12 ⁄ 3 = 4.',
     'Third chance node: 1/3 × 15 + 1/3 × 6 + 1/3 × 0 = 21 ⁄ 3 = 7.',
     eq('MAX = max(8, 4, 7) = 8, so MAX takes the first move')])}
+<p>On average there are 8 in the first, 4 in the second, 7 in the third. So the first one. You will not get 8, by the way. There is no envelope with an 8 in it. The 8 says: if you drew from it a thousand times, about 8,000 euros would come together.</p>
 {viz('gametree', mode='exp', pat='ex', b=3, leaves='3 12 9 2 4 6 15 6 0', probs='1 1 1')}
+<p>In the animation you can follow the sum for each circle. Change the probabilities: with &ldquo;1 1 8&rdquo; the last envelope of each bag becomes very common. Then the third bag is suddenly a bad choice, because the 0 is in the last place there.</p>
 {code('expmax')}
 {note('If the same tree had MIN nodes instead of chance nodes, minimax would give min values 3, 2 and 0, and MAX would still pick the first move, but with value 3. The third move looks worst to minimax (0) and second best to expectimax (7). The two methods can choose different moves when the risk differs.', 'tip')}
+<p>The note contains the most important comparison of the chapter. A pessimist who thinks that the fair is playing against him looks at the worst envelope: 3, 2, 0. To him the third bag is the very worst. To the one who calculates averages it is the second best. The same bags, the same numbers, two different heads. Who is right depends on whether somebody chooses the envelope against you or whether it is really drawn blindly.</p>
 ''', kw=['expectimax example', 'slide 11', 'one third', '8 4 7'])
 
 K.lesson('emm', 'Expectiminimax: chance and an opponent', f'''
+<h3>Backgammon at the kitchen table</h3>
+<p>In backgammon both happen. You throw the dice, that is chance. Then you choose a move, that is you. Then the other person throws, chance again. Then he chooses, and he does not mean well by you.</p>
 {src('slide Set 3, slide 12, and the class of 8 February 2026.')}
-<p>In backgammon both players roll dice. So the tree has four kinds of layers in turn: MAX, CHANCE (my roll), MIN, CHANCE (the opponent\'s roll). This is <b>expectiminimax</b>.</p>
 {fxs(fx('Expectiminimax', 'EMM(s) = UTILITY(s) if terminal, max<sub>a</sub> EMM(RESULT(s, a)) if MAX, min<sub>a</sub> EMM(RESULT(s, a)) if MIN, ∑<sub>r</sub> P(r) EMM(RESULT(s, r)) if CHANCE', 'r is a chance outcome, such as a dice roll.', key=True))}
+<p>So there are three rules in one tree, and at each node one asks: who is deciding here? Me: the biggest. He: the smallest. The dice: the average.</p>
 {steps('The middle branch of slide 12', [
     'The chance node has three outcomes with probabilities 0.5, 0.4 and 0.1. Each leads to a MIN node.',
     'MIN node 1 over 5, 4, 2 takes 2. MIN node 2 over 1, 7, 2 takes 1. MIN node 3 over 3, 4, 5 takes 3.',
     'Chance node: 0.5 × 2 + 0.4 × 1 + 0.1 × 3 = 1 + 0.4 + 0.3.',
     eq('= 1.7')])}
-<p>The slide labels the bottom row CHANCE too. That row stands for the next chance layer of the game. Here we read its circles as the values that the search below returns.</p>
+<p>Watch the order. First come the three nodes of the opponent. He takes the smallest each time: 2, 1, 3. After that comes the average with 0.5, 0.4 and 0.1. That gives 1.7. You must not swap this. If you first took the averages and then the smallest, you would be answering a different question, one in which the opponent has to choose before the dice have been thrown.</p>
 {viz('gametree', mode='exp', pat='emm', b=3, leaves='6 8 7 3 5 9 4 6 8 5 4 2 1 7 2 3 4 5 2 9 4 6 1 7 3 8 5', probs='0.5 0.4 0.1')}
+<p>Choose the last tip, &ldquo;MAX, CHANCE, MIN&rdquo;. There all three kinds are one above another. Before each step say out loud who decides, and only then look.</p>
 {code('expmm')}
+<p>The second half of the program shows something odd, and we will come to that in the next section. It is the same decision twice, with values in the same order from small to big, and the answer is different each time.</p>
 ''', kw=['expectiminimax', 'slide 12', '1.7', 'MIN node', 'chance layer'])
 
 K.lesson('issues', 'What problems do you see here?', f'''
+<h3>What can go wrong here</h3>
 {src('slide Set 3, slides 11 and 12 ask these questions. The answers come from the class of 8 February 2026 and AIMA section 5.5.')}
 {table(['Problem', 'Why it hurts', 'Solution strategies'], [
     ['We must know the probabilities', 'In class: a coin tossed 1,000 times is never exactly 50:50, a coin may be biased, and probabilities from experience are skewed towards what we have seen', 'Estimate from data, update the estimates as you play, or test how much the decision changes when the probabilities change a little'],
@@ -136,46 +150,67 @@ K.lesson('issues', 'What problems do you see here?', f'''
     ['The size of the values matters', 'Minimax only cares about the order of the leaves. Expectimax averages, so stretching some values can change the choice (see below)', 'The evaluation must be a positive linear function of the true expected payoff, for example the chance of winning'],
     ['Pruning is harder', 'One unseen child of a chance node can change the average by any amount', 'If the values are bounded, say between 0 and 10, a chance node gets an upper bound after a few children, and alpha beta style pruning works again'],
     ['The model of the opponent matters', 'Expectimax against a clever opponent can walk into a trap. Minimax against a random opponent is too careful', 'Pick the model that fits: MIN nodes for an adversary, chance nodes for random behaviour']])}
+<p>Where do the probabilities come from? From experience. But experience is crooked. Whoever has just had three rainy summers believes in rain. So one should ask: does my decision change if the 3 out of 10 are really 4 out of 10? If not, one can relax. If so, it is worth finding out more exactly before one decides.</p>
+<p>The tree gets huge. Two dice have 21 different results. So after each move there are 21 branches that nobody has chosen and all of which one has to look at. Backgammon programs do not look twelve levels deep but two or three. In return they have a very good evaluation.</p>
+<p>And the pruning does not work so well any more. With an average one cannot know until the end whether a big number is still to come.</p>
+<h3>It suddenly depends on how much</h3>
+<p>With minimax only the order was important. Whether an ending is worth 3 or 30, if it is better than the others, it is taken. With averages that is no longer so.</p>
 {steps('Why the size of the values matters (AIMA, chance 0.9 and 0.1)', [
     'Move 1 leads to values 2 (chance 0.9) and 3 (chance 0.1). Move 2 leads to values 1 (0.9) and 4 (0.1).',
     'Move 1: 0.9 × 2 + 0.1 × 3 = 2.1. Move 2: 0.9 × 1 + 0.1 × 4 = 1.3. Choose move 1.',
     'Now change the values to 20, 30, 1, 400. The order of the four values is the same.',
     'Move 1: 0.9 × 20 + 0.1 × 30 = 21. Move 2: 0.9 × 1 + 0.1 × 400 = 40.9. Now choose move 2.',
     eq('the order is kept, but the choice flips: expectimax needs values on the right scale')])}
+<p>In both cases the four endings are in the same order: worst, second worst, second best, best. But a best ending that is worth 400 pulls the average up, even if it happens only once in ten times. With 4 it does not manage that.</p>
+<p>You know this from life. Nobody walks across a motorway for the chance of two euros. For the chance of saving a child, many would. The probability of an accident is the same. That is why with expectimax one has to think carefully about what the numbers mean. &ldquo;Good is 3 and very good is 4&rdquo; is not enough here. How much better is very good? The Advanced AI section of this subject has whole chapters about precisely this, under the name utility.</p>
 ''', kw=['problems with expectimax', 'probability estimates', 'biased coin', 'tree size', 'scale of values', 'pruning chance nodes'])
 
 K.lesson('mcts', 'Monte Carlo tree search', f'''
+<h3>The new ice cream parlour</h3>
+<p>A new ice cream parlour has opened with 30 kinds. You want to find the best one. You could think about it theoretically, on the basis of the ingredients. Or you just try. At first each kind once. Then you go back to those that were good more often. But now and then you try one again that you have only had once, for perhaps it was a bad day.</p>
+<p>After a summer you know quite precisely what is good. You have not tried each kind equally often. The good ones forty times, the bad ones twice. That is exactly right: you do not have to know how bad the bad ones are.</p>
 {src('the class of 8 February 2026 ("certain advanced algorithms also come like Monte Carlo simulation") and Kocsis and Szepesvari, 2006.')}
 {wwh('Monte Carlo tree search (MCTS) chooses a move by playing many quick random games (rollouts) and keeping a win record for each move. It grows a search tree only where the results look promising.',
      'For Go, b is about 250, and no one could write a good evaluation function by hand. Alpha beta cannot go deep enough. Random games need no evaluation function: the result of a finished game is the evaluation.',
      'Repeat four steps. Selection: from the root, pick children by UCB1 until you reach a node with untried moves. Expansion: add one new child. Simulation: play random moves from it to the end. Back up: add the result to the win and visit counts of every node on the path. Finally play the root move with the most visits.')}
+<p>This is Monte Carlo tree search, named after the casino. Instead of evaluating a position one plays it to the end, with random moves, and looks at who wins. A single such game says nothing. A thousand say a great deal.</p>
+<p>For Go this was the breakthrough. There a player has about 250 moves, and for decades nobody could say in a formula who was better in the middle of a game. With this method one does not have to be able to say it. One plays it out.</p>
 {fxs(fx('UCB1 (upper confidence bound)', 'UCB1(i) = w<sub>i</sub> ⁄ n<sub>i</sub> + C √(ln N ⁄ n<sub>i</sub>)', 'w<sub>i</sub> wins in n<sub>i</sub> visits of move i, N visits of the parent, C balances the two parts. The first part is exploitation (how good the move looks), the second is exploration (how unsure we still are). C = √2 ≈ 1.4 is the usual start.', key=True))}
+<p>The formula weighs up the two wishes that you have in the ice cream parlour. The first part is: how good has it been so far? Wins divided by visits. The second part is: how little do I know about it? If one has rarely been there, n is small, and the number gets big. The more often one goes there, the smaller this bonus gets. C says how curious you are. With C = 0 you only ever eat what was best on the first day.</p>
 {viz('mcts')}
+<p>Let it run with C = 1.4. At first each move once. Then most go to move 2, which really is the best. But the others have their turn again and again. Then set C to 0. If move 2 loses at the first attempt, which happens in four out of ten cases, it may never be touched again. A single bad scoop on the first day.</p>
 {code('ucb')}
-<p>With seed 2 the search gives move 2 (the truly best move, 60% wins) 9 of the 20 visits. Change the seed: with seed 1 it ends on move 1 after 20 rounds. Twenty random games are few. Real programs play thousands per move.</p>
+<p>In 20 rounds move 2 got 9 visits, move 3 got 7, move 1 got 4. At the end one plays the one with the most visits, not the one with the best rate. For a move with one visit and one win has 100 per cent, and nobody would rely on that.</p>
+<p>With another seed the program sometimes chooses wrongly. 20 games are simply too few. In reality it is thousands per move.</p>
 {note('MCTS also handles chance naturally: a dice roll in a rollout is just one more random step. That is one reason it replaced expectimax in many games with dice and cards.', 'tip')}
 ''', kw=['Monte Carlo tree search', 'MCTS', 'rollout', 'UCB1', 'exploration', 'exploitation', 'selection expansion simulation backpropagation'])
 
 K.lesson('maths', 'The maths: expected value, UCB1 and cost', f'''
+<h3>Working out the average</h3>
 {fxs(
     fx('Expected value', 'E[X] = ∑<sub>x</sub> P(x) × x', 'The average result over many plays. The probabilities of the outcomes of one chance node add up to 1.', key=True),
     fx('Linearity', 'E[a X + b] = a E[X] + b for a > 0', 'This is why a positive linear change of all values keeps the expectimax choice, while other changes may not.'),
     fx('Cost of expectiminimax', 'O(b<sup>m</sup> n<sup>m</sup>)', 'b moves and n chance outcomes per level, m levels of each.'),
     fx('Where UCB1 comes from', 'P(true mean > sample mean + ε) ≤ e<sup>−2 n ε²</sup> (Hoeffding)', 'Choose ε so the chance of being wrong falls like 1 ⁄ N⁴: ε = √(2 ln N ⁄ n). That is UCB1 with C = √2.'))}
+<p>The first box you already know. The second says something useful: if you double all the numbers or add 5 to all of them, the decision stays the same. Whether you calculate in euros or cents does not matter. But squaring them, for example, or only making the biggest one bigger, changes everything.</p>
 {steps('Worked example: dice in backgammon', [
     'Two dice give 36 ordered results. A double such as 3 and 3 happens 1 way in 36.',
     'A mixed roll such as 3 and 5 happens 2 ways (3 then 5, or 5 then 3), so 2 in 36 = 1 in 18.',
     'Distinct rolls: 6 doubles + 15 mixed pairs = 21.',
     eq('n = 21 chance outcomes: 6 with p = 1/36 and 15 with p = 1/18')])}
+<p>The dice in backgammon are a nice exercise. With two dice there are 36 pairs. 3 and 5 can happen in two ways: the red one shows 3 and the blue one 5, or the other way round. 3 and 3 in only one. So there are 6 doubles, each with 1/36, and 15 mixed ones, each with 2/36. Check it: 6 + 30 = 36. Correct.</p>
 {steps('Worked example: one UCB1 value', [
     'Move i: 3 wins in 5 visits. The root has N = 10 visits. C = 1.4.',
     'Exploitation: 3 ⁄ 5 = 0.6.',
     'Exploration: 1.4 × √(ln 10 ⁄ 5) = 1.4 × √(2.303 ⁄ 5) = 1.4 × √0.4605 = 1.4 × 0.679 = 0.950.',
     eq('UCB1 = 0.6 + 0.950 ≈ 1.55')])}
+<p>And here is one round in the ice cream parlour. Five visits, three of them good, that is 0.6. For uncertainty 0.95 is added. If this kind had already been tried 50 times out of 100, the bonus would only be 1.4 × √(4.605 ÷ 50), about 0.42. So one gets less curious the better one knows something.</p>
 {deep('Pruning chance nodes when values are bounded', '<p>Suppose every leaf lies between 0 and 10, and a chance node has three children with probability 1/3 each. After reading the first child, say 2, the largest the node can still become is (2 + 10 + 10) ⁄ 3 ≈ 7.33. If MAX above already has a move worth 8, this chance node can never win, so its other children can be skipped. This idea is called *-minimax (star minimax), due to Ballard (1983). It needs known bounds on the values.</p>')}
+<p>What is in the box is the hotel from the last chapter with an extra thought. If no review can be better than 10, then after a bad first one you can calculate how good the average can still get at best. If that is less than what I already have, I can stop.</p>
 ''', kw=['expected value', 'linearity of expectation', 'Hoeffding', 'UCB1 derivation', 'dice outcomes', 'star minimax'])
 
 K.lesson('compare', 'Which game search to use', f'''
+<h3>Who is sitting opposite you</h3>
 {versus('Game search methods', ['', 'Minimax and alpha beta', 'Expectimax', 'Expectiminimax', 'MCTS'], [
     ['Other side modelled as', 'A perfect opponent', 'Random events with known chances', 'An opponent plus random events', 'Whatever the rollout policy does'],
     ['Value at a non MAX node', 'min', 'Weighted average', 'min or weighted average', 'Win rate from rollouts'],
@@ -183,18 +218,35 @@ K.lesson('compare', 'Which game search to use', f'''
     ['Pruning', 'Alpha beta, exact', 'Only with bounded values', 'Only with bounded values', 'Not needed: it grows only good parts'],
     ['Typical games', 'Chess, checkers, tic-tac-toe', 'Single player games with randomness, Pac-Man ghosts that move at random', 'Backgammon', 'Go, many board and card games, planning']],
     'use minimax with alpha beta for a clever opponent and no chance, expectimax when the other side is random, expectiminimax when both happen, and MCTS when b is huge or no good evaluation function exists.')}
+<p>One question is enough to choose: who decides at the places where I do not decide? Somebody who is against me: minimax. Nobody: expectimax. Both in turns: expectiminimax. If I have no idea how good a position is, but can play quickly to the end: Monte Carlo.</p>
+<p>A common mistake is to choose according to one&rsquo;s mood. Whoever is afraid treats chance as an opponent, and misses good opportunities. Whoever is carefree treats an opponent as chance, and is surprised each time.</p>
 {scene('TD-Gammon and AlphaGo', '<p>TD-Gammon (Tesauro, 1992) played backgammon with a shallow expectiminimax search and a neural network evaluation learned by playing against itself, and reached the level of top human players. AlphaGo (2016) beat Lee Sedol at Go using MCTS guided by deep networks for move choice and position value. AlphaZero (2017) learned chess, shogi and Go from self play alone, with the same MCTS.</p>')}
+<p>The programs in the scene show how the ideas grow together. A search looks ahead. A network that has been trained says which moves are worth looking at at all, and how good a position is. Neither of the two alone would have been enough.</p>
 ''', kw=['comparison', 'TD-Gammon', 'AlphaGo', 'AlphaZero', 'Pac-Man'])
 
 K.lesson('levels', 'From intuition to research', f'''
+<h3>Average, tree, research</h3>
 {ladder(
     '<p>When luck is involved, think about the average result of a move, not only the worst one. If a move gives 3, 12 or 9 with equal chance, on average it gives 8.</p>',
     '<p>Expectimax adds chance nodes whose value is ∑ p × value. Expectiminimax mixes MAX, MIN and chance layers. Cost O(b<sup>m</sup> n<sup>m</sup>). Values must be on the right scale. MCTS replaces exact backup by random rollouts and UCB1 selection.</p>',
     '<p>UCB1 comes from the multi armed bandit problem: its regret grows only like log N (Auer, Cesa-Bianchi and Fischer, 2002). UCT applies UCB1 at every tree node and converges to the minimax value as the number of rollouts grows (Kocsis and Szepesvari, 2006). Expectimax is the same backup as the Bellman equation of a Markov decision process, which chapter 10 builds on.</p>',
     '<p>AlphaZero uses PUCT, which adds a prior from a policy network to the exploration term, and replaces random rollouts by a value network. MuZero learns the game model itself. For hidden information (poker), counterfactual regret minimisation and its deep variants beat top professionals (Libratus, Pluribus).</p>')}
+<h3>A second example: the strawberry stand in Kristiansand</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Solveig sells strawberries at the harbour in Kristiansand. Each evening she has to decide how many boxes she will order for the next day. A box costs her 40 kroner and she sells it for 70. What is left over she can only give away.</p>
+<p>&ldquo;I always plan for the worst,&rdquo; she says. In the worst case it rains and only 20 people come. So 20 boxes, 20 times 30, that is 600 kroner. For certain. Her nephew Eirik, who is helping her for the summer, looks at the queue that is still there at two o&rsquo;clock when nothing is left. &ldquo;Is the rain against you?&rdquo; he asks. &ldquo;What?&rdquo; &ldquo;Does it rain because you have strawberries?&rdquo;</p>
+<p>She laughs, and he takes the notebook with last summer. On half of the days it was fine, and about 60 people came. On three out of ten it was changeable, 40. On two out of ten it rained, 20.</p>
+<p>They calculate it for 40 boxes. They cost 1,600. On a fine day all of them are sold, 2,800, leaves 1,200. On a changeable day as well, 1,200. When it rains 20 are sold, 1,400, leaves −200. &ldquo;Minus!&rdquo; says Solveig. &ldquo;Two days out of ten,&rdquo; says Eirik. He writes: 0.5 × 1,200 + 0.3 × 1,200 + 0.2 × (−200) = 600 + 360 − 40 = 920.</p>
+<p>And for 60 boxes: they cost 2,400. Fine: 4,200, leaves 1,800. Changeable: 2,800, leaves 400. Rain: 1,400, leaves −1,000. 0.5 × 1,800 + 0.3 × 400 + 0.2 × (−1,000) = 900 + 120 − 200 = 820. &ldquo;So 40 is the best of the three,&rdquo; says Eirik.</p>
+<p>Solveig orders 40. On the first day it rains. She gives away 20 boxes to the crew of a ferry and looks at her nephew. &ldquo;That was one day out of ten,&rdquo; he says quietly. &ldquo;Two,&rdquo; says Solveig. By the end of August she has counted it up. On average it was a little over 900 a day.</p>
+<p>Then somebody opens a second stand, thirty metres away, and he looks each morning at what Solveig&rsquo;s prices are before he puts up his own. &ldquo;And now?&rdquo; she asks. &ldquo;He is against you,&rdquo; says Eirik. &ldquo;For him you do need the worst case. For the rain you still don&rsquo;t.&rdquo;</p>
+<h3>A wrong belief: the expected value is what will happen</h3>
+<p>920 kroner a day, but on not a single day were there 920 in the till. There were 1,200 or there were −200. The expected value is an average over many repetitions. If you decide the same thing a hundred times, it is an excellent adviser. If you decide something only once in your life, for example whether you should put everything you own on one card, it is a bad one. Then you also have to ask whether you can survive the bad ending. Even the best average is of no use to somebody who is no longer there on the second day.</p>
 ''', kw=['bandit', 'regret', 'UCT', 'Bellman', 'PUCT', 'MuZero', 'Libratus'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>At each node ask who decides: I take the biggest, the opponent takes the smallest, chance takes the average. With averages it is not only the order of the values that counts but how far apart they are. The probabilities have to come from somewhere, and one should check whether a small mistake in them changes the decision. If nobody can evaluate a position, play it to the end many times and divide your attempts between what has been good and what you do not know well yet.</p>
 {recap([
     'A chance node does not choose. Its value is ∑ p(s′ | s) V(s′), the expected value of its children.',
     'Slide 11: chance nodes over 3 12 9, 2 4 6 and 15 6 0 with 1/3 each give 8, 4 and 7, so MAX picks 8.',
@@ -202,6 +254,7 @@ K.lesson('recap', 'Chapter summary', f'''
     'Problems: the probabilities must be known, the tree grows as b<sup>m</sup> n<sup>m</sup>, the scale of values matters, and pruning needs bounded values.',
     'MCTS chooses moves from random rollouts with UCB1 = w ⁄ n + C √(ln N ⁄ n), and needs no evaluation function.'],
     'step 7 turns from search to logic: how an agent can store facts and reason with them.')}
+<p>Something for today: take a decision with luck in it, umbrella or no umbrella. Give each of the four possible endings a number from 0 to 10, estimate how probable rain is, and work out both averages. Then find out at which probability of rain your decision tips over.</p>
 {nbcard('expectimax', 'Run expectimax on the slide 11 tree and expectiminimax on the slide 12 branch, see how scaling flips a choice, run UCB1, then write expectimax, expectiminimax and the UCB1 move picker yourself.')}
 ''', kw=['summary', 'recap'])
 
