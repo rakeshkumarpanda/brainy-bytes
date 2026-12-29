@@ -228,12 +228,19 @@ print(f"asyncio:    {time.perf_counter() - start:.2f} s for {len(pages)} pages")
 print(pages[:3])'''
 
 K.lesson('idea', 'asyncio: many waits in one thread', f'''
+<h3>The chess master in the gymnasium</h3>
+<p>In a gymnasium forty people sit at forty chess boards. A single master plays against all of them. He goes to the first board, makes a move and goes on to the next. While the first opponent is thinking, he plays with the second, the third, the fortieth. When he is back at the first, the latter has made a move.</p>
+<p>If he played one game after another, it would take days. In this way it takes an evening. And there is only one master. Nobody is playing at the same time. The trick is that he never stands beside a board and waits.</p>
+<p>This is asyncio. One single thread, many tasks, and each time a task has to wait, the thread goes to the next one.</p>
 {src('Python 3.14 documentation of asyncio, PEP 492 (async and await), PEP 525 (async generators) and httpx. The httpx run is real, against a local server that answers after 0.2 s.')}
 {wwh('<b>asyncio</b> runs many tasks in <b>one thread</b>. A function written with <b>async def</b> is a <b>coroutine</b>: it can pause at every <b>await</b> while it waits for something, and an <b>event loop</b> runs another coroutine in the meantime.',
      'A web server or a crawler may have thousands of network connections open, each waiting most of the time. One thread per connection costs memory and needs locks. asyncio handles them all in one thread, and because a task can only be paused at an await, shared data cannot change in the middle of a line.',
      'You write normal looking code with await in front of anything that waits: await asyncio.sleep(1), await client.get(url). The event loop keeps a queue of tasks that are ready to run, and a list of tasks that wait for a time or for network data. asyncio.run(main()) starts the loop. asyncio.gather and TaskGroup run coroutines at the same time.')}
 {viz('pyeventloop')}
+<p>First choose <code>gather</code>. Both teas are started, both are waiting, and the clock runs for both at the same time. Then &ldquo;one after the other&rdquo;, and it takes as long as both together. The third choice is the most instructive one: somebody in it does not wait properly but blocks. The master has fallen asleep at board one, and all the others sit there.</p>
 {local('async_basics', WHY)}
+<p><code>async def</code> marks a function that may be interrupted. <code>await</code> marks the places at which it may be interrupted: &ldquo;here I have to wait, meanwhile do something else.&rdquo; <code>asyncio.gather</code> starts both teas at once.</p>
+<p>Look at the order in the output. In a row: green start, green ready, black start, black ready, 0.5 seconds. Together: green start, black start, black ready, green ready, 0.3 seconds. The total time is that of the slowest one and no longer the sum.</p>
 {note('Calling make_tea(...) only creates a coroutine object, it runs nothing. The code runs when it is awaited, or when it is wrapped in a task (gather, create_task, TaskGroup). Forgetting await is the most common asyncio bug: Python warns "coroutine ... was never awaited".', 'warn')}
 {table(['Word', 'Means'], [
     ['async def f()', 'Defines a coroutine function. Calling it gives a coroutine object'],
@@ -241,10 +248,17 @@ K.lesson('idea', 'asyncio: many waits in one thread', f'''
     ['Task', 'A coroutine scheduled on the loop. It runs on its own, next to the others'],
     ['Event loop', 'The scheduler: runs ready tasks one at a time and wakes waiting ones'],
     ['asyncio.run(main())', 'Start a loop, run main until it finishes, close the loop. Call it once, at the top']])}
+<h3>Threads or asyncio</h3>
+<p>Both solve the same problem, waiting. The difference lies in who decides about the change. With threads the operating system interrupts you, at any moment, even in the middle of a sentence. With asyncio you yourself say with <code>await</code> when you may be interrupted. Between two awaits nobody can get in the way. That makes much of what was said about locks superfluous.</p>
+<p>And there is a difference in the quantity. A thread needs memory of its own, and with a few thousand it gets cramped. A waiting task in asyncio is a small object. Ten thousand of them are no problem. This is why web servers that have to serve many visitors at the same time work in this way.</p>
 ''', kw=['asyncio', 'async def', 'await', 'coroutine', 'event loop', 'asyncio.run', 'gather', 'never awaited'])
 
 K.lesson('tasks', 'Tasks, TaskGroup and as_completed', f'''
+<h3>Handing out jobs and collecting them again</h3>
 {local('tasks_demo', WHY)}
+<p><code>create_task</code> puts a job on the list. It does not begin at once but at the next <code>await</code>, when the master moves on from the current board. That is why &ldquo;done yet?&rdquo; says False.</p>
+<p>A <code>TaskGroup</code> is a school trip. Nobody goes home until everybody is back. At the end of the <code>with</code> block it is certain that all the tasks have finished. And if one of them has an accident, the others are called back immediately, and the error is reported. In the example one task fails after 0.1 seconds. The slow one, which would have needed a whole second, is stopped.</p>
+<p><code>as_completed</code> gives the results in the order in which they are ready. y was quicker and comes first.</p>
 {table(['Tool', 'Use it to'], [
     ['asyncio.create_task(coro)', 'Start a coroutine in the background and get a Task you can await later'],
     ['await asyncio.gather(a, b, ...)', 'Run several and get their results as a list, in the order given'],
@@ -258,31 +272,50 @@ K.lesson('tasks', 'Tasks, TaskGroup and as_completed', f'''
     ['Catching errors', 'try / except', 'try / except*'],
     ['Best for', 'A fixed list of jobs, return_exceptions=True to collect errors', 'Structured code where no task may be left running']],
     'TaskGroup for new code, because no task can be forgotten. gather is still fine for a simple list of results.')}
+<h3>A task that nobody remembers</h3>
+<p>The warning in the box sounds strange: a task can disappear in the middle of its work. Imagine that you send somebody to fetch something, do not write it down and forget it. The event loop remembers its tasks only loosely, and if nobody else holds on to one, it can be cleared away. So either keep the task in a variable or, better, use a TaskGroup. It forgets nobody.</p>
 ''', kw=['create_task', 'Task', 'gather', 'TaskGroup', 'ExceptionGroup', 'except*', 'as_completed', 'asyncio.wait', 'structured concurrency'])
 
 K.lesson('control', 'Timeouts, cancelling and limits', f'''
+<h3>Not waiting for ever</h3>
+<p>You ring somebody up. It rings, and rings. At some point you hang up. You do not wait until tomorrow. Programs need this ability as well, because on the network there is always somebody who does not answer.</p>
 {local('timeouts', WHY)}
+<p><code>asyncio.timeout(0.2)</code> is the moment at which you hang up. After 0.2 seconds the task is broken off, and you get a TimeoutError. Every program that talks to other computers should have such a limit at every place. Without one a single silent server is enough to bring everything to a halt.</p>
+<p><code>task.cancel()</code> calls somebody back. Politely: inside the task an exception is raised at the point where it is waiting, and it may still tidy up.</p>
 {note('Cancelling a task raises CancelledError inside it at its current await. Clean up in finally blocks, and do not swallow CancelledError without raising it again, or the task cannot be stopped.', 'exam')}
+<h3>The bouncer</h3>
+<p>The <code>Semaphore(2)</code> is a bouncer with two places. Five tasks want to go in, never more than two are inside. The output confirms it: at most 2 at once.</p>
 {note('A Semaphore limits how many tasks do something at once. Without it, gathering 10,000 downloads opens 10,000 connections at the same moment, which servers often punish by refusing or blocking you.', 'tip')}
+<p>Take this one seriously. Asyncio makes it so easy to send ten thousand requests at once that people do it by accident. For the server on the other side it looks like an attack. A limit of ten or twenty is polite, and the total time hardly suffers.</p>
 ''', kw=['asyncio.timeout', 'wait_for', 'TimeoutError', 'cancel', 'CancelledError', 'Semaphore', 'rate limit'])
 
 K.lesson('queues', 'Pipelines with asyncio.Queue', f'''
+<h3>The conveyor belt with a stop button</h3>
+<p>One person packs parcels, another loads them into the lorry. If the packer is faster, the parcels pile up, until nobody can move any more. A good conveyor belt stops when it is full.</p>
 {local('pipeline', WHY)}
+<p><code>Queue(maxsize=2)</code> has room for two. If there is no room, the producer waits at <code>put</code> until the consumer has taken one off. This braking has a name, back pressure, and it protects programs from filling their memory while a slow part cannot keep up.</p>
 {note('asyncio.Queue is like queue.Queue, but put and get are awaited. With maxsize=2 the producer waits when two items are waiting. This <b>back pressure</b> stops a fast producer from filling memory while a slow consumer catches up.', 'tip')}
 {deep('Async generators and async for', '<p>An async def with yield is an <b>async generator</b>: async for x in agen() awaits each value, and [x async for x in agen()] is an async comprehension. async with calls the awaitable methods __aenter__ and __aexit__, which is how httpx.AsyncClient and database connections clean up.</p>')}
 ''', kw=['asyncio.Queue', 'producer consumer', 'back pressure', 'async generator', 'async for', 'async with', 'async comprehension'])
 
 K.lesson('real', 'Real network code, and blocking calls', f'''
-<p>A small test server that answers every request after 0.2 seconds, and a client that fetches 20 pages one by one and then with asyncio and httpx (pip install httpx):</p>
+<h3>Fetching twenty pages</h3>
+<p>Now for real use. A small server that needs 0.2 seconds for each answer:</p>
 {show('slow_server.py', SERVER)}
+<p>And a program that wants twenty pages from it, once one after another and once at the same time:</p>
 {show('fetch_all.py', FETCH, {14: 'One AsyncClient shares connections between all the requests.', 15: 'client.get(url) gives coroutines. gather runs all 20 at the same time and keeps the results in order.'})}
 {term(['$ python3 slow_server.py &',
        '$ python3 fetch_all.py',
        'one by one: 4.09 s for 20 pages',
        'asyncio:    0.26 s for 20 pages',
        "['page /0', 'page /1', 'page /2']"], 'Real run (CPython 3.14, httpx 0.28)')}
+<p>Four seconds against a quarter of a second. The server did not become any faster. It was asked twenty times while it was thinking.</p>
 {note('20 &times; 0.2 s = 4 s one by one. With asyncio all 20 waits overlap, so it takes about one wait: 0.26 s, 16 times faster, in one thread.', 'tip')}
+<h3>The master who falls asleep</h3>
+<p>There is one mistake that everybody makes in asyncio, and it is so important that it gets a section of its own. If the master sits down at board one and thinks for ten minutes, 39 people wait. A line such as <code>time.sleep(5)</code> or <code>requests.get(...)</code> does exactly that. It waits without saying <code>await</code>. The whole program stands still, all ten thousand tasks.</p>
+<p>It is not enough, then, to write <code>async</code> in front of a function. What happens inside has to cooperate. For almost every waiting thing there is an async version: <code>asyncio.sleep</code> instead of <code>time.sleep</code>, <code>httpx.AsyncClient</code> instead of <code>requests</code>. If there is none, one sends the job to a thread:</p>
 {local('mixing', 'asyncio.to_thread starts a thread, which browsers do not allow.')}
+<p><code>asyncio.to_thread</code> hands over the old function to a helper. In the meantime the ticking goes on: tick 0, tick 1, tick 2, and then the data.</p>
 {note('A normal blocking call (time.sleep, requests.get, a slow calculation) inside a coroutine freezes the whole loop. Use the async version (asyncio.sleep, httpx.AsyncClient, aiofiles), or push the blocking call to a thread with asyncio.to_thread, or to a process pool with loop.run_in_executor.', 'warn')}
 {versus('Waiting for many things at once', ['', 'Threads', 'asyncio'], [
     ['Switches between jobs', 'Any time (the OS decides)', 'Only at await'],
@@ -292,9 +325,13 @@ K.lesson('real', 'Real network code, and blocking calls', f'''
     ['Libraries', 'Any normal library', 'Needs async libraries (httpx, aiohttp, asyncpg)'],
     ['CPU heavy work', 'Not with the GIL', 'Never: it blocks the loop']],
     'asyncio for many network connections with async libraries, threads to speed up existing blocking code, processes for CPU work.')}
+<h3>How to recognise such a spot</h3>
+<p>If your asyncio program is slower than expected, look for lines that take a long time and have no <code>await</code> in front of them. You can have this done: <code>asyncio.run(main(), debug=True)</code> reports every step that has kept the loop busy for longer than a tenth of a second. Long calculations belong on this list too. Asyncio does not help with calculating, because there is only one master.</p>
 ''', kw=['httpx', 'AsyncClient', 'aiohttp', 'blocking call', 'to_thread', 'run_in_executor', 'threads vs asyncio'])
 
 K.lesson('maths', 'The maths: waits that overlap', f'''
+<h3>How long do a thousand questions take</h3>
+<p>Each question takes half a second. One after another that is 500 seconds, more than eight minutes. All at once would be half a second, but the other side only allows fifty at the same time. So there are twenty rounds of half a second: ten seconds.</p>
 {fxs(fx('Time one by one', 'T = n &times; t', '20 requests of 0.2 s: 4 s.', key=True),
      fx('Time with all at once', 'T &asymp; max(t<sub>i</sub>) + overhead', '20 requests of 0.2 s: about 0.2 s (measured 0.26 s).', key=True),
      fx('With a limit of k at once', 'T &asymp; &lceil;n / k&rceil; &times; t', '20 requests, at most 5 at once, 0.2 s each: 4 rounds, 0.8 s.', key=True),
@@ -306,15 +343,30 @@ K.lesson('maths', 'The maths: waits that overlap', f'''
     'The API allows at most 50 calls at a time, so use asyncio.Semaphore(50).',
     '&lceil;1000 / 50&rceil; = 20 rounds of 0.5 s.',
     eq('20 &times; 0.5 = 10 s, fifty times faster, in one thread')])}
+<p>This calculation is handy for planning. It tells you what you can hope for at best, and it tells you which number is the brake. If you double the limit from 50 to 100, you halve the time. If the other side does not permit this, no cleverness in your own program will help.</p>
 ''', kw=['latency', 'throughput', 'overlap', 'semaphore limit', "Little's law", 'C10k'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From one tea to ten thousand visitors</h3>
 {ladder(
     '<p>Write async def and await, start with asyncio.run, and run several coroutines with gather.</p>',
     '<p>Use create_task, TaskGroup and except*, timeouts, cancellation, Semaphore limits, asyncio.Queue pipelines, and httpx.AsyncClient for real requests.</p>',
     '<p>Explain how the event loop schedules tasks, find blocking calls, move them to to_thread or executors, write async generators and async context managers.</p>',
     '<p>Build servers with asyncio streams or protocols, tune with uvloop, design structured concurrency and cancellation safe code, and understand how await works on top of generators (send, throw and yield from).</p>')}
 {grow('Await and gather.', 'Control tasks, limits and timeouts.', 'Design async systems.')}
+<h3>A second example: the weather buoys of Heligoland</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the island of Heligoland in the North Sea Wiebke collects the values of 120 measuring stations along the coast. Every ten minutes her program asks each of them in turn. Most answer in a quarter of a second. A few are slow. When two or three do not answer at all, the round takes longer than ten minutes, and the next begins before the first has finished.</p>
+<p>She rewrites it. <code>async def</code> in front of the function, <code>gather</code> around the 120 calls. She starts it, and it takes exactly as long as before. She does not understand it. In the function it says <code>requests.get(...)</code>. The master sits down at each board. She exchanges it for <code>httpx</code> with an <code>await</code> in front of it, and the round takes four seconds.</p>
+<p>Nearly always. Once it takes three minutes, because the station on a sandbank has taken the call and then said nothing more. She puts an <code>asyncio.timeout(5)</code> around it. Whoever has not answered in five seconds is noted as &ldquo;silent&rdquo; and is asked again next time.</p>
+<p>Then an email arrives from the operator of the stations. All 120 enquiries came in the same thousandth of a second, and their firewall had taken it for an attack. Wiebke apologises and puts a semaphore with ten places in between. The round now takes eight seconds, and everybody is satisfied.</p>
+<p>At the end she cannot sleep and thinks about whether one station&rsquo;s failure could tear down all the others. With <code>gather</code> the first error is raised, and the rest is lost to her. She catches the error in the function itself and returns &ldquo;silent&rdquo; with the reason. In the morning there are 118 values and two reasons in the table.</p>
+<p>&ldquo;How many computers do you use for that?&rdquo; asks a visitor. She points to a small box beside the coffee machine.</p>
+<h3>A wrong belief: async makes everything faster</h3>
+<p>It makes nothing faster. It makes waiting times overlap. If your program does not wait, it gains nothing, and because of the additional administration it even gets a tiny bit slower. Besides, async is catching. A function with <code>await</code> must itself be <code>async</code>, and whoever calls it as well, right up to the top. For a script with three requests that is not worth it. For three requests take threads, or simply wait.</p>
+<h3>What you should take with you</h3>
+<ul><li>One master, many boards. He never waits at a board.</li><li><code>async def</code> marks functions that can pause. <code>await</code> marks the places.</li><li>Without <code>await</code> nothing happens. The coroutine is only a plan.</li><li><code>gather</code> for lists of results, <code>TaskGroup</code> if everything belongs together.</li><li>A time limit at every point that speaks to the outside world.</li><li>A semaphore, so that the other side does not take you for an attacker.</li><li>Never a blocking call in a coroutine.</li></ul>
+<p>Something for today: write three functions that wait for 1, 2 and 3 seconds and call them once one after another and once with <code>gather</code>. Before you start, write down how long each of them will take.</p>
 ''', kw=['beginner', 'expert', 'uvloop', 'streams', 'structured concurrency'])
 
 HELP = '''
@@ -559,6 +611,7 @@ async def demo_cancellable(cancel_after):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>LeetCode has no asyncio problems in Python. Its async problems are in JavaScript (promises, sleep, time limits, debounce, pools and generators), and each one maps straight onto asyncio. The downloads solve them in Python with gather, wait_for, call_later, a shared iterator and a hand driven generator, and say so at the top of each problem.</p>'), kw=['LeetCode', 'promises', 'asyncio', 'debounce', 'promise pool', 'time limit', 'generators', 'cancellation'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'async def makes a coroutine. It runs only when awaited or wrapped in a task. await pauses it and lets the loop run others.',
     'asyncio.run(main()) once at the top. gather or TaskGroup to run coroutines at the same time. create_task for background work.',
