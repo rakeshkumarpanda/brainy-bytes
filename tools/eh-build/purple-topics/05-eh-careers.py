@@ -69,16 +69,24 @@ print(f"average confidence: {sum(ratings.values()) / len(ratings):.1f} / 5")
 
 # ------------------------------------------------------------------------------------------------ lessons
 K.lesson('why', 'Why defence is a great career to start in', f'''
-{talk('Defensive security needs many more people than it has. The ISC2 2024 Cybersecurity Workforce Study estimated a global gap of about 4.8 million people. Defence also has many entry points: people arrive from IT support, networking, development, data analysis, the military, law and even teaching. The work is varied. One day you are reading alerts, the next you are helping developers fix a bug, writing a playbook or explaining risk to leaders. This final chapter maps the roles, the certificates and the practice that help you in, and gives you a plan to revise everything in this subject.')}
+<h3>A town at three in the morning</h3>
+<p>At three in the morning almost everybody in the town is asleep. But not everybody. In the hospital a nurse is walking along the corridor. In the water works somebody is looking at a screen. On the main road a man is checking the rails of the tram. At the bakery the first light goes on. None of these people will be in the newspaper tomorrow. If they all stayed at home for one night, then they would be.</p>
+<p>Defending computers is work of this kind. In films it is a genius in a hooded jacket. In reality it is a great many normal people with different talents who make sure that in the morning the salaries are paid, the operating theatre has electricity, and nobody notices anything.</p>
+<p>And there are too few of them. A large study from 2024 put the number that is missing worldwide at about 4.8 million. That does not mean that somebody will give you a job tomorrow. For beginners it can be hard, many advertisements ask for experience for a first job. But it means that there is room for you, if you can show what you are able to do. This is what the last chapter is about.</p>
 {risk('Collecting certificates without hands on practice, or practising on systems you do not own, can stall a career or end it before it starts. Always practise legally.')}
 {wwh('A defensive security career means protecting organisations as an analyst, engineer, responder or leader, using skills you build step by step.',
      'There is strong demand, many ways in, and steady growth from analyst to expert roles.',
      'Learn the foundations, practise in legal labs, take a first certificate, keep public notes of your work, and grow towards the role that fits your strengths.')}
 {viz('ehcareer')}
+<h3>No single way</h3>
+<p>In the animation you choose where you are starting from. As a student you begin with networks and operating systems, then a first certificate, then practice, then the first job in a SOC. Now switch to IT support. The way is shorter, since you already know what a normal computer looks like, and that is half of the job. And as a developer you come in through a completely different door.</p>
+<p>People come from the police, from schools, from accounting, from shift work. A former waiter is very good at keeping an eye on twelve tables at the same time and noticing which one is about to become unpleasant. In a SOC that is a talent.</p>
 ''', kw=['careers', 'workforce gap', 'ISC2 2024', '4.8 million', 'entry points', 'defensive security jobs'])
 
 K.lesson('roles', 'The main defensive roles', f'''
-{talk('The NICE Workforce Framework, NIST SP 800-181, lists dozens of cybersecurity work roles. Most defensive careers pass through a handful of them. A SOC analyst watches alerts and investigates. A detection engineer writes and tunes rules. An incident responder leads the response to real incidents. A security engineer builds and runs controls such as EDR, identity and network defences, and a cloud security engineer does the same in cloud platforms. An application security engineer works with developers. A GRC analyst handles governance, risk and compliance. Leaders such as security managers and CISOs set direction and report to boards.')}
+<h3>Who works in a hospital</h3>
+<p>Children say, &ldquo;I want to be a doctor.&rdquo; In a hospital, however, there are also those who analyse blood, those who drive the ambulance, those who look after the devices, those who plan the shifts, and those who make sure that the hygiene rules are kept. All of them are necessary, and they need very different people.</p>
+<p>In security everybody says &ldquo;hacker&rdquo;. But there is an entire house here too.</p>
 {table(['Role', 'Typical day', 'Chapters in this subject that help most'], [
     ['SOC analyst', 'Triage alerts, investigate, escalate, write tickets', 'Section 5: SIEM, Sigma, hunting, IR, phishing'],
     ['Detection engineer', 'Write and test rules, map ATT&CK coverage', 'Sigma, hunting, purple exercises'],
@@ -87,39 +95,70 @@ K.lesson('roles', 'The main defensive roles', f'''
     ['Cloud security engineer', 'IAM, posture, Kubernetes, cloud logging', 'Section 6: cloud and containers'],
     ['Application security', 'Threat models, code review, CI scanning', 'Section 2: web defence'],
     ['GRC analyst', 'Policies, risk registers, audits, metrics', 'Foundations, metrics, vulnerability management']])}
+<h3>What a day feels like</h3>
+<p>A SOC analyst is in the emergency room. Something new comes in every quarter of an hour, one has to decide quickly and stay friendly. Whoever likes finished cases and hates open ones will be happy there.</p>
+<p>A detection engineer is the person in the laboratory. They can spend a whole day on one rule until it is right. An incident responder is on the ambulance. For days nothing, and then everything at once.</p>
+<p>Whoever works in application security spends a large part of the day in conversation, for developers have to be convinced and not beaten. And GRC, the one with the policies and audits, is underestimated by nearly everybody. It is where it is decided what money is spent on. Somebody who can write clearly, listen and explain is more valuable there than somebody who knows every command.</p>
 {run('roles')}
+<h3>What fits you</h3>
+<p>The program compares six abilities with four jobs. For the example person the SOC analyst comes out at 3.7 of 5. They are good at networks and at writing. <code>grow next: logs</code>. For the cloud it is 2.3, because so far they hardly know anything about it.</p>
+<p>Fill in your own numbers. The lower value is not a verdict, it is a suggestion for the next three months. And notice that writing appears in three of the four jobs. This surprises almost everybody. An alert that you understand and cannot explain is only worth half as much.</p>
 ''', kw=['NICE Framework', 'NIST SP 800-181', 'work roles', 'SOC analyst', 'detection engineer', 'incident responder', 'security engineer', 'cloud security engineer', 'application security', 'GRC', 'CISO'])
 
 K.lesson('certs', 'Certificates: which ones and when', f'''
-{talk('Certificates help you get past hiring filters and give structure to your learning, but they are not a substitute for practice. For beginners, ISC2 Certified in Cybersecurity (CC) and CompTIA Security+ cover the basics. For SOC work, CompTIA CySA+, Microsoft SC-200 and the practical BTL1 exam from Security Blue Team show hands on skill. For incident handling, GIAC GCIH is widely respected. CISSP is a senior, management focused certificate that needs five years of paid experience, though you can pass the exam earlier and become an Associate of ISC2. Check current exam versions and prices on each official site, because they change.')}
+<h3>The driving licence</h3>
+<p>A driving licence proves that you know the rules and that you once drove round the block with an examiner without hitting anybody. It does not prove that you can drive. Everybody knows this. All the same nobody lets you drive the delivery van without one.</p>
+<p>Certificates are the same. They open a door that would otherwise stay closed, for in large companies a program often sorts the applications before a human being sees them. And they give you a list of what you should learn, which is worth a great deal at the beginning. What they do not do is learn for you to look at a strange line in a log and feel that something is not right.</p>
 {table(['Stage', 'Examples', 'What it shows'], [
     ['Starting out', 'ISC2 CC, CompTIA Security+', 'You know the core ideas and words'],
     ['SOC and detection', 'CompTIA CySA+, Microsoft SC-200, BTL1', 'You can analyse alerts and logs'],
     ['Incident handling', 'GIAC GCIH', 'You can handle incidents end to end'],
     ['Cloud', 'Provider security certificates such as AWS Security Specialty or Azure AZ-500', 'You can secure one cloud well'],
     ['Senior', 'CISSP, CISM', 'You can run security programmes']])}
+<h3>One, not five</h3>
+<p>For the beginning you need precisely one from the first line. Then practice. Then perhaps one from the second line, if you want to go into a SOC. Somebody with five certificates and no project gives the impression of somebody who has five driving licences and has never been anywhere.</p>
+<p>The one in the last line, CISSP, requires five years of paid work. You will read it in advertisements for beginners all the same. Then usually somebody has written the advertisement who does not know this themselves. Apply anyway, if the rest fits.</p>
 {note('Order matters less than practice. One certificate plus a home lab and clear write ups usually beats three certificates with no hands on work.', 'tip')}
+<p>Prices and exams change every year, so look at the official page before you pay anything. Many providers have reduced prices for students, and some exams for beginners are free of charge from time to time.</p>
 ''', kw=['certifications', 'ISC2 CC', 'Security+', 'SY0-701', 'CySA+', 'SC-200', 'BTL1', 'GCIH', 'CISSP', 'CISM', 'AZ-500', 'AWS Security Specialty'])
 
 K.lesson('practice', 'Practising legally and showing your work', f'''
-{talk('The best way to learn defence is to defend something. Build the home lab from the Foundations section, then use legal practice platforms made for defenders: TryHackMe’s SOC paths, LetsDefend, Blue Team Labs Online and CyberDefenders give you alerts, logs and cases to investigate, and Splunk’s Boss of the SOC datasets give you realistic data to hunt in. Never test systems you do not own or have written permission for. Write short notes of what you did, what you found and what you would improve, and publish the safe ones on a blog or GitHub. Employers love seeing how you think.')}
+<h3>Learning to cook</h3>
+<p>Nobody learns to cook by reading recipes. One learns it with the first burnt pan. But one does not practise in a restaurant with guests either, and not in a stranger&rsquo;s kitchen while they are on holiday.</p>
+<p>For defenders there are practice kitchens. Several platforms give you real-looking alerts and logs, and you have to find out what happened. There are freely available data sets of a whole company in which somebody had broken in. And there is your own laboratory from the first section, in which you may burn whatever you like.</p>
+<p>The rule from the very first chapter applies right up to the last. Only what belongs to you, or that for which you have permission in writing. An experiment on somebody else&rsquo;s website, even out of pure curiosity, can end a career before it has started. No employer in this field overlooks it.</p>
 {steps('A portfolio in three months', ['Month 1: build the home lab and forward logs to a SIEM.',
        'Month 1: write two Sigma rules and test them with harmless events.',
        'Month 2: complete one blue team lab path and write up three cases.',
        'Month 2: run a small purple exercise in your lab and record the four results.',
        'Month 3: publish a one page incident report and a playbook from your lab.'])}
+<h3>Show how you think</h3>
+<p>Look at how many of the five points in the list end with writing something down. That is intentional. If 200 people apply who all have the same certificate, then somebody clicks on the link to your page. There they find: &ldquo;I saw an alert that a program had started PowerShell. First I thought it was the update service. Then I looked at the parent process, and it was Word. That is where I noticed that I had been looking in the wrong direction for an hour. Here is the rule that I wrote.&rdquo;</p>
+<p>This text is perhaps 200 words long. In it there is more than in any certificate. You can write, you admit mistakes, and you follow something through to the end. Leave out names, passwords and everything that belongs to an employer.</p>
 ''', kw=['practice', 'home lab', 'TryHackMe', 'LetsDefend', 'Blue Team Labs Online', 'CyberDefenders', 'Boss of the SOC', 'portfolio', 'write ups', 'GitHub', 'legal practice'])
 
 K.lesson('plan', 'A study plan and revision method', f'''
-{talk('Steady beats intense. Eight hours a week for twelve weeks is about 96 hours, enough to work through this whole subject with labs. Spread time by weight, putting more into logs and detection if you want a SOC role. Use spaced repetition: review each chapter a day later, then after three days, a week, two weeks and a month. Each review should be short: redo the quiz, retry one problem, and explain one idea out loud in simple words. If you cannot explain it simply, revisit that lesson.')}
+<h3>Watering plants</h3>
+<p>If somebody forgets their plants for three months and then pours 20 litres over them on one Sunday, then these are no better off. The same amount in small sips twice a week would have made a jungle.</p>
+<p>With learning the head works in the same way. One evening of eight hours is worth less than eight evenings of one hour. In between, while you are asleep, something happens that you cannot replace by willpower.</p>
 {run('plan')}
+<h3>96 hours</h3>
+<p>Eight hours a week, twelve weeks, 96 hours. The program distributes them. A quarter for networks and Linux, a quarter for logs and detection, one sixth each for Windows and for incidents, and the rest for the cloud and practice exams.</p>
+<p>If it is only four hours a week for you, then it takes twice as long, that is all. Do not write down any plan that you can only keep in a good week. The plan has to survive a bad week, one with a cold and a visit from your in-laws.</p>
 {run('spaced')}
+<h3>Repeating at the right moment</h3>
+<p>Shortly before one forgets something, it is most worthwhile to fetch it back again. After one day, after three, after a week, after two weeks, after a month. In the output there are the dates for a chapter that was read on 2 December. The five repetitions each take ten minutes. Together they are less than one hour, and without them after a month hardly anything would be left of the evening.</p>
+<p>How does one repeat? Not by reading it again. Reading feels like knowing. Close the page and explain it to somebody, or to the kitchen wall. The place at which you begin to stammer is the place that you still have to look at.</p>
 {run('selfcheck')}
+<h3>The weakest place first</h3>
+<p>The last program sorts by how sure you feel. Identities and the cloud come first, and the average is 3.1 out of 5. It is human to repeat what one already knows, since that is pleasant. So let a list decide. Begin with the thing for which you would prefer to tidy up the kitchen instead.</p>
 ''', kw=['study plan', 'hours', 'spaced repetition', 'revision', 'self assessment', 'explain simply', 'quizzes'])
 
 K.lesson('revise', 'Revision map of the whole subject', f'''
-{talk('Here is the whole subject in one view, with the one idea from each section you should be able to explain to a friend. Use it as a checklist before interviews or exams.')}
+<h3>Packing a suitcase</h3>
+<p>Before a journey one lays everything on the bed and goes through it once more. Not to buy anything new, but to see what one has and where it is.</p>
 {run('subject')}
+<p>41 chapters in seven compartments. The largest one is web applications with ten, then the work in the SOC with seven.</p>
 {table(['Section', 'The one idea to remember'], [
     ['1 Foundations', 'Only test with written permission, inside an agreed scope. Red attacks, blue defends, purple joins them.'],
     ['2 Web defence', 'The OWASP Top 10:2025: check access on the server, parameterise queries, encode output, protect sessions.'],
@@ -128,9 +167,13 @@ K.lesson('revise', 'Revision map of the whole subject', f'''
     ['5 Security operations', 'Collect the right logs, detect with rules and hunting, respond with practised playbooks.'],
     ['6 Cloud, devices and crypto', 'Shared responsibility, least privilege IAM, restricted pods, no secrets in apps, Argon2id and TLS 1.3.'],
     ['7 Purple and programmes', 'Test detections together, fix what attackers use first, welcome reports, measure outcomes.']])}
+<h3>The thread through all of it</h3>
+<p>If you read the right-hand column from top to bottom, then you notice that the same few thoughts keep coming back. Only what is permitted. Not more rights than are needed. Do not believe anything that somebody only claims about themselves. Divide things up, so that one mistake stays small. Write down what happens, in a place where nobody can delete it. Have a copy that is asleep. And practise the bad day on a good one.</p>
+<p>These are seven sentences. The tools in this course will be called something else in ten years. The sentences will still be right. If you do not know a new thing yet, a new cloud, a new kind of device, then go through them one after the other and ask, &ldquo;How is this done here?&rdquo; After ten minutes you will have better questions than most people who have been working with it for a year.</p>
 ''', kw=['revision map', 'checklist', 'subject summary', 'interview preparation'])
 
 K.lesson('setup', 'Setting it up: your learning toolkit', f'''
+<h3>A desk for the journey</h3>
 {setup('Tools for the journey', [
     ['Notes', 'A notes app or Markdown files in a private Git repository, one page per chapter.'],
     ['Lab', 'VirtualBox or Hyper-V with the lab VMs from the Home Lab chapter.'],
@@ -138,13 +181,19 @@ K.lesson('setup', 'Setting it up: your learning toolkit', f'''
     ['Calendar', 'Review reminders at 1, 3, 7, 14 and 30 days after each chapter.'],
     ['Community', 'A local security meetup, BSides event or online forum where you can ask questions.'],
     ['Portfolio', 'A simple public page or GitHub profile with your best safe write ups.']])}
+<p>Of all these points the calendar has the greatest effect, and it costs nothing. The second greatest is the one about the community. Learning on your own one can get stuck on a comma for three evenings. In a group somebody says, &ldquo;Oh, I had that too.&rdquo;</p>
 {lab('Write your own 12 week plan: target role, hours per week, the chapters you will study each week, one lab per fortnight, one certificate target, and the date of your first public write up.')}
+<h3>The first line of the plan</h3>
+<p>Write the date on which you want to publish your first text at the very top of the plan, not at the bottom. Take one that is a little uncomfortable, in four weeks, for example. Then the rest sorts itself out by itself. A plan that begins with &ldquo;First I will learn everything&rdquo; has no end.</p>
 ''', kw=['setup', 'notes', 'Git', 'lab', 'practice platform', 'calendar', 'BSides', 'meetups', 'portfolio', 'lab'])
 
 K.lesson('teams', 'Where you fit in Red, Blue and Purple', f'''
+<h3>Three colours, one house</h3>
 {teams('Testers who work with written permission, such as penetration testers and red team operators, often start in defence or IT and move across later.',
        'Most security jobs are blue: analysts, engineers, responders, cloud and application security, and GRC.',
        'Purple roles, such as detection engineers and threat emulation leads, need both views and are a natural next step for experienced defenders.')}
+<p>Many beginners want to go to red, because it sounds more exciting. That is fine, and there is a good way there. It almost always leads through blue. Whoever has seen from the inside for two years how a company really works, with all of its exceptions, old printers and tired people, will later find things as a tester that nobody finds who only knows laboratories.</p>
+<p>And those who stay blue often tell the same story. At first they thought that it was the waiting room. Then came the night on which they noticed something at half past two, rang somebody up, and in the morning 900 people went to work and did not know anything about it. After that they did not want to go anywhere else.</p>
 {detect('Signs you are growing well', [
     ['You can explain a topic simply', 'Teaching a friend', 'Move on to the next chapter'],
     ['Your lab produces alerts you understand', 'Your SIEM', 'Write it up'],
@@ -154,16 +203,35 @@ K.lesson('teams', 'Where you fit in Red, Blue and Purple', f'''
 ''', kw=['red team', 'blue team', 'purple team', 'career growth'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner finishes this subject and can explain each section simply. A student builds a lab, passes a first certificate and publishes write ups. A professional works in a defensive role and keeps learning on the job. An expert leads teams, designs programmes and mentors the next beginners.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Finish the subject, explain each section, build the home lab.</p>',
     '<p>First certificate, defensive practice platforms, public write ups.</p>',
     '<p>A defensive role, specialist certificates, real incidents and exercises.</p>',
     '<p>Leading teams and programmes, mentoring, speaking and writing for the community.</p>')}
 {grow('Explain every section simply.', 'Get a first defensive role.', 'Lead and mentor.')}
+<h3>What does an hour a day do</h3>
+<p>One hour each evening, five days a week.</p>
+{f"After half a year: {26*5} hours. After a year: {52*5} hours. That is as much as {52*5/40:.1f} full working weeks"}
+<p>Six and a half weeks of full time work in a year, in addition to everything else, without a course that costs 9,000 dollars. In these 260 hours there is room for this entire subject with all the exercises, one certificate and eight texts on your own page.</p>
+<p>The difficult part is not the number of hours. It is evening number 40, when it is raining and nothing works. For this evening there is only one trick: open the notebook and write one sentence. &ldquo;Today I did not understand why the rule does not ring.&rdquo; That counts as an evening. And the next day your head has often carried on working on it by itself.</p>
+<h3>A second example: the tram driver from Łódź</h3>
+<p>Marek Wiśniewski drove a tram through Łódź for 14 years, line 11, one of the long ones. At the age of 41 his back told him that it was enough now. At the job centre they showed him a list. Between &ldquo;warehouse logistics&rdquo; and &ldquo;office assistant&rdquo; there stood &ldquo;IT security, retraining&rdquo;. He laughed. He had a computer at home on which he watched football.</p>
+<p>What he did not know was that he had been practising for 14 years.</p>
+<p>A tram driver looks at the same route eleven times a day. After a year they no longer see the houses. They see what is different from yesterday. A car that is standing 20 centimetres too far to the left. A child whose ball is rolling. &ldquo;I do not look for danger,&rdquo; he says. &ldquo;I know what the street looks like when it is boring.&rdquo;</p>
+<p>In the first weeks of the course he understood hardly anything. Everybody else was younger and typed faster. He bought a squared exercise book, as he had done as a driver for the faults of his vehicles, and wrote one page every evening. What was supposed to happen, what did happen, what I do not understand. On some days there was only one line in it.</p>
+<p>In the third month they were given a practice log with 6,000 lines. The others wrote search queries. Marek scrolled through it. Slowly, for half an hour, like through a street. Then he said, &ldquo;Here somebody is driving who does not know the timetable.&rdquo; In the middle of the night, every seven minutes, very politely, one single connection. He could not yet have said what it was called. It was the right one.</p>
+<p>After that he learned the search queries as well. &ldquo;With my eyes I can do 6,000 lines, not six million.&rdquo;</p>
+<p>When applying, he had one certificate, the smallest one, and 90 pages of squared paper. He had typed out twelve of them neatly and put them on the internet. The head of the SOC where he works today had read number 7. In it he describes how he had been looking in the wrong server for an entire evening because he had confused two clocks. &ldquo;Eleven others had written that they are very careful,&rdquo; she says. &ldquo;He showed me how he had not been, and what he did afterwards.&rdquo;</p>
+<p>He likes the night shift best. At three o&rsquo;clock he makes himself a tea and looks at the lines passing by. Sometimes a young colleague asks him what he is looking for there. &ldquo;Nothing,&rdquo; says Marek. &ldquo;I am looking at what it is like when it is boring.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;I would first have to be able to do everything before I can apply.&rdquo; Nobody in this field can do everything, not even those who look like it at conferences. New things are added faster than a human being can read. What is being looked for are people who can say, &ldquo;I do not know that, but I will know it by tomorrow evening,&rdquo; and who have shown at least once that this is true.</p>
 ''', kw=['beginner', 'expert', 'mentoring'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Take a sheet of paper and write down three things that you do well already, from any part of your life. Football referee, sewing, sorting out quarrels between siblings. Next to each write which of the jobs from the table could use it. You will find something for each one.</p>
+<p>Then write below it a single line with a date. &ldquo;On this day I will publish my first text, and it will be about...&rdquo; It does not have to be good. It has to exist.</p>
+<p>With this the subject comes to an end. You began with a slip of paper on which somebody gives you permission, and you have got as far as a whole town at three in the morning in which people are looking after things so that others can sleep. Perhaps tonight one of the lights is yours.</p>
 {recap([
     '<b>Why</b>: big demand (ISC2 2024: about 4.8 million gap) and many ways in.',
     '<b>Roles</b>: SOC analyst, detection engineer, incident responder, security and cloud engineers, AppSec, GRC, leaders. NICE Framework.',
