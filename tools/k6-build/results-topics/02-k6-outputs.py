@@ -132,6 +132,13 @@ export default function () {
 
 K.lesson('levels', 'From beginner to expert', f'''
 <h3>Where you stand</h3>
+<h3>Three questions to the receipts</h3>
+<p>To finish, let us work with the receipts properly once. Somebody carried out a test of ten minutes with a shop. At the end p(95) was 740 milliseconds, and 400 were allowed. The report says no more than this. But there is a CSV file with 2 million lines. What do you ask it?</p>
+<p>First question: was it slow the whole time? You group the lines by minute and calculate p(95) for each. The result: 210, 215, 220, 212, 1,900, 2,100, 230, 218, 214, 221. So it was not a slow system. For eight minutes it was twice as quick as it had to be. In minutes five and six something happened. With this the question has changed completely. You no longer ask, &ldquo;How do we make it faster?&rdquo; You ask, &ldquo;What was going on at 14:05?&rdquo;</p>
+<p>Second question: was everybody affected? You only take these two minutes and group by address. Start page: 90 milliseconds. Search: 180. Product page: 2,900. Basket: 110. So it was only the product page. All the others did not notice anything.</p>
+<p>Third question: was every product affected? You take the product pages from these two minutes and look at the addresses. Of 40 products 39 are normal. One has 14,000 calls, all of them slow.</p>
+<p>Now you go to the developers, and you do not say, &ldquo;The system is slow.&rdquo; You say, &ldquo;Between 14:05 and 14:07 the page of product 8812 took three seconds, all others were fine.&rdquo; Somebody looks it up and says after a minute, &ldquo;At 14:05 we changed the picture of this product, and until it had been calculated anew in all sizes, everybody waited.&rdquo;</p>
+<p>Three questions, each of them a grouping: by time, by address, by content. In each step the pile became smaller. You did not need any special tool, only the receipts and the right order. If you carry out the same three groupings with every test that is red, you will find the cause more often than somebody who knows ten tools and does not ask any questions.</p>
 {ladder(
     '<p>Write a JSON or CSV file with --out and open it.</p>',
     '<p>Use the web dashboard and save an HTML report for every CI run.</p>',
