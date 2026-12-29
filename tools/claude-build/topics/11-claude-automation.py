@@ -210,7 +210,7 @@ PARTS = [
 <p>In a circle of friends there is one box that goes from house to house. In it are the pot, the burner, eight long forks and a sheet of paper with the recipe. If you want to have a fondue evening, you do not write a list and you do not go shopping for forks. You ring up and say: &ldquo;Bring the box.&rdquo;</p>
 <p>Up to now you have collected quite a lot for Claude Code. A skill here, a helper there, a hook, a server. Each of them lies in a different folder. If your colleague wants the same, you have to explain to her where each piece goes, and next month, when you have improved something, you explain it all over again.</p>
 <p class="key">A plugin is one folder that holds skills, agents, hooks and MCP servers together, so that a whole team can install and update them with one command.</p>
-<p>For one single project you do not need it. There the files in <code>.claude/</code> are enough, since everybody gets them with the project anyway. The box is worth it as soon as <b>several</b> projects or people need the same thing.</p>
+<p>For one single project you do not need it. There the files in <code>.claude/</code> are enough, since everybody gets them with the project anyway. The box is worth it as soon as several projects or people need the same thing.</p>
 [[tree]]
 <p>At the very top is the folder <code>.claude-plugin</code>, and in it lies just one file. That is the label on the box. Everything else stands next to it, sorted in folders whose names you already know.</p>
 [[manifest]]
@@ -226,7 +226,7 @@ PARTS = [
 <tr><td><code>skills/notes/README.md</code></td><td>the skill folder has no <code>SKILL.md</code>, so there is no skill</td><td>rename it to <code>SKILL.md</code> with front matter</td></tr></table></div>
 <p>The three mistakes in the table have one thing in common: nothing breaks and nothing beeps. The piece is simply not there. If something from your box is missing, first look at where it lies and what it is called.</p>
 [[plugin-cmds]]
-<p>Do it in this order. <code>validate</code> checks the label. With <code>--plugin-dir</code> you try the box out for one session, without installing it. Only then do you pass it on. The place where others find boxes is called a <b>marketplace</b>. That sounds like money, but it is just a list, usually in a git repository.</p>
+<p>Do it in this order. <code>validate</code> checks the label. With <code>--plugin-dir</code> you try the box out for one session, without installing it. Only then do you pass it on. The place where others find boxes is called a marketplace. That sounds like money, but it is just a list, usually in a git repository.</p>
 <p>One piece of advice: before you install a stranger&rsquo;s box, look inside. There may be hooks in it, and hooks run on your computer without asking.</p>
 ''', easy=True, files=['.claude-plugin/plugin.json', 'skills/', 'agents/', 'hooks/hooks.json', '.mcp.json'], kw=['plugin', 'plugin.json', 'manifest', 'marketplace', '--plugin-dir', 'claude plugin validate']),
     part('headless', '🧾', 'claude -p: use Claude in scripts', '''
@@ -250,7 +250,8 @@ PARTS = [
 <tr><td><code>--append-system-prompt</code></td><td>extra instructions on top of the default</td></tr>
 <tr><td><code>--bare</code></td><td>skip local hooks, skills, plugins, MCP and CLAUDE.md for repeatable runs</td></tr></table></div>
 <p>There is a detail that you should know before you do this in someone else&rsquo;s folder. In a normal session Claude Code asks you whether you trust a new folder. With <code>-p</code> nobody asks. Hooks and servers that are in the project start right away. So for a project that you have just downloaded from the internet, use <code>--bare</code>.</p>
-<p>Every command leaves behind a small number when it finishes, the <b>exit code</b>. Zero means: all went well. Every other number means: something went wrong. You do not see it, but a script can ask for it and stop, instead of carrying on with an empty answer.</p>
+<p>There is one more thing that a note under the milk bottle teaches us. Whoever writes it already has to think of everything that could be missing. &ldquo;Summarise the file&rdquo; is short, but which file, how long, and for whom? In a conversation Claude would show you a first version, and you would say &ldquo;shorter&rdquo;. Here there is no second round. So the note may be longer than your sentence in a chat, and that is fine.</p>
+<p>Every command leaves behind a small number when it finishes, the exit code. Zero means: all went well. Every other number means: something went wrong. You do not see it, but a script can ask for it and stop, instead of carrying on with an empty answer.</p>
 ''', easy=True, kw=['claude -p', 'headless', '--allowedTools', '--bare', '--continue', 'scripts']),
     part('json', '🧮', 'Get data back, not just text', '''
 <h3>The letter and the form</h3>
@@ -281,7 +282,7 @@ PARTS = [
 [[gha-mention]]
 <p>Read it from top to bottom, like a set of instructions for the caretaker.</p>
 <p><code>on</code> says when he should look: when there is a new comment. <code>if</code> says which ones concern him: only those with <code>@claude</code> in them. <code>permissions</code> is his bunch of keys. He may write into the code, into pull requests and into issues. <code>steps</code> are his movements: first fetch the project, then start work.</p>
-<p>And at the bottom is the key, or rather it is <b>not</b> there. There is only the name of the drawer in the safe.</p>
+<p>And at the bottom is the key, or rather it is not there. There is only the name of the drawer in the safe.</p>
 <div class="cl-put"><b>Never</b> paste a key into a workflow file. Always use <code>${{ secrets.ANTHROPIC_API_KEY }}</code>. Put your review standards in <code>CLAUDE.md</code>, because the action reads it too.</div>
 <p>A question that comes up at once: can any stranger call him? No. The person who calls must have write access to the repository. Otherwise somebody could keep your caretaker busy all day, at your expense.</p>
 <p>And what he does is a suggestion. He puts it into a pull request, and somebody from your team looks at it before it is accepted. It stays that way, however good he is.</p>
@@ -298,6 +299,7 @@ PARTS = [
 <tr><td><code>30 3 * * 1-5</code></td><td>every weekday at 03:30 UTC, which is 09:00 in India</td></tr>
 <tr><td><code>0 17 * * 5</code></td><td>every Friday at 17:00 UTC</td></tr>
 <tr><td><code>0 6 1 * *</code></td><td>on day 1 of every month at 06:00 UTC</td></tr></table></div>
+<p>The lines in the table are worth reading aloud as well, because then the pattern sticks. A star means &ldquo;every&rdquo;. So <code>0 9 * * *</code> is minute 0, hour 9, every day, every month, every weekday. In <code>0 17 * * 5</code> there is a 5 at the end, and the 5 is Friday. In <code>0 6 1 * *</code> there is a 1 in the third place, that is the first day of the month. If you are not sure, tell Claude in a sentence when you want it, and have the line written for you. But check it by reading it aloud once.</p>
 <p>If you do not like calculating, you can write <code>timezone: "Asia/Kolkata"</code> underneath the cron line and then simply use nine o&rsquo;clock. In countries with summer time that saves a lot of trouble, because there the difference changes twice a year.</p>
 <p>Look at the last lines of the file too. There is a model, a limit of ten steps, and two tools for reading. It cannot write anything and cannot delete anything. For a report that is exactly right.</p>
 <p>Two peculiarities of GitHub: the clock runs only for the file on the main branch. And in public projects in which nothing has happened for 60 days it is switched off. If your report suddenly fails to appear, look there first.</p>
@@ -310,11 +312,11 @@ PARTS = [
 <p>These are five such boxes. Take the one you need, and change the seasoning.</p>
 <p class="key">A good automation has a clear request, as few tools as possible, a result that you can check, and an end.</p>
 [[recipes]]
-<p><b>The first</b> writes the text for a commit. Look at the brackets: only three git commands are allowed. Neither <code>push</code> nor anything that deletes.</p>
-<p><b>The second</b> gets the changes sent through the <code>|</code> and looks for typing errors. &ldquo;Nothing else&rdquo; at the end is worth its weight in gold, because otherwise three polite sentences appear above the list.</p>
-<p><b>The third</b> makes a table from a scribbled record: who, what, by when.</p>
-<p><b>The fourth</b> tidies up a table of sales. Notice that it writes into a <b>new</b> file, <code>clean.csv</code>. The original remains. If something has gone wrong, you have lost nothing.</p>
-<p><b>The fifth</b> takes the last 80 lines of a test that has failed and has them explained. Why only 80? Because the reason is nearly always at the end, and because nobody wants to pay for the 4,000 lines above it.</p>
+<p>The first writes the text for a commit. Look at the brackets: only three git commands are allowed. Neither <code>push</code> nor anything that deletes.</p>
+<p>The second gets the changes sent through the <code>|</code> and looks for typing errors. &ldquo;Nothing else&rdquo; at the end is worth its weight in gold, because otherwise three polite sentences appear above the list.</p>
+<p>The third makes a table from a scribbled record: who, what, by when.</p>
+<p>The fourth tidies up a table of sales. Notice that it writes into a new file, <code>clean.csv</code>. The original remains. If something has gone wrong, you have lost nothing.</p>
+<p>The fifth takes the last 80 lines of a test that has failed and has them explained. Why only 80? Because the reason is nearly always at the end, and because nobody wants to pay for the 4,000 lines above it.</p>
 <div class="scenario"><b>🏢 Real scenario: an accounts team</b>Every Monday a scheduled job runs the invoice script from this chapter. It reads the PDFs, returns JSON, and the script posts the list of invoices more than 30 days late to the team channel. Nobody opens a spreadsheet.</div>
 <div class="cl-put"><b>A safe recipe has four parts:</b> a clear prompt, the smallest <code>--allowedTools</code> list, an output you can check (a file, JSON or an exit code), and <code>--max-turns</code> so it cannot run for ever.</div>
 <h3>A second example: the water meters of Erfurt</h3>
@@ -326,6 +328,7 @@ PARTS = [
 <p>Then the little script gets one more line: if a reading is lower than last year&rsquo;s, sound the alarm. Water meters do not run backwards. Two are found. One is a typing error. With the other the meter was replaced in spring, and nobody had told the club.</p>
 <p>&ldquo;We could let it run by itself now,&rdquo; says Jana. She sets the clock to the second of October, <code>0 6 2 10 *</code>, six o&rsquo;clock UTC. In Erfurt that is eight in the morning, as summer time still applies at the beginning of October. Tools: only reading. Steps: ten at the most. The result does not go straight onto the bills. It goes to Herr Lenz as a list.</p>
 <p>&ldquo;Why not straight onto the bills?&rdquo; he asks. Jana points at garden 31. He nods.</p>
+<p>In December Jana looks at the bill for the whole thing. The run in October had cost a few cents. What had taken time was something else: the ten entries that she compared by hand, and the two hours in which she thought about what could go wrong. &ldquo;That was the actual work,&rdquo; she says. The rest was typing.</p>
 <p>What he does with the evening that he has gained is not recorded in the minutes. In the summer house of garden 12 the light was on for a long time.</p>
 <h3>A wrong belief: once it runs by itself, nobody has to look any more</h3>
 <p>It is the other way round. As long as you do something by hand, you notice at once when something is odd. A machine that runs at six in the morning makes the same mistake every day, punctually. So build in the places where it speaks up: a stop when the data is missing, a box for &ldquo;unsure&rdquo;, and a person who looks at the list before something becomes final.</p>
