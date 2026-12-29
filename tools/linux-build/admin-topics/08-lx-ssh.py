@@ -13,13 +13,18 @@ from lxkit import run, sample, lab, play, talk, cmdtable, shape
 K = Kit()
 
 K.lesson('how', 'How an ssh login works', f'''
-<p><b>SSH</b> (secure shell) gives you a shell, a command or a file copy on another machine over an encrypted connection. The client <code>ssh</code> connects to the server <code>sshd</code> on TCP port 22.</p>
+<h3>Two strangers on the telephone</h3>
+<p>The telephone rings. A voice says: &ldquo;Good day, this is your bank. Please tell me your number.&rdquo; You would be ill advised to do so. Anybody can say that they are the bank. Before you say anything at all, you want to know two things. Is it really the bank? And can anybody listen in?</p>
+<p>And the bank for its part has a question too. Are you really you?</p>
+<p><code>ssh</code>, the secure shell, is the way in which you work on a computer that is standing somewhere else. In a data centre, in the cloud, in the cellar. You type here, and it happens there. And before the first command is on its way, exactly these three questions are settled: nobody can listen in, the server proves who it is, and you prove who you are.</p>
 {steps('One login, in order', [
     'TCP connection to port 22, then both sides agree on algorithms and run a key exchange. On OpenSSH 9.x the default is a hybrid of sntrup761 and x25519, meant to resist future quantum computers. Everything after this is encrypted.',
     'The server proves its identity with its <b>host key</b>. The client compares it with <code>~/.ssh/known_hosts</code>. On the first visit it shows the fingerprint and asks.',
     'The user proves their identity, best with a <b>key pair</b>: the client signs a challenge with the private key, and the server checks it against the public keys in <code>~/.ssh/authorized_keys</code> of the account. A password is the fallback.',
     'sshd starts a shell or the command you gave, as that user, and pipes its input and output through the encrypted channel.'])}
+<p>The first step is worth a closer look, since it is a small miracle. Two who have never met and who can be overheard by everybody agree on a secret, and none of the listeners knows it afterwards. Both contribute a part and keep another one to themselves. On OpenSSH 10, as it is in Ubuntu 26.04, a method called <code>mlkem768x25519-sha256</code> does this. The long name hides two methods at the same time, an old proven one and a new one that is meant to withstand even the quantum computers of the future. Somebody might be recording everything today in order to be able to read it in fifteen years. It should be of no use to them.</p>
 {play('lx-ssh')}
+<p>In the animation there are two switches. With the first you choose what you know about the server: first visit, already known, or its key has changed. With the second you choose the state of your own key: installed, not installed, or with rights that are too open. Begin with the good case and then make one thing wrong at a time. Look at which side stops, and what the message says. If the server&rsquo;s proof does not match, you break off. If your padlock is not hanging over there, the server refuses. Two quite different messages, and two quite different reasons.</p>
 {table(['File', 'Side', 'Holds', 'Mode'], [
     ['<code>~/.ssh/id_ed25519</code>', 'client', 'your private key, never share it', '600'],
     ['<code>~/.ssh/id_ed25519.pub</code>', 'client', 'your public key, safe to share', '644'],
@@ -28,10 +33,15 @@ K.lesson('how', 'How an ssh login works', f'''
     ['<code>~/.ssh/authorized_keys</code>', 'server', 'public keys allowed to log in as this user', '600, folder 700'],
     ['<code>/etc/ssh/sshd_config</code>', 'server', 'settings of sshd', '644'],
     ['<code>/etc/ssh/ssh_host_*_key</code>', 'server', 'the host keys', '600']])}
-{talk('S S H gives you a secure shell on another machine. The client, called s s h, connects to the server program, s s h d, on port twenty two. First the two sides run a key exchange, so everything that follows is encrypted, even your password. Then the server proves who it is with its host key. Your client keeps the host keys of servers you have visited in known hosts, and on the very first visit it shows the fingerprint and asks whether to trust it. If a known server suddenly shows a different key, ssh stops with a loud warning, because someone could be pretending to be that server. Next you prove who you are, best with a key pair. Your private key signs a challenge, and the server checks the signature with your public key in authorized keys. The private key never leaves your computer. Try the animation to see each step, and what you see when a step fails.')}
+<p>You do not have to learn this table by heart. But look at the column &ldquo;Side&rdquo;. Many mistakes with ssh come from somebody putting the right thing in the right file on the wrong computer. What is yours stays with you. Only the public key goes to the server, into <code>authorized_keys</code>.</p>
 ''', kw=['ssh', 'sshd', 'port 22', 'secure shell', 'key exchange', 'host key', 'known_hosts', 'fingerprint', 'public key authentication', 'authorized_keys', 'private key', 'man-in-the-middle', 'sntrup761x25519', 'REMOTE HOST IDENTIFICATION HAS CHANGED'])
 
 K.lesson('keys', 'Key pairs: ssh-keygen, passphrases and ssh-agent', f'''
+<h3>The padlock that you may give away</h3>
+<p>A password is a secret that you have to tell in order to use it. Every time you type it, the other side gets to hear it.</p>
+<p>With a key pair it is different. Imagine you have a workshop that makes open padlocks. As many as you like, all alike, and only you have the key that fits. You give these padlocks away. To the neighbour, to the office, to the sports club. They can hang them on a door. It does not matter who sees them, copies them or steals them, since with a padlock you cannot open anything. You can only lock.</p>
+<p>If you now want to go in, you do not send your key there. You show that you can open this lock. The server puts a task that only somebody with the right key can solve, and you send the solution. The key never leaves your computer.</p>
+<p>The padlock is the file with <code>.pub</code> at the end, the public key. The key is the one without an ending, the private key.</p>
 {cmdtable([
     ('ssh-keygen -t ed25519 -C COMMENT', 'Make a new key pair (Ed25519 is short, fast and the modern default)', 'ssh-keygen -t ed25519 -C "asha@laptop"'),
     ('ssh-keygen -t rsa -b 4096', 'An RSA key, for old servers that lack Ed25519', 'ssh-keygen -t rsa -b 4096'),
@@ -47,11 +57,17 @@ eval "$(ssh-agent -s)"
 ssh-add ~/.ssh/id_ed25519
 ssh-add -l
 eval "$(ssh-agent -k)\"""", note='-N "" sets an empty passphrase so this page can be built without a keyboard. For your own keys, leave -N out and type a passphrase: then a stolen key file is useless without it, and ssh-agent asks for it only once per session. ssh-keygen created ~/.ssh with mode 700 and the private key with mode 600 by itself. The randomart picture is a drawing of the fingerprint, easier for people to compare than a long string.')}
+<p>Two files come into being. Look at the rights: 600 for the private one, only you. 644 for the public one, everybody. ssh checks this and refuses a private key that others can read.</p>
+<p>The little picture made of characters is for the human eye. It is easier to notice that a picture looks different than that somewhere in 43 characters one is different. The fingerprint above it is the short form of the key.</p>
+<p>In the box the passphrase is empty, since nobody is sitting there. With you please do it differently. The passphrase locks the key file itself. If the laptop is stolen, the thief has a file and can do nothing with it. And in order that you do not have to type it thirty times a day, there is the agent. In the morning you unlock the key once and hand it to the agent. It solves the tasks for you until you sign off. It never gives the key out again.</p>
 {note('Never copy your private key to a server or into a chat. Give out only the .pub file. Use one key per device, so you can remove a lost laptop’s key from authorized_keys without touching the others.', 'warn')}
-{talk('A key pair has two halves. The private key stays on your computer, readable only by you. The public key, the file ending in dot pub, can be copied anywhere. Ssh keygen dash t ed25519 makes a modern key pair, short and fast. Add a comment with dash capital C so you can recognise it later. Protect the private key with a passphrase, so a stolen file is useless. To avoid typing the passphrase for every login, start ssh agent once per session and unlock the key with ssh add. The fingerprint, shown with ssh keygen dash l f, is a short summary of a key that is easy to compare. Use a separate key for each device, so you can remove one without affecting the others.')}
 ''', kw=['ssh-keygen', 'ed25519', 'RSA key', 'key pair', 'passphrase', 'ssh-keygen -lf', 'fingerprint', 'randomart', 'ssh-agent', 'ssh-add', 'id_ed25519.pub', 'key per device'])
 
 K.lesson('login', 'Installing a key and logging in', f'''
+<h3>The question that everybody answers with yes</h3>
+<p>At the first visit to a new server you are asked: &ldquo;The authenticity of host can&rsquo;t be established. Are you sure you want to continue connecting?&rdquo; Most people type <code>yes</code> without reading it.</p>
+<p>This is the moment at which the caller says: &ldquo;This is your bank.&rdquo; The question means: I do not know this server yet. Here is its fingerprint. Does it match the one that you know? If the server is yours, you could compare it. The provider shows it in the console, or you have it displayed there with <code>ssh-keygen -lf</code>. After that ssh notes it in <code>known_hosts</code> and never asks again.</p>
+<p>And the day may come on which it does not ask but screams: REMOTE HOST IDENTIFICATION HAS CHANGED. The voice at the other end is a different one from yesterday. In nine cases out of ten the server has been set up afresh, and you know about it. Then you delete the old entry with <code>ssh-keygen -R web1</code>. But if you do not know about it, then do not type anything, and ask somebody.</p>
 {run('An ssh server in one namespace, a client in another', """for n in web pc; do ip netns add $n; ip -n $n link set lo up; done
 ip link add eth0 netns pc type veth peer name eth0 netns web
 ip -n web addr add 10.0.0.80/24 dev eth0
@@ -72,16 +88,22 @@ pc ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes deploy@10.0.0.80 tru
 pc sshpass -p 'Lab-only-pass-26' ssh-copy-id deploy@10.0.0.80
 pc ssh deploy@10.0.0.80 'hostname; whoami; ls -la .ssh'
 pc ssh deploy@10.0.0.80 'echo "$SSH_CONNECTION"'""", note='The first try fails with Host key verification failed, because BatchMode cannot ask the question and the host is unknown. accept-new stores an unknown host key without asking but still refuses a changed one. That login has no key on the server yet and BatchMode forbids passwords, so it ends with Permission denied. ssh-copy-id logs in once with the password and appends your public key to ~/.ssh/authorized_keys on the server. sshpass types the password here only because this page is built without a keyboard. Never put a real password on a command line. After that, login works with the key alone. SSH_CONNECTION shows the client address and port and the server address and port. This box leaves the server running for the next lessons.', root=True, keep=True)}
+<p>Go through the stages. First attempt: the server is unknown, and since nobody can answer, ssh breaks off. Second: the server is accepted, but now you are unknown. &ldquo;Permission denied (publickey,password)&rdquo;. In the brackets is what the server would accept.</p>
+<p>Then <code>ssh-copy-id</code> hangs up your padlock over there. For this it needs the password once, and it is the last time. After that <code>ssh deploy@10.0.0.80</code> works without a question. And you see something practical: behind the address you can write a command straight away. It is run there, the result comes here, and the connection is closed again.</p>
 {note('If key login fails, check modes first: on the server, the home folder must not be writable by others, ~/.ssh must be 700 and authorized_keys 600, or sshd logs “Authentication refused: bad ownership or modes”. On the client, a private key readable by others is ignored with “UNPROTECTED PRIVATE KEY FILE”. Then try <code>ssh -v</code>, which prints every step.', 'tip')}
-{talk('Before you can log in with a key, your public key must be on the server, in the file authorized keys inside the dot s s h folder of the account. Ssh copy id does this for you: it logs in once with the password and appends your key. From then on, s s h logs in with the key, and you can switch password logins off. In the demo, a real s s h server runs in its own network namespace with the host name web one. The very first connection fails because the host is unknown and batch mode cannot ask. Accept new stores the host key, then ssh copy id installs the key, and the next login runs commands as the user deploy without any password. If key login ever fails, check the file modes on both sides first, and use s s h dash v to watch every step.')}
+<p>If you keep this note, it will save you hours. The reason for ninety per cent of all &ldquo;it does not take my key&rdquo; is a wrong right on a folder. And the server does not tell you that. It would be careless to explain to a stranger at the door why they are not getting in. It writes it in its own log.</p>
 ''', kw=['ssh-copy-id', 'authorized_keys', 'first login', 'StrictHostKeyChecking', 'accept-new', 'BatchMode', 'Host key verification failed', 'Permission denied (publickey)', 'remote command', 'SSH_CONNECTION', 'ssh -v', 'bad ownership or modes'])
 
 K.lesson('config', 'Aliases, file copies and rsync over ssh', f'''
+<h3>Short dialling</h3>
+<p>Nobody dials the number of their mother any more. It says &ldquo;Mum&rdquo; there. For servers there is the same thing: the file <code>~/.ssh/config</code>.</p>
+<p>You can also store for each server which key belongs to it, and settings for all of them at once under <code>Host *</code> at the very end. One of them is worth entering right away: <code>ServerAliveInterval 60</code>. It sends a small sign of life every minute, and the connection no longer dies when you go and make tea.</p>
 {shape('A host entry in ~/.ssh/config', """Host web1
     HostName 10.0.0.80
     User deploy
     Port 22
     IdentityFile ~/.ssh/id_ed25519""", note='After this, ssh web1 is enough. For each setting, the first value found wins, so put specific Host blocks before a general Host * block at the end.')}
+<p>From now on <code>ssh web1</code> is enough. And not only ssh knows this name. <code>scp</code>, <code>rsync</code>, <code>git</code> and many editors read the same file. So this is the place at which half an hour of work pays off for years.</p>
 {cmdtable([
     ('scp FILE HOST:PATH', 'Copy a file to a server', 'scp report.pdf web1:/tmp/'),
     ('scp HOST:PATH .', 'Copy a file from a server', 'scp web1:/var/log/syslog .'),
@@ -104,16 +126,22 @@ echo 'body{color:navy}' > site/style.css
 pc rsync -av site/ web1:www/ | grep -v bytes
 pc scp -q web1:www/style.css copy.css
 cat copy.css""", note='The alias saves typing the address and user every time. scp copies whole files (-q hides its progress bar). rsync compares both sides and sends only files that changed, here just style.css on the second run, which makes it the better tool for repeated copies and big folders. Both use the same ssh login, key and known_hosts. Since OpenSSH 9.0, scp uses the SFTP protocol underneath, so the server needs the Subsystem sftp line that Ubuntu’s sshd_config has. (This box runs in learner’s home folder as root, so chown hands the new files to learner.)', root=True, keep=True, cwd='/home/learner')}
-{talk('Typing user names and addresses gets old quickly, so put them in the file dot s s h slash config. A Host block gives an alias, and below it HostName, User, Port and IdentityFile say how to reach it. Then s s h web one is all you type, and every tool that uses s s h understands the alias too. To copy files, s c p works like c p with a host name and a colon in front of the remote path. Rsync over s s h is smarter: it compares both sides and sends only what changed, so the second run in the demo sends just the one changed file. Sftp gives an interactive file transfer session. All of them use the same keys and known hosts as s s h itself.')}
+<p><code>scp</code> is <code>cp</code> with a server in front of the colon. If you forget the colon, <code>scp page.html web1</code> makes a copy with the name <code>web1</code> in your own folder, without any complaint. Everybody does this once.</p>
+<p><code>rsync</code> first compares both sides and only sends what is different. In the box one of two files has been changed, and only this one goes over the line. With a website of ten thousand pictures this is the difference between two seconds and an hour. And if the line breaks in the middle, you simply start it again, and it goes on where it was.</p>
 ''', kw=['~/.ssh/config', 'Host alias', 'HostName', 'IdentityFile', 'scp', 'scp -r', 'sftp', 'rsync over ssh', 'rsync -e ssh', 'remote copy', 'file transfer'])
 
 K.lesson('tunnels', 'Port forwarding and jump hosts', f'''
+<h3>The letter in the letter</h3>
+<p>A database listens on <code>127.0.0.1</code> only. That is right, since nobody from outside should be able to ring. But you want to look into it from your laptop. You could open it to the world for an hour. People do that, and then they forget it.</p>
+<p>There is a better way. You are already allowed into the building, by ssh. So put your letter to the database into the letter to ssh. Inside the building the outer envelope is taken off, and the inner letter is carried to the database. For the database it looks as if somebody in the house had written.</p>
+<p>This is called port forwarding, or simply a tunnel.</p>
 {table(['Option', 'What it does', 'Typical use'], [
     ['<code>-L 9000:127.0.0.1:8080</code>', 'local port 9000 leads to port 8080 as seen from the server', 'reach a database or admin page that listens only on the server’s localhost'],
     ['<code>-R 8080:127.0.0.1:3000</code>', 'port 8080 on the server leads back to port 3000 on your machine', 'show a local development site to someone on the server side'],
     ['<code>-D 1080</code>', 'a SOCKS proxy through the server', 'browse as if you were in the server’s network'],
     ['<code>-J bastion</code>', 'connect through a jump host (ProxyJump)', 'reach private servers behind one public bastion'],
     ['<code>-N -f</code>', 'no remote command, go to the background', 'keep a tunnel open without a shell']])}
+<p>The most important one is <code>-L</code>, and its three parts are easily confused. <code>-L 9000:127.0.0.1:8080</code>: open the door 9000 with me. What goes in there comes out over there and goes on to <code>127.0.0.1:8080</code>. And now the sentence at which most people stumble: this <code>127.0.0.1</code> is meant from the point of view of the server. It is not your computer. It is the server that says &ldquo;me&rdquo; to itself.</p>
 {run('Reach a service that listens only on the server’s localhost', """mkdir -p /srv/sshlab/admin
 echo 'admin page, local only' > /srv/sshlab/admin/index.html
 ip netns exec web python3 -m http.server 8080 --bind 127.0.0.1 --directory /srv/sshlab/admin > /dev/null 2>&1 &
@@ -124,6 +152,7 @@ pc ssh -f -N -o ExitOnForwardFailure=yes -L 9000:127.0.0.1:8080 web1
 pc curl -s http://127.0.0.1:9000/
 pkill -u learner -f 'ssh -f -N'
 kill %1""", note='The admin page listens on 127.0.0.1 of the server only, so a direct connection from outside fails. The tunnel carries connections to port 9000 on the client through ssh, and on the server they are made to 127.0.0.1:8080. ExitOnForwardFailure makes ssh give up if the tunnel cannot be set up, instead of running without it.', root=True, keep=True)}
+<p>Directly: no connection. Through the tunnel on your own port 9000: the page. On the server nothing was changed, no door was opened, and when you close the tunnel everything is as before.</p>
 {shape('A jump host in ~/.ssh/config', """Host bastion
     HostName bastion.example.com
     User asha
@@ -132,10 +161,13 @@ Host db1
     HostName 10.0.5.20
     User asha
     ProxyJump bastion""", note='ssh db1 first logs in to bastion and from there opens the connection to 10.0.5.20. Your private key stays on your laptop the whole time, which is safer than copying keys to the bastion or using agent forwarding (-A).')}
-{talk('S S H can carry other connections inside its encrypted channel. With dash capital L, a port on your own machine leads to a port as seen from the server, which is how admins reach a database or an admin page that listens only on the server’s localhost. In the demo, the admin page cannot be reached directly, but through the tunnel on port nine thousand it answers. Dash capital R works the other way round, and dash capital D makes a S O C K S proxy. Big networks hide their servers behind one public jump host, also called a bastion. With ProxyJump in the config file, s s h hops through it automatically, and your private key never leaves your laptop.')}
+<p>Many companies have only one single computer that can be reached from outside, the bastion. From there one goes on. In former times people signed in there and then once more to the next one, and for this purpose they put their private key on the bastion. A bad idea, since that is where all the strangers are knocking. With <code>ProxyJump</code> your laptop goes through it as through a corridor. Your key never sets foot in it.</p>
 ''', kw=['port forwarding', 'ssh tunnel', 'ssh -L', 'local forwarding', 'ssh -R', 'remote forwarding', 'ssh -D', 'SOCKS proxy', 'ProxyJump', 'ssh -J', 'jump host', 'bastion', 'ExitOnForwardFailure', 'agent forwarding'])
 
 K.lesson('server', 'Securing sshd', f'''
+<h3>The door from the other side</h3>
+<p>As soon as a server has an address in the internet, somebody knocks. Not after weeks. Within hours. In the chapter on logs you counted such attempts. They are programs, and they try out passwords, day and night, without getting tired.</p>
+<p>You could take a longer password. But the better answer is: there is no more password at this door. If only keys are accepted, there is nothing left to guess.</p>
 {table(['sshd_config setting', 'Recommended', 'Why'], [
     ['<code>PasswordAuthentication</code>', '<code>no</code>, once keys work', 'stops password guessing completely'],
     ['<code>PermitRootLogin</code>', '<code>no</code> (Ubuntu default is <code>prohibit-password</code>)', 'log in as yourself and use sudo, which leaves a trail'],
@@ -144,12 +176,14 @@ K.lesson('server', 'Securing sshd', f'''
     ['<code>MaxAuthTries</code>', '<code>3</code> to <code>6</code>', 'fewer guesses per connection'],
     ['<code>KbdInteractiveAuthentication</code>', '<code>no</code> unless you use one-time codes', 'another password path'],
     ['<code>X11Forwarding</code>', '<code>no</code> on servers', 'not needed without a desktop']])}
+<p>The second line needs a word. Why not sign in as root? Firstly every attacker knows that this name exists. With any other they would have to guess two things. Secondly, if five people sign in as root, it says in the log five times &ldquo;root&rdquo;. If each comes under their own name and uses sudo, you know who it was.</p>
 {steps('Change sshd settings without locking yourself out', [
     'Make sure key login works and keep one ssh session open the whole time.',
     'Put your changes in a file in <code>/etc/ssh/sshd_config.d/</code>, for example <code>50-hardening.conf</code>. The main file includes that folder near the top, and the first value found for a setting wins.',
     'Test the syntax with <code>sudo sshd -t</code>, and the effective values with <code>sudo sshd -T | grep -i password</code>.',
     'Reload with <code>sudo systemctl reload ssh</code>. Existing sessions stay open.',
     'Open a new session from a second terminal before you close the old one.'])}
+<p>The first and the last of these steps belong together, and you should be strict with yourself here. Leave one connection open while you change the locks. An existing connection stays alive even if the new settings are nonsense. Try out from a second window whether you get in. Only when that works do you close the first. Somebody who changes the lock of their front door does not do it from the outside with the door shut.</p>
 {run('Test a config, harden it, and watch password login fail', """printf '%s\\n' 'HostKey /srv/sshlab/ssh_host_ed25519_key' 'PasswordAuthenticaton no' > /srv/sshlab/typo.conf
 /usr/sbin/sshd -t -f /srv/sshlab/typo.conf
 printf '%s\\n' 'PasswordAuthentication no' 'PermitRootLogin no' 'AllowUsers deploy' 'MaxAuthTries 3' >> /srv/sshlab/sshd_config
@@ -164,12 +198,14 @@ kill "$(cat /srv/sshlab/sshd.pid)"
 userdel -r deploy 2>/dev/null
 rm -r /srv/sshlab
 ip -all netns delete""", note='One letter missing in PasswordAuthentication makes sshd refuse the whole file, which is why you test before you reload. sshd -T prints the settings sshd would really use, in lower case. A HUP signal makes sshd reread its file, which is what systemctl reload ssh does. With passwords off, the server offers only publickey, so a client without a key is turned away at once.', root=True, keep=True)}
+<p>At the beginning a letter is missing, <code>Authenticaton</code>. If ssh had been restarted with this file, it would no longer have started. No ssh, no way in, no way of correcting the typing mistake. <code>sshd -t</code> finds it in a tenth of a second. The restart is one that you simply do not do without <code>-t</code> in front of it.</p>
+<p>At the end you see the result. With a password: &ldquo;Permission denied (publickey)&rdquo;, and in the bracket there is now only one word. With the key: &ldquo;key login still works&rdquo;.</p>
 {note('Password guessing robots try every server on the internet within hours of it going online, as the auth.log in chapter 2.2 showed. Keys only, no root login, a short AllowUsers list and a firewall (chapter 4.3) stop nearly all of it. fail2ban can block addresses that keep failing.', 'tip')}
-{talk('On the server side, a few settings in s s h d config make a big difference. Once your key works, set PasswordAuthentication to no, so password guessing robots have nothing to guess. Set PermitRootLogin to no, so people log in as themselves and use sudo. AllowUsers limits s s h to the accounts that really need it. Put your changes in a small file in the s s h d config dot d folder, test them with s s h d dash t, which catches typos, and look at the effective values with s s h d dash capital T. Then reload the service, which keeps existing sessions open. Always keep one session open and test a new login before you log out, so a mistake never locks you out of a remote server.')}
 ''', kw=['sshd_config', 'sshd_config.d', 'PasswordAuthentication no', 'PermitRootLogin', 'prohibit-password', 'AllowUsers', 'AllowGroups', 'MaxAuthTries', 'sshd -t', 'sshd -T', 'systemctl reload ssh', 'SIGHUP', 'fail2ban', 'ssh hardening'])
 
 K.lesson('practice', 'Practice: key login to the file server', f'''
-<p>Set up key login from the practice server to the file server files.shop.lab (192.168.1.20), copy a file there, and switch off password logins on the practice server itself.</p>
+<h3>Your turn</h3>
+<p>You make a key, hang the padlock on the file server, copy something there, and then switch off passwords on the practice server. Pay attention to the order. First it must work with the key. Only then is the password taken away.</p>
 {lab('SSH keys, aliases and a safer sshd', [
     ('Make an Ed25519 key pair at ~/.ssh/id_ed25519 with the comment learner@brainy and an empty passphrase.', 'ssh-keygen -t ed25519 -C "learner@brainy" -N "" -f ~/.ssh/id_ed25519', [{'exists': '~/.ssh/id_ed25519.pub'}]),
     ('Show the fingerprint of your public key.', 'ssh-keygen -lf ~/.ssh/id_ed25519.pub', [{'out': r'^256 SHA256:\S+ learner@brainy \(ED25519\)'}]),
@@ -181,17 +217,33 @@ K.lesson('practice', 'Practice: key login to the file server', f'''
     ('In /etc/ssh/sshd_config, turn the line #PasswordAuthentication yes into PasswordAuthentication no.', "sudo sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config", [{'has': ['/etc/ssh/sshd_config', '\nPasswordAuthentication no']}]),
     ('Test the sshd configuration.', 'sudo sshd -t', [{'cmd': r'sshd\s+-t'}, {'code': 0}]),
     ('Reload the ssh service.', 'sudo systemctl reload ssh', [{'cmd': r'reload\s+ssh'}, {'code': 0}])])}
-{talk('Now set up key login yourself. Make an ed25519 key pair with a comment, and look at its fingerprint. Write a small config file with the alias f s for the file server. Install your public key there with ssh copy id, and log in with the key to run hostname. Copy the notes file with s c p and list your home folder on the server to see it arrived. Finally, harden the practice server itself: switch password logins off in s s h d config, test the file with s s h d dash t, and reload the service.')}
 ''', kw=['ssh lab', 'ssh-keygen practice', 'ssh-copy-id practice', 'scp practice', 'sshd hardening practice'])
 
 K.lesson('levels', 'Remote access from school to research', f'''
+<h3>When a hundred people have a hundred keys</h3>
+<p>With three servers you put keys into files by hand. With three hundred servers and eighty people nobody knows any more whose key lies where. Someone leaves the company, and their padlock is still hanging on forty doors.</p>
+<p>Large companies therefore use certificates. There is an office that everyone trusts. In the morning you prove yourself there and receive a kind of visitor&rsquo;s badge: &ldquo;This is Asha, valid until six this evening.&rdquo; The servers do not know Asha at all. They only know the stamp of the office. In the evening the badge is worthless, and when somebody leaves, they simply do not get a new one any more. Nobody has to run round to forty doors.</p>
 {ladder(
     '<p>ssh lets you use another computer’s command line safely over the network. A key pair is like a lock and a key: the public half goes on the server, the private half stays with you.</p>',
     '<p>Use Ed25519 keys with passphrases and ssh-agent, one key per device, aliases in ~/.ssh/config, rsync over ssh for copies, tunnels for private services, and sshd with keys only, no root login and an AllowUsers list. Check host key fingerprints on the first visit.</p>',
     '<p>Teams use SSH certificates (ssh-keygen -s with a certificate authority) so servers trust one CA instead of many authorized_keys files, short-lived certificates from tools such as HashiCorp Vault or step-ca, hardware keys (FIDO2, ed25519-sk), bastion hosts with session recording, and configuration management (Ansible works over ssh) to keep hundreds of servers in step.</p>',
     '<p>Research looks at post-quantum key exchange (OpenSSH made sntrup761x25519 the default in 9.0 and added ML-KEM later), formal analysis of the SSH protocol, and attacks such as Terrapin (2023), which tampered with the handshake sequence numbers and led to the strict key exchange extension. Internet-wide scans study weak and shared host keys.</p>')}
 {scene('the laptop that was stolen', '<p>A developer’s laptop was stolen from a car. Because the team used one key per device with a passphrase, the admin removed just that public key from authorized_keys on all servers with a short Ansible run, and nobody else had to change anything. A team that had copied one shared private key to everyone would have had to replace it everywhere at once. The team later moved to short-lived SSH certificates, which expire by themselves after a day.</p>')}
-{talk('Here is how remote access grows with experience. At school you learn that s s h opens a safe command line on another computer, and that a key pair works like a lock and key. Professionals use modern keys with passphrases, one per device, aliases, rsync and tunnels, and servers that accept keys only. Teams with many servers use S S H certificates signed by their own authority, short lived certificates, hardware security keys and bastion hosts. Researchers make the protocol ready for quantum computers and analyse it for flaws, such as the Terrapin attack, which led to a stricter handshake.')}
+<h3>When the line breaks in the middle of the work</h3>
+<p>You start an update on a server that takes half an hour, close the laptop, and the train goes into a tunnel. The connection is gone, and with it the shell, and with the shell the update, halfway through. You know the reason from the chapter on processes: the children receive the signal that the terminal has gone.</p>
+<p>The remedy is a room on the server that remains standing when you leave. It is called <code>tmux</code>. You type <code>tmux</code>, work in it, and if the line breaks, everything goes on in there. After signing in again you type <code>tmux attach</code>, and it lies before you just as you left it, with the cursor in the same place. Make a habit of it: whatever takes longer than a minute on a remote computer takes place in tmux.</p>
+<h3>A second example: the weather stations in the Pyrenees</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>A small association of hut keepers in the Pyrenees looks after nine weather stations. In each one there is a tiny Linux computer with a mobile connection. Iñaki looks after them from his kitchen. For years he had used the same password for all nine, and it was also written on a sheet in the club room.</p>
+<p>One winter he looks at the log of a station by chance. 14,000 failed attempts, in one week. And one line with <code>Accepted password</code>, from an address that he does not know.</p>
+<p>Nothing had been broken. Somebody had put a program there that was sending mails with advertising. The battery of the station had been empty every evening for weeks, and everyone had blamed the cold.</p>
+<p>He sets up the station again. Then, at the kitchen table, he makes a key with a passphrase, and copies it with <code>ssh-copy-id</code> to all nine. In his <code>config</code> stand nine short names, <code>hut1</code> to <code>hut9</code>. Then he switches off the password, station by station. On each he leaves a second window open. At <code>hut4</code> this saves him. He had mistyped the name in <code>AllowUsers</code>, and the new window says &ldquo;Permission denied&rdquo;. In the old one he corrects it. To get to <code>hut4</code> it would have been six hours on foot, in the snow.</p>
+<p>His colleague Maite gets a key of her own and not a copy of his. When she loses her laptop on a train in spring, he deletes one line on nine computers. It takes four minutes. He himself does not have to change anything.</p>
+<h3>A wrong belief: a different port makes it safe</h3>
+<p>&ldquo;I put ssh on port 2222, then nobody finds it.&rdquo; It becomes quieter in the log, that is true. The simplest programs only knock at 22. But all 65,535 doors of a computer can be tried out in a few minutes. If you hide the front door behind a bush, it still has to have a good lock. Do first what helps: keys, no root, no passwords. After that you can plant a bush as well if you like the peace and quiet.</p>
+<h3>What you should take with you</h3>
+<ul><li>Both sides prove themselves: the server with its host key, you with your key pair.</li><li>The <code>.pub</code> may be given to anybody. The other one never leaves your computer.</li><li>One key per device, with a passphrase, and the agent does the typing.</li><li><code>~/.ssh</code> 700, <code>authorized_keys</code> 600. If it does not work, look there first.</li><li><code>-L</code> opens a door with you. The address behind it is meant from the point of view of the server.</li><li>Before every reload <code>sshd -t</code>, and one connection stays open until the new one works.</li></ul>
+<p>Something for today: look into your <code>~/.ssh</code> folder. Which keys are lying there, from when, and does each have a passphrase. <code>ssh-keygen -y -f</code> followed by the key file tells you: if it asks for one, it has one. If it does not ask, give it one now with <code>ssh-keygen -p -f</code>. It takes one minute, and you do not have to change anything on any server.</p>
 ''', kw=['SSH certificates', 'certificate authority', 'ssh-keygen -s', 'short-lived certificates', 'FIDO2', 'ed25519-sk', 'bastion', 'session recording', 'Ansible', 'post-quantum ssh', 'ML-KEM', 'Terrapin attack', 'strict key exchange'])
 
 K.quiz('e', 'Which port does sshd listen on by default?', ['21', '22', '23', '443'], 1, 'Two twos.', '22.')
