@@ -23,7 +23,7 @@ K.lesson('anomaly', 'Why repeated data hurts', f'''
 {K.sql('sheet', SHEET + """
 SELECT * FROM sheet;""", db='', title='The teacher’s enrolment sheet', notes={3: 'Asha’s name is stored in two rows.', 5: 'Rao’s room R12 is stored in three rows.'})}
 <p>A teacher keeps this list. It is quite a normal list, as thousands of them exist. For each student and each course there is one row, and in it stands everything one would like to know. That is practical to read.</p>
-<p>Now read it with a pencil in your hand and cross out everything that you have already read further up. In the second row the name Asha. In the third row &ldquo;Databases, Rao, R12&rdquo;, the whole description of the course C1. In the fourth row once again Rao and R12. Nearly half of the sheet is repetition.</p>
+<p>Now read it with a pencil in your hand and cross out everything that you have already read further up. In the second row the name Asha. In the third row &ldquo;Databases, Rao, R12&rdquo;, the whole description of the course C1. In the fourth row once again Rao and R12. About a fifth of the sheet is repetition, and that with only four rows.</p>
 <h3>What the repetition does</h3>
 {K.sql('drift', SHEET + """
 UPDATE sheet SET room = 'R15' WHERE course = 'C1' AND student_id = 1;
