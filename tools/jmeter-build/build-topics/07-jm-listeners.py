@@ -69,6 +69,10 @@ K.lesson('what', 'What a listener does', f'''
 <h3>Why they stand in the way</h3>
 <p>Each listener needs time and space, and it is the time and space of your measuring computer. With five users you will not notice anything. With 500, the drawing takes more than the measuring. Then you see times rising, and the server is quite innocent.</p>
 <p>So the sentence that is most important in this chapter is: listeners are for building and for reading afterwards. While the big race is running, only one person is standing at the finish, who writes the times into a file without a word. This is the option -l on the command line.</p>
+<h3>A slip and what is on it</h3>
+<p>It is worth looking at one single slip before one looks at a hundred thousand. Request &ldquo;Product list&rdquo;. Started at 14:03:22 and 118 thousandths. Took 22 ms. First letter after 21. Number 200. Right: yes. 520 bytes came, 118 were sent. User: Shoppers 1-3. Users active at this moment: 5.</p>
+<p>This is everything. A listener never knows more than this. If you wish to know something that is not on the slip, for example how busy the processor of the server was, then no listener in the world can tell you. Somebody else has to write that down, on the other side, and you compare the times afterwards.</p>
+<p>So whenever somebody asks you a question about a test, think first, &ldquo;Is this on the slip?&rdquo; How slow was the search at ten past two? Yes, name and time are on it. Why was it slow? No. The slip can tell you when and what, and hardly ever why.</p>
 ''', kw=['listener', 'sample result', 'View Results Tree', 'Summary Report', 'Aggregate Report', 'Simple Data Writer'])
 
 K.lesson('tree', 'View Results Tree: your debugger', f'''
@@ -96,6 +100,10 @@ K.lesson('tree', 'View Results Tree: your debugger', f'''
 <p>120,000 × 20 KB = 2,400,000 KB, so about 2.3 GB</p>
 <p>It keeps all of this in the memory, so that you could click on it. JMeter has 1 GB if nobody has changed anything. So it falls over before half of the test is done, with the message OutOfMemoryError. And it had already become slower and slower before that, because it was desperately tidying up.</p>
 <p>Switch it off with Ctrl and T before every larger run. Do not delete it. You will need it again tomorrow.</p>
+<h3>Looking for the one among many</h3>
+<p>If you have 200 entries in the tree and only one is red, you do not have to scroll. At the top there are two boxes, &ldquo;Errors&rdquo; and &ldquo;Successes&rdquo;. Leave only the tick for the errors, and the list becomes short.</p>
+<p>And there is a search field. Type in a word, and the entries in which it occurs are marked in colour. This is the way in which you find out later in which answer a certain number appeared for the first time. You take the number, for example the first eight characters of a token, and let it look through all the answers. The first one that is marked is the place at which the server gave it to you.</p>
+<p>Take the red one and go through the three tabs from left to right. What are the numbers? What did I ask? What did I get? Whoever keeps to this order seldom needs longer than two minutes.</p>
 ''', kw=['View Results Tree', 'Sampler result', 'Request tab', 'Response data', 'load time', 'latency', 'connect time', 'renderers'])
 
 K.lesson('tables', 'Summary and Aggregate Reports: read the columns', f'''
@@ -130,6 +138,11 @@ K.lesson('tables', 'Summary and Aggregate Reports: read the columns', f'''
 <p>Now take the second suggestion in the animation, without the 900. The average falls to 119. The median hardly changes. So: if the average is far above the median, there are a few very slow ones among them. This is worth more than any individual number. You look at two columns and know in what direction to go on asking.</p>
 <p>And one thing that is often read wrongly. &ldquo;90% line: 160&rdquo; does not mean that the slowest 10% took 160. They took longer. How much longer, this number does not say. For this you have the 95% and the 99% line and the maximum.</p>
 {see('jmeter', 'jm-metrics', 'The numbers that matter', 'Foundations 2.1 explains percentiles and throughput with pictures.')}
+<h3>A second row, for practice</h3>
+<p>Take five times: 20, 20, 20, 20, 520. No errors, 2 seconds. Before you read on, fill in the row yourself.</p>
+<p>Number 5. Sum 600, so the average is 120. Sorted, the third is 20, so the median is 20. Smallest 20, largest 520. Throughput 5 ÷ 2 = 2.5 per second.</p>
+<p>Average 120, median 20. Six times as much! If somebody shows you only the 120, you think of a somewhat slow page. In reality it is a very quick page that got stuck once. These are two different illnesses, and they need two different doctors. For the first one would make the page itself faster. For the second one would look for what happened at that one moment: a backup, a lock, a new connection.</p>
+<p>Type the five numbers into the animation and check it.</p>
 ''', kw=['Aggregate Report columns', 'median', '90% line', '95% line', '99% line', 'throughput', 'error %', 'std dev', 'percentile'])
 
 K.lesson('real', 'A real run, and the results file', f'''
@@ -160,6 +173,10 @@ K.lesson('real', 'A real run, and the results file', f'''
 <p>timeStamp is the moment of the start, as the number of milliseconds since 1 January 1970. This looks unreadable, but for computers it is practical. If you divide it by 1,000 and give it to a converter, you have the time. You need it if you want to compare your results with the log of the server: &ldquo;What happened there at 14:03:22?&rdquo;</p>
 <p>threadName is the number of the user. If all the errors come from &ldquo;Shoppers 1-3&rdquo;, then it is this one user, and the reason is probably in their data.</p>
 <p>allThreads says how many users were active at this moment. With this you can see from which number of users on the times went up.</p>
+<h3>Asking the file a question</h3>
+<p>Because every slip has a user on it and a time, you can ask the file things that are in no report. Open results.jtl from this run in a spreadsheet and sort by &ldquo;elapsed&rdquo;, the largest at the top. The first four rows are the four errors, all from the search.</p>
+<p>Now look at the times at which they started. Are they close together, or spread over the five seconds? If all four were in the same second, then something happened in this second, and you would ask the server&rsquo;s log about it. If they are spread, it is simply the luck of the draw, as it is here, where the waiting time is drawn by lot.</p>
+<p>Then sort by user. Did all four happen to the same person? Then it would have to do with their data. Such questions cost you two minutes each, and after three of them you usually know more than after an hour of looking at curves.</p>
 ''', kw=['real run', 'results file', 'jtl columns', 'summary.csv', 'timeStamp', 'elapsed', 'allThreads'])
 
 K.lesson('files', 'Listeners and files: the right way at scale', f'''
