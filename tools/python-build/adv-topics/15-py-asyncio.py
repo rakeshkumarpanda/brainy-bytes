@@ -251,6 +251,10 @@ K.lesson('idea', 'asyncio: many waits in one thread', f'''
 <h3>Threads or asyncio</h3>
 <p>Both solve the same problem, waiting. The difference lies in who decides about the change. With threads the operating system interrupts you, at any moment, even in the middle of a sentence. With asyncio you yourself say with <code>await</code> when you may be interrupted. Between two awaits nobody can get in the way. That makes much of what was said about locks superfluous.</p>
 <p>And there is a difference in the quantity. A thread needs memory of its own, and with a few thousand it gets cramped. A waiting task in asyncio is a small object. Ten thousand of them are no problem. This is why web servers that have to serve many visitors at the same time work in this way.</p>
+<h3>What happens at an await, step by step</h3>
+<p>Take the two teas and follow the master with your finger.</p>
+<ul><li>The loop begins with green tea. &ldquo;green: start&rdquo; is printed. Then comes <code>await asyncio.sleep(0.3)</code>. Green tea says: I have to wait, wake me in 0.3 seconds. The master makes a note of it and goes on.</li><li>Black tea begins. &ldquo;black: start&rdquo;. It wants to be woken in 0.2 seconds.</li><li>Now there is nothing to do. The master looks at his notes and sees that the next appointment is in 0.2 seconds. He sleeps until then, and the computer uses no power for it.</li><li>Black tea is woken, goes on after its <code>await</code> and prints &ldquo;black: ready&rdquo;.</li><li>A tenth of a second later it is green tea&rsquo;s turn.</li></ul>
+<p>Notice that at no time were two lines of your program running at the same moment. It only looks like that. For this reason you do not need a lock if you add one to a counter between two awaits. But careful: if there is an <code>await</code> between reading and writing, somebody can slip in between there too.</p>
 ''', kw=['asyncio', 'async def', 'await', 'coroutine', 'event loop', 'asyncio.run', 'gather', 'never awaited'])
 
 K.lesson('tasks', 'Tasks, TaskGroup and as_completed', f'''
@@ -274,6 +278,10 @@ K.lesson('tasks', 'Tasks, TaskGroup and as_completed', f'''
     'TaskGroup for new code, because no task can be forgotten. gather is still fine for a simple list of results.')}
 <h3>A task that nobody remembers</h3>
 <p>The warning in the box sounds strange: a task can disappear in the middle of its work. Imagine that you send somebody to fetch something, do not write it down and forget it. The event loop remembers its tasks only loosely, and if nobody else holds on to one, it can be cleared away. So either keep the task in a variable or, better, use a TaskGroup. It forgets nobody.</p>
+<h3>Dealing with failures of individual tasks</h3>
+<p>You ask twenty servers, and one of them does not answer. What should happen? There are two sensible answers, and you have to decide.</p>
+<p>If the results only make sense together, for instance the three parts of a map, then everything should be broken off. For this the TaskGroup is right. If each one stands on its own, twenty weather stations for instance, then nineteen results and one reason are much better than nothing at all. Then catch the error inside the task and return it as a normal answer. Or you give <code>gather</code> the addition <code>return_exceptions=True</code>, and then the exceptions stand in the list like results, and you look at them one by one.</p>
+<p>What you should not do is nothing. With a bare <code>gather</code> the first error flies out, and the results of the other nineteen that had already arrived are lost.</p>
 ''', kw=['create_task', 'Task', 'gather', 'TaskGroup', 'ExceptionGroup', 'except*', 'as_completed', 'asyncio.wait', 'structured concurrency'])
 
 K.lesson('control', 'Timeouts, cancelling and limits', f'''
@@ -296,6 +304,9 @@ K.lesson('queues', 'Pipelines with asyncio.Queue', f'''
 <p><code>Queue(maxsize=2)</code> has room for two. If there is no room, the producer waits at <code>put</code> until the consumer has taken one off. This braking has a name, back pressure, and it protects programs from filling their memory while a slow part cannot keep up.</p>
 {note('asyncio.Queue is like queue.Queue, but put and get are awaited. With maxsize=2 the producer waits when two items are waiting. This <b>back pressure</b> stops a fast producer from filling memory while a slow consumer catches up.', 'tip')}
 {deep('Async generators and async for', '<p>An async def with yield is an <b>async generator</b>: async for x in agen() awaits each value, and [x async for x in agen()] is an async comprehension. async with calls the awaitable methods __aenter__ and __aexit__, which is how httpx.AsyncClient and database connections clean up.</p>')}
+<h3>Several consumers at one belt</h3>
+<p>One belt can also serve several. Start three consumers instead of one, and all three take from the same queue. Whoever is ready takes the next thing. The work distributes itself, without anybody dividing it up beforehand. If one job takes a long time, the other two simply do more.</p>
+<p>This pattern, one producer, one queue, several consumers, is to be found everywhere: in programs that search websites, in mail servers, in kitchens. It has the pleasant property that you can turn a single number, that of the consumers, until the speed is right. Everything else remains as it is.</p>
 ''', kw=['asyncio.Queue', 'producer consumer', 'back pressure', 'async generator', 'async for', 'async with', 'async comprehension'])
 
 K.lesson('real', 'Real network code, and blocking calls', f'''
@@ -327,6 +338,9 @@ K.lesson('real', 'Real network code, and blocking calls', f'''
     'asyncio for many network connections with async libraries, threads to speed up existing blocking code, processes for CPU work.')}
 <h3>How to recognise such a spot</h3>
 <p>If your asyncio program is slower than expected, look for lines that take a long time and have no <code>await</code> in front of them. You can have this done: <code>asyncio.run(main(), debug=True)</code> reports every step that has kept the loop busy for longer than a tenth of a second. Long calculations belong on this list too. Asyncio does not help with calculating, because there is only one master.</p>
+<h3>Where to begin with an existing program</h3>
+<p>You have a program with <code>requests</code> that works and is too slow. You do not have to rebuild the whole thing. Find the one place at which many similar enquiries are made one after another. Take this one function out, write it as <code>async</code> with <code>httpx</code>, put a semaphore around it and a time limit in it. Outside you call it with a single line, <code>asyncio.run(fetch_all(urls))</code>, and get a perfectly ordinary list back. The rest of the program does not need to know anything about it.</p>
+<p>If that is still too much, a <code>ThreadPoolExecutor</code> with the old function is a respectable solution. For twenty or fifty enquiries the difference is not noticeable. Asyncio plays to its strengths when hundreds or thousands are waiting at the same time.</p>
 ''', kw=['httpx', 'AsyncClient', 'aiohttp', 'blocking call', 'to_thread', 'run_in_executor', 'threads vs asyncio'])
 
 K.lesson('maths', 'The maths: waits that overlap', f'''
