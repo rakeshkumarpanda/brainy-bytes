@@ -111,7 +111,7 @@ K.lesson('dse', 'The dominant strategy equilibrium', f'''
     eq('So there is at most one. With ≥ instead of &gt; the argument breaks, and weak ones can be many.')])}
 <p>The proof was missing in many exams the first time. It is short. If there were two different ones, some player would have to have two possibilities, each of which always beats the other. That cannot be. So it is unique, if it exists.</p>
 {viz('altruism')}
-<p>In the animation you can see how much the two suspects have to care about each other so that everything turns round. The two lines say how much better confessing is, once if the other one keeps silent and once if they confess. As long as both are above zero, confessing is dominant. At one third both hit zero at the same time. Below that, keeping silent is dominant.</p>
+<p>In the animation you can see how much the two suspects have to care about each other so that everything turns round. The two lines say how much better confessing is, once if the other one keeps silent and once if they confess. As long as both are above zero, confessing is dominant. At one third both hit zero at the same time. If the two care about each other more than that, both lines are below zero, and keeping silent is dominant.</p>
 {code('belief')}
 <p>The program rolls dice for five opinions about the other one, from &ldquo;surely confesses&rdquo; to &ldquo;surely keeps silent&rdquo;. Each time confessing is better by exactly 1.00. It does not matter what one believes.</p>
 <h3>What this method is good for and what it is not</h3>
