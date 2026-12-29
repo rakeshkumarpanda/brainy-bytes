@@ -95,6 +95,12 @@ K.lesson('map', 'A map of edge runtimes', f'''
 {viz('earuntime')}
 <p>The animation builds the road for you. Say where the model has to run, what kind it is and with what it was trained. The first suggestion is a picture model from PyTorch on Android. The road: convert to .tflite, LiteRT as the runtime, and the GPU or NPU for calculating. At the end it names two other roads that lead to the same place. Then take a language model on a PC, and after that a microcontroller. You will notice that the path for language models nearly always looks different. They need their own generation loop and a notebook, and most ordinary runtimes do not have this.</p>
 <p>What all of the roads have in common is the last stop: compare the answers and measure on the slowest real device.</p>
+<h3>Three words that appear on every map</h3>
+<p>Before you compare, you should know three words, since every runtime uses its own for the same thing.</p>
+<p>The first is the file format. ONNX files end in .onnx, those of LiteRT in .tflite, those of ExecuTorch in .pte, those of Core ML in .mlpackage, and those of llama.cpp in .gguf. All of them contain the same things: the steps and the weights. They are like the same novel printed by different publishers.</p>
+<p>The second is the conversion. It turns one format into another. Each conversion is a translation, and with translations nuances can be lost. So take as few as possible. From PyTorch to ONNX and from there to .tflite is two translations. Directly from PyTorch to .tflite is one.</p>
+<p>The third is the helper for the fast chip. In ONNX Runtime it is called an execution provider, in LiteRT a delegate, in ExecuTorch a backend. If you read one of these words, always think of the same picture: there is a general worker who can do everything, and a specialist who does certain things much faster.</p>
+<p>With these three words you can read the documentation of any runtime. You only have to ask: which file does it want, how do I get there, and which helper is there for my chip?</p>
 ''', kw=['LiteRT', 'TensorFlow Lite', 'ExecuTorch', 'Core ML', 'Core AI', 'TensorRT', 'OpenVINO', 'llama.cpp', 'MLC LLM', 'ncnn', 'MNN', 'Windows ML', 'runtime choice'])
 
 K.lesson('executorch', 'ExecuTorch: PyTorch to a phone', f'''
