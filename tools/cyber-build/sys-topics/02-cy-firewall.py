@@ -153,26 +153,46 @@ for label, change in cases.items():
 ''', long=True)
 
 K.lesson('idea', 'Defence in depth: layers between attacker and data', f'''
-{talk('No single control stops every attack, so defenders stack several, each catching what the others miss. This idea is called defence in depth, borrowed from military thinking. For networks the first layers are firewalls, which decide which traffic may pass, intrusion detection systems, which watch traffic for signs of attack, and virtual private networks, which carry traffic safely across networks you do not trust. Firewalls grew out of packet filtering routers in the late 1980s, and William Cheswick and Steven Bellovin’s 1994 book Firewalls and Internet Security made the idea mainstream. Dorothy Denning described intrusion detection in 1987. For years the model was a castle with a moat: a hard perimeter around a trusted inside. That model failed when attackers got inside through phishing or a supplier, then moved freely. In the 2013 Target breach, attackers entered with stolen credentials from a heating and ventilation contractor and reached the payment systems. Google, after the Operation Aurora attacks of 2009, rebuilt its access model so that no network is trusted, which became zero trust. This chapter covers each layer, how it works inside, and how to measure whether it works.')}
-{src('Cheswick and Bellovin, Firewalls and Internet Security (1994), Denning (IEEE TSE 1987), Axelsson (ACM TISSEC 2000), Snort 3 and Suricata documentation, RFC 4301 (IPsec architecture), RFC 7296 (IKEv2), Donenfeld, WireGuard: Next Generation Kernel Network Tunnel (NDSS 2017), Ward and Beyer, BeyondCorp (login 2014), NIST SP 800-207 Zero Trust Architecture (2020), NIST SP 800-41 r1 (firewall policy).')}
+<h3>A school class at the swimming pool</h3>
+<p>A teacher goes swimming with twenty eight children. She has read out the rules on the bus. Whoever cannot swim yet wears armbands. A rope with floats separates the shallow part from the deep one. A lifeguard sits on his high chair. And on the wall there is a ring with a rope.</p>
+<p>Is this too much? Every single measure has holes. A child was not listening on the bus. An armband has a leak. A rope can be dived under. A lifeguard looks to the other side for ten seconds. But for something bad to happen, all of these have to fail in the same minute and for the same child.</p>
+<p>This is called defence in depth. It does not mean that you build one very good wall. It means that you count on every wall having a hole, and put them up in such a way that the holes are not one behind the other.</p>
 {wwh('<b>Network defences</b>: a firewall enforces a traffic policy, an IDS or IPS detects (and an IPS also blocks) attacks in traffic, a VPN gives an encrypted tunnel, and zero trust checks every request on identity and device instead of location.',
      'Each layer lowers risk in a different way: firewalls shrink what is reachable, IDS shortens the time attackers stay unnoticed, VPNs protect data in transit, and zero trust limits how far a stolen account can go.',
      'Firewalls match packet fields against ordered rules and track connection state. IDS match signatures or score anomalies. VPNs encapsulate and encrypt packets. Zero trust puts a policy decision point in front of every resource.')}
+<h3>Why a wall around the outside was not enough</h3>
+<p>For a long time companies built their networks like a castle. A thick wall on the outside, and inside everyone could go everywhere. That was simple, and it had one assumption: whoever is inside belongs here.</p>
+<p>In 2013 people got into the network of a large American chain of shops with the access data of a company that looked after the ventilation. This company was allowed inside, for the ventilation. And from inside they reached the tills, because nothing stood between them. The wall was fine. There was only one wall.</p>
 {table(['Layer', 'Question it answers', 'Typical products and tools'], [
     ['Perimeter firewall', 'Which traffic may enter or leave?', 'nftables, pf, cloud security groups, next generation firewalls'],
     ['DMZ and segmentation', 'If one zone falls, what else is reachable?', 'VLANs, subnets, microsegmentation'],
     ['IDS / IPS', 'Does this traffic look like an attack?', 'Snort, Suricata, Zeek'],
     ['VPN', 'Can we cross an untrusted network safely?', 'WireGuard, IPsec, OpenVPN'],
     ['Zero trust access', 'Should this user, on this device, reach this app now?', 'Identity aware proxies, BeyondCorp style gateways']])}
+<h3>Five questions instead of five products</h3>
+<p>Read the middle column. Each layer asks a different question, and that is the point. Two walls that ask the same question have the hole in the same place. The first asks where you come from. The second asks how far you get if one room is lost. The third watches how you behave. The fourth looks after the way. The fifth asks each time anew who you are.</p>
+{src('Cheswick and Bellovin, Firewalls and Internet Security (1994), Denning (IEEE TSE 1987), Axelsson (ACM TISSEC 2000), Snort 3 and Suricata documentation, RFC 4301 (IPsec architecture), RFC 7296 (IKEv2), Donenfeld, WireGuard: Next Generation Kernel Network Tunnel (NDSS 2017), Ward and Beyer, BeyondCorp (login 2014), NIST SP 800-207 Zero Trust Architecture (2020), NIST SP 800-41 r1 (firewall policy).')}
 ''', kw=['defence in depth', 'perimeter', 'castle and moat', 'DMZ', 'Target breach', 'Operation Aurora', 'firewall', 'IDS', 'VPN', 'zero trust'])
 
 K.lesson('firewall', 'Firewalls: rules, state and order', f'''
-{talk('A firewall compares each packet with an ordered list of rules. A rule names fields such as protocol, source address, destination address and port, and an action, allow or deny. The first rule that matches decides, so order matters. If a broad allow rule sits above a narrow deny rule, the deny is never reached, a mistake called shadowing. Good policy ends with a default deny, so anything not clearly allowed is blocked. The earliest firewalls were stateless packet filters: they judged each packet alone, which made return traffic awkward, because replies had to be allowed by separate rules. Stateful firewalls, popularised by Check Point FireWall-1 in 1994, keep a table of connections that were started from inside, and let only matching replies back in. Application layer firewalls and proxies understand protocols such as HTTP, and next generation firewalls add user identity, application recognition and intrusion prevention. A web application firewall sits in front of a website and blocks attacks like SQL injection. On Linux, nftables replaced iptables from 2014, and every cloud offers security groups that are stateful firewalls attached to each server. A common design puts public servers in a demilitarised zone, a separate network between the internet and the internal network, so a hacked web server cannot reach internal systems directly.')}
+<h3>The warden at the campsite</h3>
+<p>At the entrance of a campsite there is a barrier and a small hut. The warden has a sheet with rules, and he reads it from top to bottom. &ldquo;1. Guests with a wristband: in. 2. The baker&rsquo;s van between six and eight: in. 3. Dogs without a lead: no.&rdquo; If a rule fits, he does what it says and stops reading. At the very bottom there is a sentence printed in bold: &ldquo;Everybody else: no.&rdquo;</p>
+<p>A firewall is this warden. Each packet that arrives has a few things written on it: where it comes from, where it wants to go, which kind it is, which door it is looking for. The warden compares this with his sheet.</p>
 {viz('cyfirewall')}
-{run('firewall')}
+<h3>Try all five</h3>
+<p>&ldquo;TCP 22 from 203.0.113.5&rdquo; is chosen. Somebody on the internet wants to get to door 22, where the administrator logs in. Rule 1 is about 443, does not fit. Rule 2 is about 22, but only for people from the office, and he is not in the office. Rule 3 is about 23. Nothing fits. So the sentence at the bottom counts.</p>
+<p>Now choose &ldquo;TCP 22 from 10.1.2.3 (office)&rdquo;. Rule 2 fits, he goes in, and rule 3 is not even read. And then &ldquo;UDP 53&rdquo;. There is no rule about that, nobody has thought of it. That is precisely where you see what the bold sentence is good for. What was forgotten stays outside.</p>
 {wwh('<b>A firewall</b> enforces a policy on traffic between networks or hosts, using ordered rules over packet fields and, when stateful, a connection table.',
      'It reduces the attack surface: services that are not reachable cannot be attacked from outside, and outbound rules make it harder for malware to call home.',
      'Check rules top down, first match wins, default deny. A stateful firewall adds each outbound connection to a table and allows inbound packets only if they match an entry with addresses and ports swapped.')}
+<h3>The order is part of the rule</h3>
+<p>Suppose somebody writes a new first line: &ldquo;Everybody with a car: in.&rdquo; Below it there is still &ldquo;Dogs without a lead: no.&rdquo; Now a car comes with three dogs that are jumping about. The warden reads the first line, opens the barrier and stops reading. The rule about the dogs is still there, it is printed properly, and it will never be read again.</p>
+<p>This is called shadowing. In real firewalls with a thousand lines there are dozens of such dead rules. Everyone thinks that they protect. That is why the narrow rules go to the top and the wide ones to the bottom.</p>
+{run('firewall')}
+<h3>The stamp on the hand</h3>
+<p>Look at the last two lines of the output. &ldquo;Reply from the web server allowed: True. Unsolicited packet allowed: False.&rdquo; This is the most important invention since the barrier.</p>
+<p>A guest goes out to buy bread. If he comes back, does he have to prove everything again? The warden gave him a stamp on the hand as he went out. Whoever has the stamp comes back in. Whoever claims to be coming back and has no stamp does not.</p>
+<p>The firewall keeps a list: this computer inside has just asked something of that one outside. If the answer comes, it fits an entry in the list and goes through. If something comes that calls itself an answer and nobody asked, it stays outside. That is why your laptop at home can read any page in the world, and nobody from outside can simply get to your laptop.</p>
 {table(['Type', 'Looks at', 'Strength', 'Weakness'], [
     ['Stateless packet filter', 'Header fields of each packet', 'Very fast, simple', 'No idea of connections, easy to get wrong'],
     ['Stateful firewall', 'Headers plus a connection table', 'Replies handled safely, default for hosts and clouds', 'State table can be flooded'],
@@ -181,20 +201,37 @@ K.lesson('firewall', 'Firewalls: rules, state and order', f'''
     ['Host firewall', 'Traffic of one machine', 'Protects inside the network too', 'Must be managed on every host']])}
 {fxs(fx('First match', 'action = action of the smallest i with match(rule<sub>i</sub>, packet), else default', 'TCP 22 from 203.0.113.5 fails rules 1 and 2, so the default deny applies.', key=True),
      fx('State table size', 'entries &asymp; new connections per second &times; idle timeout', '2000 per second &times; 120 s = 240000 entries (Little’s law again).'))}
+<h3>How big does the list get</h3>
+<p>The second formula is the museum again: 2000 new conversations a second, and each entry is kept for 120 seconds. That makes 240,000 entries. If the list is full, no new conversation gets through, not even a genuine one. The firewall can be flooded itself, just like the reservation book in the last chapter.</p>
 {note('Write rules from the most specific to the most general, log denies, and review the rule set regularly. Old allow rules for projects that ended are a common way in.', 'tip')}
 ''', kw=['firewall', 'packet filter', 'stateless', 'stateful', 'connection tracking', 'first match', 'default deny', 'shadowing', 'Check Point', 'next generation firewall', 'web application firewall', 'WAF', 'nftables', 'iptables', 'security groups', 'DMZ'])
 
 K.lesson('ids', 'Intrusion detection and prevention', f'''
-{talk('An intrusion detection system watches network traffic or host activity and raises alerts when something looks like an attack. An intrusion prevention system sits in the path of traffic and can also drop it. There are two main ways to decide. Signature based detection matches known patterns, such as a path traversal string in a web request or the bytes of a known exploit. Snort, written by Martin Roesch in 1998, and Suricata, released in 2010, are the best known open source engines, and their rules combine ports, protocol details and content patterns. Signatures are precise but blind to new attacks. Anomaly based detection, proposed by Dorothy Denning in 1987, learns what normal looks like and flags large deviations, for example a sudden burst of failed logins. It can catch new attacks but raises more false alarms. Zeek, started by Vern Paxson as Bro in the mid 1990s, takes a third approach: it turns traffic into rich logs of connections, DNS queries and certificates that analysts and scripts can search. The hardest problem is the base rate. Attacks are rare among billions of events, so even a detector with a tiny false alarm rate produces mostly false alarms, a point Stefan Axelsson made in 2000. That is why tuning, context and good metrics such as precision and recall matter as much as detection itself.')}
-{viz('cyids')}
-{run('ids')}
+<h3>The ticket inspector and the grandmother</h3>
+<p>A ticket inspector has twelve photos of well known fare dodgers in his pocket. If he sees one of the twelve, he is sure. If a new one comes, he does not notice anything, because there is no photo of him.</p>
+<p>A grandmother is sitting in the kitchen, and the children are playing in the next room. She has no photos. She just knows what it normally sounds like. If it is suddenly completely quiet, she gets up. Sometimes they have only fallen asleep. Sometimes they are painting the sofa.</p>
+<p>These are the two ways in which a system notices attacks. The first compares with known patterns, which are called signatures. The second learns what is normal and reports what is not, which is called an anomaly. The first makes few mistakes and never finds anything new. The second finds new things and gets up for nothing now and then.</p>
 {wwh('<b>IDS</b> (detect and alert) and <b>IPS</b> (detect and block) inspect network traffic (NIDS) or host activity (HIDS) for attacks, using signatures, anomaly scores or both.',
      'Firewalls allow some traffic by design, and attacks hide inside allowed traffic. Detection shortens the time an attacker stays unnoticed, which reports put at days to months.',
      'Signatures: match fields and content patterns. Anomalies: model normal (mean and standard deviation, or machine learning) and alert beyond a threshold. Measure with a labelled test set: precision, recall, F1.')}
+{run('ids')}
+<h3>The inspector at the top</h3>
+<p>The first four lines are the inspector. A normal page, nothing. A request that contains a strange path upwards: there is a photo of it. A request that tries to talk to the database: there is a photo of that too. A normal login, nothing.</p>
+<h3>The grandmother below</h3>
+<p>In normal minutes there were about 4 failed logins, sometimes 3, sometimes 6. Somebody always mistypes. The mean is 4.17, and the usual deviation is 1.21. Now each new minute is measured in units of this usual deviation. 7 failures: (7 − 4.17) / 1.21 = 2.3 units. That is a lot, but it happens. 41 failures: (41 − 4.17) / 1.21 = 30.4 units. That does not happen.</p>
+<p>The line between &ldquo;happens&rdquo; and &ldquo;does not happen&rdquo; is set at 3 here. This is a decision that a person made, and you can make it yourself now.</p>
+{viz('cyids')}
+<h3>Move the slider</h3>
+<p>At 3 the two bad minutes are found and nothing else is reported. Set it to 1. Now a minute with 8 failures also triggers an alarm, although only a few people came back from lunch. Set it to 6. The big attack is still caught. But somebody who tries only 15 times a minute would get through.</p>
+<p>It is the same with a smoke alarm in the kitchen. If it is set too finely, it goes off with every slice of toast, and after two weeks somebody takes the battery out. If it is set too coarsely, it wakes you when the curtain is burning.</p>
 {fxs(fx('z score', 'z = (x &minus; &mu;) / &sigma;, alert if z &gt; k', 'Normal failures: &mu; = 4.17, &sigma; = 1.21. 41 failures gives z &asymp; 30.4, an alert. With k = 3, about 0.27% of normal minutes still cross the line (two sided, for a normal distribution).', key=True),
      fx('Precision and recall', 'P = TP / (TP + FP), R = TP / (TP + FN), F1 = 2PR / (P + R)', 'TP = 90, FP = 10, FN = 30: P = 0.90, R = 0.75, F1 = 0.82.', key=True),
      fx('Base rate (Bayes)', 'P(attack | alert) = P(alert | attack) P(attack) / P(alert)', 'Detection 99.9%, false alarms 0.1%, attacks 1 in 100000 events: only about 1% of alerts are real.', key=True),
      fx('EWMA baseline', 'S<sub>t</sub> = &alpha;x<sub>t</sub> + (1 &minus; &alpha;)S<sub>t&minus;1</sub>', '&alpha; = 0.2, S = 100, x = 150: S = 110. The baseline follows slow change but not sudden bursts.'))}
+<h3>The bottle tops on the beach</h3>
+<p>The third formula is the one that surprises people most. Imagine somebody with a metal detector on the beach. The device is excellent, it finds 99.9 percent of all gold rings and beeps by mistake only once in a thousand times. It beeps. Is it a ring?</p>
+<p>Count. Among 100,000 places there is one ring. The device finds it. For the other 99,999 it beeps falsely 100 times. So it beeps 101 times, and once it is a ring. An alarm from this very good device is right in one case out of a hundred.</p>
+<p>It is no different in a network. Millions of harmless events, a handful of bad ones. The people who sit in front of the screens spend most of their day digging up bottle tops. A good system is not the one that beeps most. It is one whose beeping people still get up for after a year.</p>
 {table(['Approach', 'Finds', 'False alarms', 'Example'], [
     ['Signature', 'Known attacks precisely', 'Few, if rules are good', 'Snort and Suricata rules, YARA for files'],
     ['Anomaly', 'New and unusual behaviour', 'More, needs tuning', 'Login burst, data leaving at night'],
@@ -203,26 +240,45 @@ K.lesson('ids', 'Intrusion detection and prevention', f'''
 ''', kw=['intrusion detection', 'IDS', 'IPS', 'NIDS', 'HIDS', 'signature', 'anomaly detection', 'Snort', 'Suricata', 'Zeek', 'Bro', 'Denning', 'z score', 'EWMA', 'precision', 'recall', 'F1', 'base rate fallacy', 'Axelsson'])
 
 K.lesson('vpn', 'VPNs: IPsec, TLS VPNs and WireGuard', f'''
-{talk('A virtual private network builds an encrypted tunnel across a network you do not trust, such as the internet or café Wi-Fi. Each original packet is encrypted and wrapped inside a new packet addressed to the other end of the tunnel, which unwraps it and forwards it. Site to site VPNs join office networks. Remote access VPNs connect a laptop to the company network. Consumer VPNs send all of a user’s traffic through a provider, which hides it from the local network but makes the provider the party you must trust. The oldest standard is IPsec, designed in the 1990s, whose Encapsulating Security Payload protects packets and whose IKE protocol, now IKEv2, agrees keys. It is powerful but complex. TLS based VPNs such as OpenVPN, from 2001, run over ordinary TLS and pass easily through firewalls. WireGuard, designed by Jason Donenfeld and published in 2017, uses a small fixed set of modern algorithms, Curve25519, ChaCha20-Poly1305 and BLAKE2s, in about 4000 lines of code, and became part of the Linux kernel in 2020. VPN appliances themselves are prime targets: several serious vulnerabilities in commercial VPN gateways have been exploited at scale, so patching them quickly is essential.')}
+<h3>The works bus with the dark windows</h3>
+<p>A factory lies at the edge of the town. The workers come from the station, and on the way there are people who look at who is going where. So the factory sends a bus with dark windows. Whoever is standing at the roadside sees: a bus is driving from the station to the factory gate. He does not see who is in it, and not in which hall the people will be working.</p>
+<p>At the gate everybody gets off, and from there each goes to his own hall. For the last part of the way the bus does not help any more.</p>
+<p>A VPN is this bus. Every packet of yours is locked, with address and everything, and put into a new packet. On the new one there is only: from the laptop to the gateway of the company. There it is unpacked, and it goes on.</p>
 {viz('cyvpn')}
-{run('tunnel')}
+<h3>Three ways to send the same password</h3>
+<p>Start with &ldquo;None&rdquo;. In the café somebody is listening, and he reads the name and the password. Then &ldquo;HTTPS&rdquo;. Now he sees a locked letter, but the address is still on the envelope: he knows which shop you are visiting. Then the tunnel. Now he only sees the bus.</p>
+<p>Pay attention to the last step with the tunnel. Somebody still knows where you are going: whoever runs the bus. You have not made the watcher disappear. You have swapped him for another one, and you should ask yourself whether you trust this one more.</p>
 {wwh('<b>A VPN</b> encapsulates packets inside encrypted, authenticated packets between two tunnel endpoints, giving confidentiality and integrity across an untrusted network.',
      'It protects traffic from local eavesdroppers, joins networks securely and gives remote staff access to internal services.',
      'A handshake authenticates both ends and agrees keys (IKEv2, TLS, or the Noise framework in WireGuard). Each packet is then sealed with an AEAD cipher and a counter that stops replay.')}
+{run('tunnel')}
+<h3>What is on the wire</h3>
+<p>Line 1 is what everybody can see: from one address to the gateway. Line 2 is the content, and it looks like noise. Line 3 is what the gateway takes out: the real sender, the real destination and the question about the payroll. Line 4 shows what happens if somebody changes one single bit on the way. <code>None</code>. The whole packet is thrown away, nobody tries to guess what it meant.</p>
+<h3>Thick walls cost seats</h3>
+<p>The bus is as long as any other, but its walls are thicker. So fewer people fit in. A normal packet may be 1500 bytes long. The outer address, the small header and the seal need 60 of them, or 80 with the newer kind of address. That leaves 1440 or 1420.</p>
+<p>This is not just a number for an exam. If somebody forgets this, small packets get through and big ones do not. Then the login works, the short text loads, and with the first big file everything stands still. Whoever knows the number 1420 finds this in five minutes. Whoever does not, looks for two days.</p>
 {table(['VPN', 'Year', 'Crypto', 'Notes'], [
     ['IPsec (ESP with IKEv2)', '1998, IKEv2 2005', 'AES-GCM, SHA-2, DH or ECDH, configurable', 'Standard in routers and site to site links, complex'],
     ['OpenVPN', '2001', 'TLS with configurable ciphers', 'Runs over UDP or TCP 443, flexible'],
     ['WireGuard', '2017, Linux 5.6 in 2020', 'Curve25519, ChaCha20-Poly1305, BLAKE2s (fixed)', 'Small and fast, about 4000 lines'],
     ['SSL VPN appliances', '2000s', 'TLS', 'Common, and a frequent target when unpatched']])}
 {fxs(fx('Tunnel MTU', 'inner MTU = link MTU &minus; outer IP &minus; UDP &minus; tunnel header and tag', 'WireGuard over IPv6: 1500 &minus; 40 &minus; 8 &minus; 32 = 1420, the default. Over IPv4: 1440.', key=True))}
+<h3>The bus stop as a target</h3>
+<p>A gateway stands directly on the internet, it has to. So everyone can knock on it. In the past years some of the worst break-ins came through exactly these devices, because nobody had installed the update. The device that was supposed to protect was the open door. If you run one, its updates come before all others.</p>
 ''', kw=['VPN', 'tunnel', 'encapsulation', 'IPsec', 'ESP', 'IKEv2', 'OpenVPN', 'WireGuard', 'Noise protocol', 'ChaCha20-Poly1305', 'site to site', 'remote access', 'MTU'])
 
 K.lesson('zerotrust', 'Zero trust and segmentation', f'''
-{talk('Zero trust is the idea that no request should be trusted just because it comes from inside the network. The term was popularised by John Kindervag at Forrester in 2010. Google’s BeyondCorp, described in 2014, was the first large implementation: employees reach internal applications through an access proxy from any network, and each request is checked against who the user is, whether their device is managed and healthy, and what they are allowed to do. NIST published Special Publication 800-207 on zero trust architecture in 2020. The core parts are a policy engine that decides, a policy enforcement point in front of each resource, strong identity with multi factor authentication or passkeys, device health checks, least privilege, and continuous monitoring. Segmentation is the network side of the same idea. Instead of one flat network, systems are divided into zones, and with microsegmentation each workload talks only to what it needs. This limits lateral movement, where an attacker who takes one machine hops to the next. Zero trust is not a product you buy but a direction, usually reached step by step, starting with identity and the most valuable data.')}
-{run('zero_trust')}
+<h3>The white coat in the hospital</h3>
+<p>In a hospital a person in a white coat walks down the corridor. Nobody stops them, everybody greets them. The coat says: belongs here. If the medicine cabinet were opened to everyone with a coat, a coat from a costume shop would be enough.</p>
+<p>So the cabinet asks. Each time. Who are you, card please. Are you on duty on this ward today? For this medicine there have to be two of you. It does not matter that the same person was here ten minutes ago, and that they are standing in the middle of the hospital.</p>
+<p>This is what zero trust means. The place where you are standing is not a proof. Each door asks for itself.</p>
 {wwh('<b>Zero trust</b>: never trust, always verify. Every access is decided on identity, device health and context, with least privilege, no matter where the request comes from.',
      'Perimeters fail through phishing, stolen VPN credentials and suppliers. Zero trust limits what a stolen account or a hacked laptop can reach.',
      'A policy decision point evaluates each request using identity, device posture, resource sensitivity and signals such as location. A policy enforcement point allows, denies or asks for step up authentication.')}
+{run('zero_trust')}
+<h3>Five times at the cabinet</h3>
+<p>First: the right person, a healthy device, the right task. Go ahead. Second: the same person, but suddenly from another country. Perhaps on holiday, perhaps not. So not a no, but &ldquo;show me your key again&rdquo;. Third: the engineer would like to see the salaries. Everything about him is genuine, it is just not his task.</p>
+<p>The fourth line is interesting: somebody from finance who is allowed to see the payroll is asked once more all the same. The matter is delicate enough to ask twice. The fifth is the real break with the past: somebody is sitting in the middle of the office, on the company&rsquo;s cable, and is refused because the laptop has not had an update. In the castle he would have been inside long ago.</p>
 {steps('Moving towards zero trust', [
     'List your users, devices, applications and data, and mark the most valuable.',
     'Make identity strong: single sign on, MFA or passkeys for everyone.',
@@ -230,11 +286,16 @@ K.lesson('zerotrust', 'Zero trust and segmentation', f'''
     'Put applications behind an identity aware proxy instead of a flat VPN.',
     'Segment the network so each workload reaches only what it needs.',
     'Log every decision and watch for unusual access.'])}
+<h3>In small steps</h3>
+<p>Nobody rebuilds a hospital in a week. The first step in the box is a list, and it is the one that is most often skipped. You cannot put a lock on a cupboard that you do not know exists.</p>
+<h3>Between the rooms</h3>
+<p>The second half of the idea is called segmentation: walls inside too. With 50 machines there are 50 × 49 = 2450 possible connections from each one to every other. If you look at which ones are really needed, there are perhaps 60. The other 2390 have only one use, namely for somebody who has got into one machine and is looking for the next.</p>
 {fxs(fx('Microsegmentation pairs', 'possible directed flows = n(n &minus; 1)', '50 workloads: 2450 possible flows. Allowing only the few dozen that are needed removes most paths for lateral movement.', key=True))}
 ''', kw=['zero trust', 'BeyondCorp', 'NIST SP 800-207', 'Kindervag', 'policy decision point', 'policy enforcement point', 'device posture', 'least privilege', 'segmentation', 'microsegmentation', 'lateral movement', 'identity aware proxy'])
 
 K.lesson('versus', 'Network defences compared', f'''
-{talk('Students often mix up firewalls, intrusion detection and VPNs, because all three sit on the network. A firewall decides what is allowed, an IDS notices what is bad among the allowed traffic, an IPS does both in line, a VPN protects traffic while it crosses an untrusted network, and zero trust moves the decision from the network to each application request. They work together. A firewall without monitoring leaves you blind to attacks through open ports, and a VPN without zero trust can give a stolen account access to everything inside.')}
+<h3>Who does what</h3>
+<p>These words are often mixed up, because all of these things sit on the same cable. Go back to the campsite. The warden with the sheet is the firewall. Somebody who walks around and notes what looks strange is the detection system. If he may also throw people out at once, he is the prevention system. The bus with the dark windows is the VPN. And if each caravan has its own lock which asks, that is zero trust.</p>
 {versus('Network defences side by side', ['', 'Firewall', 'IDS', 'IPS', 'VPN', 'Zero trust'], [
     ['Main job', 'Allow or block by policy', 'Detect and alert', 'Detect and block in line', 'Encrypt traffic across untrusted networks', 'Decide each request on identity and device'],
     ['Placement', 'Network edges, hosts, cloud', 'Copy of traffic (tap or span port)', 'In the traffic path', 'Endpoints and gateways', 'In front of every application'],
@@ -242,10 +303,13 @@ K.lesson('versus', 'Network defences compared', f'''
     ['Stops', 'Unwanted connections', 'Nothing by itself', 'Known attacks in traffic', 'Eavesdropping and tampering', 'Stolen account moving laterally'],
     ['Examples', 'nftables, security groups', 'Zeek, Suricata in IDS mode', 'Suricata inline, NGFW', 'WireGuard, IPsec', 'BeyondCorp, identity aware proxies']],
     'Use all of them: default deny firewalls, monitoring with tuned alerts, modern VPNs kept patched, and a steady move to zero trust access.')}
+<h3>The row with the risks</h3>
+<p>Read the row &ldquo;Risk if wrong&rdquo;. With the detection system, a mistake costs a night&rsquo;s sleep. With the prevention system it costs customers, as it throws them out. That is why many let a new rule only watch for a few weeks before it is allowed to act. That is a good habit for every machine that decides about people.</p>
 ''', kw=['comparison', 'firewall versus IDS', 'IDS versus IPS', 'VPN', 'zero trust'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner knows that a firewall blocks unwanted traffic, that a VPN encrypts traffic on public Wi-Fi, and that companies watch for attacks. A college student writes firewall rules with default deny, explains stateful inspection, reads a Snort or Suricata rule, computes precision, recall and the base rate effect, and configures WireGuard between two virtual machines. A masters student designs segmented networks and zero trust access, tunes detection with statistics and machine learning, studies IPsec and IKEv2 in detail, and understands evasion, where attackers split or encode traffic so the IDS sees something different from the target. Researchers work on encrypted traffic analysis, provable properties of firewall rule sets, high speed pattern matching in hardware, adversarial attacks on machine learning detectors and formal verification of VPN protocols.')}
+<h3>The apprentice at the border of the field</h3>
+<p>Somebody who learns to build fences first learns that a fence keeps the sheep in. Then he learns that it is only as good as its gate. Later that a fox comes underneath and a deer over the top. And at the end that a good dog and a look at the flock every evening are worth more than another row of wire.</p>
 {ladder(
     '<p>Firewalls block, IDS watch, VPNs encrypt, and zero trust checks every request. No single tool is enough.</p>',
     '<p>First match rules with default deny, stateful tables, DMZ design, signature and anomaly detection, precision, recall and the base rate, and VPN encapsulation with MTU maths.</p>',
@@ -254,9 +318,24 @@ K.lesson('levels', 'From beginner to expert', f'''
 {grow('Say what each defence does and where it sits.',
       'Write rules, read alerts with precision and recall, and set up a tunnel in a lab.',
       'Design layered architectures and measure their effect.')}
+<p>If you are on the first step, write down the rules for an imaginary campsite, with the bold sentence at the bottom. Then let somebody else play guests who try to get in. After ten minutes you will have understood what order means.</p>
 ''', kw=['beginner', 'expert', 'IDS evasion', 'Ptacek and Newsham', 'Aho-Corasick', 'encrypted traffic analysis'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>A second example: the museums of Visby</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>On the island of Gotland three small museums share one office and one network. In the network there are the two computers in the office, three tills, four screens with films, a box for the heating, a printer and a server with the pictures of the collection. Twelve devices.</p>
+<p>Ingrid does the bookkeeping. Elias, who is studying computing, helps in the summer. He asks her who can get to what. &ldquo;Everybody to everything,&rdquo; says Ingrid, &ldquo;it is all our own.&rdquo; He draws twelve dots on a sheet and does the sum: 12 × 11 = 132 possible directions.</p>
+<p>Then they go through together what is really needed. The tills have to reach the server with the prices. The screens fetch films from the picture server. The office reaches the printer, the server and the tills. The heating only has to talk to the company that looks after it. In the end there are 14 arrows on the sheet.</p>
+<p>&ldquo;And the heating company,&rdquo; asks Elias, &ldquo;can it get in?&rdquo; It can. There is a password for it that has been the same for six years. From the heating box you can get to the tills. Ingrid remembers the story of the American shops and puts down her coffee.</p>
+<p>In one afternoon they divide the network into four parts: office, tills, exhibition, building. Between them there is a sheet with 14 lines, and at the bottom the bold sentence. The first morning one screen stays black. It had also been fetching the time from the server, which nobody knew. That becomes line 15.</p>
+<p>In August the heating company reports that it has had a break-in, and that all its customers should change their passwords. Ingrid changes it. Then she looks at the sheet. From the heating you can get to the heating, and nowhere else.</p>
+<h3>A wrong belief: &ldquo;With a VPN I am safe on the internet&rdquo;</h3>
+<p>Advertisements like to put it that way. Go back to the bus. It protects the way from the café to the gate, from people at the roadside. It does not check whether the shop at the end is honest. It does not check whether you type your password into a false page. If you open a bad attachment, it is brought to you through a very well protected tunnel.</p>
+<p>And most of what the bus does, the padlock in the browser already does today. A VPN is good for getting into the network of your company from outside, or if you do not trust the network you are sitting in. It is a bus. It is not a doctor and not a bodyguard.</p>
+<h3>What you should take with you</h3>
+<ul><li>Every wall has a hole. Several walls that ask different questions do not have it in the same place.</li><li>The first rule that fits decides. Narrow rules to the top, and at the very bottom: everybody else, no.</li><li>Patterns find what is known, deviations find what is new. With rare events most alarms are false even with a very good device.</li><li>A tunnel hides the content and the destination from the people along the way. Whoever runs the tunnel sees it.</li><li>The place where somebody is standing is not a proof. n machines have n × (n − 1) directions, and very few of them are needed.</li></ul>
+<p>Something for today: draw the devices in your home as dots on a sheet, including the television, the vacuum cleaner and the light bulbs that have an app. Draw an arrow for everything that really needs to talk to something else. Then look whether your router has a guest network. Whatever has no arrow to your laptop can move over there tonight.</p>
 {recap([
     '<b>Defence in depth</b>: firewalls, IDS and IPS, VPNs and zero trust, each covering others’ gaps. Perimeters alone failed (Target 2013).',
     '<b>Firewall</b>: ordered rules, first match wins, default deny. Stateful tables let replies in. Watch for shadowed rules.',
