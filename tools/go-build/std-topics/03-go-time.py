@@ -20,7 +20,7 @@ K.lesson('layout', 'Formatting with the reference time', f'''
 {viz('gotime')}
 <h3>Going through a sample</h3>
 <p>In the animation the sample is <code>02 Jan 2006, 3:04 PM</code>. Go goes through it from left to right. &ldquo;02&rdquo;: this is the day, with two digits. So 03 is written there. The space is nothing special and is copied. &ldquo;Jan&rdquo; becomes Dec. &ldquo;2006&rdquo; becomes 2026. The comma stays. &ldquo;3&rdquo; is the hour, 2. &ldquo;04&rdquo; is the minute, 07. &ldquo;PM&rdquo; stays PM, since it is the afternoon. 03 Dec 2026, 2:07 PM.</p>
-<p>Type in a sample of your own. And make the mistake on purpose that everybody makes: write 2026 instead of 2006. Then the number 2026 does not come from the date. It is copied letter by letter, or worse, single digits of it are replaced. In the year 2026 you will not notice it. In 2027 all of your invoices are dated wrong.</p>
+<p>Type in a sample of your own. And make the mistake on purpose that everybody makes: write 2026 instead of 2006. For Go there is no 2026 in the sample. It sees a 2, which is the day, then an 02, which is the day with two digits, and a 6 that it copies. For 3 December the result is <code>3036</code>. An invoice from the year 3036. No error, no warning, since to Go this was a perfectly good sample.</p>
 {table(['Part', 'Write in the layout', 'Example'], [
     ['Year', '<code>2006</code> or <code>06</code>', '2026, 26'],
     ['Month', '<code>01</code>, <code>1</code>, <code>Jan</code>, <code>January</code>', '12, 12, Dec, December'],
@@ -63,6 +63,12 @@ func main() {
 <p><code>RFC3339</code> is the form for machines, <code>2026-12-03T14:07:09+05:30</code>. Year first, then month, then day. It has a nice property: if one sorts such texts by the alphabet, then they are sorted by time. Provided that they are all in the same zone. Use it for everything that goes from one program to the next.</p>
 <p>Then the same moment for people. &ldquo;03 Dec 2026, 2:07 PM&rdquo;. &ldquo;Thursday, 3 December&rdquo;. And in UTC with a kitchen clock it is <code>8:37AM</code>, since India is five and a half hours ahead.</p>
 <p>Then the other direction. &ldquo;2026-08-19&rdquo; is read, and Go knows that it was a Wednesday and the 231st day of the year. And &ldquo;19/08/2026&rdquo; does not fit the sample, so there is an error. This is a good thing. 03/04/2026 is the third of April for one half of the world and the fourth of March for the other. If a program guesses here, it is right half the time.</p>
+<h3>A small sample collection</h3>
+<p>For a German date, <code>02.01.2006</code>. For an American one, <code>01/02/2006</code>. For a file name, <code>20060102-150405</code>, so that the files are sorted by time in the folder. For a heading, <code>January 2006</code>. For a time with thousandths, <code>15:04:05.000</code>.</p>
+<p>Notice that 15 is the hour with 24 and 3 or 03 the one with 12. If you write 03 and forget the PM, then from two in the afternoon it says 02, and nobody can tell any longer whether somebody rang in the night. In a log file at a bad moment this has cost people an hour.</p>
+<p>The names of months and days come in English only. For other languages one needs a package, or a small table with twelve entries. This is often enough.</p>
+<h3>Reading with a zone</h3>
+<p><code>time.Parse</code> reads a text without a zone as UTC. If somebody has typed in &ldquo;2026-12-03 09:00&rdquo; and means nine o&rsquo;clock in Pune, then you are off by five and a half hours. For this there is <code>time.ParseInLocation</code>, to which one says what is meant. Remember it together with the form in which people type in appointments.</p>
 ''', kw=['time.Format', 'reference time', '2006-01-02', 'layout', 'time.Parse', 'RFC3339'])
 
 K.lesson('duration', 'Durations and doing maths with time', f'''
@@ -112,6 +118,9 @@ func main() {
 <p>And there it becomes interesting. 31 January plus one month. A 31 February does not exist. Go counts on: 28 February, then three more, 3 March. In the output it says <code>2026-03-03</code>. If you collect a subscription on the 31st of each month, you have just skipped February and in March you have two dates.</p>
 <p>What would be right? The last day of February. Go does not decide it for you. The usual way is to remember the wished for day, 31, and each month take the smaller of it and the last day of the month. Ask somebody what is supposed to happen before you write it. It is a question for the business and not for the programmer.</p>
 {note('Compare times with <code>t1.Equal(t2)</code>, not <code>==</code>. Two values can describe the same moment in different zones, or one can carry a monotonic clock reading, and then <code>==</code> says false.', 'warn')}
+<h3>Working out working hours</h3>
+<p>Somebody came at 8:47 and left at 17:12. In between a break of 45 minutes. 17:12 minus 8:47 is 8 hours 25. Minus the break, 7 hours 40. In Go: <code>end.Sub(start) - 45*time.Minute</code>. <code>Hours()</code> makes 7.666 out of it, which is good for multiplying by the wage. For printing it is ugly. <code>7h40m0s</code> is better, and <code>Truncate(time.Minute)</code> cuts away any seconds.</p>
+<p>Careful when somebody works through midnight. If only times without a date are stored, 22:00 and 06:00, then minus 16 hours comes out. This is the reason for which one always stores the full point in time. A time without a day is like an address without a town.</p>
 ''', kw=['time.Duration', 'time.Add', 'Sub', 'AddDate', 'ParseDuration', 'Truncate', 'Equal'])
 
 K.lesson('measure', 'Measuring, timers and tickers', f'''
@@ -164,6 +173,9 @@ func main() {
 <h3>Which one when</h3>
 <p>An egg timer: <code>time.After</code>. An egg timer that one can wind up again: <code>NewTimer</code> with Reset. A cuckoo clock: <code>NewTicker</code>. And <code>AfterFunc</code>, &ldquo;in ten minutes do this&rdquo;, without anybody having to wait.</p>
 <p>A nice example for Reset is the search box. With each letter one would not like to search straight away. One winds up a timer of 300 milliseconds, and with each letter anew. Only when somebody has not typed for 300 milliseconds does it ring. This is called debounce, and you are using it every day without knowing it.</p>
+<h3>Where the time goes</h3>
+<p>If one writes <code>defer</code> in front of it, one can time a whole function in a single line. At the beginning <code>start := time.Now()</code>, and then a deferred function that prints <code>time.Since(start)</code>. It runs when the function is left, no matter where.</p>
+<p>Do not measure once. The first run is nearly always slower, since the files have to come from the disk and connections have to be set up. Do it ten times and look at the middle one and at the slowest. If the middle one is 40 milliseconds and the slowest 900, then you do not have a slow program. You have one that sometimes waits for something. This is a different search. For small pieces of code there are benchmarks, which you will meet in the next chapter.</p>
 ''', kw=['time.Since', 'monotonic clock', 'Ticker', 'Timer', 'time.After', 'AfterFunc', 'Go 1.23 timers'])
 
 K.lesson('zones', 'Time zones', f'''
@@ -207,6 +219,9 @@ func main() {
 <p>But there is an exception that hardly anybody mentions. An appointment in the future, &ldquo;On 12 July next year at nine at the dentist in Madrid&rdquo;. If you turn this into UTC today, and Spain abolishes summer time in the meantime, then you will be standing at a locked door an hour early. For such things store what the person said: nine o&rsquo;clock, Madrid. And only calculate when it gets near.</p>
 <h3>The list in small containers</h3>
 <p>The import <code>time/tzdata</code> with an underscore in front puts the list of all zones into your program. It costs 450 kilobytes. Without it you may be in for a surprise. On your computer everything works, and in the tiny container it says &ldquo;unknown time zone Asia/Kolkata&rdquo;, because the operating system in it has no list. Put it in when you build containers.</p>
+<h3>What to write into the database</h3>
+<p>Take a plan with three columns for a calendar app. The moment in UTC, so that one can sort and compare. The name of the zone, &ldquo;Europe/Madrid&rdquo;, so that one can show it the way it was meant. And for future appointments, the time on the wall, &ldquo;09:00&rdquo;, as text.</p>
+<p>This seems like too much. But look at the questions that will come. &ldquo;What is next?&rdquo; You need UTC. &ldquo;When does it begin for me?&rdquo; UTC plus the zone of whoever is looking. &ldquo;The law has changed, what is now with the dentist?&rdquo; You need nine o&rsquo;clock and Madrid. If one of the three is missing, then one of these questions can no longer be answered, and by then the data is already there.</p>
 ''', kw=['time zones', 'LoadLocation', 'time/tzdata', 'UTC', 'In'])
 
 K.lesson('levels', 'From beginner to expert', f'''
