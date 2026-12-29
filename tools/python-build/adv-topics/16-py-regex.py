@@ -155,6 +155,10 @@ K.lesson('functions', 'search, match, fullmatch, findall, finditer', f'''
 <p>Nobody writes a long pattern in one go, not even people who have been doing it for twenty years. They proceed like somebody who makes a key.</p>
 <ul><li>Collect five real examples from your data, and three that must not fit.</li><li>Begin with the smallest piece, for instance only the year, and test it.</li><li>Add the next piece. Test again. If suddenly nothing is found any more, it was this piece.</li><li>At the end try the three wrong ones.</li></ul>
 <p>On the web there are pages on which you can type a pattern at the top and a text below, and the finds light up while you are typing. They are excellent for practising. Take only invented data for this and no real customer names, because you are sending the text to a stranger.</p>
+<h3>search, match and fullmatch are three different questions</h3>
+<p>Beginners often take the first one that comes along and then wonder. Think of somebody looking for the word &ldquo;tea&rdquo; on a shopping list.</p>
+<ul><li><code>search</code>: does it occur anywhere? It also finds it in &ldquo;steak&rdquo;.</li><li><code>match</code>: does the list begin with it? What comes afterwards does not matter.</li><li><code>fullmatch</code>: does the list consist of this and nothing else?</li></ul>
+<p>For checking inputs you nearly always want the third. If somebody is to enter a postcode of five digits and you check with <code>match</code>, then &ldquo;12345 or so&rdquo; gets through too, because it begins correctly. A surprising number of real gaps have come from this single word.</p>
 ''', kw=['re.search', 're.match', 're.fullmatch', 're.findall', 're.finditer', 'group', 'span', 'validation'])
 
 K.lesson('groups', 'Groups: pulling parts out', f'''
@@ -189,6 +193,9 @@ K.lesson('subsplit', 'sub, split, flags and compile', f'''
 <h3>Tidying up what people have typed</h3>
 <p>The most useful thing that <code>sub</code> does in everyday life is cleaning. People type telephone numbers as &ldquo;0171 / 23 45-678&rdquo;, as &ldquo;(0171) 2345678&rdquo; and as &ldquo;0171.2345678&rdquo;. Do not write a pattern that recognises all three. Throw out everything that is not a digit, with <code>re.sub(r"\\D", "", text)</code>, and all three are the same.</p>
 <p>This idea carries further than one thinks. First tidy up, then check. Remove blanks at the edges, make small letters out of capitals, turn several blanks into one. After that a simple pattern is enough, or none at all.</p>
+<h3>Writing down the pattern so that others can read it</h3>
+<p>A pattern that you understand today will be a puzzle in half a year. Python allows you to spread it over several lines, with explanations, by means of <code>re.VERBOSE</code>. Blanks and line breaks in the pattern then do not count, and after a <code>#</code> you may write a comment.</p>
+<p>Do this from the moment at which a pattern is longer than about thirty characters. Give each part a line and each line half a sentence: &ldquo;the year, four digits&rdquo;, &ldquo;an optional area code&rdquo;. It costs you three minutes. Without it, the next person will not repair the pattern but will write a new one next to it, and then there are two that nobody understands.</p>
 ''', kw=['re.sub', 'replacement function', 're.subn', 're.split', 'flags', 'IGNORECASE', 'MULTILINE', 'DOTALL', 'VERBOSE', 're.compile', 're.escape'])
 
 K.lesson('greedy', 'Greedy, lazy, anchors and lookarounds', f'''
@@ -262,6 +269,9 @@ K.lesson('levels', 'From beginner to expert', f'''
 <p>&ldquo;Three little ones instead of one big one,&rdquo; says Censu. &ldquo;Just like with fishing nets.&rdquo;</p>
 <h3>A wrong belief: a good regex does everything in one line</h3>
 <p>A regex is at its best when it does one small thing. As soon as you notice that you are writing the third exception into it, divide the task. First a rough pattern that cuts the line into pieces. Then ordinary Python that looks at the pieces. The result is longer and is still understood a year later. The person who has to understand it will probably be you.</p>
+<h3>Tests for patterns</h3>
+<p>Patterns are treated strangely. Hardly anybody would put a function into use without trying it out, but with patterns many people are satisfied with one example that fits. The interesting ones are those which should not fit.</p>
+<p>Write two lists next to each pattern, one with five texts that have to be found and one with five that must not be. A postcode with six digits. One with a letter. An empty text. One with a line break at the end. Then a loop over both, with an <code>assert</code>. If somebody &ldquo;only quickly&rdquo; extends the pattern in the autumn, these ten lines say immediately what broke. No tool on the internet can replace that, because only you know what should not get through.</p>
 <h3>What you should take with you</h3>
 <ul><li>If you know the text, take <code>in</code>. If you only know the shape, take a regex.</li><li>Always with an r in front: <code>r"\\d{{3}}"</code>.</li><li><code>fullmatch</code> for checking, <code>search</code> for looking, <code>findall</code> for collecting.</li><li>Give groups names. With brackets <code>findall</code> returns only the groups.</li><li>Greedy is the default. A question mark makes it modest.</li><li>A pattern checks the shape, not the sense.</li><li>No plus in a bracket with a plus behind it.</li></ul>
 <p>Something for today: write a pattern for the number plates in your country and try it out on five real and five wrong ones. The wrong ones are the more important half.</p>
