@@ -120,6 +120,11 @@ K.lesson('map', 'The benchmarks you will hear about', f'''
 <p>So 13 points up and down. The 1.96 comes from statistics and means, &ldquo;in 95 out of 100 cases&rdquo;.</p>
 <p>Look at what happens when the number becomes ten times as large, from 50 to 500. The uncertainty does not become ten times smaller but only about three times, from 13 to 4. This is because of the square root. If you want to halve it, you need four times as many tasks. Precision is expensive.</p>
 <p>The last line of the output does the same for a comparison: a gap of 0.06 against a noise of 0.19. &ldquo;too close to call.&rdquo; You can use this formula with every table that somebody shows you. It takes a minute and often spoils the best headlines.</p>
+<h3>What a point means to you</h3>
+<p>Percentages feel abstract. Translate them into your own week. Suppose that your agent handles 400 requests a week.</p>
+<p>If it solves 62 per cent, 152 people a week have to be looked after by somebody else. With 68 per cent it is 128. So six points are 24 people, and if each takes ten minutes, it is four hours of work per week.</p>
+<p>Now the comparison is no longer about being better but about four hours. If the better agent costs 20 dollars more per week, it is a bargain. If it costs 900, it is not.</p>
+<p>And look at the upper end. From 90 to 95 per cent does not sound like much. But the number of failures is halved, from 40 to 20 a week. From 40 to 45 per cent is also five points, and there you hardly notice it: from 240 to 220. So with good agents look at the errors and not at the successes. &ldquo;Half as many mistakes&rdquo; is the more honest description of the way from 90 to 95.</p>
 ''', kw=['SWE-bench Verified', 'SWE-Bench Pro', 'Terminal-Bench', 'tau-bench', 'GAIA', 'WebArena', 'OSWorld', 'BrowseComp'])
 
 K.lesson('limits', 'Why scores can mislead', f'''
@@ -143,6 +148,11 @@ K.lesson('limits', 'Why scores can mislead', f'''
 <h3>The third row is the most underestimated</h3>
 <p>The scaffold, also called the harness, is everything that is around the model: the loop, the tools, the number of steps that it may take. The same model can get 42 with one and 95 with another. You saw this in the last chapter.</p>
 <p>So when it says in an announcement, &ldquo;Our model: 71. Theirs: 64,&rdquo; ask with which scaffold. If the first was run with a finely tuned one and the second with the standard one, then you are not comparing two models. You are comparing two evenings of work. In motor racing it would be as if one of the cars had been given new tyres.</p>
+<h3>An exam that nobody can have seen</h3>
+<p>How do you protect your own tasks from all of this? You have an advantage over the big benchmarks. Your tasks come from your own company, and no model has ever read them. Keep it that way.</p>
+<p>Do not put them in a public project. Do not post the most interesting ones on the internet as an example. And if you use a service to which you send the tasks, find out whether what you send may be used for training.</p>
+<p>Then vary them. If a task says, &ldquo;Refund order 4521, 2,400 rupees,&rdquo; make a small program that puts in a new number and a new amount each time. The task remains equally difficult, but nobody can learn it by heart. Teachers have been doing this for a long time: the same exercise, different numbers, for the left and the right row.</p>
+<p>And replace a part of them every three months. Not all of them, otherwise you can no longer compare with the past. A fifth is enough. Take the new ones from what has gone wrong in the last few weeks. With this the exam grows with the agent, and never gets to the point at which everybody has an A.</p>
 ''', kw=['saturation', 'contamination', 'scaffold', 'held out', 'grader bugs'])
 
 K.lesson('read', 'Reading a leaderboard fairly', f'''
@@ -162,6 +172,13 @@ K.lesson('read', 'Reading a leaderboard fairly', f'''
 <p>Use benchmarks in order to get from 30 candidates down to three. They are good enough for this. If a model is far behind in everything that has to do with tools, you do not have to try it out.</p>
 <p>Then take your own 30 tasks from the chapter on evaluating and let the three compete on them. This will cost you an afternoon and a few dollars. And this result counts for you, even if it contradicts every league table in the world. It is not unusual for the one that is in third place there to win at your place, because your customers write short, rude messages and no beautiful English.</p>
 {see('agents', 'ag-eval', 'Evaluating agents', 'Build the eval suite that actually decides.')}
+<h3>When 30 tasks are enough after all</h3>
+<p>Now you may be worried. If 50 tasks have an error of 13 points, how are your own 30 supposed to decide on anything? There is a trick, and it is simple. Do not compare the two percentages. Compare task by task.</p>
+<p>Agent A and agent B both get the same 30 tasks. With 17 of them both succeed. With 2 both fail. These 19 tell you nothing about the difference. Put them aside. 11 are left in which one succeeded and the other did not. In 9 of them it was B, in 2 it was A.</p>
+<p>If the two were equally good, then it would be a matter of chance who wins each of these 11, like tossing a coin. How likely is it that a coin shows the same side at least 9 times out of 11? There are 2,048 possible sequences. Nine or more heads occur in 55 + 11 + 1 = 67 of them.</p>
+<p>67 ÷ 2,048 = 0.033</p>
+<p>So about 3 per cent, and 6.5 if you count both sides. This is a fairly clear hint that B is better, with only 30 tasks. The mere percentages, 63 against 87, would have said much the same here. But with a smaller gap the comparison task by task sees things that the percentages can no longer see, because the difficulty of the tasks drops out. Both had the same difficult ones.</p>
+<p>It is like with two runners. If one runs on Monday in the rain and the other on Tuesday in the sun, you need many races. If they run side by side, a few are enough.</p>
 ''', kw=['leaderboard', 'error bar', 'cost per task', 'fair comparison'])
 
 K.lesson('levels', 'From beginner to expert', f'''
