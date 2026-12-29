@@ -295,6 +295,9 @@ K.lesson('generators', 'Generator functions and yield', f'''
     ['Stops work early', 'No, everything is made first', 'Yes', 'Yes'],
     ['Use twice, index, len', 'Yes', 'No', 'No']],
     'use a generator function whenever you want to produce values one by one. Return a list only when the caller really needs all the values at once or needs to index them.')}
+<h3>The place mark in the middle of the page</h3>
+<p>What makes a generator special is what happens at the <code>yield</code>. An ordinary function is like a telephone call. When you hang up, it is over, and next time you begin again from the beginning. A generator is like a book with a bookmark. You put it down in the middle of a sentence, make yourself something to eat, and go on reading at exactly the same place. All the variables are still there, just as you had left them.</p>
+<p>This also means that a generator remembers where it is, and that two people cannot read in it at the same time without getting in each other&rsquo;s way. If two loops share the same generator, each gets some of the values and neither gets all. If you need it twice, call the function twice. This gives two books with two bookmarks.</p>
 ''', kw=['yield', 'generator function', 'generator object', 'getgeneratorstate', 'infinite generator', 'fibonacci', 'islice', 'memory'])
 
 K.lesson('pipelines', 'Generator pipelines', f'''
@@ -335,6 +338,9 @@ K.lesson('delegation', 'yield from, send, throw and close', f'''
     ['g.close()', 'Raise GeneratorExit at the paused yield so finally blocks run, then mark it closed']])}
 {deep('Generators as coroutines', '<p>PEP 342 turned yield into an expression so generators could receive values, which made them simple coroutines. Early asyncio was built on yield from. Modern code uses async def and await (Advanced 5.2), which are coroutines designed for this job, but they follow the same idea of pausing and resuming a function.</p>')}
 <p>You will rarely need <code>send</code>. But it is good to have seen it, because the functions with <code>async</code> and <code>await</code> that come later are built on precisely this ability to stop in the middle and go on.</p>
+<h3>When a generator has to clear up</h3>
+<p>Suppose that a generator has opened a file and is stopped in the middle because the loop outside has found what it was looking for and ends with <code>break</code>. What becomes of the file? If the generator has a <code>with</code> or a <code>try</code> with a <code>finally</code> in it, Python runs this part when the generator is thrown away or closed with <code>close()</code>. So the file is closed, even though nobody read to the end.</p>
+<p>It is like in a library reading room. Somebody goes home before finishing the book. The attendant sees the empty chair and puts the book back. This only works if you have told the attendant which shelf it belongs on, and that is precisely what the <code>finally</code> is.</p>
 ''', kw=['yield from', 'delegation', 'send', 'throw', 'close', 'GeneratorExit', 'coroutine', 'return value'])
 
 K.lesson('lazy', 'Lazy tools you already use', f'''
