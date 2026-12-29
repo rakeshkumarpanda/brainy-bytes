@@ -41,17 +41,30 @@ LIVE = J.plan('Live shop', [
     J.backend_influx('http://localhost:8086/write?db=jmeter', 'brainyshop')])
 
 K.lesson('why', 'Why watch a test while it runs', f'''
-{talk('The HTML report comes at the end. In a two hour soak test you do not want to learn at the end that errors started after ten minutes. Live monitoring shows the numbers while the test runs, on a big screen the whole team can see, next to the CPU and memory of the servers. JMeter does this with the Backend Listener: every few seconds it sends a summary of the samples to a time series database, usually InfluxDB, and Grafana draws the charts. In the animation, see how each interval becomes one point.')}
+<h3>The baby monitor</h3>
+<p>Parents of a small child could go and look every morning whether everything was all right during the night. Nobody does this. There is a small device on the bedside table. It is quiet as long as everything is quiet, and it makes itself heard when something is wrong, at three in the morning, when one can still do something.</p>
+<p>The HTML report is the look in the morning. After a test of eight hours you open it and find out that everything had been broken since the first half hour. Seven and a half hours for nothing, and the room was booked for the night, and three colleagues were on call.</p>
+<p>Live monitoring is the device on the bedside table. While the test is running, a curve grows on a screen, one point every five seconds. If it climbs, you can stop, look, ask. And, just as important, you can look at the server at that very moment, while the trouble is there. The next morning all the traces have gone cold.</p>
 {viz('jmlive')}
+<h3>Watching the curve grow</h3>
+<p>In the animation the test runs for a minute, and every five seconds a point comes. The first six are at 22 ms. Calm. In the seventh it is 82, then 142, 202, 262. At second 40 you already see it: something is climbing and will not come back by itself.</p>
+<p>Now change the controls. &ldquo;Server gets slow after second&rdquo; to 60: a quiet test. &ldquo;Error percent&rdquo; to 30: the time stays good, and yet something is very wrong. So always have two curves on the screen, one for the time and one for the errors. The interval to 1 second: more points, a finer line, but five times as much work for JMeter and for the database behind it. For a test of eight hours five seconds are quite enough. Nobody looks at 28,800 points.</p>
 {table(['Piece', 'Job', 'Default port'], [
     ['JMeter Backend Listener', 'Sums samples and sends lines every 5 seconds', '-'],
     ['InfluxDB', 'Stores the lines as time series', '8086'],
     ['Grafana', 'Draws live dashboards from InfluxDB', '3000'],
     ['Server monitoring (Prometheus, node exporter, cloud tools)', 'CPU, memory, disk and database of the system under test', 'varies']])}
+<h3>Four pieces and what each of them does</h3>
+<p>The Backend Listener stands in JMeter. It adds up for five seconds and then sends a few lines. It does not send each request singly, since this would be far too much.</p>
+<p>InfluxDB stores the lines. It is a database which is good at only one thing: numbers with a time.</p>
+<p>Grafana draws. It asks the database every few seconds for something new and makes curves out of it.</p>
+<p>And the fourth is for the other side, the server that is being tested. JMeter does not know anything about its processor. This is covered in the last lesson.</p>
+<p>You could also imagine it like this: a nurse who takes the temperature every hour, the chart at the foot of the bed into which she enters it, and the doctor who glances at the chart. Each of the three can be replaced without the others noticing.</p>
 ''', kw=['live monitoring', 'Backend Listener', 'InfluxDB', 'Grafana', 'time series'])
 
 K.lesson('setup', 'Set up InfluxDB and Grafana, step by step', f'''
-{talk('The quickest way to get both tools on Windows, macOS or Linux is Docker Desktop or Docker Engine. Put both containers on one Docker network so Grafana can reach InfluxDB by its name. InfluxDB 1.8 is the simplest for JMeter because it needs only a database name. Then import a ready made JMeter dashboard into Grafana by its number, 5496.')}
+<h3>Building it once, using it for years</h3>
+<p>If you want an aquarium, you have to set up a lot in the first week: basin, pump, heating, light. After that you only look at fish. It is the same here. The setting up takes an hour. Do it on a quiet day and not on the day of the test.</p>
 {steps('InfluxDB 1.8 and Grafana with Docker', [
     'Install Docker Desktop (Windows, macOS) or Docker Engine (Linux) and start it.',
     'Create a network: <code>docker network create perf</code>.',
@@ -62,11 +75,21 @@ K.lesson('setup', 'Set up InfluxDB and Grafana, step by step', f'''
     'Add a data source: <b>Connections, Data sources, Add, InfluxDB</b>. URL <code>http://influxdb:8086</code>, Database <b>jmeter</b>, query language InfluxQL. Save and test.',
     'Import the dashboard: <b>Dashboards, New, Import</b>, type <b>5496</b> (Apache JMeter Dashboard using Core InfluxdbBackendListenerClient), pick the data source, Import.'])}
 {term(['docker network create perf', 'docker run -d --name influxdb --network perf -p 8086:8086 influxdb:1.8', 'docker exec influxdb influx -execute "CREATE DATABASE jmeter"', 'docker run -d --name grafana --network perf -p 3000:3000 grafana/grafana'], 'Any system with Docker')}
+<h3>What the four commands do</h3>
+<p>Docker is a program with which one can start finished programs in a box of their own, without installing them. If you do not have it, install Docker Desktop first.</p>
+<p>The first command makes a small network called perf. The two boxes are supposed to be able to talk to each other.</p>
+<p>The second starts the database. -p 8086:8086 means &ldquo;open door 8086 to the outside&rdquo;, so that JMeter can get in.</p>
+<p>The third says to the database, &ldquo;Make a drawer called jmeter.&rdquo; If you forget this one, everything seems to work, and nothing ever appears. JMeter sends, the database says, &ldquo;I do not know that drawer,&rdquo; and in jmeter.log there is an error that nobody reads.</p>
+<p>The fourth starts Grafana at door 3000.</p>
+<h3>The stumbling block with the name</h3>
+<p>In Grafana you enter http://influxdb:8086 as the address, and not localhost. This surprises everybody. For Grafana, localhost means &ldquo;this box here&rdquo;, and there is no database in its own box. The neighbour is called influxdb, since this is the name that we gave it. For JMeter, which runs outside the boxes, on the other hand, localhost is right.</p>
 {steps('Add the Backend Listener in JMeter', [
     'Right click the Test Plan, <b>Add, Listener, Backend Listener</b>.',
     'Backend Listener implementation: <b>org.apache.jmeter.visualizers.backend.influxdb.InfluxdbBackendListenerClient</b>.',
     'Set influxdbUrl to <code>http://localhost:8086/write?db=jmeter</code>, application to <b>brainyshop</b>, summaryOnly to <b>false</b>.',
     'Run the test in CLI mode. Pick the application in the Grafana dashboard and watch the panels fill.'])}
+<h3>The number 5496</h3>
+<p>Nobody has to draw the curves themselves. Other people have already done it and published it, and each such page has a number. You enter 5496, and there is a complete page with users, times, errors and requests per second. Later you will change it. For the beginning it is good as it is.</p>
 {cfg('Backend Listener parameters (InfluxdbBackendListenerClient)', [
     ('influxdbMetricsSender', 'org.apache.jmeter.visualizers.backend.influxdb.HttpMetricsSender', 'Sends over HTTP'),
     ('influxdbUrl', 'http://localhost:8086/write?db=jmeter', 'InfluxDB 1.x write address'),
@@ -78,16 +101,35 @@ K.lesson('setup', 'Set up InfluxDB and Grafana, step by step', f'''
     ('percentiles', '<code>90;95;99</code>', 'Semicolon separated'),
     ('testTitle', 'Sale test 4 Dec', 'Text of the start and end annotations'),
     ('TAG_env', 'staging', 'Any extra tag, name starts with TAG_')])}
+<h3>The few settings that you have to look at</h3>
+<p>influxdbUrl: the address with the drawer at the end.</p>
+<p>application: a name for your test. Take one that you can recognise, &ldquo;shop-search&rdquo;. In Grafana you choose by it. If all of your tests are called &ldquo;test&rdquo;, then all the curves are on top of one another.</p>
+<p>summaryOnly: false. With true, only the totals are sent. You see that something is slow but not what.</p>
+<p>percentiles: which ones you want.</p>
+<p>And TAG_ for things of your own: TAG_build=4711. With it you can later compare the versions.</p>
 {note('For InfluxDB 2 create a bucket named jmeter, then set influxdbUrl to the v2 write address with the org and bucket, like http://localhost:8086/api/v2/write?org=myorg&amp;bucket=jmeter, and paste an API token into influxdbToken. Keep the token out of the plan: use ${__P(influxtoken)}.', 'tip')}
 ''', kw=['Docker', 'InfluxDB 1.8', 'CREATE DATABASE jmeter', 'Grafana', 'dashboard 5496', 'data source', 'InfluxDB 2 token', 'Backend Listener parameters'])
 
 K.lesson('real', 'A real run: what JMeter sends', f'''
-{talk('While building this chapter we ran a small plan with a Backend Listener and pointed it at a tiny catcher program that pretends to be InfluxDB and writes down every line it gets. You can run the same catcher from the practice folder. Every 5 seconds JMeter posted a batch. There is a line for all samples, one per label for all, ok and ko, one per error message, and one internal line with the active threads. At the start and end it writes an events line, which Grafana shows as an annotation. Note the field statut: that is the real spelling JMeter uses.')}
+<h3>Listening in on the post</h3>
+<p>It is easy to say, &ldquo;JMeter sends something.&rdquo; What does it send exactly? To find out, a small program was put in the place of the database. It takes every letter, writes it down, and says, &ldquo;Thank you.&rdquo; This is what a curious person would do with a new flatmate&rsquo;s radio messages.</p>
 {jplan('live', 'Live shop with a Backend Listener', LIVE, notes=[
     ('Product', 'Ids 1 to 7, so about 1 in 7 fails with 404, which shows up as statut=ko lines.'),
     ('Backend Listener', 'InfluxdbBackendListenerClient to http://localhost:8086/write?db=jmeter, application brainyshop.')], show_log=False, expect_fail=True)}
+<h3>The run itself</h3>
+<p>Two kinds of requests, start page and products. The products 1 to 7, and number 7 does not exist. So a few of them fail, 9 out of 66. This is on purpose, so that something can be seen on the error lines.</p>
 {term(['$ python3 tools/jmeter-build/app/influx_catch.py lines.txt', '$ cat lines.txt'] + LINES, 'The first two batches the catcher received (long numbers shortened to <time>)')}
+<h3>Reading the lines</h3>
+<p>The first has the word events. &ldquo;brainyshop started&rdquo;. In Grafana this becomes a thin vertical line with a label. After three tests in one afternoon you will be grateful for it, since otherwise you no longer know which hump belonged to which test.</p>
+<p>Then it gets interesting. &ldquo;transaction=all, statut=all, count=50, countError=3, avg=22.34&rdquo;. In the last five seconds there were 50 requests, 3 of them wrong, on average 22 ms.</p>
+<p>Below this the same for each kind. Products: 25 altogether, 22 good ones, 3 bad ones. Start page: 25, all good. 25 + 25 = 50. It fits.</p>
+<p>The bad ones have a line of their own with the reason, &ldquo;Test failed: code expected...&rdquo;.</p>
+<p>And at the end of the parcel &ldquo;internal&rdquo;: minAT=1, maxAT=4, meanAT=3. AT stands for &ldquo;active threads&rdquo;. In these five seconds there were at first one, at the end four, on average three. The users were just arriving.</p>
+<p>You will have noticed the word &ldquo;statut&rdquo;. It is not a printing error here. It is French for &ldquo;status&rdquo;, and somebody once wrote it like this in the program. Since then it has had to stay, because thousands of finished Grafana pages rely on it. If you write a question of your own in Grafana and type &ldquo;status&rdquo;, nothing comes. Now you know why.</p>
 {run('line')}
+<h3>How such a line is built</h3>
+<p>The program takes one apart. In front the name, jmeter. Then the tags, with commas between them: application, transaction, statut. These are the labels by which one can sort. Then a space, and then the fields: count, avg, min, max. These are the numbers. At the very end the time.</p>
+<p>The difference between labels and numbers is important if you add something yourself. Labels should have few different values. &ldquo;env=staging&rdquo; is good. &ldquo;customer=83719&rdquo; is bad, since for each new customer the database creates a new drawer of its own, and after a day it has a million of them and gets slow.</p>
 {table(['Line', 'Means'], [
     ['<code>events ... text="brainyshop started"</code>', 'Start annotation for Grafana'],
     ['<code>transaction=all,statut=all count=50,countError=3</code>', 'All samples of the last 5 seconds, 3 errors'],
@@ -97,7 +139,9 @@ K.lesson('real', 'A real run: what JMeter sends', f'''
 ''', kw=['line protocol', 'statut', 'events annotation', 'influx_catch.py', 'send_interval'])
 
 K.lesson('server', 'Watch the servers too', f'''
-{talk('Response times tell you that something is slow. Server numbers tell you why. Always watch the system under test during a load test: CPU, memory, disk, network, the database, the thread pools and the garbage collector. Also watch the load generator itself: if the JMeter machine is at 100 percent CPU, the numbers are wrong. Most teams use Prometheus with node exporter, or the cloud monitoring of their provider, and put those panels next to the JMeter ones in the same Grafana.')}
+<h3>Two thermometers</h3>
+<p>A child has a temperature. The thermometer says 39.5. This is important, but it does not say why. The doctor looks into the throat, listens to the lungs, feels the stomach.</p>
+<p>JMeter is the thermometer. &ldquo;The payment takes four seconds.&rdquo; To find out why, you have to look into the server. And you have to do it while the temperature is high.</p>
 {table(['Watch', 'On', 'Warning sign'], [
     ['CPU', 'App servers, database, JMeter machine', 'Above about 80 percent for long periods'],
     ['Memory and garbage collection', 'App servers', 'Memory that only grows, long GC pauses'],
@@ -105,26 +149,51 @@ K.lesson('server', 'Watch the servers too', f'''
     ['Network', 'All machines', 'Bandwidth limit reached, many retransmits'],
     ['Errors and logs', 'App servers', '5xx errors, timeouts, exceptions'],
     ['JMeter machine', 'Load generator', 'CPU near 100 percent, heap full: then JMeter is the bottleneck']])}
+<h3>Where one looks and what is alarming</h3>
+<p>The processor. If it is above 80% for a long time, then it is close to the limit. If it is at 20% although everything is slow, this is even more interesting: the server is not working, it is waiting. For a database, a lock, a different service.</p>
+<p>The memory. A saw tooth is normal, it fills up and is emptied. What is alarming is a saw tooth whose lowest points climb from hour to hour. Something is not being given back. This is a leak.</p>
+<p>The database. How many questions at the same time, how long does the slowest take, how many are waiting for a lock.</p>
+<p>The network. Is the line full?</p>
+<p>And the last line in the table, which nearly everybody forgets: your own measuring computer. If JMeter is at 100%, then everything that it reports is wrong. Put its processor on the same screen as well. It has already happened that a team looked for a fault in the server for two days, and it was the laptop.</p>
 {cfg('Useful jmeter.properties for live data', [
     ('backend_influxdb.send_interval', '5', 'Seconds between writes'),
     ('backend_metrics_window_mode', 'fixed', 'Or timed'),
     ('backend_metrics_window', '100', 'Samples kept for live percentiles in fixed mode')])}
 {run('window')}
+<h3>Does that become too much</h3>
+<p>An hour of testing, every five seconds a parcel, that is 720. In each about 40 lines, so 28,800 altogether. For a database this is nothing. If each of your 360,000 requests were sent singly, it would be 12 times as much, and it would put a strain on JMeter as well. This is why one adds up first.</p>
+<p>A detail for later: the percentiles in the live curve are calculated from the last 100 values or so and are only approximate. For watching this is fine. In your report, use those from the results file.</p>
 {note('The InfluxDBRawBackendListenerClient, added in JMeter 5.4, writes every sample instead of summaries. The manual warns it costs more for both JMeter and InfluxDB. Use it only when you need each sample in the database.', 'warn')}
+<h3>The screen for the evening of the test</h3>
+<p>Put six pictures onto one page and leave everything else out. Top left: active users. Next to it: requests per second. Next to it: errors. Bottom left: response time, 95%. Next to it: processor of the server. Next to it: processor of the measuring computer.</p>
+<p>All with the same time axis, one below another. Then you can draw a vertical line with your finger: &ldquo;Here, at 20:14, the users went above 300. In the same second the time climbed. And here, the processor of the database was at 100.&rdquo; Three pictures, one line, and the case is half solved.</p>
 {see('jmeter', 'jm-analysis', 'Find the bottleneck', 'Pro 1: read JMeter and server numbers together.')}
 ''', kw=['server monitoring', 'CPU', 'garbage collection', 'Prometheus', 'node exporter', 'load generator health', 'InfluxDBRawBackendListenerClient'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('A beginner adds a Backend Listener and sees a chart move. A student sets up InfluxDB and Grafana with Docker and imports a dashboard. A professional tags every test, watches servers and load generators on the same screen, and stops bad tests early. An expert keeps a history of runs in InfluxDB, compares releases, and wires alerts.')}
+<h3>Where you stand</h3>
 {ladder(
     '<p>Backend Listener and a ready dashboard.</p>',
     '<p>Docker setup, data source, dashboard 5496, application and test titles.</p>',
     '<p>TAG_ tags per environment, server and generator panels side by side, early stops.</p>',
     '<p>Run history, release comparisons, alerts, retention settings.</p>')}
 {grow('See JMeter lines in a catcher.', 'Watch a live Grafana dashboard.', 'Put server CPU and JMeter numbers on one screen.')}
+<h3>A second example: the greenhouse of the Lindgrens</h3>
+<p>The Lindgrens grow tomatoes in three greenhouses. For years Arne went through once in the morning and once in the evening and wrote down the temperature. One night in April the heating of house 2 failed at eleven. At six in the morning he opened the door. 4,000 plants. On his sheet everything was right: &ldquo;18:00, 21 degrees. 06:00, 3 degrees.&rdquo;</p>
+<p>After that his daughter Signe builds something. In each house there is a small sensor which measures all the time and sends one line every five minutes: which house, average, lowest, highest. In the beginning she had wanted to have every single measurement sent, ten per second. The box in the kitchen, which stores everything, was full after two days, and nobody had ever looked at it.</p>
+<p>On an old tablet next to the coffee machine there are three curves. Arne grumbles, &ldquo;I do not need that, I have a feel for it.&rdquo; After a week he looks at it before he pours the milk.</p>
+<p>On each line there is a label: house 1, 2, 3. At first Signe had also wanted a label for each plant. That would have been 12,000. &ldquo;With this you would never have found anything again,&rdquo; she says today.</p>
+<p>One evening in May the curve of house 3 rises. Not much, half a degree every ten minutes. In the past nobody would have noticed until noon the next day. Arne goes over at nine. The ventilation is running, the window is shut, everything looks normal. &ldquo;It is only a number,&rdquo; he says. Signe says, &ldquo;Yes. The number tells us that. Not why.&rdquo; So they look at the other things: electricity, water, the weather outside. The water consumption of house 3 has been at zero since four in the afternoon. A hose had slipped off. Without water no evaporation, without evaporation it gets warmer. They had looked at the thermometer, and it was the hose.</p>
+<p>Since then the water is on the same page, right below the temperature.</p>
+<p>And then there is the night on which all three curves jump up to 60 degrees at the same time. Arne runs out in his slippers. In the houses it is pleasantly cool. The tablet had been lying in the sun the whole afternoon, and the box beside it, which does the calculating, had become so hot that it was producing nonsense. If all three say the same impossible thing in the same second, says Signe, then it is probably not the tomatoes. She puts up a fourth curve: the temperature of the box itself.</p>
+<p>In the autumn they write the dates below the curves with thin lines: &ldquo;New plants.&rdquo; &ldquo;Window repaired.&rdquo; &ldquo;Heat wave.&rdquo; In winter Arne sits in front of it with a cup of coffee and scrolls back. &ldquo;Look,&rdquo; he says, &ldquo;here one can see everything.&rdquo;</p>
+<h3>A wrong belief</h3>
+<p>&ldquo;If we have Grafana, we no longer need the report.&rdquo; The live curve is for deciding: go on or stop. It is rough, its percentiles are estimated, and after a few weeks the data are usually deleted. The results file is exact, and it is what you will compare with in a year. The one is the glance at the road while you are driving, the other the logbook. You need both. If you can only have one, take the file.</p>
 ''', kw=['beginner', 'expert'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<p>Set up the small database and Grafana according to the steps, on a calm afternoon. Then run the plan of this chapter for two minutes and watch the curve. In the middle of the run, stop the shop for ten seconds and start it again. How long does it take until you see it on the screen? What does the curve for the time do and what does the one for the errors?</p>
+<p>If you have no Docker: use the small catcher from this chapter, and read the lines. Find the one with the most errors, and tell somebody what it says as a sentence.</p>
 {recap([
     '<b>Backend Listener</b> with InfluxdbBackendListenerClient sends summaries every 5 seconds.',
     '<b>InfluxDB</b> 1.8: CREATE DATABASE jmeter. InfluxDB 2: bucket, org and token.',
