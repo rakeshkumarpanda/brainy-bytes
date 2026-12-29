@@ -117,11 +117,21 @@ print("best possible on average:", round(visitors * click_rates.max()))
 ''', long=True)
 
 K.lesson('idea', 'The bandit problem and running averages', f'''
+<h3>Three fishing spots</h3>
+<p>You are on holiday by a lake for ten days. There are three jetties. Every morning you can sit down at one of them. At the first you catch three fish on the first day. Lovely. At the second one, the next day, nothing. At the third one fish.</p>
+<p>And tomorrow? Back to the first? Three fish were good, but perhaps that was luck. Perhaps the second is the best on the whole lake, and you just had a bad day. Each day that you spend finding out costs you the fish you could have had at the best jetty. And each day that you do not find out, you may be sitting at the wrong one.</p>
+<p>This is a bandit problem. The name comes from the old slot machines, which had one arm on the side and emptied your pockets. Several of them stand in a row, each pays out differently often, and nobody tells you which one is the good one. There is no path, no corridor, no before and after. Every morning it is the same question. It is the smallest world in which the great dilemma from the last chapter occurs, and so one can study it here in peace.</p>
 {src('Sutton and Barto (2018) sections 2.1 to 2.5.')}
 {wwh('A <b>multi armed bandit</b> is the simplest RL problem: there is only one state. You face k slot machines (arms), each paying rewards from its own unknown distribution. Each round you pull one arm and see its reward. The goal is the largest total reward, which means finding the best arm while losing as little as possible on the way.',
      'It isolates the explore or exploit trade off with nothing else in the way. Real uses are everywhere: which ad or headline to show, which price to test, which treatment to give in an adaptive clinical trial, which server answers fastest.',
      'Keep an estimate Q(a) of each arm’s mean reward and the count N(a) of pulls. After each pull update the estimate with the running average Q &larr; Q + (r &minus; Q) / N, which needs no list of old rewards. Then choose the next arm with a rule that balances using high estimates and testing uncertain ones.')}
+<h3>Keeping an average without keeping a list</h3>
+<p>First a practical matter. You want to know how good each jetty is on average. You could write down every catch and add it all up in the evening. But there is a neat way in which you only have to remember two numbers: the average so far and how often you have been there.</p>
 {run('incremental_mean')}
+<p>After 4 the average is 4. Then a 6 comes. It is 2 more than expected, and because it is the second time, you go half of the way: 5. Then a 5, no surprise, it stays. Then a 9, 4 more than expected, a quarter of the way: 6. Then a 1, 5 less, a fifth of the way: 5.</p>
+<p>Read the sentence behind it slowly: new opinion = old opinion + a piece of the surprise. You will meet it in every single chapter from here on. It is the most important sentence in the whole of reinforcement learning, and it is simple enough for a postcard.</p>
+<p>How large should the piece be? With 0.5 the last two or three days count for nearly everything, and the estimate trembles. With 0.05 it looks back over about twenty days and is calm, but slow. It is the same decision as with the volume knob on an old radio: turn it carefully and you need a long time, turn it quickly and you overshoot. You will see the letter alpha for this piece from now on.</p>
+<p>The second half of the program changes one thing. The piece is always half, no matter how many times you have been there. After three ones and three tens the estimate is at 8.859. An honest average would be 5.5. So this version forgets what is long ago. Is that bad? At a lake where the fish move on, it is exactly right. There yesterday counts more than last year.</p>
 {note('The running average gives 4, 5, 5, 6, 5, exactly the plain average at each point, without storing the rewards. With a constant step size of 0.5 the estimate forgets the past: after three rewards of 1 and then rewards of 10 it climbs to 8.859 within three pulls. A constant step size suits arms whose payouts drift over time.', 'exam')}
 {fxs(fx('Running average', 'Q<sub>n+1</sub> = Q<sub>n</sub> + (r<sub>n</sub> &minus; Q<sub>n</sub>) / n', 'New estimate = old + step &times; (target &minus; old).', key=True),
      fx('Constant step size', 'Q<sub>n+1</sub> = Q<sub>n</sub> + &alpha;(r<sub>n</sub> &minus; Q<sub>n</sub>)', 'Weights reward k pulls ago by &alpha;(1 &minus; &alpha;)<sup>k</sup>.'),
@@ -129,12 +139,18 @@ K.lesson('idea', 'The bandit problem and running averages', f'''
 ''', kw=['multi armed bandit', 'arm', 'action value', 'running average', 'incremental update', 'constant step size', 'regret'])
 
 K.lesson('egreedy', 'Greedy and epsilon greedy', f'''
+<h3>The one who found a good place on the first day</h3>
+<p>The simplest rule: always go where it has been best so far. It sounds sensible. The trouble is only that &ldquo;best so far&rdquo; can rest on a single lucky morning.</p>
 {src('Sutton and Barto (2018) section 2.3, the 10 armed testbed.')}
 {viz('mlbandit')}
+<p>In the animation there are four machines with hidden chances. Take the rule Greedy first and seed 2. One arm pays out early, and from then on nothing else happens. The best one, 0.7, is standing next to it and is never touched. It is like a person who goes to the same restaurant for thirty years because the soup was good on the first day. Then change to ε greedy and look at how all the estimates slowly get better. Then UCB, we will come to it in a moment.</p>
 {wwh('<b>Greedy</b> always pulls the arm with the highest estimate. <b>&epsilon; greedy</b> does the same most of the time but, with a small chance &epsilon;, pulls an arm at random.',
      'Greedy can lock onto a worse arm forever after one lucky early reward, because it never tests the others again. A little random exploration keeps every estimate improving, so the best arm is found eventually.',
      'Pick &epsilon; between 0.01 and 0.1 for a start. Lower &epsilon; wastes less once the best arm is known but finds it more slowly. A common improvement is to lower &epsilon; over time, or to start all estimates optimistically high so that every arm gets tried early.')}
+<p>The remedy is almost ridiculous: one tosses dice now and then. With a small chance, called epsilon, one does not take the best one but any one. In nine out of ten mornings the favourite jetty, in one out of ten any at all.</p>
 {run('epsilon_greedy')}
+<p>500 experiments with 1,000 pulls each. Whoever never tries anything out finds the best arm in only 25 per cent of cases. With five arms chance alone would have been 20. With 1 per cent of trying out it is 42.3, with 10 per cent it is 68. And with 30 per cent it goes down a little again, 66.1, and the average reward falls from 0.705 to 0.68. This person knows perfectly well which one is the best. But they keep running off to the others, because the dice say so.</p>
+<p>So a little curiosity is worth a great deal, and too much costs again. Where the middle lies depends on how much time you have. With ten days by the lake you can afford one or two experiments. If you live there, twenty.</p>
 {note('Averaged over 500 experiments of 1,000 pulls, greedy chooses the best arm only 25% of the time and earns 0.497 per pull. &epsilon; = 0.1 earns the most, 0.705, picking the best arm 68% of the time. &epsilon; = 0.3 explores too much: it knows the best arm but still pulls a random one 30% of the time.', 'exam')}
 {table(['Rule', 'Explores by', 'Weakness'], [
     ['Greedy', 'Never', 'Stuck on an early lucky arm'],
@@ -142,45 +158,66 @@ K.lesson('egreedy', 'Greedy and epsilon greedy', f'''
     ['Optimistic start', 'High first estimates force early tries', 'Only helps at the start'],
     ['UCB', 'Bonus for rarely pulled arms', 'Needs a bonus size c'],
     ['Thompson sampling', 'Random draws from beliefs', 'Needs a model of the rewards']])}
+<p>An obvious improvement: be very curious at the beginning and less and less so later. Set epsilon to 0.5 on the first day, then lower it. Children do it the same way, by the way. A three-year-old puts everything in their mouth. A sixty-year-old knows what they like.</p>
 ''', kw=['greedy', 'epsilon greedy', 'exploration rate', 'optimistic initial values', '10 armed testbed'])
 
 K.lesson('ucb', 'Upper confidence bounds: optimism under uncertainty', f'''
+<h3>The benefit of the doubt</h3>
+<p>Tossing dice has something stupid about it. It tries out the worst arm just as often as the second best. If you have been to jetty two fifty times and have never caught anything, you do not need to go there again. If you have been to jetty three only once, you do.</p>
 {src('Auer, Cesa-Bianchi and Fischer, Finite-time Analysis of the Multiarmed Bandit Problem (2002), and Lai and Robbins (1985).')}
+<p>So one should not be curious about everything but about what one does not know yet. This is what UCB does. Each arm gets its average and on top of it a bonus, which is larger the less often it has been tried. It thinks: &ldquo;This jetty has given me 0.5 fish so far. But I have only been there four times. It could be 1.5.&rdquo; And it takes the one that could be the best in the best case.</p>
+<p>Think of a new colleague. If you only judge them by their first day, and it was a bad one, you will never ask them again. The optimist says: &ldquo;I have seen one day. That is not enough. Let us ask them a few more times.&rdquo; After thirty days they no longer say that. By then they know. So the benefit of the doubt is not a gift. It is a loan that is only valid as long as there is doubt.</p>
+<p>If it really is good, wonderful. If not, the bonus has shrunk after this visit, and next time somebody else is in front. So the optimist always wins something: either fish or knowledge.</p>
 {wwh('<b>UCB</b> scores each arm by its estimate plus a bonus for uncertainty: Q(a) + c &radic;(ln t / N(a)). It pulls the arm with the highest score. An arm that has been pulled rarely has a big bonus, so it gets tried. As N(a) grows the bonus shrinks and the score settles on the true mean.',
      'Unlike &epsilon; greedy, UCB explores where it matters: it stops testing arms that are clearly bad and keeps testing arms that might still be best. Its regret grows only like log T, which Lai and Robbins proved is the best possible order.',
      'Pull every arm once, then always pull the arm with the highest Q + bonus. Tune c: about &radic;2 is the classic choice for rewards between 0 and 1, and noisy rewards may need another value. Too large a c explores too much, too small acts greedy.')}
 {run('ucb')}
+<p>What is measured here is the regret: how much did I lose compared with somebody who knew the best arm from the start? Tossing dice with 10 per cent: 141.2. UCB with a bonus of 1: 67.3, less than half. But with a bonus of 2: 167.7, worse than the dice. This optimist is so optimistic that they keep going back to places that have disappointed them a hundred times.</p>
+<p>And with 0.5 it is 96.2. So the knob is important here as well. There is no method without a knob, there are only methods where people forget to mention it.</p>
 {note('Over 2,000 pulls, UCB with c = 1 loses 67.3 in regret, about half of &epsilon; greedy’s 141.2. But c = 2 does worse than &epsilon; greedy (167.7) because its bonus keeps forcing pulls of bad arms, and c = 0.5 lands in between (96.2). UCB is better in principle, yet its bonus size still has to fit the noise in the rewards.', 'exam')}
 {fxs(fx('UCB score', 'A<sub>t</sub> = argmax<sub>a</sub> [Q(a) + c &radic;(ln t / N(a))]', 'Optimism in the face of uncertainty.', key=True),
      fx('UCB1', 'Q(a) + &radic;(2 ln t / N(a))', 'Auer and colleagues, rewards in [0, 1].'),
      fx('Hoeffding bound', 'P(&mu; &gt; Q + u) &le; e<sup>&minus;2 N u<sup>2</sup></sup>', 'Where the bonus comes from.'))}
+<p>The name contains the word &ldquo;bound&rdquo;, and with that you have understood the formula too. From a few attempts one can calculate how high the truth could be at most, if one was not extremely unlucky. This upper edge is what is compared. The more attempts, the lower the edge comes down, until it is close to the average.</p>
 ''', kw=['UCB', 'upper confidence bound', 'UCB1', 'optimism in the face of uncertainty', 'logarithmic regret', 'Hoeffding inequality'])
 
 K.lesson('thompson', 'Thompson sampling and A/B tests', f'''
+<h3>Drawing lots with loaded dice</h3>
+<p>There is an even older idea, from the year 1933, and it is the most elegant. For each arm you do not have a single number in your head but an entire cloud of possibilities. &ldquo;This one is probably around 5 per cent, but 3 or 8 would not surprise me.&rdquo; Now draw one value at random from each cloud, and take the arm whose draw was the highest.</p>
 {src('Thompson (1933), Chapelle and Li, An Empirical Evaluation of Thompson Sampling (NeurIPS 2011), and Russo and colleagues, A Tutorial on Thompson Sampling (2018).')}
+<p>What does this achieve? If you know an arm very well, its cloud is narrow and the draw almost always the same. If you hardly know it, the cloud is wide, and sometimes a very high value is drawn. Then it gets a chance. If an arm is certainly bad, its whole cloud is so far down that it never wins. Curiosity arises all by itself, exactly as strong as it needs to be, and nobody has to turn a knob.</p>
 {viz('mlthompson')}
+<p>In the second animation you see the clouds as curves. At the beginning they are all flat, since everything is possible. With every visitor one of them becomes a little narrower. Try the two designs with 0.5 and 0.52. They stay side by side for a long time, and this is correct, because nobody could tell them apart after so few visitors. Then the case with 0.8 against 0.1. After a few dozen it is decided.</p>
 {wwh('<b>Thompson sampling</b> keeps a probability distribution of belief about each arm’s mean. For click or no click rewards this is a <b>Beta</b>(wins + 1, losses + 1) curve. Each round it draws one random value from every arm’s curve and pulls the arm with the highest draw. The chance an arm is pulled equals the chance it is the best, given the data so far.',
      'It is simple, needs no bonus size, and in practice often matches or beats UCB. Companies use it to choose between web page designs, ads and recommendations, because it moves traffic to the winner while the test is still running, instead of wasting half the visitors on losers as a fixed A/B test does.',
      'Start every arm at Beta(1, 1), the flat curve. After a click add 1 to wins, after no click add 1 to losses. Each round draw, pick the largest, show, update. For rewards that are not 0 or 1, use other prior and posterior pairs such as normal curves.')}
 {run('thompson')}
+<p>Three versions of a web page, with 4, 5 and 7 per cent clicks. 5,000 visitors. The classic way: half the visitors are divided evenly, then a winner is chosen, and everybody sees it. This gives 305.3 clicks. Drawing lots gives 323. If one had known the best from the start, it would have been 350.</p>
+<p>Look at how many people had to see the worst version. In the classic way 844, here 354. If this is about colours of buttons, that is a detail. If it is about two medicines, then those are 490 people who did not get the worse one.</p>
 {note('Over 5,000 visitors and 200 repeats, Thompson sampling earned 323 clicks against 305.3 for an A/B test that split the first half of visitors evenly and then showed the winner. Thompson showed the worst design only 354 times on average, against 844 in the A/B test. The best possible was 350. The A/B test gives a cleaner statistical answer, Thompson gives more clicks while learning.', 'exam')}
 {table(['', 'Fixed A/B test', 'Bandit (Thompson or UCB)'], [
     ['Traffic split', 'Fixed, often even', 'Shifts towards the winner as data arrives'],
     ['Lost reward while testing', 'High', 'Low'],
     ['Clean significance test', 'Yes', 'Harder, the samples are not balanced'],
     ['Best for', 'Learning which is better, with a clear answer', 'Earning while learning, many options, short campaigns']])}
+<p>So why does anybody still do the classic test? Because at the end it gives a clean answer. &ldquo;Version C is better, and we are 95 per cent sure.&rdquo; With drawing lots the bad version has been seen by so few that one hardly knows anything about it. If you want to learn something and publish it, divide evenly. If you want to earn something while you learn, draw lots.</p>
 ''', kw=['Thompson sampling', 'Beta distribution', 'posterior sampling', 'Bayesian bandit', 'A/B testing', 'adaptive experiments'])
 
 K.lesson('contextual', 'Contextual bandits and where bandits fit', f'''
+<h3>In the rain a different jetty</h3>
+<p>After five days by the lake you notice something. When it rains, the third jetty is the best. When the sun is shining, the first. There is no best jetty. There is only a best one for today.</p>
 {src('Li, Chu, Langford and Schapire, A Contextual-Bandit Approach to Personalized News Article Recommendation (WWW 2010).')}
 {wwh('A <b>contextual bandit</b> sees some features (the context) before each choice, such as the user’s device, time and history, and learns which arm is best for each context. <b>LinUCB</b> models each arm’s expected reward as a linear function of the context and adds a UCB style bonus for uncertainty.',
      'The best headline for a phone user at night may differ from the best one for a desktop user at noon. Contextual bandits personalise, yet stay simpler than full RL because one choice does not change the next context.',
      'Plain bandit: one state, no context. Contextual bandit: a context each round, but actions do not affect the future. Full RL: actions change the next state. Choose the simplest one that fits the problem.')}
+<p>How much does one learn about each situation? If you keep a separate list for every weather, every hour and every month, then each list has only two entries, and you are at the beginning again. So one lets the situations share something. LinUCB assumes a straight line: a little more rain, a little better for jetty three. What was learned in drizzle then also helps in a downpour.</p>
+<p>What you see before the choice is called the context: weather, time, month. The task is now not &ldquo;which arm?&rdquo; but &ldquo;which arm in this situation?&rdquo; A newspaper that chooses its top story sees whether somebody is reading on their phone on the way to work or on the sofa on Sunday. It does not learn one favourite article but a rule.</p>
 {steps('LinUCB in four lines', [
     'For each arm a keep A<sub>a</sub> = I (a d by d matrix) and b<sub>a</sub> = 0 (a vector), where d is the number of context features.',
     'For context x, estimate &theta;<sub>a</sub> = A<sub>a</sub><sup>&minus;1</sup> b<sub>a</sub> and score p<sub>a</sub> = &theta;<sub>a</sub> &middot; x + &alpha; &radic;(x<sup>T</sup> A<sub>a</sub><sup>&minus;1</sup> x).',
     'Pull the arm with the highest score and observe reward r.',
     'Update that arm: A<sub>a</sub> &larr; A<sub>a</sub> + x x<sup>T</sup> and b<sub>a</sub> &larr; b<sub>a</sub> + r x.'])}
+<p>The last line of the table shows where this chapter ends. With the jetties, what I do today changes nothing about tomorrow. The lake is the same. But if I take so many fish today that there are none left tomorrow, then today&rsquo;s choice has changed tomorrow&rsquo;s world. At that moment it is no longer a bandit, and you need the rest of this part of the course.</p>
 {table(['Problem', 'States', 'Context', 'Actions change the future'], [
     ['Multi armed bandit', 'One', 'No', 'No'],
     ['Contextual bandit', 'One per round', 'Yes', 'No'],
@@ -188,6 +225,7 @@ K.lesson('contextual', 'Contextual bandits and where bandits fit', f'''
 ''', kw=['contextual bandit', 'LinUCB', 'personalisation', 'bandit vs reinforcement learning'])
 
 K.lesson('versus', 'Bandit strategies compared', f'''
+<h3>Four holidaymakers</h3>
 {versus('Four ways to choose an arm', ['', 'Greedy', '&epsilon; greedy', 'UCB', 'Thompson sampling'], [
     ['Explores', 'No', 'At random, a fixed share', 'Where uncertainty is high', 'In proportion to the chance of being best'],
     ['Settings', 'None', '&epsilon;', 'c', 'A prior'],
@@ -195,9 +233,12 @@ K.lesson('versus', 'Bandit strategies compared', f'''
     ['Randomness', 'None', 'Yes', 'None, deterministic', 'Yes'],
     ['Typical use', 'Never alone', 'A quick baseline', 'Theory and simple systems', 'Web experiments, ads']],
     'use Thompson sampling or UCB for real problems and &epsilon; greedy as a baseline. Never rely on pure greedy.')}
+<p>The first stays at the jetty where he caught something first. The second rolls dice every morning. The third goes wherever it could be best. The fourth listens to her gut feeling, which knows exactly how unsure it is.</p>
+<p>If you need a starting point in practice, take drawing lots when the answer is yes or no, such as clicks. It has hardly any knobs and copes well when the answers come in late, for example only in the evening. UCB if you want to be able to explain exactly why something was chosen. The dice if you want to have something running in ten minutes. And greedy only if the arms are already well known.</p>
 ''', kw=['epsilon greedy vs UCB', 'UCB vs Thompson sampling', 'bandit comparison'])
 
 K.lesson('maths', 'The maths, all in one place', f'''
+<h3>Everything on one card</h3>
 {fxs(fx('Action value', 'q*(a) = E[R<sub>t</sub> | A<sub>t</sub> = a]', 'The true mean of arm a.', key=True),
      fx('Sample average', 'Q<sub>t</sub>(a) = (sum of rewards from a) / N<sub>t</sub>(a)', 'Converges to q*(a) by the law of large numbers.'),
      fx('Incremental form', 'Q &larr; Q + (1/N)(r &minus; Q)', 'Any step size &alpha;<sub>n</sub> with &Sigma; &alpha;<sub>n</sub> = &infin; and &Sigma; &alpha;<sub>n</sub><sup>2</sup> &lt; &infin; converges.', key=True),
@@ -211,15 +252,29 @@ K.lesson('maths', 'The maths, all in one place', f'''
     eq('Arm A: 0.6 + &radic;(4.605 / 25) = 0.6 + 0.429 = 1.029'),
     eq('Arm B: 0.5 + &radic;(4.605 / 4) = 0.5 + 1.073 = 1.573'),
     'UCB pulls arm B: its estimate is lower but much less certain.'])}
+<p>A has 0.6 after 25 attempts, B only 0.5 after 4. Nevertheless B is chosen, 1.573 against 1.029. This feels wrong at first. But ask yourself what you know about B. Four attempts are almost nothing. If B turns out to be bad, you have lost one attempt. If you never test it again and it is good, you lose a little every day for the rest of the holiday.</p>
 {deep('Why UCB’s regret is logarithmic', '<p>Hoeffding’s inequality says that after N pulls the sample mean is more than u below the true mean with chance at most e<sup>&minus;2Nu<sup>2</sup></sup>. Choosing u = &radic;(2 ln t / N) makes that chance at most t<sup>&minus;4</sup>, so with high probability every arm’s score is above its true mean. A worse arm with gap &Delta; is then pulled only while its bonus exceeds &Delta;, that is while N &lt; 8 ln t / &Delta;<sup>2</sup>. Summing over arms gives regret at most about &Sigma; 8 ln T / &Delta;<sub>a</sub> plus a constant, which matches the Lai and Robbins lower bound up to constants. Thompson sampling has the same order of regret (Agrawal and Goyal, 2012).</p>')}
+<p>The box says that the regret grows only logarithmically. In everyday language: from the tenth to the hundredth attempt you pay a certain amount of tuition. From the hundredth to the thousandth you pay only the same amount once more, although that is ten times as many attempts. So each single one becomes cheaper and cheaper. Dice with a fixed epsilon, on the other hand, pay the same every day, for ever.</p>
+<h3>A second example: the soup van in Lublin</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Lublin Agnieszka drives a van with soup to an office district at midday. She has five recipes, and there is only one large pot, so there is one soup each day. She wants to know which goes best. What she counts are the portions sold.</p>
+<p>On Monday lentil, 61. On Tuesday beetroot, 48. On Wednesday mushroom, 74. On Thursday she cooks mushroom again, of course. And on Friday as well. After three weeks she has cooked mushroom twelve times. Her son Kacper looks at the slips of paper. &ldquo;You&rsquo;ve never made the pumpkin one.&rdquo; &ldquo;But the mushroom one is going so well.&rdquo; &ldquo;Better than what? You&rsquo;ve tried two others, once each. And that Tuesday it was pouring.&rdquo;</p>
+<p>He makes a plan for her with the benefit of the doubt. Pumpkin has never been tried, so it comes first: 69. Then tomato: 80. Then beetroot again, this time in dry weather, 72. Suddenly mushroom, with an average of 71, is only in the middle.</p>
+<p>After two months the order is quite clear. Tomato 78, mushroom 71, pumpkin 70, beetroot 66, lentil 60. The plan now cooks tomato on three out of five days. Lentil appears once in three weeks, simply to check whether it is still true.</p>
+<p>In November it is no longer true. Lentil comes round by chance on a cold day and sells 88 portions. &ldquo;Broken,&rdquo; says Agnieszka. &ldquo;No,&rdquo; says Kacper, &ldquo;winter.&rdquo; The average from the summer had been sitting on the number like a lid. They change two things. What is more than six weeks old counts only half from now on. And on the slip of paper it now also says how cold it was. Below five degrees lentil is far ahead, above twenty tomato. That is a context, and with it both are right.</p>
+<p>In the evening he adds up what it all cost. The days on which they tried out something bad: perhaps 150 portions in half a year. The days on which they sold more than with eternal mushroom soup: over 700.</p>
+<h3>A wrong belief: trying things out is a waste</h3>
+<p>On the day itself it always looks like that. Whoever orders something new and does not like it is annoyed. But the disappointment lasts one lunch, and the knowledge lasts for years. On the other hand, the loss of somebody who never tries anything is invisible. Nobody sends you a bill for the soup that you have never cooked.</p>
 ''', kw=['action value', 'sample average', 'step size conditions', 'UCB regret', 'Beta posterior', 'Lai Robbins bound'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the jetty to the weather</h3>
 {ladder(
     '<p>A bandit means choosing again and again between options with unknown payouts, trying some and using the best one found.</p>',
     '<p>Keep running averages, implement greedy, &epsilon; greedy, UCB and Thompson sampling, and measure average reward and regret.</p>',
     '<p>Tune &epsilon; and c, explain why UCB and Thompson sampling have logarithmic regret, handle drifting arms with constant step sizes, and compare bandits with A/B tests.</p>',
     '<p>Study contextual bandits such as LinUCB, regret lower bounds, adversarial bandits (EXP3), best arm identification, and off policy evaluation from logged bandit data.</p>')}
+<p>First you keep an average that you improve by a piece of the surprise. Then you roll dice sometimes, so that you do not get stuck. After that you are only curious where you know little. Then you draw lots from your own uncertainty. And at the end you look out of the window before you decide.</p>
 {grow('Explain the explore or exploit trade off.',
       'Build and compare bandit algorithms.',
       'Analyse regret and design adaptive experiments.')}
@@ -302,6 +357,8 @@ K.lesson('leetcode', 'LeetCode practice', leet('<p>Bandits compare estimates and
          kw=['LeetCode', 'argmax', 'reservoir sampling', 'rejection sampling', 'randomised algorithms'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What you should take with you</h3>
+<p>A bandit is the same choice over and over again, with an unknown outcome. New opinion is old opinion plus a piece of the surprise. Whoever always takes the best one so far easily gets stuck. A little chance helps, too much costs. It is better to be curious about what one hardly knows. Drawing lots from the clouds does this by itself. And if the best depends on the situation, look at the situation first.</p>
 {recap([
     'A <b>bandit</b> has one state and k arms with unknown means. Maximise total reward, or equally minimise <b>regret</b>.',
     'Estimate each arm with a running average Q &larr; Q + (r &minus; Q)/N, or a constant step size for drifting arms.',
@@ -310,6 +367,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>Thompson sampling</b> draws from Beta beliefs and pulls the best draw. It beats fixed A/B tests on reward during the test.',
     '<b>Contextual bandits</b> such as LinUCB choose per context. Full RL adds states that actions change.'],
     'Reinforcement 1.3 covers Markov decision processes: states, transitions, value functions and the Bellman equations.')}
+<p>Something for today: think of something you always do in the same way, your lunch, your way home, the brand of coffee. Ask yourself how many alternatives you have really tried, and how often. If the answer is &ldquo;one, once, years ago&rdquo;, then today is a good day for a random number.</p>
 {files('Three tasks: running estimates, a UCB choice, and the long run reward of &epsilon; greedy.')}
 ''', kw=['summary', 'recap'])
 
