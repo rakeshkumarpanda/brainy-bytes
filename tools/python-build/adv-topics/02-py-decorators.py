@@ -368,6 +368,10 @@ K.lesson('count', 'Decorators that keep state', f'''
     ['Works on methods', 'Yes', 'Needs extra work (__get__)', 'Yes'],
     ['Best for', 'Simple counters and flags', 'Complex state', 'Private state']],
     'a function decorator with wraps is the usual choice. A class decorator object shines when the state is big.')}
+<h3>When the outer office is in the way</h3>
+<p>A decorator hides something, that is its purpose. In looking for a mistake this can be a nuisance. You go through the function step by step and suddenly find yourself in a <code>wrapper</code> which you did not write.</p>
+<p>With <code>functools.wraps</code> there is a back door. The original function lies under <code>function.__wrapped__</code>. You can call it directly, without the outer office. This is useful in tests: check the calculation without waiting for the three repeated attempts, and check the repeated attempts separately with a tiny function that always fails.</p>
+<p>And ask yourself with every decorator of your own: would somebody who reads only the line with the <code>@</code> guess what happens? <code>@login_required</code> can be guessed by everybody. <code>@process</code> by nobody. The name plate on the door has to be honest, because hardly anybody goes in to look.</p>
 ''', kw=['stateful decorator', 'function attribute', 'class as decorator', '__call__', 'class decorator', 'registry'])
 
 K.lesson('factory', 'Decorators with arguments', f'''
