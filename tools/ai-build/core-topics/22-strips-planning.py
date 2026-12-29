@@ -71,6 +71,7 @@ K.lesson('strips', 'STRIPS: actions with preconditions, add lists and delete lis
 <p>And the state of the world is simply a slip of paper with facts on it. &ldquo;C is on A. A is on the table. The top of B is clear.&rdquo; An action crosses out a few lines and writes a few new ones. That is all. What is not on either of the two lists stays as it is. The big frame problem from the last chapter has been solved by an agreement.</p>
 {fxs(fx('Applying an action', 'RESULT(s, a) = (s − DEL(a)) ∪ ADD(a), if PRE(a) ⊆ s', 'Delete first, then add.', key=True))}
 <p>Delete first, then add. The order matters if the same fact is on both lists. Think of changing the water in a vase: first the old out, then the new in.</p>
+<p>Go through the frying with this formula once. On the slip it says: two eggs, pan warm, bread on the table. &ldquo;Fry&rdquo; needs two eggs and a warm pan, both are there, so it is allowed. Now cross out &ldquo;two eggs&rdquo;. Add &ldquo;fried egg&rdquo;. What is left is: pan warm, bread on the table, fried egg. The bread was not mentioned, so it is still there. If you now want to bake a cake and the card for the cake says &ldquo;two eggs&rdquo;, the planner knows immediately that somebody has to go shopping first.</p>
 {table(['Domain', 'Action schema (PDDL style)'], [
     ['Blocks world', 'Move(b, x, y): PRE On(b, x) ∧ Clear(b) ∧ Clear(y). ADD On(b, y) ∧ Clear(x). DEL On(b, x) ∧ Clear(y)'],
     ['Blocks world', 'MoveToTable(b, x): PRE On(b, x) ∧ Clear(b). ADD On(b, Table) ∧ Clear(x). DEL On(b, x)'],
@@ -122,6 +123,7 @@ K.lesson('heur', 'Heuristics for planning', f'''
     ['Sub goal independence', 'sum (or max) of the costs of the goals solved one at a time', 'Max is admissible, sum is not']])}
 <p>If one forgets the first, everything can be done immediately. Then one only has to count the wishes that are still open. That is quick, but it is a very rough estimate.</p>
 <p>If one forgets the third, nothing ever gets used up. That is a wonderful world. You fry two eggs and still have two eggs. You lend out your bike and still have it. Everything one has ever reached stays. In this world one can never do anything wrong, one can only collect. And that is why planning is much easier there. How many steps it takes in the wonderful world is an astonishingly good estimate of how many it takes in the real one.</p>
+<p>What does one do with such an estimate? The same as with A*. In every world the planner has several dozen actions to choose from. For each it calculates how far it would still be in the wonderful world, and it goes on with the one that promises the least. In this way it is led past thousands of useless actions without anybody having told it what is useful. It is the same idea as Manhattan distance with the sliding tiles, only that here the machine has invented the distance itself.</p>
 {steps('Heuristics for the Sussman anomaly (true cost 3)', [
     'Unsatisfied goals: On(A, B) and On(B, C). Ignore preconditions: h = 2.',
     'Ignore delete lists: MoveToTable(C, A) gives Clear(A). Move(A, Table, B) gives On(A, B). Clear(B) is never deleted, so Move(B, Table, C) still runs and gives On(B, C).',
@@ -138,6 +140,7 @@ K.lesson('subgoal', 'Sub goals and the Sussman anomaly', f'''
      'Splitting a goal into parts makes each part easy. If the parts do not interact (they are independent), this is fast and gives a good plan.',
      'Pick a sub goal, plan for it from the current state, run the plan, then move to the next sub goal. If a later plan undoes an earlier sub goal (clobbers it), go back and achieve it again.')}
 <p>The first planner worked like this, one wish after another. And then somebody at the Massachusetts Institute of Technology found a problem with three blocks at which it fails. It is called the Sussman anomaly, and it is probably the smallest difficult problem in the history of the field.</p>
+<p>Everyday life is full of it. You want to have a tidy desk and an empty in-tray. If you tidy the desk first, you will have it full of paper again as soon as you go through the in-tray. If you go through the in-tray first, you cannot find any room on the desk. So one clears half the desk, goes through the letters, and then tidies the rest. Nobody would describe this as an anomaly. One simply does it.</p>
 {steps('The Sussman anomaly: start C on A, A and B on the table. Goal On(A, B) ∧ On(B, C)', [
     'Order 1, On(A, B) first: move C to the table, put A on B. Now B is under A. To get On(B, C), A must come off B, which undoes On(A, B).',
     'Order 2, On(B, C) first: put B on C. Now A is under C, which is under B. To get On(A, B), C must come off A, so B must come off C first, which undoes On(B, C).',
