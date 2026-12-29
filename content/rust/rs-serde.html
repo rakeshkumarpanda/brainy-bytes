@@ -48,6 +48,10 @@
 <p>Notice how little JSON knows: texts, numbers, yes and no, nothing, lists, and things with names. That an age has to lie between 0 and 255 is not written there. This knowledge is in your struct, and <code>serde</code> checks it when unpacking.</p>
 <h3>Why two packages</h3>
 <p><code>serde</code> itself does not know any JSON. It only knows how one goes through the boxes of a struct. The second package, <code>serde_json</code>, knows how to write down a number or a text in JSON. Because of this split the same <code>derive</code> also works for TOML, CSV and a dozen others. If you change the format, you change one line and not your structs.</p>
+<h3>Nested things</h3>
+<p>A student has a name, but also an address, and the address has a street and a town. In Rust this is a struct within a struct, and in JSON curly brackets within curly brackets. As long as both have the <code>derive</code>, you do not have to do anything else. It goes down as many levels as you like.</p>
+<p>Lists, maps and boxes work by themselves as well. A <code>Vec</code> becomes square brackets, a <code>HashMap&lt;String, u32&gt;</code> becomes a thing with names, and an <code>Option</code> becomes the value or <code>null</code>. A pair becomes a list with two entries. Once you have seen these five, you can write down the struct for nearly any JSON just by looking at it.</p>
+<p>If the outer brackets annoy you, there is <code>#[serde(flatten)]</code>. It lays the boxes of an inner struct directly into the outer one. This is handy if ten kinds of messages all begin with the same three boxes.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="attrs" data-l="attrs" hidden><div class="cv-lno">Lesson 2 of 5</div><h2>Shaping the data with attributes</h2>
 <h3>The interpreter for small differences</h3>
 <p>Your cousin writes the date with the month first, and you write the day first. You mean the same thing. Somebody in between who knows this saves you a lot of trouble.</p>
@@ -67,6 +71,10 @@
 <p>For a settings file it is the other way round. If somebody writes <code>prot = 9090</code> instead of <code>port</code>, then with the lenient way nothing happens, the program runs on the standard port, and the person searches for an hour. With <code>deny_unknown_fields</code> it says at the start: unknown field <code>prot</code>, expected <code>port</code>. So: lenient towards machines, strict towards people.</p>
 <h3>Changing something later on</h3>
 <p>Files live longer than programs. Last year&rsquo;s file does not know the box that you add today. So give new boxes a <code>default</code>, and never change the meaning of an old one. If you want to rename something, <code>#[serde(alias = "old_name")]</code> helps, and it accepts both. This way version 5 of your program can still read what version 1 wrote.</p>
+<h3>Dates, and other things without a shape</h3>
+<p>JSON has no dates. So everybody writes them the way they like: &ldquo;03/04/2026&rdquo;, &ldquo;2026-04-03&rdquo;, or as the number of seconds since 1970. With the first one nobody knows whether it is the third of April or the fourth of March.</p>
+<p>There is an agreement that you should stick to: year, month, day, from large to small, <code>2026-04-03T09:30:00Z</code>. The Z at the end says that it is world time. The packages <code>chrono</code> and <code>jiff</code> can read and write it with <code>serde</code> without you having to do anything. If somebody sends a different form, you write a small function and hang it on the box with <code>#[serde(with = "...")]</code>.</p>
+<p>Very large numbers are a second trap. JavaScript can only represent whole numbers exactly up to 9,007,199,254,740,991. If your numbers are larger, for example random ones with 64 bits, send them as text. Otherwise on the website the last digits change, and it looks as though the order did not exist.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="errors" data-l="errors" hidden><div class="cv-lno">Lesson 3 of 5</div><h2>When the data is wrong</h2>
 <h3>The customs officer who writes down the reason</h3>
 <p>If a parcel is not let through, it matters what is written on the slip. &ldquo;Refused&rdquo; does not help anybody. &ldquo;The value is missing on line 9&rdquo; does.</p>
@@ -84,6 +92,9 @@
 <div class="note note-warn"><b>Common mistake</b><div>serde_json::Value is handy for exploring unknown JSON, but you lose the checks. Indexing a missing key gives Null instead of an error. Move to a typed struct as soon as you know the shape.</div></div>
 <h3>From exploring to a struct</h3>
 <p>A sensible way of working: first fetch the answer as a <code>Value</code> and print it nicely. Look at two or three real ones, including an odd one. Then write the struct with only those boxes that you need. The rest is ignored. An answer with 140 boxes often becomes a struct with six.</p>
+<h3>Say where it was</h3>
+<p>"missing field <code>celsius</code> at line 1 column 9" is good if there is one file. If 300 files are read, the most important thing is missing, namely the name. So add it: with <code>anyhow</code> it is <code>.with_context(|| format!("reading {path}"))</code>. Then the message says both, which file and what in it.</p>
+<p>In lists it is similar. If out of 5,000 rows one is wrong, should all of it fail. For an import that a person is watching, it is more pleasant to read them all, count the good ones and show the bad ones with their line number. With CSV this is easy, since the reader hands out the rows one by one, and each one is a <code>Result</code> of its own. A chain with <code>partition</code>, as in the chapter on iterators, makes two heaps out of them.</p>
 <nav class="cv-lnav"></nav></article><article class="cv-lesson" id="formats" data-l="formats" hidden><div class="cv-lno">Lesson 4 of 5</div><h2>Enums, TOML and CSV</h2>
 <h3>The same wardrobe in different boxes</h3>
 <p>Whether you wrap something in paper, in foil or in a wooden box depends on where it is going. The wardrobe stays the same.</p>
@@ -102,8 +113,12 @@
 <p>For amounts of money, by the way, <code>f64</code> is fine in an example and wrong in a cash register. Count in cents, or take a package for decimal numbers.</p>
 <div class="vs"><div class="vs-h">Which format</div><div class="tw"><table class="cvt "><thead><tr><th></th><th>JSON</th><th>TOML</th><th>CSV</th><th>bincode or postcard</th></tr></thead><tbody><tr><td>Good for</td><td>Web APIs</td><td>Config files</td><td>Tables and spreadsheets</td><td>Fast binary storage</td></tr><tr><td>People can read it</td><td>Yes</td><td>Yes, very easily</td><td>Yes</td><td>No</td></tr><tr><td>Crate</td><td>serde_json</td><td>toml</td><td>csv</td><td>bincode, postcard</td></tr></tbody></table></div><p class="vs-v"><b>Bottom line:</b> One derive line works with all of them.</p></div>
 <h3>How large is it and how fast</h3>
-<p>A number with 4 bytes takes up to 10 characters in JSON, and in addition the name of its box in every single record. A list with 1 million measurements of the kind <code>{"id":1,"celsius":21.5}</code> is about 25 megabytes. In a binary format it is 12 or less, and reading it is several times faster.</p>
+<p>A number with 4 bytes takes up to 10 characters in JSON, and in addition the name of its box in every single record. A list with 1 million measurements of the kind <code>{"id":1,"celsius":21.5}</code> is about 28 megabytes. In a binary format it is 12 or less, and reading it is several times faster.</p>
 <p>Still, begin with JSON. You can read it, every tool can open it, and <code>serde_json</code> manages several hundred megabytes per second. Only when it is about millions of records between two programs that both belong to you does it make sense to switch. And thanks to <code>serde</code> the change is one line.</p>
+<h3>Data from people you do not know</h3>
+<p>If the text comes from the open internet, a bit of caution is needed. Somebody can send a list with a billion entries, and your program will dutifully rent memory until there is none left. So limit the length before reading. For a web server this is a setting, as you will see in the next chapter.</p>
+<p>Somebody can also nest brackets ten thousand levels deep. <code>serde_json</code> gives up at 128 and reports an error, instead of the tray overflowing. You do not need to do anything about this, but it is good to know why such a message exists.</p>
+<p>And pass on only what you mean to. If you write out a whole user from the database, the box with the password fingerprint goes along too. Put <code>#[serde(skip_serializing)]</code> on it, or better, use a separate struct for what goes out. Then a new secret box cannot slip out by accident.</p>
 <h3>A second example: the recipes of the bakery school in Gaziantep</h3>
 <p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
 <p>Elif looks after the recipes of a bakery school in Gaziantep. There are 430 of them. Up to now they were in a table, and each baker had a copy.</p>
