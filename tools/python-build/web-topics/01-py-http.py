@@ -237,6 +237,10 @@ K.lesson('urls', 'URLs: the address of a resource', f'''
 <p>What do you do if somebody searches for &ldquo;python & web&rdquo;? The <code>&amp;</code> already has a job in the address, it separates the wishes. So it has to be packed: <code>%26</code>. A blank becomes a plus or <code>%20</code>, and é becomes two pieces, because it consists of two bytes. <code>urlencode</code> does this for you. If you stick addresses together with f-strings, it goes well until the first person searches for &ldquo;Marks & Spencer&rdquo;.</p>
 {note('URLs may only contain a small set of characters. Others, like spaces, é or &amp; inside a value, must be <b>percent encoded</b>: each byte becomes % and two hex digits, so a space is %20 and é (2 bytes in UTF-8) is %C3%A9. Use urlencode or let requests do it with params=, never glue query text together by hand.', 'exam')}
 <p>The last two lines show how relative links work. From the page <code>/docs/intro.html</code> the link <code>api.html</code> leads to a neighbour in the same folder. <code>/api.html</code> with a stroke at the front begins again at the front door. This is the same as with files on your computer.</p>
+<h3>The way of a click</h3>
+<p>Let us put it together. You type in an address and press Enter. What happens in the next half second?</p>
+<ul><li>The browser takes the name of the house and asks DNS for the number. &ldquo;Where does example.com live?&rdquo; It remembers the answer for a while.</li><li>It goes to this number, to door 443, and says hello.</li><li>Both agree on a secret code, so that nobody on the way can read along. In doing so the house shows its identity card, the certificate.</li><li>Only now does the card go out: GET, address, headers.</li><li>The answer comes, a page. In it there are references to forty further things, pictures, fonts, programs. For each of them a new card goes out, several at the same time over the same line.</li></ul>
+<p>If a page is slow, the problem lies in one of these five steps. In the browser you can see with F12 how long each one took. This is far better than guessing.</p>
 ''', kw=['URL', 'scheme', 'host', 'port', 'path', 'query string', 'fragment', 'urlsplit', 'parse_qs', 'urlencode', 'percent encoding', 'urljoin'])
 
 K.lesson('message', 'Inside an HTTP message', f'''
@@ -262,7 +266,7 @@ K.lesson('message', 'Inside an HTTP message', f'''
 <h3>The stamp on the envelope</h3>
 {run('status_codes')}
 <p>You do not have to learn sixty numbers. The first digit says almost everything.</p>
-<ul><li>**2** means: all right.</li><li>**3** means: look over there.</li><li>**4** means: you have done something wrong.</li><li>**5** means: I have done something wrong.</li></ul>
+<ul><li>2 means: all right.</li><li>3 means: look over there.</li><li>4 means: you have done something wrong.</li><li>5 means: I have done something wrong.</li></ul>
 <p>This difference decides what you do next. With a 404 there is no point in asking again, the book will not be there in ten seconds either. With a 503 it is worthwhile, the server is only overloaded at the moment.</p>
 {table(['Range', 'Meaning', 'Common codes'], [
     ['1xx', 'Wait, more is coming', '101 Switching Protocols (WebSocket)'],
@@ -296,6 +300,9 @@ K.lesson('rest', 'REST: designing an API with resources', f'''
 {note('urllib.request.urlopen raises HTTPError for 4xx and 5xx answers. The requests library in the next chapters does not: it returns the response, and you call raise_for_status() when you want an exception.', 'exam')}
 <h3>Good error messages are part of the service</h3>
 <p>An answer of 400 without anything else is a slammed door. Somebody on the other side sits there and tries things out for an hour. <code>{{"error": "send JSON with a title"}}</code> is one line more work for you and saves that hour. But do not say too much either. The full error message from inside your program, with file names and lines, belongs in your log and not in the answer.</p>
+<h3>Versions, because people depend on you</h3>
+<p>In the address stood <code>/v1/</code>. What is that for? As soon as other people use your service, you can no longer change it as you like. If you rename <code>title</code> to <code>name</code>, ten programs that you do not know break tonight.</p>
+<p>Adding something is harmless. A new field hurts nobody who does not look at it. Renaming or removing is a break. For this you open a new counter, <code>/v2/</code>, and leave the old one open for a while, with a sign saying until when. Imagine that you are moving a bus stop. You do not just take the old sign away. You hang up a notice, and for some weeks the bus stops at both.</p>
 ''', kw=['REST', 'resource', 'endpoint', 'JSON API', 'Location header', 'stateless', 'versioning', 'pagination', 'urllib.request', 'HTTPError', 'http.server'])
 
 K.lesson('headers', 'Headers, cookies and caching', f'''
@@ -317,6 +324,9 @@ K.lesson('headers', 'Headers, cookies and caching', f'''
 <p>You ring up the library: &ldquo;I have edition 7 of the catalogue. Is there a newer one?&rdquo; &ldquo;No.&rdquo; You put down the receiver, and nobody had to send a parcel.</p>
 <p>This is what the lower part of the program shows. Each page has a label for its edition, an ETag. The browser sends along the one that it has. If it is still the same, the answer is 304, &ldquo;not changed&rdquo;, without contents. With a page that has large pictures that saves nearly everything.</p>
 {note('HTTP itself has no memory between requests. Logins work because the server gives the browser a session cookie or a token, and the client sends it back every time. Mark session cookies HttpOnly, Secure and SameSite, as in the example.', 'warn')}
+<h3>Logging in without cookies</h3>
+<p>For programs that talk to each other a wristband from the browser is not suitable. They use a token that is sent along in a header: <code>Authorization: Bearer ...</code>. It works like a hotel key card. Whoever holds it gets in, and nobody asks for a name. That is why it must only travel over an encrypted line, and why it should run out after a while.</p>
+<p>Both ways solve the same problem: a server without a memory has to recognise somebody. The browser does it with a cookie, because it sends that along by itself. A program does it with a header, because there it can decide for itself.</p>
 ''', kw=['headers', 'Content-Type', 'Accept', 'Authorization', 'User-Agent', 'cookies', 'Set-Cookie', 'session', 'Cache-Control', 'ETag', 'If-None-Match', '304', 'CORS'])
 
 K.lesson('maths', 'The maths: latency, bandwidth and caching', f'''
