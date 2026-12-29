@@ -237,17 +237,29 @@ print(list(reversed([1, 2, 3])), list(map(abs, [-1, 2])))
 ''')
 
 K.lesson('idea', 'Iterators and generators: one value at a time', f'''
+<h3>The sushi belt and the buffet</h3>
+<p>At a buffet everything is prepared before the first guest arrives. Forty platters, a long table, much work, and at the end half of it is left over. In a sushi restaurant the cook stands behind the counter. You take a plate from the belt, and he makes the next one. If you leave after three plates, only three were made.</p>
+<p>A list is the buffet. All the elements have to be there at the same time, and all need room. A generator is the cook. He makes one, waits, makes the next one, and he can go on for ever, because he never needs a large table.</p>
 {src('Python 3.14 glossary (iterable, iterator, generator), the iterator types and yield expressions documentation, inspect.getgeneratorstate, PEP 255, PEP 342, PEP 380, PCAP-31-03 block 5 and PCPP-32-101.')}
 {wwh('An <b>iterable</b> is anything you can loop over: a list, a string, a dict, a file, a range. An <b>iterator</b> is the object that walks through it and hands out the next value each time you call next(). A <b>generator</b> is the easiest way to write your own iterator: a normal function that uses <b>yield</b> instead of return.',
      'Building a full list before you use it costs memory and time. A million lines from a log file, an endless stream of sensor readings or every possible password cannot all sit in memory. Often you also only need the first few results. Iterators make values only when asked, so memory stays small and work stops as soon as you stop asking.',
      'Every for loop calls iter() once to get an iterator and then next() again and again until StopIteration is raised. A generator function returns a generator object. Each next() runs its body until the next yield, hands that value out and pauses, keeping all local variables. The next call continues from exactly that spot.')}
 {viz('pygen')}
+<p>There is nothing to choose in this animation. Take the Step button and compare steps 4 and 5. In step 4 the function has handed over a value and stopped in the middle. In step 5 it goes on in the line after, and its variable n still has its value. An ordinary function would have forgotten everything.</p>
+<h3>Who does the work in a for loop</h3>
 {run('protocol')}
+<p>You have written dozens of <code>for</code> loops. Now you see what goes on behind them. <code>iter(nums)</code> asks the list for somebody who will walk through it, an iterator. With <code>next(it)</code> you say to him: the next one, please. When nothing is left, he raises <code>StopIteration</code>. That is not an accident but his way of saying &ldquo;that was the last one&rdquo;.</p>
+<p>The part in the middle is a <code>for</code> loop taken apart. Get a walker, ask for the next one, stop at the signal. That is all there is to it. Each <code>for</code> in Python does exactly that, whether it is running over a list, a text or a file.</p>
 {note('iter(nums) gave a NEW iterator each time, so the first answer was False. An iterator returns itself from iter(), so the second was True. That is the whole difference: an iterable can make many iterators, an iterator is one walk that can be used once.', 'exam')}
 ''', kw=['iterable', 'iterator', 'iter', 'next', 'StopIteration', 'for loop', 'lazy', 'generator'])
 
 K.lesson('classes', 'Writing iterators as classes', f'''
+<h3>The museum and the guided tour</h3>
+<p>A museum can be visited as often as you like. A guided tour starts, goes through the rooms, and is over at the end. If you want to see everything again, you do not need a new museum, only a new tour.</p>
+<p>The museum is an iterable, something one can walk through. The tour is an iterator, a single walk.</p>
 {run('iterclass')}
+<p><code>Countdown</code> is a tour. The first <code>list(c)</code> gets 3, 2, 1. The second gets nothing, because the tour is over. <code>Shelf</code> is a museum. For each loop it hands out a new tour, and so everything is there the second time too.</p>
+<p>This is the most frequent mistake with this subject, and it is a silent one. There is no error message. The second loop simply does nothing. If one of your lists is suddenly empty, ask yourself whether it is perhaps a tour that somebody has already gone on.</p>
 {versus('Iterable or iterator', ['', 'iterable (like Shelf, list)', 'iterator (like Countdown)'], [
     ['Has __iter__', 'Yes, returns a NEW iterator', 'Yes, returns itself'],
     ['Has __next__', 'No', 'Yes'],
@@ -259,9 +271,16 @@ K.lesson('classes', 'Writing iterators as classes', f'''
 ''', kw=['__iter__', '__next__', 'iterator class', 'iterable class', 'exhausted', 'PEP 479'])
 
 K.lesson('generators', 'Generator functions and yield', f'''
+<h3>Handing over and stopping</h3>
+<p>It is laborious to write a walker as a class. Generators make it easy. You write an ordinary function and in the place of <code>return</code> you write <code>yield</code>. This word means: hand over this value, and stop here until somebody asks again.</p>
 {run('yieldfn')}
+<p>Look carefully at the first two lines of the output. <code>countdown(2)</code> was called, and &ldquo;start&rdquo; does not appear. Nothing has run yet. The state is GEN_CREATED: the cook is standing there, the knife still in the drawer. Only with the first <code>next</code> does he begin. After that GEN_SUSPENDED, he has handed over the plate and is waiting with the knife in his hand. At the end GEN_CLOSED.</p>
+<p>That &ldquo;start&rdquo; does not appear when calling surprises almost everybody. It has a consequence: a mistake in the function only becomes visible at the first <code>next</code> too, perhaps in a completely different place in the program.</p>
 {note('A function that contains yield anywhere is a generator function. Calling it runs nothing: the first line, print("start"), only ran at the first next(). After the last value the generator is closed, and list() on a used generator gives an empty list.', 'exam')}
+<h3>Without an end and yet not a mistake</h3>
 {run('infinite')}
+<p><code>while True</code> without a <code>break</code> is normally a sign of trouble. Here it is quite all right. The cook would go on for ever, but he only works when somebody asks. <code>islice</code> asks ten times and then leaves.</p>
+<p>At the bottom are the two numbers for which people use generators: 800 kilobytes for the finished list, 208 bytes for the cook. With a hundred times as many elements the list would have 80 megabytes and the cook still 208 bytes.</p>
 {versus('Three ways to produce a sequence', ['', 'return a list', 'iterator class', 'generator function'], [
     ['Lines of code', 'Few', 'Many (__init__, __iter__, __next__)', 'Few'],
     ['Memory for n items', 'Grows with n', 'Constant', 'Constant'],
@@ -272,7 +291,11 @@ K.lesson('generators', 'Generator functions and yield', f'''
 ''', kw=['yield', 'generator function', 'generator object', 'getgeneratorstate', 'infinite generator', 'fibonacci', 'islice', 'memory'])
 
 K.lesson('pipelines', 'Generator pipelines', f'''
+<h3>Three people at the washing-up</h3>
+<p>One washes, one dries, one puts away. A plate wanders from hand to hand. Nobody first washes all the plates and then hands over a mountain. The first plate is in the cupboard while the second is still in the water.</p>
 {run('pipeline')}
+<p>Three generators one behind the other: read, sort out, cut. When &ldquo;pipeline built&rdquo; appears, not a single line has been read. Then somebody asks at the end of the chain for two results. The question goes backwards through all three, and one line is fetched. It is INFO, does not pass, the next one. At line 4 the second error has been found, and that is where it ends. &ldquo;WARN slow&rdquo; was never read.</p>
+<p>With six lines this does not matter. With a log file of 60 gigabytes it is the difference between a second and an hour, and between &ldquo;works&rdquo; and &ldquo;memory full&rdquo;.</p>
 {note('Building the pipeline read nothing. Asking for 2 errors read only 4 lines and never touched "WARN slow" or the last line. Each value travels through all three stages before the next line is read. Unix pipes such as grep | cut | head work the same way.', 'tip')}
 {versus('Processing a big file', ['', 'read everything into lists', 'a generator pipeline'], [
     ['Memory', 'The whole file, maybe gigabytes', 'One line at a time'],
@@ -280,22 +303,37 @@ K.lesson('pipelines', 'Generator pipelines', f'''
     ['Stopping early', 'Too late, the work is done', 'No extra work'],
     ['Code', 'One big loop with many ifs', 'Small reusable stages']],
     'chain small generators. Each stage does one job, can be tested alone and reused in another pipeline.')}
+<h3>How to get there from an ordinary loop</h3>
+<p>Suppose you have a loop with thirty lines that reads, checks, converts and adds up. Pull out one task after another into a small generator with a speaking name. At the end there are four functions, each of which can be tested on its own, and one line at the bottom reads like a sentence: <code>total(converted(valid(read_lines(file))))</code>. The work done is the same. What has been gained is that each piece has only one reason to be wrong.</p>
 ''', kw=['pipeline', 'lazy evaluation', 'chaining generators', 'log processing', 'streaming'])
 
 K.lesson('delegation', 'yield from, send, throw and close', f'''
+<h3>Passing on the microphone</h3>
+<p>A presenter has a guest. &ldquo;I hand over to my colleague.&rdquo; The colleague speaks, the audience hears him directly, and when he has finished, the presenter goes on. <code>yield from</code> is this handing over.</p>
 {run('yieldfrom')}
+<p><code>flatten</code> unpacks nested lists. If it finds a list in a list, it hands over to a new version of itself, and its values go straight to the one who asked. Below that you see the return value: the <code>worker</code> has counted 6 and hands this over to the boss when leaving. The one asking at the outside notices nothing of it.</p>
 {note('yield from other passes every value of other straight to whoever is asking, and when other finishes, its return value becomes the value of the yield from expression. It is the clean way to split a big generator into smaller ones, and it handles send and throw for you too.', 'tip')}
+<h3>Calling something to the cook</h3>
+<p>Up to now the communication went in one direction. One can also call something to the cook over the counter.</p>
 {run('send')}
+<p><code>value = yield average</code> does two things. It hands over the average and then waits for somebody to send a number in. <code>avg.send(10)</code> throws in a 10 and gets the new average back. In this way the function remembers the total and the count, without a class and without a global variable. The <code>next(avg)</code> beforehand is necessary, because the function first has to run up to the place where it can catch something.</p>
+<p>In the lower part an exception is thrown in, and the generator deals with it inside. With <code>close()</code> it is sent home, and its <code>finally</code> still tidies up.</p>
 {table(['Method', 'What it does'], [
     ['next(g)', 'Run to the next yield and return the value it yields'],
     ['g.send(v)', 'Resume, and make the paused yield expression evaluate to v. The first call must be next(g) or g.send(None)'],
     ['g.throw(exc)', 'Raise exc at the paused yield. The generator may catch it and go on'],
     ['g.close()', 'Raise GeneratorExit at the paused yield so finally blocks run, then mark it closed']])}
 {deep('Generators as coroutines', '<p>PEP 342 turned yield into an expression so generators could receive values, which made them simple coroutines. Early asyncio was built on yield from. Modern code uses async def and await (Advanced 5.2), which are coroutines designed for this job, but they follow the same idea of pausing and resuming a function.</p>')}
+<p>You will rarely need <code>send</code>. But it is good to have seen it, because the functions with <code>async</code> and <code>await</code> that come later are built on precisely this ability to stop in the middle and go on.</p>
 ''', kw=['yield from', 'delegation', 'send', 'throw', 'close', 'GeneratorExit', 'coroutine', 'return value'])
 
 K.lesson('lazy', 'Lazy tools you already use', f'''
+<h3>Cooks whom you have known for a long time</h3>
+<p>Many of Python&rsquo;s tools do not prepare anything in advance.</p>
 {run('lazy')}
+<p><code>range(0, 10 ** 12, 7)</code> describes 142 billion numbers and is made in no time, since it only keeps the beginning, the end and the step. It can even say at once whether 21 is in it, because it calculates instead of looking.</p>
+<p><code>zip</code> is a tour and not a museum. After one <code>next</code> and one <code>list</code> it is empty, and the third attempt gives an empty list. The keys of a dictionary on the other hand are a window: &ldquo;juice&rdquo; was added afterwards and is nevertheless to be seen.</p>
+<p>In the lines with the dice a little-known form of <code>iter</code> appears. It calls the function again and again until a certain value comes. Here: throw the dice until there is a 6.</p>
 {table(['Built in', 'Lazy?', 'Use more than once?'], [
     ['range', 'Yes, works out each value from start, step and index', 'Yes, it is a sequence'],
     ['dict.keys(), values(), items()', 'Yes, live views of the dict', 'Yes'],
@@ -304,9 +342,13 @@ K.lesson('lazy', 'Lazy tools you already use', f'''
     ['iter(function, sentinel)', 'Calls function until it returns sentinel', 'No'],
     ['sorted, list, tuple, sum', 'No, they use up the whole input', 'They return a value']])}
 {note('A common bug: saving map(...) or zip(...) in a variable, looping over it once for a check, and then finding it empty the second time. Wrap it in list(...) if you need it twice.', 'warn')}
+<h3>A wrong belief: generators are faster</h3>
+<p>They are thriftier, and that is something else. If you need all the values anyway, and there are only a few thousand, a list is just as quick or even a little quicker, and in addition you can count it, look at it twice and jump to the middle of it. A generator pays off when there are a great many values, when you want to stop early, or when the first result is needed before the last one has been calculated. In all other cases take the list. It is easier to look into.</p>
 ''', kw=['range', 'dict views', 'zip', 'map', 'enumerate', 'reversed', 'iter sentinel', 'lazy built ins'])
 
 K.lesson('maths', 'The maths: memory, early stopping and counting', f'''
+<h3>How much reading is saved</h3>
+<p>In the file with the errors the second hit was in line 4. So 4 lines were read, instead of 6. If in a long file every hundredth line is an error and you are looking for the first one, you will on average read a hundred lines, whether the file has a thousand or a billion.</p>
 {fxs(fx('Memory of a list against a generator', 'list: about 8n bytes of pointers plus the items, generator: a constant (about 200 bytes)', '100,000 squares: the list needs about 800 KB of pointers, the generator stays near 200 bytes.', key=True),
      fx('Work done by a lazy search', 'items read = position of the first match (k), not n', 'Looking for the first even square above 50 in 1, 2, 3, ... reads 8 numbers and stops (8 &times; 8 = 64).', key=True),
      fx('Running average after k values', 'average<sub>k</sub> = (x<sub>1</sub> + x<sub>2</sub> + ... + x<sub>k</sub>) / k', 'After 10, 20 and 60: (10 + 20 + 60) / 3 = 30.'),
@@ -318,15 +360,27 @@ K.lesson('maths', 'The maths: memory, early stopping and counting', f'''
     'Line 2 is ERROR: read, passed on, first result.',
     'Line 3 is INFO: read, dropped. Line 4 is ERROR: read, second result, and islice stops asking.',
     eq('4 lines read out of 6')])}
+<p>The memory is similarly simple. A list needs 8 bytes for each place, plus the things themselves. For a billion numbers that is more than most computers have. The generator needs a few hundred bytes. It does not matter how many there are, because there is only ever one on the counter.</p>
 ''', kw=['memory', 'early stopping', 'running average', 'combinations', 'subsets', 'pipeline cost'])
 
 K.lesson('levels', 'From beginner to expert', f'''
+<h3>From the for loop to async</h3>
 {ladder(
     '<p>Loop over lists, strings, dicts and files. Use iter() and next() by hand, and know that StopIteration ends a for loop.</p>',
     '<p>Write generator functions with yield, use them in for loops and with list(), sum() and islice(), and write iterator classes with __iter__ and __next__.</p>',
     '<p>Build generator pipelines, use yield from to delegate and collect return values, and control generators with send, throw and close.</p>',
     '<p>A generator object keeps a suspended frame: its local variables, its position (the last instruction) and its block stack. yield from forwards send and throw to the inner generator. PEP 479 turns StopIteration inside a generator into RuntimeError. These same suspended frames are what async def coroutines are built on.</p>')}
 {grow('Use the iterator protocol.', 'Write generators and pipelines.', 'Control and combine generators, and explain suspended frames.')}
+<h3>A second example: the tide gauge at Saint-Malo</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Saint-Malo in Brittany the sea rises and falls by up to twelve metres. A gauge on the harbour wall measures the water level every second and writes it to a file. Yann wants to find out how often in the last ten years the water rose above a certain mark.</p>
+<p>Ten years are 315 million lines. His first program begins with <code>lines = file.readlines()</code>. The laptop&rsquo;s fan gets loud, then the mouse stops moving, and then the program is gone. He tries it with one year, and it works. With ten it does not.</p>
+<p>A colleague shows him the three functions at the washing-up. <code>readings(file)</code> hands over one number after another. <code>above(mark, values)</code> lets only the high ones through. <code>events(values)</code> makes one single event out of a thousand high seconds in a row. At the end stands <code>sum(1 for _ in events(...))</code>. The program runs for a few minutes, and the memory hardly moves.</p>
+<p>Then he wants to know in addition how high the highest value was. He writes <code>max(high)</code> after the counting and gets the error &ldquo;max() iterable argument is empty&rdquo;. The tour was over. He thinks of two ways. He could go through the file a second time. Or he does both in one walk, with a counter and a maximum side by side. Since the file is big, he takes the second way.</p>
+<p>In the end his colleague asks: &ldquo;And if the harbour wants to know it live?&rdquo; Yann looks at his program. <code>readings</code> reads from a file. If instead it waited for the next measurement from the gauge and handed that over, nothing else would have to be changed. The two others do not care where the numbers come from. The next day there is a small lamp in the harbour office.</p>
+<h3>What you should take with you</h3>
+<ul><li>A list is a buffet, a generator is a cook who only works to order.</li><li><code>iter</code> gets a walker, <code>next</code> asks for the next value, <code>StopIteration</code> says it is over.</li><li>A tour can be gone on once. After that it is empty, without a message.</li><li><code>yield</code> hands over and stops. The variables remain.</li><li>When a generator function is called, nothing runs yet.</li><li>Generators one behind the other fetch only as much as is asked for at the end.</li><li>For small quantities that you need twice, take a list.</li></ul>
+<p>Something for today: write a generator <code>evens()</code> that delivers all even numbers without end. Take the first five with <code>islice</code>. Then ask it again and watch where it goes on.</p>
 ''', kw=['beginner', 'expert', 'suspended frame', 'PEP 479'])
 
 TREE = '''
@@ -528,6 +582,7 @@ def get_row(rowIndex):
 K.lesson('leetcode', 'LeetCode practice', leet('<p>Every solution here is written with generators: tree walks with yield from, sorted streams joined lazily with heapq.merge, backtracking that yields each answer, and searches that stop at the k-th value with islice.</p>'), kw=['LeetCode', 'generator', 'yield from', 'heapq.merge', 'backtracking', 'islice'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>The chapter in short</h3>
 {recap([
     'An iterable can give an iterator with iter(). An iterator gives values with next() and raises StopIteration at the end.',
     'A for loop is iter() once plus next() until StopIteration.',
