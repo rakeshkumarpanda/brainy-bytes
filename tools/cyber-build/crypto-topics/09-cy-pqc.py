@@ -1,5 +1,5 @@
 # Cryptography 3.2: post quantum cryptography. Checked against Shor (1997), Grover (1996), Regev (2005), FIPS 203, 204
-# and 205 (August 2024, sizes checked with the cryptography package), NIST IR 8413 and IR 8547 (draft), NSA CNSA 2.0,
+# and 205 (August 2024, sizes checked with the cryptography package), NIST IR 8413 and IR 8547 (October 2026), NSA CNSA 2.0,
 # Beullens (Rainbow, 2022), Castryck and Decru (SIKE, 2022), Gidney (2025) and Lamport (1979).
 from cvkit import Kit, fx, fxs, ladder, scene, note, deep, table, steps, viz, eq
 from coreaikit import wwh, versus, recap, src
@@ -212,36 +212,62 @@ except InvalidSignature:
 ''')
 
 K.lesson('idea', 'The quantum threat and why we must move now', f'''
-{talk('In 1994 Peter Shor, then at Bell Labs, showed that a quantum computer could factor large numbers and compute discrete logarithms in polynomial time. That one result threatens RSA, Diffie-Hellman and elliptic curves, which means almost all the public key cryptography on the internet. Two years later Lov Grover found a quantum search algorithm that speeds up brute force from n steps to about the square root of n, which halves the effective strength of symmetric keys. No quantum computer today comes close to breaking real keys. The largest machines have around a thousand noisy physical qubits, and an attack on RSA-2048 is estimated to need about a million. So why worry now? Because of harvest now, decrypt later: an adversary can record encrypted traffic today and decrypt it once a quantum computer exists. Michele Mosca put this as a simple inequality. If the years your data must stay secret plus the years your migration takes are more than the years until a quantum computer arrives, you are already late. In August 2024 NIST published the first three post quantum standards, and the move has begun across browsers, messaging apps and operating systems.')}
-{src('Shor (1994, SIAM J. Computing 1997), Grover (1996), Regev, On Lattices, Learning with Errors (2005), FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), NIST IR 8413 and IR 8547, NSA CNSA 2.0 (2022), Gidney, How to Factor 2048 Bit RSA Integers with Less Than a Million Noisy Qubits (2025), Lamport (1979).')}
+<h3>The dyke and the flood in the year nobody knows</h3>
+<p>In a village on the coast people know that some day a flood will come that is higher than the dyke. Nobody knows when. In 10 years, in 40. Building a new dyke takes 15. When does one have to begin?</p>
+<p>If you count, you see that the question &ldquo;When will the flood come?&rdquo; is not the decisive one at all. The decisive one is: how long do we need to build? If the flood is closer than that, then it is already too late, although the sun is shining.</p>
 {wwh('<b>Post quantum cryptography</b> (PQC) means classical algorithms, run on ordinary computers, whose security rests on problems that quantum computers are not known to solve quickly, such as lattice problems and hash functions.',
      'Shor’s algorithm breaks RSA, DH and ECC. Data recorded today may be decrypted later, so long lived secrets need protection now.',
      'Replace key exchange with ML-KEM (often as a hybrid with X25519) and signatures with ML-DSA, SLH-DSA or FN-DSA. Use AES-256 and SHA-384 or larger for long term symmetric security.')}
+{src('Shor (1994, SIAM J. Computing 1997), Grover (1996), Regev, On Lattices, Learning with Errors (2005), FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), NIST IR 8413 and IR 8547, NSA CNSA 2.0 (2022), Gidney, How to Factor 2048 Bit RSA Integers with Less Than a Million Noisy Qubits (2025), Lamport (1979).')}
+<h3>Three numbers</h3>
 {fxs(fx('Mosca’s inequality', 'if x + y &gt; z, act now', 'x = years data must stay secret, y = years to migrate, z = years until a cryptographically relevant quantum computer. x = 10, y = 5, z = 12: exposed for 3 years.', key=True),
      fx('Grover’s speed up', 'about (&pi;/4)&radic;N quantum steps to search N keys', 'AES-128 drops to about 64 bit strength in theory, AES-256 to 128. Grover does not parallelise well, so AES-128 is still considered acceptable, but AES-256 is advised for long term data.', key=True))}
+<p>The first formula is the calculation with the dyke. How many years does something have to stay secret? How many years does the change take? How many years until the flood? If the first two together are more than the third, then you are late. With 10, 5 and 12 it is three years.</p>
+<p>And with secrets there is something that does not exist with water. The flood reaches back. Whoever records your letters today can open them when the machine exists. A medical file from this week has to remain closed in 40 years&rsquo; time.</p>
 {table(['Algorithm', 'Quantum attack', 'Status after a large quantum computer'], [
     ['RSA, DH, ECDH, ECDSA, Ed25519', 'Shor: polynomial time', 'Broken'],
     ['AES-128', 'Grover: about 2<sup>64</sup>', 'Weakened, still usable for most data'],
     ['AES-256, SHA-384, SHA-512', 'Grover: about 2<sup>128</sup> and more', 'Safe'],
     ['ML-KEM, ML-DSA, SLH-DSA', 'None known', 'Believed safe']])}
+<h3>Not everything falls</h3>
+<p>Read the table calmly. The first row falls completely: everything that you have learnt in the last three chapters. The second and third only become weaker, and there it is enough to take the longer key. The fourth is what this chapter is about.</p>
+<p>So encryption is not coming to an end. What is coming to an end is the padlock that anybody can snap shut. And there are already new ones.</p>
 ''', kw=['post quantum cryptography', 'PQC', 'Shor', 'Grover', 'harvest now decrypt later', 'Mosca inequality', 'quantum threat', 'qubits'])
 
 K.lesson('shor', 'How Shor’s algorithm breaks RSA', f'''
-{talk('Shor’s algorithm turns factoring into a different question: finding the period of a sequence. Pick a random number a and look at a, a squared, a cubed and so on, all modulo N. Because there are only N possible values, the sequence must repeat, and the length of the cycle is called the period r. Once r is known, and if it is even, a to the r minus 1 is divisible by N, and it splits as a to the r over 2 minus 1, times a to the r over 2 plus 1. Each factor usually shares exactly one prime with N, and Euclid’s algorithm pulls it out. Finding r is the hard part. A classical computer has to walk through the sequence, which takes about as long as factoring. A quantum computer prepares all exponents at once in superposition, computes a to the x modulo N for all of them together, and then applies the quantum Fourier transform, which turns the hidden repetition into a measurable frequency. The same idea computes discrete logarithms, which breaks Diffie-Hellman and elliptic curves. In 2001 IBM used a seven qubit machine to factor 15 this way. Factoring a 2048 bit number needs error corrected logical qubits, built from many physical ones, which is the engineering challenge still ahead.')}
+<h3>The string of lights in the shop window</h3>
+<p>In a shop window hangs a string of lights that flashes in a pattern. Red, green, blue, blue, red, green, blue, blue. If you want to know when it begins from the front, you count: every four. With four it is easy. If the pattern only repeats after a trillion trillion lamps, you are still standing there when the shop has long since closed down.</p>
+<p>It turns out that the number 3233 can be taken apart if one knows how long such a pattern is. Euclid could have done the rest.</p>
 {viz('cyshor')}
+<h3>Fifteen, taken apart with a pattern</h3>
+<p>Take 7 and multiply again and again by 7, on the wheel with 15. 1, 7, 4, 13, and then 1 again. The pattern has the length 4. Half of it is 2. 7 to the power of 2 is 49, so 4. Now look at the neighbours of 4: 3 and 5. And 3 times 5 is 15.</p>
+<p>This is no accident. If 7 to the power of 4 gives 1, then 4 times 4 minus 1 is divisible by 15. 4 times 4 minus 1 is 3 times 5. The two primes were hiding in the neighbours.</p>
 {run('shor_classical')}
+<h3>What fails now and then</h3>
+<p>In the last line there is 14 instead of 7. The pattern has length 2, half is 1, 14 to the power of 1 is 14, and that is minus 1 on this wheel. Its neighbours give nothing. So one takes a different number. At least every second one works.</p>
 {fxs(fx('Period', 'r = smallest r &gt; 0 with a<sup>r</sup> &equiv; 1 (mod N)', 'a = 7, N = 15: 7, 4, 13, 1, so r = 4.', key=True),
      fx('Factors from the period', 'if r is even and a<sup>r/2</sup> &#8802; &minus;1: p = gcd(a<sup>r/2</sup> &minus; 1, N), q = gcd(a<sup>r/2</sup> + 1, N)', '7<sup>2</sup> = 49 &equiv; 4 (mod 15): gcd(3, 15) = 3, gcd(5, 15) = 5.', key=True),
      fx('Cost', 'about O((log N)<sup>3</sup>) quantum gates with schoolbook arithmetic', 'Polynomial, against the sub exponential number field sieve. Gidney (2025): RSA-2048 with under a million noisy qubits in under a week.'))}
+<h3>What the quantum computer does about it</h3>
+<p>Our program walks along the string of lights and counts. For 15 it needs four steps, for a real key more than there are atoms. A quantum computer does something different. It does not try all possibilities at once and pick out the right one, as people often say. It lets all the lamps light up on top of each other, and then it behaves like an ear: from the jumble it hears the pitch, that is, how often something is repeated. It does not see any single lamp. But the rhythm is all it needs.</p>
+<p>In 2019 the estimate for a key with 2,048 bits was 20 million noisy building blocks. In 2025 it was less than one million. In 2026 a paper came down to around 100,000 with other assumptions. Such machines do not exist, and the estimates are paper. But look at the direction in which the numbers are moving.</p>
 ''', kw=['Shor algorithm', 'period finding', 'quantum Fourier transform', 'superposition', 'factoring', 'discrete log', 'logical qubits', 'Gidney 2025'])
 
 K.lesson('lwe', 'Lattices and Learning With Errors', f'''
-{talk('Most of the new standards rest on lattices. A lattice is a regular grid of points in many dimensions, all whole number combinations of a few basis vectors. Two problems on lattices seem hard even for quantum computers: finding the shortest non zero vector, and finding the lattice point closest to a given point, once there are hundreds of dimensions. In 2005 Oded Regev introduced a problem called Learning With Errors that is easy to state and is linked to those lattice problems. You are given many random linear equations in a secret vector s, modulo a small number q, but each answer has a small random error added. Without the errors, ordinary Gaussian elimination from school would find s in moments. With the errors, all known algorithms, classical and quantum, take exponential time. Regev proved that solving LWE on average would solve worst case lattice problems with a quantum computer, and he received the Gödel Prize in 2018. Encryption works because the owner of s can remove almost everything except the small noise and the message, which sits either near zero or near q over 2.')}
+<h3>Directions from people who are all slightly wrong</h3>
+<p>You are looking for a well. You ask twenty people. Each tells you something true, but not exactly. &ldquo;About 300 steps from the church, give or take one.&rdquo; If all of them were exact, two would be enough, and you would be standing in front of it. As each is off by a step, and you do not know in which direction, it becomes a puzzle.</p>
+<p>With two unknown numbers it is still easy. With several hundred nobody knows how to do it, not even with a quantum computer.</p>
 {wwh('<b>Learning With Errors</b> (LWE): given A and b = A s + e mod q, with random A and small error e, find s. Its decision version: tell b apart from random.',
      'It gives encryption and signatures believed secure against quantum computers, with worst case to average case reductions to lattice problems, and it is fast.',
      'To encrypt a bit, combine a random subset of the public samples and add the bit times q/2. To decrypt, subtract &lang;u, s&rang;. What is left is the bit times q/2 plus a small sum of errors. Round to the nearest of 0 or q/2.')}
 {viz('cylwe')}
+<h3>A circle and a tremor</h3>
+<p>The animation shows how one hides a bit in it. There is a circle with 97 places. A zero is at 0, a one is on the opposite side, at 48. Then ten of those slightly wrong directions are added. Their errors here add up to 3. So the one no longer lies at 48 but at 51.</p>
+<p>Whoever knows the way to the well can take off the directions and sees 51. That is close to 48 and far from 0. So it was a one. Whoever does not know the way sees a number somewhere on the circle.</p>
+<p>Turn the errors up to 8 and take 20 samples: now it can happen that the bit falls over. Set it to 0: everything is exact, and everybody can calculate where the well is. The error is not a nuisance. It is the lock.</p>
 {run('lwe_toy')}
+<h3>The noisy values</h3>
+<p>50, 96, 49, 48, 95, 2, 50, 2. Those close to 48 are ones, those close to 0 or 97 are zeros. 1, 0, 1, 1, 0, 0, 1, 0. The eight bits have arrived, with a tremor and yet without any mistake.</p>
 {fxs(fx('LWE sample', 'b = &lang;a, s&rang; + e (mod q), with e small', 'Toy: q = 97, n = 8, errors in {{&minus;1, 0, 1}}.', key=True),
      fx('Correct decryption', '|sum of errors| &lt; q/4', 'Toy: at most 20 errors of size 1, so |noise| &le; 20 &lt; 24.25, decryption never fails.', key=True),
      fx('Ring and module LWE', 'replace numbers by polynomials in Z<sub>q</sub>[x]/(x<sup>n</sup> + 1)', 'One polynomial product does the work of an n by n matrix, so keys shrink from megabytes to about a kilobyte.'))}
@@ -249,8 +275,12 @@ K.lesson('lwe', 'Lattices and Learning With Errors', f'''
 ''', kw=['lattice', 'shortest vector problem', 'Learning With Errors', 'LWE', 'Regev', 'Godel Prize', 'ring LWE', 'module LWE', 'BKZ', 'noise'])
 
 K.lesson('mlkem', 'ML-KEM (Kyber): the new key exchange', f'''
-{talk('ML-KEM, published as FIPS 203 in August 2024, is the standardised form of CRYSTALS-Kyber, designed by an international team and chosen by NIST in 2022 after a six year public competition that started with 82 submissions. It is a key encapsulation mechanism, or KEM, which is slightly different from Diffie-Hellman. The receiver publishes a public key. The sender runs Encaps, which makes a fresh random 32 byte secret and a ciphertext that wraps it. The receiver runs Decaps on the ciphertext and gets the same secret. Inside, ML-KEM uses module LWE over polynomials with 256 coefficients modulo the prime 3329, and a transform by Fujisaki and Okamoto that makes it secure even against attackers who can feed it chosen ciphertexts. It is fast, often faster than X25519, but its keys and ciphertexts are about a kilobyte each instead of 32 bytes. Because the new schemes have had less time under attack than elliptic curves, the first deployments are hybrids: X25519MLKEM768 combines both shared secrets, so the connection is safe if either one holds. Chrome turned it on by default in 2024, and OpenSSH 10 made a similar hybrid its default in 2025.')}
+<h3>The parcel with the assembly kit</h3>
+<p>Up to now the two shouted across the valley, each a number. Here it is a little different. One of them puts a box on the wall. The other puts something random into it, closes it and sends it back. In the end both have the same random thing.</p>
+<p>This is a small difference and changes little in the use. One round trip, and both have a common secret.</p>
 {run('baby_kyber')}
+<h3>The baby version</h3>
+<p>The program calculates with polynomials of length 8 instead of 256. The noisy values are 1667, 11, 1642, 1658, 3328 and so on. The wheel has 3,329 places, half of it is around 1,664. Close to that is a one, close to 0 or 3,329 a zero. The same principle as on the small circle.</p>
 {wwh('<b>ML-KEM</b> (FIPS 203) is a lattice based key encapsulation mechanism: KeyGen gives (ek, dk), Encaps(ek) gives (K, c), Decaps(dk, c) gives K.',
      'It replaces Diffie-Hellman and RSA key transport for establishing session keys, safe against quantum computers as far as anyone knows.',
      'Public key t = A s + e with A from a seed. Encrypt with u = A<sup>T</sup> r + e<sub>1</sub>, v = t<sup>T</sup> r + e<sub>2</sub> + &lceil;q/2&rfloor; m. Decrypt with v &minus; s<sup>T</sup> u. The FO transform re-encrypts during Decaps to reject tampered ciphertexts.')}
@@ -259,26 +289,42 @@ K.lesson('mlkem', 'ML-KEM (Kyber): the new key exchange', f'''
     ['ML-KEM-768', '3 (like AES-192)', '1184 bytes', '1088 bytes', '32 bytes'],
     ['ML-KEM-1024', '5 (like AES-256)', '1568 bytes', '1568 bytes', '32 bytes'],
     ['X25519 for comparison', 'about 128 bit, not quantum safe', '32 bytes', '32 bytes', '32 bytes']])}
+<h3>What it costs</h3>
+<p>Speed, no. It is often even faster than the curves. Space, yes. 1,184 bytes instead of 32. This sounds harmless. But it means that the first message of the handshake no longer fits into one packet but needs two. And somewhere on the way stands a box from 2014 which has never seen a first message in two parts and throws it away.</p>
 {fxs(fx('ML-KEM ring', 'R<sub>q</sub> = Z<sub>q</sub>[x]/(x<sup>256</sup> + 1), q = 3329, module rank k = 2, 3, 4', 'x<sup>256</sup> = &minus;1 in this ring, which the program’s poly_mul uses with n = 8.', key=True),
      fx('Hybrid secret (X25519MLKEM768)', 'K = KDF(K<sub>ML-KEM</sub> &#8214; K<sub>X25519</sub>)', 'An attacker must break both to learn K.'))}
+<h3>Belt and braces</h3>
+<p>Nobody has been able to break it so far. But people have been looking at the curves for 40 years and at this for not even ten. So one does both, and kneads the two secrets together. An attacker would have to break both. If the new one falls, the old one still holds against everything that exists today. If the big machine comes, the new one holds.</p>
+<p>This is no longer the future. At the end of 2026 around three quarters of the browser connections that one of the largest network operators sees are already protected like this. Probably yours were too, this morning.</p>
 {note('Implementations must be constant time. In 2024 the KyberSlash bugs showed that a division whose time depended on secret data leaked keys from several Kyber libraries. Use well reviewed libraries.', 'warn')}
 ''', kw=['ML-KEM', 'Kyber', 'FIPS 203', 'key encapsulation', 'KEM', 'module LWE', 'Fujisaki-Okamoto', 'X25519MLKEM768', 'hybrid', 'KyberSlash', 'OpenSSH'])
 
 K.lesson('sigs', 'Post quantum signatures: ML-DSA, SLH-DSA and FN-DSA', f'''
-{talk('For signatures, NIST standardised two schemes in 2024 and has a third on the way. ML-DSA, FIPS 204, is the standard form of CRYSTALS-Dilithium. It is a lattice signature built with a technique called Fiat-Shamir with aborts, introduced by Vadim Lyubashevsky: the signer computes a candidate signature, and if it would leak information about the secret key, throws it away and tries again. ML-DSA is fast and is the general purpose choice, but its signatures are about 2.4 to 4.6 kilobytes, compared with 64 bytes for Ed25519. SLH-DSA, FIPS 205, is the standard form of SPHINCS+. It relies only on hash functions, the most conservative assumption in cryptography, with public keys of just 32 bytes, but signatures of 8 to 50 kilobytes and slow signing. It grew from Leslie Lamport’s one time signatures of 1979 and Ralph Merkle’s tree of 1979. FN-DSA, based on Falcon, gives much smaller lattice signatures but needs delicate floating point code. Not every candidate survived: in 2022 Ward Beullens broke the multivariate scheme Rainbow over a weekend on a laptop, and Castryck and Decru broke the isogeny scheme SIKE in about an hour.')}
+<h3>The strip of raffle tickets</h3>
+<p>You have a strip with 16 tickets, two for every question. If you want to say &ldquo;yes&rdquo; to question 1, you tear off the left one, for &ldquo;no&rdquo; the right one. Beforehand you hung up at the town hall what every ticket looks like from the outside. Everybody can check whether the torn off ticket is genuine. And nobody else can tear off one of yours.</p>
+<p>But this only works once. If you answer eight other questions with the same strip, then for some questions both tickets have been torn off. Then somebody else can answer for you.</p>
 {viz('cylamport')}
+<h3>Two messages are one too many</h3>
+<p>&ldquo;pay 10&rdquo; has the pattern 01100011. Eight tickets are torn off. Then &ldquo;pay 99&rdquo;, 01111011. In two places it is different, and there both are now known. Anybody can put together four different patterns from what is lying around.</p>
+<p>In the program with 256 questions there are 132 in which both are known after two messages. The last line says it: one strip, one message.</p>
 {run('lamport')}
+<h3>Many strips on a tree</h3>
+<p>How can one sign something every day with it? One makes a great many strips and hangs them on a tree, as with the knockout tournament. At the town hall only the topmost row is hung up. With every signature one shows which branch the strip was hanging on. This is the most conservative of the new methods: it only assumes that fingerprints are good. The price is size.</p>
 {table(['Scheme', 'Based on', 'Public key', 'Signature', 'Notes'], [
     ['ML-DSA-44 / 65 / 87 (FIPS 204)', 'Module lattices', '1312 / 1952 / 2592 bytes', '2420 / 3309 / 4627 bytes', 'General purpose default'],
     ['SLH-DSA-128s / 128f (FIPS 205)', 'Hash functions only', '32 bytes', '7856 / 17088 bytes', 'Most conservative, slow to sign'],
     ['FN-DSA-512 (Falcon, FIPS 206 in progress)', 'NTRU lattices', '897 bytes', 'about 666 bytes', 'Small, tricky to implement'],
     ['XMSS, LMS (SP 800-208)', 'Hash based, stateful', 'about 32 to 64 bytes', '2 to 3 KB', 'Must never reuse a state, firmware signing'],
     ['Ed25519 for comparison', 'Elliptic curve', '32 bytes', '64 bytes', 'Not quantum safe']])}
+<h3>The one with the discarded drafts</h3>
+<p>The most frequently used method, ML-DSA, works in a different way and has a pretty trick in it. The signer writes a draft. If one could infer something about the secret from it, he crumples it up and writes a new one. On average it takes about four. Nobody finds out how many went into the waste paper basket.</p>
 {local('pq_real', 'It needs a recent cryptography package with ML-KEM and ML-DSA (this page ran version 50): python3 -m pip install --upgrade cryptography.')}
+<p>3,309 bytes for a signature instead of 64. For a contract that is nothing. For a website that sends five of them with each handshake, it is a lot. This is why agreeing on something in secret has already been changed over and signing has not yet.</p>
 ''', kw=['ML-DSA', 'Dilithium', 'FIPS 204', 'SLH-DSA', 'SPHINCS+', 'FIPS 205', 'FN-DSA', 'Falcon', 'Lamport signature', 'XMSS', 'LMS', 'Rainbow', 'SIKE', 'Fiat-Shamir with aborts'])
 
 K.lesson('migrate', 'Migrating to post quantum cryptography', f'''
-{talk('Replacing the public key cryptography of the whole world is one of the largest engineering projects in computing, and it is happening now. The steps are well understood. First, make an inventory: find every place that uses RSA, Diffie-Hellman or elliptic curves, in protocols, libraries, certificates, hardware and contracts. Second, build crypto agility, the ability to swap algorithms by configuration instead of rewriting code. Third, protect key exchange first, because recorded traffic is at risk today, while signatures only need to be replaced before a quantum computer exists. Hybrids are the bridge. Signal added the PQXDH protocol in 2023, Apple’s iMessage moved to PQ3 in 2024, and Chrome, Firefox, Cloudflare and OpenSSH all negotiate hybrid key exchange by default. Governments have set deadlines: the NSA’s CNSA 2.0 expects national security systems to use quantum resistant algorithms by about 2033, and NIST’s draft IR 8547 would disallow RSA and elliptic curves after 2035. One alternative often mentioned, quantum key distribution, uses physics instead of maths, but it needs special hardware and trusted relay points, and agencies such as the NSA and the UK’s NCSC do not recommend it for general use.')}
+<h3>New pipes in a house that is lived in</h3>
+<p>In an old house with 40 flats all the pipes have to be replaced. Nobody can move out. So the caretaker first makes a drawing. He finds pipes that are not on any plan. Then he lays the new ones next to the old. For a time both are running. Then he turns off the old ones, one flat after another, and in each somebody is standing in the shower.</p>
 {steps('A migration plan', [
     'Inventory every use of RSA, DH, ECDH, ECDSA and EdDSA, including in vendors’ products and hardware.',
     'Rank by data lifetime: anything secret for 10 or more years goes first (harvest now, decrypt later).',
@@ -286,11 +332,19 @@ K.lesson('migrate', 'Migrating to post quantum cryptography', f'''
     'Design for crypto agility: algorithm choice in configuration, larger buffers for kilobyte keys and signatures.',
     'Plan the signature move: ML-DSA for general use, SLH-DSA or LMS for firmware and roots of trust.',
     'Raise symmetric strength: AES-256, SHA-384 or larger, for long term secrets.'])}
+<h3>The first step is the big one</h3>
+<p>Everybody wants to begin with step 3, since that is technology. Step 1 is laborious: where do we use what? In the library of a program that somebody wrote in 2016. In the card reader at the entrance. In a contract that says &ldquo;RSA with 2,048 bits&rdquo;. In a satellite that nobody will ever get a screwdriver to.</p>
+<h3>The dates</h3>
+<p>Since the end of October 2026 there has been a final timetable from the American standards institute. RSA and the curves, all lengths, are to be avoided after 2030 and are no longer permitted after 2035. Federal offices there have to agree on their keys in the new way by the end of 2030 and sign in the new way by the end of 2031. In the draft it had been milder. And in December the institute announced that it is working on something faster.</p>
+<p>Count back. 2030 is four years away. If your list takes one year and the conversion three, then it begins now.</p>
 {note('Post quantum keys and signatures are larger. A TLS handshake with ML-KEM-768 adds about 2 KB, which can push the first flight over one network packet and expose old middleboxes that drop large ClientHellos. Test before rollout.', 'tip')}
+<h3>Being able to change</h3>
+<p>The fourth step is worth more than all the others. This will not be the last time. If the method is written into the code in 200 places, then every change is a new house. If it stands in one place, it is an afternoon.</p>
 ''', kw=['migration', 'crypto inventory', 'crypto agility', 'hybrid', 'PQXDH', 'iMessage PQ3', 'CNSA 2.0', 'NIST IR 8547', 'QKD', 'BB84'])
 
 K.lesson('versus', 'Post quantum options compared', f'''
-{talk('The families of post quantum schemes trade size, speed and confidence. Lattice schemes, ML-KEM and ML-DSA, are fast with keys of around one or two kilobytes, and they are the default choices. Hash based signatures are the most trusted, because they only need a good hash function, but they are large or need careful state handling. Code based encryption such as Classic McEliece, from 1978, has never been broken, but its public keys are hundreds of kilobytes to over a megabyte. HQC, another code based KEM, was chosen by NIST in March 2025 as a backup to ML-KEM built on different maths. Multivariate and isogeny schemes have suffered recent breaks, so they are mainly research topics today. The guiding idea is diversity: if a new attack hits lattices, a hash based or code based fallback must be ready.')}
+<h3>Four materials for a new dyke</h3>
+<p>Clay, which has been known for ages. Concrete, strong and heavy. A new synthetic material, light and tested for ten years. And something that looked brilliant and burst at the trial.</p>
 {versus('Families of post quantum cryptography', ['', 'Lattices (ML-KEM, ML-DSA)', 'Hash based (SLH-DSA, LMS)', 'Codes (HQC, McEliece)', 'Isogenies (CSIDH)', 'Classical ECC today'], [
     ['Confidence', 'High, much studied', 'Highest, hash only', 'High for McEliece', 'Low after the SIKE break', 'Broken by Shor'],
     ['Key sizes', 'About 1 to 2.5 KB', '32 byte keys, 8 to 50 KB signatures', 'Up to about 1 MB public keys', 'Very small', '32 bytes'],
@@ -298,10 +352,15 @@ K.lesson('versus', 'Post quantum options compared', f'''
     ['Does', 'KEM and signatures', 'Signatures only', 'KEM', 'Key exchange', 'All'],
     ['Standard', 'FIPS 203, 204', 'FIPS 205, SP 800-208', 'HQC chosen 2025', 'None', 'Being retired by 2035']],
     'Use ML-KEM in a hybrid with X25519 now, ML-DSA for general signatures, and SLH-DSA or LMS where the longest term trust matters.')}
+<h3>Not everything on one card</h3>
+<p>The first column is the one that nearly everybody takes: fast and moderately large. The second is slower and larger, but it is based on so little that one can hardly imagine what is supposed to go wrong with it. That is what you take for things that nobody can exchange for 20 years, a key that is burnt into a chip for instance.</p>
+<p>And that a second box, HQC, is being prepared, although the first is good, is not mistrust. It is made from a different material. If somebody finds something about lattices one day, one does not have to begin from the beginning.</p>
 ''', kw=['comparison', 'lattice', 'hash based', 'code based', 'Classic McEliece', 'HQC', 'isogeny', 'CSIDH', 'diversity'])
 
 K.lesson('levels', 'From beginner to expert', f'''
-{talk('Post quantum cryptography is where the newest standards meet active research. A beginner learns that a future quantum computer could break today’s public key cryptography, that data recorded now could be decrypted later, and that new standards already exist and are switched on in browsers. A college student can explain Shor’s period finding and Grover’s square root speed up, run toy LWE and Lamport signatures, and describe what a KEM is and why hybrids are used. A masters student studies lattice problems and reductions, ring and module LWE, the number theoretic transform that makes polynomial multiplication fast, the Fujisaki-Okamoto transform, Fiat-Shamir with aborts, and the BKZ algorithm that sets the parameters. At the research level, people estimate the real cost of lattice attacks, prove security in the quantum random oracle model, design side channel resistant implementations, verify them formally, and estimate how many qubits and how much time Shor’s algorithm really needs.')}
+<h3>The method that broke over a weekend</h3>
+<p>In 2022 one of the finalists was broken by one person over a weekend, on a laptop. Another fell in the same summer in one hour. Both had been examined for years by very good people.</p>
+<p>One can find this frightening. Or one finds it reassuring that it happened there, in a competition, in public, and not ten years later in your bank card. The ones that are left over were in the same competition.</p>
 {ladder(
     '<p>Quantum computers could one day break RSA and elliptic curves. New post quantum standards (ML-KEM, ML-DSA, SLH-DSA) are already used by browsers and messaging apps, often together with the old ones.</p>',
     '<p>Explain Shor and Grover, Mosca’s inequality, LWE encryption, the KEM interface, Lamport and Merkle signatures, the parameter tables, and how hybrid key exchange works.</p>',
@@ -313,6 +372,26 @@ K.lesson('levels', 'From beginner to expert', f'''
 ''', kw=['beginner', 'expert', 'NTT', 'QROM', 'BKZ', 'core SVP', 'masking', 'formal verification', 'libcrux'])
 
 K.lesson('recap', 'Chapter summary', f'''
+<h3>What beginning early is worth</h3>
+<p>One example. A hospital group has files that have to stay secret for 60 years. It has 300 connections between its houses. Switching on the new handshake there is a setting for 240 of them, a quarter of an hour each: 60 hours. For 40 a new version is needed, 4 hours each: 160 hours. And 20 are devices whose manufacturer no longer exists.</p>
+<p>At 70 euros the first 220 hours come to 15,400 euros. The 20 devices will cost far more. But they only found out about them because somebody made the list. If they had begun in 2034, then they would have found them in 2034.</p>
+<h3>A second example: the parish letters of Røros</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>In Røros in Norway, a mining town with wooden houses, there is an archive that keeps letters from families. Many were handed over with a condition: &ldquo;May be opened in 60 years.&rdquo; Inger Volden had been looking after it for 20 years. For ten years she had also been taking digital letters. They lay encrypted with a big data centre, and the keys with a notary.</p>
+<p>One evening she listened to a programme on the radio. A physicist said that somebody who copies encrypted data today can read it later on. Inger stopped washing up. She thought of a letter from 2019. A woman had written down who the father of her neighbour&rsquo;s child was. To be opened in 2079.</p>
+<p>She wrote to the data centre. How is that encrypted? The answer took three weeks. The letters themselves with AES-256. &ldquo;Then that is all right&rdquo;, said her nephew Sindre, who had come over for the skiing. He read on. &ldquo;But the key for it is wrapped up with RSA. So that the notary can open it.&rdquo;</p>
+<p>He drew two boxes on the back of a hymn sheet, one inside the other. &ldquo;This one here holds. That one on the outside does not, not until 2079. If somebody has the outer one, he has the inner one too.&rdquo;</p>
+<p>They did the calculation with three numbers. 53 years it still had to hold. Two years they would need, since the notary was not the youngest. And the third number nobody knew. &ldquo;That does not matter at all&rdquo;, said Inger. &ldquo;Whatever it is, 55 is more.&rdquo;</p>
+<p>In spring they wrapped the keys anew, with the new method and the old one at the same time. It was one day&rsquo;s work for 1,140 letters, and a bun with butter for everybody at noon.</p>
+<p>There was one thing they could not repair. If somebody had copied the old box before that day, then it was gone. Inger wrote it in the archive&rsquo;s book, with the date. &ldquo;Until 14 April wrapped in the old way. It is not known whether anyone has a copy.&rdquo; The families were told.</p>
+<p>Only one wrote back. It was the woman from 2019. She was 88. &ldquo;Do not worry&rdquo;, she wrote. &ldquo;I have told her in the meantime.&rdquo;</p>
+<h3>A wrong belief: this does not concern us until the machine exists</h3>
+<p>It sounds reasonable. Why lay new pipes while the old ones are working?</p>
+<p>Two things are wrong with it. The first: with secrets the damage begins with the copying and not with the opening. The machine may come in 2040. The letters it opens are from 2026. The second: nobody will ring a bell. Whoever has such a machine first will presumably not send out a press release.</p>
+<p>But you do not have to panic either. Your wireless at home does not matter much. What counts is the list: what has to stay secret for how long, and which box is on the outside?</p>
+<h3>What you should take with you</h3>
+<p>Do not ask when the flood will come but how long you need for building. If you know the rhythm, you know the primes. The small error is the lock. Belt and braces, both kneaded together. One strip, one message. First the drawing of the pipes, then the pipes. And look at the outermost box.</p>
+<p>Something for today: think of one single thing that you sent somebody digitally and that nobody should read in 20 years either. Then think about which way it travelled. For most people this is the moment at which the subject stops being far away.</p>
 {recap([
     '<b>Shor</b> (1994) breaks RSA, DH and ECC by period finding. <b>Grover</b> (1996) halves symmetric strength: use AES-256 for long term secrets.',
     '<b>Harvest now, decrypt later</b>. Mosca: if x + y &gt; z, act now.',
@@ -321,7 +400,7 @@ K.lesson('recap', 'Chapter summary', f'''
     '<b>ML-KEM</b> (FIPS 203): module LWE, q = 3329, n = 256. ML-KEM-768: 1184 byte key, 1088 byte ciphertext. Deploy as hybrid X25519MLKEM768.',
     '<b>Signatures</b>: ML-DSA (FIPS 204, 2.4 to 4.6 KB), SLH-DSA (FIPS 205, hash based, 8 to 50 KB), FN-DSA (Falcon). Lamport keys sign once.',
     '<b>Broken candidates</b>: Rainbow and SIKE (2022). HQC chosen as a backup KEM (2025).',
-    '<b>Migrate</b>: inventory, crypto agility, key exchange first, then signatures. CNSA 2.0 by about 2033, NIST IR 8547 draft disallows RSA and ECC after 2035.'],
+    '<b>Migrate</b>: inventory, crypto agility, key exchange first, then signatures. CNSA 2.0 by about 2033, NIST IR 8547 (October 2026) deprecates RSA and ECC after 2030 and disallows them after 2035.'],
     'Cryptography 3.3 closes the section with tools beyond encryption: secret sharing, commitments, zero knowledge proofs, homomorphic encryption and secure multiparty computation.')}
 {files('Three tasks: quantum strength of a key, Shor’s factoring step from a period, and polynomial multiplication in the ML-KEM style ring.')}
 ''', kw=['summary', 'recap'])
@@ -419,7 +498,7 @@ K.must('Shor', 'Period r of a<sup>x</sup> mod N, then gcd(a<sup>r/2</sup> &plusm
 K.must('LWE', 'b = As + e mod q. Noise is the security. Decode near 0 or q/2 while |noise| &lt; q/4. Module LWE in Z<sub>q</sub>[x]/(x<sup>n</sup> + 1).')
 K.must('ML-KEM', 'FIPS 203, q = 3329, n = 256, k = 2/3/4. 768: pk 1184, ct 1088, K 32 bytes. FO transform. Hybrid X25519MLKEM768.')
 K.must('Signatures', 'ML-DSA (FIPS 204, 2.4 to 4.6 KB), SLH-DSA (FIPS 205, hash only), FN-DSA (Falcon), LMS/XMSS stateful. Lamport signs once.')
-K.must('Migration', 'Inventory, crypto agility, key exchange first. Rainbow and SIKE broke in 2022. CNSA 2.0 about 2033, IR 8547 draft 2035.')
+K.must('Migration', 'Inventory, crypto agility, key exchange first. Rainbow and SIKE broke in 2022. CNSA 2.0 about 2033, IR 8547: deprecated after 2030, disallowed after 2035.')
 
 T = K.topic(
     slug='cy-pqc', topic='cy-pqc', step=(3, 'Applied and modern cryptography', 'cy-c3', 'Certificates and TLS 1.3, the move to post quantum cryptography, and advanced tools: secret sharing, zero knowledge proofs and homomorphic encryption.', 'Advanced'),
