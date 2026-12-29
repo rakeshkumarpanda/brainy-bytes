@@ -143,7 +143,10 @@ DG = {
 
 PARTS = [
     part('tsconfig', '⚙️', 'tsconfig.json in depth', '''
-<p>Every TypeScript project is driven by <code>tsconfig.json</code>. It answers four questions: which files to check (<code>include</code>, <code>exclude</code>, <code>files</code>), how strict to be, what JavaScript to produce, and how imports are found. Since TypeScript 6.0 a fresh project already defaults to <code>strict: true</code>, <code>module: "esnext"</code>, <code>target: "es2025"</code> and <code>types: []</code>.</p>
+<h3>The sheet on the wall of the holiday kitchen</h3>
+<p>In the kitchen of a big holiday home hangs a sheet. Which cupboards belong to the guests. How the oven has to be set. Where the rubbish goes. Which power sockets are safe. Whoever arrives reads it once and gets along. If there is no sheet, every group cooks differently, and in the end nobody knows why the fuse blows.</p>
+<p>For a TypeScript project this sheet is called <code>tsconfig.json</code>. It answers four questions. Which files are to be read. How strictly. What JavaScript should be produced, if any at all. And how are other files found if somebody writes <code>import</code>.</p>
+<p>Most of the trouble at work comes from here and not from complicated types. It works in the editor but not on the server. It works on Anna&rsquo;s computer but not on Ben&rsquo;s. A file that is in the folder is not found. In nine cases out of ten the answer lies on this sheet.</p>
 <div class="tw"><table class="jt"><tr><th>Group</th><th>Options you will meet</th></tr>
 <tr><td>Files</td><td><code>include</code>, <code>exclude</code>, <code>rootDir</code>, <code>outDir</code></td></tr>
 <tr><td>Checking</td><td><code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>, <code>noImplicitOverride</code></td></tr>
@@ -151,45 +154,98 @@ PARTS = [
 <tr><td>Modules</td><td><code>module</code>, <code>moduleResolution</code>, <code>verbatimModuleSyntax</code>, <code>paths</code></td></tr>
 <tr><td>Environment</td><td><code>lib</code>, <code>types</code>, <code>skipLibCheck</code></td></tr>
 <tr><td>Sharing</td><td><code>extends</code> (a base config, or several since 5.0), <code>references</code></td></tr></table></div>
-<p>Old options do not live forever. TypeScript 6.0 deprecated a long list and TypeScript 7.0 removed them, so an old config stops the build:</p>
+<p>You do not have to learn the names by heart. It is enough to know the groups, so that you know where to look. <code>include</code> and <code>exclude</code> belong to the files. <code>strict</code> and its relatives belong to the checking. <code>target</code> says for which age of JavaScript to write. <code>module</code> says how the parts find each other. <code>extends</code> is worth remembering: it takes over a sheet that already exists, so that ten packages do not have ten slightly different ones.</p>
+<h3>When the sheet is out of date</h3>
 [[removed]]
+<p>Settings also grow old. Version 6.0 announced that a whole row of them would disappear, and version 7.0 has removed them. In the example an old sheet still says <code>baseUrl</code>. The program does not start at all but says that this no longer exists, and suggests what to write instead.</p>
+<p>That is good. A setting that is silently ignored would be far worse. You would believe that it was working.</p>
+<p class="key">The tsconfig file says which files are read, how strictly, what is produced and how imports are found. If something works in one place and not in another, look here first.</p>
+<p>If you begin anew, take over as little as possible. A fresh project today is already strict by default. Copy no list of forty settings from the internet if you cannot say for each one what it is for.</p>
 ''', qa=True, qa_why='Test projects often copy an old tsconfig. Knowing which options matter avoids hours of strange import errors.',
         kw=['tsconfig.json', 'compilerOptions', 'include', 'strict', 'target', 'lib', 'types', 'extends', 'baseUrl removed', 'TypeScript 6.0 defaults', 'paths']),
     part('esm', '📥', 'ES modules and module resolution', '''
-<p>The <code>module</code> and <code>moduleResolution</code> options tell tsc which rules the real runtime will use to find files. With <code>nodenext</code> it copies Node exactly: ES module imports need the file extension, and packages are found through their <code>exports</code> field. With <code>bundler</code> it copies Vite, webpack and esbuild, which allow imports without extensions.</p>
+<h3>Three postmen with different habits</h3>
+<p>A letter has the address &ldquo;Anna, the yellow house&rdquo;. The old village postman delivers it, since he knows everybody. The new one from the city wants a street and a number and otherwise sends it back. And in a big office building there is someone at the reception who sorts everything on the ground floor before anybody goes up. The letter is the same. Whether it arrives depends on the postman.</p>
+<p>An <code>import</code> is such an address, and there are several postmen. Node.js is precise. It wants the exact file with its ending. Build tools such as Vite and webpack are generous and find <code>./price</code> as well. TypeScript itself delivers nothing. It only has to know which postman will come later so that it can say in time: &ldquo;This letter will not arrive.&rdquo;</p>
+<p>That is what <code>module</code> and <code>moduleResolution</code> are for. They tell TypeScript who will be working later.</p>
 <div class="viz" data-viz="lanes" data-k="resolve"></div>
-<p><code>verbatimModuleSyntax</code> keeps imports exactly as written, so anything that is only a type must say so with <code>import type</code> or an inline <code>type</code> marker. Tools that strip types one file at a time then know which imports to delete.</p>
+<p>In the animation you follow four imports one after the other: with an ending, without, with the short sign <code>#/</code>, and a package by name. For each you see where the search takes place and what comes of it. The second fails, and that is the most common error of all with Node.js.</p>
 [[esm]]
+<p>Three red circles could be expected, but there are two, for the first line is right. In the second the ending is missing. In the third a type is imported as if it were a value.</p>
+<p>What is behind this last one. The type <code>Item</code> disappears before running. The import must then disappear as well, for otherwise Node.js looks for something that does not exist in the file. Tools that look at each file on its own cannot know what is a type and what is not. So you say it: <code>import { total, type Item }</code>. The switch <code>verbatimModuleSyntax</code> insists on it.</p>
 <div class="tw"><table class="jt"><tr><th>Runs in</th><th>module</th><th>moduleResolution</th></tr>
 <tr><td>Node.js</td><td><code>nodenext</code> (or <code>node20</code> since 5.9)</td><td>follows module</td></tr>
 <tr><td>Vite, webpack, esbuild</td><td><code>esnext</code> or <code>preserve</code></td><td><code>bundler</code></td></tr></table></div>
+<p class="key">Tell TypeScript who will run the code later. For Node.js take nodenext and write the ending, for Vite and its relatives take bundler. Mark types in imports as types.</p>
+<p>When somebody says &ldquo;it works with Vite but not on the server&rdquo;, then it is almost always the generous postman and the precise one.</p>
 ''', qa=True, qa_why='Playwright and Vitest projects break most often on imports: missing extensions, CommonJS against ES modules, and types imported as values.',
         kw=['ES modules', 'module resolution', 'nodenext', 'bundler', 'file extensions', 'exports field', 'import type', 'verbatimModuleSyntax', 'CommonJS', 'ERR_MODULE_NOT_FOUND']),
     part('subpath', '#️⃣', 'Subpath imports instead of ../../..', '''
-<p>Deep test folders end up with imports like <code>../../../lib/price</code>. Node's <b>subpath imports</b> fix that with an <code>imports</code> field in package.json, and both Node and tsc understand it without extra tools. TypeScript 6.0 added support for the short <code>#/</code> prefix that Node recently allowed.</p>
+<h3>The short number inside the house</h3>
+<p>In a large firm nobody dials the complete number with country code and area code if they want the colleague two floors up. They dial 214. The switchboard knows what that is. And if the colleague moves to another floor, the short number stays the same.</p>
+<p>In a project with deep folders you often find lines like <code>../../../lib/price</code>. Three floors up, then into the lib. If you move the file, all the dots are wrong. <b>Subpath imports</b> are the short numbers. In <code>package.json</code> there is a list: whatever begins with <code>#/</code> means the folder <code>src</code>.</p>
 [[subpath]]
+<p>The test lies in <code>src/tests</code> and fetches <code>#/lib/price.ts</code>. No matter where the test is moved to, this line stays right. And the special thing: Node.js understands the list, and TypeScript does too. One setting for both.</p>
 <div class="note">The older <code>paths</code> option in tsconfig only teaches tsc where files are. Node itself does not read it, so a separate plugin was needed at run time. Subpath imports work in both places with one setting.</div>
+<p>This is precisely the mistake people made with the older method. With <code>paths</code> you tell only TypeScript about the short number. The editor is satisfied, the check is green, and when it is started Node.js says that it does not know this file. The switchboard had been informed, but not the telephone.</p>
+<p class="key">Set up short names for imports in package.json under imports. Node.js and TypeScript both understand them, while paths is known only to TypeScript.</p>
 ''', qa=True, kw=['subpath imports', '#/', 'package.json imports', 'paths', 'path aliases', 'TypeScript 6.0', 'relative imports']),
     part('erasable', '✂️', 'Erasable syntax and running .ts files directly', '''
-<p>Node.js 23.6 and later run <code>.ts</code> files directly by replacing types with spaces, without checking them. That only works for TypeScript features that leave no JavaScript behind. Enums, namespaces with values and constructor parameter properties produce real code, so Node refuses them. <code>erasableSyntaxOnly</code> (TypeScript 5.8) makes tsc flag them early.</p>
+<h3>The notes that can be rubbed out</h3>
+<p>A pupil writes an essay in ink and makes notes in pencil at the edge. Before handing it in, he rubs out the pencil. The essay is complete. His friend has written one of the main sentences in pencil by mistake. After rubbing out, something is missing in the middle.</p>
+<p>Node.js runs TypeScript files by rubbing out the types. More precisely, it replaces them by spaces so that every line stays in its place. That works with everything that is only a note. But TypeScript has a few old features in which something more was produced from the note. An <code>enum</code> becomes an object. In <code>constructor(private baseURL: string)</code> an assignment appears that nobody wrote. Some namespaces become objects too. If you rub these out, something is missing.</p>
 [[erasable]]
+<p>With the switch <code>erasableSyntaxOnly</code> you get told at once, all three times. Below that stand the other ways of writing the same thing. An object with <code>as const</code> instead of the enum. A field and an ordinary assignment instead of the short form. For the namespace you simply take a module.</p>
+<p>It is a little more typing. In return, what runs is exactly what you wrote.</p>
 <div class="tip">This is also why the earlier chapters prefer <code>as const</code> objects over enums. They behave the same, work in Node, Deno and Bun without a build step, and the JavaScript output is exactly what you wrote.</div>
+<p class="key">Node.js rubs out types and does not check them. Whatever would produce code of its own, such as enum and parameter properties, does not belong in files that you run directly.</p>
 ''', qa=True, qa_why='Running test files with plain node, without ts-node or a bundler, is now common, and these three features are what breaks it.',
         kw=['erasableSyntaxOnly', 'type stripping', 'node main.ts', 'enum', 'namespace', 'parameter properties', 'TypeScript 5.8', 'Node.js 23.6']),
     part('merging', '🧷', 'Declaration merging and namespaces', '''
-<p>TypeScript merges some declarations that share a name. Two <code>interface</code> blocks become one, which is how libraries let you add fields to their types. A function and a <code>namespace</code> can merge too, giving a function with extra properties. Namespaces come from before ES modules. In new code, use modules instead, and keep namespaces for reading older code and type declarations.</p>
+<h3>Two lists on the fridge</h3>
+<p>On the fridge hangs a shopping list. The father writes milk and bread on it. Later the daughter hangs a second one beside it, also with &ldquo;Saturday&rdquo; at the top: apples. Whoever goes shopping on Saturday takes both. Nobody has to cross out the first one.</p>
+<p>If an <code>interface</code> appears twice with the same name, TypeScript takes both lists together. This is called <b>declaration merging</b>. It sounds like an accident and is intended. In this way you can add something to a library without changing it: test tools hang their own field on <code>window</code>, others add a method to <code>expect</code>.</p>
 [[merging]]
-<p>This file is only checked here, not run. The namespace produces real JavaScript, so Node's type stripping refuses it, exactly as the erasable syntax part above explained.</p>
+<p><code>TestInfo</code> first has a title, then retries, and together both are required. In the last line one is missing, and this is circled.</p>
+<p><code>declare global</code> adds a field to the window, as you know it from {{ch:ts-projects}}. And <code>money</code> is a function and at the same time something with a field <code>currency</code>. A function and a <b>namespace</b> with the same name grow together here.</p>
+<p>Namespaces come from a time when JavaScript had no modules. Back then you needed a way of keeping names apart. Today every file is a module of its own. In new code you do not need them, but you should be able to read them, for in many type descriptions they still occur.</p>
+<p>If you do not want such a merging, take <code>type</code>. Two types with the same name are an error, and in some projects that is exactly what you want.</p>
+<p class="key">Interfaces with the same name grow together. This is how libraries can be extended. Use modules instead of namespaces in new code.</p>
 ''', kw=['declaration merging', 'interface merging', 'namespace', 'declare global', 'module augmentation', 'Window', 'legacy code']),
     part('isolated', '🏝️', 'isolatedDeclarations and fast declaration files', '''
-<p>A library publishes <code>.d.ts</code> files that describe its exports. Normally only tsc can write them, because it must infer return types. With <code>isolatedDeclarations</code> (TypeScript 5.5) every export states its type, so faster tools such as esbuild, oxc or swc can write the declarations one file at a time, in parallel.</p>
+<h3>The table of contents that everybody can write</h3>
+<p>A collection of recipes with 200 contributions needs a table of contents. If each author writes the title and the length at the top of the first page, 200 helpers can write it at the same time, each for one recipe. If the length is missing, somebody has to read the whole recipe first, and sometimes also the one it refers to.</p>
+<p>A package that others use supplies <code>.d.ts</code> files, the table of contents with all the types. So far only TypeScript itself could write it, because it had to work out many types first. With <code>isolatedDeclarations</code> you undertake to write the type beside everything that is exported. Then quick tools can produce the table of contents for each file on its own, all at the same time.</p>
 [[isolated]]
+<p><code>total</code> says what comes out. <code>withTax</code> does not, and it would have to be calculated first. <code>VAT</code> is a plain number, and that can be read off. <code>defaults</code> refers to another value and would need a type.</p>
+<p><code>local</code> is not exported, so nobody is interested in it.</p>
+<p>You need this only if you publish packages or work in a very large repository. But the habit is good everywhere: write the return type beside public functions. You notice at once if you suddenly return something different from what you meant to. Without the note, TypeScript would simply adjust the type, and the error would appear at the caller&rsquo;s.</p>
+<p class="key">Write the types beside everything you export. Then tools can create the declarations file by file, and your promise to the outside does not change by accident.</p>
 ''', kw=['isolatedDeclarations', 'declaration files', '.d.ts', 'explicit return types', 'TypeScript 5.5', 'library publishing', 'oxc', 'swc']),
     part('refs', '🏗️', 'Project references for big repositories', '''
-<p>In a large repository with many packages, checking everything every time is slow. <b>Project references</b> split the code into projects that build separately and in order. <code>tsc -b</code> (build mode) checks only what changed since the last build.</p>
+<h3>The bakery that does not bake everything anew</h3>
+<p>In a bakery there are several stages: sourdough, dough, bread, sandwiches. If in the morning only a new filling for the sandwiches is added, nobody makes new sourdough. Every stage has a slip on which it says when it was last finished and with what. You look at the slips and begin where something has changed.</p>
+<p>In a repository with forty packages it would be the same nonsense to check everything after every small change. With <b>project references</b> you tell TypeScript how the packages depend on each other. The command <code>tsc -b</code> looks at the slips and does only what is necessary.</p>
 <div class="viz" data-viz="flow" data-k="refs"></div>
+<p>The picture shows two packages. <code>core</code> is built first and leaves three things behind: the JavaScript, the types and a slip called <code>.tsbuildinfo</code>. <code>app</code> needs only the results from <code>core</code> and not its source. Follow the arrows and pay attention to what depends on what.</p>
 [[refs]]
+<p><code>composite: true</code> says: from me others may take over finished results, and I am keeping a slip. In <code>app</code>, <code>references</code> names the package on which it relies.</p>
+<p>The build is started twice. The second time there is nothing to do, and it says so. That is the whole benefit, and in a large project this turns minutes into a second.</p>
 <div class="note">The second build checked nothing, because no input changed. TypeScript 7.0, the native rewrite, also adds <code>--builders</code> to build independent projects at the same time, and <code>--checkers</code> to split checking across CPU cores.</div>
+<h3>A second example: the lighthouse museum of Andenes</h3>
+<p class="story-note"><em>This story is made up to show the idea. The people in it are not real.</em></p>
+<p>Ingunn and Terje run a small museum about lighthouses near Andenes in the north of Norway. For it they have written three programs: a website, a programme for the audio guide and a tool with which they maintain the texts. All three share a folder with the descriptions of 46 lighthouses. In the summer a student helps them.</p>
+<p>On his computer everything works. He puts the new version of the audio guide on the little server in the cellar, and it does not start. &ldquo;Cannot find module ./lighthouse&rdquo;. The file is lying there. He looks at it ten times.</p>
+<p>Terje asks what is different between the two computers. On his own the student starts it with a build tool. In the cellar Node.js runs directly. The generous postman and the precise one. He adds the ending <code>.ts</code> to 63 imports, and changes the sheet so that the editor will complain about it from now on.</p>
+<p>Then comes the next message. An <code>enum</code> with the four kinds of light, flashing, fixed, occulting, sector, cannot be run. He replaces it by an object. After that the audio guide starts.</p>
+<p>But now the website shows the wrong light for two towers. Ingunn, who knows every lighthouse, sees it in passing. The website had its own copy of the descriptions, taken three months ago. Nobody had known about it any more. They clear up. The descriptions become a package of their own, and the three programs refer to it. If a text is changed, only what depends on it is built anew, and that takes four seconds instead of a minute and a half.</p>
+<p>At the end the student writes a page for whoever comes next summer. Which program runs where. Which postman delivers. Why there are no enums. Ingunn hangs it up in the cellar, beside the fuse box.</p>
+<h3>A wrong belief: you copy a tsconfig and never look at it again</h3>
+<p>Many projects drag a file along that somebody once took from a tutorial. With every major version something in it is out of date, and nobody dares to touch it. Take an hour, throw everything out and put back only what you can explain. As a rule fewer than ten lines are left.</p>
+<p class="key">Project references let TypeScript build only what has changed. Shared code belongs in a package of its own and not in copies.</p>
+<h3>What you should take with you</h3>
+<p>The sheet on the wall regulates four things, and it can be out of date. Imports are addresses, and you must know which postman will come. Short numbers belong where everybody can read them. Rub out only what is a note. Lists with the same name grow together. Write your promises beside what you export. And do not bake sourdough if only the filling is new.</p>
+<p>Something for today: open the <code>tsconfig.json</code> of a project of yours and write behind every line in one sentence what it is for. Where you cannot think of anything, look it up. Then remove one line that nobody needs, and check that everything still runs.</p>
 ''', kw=['project references', 'composite', 'tsc -b', 'build mode', 'tsbuildinfo', 'monorepo', 'incremental', '--builders', '--checkers', 'TypeScript 7']),
 ]
 
