@@ -3683,7 +3683,7 @@ function claudeModules() {
         { id: 'numbers', title: 'Number crunch', emoji: '🧮', group: 'Check yourself' }
       ] },
       { id: "claude-prompting", title: "Prompt Engineering That Works", emoji: "✍️", page: "content/claude/claude-prompting.html",
-        summary: "Clear and direct prompts, giving reasons, few shot examples in example tags, XML tags with long documents first, roles in the system prompt, controlling output format and why prefill no longer works, step by step thinking, reusable prompt templates for daily work, prompt chains for self correction, and a seven step prompt recipe.",
+        summary: "Clear and direct prompts, giving reasons, few shot examples in example tags, XML tags with long documents first, roles in the system prompt, controlling output format and why prefill no longer works, showing the figures before the answer, reusable prompt templates for daily work, prompt chains for self correction, and a seven step prompt recipe.",
         keywords: ["prompt engineering", "prompting", "few shot", "examples", "XML tags", "system prompt", "role", "output format", "prefill", "chain of thought", "template", "prompt chaining"],
         added: "2026-10-20",
         sections: [
