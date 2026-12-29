@@ -64,6 +64,10 @@ K.lesson('window', 'The JMeter window', f'''
 <h3>Two ways of stopping</h3>
 <p>The difference between the two stop buttons is like the end of a school lesson. You can switch off the light, and everybody has to leave their sentence unfinished. Or you say, &ldquo;Finish what you are writing, then you may go.&rdquo;</p>
 <p>The red octagon switches off the light. Requests that were on their way are cut off, and in the results they show up as errors which are none. The other, Shutdown, waits until everybody has finished. Get used to the second one. You take the first when something is running wild.</p>
+<h3>How to add something</h3>
+<p>Everything in this window is done with a single movement: click with the right button on the place in the tree under which the new thing is to hang, choose Add, choose the family, choose the element. The place matters. If you right-click on the thread group, the new element hangs on the thread group. If you right-click on the request, it hangs below the request.</p>
+<p>If something has landed in the wrong place, you need not delete it. Take it with the mouse and pull it to where it belongs. When you let go, a small menu asks whether it should go before, after, or inside the element on which you have dropped it. &ldquo;Add as Child&rdquo; means inside. This is the choice that beginners overlook, and afterwards they wonder why the timer applies to everybody.</p>
+<p>Practise it for two minutes with a plan that nobody needs. Add a group, three requests and a timer, and then move the timer from one wall to another. It is like practising how to change gears while the car is standing still.</p>
 ''', kw=['JMeter GUI', 'test plan tree', 'toolbar', 'menu', 'start', 'stop', 'shutdown', 'active threads'])
 
 K.lesson('elements', 'The families of elements', f'''
@@ -122,6 +126,10 @@ K.lesson('order', 'Execution order and scope', f'''
 <p>This surprises people because they expect that the second one will replace the first. No. Two signs, both apply. And now the case that happens most often. Somebody puts one single timer of one second at the level of the thread group and thinks, &ldquo;One second between the rounds.&rdquo; In the group there are five samplers. The sign applies to each of them. So it is five seconds per round and not one. The test has only a fifth of the load that was planned, and nobody understands why.</p>
 {note('Put an assertion or extractor as a child of the one sampler it is meant for. Placed at thread group level it runs after every sampler, which is slower and often fails on the wrong responses.', 'warn')}
 <p>If you want a pause in only one place, hang the timer below the one sampler before which it should happen. Before and not after, since timers always run before their sampler, no matter where they stand in the tree.</p>
+<h3>Finding the scope without guessing</h3>
+<p>There is a simple method for finding out what applies to a sampler. Put your finger on it in the tree. Then go up, step by step, to the element in which it is contained, then to the one in which this one is contained, up to the test plan. On each of these levels look at which signs are hanging directly there. All of them apply. What hangs in a side branch does not apply.</p>
+<p>Take a plan with a thread group in which there are two folders, &ldquo;Search&rdquo; and &ldquo;Pay&rdquo;. In &ldquo;Search&rdquo; there is an assertion with the text &ldquo;results&rdquo;. Two requests are in &ldquo;Search&rdquo;, three in &ldquo;Pay&rdquo;. On which requests is it checked whether &ldquo;results&rdquo; is on the page? Put your finger on the first request in &ldquo;Pay&rdquo;. You go up to &ldquo;Pay&rdquo;, there is nothing there. You go up to the thread group, nothing there either. The assertion hangs in the side branch, so it does not apply. It is checked on two requests and not on five.</p>
+<p>Now drag the assertion one level higher with the mouse, by mistake, since this happens easily. Suddenly it hangs on the thread group. All five are checked for &ldquo;results&rdquo;. The three pages for paying do not have this word, and all three turn red. The server is perfectly healthy. You have only hung a sign on the wrong wall. If several requests turn red all at once although you have changed nothing on the server, then look at whether a sign has moved.</p>
 ''', kw=['execution order', 'scoping rules', 'scope', 'hierarchy', 'timers cumulative', 'order of elements'])
 
 K.lesson('managers', 'Defaults merge, managers do not', f'''
@@ -160,7 +168,7 @@ K.lesson('tips', 'Templates, shortcuts and saving', f'''
     ['Ctrl + 9', 'View Results Tree']])}
 <h3>Which three you should learn at once</h3>
 <p>Ctrl and R starts the test. Ctrl and S saves. And Ctrl and T switches the selected element on or off without deleting it.</p>
-<p>This last one is worth gold. If something goes wrong and you do not know what is to blame, switch off half of the elements. If it is still wrong, then the culprit is in the other half. Switch off half of that. With 32 elements you have found it after five attempts, since 32, 16, 8, 4, 2, 1. An electrician does the same thing with the fuses.</p>
+<p>This last one is the most useful of the three. If something goes wrong and you do not know what is to blame, switch off half of the elements. If it is still wrong, then the culprit is in the other half. Switch off half of that. With 32 elements you have found it after five attempts, since 32, 16, 8, 4, 2, 1. An electrician does the same thing with the fuses.</p>
 <p>The digits are practical once you are building a lot. Ctrl and 0 for a group, 1 for a request, 9 for the tree with the results. You will learn them by themselves.</p>
 <h3>Names are for people</h3>
 {run('names')}
